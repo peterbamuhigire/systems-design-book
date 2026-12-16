@@ -1,11 +1,11 @@
-# System Design by Doing
+# Systems Design by Doing
 
-<p align="center"><img src="book/cover.png" alt="Book cover reading Systems Design by Doing, Peter Bamuhigire: a white blueprint drawing of a long-horned Ankole cow on navy, with a server stack and database diagram drawn on its body and orange data paths running up its horns to two databases" width="320"></p>
+<p align="center"><img src="book/cover.png" alt="Book cover reading Systems Design by Doing by Peter Bamuhigire: a white blueprint drawing of a long-horned Ankole cow on navy, with a server stack and database diagram drawn on its body and orange data paths running up its horns to two databases" width="320"></p>
 
 **A free lab textbook on system design. Seventy-six chapters, and each one ends with a lab you run on your own laptop.**
 
 Website: [systemsdesignbook.com](https://systemsdesignbook.com) ·
-Download: [the complete book as a PDF](book/System%20Design%20by%20Doing%20-%20complete%20book.pdf) (415 pages) ·
+Download: [the complete book as a PDF](book/Systems%20Design%20by%20Doing%20-%20complete%20book.pdf) (415 pages) ·
 Licence: [free to read, share and adapt](#licence)
 
 This book teaches system design by building systems and measuring them. You don't just read
@@ -40,7 +40,7 @@ the terms it uses.
 | 7 | 66 to 76 | Capstone: a mobile-money fraud-detection ML system, from problem to production |
 
 [`CHAPTERS.md`](CHAPTERS.md) lists all 76 chapters. You can read the book in
-[one PDF](book/System%20Design%20by%20Doing%20-%20complete%20book.pdf), or one
+[one PDF](book/Systems%20Design%20by%20Doing%20-%20complete%20book.pdf), or one
 part at a time from [`book/pdf/`](book/pdf/).
 
 This repository also holds the full code of every lab, an answer key for every
@@ -65,7 +65,7 @@ the standard library (pytest runs the tests). The suite passes on all three vers
 
 ```
 book/                  the textbook
-  System Design by Doing - complete book.pdf   all seven parts in one PDF (415 pages)
+  Systems Design by Doing - complete book.pdf   all seven parts in one PDF (415 pages)
   pdf/                 the same, one PDF per part, plus the front matter and the review log
   front.md, part1.md … part7.md, review-log.md  Markdown exports, used by the checks
 labs/<chapter>/        full lab code for the chapter; start here
@@ -103,7 +103,7 @@ The book is free, and it will stay free.
 - **The book** (`book/` and the top-level PDF) is under
   [CC BY-NC-SA 4.0](LICENSE-BOOK.txt). You may read it, print it, share it and
   adapt it, including for teaching in schools, universities and bootcamps.
-  You must credit *System Design by Doing* and link to
+  You must credit *Systems Design by Doing* and link to
   [systemsdesignbook.com](https://systemsdesignbook.com). You may not sell it.
   If you share an adapted version, it must carry the same licence.
 - **The code** (`labs/`, `solutions/`, `tests/`, `tools/`) is under the

@@ -3,10 +3,10 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "system-design-by-doing"
+name = "systems-design-book"
 version = "1.0.0"
 license = {text = "MIT"}
-description = "Companion labs, tests and answer keys for the textbook System Design by Doing"
+description = "Companion labs, tests and answer keys for the textbook Systems Design by Doing"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = []

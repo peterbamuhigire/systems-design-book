@@ -1,4 +1,4 @@
-# System Design by Doing: A Lab Textbook
+# Systems Design by Doing: A Lab Textbook
 
 Dec 1, 2026 · @Pierre
 
@@ -26,7 +26,7 @@ This book teaches system design by building and measuring. Each of its 76 chapte
 
 **What the labs need.** Python 3.11 or later, a terminal and a laptop. Every lab uses only the standard library; one exercise (Chapter 2) suggests plotting, with `matplotlib` or a spreadsheet. No lab needs a cloud account. Distributed systems are simulated with threads, processes or local sockets so that you can see every moving part.
 
-**The companion repository.** *system-design-by-doing* holds the full code of every lab, an answer key for every exercise, and tests that confirm your results match the book's. Every simulation uses fixed random seeds, so your numbers should match the book's exactly. The exceptions are wall-clock timings and thread races, which the book marks where they appear: those vary by machine and run. The tests pass on Python 3.11, 3.12 and 3.13.
+**The companion repository.** *systems-design-book* (github.com/peterbamuhigire/systems-design-book) holds the full code of every lab, an answer key for every exercise, and tests that confirm your results match the book's. Every simulation uses fixed random seeds, so your numbers should match the book's exactly. The exceptions are wall-clock timings and thread races, which the book marks where they appear: those vary by machine and run. The tests pass on Python 3.11, 3.12 and 3.13.
 
 ## Table of contents
 
