@@ -1,5 +1,7 @@
 # System Design by Doing
 
+<p align="center"><img src="book/cover.png" alt="Book cover reading Systems Design by Doing, Peter Bamuhigire: a white blueprint drawing of a long-horned Ankole cow on navy, with a server stack and database diagram drawn on its body and orange data paths running up its horns to two databases" width="320"></p>
+
 **A free lab textbook on system design. Seventy-six chapters, and each one ends with a lab you run on your own laptop.**
 
 Website: [systemsdesignbook.com](https://systemsdesignbook.com) ·
