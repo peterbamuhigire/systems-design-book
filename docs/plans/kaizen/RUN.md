@@ -89,9 +89,9 @@ test suite).
 
 | Criterion ID | Observable acceptance result | Exact command and working directory, or evidence oracle | State/result |
 |---|---|---|---|
-| AC-K01-01-1 | K01-01.md records every P01 measure from PLAN.md section 10 with its command, result and tested revision; unrun measures marked NOT_ASSESSED; notes folder found or recorded NOT_ASSESSED | Oracle: docs/plans/kaizen/phase-status/K01-01.md: each measure has command, number and revision | pending |
-| AC-K01-01-2 | Error audit of the current diagrams and tables recorded one row each (truth, claim, consistency, spelling) | Oracle: docs/plans/kaizen/baseline/figure-audit.csv has one row per diagram and table with a defect count | pending |
-| AC-K01-01-3 | Readability targets proposed for D9 from the measured sentence statistics | Oracle: K01-01.md section 'D9 proposal' with the measured median and share of long sentences; REVIEW-QUEUE.md entry | pending |
+| AC-K01-01-1 | K01-01.md records every P01 measure from PLAN.md section 10 with its command, result and tested revision; unrun measures marked NOT_ASSESSED; notes folder found or recorded NOT_ASSESSED | Oracle: docs/plans/kaizen/phase-status/K01-01.md: each measure has command, number and revision | done |
+| AC-K01-01-2 | Error audit of the current diagrams and tables recorded one row each (truth, claim, consistency, spelling) | Oracle: docs/plans/kaizen/baseline/figure-audit.csv has one row per diagram and table with a defect count | done |
+| AC-K01-01-3 | Readability targets proposed for D9 from the measured sentence statistics | Oracle: K01-01.md section 'D9 proposal' with the measured median and share of long sentences; REVIEW-QUEUE.md entry | done |
 | AC-K01-02-1 | The full suite passes three times in a row on Windows (tools/run_suite.py --repeat N stops at the first failure) | `python -B tools/run_suite.py --repeat 3` (root) | pending |
 | AC-K02-01-1 | Tools accept Part 0 (F1-F10), Part 8 and Part 9 labels and book/part0.md, part8.md, part9.md; structure test accepts a chapter in the old nine-section form or the template form, and checks F-chapters | `python -B -m pytest -q tests/kaizen/test_labels.py` (root) | pending |
 | AC-K02-01-2 | check_repro runs the named labs twice with default seeds and fails on any output difference | `python -B -m pytest -q tests/kaizen/test_repro.py` (root) | pending |
@@ -318,7 +318,7 @@ and in `REFERENCES.md` for its chapters.
 
 | Task ID | Phase and outcome | Depends on | Acceptance IDs | State |
 |---|---|---|---|---|
-| K01-01 | P01: Baseline report of the current draft; confirm the private notes folder is reachable | — | AC-K01-01-1, AC-K01-01-2, AC-K01-01-3 | pending |
+| K01-01 | P01: Baseline report of the current draft; confirm the private notes folder is reachable | — | AC-K01-01-1, AC-K01-01-2, AC-K01-01-3 | done |
 | K01-02 | P01: Make the full test suite pass reliably; repeat runner | K01-01 | AC-K01-02-1 | pending |
 | K02-01 | P02: Labels F1-F10 (heading '## Chapter F1: Title') and Chapters 77-90 in every tool; structure test accepts both old and template chapters; check_book prints repository-relative paths and also checks front, back, glossary and appendices; check_repro (ids f01, ch77, ...); kaizen_ac reruns declared commands of newly completed tasks; converted-chapters list | K01-01 | AC-K02-01-1, AC-K02-01-2, AC-K02-01-3, AC-K02-01-4 | pending |
 | K02-02 | P02: Prose checker with --gate and --chapter RANGE (F1-F3, 1-6, 77-79); headings, sentence length, filler, British spelling, money as float; gates only chapters listed in tools/converted.txt | K02-01 | AC-K02-02-1, AC-K02-02-2 | pending |
@@ -421,16 +421,16 @@ and in `REFERENCES.md` for its chapters.
 
 ## Durable handoff
 
-- **Current phase and task IDs.** P01; K01-01 is next.
-- **Completed outcomes.** Planning only: `PLAN.md`, `CHARTER.md`, `STUDY.md`,
+- **Current phase and task IDs.** P01; K01-01 done (17 Dec 2026); K01-02 is next.
+- **Completed outcomes.** K01-01: baseline `phase-status/K01-01.md`, `baseline/figure-audit.csv`, `REVIEW-QUEUE.md` (D9 proposal), `tools/baseline_measure.py`. Earlier, planning only: `PLAN.md`, `CHARTER.md`, `STUDY.md`,
   `FIGURES.md`, `BACK-MATTER.md`, `REFERENCES.md`, this file and its contract;
   slice gate and privacy check added (`tools/kaizen_verify.py`,
   `tools/check_private.py`).
-- **Next ready tasks.** K01-01; then K01-02 and K02-01 to K02-05.
+- **Next ready tasks.** K01-02 (start with: `web/images/` missing in the worktree fails 2 web-export tests; full suite exceeds 10 min, run it in pieces); K02-01 then K02-02 to K02-05.
 - **Blockers.** none for runner work. Human tasks H-P09, H-ILLUS, H-SIGNOFF,
   H-P21, H-P24 wait for the owner.
-- **NOT_ASSESSED.** Rendered-layout judgement; full-suite stability on this
-  machine (K01-02).
+- **NOT_ASSESSED.** Rendered-layout judgement; full-suite result and stability (K01-02); truth, claim and consistency checks of the 237 figures (P17/P18); full anti-filler audit.
+- **Notes folder.** Found at the notes folder beside the main checkout, not at `../` from the autorun worktree.
 - **External effects.** Pushes to `origin main`; reconcile by reading the
   remote.
 - **Expected end state of this run.** After K23-D (the 0.9.x draft build)

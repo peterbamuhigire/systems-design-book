@@ -1,0 +1,238 @@
+file,chapter,line,kind,first_80_chars,automated_defects,automated_defect_detail,truth_and_claim_check,consistency_check
+part1.md,1,55,diagram,*Diagram: Throughput is set by the weakest tier (three-tier system · where the b,0,,NOT_ASSESSED,NOT_ASSESSED
+part1.md,1,63,table,| Workers N | Denominator 1 + σ(N−1) + κN(N−1) | Throughput (req/s) |,0,,NOT_ASSESSED,NOT_ASSESSED
+part1.md,1,150,table,| Workers | Measured (req/s) | Fitted (req/s) |,0,,NOT_ASSESSED,NOT_ASSESSED
+part1.md,2,226,diagram,*Diagram: Latency is waiting time plus service time (single-server queue · where,0,,NOT_ASSESSED,NOT_ASSESSED
+part1.md,2,262,table,| Utilisation ρ | Throughput (req/s) | Mean latency (ms) | p50 (ms) | p99 (ms) |,0,,NOT_ASSESSED,NOT_ASSESSED
+part1.md,2,384,table,| Target ρ | Measured ρ | Throughput (req/s) | p50 (ms) | p99 (ms) | L counted |,0,,NOT_ASSESSED,NOT_ASSESSED
+part1.md,3,470,diagram,"*Diagram: A partition forces a choice: refuse the minority, or let the sides div",0,,NOT_ASSESSED,NOT_ASSESSED
+part1.md,3,478,table,"|  | CP (majority quorum) | AP (accept everywhere, LWW on heal) |",0,,NOT_ASSESSED,NOT_ASSESSED
+part1.md,3,557,table,|  | CP | AP |,0,,NOT_ASSESSED,NOT_ASSESSED
+part1.md,4,637,table,| Anomaly | What happens | Prevented from |,0,,NOT_ASSESSED,NOT_ASSESSED
+part1.md,4,652,diagram,*Diagram: Read-modify-write without a transaction loses a deposit (two deposits ,1,caption lacks the 'what · scale' form,NOT_ASSESSED,NOT_ASSESSED
+part1.md,4,660,table,| Approach | c1 reads | c2 reads | c1 writes | c2 writes | Savings end at |,0,,NOT_ASSESSED,NOT_ASSESSED
+part1.md,4,743,table,"| Part A: transfer 30 from savings to loan, crash midway | Savings | Loan | Tota",0,,NOT_ASSESSED,NOT_ASSESSED
+part1.md,4,749,table,| Part B: two deposits of 10 into savings | Step log | Savings |,0,,NOT_ASSESSED,NOT_ASSESSED
+part1.md,5,837,diagram,"*Diagram: A token bucket allows bursts up to its capacity, then the refill rate ",0,,NOT_ASSESSED,NOT_ASSESSED
+part1.md,5,845,table,| Algorithm | Accepted at 0.95 s | Accepted at 1.05 s | Why |,0,,NOT_ASSESSED,NOT_ASSESSED
+part1.md,5,857,table,| Algorithm | Memory per client | Accuracy at boundaries | Allows bursts | Adds ,0,,NOT_ASSESSED,NOT_ASSESSED
+part1.md,5,942,table,| Algorithm | Accepted (of 60) | Accepted from the burst (of 20) | Most in any 1,0,,NOT_ASSESSED,NOT_ASSESSED
+part1.md,6,1015,table,| Code | Meaning | What a client should do |,0,,NOT_ASSESSED,NOT_ASSESSED
+part1.md,6,1040,diagram,"*Diagram: An idempotency key turns a retry into a replay, not a second debit (PO",0,,NOT_ASSESSED,NOT_ASSESSED
+part1.md,6,1048,table,|  | Offset pagination | Cursor pagination |,0,,NOT_ASSESSED,NOT_ASSESSED
+part1.md,6,1117,table,| Part A request | Status | Response |,0,,NOT_ASSESSED,NOT_ASSESSED
+part1.md,6,1126,table,| Part B | Items read | Duplicates | Missed from the original 25 |,0,,NOT_ASSESSED,NOT_ASSESSED
+part1.md,6,1131,table,| Option run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part1.md,7,1221,diagram,"*Diagram: With R + W > N, every read set shares a replica with every write set (",0,,NOT_ASSESSED,NOT_ASSESSED
+part1.md,7,1229,table,| Setting | Overlap guaranteed? | Effect |,0,,NOT_ASSESSED,NOT_ASSESSED
+part1.md,7,1296,table,| R | W | R + W > N | Stale reads | Write latency p50 (ms) |,0,,NOT_ASSESSED,NOT_ASSESSED
+part1.md,7,1305,table,| Nodes | Gossip rounds (mean of 20) | log₂ N + ln N |,0,,NOT_ASSESSED,NOT_ASSESSED
+part1.md,8,1386,diagram,*Diagram: Only auth is off the critical path: the other spans ran one after anot,0,,NOT_ASSESSED,NOT_ASSESSED
+part1.md,8,1394,table,| Span | Start (ms) | End (ms) | Total (ms) | Parent |,0,,NOT_ASSESSED,NOT_ASSESSED
+part1.md,8,1483,table,| Span on the critical path | Total (ms) | Self (ms) |,0,,NOT_ASSESSED,NOT_ASSESSED
+part1.md,8,1501,table,| Sampling strategy | Traces kept | Errors kept (of 57) | Slow kept (of 99) |,0,,NOT_ASSESSED,NOT_ASSESSED
+part1.md,9,1598,diagram,*Diagram: A queue keeps bookings succeeding while the SMS provider is down (the ,1,caption lacks the 'what · scale' form,NOT_ASSESSED,NOT_ASSESSED
+part1.md,9,1606,table,|  | Synchronous | Asynchronous (queue) |,0,,NOT_ASSESSED,NOT_ASSESSED
+part1.md,9,1676,table,"|  | Synchronous | Queue, unbounded | Queue, capacity 300 |",0,,NOT_ASSESSED,NOT_ASSESSED
+part1.md,10,1769,diagram,*Diagram: A window closes when the watermark passes its end; later events are la,1,caption lacks the 'what · scale' form,NOT_ASSESSED,NOT_ASSESSED
+part1.md,10,1777,table,| Arrival order | Event time | Max event time seen | Watermark | What happens |,0,,NOT_ASSESSED,NOT_ASSESSED
+part1.md,10,1841,table,| Allowed lateness | Events dropped | Exact windows | Result delay (median) |,0,,NOT_ASSESSED,NOT_ASSESSED
+part1.md,11,1937,diagram,*Diagram: A breaker fails fast while open and lets one probe test recovery (circ,1,caption lacks the 'what · scale' form,NOT_ASSESSED,NOT_ASSESSED
+part1.md,11,1945,table,| Replicas | Independent failures only | With a 0.5% shared failure |,0,,NOT_ASSESSED,NOT_ASSESSED
+part1.md,11,2046,table,| Policy | Peak load (per second) | Calls during the outage | Requests lost | Re,0,,NOT_ASSESSED,NOT_ASSESSED
+part1.md,11,2056,table,| Replicas (each down 2%) | Independent | With 0.5% shared failure |,0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,12,47,diagram,*Diagram: A district report needs two of six columns; a column store reads only ,0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,12,55,table,| Question | Plan | What it reads |,0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,12,118,table,| Part A | Plan | Time per query |,0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,12,124,table,| Part B | Bytes read | Time on the test machine |,0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,13,205,diagram,*Diagram: A reactive autoscaler lags a step change by the boot time (reactive au,1,caption lacks the 'what · scale' form,NOT_ASSESSED,NOT_ASSESSED
+part2.md,13,271,table,| Design | Cost (units) | Overloaded | One failure removes |,0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,14,366,diagram,*Diagram: Cache-aside: a miss reads the database and refills the cache (cache-as,1,caption lacks the 'what · scale' form,NOT_ASSESSED,NOT_ASSESSED
+part2.md,14,374,table,| Policy (100 entries) | Hit ratio | Average latency |,0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,14,447,table,| Policy (100 entries) | Part A: searches only | Part B: with nightly reports |,0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,14,455,table,| TTL | Hit ratio | Stale answers |,0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,15,538,diagram,"*Diagram: On a ring, a new node takes only the keys just before it (four cache n",0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,15,546,table,| Scheme | Keys that move | Why |,0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,15,601,table,| Adding a fifth node to four | Keys moved |,0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,15,608,table,| Five nodes | Largest node's load ÷ average |,0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,16,692,diagram,"*Diagram: Power of two choices: sample two servers, send to the less busy one (p",1,caption lacks the 'what · scale' form,NOT_ASSESSED,NOT_ASSESSED
+part2.md,16,700,table,| Algorithm | Checks/s sent to the slow server | Its utilisation |,0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,16,753,table,| Algorithm | p50 (ms) | p99 (ms) |,0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,17,833,diagram,"*Diagram: Store the cooperative's name once, or in all 200 of its listings (Coop",1,caption lacks the 'what · scale' form,NOT_ASSESSED,NOT_ASSESSED
+part2.md,17,841,table,| Operation | Relational (normalised) | Document (listing embeds its cooperative,0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,17,906,table,| Part | Relational | Document |,0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,18,990,diagram,"*Diagram: Every replica applies every write, so replicas divide only the reads (",0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,18,998,table,| Replicas | Primary load | Each replica's load | Replica mean response (M/M/1) ,0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,18,1062,table,| Part | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,19,1146,diagram,"*Diagram: The later the acknowledgement, the less a crash can lose (a branch lea",0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,19,1154,table,"| Mode | Ack p50 | Ack p99 | Acknowledged, then lost in the crash | If the secon",0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,19,1223,table,| Run | Async lost | Semi-sync ack p50 | Sync |,0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,20,1306,diagram,"*Diagram: One parity block rebuilds any one lost disk, and only one (4+1 XOR par",0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,20,1314,table,"| Scheme | Extra storage | Survives | Expected data-loss events per year, whole ",0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,20,1388,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,21,1467,diagram,*Diagram: Hashing spreads members evenly; whole districts pile onto one shard (2,0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,21,1475,table,"| Placement | Busiest shard / average, members | During a 10x outbreak in Kampal",0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,21,1528,table,| Run | Hash: members / normal / outbreak | District: members / normal / outbrea,0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,22,1615,diagram,*Diagram: A lookup reads one node per level: 4 reads among a million plates (B-t,0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,22,1623,table,"| Query | Index on plate | Index on (district, make) |",0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,22,1678,table,| Part | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,23,1757,diagram,*Diagram: The proxy answers public pages itself and passes private ones through ,0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,23,1765,table,"| Page | Cache-Control | Reached the origin, of requests |",0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,23,1835,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,24,1912,diagram,"*Diagram: One HTTP upgrade, then the server pushes every price down the same con",0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,24,1920,table,"| Method | HTTP requests | Megabytes | Price seen after, p50 / p99 |",0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,24,1986,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,25,2064,diagram,"*Diagram: One door: every request is identified, checked, limited and routed (th",0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,25,2074,table,| Setting | Business registration rejected | Land search rejected | Permits reje,0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,25,2148,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,26,2228,diagram,"*Diagram: A received job is hidden, not removed: no delete in time and it comes ",0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,26,2238,table,| Visibility timeout | Duplicate SMS (10 workers) | Last reminder sent |,0,,NOT_ASSESSED,NOT_ASSESSED
+part2.md,26,2305,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part3.md,27,39,diagram,*Diagram: Each failed step undoes the ones before it; every step is an event in ,0,,NOT_ASSESSED,NOT_ASSESSED
+part3.md,27,47,table,| Read model | Duplicate deliveries | Wallet total | Riders with a wrong count |,0,,NOT_ASSESSED,NOT_ASSESSED
+part3.md,27,119,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part3.md,28,194,diagram,"*Diagram: From one server every copy crosses its link; peer to peer, laptops pas",0,,NOT_ASSESSED,NOT_ASSESSED
+part3.md,28,202,table,"| Server model, each request waits 50 ms | Requests/s (build machine) | Little's",0,,NOT_ASSESSED,NOT_ASSESSED
+part3.md,28,269,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part3.md,29,344,diagram,*Diagram: A request waits for a cold start only when no warm instance is idle (h,0,,NOT_ASSESSED,NOT_ASSESSED
+part3.md,29,354,table,"| Traffic | Serverless, $/day | Always-on servers | Servers, $/day |",0,,NOT_ASSESSED,NOT_ASSESSED
+part3.md,29,415,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part3.md,30,491,diagram,*Diagram: A dead instance keeps getting calls until the registry notices and cal,0,,NOT_ASSESSED,NOT_ASSESSED
+part3.md,30,499,table,| Request needs | Succeeds |,0,,NOT_ASSESSED,NOT_ASSESSED
+part3.md,30,570,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part4.md,31,37,diagram,"*Diagram: The park asks a strategy for a bay, and chooses and takes it under one",0,,NOT_ASSESSED,NOT_ASSESSED
+part4.md,31,43,table,| Arrival | First fit gives | Best fit gives |,0,,NOT_ASSESSED,NOT_ASSESSED
+part4.md,31,131,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part4.md,32,207,diagram,"*Diagram: Netting the season into balances turns 2,137 transfers into 7 (from ex",0,,NOT_ASSESSED,NOT_ASSESSED
+part4.md,32,213,table,| Member | Balance |,0,,NOT_ASSESSED,NOT_ASSESSED
+part4.md,32,285,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part4.md,33,361,diagram,"*Diagram: One filter catches pins and checks, and counting catches a missing rul",0,,NOT_ASSESSED,NOT_ASSESSED
+part4.md,33,415,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part4.md,34,494,diagram,"*Diagram: One account, one partition: the super agent doubles one partition's lo",0,,NOT_ASSESSED,NOT_ASSESSED
+part4.md,34,568,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part5.md,35,39,diagram,"*Diagram: A code is made once and read many times, so a small cache takes most r",0,,NOT_ASSESSED,NOT_ASSESSED
+part5.md,35,47,table,| Question | Working | Answer |,0,,NOT_ASSESSED,NOT_ASSESSED
+part5.md,35,122,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part5.md,36,198,diagram,*Diagram: Warnings jump the queue; a breaker moves sending to the backup (the al,0,,NOT_ASSESSED,NOT_ASSESSED
+part5.md,36,206,table,| Queue | Messages ahead of the last warning | Time to send them |,0,,NOT_ASSESSED,NOT_ASSESSED
+part5.md,36,271,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part5.md,37,350,diagram,*Diagram: A shared count needs an atomic step per request; a home node needs non,1,caption lacks the 'what · scale' form,NOT_ASSESSED,NOT_ASSESSED
+part5.md,37,358,table,| Design | Store calls a second | Added delay per session | When the store is do,0,,NOT_ASSESSED,NOT_ASSESSED
+part5.md,37,415,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part5.md,38,491,diagram,"*Diagram: Each node keeps its top five, so a lookup costs one step per letter (a",0,,NOT_ASSESSED,NOT_ASSESSED
+part5.md,38,499,table,| Method | Work per lookup | Grows with |,0,,NOT_ASSESSED,NOT_ASSESSED
+part5.md,38,555,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part5.md,39,629,diagram,"*Diagram: Skip dead back ends, retry what is safe, and file each return once (th",0,,NOT_ASSESSED,NOT_ASSESSED
+part5.md,39,637,table,| Balancer | Failed requests | Why |,0,,NOT_ASSESSED,NOT_ASSESSED
+part5.md,39,693,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part5.md,40,767,diagram,*Diagram: Edges answer half the views; the shield halves what is left for the or,0,,NOT_ASSESSED,NOT_ASSESSED
+part5.md,40,775,table,| Design | Lessons fetched from the origin | Data over the link to the capital |,0,,NOT_ASSESSED,NOT_ASSESSED
+part5.md,40,832,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part5.md,41,905,diagram,*Diagram: A record lives on the next three nodes clockwise; quorums of two overl,0,,NOT_ASSESSED,NOT_ASSESSED
+part5.md,41,913,table,| Setting | Fails when | Chance per operation |,0,,NOT_ASSESSED,NOT_ASSESSED
+part5.md,41,963,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part5.md,42,1035,diagram,"*Diagram: Three ways a results-day cache fails, and the fix for each (stampede, ",0,,NOT_ASSESSED,NOT_ASSESSED
+part5.md,42,1043,table,| Quantity | Formula | Value |,0,,NOT_ASSESSED,NOT_ASSESSED
+part5.md,42,1103,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part5.md,43,1177,diagram,"*Diagram: Each layer limits what a stolen PIN, token or phone is worth (signing ",0,,NOT_ASSESSED,NOT_ASSESSED
+part5.md,43,1185,table,"| Storage | Work to recover one customer's PIN | For 10,000 customers |",0,,NOT_ASSESSED,NOT_ASSESSED
+part5.md,43,1258,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part5.md,44,1334,diagram,"*Diagram: Four failures in a money network, and the pattern that handles each (f",0,,NOT_ASSESSED,NOT_ASSESSED
+part5.md,44,1342,table,| Requests | Chance of a stall | p99 |,0,,NOT_ASSESSED,NOT_ASSESSED
+part5.md,44,1403,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part5.md,45,1477,diagram,"*Diagram: Adding a ninth server: mod N moves almost everything, a ring moves one",0,,NOT_ASSESSED,NOT_ASSESSED
+part5.md,45,1485,table,| Scheme | Meters that move | Why |,0,,NOT_ASSESSED,NOT_ASSESSED
+part5.md,45,1537,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part5.md,46,1611,diagram,"*Diagram: A receipt ID packs time, till and sequence into 64 bits, made on the t",0,,NOT_ASSESSED,NOT_ASSESSED
+part5.md,46,1619,table,| Split (time / machine / sequence) | Lasts | Tills | IDs per ms per till |,0,,NOT_ASSESSED,NOT_ASSESSED
+part5.md,46,1684,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,47,35,diagram,*Diagram: Push ordinary accounts into feeds; pull popular ones when a feed opens,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,47,43,table,| Design | Writes | Reads | Delay for the last follower |,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,47,94,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,48,169,diagram,"*Diagram: Resend until acknowledged, drop repeats, and let the server number the",0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,48,177,table,| Event | Chance |,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,48,230,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,49,298,diagram,"*Diagram: The critical path sets the floor: 29 minutes, however many workers (le",0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,49,308,table,| Approach | Expected data sent |,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,49,366,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,50,443,diagram,*Diagram: Keep a song hot while its reads cost more than its storage (music serv,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,50,449,table,| Pair | Shared listeners | Cosine similarity |,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,50,510,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,51,583,diagram,*Diagram: An id carries its shard; a shard map says where the shard lives (a 64-,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,51,593,table,| Field | Value | Shifted into place |,1,empty cell,NOT_ASSESSED,NOT_ASSESSED
+part6.md,51,654,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,52,725,diagram,"*Diagram: Search the job's cell and its eight neighbours, never the cell alone (",0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,52,733,table,| Bit | Range halved | Point is in | Bit value |,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,52,793,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,53,866,diagram,*Diagram: Sort by padded path and the thread comes back in display order (a five,1,caption lacks the 'what · scale' form,NOT_ASSESSED,NOT_ASSESSED
+part6.md,53,874,table,| Answer | Votes | Helpful share p | Wilson lower bound |,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,53,929,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,54,1003,diagram,"*Diagram: A count is the smallest of its counters: it can be too high, never too",0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,54,1009,table,| Word | Row 1 counter | Row 2 counter | Estimate | True |,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,54,1067,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,55,1142,diagram,*Diagram: Each checkout step has an undo; a failure runs the undos backwards (ch,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,55,1150,table,| Time (ms) | Read-then-write | Conditional update |,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,55,1218,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,56,1293,diagram,*Diagram: Copy the few hottest films to every server; split the rest (steering i,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,56,1299,table,| Quantity | Value |,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,56,1358,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,57,1431,diagram,"*Diagram: Take all of a booking's nights at once, or none (two bookings for one ",0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,57,1441,table,|  | Night 7 … 0 | Result |,1,empty cell,NOT_ASSESSED,NOT_ASSESSED
+part6.md,57,1505,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,58,1578,diagram,*Diagram: The program sees its input and nothing else; the judge compares outsid,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,58,1586,table,| Quantity | Value |,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,58,1636,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,59,1709,diagram,"*Diagram: Store a full copy now and then, and differences in between (revision s",0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,59,1721,table,| Word | Stories containing it | idf |,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,59,1774,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,60,1846,diagram,*Diagram: Transform the other officer's edit before applying it (two concurrent ,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,60,1854,table,| Step | Officer 1's copy | Officer 2's copy |,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,60,1916,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,61,1986,diagram,"*Diagram: Cut where the content says, and an insert changes one chunk (fixed and",1,caption lacks the 'what · scale' form,NOT_ASSESSED,NOT_ASSESSED
+part6.md,61,1994,table,| Chunk | Bytes before | After the insert |,1,empty cell,NOT_ASSESSED,NOT_ASSESSED
+part6.md,61,2051,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,62,2122,diagram,*Diagram: A good estimate explores less and still finds the fastest route (what ,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,62,2130,table,| Step | Value |,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,62,2200,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,63,2271,diagram,*Diagram: Acknowledge only what an in-sync follower already holds (what each rep,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,63,2281,table,| Case | Acknowledged before the crash | Held by the new leader | Lost |,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,63,2347,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,64,2419,diagram,*Diagram: Keep raw points for days and rollups for years (retention tiers for to,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,64,2427,table,| Item | Stored as | Bits |,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,64,2488,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,65,2562,diagram,"*Diagram: Who sends how much: mesh, forwarding server, mixing server (three ways",0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,65,2572,table,| Topology | Each phone sends | Each phone receives | Largest call the phone can,0,,NOT_ASSESSED,NOT_ASSESSED
+part6.md,65,2639,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part7.md,66,31,diagram,*Diagram: Decide before the money moves; learn when the reports arrive (the frau,0,,NOT_ASSESSED,NOT_ASSESSED
+part7.md,66,43,table,| Item | Value |,0,,NOT_ASSESSED,NOT_ASSESSED
+part7.md,66,107,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part7.md,67,181,diagram,*Diagram: Accuracy hides the cost; choose the threshold by cost (three ways to a,0,,NOT_ASSESSED,NOT_ASSESSED
+part7.md,67,189,table,| Threshold | Frauds caught | Fraud missed | Honest flagged × 500 | Total cost |,0,,NOT_ASSESSED,NOT_ASSESSED
+part7.md,67,265,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part7.md,68,335,diagram,*Diagram: A feature may only look back from its transaction (point-in-time and l,1,caption lacks the 'what · scale' form,NOT_ASSESSED,NOT_ASSESSED
+part7.md,68,345,table,"| Feature ""complaint within 7 days"" | Window looked at | Value |",0,,NOT_ASSESSED,NOT_ASSESSED
+part7.md,68,407,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part7.md,69,478,diagram,"*Diagram: Test the way you will deploy: forward in time, again and again (walk-f",0,,NOT_ASSESSED,NOT_ASSESSED
+part7.md,69,488,table,| Split of days 0 to 44 | Assumes | Estimate | Actual on days 45 to 59 |,0,,NOT_ASSESSED,NOT_ASSESSED
+part7.md,69,546,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part7.md,70,616,diagram,*Diagram: Weighted scores overstate fraud; Platt scaling makes them mean probabi,1,caption lacks the 'what · scale' form,NOT_ASSESSED,NOT_ASSESSED
+part7.md,70,626,table,"| Score band | Weighted: transactions, mean score, fraud rate | After Platt: tra",0,,NOT_ASSESSED,NOT_ASSESSED
+part7.md,70,701,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part7.md,71,771,diagram,*Diagram: Record every input; promote only what passes the checks (Record every ,1,caption lacks the 'what · scale' form,NOT_ASSESSED,NOT_ASSESSED
+part7.md,71,781,table,| Seed | PR-AUC | Model hash |,0,,NOT_ASSESSED,NOT_ASSESSED
+part7.md,71,848,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part7.md,72,919,diagram,*Diagram: The rarest training-serving mismatch costs the most (The rarest traini,1,caption lacks the 'what · scale' form,NOT_ASSESSED,NOT_ASSESSED
+part7.md,72,929,table,| Mistake | Transactions whose feature differs | Frauds caught | Cost at thresho,0,,NOT_ASSESSED,NOT_ASSESSED
+part7.md,72,997,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part7.md,73,1068,diagram,"*Diagram: Rare fraud means wide intervals, and daily peeking invents winners (Ra",1,caption lacks the 'what · scale' form,NOT_ASSESSED,NOT_ASSESSED
+part7.md,73,1078,table,|  | PR-AUC | 95% interval |,0,,NOT_ASSESSED,NOT_ASSESSED
+part7.md,73,1138,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part7.md,74,1207,diagram,"*Diagram: Plan for the late check, and test new versions in shadow (Plan for the",1,caption lacks the 'what · scale' form,NOT_ASSESSED,NOT_ASSESSED
+part7.md,74,1217,table,| Late checks are | Frauds caught | Honest flagged or held | Cost |,0,,NOT_ASSESSED,NOT_ASSESSED
+part7.md,74,1276,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part7.md,75,1345,diagram,*Diagram: The drift alarm watched the wrong thing; recall showed the change (The,1,caption lacks the 'what · scale' form,NOT_ASSESSED,NOT_ASSESSED
+part7.md,75,1355,table,| Transactions on days | Known 3 days later | Final | Takeovers caught (final) |,0,,NOT_ASSESSED,NOT_ASSESSED
+part7.md,75,1416,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED
+part7.md,76,1486,diagram,*Diagram: Batch to share fixed work; quantize without clipping the evidence (Bat,1,caption lacks the 'what · scale' form,NOT_ASSESSED,NOT_ASSESSED
+part7.md,76,1496,table,| Plan | Offered load | p99 latency |,0,,NOT_ASSESSED,NOT_ASSESSED
+part7.md,76,1572,table,| Run | Result |,0,,NOT_ASSESSED,NOT_ASSESSED

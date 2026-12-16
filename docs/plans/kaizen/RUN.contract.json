@@ -29,8 +29,13 @@
           "evidence_oracle": "K01-01.md section 'D9 proposal' with the measured median and share of long sentences; REVIEW-QUEUE.md entry"
         }
       ],
-      "state": "pending",
-      "evidence": []
+      "state": "done",
+      "evidence": [
+        "docs/plans/kaizen/phase-status/K01-01.md",
+        "docs/plans/kaizen/baseline/figure-audit.csv",
+        "docs/plans/kaizen/REVIEW-QUEUE.md",
+        "tools/baseline_measure.py"
+      ]
     },
     {
       "id": "K01-02",
