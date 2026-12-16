@@ -1,6 +1,8 @@
-# Kaizen plan: Systems Design by Doing, edition 2
+# Kaizen plan: Systems Design by Doing (draft revision)
 
-Owner: Peter Bamuhigire (author). Started 16 December 2026. Status: plan
+Owner: Peter Bamuhigire (author). Started 16 December 2026. The book is still
+a draft: no edition has been published. This plan takes the draft to its
+first edition. Status: plan
 approved; decisions D1 to D8 approved 16 Dec 2026; more items to come (section 9).
 
 Files in this folder:
@@ -45,7 +47,8 @@ plain and honest writing, and improvement in measured steps.
 | D10 | Typefaces for the PDF and site, with licences recorded | Proposed in P19 |
 
 Why D1 (approved): renumbering would break about 290 cross-references, 76 lab
-packages and their tests, the website's addresses and every citation of v1.0.0.
+packages and their tests, and the website's addresses, which are already
+being built from the chapter numbers.
 "Part 0" also tells the practitioner at once that it is safe to skip.
 
 ## 3. Part 0: Foundations
@@ -92,7 +95,7 @@ Also considered and placed elsewhere: offline-first by task (extend Chapter
 practitioner notes); kaizen (Chapter 83's review loop and the book's own
 process).
 
-## 5. The chapter template, version 2
+## 5. The chapter template
 
 Applied to Part 0, Parts 1 to 7 (retrofit) and Part 8.
 
@@ -136,15 +139,15 @@ may run alongside the phase before them once their inputs exist.
 | Phase | Outcome | Depends on | Gate |
 | --- | --- | --- | --- |
 | **P00 Decisions** | D3 to D8 decided; charter approved; new backlog items placed | — | Decisions recorded in section 2 |
-| **P01 Baseline** | Edition 1 measured: full test suite, `check_book`, sentence statistics, filler-phrase scan, undefined-term scan, heading scan, money-pattern scan; readability targets proposed (D9) | P00 | Baseline report in `phase-status/P01.md`; unrun checks marked NOT ASSESSED |
-| **P02 Tooling** | Checks extended or built: F- and Part 8 labels in `check_book`, `export_web` and the web checker; heading lint; term-defined-at-first-use and glossary checker; sentence-length report; alt-text and table checks; British spelling; money-as-float lint for labs; each with tests | P01 | All new checks pass their own tests and run on edition 1 |
-| **P03 Template pilot** | Template v2 written down; Chapter 2 fully converted as the model chapter, including design record and practitioner notes | P00, P02 | Owner approves Chapter 2 as the model |
+| **P01 Baseline** | The current draft measured: full test suite, `check_book`, sentence statistics, filler-phrase scan, undefined-term scan, heading scan, money-pattern scan; readability targets proposed (D9) | P00 | Baseline report in `phase-status/P01.md`; unrun checks marked NOT ASSESSED |
+| **P02 Tooling** | Checks extended or built: F- and Part 8 labels in `check_book`, `export_web` and the web checker; heading lint; term-defined-at-first-use and glossary checker; sentence-length report; alt-text and table checks; British spelling; money-as-float lint for labs; each with tests | P01 | All new checks pass their own tests and run on the current draft |
+| **P03 Template pilot** | The new chapter template written down; Chapter 2 fully converted as the model chapter, including design record and practitioner notes | P00, P02 | Owner approves Chapter 2 as the model |
 | **P04 Part 0 specs** | One-page spec per F-chapter: goals, needs, terms owned, worked example, lab, tests, the running analogy | P03 | Owner approves the ten specs |
 | **P05 Part 0 labs** ∥ | Labs `f01` to `f10`, tests written first, answer keys; offline, standard library only | P04 | Tests pass on Windows and one Unix system; same output twice |
 | **P06 Part 0 writing** | F1 to F10 drafted and revised in five passes; filler audit; code checked against labs | P04, P05 | Every chapter passes the P02 checks; owner approves each chapter |
 | **P07 Part 0 test reading** | At least one school leaver works through F1 to F10 and Chapter 1 unaided; stuck points logged and fixed | P06 | Reader completes every lab; each stuck point fixed or recorded with a reason |
 | **P08 Reference material** ∥ | Glossary, symbols and formulas, numbers to know (Appendices B, C, D) | P06 | Glossary checker passes; every symbol in the book is listed |
-| **P09 Retrofit Parts 1–2** | Chapters 1 to 26 on template v2; *Needs* point to F-chapters; formulas words-first; design records; practitioner notes; Chapter 1's entry eased | P03, P08 | Checks pass; `check_book` 0 differ; owner approval per part |
+| **P09 Retrofit Parts 1–2** | Chapters 1 to 26 on the new template; *Needs* point to F-chapters; formulas words-first; design records; practitioner notes; Chapter 1's entry eased | P03, P08 | Checks pass; `check_book` 0 differ; owner approval per part |
 | **P10 Retrofit Parts 3–4** ∥ | Chapters 27 to 34; Chapter 30 states that microservices are not a default; Chapters 32 and 34 use reversals | P09 template settled | As P09 |
 | **P11 Retrofit Parts 5–6** ∥ | Chapters 35 to 65; Chapter 46 numbering, Chapter 56 rounding fix, Chapter 61 offline task matrix, privacy notes in 41 and 61; key versus document number in 35 and 46 | P09 template settled | As P09 |
 | **P12 Retrofit Part 7** ∥ | Chapters 66 to 76; model owner and fallback named; maths pointers to F10; integer money in the fraud labs or a stated note | P09 template settled | As P09 |
@@ -155,7 +158,7 @@ may run alongside the phase before them once their inputs exist.
 | **P17 Practitioner review** | At least one working designer reviews a sample of chapters across all parts | P09–P14 | Findings fixed or answered |
 | **P18 Final edit** | Whole-book filler audit, plain-language and British English pass, locale check, every count and figure recomputed last | P16, P17 | All P02 checks pass; audit grades recorded |
 | **P19 Production** | Typefaces chosen with licences (D10); PDFs and complete Markdown rebuilt; `CHAPTERS.md`; full web export (Part 0 to Part 8, metadata rows, SVG decision); rendered pages and accessibility inspected | P18 | Every check passes; rendered output inspected; unrun checks NOT ASSESSED |
-| **P20 Release and review** | Version 2.0.0, changelog, tag, push (with the owner's say-so); kaizen review against the P01 baseline | P19 | Owner approves the release |
+| **P20 First edition and review** | First edition published (version 1.0.0), changelog, tag, push (with the owner's say-so); kaizen review against the P01 baseline | P19 | Owner approves the release |
 
 Owner approval points: P00, P03, P04, each chapter in P06 and P14, each part in
 P09 to P12, P16, P20.

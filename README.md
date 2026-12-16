@@ -46,7 +46,7 @@ part at a time from [`book/pdf/`](book/pdf/).
 
 This repository also holds the full code of every lab, an answer key for every
 exercise and tests that check your results against the book's. All seven parts
-are complete (version 1.0.0).
+are drafted; the book is still being revised towards its first edition.
 
 ## Quick start
 
@@ -76,8 +76,8 @@ tools/                 check_book.py and audit_numbers.py: check the book agains
 CHAPTERS.md            all 76 chapters and their status
 ```
 
-The book's living copy is a shared document; the files in `book/` are exports of
-it taken when this version (1.0.0) was released.
+The Markdown files in `book/` are the book's source; the book is a draft under
+revision (see `docs/plans/kaizen/`).
 
 Folder names follow the chapter: `ch02_latency_vs_throughput` is Chapter 2.
 

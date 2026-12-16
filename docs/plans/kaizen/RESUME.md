@@ -1,4 +1,4 @@
-# RESUME: kaizen (edition 2)
+# RESUME: kaizen (draft revision, towards the first edition)
 
 Plan: `docs/plans/kaizen/PLAN.md` (phases in section 7). Charter:
 `CHARTER.md`. Study: `STUDY.md`. Keep this file under 6 KB.
