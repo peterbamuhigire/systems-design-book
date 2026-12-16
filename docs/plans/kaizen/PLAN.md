@@ -2,8 +2,9 @@
 
 Owner: Peter Bamuhigire (author). Started 16 December 2026. The book is still
 a draft: no edition has been published. This plan takes the draft to its
-first edition. Status: plan
-approved; decisions D1 to D8 approved 16 Dec 2026; more items to come (section 9).
+first edition. Status: plan approved; decisions D1 to D8 approved 16 Dec 2026;
+layout, figures and back matter added 17 Dec 2026; more items to come
+(section 12).
 
 Files in this folder:
 
@@ -12,6 +13,8 @@ Files in this folder:
 | `PLAN.md` | This plan: goal, decisions, structure, phases |
 | `CHARTER.md` | What the book believes; every change is judged against it |
 | `STUDY.md` | The study behind the plan: gaps, defects, what each standard asks |
+| `FIGURES.md` | Inventory of tables, charts, diagrams and illustrations; how each kind is made and checked |
+| `BACK-MATTER.md` | Drafts: AI acknowledgement, About the Author, back page, copyright notice |
 | `RESUME.md` | Short note for resuming the work (keep under 6 KB) |
 | `phase-status/` | One file per phase, created when the phase starts, for detail and evidence |
 
@@ -44,7 +47,15 @@ plain and honest writing, and improvement in measured steps.
 | D7 | Section headings keep the fixed pattern but gain a point-stating subtitle ("2.1 The problem: why a busy server feels slow") | **Approved** by the owner, 16 Dec 2026 |
 | D8 | Where the text is edited: Markdown in this repository becomes the source; the shared document is retired or mirrored | **Approved** by the owner, 16 Dec 2026 |
 | D9 | Readability targets (sentence length, share of long sentences) for Part 0 and for Parts 1 to 8 | Proposed in P01 from the baseline |
-| D10 | Typefaces for the PDF and site, with licences recorded | Proposed in P19 |
+| D10 | Typefaces for the PDF and site, with licences recorded | Decided in P03 |
+| D11 | Page layout: each part opens on a new page with a one-page overview of the whole part; its first chapter starts on the next page; every chapter starts on a new page | **Approved** by the owner, 17 Dec 2026 |
+| D12 | PDFs: the whole book, each part and each chapter; part and chapter PDFs are exact page extracts of the book PDF, with the cover added at the front and a back page at the end; the website offers all three | **Approved** by the owner, 17 Dec 2026 |
+| D13 | Every table, chart, diagram and illustration is unique to the book, planned in a register and checked for accuracy, spelling and grammar before use (section 8, `FIGURES.md`) | **Approved** by the owner, 17 Dec 2026 |
+| D14 | Peter Bamuhigire is the sole author. The book states that typesetting, content arrangement and some images were done with AI tools under his direction; AI is not an author or co-author | **Approved** by the owner, 17 Dec 2026 |
+| D15 | An About the Author section, from the owner's approved short biography (`BACK-MATTER.md`) | Draft for the owner to confirm |
+| D16 | The email address printed on the back page and in About the Author | **Owner to supply** |
+| D17 | Typesetting tool: proposed Typst (free, offline, exact page control, maths, SVG figures), driven from the Markdown by a script in `tools/`; tested in P03 before adoption | Proposed |
+| D18 | Licence wording on the back page: the book stays under CC BY-NC-SA 4.0 (free to use, share and adapt for non-commercial purposes, with acknowledgement); the back page states this and gives a suggested citation | Proposed; owner to confirm that non-commercial use only is still intended |
 
 Why D1 (approved): renumbering would break about 290 cross-references, 76 lab
 packages and their tests, and the website's addresses, which are already
@@ -53,7 +64,7 @@ being built from the chapter numbers.
 
 ## 3. Part 0: Foundations
 
-Every F-chapter follows the chapter template (P03) and ends in a lab under
+Every F-chapter follows the chapter template (P05) and ends in a lab under
 `labs/fNN_*/` with tests and an answer key. Order matters: the reader needs a
 terminal before Python, and percentiles before Chapter 1.
 
@@ -130,7 +141,80 @@ Applied to Part 0, Parts 1 to 7 (retrofit) and Part 8.
 - **E. Further reading**, for students and for practitioners.
 - **F. Sources register**: every dated claim, its source and its recheck date.
 
-## 7. Phases
+## 7. Page layout and the PDFs (D11, D12)
+
+**Layout of the book PDF**
+
+- Front matter, then Part 0 to Part 8, then the appendices and back matter.
+- Each part starts on a new page with a **one-page overview of the whole part**:
+  what the part is for, who needs it, the chapters with one line each, what the
+  reader can do at the end, and the part's opening illustration.
+- The part's first chapter starts on the next page. Every chapter starts on a
+  new page.
+- Page numbers run through the whole book; running heads carry the part and
+  chapter.
+
+**Three kinds of PDF**
+
+| PDF | Contents | Page numbers |
+| --- | --- | --- |
+| The whole book | Cover, front matter, all parts, appendices, back matter, back page | The book's own |
+| One per part (9) | Cover, the part's pages exactly as in the book (overview and all its chapters), back page | The book's own, unchanged |
+| One per chapter (94) | Cover, the chapter's pages exactly as in the book, back page | The book's own, unchanged |
+
+Part and chapter PDFs are **cut from the finished book PDF**, never typeset
+separately, so they are exact extracts. The cutting script (`tools/`) reads the
+page ranges from the book PDF's bookmarks. A check renders every extracted page
+and compares it with the same page of the book PDF; any difference fails the
+build.
+
+**On the website:** the book page links to the whole-book PDF; each part's
+start page links to that part's PDF; each chapter page links to that chapter's
+PDF.
+
+## 8. Tables, charts, diagrams and illustrations (D13)
+
+Full inventory and method: `FIGURES.md`. In short:
+
+- **Four kinds.** Tables (typeset text, never pictures); charts (drawn by a
+  script from the lab's own output); diagrams (drawn from a text source kept in
+  the repository, built to SVG); illustrations (scenes and concepts that open
+  parts and explain ideas in Part 0, made with image tools and checked by
+  hand).
+- **One register.** Every figure has a row in `figures/register.csv`: label
+  (Figure F3.2, Table 21.1), chapter, kind, purpose, the claim it supports,
+  data source, generator, caption, alt text, licence and provenance, reviewer,
+  status.
+- **Accuracy by construction.** Numbers in charts come from the labs, not from
+  typing. Words in diagrams come from one text source that is spell-checked
+  and checked against the glossary. Illustrations carry **no words inside the
+  image**; any labels are added as text in the layout, so they can be checked.
+- **Checked before use.** Facts, numbers and labels against the chapter and
+  the lab; spelling and grammar (British English); the caption and alt text;
+  rendering at print size and on a phone; greyscale and colour-blind safety;
+  for illustrations, faces, hands, objects, currency, vehicles, clothing and
+  places look right for East Africa and show no real brand or person. Two
+  checks: the tool check, then a human sign-off recorded in the register.
+
+## 9. Authorship and back matter (D14 to D18)
+
+Drafts are in `BACK-MATTER.md`. The book will carry:
+
+- On the title page and cover: **Peter Bamuhigire** as the only author.
+- On the copyright page: the copyright notice, the licence, a suggested
+  citation, and the **AI acknowledgement**: typesetting, content arrangement
+  and some images were done with AI tools under the author's direction; the
+  author wrote, reviewed and approved the content and is responsible for it;
+  AI is not an author.
+- In the figure register and in each AI-made image's credit line: which images
+  were made with AI tools.
+- **About the Author**, at the back, from the approved short biography.
+- **The back page**, also added to every part and chapter PDF: the author's
+  name, systemsdesignbook.com, the email address (D16), and the notice that
+  the book is free to use, share and distribute, provided it is acknowledged
+  and cited, under its licence (D18).
+
+## 10. Phases
 
 Phases run in dependency order. "Gate" is what must be true before the phase
 closes. Each phase gets `phase-status/PNN.md` when it starts. Phases marked ∥
@@ -138,32 +222,36 @@ may run alongside the phase before them once their inputs exist.
 
 | Phase | Outcome | Depends on | Gate |
 | --- | --- | --- | --- |
-| **P00 Decisions** | D3 to D8 decided; charter approved; new backlog items placed | — | Decisions recorded in section 2 |
-| **P01 Baseline** | The current draft measured: full test suite, `check_book`, sentence statistics, filler-phrase scan, undefined-term scan, heading scan, money-pattern scan; readability targets proposed (D9) | P00 | Baseline report in `phase-status/P01.md`; unrun checks marked NOT ASSESSED |
-| **P02 Tooling** | Checks extended or built: F- and Part 8 labels in `check_book`, `export_web` and the web checker; heading lint; term-defined-at-first-use and glossary checker; sentence-length report; alt-text and table checks; British spelling; money-as-float lint for labs; each with tests | P01 | All new checks pass their own tests and run on the current draft |
-| **P03 Template pilot** | The new chapter template written down; Chapter 2 fully converted as the model chapter, including design record and practitioner notes | P00, P02 | Owner approves Chapter 2 as the model |
-| **P04 Part 0 specs** | One-page spec per F-chapter: goals, needs, terms owned, worked example, lab, tests, the running analogy | P03 | Owner approves the ten specs |
-| **P05 Part 0 labs** ∥ | Labs `f01` to `f10`, tests written first, answer keys; offline, standard library only | P04 | Tests pass on Windows and one Unix system; same output twice |
-| **P06 Part 0 writing** | F1 to F10 drafted and revised in five passes; filler audit; code checked against labs | P04, P05 | Every chapter passes the P02 checks; owner approves each chapter |
-| **P07 Part 0 test reading** | At least one school leaver works through F1 to F10 and Chapter 1 unaided; stuck points logged and fixed | P06 | Reader completes every lab; each stuck point fixed or recorded with a reason |
-| **P08 Reference material** ∥ | Glossary, symbols and formulas, numbers to know (Appendices B, C, D) | P06 | Glossary checker passes; every symbol in the book is listed |
-| **P09 Retrofit Parts 1–2** | Chapters 1 to 26 on the new template; *Needs* point to F-chapters; formulas words-first; design records; practitioner notes; Chapter 1's entry eased | P03, P08 | Checks pass; `check_book` 0 differ; owner approval per part |
-| **P10 Retrofit Parts 3–4** ∥ | Chapters 27 to 34; Chapter 30 states that microservices are not a default; Chapters 32 and 34 use reversals | P09 template settled | As P09 |
-| **P11 Retrofit Parts 5–6** ∥ | Chapters 35 to 65; Chapter 46 numbering, Chapter 56 rounding fix, Chapter 61 offline task matrix, privacy notes in 41 and 61; key versus document number in 35 and 46 | P09 template settled | As P09 |
-| **P12 Retrofit Part 7** ∥ | Chapters 66 to 76; model owner and fallback named; maths pointers to F10; integer money in the fraud labs or a stated note | P09 template settled | As P09 |
-| **P13 Part 8 specs and labs** | Specs, then labs 77 to 84 with tests and answer keys; legal claims sourced and dated | P00 (D5), P02 | Owner approves specs; tests pass |
-| **P14 Part 8 writing** | Chapters 77 to 84 written and revised | P13 | As P06 |
-| **P15 Templates and sources** | Appendices A, E and F, each template with a filled example | P09, P14 | Every design record in the book has a matching template |
-| **P16 Front matter** | Preface for both readers, a *Start here* self-check, three reading paths, updated contents and *How every chapter is built*, the mission, leftovers removed | P06, P14 | Owner approval |
-| **P17 Practitioner review** | At least one working designer reviews a sample of chapters across all parts | P09–P14 | Findings fixed or answered |
-| **P18 Final edit** | Whole-book filler audit, plain-language and British English pass, locale check, every count and figure recomputed last | P16, P17 | All P02 checks pass; audit grades recorded |
-| **P19 Production** | Typefaces chosen with licences (D10); PDFs and complete Markdown rebuilt; `CHAPTERS.md`; full web export (Part 0 to Part 8, metadata rows, SVG decision); rendered pages and accessibility inspected | P18 | Every check passes; rendered output inspected; unrun checks NOT ASSESSED |
-| **P20 First edition and review** | First edition published (version 1.0.0), changelog, tag, push (with the owner's say-so); kaizen review against the P01 baseline | P19 | Owner approves the release |
+| **P00 Decisions** | All open decisions settled (D15 to D18 still open); backlog items placed | — | Decisions recorded in section 2 |
+| **P01 Baseline** | The current draft measured: full test suite, `check_book`, sentence statistics, filler-phrase scan, undefined-term scan, heading scan, money-pattern scan, figure count; readability targets proposed (D9) | P00 | Baseline report in `phase-status/P01.md`; unrun checks marked NOT ASSESSED |
+| **P02 Tooling** | Checks built or extended: F- and Part 8 labels in `check_book`, `export_web` and the web checker; heading lint; term and glossary checker; sentence-length report; alt-text and table checks; British spelling; money-as-float lint; figure register checker; each with tests | P01 | All new checks pass their own tests and run on the current draft |
+| **P03 Typesetting pilot** | Markdown-to-PDF pipeline (D17) and typefaces (D10) on Part 1 of the current draft: part overview page, chapters on new pages, running heads, maths, code, tables, SVG figures; cutting script for part and chapter PDFs with cover and back page; page-identity check | P00, P02 | Owner approves the look; extracted pages identical to the book's; tagged-PDF and font embedding inspected or marked NOT ASSESSED |
+| **P04 Figure plan** | `FIGURES.md` inventory turned into a full register: for every chapter, each table, chart, diagram and illustration with its purpose and spec; figure style guide (sizes, palette, type, line weights, captions, alt text) | P02 | Every chapter has its figure list; owner approves the style guide |
+| **P05 Template pilot** | The new chapter template written down; Chapter 2 fully converted as the model chapter, with its figures made and checked through the figure pipeline | P03, P04 | Owner approves Chapter 2 as the model |
+| **P06 Part 0 specs** | One-page spec per F-chapter: goals, needs, terms owned, worked example, lab, tests, running analogy, figures | P05 | Owner approves the ten specs |
+| **P07 Part 0 labs** ∥ | Labs `f01` to `f10`, tests written first, answer keys; offline, standard library only | P06 | Tests pass on Windows and one Unix system; same output twice |
+| **P08 Part 0 writing** | Part 0 overview page and F1 to F10 drafted and revised in five passes; filler audit; code checked against labs | P06, P07 | Every chapter passes the P02 checks; owner approves each chapter |
+| **P09 Part 0 test reading** | At least one school leaver works through F1 to F10 and Chapter 1 unaided; stuck points logged and fixed | P08 | Reader completes every lab; each stuck point fixed or recorded with a reason |
+| **P10 Reference material** ∥ | Glossary, symbols and formulas, numbers to know (Appendices B, C, D) | P08 | Glossary checker passes; every symbol in the book is listed |
+| **P11 Retrofit Parts 1–2** | Part overviews and Chapters 1 to 26 on the new template; *Needs* point to F-chapters; formulas words-first; design records; practitioner notes; Chapter 1's entry eased | P05, P10 | Checks pass; `check_book` 0 differ; owner approval per part |
+| **P12 Retrofit Parts 3–4** ∥ | Part overviews and Chapters 27 to 34; Chapter 30 states that microservices are not a default; Chapters 32 and 34 use reversals | P11 template settled | As P11 |
+| **P13 Retrofit Parts 5–6** ∥ | Part overviews and Chapters 35 to 65; Chapter 46 numbering, Chapter 56 rounding fix, Chapter 61 offline task matrix, privacy notes in 41 and 61; key versus document number in 35 and 46 | P11 template settled | As P11 |
+| **P14 Retrofit Part 7** ∥ | Part overview and Chapters 66 to 76; model owner and fallback named; maths pointers to F10; integer money in the fraud labs or a stated note | P11 template settled | As P11 |
+| **P15 Part 8 specs and labs** | Specs, then labs 77 to 84 with tests and answer keys; legal claims sourced and dated | P02, P05 | Owner approves specs; tests pass |
+| **P16 Part 8 writing** | Part 8 overview and Chapters 77 to 84 written and revised | P15 | As P08 |
+| **P17 Figure production** ∥ | Per part, as its text settles: charts generated from lab output; diagrams redrawn as SVG from text sources; illustrations made; tables typeset; every register row filled | P04, and each part's text | Every figure the text cites exists; register complete for the part |
+| **P18 Figure verification** ∥ | Per part: accuracy, spelling and grammar, caption and alt text, print and phone rendering, greyscale, illustration realism and provenance; human sign-off in the register | P17 | No register row without sign-off; zero open findings |
+| **P19 Templates and sources** | Appendices A, E and F, each template with a filled example | P11, P16 | Every design record in the book has a matching template |
+| **P20 Front and back matter** | Preface for both readers, *Start here* self-check, three reading paths, contents, *How every chapter is built*, the mission; copyright page with AI acknowledgement and citation; About the Author; back page; leftovers removed | P08, P16, D15 to D18 | Owner approval |
+| **P21 Practitioner review** | At least one working designer reviews a sample of chapters across all parts | P11–P16 | Findings fixed or answered |
+| **P22 Final edit** | Whole-book filler audit, plain-language and British English pass, locale check, every count and figure recomputed last | P18, P20, P21 | All P02 checks pass; audit grades recorded |
+| **P23 Production** | Book PDF typeset; 9 part PDFs and 94 chapter PDFs cut, each with cover and back page; complete Markdown; `CHAPTERS.md`; full web export with PDF links, figures and metadata; rendered pages and accessibility inspected | P22 | Every check passes, page-identity check included; rendered output inspected; unrun checks NOT ASSESSED |
+| **P24 First edition and review** | First edition published (version 1.0.0), changelog, tag, push (with the owner's say-so); kaizen review against the P01 baseline | P23 | Owner approves the release |
 
-Owner approval points: P00, P03, P04, each chapter in P06 and P14, each part in
-P09 to P12, P16, P20.
+Owner approval points: P00, P03, P04, P05, P06, each chapter in P08 and P16,
+each part in P11 to P14, P20, P24.
 
-## 8. Rules for every phase
+## 11. Rules for every phase
 
 - The charter governs; the writing standards govern the prose (D2).
 - No invented facts or figures; every number comes from a lab run, a
@@ -175,12 +263,13 @@ P09 to P12, P16, P20.
 - Internal standards are applied, never copied into this public repository.
 - AI tools draft and check; the owner approves. Human test readers judge.
 - Do not push without the owner's say-so.
+- Every figure and table follows section 8 and `FIGURES.md`; nothing ships
+  with an unchecked label, number or caption.
 
-## 9. Backlog (more items to come)
+## 12. Backlog (more items to come)
 
 Add new items here; P00 places each one in a section and phase.
 
-- Web export: full run waits for P19 so the manifest changes once; the pilot
-  (Chapters 1, 6, 27) is committed locally.
-- Decide whether diagrams are redrawn as SVG (needs the shared document's
-  drawings or new drawings).
+- Web export: full run waits for P23 so the manifest changes once; the pilot
+  (Chapters 1, 6, 27) is in the repository.
+- Diagrams are redrawn as SVG from text sources (decided with D13; P17).

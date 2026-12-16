@@ -1,25 +1,31 @@
 # RESUME: kaizen (draft revision, towards the first edition)
 
-Plan: `docs/plans/kaizen/PLAN.md` (phases in section 7). Charter:
-`CHARTER.md`. Study: `STUDY.md`. Keep this file under 6 KB.
+Plan: `docs/plans/kaizen/PLAN.md` (phases in section 10). Charter:
+`CHARTER.md`. Study: `STUDY.md`. Figures: `FIGURES.md`. Back matter drafts:
+`BACK-MATTER.md`. Keep this file under 6 KB.
 
 ## Current state
 
-- 16 Dec 2026: study of the development, writing, SDLC, accounting and
-  knowledge standards done (`STUDY.md`); charter drafted (`CHARTER.md`); plan
-  rewritten with phases P00 to P20.
+- 16 Dec 2026: study done (`STUDY.md`); charter (`CHARTER.md`); phases set.
 - Approved by the owner, 16 Dec 2026: D1 keep numbering, add Part 0 (F1 to
   F10); D2 writing standards govern the writing; D3 reader profiles; D4
   charter; D5 Part 8 (Chapters 77 to 84); D6 design record and practitioner
-  notes per chapter; D7 heading subtitles; D8 Markdown in this repository is
-  the editing source. D9 and D10 are decided in P01 and P19.
-- The owner is still adding items (PLAN.md section 9).
-- Web export pilot committed locally (2b5c2fe); nothing pushed.
+  notes per chapter; D7 heading subtitles; D8 Markdown is the editing source.
+- Added 17 Dec 2026 at the owner's request: D11 part overview page, chapters
+  on new pages; D12 whole-book, part and chapter PDFs (exact extracts, cover
+  and back page); D13 figure register and checks (`FIGURES.md`); D14 sole
+  author, AI acknowledged, AI not a co-author. Phases are now P00 to P24
+  (typesetting pilot P03, figure plan P04, figure production and
+  verification P17 and P18, production P23, first edition P24).
+- Open with the owner: D15 About the Author wording; D16 back-page email
+  address; D17 typesetting tool (Typst proposed); D18 licence wording
+  (CC BY-NC-SA 4.0 kept unless the owner wants commercial reuse allowed).
+- The owner may still add items (PLAN.md section 12).
 
 ## Next task
 
-P00 closes when the owner's remaining backlog items are placed (PLAN.md
-section 9). P01 baseline may start now: it does not depend on them.
+P00 closes when D15 to D18 are answered and backlog items are placed. P01
+baseline may start now: it does not depend on them.
 
 ## Commands
 
@@ -32,4 +38,6 @@ PYTHONUTF8=1 python tools/check_book.py book/part*.md
 
 Charter governs; writing standards govern prose; British English; no invented
 facts; book code matches the repository; owner approves; internal standards
-are never copied into this public repo; do not push without the owner's say-so.
+are never copied into this public repo; no private profile data (credential
+IDs, home location, private email) in public files; do not push without the
+owner's say-so.
