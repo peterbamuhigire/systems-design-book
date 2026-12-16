@@ -1,7 +1,7 @@
 # The book's charter: what *Systems Design by Doing* believes
 
-Status: PROPOSED, for the owner's approval in Phase P00. Once approved, every
-chapter, lab and check is judged against it.
+Status: APPROVED by the owner, 16 December 2026. Every chapter, lab and check
+is judged against it.
 
 These principles are distilled from Chwezi Core Systems' internal standards for
 software development, writing, the software lifecycle and accounting. They are

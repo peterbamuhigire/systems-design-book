@@ -1,7 +1,7 @@
 # Kaizen plan: Systems Design by Doing, edition 2
 
 Owner: Peter Bamuhigire (author). Started 16 December 2026. Status: plan
-drafted; Phase P00 decisions partly made; more items to come (section 9).
+approved; decisions D1 to D8 approved 16 Dec 2026; more items to come (section 9).
 
 Files in this folder:
 
@@ -35,12 +35,12 @@ plain and honest writing, and improvement in measured steps.
 | --- | --- | --- |
 | D1 | Keep Parts 1 to 7 and Chapters 1 to 76 numbered as they are; add **Part 0: Foundations** with chapters **F1 to F10** | **Approved** by the owner, 16 Dec 2026 |
 | D2 | The writing standards govern the actual writing of every chapter (five-pass revision, plain language, anti-filler audit, evidence rules) | **Approved** by the owner, 16 Dec 2026 |
-| D3 | The two reader profiles in section 1 | Proposed |
-| D4 | The charter (`CHARTER.md`) | Proposed |
-| D5 | Add **Part 8: Professional practice**, Chapters 77 to 84 (section 4) | Proposed |
-| D6 | Add two sections to every chapter: a **design record** the reader produces, and **notes for practitioners** (section 5) | Proposed |
-| D7 | Section headings keep the fixed pattern but gain a point-stating subtitle ("2.1 The problem: why a busy server feels slow") | Proposed |
-| D8 | Where the text is edited: Markdown in this repository becomes the source; the shared document is retired or mirrored | Proposed |
+| D3 | The two reader profiles in section 1 | **Approved** by the owner, 16 Dec 2026 |
+| D4 | The charter (`CHARTER.md`) | **Approved** by the owner, 16 Dec 2026 |
+| D5 | Add **Part 8: Professional practice**, Chapters 77 to 84 (section 4) | **Approved** by the owner, 16 Dec 2026 |
+| D6 | Add two sections to every chapter: a **design record** the reader produces, and **notes for practitioners** (section 5) | **Approved** by the owner, 16 Dec 2026 |
+| D7 | Section headings keep the fixed pattern but gain a point-stating subtitle ("2.1 The problem: why a busy server feels slow") | **Approved** by the owner, 16 Dec 2026 |
+| D8 | Where the text is edited: Markdown in this repository becomes the source; the shared document is retired or mirrored | **Approved** by the owner, 16 Dec 2026 |
 | D9 | Readability targets (sentence length, share of long sentences) for Part 0 and for Parts 1 to 8 | Proposed in P01 from the baseline |
 | D10 | Typefaces for the PDF and site, with licences recorded | Proposed in P19 |
 
@@ -71,7 +71,7 @@ What Part 0 does not try to teach: topics introduced and explained by their own
 chapter (consensus, CRDTs, idempotency, hashing rings and so on). The glossary
 points to those chapters instead.
 
-## 4. Part 8: Professional practice (proposed, D5)
+## 4. Part 8: Professional practice (approved, D5)
 
 The method the standards demand and the book lacks. Readable after Parts 1 and
 2; each chapter names what it needs. Each ends in a lab and a filled template.
@@ -148,7 +148,7 @@ may run alongside the phase before them once their inputs exist.
 | **P10 Retrofit Parts 3–4** ∥ | Chapters 27 to 34; Chapter 30 states that microservices are not a default; Chapters 32 and 34 use reversals | P09 template settled | As P09 |
 | **P11 Retrofit Parts 5–6** ∥ | Chapters 35 to 65; Chapter 46 numbering, Chapter 56 rounding fix, Chapter 61 offline task matrix, privacy notes in 41 and 61; key versus document number in 35 and 46 | P09 template settled | As P09 |
 | **P12 Retrofit Part 7** ∥ | Chapters 66 to 76; model owner and fallback named; maths pointers to F10; integer money in the fraud labs or a stated note | P09 template settled | As P09 |
-| **P13 Part 8 specs and labs** | If D5 approved: specs, then labs 77 to 84 with tests and answer keys; legal claims sourced and dated | P00 (D5), P02 | Owner approves specs; tests pass |
+| **P13 Part 8 specs and labs** | Specs, then labs 77 to 84 with tests and answer keys; legal claims sourced and dated | P00 (D5), P02 | Owner approves specs; tests pass |
 | **P14 Part 8 writing** | Chapters 77 to 84 written and revised | P13 | As P06 |
 | **P15 Templates and sources** | Appendices A, E and F, each template with a filled example | P09, P14 | Every design record in the book has a matching template |
 | **P16 Front matter** | Preface for both readers, a *Start here* self-check, three reading paths, updated contents and *How every chapter is built*, the mission, leftovers removed | P06, P14 | Owner approval |
