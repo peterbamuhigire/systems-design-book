@@ -1,0 +1,22 @@
+# Chapter 60 answer key: Shared editor for district planning documents
+
+## Lab steps
+
+- **Step 2.** Of 1,000 pairs of concurrent single-character edits, applying the other officer's edit exactly as sent leaves the two copies different in 853 pairs; transforming it first against the local edit (operational transformation) leaves none different. With three replicas editing for 200 rounds, five edits each per round, and other sites' edits arriving interleaved, inserting each new character straight after its left neighbour leaves the replicas disagreeing after all 200 rounds; ordering characters inserted after the same neighbour by their ids (RGA) leaves them agreeing after every round. The document ends with 1,242 visible characters, 876 tombstones and 2,118 ids kept.
+- **Step 3.** With `--pairs 300 --replicas 5`: 250 of 300 pairs diverge without transformation and none with it; with five replicas the RGA rule still keeps every round in agreement, and the document keeps 1,479 tombstones beside 2,031 visible characters.
+
+## Recall
+
+1. Before applying a remote edit, rewrite its position to account for the local edits it did not know about: an insert before it shifts it right, a delete before it shifts it left, and two deletes of the same character become one.
+2. Every character gets a unique id and is placed relative to its neighbour's id, with a fixed rule for ties, so replicas that apply the same set of edits in any order build the same sequence.
+3. A tombstone is a deleted character kept as a marker, because later edits from other replicas may still refer to it.
+
+## Extend the lab
+
+4. Measured with `python -m solutions.ch60_shared_editor.extensions`: of the lab's 1,000 pairs, 359 of 370 insert/insert pairs, 370 of 462 insert/delete pairs and 124 of 168 delete/delete pairs diverge without transformation. Every kind of conflict needs a rule, including two officers deleting the same word.
+5. Measured: after 200 rounds, with 30% of edits deletes the document has 1,201 visible characters and 897 tombstones; with 50% deletes, 93 visible and 1,421 tombstones. Tombstones can outnumber the text; they are removed only once every replica is known to have seen the delete.
+6. Measured: while replica 2 is offline for 50 rounds the replicas show 2 different texts; when it reconnects it sends its 250 edits and receives 500, and all three show the same text. A CRDT needs no server to merge, only every edit delivered, each site's in order.
+
+## Interview question
+
+7. A central service keeps each document's authoritative history; clients edit locally, send operations with their last-seen version, and receive others' operations transformed or merged. For long offline work (field officers in sub-counties), a sequence CRDT lets each device merge any edits in any order and sync when connected; snapshots plus compaction remove tombstones that every replica has seen. Presence (who is editing where) and comments travel on a separate, lossy channel (Chapter 24); access control is per document and section, and every change is attributed for the plan's audit trail.

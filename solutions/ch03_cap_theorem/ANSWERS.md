@@ -1,0 +1,25 @@
+# Chapter 3 answer key: The CAP theorem
+
+## Lab steps
+
+- **Step 2.** In CP mode, every request that reached A during the partition was refused: 100 writes via A and 100 reads via A. A could see only itself, 1 of 3 nodes.
+- **Step 3.** In AP mode, during the partition, each side saw only its own writes. Each of the 100 rounds made two reads across the partition (via C after A's write, via A after C's write), and both returned the other side's old value: 200 stale reads.
+- **Step 4.** Last-writer-wins kept the value with the highest version. C wrote last in every round, so C's value won and all 100 writes A had acknowledged during the partition were overwritten. No client got an error: the loss happened inside the heal.
+- **Step 5.** With `--partition "AB|C"` the totals are the same: one node is isolated, now C. In CP mode C's 100 writes and 100 reads are refused; in AP mode the stale reads are again 200. Last-writer-wins still drops A's 100 partition writes, even though A is now on the majority side: LWW keeps the newest timestamp, not the majority's view, which is one reason it is risky.
+- **Step 6.** With 5 nodes, a majority is 3, so {C, D, E} keeps working and {A, B} refuses everything.
+
+## Recall
+
+1. CAP's C is linearisability: one up-to-date copy as seen by every client. ACID's C is about keeping the database's invariants (constraints) true after each transaction.
+2. A 7-node majority quorum tolerates 3 failures (majority = 4).
+3. Last-writer-wins by timestamp; keep both versions (siblings) for the application or user to merge; merge automatically with a CRDT such as a set union or a counter.
+
+## Extend the lab
+
+4. Measured with `python -m solutions.ch03_cap_theorem.extensions`: after 100 writes on each side of the partition, the two sides' latest versions are concurrent (neither side saw the other's), so the client must resolve **1 conflict** for the key, choosing between A'99 and C'99. Last-writer-wins would silently keep C'99.
+5. Measured: union merge loses no added address (clinic and school both survive). But "market", deleted on one side during the partition, comes back, because union cannot tell "deleted" from "never added". Fix with an observed-remove set (OR-Set) that records removals as tombstones.
+6. Measured: in AP mode the write via A is accepted and the read via A returns it, so read-your-writes holds during the partition. In CP mode A is in the minority: the write is refused and so is the read (it returns nothing). The guarantee is not violated, but the client can neither write nor read.
+
+## Interview question
+
+7. A merchant code must be unique across regions, which needs agreement, so the claim operation must be CP: a consensus group (Raft or Paxos) spanning at least three regions, where a new code is issued only with a majority. During a partition, a region cut off from the majority cannot issue new codes: the agent sees "try again later" and the merchant can trade with a temporary receipt. Looking up existing codes can be served from local replicas. Alternative: give each region its own block of codes (a regional prefix), which avoids global consensus at the cost of codes that reveal the region.

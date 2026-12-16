@@ -1,0 +1,22 @@
+# Chapter 57 answer key: Booking guesthouses near national parks
+
+## Lab steps
+
+- **Step 2.** With 1,000 requests for 10 rooms over a 30-night season arriving within one second, checking availability and then writing 5 ms later makes 157 bookings but sells 90 room-nights twice. Inserting (room, night) rows one at a time under a unique key sells nothing twice, makes 116 bookings and leaves 17 orphan room-nights: nights inserted before a clash on a later night, held by bookings that never completed. Inserting all nights in one transaction makes 123 bookings with neither doubles nor orphans. Searching 1,800 rooms for 3 free nights from night 200 finds the same 277 rooms by walking booking lists (107,345 comparisons) and by bitmaps (1,800 comparisons, one AND per room); bitmaps for all 12,000 rooms for a year take 535 KB. With 20 rooms and 10% no-shows, accepting 20 bookings leaves 2.00 rooms empty on average; 22, 0.64 empty and 0.44 guests turned away; 24, 0.12 empty and 1.72 turned away.
+- **Step 3.** With `--requests 3000 --no-show 0.2`: check-then-insert sells 247 room-nights twice, night-by-night leaves 49 orphans, the transaction makes 134 bookings cleanly; with 20% no-shows, accepting 22 bookings leaves 2.46 rooms empty and turns away 0.06 guests, 24 leaves 1.22 empty and turns away 0.42.
+
+## Recall
+
+1. Two requests both see the room free, then both write; a unique key on (room, night) makes the second write fail instead of overwriting.
+2. All of a booking's nights must be taken together or not at all; otherwise a clash on a later night leaves the earlier nights held by a booking that does not exist.
+3. One bit per room per night; a stay is free when the room's bitmap AND a mask of the stay's nights is zero, one operation per room.
+
+## Extend the lab
+
+4. Measured with `python -m solutions.ch57_guesthouse_booking.extensions`: when a transaction is refused, reading again and trying another free room raises bookings from 123 to 127, still with no doubles or orphans.
+5. Measured: shifting each room's bitmap by 0, 1 and 2 nights and ORing the results marks every night a 3-night stay cannot start; 5,400 shift-and-OR steps find all 103,810 possible 3-night stays across 1,800 rooms, against 1,960,200 night checks done one by one.
+6. Measured, with an empty room costing 60 and a turned-away guest 150: at 10% no-shows, accepting 20 to 25 bookings costs 120, 89, 104, 167, 266 and 385 on average, cheapest at 21; at 20% no-shows, 240, 194, 156, 134, 135 and 165, cheapest at 23. The right amount of overbooking follows the measured no-show rate and the two costs.
+
+## Interview question
+
+7. Guesthouses manage rooms and rates; availability is held as one row per (room, night) with a unique key, and a booking inserts all its rows in one transaction, with a hold that expires if payment does not complete (Chapter 55). A search index per park area holds bitmaps per room, updated from booking events, so searches never touch the booking database; results are re-checked at booking time. Payments go through mobile money or cards with idempotency keys; confirmations go by SMS and email. Guesthouses with poor internet can confirm bookings from a phone, and a calendar sync with other sites prevents double booking across channels.

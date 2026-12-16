@@ -1,0 +1,77 @@
+# Chapter 2 answer key: Latency vs throughput
+
+Try every exercise before reading this. The code answers are in
+`extensions.py`; run `python -m solutions.ch02_latency_vs_throughput.extensions`.
+
+## Recall
+
+**1.** Little's Law: L = λW = 400 × 0.25 = **100 requests in flight** on average.
+
+**2.** A mean mixes many fast requests with a few slow ones, so a mean of 40 ms
+can hide a p99 of 2 seconds. Users experience individual requests, and pages
+that make many requests almost always meet the slow ones (1 − 0.99²⁰ ≈ 18% of
+20-request pages hit a p99). A percentile SLO states the experience directly.
+
+**3.** M/M/1 mean latency is S / (1 − ρ). From 0.8 to 0.9 it goes from 5S to
+10S: it **doubles**. From 0.9 to 0.95 it goes from 10S to 20S: it **doubles
+again**, for only five more points of utilisation.
+
+## Extend the lab
+
+**4. One queue, several servers.** At total utilisation 0.9 (seed 1):
+
+| Servers | p99 (ms) |
+| --- | --- |
+| 1 | 485.8 |
+| 2 | 245.0 |
+| 4 | 127.0 |
+
+Pooling servers behind one queue halves p99 with each doubling. A request
+waits only when *every* server is busy, which is far rarer than one server
+being busy. This is why one shared queue beats one queue per server.
+
+**5. Load shedding at 50 waiting requests.**
+
+| Offered load ρ | Rejected | p99 of accepted (ms) |
+| --- | --- | --- |
+| 0.8 | 0.00% | 235.9 |
+| 0.9 | 0.07% | 424.5 |
+| 0.95 | 0.42% | 529.6 |
+| 1.0 | 1.93% | 590.1 |
+| 1.1 | 8.99% | 640.1 |
+| 1.2 | 16.62% | 657.4 |
+
+Without shedding, a load above 1.0 grows the queue without limit and every
+request eventually times out. With shedding, the queue can never hold more
+than 50 waiting requests, so waiting is capped near 50 × 10 ms = 500 ms. The
+system keeps serving about 100 requests a second and rejects only the excess.
+
+**6. Fan-out to 20 servers at ρ = 0.7.**
+
+| | p50 (ms) | p99 (ms) |
+| --- | --- | --- |
+| One server | 23.1 | 150.2 |
+| User request (slowest of 20) | 88.8 | 243.5 |
+
+The user's median is almost four times one server's median and close to one
+server's p95 (about 100 ms in theory). Fixes: hedged requests (Chapter 44), lower utilisation on
+leaf servers, and returning partial results after a deadline.
+
+## Interview question
+
+**7.** A strong answer covers four points:
+
+1. **Diagnosis.** 85% CPU is near the knee of the curve. If the salary-day rush took
+   utilisation from about 0.5 to 0.85, M/M/1 predicts p99 rising by
+   (1 − 0.5) / (1 − 0.85) ≈ 3.3 times from queueing alone. The rest of the
+   jump to 900 ms suggests a second queue (a database connection pool, a lock)
+   or fan-out amplification. Confirm with Little's Law: compare in-flight
+   requests against throughput × latency, and look at traces (Chapter 8).
+2. **Sizing.** Measure S at low load. From the p99 SLO, solve for the
+   maximum safe ρ as in section 2.4, then divide peak throughput by
+   (ρ_max × per-server capacity). Doubled traffic needs double that, plus
+   one server of headroom (N + 1).
+3. **Cheaper levers.** Reduce service-time variance (move slow endpoints to
+   their own pool), cache hot reads (Chapter 14), and shed load early.
+4. **Verify.** Load-test with an open-loop generator, not a closed loop, to
+   avoid coordinated omission.

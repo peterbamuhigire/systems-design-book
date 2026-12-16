@@ -1,0 +1,22 @@
+# Chapter 66 answer key: Defining the fraud problem
+
+## Lab steps
+
+- **Step 2.** The synthetic network has 214,932 transactions in 60 days, of which 489 (0.23%) are fraud: 204 takeover transactions worth 9,056,800 shillings, reported after a median of 2.0 days, and 285 scam transactions worth 22,287,700, reported after a median of 8.2 days. Allowing everything loses 31,344,500. Blocking every transfer over 200,000 stops 7.6 million of fraud but refuses 1,398 honest transactions (total cost 27,980,100). Holding every transfer to a new recipient for a check stops the most fraud (fraud lost 19,809,830) but bothers 37,036 honest customers, so it costs more than doing nothing (38,327,830). Checking only when the SIM was swapped in the last 24 hours or the device is new bothers 1,413 and costs 24,172,400, the best of the four, yet it barely touches scams: a scam victim passes any check, because the victim is the one paying.
+- **Step 3.** With `--friction 200 --block-over 100000`: blocking over 100,000 stops more fraud (lost 14,983,300) but refuses 6,960 honest transactions and costs 35,863,300; at 200 a check, verifying new recipients (27,217,030) now beats doing nothing, and the swap-or-device check costs 23,748,500.
+
+## Recall
+
+1. A decision for each transaction, made before the money moves, within the payment's time budget: allow, hold for a check, warn and delay, or block.
+2. A missed fraud costs its amount (and trust); a wrongly held honest transaction costs friction: a call, a delay, a customer who stops using the service. The two costs set where to act.
+3. Fraud is confirmed only when it is reported, days or weeks later; scams especially. Labels for recent transactions are incomplete.
+
+## Extend the lab
+
+4. Measured with `python -m solutions.ch66_fraud_problem.extensions`: verifying every new recipient pays only if a check costs under 311 shillings per honest customer.
+5. Measured: warning and delaying transfers to new recipients over three times the sender's usual amount (assuming half of scam victims stop and a fifth of takeovers are stopped) leaves fraud losses of 22,097,720, bothers 4,088 honest customers and costs 22,915,320 in all at 200 each, cheaper than any policy in the lab. Scams need an action aimed at the victim, not at an impostor.
+6. Measured: of the 22 takeover and 37 scam transactions in the 7 days before day 30, 15 and 7 were reported by day 30; of the 43 and 73 in the 14 days before, 36 and 32. A model trained on day 30 sees most recent scams labelled as honest.
+
+## Interview question
+
+7. Start from the decision: at payment time, within about 200 ms, choose allow, step-up check, warn and delay, or block, for each transfer, cash-out and payment. Define the costs of a missed fraud (its amount, plus reputational loss) and of a false alarm (friction, by action), the fraud types and how each is detected and reported, the label delay, and the success measures: fraud loss per million shillings moved, share of honest customers bothered, and decision latency. Then build data and labels (Chapter 68), a baseline (Chapter 70) and a model, and roll out behind a fallback (Chapter 74).

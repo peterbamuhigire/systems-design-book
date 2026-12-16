@@ -1,0 +1,24 @@
+# Chapter 33 answer key: A move validator for a schools' chess league
+
+## Lab steps
+
+- **Step 2.** Every count matches the published values: from the start, 20, 400 and 8,902; Kiwipete 48, 2,039 and 97,862; position 3, 14, 191 and 2,812; position 4, 6, 264 and 9,467.
+- **Step 3.** With `--max-depth 4`, the start position gives 197,281 and position 3 gives 43,238, both matching, in about a second and a quarter of a second on the build machine.
+- **Step 4.** With `--skip "castling through check"`, Kiwipete gives 2,043 and 98,196 instead of 2,039 and 97,862. With `--skip "en passant"`, Kiwipete, position 3 and position 4 all go wrong at depth 2 or 3. With `--skip promotion`, position 4 gives 228 instead of 264 at depth 2. In every case the start position still gives 20, 400 and 8,902: it cannot reach those rules in three moves.
+- **Step 5.** A count of all legal move sequences is a test of every rule at once: one wrong rule changes the number. Test positions are chosen so that castling, en passant, promotion and pins appear early.
+
+## Recall
+
+1. perft(d) is the number of legal move sequences of length d from a position. Matching published counts at several depths and positions shows the generator agrees with the rules everywhere those positions reach.
+2. A pseudo-legal generator makes every move the pieces allow; a legal-move filter then plays each and rejects any that leaves the mover's own king attacked. This catches pins, discovered checks and illegal king moves with one rule.
+3. The king may not castle out of, through or into check; it and the rook must not have moved; the squares between must be empty. En passant is allowed only on the move right after the two-square pawn advance.
+
+## Extend the lab
+
+4. Measured with `python -m solutions.ch33_chess_validator.extensions`: dividing Kiwipete's depth-2 count by first move, the broken generator differs after exactly four of White's moves: Ne5-c6 (42 instead of 41), Ne5xd7 (46, 45), Ne5xf7 (45, 44) and Ne5xg6 (43, 42). Each puts the knight where it attacks a square Black's king must cross to castle (d8 or f8), so exactly one castling move per line is illegal and the broken generator allows it. Divide down the tree until one move's count is wrong.
+5. Measured: there are 8 checkmates among the positions reached in exactly 4 moves from the start, the published value.
+6. Measured: in `8/8/8/KPp4r/8/8/8/6k1 w - c6`, en passant is among the pseudo-legal moves but not among the legal ones, because taking on c6 removes both pawns from the fifth rank and opens it from the rook on h5 to the king on a5. White has 4 legal moves in all. A validator that checks only whether the moving pawn is pinned accepts the illegal capture; playing the move and checking the king rejects it.
+
+## Interview question
+
+7. Represent the position (board, side to move, castling rights, en-passant square, move counters) and generate pseudo-legal moves per piece, then filter by playing each move and checking whether the mover's king is attacked. Validate a submitted move by checking it is in the legal list; that covers castling, en passant, promotion, pins and checks with one test. Prove the generator with perft against published counts on standard positions, and keep those counts as automated tests. Add the game-level rules (checkmate, stalemate, repetition, the fifty-move rule) on top, using the same generator.

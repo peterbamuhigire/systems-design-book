@@ -1,0 +1,24 @@
+# Chapter 31 answer key: A taxi park with bays for buses, minibuses and boda-bodas
+
+## Lab steps
+
+- **Step 2.** Over a 12-hour day, first fit turns away 24 buses and 22 minibuses (it serves 4 buses, 157 minibuses and 504 boda-bodas); best fit turns away 4 buses and no minibuses (24 buses, 179 minibuses, 504 boda-bodas served). No boda-boda is turned away by either.
+- **Step 3.** First fit gives every vehicle the free bay nearest the entrance, and the large bays are nearest: boda-bodas arriving early fill the bus bays, so buses find none. Best fit puts a boda-boda in a small bay whenever one is free, and keeps large bays for vehicles that need them.
+- **Step 4.** Without a lock, 8 attendants assigning 3 boda-bodas each put 24 vehicles into 3 bays: 21 were sent to a bay already taken, because every attendant chose the same free bay before any of them marked it taken. With a lock, 24 vehicles go into 24 bays. The lab widens the gap between choosing and taking a bay (a 1 ms pause) so that the race happens every run; without the pause it happens only now and then, which is worse, because tests pass.
+- **Step 5.** With `--threads 2`, 6 vehicles go into 3 bays without a lock (3 sent to a taken bay); 6 into 6 with one.
+
+## Recall
+
+1. A strategy is an interchangeable algorithm behind one interface; the park calls `choose` and `released` and does not know which rule it uses, so a new rule needs no change to the park.
+2. First fit scans every bay, O(n) per vehicle; best fit keeps a min-heap of free bay numbers per size and pops one, O(log n), and visits at most one heap per size.
+3. Choosing a bay and marking it taken must happen as one step. Otherwise two threads can both see the same bay free (a check-then-act race).
+
+## Extend the lab
+
+4. Measured with `python -m solutions.ch31_taxi_park.extensions`: first fit that keeps the last 2 free large bays for buses turns away 5 buses but 42 minibuses, worse than plain first fit's 22, because boda-bodas still fill the medium bays first. A rule bolted onto the wrong strategy moves the problem; best fit removes it.
+5. Measured: in a park of 5,000 small bays filling with 2,000 boda-bodas, first fit examines 1,000 bays per choice on average; a heap pop takes at most about 27 comparisons.
+6. Measured: with a lock per bay, taken only if it is free without waiting, 24 vehicles take 24 bays and no bay is given twice. Attendants passed over 276 bays that were taken or held by someone else. Finer locks let attendants work in parallel; the price is the retry loop, and taking locks in a fixed order if anyone ever needs two.
+
+## Interview question
+
+7. Model `Bay` (number, size, current vehicle), `Vehicle` (plate, type, size), `Ticket` (vehicle, bay, entry time) and `Park`, which owns the bays and delegates the choice of bay to an `AssignmentStrategy` (best fit by default; reserved bays, nearest-to-exit and others as alternatives). Keep one min-heap of free bays per size so assignment is O(log n). Make `arrive` and `leave` atomic, with a lock around choosing and taking a bay, or a compare-and-set on the bay; keep a ticket per vehicle so a lost ticket can be found by plate. Charge from the ticket's entry time. Unit-test each strategy on crafted sequences, and run a concurrency test with many threads that checks no bay is ever given twice.

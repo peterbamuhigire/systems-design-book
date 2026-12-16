@@ -1,0 +1,22 @@
+# Chapter 52 answer key: Matching casual workers with nearby jobs
+
+## Lab steps
+
+- **Step 2.** For 200 jobs and 20,000 workers with a 3 km radius, measuring every worker finds 126,320 worker-job pairs in range and takes 4,000,000 distance calculations. Looking only in each job's geohash cell (precision 5, cells 4.89 km square here) takes 111,109 calculations but misses 52,346 pairs, the workers just across a cell edge. Looking in the cell and its 8 neighbours finds all 126,320 with 824,698 calculations, about a fifth of the scan. For matches, when employer and worker say yes at the same moment, checking for the other's yes before recording your own misses 683 of 1,000 matches; recording first and then checking misses none but announces 683 twice; recording first and inserting the match under a key that can exist only once gives every match exactly once.
+- **Step 3.** With `--precision 6` the cells are 0.61 km by 1.22 km, smaller than the 3 km radius, so even the nine cells miss 95,648 pairs: the cell must be at least as large as the radius.
+
+## Recall
+
+1. A geohash interleaves the bits of longitude and latitude and writes them in base 32; points that share a longer prefix are in the same, smaller cell, so a prefix lookup finds nearby points.
+2. A point near the edge of its cell has neighbours in the next cell; searching the cell and its 8 neighbours covers every point within one cell side.
+3. A match needs both sides' yes. If each side checks before recording, two simultaneous yeses each see nothing; if each records before checking, both may see the other and announce twice; a unique match row (or an atomic check-and-set) settles it once.
+
+## Extend the lab
+
+4. Measured with `python -m solutions.ch52_job_matching.extensions`: for radii of 1, 3 and 10 km the finest safe precision is 5, 5 and 4, with no misses and 824,698, 824,698 and 3,999,842 distance calculations. Precision steps are coarse (each step divides a side by 4 or 8), so a 10 km search over one city covers nearly every worker; for wide searches, a grid sized to the radius or a tree index does better.
+5. Measured over 100,000 pairs with each side's check and write 5 ms apart: if the two yeses come up to 0.1, 1 and 10 s apart, check-then-write misses 9.74%, 1.05% and 0.09% of matches. Rare, but at thousands of matches a day it happens daily, and the missed pair never learns of the match.
+6. Measured: a worker walking 200 m a minute changes cell in 4.8% of minutes at precision 5, 29.5% at precision 6 and 100% at precision 7. Finer cells mean more index updates; update only when the cell changes, not on every location report.
+
+## Interview question
+
+7. Workers share their location (approximately, for privacy) and skills; employers post jobs with a place, pay and time. Workers and jobs are indexed by geohash and skill; a worker's feed is the nearby open jobs from the cell and its neighbours, ranked by distance, pay and fit. A yes from either side is recorded idempotently; a match is a row keyed by (job, worker) created once, which triggers notifications and opens a chat (Chapter 48). Jobs close when filled, so the search excludes them. Ratings after each job feed ranking, and payment can go through mobile money with the job id as the idempotency key.

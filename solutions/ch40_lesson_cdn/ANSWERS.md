@@ -1,0 +1,24 @@
+# Chapter 40 answer key: A video-lesson delivery network for rural schools
+
+## Lab steps
+
+- **Step 2.** Over 200,000 lesson views in a week, district edges holding 100 lessons answer 50.4% of views. Without a regional shield, every other view goes to the origin: 99,209 fetches. With the shield (600 lessons) between edges and origin, the origin sees 42,388: the shield answers the misses that several districts share.
+- **Step 3.** With `--edge-size 400`, edges answer 71.1% of views, and the origin sees 57,791 fetches without the shield and 35,275 with it.
+- **Step 4.** When lessons are checked for corrections an hour after they were fetched, refreshing while the teacher waits makes teachers wait on 135,881 views; stale-while-revalidate serves 36,672 of those at once from the stale copy and refreshes in the background, leaving 99,209 waits (the true misses). The origin sees the same 65,358 requests either way. With `--ttl-hours 6`: 104,233 waits against 99,209, 5,024 served stale, and 44,261 origin requests.
+- **Step 5.** When all 200 schools open a new lesson within 5 seconds and an origin fetch takes 2 s, the origin is asked 77 times without coalescing and once when the shield and edges join fetches already in flight.
+
+## Recall
+
+1. An edge near the users answers most requests; a shield (a regional cache in front of the origin) answers the misses the edges have in common, so the origin and the expensive link to it carry less.
+2. Serve a stale copy at once and fetch a fresh one in the background, within a stated window (the stale-while-revalidate directive of Cache-Control).
+3. When many requests miss on the same object at once, one fetch is made and the others wait for it (request coalescing, or collapsed forwarding).
+
+## Extend the lab
+
+4. Measured with `python -m solutions.ch40_lesson_cdn.extensions`: of 65,358 origin requests in the week (with hourly checks), 22,955 re-check a stale copy. If each re-check downloads the 300 MB lesson, the week moves 19,607 GB from the origin; if re-checks ask "changed since?" and get a 1 KB 304 Not Modified, 12,721 GB.
+5. Measured, with the shield: edges of 50, 100, 200, 400 and 800 lessons answer 40.3%, 50.4%, 60.7%, 71.1% and 80.6% of views, and the origin sees 42,454, 42,388, 41,009, 35,275 and 24,910 fetches. Small edges gain little at the origin because the shield already holds what they miss; edges must hold more than the shield shares to cut origin traffic.
+6. Measured: without coalescing, the release costs 20 origin fetches when a fetch takes 0.5 s, 77 at 2 s and 200 at 5 s (every school); with coalescing, 1 in every case. The slower the origin, the more coalescing matters.
+
+## Interview question
+
+7. Put an edge cache in each district (or school cluster) and a shield cache regionally in front of a single origin. Encode each lesson once into a few bitrates (Chapter 49) and cut it into segments that cache well. Set long freshness times for segments, which never change, and short ones with stale-while-revalidate and ETags for playlists. Coalesce requests at the shield. Pre-load the next week's lessons to edges at night when the link is idle, and let schools keep watching from the edge when the link to the capital is down.

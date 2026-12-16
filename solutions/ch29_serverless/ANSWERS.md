@@ -1,0 +1,26 @@
+# Chapter 29 answer key: Serverless architecture
+
+## Lab steps
+
+- **Step 2.** One day brings 667,351 requests and only 57 cold starts (0.009%); the p50 and p99 are both 60 ms, because cold starts are too rare to reach the p99.
+- **Step 3.** Between 12:00 and 13:00 there are 43,189 requests and 3 cold starts. Between 00:00 and 05:00 there are 18 requests, and 39% of them are cold: the few people using the menu at night wait 860 ms instead of 60.
+- **Step 4.** With `--burst 200` (a promotion asking everyone to dial in at noon), there are 181 cold starts, 127 of them between 12:00 and 13:00: the platform starts a new instance for every request that finds none free.
+- **Step 5.** With `--keep-warm-min 1`, there are 563 cold starts, 25 at noon, and every night request is cold.
+- **Step 6.** With the lab's prices, a day costs $0.29 serverless against $2.40 for two always-on servers; at 10 times the traffic, $2.93 against $3.60; at 30 times, $8.79 against $7.20; at 100 times, $29.31 against $21.60. Serverless first costs more at 16.5 times today's traffic.
+- **Step 7.** With `--cold-ms 3000`, the counts barely change (58 cold starts), but each one now costs a user 3 seconds; at night that is 39% of requests.
+
+## Recall
+
+1. A cold start is the time to create and initialise a new instance before it can handle a request: loading the runtime and code, opening connections. It happens when a request finds no idle warm instance.
+2. Serverless bills per request and per second of execution, so idle time is free and cost follows traffic; always-on servers cost the same whether busy or idle, so they are cheaper only once traffic keeps them busy.
+3. Execution time limits, cold starts, limited local state (instances may vanish), concurrency limits, and harder local testing and debugging.
+
+## Extend the lab
+
+4. Measured with `python -m solutions.ch29_serverless.extensions`, with a 200/s burst at noon: no provisioned instances gives 181 cold starts in the day; 5 always-warm instances, 125; 20, 12. Provisioned instances cost money while idle, which is the always-on trade-off again.
+5. Measured, with the same burst: a 200 ms cold start causes 31 cold starts between 12:00 and 13:00, 800 ms causes 127, 3,000 ms causes 397. Slow start-ups make bursts worse, because requests pile up while instances start, and each waiting request starts another.
+6. Measured at today's traffic: serverless costs $0.00044 per 1,000 requests, two always-on servers $0.00360, about eight times more. For a small, spiky service, serverless is cheaper; the price is the night-time cold starts.
+
+## Interview question
+
+7. Run the USSD menu serverless at first: its traffic is low most of the day and spiky around salary dates and promotions, so paying per request is far cheaper than two idle servers. Keep start-up short (small deployment, lazy connections), keep a few instances provisioned during the morning and evening peaks and before announced promotions, and keep state in a fast external store, because USSD sessions span several requests. Watch cold-start count, p99 by hour and the daily bill, and move to always-on servers when steady traffic passes the break-even point (here about 16 times today's).

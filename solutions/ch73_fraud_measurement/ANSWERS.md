@@ -1,0 +1,24 @@
+# Chapter 73 answer key: Measuring with uncertainty
+
+## Lab steps
+
+- **Step 2.** On days 30 to 44 (103 frauds), with 200 bootstrap resamples: the 3-epoch model's PR-AUC is 0.561 with a 95% interval of 0.468 to 0.644; the 6-epoch model's is 0.569, interval 0.473 to 0.646. Paired on the same resamples, 6 minus 3 epochs is +0.007 with an interval of -0.047 to +0.053, and 6 epochs is ahead in 65% of resamples: this test set cannot tell the two apart.
+- **Step 3.** To detect a catch rate of 90% against 85% at 5% significance with 80% power needs 683 frauds per arm; at 6.9 frauds a day split in two, about 199 days. Simulated power is 13% after 14 days (48 frauds per arm), 20% after 30 days (103) and 47% after 90 days (309).
+- **Step 4.** In 200 A/A tests (the same model in both arms, customers split by a salted hash), testing once after 30 days finds 8.0% "significant", a little above the 5% expected; testing every day and stopping at the first p below 0.05 finds 31.5%.
+- **Step 5.** With `--lift 0.1 --salts 50 --resamples 100`: detecting 95% against 85% needs 138 frauds per arm, about 41 days, and simulated power is 40%, 68% and 99% at 14, 30 and 90 days. With 50 A/A tests, 6.0% are significant at the end and 38.0% with daily peeking. With 100 resamples the intervals move slightly (for example 0.468 to 0.643 for 3 epochs): fewer resamples, rougher intervals.
+
+## Recall
+
+1. Resample the test transactions with replacement many times, recompute the metric on each resample, and take the middle 95% of the values.
+2. Because both models are scored on the same transactions, their errors are correlated; the paired difference cancels the shared luck of the test set and gives a narrower, fairer interval than two separate intervals.
+3. Power is the chance that a test detects an effect of a given size if it is real. Fraud is rare, so the number of frauds, not of transactions, limits power.
+
+## Extend the lab
+
+4. Measured with `python -m solutions.ch73_fraud_measurement.extensions`: seed 10 minus seed 0 on days 30 to 37 is +0.0123 with a 95% interval of -0.0254 to +0.0502. The interval includes zero: Chapter 71's promotion of seed 10 had no support.
+5. Measured: analysing the A/A tests per customer (each customer's flag rate, compared between arms) gives 3.5% significant, at or below the 5% expected. Arms were assigned by customer, so the customer, not the transaction, is the independent unit; counting transactions as independent overstates certainty (8.0%).
+6. Measured: looking every day but requiring p below 0.05/30 gives 1.5% false positives, against 31.5% with p below 0.05 at every look. Correcting for repeated looks restores the error rate, at the price of needing a larger effect to stop early; a planned sequential test is the usual answer.
+
+## Interview question
+
+7. Fix the decision, the metric (frauds caught, loss, customers wrongly blocked) and the smallest effect worth acting on before starting; compute the number of frauds needed and therefore the duration; randomise by customer and analyse by customer; run an A/A test to check the set-up; do not stop early unless the plan allows it (sequential boundaries); report the difference with a confidence interval and the guardrail metrics. When fraud is too rare for an online test, compare models offline on a long shadow period with paired bootstrap intervals, and use the online test mainly for guardrails such as false alarms and latency.

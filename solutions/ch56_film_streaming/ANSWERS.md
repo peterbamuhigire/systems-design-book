@@ -1,0 +1,22 @@
+# Chapter 56 answer key: Streaming service for local films
+
+## Lab steps
+
+- **Step 2.** With room for 300 of 3,000 films and 10 new releases tomorrow, a region's servers serve 74.8% of views by copying films in on demand (but every miss is a copy at peak time), 54.6% when filled overnight with yesterday's national top 300, 57.1% with the region's own top 300, and 81.8% with the region's top 290 plus the 10 releases. In a city with 4 servers of 1,000 streams each and 3,600 concurrent streams, sending each viewer to the nearest server sends 851 streams to the origin (the nearest server is full or lacks the film); the least-loaded server with the film, 690 (films outside the 300); splitting 1,200 films across the servers by hash, 900 (the hottest films overload their one server); copying the top 60 to every server and splitting the rest, 259, with 1,020 films in the city.
+- **Step 3.** With `--capacity 600 --streams 3000`: regional+releases serves 87.9% of views and on-demand 83.0%; in the city, hot-everywhere sends 53 streams to the origin with 2,220 films available, against 391 for least-loaded with 600.
+
+## Recall
+
+1. Copying the films a region is expected to watch onto its servers overnight, when links are idle and cheap, using yesterday's regional views plus known releases.
+2. A film that is not on the region's servers comes from the origin over the backbone at peak time, slower and dearer; a filled server can serve it locally.
+3. Choosing, for each viewer, a server that has the film and spare capacity, preferring a near one; it balances load and lets servers in a city hold different films.
+
+## Extend the lab
+
+4. Measured with `python -m solutions.ch56_film_streaming.extensions`: with 150, 300 and 600 films a server, on-demand caching serves 66.6%, 74.8% and 83.0% of views and regional+releases fill 75.4%, 81.8% and 87.9%. The forecast is worth about as much as doubling the disk.
+5. Measured: copying the top 20, 60 or 150 films to every server sends 219, 259 and 372 streams to the origin, with 1,140, 1,020 and 750 films in the city. Here a small hot set does best: replicate only the films that overload one server.
+6. Measured: the overnight fill copies 200 GB across the five regions (50 films that changed, at 4 GB each); on-demand caching copies 252,112 GB at peak time, because every miss evicts a film that is soon wanted again. Filling at night moves a thousandth of the data, when it is cheapest.
+
+## Interview question
+
+7. Films are encoded once into a bitrate ladder (Chapter 49) and stored at the origin. Servers placed inside internet providers in each region are filled each night from a forecast of regional demand plus scheduled releases. A steering service answers each play request with a ranked list of servers that hold the film and have capacity, preferring the viewer's network; the player falls back down the list, then to the origin. Popular films are on every server in a city; the long tail is split across them. Viewing data feeds the next night's forecast and recommendations (Chapter 50), and downloads for offline viewing on Wi-Fi help viewers on expensive mobile data.

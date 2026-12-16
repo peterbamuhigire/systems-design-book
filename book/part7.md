@@ -1,0 +1,1613 @@
+# Part 7: Capstone: designing an ML system (mobile-money fraud detection)
+
+This part follows one machine-learning system from the problem to production: deciding, while the customer waits, whether a mobile-money transfer is fraud. Each chapter takes one stage (the problem, metrics, data, validation, baselines, the training pipeline, features, measurement, integration, monitoring and serving) and its lab works on the same synthetic network.
+
+All the labs share `labs/fraud` in the companion repository. `data.py` builds 60 days of a seeded network of 3,200 customers, 400 agents and 40 mule accounts, with two kinds of fraud (SIM-swap account takeovers and scams) reported days after they happen, and computes each transaction's features from what was known at that moment. `model.py` has logistic regression (plain, class-weighted and focal loss) and the metrics the chapters use. Everything is standard-library Python; most labs finish in seconds and the longest in about a minute and a half.
+
+## Chapter 66: Defining the fraud problem
+
+*Needs: Chapters 1 and 44. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+### 66.1 The problem
+
+A mobile-money service moves millions of shillings a day between customers, merchants and agents. Two kinds of fraud cost it and its customers: account takeover, where a criminal swaps the victim's SIM card and empties the wallet within hours, and scams, where a victim is talked into sending money to a criminal's account. The service wants a system that stops fraud without making honest customers wait or call in.
+
+Before anyone trains a model, the problem has to be pinned down: what decision is made, when, with which actions, what each mistake costs, and how the truth becomes known.
+
+### 66.2 Learning goals
+
+By the end of this chapter you will be able to:
+
+- state an ML problem as a decision, with a time budget and a set of actions;
+- put a cost on each kind of mistake and compare policies by total cost;
+- explain why some fraud cannot be stopped by checking the customer;
+- describe how labels arrive, and how late;
+- choose success measures before choosing a model.
+
+### 66.3 Core ideas
+
+**The decision.** For every transfer, cash-out and payment, before the money moves and within about 200 ms of the payment's time budget, choose an action: allow, hold for a check (a call or a PIN prompt), warn and delay, or block.
+
+*Diagram: Decide before the money moves; learn when the reports arrive (the fraud decision · four actions and the delayed labels)*
+
+**Costs.** A missed fraud costs its amount. A wrongly held honest transaction costs friction: an agent's time, a delayed payment, a customer who stops trusting the service. A block that is wrong costs more. Policies are compared by total cost, not by how much fraud they catch.
+
+**Who is checked.** A check stops a takeover because the real owner answers the call. It does not stop a scam, because the victim is the one paying and will confirm. Scams need an action aimed at the victim: a warning and a short delay.
+
+**Labels.** Fraud is known only when it is reported, takeovers within a few days, scams often after a week or two. Recent transactions are not yet labelled, which every later chapter must respect.
+
+### 66.4 Worked example
+
+The policy "check when the SIM was swapped in the last 24 hours or the device is new":
+
+| Item | Value |
+| --- | --- |
+| Fraud lost | 23,465,900 shillings (of 31,344,500 with no policy) |
+| Honest transactions checked | 1,413 |
+| Friction at 500 each | 706,500 |
+| Total cost | 23,465,900 + 706,500 = 24,172,400 |
+
+It saves about 7.2 million against doing nothing, almost all of it from takeovers.
+
+### 66.5 Trade-offs in practice
+
+- **Catching fraud or bothering customers.** Every action has a price on both sides.
+- **Soft or hard actions.** A warning costs little and stops some scams; a block stops everything and costs the most when wrong.
+- **Speed or information.** More data improves the decision but must arrive within the payment's time budget.
+- **Waiting for labels.** Training on recent data catches new tricks but includes unreported fraud labelled as honest.
+
+### 66.6 Common mistakes
+
+- **Starting with the model.** Without actions and costs there is no way to choose a threshold.
+- **Counting fraud caught, not cost.** A policy can catch more and cost more.
+- **One action for every fraud.** Checks do nothing against scams.
+- **Ignoring report delay.** Recent fraud looks honest.
+
+### 66.7 The lab: describe the network and price four policies
+
+**Goal.** Count transactions, frauds, losses and report delays in 60 days of a synthetic network; price four simple policies.
+
+**Setup.** Python 3.11 or later, standard library only. The lab is `labs/ch66_fraud_problem/problem_lab.py`; the network comes from `labs/fraud/data.py`. A check stops 90% of takeovers and 30% of scams; a block stops all fraud. A check costs 500 per honest customer, a block 3,000.
+
+The policies:
+
+```python
+def policy(name, friction=500.0, block_cost=3000.0, block_over=200_000):
+    """Apply a policy to every transaction. 'verify' holds a transaction for a
+    check (each honest one costs `friction`); 'block' refuses it (each honest
+    one costs `block_cost`: a lost payment and an angry customer).
+    Returns (fraud lost, honest transactions bothered, total cost)."""
+    txns, _, rows = data.load()
+    lost = bothered = cost = 0.0
+    for x, r in zip(txns, rows):
+        action = None
+        if name == "block-large" and x.amount > block_over:
+            action = "block"
+        elif name == "verify-new-recipient" and r["new_recipient"]:
+            action = "verify"
+        elif name == "verify-swap-or-device" and (r["swap_24h"] or r["new_device"]):
+            action = "verify"
+        if x.fraud:
+            stopped = STOPS[action][x.fraud_kind] if action else 0.0
+            lost += x.amount * (1 - stopped)
+        elif action:
+            bothered += 1
+            cost += friction if action == "verify" else block_cost
+    return lost, int(bothered), lost + cost
+```
+
+**Steps.**
+
+1. Run `python -m labs.ch66_fraud_problem.problem_lab`.
+2. Note the fraud share and report delays; compare fraud lost, honest customers bothered and total cost for the four policies.
+3. Make checks cheaper and the block threshold lower: `--friction 200 --block-over 100000`.
+
+**Results to expect.**
+
+| Run | Result |
+| --- | --- |
+| Part A, the network | 214,932 transactions; 489 frauds (0.23%) |
+| Part A, takeovers | 204 transactions, 9,056,800 shillings; reported after 2.0 days |
+| Part A, scams | 285 transactions, 22,287,700 shillings; reported after 8.2 days |
+| Part B, allow all | total cost 31,344,500 |
+| Part B, block over 200,000 | 1,398 honest refused; total 27,980,100 |
+| Part B, check new recipients | 37,036 honest checked; total 38,327,830 |
+| Part B, check SIM swap or new device | 1,413 honest checked; total 24,172,400 |
+| `--friction 200 --block-over 100000` | block: 6,960 refused, 35,863,300; new recipients: 27,217,030; swap or device: 23,748,500 |
+
+The policy that stops the most fraud costs the most; the cheapest one leaves scams, the larger loss, almost untouched.
+
+**Check your work.**
+
+- [ ] My numbers match the table.
+- [ ] I can say why checking new recipients costs more than doing nothing at 500 a check.
+- [ ] I can say why checks stop takeovers but not scams.
+- [ ] I can say what the report delays mean for training.
+
+### 66.8 Exercises and review questions
+
+**Recall**
+
+1. What decision does the fraud system make, and when?
+2. What does each kind of mistake cost?
+3. How and when do labels arrive?
+
+**Extend the lab**
+
+4. Below what cost per check does checking every new recipient pay?
+5. Warn and delay transfers to new recipients over three times the sender's usual amount, assuming half of scam victims stop. What does it cost?
+6. Of the frauds in the 7 and 14 days before day 30, how many had been reported by day 30?
+
+**Interview question**
+
+7. "Frame a fraud-detection system for a mobile-money service before choosing any model."
+
+### 66.9 Summary and further reading
+
+- State the problem as a decision with a time budget, actions and costs.
+- Compare policies by total cost; match the action to the fraud.
+- Know when labels arrive before you train on them.
+
+Further reading: Chip Huyen, *Designing Machine Learning Systems*, O'Reilly, 2022, chapter 2 (framing ML problems). D. Sculley and others, "Hidden Technical Debt in Machine Learning Systems", NeurIPS 2015.
+
+## Chapter 67: Metrics and loss functions
+
+*Needs: Chapter 66. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+### 67.1 The problem
+
+The fraud team has a first model and a report that says it is 99.85% accurate with a ROC-AUC of 0.998. Both numbers are true, and neither says whether the model is worth deploying. Fraud is about two transactions in a thousand: almost any model is accurate, and almost any model ranks an average fraud above an average honest payment.
+
+This chapter chooses metrics that reflect the decision from Chapter 66, a loss to train with, and a threshold that minimises cost.
+
+### 67.2 Learning goals
+
+By the end of this chapter you will be able to:
+
+- explain why accuracy and ROC-AUC flatter models of rare events;
+- read precision, recall and PR-AUC;
+- compare log loss, class-weighted loss and focal loss;
+- choose a threshold by expected cost;
+- see how the right threshold moves when costs change.
+
+### 67.3 Core ideas
+
+**Precision and recall.** Of the transactions the model flags, precision is the share that are fraud; of the frauds, recall is the share flagged. PR-AUC (average precision) summarises precision across all recalls; a random score's PR-AUC equals the fraud rate.
+
+**Why ROC-AUC flatters.** ROC-AUC is the chance a random fraud outscores a random honest transaction. With 50,000 easy honest transactions, a model can score 0.998 while half of what it flags at a useful threshold is honest.
+
+**Losses.** Log loss trains well-calibrated probabilities. Weighting frauds more makes the model care about them but pushes every score up. Focal loss shrinks the loss on easy, confident examples so training concentrates on hard ones.
+
+*Diagram: Accuracy hides the cost; choose the threshold by cost (three ways to act on the test days · accuracy against cost)*
+
+**Threshold by cost.** Sort the test transactions by score; for each possible cut-off, add the fraud missed below it and the friction for honest transactions above it; pick the cheapest. The default 0.5 is almost never right for rare events.
+
+### 67.4 Worked example
+
+The plain model on the test days, at two thresholds, with friction 500 per honest transaction flagged:
+
+| Threshold | Frauds caught | Fraud missed | Honest flagged × 500 | Total cost |
+| --- | --- | --- | --- | --- |
+| 0.5 | 32 of 103 | 4,991,300 | 13 × 500 = 6,500 | 4,997,800 |
+| 0.03 | 97 of 103 | 94,800 | 286 × 500 = 143,000 | 237,800 |
+
+Flagging 273 more honest transactions costs 136,500 and saves 4.9 million of fraud.
+
+### 67.5 Trade-offs in practice
+
+- **One number or several.** PR-AUC compares models; expected cost at a threshold decides deployment; per-type recall shows who is protected.
+- **Weighting.** Mild weighting can help; heavy weighting hurts ranking and calibration.
+- **Calibrated scores.** Plain log loss gives probabilities a threshold can mean something for; weighted losses need recalibrating (Chapter 70).
+- **Fixed or moving thresholds.** Costs and fraud rates change; re-tune the threshold before retraining.
+
+### 67.6 Common mistakes
+
+- **Reporting accuracy.** It measures the honest majority.
+- **Trusting ROC-AUC alone.** It hides false alarms among many easy negatives.
+- **Thresholding at 0.5.** It catches a third of the fraud here.
+- **Comparing models on 100 frauds without error bars.** Small differences are noise (Chapter 73).
+
+### 67.7 The lab: metrics, losses and a threshold
+
+**Goal.** Train on days 0 to 29 and test on days 30 to 44; compare accuracy, ROC-AUC and PR-AUC; train with three losses; find the cheapest threshold.
+
+**Setup.** Python 3.11 or later, standard library only. The lab is `labs/ch67_fraud_metrics/metrics_lab.py`; the model and metrics are in `labs/fraud/model.py`. Logistic regression is trained by stochastic gradient descent with a fixed seed.
+
+PR-AUC and the cheapest threshold. Equal scores share one threshold, and the lab ranks by the model's linear score, because the probabilities of very likely frauds round to exactly 1.0 and would lose their order:
+
+```python
+def pr_auc(y, s):
+    """Average precision: precision at each threshold, weighted by the frauds
+    that threshold adds. Equal scores share one threshold, so the result does
+    not depend on how ties happen to be ordered."""
+    order = sorted(range(len(s)), key=lambda i: -s[i])
+    hits, total, ap, k = 0, sum(y), 0.0, 0
+    while k < len(order):
+        j = k
+        while j < len(order) and s[order[j]] == s[order[k]]:
+            j += 1
+        new = sum(y[i] for i in order[k:j])
+        hits += new
+        ap += new * hits / j
+        k = j
+    return ap / total if total else 0.0
+```
+
+```python
+def best_cost(y, s, amounts, friction=500.0, recover=1.0):
+    """Expected cost at the cheapest threshold: missed fraud costs its amount;
+    a flagged honest transaction costs `friction` (a call, a delay, an angry
+    customer). Returns (cost, threshold, caught, flagged honest)."""
+    order = sorted(range(len(s)), key=lambda i: -s[i])
+    missed = sum(a for t, a in zip(y, amounts) if t)
+    best = (missed, 1.0, 0, 0)
+    caught = fp = 0
+    for k, i in enumerate(order):
+        if y[i]:
+            missed -= amounts[i] * recover
+            caught += 1
+        else:
+            fp += 1
+        cost = missed + fp * friction
+        if cost < best[0] and (k + 1 == len(order) or s[order[k + 1]] != s[i]):
+            best = (cost, s[i], caught, fp)
+    return best
+```
+
+**Steps.**
+
+1. Run `python -m labs.ch67_fraud_metrics.metrics_lab`.
+2. Compare the accuracies and the two AUCs; compare the three losses; find the cheapest of the six thresholds.
+3. Make false alarms dearer and weight frauds less: `--friction 2000 --pos-weight 10`.
+
+**Results to expect.**
+
+| Run | Result |
+| --- | --- |
+| Part A, allow everything | accuracy 99.81% |
+| Part A, model at 0.5 | accuracy 99.85% |
+| Part A, model | ROC-AUC 0.9981; PR-AUC 0.561; random PR-AUC 0.0019 |
+| Part B, log loss | PR-AUC 0.561; best cost 234,800 at 0.030 |
+| Part B, weighted loss (50) | PR-AUC 0.506; best cost 233,000 at 0.099 |
+| Part B, focal loss | PR-AUC 0.536; best cost 261,300 at 0.147 |
+| Part C, thresholds 0.01 / 0.03 / 0.1 / 0.3 / 0.5 / 0.9 | cost 354,000 / 237,800 / 1,424,100 / 3,713,700 / 4,997,800 / 6,173,000 |
+| `--friction 2000 --pos-weight 10` | log: 654,800 at 0.030; weighted (10): PR-AUC 0.592, 672,900 at 0.237; focal 760,800 |
+
+Accuracy cannot tell the model from doing nothing; PR-AUC shows it is useful but far from perfect; the losses rank about equally and differ mostly in where their best threshold lies, which is why the threshold must be chosen by cost.
+
+**Check your work.**
+
+- [ ] My numbers match the table.
+- [ ] I can say what a PR-AUC of 0.561 means here.
+- [ ] I can redo the worked example's costs.
+- [ ] I can say why the weighted model's best threshold is higher.
+
+### 67.8 Exercises and review questions
+
+**Recall**
+
+1. Why is accuracy useless for fraud?
+2. What does PR-AUC measure that ROC-AUC hides?
+3. How do you choose a threshold?
+
+**Extend the lab**
+
+4. Weight frauds 1, 10, 50 and 200 times. How do PR-AUC and best cost change?
+5. Train focal loss with gamma 0, 1, 2 and 5. Which ranks best?
+6. Find the best threshold when a false alarm costs 100, 500 and 2,000.
+
+**Interview question**
+
+7. "Which metrics and loss would you use for a fraud model where fraud is 0.2% of transactions, and how would you set its threshold?"
+
+### 67.9 Summary and further reading
+
+- Report precision, recall and PR-AUC, by fraud type; never accuracy.
+- Train with log loss, perhaps mildly weighted or focal; calibrate if you weight.
+- Choose the threshold by expected cost, and move it when costs change.
+
+Further reading: Takaya Saito and Marc Rehmsmeier, "The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets", PLOS ONE 10(3), 2015. Tsung-Yi Lin and others, "Focal Loss for Dense Object Detection", ICCV 2017. Charles Elkan, "The Foundations of Cost-Sensitive Learning", IJCAI 2001.
+
+## Chapter 68: Dataset and ETL
+
+*Needs: Chapters 10, 66 and 67. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+### 68.1 The problem
+
+The data team extracts sixty days of transactions, joins on customer and complaint tables, labels every transaction reported as fraud, and hands over a training set. The model trained on it looks excellent. In production it is worse than the old rules.
+
+Two things usually cause this. Some feature used information that did not exist when the transaction happened (leakage), and some labels were wrong because fraud had not been reported yet when the data was taken (label delay).
+
+### 68.2 Learning goals
+
+By the end of this chapter you will be able to:
+
+- compute features point-in-time, from what was known at the transaction;
+- recognise target leakage through fields updated after the event;
+- measure how a leak inflates offline results and hurts production;
+- build labels as known on the training day, and leave immature labels out;
+- choose how long a maturity window to use.
+
+### 68.3 Core ideas
+
+**Point-in-time features.** For each transaction, a feature may use only events timestamped before it. Joining against a table as it is today (an account status, a complaint log, a customer's median over all their history) brings the future into the past.
+
+*Diagram: A feature may only look back from its transaction (point-in-time and leaky windows around one transaction)*
+
+**Target leakage.** The worst leaks are fields that change because of the fraud: a complaint, a frozen account, a refund. They make offline metrics excellent and production poor, and a model that relied on them can do worse than one that never saw them.
+
+**Label delay.** On the day the data is taken, fraud from the last week or two is mostly unreported and labelled honest. Training on it teaches the model that recent fraud patterns are honest. Leaving out the most recent days, about as long as the typical report delay, removes most of these wrong labels at the cost of fewer rows.
+
+### 68.4 Worked example
+
+One transaction at noon on day 20 from an account that will file a fraud complaint on day 23.
+
+| Feature "complaint within 7 days" | Window looked at | Value |
+| --- | --- | --- |
+| Point-in-time | days 13 to 20 | 0: no complaint yet |
+| From the extract (day 60) | days 20 to 27 | 1: the complaint is in the table |
+| In production on day 20 | days 13 to 20 | 0 |
+
+The leaky model learns that this feature is a strong sign of fraud, then never sees it set at decision time.
+
+### 68.5 Trade-offs in practice
+
+- **Fresh or mature labels.** Recent data catches new tricks; mature labels are correct. A maturity window trades one for the other.
+- **Rich or safe features.** Fields from other systems are tempting; each needs a timestamp to be joined point-in-time.
+- **Batch or event log.** Snapshots of current tables leak; an append-only event history makes point-in-time joins possible.
+- **Fixing leaks.** Removing a leaky feature lowers the offline number to the truth; that is the point.
+
+### 68.6 Common mistakes
+
+- **Joining current tables.** Account status today is not account status at the transaction.
+- **Whole-history aggregates.** A customer's median over all time includes the future.
+- **Labelling with today's knowledge only.** Recent fraud is labelled honest.
+- **Celebrating a jump in offline metrics.** Check first what the new feature looks at.
+
+### 68.7 The lab: a leak and late labels
+
+**Goal.** Add a complaint feature computed point-in-time and from the extract, and compare offline and production PR-AUC; train with labels as eventually known, as known on day 30, and as known with the last 14 days left out.
+
+**Setup.** Python 3.11 or later, standard library only. The lab is `labs/ch68_fraud_dataset/dataset_lab.py`. Complaints come from fraud reports and from ordinary disputes on 1% of honest transactions. Training uses days before the snapshot; testing, the days after up to day 44.
+
+The feature, both ways:
+
+```python
+def complaint_7d(leaky, seed=68):
+    """1 if the sender's account has a complaint on file within 7 days of the
+    transaction. Complaints come from fraud reports and, for 1% of honest
+    transactions, from ordinary disputes. Point-in-time: only complaints filed
+    in the 7 days before the transaction. Leaky: any complaint filed in the 7
+    days after it, which is in the extract but not yet in the world."""
+    rng = random.Random(seed)
+    txns, _, _ = data.load()
+    complaints = {}
+    for x in txns:
+        when = x.reported_at if x.fraud else (x.t + rng.uniform(1, 168) if rng.random() < 0.01 else None)
+        if when is not None:
+            complaints.setdefault(x.sender, []).append(when)
+    out = []
+    for x in txns:
+        times = complaints.get(x.sender, ())
+        if leaky:
+            out.append(float(any(x.t <= c <= x.t + 168 for c in times)))
+        else:
+            out.append(float(any(x.t - 168 <= c <= x.t for c in times)))
+    return out
+```
+
+**Steps.**
+
+1. Run `python -m labs.ch68_fraud_dataset.dataset_lab`.
+2. Compare the three PR-AUCs in Part A; compare unreported frauds and PR-AUC for the three labellings in Part B.
+3. Take the data later with a shorter maturity window: `--snapshot-day 40 --maturity-days 7`.
+
+**Results to expect.**
+
+| Run | Result |
+| --- | --- |
+| Part A, point-in-time feature | PR-AUC 0.559 |
+| Part A, leaky feature, offline report | PR-AUC 0.638 |
+| Part A, leaky model in production | PR-AUC 0.431 |
+| Part B, eventual labels | 243 frauds labelled; PR-AUC 0.561 |
+| Part B, labels as known on day 30 | 195 labelled, 48 labelled honest; PR-AUC 0.535 |
+| Part B, as known, last 14 days left out | 55,791 rows, 127 labelled, 0 hidden; PR-AUC 0.536 |
+| `--snapshot-day 40 --maturity-days 7` | 39 hidden on day 40; 7-day window leaves 11 hidden |
+
+The leak promised a jump from 0.559 to 0.638 and delivered a fall to 0.431. A fifth of the training frauds were labelled honest on the snapshot day; leaving out the immature fortnight removes all of them.
+
+**Check your work.**
+
+- [ ] My numbers match the table.
+- [ ] I can say why the leaky model does worse than the honest one in production.
+- [ ] I can say which frauds are most often unreported on day 30, and why.
+- [ ] I can choose a maturity window from the report delays in Chapter 66.
+
+### 68.8 Exercises and review questions
+
+**Recall**
+
+1. What makes a feature point-in-time?
+2. Why is a field changed by the fraud itself the most dangerous leak?
+3. What is label delay, and how is it handled?
+
+**Extend the lab**
+
+4. Leave out the last 7, 14 and 21 days. How do rows, frauds and PR-AUC change?
+5. Take the snapshot on day 45. How many frauds are unreported?
+6. Compute "amount compared with usual" against the customer's median over the whole extract. How do offline and production results compare?
+
+**Interview question**
+
+7. "How would you build a training set for a fraud model so that it matches what the model will see in production?"
+
+### 68.9 Summary and further reading
+
+- Compute every feature from events before its transaction; keep an event history so you can.
+- Suspect any field that changes because of the fraud.
+- Label as of the snapshot, and leave out days whose labels have not matured.
+
+Further reading: Shachar Kaufman, Saharon Rosset and Claudia Perlich, "Leakage in Data Mining: Formulation, Detection, and Avoidance", KDD 2011.
+
+## Chapter 69: Validation
+
+*Needs: Chapters 67 and 68. Time: about 1 hour to read, 1 hour for the lab.*
+
+### 69.1 The problem
+
+Before the fraud model goes live, the team must say how well it will work next month. The usual answer, split the data at random into training and test sets and report the test score, assumes next month looks like a random sample of last month. In fraud it does not: criminals change tactics, and the same victims and mule accounts appear on both sides of a random split.
+
+This chapter compares ways of estimating future performance with what actually happens after the gangs change their habits on day 45.
+
+### 69.2 Learning goals
+
+By the end of this chapter you will be able to:
+
+- split by time, by customer and at random, and say what each assumes;
+- run walk-forward validation and read the spread of results;
+- explain why no split predicts a change in fraud tactics;
+- judge how much one window's score can move by chance;
+- decide whether a shorter, recent training window helps.
+
+### 69.3 Core ideas
+
+**Validate the way you deploy.** In production the model is trained on the past and used on the future. A validation that does the same (train before a date, test after it) measures that; a random split measures something easier.
+
+**Walk forward.** Repeat the step at several dates: train on everything before each date, test on the following week. The series shows how stable the model is and when it starts to fail.
+
+*Diagram: Test the way you will deploy: forward in time, again and again (walk-forward validation over 60 days · PR-AUC per test week)*
+
+**Groups.** If the same customer or mule account can appear in training and test, the model can score well by remembering them. Holding out whole customers tests generalisation to new ones.
+
+**Limits.** A test week has a few dozen frauds; its score moves by tenths with luck. And when tactics change, every estimate made from the past is optimistic; only monitoring (Chapter 75) sees the change.
+
+### 69.4 Worked example
+
+What each way of estimating assumes, and what it said for days 45 to 59:
+
+| Split of days 0 to 44 | Assumes | Estimate | Actual on days 45 to 59 |
+| --- | --- | --- | --- |
+| Random 70/30 | the future is a random sample of the past | 0.541 | 0.312 |
+| By customer | new customers behave like old ones | 0.491 | 0.312 |
+| By time (train 0 to 29, test 30 to 44) | next month is like this month | 0.561 | 0.312 |
+
+All three were optimistic by about 0.2, because the fraud changed.
+
+### 69.5 Trade-offs in practice
+
+- **More windows or bigger windows.** More windows show stability; bigger ones hold more frauds and less noise.
+- **Expanding or sliding training.** All history gives more examples; recent history follows change, if its labels have matured.
+- **Gap or no gap.** Leaving out immature days (Chapter 68) avoids wrong labels and makes the test week further from training.
+- **Precision of the estimate.** Report a range, not a point (Chapter 73).
+
+### 69.6 Common mistakes
+
+- **Random splits for time-ordered data.** They mix the future into training.
+- **One test window.** Its score is one draw.
+- **Tuning on the test set.** Choose thresholds and settings on a validation window, then test once.
+- **Treating the estimate as a promise.** Monitor after launch.
+
+### 69.7 The lab: three estimates and a walk forward
+
+**Goal.** Estimate how a model trained on days 0 to 44 will do on days 45 to 59 with three splits and compare with the truth; then walk forward week by week.
+
+**Setup.** Python 3.11 or later, standard library only. The lab is `labs/ch69_fraud_validation/validation_lab.py`. The takeover gangs change their habits from day 45 (Chapter 66). Each fit is the logistic regression from `labs/fraud/model.py`.
+
+The three estimates and the truth:
+
+```python
+def estimates(seed=69):
+    """Returns (random split, customer split, time split, truth) PR-AUC."""
+    txns, _, rows = data.load()
+    y = [int(x.fraud) for x in txns]
+    known = [i for i, x in enumerate(txns) if x.day < 45]
+    future = [i for i, x in enumerate(txns) if x.day >= 45]
+    rng = random.Random(seed)
+    shuffled = list(known)
+    rng.shuffle(shuffled)
+    cut = int(len(shuffled) * 0.7)
+    random_est = fit_score(sorted(shuffled[:cut]), sorted(shuffled[cut:]), rows, y)
+    held = set(rng.sample(sorted({txns[i].sender for i in known}), k=len({txns[i].sender for i in known}) * 3 // 10))
+    by_customer = fit_score([i for i in known if txns[i].sender not in held],
+                            [i for i in known if txns[i].sender in held], rows, y)
+    by_time = fit_score([i for i in known if txns[i].day < 30], [i for i in known if txns[i].day >= 30], rows, y)
+    truth = fit_score(known, future, rows, y)
+    return random_est, by_customer, by_time, truth
+```
+
+**Steps.**
+
+1. Run `python -m labs.ch69_fraud_validation.validation_lab`.
+2. Compare the three estimates with the truth; read the walk-forward series.
+3. Start later with longer windows: `--first-day 30 --window-days 10`.
+
+**Results to expect.**
+
+| Run | Result |
+| --- | --- |
+| Part A, random split | PR-AUC 0.541 |
+| Part A, split by customer | 0.491 |
+| Part A, split by time | 0.561 |
+| Part A, actual on days 45 to 59 | 0.312 |
+| Part B, test weeks from days 21 / 28 / 35 / 42 / 49 / 56 | 0.296 / 0.632 / 0.461 / 0.495 / 0.281 / 0.186 |
+| `--first-day 30 --window-days 10` | days 30 to 39: 0.541; 40 to 49: 0.505; 50 to 59: 0.232 |
+
+Every estimate from the past was about 0.2 too high; the walk forward shows both the noise from week to week and the fall after day 45.
+
+**Check your work.**
+
+- [ ] My numbers match the table.
+- [ ] I can say what each split assumes.
+- [ ] I can say why the first test week scores low.
+- [ ] I can say which of these numbers I would report, and how.
+
+### 69.8 Exercises and review questions
+
+**Recall**
+
+1. Why should validation follow time for a fraud model?
+2. What does walk-forward validation show that one split does not?
+3. Why are all the estimates too high here?
+
+**Extend the lab**
+
+4. Repeat the random split with five different shuffles. How much does the estimate move?
+5. Walk forward with 14-day windows from day 17.
+6. For days 49 to 55, train on all earlier days, the last 21 days and the last 14 days. Does recency help?
+
+**Interview question**
+
+7. "How would you validate a fraud model before launch, and what would you promise the business about its performance?"
+
+### 69.9 Summary and further reading
+
+- Validate forward in time, at several dates, with a maturity gap.
+- Report the spread, not one number; hold out customers if memorising is possible.
+- No validation sees a change in tactics; monitoring must.
+
+Further reading: Rob J. Hyndman and George Athanasopoulos, *Forecasting: Principles and Practice*, 3rd edition, OTexts, 2021, section 5.10 (time series cross-validation).
+
+## Chapter 70: Baselines, calibration and error analysis
+
+*Needs: Chapters 67 to 69. Time: about 1 hour to read, 1 hour for the lab.*
+
+### 70.1 The problem
+
+The fraud team now has a model with PR-AUC 0.561 on held-out days. The risk manager asks three questions the number does not answer. Is it better than the rules the analysts already run? When it says a transaction is 30% likely to be fraud, is that true? And which frauds does it miss, and which honest customers does it stop?
+
+This chapter answers each one with a measurement: a baseline, a calibration check and an error analysis.
+
+### 70.2 Learning goals
+
+By the end of this chapter you will be able to:
+
+- compare a model with simple baselines at each one's own best threshold;
+- check whether scores are probabilities with a reliability table, expected counts and the Brier score;
+- recalibrate scores with Platt scaling fitted on later data;
+- explain why calibration changes what scores mean but not how they rank;
+- break results down by kind of fraud and kind of transaction, and read the misses one by one.
+
+### 70.3 Core ideas
+
+**Baselines first.** A model is worth its cost only if it beats what is already there. The fairest baselines are the analysts' rules and the single strongest signal, each judged at its own cheapest threshold on the same held-out days, so the comparison is about ranking and not about one badly chosen cut-off.
+
+**Calibration.** A score is calibrated when, of the transactions scored about p, a share p turn out to be fraud. Calibration matters whenever the number itself is used: an investigator queue sized by expected frauds, a threshold set from costs (Chapter 67), a loss reserve. Three checks: group scores into bands and compare each band's mean score with its fraud rate; compare the sum of all scores with the number of frauds; and compute the Brier score, the mean squared gap between score and outcome.
+
+*Diagram: Weighted scores overstate fraud; Platt scaling makes them mean probabilities (Weighted scores overstate fraud; Platt scaling makes them mean probabilities (reliability by score band and expected frauds, days 38 to 44))*
+
+**Platt scaling.** Training with a weighted loss (Chapter 67) tells the model fraud is 50 times commoner than it is, so its scores are far too high. Platt scaling fits two numbers, a and b, so that sigmoid(a·z + b) matches outcomes on data the model did not train on, where z is the model's linear score. The function is increasing, so the order of transactions, and every ranking metric, stays the same.
+
+**Error analysis.** Averages hide who the model fails. Slice results by fraud kind, channel and customer group, then read the misses and the false alarms individually: they show which feature is missing.
+
+### 70.4 Worked example
+
+The weighted-loss model on days 38 to 44, before and after Platt scaling fitted on days 30 to 37 (49 frauds happened):
+
+| Score band | Weighted: transactions, mean score, fraud rate | After Platt: transactions, mean score, fraud rate |
+| --- | --- | --- |
+| 0.20 to 1 | 212, 0.813, 0.222 | 40, 0.669, 0.525 |
+| 0.05 to 0.20 | 48, 0.117, 0.042 | 34, 0.087, 0.088 |
+| 0.01 to 0.05 | 68, 0.024, 0.000 | 284, 0.018, 0.088 |
+| Sum of scores | 180.1 | 46.7 |
+
+Before scaling, the model expected nearly four times the frauds that happened. After scaling, the total is close and the top band is roughly right; the small bands are noisy, because 49 frauds spread over four bands leave few in each.
+
+### 70.5 Trade-offs in practice
+
+- **Platt or isotonic scaling.** Platt fits two numbers and needs little data; isotonic regression fits any increasing curve and needs many frauds to avoid overfitting.
+- **Calibration data.** It must come after the training days and before the test days; using the test days to calibrate makes the check meaningless.
+- **Rules beside the model.** A rule the model cannot learn yet (a new scam pattern) is worth keeping; a rule for a signal the model already uses only adds false alarms.
+- **Slice size.** A slice with ten frauds cannot show a difference of a few points; report counts, not just percentages.
+
+### 70.6 Common mistakes
+
+- **No baseline.** "PR-AUC 0.561" means nothing until the rules' figure sits beside it.
+- **A baseline at a bad threshold.** Judge each scorer at its own best threshold.
+- **Reading weighted scores as probabilities.** Recalibrate before anyone uses the number.
+- **Ranking by rounded probabilities.** Very likely frauds round to exactly 1.0 and lose their order; rank by the linear score.
+- **Only averages.** A model can be excellent on takeovers and poor on small scams.
+
+### 70.7 The lab: baselines, calibration and slices
+
+**Goal.** Compare the model with two baselines, check and fix the calibration of a weighted model, and find whom the model fails.
+
+**Setup.** Python 3.11 or later, standard library only. The lab is `labs/ch70_fraud_baselines/baseline_lab.py`. The models train on days 0 to 29 and are tested on days 30 to 44, as in Chapter 67. The rules flag a transaction within a day of a SIM swap, from a new device, or to a new recipient for over three times the sender's usual amount.
+
+Platt scaling, fitted by Newton's method on the model's linear score:
+
+```python
+def platt(z, y, steps=30):
+    """Fit p = sigmoid(a * z + b) to held-out labels, where z is the model's
+    linear score: Newton's method, halving the step whenever it would make the
+    log loss worse. Returns the calibrating function."""
+    a, b = 1.0, 0.0
+    loss = _log_loss(z, y, a, b)
+    for _ in range(steps):
+        ga = gb = haa = hab = hbb = 0.0
+        for zi, t in zip(z, y):
+            q = smooth_sigmoid(a * zi + b)
+            w = q * (1 - q)
+            ga += (q - t) * zi
+            gb += q - t
+            haa += w * zi * zi
+            hab += w * zi
+            hbb += w
+        det = haa * hbb - hab * hab
+        if det <= 0:
+            break
+        da, db = (hbb * ga - hab * gb) / det, (haa * gb - hab * ga) / det
+        step = 1.0
+        while step > 1e-4:
+            new = _log_loss(z, y, a - step * da, b - step * db)
+            if new < loss:
+                a, b, loss = a - step * da, b - step * db, new
+                break
+            step /= 2
+        else:
+            break
+    return lambda zs: [smooth_sigmoid(a * zi + b) for zi in zs]
+```
+
+**Steps.**
+
+1. Run `python -m labs.ch70_fraud_baselines.baseline_lab`.
+2. Part A: compare the three scorers' PR-AUC and cost.
+3. Part B: compare expected and actual frauds, and the Brier score, before and after Platt scaling.
+4. Part C: read which frauds are caught and which honest transactions are flagged.
+5. Make friction dearer and calibrate on fewer days: `--friction 2000 --split-day 35`.
+
+**Results to expect.**
+
+| Run | Result |
+| --- | --- |
+| Part A, rules | PR-AUC 0.055; 86 caught, 1,229 honest flagged; cost 1,509,800 |
+| Part A, amount against usual only | PR-AUC 0.020; 69 caught, 3,890 honest flagged; cost 2,970,700 |
+| Part A, logistic regression | PR-AUC 0.561; 97 caught, 280 honest flagged; cost 234,800 |
+| Part B, plain log loss | expects 43.1 frauds, 49 happened; Brier 0.00127; PR-AUC 0.564 |
+| Part B, weighted loss | expects 180.1; Brier 0.00445; PR-AUC 0.523 |
+| Part B, weighted, then Platt | expects 46.7; Brier 0.00145; PR-AUC 0.523 |
+| Part C, at threshold 0.030 | takeovers 32 of 32; scams 65 of 71; person to person 87 of 93; cash-outs 10 of 10; 280 honest flagged, 245 of them to a new recipient |
+| `--friction 2000 --split-day 35` | rules cost 3,353,300, model 654,800; days 35 to 44: plain expects 57.9, weighted 262.9, after Platt 64.4; 64 happened |
+
+The model costs about a sixth of what the rules cost. Platt scaling brings the weighted model's expected frauds from 180.1 to 46.7 without changing its PR-AUC. The misses are all scams, and the false alarms are mostly transfers to new recipients: the model struggles to tell a scam payment from an honest first payment.
+
+**Check your work.**
+
+- [ ] My numbers match the table.
+- [ ] I can say why the rules flag so many honest transactions.
+- [ ] I can say why Platt scaling leaves PR-AUC unchanged.
+- [ ] I can say what the misses have in common.
+
+### 70.8 Exercises and review questions
+
+**Recall**
+
+1. Why compare a model with baselines, and at what threshold?
+2. What does it mean for a score to be calibrated, and how do you check it?
+3. Why can Platt scaling not change PR-AUC?
+
+**Extend the lab**
+
+4. Print the reliability bands for the weighted model before and after Platt scaling. Which bands improve?
+5. Add a rule on top of the model that always flags a transaction within a day of a SIM swap. Does the cost fall?
+6. List the frauds the model misses, with their amount, amount against usual, recipient and recipient's account age. What feature might catch them?
+
+**Interview question**
+
+7. "Your new fraud model beats the old rules offline. How do you convince the risk team, and what do you check before anyone treats its scores as probabilities?"
+
+### 70.9 Summary and further reading
+
+- Beat a baseline, each at its own best threshold, before claiming a model works.
+- Check calibration with bands, expected counts and the Brier score; recalibrate on later data.
+- Slice results and read the misses; they point to the next feature.
+
+Further reading: John C. Platt, "Probabilistic Outputs for Support Vector Machines and Comparisons to Regularized Likelihood Methods", in A. Smola, P. Bartlett, B. Schölkopf and D. Schuurmans (eds.), *Advances in Large Margin Classifiers*, MIT Press, 2000, pages 61 to 74. Alexandru Niculescu-Mizil and Rich Caruana, "Predicting Good Probabilities with Supervised Learning", ICML 2005.
+
+## Chapter 71: The training pipeline
+
+*Needs: Chapters 67 to 70. Time: about 1 hour to read, 1 hour for the lab.*
+
+### 71.1 The problem
+
+Three months after launch, an investigator asks why the model let a fraud through, and the team cannot say which model was running. A notebook trained it on someone's laptop; the data has since been refreshed; retraining gives a different model. A training pipeline fixes this by making every model a recorded function of its inputs, and by letting a model into production only through a registry that checks it.
+
+### 71.2 Learning goals
+
+By the end of this chapter you will be able to:
+
+- list what a training run depends on and record a hash of each;
+- show when two runs give the same model, and find what silently changes it;
+- keep an append-only log of runs and their results;
+- promote models through a registry with automatic checks, and roll back;
+- explain why one run's score is not enough to promote a model.
+
+### 71.3 Core ideas
+
+**A run is a function of its inputs.** The model depends on the config (loss, epochs, learning rate), the training data, the code, and the random seed. Fix all four and the weights come out the same, bit for bit; change any one and they may not. Record a hash of each, and a hash of the weights, so two runs can be compared at a glance.
+
+**Data includes its order.** Stochastic gradient descent visits rows in a shuffled order that starts from the order it is given. A query without an ORDER BY can return the same rows in a different order and give a different model. Hash the rows in the order training sees them.
+
+*Diagram: Record every input; promote only what passes the checks (Record every input; promote only what passes the checks (the lab's runs 9 to 12 and the registry's history))*
+
+**The runs log and the registry.** Every run appends one record: its inputs' hashes, its weights' hash and its validation results. The registry is the short list of runs allowed into production, each with a version number; promotion and rollback add to its history and never erase it.
+
+**Checks before promotion.** A challenger must pass automatic checks on matured labels (Chapter 68): calibration within a band, slices no worse (Chapter 70), and a ranking gain larger than chance. The last one is the hardest: one run's score includes luck from the seed.
+
+### 71.4 Worked example
+
+The same logistic regression, the same data, five seeds (validation days 30 to 37, 54 frauds):
+
+| Seed | PR-AUC | Model hash |
+| --- | --- | --- |
+| 0 | 0.5579 | fc9e12800f6a |
+| 0, again | 0.5579 | fc9e12800f6a |
+| 1 | 0.4960 | 8f527eca8db4 |
+| 2 | 0.5297 | c0b1d1748b1b |
+| 3 | 0.5150 | 11cd23318443 |
+
+The seed alone moves PR-AUC by 0.06, six times a 0.01 promotion margin. Any comparison of two single runs is partly a comparison of two seeds.
+
+### 71.5 Trade-offs in practice
+
+- **Bit-for-bit or statistically reproducible.** Fixed seeds and single-threaded training give identical weights; parallel training on GPUs often cannot, so record the spread instead. Even the language version matters: Python 3.12 made sum() of floats more exact, so the same code trained different weights on 3.11 and on 3.13 until the shared model code was changed to add floats in a plain loop. Record the environment with the run.
+- **Snapshot or query.** Copying the training data costs storage; re-running a query is cheap but returns whatever the tables hold today.
+- **Automatic or human promotion.** Checks catch the known failures; a person signs off the change that reaches customers.
+- **Strict or loose margin.** A strict margin rejects real gains; a loose one promotes luck. Judge on several seeds or with a confidence interval (Chapter 73).
+
+### 71.6 Common mistakes
+
+- **Training from a notebook.** Nothing records what went in.
+- **Unordered data.** The same rows in a new order make a new model.
+- **Promoting on one run.** The winner may only have the luckier seed.
+- **Validating on immature labels.** Recent frauds are not reported yet, so every model looks overconfident or the check is meaningless.
+- **Overwriting the registry.** Without history there is nothing to roll back to.
+
+### 71.7 The lab: a pipeline with a registry
+
+**Goal.** Build a runs log and a registry; show what makes runs reproducible; promote and roll back models; rebuild a model from its record.
+
+**Setup.** Python 3.11 or later, standard library only. The lab is `labs/ch71_fraud_pipeline/pipeline_lab.py`. Models train on days 0 to 29 and are validated on days 30 to 37, with the labels known by day 52. The runs log (`runs.jsonl`) and the registry (`registry.json`) go into a new temporary directory unless you pass `--runs-dir`.
+
+One run, recorded:
+
+```python
+def run(config, runs_path, order="time"):
+    """Train one model from `config` and append its record to the runs log."""
+    d = snapshot(config["label_day"], order)
+    params = {k: config[k] for k in ("loss", "epochs", "seed")}
+    m = model.Logistic(**params).fit(d["train"]["X"], d["train"]["y"])
+    y = d["test"]["y"]
+    s, z = m.score(d["test"]["X"]), m.decision(d["test"]["X"])
+    record = {
+        "run": count_lines(runs_path) + 1,
+        "config": config,
+        "config_hash": sha(json.dumps(config, sort_keys=True)),
+        "data_hash": data_hash(d["train"]["X"], d["train"]["y"]),
+        "code_hash": sha(CODE.read_text()),
+        "model_hash": sha(repr([round(w, 12) for w in m.w] + [round(m.b, 12)])),
+        "pr_auc": round(model.pr_auc(y, z), 4),
+        "expected": round(sum(s), 1),
+        "actual": sum(y),
+    }
+    with open(runs_path, "a") as f:
+        f.write(json.dumps(record, sort_keys=True) + "\n")
+    return record
+```
+
+**Steps.**
+
+1. Run `python -m labs.ch71_fraud_pipeline.pipeline_lab`.
+2. Part A: compare the hashes and PR-AUC of runs with the same seed, other seeds, and the rows in another order.
+3. Part B: read why each challenger is promoted or rejected.
+4. Part C: compare the rebuilt champion's hashes with its record, then roll back.
+5. Validate on immature labels with a stricter margin: `--margin 0.03 --label-day 38`.
+
+**Results to expect.**
+
+| Run | Result |
+| --- | --- |
+| Part A, seed 0 twice | same data and model hashes; PR-AUC 0.5579 both times |
+| Part A, seeds 1 to 5 | five different models; PR-AUC 0.4960 to 0.5337 |
+| Part A, seed 0 with rows sorted by sender | different data hash and model; PR-AUC 0.5638 |
+| Part B, run 9 (log loss, 3 epochs, seed 0) | expects 52.6 of 54; promoted as version 1 |
+| Part B, run 10 (weighted loss) | expects 245.6; rejected |
+| Part B, run 11 (6 epochs) | PR-AUC 0.5637 but expects 33.6; rejected |
+| Part B, run 12 (seed 10) | PR-AUC 0.5702; promoted as version 2 |
+| Part C | data, code and model hashes the same when rebuilt; rollback history 1, 2, 1; 13 runs logged |
+| `--margin 0.03 --label-day 38` | 20 frauds labelled; every run rejected on calibration; the registry is empty |
+
+Recording the inputs makes a model reproducible; the registry's checks stop the weighted model, but they also stop the 6-epoch model, which beats version 1 but happened to be badly calibrated with seed 0, and they let in a challenger whose only change is its seed.
+
+**Check your work.**
+
+- [ ] My numbers match the table.
+- [ ] I can name the four things a run depends on.
+- [ ] I can say why sorting the rows changed the model.
+- [ ] I can say why version 2 should not have been promoted.
+
+### 71.8 Exercises and review questions
+
+**Recall**
+
+1. What must be recorded to rebuild a model exactly?
+2. Why keep a registry with history, rather than a single "current model" file?
+3. Why is one run's validation score not enough to promote a model?
+
+**Extend the lab**
+
+4. Train seeds 0 to 19. How wide is the spread, and how many seeds beat seed 0 by the margin?
+5. Compare 3 and 6 epochs on the mean of seeds 0 to 4. Which is better, and does its calibration pass?
+6. Change the label day in the config to 44 and to 40. Which changes the training data, according to the data hash?
+
+**Interview question**
+
+7. "Design the training and release process for a fraud model so that any model in production can be explained, rebuilt and rolled back."
+
+### 71.9 Summary and further reading
+
+- Record a hash of the config, data (in order), code and seed for every run, and log runs append-only.
+- Promote through a registry with checks on matured labels, and keep the history for rollback.
+- Judge challengers on several seeds or with confidence intervals; one run is partly luck.
+
+Further reading: D. Sculley and others, "Hidden Technical Debt in Machine Learning Systems", NIPS 2015, pages 2503 to 2511. Eric Breck, Shanqing Cai, Eric Nielsen, Michael Salib and D. Sculley, "The ML Test Score: A Rubric for ML Production Readiness and Technical Debt Reduction", IEEE Big Data 2017.
+
+## Chapter 72: Features and training-serving skew
+
+*Needs: Chapters 66 to 71. Time: about 1 hour to read, 1 hour for the lab.*
+
+### 72.1 The problem
+
+The model was trained on features computed in batch from history. In production, a separate service computes the same features one transaction at a time, written by another team from a description in a ticket. If the two disagree, the model receives inputs it never saw in training, and nothing crashes: the scores are simply wrong. This chapter makes the disagreement visible and builds the guards against it.
+
+### 72.2 Learning goals
+
+By the end of this chapter you will be able to:
+
+- describe a feature by its definition, window, owner and version in a registry;
+- find training-serving skew by comparing served values with a batch recomputation;
+- measure what a skew costs at the threshold chosen before launch;
+- explain why a skew that touches few transactions can cost the most;
+- refuse to serve a model whose feature versions do not match.
+
+### 72.3 Core ideas
+
+**A feature is a definition, not a column.** "Sender's transactions in the last 24 hours" fixes the window, the clock and what counts. "Transactions today" is a different feature with the same column name. A feature registry records, for each feature, its definition, window, version and owner, and the model records which versions it was trained on.
+
+**Skew.** Training-serving skew is any difference between the values a model learned from and the values it is served. Common causes: two code paths (batch SQL and online code), different windows, a different statistic (mean for median), time zones, defaults for missing values, and stale copies of reference data.
+
+*Diagram: The rarest training-serving mismatch costs the most (The rarest training-serving mismatch costs the most (four serving mistakes, days 30 to 44, at the launch threshold))*
+
+**Why ranking metrics miss it.** Skew often shifts many scores a little in the same direction, which barely changes their order, so PR-AUC hardly moves. But the threshold was chosen on clean scores, so the number of alerts and the frauds caught change. And a skew can land exactly on the transactions that matter: new accounts, night transfers, first payments.
+
+**One definition, checked.** The cure is to compute each feature with one piece of code for both training (replayed point in time) and serving, or to log served features and train on the logs. The guard is a skew check: recompute a sample of served features offline and alert on any mismatch.
+
+### 72.4 Worked example
+
+Four plausible mistakes in the serving code, on days 30 to 44, with the model and threshold chosen before launch (no skew: 97 frauds caught, cost 234,800):
+
+| Mistake | Transactions whose feature differs | Frauds caught | Cost at threshold 0.030 |
+| --- | --- | --- | --- |
+| Mean instead of median of past amounts | 99.7% | 92 | 398,900 |
+| Count since midnight instead of 24 hours | 44.2% | 95 | 280,300 |
+| Hour read in UTC instead of East Africa Time | 8.9% | 98 | 219,400 |
+| Account ages from a copy of the sign-up table taken at launch | 1.5% | 88 | 985,300 |
+
+The stale copy changes only 838 transactions, but 11 of the 103 frauds are among them: fraud is nearly seven times as common there as overall. It costs four times as much as no skew.
+
+### 72.5 Trade-offs in practice
+
+- **Shared code or logged features.** Shared code keeps definitions identical but ties batch and online systems to one language; logging served features is exact but only starts when logging starts.
+- **Exact or approximate features.** Online systems may approximate (a sketch for distinct counts); then train on the same approximation.
+- **Freshness of reference data.** A copy is fast and cheap; a live lookup is fresh but adds latency (Chapter 74).
+- **Check size and tolerance.** A larger sample finds rare mismatches; deterministic features should have zero tolerance.
+
+### 72.6 Common mistakes
+
+- **Two implementations from one description.** They will differ somewhere.
+- **Judging skew by PR-AUC.** Check the feature values and the alert counts.
+- **A tolerance for deterministic features.** Any mismatch is a bug.
+- **Silent defaults.** A missing value replaced by a typical one hides the very cases that are new.
+- **Changing a definition in place.** Give it a new version and retrain.
+
+### 72.7 The lab: a serving service with four mistakes
+
+**Goal.** Compute features again in a serving service, introduce four mistakes, measure what each costs, and catch them with a skew check and a feature registry.
+
+**Setup.** Python 3.11 or later, standard library only. The lab is `labs/ch72_fraud_features/feature_lab.py`. Batch features come from `labs/fraud/data.py`; the serving service keeps its own state in memory and sees one transaction at a time. The model trains on days 0 to 29 and its threshold is chosen on days 30 to 44 with clean features.
+
+The serving code, with the switches for the four mistakes:
+
+```python
+    def features(self, x):
+        past = self.amounts[x.sender]
+        if not past:
+            usual = x.amount
+        elif "mean" in self.skews:
+            usual = sum(past) / len(past)
+        else:
+            usual = sorted(past)[len(past) // 2]
+        st = self.times[x.sender]
+        while st and st[0] < x.t - 24:
+            st.popleft()
+        if "day" in self.skews:
+            midnight = math.floor(x.t / 24) * 24
+            count = sum(1 for t in st if t >= midnight)
+        else:
+            count = len(st)
+        ...
+            signup = self.meta["signup"].get(x.recipient, -900)
+            if "stale" in self.skews and signup > 30:
+                signup = -900                     # not in the launch-day copy: the default
+            age = x.t / 24 - signup
+        ...
+        hour = int((x.t - 3) % 24) if "utc" in self.skews else int(x.t % 24)
+```
+
+**Steps.**
+
+1. Run `python -m labs.ch72_fraud_features.feature_lab`.
+2. Part A: check that the serving code with no skew matches the batch features, then read how often each feature differs with the mistakes on.
+3. Part B: compare PR-AUC, frauds caught and cost for each mistake at the launch threshold.
+4. Part C: read the skew check's alerts and the registry's decisions.
+5. Check only the stale copy with a looser tolerance: `--skews stale --tolerance 0.02`.
+
+**Results to expect.**
+
+| Run | Result |
+| --- | --- |
+| Part A, no skew | 0 features differ |
+| Part A, all four mistakes | amount against usual 99.7%; sender's 24-hour count 44.2%; night 8.9%; recipient's account age 1.5% |
+| Part B, no skew | PR-AUC 0.561; 97 caught, 280 honest flagged; cost 234,800 |
+| Part B, since midnight / mean / UTC | costs 280,300 / 398,900 / 219,400; PR-AUC 0.569 / 0.568 / 0.547 |
+| Part B, stale copy | PR-AUC 0.527; 88 caught, 225 honest flagged; cost 985,300 |
+| Part B, all four | PR-AUC 0.524; 84 caught, 190 honest flagged; cost 1,141,000 |
+| Part C, 574 sampled transactions, tolerance 1% | alerts on all four: 100.0%, 45.1%, 1.6%, 8.9% |
+| Part C, registry | deploys with matching versions; refused after sender\_24h becomes version 2 |
+| `--skews stale --tolerance 0.02` | no alert: the costliest mistake passes the check |
+
+Skew barely moves PR-AUC, but it changes what the launch threshold catches, and the rarest mismatch costs most. The UTC mistake happens to lower the cost slightly; a mistake can help by luck and still be a mistake.
+
+**Check your work.**
+
+- [ ] My numbers match the table.
+- [ ] I can say why PR-AUC rose with two of the mistakes while the cost rose too.
+- [ ] I can say why the stale copy hurts scams more than takeovers.
+- [ ] I can say what tolerance a skew check should use for these features.
+
+### 72.8 Exercises and review questions
+
+**Recall**
+
+1. What is training-serving skew, and what causes it?
+2. What does a feature registry record, and how does it prevent skew?
+3. Why can a skew raise costs while PR-AUC stays the same?
+
+**Extend the lab**
+
+4. Count frauds caught by kind with correct and with stale account ages. How many transactions does the stale copy change, and how many frauds are among them?
+5. Run the skew check on the stale copy with tolerance 0, sampling every 50th, 200th and 1,000th transaction. When is it caught?
+6. Train and serve the model on the mean instead of the median. Is the mean a worse feature?
+
+**Interview question**
+
+7. "Your fraud model performed well offline and badly in production, with no errors in the logs. How do you find out whether training-serving skew is the cause, and how do you prevent it?"
+
+### 72.9 Summary and further reading
+
+- Give each feature one definition, a version and an owner, and compute it with the same code for training and serving.
+- Check served features against a batch recomputation, with zero tolerance for deterministic features.
+- Judge skew by feature values and alert counts, not by PR-AUC.
+
+Further reading: Martin Zinkevich, "Rules of Machine Learning: Best Practices for ML Engineering", Google, rules 29 to 37 (training-serving skew). Eric Breck and others, "The ML Test Score" (Chapter 71), the tests on data and features.
+
+## Chapter 73: Measuring with uncertainty
+
+*Needs: Chapters 67, 69 and 71. Time: about 1 hour to read, 1 hour for the lab.*
+
+### 73.1 The problem
+
+The team wants to replace the 3-epoch model with a 6-epoch one: its PR-AUC is 0.569 against 0.561. Then the product manager proposes an online test: half the customers on each model for two weeks. Both plans assume that the numbers mean more than they do. A test set with 103 frauds, and an experiment that sees seven frauds a day, carry a lot of luck. This chapter measures how much.
+
+### 73.2 Learning goals
+
+By the end of this chapter you will be able to:
+
+- put a bootstrap confidence interval on a metric, and on the difference between two models;
+- say whether a test set can separate two models;
+- compute how many frauds, and so how many days, an online test needs;
+- run an A/A test and read what it says about the set-up;
+- explain why looking at an experiment every day invents winners.
+
+### 73.3 Core ideas
+
+**Bootstrap intervals.** Draw a new test set of the same size from the old one, with replacement; recompute the metric; repeat a few hundred times. The middle 95% of the values is a confidence interval. It shows how much the metric would move on another, equally likely, test set.
+
+**Paired comparison.** Two models scored on the same transactions share most of their luck. Resample once and score both on the same resample: the interval on the difference is much narrower than the two intervals suggest.
+
+*Diagram: Rare fraud means wide intervals, and daily peeking invents winners (Rare fraud means wide intervals, and daily peeking invents winners (bootstrap intervals on days 30 to 44; 200 A/A tests on days 30 to 59))*
+
+**Power.** For fraud, the sample size is the number of frauds, not transactions. Detecting a catch rate of 90% against 85% needs about 680 frauds in each arm. At seven frauds a day, that is months, not weeks.
+
+**A/A tests and peeking.** Give both arms the same model: any "significant" difference is a false alarm, and about 5% of such tests should show one. Checking every day and stopping at the first p below 0.05 gives the noise thirty chances to cross the line.
+
+### 73.4 Worked example
+
+The 3-epoch and 6-epoch models on days 30 to 44 (103 frauds), 200 bootstrap resamples:
+
+|  | PR-AUC | 95% interval |
+| --- | --- | --- |
+| 3 epochs | 0.561 | 0.468 to 0.644 |
+| 6 epochs | 0.569 | 0.473 to 0.646 |
+| 6 minus 3, paired | +0.007 | -0.047 to +0.053 |
+
+The difference is less than a twentieth of the width of either interval, and its own interval includes zero. The 6-epoch model is ahead on 65% of resamples: a little better than a coin.
+
+### 73.5 Trade-offs in practice
+
+- **Offline or online.** Offline comparisons on long held-out periods use every fraud at once; online tests measure real effects (customer behaviour, latency) but see frauds slowly.
+- **Metric choice.** Catch rate needs frauds; the false-alarm rate uses every honest transaction and reaches significance much faster, which makes it a good guardrail.
+- **Fixed horizon or sequential.** A fixed horizon is simple; a sequential design allows early stopping with a stricter bar at each look.
+- **Unit of randomisation.** Splitting by customer avoids one customer seeing both models; then analyse by customer.
+
+### 73.6 Common mistakes
+
+- **Single numbers.** Report the interval, and for comparisons the paired interval.
+- **Underpowered tests.** A two-week test of a small fraud improvement is mostly noise; work out the duration first.
+- **Peeking.** Stopping at the first good-looking day multiplies false winners.
+- **Counting transactions as independent** when customers were randomised.
+- **No A/A test.** It is the cheapest check that the experiment machinery is honest.
+
+### 73.7 The lab: intervals, power and A/A tests
+
+**Goal.** Put intervals on two models' PR-AUC and on their difference; work out how long an online test must run; and run A/A tests with and without daily peeking.
+
+**Setup.** Python 3.11 or later, standard library only. The lab is `labs/ch73_fraud_measurement/measure_lab.py`. Part A uses the 3- and 6-epoch models (seed 0) on days 30 to 44. Part B assumes a catch rate of 85% for the current model. Part C trains on days 0 to 29, splits customers into two arms by a salted hash and compares the share of honest transactions flagged on days 30 to 59.
+
+The paired bootstrap; each resample is a list of counts, so it needs one pass instead of a sort:
+
+```python
+def bootstrap(y, a, b=None, resamples=200, seed=73):
+    """Resample transactions with replacement (as counts, so each resample
+    costs one pass, not a sort). Returns the sorted PR-AUCs of `a`, or of
+    a - b when `b` is given (both scored on the same resample)."""
+    rng = random.Random(seed)
+    n = len(y)
+    oa = sorted(range(n), key=lambda i: -a[i])
+    ob = sorted(range(n), key=lambda i: -b[i]) if b is not None else None
+    out = []
+    for _ in range(resamples):
+        w = [0] * n
+        for _ in range(n):
+            w[rng.randrange(n)] += 1
+        va = weighted_pr_auc(oa, y, w)
+        out.append(va - weighted_pr_auc(ob, y, w) if b is not None else va)
+    return sorted(out)
+```
+
+**Steps.**
+
+1. Run `python -m labs.ch73_fraud_measurement.measure_lab`.
+2. Part A: compare the two intervals with the paired interval on the difference.
+3. Part B: read how many frauds and days the online test needs, and its power after 14, 30 and 90 days.
+4. Part C: compare the share of A/A tests called significant once at the end and with daily peeking.
+5. Look for a bigger improvement with fewer A/A tests and resamples: `--lift 0.1 --salts 50 --resamples 100`.
+
+**Results to expect.**
+
+| Run | Result |
+| --- | --- |
+| Part A, 3 epochs | PR-AUC 0.561, interval 0.468 to 0.644 |
+| Part A, 6 epochs | PR-AUC 0.569, interval 0.473 to 0.646 |
+| Part A, 6 minus 3, paired | +0.007, interval -0.047 to +0.053; 6 epochs ahead in 65% of resamples |
+| Part B, 85% against 90% | 683 frauds per arm, about 199 days; power 13% / 20% / 47% after 14 / 30 / 90 days |
+| Part C, tested once after 30 days | 8.0% of 200 A/A tests significant |
+| Part C, tested daily | 31.5% significant |
+| `--lift 0.1 --salts 50 --resamples 100` | 138 frauds per arm, about 41 days; power 40% / 68% / 99%; A/A 6.0% once, 38.0% with daily peeking |
+
+The two models cannot be told apart on this test set; a two-week online test would detect a five-point improvement in catch rate only 13% of the time; and daily peeking turns 5% false alarms into about a third.
+
+**Check your work.**
+
+- [ ] My numbers match the table.
+- [ ] I can say why the paired interval is narrower than the two separate ones.
+- [ ] I can say why power depends on frauds, not transactions.
+- [ ] I can say why the once-at-the-end A/A rate is 8.0% rather than 5%.
+
+### 73.8 Exercises and review questions
+
+**Recall**
+
+1. How do you compute a bootstrap confidence interval for PR-AUC?
+2. Why compare two models with a paired bootstrap?
+3. What is power, and what limits it in a fraud experiment?
+
+**Extend the lab**
+
+4. Put a paired interval on Chapter 71's promotion: seed 10 against seed 0 on days 30 to 37.
+5. Analyse the A/A tests per customer instead of per transaction. What share is significant?
+6. Look every day but require p below 0.05/30 at each look. What share of A/A tests is significant now?
+
+**Interview question**
+
+7. "Product wants a two-week A/B test of the new fraud model. How do you design it, and what would you tell them about what it can show?"
+
+### 73.9 Summary and further reading
+
+- Report every metric with an interval; compare models with a paired interval.
+- Size experiments by the number of frauds they will see; use false alarms and latency as faster guardrails.
+- Randomise and analyse by customer, run an A/A test, and decide in advance when to look.
+
+Further reading: Bradley Efron and Robert J. Tibshirani, *An Introduction to the Bootstrap*, Chapman and Hall, 1993. Ron Kohavi, Diane Tang and Ya Xu, *Trustworthy Online Controlled Experiments*, Cambridge University Press, 2020, chapter 19 (the A/A test).
+
+## Chapter 74: Integration: latency, fallbacks and safe rollout
+
+*Needs: Chapters 67 to 73. Time: about 1 hour to read, 1 hour for the lab.*
+
+### 74.1 The problem
+
+The model is ready; now it must sit in the payment path. A customer sending money waits while the fraud check fetches features and scores the transaction. Most checks take milliseconds; some take far longer. The team must decide how long a payment waits, what happens when the check is late, how to replace the model without hurting customers, and how to promise a level of service. Each decision has a cost that can be measured before launch.
+
+### 74.2 Learning goals
+
+By the end of this chapter you will be able to:
+
+- read a latency distribution by its tail, not its median;
+- choose a timeout and a fallback by what late requests actually are;
+- compare a canary with a shadow deployment for catching a faulty version;
+- set a latency SLO and read an error budget;
+- explain why a new model version must ship with its own threshold.
+
+### 74.3 Core ideas
+
+**Tail latency.** A check that is 18 ms at the median can be 300 ms at the 99th percentile, because a few requests miss the cache and go to the database. Every payment pays the check's latency, so the tail sets the experience.
+
+**Timeouts and fallbacks.** A payment cannot wait forever: after a timeout it must be allowed, held, or decided another way, such as by rules. Which is best depends on what the late requests are. Here they are first payments to new recipients, whose features are not cached yet, and that is where fraud concentrates.
+
+*Diagram: Plan for the late check, and test new versions in shadow (Plan for the late check, and test new versions in shadow (fallback costs and hours to stop a faulty version, days 30 to 44))*
+
+**Canary and shadow.** A canary gives the new version to a small share of customers and compares the groups; because the groups are different people and alerts are rare, it is slow to see a problem. Shadow mode runs the new version on all traffic without acting on it and compares decisions on the same transactions: a paired comparison (Chapter 73), far more sensitive.
+
+**SLOs and error budgets.** A service level objective such as "95% of checks answered by the model within 100 ms" allows 5% of checks to miss. That allowance is the error budget; when it runs low, reliability work comes before new features.
+
+### 74.4 Worked example
+
+The check on days 30 to 44 with a 100 ms timeout: 1,799 of 54,246 checks (3.32%) are late, and 19 of the 103 frauds are among them. The cost of each choice for the late checks (model threshold 0.030, 500 per honest transaction flagged):
+
+| Late checks are | Frauds caught | Honest flagged or held | Cost |
+| --- | --- | --- | --- |
+| waited for (no timeout) | 97 | 280 | 234,800 |
+| allowed | 79 | 204 | 2,236,600 |
+| held for review | 98 | 1,984 | 1,078,800 |
+| decided by the rules | 94 | 443 | 597,800 |
+
+Failing open looks harmless because only 3% of checks are late, but those 3% hold almost a fifth of the frauds: it costs nearly ten times as much as waiting.
+
+### 74.5 Trade-offs in practice
+
+- **Timeout length.** A longer timeout means fewer fallbacks and slower payments; the product decides how long a customer will wait.
+- **Fallback.** Rules are cheap and always available; holding is safe but costly in customer friction; allowing is free until fraudsters learn to make checks slow.
+- **Canary or shadow.** A canary tests the real effect on customers; shadow mode finds differences quickly but needs double the scoring capacity.
+- **SLO strictness.** A tighter SLO forces more reliability work; a looser one lets problems hide.
+
+### 74.6 Common mistakes
+
+- **Reporting the median.** Report p99 and p99.9.
+- **Failing open by default.** Measure what late requests are first.
+- **Shipping a model without its threshold.** A new version's scores mean something new.
+- **Judging a canary by early noise.** Use a proper test, decided in advance, and an A/A check.
+- **An SLO no one acts on.** The error budget must change priorities when it runs out.
+
+### 74.7 The lab: the check in the payment path
+
+**Goal.** Simulate the check's latency and compare fallbacks; catch a faulty version with a canary and in shadow; measure an SLO and its error budget.
+
+**Setup.** Python 3.11 or later, standard library only. The lab is `labs/ch74_fraud_integration/integration_lab.py`. Each check's latency is a feature lookup (8 ms typical), the model and the network; a lookup misses the cache 0.2% of the time, or 30% of the time for a first payment to a recipient, and a miss adds 50 to 400 ms. The model and threshold are Chapter 67's. Version 2 is the class-weighted model shipped with version 1's threshold.
+
+The shadow comparison, on the same transactions:
+
+```python
+def shadow(new, z_stop=3.29):
+    """The new version scores every transaction without acting. Every hour,
+    compare decisions on the same transactions: b = only the new version
+    alerts, c = only the old one; stop when |b - c| / sqrt(b + c) > z_stop."""
+    st = setup()
+    txns, old, thr = st["d"]["test"]["txns"], st["s"], st["thr"]
+    ends = set(hourly(txns))
+    b = c = 0
+    for i, x in enumerate(txns):
+        b += new[i] >= thr and old[i] < thr
+        c += old[i] >= thr and new[i] < thr
+        if i in ends and b + c and abs(b - c) / math.sqrt(b + c) > z_stop:
+            return int(x.t) - 30 * 24 + 1
+    return None
+```
+
+**Steps.**
+
+1. Run `python -m labs.ch74_fraud_integration.integration_lab`.
+2. Part A: read the latency percentiles, how many late checks are frauds, and the cost of each fallback.
+3. Part B: compare the hours each check takes to stop version 2, and whether it stops changes it should not.
+4. Part C: read the SLO compliance by day and the error budget used.
+5. Wait longer and use a bigger canary: `--timeout-ms 300 --canary-share 0.2`.
+
+**Results to expect.**
+
+| Run | Result |
+| --- | --- |
+| Part A, latency | p50 17.7 ms, p99 322.6 ms, p99.9 409.3 ms |
+| Part A, 100 ms timeout | 1,799 late (3.32%), 19 frauds; costs: wait 234,800, allow 2,236,600, hold 1,078,800, rules 597,800 |
+| Part B, alerts at version 1's threshold | version 1: 377 (97 frauds); version 2: 661 (103); reseeded: 312 (84) |
+| Part B, 5% canary | version 2 stopped after 159, 88 and 63 h; no change never stopped |
+| Part B, shadow | version 2 stopped after 13 h; reseeded after 157 h |
+| Part C, SLO 95% within 100 ms | day 37: 85.702%; other days 95.613% or better; 81% of the budget used, 16 points by the incident |
+| `--timeout-ms 300 --canary-share 0.2` | 656 late (1.21%), 5 frauds; rules fallback 346,800; 20% canary 108, 92, 63 h; budget 29% used |
+
+The late checks are the risky ones, so what happens to them matters as much as how many there are. Shadow mode stops the faulty version in half a day; the canary takes days. The reseeded model is caught too: it raises fewer alerts and catches 13 fewer frauds, a real difference. Most of the error budget goes on everyday cache misses, not the incident.
+
+**Check your work.**
+
+- [ ] My numbers match the table.
+- [ ] I can say why allowing late payments costs so much.
+- [ ] I can say why shadow mode is faster than the canary.
+- [ ] I can say what spent most of the error budget.
+
+### 74.8 Exercises and review questions
+
+**Recall**
+
+1. Why does tail latency matter more than median latency for a check in the payment path?
+2. What are the choices when the check is late, and how do you choose?
+3. What is the difference between a canary and a shadow deployment?
+
+**Extend the lab**
+
+4. Try timeouts of 50, 100, 200, 300 and 500 ms with the rules fallback. How do lateness and cost change?
+5. Fetch the recipient's features when the payment form opens, so a first payment misses the cache only 2% of the time. What happens to lateness, cost and the error budget?
+6. Give version 2 its own threshold, chosen to raise as many alerts as version 1. How many frauds does it catch, and does the shadow comparison stop it?
+
+**Interview question**
+
+7. "Design how the fraud model plugs into the payment flow: latency budget, failure handling, and how you roll out a new version safely."
+
+### 74.9 Summary and further reading
+
+- Budget for tail latency; choose the timeout's fallback by measuring what late requests are.
+- Ship each model with its threshold; compare versions in shadow on the same traffic, then canary with automatic rollback.
+- Set SLOs with error budgets, and fix the chronic causes that spend them.
+
+Further reading: Betsy Beyer, Chris Jones, Jennifer Petoff and Niall Richard Murphy (eds.), *Site Reliability Engineering*, O'Reilly, 2016, chapter 4 (service level objectives). Jeffrey Dean and Luiz André Barroso, "The Tail at Scale", *Communications of the ACM* 56(2), 2013.
+
+## Chapter 75: Monitoring and retraining
+
+*Needs: Chapters 66 to 74. Time: about 1 hour to read, 1 hour for the lab.*
+
+### 75.1 The problem
+
+The model went live on day 30 and worked. On day 45 the takeover gangs changed their habits: instead of moving the money within hours of the SIM swap, they wait one or two days, so the swap is no longer "in the last 24 hours" when the money moves. Nothing breaks, no error is logged, and the dashboards stay green. This chapter asks which signals would have shown the change, how soon, and what retraining can and cannot fix.
+
+### 75.2 Learning goals
+
+By the end of this chapter you will be able to:
+
+- compute the population stability index (PSI) for inputs and scores;
+- explain why input drift can miss a change in a rare class and alarm on a harmless one;
+- measure performance as labels arrive, and say how mature each figure is;
+- compare retraining policies on the same days;
+- recognise when a feature, not more data, is what is missing.
+
+### 75.3 Core ideas
+
+**Drift monitoring.** PSI compares the share of values in each bin today with the share at training time. It needs no labels, so it is available at once. But fraud is two transactions in a thousand: a change in how fraudsters behave hardly moves any input distribution, while ordinary changes in honest behaviour can move them a lot.
+
+**Performance monitoring with delayed labels.** Recall and losses are what matter, and they need labels, which arrive days or weeks later. A recall figure for last week uses only the frauds reported so far, which are the quickly reported kinds; show each figure with its maturity and revise it as labels arrive.
+
+*Diagram: The drift alarm watched the wrong thing; recall showed the change (The drift alarm watched the wrong thing; recall showed the change (version 1, final recall and largest new\_recipient PSI per 5-day window))*
+
+**Retraining.** Retraining on recent data lets the model learn new patterns, but only patterns its features can express and only once examples have been reported. Waiting for labels to mature makes training data complete but old; using fresh labels makes it current but incomplete.
+
+**Which feature changed meaning.** When performance falls for one kind of fraud, ask what that kind now looks like. Here swap\_24h stopped describing takeovers; a 72-hour version does.
+
+### 75.4 Worked example
+
+Version 1's recall by 5-day window, as known three days after the window ends and after all labels have arrived:
+
+| Transactions on days | Known 3 days later | Final | Takeovers caught (final) |
+| --- | --- | --- | --- |
+| 30 to 34 | 19/20 = 95% | 38/39 = 97% | 14/14 |
+| 35 to 39 | 12/12 = 100% | 21/24 = 88% | 5/5 |
+| 40 to 44 | 21/21 = 100% | 38/40 = 95% | 13/13 |
+| 45 to 49 | 15/26 = 58% | 39/52 = 75% | 9/20 |
+| 50 to 54 | 20/32 = 62% | 31/46 = 67% | 13/25 |
+| 55 to 59 | 10/31 = 32% | 17/45 = 38% | 7/25 |
+
+The early figures are rough, but the fall after day 45 is visible within days, and the takeover column says where it comes from. Over the same days no input's PSI moved for this reason.
+
+### 75.5 Trade-offs in practice
+
+- **Drift alarms.** Cheap and immediate, but they alarm on harmless changes and miss rare-class changes; use them to investigate, not to page someone.
+- **Fresh or mature labels.** Fresh labels show new patterns sooner; mature labels are complete. The best choice depends on how fast fraud changes and how late it is reported.
+- **Scheduled or triggered retraining.** A schedule is predictable; triggers react faster but need trustworthy signals.
+- **Retrain or redesign.** More data cannot teach a model a pattern its features cannot express.
+
+### 75.6 Common mistakes
+
+- **Treating no drift as no problem.** A rare class can change without moving any input.
+- **Paging on PSI.** Alarms on harmless drift teach people to ignore alarms.
+- **Reporting immature recall as final.** Show how many labels each figure rests on.
+- **Retraining on mature labels only** when the world is changing fast.
+- **Retraining blindly.** Check the retrained model like any new version (Chapters 71 and 74).
+
+### 75.7 The lab: three ways to watch the model
+
+**Goal.** Watch version 1 on days 30 to 59 by input drift and by delayed recall, and compare three retraining policies on days 45 to 59.
+
+**Setup.** Python 3.11 or later, standard library only. The lab is `labs/ch75_fraud_monitoring/monitor_lab.py`. Version 1 is trained on days 0 to 29 and uses the threshold 0.030 from Chapter 67. PSI uses ten bins from the training days' deciles. Retraining every 5 days uses all days so far with the labels reported so far; the new feature swap\_72h is true when the SIM was swapped in the 72 hours before.
+
+Recall as known at the time, and final:
+
+```python
+def part_b(window=5, lag=3):
+    """Recall of version 1 per 5-day window of transactions: as known `lag`
+    days after the window ends (only frauds reported by then), and final.
+    Also takeovers caught, final."""
+    st = deployed()
+    txns, s = st["d"]["test"]["txns"], st["s"]
+    out = []
+    for w0 in range(30, 60, window):
+        frauds = [(x, p) for x, p in zip(txns, s) if x.fraud and w0 <= x.day < w0 + window]
+        known = [(x, p) for x, p in frauds if x.reported_at <= (w0 + window + lag) * 24]
+        tk = [(x, p) for x, p in frauds if x.fraud_kind == "takeover"]
+        out.append((w0, len(known), sum(p >= THRESHOLD for _, p in known), len(frauds),
+                    sum(p >= THRESHOLD for _, p in frauds), len(tk), sum(p >= THRESHOLD for _, p in tk)))
+    return out
+```
+
+**Steps.**
+
+1. Run `python -m labs.ch75_fraud_monitoring.monitor_lab`.
+2. Part A: read which inputs drift, why, and which alarms fire.
+3. Part B: compare recall known three days after each window with the final recall, and the takeovers caught.
+4. Part C: compare the cost of keeping version 1, retraining every 5 days, and retraining with swap\_72h.
+5. Lower the alarm level, wait longer for labels and retrain once: `--alarm 0.1 --lag 7 --every 15`.
+
+**Results to expect.**
+
+| Run | Result |
+| --- | --- |
+| Part A, PSI | score max 0.048 before day 45, 0.068 after; swap\_24h at most 0.004; new\_recipient 0.181 and 0.231 |
+| Part A, first payments | 24.8% of transactions on days 0 to 29, 11.4% on 30 to 44, 9.3% on 45 to 59 |
+| Part A, alarms at 0.2 | new\_recipient on days 50, 51, 56 and 59 only |
+| Part B | recall known 3 days later: 95%, 100%, 100%, then 58%, 62%, 32%; final 97%, 88%, 95%, then 75%, 67%, 38% |
+| Part C, keep version 1 | cost 1,492,300; 87 caught, 239 honest flagged; takeovers 29 of 70 |
+| Part C, retrain every 5 days | cost 1,446,500; 92 caught, 334 honest flagged; takeovers 33 of 70 |
+| Part C, retrain + swap\_72h | cost 1,216,700; 100 caught, 327 honest flagged; takeovers 41 of 70 |
+| `--alarm 0.1 --lag 7 --every 15` | new\_recipient alarms on 29 of 30 days; retraining once costs 1,174,800; with swap\_72h 1,779,500 (15 takeovers) |
+
+The only drift alarm is about a harmless change; recall, even read early, shows the real one. Retraining helps a little; the new feature helps more, once the new pattern is in the training data.
+
+**Check your work.**
+
+- [ ] My numbers match the table.
+- [ ] I can say why new\_recipient drifts and why it does not matter.
+- [ ] I can say why the early recall figures differ from the final ones.
+- [ ] I can say why swap\_72h failed when the model was retrained only on day 45.
+
+### 75.8 Exercises and review questions
+
+**Recall**
+
+1. How is PSI computed, and what does a large value mean?
+2. Why did input drift miss the change on day 45?
+3. Why must recall be reported with its label maturity?
+
+**Extend the lab**
+
+4. Count version 1's alerts per day before and after day 45. Could alert volume alone have raised the alarm?
+5. Retrain every 5 days, but only on days whose labels are at least 14 days old. How does it compare?
+6. Compare takeovers caught per window by version 1 and by retraining with swap\_72h. When does the new feature start to help?
+
+**Interview question**
+
+7. "How would you monitor a fraud model in production, and how would you decide when and how to retrain it?"
+
+### 75.9 Summary and further reading
+
+- Drift monitoring is cheap and fast but blind to rare-class change; use it to investigate.
+- Monitor outcomes by fraud kind, with label maturity shown, and the frauds customers report that the model missed.
+- Retrain on fresh labels through the registry and shadow checks; when one kind of fraud slips, look for the feature that changed meaning.
+
+Further reading: João Gama, Indrė Žliobaitė, Albert Bifet, Mykola Pechenizkiy and Abdelhamid Bouchachia, "A Survey on Concept Drift Adaptation", *ACM Computing Surveys* 46(4), 2014. Andrea Dal Pozzolo and others, "Credit Card Fraud Detection: A Realistic Modeling and a Novel Learning Strategy", *IEEE Transactions on Neural Networks and Learning Systems* 29(8), 2018 (delayed labels in fraud detection).
+
+## Chapter 76: Serving at scale
+
+*Needs: Chapters 66 to 75. Time: about 1 hour to read, 1 hour for the lab.*
+
+### 76.1 The problem
+
+The lab network has 3,240 customers; the real service has millions, and its busiest hour sets the bill. The team must decide how many machines the fraud check needs, whether to score requests one at a time or in batches, and whether a smaller, 8-bit version of the model is safe to run. Each choice trades cost against latency or accuracy, and each can be measured before it reaches customers.
+
+### 76.2 Learning goals
+
+By the end of this chapter you will be able to:
+
+- size a service from its peak request rate and the work per request;
+- explain why latency rises steeply as load nears capacity;
+- use micro-batching to share fixed per-call work, and cap the wait it adds;
+- quantize a model to 8-bit integers and count the decisions that change;
+- choose quantization ranges that keep rare, strong signals.
+
+### 76.3 Core ideas
+
+**Capacity from the peak.** Requests per second at the busiest time, times the work per request, divided by what one core can do, gives the offered load. Near 100% the queue grows quickly and the tail latency explodes; above it, without limit. Plan for the peak with headroom, plus a spare for a failed machine.
+
+**Micro-batching.** Much of a call's cost is fixed: parsing, fetching features, setting up the model. Scoring several waiting requests in one call shares that cost. A request may wait for company, so batching needs a cap on the wait.
+
+*Diagram: Batch to share fixed work; quantize without clipping the evidence (Batch to share fixed work; quantize without clipping the evidence (2 cores at the busiest hour; 8-bit model on days 30 to 44))*
+
+**Quantization.** Storing weights, and perhaps inputs, as 8-bit integers with a scale makes a model four times smaller than 32-bit floats and lets it use faster integer arithmetic. Each value is rounded, and values outside the chosen range are clipped; what matters is how many decisions change at the operating threshold.
+
+**Ranges and rare signals.** A range that covers 99% of values sounds safe, but in fraud the 1% beyond it holds the evidence: a SIM swap or a new device is rare by nature.
+
+### 76.4 Worked example
+
+The busiest hour of the lab network has 404 checks. Scaled to 30 million customers that is 404 × 30,000,000 / 3,240 / 3,600, about 1,039 checks a second. Each call costs 1.5 ms of fixed work plus 0.1 ms per request:
+
+| Plan | Offered load | p99 latency |
+| --- | --- | --- |
+| 2 cores, one request a call | 82.9% | 11.2 ms |
+| 3 cores, one request a call | 55.3% | 3.5 ms |
+| 4 cores, one request a call | 41.4% | 2.5 ms |
+| 2 cores, up to 8 a call within 2 ms | 30.5% | 4.1 ms |
+
+Two cores are enough on paper but slow at the tail; batching makes them comfortable.
+
+### 76.5 Trade-offs in practice
+
+- **Headroom against cost.** Spare capacity absorbs peaks and failures; it costs money every hour it is idle.
+- **Batch size and wait.** Bigger batches save more work at high traffic; the wait cap bounds what a request pays at low traffic.
+- **Smaller models.** Quantization saves memory and time; it must be checked at the threshold, on recent traffic, in shadow (Chapter 74).
+- **Scale up or out.** Bigger machines are simple; more machines add resilience and need load balancing.
+
+### 76.6 Common mistakes
+
+- **Sizing from the average.** The busiest hour, salary days and holidays decide.
+- **Reading utilisation without latency.** At 80% the tail can already be several times the service time.
+- **Batching without a wait cap.** At quiet times requests wait for company that never comes.
+- **Judging quantization by average error.** Count changed decisions at the threshold.
+- **Percentile ranges for rare flags.** They clip exactly the values that mark fraud.
+
+### 76.7 The lab: capacity, batching and an 8-bit model
+
+**Goal.** Size the fraud check for a national service, compare plain and batched serving, and measure what 8-bit quantization does to decisions.
+
+**Setup.** Python 3.11 or later, standard library only. The lab is `labs/ch76_fraud_serving/serving_lab.py`. Requests arrive at random (Poisson) at the peak rate for 30 simulated seconds and share one queue in front of the cores. The cost per call (1.5 ms fixed, 0.1 ms per request) is an assumption, not a measurement. Part C quantizes the Chapter 67 model and scores days 30 to 44 at its threshold, 0.030.
+
+The serving simulation:
+
+```python
+def simulate(rate, cores, batch=1, wait_ms=0.0, per_call_ms=1.5, per_item_ms=0.1, seconds=30, seed=76):
+    """Poisson arrivals at `rate` per second to `cores` workers sharing one
+    queue. A free worker takes up to `batch` waiting requests; if fewer are
+    waiting it holds the oldest for at most `wait_ms` for more to arrive.
+    A call costs `per_call_ms` plus `per_item_ms` per request.
+    Returns latencies in ms (queueing + batching + service) and the offered
+    load: work divided by what the cores can do while requests arrive. Above
+    100% the queue grows without limit."""
+    rng = random.Random(seed)
+    arrivals, t = [], 0.0
+    while t < seconds * 1000:
+        t += rng.expovariate(rate / 1000)
+        arrivals.append(t)
+    free = [0.0] * cores                    # time each worker becomes free (a heap)
+    heapq.heapify(free)
+    lat, busy, i, n = [], 0.0, 0, len(arrivals)
+    while i < n:
+        ready = max(heapq.heappop(free), arrivals[i])
+        # start when the batch is full or the oldest request has waited wait_ms, never before ready
+        full = arrivals[i + batch - 1] if i + batch - 1 < n else float("inf")
+        start = max(ready, min(full, arrivals[i] + wait_ms)) if batch > 1 else ready
+        j = i + 1
+        while j < n and j - i < batch and arrivals[j] <= start:
+            j += 1
+        service = per_call_ms + per_item_ms * (j - i)
+        done = start + service
+        busy += service
+        lat.extend(done - a for a in arrivals[i:j])
+        heapq.heappush(free, done)
+        i = j
+    return lat, busy / (cores * arrivals[-1])
+```
+
+**Steps.**
+
+1. Run `python -m labs.ch76_fraud_serving.serving_lab`.
+2. Part A: read the peak rate, and the offered load and p99 latency for 2 to 8 cores.
+3. Part B: compare one request a call with batches, and with a long wait.
+4. Part C: count the decisions each 8-bit version changes, and their cost.
+5. Double the customers and use percentile ranges: `--customers 60000000 --input-range p99`.
+
+**Results to expect.**
+
+| Run | Result |
+| --- | --- |
+| Part A | 1,039 checks a second; 2 / 3 / 4 / 6 / 8 cores: load 82.9% / 55.3% / 41.4% / 27.6% / 20.7%; p99 11.2 / 3.5 / 2.5 / 1.6 / 1.6 ms |
+| Part B, 2 cores | one a call: p99 11.2 ms; up to 8 or 32 within 2 ms: load 30.5%, p99 4.1 ms; up to 32 within 10 ms: load 12.0%, mean 8.2 ms, p99 13.1 ms |
+| Part C, 8-bit weights | 10 decisions changed; 96 caught, 289 honest flagged; cost 273,900 (float 234,800) |
+| Part C, 8-bit weights and inputs, largest-value ranges | 13 changed; 97 caught, 293 honest flagged; cost 241,300 |
+| `--customers 60000000 --input-range p99` | 2,078 a second; 2 and 3 cores overloaded (load 165.9%, 110.6%); 4 cores 83.0%, p99 5.9 ms; batching on 2 cores 41.2%, 4.2 ms; 99th-percentile ranges change 85 decisions, cost 817,600 |
+
+Latency stays near the service time until the load is high, then climbs fast; batching cuts the work per request by more than half. An 8-bit model with ranges that cover every training value changes about a dozen of 54,246 decisions; ranges cut at the 99th percentile change 85 and more than triple the cost.
+
+**Check your work.**
+
+- [ ] My numbers match the table.
+- [ ] I can say why 2 cores have a p99 of 11.2 ms although the service time is 1.6 ms.
+- [ ] I can say why a 10 ms batching wait raised latency.
+- [ ] I can say which features the 99th-percentile ranges clipped, and why that matters.
+
+### 76.8 Exercises and review questions
+
+**Recall**
+
+1. How do you work out how many cores a service needs?
+2. What does micro-batching save, and what does it cost?
+3. What does quantization change in a model, and how should you check it?
+
+**Extend the lab**
+
+4. Find the fewest cores that keep the p99 at or below 5 ms at 1, 2 and 3 times the busiest hour, with and without batches of 8 within 2 ms.
+5. Give the 8-bit model with 99th-percentile ranges its own threshold. Does that recover the cost?
+6. With 99th-percentile ranges, count for each feature how many frauds have it clipped.
+
+**Interview question**
+
+7. "The fraud service must handle five times today's traffic next year at the same latency. How do you plan it?"
+
+### 76.9 Summary and further reading
+
+- Size from the peak with headroom and redundancy, and check the tail latency at that load.
+- Batch to share fixed work, with a cap on the wait.
+- Quantize with ranges that keep rare signals, and count changed decisions at the threshold before switching.
+
+Further reading: Mor Harchol-Balter, *Performance Modeling and Design of Computer Systems: Queueing Theory in Action*, Cambridge University Press, 2013. Benoit Jacob and others, "Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference", CVPR 2018.

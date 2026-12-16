@@ -1,0 +1,25 @@
+# Chapter 17 answer key: SQL vs NoSQL
+
+## Lab steps
+
+- **Step 2.** Both return the same tuple. The relational page is one query that reads one row from each of three tables through their primary keys; the document page reads one document.
+- **Step 3.** Relational: 1 row updated. Document: 200 documents found and rewritten, one at a time.
+- **Step 4.** After the crash, a buyer browsing Cooperative 07's listings sees 120 under its old name and 80 under the new one: the same cooperative looks like two. With `--crash-after 150`: 50 old, 150 new.
+- **Step 5.** Change the selection to `WHERE json_extract(body, '$.coop.id') = ? AND json_extract(body, '$.coop.name') != ?`. Rerunning after the crash rewrites only the documents not yet done, and the job can be run again safely until it reports 0: it is resumable and idempotent.
+- **Step 6.** Relational: `SELECT c.district, SUM(l.kg) FROM listings l JOIN farmers f ON f.id = l.farmer_id JOIN coops c ON c.id = f.coop_id WHERE l.crop = 'maize' GROUP BY c.district`. Document: every one of the 8,000 documents must be read and filtered, unless you add an index on the crop field or keep a separate summary.
+
+## Recall
+
+1. Storing each fact once and linking rows by keys; reads that need related data must join tables.
+2. Document (self-contained records such as a listing with its photos), key-value (session or cache lookups by key), wide-column (very high write rates such as sensor readings), graph (relationships many steps deep, such as fraud rings).
+3. Each document is written separately; a crash part way leaves some documents updated and others not, and nothing rolls them back.
+
+## Extend the lab
+
+4. With a reference, a listing page needs two reads (the listing, then the cooperative by id), and a rename is one write. You trade one extra read per page for safe renames.
+5. The document model: the history belongs to the listing, is read with it, and is never shared, so it embeds naturally. In the relational model it is a fourth table joined on every page.
+6. Measured with `python -m solutions.ch17_sql_vs_nosql.timing` on the build machine: the join takes 2.3 µs per page and the document read 3.7 µs. Both are far under a millisecond, so the join's cost is not the deciding factor at this size; your figures will differ by machine, but the order of magnitude will not.
+
+## Interview question
+
+7. Embed what belongs to one listing and changes with it: crop, quantity, price and price history, photos. Reference what is shared and changes rarely but everywhere: the farmer and the cooperative, by id, looked up with a cache (Chapter 14). Prices change daily on one listing, which embedding handles well. Renames and merges then touch one cooperative record. If pages must be one read, embed a copy of the name too, and run renames and merges as resumable, idempotent jobs that readers tolerate while they run.

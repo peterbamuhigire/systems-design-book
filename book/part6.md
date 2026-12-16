@@ -1,0 +1,2683 @@
+# Part 6: High-level design, everyday products
+
+Chapters 47 to 65 design the kind of products people use every day: feeds, chat, video and music, marketplaces, maps, editors, file sync, monitoring and live audio. Each chapter takes one product, finds the problem that makes it hard, and builds a lab that measures the choice at the heart of its design. They lean on Parts 2 to 5; the "Needs" line of each chapter says where.
+
+## Chapter 47: A district community noticeboard feed
+
+*Needs: Chapters 14, 26 and 45. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+### 47.1 The problem
+
+A district's noticeboard app lets residents follow the accounts they care about: neighbours, their church or mosque, the market association, the district office, the local radio station. Opening the app shows the newest notices from everyone they follow. A neighbour has a few dozen followers; the district office has almost everyone.
+
+The core decision is when to build each resident's feed: when a notice is posted, or when the feed is opened. Each answer is cheap for one kind of account and ruinous for the other.
+
+### 47.2 Learning goals
+
+By the end of this chapter you will be able to:
+
+- compute the cost of fan-out on write and fan-out on read from a follow graph;
+- explain why popular accounts break push and heavy followers break pull;
+- choose a hybrid threshold from measured costs;
+- see how the read-to-write ratio moves the best threshold;
+- avoid wasting work on inactive users.
+
+### 47.3 Core ideas
+
+**Push (fan-out on write).** When an account posts, copy the notice's id into every follower's feed. Opening the app is one read. But a post by the district office is 50,000 writes, all at once.
+
+**Pull (fan-out on read).** Store notices by author only. Opening the app reads the newest notices of every account the resident follows and merges them. Posting is free; every open is as many reads as accounts followed.
+
+**Hybrid.** Push for accounts with fewer followers than a threshold, pull for the rest. A resident's feed holds pushed notices; opening it adds the few popular accounts they follow. The threshold is chosen by measuring total work and the size of the merge.
+
+**Skew.** Follower counts follow a power law: a handful of accounts have most of the followers. That skew is why neither pure design works well.
+
+*Diagram: Push ordinary accounts into feeds; pull popular ones when a feed opens (the hybrid feed · push for most accounts, pull for the few with many followers)*
+
+The district office's notice is stored once; residents pick it up when they open the app.
+
+### 47.4 Worked example
+
+One notice from the district office, with 49,696 followers:
+
+| Design | Writes | Reads | Delay for the last follower |
+| --- | --- | --- | --- |
+| Push | 49,696 | 0 extra | 49,696 ÷ 10,000 writes a second ≈ 5 s |
+| Pull | 0 | 1 per follower open | none: read at open |
+
+A neighbour's notice to 30 followers costs 30 writes by push, which is cheaper than making every one of 30 followers read that neighbour's list at each open.
+
+### 47.5 Trade-offs in practice
+
+- **Read-to-write ratio.** The more often people open the app, the more push pays.
+- **Threshold.** Lower thresholds pull more accounts and make merges bigger; higher ones make popular posts expensive.
+- **Freshness.** Push delivers within the fan-out time; pull is always current.
+- **Storage.** Pushed feeds store a copy of each id per follower; cap them.
+
+### 47.6 Common mistakes
+
+- **Pushing celebrities.** One post blocks the fan-out queue.
+- **Pulling for everyone.** Every open becomes dozens of reads.
+- **Pushing to inactive users.** Most of the writes are never read.
+- **Uncapped feeds.** Storage grows with every post, for ever.
+
+### 47.7 The lab: push, pull and the threshold between
+
+**Goal.** Build a follow graph of 50,000 residents, and measure the daily work of push, pull and hybrids at several thresholds.
+
+**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch47_noticeboard_feed/feed_lab.py` in the companion repository. Residents follow 30 accounts chosen by a power law with a fixed seed; the 50 most-followed accounts post 10 notices a day, others 0.3.
+
+The cost of a threshold:
+
+```python
+def costs(following, followers, threshold, opens_per_day=5):
+    """Daily work if accounts with at least `threshold` followers are pulled at
+    read time and the rest pushed at write time. Returns (feed writes,
+    accounts read at feed opens, most pulled accounts merged in one open)."""
+    pulled = {a for a, n in followers.items() if n >= threshold}
+    writes = sum(posts_per_day(a) * n for a, n in followers.items() if a not in pulled)
+    per_open = [1 + len(f & pulled) for f in following]        # the pushed feed, plus each pulled account
+    reads = sum(per_open) * opens_per_day
+    return writes, reads, max(per_open)
+```
+
+**Steps.**
+
+1. Run `python -m labs.ch47_noticeboard_feed.feed_lab`.
+2. In Part A, look at how followers are spread.
+3. In Part B, compare writes, reads and the biggest merge for each design.
+4. Make residents open the app four times as often: `--opens 20`.
+5. In Part C, work out the delay of a pushed post from the most popular account.
+
+**Results to expect.**
+
+| Run | Result |
+| --- | --- |
+| Part A | top accounts: 49,696, 45,888, 40,131 followers; median 4 |
+| Part B, all push | 6,198,233 writes + 250,000 reads = 6,448,233 |
+| Part B, pull at 10,000 followers | 4,393,473 in all; up to 17 merged |
+| Part B, pull at 1,000 / 100 | 4,402,992 / 5,865,830 |
+| Part B, all pull | 7,749,895 reads; up to 31 merged |
+| `--opens 20` | all push 7,198,233; pull at 10,000 11,307,753; all pull 30,999,580 |
+| Part C | push: 49,696 writes, 5.0 s for the last follower; pull: none |
+
+The hybrid does about a third less work than either pure design at five opens a day.
+
+**Check your work.**
+
+- [ ] My numbers match the table.
+- [ ] I can say which accounts make push expensive and which residents make pull expensive.
+- [ ] I can explain why more opens favour push.
+- [ ] I can describe what a resident's app does at open in the hybrid.
+
+### 47.8 Exercises and review questions
+
+**Recall**
+
+1. What are fan-out on write and fan-out on read, and what does each cost?
+2. How does a hybrid feed work?
+3. Why does follower skew matter?
+
+**Extend the lab**
+
+4. Try thresholds of 2,000, 5,000, 10,000, 20,000 and 40,000 followers. Where is total work lowest?
+5. If 60% of residents open the app less than once a week, how many of all-push's writes go to them?
+6. How many feed entries does a month of pushing store, and how many if each feed keeps only its newest 200?
+
+**Interview question**
+
+7. "Design the feed for a district noticeboard app where the district office has every resident as a follower."
+
+### 47.9 Summary and further reading
+
+- Push makes reads cheap and popular posts expensive; pull does the opposite.
+- A hybrid pushes ordinary accounts and pulls popular ones; measure to set the threshold.
+- Do not push to people who are not reading; cap what you store.
+
+Further reading: Adam Silberstein et al., "Feeding Frenzy: Selectively Materializing Users' Event Feeds", SIGMOD, 2010. Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, chapter 1 (the home-timeline example).
+
+## Chapter 48: Group chat for market traders' associations
+
+*Needs: Chapters 9, 24 and 44. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+### 48.1 The problem
+
+A market traders' association uses group chat to share prices, warn of inspections and organise deliveries. Members write from cheap phones on patchy mobile data in the market: messages are lost, some arrive twice, later ones overtake earlier ones, and a phone can lose signal for minutes. A price sent twice, missing, or shown in a different order on different phones causes real confusion.
+
+The chat must show every message exactly once, in the same order for every member, over a network that guarantees none of that.
+
+### 48.2 Learning goals
+
+By the end of this chapter you will be able to:
+
+- explain why "exactly once" is built from "at least once" plus deduplication;
+- use sequence numbers to restore order, and measure head-of-line blocking;
+- give a whole group one order with a server-assigned sequence;
+- choose a resend timeout;
+- handle a phone that goes offline.
+
+### 48.3 Core ideas
+
+**At least once.** The phone keeps each message in an outbox and resends it until the server acknowledges. Nothing is lost, but a resend after a lost acknowledgement delivers the message twice.
+
+**Exactly once, for the app.** Each message carries an id chosen by the phone. The server stores each id once and the receiving app ignores ids it has shown. Together with resends, each message appears once.
+
+**Order.** Messages from one sender carry a sequence number; a receiver shows them in that order, holding a message that arrives early until the gap before it is filled. One missing message delays everything behind it (head-of-line blocking).
+
+**One order for the group.** Two members writing at once reach each phone in a different order. The server gives every message the group's next number as it stores it; every app sorts by that number, so all members see the same conversation.
+
+*Diagram: Resend until acknowledged, drop repeats, and let the server number the group (exactly once, in order · outbox, deduplication and a group sequence)*
+
+The phone guarantees delivery, the server guarantees one copy and one order, and the apps show that order.
+
+### 48.4 Worked example
+
+With 10% of transmissions lost in each direction, how many resends does a message need on average?
+
+| Event | Chance |
+| --- | --- |
+| Message and its acknowledgement both get through | 0.9 × 0.9 = 0.81 |
+| Attempts needed, on average | 1 / 0.81 ≈ 1.23 |
+| For 1,000 messages | about 1,230 transmissions |
+
+The lab measures 1,273, a little more because some acknowledgements arrive after the resend timer has fired.
+
+### 48.5 Trade-offs in practice
+
+- **Order against latency.** Holding messages until gaps fill delays everything behind a loss.
+- **Resend timeout.** Short wastes data on poor networks; long makes lost messages late.
+- **Who orders.** A server sequence is simple and gives one order; it needs every message to pass through one place per group.
+- **Ids on the phone.** Client-generated ids let the server deduplicate resends; they must be unique per phone.
+
+### 48.6 Common mistakes
+
+- **Ordering by the sender's clock.** Phones' clocks disagree.
+- **Retries without ids.** Every resend is a duplicate.
+- **Resending at full speed while offline.** Data and battery drain for nothing.
+- **Showing messages as they arrive.** Each member sees a different conversation.
+
+### 48.7 The lab: a lossy link and a busy group
+
+**Goal.** Send 1,000 messages from one phone over a lossy link three ways and count what the app shows; then have five members write at once with and without a server sequence.
+
+**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch48_trader_chat/chat_lab.py` in the companion repository. Transmissions take 50 to 900 ms; losses and duplicates are random with a fixed seed.
+
+The receiver with sequence numbers:
+
+```python
+            if mode == "sequenced":
+                if s in seen:
+                    continue                                          # a repeat: drop it
+                seen.add(s)
+                held[s] = t
+                max_held = max(max_held, len(held))
+                while next_expected in held:                          # release in order
+                    shown.append(next_expected)
+                    delays.append(t - sent_at[next_expected])
+                    del held[next_expected]
+                    next_expected += 1
+```
+
+**Steps.**
+
+1. Run `python -m labs.ch48_trader_chat.chat_lab`.
+2. In Part A, compare missing, repeated and out-of-order messages for the three ways of sending.
+3. Make the network much worse: `--loss 0.3 --dup 0.1`.
+4. In Part B, compare what members see with and without a server sequence.
+
+**Results to expect.**
+
+| Run | Result |
+| --- | --- |
+| Part A, send once | 99 missing, 15 twice, 252 out of order; p99 889 ms |
+| Part A, resend until acknowledged | 0 missing, 172 twice, 454 out of order; p99 3,799 ms |
+| Part A, + sequence numbers | 0 missing, 0 twice, 0 out of order; p50 906 ms, p99 3,385 ms |
+| `--loss 0.3 --dup 0.1` | 288 missing; resending: 536 twice; sequenced: 0, 0, 0 at p99 7,789 ms |
+| Part B | by arrival: 4 of 4 members see a different order; server sequence: 0 |
+
+Resends remove losses and add duplicates; ids and sequence numbers remove both, at the cost of waiting for gaps.
+
+**Check your work.**
+
+- [ ] My numbers match the table.
+- [ ] I can say where the 172 duplicates come from.
+- [ ] I can explain why the sequenced p50 is higher.
+- [ ] I can say why members disagree without a server sequence.
+
+### 48.8 Exercises and review questions
+
+**Recall**
+
+1. How do resends and ids together give exactly-once display?
+2. What is head-of-line blocking, and when does it happen?
+3. How does a server-assigned sequence give every member the same order?
+
+**Extend the lab**
+
+4. With sequence numbers, how many messages wait behind a missing one at most?
+5. Resend after 500, 1,500 and 5,000 ms. How many transmissions do 1,000 messages take, and what is the p99 delay?
+6. Take the phone offline from 60 s to 180 s. Is anything lost or out of order? How many transmissions does it make?
+
+**Interview question**
+
+7. "Design group chat for traders on unreliable mobile networks so that every member sees every message once, in the same order."
+
+### 48.9 Summary and further reading
+
+- Exactly once = at least once + deduplication by id.
+- Sequence numbers restore order and cause head-of-line blocking.
+- One place numbers the group's messages so everyone agrees.
+- Back off resends when nothing is getting through.
+
+Further reading: Leslie Lamport, "Time, Clocks, and the Ordering of Events in a Distributed System", Communications of the ACM 21(7), 1978. RFC 9293, *Transmission Control Protocol*, 2022 (sequence numbers, acknowledgements and retransmission).
+
+## Chapter 49: A lecture-video platform for universities
+
+*Needs: Chapters 26, 40 and 44. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+### 49.1 The problem
+
+A group of public universities wants one platform for recorded lectures. Lecturers upload an hour of video from campus, often over a connection that drops. Before students can watch, each lecture must be checked, transcoded into several qualities, captioned and packaged. Students then watch on campus Wi-Fi, in a hostel, or on a phone with mobile data that rises and falls by the minute.
+
+Three things go wrong in a naive design: processing runs one step after another and takes over an hour; a dropped upload starts again from zero; and a lecture played at one fixed quality either stalls on a phone or looks poor on Wi-Fi.
+
+### 49.2 Learning goals
+
+By the end of this chapter you will be able to:
+
+- model processing as a graph of tasks and find its critical path;
+- explain how resumable uploads survive dropped connections, and choose a chunk size;
+- describe adaptive bitrate streaming: renditions, segments and a manifest;
+- compare fixed quality with adaptive bitrate by stalls and average quality;
+- reduce quality jumps without causing stalls.
+
+### 49.3 Core ideas
+
+**Processing as a graph.** Each task names the tasks it needs first. A scheduler runs every task whose inputs are ready on any free worker, so the four transcodes, the thumbnails and the captions run side by side. The longest chain of dependent tasks, the *critical path*, is the shortest time the whole graph can take, however many workers there are.
+
+*Diagram: The critical path sets the floor: 29 minutes, however many workers (lecture processing graph · 10 tasks, critical path 29 minutes)*
+
+**Resumable uploads.** The client asks the server for an upload session, then sends the file in chunks. The server records how much it holds. After a drop, the client asks for the offset and sends only what is missing, so a drop costs one chunk, not the whole file.
+
+**Adaptive bitrate.** The lecture is encoded as a ladder of renditions (here 240p at 0.4 Mbit/s up to 720p at 2.8 Mbit/s), each cut into short segments listed in a manifest. The player fetches one segment at a time and picks the rendition for each from the throughput it measured and how much video it has buffered.
+
+### 49.4 Worked example
+
+The connection drops on average every 150 MB, at random. How much must be sent to upload 600 MB?
+
+| Approach | Expected data sent |
+| --- | --- |
+| Start again after each drop | 150 × (e^(600/150) − 1) ≈ 8,040 MB |
+| Resume in 5 MB chunks: each chunk costs 150 × (e^(5/150) − 1) ≈ 5.08 MB | 120 chunks ≈ 610 MB |
+| Resume in 50 MB chunks | 12 × 150 × (e^(50/150) − 1) ≈ 712 MB |
+
+Starting again grows exponentially with file size: one 600 MB upload must survive four average gaps between drops in a row. The lab's seeded run is unlucky and sends 17,051 MB; the resumable runs land close to the formula (619 and 764 MB).
+
+### 49.5 Trade-offs in practice
+
+- **Chunk size.** Small chunks waste little on a drop but pay a request's overhead each; large chunks lose more per drop.
+- **Rendition ladder.** More renditions fit more connections but cost transcoding time and storage.
+- **Segment length.** Short segments let the player adapt quickly; long ones compress better and need fewer requests.
+- **Adapting fast or smoothly.** Moving up at the first good segment raises quality but makes the picture jump; waiting for several good segments before moving up (hysteresis) is calmer.
+
+### 49.6 Common mistakes
+
+- **Running processing as one script.** Independent tasks wait for each other, and one failure repeats everything.
+- **Uploading in a single request.** On a poor connection a large file may never finish.
+- **Choosing quality from screen size alone.** A large phone on weak data still stalls at 720p.
+- **Non-idempotent tasks.** A retried transcode must overwrite its output, not add a second copy.
+
+### 49.7 The lab: process, upload and play a lecture
+
+**Goal.** Schedule a lecture's processing graph on several workers; upload 600 MB over a dropping connection with and without resumable chunks; play a 29-minute lecture over a changing mobile connection at fixed qualities and with adaptive bitrate.
+
+**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch49_lecture_video/video_lab.py` in the companion repository. Task times are fixed; drops and the bandwidth trace are random with a fixed seed.
+
+The scheduler starts the longest ready task whenever a worker is free:
+
+```python
+def schedule(workers):
+    """List scheduling: whenever a worker is free, start the longest ready task.
+    Returns minutes until 'publish' finishes."""
+    done_at, running, free, t = {}, [], workers, 0.0
+    remaining = dict(TASKS)
+    while remaining or running:
+        ready = sorted((d, name) for name, (d, deps) in remaining.items()
+                       if all(x in done_at and done_at[x] <= t for x in deps))
+        while free and ready:
+            d, name = ready.pop()
+            heapq.heappush(running, (t + d, name))
+            del remaining[name]
+            free -= 1
+        t, name = heapq.heappop(running)
+        done_at[name] = t
+        free += 1
+    return done_at["publish"]
+```
+
+**Steps.**
+
+1. Run `python -m labs.ch49_lecture_video.video_lab`.
+2. Compare processing time with the critical path; compare data sent by the two uploads; compare stalls and average quality for the four players.
+3. Use fewer workers and bigger chunks: `--workers 2 --chunk-mb 50`.
+
+**Results to expect.**
+
+| Run | Result |
+| --- | --- |
+| Part A, one task after another | 74 minutes |
+| Part A, 4 workers as a graph | 29 minutes, equal to the critical path |
+| Part B, start again after a drop | 17,051 MB sent for a 600 MB file |
+| Part B, resumable, 5 MB chunks | 619 MB sent |
+| Part C, fixed 720p | stalled 1,246 s |
+| Part C, fixed 480p | stalled 30 s; average 1.40 Mbit/s |
+| Part C, fixed 240p | no stalls; average 0.40 Mbit/s |
+| Part C, adaptive | no stalls; average 1.09 Mbit/s; 75 quality changes |
+| `--workers 2 --chunk-mb 50` | 42 minutes; 764 MB sent |
+
+The graph cuts processing from 74 to 29 minutes, resuming cuts the upload from 17,051 MB to 619 MB, and adaptive bitrate gives more than twice the quality of 240p without a single stall.
+
+**Check your work.**
+
+- [ ] My numbers match the table.
+- [ ] I can name the four tasks on the critical path.
+- [ ] I can explain why starting again sends so much more than 600 MB.
+- [ ] I can say why adaptive bitrate stalls less than fixed 480p yet averages less.
+
+### 49.8 Exercises and review questions
+
+**Recall**
+
+1. How does a processing graph decide which tasks can run at the same time?
+2. How does a resumable upload continue after the connection drops?
+3. What do renditions, segments and a manifest each do in adaptive bitrate streaming?
+
+**Extend the lab**
+
+4. Run the graph with 1, 2, 3, 4 and 8 workers. When do extra workers stop helping, and why?
+5. Upload with 1, 5, 25 and 100 MB chunks, counting 50 KB of overhead per request. Which size sends least in total?
+6. Make the player move up a quality only after 1, 3 and 6 good segments in a row. How do quality changes, stalls and average quality move?
+
+**Interview question**
+
+7. "Design a lecture-video platform for universities: lecturers upload from campus, students watch on Wi-Fi and on mobile data."
+
+### 49.9 Summary and further reading
+
+- Model processing as a graph; the critical path is its floor.
+- Resumable uploads turn a drop into the cost of one chunk.
+- Adaptive bitrate trades a little quality for no stalls; hysteresis trades a little more for fewer jumps.
+
+Further reading: R. Pantos and W. May, RFC 8216, *HTTP Live Streaming*, 2017 (renditions, segments and playlists). The tus resumable upload protocol, tus.io (offsets and resuming). Te-Yuan Huang, Ramesh Johari, Nick McKeown, Matthew Trunnell and Mark Watson, "A Buffer-Based Approach to Rate Adaptation: Evidence from a Large Video Streaming Service", SIGCOMM 2014.
+
+## Chapter 50: A streaming service for local music
+
+*Needs: Chapters 40 and 49. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+### 50.1 The problem
+
+A new service streams music by local artists: gospel, afrobeat, kadongo kamu, bongo flava, hip hop. Listeners use phones on mobile data and want the next song to start at once. The catalogue grows every week, a handful of songs get most of the plays, and the service must suggest songs listeners will like, including new releases nobody has heard yet.
+
+The service must choose what to recommend, what to fetch before it is asked for, and where to store 100,000 songs so that storage does not eat the margin.
+
+### 50.2 Learning goals
+
+By the end of this chapter you will be able to:
+
+- compute item-to-item similarity from plays and use it to recommend;
+- measure a recommender against a simple baseline with held-out plays;
+- explain the cold-start problem and one way around it;
+- prefetch to hide start-up delay without wasting data;
+- split a catalogue between storage tiers by cost.
+
+### 50.3 Core ideas
+
+**Item-to-item similarity.** Two songs are similar when the same listeners play both. Cosine similarity divides the number of shared listeners by the square root of the product of each song's listeners, so a hit played by everyone is not similar to everything. A listener's recommendations are the songs with the highest total similarity to what they have played.
+
+**Cold start.** Similarity comes from plays, so a song nobody has played is never recommended. New songs need another route in: a slot for new releases by genre or artist, until they collect plays.
+
+**Prefetch.** While a song plays, the app fetches the start of the song most likely to come next, so it can begin at once. A wrong guess wastes the data fetched.
+
+**Storage tiers.** A hot tier is fast and dear to store; a cold tier is cheap to store but slower and charges per read. Plays follow Zipf's law, so a few thousand songs carry most of the plays.
+
+*Diagram: Keep a song hot while its reads cost more than its storage (music service · phone, two storage tiers and a nightly similarity job)*
+
+### 50.4 Worked example
+
+How similar is a local gospel song A, played by 400 listeners, to two others?
+
+| Pair | Shared listeners | Cosine similarity |
+| --- | --- | --- |
+| A and B (100 listeners) | 60 | 60 / √(400 × 100) = 0.30 |
+| A and C, a national hit (1,000 listeners) | 100 | 100 / √(400 × 1,000) ≈ 0.16 |
+
+C shares more listeners with A but is less similar: almost everyone plays C, so sharing it says little about taste.
+
+### 50.5 Trade-offs in practice
+
+- **Popular or personal.** Popularity is simple and works for new listeners; similarity is better once a listener has history.
+- **Exploring or exploiting.** Slots for new releases cost a little accuracy today and give new artists a chance.
+- **Prefetch depth.** Whole songs waste data on wrong guesses; the first seconds hide the delay almost as well.
+- **Hot tier size.** Too small pays for slow, metered reads; too large pays for storing songs nobody plays.
+
+### 50.6 Common mistakes
+
+- **Raw co-play counts.** Hits dominate every list; normalise by popularity.
+- **Testing on the plays you trained on.** Hide some plays and test on those.
+- **Prefetching on metered data without a cap.** Listeners pay for songs they never hear.
+- **Placing songs in tiers once.** Popularity changes; move songs between tiers on a schedule.
+
+### 50.7 The lab: recommend, prefetch and tier
+
+**Goal.** Recommend 10 songs to 2,000 listeners by popularity and by similarity, scored on hidden plays; start the next song with and without prefetching; price three ways of splitting the catalogue between tiers.
+
+**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch50_local_music/music_lab.py` in the companion repository. Listeners have one or two favourite genres and mostly play popular songs from them; the last 5 songs each listener played are hidden for testing. Random choices use a fixed seed.
+
+Similarity and recommendation:
+
+```python
+def similarity(train):
+    """Cosine similarity between songs from how many listeners played both."""
+    count, co = Counter(), defaultdict(Counter)
+    for songs in train:
+        count.update(songs)
+        for a in songs:
+            for b in songs:
+                if a != b:
+                    co[a][b] += 1
+    return {a: {b: n / math.sqrt(count[a] * count[b]) for b, n in nbrs.items()} for a, nbrs in co.items()}, count
+
+
+def recommend(heard, sim, count, k=10, method="similar"):
+    if method == "popular":
+        return [s for s, _ in count.most_common() if s not in heard][:k]
+    score = Counter()
+    for a in heard:
+        for b, w in sim.get(a, {}).items():
+            if b not in heard:
+                score[b] += w
+    return [s for s, _ in score.most_common(k)]
+```
+
+**Steps.**
+
+1. Run `python -m labs.ch50_local_music.music_lab`.
+2. Compare the hit rates, check how many listeners the new release reaches, compare the three ways of starting the next song, and the three tier splits.
+3. Try fewer listeners and a bigger hot tier: `--listeners 500 --hot-songs 10000`.
+
+**Results to expect.**
+
+| Run | Result |
+| --- | --- |
+| Part A, most popular | hit rate 46.5% |
+| Part A, similar songs | hit rate 78.1% |
+| Part A, a new release nobody has played | reaches 0 listeners |
+| Part B, no prefetch | average start 1.96 s; 31% of starts over 2 s |
+| Part B, prefetch whole songs | average start 0.39 s; 7,258 MB wasted |
+| Part B, prefetch first 15 s | average start 0.39 s; 454 MB wasted |
+| Part C, every song cold / 2,000 hot / every song hot | 4,800 / 2,398 / 16,000 units a month |
+| `--listeners 500 --hot-songs 10000` | hit rates 46.2% and 78.8%; 3,082 units a month |
+
+Similarity beats popularity by about 32 points but cannot see a song without plays; prefetching the first 15 s gives the fast start of whole-song prefetch for a sixteenth of the waste; and a hot tier of 2,000 songs halves the bill.
+
+**Check your work.**
+
+- [ ] My numbers match the table.
+- [ ] I can say why the new release reaches nobody.
+- [ ] I can explain why both prefetch modes start equally fast.
+- [ ] I can say why 10,000 hot songs cost more than 2,000.
+
+### 50.8 Exercises and review questions
+
+**Recall**
+
+1. How does item-to-item collaborative filtering choose what to recommend?
+2. What does prefetching hide, and what does it cost?
+3. What makes a hot tier and a cold tier different, and which songs belong in each?
+
+**Extend the lab**
+
+4. Give the tenth recommendation slot to today's afrobeat release, for listeners whose most-played genre is afrobeat. How many does it reach, and what happens to the hit rate?
+5. Let the listener pick something else 10%, 20% and 50% of the time. How much do the two prefetch modes waste?
+6. Price 500 to 10,000 hot songs. Which is cheapest, and what rule predicts it?
+
+**Interview question**
+
+7. "Design a music streaming service for local artists whose listeners are mostly on mobile data."
+
+### 50.9 Summary and further reading
+
+- Item-to-item similarity from plays beats popularity, once there are plays.
+- New songs need a route in that does not depend on plays.
+- Prefetch the start of the likely next song, not all of it.
+- Put a song in the hot tier while its reads cost more than its storage, and recheck as tastes change.
+
+Further reading: Badrul Sarwar, George Karypis, Joseph Konstan and John Riedl, "Item-based Collaborative Filtering Recommendation Algorithms", WWW 2001. Greg Linden, Brent Smith and Jeremy York, "Amazon.com Recommendations: Item-to-Item Collaborative Filtering", IEEE Internet Computing 7(1), 2003.
+
+## Chapter 51: A photo marketplace for second-hand goods
+
+*Needs: Chapters 45, 46 and 50. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+### 51.1 The problem
+
+A marketplace lets people sell second-hand goods (phones, furniture, school uniforms, motorcycle parts) by posting a few photos and a price. Buyers scroll a feed of listings on their phones and like the ones they want. Millions of listings must be spread across several databases, photos taken on 12-megapixel phones must reach buyers on mobile data, and a listing that goes viral can collect thousands of likes a second.
+
+The marketplace must find any listing's database without a lookup, add databases without moving most of the data, send each phone a photo no larger than it needs, and count likes on a hot listing without a queue building behind one row.
+
+### 51.2 Learning goals
+
+By the end of this chapter you will be able to:
+
+- design a 64-bit id that carries its creation time and its shard;
+- separate logical shards from physical databases with a shard map;
+- choose and store image variants, and measure what they save;
+- explain why one hot counter row limits throughput;
+- spread a counter over several rows, or buffer it, and state what each costs.
+
+### 51.3 Core ideas
+
+**Shard-aware ids.** A listing id packs three fields into 64 bits: milliseconds since the service's own epoch, a logical shard number and a sequence within that millisecond. Ids sort by time, and the shard can be read from the id itself.
+
+**Logical shards and a shard map.** There are many more logical shards (8,192) than databases. A small shard map says which database holds each logical shard. Adding a database moves whole logical shards and updates the map; no id changes.
+
+*Diagram: An id carries its shard; a shard map says where the shard lives (a 64-bit listing id and the shard map · 4 databases grow to 5)*
+
+**Image variants.** Each photo is stored in a few sizes (thumbnail, feed, large). A client asks for the smallest that fills its screen.
+
+**Hot counters.** Every like on one listing updates one row, and each update holds that row's lock. One row can take only as many likes a second as it can finish writes. Splitting the counter into several rows spreads the writes; a read adds the rows up.
+
+### 51.4 Worked example
+
+Build the id of a listing created 345 days and 37 seconds after the epoch, on logical shard 1234, as the 8th listing in that millisecond (sequence 7).
+
+| Field | Value | Shifted into place |
+| --- | --- | --- |
+| Milliseconds | 345 × 86,400,000 + 37,000 = 29,808,037,000 | × 2^23 = 250,047,937,642,496,000 |
+| Logical shard | 1234 | × 2^10 = 1,263,616 |
+| Sequence | 7 | 7 |
+| Id |  | 250,047,937,643,759,623 |
+
+To read the shard back, shift right by 10 and keep the low 13 bits: 1234.
+
+### 51.5 Trade-offs in practice
+
+- **Bits for time, shard and sequence.** More shard bits allow more logical shards; fewer time bits run out sooner.
+- **Eager or lazy variants.** Making every size at upload costs storage for photos nobody opens; making them on demand slows the first view.
+- **Counter rows.** More rows take more writes a second but make every read add more rows up.
+- **Buffering likes.** Adding likes up in memory cuts writes to a few a second but loses the buffer in a crash.
+
+### 51.6 Common mistakes
+
+- **Sharding by id mod the number of databases.** Adding one database moves most rows.
+- **Serving originals to phones.** A feed of 30 photos becomes 90 MB.
+- **One counter row for a popular item.** Writes queue behind the row lock and the queue never drains.
+- **Exact counts where approximate will do.** A like count can lag by a second; an account balance cannot.
+
+### 51.7 The lab: ids, photo sizes and a hot listing
+
+**Goal.** Build and decode shard-aware ids and measure how many rows move when a database is added; compare the data a feed downloads at three photo sizes; count 3,000 likes a second on one listing with one counter row and with eight.
+
+**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch51_photo_marketplace/marketplace_lab.py` in the companion repository. A phone photo is 4,000 × 3,000 pixels at about 0.25 bytes per pixel. Each like's write holds its row's lock for 1 ms. Random choices use a fixed seed.
+
+The counter simulation:
+
+```python
+def likes(rate=3000, seconds=10, shards=1, write_ms=1.0, seed=510):
+    """A listing receives `rate` likes a second. Each like is a write to one
+    counter row that holds a lock for `write_ms`; with shards, a like goes to a
+    random one of `shards` rows and a read sums them. Returns (p99 wait ms,
+    likes still queued at the end, rows read per view)."""
+    rng = random.Random(seed)
+    free_at = [0.0] * shards
+    waits, t, end = [], 0.0, seconds * 1000
+    while True:
+        t += rng.expovariate(rate / 1000)
+        if t > end:
+            break
+        s = rng.randrange(shards)
+        start = max(t, free_at[s])
+        waits.append(start - t)
+        free_at[s] = start + write_ms
+    waits.sort()
+    queued = sum(max(0.0, f - end) / write_ms for f in free_at)
+    return waits[int(0.99 * len(waits))], round(queued), shards
+```
+
+**Steps.**
+
+1. Run `python -m labs.ch51_photo_marketplace.marketplace_lab`.
+2. Decode the sample id; compare the rows moved by the three ways of adding a database; compare feed sizes and storage; compare one counter row with eight.
+3. Double the likes and halve the rows: `--shards 4 --likes-per-s 6000`.
+
+**Results to expect.**
+
+| Run | Result |
+| --- | --- |
+| Part A, decode id 250047937643759623 | day 345 of 2026, logical shard 1234, sequence 7 |
+| Part A, 4 to 5 databases | rows moved: id mod databases 79.9%; shard ranges re-split 49.9%; shard map 20.0% |
+| Part B, feed of 30 listings | originals 90.0 MB; 640 px 2.3 MB; thumbnails 0.2 MB |
+| Part B, 1 million listings × 4 photos | every variant at upload 13,566 GB; large on first open 12,522 GB |
+| Part C, 1 counter row | p99 wait 20,010 ms; 20,214 likes still queued |
+| Part C, 8 counter rows | p99 wait 2 ms; 4 likes still queued; a view reads 8 rows |
+| `--shards 4 --likes-per-s 6000` | 1 row: 50,128 queued; 4 rows: 20,132 queued, p99 wait 5,052 ms |
+
+A shard map moves a fifth of the rows instead of four-fifths; the feed variant is about a fortieth of the originals; and one row can absorb only 1,000 likes a second, so at 3,000 the queue grows by 2,000 every second.
+
+**Check your work.**
+
+- [ ] My numbers match the table.
+- [ ] I can decode an id by hand.
+- [ ] I can explain why lazy large variants save so little here.
+- [ ] I can say how many counter rows 6,000 likes a second need, and why.
+
+### 51.8 Exercises and review questions
+
+**Recall**
+
+1. What does a shard-aware id contain, and what does each part give you?
+2. Why store several sizes of each photo?
+3. What is a sharded counter, and what does it cost on reads?
+
+**Extend the lab**
+
+4. How many years do 40 bits of milliseconds last, and how many ids a second can one logical shard make?
+5. How much storage do the originals take compared with the variants?
+6. At 6,000 likes a second, compare 4, 8 and 16 counter rows; then compare buffering likes in memory and writing every 100 ms or 1,000 ms.
+
+**Interview question**
+
+7. "Design a marketplace where people sell second-hand goods with photos, and buyers browse and like listings on their phones."
+
+### 51.9 Summary and further reading
+
+- Put the time and the logical shard in the id; keep a shard map from logical shards to databases.
+- Store a few photo sizes and serve the smallest that fills the screen.
+- One row takes one write at a time: shard hot counters or buffer them, and choose by what a loss would cost.
+
+Further reading: Instagram Engineering, "Sharding & IDs at Instagram", 2011 (41-bit time, 13-bit logical shard and 10-bit sequence, and thousands of logical shards on few databases). Chapter 46 builds a time-ordered id generator; Chapter 45 compares ways to place keys on nodes.
+
+## Chapter 52: Matching casual workers with nearby jobs
+
+*Needs: Chapters 22 and 44. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+### 52.1 The problem
+
+A service connects households and small businesses with casual workers: a day of laundry, painting a room, a shift on a building site, carrying stock at the market. Employers post a job with a place and a pay; workers within a few kilometres see it and say yes; the employer says yes to a worker; when both have said yes, they are matched and can chat.
+
+Two questions decide whether this works at city scale. How do you find the workers near a job without measuring the distance to every worker in the city? And how do you record a match exactly once when the employer and the worker say yes at the same moment?
+
+### 52.2 Learning goals
+
+By the end of this chapter you will be able to:
+
+- encode a location as a geohash and explain what a shared prefix means;
+- find points within a radius using a cell and its neighbours;
+- choose a geohash precision for a search radius;
+- show how check-then-act loses matches under concurrency;
+- record a two-sided match exactly once.
+
+### 52.3 Core ideas
+
+**Geohash.** Halve the range of longitude, then latitude, then longitude, and so on; write 1 for the upper half and 0 for the lower. Every 5 bits become one base-32 character. Each character added shrinks the cell, and points that share a prefix lie in the same cell, so a plain text index on the geohash becomes a location index.
+
+**Neighbours.** A job near the edge of its cell has workers just across the edge. Looking in the job's cell and its 8 neighbours finds every worker within one cell side of the job, so the cell must be at least as large as the search radius.
+
+*Diagram: Search the job's cell and its eight neighbours, never the cell alone (geohash nine-cell search around a job · lab results for 200 jobs)*
+
+**Mutual matches.** A match needs two yeses. Each side's action has two steps: record my yes, and look for the other's. If both sides look before either records, neither sees the other and the match is lost; if both record first, both see the other and the match is announced twice. A match row with a unique key, created by an insert that fails if the row exists, makes it happen once.
+
+### 52.4 Worked example
+
+The first character of the geohash of a job at latitude 0.31, longitude 32.58:
+
+| Bit | Range halved | Point is in | Bit value |
+| --- | --- | --- | --- |
+| 1 | longitude −180 to 180 | upper half (≥ 0) | 1 |
+| 2 | latitude −90 to 90 | upper half (≥ 0) | 1 |
+| 3 | longitude 0 to 180 | lower half (< 90) | 0 |
+| 4 | latitude 0 to 90 | lower half (< 45) | 0 |
+| 5 | longitude 0 to 90 | lower half (< 45) | 0 |
+
+The bits 11000 are 24, and character 24 of the alphabet `0123456789bcdefghjkmnpqrstuvwxyz` is `s`. Carried on to six characters, the geohash is `s8p1v2`. Near the equator, precision 5 cells are 4.89 km square and precision 6 cells 0.61 km by 1.22 km.
+
+### 52.5 Trade-offs in practice
+
+- **Precision.** Larger cells mean more candidates to measure; cells smaller than the radius miss workers.
+- **Geohash or a tree.** Geohash works with any ordered key index; a spatial tree (an R-tree or a quadtree) handles any radius but needs its own index.
+- **Live locations.** Frequent location reports keep results fresh but cost index updates; update when the cell changes.
+- **Exact or approximate location.** Workers' homes should not be shown exactly; a rounded location is enough to rank by distance.
+
+### 52.6 Common mistakes
+
+- **Searching only the job's cell.** Workers across the edge are missed.
+- **Fixed precision for every radius.** A 10 km search needs coarser cells than a 1 km search.
+- **Check-then-act for matches.** Two simultaneous yeses each see nothing.
+- **Announcing from both sides without a unique key.** Both people get two notifications and two chats.
+
+### 52.7 The lab: find nearby workers and record matches
+
+**Goal.** For 200 jobs and 20,000 workers, find the workers within 3 km by scanning everyone, by the job's geohash cell and by the cell and its neighbours; then let 1,000 employer-worker pairs say yes at the same moment under three ways of recording a match.
+
+**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch52_job_matching/matching_lab.py` in the companion repository. Workers cluster around 12 neighbourhoods of a city near the equator. Random choices use a fixed seed.
+
+The search:
+
+```python
+def search(people, posts, radius_km=3.0, precision=5, cells="nine"):
+    """For each job, the workers within the radius. 'scan' measures every worker;
+    'own' looks only in the job's cell; 'nine' looks in the cell and its eight
+    neighbours. Returns (found per job, distance calculations)."""
+    index = defaultdict(list)
+    for i, p in enumerate(people):
+        index[encode(*p, precision)].append(i)
+    found, work = [], 0
+    for job in posts:
+        if cells == "scan":
+            candidates = range(len(people))
+        else:
+            keys = {encode(*job, precision)} if cells == "own" else neighbours(*job, precision)
+            candidates = [i for k in keys for i in index[k]]
+        work += len(candidates)
+        found.append({i for i in candidates if km(job, people[i]) <= radius_km})
+    return found, work
+```
+
+**Steps.**
+
+1. Run `python -m labs.ch52_job_matching.matching_lab`.
+2. Compare workers found, missed and distance calculations for the three searches; compare matches missed and doubled for the three ways of recording.
+3. Use cells smaller than the radius: `--precision 6`.
+
+**Results to expect.**
+
+| Run | Result |
+| --- | --- |
+| Part A, measure every worker | 126,320 found; 4,000,000 distance calculations |
+| Part A, the job's cell only | 73,974 found, 52,346 missed; 111,109 calculations |
+| Part A, cell and 8 neighbours | 126,320 found, 0 missed; 824,698 calculations |
+| Part B, check then write | 683 matches missed |
+| Part B, write then check | 0 missed; 683 announced twice |
+| Part B, insert the match once | 0 missed; 0 announced twice |
+| `--precision 6` | cell and 8 neighbours: 95,648 missed |
+
+Nine cells find everyone with a fifth of the work; one cell misses 41% of the pairs; and of the three ways to record a yes, only the unique match row is both complete and single.
+
+**Check your work.**
+
+- [ ] My numbers match the table.
+- [ ] I can compute the first character of a geohash by hand.
+- [ ] I can say why precision 6 misses workers even with nine cells.
+- [ ] I can list an interleaving of the four steps that loses a match.
+
+### 52.8 Exercises and review questions
+
+**Recall**
+
+1. What does a geohash encode, and why does a shared prefix mean nearby?
+2. Why search the neighbouring cells?
+3. How can two simultaneous yeses produce no match, or two?
+
+**Extend the lab**
+
+4. For radii of 1, 3 and 10 km, choose the finest safe precision and measure the misses and the work.
+5. If the two yeses come up to 0.1, 1 and 10 seconds apart, how often does check-then-write miss a match?
+6. Workers walk 200 m a minute. How often does a worker's cell change at precisions 5, 6 and 7?
+
+**Interview question**
+
+7. "Design a service that matches casual workers with short jobs near them, where both sides must accept."
+
+### 52.9 Summary and further reading
+
+- A geohash turns a location into a prefix you can index; search the cell and its 8 neighbours, with cells at least the radius.
+- Check-then-act loses matches under concurrency; write first and create the match under a unique key.
+- Update a moving person's index entry only when their cell changes.
+
+Further reading: Gustavo Niemeyer, geohash.org, 2008 (the geohash and its base-32 alphabet). G. M. Morton, "A Computer Oriented Geodetic Data Base and a New Technique in File Sequencing", IBM, 1966 (the interleaved bits behind it).
+
+## Chapter 53: A question-and-answer forum for farmers
+
+*Needs: Chapters 22 and 42. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+### 53.1 The problem
+
+A forum lets farmers ask questions (why are the maize leaves yellow, which bean seed suits a short rainy season, where to sell tomatoes this week) and get answers from other farmers and from agricultural extension officers. Readers vote answers helpful or not, and comment under answers.
+
+Three ranking and storage problems decide whether the forum is useful: which answer to show first when some have hundreds of votes and some only one; which questions to put on the front page so that it is not frozen with last month's favourites; and how to read a long comment thread without hundreds of database queries.
+
+### 53.2 Learning goals
+
+By the end of this chapter you will be able to:
+
+- explain why net votes and the plain helpful share both rank answers badly;
+- rank by the Wilson lower bound or a Bayesian average;
+- rank a front page with a time-decay (gravity) formula;
+- store comment trees as materialised paths and read them in one query;
+- name the cost of each choice.
+
+### 53.3 Core ideas
+
+**Ranking answers.** Net votes (helpful minus not) favours answers that happen to be seen most. The helpful share (helpful divided by all votes) puts an answer with one helpful vote above one with 95 of 100. The Wilson lower bound asks how low the true helpful share could plausibly be, given the votes so far: few votes give a wide interval and a low bound, so an answer must earn its place.
+
+**Ranking the front page.** Total votes keep old questions on top forever. A gravity formula divides votes by a power of the question's age, so a question must keep earning votes to stay on top.
+
+**Comment trees.** Storing only each comment's parent means one query per level, or per comment, to rebuild a thread. A materialised path stores each comment's chain of ancestors as text; sorting by it returns the thread in display order with one query, provided every id is padded to the same width.
+
+*Diagram: Sort by padded path and the thread comes back in display order (a five-comment thread and its materialised paths, padded and unpadded)*
+
+### 53.4 Worked example
+
+Wilson lower bound, with z = 1.96 for 95% confidence:
+
+(p + z²/2n − z √(p(1 − p)/n + z²/4n²)) / (1 + z²/n)
+
+| Answer | Votes | Helpful share p | Wilson lower bound |
+| --- | --- | --- | --- |
+| A | 1 of 1 | 1.00 | (1 + 1.92 − 1.96 × 0.98) / 4.84 = 0.21 |
+| B | 95 of 100 | 0.95 | (0.95 + 0.019 − 1.96 × 0.0239) / 1.038 = 0.89 |
+
+One helpful vote says little: the true share could be as low as 21%. B's hundred votes pin it near 89% or more, so B ranks first.
+
+### 53.5 Trade-offs in practice
+
+- **Caution or exposure.** Wilson buries new answers with no votes; a prior (start every answer at 2 helpful and 2 not) gives them a middle place.
+- **Gravity.** Strong gravity keeps the page fresh; weak gravity keeps good questions longer. Questions about planting matter for weeks.
+- **Paths or parents.** Paths make reading a thread cheap and moving a comment expensive; parent ids make moves cheap and reads expensive.
+- **Exact or cached ranks.** Recomputing on every vote is exact; recomputing every minute is cheaper and rarely noticed.
+
+### 53.6 Common mistakes
+
+- **Sorting by average rating.** One lucky vote beats a hundred good ones.
+- **Ranking the front page by total votes.** Last month's questions never leave.
+- **Querying for each comment's replies.** A thread of 200 comments takes 201 queries.
+- **Unpadded paths.** "10" sorts before "2".
+
+### 53.7 The lab: rank answers and questions, read a thread
+
+**Goal.** Rank 8 answers on each of 1,000 questions by net votes, helpful share and Wilson bound and check how often the truly best answer comes first; rank the front page by total votes and by gravity; read a 200-comment thread by parent id and by materialised path.
+
+**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch53_farmers_forum/forum_lab.py` in the companion repository. Each answer has a true helpfulness; how many votes it gets depends on when it was posted, not on how good it is. Random choices use a fixed seed.
+
+The ranking scores:
+
+```python
+def wilson(up, n, z=1.96):
+    """Lower bound of the 95% Wilson interval for the share of helpful votes."""
+    if n == 0:
+        return 0.0
+    p = up / n
+    return (p + z * z / (2 * n) - z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))) / (1 + z * z / n)
+
+
+def score(up, down, method):
+    n = up + down
+    if method == "net":
+        return up - down
+    if method == "ratio":
+        return up / n if n else 0.0
+    return wilson(up, n)
+```
+
+**Steps.**
+
+1. Run `python -m labs.ch53_farmers_forum.forum_lab`.
+2. Compare how often each answer ranking puts the best answer first; compare the age of the front page; compare queries and order for the thread.
+3. Use fewer questions and paths too narrow for the ids: `--questions 300 --path-width 2`.
+
+**Results to expect.**
+
+| Run | Result |
+| --- | --- |
+| Part A, 1 of 1 against 95 of 100 | ratio 1.00 vs 0.95; Wilson 0.21 vs 0.89 |
+| Part A, best answer first | net 35.1%; ratio 37.9%; Wilson 44.3% |
+| Part A, top answers' true helpfulness | net 0.795; ratio 0.777; Wilson 0.818 |
+| Part B, median age of the top 10 | by votes 25.3 hours; by gravity 4.6 hours |
+| Part C, parent id only | 201 queries |
+| Part C, path padded to 6 digits | 1 query; 0 comments out of place |
+| Part C, path unpadded | 1 query; 199 comments out of place |
+| `--questions 300 --path-width 2` | Wilson 45.3%; padded to 2 digits: 152 out of place |
+
+Wilson puts the best answer first more often than either naive score; gravity keeps the front page about five times fresher; and a padded path reads the whole thread in one query.
+
+**Check your work.**
+
+- [ ] My numbers match the table.
+- [ ] I can compute a Wilson bound for 1 of 1 by hand.
+- [ ] I can explain why ratio puts the best answer first more often than net, yet its top answers are less helpful on average.
+- [ ] I can say how wide the padding must be for a thread.
+
+### 53.8 Exercises and review questions
+
+**Recall**
+
+1. What does the Wilson lower bound measure, and why does it help with few votes?
+2. How does a gravity formula keep the front page fresh?
+3. What is a materialised path, and what must be true of its ids?
+
+**Extend the lab**
+
+4. Rank answers by a Bayesian average with a prior of 2 helpful and 2 unhelpful votes. How does it compare with Wilson, and what happens to answers with no votes?
+5. Try gravity 1.2, 1.8 and 2.5. How old is the front page?
+6. How deep is the deepest comment, how long is its path, and how many rows change if the largest subtree is moved?
+
+**Interview question**
+
+7. "Design a question-and-answer forum for farmers, with voting, ranked answers and threaded comments."
+
+### 53.9 Summary and further reading
+
+- Rank by how confident you can be, not by the raw share: Wilson bound or a prior.
+- Let age pull questions down so the front page moves.
+- Store comment paths, padded, and read a thread with one sorted query.
+
+Further reading: Edwin B. Wilson, "Probable Inference, the Law of Succession, and Statistical Inference", Journal of the American Statistical Association 22(158), 1927. Evan Miller, "How Not To Sort By Average Rating", evanmiller.org, 2009.
+
+## Chapter 54: A city alerts and public-complaints board
+
+*Needs: Chapters 22 and 26. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+### 54.1 The problem
+
+A city council runs a public board where residents report problems in a sentence or two: a burst pipe on a named road, rubbish not collected for a week, a transformer that sparks, a drain blocked before the rains. Staff search the reports, residents add to them, and the council wants to see at once when something new is happening across the city, such as flooding after a storm.
+
+With tens of thousands of posts a day, the board needs three things: search that does not read every post, word counts that fit in memory however many distinct words people type, and a way to tell a sudden flood of reports from the everyday background of water, roads and power.
+
+### 54.2 Learning goals
+
+By the end of this chapter you will be able to:
+
+- build an inverted index and answer a query by intersecting posting lists;
+- explain why tokens must be normalised before indexing;
+- count a stream with a Count-Min Sketch and predict its error;
+- separate trending words from common ones;
+- size a sketch for the words you care about.
+
+### 54.3 Core ideas
+
+**Inverted index.** For each word, keep the list of posts that contain it (its posting list). A query reads only its words' lists and intersects them, starting with the shortest. Words must be normalised the same way when indexing and when searching: lower case, punctuation removed.
+
+**Count-Min Sketch.** A fixed grid of counters, d rows of w. Each row has its own hash function; a word adds 1 to one counter in each row. A word's count is the smallest of its d counters. Other words sharing a counter can only add to it, so the estimate is never too low; the minimum over rows removes most of the excess. Errors are small next to a common word's count and huge next to a rare word's.
+
+**Trending.** A word that is always common (water, road) is not news. A word is trending when it is common enough to matter and much commoner than its usual rate, for example more than twice its average over the last 24 hours.
+
+*Diagram: A count is the smallest of its counters: it can be too high, never too low (a 2 × 5 Count-Min Sketch after three words · the worked example)*
+
+### 54.4 Worked example
+
+A sketch of 2 rows by 5 counters. Suppose the hashes put water in counters 0 and 2, flood in 3 and 2, and pipe in 3 and 4. After water 7 times, flood 2 times and pipe 3 times:
+
+| Word | Row 1 counter | Row 2 counter | Estimate | True |
+| --- | --- | --- | --- | --- |
+| water | counter 0 = 7 | counter 2 = 9 | 7 | 7 |
+| flood | counter 3 = 5 | counter 2 = 9 | 5 | 2 |
+| pipe | counter 3 = 5 | counter 4 = 3 | 3 | 3 |
+
+Flood shares both its counters, so its estimate is too high; pipe shares one but has the other to itself; water's smaller counter is its own. Wider rows mean fewer collisions; more rows mean more chances that one counter is unshared.
+
+### 54.5 Trade-offs in practice
+
+- **Exact or sketched counts.** Exact counts grow with every new word; a sketch is fixed in size and wrong by a bounded amount.
+- **Width and depth.** Width sets the size of the error; depth sets how likely the error is to be that small.
+- **Floor and ratio.** A low floor catches trends early and also catches noise; a high floor misses small local incidents.
+- **Index freshness.** Adding posts to the index at once costs writes; batching makes new posts searchable a little later.
+
+### 54.6 Common mistakes
+
+- **Indexing words as typed.** "Pipe." and "pipe" become different words.
+- **Trusting a sketch for rare words.** Their counts are mostly other words' collisions.
+- **Calling the most frequent words trends.** They are frequent every hour.
+- **Ratio without a floor.** A word seen once, after zero, is infinitely up.
+
+### 54.7 The lab: search, count and spot a trend
+
+**Goal.** Search 48,000 posts by scanning and with an inverted index; count their words exactly and with a Count-Min Sketch; find what is trending in hour 40, when a storm floods part of the city, and in a quiet hour.
+
+**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch54_city_alerts/alerts_lab.py` in the companion repository. Words follow Zipf's law over a vocabulary of 50,000; people type some words with capitals and punctuation. In hour 40, 15% of posts mention flood, normally a rare word. Random choices use a fixed seed.
+
+The sketch:
+
+```python
+class CountMin:
+    """d rows of w counters; a word adds 1 to one counter per row and its count is
+    the smallest of its d counters, which can only be too high, never too low."""
+
+    def __init__(self, width, depth):
+        self.w, self.d = width, depth
+        self.rows = [[0] * width for _ in range(depth)]
+
+    def _cols(self, word):
+        return [zlib.crc32(f"{r}:{word}".encode()) % self.w for r in range(self.d)]
+
+    def add(self, word, n=1):
+        for r, c in enumerate(self._cols(word)):
+            self.rows[r][c] += n
+
+    def count(self, word):
+        return min(self.rows[r][c] for r, c in enumerate(self._cols(word)))
+```
+
+**Steps.**
+
+1. Run `python -m labs.ch54_city_alerts.alerts_lab`.
+2. Compare the three searches; compare the sketch's error on common and rare words; compare the two ways of ranking trends in hours 40 and 30.
+3. Shrink the sketch: `--width 500 --depth 4`.
+
+**Results to expect.**
+
+| Run | Result |
+| --- | --- |
+| Part A, scan every post | 169 found; 48,000 posts read |
+| Part A, inverted index | 169 found; 6,878 postings read |
+| Part A, index without lower-casing | 76 found |
+| Part B, exact counts | 33,621 entries |
+| Part B, sketch 4 × 2,000 | 8,000 counters; common words +0.98%; rare words +2,474% |
+| Part C, hour 40 by count | water, road, power |
+| Part C, hour 40 against the last 24 hours | flood, w198, w118 |
+| Part C, hour 30 against the last 24 hours | w90, w28, w25 |
+| `--width 500 --depth 4` | common words +4.58%; rare words +14,718% |
+
+The index reads a seventh of what a scan reads and finds the same posts; the sketch counts common words to within 1% in a quarter of the space; and ranking against the usual rate surfaces the flood, along with noise that a floor removes (exercise 5).
+
+**Check your work.**
+
+- [ ] My numbers match the table.
+- [ ] I can say why the index without lower-casing finds fewer posts.
+- [ ] I can explain why rare words are overcounted so badly.
+- [ ] I can say why water is not trending.
+
+### 54.8 Exercises and review questions
+
+**Recall**
+
+1. How does an inverted index answer a two-word query?
+2. Why is a Count-Min Sketch estimate never too low?
+3. What makes a word trending rather than just common?
+
+**Extend the lab**
+
+4. Try sketches of 4 × 500, 4 × 2,000, 4 × 8,000 and 1 × 8,000. How do the errors move?
+5. Require at least 30 mentions this hour and at least twice the usual rate. What trends in hours 40 and 30?
+6. Compare the postings read for "burst pipe", "water road" and "flood bridge". How big is the whole index?
+
+**Interview question**
+
+7. "Design a city board where residents report problems, staff search the reports, and the council sees emerging incidents as they happen."
+
+### 54.9 Summary and further reading
+
+- Normalise, then index: a query reads posting lists, not posts.
+- A Count-Min Sketch counts heavy hitters in fixed space; never trust it for rare items.
+- A trend is common enough and much commoner than usual: use a floor and a ratio.
+
+Further reading: Graham Cormode and S. Muthukrishnan, "An Improved Data Stream Summary: The Count-Min Sketch and its Applications", Journal of Algorithms 55(1), 2005. Christopher Manning, Prabhakar Raghavan and Hinrich Schütze, *Introduction to Information Retrieval*, Cambridge University Press, 2008 (inverted indexes and tokenisation).
+
+## Chapter 55: An online shop's back-to-school flash sale
+
+*Needs: Chapters 37, 44 and 51. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+### 55.1 The problem
+
+The week before term starts, an online shop announces 500 school bags at half price from 08:00. Thousands of parents open the app at 07:59 and press Buy in the same second. The shop must not promise more bags than it has, must not lock bags away in carts that parents abandon, and must not charge a parent's mobile-money wallet for a bag that will never arrive, or charge it twice.
+
+Inventory under contention, holds that expire and a checkout that spans three systems (stock, payment, delivery) are the heart of any flash sale.
+
+### 55.2 Learning goals
+
+By the end of this chapter you will be able to:
+
+- show how read-then-write oversells and fix it with an atomic conditional update;
+- choose how long a cart may hold an item;
+- design a checkout as a saga with compensating steps;
+- make payment retries safe with an idempotency key;
+- order a saga's steps to minimise compensation.
+
+### 55.3 Core ideas
+
+**Lost updates.** A buyer's request reads the stock, decides there is a bag and writes back one less. If another request read the same stock in between, one write overwrites the other and two buyers get one bag. The check and the decrement must be one atomic step: `UPDATE stock SET n = n - 1 WHERE item = ? AND n > 0`, then see whether a row changed.
+
+**Holds that expire.** Putting a bag in a cart holds it so that the buyer can pay. A hold that never ends locks bags in abandoned carts; one that ends before a normal payment completes refuses paying customers.
+
+**Sagas.** Checkout spans stock, the mobile-money provider and the delivery service; no single transaction covers them. A saga runs the steps one at a time and gives each a compensating step. When a step fails, the compensations of the steps already done run in reverse order.
+
+*Diagram: Each checkout step has an undo; a failure runs the undos backwards (checkout saga · three steps and their compensations)*
+
+**Idempotent retries.** A payment request can time out after the money has moved. Retrying with the same idempotency key lets the provider recognise the retry and not charge again (Chapter 44).
+
+### 55.4 Worked example
+
+Two bags left; three buyers A, B and C read the stock 1 ms apart and write 5 ms after reading.
+
+| Time (ms) | Read-then-write | Conditional update |
+| --- | --- | --- |
+| 0, 1, 2 | A, B and C each read 2 | A, B and C each read 2 |
+| 5 | A writes 2 − 1 = 1 | A: 2 > 0, so 2 → 1 |
+| 6 | B writes 2 − 1 = 1 | B: 1 > 0, so 1 → 0 |
+| 7 | C writes 2 − 1 = 1 | C: 0, refused |
+| Result | 3 bags promised; stock shows 1 | 2 bags promised; stock shows 0 |
+
+Read-then-write promised three bags and still shows one left. The conditional update checks the stock as it is at the moment of writing.
+
+### 55.5 Trade-offs in practice
+
+- **Atomic update or lock.** A conditional update is short; a lock held during payment would serialise every buyer.
+- **Hold length.** Long enough for the slowest normal payment; any longer keeps abandoned bags off sale.
+- **Orchestrated or choreographed saga.** One orchestrator that calls each step is easy to follow and to resume; services reacting to each other's events have no centre but are harder to trace.
+- **Step order.** Put the step most likely to fail and cheapest to undo first.
+
+### 55.6 Common mistakes
+
+- **Checking stock in the app, then writing.** The gap between them oversells.
+- **Holds without expiry.** The sale ends with bags in abandoned carts.
+- **Charging before reserving.** Every buyer after the last bag needs a refund.
+- **Retrying payments without a key.** A lost reply becomes a double charge.
+
+### 55.7 The lab: sell 500 bags safely
+
+**Goal.** Sell 500 bags to 20,000 buyers in the first second with read-then-write and with a conditional update; hold bags in carts with no expiry and with expiring holds; run 10,000 checkouts with and without a saga and with and without idempotent retries.
+
+**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch55_flash_sale/sale_lab.py` in the companion repository. Part A replays reads and writes in time order; in Part B 30% of carts are abandoned and payers take 2 to 8 minutes; in Part C 10% of payments are refused, 2% time out after charging and 3% of orders find no delivery slot. Random choices use a fixed seed.
+
+The stock in Part A:
+
+```python
+def sell(stock=500, buyers=20_000, window_ms=1000, work_ms=5, method="read-then-write", seed=55):
+    """Each buyer reads the stock when they arrive and writes it `work_ms` later.
+    'read-then-write' writes (what I read - 1) if I read more than 0;
+    'conditional' does UPDATE stock SET n = n - 1 WHERE n > 0 at write time.
+    Returns (bags promised to buyers, stock shown at the end)."""
+    rng = random.Random(seed)
+    arrivals = sorted(rng.uniform(0, window_ms) for _ in range(buyers))
+    events = []                                         # (time, kind, buyer)
+    for i, t in enumerate(arrivals):
+        events.append((t, 0, i))                        # read
+        events.append((t + work_ms, 1, i))              # write
+    events.sort()
+    n, read, sold = stock, {}, 0
+    for _, kind, i in events:
+        if kind == 0:
+            read[i] = n
+        elif method == "read-then-write":
+            if read[i] > 0:
+                n = read[i] - 1                          # overwrites whatever others wrote meanwhile
+                sold += 1
+        else:
+            if n > 0:
+                n -= 1
+                sold += 1
+    return sold, n
+```
+
+**Steps.**
+
+1. Run `python -m labs.ch55_flash_sale.sale_lab`.
+2. Compare bags promised in Part A; bags sold, buyers turned away and late payments in Part B; bad end states in Part C.
+3. Fewer buyers and a shorter hold: `--buyers 1000 --hold-min 5`.
+
+**Results to expect.**
+
+| Run | Result |
+| --- | --- |
+| Part A, read-then-write | 20,000 bags promised; stock shows 301 |
+| Part A, conditional update | 500 promised; stock shows 0 |
+| Part B, holds never end | 355 sold; 1,500 told sold out |
+| Part B, 10-minute hold | 500 sold; 1,294 told sold out; 0 late payments |
+| Part B, 3-minute hold | 216 sold; 1,203 payments too late |
+| Part C, no compensation | 1,229 bags stuck; 244 charged without an order; 226 charged twice |
+| Part C, saga, plain retry | 0 stuck; 0 without an order; 226 charged twice |
+| Part C, saga, idempotent retry | 0; 0; 0 |
+| `--buyers 1000 --hold-min 5` | read-then-write: 1,000 promised; 5-minute hold: 489 sold, 492 too late |
+
+Every read-then-write buyer was promised a bag; the conditional update promised exactly 500. A hold must outlast payment but not much longer. The saga leaves nothing stuck, and only the idempotency key stops double charges.
+
+**Check your work.**
+
+- [ ] My numbers match the table.
+- [ ] I can trace the worked example for read-then-write.
+- [ ] I can say why holds that never end sell fewer bags.
+- [ ] I can say which bad state the saga fixes and which the key fixes.
+
+### 55.8 Exercises and review questions
+
+**Recall**
+
+1. What is a lost update, and what one statement prevents it for stock?
+2. Why must a cart hold expire, and how long should it last?
+3. What is a saga, and what happens when its third step fails?
+
+**Extend the lab**
+
+4. How small a gap between read and write still oversells? Try 0.1 ms and 1 ms with 20,000 buyers, and 5 ms with 600 buyers over a minute.
+5. Try holds of 5, 8, 10, 15 and 30 minutes. Which sells most?
+6. With 2,000 checkouts for 500 bags, compare reserving then charging with charging then reserving. How many refunds does each need?
+
+**Interview question**
+
+7. "Design the checkout for a flash sale of 500 discounted items to tens of thousands of buyers paying by mobile money."
+
+### 55.9 Summary and further reading
+
+- Decrement stock with one atomic conditional update.
+- Hold items for as long as payment takes, then release them.
+- Run checkout as a saga with compensations, and retry payments with an idempotency key.
+
+Further reading: Hector Garcia-Molina and Kenneth Salem, "Sagas", SIGMOD 1987 (long-lived transactions as steps with compensations). Chapter 44 covers idempotency keys and the outbox pattern.
+
+## Chapter 56: A streaming service for local films
+
+*Needs: Chapters 40, 45 and 49. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+### 56.1 The problem
+
+A service streams films made in the region: dramas, comedies and series in five languages. Viewers in each region mostly watch films in their own language, and every week a few new releases take a large share of views. Carrying every stream from one central origin across the backbone at 21:00 is slow and expensive, so the service places servers inside internet providers in each region, with room for a tenth of the catalogue.
+
+Two decisions shape the service: what to put on each region's servers before tomorrow's viewers arrive, and which of a city's servers each viewer should use.
+
+### 56.2 Learning goals
+
+By the end of this chapter you will be able to:
+
+- fill edge servers overnight from a forecast instead of on demand;
+- show why a forecast needs known future events, such as releases;
+- steer viewers to a server that has the film and has room;
+- decide which films to copy to every server and which to split;
+- compare off-peak and peak-time copying.
+
+### 56.3 Core ideas
+
+**Predictive fill.** At night the links into each provider are idle. The service decides which films a region will watch tomorrow, using yesterday's regional views plus scheduled releases, and copies them to the region's servers then. On-demand caching copies a film on its first miss instead, at peak time, and evicts something that may be wanted again.
+
+**Steering.** When a viewer presses play, a steering service returns a server that has the film and spare capacity, preferring one close to the viewer; the player falls back to others, then to the origin.
+
+**Hot set and long tail.** Servers in one city can hold the same films (simple, but the city then has only 300 films) or different ones (more films, but a hit film's viewers all land on one server). Copying the few films that would overload a server to every server and splitting the rest gets most of both.
+
+*Diagram: Copy the few hottest films to every server; split the rest (steering in one city · four servers, a shared hot set and a split long tail)*
+
+### 56.4 Worked example
+
+How much load does the most popular film bring, if the 1,200 most watched films are split across 4 servers by hash, with 3,600 streams in the city?
+
+| Quantity | Value |
+| --- | --- |
+| The top film's expected streams | 967 of 3,600 |
+| The next four films | 242, 107, 97 and 69 |
+| Expected streams on the server that holds the top film | 1,733 |
+| Expected streams on the other three | 432, 444 and 775 |
+| Capacity per server | 1,000 |
+
+The server with the top film is asked for 733 more streams than it can carry while the others have room (the lab's expected\_load function computes these figures). Put the top film on every server and its 967 streams spread over all four.
+
+### 56.5 Trade-offs in practice
+
+- **Forecast or react.** A forecast fills at night and can include releases; reacting needs no forecast but copies at peak.
+- **Replicate or split.** Copies everywhere spread load; splitting stores more distinct films.
+- **Steering precision.** Steering on live load needs fresh reports from every server; steering on location alone is simple and overloads.
+- **Disk or forecast.** A better forecast can be worth as much as a bigger disk.
+
+### 56.6 Common mistakes
+
+- **Filling from yesterday only.** Tomorrow's releases are missing.
+- **National top lists for regional servers.** Each region watches its own languages.
+- **Steering to the nearest server only.** It fills while others idle.
+- **Splitting the hottest films.** One server carries a hit alone.
+
+### 56.7 The lab: fill the servers and steer viewers
+
+**Goal.** Fill a region's servers four ways and measure the share of tomorrow's views they serve; steer 3,600 concurrent streams in a city with four servers four ways and count the streams sent to the origin.
+
+**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch56_film_streaming/film_lab.py` in the companion repository. 3,000 films in 5 languages; each region watches its own language five times as much; 10 releases take a quarter of tomorrow's views. Each server holds 300 films and 1,000 streams. Random choices use a fixed seed.
+
+The steering loop:
+
+```python
+    load = [0] * servers
+    to_origin = 0
+    for _ in range(streams):
+        film = rng.choices(range(FILMS), weights=weights)[0]
+        home = rng.choices(range(servers), weights=near)[0]
+        have = [s for s in range(servers) if film in holds[s]]
+        if policy == "nearest":
+            choice = home if film in holds[home] and load[home] < slots else None
+        else:
+            free = [s for s in have if load[s] < slots]
+            choice = min(free, key=lambda s: (load[s], s != home)) if free else None
+        if choice is None:
+            to_origin += 1
+        else:
+            load[choice] += 1
+    return to_origin, len(set().union(*holds))
+```
+
+**Steps.**
+
+1. Run `python -m labs.ch56_film_streaming.film_lab`.
+2. Compare the four fills, then the four ways of placing films and steering viewers.
+3. Double the servers' disks and lower the load: `--capacity 600 --streams 3000`.
+
+**Results to expect.**
+
+| Run | Result |
+| --- | --- |
+| Part A, on-demand caching | 74.8% of views served locally |
+| Part A, yesterday's national top 300 | 54.6% |
+| Part A, yesterday's regional top 300 | 57.1% |
+| Part A, regional top 290 + 10 releases | 81.8% |
+| Part B, nearest server, same 300 films | 851 streams to the origin; 300 films in the city |
+| Part B, least-loaded server, same 300 films | 690; 300 films |
+| Part B, 1,200 films split by hash | 900; 1,200 films |
+| Part B, top 60 everywhere + the rest split | 259; 1,020 films |
+| `--capacity 600 --streams 3000` | regional + releases 87.9%; hot set + split: 53 to the origin, 2,220 films |
+
+Releases make the difference in Part A: without them, a forecast is worse than reacting. In Part B, the hot set plus split sends under two-fifths as many streams to the origin as the best same-everywhere layout, with more than three times the films.
+
+**Check your work.**
+
+- [ ] My numbers match the table.
+- [ ] I can say why the national top 300 does worst.
+- [ ] I can explain why splitting all films by hash sends more streams to the origin than keeping the same films everywhere.
+- [ ] I can say what on-demand caching costs that the hit rate does not show.
+
+### 56.8 Exercises and review questions
+
+**Recall**
+
+1. What is predictive fill, and when does it run?
+2. Why does a film missing from a region's servers cost more than a local one?
+3. What does a steering service choose, and from what?
+
+**Extend the lab**
+
+4. Try servers that hold 150, 300 and 600 films. How do on-demand caching and the regional fill compare?
+5. Copy the top 20, 60 or 150 films to every server. Which sends fewest streams to the origin?
+6. How many GB does the overnight fill copy, against the GB on-demand caching copies at peak time?
+
+**Interview question**
+
+7. "Design a film-streaming service for viewers across several regions, with servers inside internet providers."
+
+### 56.9 Summary and further reading
+
+- Fill regional servers overnight from regional views plus known releases.
+- Steer each viewer to a server that has the film and room, not just the nearest.
+- Replicate the few films that would overload one server; split the long tail.
+
+Further reading: Erik Nygren, Ramesh Sitaraman and Jennifer Sun, "The Akamai Network: A Platform for High-Performance Internet Applications", ACM SIGOPS Operating Systems Review 44(3), 2010 (mapping users to servers). Chapter 40 covers caches, shields and revalidation.
+
+## Chapter 57: Booking guesthouses near national parks
+
+*Needs: Chapters 12, 22 and 55. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+### 57.1 The problem
+
+Family-run guesthouses near the national parks have a few rooms each and little time for paperwork. A booking site lists them; visitors search a park area for rooms free on their dates and book one to four nights. In the dry season the most popular weeks sell out within seconds of opening, many visitors search at once, and some who book never arrive.
+
+The site must never sell one room-night twice, must not leave nights held by bookings that failed halfway, must answer searches over thousands of rooms quickly, and must decide whether to accept a few more bookings than rooms.
+
+### 57.2 Learning goals
+
+By the end of this chapter you will be able to:
+
+- prevent double booking with a unique key on room and night;
+- show why a multi-night booking must be one transaction;
+- search availability with bitmaps, one operation per room;
+- find every possible stay in a room's year with shifts and ORs;
+- choose how far to overbook from no-show rates and costs.
+
+### 57.3 Core ideas
+
+**One row per room-night.** Store availability as rows keyed by (room, night) with a unique constraint. A second insert for the same room-night fails instead of silently overwriting.
+
+**All nights or none.** A three-night booking inserts three rows. If the third clashes, the first two must be undone; inserting them in one transaction does that automatically. Inserting them one at a time leaves orphan nights that block other guests.
+
+*Diagram: Take all of a booking's nights at once, or none (two bookings for one room · night by night against one transaction)*
+
+**Availability bitmaps.** For search, keep one bit per room per night (1 = taken). A stay is free when the room's bitmap AND a mask of the stay's nights is zero. A year for 12,000 rooms fits in about half a megabyte.
+
+**Overbooking.** If a tenth of guests never arrive, a full house leaves rooms empty. Accepting a few more bookings fills them, at the risk of turning away a guest who arrives to no room.
+
+### 57.4 Worked example
+
+A room's bitmap for nights 0 to 7, night 0 on the right; nights 1, 2 and 6 are taken.
+
+|  | Night 7 … 0 | Result |
+| --- | --- | --- |
+| Room | 0100 0110 |  |
+| Stay, nights 3 to 5 | 0011 1000 |  |
+| Room AND stay | 0000 0000 | zero: free |
+| Stay, nights 5 to 7 | 1110 0000 |  |
+| Room AND stay | 0100 0000 | not zero: night 6 is taken |
+
+The mask for k nights from night f is ((1 << k) − 1) << f; one AND answers for the whole stay.
+
+### 57.5 Trade-offs in practice
+
+- **Rows or bitmaps.** Rows with a unique key are the truth; bitmaps are a fast copy for search, rebuilt from booking events and re-checked at booking time.
+- **Holding or refusing.** A hold during payment avoids losing the room but blocks it; refusing a clashing request and retrying another room is simpler.
+- **Overbooking.** Fewer empty rooms against angry guests; set it from the measured no-show rate.
+- **One site or many.** Guesthouses list on several sites; without a shared calendar, two sites can sell the same night.
+
+### 57.6 Common mistakes
+
+- **Checking availability, then inserting.** The gap sells nights twice.
+- **Inserting nights one by one.** A clash leaves orphans.
+- **Searching the booking table for every query.** Thousands of rooms times every booking.
+- **Overbooking by a fixed number.** The right number depends on the no-show rate and the costs.
+
+### 57.7 The lab: book, search and overbook
+
+**Goal.** Take 1,000 booking requests for 10 rooms within one second three ways; search 1,800 rooms for a 3-night stay by booking lists and by bitmaps; compute empty rooms and turned-away guests for 20, 22 and 24 bookings on 20 rooms.
+
+**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch57_guesthouse_booking/booking_lab.py` in the companion repository. In Part A each request reads availability and writes 5 ms later. Part B's rooms are about 60% booked over a year. Part C's figures are exact expectations. Random choices use a fixed seed.
+
+The two searches:
+
+```python
+def search(lists, bitmaps, first, k, room_ids, method):
+    """Rooms free for k nights from `first`. Returns (free rooms, comparisons)."""
+    free, work = [], 0
+    if method == "list":
+        last = first + k - 1
+        for r in room_ids:
+            ok = True
+            for a, b in lists[r]:
+                work += 1
+                if a <= last and b >= first:
+                    ok = False
+                    break
+            if ok:
+                free.append(r)
+    else:
+        mask = ((1 << k) - 1) << first
+        for r in room_ids:
+            work += 1
+            if bitmaps[r] & mask == 0:
+                free.append(r)
+    return free, work
+```
+
+**Steps.**
+
+1. Run `python -m labs.ch57_guesthouse_booking.booking_lab`.
+2. Compare doubles, orphans and bookings in Part A; free rooms and comparisons in Part B; empty rooms and turned-away guests in Part C.
+3. Triple the requests and double the no-shows: `--requests 3000 --no-show 0.2`.
+
+**Results to expect.**
+
+| Run | Result |
+| --- | --- |
+| Part A, check then insert | 157 bookings; 90 room-nights sold twice |
+| Part A, night by night | 116 bookings; 17 orphan room-nights |
+| Part A, one transaction | 123 bookings; no doubles, no orphans |
+| Part B, booking lists | 277 rooms free; 107,345 comparisons |
+| Part B, bitmaps | 277 rooms free; 1,800 comparisons; 535 KB for 12,000 rooms |
+| Part C, 20 / 22 / 24 bookings | empty 2.00 / 0.64 / 0.12; turned away 0.00 / 0.44 / 1.72 |
+| `--requests 3000 --no-show 0.2` | 247 sold twice; 49 orphans; 134 clean bookings; 24 bookings: 1.22 empty, 0.42 turned away |
+
+Only the transaction is both safe and clean; bitmaps answer the search with 60 times fewer comparisons; and two extra bookings on 20 rooms cut empty rooms by two-thirds at the cost of turning away fewer than one guest in two nights.
+
+**Check your work.**
+
+- [ ] My numbers match the table.
+- [ ] I can trace how an orphan night is left behind.
+- [ ] I can work the bitmap example by hand.
+- [ ] I can say why 24 bookings is too many at 10% no-shows.
+
+### 57.8 Exercises and review questions
+
+**Recall**
+
+1. How does a unique key prevent double booking?
+2. Why must a multi-night booking be one transaction?
+3. How does a bitmap answer "is this room free for these nights?"
+
+**Extend the lab**
+
+4. When a transaction is refused, read again and try another free room. How many more bookings are made?
+5. Find every night a 3-night stay could start in each of 1,800 rooms by shifting and ORing bitmaps. How many steps, against checking night by night?
+6. An empty room costs 60 and a turned-away guest 150. How many bookings should 20 rooms accept at 10% and at 20% no-shows?
+
+**Interview question**
+
+7. "Design a booking site for small guesthouses near national parks that never double-books a room."
+
+### 57.9 Summary and further reading
+
+- Key availability by (room, night) and take a booking's nights in one transaction.
+- Search with bitmaps; book against the rows.
+- Overbook from measured no-shows and the costs of each kind of mistake.
+
+Further reading: Jim Gray and Andreas Reuter, *Transaction Processing: Concepts and Techniques*, Morgan Kaufmann, 1992 (atomic transactions). Chapter 55 covers holds that expire and checkout sagas.
+
+## Chapter 58: A coding-practice judge for university courses
+
+*Needs: Chapters 26 and 37. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+### 58.1 The problem
+
+A computer science department wants students to practise programming between lectures. Lecturers post small problems with hidden tests; students submit programs and get a verdict within seconds. The night before an assignment is due, hundreds of students submit at once, and a few resubmit again and again.
+
+Every submission is code written by someone else, run on the department's machines. Some loop forever, some eat all the memory, some print without end, and the occasional clever one goes looking for the expected answers. The judge must give a fair verdict to all of them and keep the queue moving.
+
+### 58.2 Learning goals
+
+By the end of this chapter you will be able to:
+
+- name the verdicts a judge returns and what causes each;
+- limit a program's time, memory and output with operating-system limits;
+- keep hidden tests out of a submission's reach;
+- explain why process limits are not a full sandbox;
+- protect a queue from one heavy user with fair share and rate limits.
+
+### 58.3 Core ideas
+
+**Verdicts.** Accepted: every test's output matches. Wrong Answer: some output differs. Time Limit Exceeded: the program ran too long. Runtime Error: it crashed, or a limit stopped it. Many judges add Memory Limit and Output Limit Exceeded.
+
+**Limits.** The operating system can cap a process's CPU time, address space and file size before it starts (`setrlimit` on Unix). The judge also enforces a wall-clock timeout, because a program blocked on input uses no CPU.
+
+**Nothing worth reading.** The program runs in an empty folder and receives its input on standard input; the expected outputs stay with the judge, which compares outside. Process limits do not stop a program from opening other files or the network; production judges run each program in a throwaway container or virtual machine with no network and a read-only file system.
+
+*Diagram: The program sees its input and nothing else; the judge compares outside (a judge worker · tests kept outside, the program inside a sandbox with limits)*
+
+**Fair share.** Taking runs first come, first served lets one student's many resubmissions delay everyone else. Taking the next run from the student with the fewest runs waiting, and limiting each student to a run a minute, keeps the queue fair.
+
+### 58.4 Worked example
+
+How many workers does the last quarter-hour before the deadline need? 300 students submit 3 runs each, at times before the deadline that are exponential with a mean of 15 minutes; one student adds 200 runs; each run takes 6 s.
+
+| Quantity | Value |
+| --- | --- |
+| Share of runs in the last 15 minutes | 1 − e^(−1) = 0.632 |
+| Runs in the last 15 minutes | 300 × 3 × 0.632 + 200 ≈ 769 |
+| Worker-seconds needed | 769 × 6 ≈ 4,613 |
+| Workers needed to keep up | 4,613 / 900 ≈ 5.1 |
+
+With 4 workers the queue grows for the whole quarter-hour; with 6 it does not (exercise 5).
+
+### 58.5 Trade-offs in practice
+
+- **Process limits or full isolation.** Limits are cheap and stop accidents; only a container or virtual machine stops deliberate mischief.
+- **Strict or generous time limits.** Strict limits separate fast from slow algorithms but punish slow machines; set them from the reference solution, measured on the judge.
+- **Stop at the first failure.** Faster, and tells the student less about later tests.
+- **Fair share or first come.** Fair share protects most students; a heavy user waits longer.
+
+### 58.6 Common mistakes
+
+- **Writing expected outputs where the program can read them.** It prints them back.
+- **Only a wall-clock timeout.** Memory and output are not limited.
+- **Trusting process limits as a sandbox.** The program can still read files and reach the network.
+- **One queue, first come, first served.** One student's resubmissions delay a whole class.
+
+### 58.7 The lab: judge seven programs and a deadline queue
+
+**Goal.** Run seven submissions for one problem under a naive judge and a careful one and compare verdicts; simulate the hour before a deadline with first-come and fair-share queues.
+
+**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch58_coding_judge/judge_lab.py` in the companion repository. Part A really runs each program in a new process; its limits need Linux (the memory and output rows can differ on macOS, and Windows has no `resource` module). Part B is a simulation with a fixed seed.
+
+The careful judge's limits, set in the child process before the program starts:
+
+```python
+def limits(cpu_s, mem_mb, out_bytes):
+    def apply():                                       # runs in the child before the program starts
+        if resource is not None:
+            resource.setrlimit(resource.RLIMIT_CPU, (cpu_s, cpu_s))
+            if mem_mb:
+                resource.setrlimit(resource.RLIMIT_AS, (mem_mb * 2**20, mem_mb * 2**20))
+            resource.setrlimit(resource.RLIMIT_FSIZE, (out_bytes, out_bytes))
+    return apply
+```
+
+**Steps.**
+
+1. Run `python -m labs.ch58_coding_judge.judge_lab`.
+2. Compare the two judges' verdicts on each submission; compare waiting times in the two queues.
+3. Double the workers and the heavy resubmitter: `--workers 8 --spammer-runs 500`.
+
+**Results to expect.**
+
+| Run | Result |
+| --- | --- |
+| correct | Accepted by both |
+| skips negatives | Wrong Answer on test 2 from both |
+| infinite loop | Time Limit Exceeded on test 1 from both |
+| crashes | Runtime Error on test 1 from both |
+| eats memory | naive: Wrong Answer on test 1; careful: Runtime Error on test 1 |
+| floods output | naive: Runtime Error on test 1; careful: Output Limit Exceeded on test 1 |
+| reads the answers | naive: Accepted; careful: Runtime Error on test 1 |
+| Part B, first come | other students wait 24 s (median), 286 s (worst) |
+| Part B, fair share | other students wait 3 s (median), 299 s (worst) |
+| `--workers 8 --spammer-runs 500` | median 0 s; worst 21 s first come, 5 s fair share |
+
+The naive judge gave Accepted to a program that solved nothing, and a misleading verdict to the memory hog and the output flood; only the lab's own safety cap stopped the flood at all. Fair share cuts the typical wait eightfold when workers are short; more workers fix the rest.
+
+**Check your work.**
+
+- [ ] My verdicts match the table (on Linux).
+- [ ] I can say how the cheating program got Accepted.
+- [ ] I can say why the careful judge still needs a wall-clock timeout.
+- [ ] I can explain why the worst wait grows slightly with fair share.
+
+### 58.8 Exercises and review questions
+
+**Recall**
+
+1. Name four verdicts and what causes each.
+2. Why is a student's program untrusted code, and what must a judge limit?
+3. What does fair share change in the queue?
+
+**Extend the lab**
+
+4. Run all five tests without stopping at the first failure for the program that skips negatives and for one that reads only the first 10 numbers. How many tests does each pass?
+5. Try 4, 6 and 8 workers with both queues. When does the queue stop mattering?
+6. Limit each student to one run a minute. How long do other students wait?
+
+**Interview question**
+
+7. "Design an online judge for university programming courses that runs untrusted student code safely and gives verdicts within seconds."
+
+### 58.9 Summary and further reading
+
+- Limit time, memory and output; enforce a wall-clock timeout as well.
+- Give the program its input and nothing else; compare outside.
+- Process limits stop accidents; a throwaway container or VM stops mischief.
+- Queue fairly per student, and add workers before deadlines.
+
+Further reading: Szymon Wasik, Maciej Antczak, Jan Badura, Artur Laskowski and Tomasz Sternal, "A Survey on Online Judge Systems and Their Applications", ACM Computing Surveys 51(1), 2018.
+
+## Chapter 59: A publishing platform for community journalists
+
+*Needs: Chapters 40, 51 and 54. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+### 59.1 The problem
+
+A platform helps community reporters (teachers, health workers, youth groups) publish local news: a road finally repaired, a clinic's new opening hours, a school's exam results. Writers draft in the browser and edit their stories many times; editors compare versions before publishing; readers clap for stories they value and get suggestions for related ones.
+
+The platform must keep every revision without storing the whole story each time, must turn writers' text into web pages without letting anyone plant code in readers' browsers, must suggest stories that are actually related, and must stop one enthusiastic reader from deciding what is popular.
+
+### 59.2 Learning goals
+
+By the end of this chapter you will be able to:
+
+- store revisions as differences with periodic full copies;
+- render user-written text safely by escaping first and allowing a short list of markup;
+- explain why filtering out bad HTML is weaker than escaping everything;
+- find related stories with TF-IDF and cosine similarity;
+- cap reactions so one reader cannot dominate a ranking.
+
+### 59.3 Core ideas
+
+**Differences and keyframes.** Most edits change a paragraph or two. Storing each revision as the operations that turn the previous one into it (keep these paragraphs, insert those) is small; rebuilding a late revision means applying many of them. A full copy every few revisions bounds the work.
+
+*Diagram: Store a full copy now and then, and differences in between (revision storage · full copies every 10 revisions, differences between)*
+
+**Escape first, then add markup.** A writer's text is untrusted. If the renderer passes HTML through, a story can carry a script that runs in every reader's browser (stored cross-site scripting). Escaping every <, >, & and quote first makes any HTML in the text show as text; the renderer then adds only its own tags, and only http and https links.
+
+**TF-IDF.** A word's weight in a story is how often it appears there times the logarithm of how rare it is across all stories (its inverse document frequency). Words in every story weigh nothing; words specific to a topic weigh a lot. Two stories are related when the cosine of their weight vectors is high.
+
+**Capped applause.** Letting a reader clap many times expresses enthusiasm; capping claps per reader, or counting readers rather than claps, keeps one person from deciding the ranking.
+
+### 59.4 Worked example
+
+Inverse document frequency in the lab's 2,000 stories (idf = ln(2,000 / stories containing the word)):
+
+| Word | Stories containing it | idf |
+| --- | --- | --- |
+| the | 1,993 | 0.00 |
+| council | 1,273 | 0.45 |
+| water7 (a water-topic word) | 127 | 2.76 |
+
+A story that says "the" ten times and "water7" once still gets almost all its weight from "water7": counting shared words would match it with every story that says "the".
+
+### 59.5 Trade-offs in practice
+
+- **Keyframe interval.** More full copies cost storage; fewer make old revisions slower to rebuild.
+- **Markup language.** A small markup (bold, links, headings) is easy to render safely; accepting HTML means writing or trusting a sanitiser.
+- **TF-IDF or embeddings.** TF-IDF is cheap and explainable; learned embeddings also match synonyms and other languages.
+- **Claps or readers.** Claps show depth of feeling; readers resist manipulation.
+
+### 59.6 Common mistakes
+
+- **Removing "\<script>" and calling it safe.** Event attributes, javascript: and data: links remain.
+- **Escaping after adding markup.** Your own tags are escaped too, or the writer's are not.
+- **Comparing stories by shared words.** Common words decide the match.
+- **Uncapped claps.** One account can lift any story to the top.
+
+### 59.7 The lab: revisions, safe pages and related stories
+
+**Goal.** Store 50 revisions of a story in full and as differences; render six pieces of writer text, five of them attacks, naively and safely; find related stories for 200 of 2,000 stories by shared words and by TF-IDF.
+
+**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch59_community_news/news_lab.py` in the companion repository. Differences come from `difflib`; the danger check parses each page with `html.parser`, as a browser would, so escaped text does not count. Stories are short and 60% everyday words. Random choices use a fixed seed.
+
+The safe renderer:
+
+```python
+def render_safe(text):
+    """Escape every HTML character first, then add only our own tags; links
+    only to http and https addresses."""
+    text = html.escape(text, quote=True)
+    text = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", text)
+
+    def link(m):
+        label, url = m.group(1), m.group(2)
+        if not re.match(r"https?://", url):
+            return label
+        return f'<a href="{url}" rel="nofollow noopener">{label}</a>'
+    return re.sub(r"\[(.+?)\]\((.+?)\)", link, text)
+```
+
+**Steps.**
+
+1. Run `python -m labs.ch59_community_news.news_lab`.
+2. Compare the storage of the two ways of keeping revisions; count dangerous pages from each renderer; compare the two ways of finding related stories.
+3. Use fewer full copies and fewer queries: `--keyframe-every 25 --queries 50`.
+
+**Results to expect.**
+
+| Run | Result |
+| --- | --- |
+| Part A, full copy of every revision | 923,980 bytes |
+| Part A, differences with a full copy every 10 | 119,343 bytes; 9 differences to rebuild the latest |
+| Part B, naive renderer | 5 of 6 pages carry markup the browser would run |
+| Part B, safe renderer | 0 of 6; bold and the real link still rendered |
+| Part C, shared words | 52.7% of the top 5 on the same topic |
+| Part C, TF-IDF cosine | 82.0% |
+| `--keyframe-every 25 --queries 50` | 65,035 bytes, 24 differences; 43.6% and 78.0% on topic |
+
+Differences store the history in an eighth of the space; escaping first stops all five attacks while keeping legitimate formatting; and TF-IDF finds related stories far more reliably than counting shared words.
+
+**Check your work.**
+
+- [ ] My numbers match the table.
+- [ ] I can say which of the six texts the naive renderer let through, and why.
+- [ ] I can explain why "the" contributes almost nothing in TF-IDF.
+- [ ] I can say what the keyframe interval trades.
+
+### 59.8 Exercises and review questions
+
+**Recall**
+
+1. How are revisions stored as differences, and why keep occasional full copies?
+2. Why must a renderer escape writers' text before adding its own markup?
+3. What do the TF and the IDF in TF-IDF each measure?
+
+**Extend the lab**
+
+4. Store a full copy every 1, 5, 10, 25 and 50 revisions. How do storage and rebuild cost move?
+5. Try three attacks aimed at the safe renderer's own markup: a link that tries to close its quote, a data: link and an svg inside bold text.
+6. A superfan claps 5,000 times for the least-read story. Where does it rank by total claps, by claps capped at 50 per reader, and by readers who clapped?
+
+**Interview question**
+
+7. "Design a publishing platform for community journalists with revision history, safe rich text, related stories and reader applause."
+
+### 59.9 Summary and further reading
+
+- Keep revisions as differences with a full copy every few.
+- Escape everything the writer typed, then add only your own markup and safe links.
+- Weight words by rarity before comparing stories.
+- Cap reactions per reader.
+
+Further reading: OWASP, "Cross Site Scripting Prevention Cheat Sheet", cheatsheetseries.owasp.org (output encoding and safe sinks). Gerard Salton and Christopher Buckley, "Term-weighting Approaches in Automatic Text Retrieval", Information Processing & Management 24(5), 1988.
+
+## Chapter 60: A shared editor for district planning documents
+
+*Needs: Chapters 19, 24 and 48. Time: about 2 hours to read, 1 hour for the lab.*
+
+### 60.1 The problem
+
+A district's five-year development plan is written by officers from health, education, works and planning, in the district headquarters and in sub-county offices with patchy internet. They edit the same document at the same time, and some work offline for an afternoon and sync when the connection returns.
+
+The editor must show every officer the same document once all edits have arrived, without locking sections, without losing anyone's work, and without a central server deciding every keystroke for officers who are offline.
+
+### 60.2 Learning goals
+
+By the end of this chapter you will be able to:
+
+- show why applying concurrent edits by position makes copies diverge;
+- transform one edit against another so copies converge (OT);
+- build a sequence CRDT where characters carry ids and ties are broken by id;
+- explain tombstones and why they accumulate;
+- choose between OT with a server and a CRDT for offline work.
+
+### 60.3 Core ideas
+
+**Positions move.** An edit says "insert X at 1" or "delete at 3". If another officer edited earlier in the text at the same time, those positions now point at different characters. Applying the remote edit as sent damages the text, and differently on each side.
+
+**Operational transformation.** Before applying a remote edit, rewrite it against each local edit it did not know about: shift it right past an earlier insert, left past an earlier delete; two deletes of the same character become one; two inserts at the same place are ordered by site. With a server that orders all edits, OT is the classic design for live editing.
+
+*Diagram: Transform the other officer's edit before applying it (two concurrent edits to PLAN · as sent and transformed)*
+
+**Sequence CRDTs.** Give every character a unique id (a counter and the site) and say which character it was inserted after. When several characters are inserted after the same one, put the larger id first. Every replica that has seen the same edits builds the same sequence, in whatever order the edits arrived, as long as each site's edits arrive in order. Deleting only marks a character as a tombstone, because later edits may still refer to it.
+
+### 60.4 Worked example
+
+The text is PLAN. Officer 1 inserts X at position 1; at the same moment officer 2 deletes position 3 (the N).
+
+| Step | Officer 1's copy | Officer 2's copy |
+| --- | --- | --- |
+| Own edit | insert X at 1: PXLAN | delete at 3: PLA |
+| Other's edit, as sent | delete at 3: PXLN (removes A) | insert X at 1: PXLA |
+| Other's edit, transformed | the insert at 1 came first, so delete at 4: PXLA | the delete was after 1, so unchanged: PXLA |
+
+Applied as sent, the copies end PXLN and PXLA; transformed, both PXLA.
+
+### 60.5 Trade-offs in practice
+
+- **OT or CRDT.** OT keeps operations small and suits a central server; a CRDT merges anywhere, offline included, at the cost of ids and tombstones.
+- **Tombstones.** They make merging safe and grow without bound; removing them needs every replica to have seen the delete.
+- **Granularity.** Character-level edits merge precisely; paragraph-level edits are cheaper and conflict more.
+- **Intent.** Both methods converge, but convergence is not always what both officers meant; comments and highlighted changes help people notice.
+
+### 60.6 Common mistakes
+
+- **Applying remote edits by position.** Copies diverge.
+- **Locking whole sections.** An offline officer blocks everyone.
+- **Ties broken by arrival order.** Replicas that heard edits in different orders disagree forever.
+- **Never collecting tombstones.** The document grows with every delete.
+
+### 60.7 The lab: merge edits by OT and by CRDT
+
+**Goal.** Apply 1,000 pairs of concurrent edits as sent and transformed; run three replicas of a sequence CRDT for 200 rounds with and without the id rule for ties.
+
+**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch60_shared_editor/editor_lab.py` in the companion repository. Part A edits single characters; Part B has each replica make 5 edits a round and receive the others' edits interleaved, each site's in its own order. Random choices use a fixed seed.
+
+The transformation:
+
+```python
+def transform(a, b):
+    """Rewrite op a so that it has the same effect after op b has been applied."""
+    if a is None:
+        return None
+    if a[0] == "ins":
+        _, pa, ch, sa = a
+        if b[0] == "ins":
+            _, pb, _, sb = b
+            if pb < pa or (pb == pa and sb < sa):       # b went in before a: shift right
+                return ("ins", pa + 1, ch, sa)
+            return a
+        _, pb = b[:2]
+        return ("ins", pa - 1, ch, sa) if pb < pa else a
+    _, pa = a[:2]
+    if b[0] == "ins":
+        _, pb, _, _ = b
+        return ("del", pa + 1) if pb <= pa else a
+    _, pb = b[:2]
+    if pb == pa:
+        return None                                    # both deleted the same character
+    return ("del", pa - 1) if pb < pa else a
+```
+
+**Steps.**
+
+1. Run `python -m labs.ch60_shared_editor.editor_lab`.
+2. Compare the pairs that end different with and without transformation; compare the rounds that end in disagreement with and without the id rule.
+3. Fewer pairs, more replicas: `--pairs 300 --replicas 5`.
+
+**Results to expect.**
+
+| Run | Result |
+| --- | --- |
+| Part A, apply as sent | 853 of 1,000 pairs end with different text |
+| Part A, transform first | 0 |
+| Part B, new character straight after its neighbour | replicas disagree after all 200 rounds |
+| Part B, siblings ordered by id | replicas agree after every round |
+| Part B, the document | 1,242 visible characters; 876 tombstones; 2,118 ids kept |
+| `--pairs 300 --replicas 5` | 250 of 300 differ as sent, 0 transformed; 5 replicas agree; 2,031 visible, 1,479 tombstones |
+
+Almost every concurrent pair needs transforming, and a CRDT without a deterministic rule for ties never converges. With the rule, any number of replicas agree, carrying tombstones nearly as numerous as the text.
+
+**Check your work.**
+
+- [ ] My numbers match the table.
+- [ ] I can work the PLAN example by hand.
+- [ ] I can say why arrival order cannot break ties.
+- [ ] I can say why tombstones cannot simply be deleted.
+
+### 60.8 Exercises and review questions
+
+**Recall**
+
+1. How does OT rewrite a remote insert or delete?
+2. How does a sequence CRDT place a character so that every replica agrees?
+3. What is a tombstone, and why is it kept?
+
+**Extend the lab**
+
+4. Which kinds of concurrent pair (insert/insert, insert/delete, delete/delete) diverge without transformation, and how often?
+5. After 200 rounds, compare visible characters and tombstones when 30% and 50% of edits are deletes.
+6. Take one replica offline for 50 rounds while all three keep editing. Do they agree after it reconnects, and how many edits does it exchange?
+
+**Interview question**
+
+7. "Design a collaborative editor for planning documents used by officers who are sometimes offline for hours."
+
+### 60.9 Summary and further reading
+
+- Concurrent edits by position must be transformed, or carry ids.
+- OT suits live editing through a server; a CRDT merges anywhere, including after a long time offline.
+- Break ties by id, never by arrival order; collect tombstones only when every replica has seen them.
+
+Further reading: C. A. Ellis and S. J. Gibbs, "Concurrency Control in Groupware Systems", SIGMOD 1989 (operational transformation). Hyun-Gul Roh, Myeongjae Jeon, Jin-Soo Kim and Joonwon Lee, "Replicated Abstract Data Types: Building Blocks for Collaborative Applications", Journal of Parallel and Distributed Computing 71(3), 2011 (RGA). Marc Shapiro, Nuno Preguiça, Carlos Baquero and Marek Zawirski, "Conflict-free Replicated Data Types", SSS 2011.
+
+## Chapter 61: File sync for clinics with poor connectivity
+
+*Needs: Chapters 20, 43 and 49. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+### 61.1 The problem
+
+Health centres in a district keep their registers, monthly reports and scanned forms in shared folders. Each centre's folders sync to the district office over a slow, metered link that drops several times a day. Records officers edit a 2 MB register by adding a few lines, and every centre holds a copy of the same national guidelines. Staff move between centres, and patients' files must be open only to the staff who care for them.
+
+The sync service must send as little as possible after a small edit, store shared content once, and change who can open thousands of files reliably when one person's role changes.
+
+### 61.2 Learning goals
+
+By the end of this chapter you will be able to:
+
+- explain why fixed-size chunks upload almost everything after an insert;
+- split files at content-defined boundaries with a rolling hash;
+- deduplicate chunks across files and sites by their hashes;
+- compare copying permissions onto files with inheriting them from folders;
+- combine inherited allow rules with an explicit deny.
+
+### 61.3 Core ideas
+
+**Chunks and hashes.** The client splits each file into chunks and hashes each one. It sends the list of hashes; the server answers with the hashes it lacks, and only those chunks travel.
+
+**Content-defined boundaries.** If chunks are cut every 8 KB, inserting 100 bytes shifts every later chunk, and none of them match any more. If chunks end wherever a rolling hash of the last few bytes matches a pattern, boundaries move with the content: only the chunk with the insert changes.
+
+*Diagram: Cut where the content says, and an insert changes one chunk (fixed and content-defined chunks before and after an insert)*
+
+**Inherited permissions.** Rules live on folders (allow this group, deny that person); a file's access comes from the nearest rule on the way up. Changing a folder's rule changes access for everything below at once. Copying rules onto every file makes checks one lookup, but every change becomes a job over thousands of files, and a job that stops half way leaves access wrong.
+
+### 61.4 Worked example
+
+Insert 100 bytes at offset 10,000 of a 2,000,000-byte file cut into fixed 8,192-byte chunks.
+
+| Chunk | Bytes before | After the insert |
+| --- | --- | --- |
+| 1 | 0 to 8,191 | unchanged: on the server |
+| 2 | 8,192 to 16,383 | holds the insert: new |
+| 3 onwards | 16,384 onwards | every byte 100 places later: none match |
+| To upload |  | 2,000,100 − 8,192 = 1,991,908 bytes |
+
+With content-defined chunks, the chunk holding the insert changes and the boundary after it is found again by the content: the lab uploads 15,017 bytes.
+
+### 61.5 Trade-offs in practice
+
+- **Chunk size.** Smaller chunks send less after an edit but make longer chunk lists for every file and every sync.
+- **Deduplication.** Storing chunks once saves storage across sites; deleting a file means counting which chunks are still referenced.
+- **Inherited or copied permissions.** Inheritance makes changes atomic and checks a short walk; copies make checks one lookup and changes a risky job.
+- **Offline conflicts.** Two centres editing the same file offline produce two versions; merging spreadsheets automatically is rarely safe.
+
+### 61.6 Common mistakes
+
+- **Fixed offsets for chunks.** One insert re-uploads the file.
+- **Whole-file sync on metered links.** A one-line edit costs the whole file.
+- **Copying permissions onto files.** A failed update leaves former staff with access.
+- **No deny rule.** A confidential folder inherits the clinic's allow.
+
+### 61.7 The lab: chunk a register and revoke access
+
+**Goal.** Insert 100 bytes into a 2 MB register and measure what fixed and content-defined chunks must upload; revoke a nurse's access to a clinic's 1,000 files with copied and with inherited permissions, when the copy job stops at 60%.
+
+**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch61_clinic_sync/sync_lab.py` in the companion repository. Chunks are hashed with SHA-256; the rolling hash is a gear hash with a seeded table. The folder tree has 20 clinics, 5 departments, 50 patients and 4 files per patient.
+
+The content-defined chunker:
+
+```python
+def cdc_chunks(data, mask_bits=13, min_size=2048, max_size=65536):
+    """Content-defined chunking with a gear rolling hash: a chunk ends where the
+    hash of the last bytes has its low `mask_bits` bits all zero (about every
+    8 KB), so boundaries move with the content, not with offsets."""
+    mask = (1 << mask_bits) - 1
+    chunks, start, h = [], 0, 0
+    for i, b in enumerate(data):
+        h = ((h << 1) + GEAR[b]) & 0xFFFFFFFF
+        length = i + 1 - start
+        if (length >= min_size and h & mask == 0) or length >= max_size:
+            chunks.append(data[start:i + 1])
+            start, h = i + 1, 0
+    if start < len(data):
+        chunks.append(data[start:])
+    return chunks
+```
+
+**Steps.**
+
+1. Run `python -m labs.ch61_clinic_sync.sync_lab`.
+2. Compare bytes to upload for the two chunkers; compare records changed, files still open and lookups for the two permission models.
+3. Insert more and let the copy job get further: `--insert 5000 --failure-after 0.9`.
+
+**Results to expect.**
+
+| Run | Result |
+| --- | --- |
+| Part A, fixed 8 KB chunks | upload 1,991,908 of 2,000,100 bytes |
+| Part A, content-defined chunks | upload 15,017 bytes |
+| Part B, copied permissions | 600 records changed; 400 files still open to the nurse; 10,000 lookups |
+| Part B, inherited permissions | 1 record changed; 0 files still open; 50,000 lookups |
+| `--insert 5000 --failure-after 0.9` | fixed 1,996,808 bytes; content-defined 19,917; copied: 100 files still open |
+
+Content-defined chunks send less than 1% of what fixed chunks send after the same edit. Inheritance turns a thousand-file job that can fail half way into one change, for the price of walking five folders per check, which a cache makes cheap.
+
+**Check your work.**
+
+- [ ] My numbers match the table.
+- [ ] I can work out the fixed-chunk upload by hand.
+- [ ] I can say why content-defined boundaries survive an insert.
+- [ ] I can say how the nurse keeps access to 400 files.
+
+### 61.8 Exercises and review questions
+
+**Recall**
+
+1. How does content-defined chunking decide where a chunk ends?
+2. How do chunk hashes save upload and storage?
+3. How are inherited permissions evaluated, and what does a change cost?
+
+**Extend the lab**
+
+4. Try average chunks of about 2, 8 and 32 KB. What does the edit cost, and how long are the chunk lists?
+5. Twenty clinics hold the same 1 MB guideline with their own name stamped on the first page. How much does the district store as whole files, fixed chunks and content-defined chunks?
+6. Add a deny rule for the nurse on one confidential patient folder in clinic 4, where the nurse is allowed. Which files can the nurse open?
+
+**Interview question**
+
+7. "Design file sync for health centres on slow, metered links, with patient files that only the right staff may open."
+
+### 61.9 Summary and further reading
+
+- Cut chunks where the content says; upload only chunks the server lacks.
+- Deduplicate by chunk hash across files and sites.
+- Keep permissions on folders and inherit them, with explicit deny for exceptions.
+
+Further reading: Athicha Muthitacharoen, Benjie Chen and David Mazières, "A Low-bandwidth Network File System", SOSP 2001. Wen Xia and others, "FastCDC: a Fast and Efficient Content-Defined Chunking Approach for Data Deduplication", USENIX ATC 2016.
+
+## Chapter 62: A route planner for motorcycle-taxi deliveries
+
+*Needs: Chapters 4 and 52. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+### 62.1 The problem
+
+A delivery service uses motorcycle taxis to carry parcels across a city: documents to offices, medicine to homes, spare parts to garages. Riders use cheap phones with little data. The app must show a map without downloading the whole city every day, find the fastest route through streets whose speeds range from a fast main road to a crowded market lane, and change the route when a road ahead jams.
+
+The chapter covers the three pieces under every routing app: map tiles, shortest paths on a road graph, and rerouting.
+
+### 62.2 Learning goals
+
+By the end of this chapter you will be able to:
+
+- compute which map tiles cover an area at a zoom level, and what they cost;
+- find the fastest route with Dijkstra's algorithm;
+- speed it up with A\* and an admissible estimate;
+- show what an overestimating estimate does;
+- decide when rerouting is worth it.
+
+### 62.3 Core ideas
+
+**Tiles.** The world map is cut into square tiles: 1 at zoom 0, 4 at zoom 1, 4^z at zoom z. A tile's x comes from longitude, its y from latitude through the Web Mercator projection. A phone fetches only the tiles on screen, and can keep a city's tiles for offline use.
+
+**Dijkstra.** Treat junctions as nodes and street segments as edges weighted by travel time. Repeatedly take the junction with the smallest time from the start and relax its neighbours; when the goal comes off the queue, its time is the fastest.
+
+**A\* search.** Order the queue by time so far plus an estimate of the time left. If the estimate never exceeds the true time (straight-line distance at the fastest possible speed), A\* still finds the fastest route but explores far fewer junctions. If it can exceed it, A\* may stop with a slower route.
+
+*Diagram: A good estimate explores less and still finds the fastest route (what Dijkstra and A\* explore · with an honest and an overestimating heuristic)*
+
+**Rerouting.** Live speeds change: a lorry blocks a lane, a market day fills a street. When the road ahead slows, search again from where the rider is, and suggest the new route if it saves enough to be worth turning.
+
+### 62.4 Worked example
+
+The tile at zoom 15 for a point at latitude 0.3136, longitude 32.5811 (n = 2^15 = 32,768 tiles across):
+
+| Step | Value |
+| --- | --- |
+| x = (longitude + 180) / 360 × n | 212.5811 / 360 × 32,768 = 19,349.6 → 19349 |
+| y = (1 − asinh(tan(latitude)) / π) / 2 × n | (1 − 0.00547 / π) / 2 × 32,768 = 16,355.5 → 16355 |
+| Tile | zoom 15, x 19349, y 16355 |
+
+Near the equator a zoom-15 tile is about 1.2 km across, so a 28 km by 33 km city needs 644 of them.
+
+### 62.5 Trade-offs in practice
+
+- **Zoom levels offline.** Each zoom costs four times the last; keep high zoom only where riders need detail.
+- **Estimate strength.** A higher admissible estimate explores less; a too-high one returns slower routes.
+- **Live speeds.** Fresh speeds make better routes but need location reports from many riders and a graph that updates.
+- **Reroute threshold.** Rerouting for tiny gains makes riders distrust the app; for big ones it saves real time.
+
+### 62.6 Common mistakes
+
+- **Shortest distance instead of fastest time.** A short market lane can be the slowest way.
+- **An estimate at an average speed.** It overestimates on fast roads and misses the best route.
+- **Downloading every zoom.** An offline map at zoom 17 is 200 MB.
+- **Rerouting from the start of the trip.** Search from where the rider is now.
+
+### 62.7 The lab: tiles, routes and a jam
+
+**Goal.** Count the tiles a city needs; route 100 trips on a 60 × 60 street grid with Dijkstra, A\* with an honest estimate and A\* with an overestimate; jam a road half way along each trip and compare riding on with rerouting.
+
+**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch62_boda_routes/route_lab.py` in the companion repository. Junctions are 200 m apart; every tenth street is a 40 km/h main road; others run at 12 to 25 km/h; 10% of segments are missing. Random choices use a fixed seed.
+
+The search, Dijkstra or A\*:
+
+```python
+def route(edges, start, goal, assumed_kmh=None, spacing_m=200):
+    """Dijkstra when assumed_kmh is None; otherwise A* with the straight-line
+    distance driven at assumed_kmh as the estimate of time left.
+    Returns (minutes, path, junctions taken off the queue)."""
+    def h(n):
+        if assumed_kmh is None:
+            return 0.0
+        d = math.dist(n, goal) * spacing_m / 1000
+        return d / assumed_kmh * 60
+    best = {start: 0.0}
+    prev, done, explored = {}, set(), 0
+    queue = [(h(start), 0.0, start)]
+    while queue:
+        _, g, n = heapq.heappop(queue)
+        if n in done:
+            continue
+        done.add(n)
+        explored += 1
+        if n == goal:
+            path = [n]
+            while path[-1] != start:
+                path.append(prev[path[-1]])
+            return g, path[::-1], explored
+        for m, w in edges.get(n, []):
+            ng = g + w
+            if ng < best.get(m, float("inf")):
+                best[m], prev[m] = ng, n
+                heapq.heappush(queue, (ng + h(m), ng, m))
+    return float("inf"), [], explored
+```
+
+**Steps.**
+
+1. Run `python -m labs.ch62_boda_routes.route_lab`.
+2. Note the tile count; compare junctions explored and routes missed by the three searches; compare riding on with rerouting.
+3. One zoom closer and a milder jam: `--zoom 16 --jam-factor 3`.
+
+**Results to expect.**
+
+| Run | Result |
+| --- | --- |
+| Part A, zoom 15 | 644 tiles, about 13 MB; centre point in tile (19349, 16355) |
+| Part B, Dijkstra | 1,624 junctions explored per trip; always fastest |
+| Part B, A\* at 40 km/h | 727 junctions per trip; always fastest |
+| Part B, A\* at 20 km/h | 161 junctions per trip; 74 trips slower, 73.6 minutes lost in all |
+| Part C, ride on through the jam | 19.5 minutes a trip |
+| Part C, reroute | 18.1 minutes a trip; helped on 94 trips |
+| `--zoom 16 --jam-factor 3` | 2,530 tiles, about 49 MB; ride on 17.6, reroute 17.4 minutes; helped on 27 trips |
+
+The honest estimate halves the work and loses nothing; the overestimate cuts the work tenfold but sends riders the slow way on three trips in four. A bad jam is worth rerouting around; a mild one barely is.
+
+**Check your work.**
+
+- [ ] My numbers match the table.
+- [ ] I can compute a tile's x by hand.
+- [ ] I can say why 40 km/h is the right speed for the estimate.
+- [ ] I can say why rerouting helps less for a milder jam.
+
+### 62.8 Exercises and review questions
+
+**Recall**
+
+1. How are map tiles numbered, and how does the count grow with zoom?
+2. How does A\* differ from Dijkstra?
+3. What makes an A\* estimate admissible?
+
+**Extend the lab**
+
+4. How many tiles, and how many MB, does the city need at zooms 13 to 17?
+5. Run A\* assuming 30, 40 and 60 km/h. How much does each explore, and does any miss the fastest route?
+6. Jam the road 1.5, 2, 4, 8 and 16 times slower. When does rerouting pay?
+
+**Interview question**
+
+7. "Design a routing app for motorcycle-taxi riders on cheap phones with little data."
+
+### 62.9 Summary and further reading
+
+- Map tiles are cheap per screen and expensive per zoom: choose offline zooms carefully.
+- Dijkstra finds the fastest route; A\* with an estimate that never overestimates finds it with less work.
+- Reroute from where the rider is, when the saving is worth it.
+
+Further reading: Peter Hart, Nils Nilsson and Bertram Raphael, "A Formal Basis for the Heuristic Determination of Minimum Cost Paths", IEEE Transactions on Systems Science and Cybernetics 4(2), 1968. Edsger Dijkstra, "A Note on Two Problems in Connexion with Graphs", Numerische Mathematik 1, 1959.
+
+## Chapter 63: A replicated queue for mobile-money settlement
+
+*Needs: Chapters 19, 26 and 34. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+### 63.1 The problem
+
+When a customer of one mobile-money provider sends money to a customer of another, the two providers owe each other. Every such transfer becomes a settlement message on a queue; at the end of the day the settlement engine adds them up and the providers settle the balance through the bank. A message lost from the queue is money nobody accounts for.
+
+The queue keeps each partition on three machines, a leader and two followers. The design must say when a message counts as safely written, what happens when the leader dies, and what to do when the followers fall behind.
+
+### 63.2 Learning goals
+
+By the end of this chapter you will be able to:
+
+- explain the in-sync replica set and how a follower leaves it;
+- compare acknowledging after the leader's write with acknowledging after all in-sync followers;
+- show what a clean and an unclean leader election lose;
+- use a minimum in-sync size to trade availability for durability;
+- size the lag limit and the cost of a distant follower.
+
+### 63.3 Core ideas
+
+**Leader and followers.** Producers write to a partition's leader; followers copy its log in order. A follower that falls further behind than a limit (here 500 ms) leaves the in-sync set; it rejoins when it catches up.
+
+**When to acknowledge.** With acks=1 the leader answers as soon as it has written the message: fast, but the message exists in one place until a follower copies it. With acks=all the leader answers when every in-sync follower has the message: any of them can take over without losing it.
+
+*Diagram: Acknowledge only what an in-sync follower already holds (what each replica holds when the leader dies · acks=1, acks=all, unclean election)*
+
+**Clean elections.** When the leader dies, only an in-sync follower may replace it. Electing a follower that was out of sync (an unclean election) keeps the partition available but throws away everything it had not copied, including acknowledged messages.
+
+**Minimum in-sync size.** If the in-sync set shrinks to the leader alone, acks=all means "acknowledged by one machine". Requiring at least two in-sync replicas makes the leader refuse writes instead, so producers wait and retry rather than trusting a single copy.
+
+### 63.4 Worked example
+
+One message a millisecond. Follower A copies each message 5 ms after the leader writes it; follower B fell 2,000 ms behind at 3 s. The leader dies at 8,000 ms.
+
+| Case | Acknowledged before the crash | Held by the new leader | Lost |
+| --- | --- | --- | --- |
+| acks=1, A takes over | messages 0 to 7,999 | up to 7,995 | 7,996 to 7,999: 4 |
+| acks=all, A takes over | up to 7,995 (A had them) | up to 7,995 | 0 |
+| acks=all, B takes over | up to 7,995 | up to 6,000 | 6,001 to 7,995: 1,995 |
+
+The only safe pairing is acknowledging after the in-sync followers and electing only an in-sync follower.
+
+### 63.5 Trade-offs in practice
+
+- **acks=1 or acks=all.** One write's latency against waiting for the slowest in-sync follower.
+- **Lag limit.** Tight: slow followers drop out and writes stay fast; loose: every write waits for them.
+- **Minimum in-sync size.** Higher protects acknowledged data and refuses writes sooner when replicas fail.
+- **Distant followers.** A replica in another site survives a site loss and adds its round trip to every acknowledgement.
+
+### 63.6 Common mistakes
+
+- **acks=1 for money.** The last few milliseconds before a crash vanish.
+- **Allowing unclean elections.** Availability bought with acknowledged messages.
+- **Minimum in-sync of 1 with acks=all.** It quietly becomes acks=1 when followers lag.
+- **No alert on in-sync set shrinkage.** The first sign of trouble is a lost day's settlement.
+
+### 63.7 The lab: acknowledge, crash and elect
+
+**Goal.** Write one message a millisecond for 8 seconds, with follower B falling behind at 3 s and the leader dying at 8 s; compare acks=1, acks=all with a clean election and acks=all with an unclean one; then let both followers fall behind and compare minimum in-sync sizes of 1 and 2.
+
+**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch63_settlement_queue/queue_lab.py` in the companion repository. Each follower's lag is a function of time; a follower more than 500 ms behind is out of sync. The model is deterministic.
+
+The heart of the simulation:
+
+```python
+    followers = followers or {"A": normal, "B": slow_from(3000)}
+    acked, lost, refused, waits = 0, 0, 0, []
+    in_sync_at_crash = [f for f, lag in followers.items() if lag(crash_ms) <= lag_limit]
+    if election == "clean" and in_sync_at_crash:
+        new_leader = min(in_sync_at_crash, key=lambda f: followers[f](crash_ms))
+    else:
+        new_leader = list(followers)[-1]               # unclean: whichever follower is chosen
+    for t in range(messages):
+        if t >= crash_ms:
+            break
+        isr = [f for f, lag in followers.items() if lag(t) <= lag_limit]
+        if acks == "1":
+            ack_at = t
+        else:
+            if 1 + len(isr) < min_isr:
+                refused += 1
+                continue
+            ack_at = t + max((followers[f](t) for f in isr), default=0.0)
+        if ack_at > crash_ms:
+            continue                                   # the producer never heard back, and will retry
+        acked += 1
+        waits.append(ack_at - t)
+        if t + followers[new_leader](t) > crash_ms:
+            lost += 1                                  # acknowledged, yet the new leader never got it
+    waits.sort()
+```
+
+**Steps.**
+
+1. Run `python -m labs.ch63_settlement_queue.queue_lab`.
+2. Compare acknowledged and lost messages, and acknowledgement times, in Part A; compare lost and refused writes in Part B.
+3. Crash earlier, with a smaller lag: `--crash-ms 6000 --slow-lag-ms 800`.
+
+**Results to expect.**
+
+| Run | Result |
+| --- | --- |
+| Part A, acks=1 | 8,000 acknowledged; 4 lost; acknowledged at once |
+| Part A, acks=all, clean election | 7,996 acknowledged; 0 lost; 5 ms to acknowledge |
+| Part A, acks=all, unclean election | 7,996 acknowledged; 1,995 lost |
+| Part B, minimum in-sync 1 | 8,000 acknowledged; 1,999 lost; 0 refused |
+| Part B, minimum in-sync 2 | 5,000 acknowledged; 0 lost; 3,000 refused |
+| `--crash-ms 6000 --slow-lag-ms 800` | acks=1: 4 lost; unclean: 795 lost; minimum 1: 799 lost; minimum 2: 1,000 refused, 0 lost |
+
+acks=all with clean elections loses nothing for 5 ms per message. Unclean elections and a minimum in-sync size of 1 both trade acknowledged money for availability; a minimum of 2 trades availability instead.
+
+**Check your work.**
+
+- [ ] My numbers match the table.
+- [ ] I can say which 4 messages acks=1 loses.
+- [ ] I can explain why acks=all waits only 5 ms although B is 2 s behind.
+- [ ] I can say what producers do with the 3,000 refused writes.
+
+### 63.8 Exercises and review questions
+
+**Recall**
+
+1. What is the in-sync replica set, and how does a follower leave it?
+2. When is a message acknowledged under acks=1 and acks=all, and what can each lose?
+3. What does a minimum in-sync size do when followers fall behind?
+
+**Extend the lab**
+
+4. Count a follower in sync while it is within 500 ms and within 3,000 ms. How long do acknowledgements take?
+5. With an unclean election, kill the leader at 3.2, 5 and 8 s. How much is lost?
+6. Put follower A in a recovery site 40 ms away. What do acks=all with minimum 2, and acks=1, cost and lose?
+
+**Interview question**
+
+7. "Design the queue that carries settlement messages between mobile-money providers so that no acknowledged message is ever lost."
+
+### 63.9 Summary and further reading
+
+- Acknowledge after every in-sync follower has the message, and elect only in-sync followers.
+- Require at least two in-sync replicas; prefer refusing writes to trusting one copy.
+- Keep the lag limit tight, alert when the in-sync set shrinks, and place one replica in another site.
+
+Further reading: Apache Kafka documentation, "Replication" in the design section, kafka.apache.org (in-sync replicas, acks and unclean leader election). Jay Kreps, Neha Narkhede and Jun Rao, "Kafka: a Distributed Messaging System for Log Processing", NetDB 2011.
+
+## Chapter 64: Monitoring and alerting for a mobile network's cell towers
+
+*Needs: Chapters 10, 26 and 36. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+### 64.1 The problem
+
+A mobile operator runs 5,000 cell towers, many on hilltops reached by a long drive. Each tower reports about 20 metrics every 10 seconds: cabinet temperature, battery voltage, generator fuel, traffic, dropped calls. The network operations centre must keep this history, draw charts over days or years, and raise an alert when a tower is about to fail, without waking engineers for noise.
+
+That is 10,000 points a second, forever, and a stream of alerting decisions on noisy readings.
+
+### 64.2 Learning goals
+
+By the end of this chapter you will be able to:
+
+- compress a time series with delta-of-delta timestamps and XOR values;
+- explain why readings stored as scaled integers compress far better than decimal floats;
+- plan retention with raw points and rollups, and keep what alerts need;
+- write alert rules with a hold period and hysteresis;
+- pick the rollup a chart should read.
+
+### 64.3 Core ideas
+
+**Delta-of-delta timestamps.** Readings arrive every 10 seconds, so the gap between timestamps barely changes. Storing the change in the gap costs one bit when it is zero and a few bits when the clock jitters.
+
+**XOR values.** Consecutive readings are close. The XOR of their 64-bit patterns has long runs of zeros at both ends; storing only the bits between them, and reusing the previous window when it fits, makes most values a few bits. Decimal readings such as 38.3 have long, messy binary fractions, so the same readings stored as whole tenths (383) compress much better.
+
+**Rollups.** Old raw points are replaced by per-window summaries (minimum, maximum, sum and count), which still draw averages and extremes. The maximum matters: an average hides short spikes.
+
+*Diagram: Keep raw points for days and rollups for years (retention tiers for tower metrics · raw, 5-minute and hourly)*
+
+**Alert rules.** Alerting on every high reading fires on noise and again on every wobble. A hold period (high for 5 minutes) ignores noise; hysteresis (clear only below a lower threshold) stops one problem from alerting again and again.
+
+### 64.4 Worked example
+
+Timestamps 0, 10, 20, 31, 41 seconds, and two readings stored as floats and as tenths.
+
+| Item | Stored as | Bits |
+| --- | --- | --- |
+| Gaps 10, 10, 11, 10 | changes 0, +1, −1 | 1, then 2 + 7, then 2 + 7 |
+| 38.3 then 38.4, as floats | XOR: 19 leading zeros, 0 trailing | 45 meaningful bits |
+| 383 then 384, as tenths | XOR: 12 leading zeros, 44 trailing | 8 meaningful bits |
+
+The same reading costs about a sixth as many bits when it is stored as a whole number of tenths.
+
+### 64.5 Trade-offs in practice
+
+- **Raw retention.** Longer raw history helps investigations and costs storage linearly.
+- **Rollup windows.** Finer windows draw better charts and cost more.
+- **Hold period.** Longer holds mean fewer false alerts and later true ones.
+- **Hysteresis gap.** Wider gaps stop flapping and can keep a recovered tower in alert for longer.
+
+### 64.6 Common mistakes
+
+- **Storing decimal readings as floats.** They compress poorly.
+- **Rolling up with averages only.** Spikes disappear.
+- **Alerting on single readings.** Noise pages engineers at night.
+- **No alert for silence.** A tower that stops reporting looks perfectly healthy.
+
+### 64.7 The lab: compress, roll up and alert
+
+**Goal.** Compress a day of one tower's temperature three ways and decode it; price two retention plans and look inside one 5-minute window; run three alert rules over a day in which a cooling fan fails.
+
+**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch64_tower_monitoring/monitor_lab.py` in the companion repository. The encoder follows the delta-of-delta and XOR scheme bit for bit, and the decoder reverses it. The fan failure leaves the temperature hovering just above the 70-degree threshold. Random choices use a fixed seed.
+
+The alert rules:
+
+```python
+def alerts(values, rule, high=70, low=66, hold=30):
+    """'instant': alert whenever a reading is above `high`. 'sustained': only
+    after `hold` readings in a row above it (5 minutes). 'hysteresis':
+    sustained, and the alert clears only when readings fall below `low`.
+    Returns (alerts raised before the fault, alerts raised after it, minutes
+    from the fault to the first alert after it)."""
+    firing, run, raised = False, 0, []
+    for i, x in enumerate(values):
+        run = run + 1 if x > high else 0
+        if not firing:
+            if (rule == "instant" and x > high) or (rule != "instant" and run >= hold):
+                firing = True
+                raised.append(i)
+        else:
+            clear = x < low if rule == "hysteresis" else x <= high
+            if clear:
+                firing = False
+    before = sum(i < 5400 for i in raised)
+    after = [i for i in raised if i >= 5400]
+    return before, len(after), (after[0] - 5400) * 10 / 60 if after else None
+```
+
+**Steps.**
+
+1. Run `python -m labs.ch64_tower_monitoring.monitor_lab`.
+2. Compare bytes per point for the three encodings; compare the two retention plans and the spike's average and maximum; compare false alerts, alerts after the fault and delay for the three rules.
+3. Raise the threshold and shorten the hold: `--high 72 --hold 12`.
+
+**Results to expect.**
+
+| Run | Result |
+| --- | --- |
+| Part A, degrees as floats | 54,741 bytes; 6.34 bytes a point |
+| Part A, tenths as integers | 11,384 bytes; 1.32 bytes a point |
+| Part A, random numbers | 71,590 bytes; 8.29 bytes a point; all decode exactly |
+| Part B, raw for 2 years | 883 GB |
+| Part B, raw 7 days, 5-minute 90 days, hourly 2 years | 33 GB |
+| Part B, a 30 s spike | window average 46.4%; maximum 96.0% |
+| Part C, instant | 7 false alerts; 296 alerts after the fault; first after 11.7 minutes |
+| Part C, sustained | 0 false; 16 after; first after 30.7 minutes |
+| Part C, hysteresis | 0 false; 2 after; first after 30.7 minutes |
+| `--high 72 --hold 12` | instant: 645 alerts after the fault; sustained 20 and hysteresis 4, first after 327.5 minutes |
+
+Whole tenths compress to about a byte a point; tiered retention keeps two years for a twenty-seventh of the space; and a hold plus hysteresis turns 303 pages into 2.
+
+**Check your work.**
+
+- [ ] My numbers match the table.
+- [ ] I can count the bits for the worked example's timestamps.
+- [ ] I can explain why random numbers barely compress.
+- [ ] I can say why the instant rule alerts 296 times for one fault.
+
+### 64.8 Exercises and review questions
+
+**Recall**
+
+1. How are timestamps and values encoded, and why does it work for monitoring data?
+2. What does a rollup keep, and why the maximum?
+3. What do a hold period and hysteresis each prevent?
+
+**Extend the lab**
+
+4. How many bytes do a day's timestamps take when the reporting clock is a second off on 0%, 2% and 20% of reports?
+5. Use holds of 1, 5 and 15 minutes with hysteresis. How do false alerts, repeats and delay change?
+6. How many points does a 30-day chart read from raw points, 5-minute rollups and hourly rollups?
+
+**Interview question**
+
+7. "Design monitoring and alerting for 5,000 cell towers reporting 20 metrics every 10 seconds."
+
+### 64.9 Summary and further reading
+
+- Delta-of-delta timestamps and XOR values shrink regular, slowly changing series to about a byte a point; store readings as scaled integers.
+- Keep raw points for days and min/max/sum/count rollups for years.
+- Alert on sustained conditions, with hysteresis, and alert on silence too.
+
+Further reading: Tuomas Pelkonen and others, "Gorilla: A Fast, Scalable, In-Memory Time Series Database", PVLDB 8(12), 2015. Betsy Beyer, Chris Jones, Jennifer Petoff and Niall Murphy (eds.), *Site Reliability Engineering*, O'Reilly, 2016, chapter 6, "Monitoring Distributed Systems".
+
+## Chapter 65: A community voice-chat and call-in platform
+
+*Needs: Chapters 24, 45 and 48. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+### 65.1 The problem
+
+Community radio presenters want to host live voice rooms on phones: a morning show where listeners call in about farming prices, a youth debate, a church choir rehearsal. A popular show has tens of thousands of listeners and a handful of speakers; a committee meeting has ten people who all speak. Most people join on mobile data with a weak uplink.
+
+The platform must decide where each listener's connection lives, how audio travels between speakers, and how to send a show to thousands of listeners without its bill growing with speakers times listeners.
+
+### 65.2 Learning goals
+
+By the end of this chapter you will be able to:
+
+- place long-lived connections on gateways so room messages touch few servers;
+- explain hot rooms and spill placement;
+- compare mesh, forwarding (SFU) and mixing (MCU) topologies for a group call;
+- size the egress of a large show and cut it by mixing or forwarding the loudest speakers;
+- say when relays are needed.
+
+### 65.3 Core ideas
+
+**Gateways and rooms.** Each listener holds one connection to a gateway. A message to a room ("Speaker 3 is live") must reach every gateway with one of the room's listeners. Hashing users spreads load evenly but puts every big room on every gateway; hashing rooms keeps a room on one gateway until a hit show overloads it. Placing by room and spilling to the next gateway when one is full gets close to both.
+
+**Mesh, SFU and MCU.** In a mesh every phone sends its audio to every other, so uplink grows with the call. A selective forwarding unit (SFU) receives one stream from each phone and forwards copies, so uplink stays at one stream and the server never decodes. A mixing server (MCU) decodes everyone and sends each phone one mix, cheap for phones and expensive for the server.
+
+*Diagram: Who sends how much: mesh, forwarding server, mixing server (three ways to carry a group call · mesh, SFU, MCU)*
+
+**Big shows.** Listeners only receive. Sending every listener every speaker multiplies egress by the number of speakers; sending only the loudest one or two, or one mixed stream, keeps it close to one stream per listener.
+
+**Relays.** Phones behind strict NATs cannot receive a direct connection; in a mesh their streams must go through a relay server. With an SFU every phone already connects to the server.
+
+### 65.4 Worked example
+
+A 10-person committee call at 32 kbit/s per voice, on phones with 250 kbit/s uplink and 1,000 kbit/s downlink:
+
+| Topology | Each phone sends | Each phone receives | Largest call the phone can join |
+| --- | --- | --- | --- |
+| Mesh | 9 × 32 = 288 kbit/s | 288 kbit/s | 7 × 32 = 224 ≤ 250: 8 people |
+| SFU | 32 kbit/s | 9 × 32 = 288 kbit/s | 31 × 32 = 992 ≤ 1,000: 32 people |
+| MCU | 32 kbit/s | 32 kbit/s | limited by the server's decoding, not the phone |
+
+The mesh fails first on the uplink; the SFU on the downlink; the MCU on the server's CPU.
+
+### 65.5 Trade-offs in practice
+
+- **Placement.** Spread connections and room messages go everywhere; pack them and hot rooms overload one server.
+- **SFU or MCU.** Forwarding is cheap for servers and keeps voices separate (clients can adjust volumes); mixing is cheap for phones.
+- **Loudest speakers or a mix.** Forwarding the loudest keeps quality and lets clients mute; a mix is the smallest stream.
+- **Latency.** Each server hop adds delay; callers on a show need under a few hundred milliseconds to talk naturally.
+
+### 65.6 Common mistakes
+
+- **Hashing rooms with no spill.** One show takes down a gateway.
+- **Mesh calls on mobile data.** The uplink runs out at a handful of people.
+- **Forwarding every speaker to every listener.** Egress grows with speakers × listeners.
+- **Placing small rooms first.** Big shows end up spread over many gateways.
+
+### 65.7 The lab: gateways, calls and a show
+
+**Goal.** Place 200,000 listeners on 50 gateways three ways; compare mesh, SFU and MCU calls; size a 5,000-listener call-in show three ways.
+
+**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch65_voice_rooms/voice_lab.py` in the companion repository. Room sizes follow Zipf's law over 2,000 rooms; gateways hold 5,000 connections. Parts B and C are arithmetic. Random choices use a fixed seed.
+
+The placement:
+
+```python
+def place(members, gateways=50, capacity=5000, policy="by-user"):
+    """Assign each listener's connection to a gateway. Returns (largest
+    gateway load, gateways touched by one message to the biggest room, average
+    gateways touched per room message, weighting rooms by size)."""
+    if policy == "by-room-spill" and len(members) > gateways * capacity:
+        raise SystemExit(f"{len(members):,} listeners do not fit on {gateways} gateways of {capacity:,}")
+    load = Counter()
+    where = {}                                         # room -> Counter of gateways
+    if policy == "by-room-spill":
+        sizes = Counter(members)
+        start = {r: zlib.crc32(str(r).encode()) % gateways for r in sizes}
+    for user, room in enumerate(members):
+        if policy == "by-user":
+            g = zlib.crc32(str(user).encode()) % gateways
+        elif policy == "by-room":
+            g = zlib.crc32(str(room).encode()) % gateways
+        else:
+            g = start[room]
+            while load[g] >= capacity:                 # full: spill to the next gateway
+                g = (g + 1) % gateways
+        load[g] += 1
+        where.setdefault(room, Counter())[g] += 1
+    sizes = Counter(members)
+    biggest = sizes.most_common(1)[0][0]
+    weighted = sum(len(where[r]) * n for r, n in sizes.items()) / len(members)
+    return max(load.values()), len(where[biggest]), weighted
+```
+
+**Steps.**
+
+1. Run `python -m labs.ch65_voice_rooms.voice_lab`.
+2. Compare the busiest gateway and the gateways a room message touches; compare per-phone traffic and the largest call for each topology; compare the show's egress three ways.
+3. More gateways and a weaker uplink: `--gateways 80 --uplink-kbps 100`.
+
+**Results to expect.**
+
+| Run | Result |
+| --- | --- |
+| Part A, biggest room | 24,559 listeners |
+| Part A, by user | busiest gateway 4,192; biggest room touches 50 gateways; 43.7 on average |
+| Part A, by room | busiest gateway 30,486; 1 gateway per room |
+| Part A, by room with spill | busiest 5,000; biggest room touches 16; 6.6 on average |
+| Part B, mesh / SFU / MCU, 10 people | phone sends 288 / 32 / 32 and receives 288 / 288 / 32 kbit/s; server codes 0 / 0 / 20 streams |
+| Part B, largest call | mesh 8; SFU 32; MCU 500 (the lab's cap) |
+| Part C, forward all 4 / loudest 2 / mix | 640 / 320 / 160 Mbit/s |
+| `--gateways 80 --uplink-kbps 100` | by user: busiest 2,575; spill: biggest room on 8; mesh call: 4 people |
+
+Spill placement keeps every gateway within capacity while room messages touch a few gateways instead of all of them; the SFU lets phones join calls four times larger than a mesh; mixing a show quarters its egress.
+
+**Check your work.**
+
+- [ ] My numbers match the table.
+- [ ] I can say why hashing rooms overloads a gateway.
+- [ ] I can work out the largest mesh call by hand.
+- [ ] I can say why the MCU's limit is the server.
+
+### 65.8 Exercises and review questions
+
+**Recall**
+
+1. Why does a room message cost more when listeners are spread by user?
+2. How do mesh, SFU and MCU differ in what each phone sends and receives?
+3. How can a large show's egress be kept near one stream per listener?
+
+**Extend the lab**
+
+4. Place listeners room by room, biggest rooms first. How many gateways does the biggest room need now?
+5. In 1,000 five-person mesh calls with 15% of people behind strict NATs, how much traffic goes through relays, and how much does an SFU carry?
+6. How many show listeners can one server with 1 Gbit/s of egress feed in each mode?
+
+**Interview question**
+
+7. "Design a voice platform where community radio presenters host live shows with call-in listeners, and small groups hold voice meetings."
+
+### 65.9 Summary and further reading
+
+- Place connections by room, with spill and room for big shows, so room messages touch few gateways.
+- Use an SFU for group calls on mobile data; mix or pick the loudest speakers for large audiences.
+- Size a show by listeners × streams per listener.
+
+Further reading: Magnus Westerlund and Stephan Wenger, RFC 7667, *RTP Topologies*, 2015 (mixers and selective forwarding middleboxes).
