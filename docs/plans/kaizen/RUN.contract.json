@@ -29,12 +29,32 @@
           "evidence_oracle": "K01-01.md section 'D9 proposal' with the measured median and share of long sentences; REVIEW-QUEUE.md entry"
         }
       ],
-      "state": "done",
+      "state": "complete",
       "evidence": [
-        "docs/plans/kaizen/phase-status/K01-01.md",
-        "docs/plans/kaizen/baseline/figure-audit.csv",
-        "docs/plans/kaizen/REVIEW-QUEUE.md",
-        "tools/baseline_measure.py"
+        {
+          "criterion_id": "AC-K01-01-1",
+          "path": "docs/plans/kaizen/phase-status/K01-01.md",
+          "tested_revision": "24cb1bc6a56c4a1d51839853c77ae2c30fbe39f6",
+          "sha256": "c7560e5dd46d5435fe6503053d91c01484e20856aade845c526f7557a25da612",
+          "command": "python -B tools/baseline_measure.py",
+          "result": "recorded in file; reviewed at 24cb1bc"
+        },
+        {
+          "criterion_id": "AC-K01-01-2",
+          "path": "docs/plans/kaizen/baseline/figure-audit.csv",
+          "tested_revision": "24cb1bc6a56c4a1d51839853c77ae2c30fbe39f6",
+          "sha256": "09af03a3081affa584bbf063c4f7d2dd0af44c71180053507b41a42cc24d5926",
+          "command": "python -B tools/baseline_measure.py",
+          "result": "recorded in file; reviewed at 24cb1bc"
+        },
+        {
+          "criterion_id": "AC-K01-01-3",
+          "path": "docs/plans/kaizen/REVIEW-QUEUE.md",
+          "tested_revision": "24cb1bc6a56c4a1d51839853c77ae2c30fbe39f6",
+          "sha256": "fc66eb6ed5d355e571f09b2c24c4e1510a3b09674ebd2417bc656b3ef42a28d7",
+          "command": "python -B tools/baseline_measure.py",
+          "result": "recorded in file; reviewed at 24cb1bc"
+        }
       ]
     },
     {
