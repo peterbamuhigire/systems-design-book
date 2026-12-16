@@ -1,0 +1,54 @@
+# Web export of the book
+
+These files are generated. Do not edit them by hand: change the book, export it
+again into `book/part*.md` and the complete PDF, then run one command from the
+repository root:
+
+```bash
+python tools/export_web.py && python tools/check_web_export.py
+```
+
+`tools/export_web.py` writes `chapters/` (one page per chapter, named from
+`manifest.csv`) and `images/` (one diagram per chapter, taken from the complete
+PDF). `tools/check_web_export.py` checks the result and exits non-zero on any
+failure; `pytest` runs both, so the tests fail if this folder drifts from the
+book. Descriptions, diagram file names and diagram alt text are not in the book:
+they live in `tools/web_meta.csv`.
+
+## Rules the export follows
+
+- Front matter: `title` (as in the manifest), `description` (110 to 155
+  characters), `chapter`, `part`, `needs` (from the "Needs:" line), `read_minutes`
+  and `lab_minutes` (from the "Time:" line, taking the upper figure of a range),
+  `updated` (date of the last commit that changed `book/`).
+- No H1. Chapter sections are `##`, numbered as in the book.
+- Plain Markdown, UTF-8, LF line endings, no raw HTML, no trailing spaces.
+- Dollar signs in prose are escaped (`\$`) so they are not read as maths.
+- Code is fenced with a language. Long Python lines are shortened only by
+  moving trailing comments; the code itself is as printed in the book, and
+  `tools/check_book.py` still matches it to the repository.
+- Display maths is between `$$` lines (KaTeX syntax). The book has no inline maths.
+- Links to other chapters are `[Chapter N](ch:N)`, on the first mention in each
+  section; for "Chapters 4, 6 and 26" each number is linked.
+- Diagrams are PNG, 1344 px wide, as drawn in the book's shared document; no
+  SVG source is available in this repository.
+
+## Part introductions
+
+| Part | Title | Introduction |
+| --- | --- | --- |
+| 1 | Core concepts | Chapters 1 to 11 build the vocabulary of performance, consistency and failure that every later part uses. Read them in order. Each chapter ends with a lab; the full code, tests and answers are in the companion repository. |
+| 2 | Building blocks | Chapters 12 to 26 take the vocabulary of Part 1 and apply it to the parts every system is built from: databases, caches, load balancers, replicas, shards, proxies, gateways and queues. Read Chapters 12 to 14 in order; the rest can follow your interest. |
+| 3 | Architectural patterns | Chapters 27 to 30 step back from single components to the shape of a whole system: how its parts talk (events, requests, peers), where its code runs (servers or functions), and how it is split (one service or many). Each chapter's lab puts two shapes side by side and measures what each costs. |
+| 4 | Low-level design | Chapters 31 to 34 go inside one component and design it in code: the classes and interfaces, the data structures that decide what each operation costs, the rules that must hold after every change, and what happens when several threads or machines act at once. Each lab builds the design, then runs a case chosen to break the obvious version. |
+| 5 | High-level design, foundations | Chapters 35 to 46 design whole services, one problem at a time: making identifiers, limiting traffic, finding things fast, spreading load, storing data across machines, caching under pressure, signing people in, and the patterns that keep money correct when machines fail. Each chapter starts from a requirement, chooses a design, and runs a lab that shows where the obvious design breaks. |
+| 6 | High-level design, everyday products | Chapters 47 to 65 design the kind of products people use every day: feeds, chat, video and music, marketplaces, maps, editors, file sync, monitoring and live audio. Each chapter takes one product, finds the problem that makes it hard, and builds a lab that measures the choice at the heart of its design. They lean on Parts 2 to 5; the "Needs" line of each chapter says where. |
+| 7 | Capstone: designing an ML system (mobile-money fraud detection) | This part follows one machine-learning system from the problem to production: deciding, while the customer waits, whether a mobile-money transfer is fraud. Each chapter takes one stage (the problem, metrics, data, validation, baselines, the training pipeline, features, measurement, integration, monitoring and serving) and its lab works on the same synthetic network. All the labs share `labs/fraud` in the companion repository. `data.py` builds 60 days of a seeded network of 3,200 customers, 400 agents and 40 mule accounts, with two kinds of fraud (SIM-swap account takeovers and scams) reported days after they happen, and computes each transaction's features from what was known at that moment. `model.py` has logistic regression (plain, class-weighted and focal loss) and the metrics the chapters use. Everything is standard-library Python; most labs finish in seconds and the longest in about a minute and a half. |
+
+## Missing diagrams
+
+None.
+
+## Found while exporting
+
+Nothing.

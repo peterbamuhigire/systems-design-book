@@ -1,0 +1,77 @@
+number,part,slug,title
+1,1,01-scalability,Scalability
+2,1,02-latency-vs-throughput,Latency vs throughput
+3,1,03-cap-theorem,The CAP theorem
+4,1,04-acid-transactions,ACID transactions
+5,1,05-rate-limiting,Rate limiting
+6,1,06-api-design,API design
+7,1,07-strong-vs-eventual-consistency,Strong vs eventual consistency
+8,1,08-distributed-tracing,Distributed tracing
+9,1,09-synchronous-vs-asynchronous-communication,Synchronous vs asynchronous communication
+10,1,10-batch-vs-stream-processing,Batch vs stream processing
+11,1,11-fault-tolerance,Fault tolerance
+12,2,12-databases,Databases
+13,2,13-horizontal-vs-vertical-scaling,Horizontal vs vertical scaling
+14,2,14-caching,Caching
+15,2,15-distributed-caching,Distributed caching
+16,2,16-load-balancing,Load balancing
+17,2,17-sql-vs-nosql,SQL vs NoSQL
+18,2,18-database-scaling,Database scaling
+19,2,19-data-replication,Data replication
+20,2,20-data-redundancy,Data redundancy
+21,2,21-database-sharding,Database sharding
+22,2,22-database-indexing,Database indexing
+23,2,23-proxy-servers,Proxy servers
+24,2,24-websockets,WebSockets
+25,2,25-api-gateway,API gateway
+26,2,26-message-queues,Message queues
+27,3,27-event-driven-architecture,Event-driven architecture
+28,3,28-client-server-architecture,Client-server architecture
+29,3,29-serverless-architecture,Serverless architecture
+30,3,30-microservices-architecture,Microservices architecture
+31,4,31-taxi-park-bays,"A taxi park with bays for buses, minibuses and boda-bodas"
+32,4,32-savings-group-splitter,A savings-group contribution and expense splitter
+33,4,33-chess-move-validator,A move validator for a schools' chess league
+34,4,34-distributed-log,A distributed log for mobile-money transaction events
+35,5,35-short-link-service,A short-link and note-sharing service for SMS campaigns
+36,5,36-farmer-alert-system,A weather and market-price alert system for farmers
+37,5,37-ussd-rate-limiter,A per-subscriber rate limiter for a USSD gateway
+38,5,38-medicine-autocomplete,Medicine-name autocomplete for pharmacies
+39,5,39-tax-portal-load-balancer,A load balancer for a tax-filing portal on deadline day
+40,5,40-video-delivery-network,A video-lesson delivery network for rural schools
+41,5,41-key-value-store,A key-value store for SIM-card registrations
+42,5,42-exam-results-cache,A cache for national exam results on results day
+43,5,43-mobile-banking-login,Login for a mobile-banking app
+44,5,44-agent-network-patterns,Tricky patterns in a mobile-money agent network
+45,5,45-consistent-hashing,Consistent hashing for prepaid-electricity token servers
+46,5,46-receipt-number-generator,A receipt-number generator for tax e-receipts
+47,6,47-community-noticeboard-feed,A district community noticeboard feed
+48,6,48-group-chat,Group chat for market traders' associations
+49,6,49-lecture-video-platform,A lecture-video platform for universities
+50,6,50-music-streaming,A streaming service for local music
+51,6,51-second-hand-marketplace,A photo marketplace for second-hand goods
+52,6,52-casual-jobs-matching,Matching casual workers with nearby jobs
+53,6,53-farmers-qa-forum,A question-and-answer forum for farmers
+54,6,54-city-alerts-board,A city alerts and public-complaints board
+55,6,55-flash-sale,An online shop's back-to-school flash sale
+56,6,56-film-streaming,A streaming service for local films
+57,6,57-guesthouse-booking,Booking guesthouses near national parks
+58,6,58-coding-practice-judge,A coding-practice judge for university courses
+59,6,59-journalist-publishing-platform,A publishing platform for community journalists
+60,6,60-shared-editor,A shared editor for district planning documents
+61,6,61-clinic-file-sync,File sync for clinics with poor connectivity
+62,6,62-delivery-route-planner,A route planner for motorcycle-taxi deliveries
+63,6,63-replicated-queue,A replicated queue for mobile-money settlement
+64,6,64-cell-tower-monitoring,Monitoring and alerting for a mobile network's cell towers
+65,6,65-voice-chat-platform,A community voice-chat and call-in platform
+66,7,66-defining-the-fraud-problem,Defining the fraud problem
+67,7,67-metrics-and-loss-functions,Metrics and loss functions
+68,7,68-dataset-and-etl,Dataset and ETL
+69,7,69-validation,Validation
+70,7,70-baselines-calibration-error-analysis,"Baselines, calibration and error analysis"
+71,7,71-training-pipeline,The training pipeline
+72,7,72-features-training-serving-skew,Features and training-serving skew
+73,7,73-measuring-with-uncertainty,Measuring with uncertainty
+74,7,74-latency-fallbacks-safe-rollout,"Integration: latency, fallbacks and safe rollout"
+75,7,75-monitoring-and-retraining,Monitoring and retraining
+76,7,76-serving-at-scale,Serving at scale

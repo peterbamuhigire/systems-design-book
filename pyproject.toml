@@ -13,6 +13,7 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+web = ["pymupdf>=1.24"]
 
 [tool.setuptools.packages.find]
 include = ["labs*", "solutions*"]
