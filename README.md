@@ -114,13 +114,14 @@ systemsdesignbook.com.
 
 ## Work with the author
 
-Peter Bamuhigire is the lead consultant at Chwezi Digital Solutions. He
+Peter Bamuhigire is the lead consultant at
+[Chwezi Core Systems](https://chwezicore.com). He
 designs and builds production systems, including multi-tenant SaaS platforms,
 payment and mobile-money integrations, and data and ML pipelines, and gives
 architecture reviews and team training based on this book. If your team needs
 a system designed, reviewed or built, get in touch through
-[systemsdesignbook.com](https://systemsdesignbook.com) or at
-peter@techguypeter.com.
+[systemsdesignbook.com](https://systemsdesignbook.com),
+[chwezicore.com](https://chwezicore.com) or at peter@techguypeter.com.
 
 ## Contributing
 

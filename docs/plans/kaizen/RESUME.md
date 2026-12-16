@@ -18,15 +18,14 @@ Plan: `docs/plans/kaizen/PLAN.md` (phases in section 10). Charter:
   (typesetting pilot P03, figure plan P04, figure production and
   verification P17 and P18, production P23, first edition P24).
 - Approved 17 Dec 2026: D15 About the Author as lead consultant at Chwezi
-  Digital Solutions, sectors not employers; D16 email peter@techguypeter.com;
+  Core Systems, sectors not employers; D16 email peter@techguypeter.com;
   D18 book licence CC BY 4.0 (files changed); D19 full metadata in every
-  PDF; figures method tightened (`FIGURES.md`). Open: D17 typesetting tool
-  (Typst proposed).
+  PDF; figures method tightened (`FIGURES.md`). D17 Typst approved.
 - The owner may still add items (PLAN.md section 12).
 
 ## Next task
 
-P00 closes when D17 is answered and backlog items are placed. P01
+P00 closes when the backlog items are placed. P01
 baseline may start now: it does not depend on them.
 
 ## Commands

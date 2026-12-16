@@ -29,10 +29,10 @@ Decision D18, approved 17 December 2026.
 ## About the Author
 
 Decision D15, approved 17 December 2026: the book presents the author as lead
-consultant at Chwezi Digital Solutions and names sectors, not past employers.
+consultant at Chwezi Core Systems and names sectors, not past employers.
 Facts limited to those the owner's profile evidences.
 
-> **Peter Bamuhigire** is the lead consultant at Chwezi Digital Solutions,
+> **Peter Bamuhigire** is the lead consultant at Chwezi Core Systems,
 > where he designs and builds business systems and advises teams on their
 > architecture. He has done this work since 2008 in Uganda, Sierra Leone,
 > Senegal and Guinea, in the consulting, pharmaceutical and manufacturing
@@ -52,7 +52,7 @@ book's purpose, in his voice).
 
 > **Systems Design by Doing**
 > Peter Bamuhigire
-> Lead consultant, Chwezi Digital Solutions
+> Lead consultant, Chwezi Core Systems
 >
 > systemsdesignbook.com
 > peter@techguypeter.com
