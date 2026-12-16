@@ -40,7 +40,8 @@ the terms it uses.
 | 7 | 66 to 76 | Capstone: a mobile-money fraud-detection ML system, from problem to production |
 
 [`CHAPTERS.md`](CHAPTERS.md) lists all 76 chapters. You can read the book in
-[one PDF](book/Systems%20Design%20by%20Doing%20-%20complete%20book.pdf), or one
+[one PDF](book/Systems%20Design%20by%20Doing%20-%20complete%20book.pdf) or
+[one Markdown file](Systems%20Design%20by%20Doing%20-%20complete%20book.md), or one
 part at a time from [`book/pdf/`](book/pdf/).
 
 This repository also holds the full code of every lab, an answer key for every
