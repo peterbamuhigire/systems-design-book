@@ -15,45 +15,48 @@ supplied.
 
 ## Copyright and licence (copyright page and back page)
 
-> © 2026 Peter Bamuhigire. *Systems Design by Doing* is free to use, share and
-> distribute under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0
-> International licence (CC BY-NC-SA 4.0). When you use it, acknowledge the
-> author and cite the book. The lab code is under the MIT licence.
+> © 2026 Peter Bamuhigire. *Systems Design by Doing* is licensed under the
+> Creative Commons Attribution 4.0 International licence (CC BY 4.0). You are
+> free to use, share, adapt and distribute it, commercial use included,
+> provided you acknowledge the author and cite the book. The lab code is under
+> the MIT licence.
 >
 > Suggested citation: Bamuhigire, P. (2026). *Systems Design by Doing*.
 > systemsdesignbook.com.
 
-Decision D18: the owner confirms that non-commercial use only is still
-intended. If commercial reuse should also be allowed with acknowledgement, the
-licence would change to CC BY 4.0, which needs its own decision.
+Decision D18, approved 17 December 2026.
 
 ## About the Author
 
-Adapted for the book from the owner's approved short biography, using only
-facts the company profile evidences:
+Decision D15, approved 17 December 2026: the book presents the author as lead
+consultant at Chwezi Digital Solutions and names sectors, not past employers.
+Facts limited to those the owner's profile evidences.
 
-> **Peter Bamuhigire** has designed and built business systems since 2008 in
-> Uganda, Sierra Leone, Senegal and Guinea. He was MIS manager for Dynapharm in
-> Freetown and later its regional ICT manager for Senegal, Sierra Leone and
-> Guinea, and worked on Uganda's Ministry of Finance online budgeting system
-> through EFICON Consulting. He joined the Banana Industrial Research and
-> Development Centre (BIRDC) as a consultant in 2022 and has been its IT manager
-> since 2024, leading its ERP rollout. He founded Chwezi Core Systems Limited and
-> is its managing director. He holds a Bachelor of Technology in Computer
-> Software Engineering from Makerere University and works in English and
-> French. He wrote this book so that anyone willing to do the work can learn to
-> design the systems East Africa runs on.
+> **Peter Bamuhigire** is the lead consultant at Chwezi Digital Solutions,
+> where he designs and builds business systems and advises teams on their
+> architecture. He has done this work since 2008 in Uganda, Sierra Leone,
+> Senegal and Guinea, in the consulting, pharmaceutical and manufacturing
+> sectors, serving as an MIS manager, a regional ICT manager and an IT manager,
+> and leading the rollout of an enterprise resource planning (ERP) system. He
+> holds a Bachelor of Technology in Computer Software Engineering from Makerere
+> University and works in English and French. He wrote this book so that
+> anyone willing to do the work can learn to design the systems East Africa
+> runs on.
+>
+> Contact: peter@techguypeter.com · systemsdesignbook.com
 
-Owner to confirm: the whole paragraph, especially the last sentence (the
-book's purpose, in his voice) and whether to name employers.
+Owner to confirm the final wording in P20, especially the last sentence (the
+book's purpose, in his voice).
 
 ## Back page (book and every part and chapter PDF)
 
 > **Systems Design by Doing**
 > Peter Bamuhigire
+> Lead consultant, Chwezi Digital Solutions
 >
 > systemsdesignbook.com
-> [email address: D16, owner to supply]
+> peter@techguypeter.com
 >
-> This book is free to use, share and distribute. Please acknowledge the author
-> and cite the book when you use it. Licence: CC BY-NC-SA 4.0.
+> © 2026 Peter Bamuhigire. This book is free to use, share and distribute,
+> commercial use included. Please acknowledge the author and cite the book
+> when you use it. Licence: CC BY 4.0.

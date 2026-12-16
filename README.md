@@ -102,26 +102,25 @@ wall-clock timings, and the labs that race real threads, which vary by run.
 The book is free, and it will stay free.
 
 - **The book** (`book/` and the top-level PDF) is under
-  [CC BY-NC-SA 4.0](LICENSE-BOOK.txt). You may read it, print it, share it and
-  adapt it, including for teaching in schools, universities and bootcamps.
-  You must credit *Systems Design by Doing* and link to
-  [systemsdesignbook.com](https://systemsdesignbook.com). You may not sell it.
-  If you share an adapted version, it must carry the same licence.
+  [CC BY 4.0](LICENSE-BOOK.txt). You may read it, print it, share it, adapt it
+  and use it in any setting, commercial ones such as paid training included.
+  You must acknowledge the author, cite *Systems Design by Doing* and link to
+  [systemsdesignbook.com](https://systemsdesignbook.com).
 - **The code** (`labs/`, `solutions/`, `tests/`, `tools/`) is under the
   [MIT License](LICENSE). Use it however you like, commercial work included.
 
-If you want to use the book commercially, for example in paid training, ask
-for permission through the contact below.
+Suggested citation: Bamuhigire, P. (2026). *Systems Design by Doing*.
+systemsdesignbook.com.
 
 ## Work with the author
 
-The author of this book designs and builds production systems through
-[Chwezi Core Systems](https://chwezicore.com). These include multi-tenant
-SaaS platforms, payment and mobile-money integrations, and data and ML pipelines.
-Chwezi also gives architecture reviews and team training based on this book.
-If your team needs a system designed, reviewed or built, get in touch through
-[systemsdesignbook.com](https://systemsdesignbook.com) or
-[chwezicore.com](https://chwezicore.com).
+Peter Bamuhigire is the lead consultant at Chwezi Digital Solutions. He
+designs and builds production systems, including multi-tenant SaaS platforms,
+payment and mobile-money integrations, and data and ML pipelines, and gives
+architecture reviews and team training based on this book. If your team needs
+a system designed, reviewed or built, get in touch through
+[systemsdesignbook.com](https://systemsdesignbook.com) or at
+peter@techguypeter.com.
 
 ## Contributing
 

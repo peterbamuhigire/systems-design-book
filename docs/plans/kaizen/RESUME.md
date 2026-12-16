@@ -17,14 +17,15 @@ Plan: `docs/plans/kaizen/PLAN.md` (phases in section 10). Charter:
   author, AI acknowledged, AI not a co-author. Phases are now P00 to P24
   (typesetting pilot P03, figure plan P04, figure production and
   verification P17 and P18, production P23, first edition P24).
-- Open with the owner: D15 About the Author wording; D16 back-page email
-  address; D17 typesetting tool (Typst proposed); D18 licence wording
-  (CC BY-NC-SA 4.0 kept unless the owner wants commercial reuse allowed).
+- Approved 17 Dec 2026: D15 About the Author as lead consultant at Chwezi
+  Digital Solutions, sectors not employers; D16 email peter@techguypeter.com;
+  D18 book licence CC BY 4.0 (files changed). Open: D17 typesetting tool
+  (Typst proposed).
 - The owner may still add items (PLAN.md section 12).
 
 ## Next task
 
-P00 closes when D15 to D18 are answered and backlog items are placed. P01
+P00 closes when D17 is answered and backlog items are placed. P01
 baseline may start now: it does not depend on them.
 
 ## Commands

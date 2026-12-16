@@ -52,10 +52,10 @@ plain and honest writing, and improvement in measured steps.
 | D12 | PDFs: the whole book, each part and each chapter; part and chapter PDFs are exact page extracts of the book PDF, with the cover added at the front and a back page at the end; the website offers all three | **Approved** by the owner, 17 Dec 2026 |
 | D13 | Every table, chart, diagram and illustration is unique to the book, planned in a register and checked for accuracy, spelling and grammar before use (section 8, `FIGURES.md`) | **Approved** by the owner, 17 Dec 2026 |
 | D14 | Peter Bamuhigire is the sole author. The book states that typesetting, content arrangement and some images were done with AI tools under his direction; AI is not an author or co-author | **Approved** by the owner, 17 Dec 2026 |
-| D15 | An About the Author section, from the owner's approved short biography (`BACK-MATTER.md`) | Draft for the owner to confirm |
-| D16 | The email address printed on the back page and in About the Author | **Owner to supply** |
+| D15 | About the Author (`BACK-MATTER.md`): presents the author as lead consultant at Chwezi Digital Solutions; names sectors (consulting, pharmaceuticals, manufacturing), not past employers | **Approved** by the owner, 17 Dec 2026; final wording confirmed in P20 |
+| D16 | Contact email on the back page, in About the Author and in the README: peter@techguypeter.com | **Approved** by the owner, 17 Dec 2026 |
 | D17 | Typesetting tool: proposed Typst (free, offline, exact page control, maths, SVG figures), driven from the Markdown by a script in `tools/`; tested in P03 before adoption | Proposed |
-| D18 | Licence wording on the back page: the book stays under CC BY-NC-SA 4.0 (free to use, share and adapt for non-commercial purposes, with acknowledgement); the back page states this and gives a suggested citation | Proposed; owner to confirm that non-commercial use only is still intended |
+| D18 | The book's licence becomes CC BY 4.0: free to use, share, adapt and distribute, commercial use included, provided the author is acknowledged and the book cited; code stays MIT | **Approved** by the owner, 17 Dec 2026; `LICENSE`, `LICENSE-BOOK.txt` and README changed the same day |
 
 Why D1 (approved): renumbering would break about 290 cross-references, 76 lab
 packages and their tests, and the website's addresses, which are already
@@ -211,8 +211,8 @@ Drafts are in `BACK-MATTER.md`. The book will carry:
 - **About the Author**, at the back, from the approved short biography.
 - **The back page**, also added to every part and chapter PDF: the author's
   name, systemsdesignbook.com, the email address (D16), and the notice that
-  the book is free to use, share and distribute, provided it is acknowledged
-  and cited, under its licence (D18).
+  the book is free to use, share and distribute, commercial use included,
+  provided it is acknowledged and cited (CC BY 4.0, D18).
 
 ## 10. Phases
 
@@ -222,7 +222,7 @@ may run alongside the phase before them once their inputs exist.
 
 | Phase | Outcome | Depends on | Gate |
 | --- | --- | --- | --- |
-| **P00 Decisions** | All open decisions settled (D15 to D18 still open); backlog items placed | — | Decisions recorded in section 2 |
+| **P00 Decisions** | All open decisions settled (D17 still open); backlog items placed | — | Decisions recorded in section 2 |
 | **P01 Baseline** | The current draft measured: full test suite, `check_book`, sentence statistics, filler-phrase scan, undefined-term scan, heading scan, money-pattern scan, figure count; readability targets proposed (D9) | P00 | Baseline report in `phase-status/P01.md`; unrun checks marked NOT ASSESSED |
 | **P02 Tooling** | Checks built or extended: F- and Part 8 labels in `check_book`, `export_web` and the web checker; heading lint; term and glossary checker; sentence-length report; alt-text and table checks; British spelling; money-as-float lint; figure register checker; each with tests | P01 | All new checks pass their own tests and run on the current draft |
 | **P03 Typesetting pilot** | Markdown-to-PDF pipeline (D17) and typefaces (D10) on Part 1 of the current draft: part overview page, chapters on new pages, running heads, maths, code, tables, SVG figures; cutting script for part and chapter PDFs with cover and back page; page-identity check | P00, P02 | Owner approves the look; extracted pages identical to the book's; tagged-PDF and font embedding inspected or marked NOT ASSESSED |
