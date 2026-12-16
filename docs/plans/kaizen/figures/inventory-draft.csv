@@ -1,0 +1,77 @@
+chapter,part,title,tables,chart_candidates,wide_tables,diagrams,diagram_subject,formula_blocks,code_blocks
+1,1,Scalability,2,2,0,1,Throughput is set by the weakest tier (three-tier system · where the bottleneck ends up),3,2
+2,1,Latency vs throughput,2,2,1,1,Latency is waiting time plus service time (single-server queue · where latency comes from),3,1
+3,1,The CAP theorem,2,1,0,1,"A partition forces a choice: refuse the minority, or let the sides diverge (3-node cluster split 1 | 2 · CP and AP behaviour)",0,1
+4,1,ACID transactions,4,1,1,1,"Read-modify-write without a transaction loses a deposit (two deposits of 10, interleaved, no transaction)",0,2
+5,1,Rate limiting,3,2,0,1,"A token bucket allows bursts up to its capacity, then the refill rate (token bucket · refill, take, allow or reject)",1,1
+6,1,API design,5,0,0,1,"An idempotency key turns a retry into a replay, not a second debit (POST with an idempotency key · three outcomes)",0,2
+7,1,Strong vs eventual consistency,3,2,0,1,"With R + W > N, every read set shares a replica with every write set (N = 3, W = 2, R = 2 · one example of the overlap)",2,2
+8,1,Distributed tracing,3,2,0,1,Only auth is off the critical path: the other spans ran one after another (token-purchase trace as a tree · critical path highlighted),0,3
+9,1,Synchronous vs asynchronous communication,2,1,0,1,"A queue keeps bookings succeeding while the SMS provider is down (the same outage, with and without a queue)",2,2
+10,1,Batch vs stream processing,2,2,0,1,A window closes when the watermark passes its end; later events are late (what a stream processor does with each event),1,1
+11,1,Fault tolerance,3,1,0,1,"A breaker fails fast while open and lets one probe test recovery (circuit breaker states and transitions, as in the lab)",1,3
+12,2,Databases,3,0,0,1,A district report needs two of six columns; a column store reads only those (the same records in two layouts · what the district report reads),1,2
+13,2,Horizontal vs vertical scaling,1,0,0,1,"A reactive autoscaler lags a step change by the boot time (reactive autoscaling loop, with the lab's settings)",2,1
+14,2,Caching,3,2,0,1,Cache-aside: a miss reads the database and refills the cache (cache-aside lookup for one fare),1,2
+15,2,Distributed caching,3,0,0,1,"On a ring, a new node takes only the keys just before it (four cache nodes on a ring, one added · one point per node)",1,1
+16,2,Load balancing,2,1,0,1,"Power of two choices: sample two servers, send to the less busy one (power of two choices, one decision)",0,1
+17,2,SQL vs NoSQL,2,0,0,1,"Store the cooperative's name once, or in all 200 of its listings (Cooperative 07 in both models)",0,2
+18,2,Database scaling,2,0,0,1,"Every replica applies every write, so replicas divide only the reads (database tier with three read replicas · term-start peak)",1,2
+19,2,Data replication,2,0,0,1,"The later the acknowledgement, the less a crash can lose (a branch leader and two followers · where each mode acknowledges)",0,2
+20,2,Data redundancy,2,0,0,1,"One parity block rebuilds any one lost disk, and only one (4+1 XOR parity · rebuilding one failed disk)",1,2
+21,2,Database sharding,2,0,0,1,"Hashing spreads members evenly; whole districts pile onto one shard (200,000 members on 8 shards · two placements)",0,1
+22,2,Database indexing,2,0,0,1,"A lookup reads one node per level: 4 reads among a million plates (B-tree over 1,000,000 plates, 64 keys per node · one lookup's path)",1,1
+23,2,Proxy servers,2,0,0,1,The proxy answers public pages itself and passes private ones through (600 requests through a caching reverse proxy · the lab's Part A),0,2
+24,2,WebSockets,2,0,0,1,"One HTTP upgrade, then the server pushes every price down the same connection (WebSocket handshake, then server pushes · the lab's Part A)",0,2
+25,2,API gateway,2,0,0,1,"One door: every request is identified, checked, limited and routed (the gateway's pipeline · the lab's Part A counts)",0,2
+26,2,Message queues,2,0,0,1,"A received job is hidden, not removed: no delete in time and it comes back (one reminder job's life on the queue · the lab's defaults)",0,1
+27,3,Event-driven architecture,2,0,0,1,"Each failed step undoes the ones before it; every step is an event in the log (the parcel saga's steps and compensations · the lab's 1,000 orders)",0,2
+28,3,Client-server architecture,2,0,0,1,"From one server every copy crosses its link; peer to peer, laptops pass pieces on (a 200 MB textbook pack to 40 laptops · the lab's Part B)",0,2
+29,3,Serverless architecture,2,1,0,1,A request waits for a cold start only when no warm instance is idle (how a serverless platform answers one request · the lab's day),0,1
+30,3,Microservices architecture,2,0,0,1,A dead instance keeps getting calls until the registry notices and callers refresh (service discovery with heartbeats and a cached list · the lab's Part A),0,2
+31,4,"A taxi park with bays for buses, minibuses and boda-bodas",2,0,0,1,"The park asks a strategy for a bay, and chooses and takes it under one lock (the taxi park's classes · one lock, one interface, two strategies)",0,2
+32,4,A savings-group contribution and expense splitter,2,0,0,1,"Netting the season into balances turns 2,137 transfers into 7 (from expenses to transfers · 500 expenses, 8 balances, 7 transfers)",0,2
+33,4,A move validator for a schools' chess league,1,0,0,1,"One filter catches pins and checks, and counting catches a missing rule (the move validator · generate, filter, count)",0,1
+34,4,A distributed log for mobile-money transaction events,1,0,0,1,"One account, one partition: the super agent doubles one partition's load (the transaction log · 6 partitions keyed by account, a group of 3 consumers)",0,2
+35,5,A short-link and note-sharing service for SMS campaigns,2,0,0,1,"A code is made once and read many times, so a small cache takes most reads (the short-link service · a write path and a read path)",0,1
+36,5,A weather and market-price alert system for farmers,2,0,0,1,"Warnings jump the queue; a breaker moves sending to the backup (the alert pipeline · fan-out, a priority queue, a sender with failover)",0,1
+37,5,A per-subscriber rate limiter for a USSD gateway,2,0,0,1,A shared count needs an atomic step per request; a home node needs none (two ways to count per subscriber across four gateway nodes),0,1
+38,5,Medicine-name autocomplete for pharmacies,2,0,0,1,"Each node keeps its top five, so a lookup costs one step per letter (autocomplete · a trie with cached top five, rebuilt from decayed counts)",0,1
+39,5,A load balancer for a tax-filing portal on deadline day,2,0,0,1,"Skip dead back ends, retry what is safe, and file each return once (the filing portal on deadline day · one dead and one slow back end)",0,1
+40,5,A video-lesson delivery network for rural schools,2,0,0,1,"Edges answer half the views; the shield halves what is left for the origin (the lesson network · edges, a regional shield, the origin)",0,1
+41,5,A key-value store for SIM-card registrations,2,0,0,1,"A record lives on the next three nodes clockwise; quorums of two overlap (the registration store · a hash ring of six nodes, three replicas per record)",0,1
+42,5,A cache for national exam results on results day,2,0,0,1,"Three ways a results-day cache fails, and the fix for each (stampede, penetration and avalanche · problem, fix and the lab's numbers)",0,1
+43,5,Login for a mobile-banking app,2,0,0,1,"Each layer limits what a stolen PIN, token or phone is worth (signing in to the banking app · PIN, tokens, refresh and one-time codes)",0,2
+44,5,Tricky patterns in a mobile-money agent network,2,0,0,1,"Four failures in a money network, and the pattern that handles each (four patterns · the failure, the pattern and the lab's result)",0,2
+45,5,Consistent hashing for prepaid-electricity token servers,2,0,0,1,"Adding a ninth server: mod N moves almost everything, a ring moves one arc (adding a server · mod N against a ring)",0,1
+46,5,A receipt-number generator for tax e-receipts,2,0,0,1,"A receipt ID packs time, till and sequence into 64 bits, made on the till (a 64-bit receipt ID · time, till, sequence)",0,1
+47,6,A district community noticeboard feed,2,0,0,1,"Push ordinary accounts into feeds; pull popular ones when a feed opens (the hybrid feed · push for most accounts, pull for the few with many followers)",0,1
+48,6,Group chat for market traders' associations,2,0,0,1,"Resend until acknowledged, drop repeats, and let the server number the group (exactly once, in order · outbox, deduplication and a group sequence)",0,1
+49,6,A lecture-video platform for universities,2,0,0,1,"The critical path sets the floor: 29 minutes, however many workers (lecture processing graph · 10 tasks, critical path 29 minutes)",0,1
+50,6,A streaming service for local music,2,0,0,1,"Keep a song hot while its reads cost more than its storage (music service · phone, two storage tiers and a nightly similarity job)",0,1
+51,6,A photo marketplace for second-hand goods,2,0,0,1,An id carries its shard; a shard map says where the shard lives (a 64-bit listing id and the shard map · 4 databases grow to 5),0,1
+52,6,Matching casual workers with nearby jobs,2,1,0,1,"Search the job's cell and its eight neighbours, never the cell alone (geohash nine-cell search around a job · lab results for 200 jobs)",0,1
+53,6,A question-and-answer forum for farmers,2,0,0,1,"Sort by padded path and the thread comes back in display order (a five-comment thread and its materialised paths, padded and unpadded)",0,1
+54,6,A city alerts and public-complaints board,2,0,0,1,"A count is the smallest of its counters: it can be too high, never too low (a 2 × 5 Count-Min Sketch after three words · the worked example)",0,1
+55,6,An online shop's back-to-school flash sale,2,0,0,1,Each checkout step has an undo; a failure runs the undos backwards (checkout saga · three steps and their compensations),0,1
+56,6,A streaming service for local films,2,0,0,1,"Copy the few hottest films to every server; split the rest (steering in one city · four servers, a shared hot set and a split long tail)",0,1
+57,6,Booking guesthouses near national parks,2,0,0,1,"Take all of a booking's nights at once, or none (two bookings for one room · night by night against one transaction)",0,1
+58,6,A coding-practice judge for university courses,2,0,0,1,"The program sees its input and nothing else; the judge compares outside (a judge worker · tests kept outside, the program inside a sandbox with limits)",0,1
+59,6,A publishing platform for community journalists,2,0,0,1,"Store a full copy now and then, and differences in between (revision storage · full copies every 10 revisions, differences between)",0,1
+60,6,A shared editor for district planning documents,2,0,0,1,Transform the other officer's edit before applying it (two concurrent edits to PLAN · as sent and transformed),0,1
+61,6,File sync for clinics with poor connectivity,2,0,0,1,"Cut where the content says, and an insert changes one chunk (fixed and content-defined chunks before and after an insert)",0,1
+62,6,A route planner for motorcycle-taxi deliveries,2,0,0,1,A good estimate explores less and still finds the fastest route (what Dijkstra and A\* explore · with an honest and an overestimating heuristic),0,1
+63,6,A replicated queue for mobile-money settlement,2,0,0,1,"Acknowledge only what an in-sync follower already holds (what each replica holds when the leader dies · acks=1, acks=all, unclean election)",0,1
+64,6,Monitoring and alerting for a mobile network's cell towers,2,0,0,1,"Keep raw points for days and rollups for years (retention tiers for tower metrics · raw, 5-minute and hourly)",0,1
+65,6,A community voice-chat and call-in platform,2,0,0,1,"Who sends how much: mesh, forwarding server, mixing server (three ways to carry a group call · mesh, SFU, MCU)",0,1
+66,7,Defining the fraud problem,2,0,0,1,Decide before the money moves; learn when the reports arrive (the fraud decision · four actions and the delayed labels),0,1
+67,7,Metrics and loss functions,2,0,0,1,Accuracy hides the cost; choose the threshold by cost (three ways to act on the test days · accuracy against cost),0,2
+68,7,Dataset and ETL,2,0,0,1,A feature may only look back from its transaction (point-in-time and leaky windows around one transaction),0,1
+69,7,Validation,2,0,0,1,"Test the way you will deploy: forward in time, again and again (walk-forward validation over 60 days · PR-AUC per test week)",0,1
+70,7,"Baselines, calibration and error analysis",2,0,0,1,"Weighted scores overstate fraud; Platt scaling makes them mean probabilities (Weighted scores overstate fraud; Platt scaling makes them mean probabilities (reliability by score band and expected frauds, days 38 to 44))",0,1
+71,7,The training pipeline,2,1,0,1,Record every input; promote only what passes the checks (Record every input; promote only what passes the checks (the lab's runs 9 to 12 and the registry's history)),0,1
+72,7,Features and training-serving skew,2,1,0,1,"The rarest training-serving mismatch costs the most (The rarest training-serving mismatch costs the most (four serving mistakes, days 30 to 44, at the launch threshold))",0,1
+73,7,Measuring with uncertainty,2,0,0,1,"Rare fraud means wide intervals, and daily peeking invents winners (Rare fraud means wide intervals, and daily peeking invents winners (bootstrap intervals on days 30 to 44; 200 A/A tests on days 30 to 59))",0,1
+74,7,"Integration: latency, fallbacks and safe rollout",2,1,0,1,"Plan for the late check, and test new versions in shadow (Plan for the late check, and test new versions in shadow (fallback costs and hours to stop a faulty version, days 30 to 44))",0,1
+75,7,Monitoring and retraining,2,0,0,1,"The drift alarm watched the wrong thing; recall showed the change (The drift alarm watched the wrong thing; recall showed the change (version 1, final recall and largest new\_recipient PSI per 5-day window))",0,1
+76,7,Serving at scale,2,1,0,1,Batch to share fixed work; quantize without clipping the evidence (Batch to share fixed work; quantize without clipping the evidence (2 cores at the busiest hour; 8-bit model on days 30 to 44)),0,1

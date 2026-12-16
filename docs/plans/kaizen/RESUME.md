@@ -19,7 +19,8 @@ Plan: `docs/plans/kaizen/PLAN.md` (phases in section 10). Charter:
   verification P17 and P18, production P23, first edition P24).
 - Approved 17 Dec 2026: D15 About the Author as lead consultant at Chwezi
   Digital Solutions, sectors not employers; D16 email peter@techguypeter.com;
-  D18 book licence CC BY 4.0 (files changed). Open: D17 typesetting tool
+  D18 book licence CC BY 4.0 (files changed); D19 full metadata in every
+  PDF; figures method tightened (`FIGURES.md`). Open: D17 typesetting tool
   (Typst proposed).
 - The owner may still add items (PLAN.md section 12).
 

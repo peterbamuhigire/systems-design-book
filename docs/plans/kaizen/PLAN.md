@@ -56,6 +56,7 @@ plain and honest writing, and improvement in measured steps.
 | D16 | Contact email on the back page, in About the Author and in the README: peter@techguypeter.com | **Approved** by the owner, 17 Dec 2026 |
 | D17 | Typesetting tool: proposed Typst (free, offline, exact page control, maths, SVG figures), driven from the Markdown by a script in `tools/`; tested in P03 before adoption | Proposed |
 | D18 | The book's licence becomes CC BY 4.0: free to use, share, adapt and distribute, commercial use included, provided the author is acknowledged and the book cited; code stays MIT | **Approved** by the owner, 17 Dec 2026; `LICENSE`, `LICENSE-BOOK.txt` and README changed the same day |
+| D19 | Every PDF carries full metadata, including a description, written by the build from one file and checked (section 7) | **Approved** by the owner, 17 Dec 2026 |
 
 Why D1 (approved): renumbering would break about 290 cross-references, 76 lab
 packages and their tests, and the website's addresses, which are already
@@ -162,11 +163,49 @@ Applied to Part 0, Parts 1 to 7 (retrofit) and Part 8.
 | One per part (9) | Cover, the part's pages exactly as in the book (overview and all its chapters), back page | The book's own, unchanged |
 | One per chapter (94) | Cover, the chapter's pages exactly as in the book, back page | The book's own, unchanged |
 
-Part and chapter PDFs are **cut from the finished book PDF**, never typeset
-separately, so they are exact extracts. The cutting script (`tools/`) reads the
-page ranges from the book PDF's bookmarks. A check renders every extracted page
-and compares it with the same page of the book PDF; any difference fails the
-build.
+Part and chapter PDFs are **exact extracts of the finished book**: the same
+pages, the same page numbers, never typeset or edited separately. A check
+renders every extracted page and compares it pixel by pixel with the same page
+of the book PDF; any difference fails the build.
+
+One risk is tested in P03 before the method is chosen: cutting pages out of a
+PDF with a simple page-splitting tool throws away the accessibility tags, the
+bookmarks and the links. The extract method must keep all three. P03 tries, in
+order: (a) the typesetting tool exporting the page range of the same compiled
+book, (b) a PDF library that copies the pages with their structure. The method
+that passes the page-identity, tag, bookmark and metadata checks is adopted;
+if neither does, the owner decides.
+
+**Metadata in every PDF (D19)**
+
+Every PDF (book, 9 parts, 94 chapters) carries full metadata, written by the
+build from one file (`tools/pdf_meta.csv`, one row per PDF) and never by hand:
+
+| Field | Book | Part PDF | Chapter PDF |
+| --- | --- | --- | --- |
+| Title | Systems Design by Doing | Systems Design by Doing, Part 3: Architectural patterns | Systems Design by Doing, Chapter 21: (chapter title) |
+| Author | Peter Bamuhigire | same | same |
+| Subject (description) | Two or three sentences on what the book teaches and for whom | The part's purpose, from its overview page | What the chapter teaches and what the reader builds, from its opening block |
+| Keywords | Subject terms of the whole book | The part's key terms | The chapter's key terms, from its *You will meet* list |
+| Language | en-GB | en-GB | en-GB |
+| Rights | © 2026 Peter Bamuhigire. CC BY 4.0, with the licence address | same | same |
+| Publisher and address | systemsdesignbook.com | same | same |
+| Identifier | The book's web address (and ISBN if one is obtained) | The part's PDF address | The chapter's PDF address |
+| Relation | — | "Extract of Systems Design by Doing, pages x to y" | same, with its pages and its part |
+| Version and date | Version number and release date | the book's | the book's |
+| Creator and producer | The typesetting tool and the extract tool, with versions | same | same |
+
+Rules: the fields are written both in the PDF's document information and in
+its XMP metadata (Dublin Core and rights fields, licence marked); the reader
+opens to the title, not the file name; descriptions are 150 to 300
+characters, plain British English, spell-checked like the text, and approved
+with the part or chapter they describe; no empty field, no tool default such
+as "Untitled" or "Microsoft Word", no private data. A checker (P02) reads every
+PDF and fails on a missing, empty, default or mismatched field, a wrong page
+count, a missing bookmark tree, missing tags, a figure without alt text or a
+font not embedded. File names follow one pattern:
+`systems-design-by-doing-ch21-<slug>.pdf`, `...-part3-<slug>.pdf`.
+The website shows the same title and description beside each PDF link.
 
 **On the website:** the book page links to the whole-book PDF; each part's
 start page links to that part's PDF; each chapter page links to that chapter's
@@ -174,7 +213,8 @@ PDF.
 
 ## 8. Tables, charts, diagrams and illustrations (D13)
 
-Full inventory and method: `FIGURES.md`. In short:
+This part of the book must be exact. Full inventory and method:
+`FIGURES.md`; per-chapter counts: `figures/inventory-draft.csv`. In short:
 
 - **Four kinds.** Tables (typeset text, never pictures); charts (drawn by a
   script from the lab's own output); diagrams (drawn from a text source kept in
@@ -189,12 +229,21 @@ Full inventory and method: `FIGURES.md`. In short:
   typing. Words in diagrams come from one text source that is spell-checked
   and checked against the glossary. Illustrations carry **no words inside the
   image**; any labels are added as text in the layout, so they can be checked.
-- **Checked before use.** Facts, numbers and labels against the chapter and
-  the lab; spelling and grammar (British English); the caption and alt text;
-  rendering at print size and on a phone; greyscale and colour-blind safety;
-  for illustrations, faces, hands, objects, currency, vehicles, clothing and
-  places look right for East Africa and show no real brand or person. Two
-  checks: the tool check, then a human sign-off recorded in the register.
+- **Spec before figure.** Each figure first gets a spec: the sentence it
+  supports, the reader's question it answers, its source of truth and every
+  word it will contain. No claim, no figure.
+- **Eleven checks before use** (`FIGURES.md` section 6): truth, claim,
+  consistency, spelling and grammar, chart honesty, reading at print and phone
+  size, colour and greyscale, accessibility, illustration realism, rights,
+  final look in place. Maker and checker differ; only a person signs off; zero
+  open findings is the only pass; fixes go in the source, not the output.
+- **Regenerated, not trusted.** Charts are rebuilt on every build and
+  compared by hash; a lab change sends its figures back for checking.
+- **Rights fit the licence.** Only images that can be released under CC BY 4.0
+  go into the book; stock photographs stay out.
+- **Measured improvement.** P01 counts the errors in the current 76 diagrams
+  and 161 tables; the Chapter 2 pilot (P05) counts defects per check; P24
+  compares.
 
 ## 9. Authorship and back matter (D14 to D18)
 
@@ -223,11 +272,11 @@ may run alongside the phase before them once their inputs exist.
 | Phase | Outcome | Depends on | Gate |
 | --- | --- | --- | --- |
 | **P00 Decisions** | All open decisions settled (D17 still open); backlog items placed | — | Decisions recorded in section 2 |
-| **P01 Baseline** | The current draft measured: full test suite, `check_book`, sentence statistics, filler-phrase scan, undefined-term scan, heading scan, money-pattern scan, figure count; readability targets proposed (D9) | P00 | Baseline report in `phase-status/P01.md`; unrun checks marked NOT ASSESSED |
-| **P02 Tooling** | Checks built or extended: F- and Part 8 labels in `check_book`, `export_web` and the web checker; heading lint; term and glossary checker; sentence-length report; alt-text and table checks; British spelling; money-as-float lint; figure register checker; each with tests | P01 | All new checks pass their own tests and run on the current draft |
-| **P03 Typesetting pilot** | Markdown-to-PDF pipeline (D17) and typefaces (D10) on Part 1 of the current draft: part overview page, chapters on new pages, running heads, maths, code, tables, SVG figures; cutting script for part and chapter PDFs with cover and back page; page-identity check | P00, P02 | Owner approves the look; extracted pages identical to the book's; tagged-PDF and font embedding inspected or marked NOT ASSESSED |
-| **P04 Figure plan** | `FIGURES.md` inventory turned into a full register: for every chapter, each table, chart, diagram and illustration with its purpose and spec; figure style guide (sizes, palette, type, line weights, captions, alt text) | P02 | Every chapter has its figure list; owner approves the style guide |
-| **P05 Template pilot** | The new chapter template written down; Chapter 2 fully converted as the model chapter, with its figures made and checked through the figure pipeline | P03, P04 | Owner approves Chapter 2 as the model |
+| **P01 Baseline** | The current draft measured: full test suite, `check_book`, sentence statistics, filler-phrase scan, undefined-term scan, heading scan, money-pattern scan, figure count; readability targets proposed (D9); error audit of the 76 diagrams and 161 tables (truth, claim, consistency, spelling) | P00 | Baseline report in `phase-status/P01.md`; unrun checks marked NOT ASSESSED; figure error count recorded |
+| **P02 Tooling** | Checks built or extended: F- and Part 8 labels in `check_book`, `export_web` and the web checker; heading lint; term and glossary checker; sentence-length report; alt-text and table checks; British spelling; money-as-float lint; figure register checker; each with tests; figure register checker, chart regeneration and hash check, label-against-glossary check, table arithmetic check, figure spell-check word list, PDF metadata and structure checker | P01 | All new checks pass their own tests and run on the current draft |
+| **P03 Typesetting pilot** | Markdown-to-PDF pipeline (D17) and typefaces (D10) on Part 1 of the current draft: part overview page, chapters on new pages, running heads, maths, code, tables, SVG figures; cutting script for part and chapter PDFs with cover and back page; page-identity check; extract method chosen (section 7); full metadata written to the pilot PDFs | P00, P02 | Owner approves the look; extracted pages identical to the book's; tagged-PDF and font embedding inspected or marked NOT ASSESSED; pilot PDFs pass the metadata and structure checker; extracts keep tags, bookmarks and links |
+| **P04 Figure plan** | `FIGURES.md` inventory turned into a full register: for every chapter, each table, chart, diagram and illustration with its purpose and spec; figure style guide (sizes, palette, type, line weights, captions, alt text); diagram vocabulary and chart rules fixed | P02 | Every chapter has its figure list; owner approves the style guide |
+| **P05 Template pilot** | The new chapter template written down; Chapter 2 fully converted as the model chapter, with its figures made and checked through the figure pipeline; defects per figure check counted and the method adjusted | P03, P04 | Owner approves Chapter 2 as the model |
 | **P06 Part 0 specs** | One-page spec per F-chapter: goals, needs, terms owned, worked example, lab, tests, running analogy, figures | P05 | Owner approves the ten specs |
 | **P07 Part 0 labs** ∥ | Labs `f01` to `f10`, tests written first, answer keys; offline, standard library only | P06 | Tests pass on Windows and one Unix system; same output twice |
 | **P08 Part 0 writing** | Part 0 overview page and F1 to F10 drafted and revised in five passes; filler audit; code checked against labs | P06, P07 | Every chapter passes the P02 checks; owner approves each chapter |
@@ -239,13 +288,13 @@ may run alongside the phase before them once their inputs exist.
 | **P14 Retrofit Part 7** ∥ | Part overview and Chapters 66 to 76; model owner and fallback named; maths pointers to F10; integer money in the fraud labs or a stated note | P11 template settled | As P11 |
 | **P15 Part 8 specs and labs** | Specs, then labs 77 to 84 with tests and answer keys; legal claims sourced and dated | P02, P05 | Owner approves specs; tests pass |
 | **P16 Part 8 writing** | Part 8 overview and Chapters 77 to 84 written and revised | P15 | As P08 |
-| **P17 Figure production** ∥ | Per part, as its text settles: charts generated from lab output; diagrams redrawn as SVG from text sources; illustrations made; tables typeset; every register row filled | P04, and each part's text | Every figure the text cites exists; register complete for the part |
-| **P18 Figure verification** ∥ | Per part: accuracy, spelling and grammar, caption and alt text, print and phone rendering, greyscale, illustration realism and provenance; human sign-off in the register | P17 | No register row without sign-off; zero open findings |
+| **P17 Figure production** ∥ | Per part, as its text settles: charts generated from lab output; diagrams redrawn as SVG from text sources; illustrations made; tables typeset; every register row filled; each from its spec; illustrations with no text inside | P04, and each part's text | Every figure the text cites exists; register complete for the part |
+| **P18 Figure verification** ∥ | Per part: accuracy, spelling and grammar, caption and alt text, print and phone rendering, greyscale, illustration realism and provenance; human sign-off in the register; the eleven checks in `FIGURES.md` section 6, maker and checker different | P17 | No register row without sign-off; zero open findings |
 | **P19 Templates and sources** | Appendices A, E and F, each template with a filled example | P11, P16 | Every design record in the book has a matching template |
 | **P20 Front and back matter** | Preface for both readers, *Start here* self-check, three reading paths, contents, *How every chapter is built*, the mission; copyright page with AI acknowledgement and citation; About the Author; back page; leftovers removed | P08, P16, D15 to D18 | Owner approval |
 | **P21 Practitioner review** | At least one working designer reviews a sample of chapters across all parts | P11–P16 | Findings fixed or answered |
-| **P22 Final edit** | Whole-book filler audit, plain-language and British English pass, locale check, every count and figure recomputed last | P18, P20, P21 | All P02 checks pass; audit grades recorded |
-| **P23 Production** | Book PDF typeset; 9 part PDFs and 94 chapter PDFs cut, each with cover and back page; complete Markdown; `CHAPTERS.md`; full web export with PDF links, figures and metadata; rendered pages and accessibility inspected | P22 | Every check passes, page-identity check included; rendered output inspected; unrun checks NOT ASSESSED |
+| **P22 Final edit** | Whole-book filler audit, plain-language and British English pass, locale check, every count and figure recomputed last; figure checks 1 to 4 rerun on every figure | P18, P20, P21 | All P02 checks pass; audit grades recorded |
+| **P23 Production** | Book PDF typeset; 9 part PDFs and 94 chapter PDFs cut, each with cover and back page; complete Markdown; `CHAPTERS.md`; full web export with PDF links, figures and metadata; rendered pages and accessibility inspected; metadata for all 104 PDFs from `tools/pdf_meta.csv`, descriptions approved; figure checks 6 to 8 and 11 rerun in place | P22 | Every check passes, page-identity check included; rendered output inspected; unrun checks NOT ASSESSED; metadata checker passes on every PDF |
 | **P24 First edition and review** | First edition published (version 1.0.0), changelog, tag, push (with the owner's say-so); kaizen review against the P01 baseline | P23 | Owner approves the release |
 
 Owner approval points: P00, P03, P04, P05, P06, each chapter in P08 and P16,
