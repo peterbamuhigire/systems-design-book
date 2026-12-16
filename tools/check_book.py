@@ -86,7 +86,8 @@ def main(paths):
     for path in paths:
         text = pathlib.Path(path).read_text()
         counts = {"exact": 0, "abridged": 0, "DIFFERS": 0}
-        print(f"== {path}")
+        shown = pathlib.Path(path).resolve()
+        print(f"== {shown.relative_to(ROOT) if shown.is_relative_to(ROOT) else shown.name}")
         for m in re.finditer(r"```python\n(.*?)```", text, re.S):
             block = clean(m.group(1).rstrip("\n").split("\n"))
             result = classify(block, files)

@@ -1,0 +1,4032 @@
+{
+  "schema_version": 1,
+  "tasks": [
+    {
+      "id": "K01-01",
+      "title": "Baseline report of the current draft; confirm the private notes folder is reachable",
+      "depends_on": [],
+      "scope": [
+        "docs/plans/kaizen/phase-status/K01-01.md",
+        "docs/plans/kaizen/baseline/"
+      ],
+      "class": "docs",
+      "size": "M",
+      "risk": "low",
+      "acceptance": [
+        {
+          "id": "AC-K01-01-1",
+          "description": "K01-01.md records every P01 measure from PLAN.md section 10 with its command, result and tested revision; unrun measures marked NOT_ASSESSED; notes folder found or recorded NOT_ASSESSED",
+          "evidence_oracle": "docs/plans/kaizen/phase-status/K01-01.md: each measure has command, number and revision"
+        },
+        {
+          "id": "AC-K01-01-2",
+          "description": "Error audit of the current diagrams and tables recorded one row each (truth, claim, consistency, spelling)",
+          "evidence_oracle": "docs/plans/kaizen/baseline/figure-audit.csv has one row per diagram and table with a defect count"
+        },
+        {
+          "id": "AC-K01-01-3",
+          "description": "Readability targets proposed for D9 from the measured sentence statistics",
+          "evidence_oracle": "K01-01.md section 'D9 proposal' with the measured median and share of long sentences; REVIEW-QUEUE.md entry"
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K01-02",
+      "title": "Make the full test suite pass reliably; repeat runner",
+      "depends_on": [
+        "K01-01"
+      ],
+      "scope": [
+        "labs/ch04_acid_transactions/",
+        "tests/test_part1_lab_options.py",
+        "tools/run_suite.py",
+        "docs/plans/kaizen/phase-status/K01-02.md"
+      ],
+      "class": "fix",
+      "size": "S",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K01-02-1",
+          "description": "The full suite passes three times in a row on Windows (tools/run_suite.py --repeat N stops at the first failure)",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/run_suite.py",
+              "--repeat",
+              "3"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K02-01",
+      "title": "Labels F1-F10 (heading '## Chapter F1: Title') and Chapters 77-90 in every tool; structure test accepts both old and template chapters; check_book prints repository-relative paths and also checks front, back, glossary and appendices; check_repro (ids f01, ch77, ...); kaizen_ac reruns declared commands of newly completed tasks; converted-chapters list",
+      "depends_on": [
+        "K01-01"
+      ],
+      "scope": [
+        "tools/check_book.py",
+        "tools/export_web.py",
+        "tools/check_web_export.py",
+        "tools/check_repro.py",
+        "tools/kaizen_ac.py",
+        "tools/converted.txt",
+        "tools/kaizen_verify.py",
+        "tests/kaizen/test_labels.py",
+        "tests/kaizen/test_repro.py",
+        "tests/kaizen/test_kaizen_ac.py",
+        "tests/test_book_structure.py",
+        "tests/test_book_matches_repo.py"
+      ],
+      "class": "infra",
+      "size": "L",
+      "risk": "high",
+      "acceptance": [
+        {
+          "id": "AC-K02-01-1",
+          "description": "Tools accept Part 0 (F1-F10), Part 8 and Part 9 labels and book/part0.md, part8.md, part9.md; structure test accepts a chapter in the old nine-section form or the template form, and checks F-chapters",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "-m",
+              "pytest",
+              "-q",
+              "tests/kaizen/test_labels.py"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K02-01-2",
+          "description": "check_repro runs the named labs twice with default seeds and fails on any output difference",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "-m",
+              "pytest",
+              "-q",
+              "tests/kaizen/test_repro.py"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K02-01-3",
+          "description": "kaizen_ac reruns the commands of every task that became complete since the target branch (or all with --all) and fails if one fails; it joins EXTRA_CHECKS",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "-m",
+              "pytest",
+              "-q",
+              "tests/kaizen/test_kaizen_ac.py"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K02-01-4",
+          "description": "The slice gate passes with the new checks",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/kaizen_verify.py"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K02-02",
+      "title": "Prose checker with --gate and --chapter RANGE (F1-F3, 1-6, 77-79); headings, sentence length, filler, British spelling, money as float; gates only chapters listed in tools/converted.txt",
+      "depends_on": [
+        "K02-01"
+      ],
+      "scope": [
+        "tools/check_prose.py",
+        "tests/kaizen/test_prose.py",
+        "tools/wordlists/prose.txt",
+        "tools/kaizen_verify.py",
+        "docs/plans/kaizen/baseline/prose-report.md"
+      ],
+      "class": "infra",
+      "size": "M",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K02-02-1",
+          "description": "check_prose --gate exits 1 on a heading without a point-stating subtitle, an American spelling, a listed filler phrase or a float used for money in book code; --chapter selects ranges; unconverted chapters are reported, not gated",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "-m",
+              "pytest",
+              "-q",
+              "tests/kaizen/test_prose.py"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K02-02-2",
+          "description": "Report mode on the whole current draft exits 0 and writes the baseline report",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_prose.py",
+              "--report",
+              "docs/plans/kaizen/baseline/prose-report.md",
+              "book"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K02-03",
+      "title": "Term and glossary checker with --chapter RANGE; gates converted chapters only",
+      "depends_on": [
+        "K02-01"
+      ],
+      "scope": [
+        "tools/check_terms.py",
+        "tests/kaizen/test_terms.py",
+        "book/glossary.md",
+        "tools/kaizen_verify.py"
+      ],
+      "class": "infra",
+      "size": "M",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K02-03-1",
+          "description": "check_terms fails when a bold-defined term in a converted chapter is missing from the glossary or a glossary term is defined nowhere; reports terms used before their defining chapter",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "-m",
+              "pytest",
+              "-q",
+              "tests/kaizen/test_terms.py"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K02-04",
+      "title": "Figure register and checker: numbering (D20), citations, charts rebuilt by hash, table arithmetic, word list; options --register-only, --chapter RANGE, --checked, --kind KIND, --signed, --draft; extend tools/audit_numbers.py",
+      "depends_on": [
+        "K02-01"
+      ],
+      "scope": [
+        "figures/register.csv",
+        "tools/check_figures.py",
+        "tools/audit_numbers.py",
+        "tests/kaizen/test_figures.py",
+        "tools/wordlists/figures.txt",
+        "tools/kaizen_verify.py"
+      ],
+      "class": "infra",
+      "size": "L",
+      "risk": "high",
+      "acceptance": [
+        {
+          "id": "AC-K02-04-1",
+          "description": "check_figures fails on a duplicate, uncited, unnumbered or out-of-order label, a missing register column, a chart whose rebuilt hash differs or a table total that does not add up; every option is tested",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "-m",
+              "pytest",
+              "-q",
+              "tests/kaizen/test_figures.py"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K02-05",
+      "title": "PDF metadata and structure checker with --draft (accepts illustration placeholders)",
+      "depends_on": [
+        "K02-01"
+      ],
+      "scope": [
+        "tools/check_pdf.py",
+        "tools/pdf_meta.csv",
+        "tests/kaizen/test_pdf.py",
+        "requirements-tools.txt",
+        "tools/kaizen_verify.py"
+      ],
+      "class": "infra",
+      "size": "M",
+      "risk": "high",
+      "acceptance": [
+        {
+          "id": "AC-K02-05-1",
+          "description": "check_pdf fails on a missing, empty, default or mismatched metadata field (info and XMP), private data in metadata, a missing bookmark tree, missing tags, an image without alt text or an unembedded font",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "-m",
+              "pytest",
+              "-q",
+              "tests/kaizen/test_pdf.py"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K03-01",
+      "title": "Typst pipeline (typeset.py --part N, --chapter ID, --book, --all) and typefaces on Part 1",
+      "depends_on": [
+        "K02-04",
+        "K02-05"
+      ],
+      "scope": [
+        "tools/typeset.py",
+        "typeset/",
+        "tests/kaizen/test_typeset.py",
+        ".gitignore",
+        "docs/plans/kaizen/phase-status/K03-01.md"
+      ],
+      "class": "feature",
+      "size": "L",
+      "risk": "high",
+      "acceptance": [
+        {
+          "id": "AC-K03-01-1",
+          "description": "typeset.py builds Part 1: part overview page, chapters on new pages, running heads, maths, code, tables, SVG figures, numbered captions",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/typeset.py",
+              "--part",
+              "1"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K03-01-2",
+          "description": "Typefaces chosen under D10 (open licence with licence file committed, not on the banned list, choice traced to a foundry or typography source)",
+          "evidence_oracle": "K03-01.md 'Typefaces' with names, licence files and reasoning; REVIEW-QUEUE.md entry"
+        },
+        {
+          "id": "AC-K03-01-3",
+          "description": "Pipeline tests pass, including every option",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "-m",
+              "pytest",
+              "-q",
+              "tests/kaizen/test_typeset.py"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K03-02",
+      "title": "Part and chapter extracts with cover and back page; method chosen; metadata written",
+      "depends_on": [
+        "K03-01"
+      ],
+      "scope": [
+        "tools/extract.py",
+        "tools/check_extracts.py",
+        "tests/kaizen/test_extract.py",
+        "docs/plans/kaizen/phase-status/K03-02.md"
+      ],
+      "class": "feature",
+      "size": "L",
+      "risk": "high",
+      "acceptance": [
+        {
+          "id": "AC-K03-02-1",
+          "description": "Extract tests pass (cover, back page, page identity, metadata)",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "-m",
+              "pytest",
+              "-q",
+              "tests/kaizen/test_extract.py"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K03-02-2",
+          "description": "Every extracted Part 1 page is identical, pixel for pixel, to the same page of the Part 1 build",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_extracts.py",
+              "--build",
+              "--part",
+              "1"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K03-02-3",
+          "description": "Pilot PDFs pass the metadata and structure checker, tags, bookmarks and links kept",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_pdf.py",
+              "--draft",
+              "build/pdf"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K03-03",
+      "title": "Numbered figures and tables; lists of figures and tables in the whole book's front matter and glossary as Appendix B, whole book only (D20, D21)",
+      "depends_on": [
+        "K03-02",
+        "K02-03"
+      ],
+      "scope": [
+        "tools/typeset.py",
+        "typeset/",
+        "tests/kaizen/test_lists.py"
+      ],
+      "class": "feature",
+      "size": "M",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K03-03-1",
+          "description": "A whole-book build carries the lists (front matter) and glossary; a part or chapter extract carries neither, with the same figure numbers",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "-m",
+              "pytest",
+              "-q",
+              "tests/kaizen/test_lists.py"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K04-01",
+      "title": "Figure register and style guide for Chapters 1-76 (F and 77-90 rows come with their specs)",
+      "depends_on": [
+        "K02-04"
+      ],
+      "scope": [
+        "figures/register.csv",
+        "figures/STYLE.md",
+        "docs/plans/kaizen/FIGURES.md",
+        "docs/plans/kaizen/phase-status/K04-01.md"
+      ],
+      "class": "docs",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K04-01-1",
+          "description": "Chapters 1-76 have register rows with purpose, claim and spec for each planned figure and table, including REFERENCES.md figure ideas",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--register-only",
+              "--chapter",
+              "1-76"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K04-01-2",
+          "description": "Style guide fixes sizes, greyscale-safe palette, type, line weights, captions, alt text and the diagram vocabulary (Appendix G)",
+          "evidence_oracle": "figures/STYLE.md; REVIEW-QUEUE.md entry"
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K05-01",
+      "title": "Chapter template written down; structure test switched to accept it",
+      "depends_on": [
+        "K03-03",
+        "K04-01"
+      ],
+      "scope": [
+        "docs/plans/kaizen/TEMPLATE.md",
+        "tests/test_book_structure.py"
+      ],
+      "class": "docs",
+      "size": "S",
+      "risk": "low",
+      "acceptance": [
+        {
+          "id": "AC-K05-01-1",
+          "description": "TEMPLATE.md states every section of PLAN.md section 5 with a short model of each",
+          "evidence_oracle": "docs/plans/kaizen/TEMPLATE.md covers sections 1-7 of PLAN.md section 5"
+        },
+        {
+          "id": "AC-K05-01-2",
+          "description": "Structure test accepts the template form",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "-m",
+              "pytest",
+              "-q",
+              "tests/test_book_structure.py"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K05-02",
+      "title": "Chapter 2 converted as the model chapter; defects counted per check",
+      "depends_on": [
+        "K05-01",
+        "K02-02"
+      ],
+      "scope": [
+        "book/part1.md",
+        "labs/ch02_latency_vs_throughput/",
+        "tests/test_ch02_latency_vs_throughput.py",
+        "book/glossary.md",
+        "tools/converted.txt",
+        "figures/",
+        "docs/plans/kaizen/phase-status/K05-02.md"
+      ],
+      "class": "docs",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K05-02-1",
+          "description": "Chapter 2 passes the prose gate",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_prose.py",
+              "--gate",
+              "--chapter",
+              "2"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K05-02-2",
+          "description": "Chapter 2 terms are in the glossary",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_terms.py",
+              "--chapter",
+              "2"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K05-02-3",
+          "description": "Chapter 2 figures pass every mechanical check",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--chapter",
+              "2"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K05-02-4",
+          "description": "Defects per figure check counted and the method adjusted",
+          "evidence_oracle": "K05-02.md defect table; changes to FIGURES.md listed"
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K06-01",
+      "title": "Part 0 specs F1-F10 and their register rows",
+      "depends_on": [
+        "K05-02"
+      ],
+      "scope": [
+        "docs/plans/kaizen/specs/part0/",
+        "figures/register.csv"
+      ],
+      "class": "docs",
+      "size": "M",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K06-01-1",
+          "description": "One spec per F-chapter: goals, needs, terms owned, worked example, lab, tests, running analogy, figures, REFERENCES.md rows",
+          "evidence_oracle": "ten files docs/plans/kaizen/specs/part0/fNN.md with every heading; REVIEW-QUEUE.md entry"
+        },
+        {
+          "id": "AC-K06-01-2",
+          "description": "Register rows for F1-F10 complete",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--register-only",
+              "--chapter",
+              "F1-F10"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K07-01",
+      "title": "Part 0 labs F1-F5 with tests first and answer keys",
+      "depends_on": [
+        "K06-01"
+      ],
+      "scope": [
+        "labs/f01_system/",
+        "labs/f02_lifecycle/",
+        "labs/f03_computer/",
+        "labs/f04_internet/",
+        "labs/f05_databases/",
+        "tests/test_part0_f01_f05.py"
+      ],
+      "class": "feature",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K07-01-1",
+          "description": "Lab tests pass",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "-m",
+              "pytest",
+              "-q",
+              "tests/test_part0_f01_f05.py"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K07-01-2",
+          "description": "Same output twice; offline; standard library only",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_repro.py",
+              "f01",
+              "f02",
+              "f03",
+              "f04",
+              "f05"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K07-02",
+      "title": "Part 0 labs F6-F10 with tests first and answer keys",
+      "depends_on": [
+        "K06-01"
+      ],
+      "scope": [
+        "labs/f06_workshop/",
+        "labs/f07_python_first/",
+        "labs/f08_python_labs/",
+        "labs/f09_running_labs/",
+        "labs/f10_maths/",
+        "tests/test_part0_f06_f10.py"
+      ],
+      "class": "feature",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K07-02-1",
+          "description": "Lab tests pass",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "-m",
+              "pytest",
+              "-q",
+              "tests/test_part0_f06_f10.py"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K07-02-2",
+          "description": "Same output twice; offline; standard library only",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_repro.py",
+              "f06",
+              "f07",
+              "f08",
+              "f09",
+              "f10"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K08-01",
+      "title": "Write Part 0 overview, F1-F3",
+      "depends_on": [
+        "K07-01",
+        "K07-02",
+        "K02-03"
+      ],
+      "scope": [
+        "book/part0.md",
+        "book/glossary.md",
+        "tools/converted.txt",
+        "CHAPTERS.md",
+        "book/front.md",
+        "figures/register.csv",
+        "docs/plans/kaizen/phase-status/K08-01.md"
+      ],
+      "class": "docs",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K08-01-1",
+          "description": "Prose gate passes for these chapters",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_prose.py",
+              "--gate",
+              "--chapter",
+              "F1-F3"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K08-01-2",
+          "description": "Every term these chapters define is in the glossary",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_terms.py",
+              "--chapter",
+              "F1-F3"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K08-01-3",
+          "description": "Register rows for these chapters are complete",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--register-only",
+              "--chapter",
+              "F1-F3"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K08-01-4",
+          "description": "Template sections, design record, practitioner notes, five revision passes and REFERENCES.md rows applied; chapters added to tools/converted.txt; part overview written when the task opens a part",
+          "evidence_oracle": "docs/plans/kaizen/phase-status/K08-01.md checklist per chapter; REVIEW-QUEUE.md entry"
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K08-02",
+      "title": "Write F4-F6",
+      "depends_on": [
+        "K07-01",
+        "K07-02",
+        "K02-03",
+        "K08-01"
+      ],
+      "scope": [
+        "book/part0.md",
+        "book/glossary.md",
+        "tools/converted.txt",
+        "CHAPTERS.md",
+        "book/front.md",
+        "figures/register.csv",
+        "docs/plans/kaizen/phase-status/K08-02.md"
+      ],
+      "class": "docs",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K08-02-1",
+          "description": "Prose gate passes for these chapters",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_prose.py",
+              "--gate",
+              "--chapter",
+              "F4-F6"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K08-02-2",
+          "description": "Every term these chapters define is in the glossary",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_terms.py",
+              "--chapter",
+              "F4-F6"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K08-02-3",
+          "description": "Register rows for these chapters are complete",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--register-only",
+              "--chapter",
+              "F4-F6"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K08-02-4",
+          "description": "Template sections, design record, practitioner notes, five revision passes and REFERENCES.md rows applied; chapters added to tools/converted.txt; part overview written when the task opens a part",
+          "evidence_oracle": "docs/plans/kaizen/phase-status/K08-02.md checklist per chapter; REVIEW-QUEUE.md entry"
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K08-03",
+      "title": "Write F7-F8",
+      "depends_on": [
+        "K07-01",
+        "K07-02",
+        "K02-03",
+        "K08-02"
+      ],
+      "scope": [
+        "book/part0.md",
+        "book/glossary.md",
+        "tools/converted.txt",
+        "CHAPTERS.md",
+        "book/front.md",
+        "figures/register.csv",
+        "docs/plans/kaizen/phase-status/K08-03.md"
+      ],
+      "class": "docs",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K08-03-1",
+          "description": "Prose gate passes for these chapters",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_prose.py",
+              "--gate",
+              "--chapter",
+              "F7-F8"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K08-03-2",
+          "description": "Every term these chapters define is in the glossary",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_terms.py",
+              "--chapter",
+              "F7-F8"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K08-03-3",
+          "description": "Register rows for these chapters are complete",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--register-only",
+              "--chapter",
+              "F7-F8"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K08-03-4",
+          "description": "Template sections, design record, practitioner notes, five revision passes and REFERENCES.md rows applied; chapters added to tools/converted.txt; part overview written when the task opens a part",
+          "evidence_oracle": "docs/plans/kaizen/phase-status/K08-03.md checklist per chapter; REVIEW-QUEUE.md entry"
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K08-04",
+      "title": "Write F9-F10",
+      "depends_on": [
+        "K07-01",
+        "K07-02",
+        "K02-03",
+        "K08-03"
+      ],
+      "scope": [
+        "book/part0.md",
+        "book/glossary.md",
+        "tools/converted.txt",
+        "CHAPTERS.md",
+        "book/front.md",
+        "figures/register.csv",
+        "docs/plans/kaizen/phase-status/K08-04.md"
+      ],
+      "class": "docs",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K08-04-1",
+          "description": "Prose gate passes for these chapters",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_prose.py",
+              "--gate",
+              "--chapter",
+              "F9-F10"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K08-04-2",
+          "description": "Every term these chapters define is in the glossary",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_terms.py",
+              "--chapter",
+              "F9-F10"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K08-04-3",
+          "description": "Register rows for these chapters are complete",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--register-only",
+              "--chapter",
+              "F9-F10"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K08-04-4",
+          "description": "Template sections, design record, practitioner notes, five revision passes and REFERENCES.md rows applied; chapters added to tools/converted.txt; part overview written when the task opens a part",
+          "evidence_oracle": "docs/plans/kaizen/phase-status/K08-04.md checklist per chapter; REVIEW-QUEUE.md entry"
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "H-P09",
+      "title": "HUMAN: school-leaver test reading of F1-F10 and Chapter 1",
+      "depends_on": [
+        "K08-04"
+      ],
+      "scope": [
+        "docs/plans/kaizen/phase-status/H-P09.md"
+      ],
+      "class": "docs",
+      "size": "M",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-H-P09-1",
+          "description": "A school leaver completes every lab; each stuck point fixed or recorded",
+          "evidence_oracle": "owner-signed H-P09.md"
+        }
+      ],
+      "state": "blocked",
+      "evidence": []
+    },
+    {
+      "id": "K10-01",
+      "title": "Appendices B (glossary), C (symbols and formulas), D (numbers to know), G (diagram vocabulary)",
+      "depends_on": [
+        "K08-04"
+      ],
+      "scope": [
+        "book/glossary.md",
+        "book/appendices.md"
+      ],
+      "class": "docs",
+      "size": "M",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K10-01-1",
+          "description": "Glossary checker passes for every converted chapter",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_terms.py"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K10-01-2",
+          "description": "Every symbol and formula in converted chapters listed in C; every number in D has a source and date",
+          "evidence_oracle": "book/appendices.md sections C, D, G; REVIEW-QUEUE.md entry"
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K11-01",
+      "title": "Retrofit Chapters 1-6 (Part 1) to the template",
+      "depends_on": [
+        "K05-02",
+        "K10-01"
+      ],
+      "scope": [
+        "book/part1.md",
+        "labs/ch01_scalability/",
+        "labs/ch03_cap_theorem/",
+        "labs/ch04_acid_transactions/",
+        "labs/ch05_rate_limiting/",
+        "labs/ch06_api_design/",
+        "book/glossary.md",
+        "tools/converted.txt",
+        "CHAPTERS.md",
+        "book/front.md",
+        "figures/register.csv",
+        "docs/plans/kaizen/phase-status/K11-01.md",
+        "tests/test_part1_core_concepts.py",
+        "tests/test_part1_extensions.py",
+        "tests/test_part1_lab_options.py"
+      ],
+      "class": "docs",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K11-01-1",
+          "description": "Prose gate passes for these chapters",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_prose.py",
+              "--gate",
+              "--chapter",
+              "1-6"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K11-01-2",
+          "description": "Every term these chapters define is in the glossary",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_terms.py",
+              "--chapter",
+              "1-6"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K11-01-3",
+          "description": "Register rows for these chapters are complete",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--register-only",
+              "--chapter",
+              "1-6"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K11-01-4",
+          "description": "Template sections, design record, practitioner notes, five revision passes and REFERENCES.md rows applied; chapters added to tools/converted.txt; part overview written when the task opens a part",
+          "evidence_oracle": "docs/plans/kaizen/phase-status/K11-01.md checklist per chapter; REVIEW-QUEUE.md entry"
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K11-02",
+      "title": "Retrofit Chapters 7-11 (Part 1) to the template",
+      "depends_on": [
+        "K11-01"
+      ],
+      "scope": [
+        "book/part1.md",
+        "labs/ch07_consistency/",
+        "labs/ch08_distributed_tracing/",
+        "labs/ch09_sync_vs_async/",
+        "labs/ch10_batch_vs_stream/",
+        "labs/ch11_fault_tolerance/",
+        "book/glossary.md",
+        "tools/converted.txt",
+        "CHAPTERS.md",
+        "book/front.md",
+        "figures/register.csv",
+        "docs/plans/kaizen/phase-status/K11-02.md",
+        "tests/test_part1_core_concepts.py",
+        "tests/test_part1_extensions.py",
+        "tests/test_part1_lab_options.py"
+      ],
+      "class": "docs",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K11-02-1",
+          "description": "Prose gate passes for these chapters",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_prose.py",
+              "--gate",
+              "--chapter",
+              "7-11"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K11-02-2",
+          "description": "Every term these chapters define is in the glossary",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_terms.py",
+              "--chapter",
+              "7-11"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K11-02-3",
+          "description": "Register rows for these chapters are complete",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--register-only",
+              "--chapter",
+              "7-11"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K11-02-4",
+          "description": "Template sections, design record, practitioner notes, five revision passes and REFERENCES.md rows applied; chapters added to tools/converted.txt; part overview written when the task opens a part",
+          "evidence_oracle": "docs/plans/kaizen/phase-status/K11-02.md checklist per chapter; REVIEW-QUEUE.md entry"
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K11-03",
+      "title": "Retrofit Chapters 12-17 (Part 2) to the template",
+      "depends_on": [
+        "K11-02"
+      ],
+      "scope": [
+        "book/part2.md",
+        "labs/ch12_databases/",
+        "labs/ch13_scaling/",
+        "labs/ch14_caching/",
+        "labs/ch15_distributed_caching/",
+        "labs/ch16_load_balancing/",
+        "labs/ch17_sql_vs_nosql/",
+        "book/glossary.md",
+        "tools/converted.txt",
+        "CHAPTERS.md",
+        "book/front.md",
+        "figures/register.csv",
+        "docs/plans/kaizen/phase-status/K11-03.md",
+        "tests/test_part2_batch_a.py",
+        "tests/test_part2_batch_b.py",
+        "tests/test_part2_batch_c.py",
+        "tests/test_part2_batch_d.py",
+        "tests/test_part2_batch_e.py",
+        "tests/test_part2_extensions.py"
+      ],
+      "class": "docs",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K11-03-1",
+          "description": "Prose gate passes for these chapters",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_prose.py",
+              "--gate",
+              "--chapter",
+              "12-17"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K11-03-2",
+          "description": "Every term these chapters define is in the glossary",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_terms.py",
+              "--chapter",
+              "12-17"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K11-03-3",
+          "description": "Register rows for these chapters are complete",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--register-only",
+              "--chapter",
+              "12-17"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K11-03-4",
+          "description": "Template sections, design record, practitioner notes, five revision passes and REFERENCES.md rows applied; chapters added to tools/converted.txt; part overview written when the task opens a part",
+          "evidence_oracle": "docs/plans/kaizen/phase-status/K11-03.md checklist per chapter; REVIEW-QUEUE.md entry"
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K11-04",
+      "title": "Retrofit Chapters 18-22 (Part 2) to the template",
+      "depends_on": [
+        "K11-03"
+      ],
+      "scope": [
+        "book/part2.md",
+        "labs/ch18_database_scaling/",
+        "labs/ch19_data_replication/",
+        "labs/ch20_data_redundancy/",
+        "labs/ch21_sharding/",
+        "labs/ch22_indexing/",
+        "book/glossary.md",
+        "tools/converted.txt",
+        "CHAPTERS.md",
+        "book/front.md",
+        "figures/register.csv",
+        "docs/plans/kaizen/phase-status/K11-04.md",
+        "tests/test_part2_batch_a.py",
+        "tests/test_part2_batch_b.py",
+        "tests/test_part2_batch_c.py",
+        "tests/test_part2_batch_d.py",
+        "tests/test_part2_batch_e.py",
+        "tests/test_part2_extensions.py"
+      ],
+      "class": "docs",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K11-04-1",
+          "description": "Prose gate passes for these chapters",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_prose.py",
+              "--gate",
+              "--chapter",
+              "18-22"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K11-04-2",
+          "description": "Every term these chapters define is in the glossary",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_terms.py",
+              "--chapter",
+              "18-22"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K11-04-3",
+          "description": "Register rows for these chapters are complete",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--register-only",
+              "--chapter",
+              "18-22"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K11-04-4",
+          "description": "Template sections, design record, practitioner notes, five revision passes and REFERENCES.md rows applied; chapters added to tools/converted.txt; part overview written when the task opens a part",
+          "evidence_oracle": "docs/plans/kaizen/phase-status/K11-04.md checklist per chapter; REVIEW-QUEUE.md entry"
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K11-05",
+      "title": "Retrofit Chapters 23-26 (Part 2) to the template",
+      "depends_on": [
+        "K11-04"
+      ],
+      "scope": [
+        "book/part2.md",
+        "labs/ch23_proxy/",
+        "labs/ch24_websockets/",
+        "labs/ch25_api_gateway/",
+        "labs/ch26_message_queues/",
+        "book/glossary.md",
+        "tools/converted.txt",
+        "CHAPTERS.md",
+        "book/front.md",
+        "figures/register.csv",
+        "docs/plans/kaizen/phase-status/K11-05.md",
+        "tests/test_part2_batch_a.py",
+        "tests/test_part2_batch_b.py",
+        "tests/test_part2_batch_c.py",
+        "tests/test_part2_batch_d.py",
+        "tests/test_part2_batch_e.py",
+        "tests/test_part2_extensions.py"
+      ],
+      "class": "docs",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K11-05-1",
+          "description": "Prose gate passes for these chapters",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_prose.py",
+              "--gate",
+              "--chapter",
+              "23-26"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K11-05-2",
+          "description": "Every term these chapters define is in the glossary",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_terms.py",
+              "--chapter",
+              "23-26"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K11-05-3",
+          "description": "Register rows for these chapters are complete",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--register-only",
+              "--chapter",
+              "23-26"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K11-05-4",
+          "description": "Template sections, design record, practitioner notes, five revision passes and REFERENCES.md rows applied; chapters added to tools/converted.txt; part overview written when the task opens a part",
+          "evidence_oracle": "docs/plans/kaizen/phase-status/K11-05.md checklist per chapter; REVIEW-QUEUE.md entry"
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K12-01",
+      "title": "Retrofit Chapters 27-30 (Part 3) to the template",
+      "depends_on": [
+        "K11-05"
+      ],
+      "scope": [
+        "book/part3.md",
+        "labs/ch27_event_driven/",
+        "labs/ch28_client_server/",
+        "labs/ch29_serverless/",
+        "labs/ch30_microservices/",
+        "book/glossary.md",
+        "tools/converted.txt",
+        "CHAPTERS.md",
+        "book/front.md",
+        "figures/register.csv",
+        "docs/plans/kaizen/phase-status/K12-01.md",
+        "tests/test_part3.py"
+      ],
+      "class": "docs",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K12-01-1",
+          "description": "Prose gate passes for these chapters",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_prose.py",
+              "--gate",
+              "--chapter",
+              "27-30"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K12-01-2",
+          "description": "Every term these chapters define is in the glossary",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_terms.py",
+              "--chapter",
+              "27-30"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K12-01-3",
+          "description": "Register rows for these chapters are complete",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--register-only",
+              "--chapter",
+              "27-30"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K12-01-4",
+          "description": "Template sections, design record, practitioner notes, five revision passes and REFERENCES.md rows applied; chapters added to tools/converted.txt; part overview written when the task opens a part",
+          "evidence_oracle": "docs/plans/kaizen/phase-status/K12-01.md checklist per chapter; REVIEW-QUEUE.md entry"
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K12-02",
+      "title": "Retrofit Chapters 31-34 (Part 4) to the template",
+      "depends_on": [
+        "K12-01"
+      ],
+      "scope": [
+        "book/part4.md",
+        "labs/ch31_taxi_park/",
+        "labs/ch32_savings_splitter/",
+        "labs/ch33_chess_validator/",
+        "labs/ch34_distributed_log/",
+        "book/glossary.md",
+        "tools/converted.txt",
+        "CHAPTERS.md",
+        "book/front.md",
+        "figures/register.csv",
+        "docs/plans/kaizen/phase-status/K12-02.md",
+        "tests/test_part4.py"
+      ],
+      "class": "docs",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K12-02-1",
+          "description": "Prose gate passes for these chapters",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_prose.py",
+              "--gate",
+              "--chapter",
+              "31-34"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K12-02-2",
+          "description": "Every term these chapters define is in the glossary",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_terms.py",
+              "--chapter",
+              "31-34"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K12-02-3",
+          "description": "Register rows for these chapters are complete",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--register-only",
+              "--chapter",
+              "31-34"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K12-02-4",
+          "description": "Template sections, design record, practitioner notes, five revision passes and REFERENCES.md rows applied; chapters added to tools/converted.txt; part overview written when the task opens a part",
+          "evidence_oracle": "docs/plans/kaizen/phase-status/K12-02.md checklist per chapter; REVIEW-QUEUE.md entry"
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K13-01",
+      "title": "Retrofit Chapters 35-40 (Part 5) to the template",
+      "depends_on": [
+        "K12-02"
+      ],
+      "scope": [
+        "book/part5.md",
+        "labs/ch35_short_links/",
+        "labs/ch36_farm_alerts/",
+        "labs/ch37_ussd_rate_limiter/",
+        "labs/ch38_medicine_autocomplete/",
+        "labs/ch39_tax_portal_lb/",
+        "labs/ch40_lesson_cdn/",
+        "book/glossary.md",
+        "tools/converted.txt",
+        "CHAPTERS.md",
+        "book/front.md",
+        "figures/register.csv",
+        "docs/plans/kaizen/phase-status/K13-01.md",
+        "tests/test_part5.py"
+      ],
+      "class": "docs",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K13-01-1",
+          "description": "Prose gate passes for these chapters",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_prose.py",
+              "--gate",
+              "--chapter",
+              "35-40"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K13-01-2",
+          "description": "Every term these chapters define is in the glossary",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_terms.py",
+              "--chapter",
+              "35-40"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K13-01-3",
+          "description": "Register rows for these chapters are complete",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--register-only",
+              "--chapter",
+              "35-40"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K13-01-4",
+          "description": "Template sections, design record, practitioner notes, five revision passes and REFERENCES.md rows applied; chapters added to tools/converted.txt; part overview written when the task opens a part",
+          "evidence_oracle": "docs/plans/kaizen/phase-status/K13-01.md checklist per chapter; REVIEW-QUEUE.md entry"
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K13-02",
+      "title": "Retrofit Chapters 41-46 (Part 5) to the template",
+      "depends_on": [
+        "K13-01"
+      ],
+      "scope": [
+        "book/part5.md",
+        "labs/ch41_sim_kv_store/",
+        "labs/ch42_results_cache/",
+        "labs/ch43_bank_login/",
+        "labs/ch44_agent_patterns/",
+        "labs/ch45_token_hashing/",
+        "labs/ch46_receipt_ids/",
+        "book/glossary.md",
+        "tools/converted.txt",
+        "CHAPTERS.md",
+        "book/front.md",
+        "figures/register.csv",
+        "docs/plans/kaizen/phase-status/K13-02.md",
+        "tests/test_part5.py"
+      ],
+      "class": "docs",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K13-02-1",
+          "description": "Prose gate passes for these chapters",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_prose.py",
+              "--gate",
+              "--chapter",
+              "41-46"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K13-02-2",
+          "description": "Every term these chapters define is in the glossary",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_terms.py",
+              "--chapter",
+              "41-46"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K13-02-3",
+          "description": "Register rows for these chapters are complete",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--register-only",
+              "--chapter",
+              "41-46"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K13-02-4",
+          "description": "Template sections, design record, practitioner notes, five revision passes and REFERENCES.md rows applied; chapters added to tools/converted.txt; part overview written when the task opens a part",
+          "evidence_oracle": "docs/plans/kaizen/phase-status/K13-02.md checklist per chapter; REVIEW-QUEUE.md entry"
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K13-03",
+      "title": "Retrofit Chapters 47-52 (Part 6) to the template",
+      "depends_on": [
+        "K13-02"
+      ],
+      "scope": [
+        "book/part6.md",
+        "labs/ch47_noticeboard_feed/",
+        "labs/ch48_trader_chat/",
+        "labs/ch49_lecture_video/",
+        "labs/ch50_local_music/",
+        "labs/ch51_photo_marketplace/",
+        "labs/ch52_job_matching/",
+        "book/glossary.md",
+        "tools/converted.txt",
+        "CHAPTERS.md",
+        "book/front.md",
+        "figures/register.csv",
+        "docs/plans/kaizen/phase-status/K13-03.md",
+        "tests/test_part6.py"
+      ],
+      "class": "docs",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K13-03-1",
+          "description": "Prose gate passes for these chapters",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_prose.py",
+              "--gate",
+              "--chapter",
+              "47-52"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K13-03-2",
+          "description": "Every term these chapters define is in the glossary",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_terms.py",
+              "--chapter",
+              "47-52"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K13-03-3",
+          "description": "Register rows for these chapters are complete",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--register-only",
+              "--chapter",
+              "47-52"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K13-03-4",
+          "description": "Template sections, design record, practitioner notes, five revision passes and REFERENCES.md rows applied; chapters added to tools/converted.txt; part overview written when the task opens a part",
+          "evidence_oracle": "docs/plans/kaizen/phase-status/K13-03.md checklist per chapter; REVIEW-QUEUE.md entry"
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K13-04",
+      "title": "Retrofit Chapters 53-58 (Part 6) to the template",
+      "depends_on": [
+        "K13-03"
+      ],
+      "scope": [
+        "book/part6.md",
+        "labs/ch53_farmers_forum/",
+        "labs/ch54_city_alerts/",
+        "labs/ch55_flash_sale/",
+        "labs/ch56_film_streaming/",
+        "labs/ch57_guesthouse_booking/",
+        "labs/ch58_coding_judge/",
+        "book/glossary.md",
+        "tools/converted.txt",
+        "CHAPTERS.md",
+        "book/front.md",
+        "figures/register.csv",
+        "docs/plans/kaizen/phase-status/K13-04.md",
+        "tests/test_part6.py"
+      ],
+      "class": "docs",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K13-04-1",
+          "description": "Prose gate passes for these chapters",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_prose.py",
+              "--gate",
+              "--chapter",
+              "53-58"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K13-04-2",
+          "description": "Every term these chapters define is in the glossary",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_terms.py",
+              "--chapter",
+              "53-58"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K13-04-3",
+          "description": "Register rows for these chapters are complete",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--register-only",
+              "--chapter",
+              "53-58"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K13-04-4",
+          "description": "Template sections, design record, practitioner notes, five revision passes and REFERENCES.md rows applied; chapters added to tools/converted.txt; part overview written when the task opens a part",
+          "evidence_oracle": "docs/plans/kaizen/phase-status/K13-04.md checklist per chapter; REVIEW-QUEUE.md entry"
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K13-05",
+      "title": "Retrofit Chapters 59-65 (Part 6) to the template",
+      "depends_on": [
+        "K13-04"
+      ],
+      "scope": [
+        "book/part6.md",
+        "labs/ch59_community_news/",
+        "labs/ch60_shared_editor/",
+        "labs/ch61_clinic_sync/",
+        "labs/ch62_boda_routes/",
+        "labs/ch63_settlement_queue/",
+        "labs/ch64_tower_monitoring/",
+        "labs/ch65_voice_rooms/",
+        "book/glossary.md",
+        "tools/converted.txt",
+        "CHAPTERS.md",
+        "book/front.md",
+        "figures/register.csv",
+        "docs/plans/kaizen/phase-status/K13-05.md",
+        "tests/test_part6.py"
+      ],
+      "class": "docs",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K13-05-1",
+          "description": "Prose gate passes for these chapters",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_prose.py",
+              "--gate",
+              "--chapter",
+              "59-65"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K13-05-2",
+          "description": "Every term these chapters define is in the glossary",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_terms.py",
+              "--chapter",
+              "59-65"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K13-05-3",
+          "description": "Register rows for these chapters are complete",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--register-only",
+              "--chapter",
+              "59-65"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K13-05-4",
+          "description": "Template sections, design record, practitioner notes, five revision passes and REFERENCES.md rows applied; chapters added to tools/converted.txt; part overview written when the task opens a part",
+          "evidence_oracle": "docs/plans/kaizen/phase-status/K13-05.md checklist per chapter; REVIEW-QUEUE.md entry"
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K14-01",
+      "title": "Retrofit Chapters 66-71 (Part 7) to the template",
+      "depends_on": [
+        "K13-05"
+      ],
+      "scope": [
+        "book/part7.md",
+        "labs/ch66_fraud_problem/",
+        "labs/ch67_fraud_metrics/",
+        "labs/ch68_fraud_dataset/",
+        "labs/ch69_fraud_validation/",
+        "labs/ch70_fraud_baselines/",
+        "labs/ch71_fraud_pipeline/",
+        "book/glossary.md",
+        "tools/converted.txt",
+        "CHAPTERS.md",
+        "book/front.md",
+        "figures/register.csv",
+        "docs/plans/kaizen/phase-status/K14-01.md",
+        "labs/fraud/",
+        "tests/test_part7.py"
+      ],
+      "class": "docs",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K14-01-1",
+          "description": "Prose gate passes for these chapters",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_prose.py",
+              "--gate",
+              "--chapter",
+              "66-71"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K14-01-2",
+          "description": "Every term these chapters define is in the glossary",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_terms.py",
+              "--chapter",
+              "66-71"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K14-01-3",
+          "description": "Register rows for these chapters are complete",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--register-only",
+              "--chapter",
+              "66-71"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K14-01-4",
+          "description": "Template sections, design record, practitioner notes, five revision passes and REFERENCES.md rows applied; chapters added to tools/converted.txt; part overview written when the task opens a part",
+          "evidence_oracle": "docs/plans/kaizen/phase-status/K14-01.md checklist per chapter; REVIEW-QUEUE.md entry"
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K14-02",
+      "title": "Retrofit Chapters 72-76 (Part 7) to the template",
+      "depends_on": [
+        "K14-01"
+      ],
+      "scope": [
+        "book/part7.md",
+        "labs/ch72_fraud_features/",
+        "labs/ch73_fraud_measurement/",
+        "labs/ch74_fraud_integration/",
+        "labs/ch75_fraud_monitoring/",
+        "labs/ch76_fraud_serving/",
+        "book/glossary.md",
+        "tools/converted.txt",
+        "CHAPTERS.md",
+        "book/front.md",
+        "figures/register.csv",
+        "docs/plans/kaizen/phase-status/K14-02.md",
+        "labs/fraud/",
+        "tests/test_part7.py"
+      ],
+      "class": "docs",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K14-02-1",
+          "description": "Prose gate passes for these chapters",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_prose.py",
+              "--gate",
+              "--chapter",
+              "72-76"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K14-02-2",
+          "description": "Every term these chapters define is in the glossary",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_terms.py",
+              "--chapter",
+              "72-76"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K14-02-3",
+          "description": "Register rows for these chapters are complete",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--register-only",
+              "--chapter",
+              "72-76"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K14-02-4",
+          "description": "Template sections, design record, practitioner notes, five revision passes and REFERENCES.md rows applied; chapters added to tools/converted.txt; part overview written when the task opens a part",
+          "evidence_oracle": "docs/plans/kaizen/phase-status/K14-02.md checklist per chapter; REVIEW-QUEUE.md entry"
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K15-01",
+      "title": "Specs and register rows for Chapters 77-90",
+      "depends_on": [
+        "K05-02"
+      ],
+      "scope": [
+        "docs/plans/kaizen/specs/part8/",
+        "docs/plans/kaizen/specs/part9/",
+        "figures/register.csv"
+      ],
+      "class": "docs",
+      "size": "M",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K15-01-1",
+          "description": "One spec per chapter with goals, lab, tests, figures, dated sources, REFERENCES.md rows",
+          "evidence_oracle": "fourteen spec files; legal and product claims carry a source and as-of date; REVIEW-QUEUE.md entry"
+        },
+        {
+          "id": "AC-K15-01-2",
+          "description": "Register rows for 77-90 complete",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--register-only",
+              "--chapter",
+              "77-90"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K15-02",
+      "title": "Labs for Chapters 77-80, tests first, answer keys",
+      "depends_on": [
+        "K15-01"
+      ],
+      "scope": [
+        "labs/ch77_requirements/",
+        "labs/ch78_decisions/",
+        "labs/ch79_threats/",
+        "labs/ch80_personal_data/",
+        "tests/test_part8_77_80.py"
+      ],
+      "class": "feature",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K15-02-1",
+          "description": "Lab tests pass",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "-m",
+              "pytest",
+              "-q",
+              "tests/test_part8_77_80.py"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K15-02-2",
+          "description": "Same output twice; offline; standard library only",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_repro.py",
+              "ch77",
+              "ch78",
+              "ch79",
+              "ch80"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K15-03",
+      "title": "Labs for Chapters 81-84, tests first, answer keys",
+      "depends_on": [
+        "K15-01"
+      ],
+      "scope": [
+        "labs/ch81_money/",
+        "labs/ch82_tenancy/",
+        "labs/ch83_operations/",
+        "labs/ch84_testing_design/",
+        "tests/test_part8_81_84.py"
+      ],
+      "class": "feature",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K15-03-1",
+          "description": "Lab tests pass",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "-m",
+              "pytest",
+              "-q",
+              "tests/test_part8_81_84.py"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K15-03-2",
+          "description": "Same output twice; offline; standard library only",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_repro.py",
+              "ch81",
+              "ch82",
+              "ch83",
+              "ch84"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K15-04",
+      "title": "Labs for Chapters 85-87, tests first, answer keys",
+      "depends_on": [
+        "K15-01"
+      ],
+      "scope": [
+        "labs/ch85_design_review/",
+        "labs/ch86_interfaces/",
+        "labs/ch87_legacy_change/",
+        "tests/test_part8_85_87.py"
+      ],
+      "class": "feature",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K15-04-1",
+          "description": "Lab tests pass",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "-m",
+              "pytest",
+              "-q",
+              "tests/test_part8_85_87.py"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K15-04-2",
+          "description": "Same output twice; offline; standard library only",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_repro.py",
+              "ch85",
+              "ch86",
+              "ch87"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K15-05",
+      "title": "Labs for Chapters 88-90, tests first, answer keys",
+      "depends_on": [
+        "K15-01"
+      ],
+      "scope": [
+        "labs/ch88_sagas/",
+        "labs/ch89_search/",
+        "labs/ch90_language_model/",
+        "tests/test_part9_88_90.py"
+      ],
+      "class": "feature",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K15-05-1",
+          "description": "Lab tests pass",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "-m",
+              "pytest",
+              "-q",
+              "tests/test_part9_88_90.py"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K15-05-2",
+          "description": "Same output twice; offline; standard library only",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_repro.py",
+              "ch88",
+              "ch89",
+              "ch90"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K16-01",
+      "title": "Write Part 8 overview, Chapters 77-79",
+      "depends_on": [
+        "K15-02",
+        "K10-01"
+      ],
+      "scope": [
+        "book/part8.md",
+        "book/glossary.md",
+        "tools/converted.txt",
+        "CHAPTERS.md",
+        "book/front.md",
+        "figures/register.csv",
+        "docs/plans/kaizen/phase-status/K16-01.md"
+      ],
+      "class": "docs",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K16-01-1",
+          "description": "Prose gate passes for these chapters",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_prose.py",
+              "--gate",
+              "--chapter",
+              "77-79"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K16-01-2",
+          "description": "Every term these chapters define is in the glossary",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_terms.py",
+              "--chapter",
+              "77-79"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K16-01-3",
+          "description": "Register rows for these chapters are complete",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--register-only",
+              "--chapter",
+              "77-79"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K16-01-4",
+          "description": "Template sections, design record, practitioner notes, five revision passes and REFERENCES.md rows applied; chapters added to tools/converted.txt; part overview written when the task opens a part",
+          "evidence_oracle": "docs/plans/kaizen/phase-status/K16-01.md checklist per chapter; REVIEW-QUEUE.md entry"
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K16-02",
+      "title": "Write Chapters 80-82",
+      "depends_on": [
+        "K15-03",
+        "K10-01",
+        "K15-02",
+        "K16-01"
+      ],
+      "scope": [
+        "book/part8.md",
+        "book/glossary.md",
+        "tools/converted.txt",
+        "CHAPTERS.md",
+        "book/front.md",
+        "figures/register.csv",
+        "docs/plans/kaizen/phase-status/K16-02.md"
+      ],
+      "class": "docs",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K16-02-1",
+          "description": "Prose gate passes for these chapters",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_prose.py",
+              "--gate",
+              "--chapter",
+              "80-82"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K16-02-2",
+          "description": "Every term these chapters define is in the glossary",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_terms.py",
+              "--chapter",
+              "80-82"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K16-02-3",
+          "description": "Register rows for these chapters are complete",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--register-only",
+              "--chapter",
+              "80-82"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K16-02-4",
+          "description": "Template sections, design record, practitioner notes, five revision passes and REFERENCES.md rows applied; chapters added to tools/converted.txt; part overview written when the task opens a part",
+          "evidence_oracle": "docs/plans/kaizen/phase-status/K16-02.md checklist per chapter; REVIEW-QUEUE.md entry"
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K16-03",
+      "title": "Write Chapters 83-85",
+      "depends_on": [
+        "K15-04",
+        "K10-01",
+        "K15-03",
+        "K16-02"
+      ],
+      "scope": [
+        "book/part8.md",
+        "book/glossary.md",
+        "tools/converted.txt",
+        "CHAPTERS.md",
+        "book/front.md",
+        "figures/register.csv",
+        "docs/plans/kaizen/phase-status/K16-03.md"
+      ],
+      "class": "docs",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K16-03-1",
+          "description": "Prose gate passes for these chapters",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_prose.py",
+              "--gate",
+              "--chapter",
+              "83-85"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K16-03-2",
+          "description": "Every term these chapters define is in the glossary",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_terms.py",
+              "--chapter",
+              "83-85"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K16-03-3",
+          "description": "Register rows for these chapters are complete",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--register-only",
+              "--chapter",
+              "83-85"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K16-03-4",
+          "description": "Template sections, design record, practitioner notes, five revision passes and REFERENCES.md rows applied; chapters added to tools/converted.txt; part overview written when the task opens a part",
+          "evidence_oracle": "docs/plans/kaizen/phase-status/K16-03.md checklist per chapter; REVIEW-QUEUE.md entry"
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K16-04",
+      "title": "Write Chapters 86-87",
+      "depends_on": [
+        "K15-04",
+        "K10-01",
+        "K16-03"
+      ],
+      "scope": [
+        "book/part8.md",
+        "book/glossary.md",
+        "tools/converted.txt",
+        "CHAPTERS.md",
+        "book/front.md",
+        "figures/register.csv",
+        "docs/plans/kaizen/phase-status/K16-04.md"
+      ],
+      "class": "docs",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K16-04-1",
+          "description": "Prose gate passes for these chapters",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_prose.py",
+              "--gate",
+              "--chapter",
+              "86-87"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K16-04-2",
+          "description": "Every term these chapters define is in the glossary",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_terms.py",
+              "--chapter",
+              "86-87"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K16-04-3",
+          "description": "Register rows for these chapters are complete",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--register-only",
+              "--chapter",
+              "86-87"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K16-04-4",
+          "description": "Template sections, design record, practitioner notes, five revision passes and REFERENCES.md rows applied; chapters added to tools/converted.txt; part overview written when the task opens a part",
+          "evidence_oracle": "docs/plans/kaizen/phase-status/K16-04.md checklist per chapter; REVIEW-QUEUE.md entry"
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K16-05",
+      "title": "Write Part 9 overview, Chapters 88-90",
+      "depends_on": [
+        "K15-05",
+        "K10-01",
+        "K16-04"
+      ],
+      "scope": [
+        "book/part9.md",
+        "book/glossary.md",
+        "tools/converted.txt",
+        "CHAPTERS.md",
+        "book/front.md",
+        "figures/register.csv",
+        "docs/plans/kaizen/phase-status/K16-05.md"
+      ],
+      "class": "docs",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K16-05-1",
+          "description": "Prose gate passes for these chapters",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_prose.py",
+              "--gate",
+              "--chapter",
+              "88-90"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K16-05-2",
+          "description": "Every term these chapters define is in the glossary",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_terms.py",
+              "--chapter",
+              "88-90"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K16-05-3",
+          "description": "Register rows for these chapters are complete",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--register-only",
+              "--chapter",
+              "88-90"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K16-05-4",
+          "description": "Template sections, design record, practitioner notes, five revision passes and REFERENCES.md rows applied; chapters added to tools/converted.txt; part overview written when the task opens a part",
+          "evidence_oracle": "docs/plans/kaizen/phase-status/K16-05.md checklist per chapter; REVIEW-QUEUE.md entry"
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K17-P0",
+      "title": "Produce Part 0 charts, diagrams and tables; illustrations get labelled placeholders with alt text",
+      "depends_on": [
+        "K08-04",
+        "K04-01",
+        "K03-03"
+      ],
+      "scope": [
+        "figures/part0/",
+        "figures/register.csv",
+        "book/part0.md"
+      ],
+      "class": "feature",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K17-P0-1",
+          "description": "Every figure and table the text cites exists, built from its source; register rows filled",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--chapter",
+              "F1-F10"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K18-P0",
+      "title": "Independent check of Part 0 figures by a different session from the maker: FIGURES.md section 6 checks 1-3, the tool part of 4, 5-8 and 10 (4b, 9 and 11 go to H-SIGNOFF)",
+      "depends_on": [
+        "K17-P0"
+      ],
+      "scope": [
+        "figures/register.csv",
+        "docs/plans/kaizen/phase-status/K18-P0.md"
+      ],
+      "class": "test",
+      "size": "M",
+      "risk": "high",
+      "acceptance": [
+        {
+          "id": "AC-K18-P0-1",
+          "description": "The automatable checks pass on every Part figure and the register records the checker session",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--checked",
+              "--chapter",
+              "F1-F10"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K18-P0-2",
+          "description": "Finding log with zero open findings; human checks recorded NOT_ASSESSED",
+          "evidence_oracle": "docs/plans/kaizen/phase-status/K18-P0.md finding log"
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K17-P1",
+      "title": "Produce Part 1 charts, diagrams and tables; illustrations get labelled placeholders with alt text",
+      "depends_on": [
+        "K11-02",
+        "K04-01",
+        "K03-03"
+      ],
+      "scope": [
+        "figures/part1/",
+        "figures/register.csv",
+        "book/part1.md"
+      ],
+      "class": "feature",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K17-P1-1",
+          "description": "Every figure and table the text cites exists, built from its source; register rows filled",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--chapter",
+              "1-11"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K18-P1",
+      "title": "Independent check of Part 1 figures by a different session from the maker: FIGURES.md section 6 checks 1-3, the tool part of 4, 5-8 and 10 (4b, 9 and 11 go to H-SIGNOFF)",
+      "depends_on": [
+        "K17-P1"
+      ],
+      "scope": [
+        "figures/register.csv",
+        "docs/plans/kaizen/phase-status/K18-P1.md"
+      ],
+      "class": "test",
+      "size": "M",
+      "risk": "high",
+      "acceptance": [
+        {
+          "id": "AC-K18-P1-1",
+          "description": "The automatable checks pass on every Part figure and the register records the checker session",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--checked",
+              "--chapter",
+              "1-11"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K18-P1-2",
+          "description": "Finding log with zero open findings; human checks recorded NOT_ASSESSED",
+          "evidence_oracle": "docs/plans/kaizen/phase-status/K18-P1.md finding log"
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K17-P2",
+      "title": "Produce Part 2 charts, diagrams and tables; illustrations get labelled placeholders with alt text",
+      "depends_on": [
+        "K11-05",
+        "K04-01",
+        "K03-03"
+      ],
+      "scope": [
+        "figures/part2/",
+        "figures/register.csv",
+        "book/part2.md"
+      ],
+      "class": "feature",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K17-P2-1",
+          "description": "Every figure and table the text cites exists, built from its source; register rows filled",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--chapter",
+              "12-26"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K18-P2",
+      "title": "Independent check of Part 2 figures by a different session from the maker: FIGURES.md section 6 checks 1-3, the tool part of 4, 5-8 and 10 (4b, 9 and 11 go to H-SIGNOFF)",
+      "depends_on": [
+        "K17-P2"
+      ],
+      "scope": [
+        "figures/register.csv",
+        "docs/plans/kaizen/phase-status/K18-P2.md"
+      ],
+      "class": "test",
+      "size": "M",
+      "risk": "high",
+      "acceptance": [
+        {
+          "id": "AC-K18-P2-1",
+          "description": "The automatable checks pass on every Part figure and the register records the checker session",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--checked",
+              "--chapter",
+              "12-26"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K18-P2-2",
+          "description": "Finding log with zero open findings; human checks recorded NOT_ASSESSED",
+          "evidence_oracle": "docs/plans/kaizen/phase-status/K18-P2.md finding log"
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K17-P3",
+      "title": "Produce Part 3 charts, diagrams and tables; illustrations get labelled placeholders with alt text",
+      "depends_on": [
+        "K12-01",
+        "K04-01",
+        "K03-03"
+      ],
+      "scope": [
+        "figures/part3/",
+        "figures/register.csv",
+        "book/part3.md"
+      ],
+      "class": "feature",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K17-P3-1",
+          "description": "Every figure and table the text cites exists, built from its source; register rows filled",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--chapter",
+              "27-30"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K18-P3",
+      "title": "Independent check of Part 3 figures by a different session from the maker: FIGURES.md section 6 checks 1-3, the tool part of 4, 5-8 and 10 (4b, 9 and 11 go to H-SIGNOFF)",
+      "depends_on": [
+        "K17-P3"
+      ],
+      "scope": [
+        "figures/register.csv",
+        "docs/plans/kaizen/phase-status/K18-P3.md"
+      ],
+      "class": "test",
+      "size": "M",
+      "risk": "high",
+      "acceptance": [
+        {
+          "id": "AC-K18-P3-1",
+          "description": "The automatable checks pass on every Part figure and the register records the checker session",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--checked",
+              "--chapter",
+              "27-30"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K18-P3-2",
+          "description": "Finding log with zero open findings; human checks recorded NOT_ASSESSED",
+          "evidence_oracle": "docs/plans/kaizen/phase-status/K18-P3.md finding log"
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K17-P4",
+      "title": "Produce Part 4 charts, diagrams and tables; illustrations get labelled placeholders with alt text",
+      "depends_on": [
+        "K12-02",
+        "K04-01",
+        "K03-03"
+      ],
+      "scope": [
+        "figures/part4/",
+        "figures/register.csv",
+        "book/part4.md"
+      ],
+      "class": "feature",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K17-P4-1",
+          "description": "Every figure and table the text cites exists, built from its source; register rows filled",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--chapter",
+              "31-34"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K18-P4",
+      "title": "Independent check of Part 4 figures by a different session from the maker: FIGURES.md section 6 checks 1-3, the tool part of 4, 5-8 and 10 (4b, 9 and 11 go to H-SIGNOFF)",
+      "depends_on": [
+        "K17-P4"
+      ],
+      "scope": [
+        "figures/register.csv",
+        "docs/plans/kaizen/phase-status/K18-P4.md"
+      ],
+      "class": "test",
+      "size": "M",
+      "risk": "high",
+      "acceptance": [
+        {
+          "id": "AC-K18-P4-1",
+          "description": "The automatable checks pass on every Part figure and the register records the checker session",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--checked",
+              "--chapter",
+              "31-34"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K18-P4-2",
+          "description": "Finding log with zero open findings; human checks recorded NOT_ASSESSED",
+          "evidence_oracle": "docs/plans/kaizen/phase-status/K18-P4.md finding log"
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K17-P5",
+      "title": "Produce Part 5 charts, diagrams and tables; illustrations get labelled placeholders with alt text",
+      "depends_on": [
+        "K13-02",
+        "K04-01",
+        "K03-03"
+      ],
+      "scope": [
+        "figures/part5/",
+        "figures/register.csv",
+        "book/part5.md"
+      ],
+      "class": "feature",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K17-P5-1",
+          "description": "Every figure and table the text cites exists, built from its source; register rows filled",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--chapter",
+              "35-46"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K18-P5",
+      "title": "Independent check of Part 5 figures by a different session from the maker: FIGURES.md section 6 checks 1-3, the tool part of 4, 5-8 and 10 (4b, 9 and 11 go to H-SIGNOFF)",
+      "depends_on": [
+        "K17-P5"
+      ],
+      "scope": [
+        "figures/register.csv",
+        "docs/plans/kaizen/phase-status/K18-P5.md"
+      ],
+      "class": "test",
+      "size": "M",
+      "risk": "high",
+      "acceptance": [
+        {
+          "id": "AC-K18-P5-1",
+          "description": "The automatable checks pass on every Part figure and the register records the checker session",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--checked",
+              "--chapter",
+              "35-46"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K18-P5-2",
+          "description": "Finding log with zero open findings; human checks recorded NOT_ASSESSED",
+          "evidence_oracle": "docs/plans/kaizen/phase-status/K18-P5.md finding log"
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K17-P6",
+      "title": "Produce Part 6 charts, diagrams and tables; illustrations get labelled placeholders with alt text",
+      "depends_on": [
+        "K13-05",
+        "K04-01",
+        "K03-03"
+      ],
+      "scope": [
+        "figures/part6/",
+        "figures/register.csv",
+        "book/part6.md"
+      ],
+      "class": "feature",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K17-P6-1",
+          "description": "Every figure and table the text cites exists, built from its source; register rows filled",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--chapter",
+              "47-65"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K18-P6",
+      "title": "Independent check of Part 6 figures by a different session from the maker: FIGURES.md section 6 checks 1-3, the tool part of 4, 5-8 and 10 (4b, 9 and 11 go to H-SIGNOFF)",
+      "depends_on": [
+        "K17-P6"
+      ],
+      "scope": [
+        "figures/register.csv",
+        "docs/plans/kaizen/phase-status/K18-P6.md"
+      ],
+      "class": "test",
+      "size": "M",
+      "risk": "high",
+      "acceptance": [
+        {
+          "id": "AC-K18-P6-1",
+          "description": "The automatable checks pass on every Part figure and the register records the checker session",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--checked",
+              "--chapter",
+              "47-65"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K18-P6-2",
+          "description": "Finding log with zero open findings; human checks recorded NOT_ASSESSED",
+          "evidence_oracle": "docs/plans/kaizen/phase-status/K18-P6.md finding log"
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K17-P7",
+      "title": "Produce Part 7 charts, diagrams and tables; illustrations get labelled placeholders with alt text",
+      "depends_on": [
+        "K14-02",
+        "K04-01",
+        "K03-03"
+      ],
+      "scope": [
+        "figures/part7/",
+        "figures/register.csv",
+        "book/part7.md"
+      ],
+      "class": "feature",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K17-P7-1",
+          "description": "Every figure and table the text cites exists, built from its source; register rows filled",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--chapter",
+              "66-76"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K18-P7",
+      "title": "Independent check of Part 7 figures by a different session from the maker: FIGURES.md section 6 checks 1-3, the tool part of 4, 5-8 and 10 (4b, 9 and 11 go to H-SIGNOFF)",
+      "depends_on": [
+        "K17-P7"
+      ],
+      "scope": [
+        "figures/register.csv",
+        "docs/plans/kaizen/phase-status/K18-P7.md"
+      ],
+      "class": "test",
+      "size": "M",
+      "risk": "high",
+      "acceptance": [
+        {
+          "id": "AC-K18-P7-1",
+          "description": "The automatable checks pass on every Part figure and the register records the checker session",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--checked",
+              "--chapter",
+              "66-76"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K18-P7-2",
+          "description": "Finding log with zero open findings; human checks recorded NOT_ASSESSED",
+          "evidence_oracle": "docs/plans/kaizen/phase-status/K18-P7.md finding log"
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K17-P8",
+      "title": "Produce Part 8 charts, diagrams and tables; illustrations get labelled placeholders with alt text",
+      "depends_on": [
+        "K16-04",
+        "K04-01",
+        "K03-03"
+      ],
+      "scope": [
+        "figures/part8/",
+        "figures/register.csv",
+        "book/part8.md"
+      ],
+      "class": "feature",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K17-P8-1",
+          "description": "Every figure and table the text cites exists, built from its source; register rows filled",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--chapter",
+              "77-87"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K18-P8",
+      "title": "Independent check of Part 8 figures by a different session from the maker: FIGURES.md section 6 checks 1-3, the tool part of 4, 5-8 and 10 (4b, 9 and 11 go to H-SIGNOFF)",
+      "depends_on": [
+        "K17-P8"
+      ],
+      "scope": [
+        "figures/register.csv",
+        "docs/plans/kaizen/phase-status/K18-P8.md"
+      ],
+      "class": "test",
+      "size": "M",
+      "risk": "high",
+      "acceptance": [
+        {
+          "id": "AC-K18-P8-1",
+          "description": "The automatable checks pass on every Part figure and the register records the checker session",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--checked",
+              "--chapter",
+              "77-87"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K18-P8-2",
+          "description": "Finding log with zero open findings; human checks recorded NOT_ASSESSED",
+          "evidence_oracle": "docs/plans/kaizen/phase-status/K18-P8.md finding log"
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K17-P9",
+      "title": "Produce Part 9 charts, diagrams and tables; illustrations get labelled placeholders with alt text",
+      "depends_on": [
+        "K16-05",
+        "K04-01",
+        "K03-03"
+      ],
+      "scope": [
+        "figures/part9/",
+        "figures/register.csv",
+        "book/part9.md"
+      ],
+      "class": "feature",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K17-P9-1",
+          "description": "Every figure and table the text cites exists, built from its source; register rows filled",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--chapter",
+              "88-90"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K18-P9",
+      "title": "Independent check of Part 9 figures by a different session from the maker: FIGURES.md section 6 checks 1-3, the tool part of 4, 5-8 and 10 (4b, 9 and 11 go to H-SIGNOFF)",
+      "depends_on": [
+        "K17-P9"
+      ],
+      "scope": [
+        "figures/register.csv",
+        "docs/plans/kaizen/phase-status/K18-P9.md"
+      ],
+      "class": "test",
+      "size": "M",
+      "risk": "high",
+      "acceptance": [
+        {
+          "id": "AC-K18-P9-1",
+          "description": "The automatable checks pass on every Part figure and the register records the checker session",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--checked",
+              "--chapter",
+              "88-90"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K18-P9-2",
+          "description": "Finding log with zero open findings; human checks recorded NOT_ASSESSED",
+          "evidence_oracle": "docs/plans/kaizen/phase-status/K18-P9.md finding log"
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "H-ILLUS",
+      "title": "HUMAN: make the illustrations from their specs with licensed image tools",
+      "depends_on": [
+        "K04-01"
+      ],
+      "scope": [
+        "figures/illustrations/"
+      ],
+      "class": "docs",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-H-ILLUS-1",
+          "description": "Every illustration row has an image with no words inside, provenance and a CC BY-compatible licence",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--kind",
+              "illustration"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "blocked",
+      "evidence": []
+    },
+    {
+      "id": "H-SIGNOFF",
+      "title": "HUMAN: read-aloud check, two-reviewer agreement and owner sign-off of every figure (FIGURES.md checks 4b, 9, 11)",
+      "depends_on": [
+        "H-ILLUS",
+        "K18-P0",
+        "K18-P1",
+        "K18-P2",
+        "K18-P3",
+        "K18-P4",
+        "K18-P5",
+        "K18-P6",
+        "K18-P7",
+        "K18-P8",
+        "K18-P9"
+      ],
+      "scope": [
+        "figures/register.csv"
+      ],
+      "class": "docs",
+      "size": "M",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-H-SIGNOFF-1",
+          "description": "Every register row carries the owner's sign-off",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--signed"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "blocked",
+      "evidence": []
+    },
+    {
+      "id": "K19-01",
+      "title": "Appendices A (templates with filled examples), E (further reading), F (sources register)",
+      "depends_on": [
+        "K14-02",
+        "K16-05"
+      ],
+      "scope": [
+        "book/appendices.md",
+        "docs/plans/kaizen/phase-status/K19-01.md"
+      ],
+      "class": "docs",
+      "size": "M",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K19-01-1",
+          "description": "Appendix prose passes the gate",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_prose.py",
+              "--gate",
+              "book/appendices.md"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K19-01-2",
+          "description": "Every design record in the book has a template with a filled example; E follows REFERENCES.md section 4; F lists every dated claim",
+          "evidence_oracle": "K19-01.md cross-check table"
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K20-01",
+      "title": "Front and back matter; retire the legacy combined Markdown and PDFs (book/pdf/, the complete-book files)",
+      "depends_on": [
+        "K19-01",
+        "K10-01"
+      ],
+      "scope": [
+        "book/front.md",
+        "book/back.md",
+        "book/pdf/",
+        "book/Systems Design by Doing - complete book.pdf",
+        "Systems Design by Doing - complete book.md",
+        "Systems Design by Doing - complete book.pdf",
+        "README.md",
+        "docs/plans/kaizen/phase-status/K20-01.md"
+      ],
+      "class": "docs",
+      "size": "M",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K20-01-1",
+          "description": "Front and back matter pass the prose gate",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_prose.py",
+              "--gate",
+              "book/front.md",
+              "book/back.md"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K20-01-2",
+          "description": "Preface for both readers, Start here self-check, three reading paths, How every chapter is built, copyright page with AI acknowledgement and citation, About the Author and back page from BACK-MATTER.md; legacy files removed and README links updated",
+          "evidence_oracle": "K20-01.md checklist; REVIEW-QUEUE.md entry"
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K23-D",
+      "title": "Draft build 0.9.x: whole book, 10 part and 100 chapter PDFs and the web export; decide where PDFs are published (release assets, not commits)",
+      "depends_on": [
+        "K20-01",
+        "K18-P0",
+        "K18-P1",
+        "K18-P2",
+        "K18-P3",
+        "K18-P4",
+        "K18-P5",
+        "K18-P6",
+        "K18-P7",
+        "K18-P8",
+        "K18-P9"
+      ],
+      "scope": [
+        "tools/pdf_meta.csv",
+        "web/",
+        "CHAPTERS.md",
+        "CHANGELOG.md",
+        "docs/plans/kaizen/phase-status/K23-D.md"
+      ],
+      "class": "feature",
+      "size": "L",
+      "risk": "high",
+      "acceptance": [
+        {
+          "id": "AC-K23-D-1",
+          "description": "111 PDFs built",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/typeset.py",
+              "--all"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K23-D-2",
+          "description": "Every extract page identical to the book's",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_extracts.py",
+              "build/pdf"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K23-D-3",
+          "description": "All 111 PDFs pass the metadata and structure checker (placeholders allowed)",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_pdf.py",
+              "--draft",
+              "build/pdf"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K23-D-4",
+          "description": "Web export built",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/export_web.py"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K23-D-5",
+          "description": "Web export checked",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_web_export.py"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "H-P21",
+      "title": "HUMAN: practitioner review of sample chapters across all parts",
+      "depends_on": [
+        "K23-D"
+      ],
+      "scope": [
+        "docs/plans/kaizen/phase-status/H-P21.md"
+      ],
+      "class": "docs",
+      "size": "M",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-H-P21-1",
+          "description": "Findings fixed or answered",
+          "evidence_oracle": "owner-signed H-P21.md"
+        }
+      ],
+      "state": "blocked",
+      "evidence": []
+    },
+    {
+      "id": "K22-01",
+      "title": "Final edit: whole-book audits, recompute every count and figure",
+      "depends_on": [
+        "H-P21",
+        "H-P09",
+        "H-SIGNOFF"
+      ],
+      "scope": [
+        "book/",
+        "docs/plans/kaizen/phase-status/K22-01.md"
+      ],
+      "class": "docs",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K22-01-1",
+          "description": "Whole-book prose gate",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_prose.py",
+              "--gate",
+              "book"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K22-01-2",
+          "description": "Whole-book terms",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_terms.py"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K22-01-3",
+          "description": "Whole-book figures",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--signed"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K22-01-4",
+          "description": "Full gate",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/kaizen_verify.py",
+              "--full"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K23-01",
+      "title": "Production build of the first edition",
+      "depends_on": [
+        "K22-01"
+      ],
+      "scope": [
+        "tools/pdf_meta.csv",
+        "web/",
+        "CHAPTERS.md"
+      ],
+      "class": "feature",
+      "size": "M",
+      "risk": "high",
+      "acceptance": [
+        {
+          "id": "AC-K23-01-1",
+          "description": "111 PDFs built",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/typeset.py",
+              "--all"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K23-01-2",
+          "description": "Extract identity",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_extracts.py",
+              "build/pdf"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K23-01-3",
+          "description": "Final PDFs pass with no placeholders",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_pdf.py",
+              "build/pdf"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K23-01-4",
+          "description": "Web export built",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/export_web.py"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K23-01-5",
+          "description": "Web export checked",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_web_export.py"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "H-P24",
+      "title": "HUMAN: owner approves and publishes the first edition (1.0.0)",
+      "depends_on": [
+        "K23-01"
+      ],
+      "scope": [
+        "CHANGELOG.md"
+      ],
+      "class": "chore",
+      "size": "S",
+      "risk": "high",
+      "acceptance": [
+        {
+          "id": "AC-H-P24-1",
+          "description": "Owner approval recorded; tag v1.0.0 pushed",
+          "evidence_oracle": "owner-signed release note and tag"
+        }
+      ],
+      "state": "blocked",
+      "evidence": []
+    }
+  ]
+}

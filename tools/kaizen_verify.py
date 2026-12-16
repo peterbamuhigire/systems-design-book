@@ -1,0 +1,54 @@
+"""The gate for every slice of the kaizen run (docs/plans/kaizen/RUN.md).
+
+Usage: python -B tools/kaizen_verify.py [--full]
+
+Default (every slice): privacy check, book-against-repository check, the book
+and tooling tests, and every test under tests/kaizen/. With --full (completion
+candidates): the whole test suite as well. Each step's command is printed; the
+exit status is 1 if any step fails. New checkers built by the run register
+themselves by adding a line to EXTRA_CHECKS below, with tests in tests/kaizen/.
+"""
+import glob
+import os
+import pathlib
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+PY = sys.executable
+
+# Checkers added by run tasks: (name, argument list run from the repository root).
+EXTRA_CHECKS = [
+]
+
+
+def steps(full):
+    parts = sorted(glob.glob(str(ROOT / "book" / "part*.md")))
+    yield "privacy", [PY, "-B", "tools/check_private.py"]
+    yield "book matches repository", [PY, "-B", "tools/check_book.py", *parts]
+    fast = ["tests/test_book_structure.py", "tests/test_book_matches_repo.py",
+            "tests/test_web_export.py", "tests/test_check_private.py"]
+    if (ROOT / "tests" / "kaizen").is_dir():
+        fast.append("tests/kaizen")
+    yield "book and tooling tests", [PY, "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider", *fast]
+    for name, args in EXTRA_CHECKS:
+        yield name, [PY, "-B", *args]
+    if full:
+        yield "full test suite", [PY, "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider"]
+
+
+def main():
+    full = "--full" in sys.argv[1:]
+    env = dict(os.environ, PYTHONUTF8="1")
+    failed = []
+    for name, cmd in steps(full):
+        print(f"== {name}: {' '.join(pathlib.Path(c).name if os.path.isabs(c) else c for c in cmd)}", flush=True)
+        result = subprocess.run(cmd, cwd=ROOT, env=env)
+        if result.returncode != 0:
+            failed.append(name)
+    print("kaizen_verify:", "PASS" if not failed else "FAIL: " + ", ".join(failed))
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,25 @@
+{
+  "runner": "claude",
+  "runner_args_by_runner": {
+    "claude": ["--model", "sonnet", "--effort", "medium", "--dangerously-skip-permissions"]
+  },
+  "login_mode": "plan",
+  "plan": "docs/plans/kaizen/RUN.md",
+  "plan_contract": "docs/plans/kaizen/RUN.contract.json",
+  "require_task_class": true,
+  "require_approval": false,
+  "verify": [["python", "-B", "tools/kaizen_verify.py"]],
+  "final_verify": [["python", "-B", "tools/kaizen_verify.py", "--full"]],
+  "verification_timeout_seconds": 3600,
+  "session_timeout_seconds": 14400,
+  "max_hours": 336,
+  "max_sessions": 400,
+  "max_gate_failures": 3,
+  "usage_wait_seconds": 18000,
+  "publish": true,
+  "remote": "origin",
+  "target_branch": "main",
+  "worktree_root": "../systems-design-book-autorun",
+  "recovery_policy": "local-only",
+  "verification_replay_safe": true
+}

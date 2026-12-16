@@ -21,16 +21,26 @@ Plan: `docs/plans/kaizen/PLAN.md` (phases in section 10). Charter:
   Core Systems, sectors not employers; D16 email peter@techguypeter.com;
   D18 book licence CC BY 4.0 (files changed); D19 full metadata in every
   PDF; figures method tightened (`FIGURES.md`). D17 Typst approved.
-- The owner may still add items (PLAN.md section 12).
+- 17 Dec 2026, under the owner's delegated authority: reference books read
+  and placed (`REFERENCES.md`, D25); D22 Chapters 85 to 87 join Part 8 and
+  Chapters 88 to 90 form Part 9; D23 unattended JAD run with provisional
+  reviews (`REVIEW-QUEUE.md`) and five human steps that block; D24 the runner
+  pushes verified slices to main. Lists of figures and tables and the
+  glossary are in the whole book only (D20, D21).
+- JAD (Jidoka Automated Development, public tool) is installed in
+  `auto-agents/`. Runner plan: `RUN.md`; contract: `RUN.contract.json`
+  (generated together; 75 tasks). Slice gate: `tools/kaizen_verify.py`.
 
 ## Next task
 
-P00 closes when the backlog items are placed. P01
-baseline may start now: it does not depend on them.
+The JAD run executes `RUN.md` in dependency order, starting at K01-01. Its
+Durable handoff section is the live state. Check progress with
+`python auto-agents/driver.py status`.
 
 ## Commands
 
 ```bash
+python -B tools/kaizen_verify.py          # slice gate (add --full for all tests)
 PYTHONUTF8=1 python -m pytest -q tests/test_book_structure.py tests/test_book_matches_repo.py tests/test_web_export.py
 PYTHONUTF8=1 python tools/check_book.py book/part*.md
 ```
@@ -41,4 +51,4 @@ Charter governs; writing standards govern prose; British English; no invented
 facts; book code matches the repository; owner approves; internal standards
 are never copied into this public repo; no private profile data (credential
 IDs, home location, private email) in public files; do not push without the
-owner's say-so.
+owner's say-so, except verified slices from the JAD run (D24).
