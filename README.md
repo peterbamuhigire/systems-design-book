@@ -5,7 +5,7 @@
 **A free lab textbook on system design. Seventy-six chapters, and each one ends with a lab you run on your own laptop.**
 
 Website: [systemsdesignbook.com](https://systemsdesignbook.com) ·
-Download: [the complete book as a PDF](book/Systems%20Design%20by%20Doing%20-%20complete%20book.pdf) (415 pages) ·
+Download: [the complete book as a PDF](book/Systems%20Design%20by%20Doing%20-%20complete%20book.pdf) (416 pages, with the cover) ·
 Licence: [free to read, share and adapt](#licence)
 
 This book teaches system design by building systems and measuring them. You don't just read
@@ -66,7 +66,7 @@ the standard library (pytest runs the tests). The suite passes on all three vers
 
 ```
 book/                  the textbook
-  Systems Design by Doing - complete book.pdf   all seven parts in one PDF (415 pages)
+  Systems Design by Doing - complete book.pdf   all seven parts in one PDF, with the cover (416 pages)
   pdf/                 the same, one PDF per part, plus the front matter and the review log
   front.md, part1.md … part7.md, review-log.md  Markdown exports, used by the checks
 labs/<chapter>/        full lab code for the chapter; start here

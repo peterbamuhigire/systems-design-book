@@ -1,3 +1,5 @@
+![Cover of Systems Design by Doing by Peter Bamuhigire](book/cover.png)
+
 # Systems Design by Doing: A Lab Textbook
 
 Dec 1, 2026 · @Pierre
