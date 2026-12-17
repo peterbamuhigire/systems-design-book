@@ -1,0 +1,12 @@
+# Word list for tools/check_figures.py. '#' and blank lines are ignored.
+# [banned]: phrases that never appear in a title, caption, alt text or long description
+# (whole substrings, case-insensitive). American spellings come from prose.txt.
+
+[banned]
+click here
+as shown below
+as shown above
+see below
+see above
+image of
+picture of

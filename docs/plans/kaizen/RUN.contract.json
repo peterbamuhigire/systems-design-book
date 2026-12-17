@@ -401,8 +401,24 @@
           "cwd": "."
         }
       ],
-      "state": "pending",
-      "evidence": []
+      "state": "complete",
+      "evidence": [
+        {
+          "criterion_id": "AC-K02-04-1",
+          "path": "docs/plans/kaizen/phase-status/K02-04.md",
+          "tested_revision": "1ed3d5eb2bc866f6db784f5c4c7d4f8e8c30fd7d",
+          "sha256": "50f6b86473ffec24b075e5c5d375897218139020981ef73519f3b415825666db",
+          "command": [
+            "python",
+            "-B",
+            "-m",
+            "pytest",
+            "-q",
+            "tests/kaizen/test_figures.py"
+          ],
+          "result": "PASS"
+        }
+      ]
     },
     {
       "id": "K02-05",

@@ -1,0 +1,333 @@
+"""Figure and table register checker (kaizen task K02-04, FIGURES.md sections 4 to 6, D20).
+
+Usage:
+  python tools/check_figures.py [--register-only] [--chapter RANGE] [--kind KIND]
+                                [--checked | --signed] [--draft] [--register FILE] [PATH ...]
+
+Reads figures/register.csv (columns in COLUMNS) and the chapters of book/part*.md.
+Label format (D20): 'Figure 21.2', 'Table F3.1', 'Formula A.1'. In a chapter a
+caption is a line that starts with the label ('**Figure 21.2.** Title' or
+'Table 21.1: Title'); a citation is the label inside any other prose line.
+Findings (each exits 1 unless --draft):
+  columns     the register lacks a required column
+  field       a field the row's status requires is empty (planned: label, chapter,
+              kind, title, claim, reader_question, source_of_truth; specified adds
+              alt_text and caption; made adds source_file, output_files and
+              output_sha256 for charts, diagrams and illustrations)
+  alt         alt text under 8 words or equal to the caption
+  words       an American spelling or banned phrase in figure text
+  duplicate   a label twice in the register, or a caption twice in a chapter
+  order       labels of one chapter and kind not numbered 1, 2, 3 in order
+  unnumbered  a table or image in a converted chapter without a numbered caption;
+              a made row whose caption is missing from its chapter
+  uncited     a caption never cited, or cited only after it appears
+  hash        a chart's generator output differs from output_sha256, or output is missing
+  total       a table row 'Total' that is not the sum of its column
+  checked     (--checked) a row not checked: needs checked_by, checked_on, no open findings,
+              checker different from maker; (--signed) also signed_off_by and signed_off_on
+--register-only checks the register alone (no chapter text, no generators). Text findings
+(unnumbered, uncited, order, total) gate only converted chapters (tools/converted.txt);
+register findings always do. Standard library only.
+"""
+import argparse
+import csv
+import hashlib
+import pathlib
+import re
+import shlex
+import subprocess
+import sys
+from decimal import Decimal, InvalidOperation
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import check_prose as cp  # noqa: E402
+
+ROOT = cp.ROOT
+REGISTER = ROOT / "figures" / "register.csv"
+WORDS = ROOT / "tools" / "wordlists" / "figures.txt"
+COLUMNS = ("label chapter section_cited kind title claim reader_question source_of_truth generator "
+           "source_file output_files output_sha256 caption alt_text long_description credit licence "
+           "ai_assisted made_by checked_by checked_on signed_off_by signed_off_on status open_findings").split()
+STATUSES = ["planned", "specified", "made", "checked", "signed off"]
+KINDS = {"table", "chart", "diagram", "illustration", "formula"}
+LABEL = re.compile(r"^(Figure|Table|Formula) ((F\d+|\d+|[A-Z])\.(\d+))$")
+CAPTION = re.compile(r"^\**(Figure|Table) ((?:F\d+|\d+|[A-Z])\.\d+)\b")
+IMAGE = re.compile(r"^!\[")
+
+
+def load_words(path=WORDS):
+    banned, sect = [], None
+    p = pathlib.Path(path)
+    if p.exists():
+        for raw in p.read_text(encoding="utf-8").splitlines():
+            line = raw.strip()
+            if line and not line.startswith("#"):
+                if line.startswith("["):
+                    sect = line.strip("[]")
+                elif sect == "banned":
+                    banned.append(line.lower())
+    return banned
+
+
+def read_register(path):
+    p = pathlib.Path(path)
+    if not p.exists():
+        return None, []
+    with p.open(encoding="utf-8", newline="") as f:
+        rd = csv.DictReader(f)
+        return list(rd.fieldnames or []), [dict(r) for r in rd]
+
+
+def rank(status):
+    return STATUSES.index(status) if status in STATUSES else -1
+
+
+def chapter_texts(paths):
+    """{chapter label: (file, start line, lines)} for the book part files."""
+    out = {}
+    for f in cp.collect(paths):
+        for label, start, lines in cp.chapters(pathlib.Path(f).read_text(encoding="utf-8")):
+            out[label] = (f, start, lines)
+    return out
+
+
+def table_blocks(lines):
+    """Yield (first_index, [rows as cell lists]) for pipe tables outside code."""
+    in_code, cur = False, None
+    for i, line in enumerate(lines + [""]):
+        if line.startswith("```"):
+            in_code = not in_code
+        if not in_code and line.lstrip().startswith("|"):
+            if cur is None:
+                cur = (i, [])
+            cur[1].append([c.strip() for c in line.strip().strip("|").split("|")])
+        elif cur is not None:
+            yield cur
+            cur = None
+
+
+def number(cell):
+    try:
+        return Decimal(cell.replace(",", "").replace("%", "").strip())
+    except InvalidOperation:
+        return None
+
+
+def total_findings(rows):
+    body = [r for r in rows if not all(re.fullmatch(r":?-{2,}:?", c) for c in r)][1:]
+    out = []
+    for r in body:
+        if not r or not r[0].lower().lstrip("*").startswith("total"):
+            continue
+        others = [x for x in body if x is not r and x and not x[0].lower().lstrip("*").startswith("total")]
+        for j in range(1, len(r)):
+            vals = [number(x[j]) if j < len(x) else None for x in others]
+            tot = number(r[j].strip("*"))
+            if tot is None or not vals or any(v is None for v in vals):
+                continue
+            if sum(vals) != tot:
+                out.append(f"total {r[j]} in column {j + 1} is not the sum {sum(vals)}")
+    return out
+
+
+def text_findings(label, lines, start):
+    """Findings from one chapter's text: (line, kind, message); also the set of captions."""
+    found, captions, in_code = [], {}, False
+    first_cite = {}
+    for off, line in enumerate(lines):
+        if line.startswith("```"):
+            in_code = not in_code
+            continue
+        if in_code:
+            continue
+        m = CAPTION.match(line)
+        if m:
+            key = f"{m.group(1)} {m.group(2)}"
+            if key in captions:
+                found.append((start + off, "duplicate", f"{key} captioned twice"))
+            captions.setdefault(key, start + off)
+            continue
+        for c in re.finditer(r"\b(Figure|Table) ((?:F\d+|\d+|[A-Z])\.\d+)\b", line):
+            first_cite.setdefault(f"{c.group(1)} {c.group(2)}", start + off)
+    for key, ln in captions.items():
+        if key not in first_cite:
+            found.append((ln, "uncited", f"{key} is never cited in its chapter"))
+        elif first_cite[key] > ln:
+            found.append((ln, "uncited", f"{key} is cited (line {first_cite[key]}) only after it appears"))
+    for kind in ("Figure", "Table"):
+        nums = [int(k.rsplit(".", 1)[1]) for k in captions if k.startswith(kind)]
+        if nums != list(range(1, len(nums) + 1)):
+            found.append((start, "order", f"{kind} captions run {nums}, not 1 to {len(nums)} in order"))
+    in_code = False
+    for i, line in enumerate(lines):
+        if line.startswith("```"):
+            in_code = not in_code
+        if in_code or not IMAGE.match(line):
+            continue
+        near = lines[max(0, i - 2):i] + lines[i + 1:i + 3]
+        if not any(CAPTION.match(x) and x.lstrip("*").startswith("Figure") for x in near):
+            found.append((start + i, "unnumbered", "image without a numbered Figure caption"))
+    for i, rows in table_blocks(lines):
+        near = lines[max(0, i - 3):i]
+        if not any(CAPTION.match(x) and x.lstrip("*").startswith("Table") for x in near):
+            found.append((start + i, "unnumbered", "table without a numbered Table caption"))
+        for msg in total_findings(rows):
+            found.append((start + i, "total", msg))
+    return found, captions, first_cite
+
+
+def sha(path):
+    return hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
+
+
+def hash_finding(row, root):
+    gen = (row.get("generator") or "").strip()
+    outs = [x.strip() for x in (row.get("output_files") or "").split(";") if x.strip()]
+    want = [x.strip() for x in (row.get("output_sha256") or "").split(";") if x.strip()]
+    if not gen:
+        return None
+    argv = shlex.split(gen)
+    if not argv or argv[0] not in ("python", "python3") or any(a.startswith("/") or ".." in a for a in argv[1:]):
+        return "generator must be 'python <relative script> ...'"
+    r = subprocess.run([sys.executable, *argv[1:]], cwd=root, capture_output=True, text=True, timeout=600)
+    if r.returncode != 0:
+        return f"generator exited {r.returncode}"
+    if len(outs) != len(want):
+        return "output_files and output_sha256 differ in length"
+    for o, w in zip(outs, want):
+        p = pathlib.Path(root) / o
+        if not p.exists():
+            return f"output {o} missing after rebuild"
+        if sha(p) != w:
+            return f"output {o} rebuilt to a different hash"
+    return None
+
+
+def row_findings(row, banned, american):
+    out, status = [], (row.get("status") or "").strip()
+    label, kind = (row.get("label") or "").strip(), (row.get("kind") or "").strip()
+    if not LABEL.match(label):
+        out.append(("field", f"label {label!r} is not 'Figure|Table|Formula <chapter>.<n>'"))
+    if kind not in KINDS:
+        out.append(("field", f"kind {kind!r} is not one of {sorted(KINDS)}"))
+    if status not in STATUSES:
+        out.append(("field", f"status {status!r} is not one of {STATUSES}"))
+    need = ["chapter", "title", "claim", "reader_question", "source_of_truth"]
+    r = rank(status)
+    if r >= 1:
+        need += ["caption"] + (["alt_text"] if kind in ("chart", "diagram", "illustration") else [])
+    if r >= 2 and kind in ("chart", "diagram", "illustration"):
+        need += ["source_file", "output_files", "output_sha256"]
+    out += [("field", f"{c} is empty at status {status or '?'}") for c in need if not (row.get(c) or "").strip()]
+    alt, cap = (row.get("alt_text") or "").strip(), (row.get("caption") or "").strip()
+    if alt and (len(alt.split()) < 8 or alt.lower() == cap.lower()):
+        out.append(("alt", "alt text under 8 words or a repeat of the caption"))
+    text = " ".join((row.get(c) or "") for c in ("title", "caption", "alt_text", "long_description")).lower()
+    for a, b in american.items():
+        if re.search(r"\b" + re.escape(a), text):
+            out.append(("words", f"American spelling {a!r}; write {b!r}"))
+    for ph in banned:
+        if ph in text:
+            out.append(("words", f"banned phrase {ph!r} in figure text"))
+    return out
+
+
+def checked_findings(row, signed):
+    out = []
+    if rank((row.get("status") or "").strip()) < (4 if signed else 3):
+        out.append(("checked", f"status is {row.get('status')!r}"))
+    for c in ("checked_by", "checked_on") + (("signed_off_by", "signed_off_on") if signed else ()):
+        if not (row.get(c) or "").strip():
+            out.append(("checked", f"{c} is empty"))
+    if (row.get("open_findings") or "0").strip() not in ("", "0"):
+        out.append(("checked", "open findings remain"))
+    if row.get("checked_by") and row.get("checked_by") == row.get("made_by"):
+        out.append(("checked", "checker is the maker"))
+    return out
+
+
+def run(paths, register=REGISTER, chapter_spec=None, kind=None, checked=False, signed=False,
+        register_only=False, conv=None, root=ROOT, words=WORDS):
+    """Return (findings, failed). A finding is (where, kind, message, gating)."""
+    want = cp.parse_range(chapter_spec)
+    conv = cp.converted() if conv is None else conv
+    banned, (_, american) = load_words(words), cp.load_lists()
+    cols, rows = read_register(register)
+    found = []
+    if cols is not None:
+        missing = [c for c in COLUMNS if c not in cols]
+        if missing:
+            found.append(("register", "columns", "missing columns: " + ", ".join(missing), True))
+            rows = []
+    rows = [r for r in rows if (want is None or (r.get("chapter") or "").strip() in want)
+            and (not kind or (r.get("kind") or "").strip() == kind)]
+    texts = {} if register_only else chapter_texts(paths)
+    seen, per = {}, {}
+    for r in rows:
+        label = (r.get("label") or "").strip()
+        if label in seen:
+            found.append((label, "duplicate", "label appears twice in the register", True))
+        seen[label] = r
+        m = LABEL.match(label)
+        if m:
+            if m.group(3) != (r.get("chapter") or "").strip():
+                found.append((label, "field", f"label chapter {m.group(3)} differs from chapter column", True))
+            per.setdefault((m.group(3), m.group(1)), []).append(int(m.group(4)))
+        for k, msg in row_findings(r, banned, american):
+            found.append((label, k, msg, True))
+        if checked or signed:
+            for k, msg in checked_findings(r, signed):
+                found.append((label, k, msg, True))
+    for (ch, k), nums in per.items():
+        if nums != list(range(1, len(nums) + 1)):
+            found.append((f"{k} {ch}", "order", f"numbers run {nums}, not 1 to {len(nums)} in order", True))
+    if register_only:
+        return found, any(f[3] for f in found)
+    for label, (f, start, lines) in sorted(texts.items(), key=lambda kv: cp.order(kv[0])):
+        if want is not None and label not in want:
+            continue
+        gate = label in conv
+        tf, captions, cites = text_findings(label, lines, start)
+        for ln, k, msg in tf:
+            found.append((f"chapter {label} line {ln}", k, msg, gate))
+        for r in rows:
+            lab = (r.get("label") or "").strip()
+            if (r.get("chapter") or "").strip() != label or rank((r.get("status") or "").strip()) < 2 or r.get("kind") == "formula":
+                continue
+            if lab not in captions:
+                found.append((lab, "unnumbered", f"made row has no caption in chapter {label}", True))
+            elif lab not in cites:
+                found.append((lab, "uncited", f"made row is never cited in chapter {label}", True))
+    for r in rows:
+        if (r.get("kind") or "").strip() == "chart" and rank((r.get("status") or "").strip()) >= 2:
+            msg = hash_finding(r, root)
+            if msg:
+                found.append(((r.get("label") or "").strip(), "hash", msg, True))
+    return found, any(f[3] for f in found)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("paths", nargs="*", default=[str(ROOT / "book")])
+    ap.add_argument("--register", default=str(REGISTER))
+    ap.add_argument("--register-only", action="store_true", help="check the register alone")
+    ap.add_argument("--chapter", help="label range, for example F1-F3 or 1-6")
+    ap.add_argument("--kind", choices=sorted(KINDS))
+    ap.add_argument("--checked", action="store_true", help="every selected row must be checked")
+    ap.add_argument("--signed", action="store_true", help="every selected row must be signed off")
+    ap.add_argument("--draft", action="store_true", help="report findings, always exit 0")
+    a = ap.parse_args(argv)
+    try:
+        found, failed = run(a.paths, a.register, a.chapter, a.kind, a.checked, a.signed, a.register_only)
+    except ValueError as e:
+        print(e, file=sys.stderr)
+        return 2
+    for where, k, msg, gate in found:
+        print(f"{where}: {k}: {msg}{'' if gate else ' (not gated)'}")
+    n = sum(1 for f in found if f[3])
+    print(f"check_figures: {len(found)} finding(s), {n} gating")
+    return 1 if failed and not a.draft else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
