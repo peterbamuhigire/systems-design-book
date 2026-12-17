@@ -1,0 +1,56 @@
+pass 1/3 tests/test_book_matches_repo.py: ok (119s)
+pass 1/3 tests/test_book_structure.py: ok (5s)
+pass 1/3 tests/test_ch02_latency_vs_throughput.py: ok (19s)
+pass 1/3 tests/test_check_private.py: ok (8s)
+pass 1/3 tests/test_part1_core_concepts.py: ok (7s)
+pass 1/3 tests/test_part1_extensions.py: ok (127s)
+pass 1/3 tests/test_part1_lab_options.py: FAIL (2051s)
+ _ _ _ _ _ _ _ _ _ _ _
+
+self = <Popen: returncode: 1 args: ['C:\\Python313\\python.exe', '-m', 'labs.ch75_f...>
+input = None, endtime = 175615.5099089, orig_timeout = 120
+
+    def _communicate(self, input, endtime, orig_timeout):
+        # Start reader threads feeding into a list hanging off of this
+        # object, unless they've already been started.
+        if self.stdout and not hasattr(self, "_stdout_buff"):
+            self._stdout_buff = []
+            self.stdout_thread = \
+                    threading.Thread(target=self._readerthread,
+                                     args=(self.stdout, self._stdout_buff))
+            self.stdout_thread.daemon = True
+            self.stdout_thread.start()
+        if self.stderr and not hasattr(self, "_stderr_buff"):
+            self._stderr_buff = []
+            self.stderr_thread = \
+                    threading.Thread(target=self._readerthread,
+                                     args=(self.stderr, self._stderr_buff))
+            self.stderr_thread.daemon = True
+            self.stderr_thread.start()
+    
+        if self.stdin:
+            self._stdin_write(input)
+    
+        # Wait for the reader threads, or time out.  If we time out, the
+        # threads remain reading and the fds left open in case the user
+        # calls communicate again.
+        if self.stdout is not None:
+            self.stdout_thread.join(self._remaining_time(endtime))
+            if self.stdout_thread.is_alive():
+>               raise TimeoutExpired(self.args, orig_timeout)
+E               subprocess.TimeoutExpired: Command '['C:\\Python313\\python.exe', '-m', 'labs.ch75_fraud_monitoring.monitor_lab', '--alarm', '0.1', '--lag', '7', '--every', '15']' timed out after 120 seconds
+
+C:\Python313\Lib\subprocess.py:1646: TimeoutExpired
+=========================== short test summary info ===========================
+FAILED tests/test_part1_lab_options.py::test_batch_b_lab_option[ch31_taxi_park.taxi_park_lab-args34-3 sent to a bay already taken]
+FAILED tests/test_part1_lab_options.py::test_batch_b_lab_option[ch69_fraud_validation.validation_lab-args74-test days 50-59]
+FAILED tests/test_part1_lab_options.py::test_batch_b_lab_option[ch70_fraud_baselines.baseline_lab-args75-expects    64.4 frauds, 64 happened]
+FAILED tests/test_part1_lab_options.py::test_batch_b_lab_option[ch71_fraud_pipeline.pipeline_lab-args76-the registry is empty]
+FAILED tests/test_part1_lab_options.py::test_batch_b_lab_option[ch72_fraud_features.feature_lab-args77-no feature differs more often than the tolerance]
+FAILED tests/test_part1_lab_options.py::test_batch_b_lab_option[ch73_fraud_measurement.measure_lab-args78-frauds needed per arm: 138]
+FAILED tests/test_part1_lab_options.py::test_batch_b_lab_option[ch74_fraud_integration.integration_lab-args79-656 checks too late]
+FAILED tests/test_part1_lab_options.py::test_batch_b_lab_option[ch75_fraud_monitoring.monitor_lab-args80-retrain every 15 days : cost 1,174,800]
+8 failed, 94 passed in 2044.89s (0:34:04)
+
+FAILED on pass 1 in tests\test_part1_lab_options.py
+exit 1

@@ -108,6 +108,8 @@ def interleave(path, begin):
             if log[-1][1] != "ok":                    # WAL mode: c2's snapshot is stale
                 c2.abort()
                 log.append(("c2 retry", try_step(lambda: (c2.read(), c2.write()))))
+    c1.db.close()                                     # release the file (Windows cannot delete an open one)
+    c2.db.close()
     return log, balances(path)["savings"]
 
 
@@ -124,7 +126,8 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Chapter 4 lab")
     ap.add_argument("--wal", action="store_true", help="run Part B in write-ahead-log mode")
     args = ap.parse_args()
-    path = os.path.join(tempfile.gettempdir(), "ch04_bank.db")
+    workdir = tempfile.TemporaryDirectory()      # private folder: no clash with a parallel run
+    path = os.path.join(workdir.name, "ch04_bank.db")
 
     print("Part A: transfer 30 from savings to loan, crashing midway")
     for use_tx in (False, True):

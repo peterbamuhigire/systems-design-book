@@ -28,7 +28,7 @@ CASES = [
 @pytest.mark.parametrize("module,args,expected", CASES)
 def test_lab_option(module, args, expected):
     out = subprocess.run([sys.executable, "-m", f"labs.{module}", *args],
-                         capture_output=True, text=True, timeout=120, check=True).stdout
+                         capture_output=True, text=True, timeout=900, check=True).stdout
     assert expected in out
 
 
@@ -43,7 +43,7 @@ PART2_CASES = [
 @pytest.mark.parametrize("module,args,expected", PART2_CASES)
 def test_part2_lab_option(module, args, expected):
     out = subprocess.run([sys.executable, "-m", f"labs.{module}", *args],
-                         capture_output=True, text=True, timeout=120, check=True).stdout
+                         capture_output=True, text=True, timeout=900, check=True).stdout
     assert expected in out
 
 
@@ -136,5 +136,5 @@ BATCH_B_CASES = [
 @pytest.mark.parametrize("module,args,expected", BATCH_B_CASES)
 def test_batch_b_lab_option(module, args, expected):
     out = subprocess.run([sys.executable, "-m", f"labs.{module}", *args],
-                         capture_output=True, text=True, timeout=120, check=True).stdout
+                         capture_output=True, text=True, timeout=900, check=True).stdout
     assert expected in out

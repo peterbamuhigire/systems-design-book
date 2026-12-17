@@ -1,0 +1,36 @@
+pass 1/3 tests/test_book_matches_repo.py: ok (64s)
+pass 1/3 tests/test_book_structure.py: ok (5s)
+pass 1/3 tests/test_ch02_latency_vs_throughput.py: ok (21s)
+pass 1/3 tests/test_check_private.py: ok (5s)
+pass 1/3 tests/test_part1_core_concepts.py: ok (20s)
+pass 1/3 tests/test_part1_extensions.py: ok (187s)
+pass 1/3 tests/test_part1_lab_options.py: ok (914s)
+pass 1/3 tests/test_part2_batch_a.py: ok (11s)
+pass 1/3 tests/test_part2_batch_b.py: ok (7s)
+pass 1/3 tests/test_part2_batch_c.py: ok (4s)
+pass 1/3 tests/test_part2_batch_d.py: ok (79s)
+pass 1/3 tests/test_part2_batch_e.py: ok (16s)
+pass 1/3 tests/test_part2_extensions.py: ok (17s)
+pass 1/3 tests/test_part3.py: ok (37s)
+pass 1/3 tests/test_part4.py: ok (158s)
+pass 1/3 tests/test_part5.py: FAIL (302s)
+.........F..............                                                 [100%]
+================================== FAILURES ===================================
+____________________________ test_ch39_extensions _____________________________
+
+    def test_ch39_extensions():
+        from solutions.ch39_tax_portal_lb import extensions as ex
+        assert [(n, f, c) for n, f, c, _ in ex.check_intervals()] == [(5, 1, 360), (25, 8, 72), (100, 33, 18)]
+        assert ex.slow_reads(False)[:2] == (0, 40) and ex.slow_reads(True)[:2] == (0, 8)
+        with_nagle, without = ex.nagle(requests=60)
+>       assert with_nagle > 5 * without            # timings vary; the gap is what matters
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert 0.5128133333831404 > (5 * 0.5994199998288726)
+
+tests\test_part5.py:118: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_part5.py::test_ch39_extensions - assert 0.5128133333831404 ...
+1 failed, 23 passed in 300.36s (0:05:00)
+
+FAILED on pass 1 in tests\test_part5.py
+exit 1

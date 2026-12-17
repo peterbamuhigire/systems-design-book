@@ -421,12 +421,12 @@ and in `REFERENCES.md` for its chapters.
 
 ## Durable handoff
 
-- **Current phase and task IDs.** P01; K01-01 done (17 Dec 2026); K01-02 is next.
+- **Current phase and task IDs.** P01; K01-01 done (17 Dec 2026); K01-02 partial (18 Dec 2026): fixes and `tools/run_suite.py` committed, `--repeat 3` proof outstanding (see `phase-status/K01-02.md`).
 - **Completed outcomes.** K01-01: baseline `phase-status/K01-01.md`, `baseline/figure-audit.csv`, `REVIEW-QUEUE.md` (D9 proposal), `tools/baseline_measure.py`. Earlier, planning only: `PLAN.md`, `CHARTER.md`, `STUDY.md`,
   `FIGURES.md`, `BACK-MATTER.md`, `REFERENCES.md`, this file and its contract;
   slice gate and privacy check added (`tools/kaizen_verify.py`,
   `tools/check_private.py`).
-- **Next ready tasks.** K01-02 (start with: `web/images/` missing in the worktree fails 2 web-export tests; full suite exceeds 10 min, run it in pieces); K02-01 then K02-02 to K02-05.
+- **Next ready tasks.** Run `python -B tools/run_suite.py --repeat 3` once (needs more than 10 min; the supervisor's gate can do it) and close K01-02 with its log under `evidence/K01-02/`. Independent work meanwhile: K02-01, then K02-02 to K02-05; K02-01 then K02-02 to K02-05.
 - **Blockers.** none for runner work. Human tasks H-P09, H-ILLUS, H-SIGNOFF,
   H-P21, H-P24 wait for the owner.
 - **NOT_ASSESSED.** Rendered-layout judgement; full-suite result and stability (K01-02); truth, claim and consistency checks of the 237 figures (P17/P18); full anti-filler audit.
