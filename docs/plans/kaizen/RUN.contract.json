@@ -180,7 +180,14 @@
           "path": "docs/plans/kaizen/phase-status/K02-01.md",
           "tested_revision": "bb9c534067b9ca1f7f78ab156fda5f6a966b363d",
           "sha256": "d3a661c493515d56be8c21f76334163514c39219d26353d9db09cadf676da754",
-          "command": "python -B -m pytest -q tests/kaizen/test_labels.py",
+          "command": [
+            "python",
+            "-B",
+            "-m",
+            "pytest",
+            "-q",
+            "tests/kaizen/test_labels.py"
+          ],
           "result": "PASS"
         },
         {
@@ -188,7 +195,14 @@
           "path": "docs/plans/kaizen/phase-status/K02-01.md",
           "tested_revision": "bb9c534067b9ca1f7f78ab156fda5f6a966b363d",
           "sha256": "d3a661c493515d56be8c21f76334163514c39219d26353d9db09cadf676da754",
-          "command": "python -B -m pytest -q tests/kaizen/test_repro.py",
+          "command": [
+            "python",
+            "-B",
+            "-m",
+            "pytest",
+            "-q",
+            "tests/kaizen/test_repro.py"
+          ],
           "result": "PASS"
         },
         {
@@ -196,7 +210,14 @@
           "path": "docs/plans/kaizen/phase-status/K02-01.md",
           "tested_revision": "bb9c534067b9ca1f7f78ab156fda5f6a966b363d",
           "sha256": "d3a661c493515d56be8c21f76334163514c39219d26353d9db09cadf676da754",
-          "command": "python -B -m pytest -q tests/kaizen/test_kaizen_ac.py",
+          "command": [
+            "python",
+            "-B",
+            "-m",
+            "pytest",
+            "-q",
+            "tests/kaizen/test_kaizen_ac.py"
+          ],
           "result": "PASS"
         },
         {
@@ -204,7 +225,11 @@
           "path": "docs/plans/kaizen/phase-status/K02-01.md",
           "tested_revision": "bb9c534067b9ca1f7f78ab156fda5f6a966b363d",
           "sha256": "d3a661c493515d56be8c21f76334163514c39219d26353d9db09cadf676da754",
-          "command": "python -B tools/kaizen_verify.py",
+          "command": [
+            "python",
+            "-B",
+            "tools/kaizen_verify.py"
+          ],
           "result": "PASS"
         }
       ]
