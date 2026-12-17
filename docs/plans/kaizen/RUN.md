@@ -101,7 +101,7 @@ test suite).
 | AC-K02-02-2 | Report mode on the whole current draft exits 0 and writes the baseline report | `python -B tools/check_prose.py --report docs/plans/kaizen/baseline/prose-report.md book` (root) | done |
 | AC-K02-03-1 | check_terms fails when a bold-defined term in a converted chapter is missing from the glossary or a glossary term is defined nowhere; reports terms used before their defining chapter | `python -B -m pytest -q tests/kaizen/test_terms.py` (root) | PASS (phase-status/K02-03.md) |
 | AC-K02-04-1 | check_figures fails on a duplicate, uncited, unnumbered or out-of-order label, a missing register column, a chart whose rebuilt hash differs or a table total that does not add up; every option is tested | `python -B -m pytest -q tests/kaizen/test_figures.py` (root) | PASS (phase-status/K02-04.md) |
-| AC-K02-05-1 | check_pdf fails on a missing, empty, default or mismatched metadata field (info and XMP), private data in metadata, a missing bookmark tree, missing tags, an image without alt text or an unembedded font | `python -B -m pytest -q tests/kaizen/test_pdf.py` (root) | pending |
+| AC-K02-05-1 | check_pdf fails on a missing, empty, default or mismatched metadata field (info and XMP), private data in metadata, a missing bookmark tree, missing tags, an image without alt text or an unembedded font | `python -B -m pytest -q tests/kaizen/test_pdf.py` (root) | PASS (phase-status/K02-05.md) |
 | AC-K03-01-1 | typeset.py builds Part 1: part overview page, chapters on new pages, running heads, maths, code, tables, SVG figures, numbered captions | `python -B tools/typeset.py --part 1` (root) | pending |
 | AC-K03-01-2 | Typefaces chosen under D10 (open licence with licence file committed, not on the banned list, choice traced to a foundry or typography source) | Oracle: K03-01.md 'Typefaces' with names, licence files and reasoning; REVIEW-QUEUE.md entry | pending |
 | AC-K03-01-3 | Pipeline tests pass, including every option | `python -B -m pytest -q tests/kaizen/test_typeset.py` (root) | pending |
@@ -324,7 +324,7 @@ and in `REFERENCES.md` for its chapters.
 | K02-02 | P02: Prose checker with --gate and --chapter RANGE (F1-F3, 1-6, 77-79); headings, sentence length, filler, British spelling, money as float; gates only chapters listed in tools/converted.txt | K02-01 | AC-K02-02-1, AC-K02-02-2 | done |
 | K02-03 | P02: Term and glossary checker with --chapter RANGE; gates converted chapters only | K02-01 | AC-K02-03-1 | complete |
 | K02-04 | P02: Figure register and checker: numbering (D20), citations, charts rebuilt by hash, table arithmetic, word list; options --register-only, --chapter RANGE, --checked, --kind KIND, --signed, --draft; extend tools/audit_numbers.py | K02-01 | AC-K02-04-1 | complete |
-| K02-05 | P02: PDF metadata and structure checker with --draft (accepts illustration placeholders) | K02-01 | AC-K02-05-1 | pending |
+| K02-05 | P02: PDF metadata and structure checker with --draft (accepts illustration placeholders) | K02-01 | AC-K02-05-1 | complete |
 | K03-01 | P03: Typst pipeline (typeset.py --part N, --chapter ID, --book, --all) and typefaces on Part 1 | K02-04, K02-05 | AC-K03-01-1, AC-K03-01-2, AC-K03-01-3 | pending |
 | K03-02 | P03: Part and chapter extracts with cover and back page; method chosen; metadata written | K03-01 | AC-K03-02-1, AC-K03-02-2, AC-K03-02-3 | pending |
 | K03-03 | P03: Numbered figures and tables; lists of figures and tables in the whole book's front matter and glossary as Appendix B, whole book only (D20, D21) | K03-02, K02-03 | AC-K03-03-1 | pending |
@@ -421,12 +421,12 @@ and in `REFERENCES.md` for its chapters.
 
 ## Durable handoff
 
-- **Current phase and task IDs.** P01; K01-01 done (17 Dec 2026); K02-01 done (18 Dec 2026, `phase-status/K02-01.md`); K02-02 done (18 Dec 2026, `phase-status/K02-02.md`); K02-03 done (18 Dec 2026, `phase-status/K02-03.md`); K02-04 done (18 Dec 2026, `phase-status/K02-04.md`); K01-02 partial (18 Dec 2026): fixes and `tools/run_suite.py` committed, `--repeat 3` proof outstanding (see `phase-status/K01-02.md`).
+- **Current phase and task IDs.** P01; K01-01 done (17 Dec 2026); K02-01 done (18 Dec 2026, `phase-status/K02-01.md`); K02-02 done (18 Dec 2026, `phase-status/K02-02.md`); K02-03 done (18 Dec 2026, `phase-status/K02-03.md`); K02-04 done (18 Dec 2026, `phase-status/K02-04.md`); K02-05 done (18 Dec 2026, `phase-status/K02-05.md`); K01-02 partial (18 Dec 2026): fixes and `tools/run_suite.py` committed, `--repeat 3` proof outstanding (see `phase-status/K01-02.md`).
 - **Completed outcomes.** K01-01: baseline `phase-status/K01-01.md`, `baseline/figure-audit.csv`, `REVIEW-QUEUE.md` (D9 proposal), `tools/baseline_measure.py`. Earlier, planning only: `PLAN.md`, `CHARTER.md`, `STUDY.md`,
   `FIGURES.md`, `BACK-MATTER.md`, `REFERENCES.md`, this file and its contract;
   slice gate and privacy check added (`tools/kaizen_verify.py`,
   `tools/check_private.py`).
-- **Next ready tasks.** K02-05 (PDF checker; depends only on K02-01); K04-01 (figure register and style guide; now unblocked; must also extend `tools/audit_numbers.py` to tables and figure specs, deferred from K02-04). After K10-01 creates `book/glossary.md`, K05-01 chapters must list their bold terms there (check_terms gate). K01-02 still needs `python -B tools/run_suite.py --repeat 3` (over 10 min; the supervisor's gate can do it) with its log under `evidence/K01-02/`. K05-01 must tighten the template-form check in `tests/test_book_structure.py`.
+- **Next ready tasks.** K03-01 (Typst pipeline; needs K02-04, K02-05, both done; must make pilot PDFs pass `tools/check_pdf.py` and fill `tools/pdf_meta.csv`); K04-01 (figure register and style guide; now unblocked; must also extend `tools/audit_numbers.py` to tables and figure specs, deferred from K02-04). After K10-01 creates `book/glossary.md`, K05-01 chapters must list their bold terms there (check_terms gate). K01-02 still needs `python -B tools/run_suite.py --repeat 3` (over 10 min; the supervisor's gate can do it) with its log under `evidence/K01-02/`. K05-01 must tighten the template-form check in `tests/test_book_structure.py`.
 - **Blockers.** none for runner work. Human tasks H-P09, H-ILLUS, H-SIGNOFF,
   H-P21, H-P24 wait for the owner.
 - **NOT_ASSESSED.** Rendered-layout judgement; full-suite result and stability (K01-02); truth, claim and consistency checks of the 237 figures (P17/P18); full anti-filler audit.

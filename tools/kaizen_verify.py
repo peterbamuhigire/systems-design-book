@@ -23,6 +23,7 @@ EXTRA_CHECKS = [
     ("prose gate on converted chapters", ["tools/check_prose.py", "--gate", "book"]),
     ("term and glossary gate on converted chapters", ["tools/check_terms.py", "--gate", "book"]),
     ("figure register and numbering gate", ["tools/check_figures.py"]),
+    ("PDF metadata file", ["tools/check_pdf.py"]),
 ]
 
 

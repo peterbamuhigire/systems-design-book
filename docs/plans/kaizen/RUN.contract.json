@@ -453,8 +453,24 @@
           "cwd": "."
         }
       ],
-      "state": "pending",
-      "evidence": []
+      "state": "complete",
+      "evidence": [
+        {
+          "criterion_id": "AC-K02-05-1",
+          "path": "docs/plans/kaizen/phase-status/K02-05.md",
+          "tested_revision": "b5416673c76cefe3d54c24a881a6d501154f1366",
+          "sha256": "fe90304ffc41ac1374ed1f12813611bb959808e17c3a278e280e9ff430cc0ca0",
+          "command": [
+            "python",
+            "-B",
+            "-m",
+            "pytest",
+            "-q",
+            "tests/kaizen/test_pdf.py"
+          ],
+          "result": "PASS"
+        }
+      ]
     },
     {
       "id": "K03-01",
