@@ -20,6 +20,7 @@ PY = sys.executable
 # Checkers added by run tasks: (name, argument list run from the repository root).
 EXTRA_CHECKS = [
     ("newly completed tasks still pass their acceptance commands", ["tools/kaizen_ac.py"]),
+    ("prose gate on converted chapters", ["tools/check_prose.py", "--gate", "book"]),
 ]
 
 

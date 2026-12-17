@@ -1,0 +1,60 @@
+# Word lists for tools/check_prose.py. Sections start with [name]; '#' and blank lines are ignored.
+# [filler]: phrases the book never uses (whole words, case-insensitive).
+# [american]: American spellings (prefix match on a word) and the British form to use.
+
+[filler]
+it is important to note
+it's important to note
+it is worth noting
+it should be noted
+in today's
+in the world of
+in the realm of
+plays a crucial role
+plays a vital role
+a wide range of
+game-changer
+game changer
+delve
+leverage
+seamless
+robust
+cutting-edge
+state-of-the-art
+at the end of the day
+needless to say
+in order to
+simply put
+let's dive
+let us dive
+in conclusion
+it goes without saying
+tapestry
+unlock
+empower
+
+[american]
+color = colour
+behavior = behaviour
+organization = organisation
+optimize = optimise
+optimization = optimisation
+analyze = analyse
+center = centre
+favor = favour
+defense = defence
+gray = grey
+modeling = modelling
+modeled = modelled
+labeled = labelled
+canceled = cancelled
+traveler = traveller
+serialize = serialise
+normalize = normalise
+initialize = initialise
+summarize = summarise
+recognize = recognise
+minimize = minimise
+maximize = maximise
+utilize = utilise
+judgment = judgement

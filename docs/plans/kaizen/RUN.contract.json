@@ -282,8 +282,39 @@
           "cwd": "."
         }
       ],
-      "state": "pending",
-      "evidence": []
+      "state": "complete",
+      "evidence": [
+        {
+          "criterion_id": "AC-K02-02-1",
+          "path": "docs/plans/kaizen/phase-status/K02-02.md",
+          "tested_revision": "6af4c705a312142d3953623e4b30d64178f3e2f8",
+          "sha256": "57df8b69c4af442a98371dade7f93e8639ee30d4264781261ab658b271c7537b",
+          "command": [
+            "python",
+            "-B",
+            "-m",
+            "pytest",
+            "-q",
+            "tests/kaizen/test_prose.py"
+          ],
+          "result": "PASS"
+        },
+        {
+          "criterion_id": "AC-K02-02-2",
+          "path": "docs/plans/kaizen/phase-status/K02-02.md",
+          "tested_revision": "6af4c705a312142d3953623e4b30d64178f3e2f8",
+          "sha256": "57df8b69c4af442a98371dade7f93e8639ee30d4264781261ab658b271c7537b",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_prose.py",
+            "--report",
+            "docs/plans/kaizen/baseline/prose-report.md",
+            "book"
+          ],
+          "result": "PASS"
+        }
+      ]
     },
     {
       "id": "K02-03",
