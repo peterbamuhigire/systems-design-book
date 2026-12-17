@@ -5,7 +5,8 @@ __pycache__/
 .pytest_cache/
 *.png
 !book/cover.png
+!web/images/*.png
 
 # Kept off GitHub: cover drafts and print files, licensed stock images
-book-covers/
-images/
+/book-covers/
+/images/
