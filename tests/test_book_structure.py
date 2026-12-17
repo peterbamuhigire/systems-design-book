@@ -1,5 +1,6 @@
 """The exported book is consistent with itself and with the repository: every
-chapter has its nine numbered sections, one diagram, a prerequisites line that
+chapter (labels F1-F10 and 1-90) has its nine numbered sections (old form) or,
+once listed in tools/converted.txt, contiguous template sections, one diagram, a prerequisites line that
 names only earlier chapters, and a lab that exists and takes options; titles
 agree across the book, its contents and CHAPTERS.md; and every command an
 answer key quotes can be run."""
@@ -11,27 +12,58 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 BOOK = ROOT / "book"
 
 
+def label_key(label):
+    """Sort and compare labels: F1-F10 first (Part 0), then 1-90."""
+    return (0, int(label[1:])) if label.startswith("F") else (1, int(label))
+
+
+def converted():
+    """Labels listed in tools/converted.txt (chapters already on the template)."""
+    path = ROOT / "tools" / "converted.txt"
+    if not path.exists():
+        return set()
+    lines = (ln.strip() for ln in path.read_text(encoding="utf-8").splitlines())
+    return {ln for ln in lines if ln and not ln.startswith("#")}
+
+
 def chapters():
-    out = {}
+    """{label: (title, text)} for every chapter in book/part*.md; label is 'F1' or '12'."""
+    found = {}
     for path in sorted(BOOK.glob("part*.md")):
         text = path.read_text(encoding="utf-8")
-        for chap in re.split(r"\n(?=## Chapter \d+:)", text)[1:]:
-            m = re.match(r"## Chapter (\d+): (.+)", chap)
-            out[int(m.group(1))] = (m.group(2).strip(), chap)
-    return out
+        for chap in re.split(r"\n(?=## Chapter (?:F\d+|\d+):)", text)[1:]:
+            m = re.match(r"## Chapter (F\d+|\d+): (.+)", chap)
+            found[m.group(1)] = (m.group(2).strip(), chap)
+    return {k: found[k] for k in sorted(found, key=label_key)}
+
+
+def numbered():
+    """The old-form chapters of Parts 1-7: those with an integer label."""
+    return {int(k): v for k, v in chapters().items() if not k.startswith("F")}
+
+
+def section_problem(label, chap, template):
+    """None when the chapter's sections are right for its form, else the sections found."""
+    heads = re.findall(r"^### (\S+) ", chap, re.M)
+    if template:      # template form: contiguous label.1 .. label.k, at least one
+        ok = bool(heads) and heads == [f"{label}.{k}" for k in range(1, len(heads) + 1)]
+    else:             # old form: exactly nine
+        ok = heads == [f"{label}.{k}" for k in range(1, 10)]
+    return None if ok else heads
 
 
 def test_every_chapter_has_nine_numbered_sections():
+    done = converted()
     bad = {}
-    for n, (_, chap) in chapters().items():
-        heads = re.findall(r"^### (\S+) ", chap, re.M)
-        if heads != [f"{n}.{k}" for k in range(1, 10)]:
-            bad[n] = heads
+    for label, (_, chap) in chapters().items():
+        problem = section_problem(label, chap, label in done or label.startswith("F"))
+        if problem is not None:
+            bad[label] = problem
     assert not bad
 
 
 def test_titles_agree_across_book_contents_and_chapter_list():
-    titles = {n: t for n, (t, _) in chapters().items()}
+    titles = {n: t for n, (t, _) in numbered().items()}
     listed = dict((int(n), t) for n, t in re.findall(r"^\| (\d+) \| ([^|]+?) \| \w+ \|$",
                                                        (ROOT / "CHAPTERS.md").read_text(encoding="utf-8"), re.M))
     front = (BOOK / "front.md").read_text(encoding="utf-8")
@@ -43,7 +75,7 @@ def test_titles_agree_across_book_contents_and_chapter_list():
 
 def test_one_diagram_and_earlier_prerequisites():
     problems = []
-    for n, (_, chap) in chapters().items():
+    for n, (_, chap) in numbered().items():
         if chap.count("*Diagram:") != 1:
             problems.append((n, "diagrams", chap.count("*Diagram:")))
         needs = re.search(r"^\*Needs: (.+?)\*\s*$", chap, re.M)
@@ -58,7 +90,7 @@ def test_one_diagram_and_earlier_prerequisites():
 
 def test_every_chapter_names_a_lab_that_exists_and_takes_options():
     problems = []
-    for n, (_, chap) in chapters().items():
+    for n, (_, chap) in numbered().items():
         paths = re.findall(r"`(labs/[^`]+\.py)`", chap)
         if not paths:
             problems.append((n, "no lab path"))
@@ -83,7 +115,7 @@ def test_answer_key_commands_exist():
 def test_no_lab_step_asks_the_reader_to_edit_code():
     """Steps that need a code change are lab options, so their answers come from a run."""
     edits = []
-    for n, (_, chap) in chapters().items():
+    for n, (_, chap) in numbered().items():
         steps = re.search(r"\*\*Steps\.\*\*(.*?)\*\*Results to expect", chap, re.S)
         for line in (steps.group(1).splitlines() if steps else []):
             if re.search(r"edit the code|add `input\(\)`|\bChange Part [A-D]\b|Remove the lock", line):

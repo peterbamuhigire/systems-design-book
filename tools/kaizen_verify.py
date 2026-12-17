@@ -19,11 +19,15 @@ PY = sys.executable
 
 # Checkers added by run tasks: (name, argument list run from the repository root).
 EXTRA_CHECKS = [
+    ("newly completed tasks still pass their acceptance commands", ["tools/kaizen_ac.py"]),
 ]
 
 
 def steps(full):
-    parts = sorted(glob.glob(str(ROOT / "book" / "part*.md")))
+    book = ROOT / "book"
+    parts = sorted(glob.glob(str(book / "part*.md")))
+    # front, back, glossary and appendices are checked too once they exist
+    parts += sorted(str(p) for pat in ("front.md", "back.md", "glossary.md", "appendix*.md") for p in book.glob(pat))
     yield "privacy", [PY, "-B", "tools/check_private.py"]
     yield "book matches repository", [PY, "-B", "tools/check_book.py", *parts]
     fast = ["tests/test_book_structure.py", "tests/test_book_matches_repo.py",

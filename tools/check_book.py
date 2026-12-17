@@ -2,6 +2,10 @@
 
 Usage: python tools/check_book.py BOOK.md [BOOK.md ...]
 
+Accepts any Markdown part of the book: book/part0.md to part9.md (chapters F1-F10
+and 1-90, heading "## Chapter F1: Title"), front.md, back.md, the glossary and
+the appendices. Paths are printed relative to the repository.
+
 Export each tab of the book as Markdown (the doc's Export menu) and pass the
 files. For every ```python block the script finds the repository code it was
 copied from and classifies it:
@@ -80,14 +84,14 @@ def help_for(mod):
 
 
 def main(paths):
-    files = {p.relative_to(ROOT): clean(p.read_text().splitlines())
+    files = {p.relative_to(ROOT): clean(p.read_text(encoding="utf-8").splitlines())
              for d in ("labs", "solutions") for p in (ROOT / d).rglob("*.py")}
     problems = 0
     for path in paths:
-        text = pathlib.Path(path).read_text()
+        text = pathlib.Path(path).read_text(encoding="utf-8")
         counts = {"exact": 0, "abridged": 0, "DIFFERS": 0}
         shown = pathlib.Path(path).resolve()
-        print(f"== {shown.relative_to(ROOT) if shown.is_relative_to(ROOT) else shown.name}")
+        print(f"== {shown.relative_to(ROOT).as_posix() if shown.is_relative_to(ROOT) else shown.name}")
         for m in re.finditer(r"```python\n(.*?)```", text, re.S):
             block = clean(m.group(1).rstrip("\n").split("\n"))
             result = classify(block, files)
@@ -111,7 +115,7 @@ def main(paths):
         print(f"  lab commands: {ok} of {len(cmds)} accept the options shown")
         # Options quoted on their own in a chapter (`--threads 2`) belong to that chapter's lab.
         spans = ok_spans = 0
-        for chap in re.split(r"\n## (?=Chapter \d+)", text)[1:]:
+        for chap in re.split(r"\n## (?=Chapter (?:F\d+|\d+):)", text)[1:]:
             mod = re.search(r"`python -m (labs\.[\w.]+)", chap)
             found = re.findall(r"`(--[^`]*)`", chap)
             if not found:

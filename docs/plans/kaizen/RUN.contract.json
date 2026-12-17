@@ -173,8 +173,41 @@
           "cwd": "."
         }
       ],
-      "state": "pending",
-      "evidence": []
+      "state": "complete",
+      "evidence": [
+        {
+          "criterion_id": "AC-K02-01-1",
+          "path": "docs/plans/kaizen/phase-status/K02-01.md",
+          "tested_revision": "bb9c534067b9ca1f7f78ab156fda5f6a966b363d",
+          "sha256": "d3a661c493515d56be8c21f76334163514c39219d26353d9db09cadf676da754",
+          "command": "python -B -m pytest -q tests/kaizen/test_labels.py",
+          "result": "PASS"
+        },
+        {
+          "criterion_id": "AC-K02-01-2",
+          "path": "docs/plans/kaizen/phase-status/K02-01.md",
+          "tested_revision": "bb9c534067b9ca1f7f78ab156fda5f6a966b363d",
+          "sha256": "d3a661c493515d56be8c21f76334163514c39219d26353d9db09cadf676da754",
+          "command": "python -B -m pytest -q tests/kaizen/test_repro.py",
+          "result": "PASS"
+        },
+        {
+          "criterion_id": "AC-K02-01-3",
+          "path": "docs/plans/kaizen/phase-status/K02-01.md",
+          "tested_revision": "bb9c534067b9ca1f7f78ab156fda5f6a966b363d",
+          "sha256": "d3a661c493515d56be8c21f76334163514c39219d26353d9db09cadf676da754",
+          "command": "python -B -m pytest -q tests/kaizen/test_kaizen_ac.py",
+          "result": "PASS"
+        },
+        {
+          "criterion_id": "AC-K02-01-4",
+          "path": "docs/plans/kaizen/phase-status/K02-01.md",
+          "tested_revision": "bb9c534067b9ca1f7f78ab156fda5f6a966b363d",
+          "sha256": "d3a661c493515d56be8c21f76334163514c39219d26353d9db09cadf676da754",
+          "command": "python -B tools/kaizen_verify.py",
+          "result": "PASS"
+        }
+      ]
     },
     {
       "id": "K02-02",

@@ -1,0 +1,70 @@
+"""Tools and the structure test accept Part 0 (F1-F10), Part 8 and Part 9 (AC-K02-01-1)."""
+import pathlib
+import subprocess
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "tools"))
+
+import test_book_structure as st  # noqa: E402
+import export_web  # noqa: E402
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+
+OLD = "\n".join(["## Chapter 5: T", *[f"### 5.{k} Name" for k in range(1, 10)]])
+TEMPLATE = "\n".join(["## Chapter F3: T", *[f"### F3.{k} Name" for k in range(1, 7)]])
+GAP = "\n".join(["## Chapter F3: T", "### F3.1 A", "### F3.3 B"])
+
+
+def test_label_order_puts_part_zero_first():
+    assert sorted(["10", "F2", "2", "F10"], key=st.label_key) == ["F2", "F10", "2", "10"]
+
+
+def test_old_form_needs_nine_sections():
+    assert st.section_problem("5", OLD, template=False) is None
+    assert st.section_problem("5", OLD.rsplit("\n", 1)[0], template=False) is not None
+
+
+def test_template_form_accepts_contiguous_sections_only():
+    assert st.section_problem("F3", TEMPLATE, template=True) is None
+    assert st.section_problem("F3", GAP, template=True) is not None
+    assert st.section_problem("F3", "## Chapter F3: T", template=True) is not None
+
+
+def test_a_label_f_chapter_is_read_from_a_part_file(tmp_path, monkeypatch):
+    (tmp_path / "part0.md").write_text("# Part 0: Start\n\nIntro.\n\n" + TEMPLATE + "\n", encoding="utf-8")
+    monkeypatch.setattr(st, "BOOK", tmp_path)
+    found = st.chapters()
+    assert list(found) == ["F3"] and found["F3"][0] == "T"
+    assert st.numbered() == {}
+
+
+def test_export_reads_parts_0_to_9_that_exist(tmp_path, monkeypatch):
+    for n in (0, 1, 8, 9):
+        (tmp_path / f"part{n}.md").write_text(f"# Part {n}: Name\n\nIntro.\n\n## Chapter F1: A\nx\n\n## Chapter {77 + n}: B\ny\n",
+                                              encoding="utf-8")
+    monkeypatch.setattr(export_web, "BOOK", tmp_path)
+    assert [p for p, _ in export_web.part_files()] == [0, 1, 8, 9]
+    chapters = export_web.book_chapters()
+    assert sorted(chapters) == [77, 78, 85, 86]           # F chapters are not in the numbered web export
+    assert [n for n, _, _ in export_web.part_intros()] == [0, 1, 8, 9]
+
+
+def test_check_book_reads_f_chapters_and_prints_relative_paths(tmp_path):
+    part = ROOT / "book" / "part1.md"
+    r = subprocess.run([sys.executable, "-B", "tools/check_book.py", str(part)], cwd=ROOT,
+                       capture_output=True, text=True, encoding="utf-8")
+    assert r.returncode == 0, r.stdout
+    assert "== book/part1.md" in r.stdout
+
+
+def test_check_book_accepts_front_back_glossary_and_appendices(tmp_path):
+    files = []
+    for name in ("front.md", "back.md", "glossary.md", "appendix-a.md"):
+        f = tmp_path / name
+        f.write_text("# Title\n\nWords with `--not-a-lab-option` nowhere near a lab.\n\n## Chapter F1: X\nBody.\n", encoding="utf-8")
+        files.append(str(f))
+    r = subprocess.run([sys.executable, "-B", "tools/check_book.py", *files], cwd=ROOT,
+                       capture_output=True, text=True, encoding="utf-8")
+    assert r.returncode == 0, r.stdout
+    assert r.stdout.count("code blocks: 0 exact") == 4

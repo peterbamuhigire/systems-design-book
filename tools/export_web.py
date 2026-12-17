@@ -35,7 +35,7 @@ CODE_WIDTH = 88
 # these are listed in web/README.md for the author to fix in the book.
 FOUND = []
 
-CHAPTER_RE = re.compile(r"^## Chapter (\d+): (.+)$", re.M)
+CHAPTER_RE = re.compile(r"^## Chapter (F\d+|\d+): (.+)$", re.M)
 DIAGRAM_RE = re.compile(r"^\*Diagram: (.+?)(?: \((.+)\))?\*$")
 CHAPTER_REF_RE = re.compile(
     r"\b(Chapters?) (\d+)((?:(?:, | and | or | to )\d+)*)\b")
@@ -54,24 +54,35 @@ def meta():
     return {int(r["number"]): r for r in read_csv(ROOT / "tools" / "web_meta.csv")}
 
 
+def part_files():
+    """Return [(part number, path)] for every book/partN.md that exists (0 to 9), in order."""
+    found = []
+    for path in BOOK.glob("part*.md"):
+        m = re.fullmatch(r"part(\d)\.md", path.name)
+        if m:
+            found.append((int(m.group(1)), path))
+    return sorted(found)
+
+
 def book_chapters():
     """Return {number: (part, title, body_lines)} from book/part*.md."""
     out = {}
-    for part in range(1, 8):
-        text = (BOOK / f"part{part}.md").read_text(encoding="utf-8")
+    for part, path in part_files():
+        text = path.read_text(encoding="utf-8")
         starts = list(CHAPTER_RE.finditer(text))
         for i, m in enumerate(starts):
             end = starts[i + 1].start() if i + 1 < len(starts) else len(text)
             body = text[m.end():end].strip("\n").split("\n")
-            out[int(m.group(1))] = (part, m.group(2), body)
+            if m.group(1).isdigit():          # F chapters (Part 0) join the export later
+                out[int(m.group(1))] = (part, m.group(2), body)
     return out
 
 
 def part_intros():
     """Return [(number, title, introduction)] from the top of each part file."""
     out = []
-    for part in range(1, 8):
-        text = (BOOK / f"part{part}.md").read_text(encoding="utf-8")
+    for part, path in part_files():
+        text = path.read_text(encoding="utf-8")
         head = text.split("\n## Chapter", 1)[0]
         title = re.search(r"^# Part \d+: (.+)$", head, re.M).group(1)
         intro = " ".join(head.split("\n", 1)[1].split()).strip()
