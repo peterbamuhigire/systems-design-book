@@ -11,3 +11,15 @@ Run `python -B -m labs.ch84_testing_design.testing_design`.
 | Schema change | adding `colour` is compatible; `price` int to float is reported as a break |
 | Load test | seeded; p95 about 202 ms against 200 ms expected, tolerance 10 ms |
 | Stress or volume | 5,000 users is a stress test; 5,000,000 rows is a volume test |
+
+## Chapter exercises (section 84.8)
+
+1. Impact times likelihood. It decides the order because the worst risks get the strongest tests first and the least likely, least harmful ones may be left untested on purpose.
+2. If the test gets its answer from the code, a bug in the code is copied into the answer and the test always passes. The expected 100 for ten items comes from the rule and the price list.
+3. A stress test raises users or request rate past the design limit. A volume test raises stored data with the user count held steady.
+4. 49,999, 50,000 and 50,001, because the rule changes on the line and a wrong comparison shows only at 50,000.
+5. A golden-set check by properties: words the answer must contain and must not contain, not an exact sentence.
+6. Buggy 0, fixed 0 and expected 0. Nine items earns no discount under either rule, so the test at 9 passes on both and shows the rule does not start early; only 10 separates them.
+7. A volume test (5,000,000 rows, 10 users).
+8. With 100 requests p95 is 195.8 ms, inside the 10 ms tolerance of 200, but a small sample moves the percentile more from run to run, so a larger sample is steadier.
+9. Open answer: check which tests sit on boundaries, whether expected values came from the code, which layer could see the fault, then add the test that fails and fix.

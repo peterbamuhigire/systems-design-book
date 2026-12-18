@@ -151,6 +151,7 @@ One example system, mobile-money fraud detection, runs through all eleven chapte
 | 81 | Money that adds up | Postings, reversals, idempotency, reconciliation, rounding, document numbers | Post, reverse and reconcile a savings group's month |
 | 82 | Many customers, one system | Tenants, tenant context, cache keys, isolation tests, per-tenant limits, tenancy models | Leak one school's data to another, then prove the fix |
 | 83 | Running a live system | Objectives, error budgets, alerts, runbooks, incidents, rollback, migrations | Run a simulated incident with a runbook and write the review |
+| 84 | Testing a design | Risk-based tests, test layers, independent expected values, load and failure tests, test plans and reports | Write a test plan for an earlier lab and catch a planted bug the original tests miss |
 
 ## How every chapter is built
 

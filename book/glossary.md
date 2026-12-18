@@ -342,6 +342,8 @@
 
 **Git.** A program that records the history of a folder of files (Chapter F6).
 
+**Golden set.** A fixed list of questions, each with words the answer must and must not contain, used to check output that differs from run to run (Chapter 84).
+
 **Gossip.** A way for nodes to spread an update with no coordinator: each round, every node that knows it tells one random node (Chapter 7).
 
 **Graph store.** A database that keeps nodes and edges for queries that follow relationships many steps deep (Chapter 17).
@@ -409,6 +411,8 @@
 **In-sync replica set.** The leader plus the followers that are no further behind than a lag limit; a follower that falls behind leaves the set and rejoins when it catches up (Chapter 63).
 
 **Independent events.** Events that do not affect each other, so the chance that all happen is the product of their chances (Chapter F10).
+
+**Independent expected value.** The right answer for a test, worked out by a method other than the code under test, so that a bug in the code is not copied into the answer (Chapter 84).
 
 **Inherited permission.** Access to a file taken from the nearest rule on a folder above it, instead of from a copy stored on the file (Chapter 61).
 
@@ -708,6 +712,8 @@
 
 **Revision keyframe.** A full copy of a story kept every few revisions, so that rebuilding any revision applies only the differences since the nearest keyframe (Chapter 59).
 
+**Risk-based testing.** Choosing and ordering tests by the risk of each failure, how bad it is times how likely, so the strongest tests go to the worst risks (Chapter 84).
+
 **Rollback.** Putting the previous working version back in place of a new one that is failing (Chapter 83).
 
 **Rollup.** A per-window summary (minimum, maximum, sum and count) that replaces old raw points and still draws averages and extremes (Chapter 64).
@@ -814,6 +820,8 @@
 
 **Stream processing.** Running continuously over an unbounded flow of events and updating results as they arrive (Chapter 10).
 
+**Stress test.** A test that raises users or request rate past the design limit to see how the system fails and whether it recovers (Chapter 84).
+
 **Strong consistency.** Once a write is acknowledged, every later read sees it, as if there were one copy; also called linearisability (Chapter 7).
 
 **Sweep.** A periodic scan that deletes every expired item, whether or not anyone asks for it (Chapter 35).
@@ -845,6 +853,12 @@
 **Terminal.** A window where you type commands and read the replies (Chapter F6).
 
 **Test.** A short program that runs part of the code and checks the answer against a value known to be right (Chapter F9).
+
+**Test layer.** One level at which a test runs: unit (one function), integration (parts together) or end to end (the whole system) (Chapter 84).
+
+**Test plan.** A short document written before testing that names the scope, the risks covered, the tests and the exit rule (Chapter 84).
+
+**Test report.** A short document written after testing that names the version tested, what passed and failed and what did not run (Chapter 84).
 
 **Testable requirement.** A requirement with a verb and a number, so that a test can pass or fail it (Chapter F2).
 
@@ -913,6 +927,8 @@
 **Virtual node.** One of many points on a hash ring given to a single server, so that its many small arcs average out and load is close to even (Chapter 15).
 
 **Visibility timeout.** How long a received queue message stays hidden from other workers; if it is not deleted by then it becomes visible again (Chapter 26).
+
+**Volume test.** A test that raises the amount of stored data, with users held steady, to see what slows or breaks as data grows (Chapter 84).
 
 **Walk-forward validation.** Repeating the train-then-test step at several dates, training on everything before each date and testing on the next week, to see stability over time (Chapter 69).
 

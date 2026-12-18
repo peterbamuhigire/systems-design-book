@@ -118,10 +118,24 @@ def report(before, after):
 
 
 if __name__ == "__main__":
+    import argparse
+
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--seed", type=int, default=7, help="seed for the load test")
+    ap.add_argument("--requests", type=int, default=1000, help="requests in the load test")
+    ap.add_argument("--qty", type=int, default=None, help="try one order of this many items on the buggy and fixed rules")
+    ap.add_argument("--price", type=int, default=100, help="unit price in minor units for --qty")
+    ap.add_argument("--users", type=int, default=None, help="users in a test to classify (with --rows)")
+    ap.add_argument("--rows", type=int, default=0, help="data rows in a test to classify")
+    args = ap.parse_args()
     print("original suite on buggy code, failing:", run_suite(ORIGINAL_TESTS, discount) or "none")
     print("new suite on buggy code, failing:", run_suite(NEW_TESTS, discount))
     print("new suite on fixed code, failing:", run_suite(NEW_TESTS, discount_fixed) or "none")
     print("top risk:", ranked(RISKS)[0]["risk"], "score", risk_score(ranked(RISKS)[0]))
     print("schema v2 ok:", schema_breaks(SCHEMA_V1, SCHEMA_V2_OK) or "no breaks", "| breaking:", schema_breaks(SCHEMA_V1, SCHEMA_V2_BREAKING))
-    print("load test p95 (ms):", load_test()["p95_ms"], "expected", LOAD_EXPECTED_P95, "+/-", LOAD_TOLERANCE_MS)
+    print("load test p95 (ms):", load_test(args.seed, args.requests)["p95_ms"], "expected", LOAD_EXPECTED_P95, "+/-", LOAD_TOLERANCE_MS)
     print("golden set problems:", golden_check(GOLDEN, fake_answerer) or "none")
+    if args.qty is not None:
+        print(f"order of {args.qty} at {args.price}: buggy {discount(args.qty, args.price)}, fixed {discount_fixed(args.qty, args.price)}, expected {expected_discount(args.qty, args.price)}")
+    if args.users is not None:
+        print(f"{args.users} users and {args.rows} rows:", classify_test(args.users, args.rows))
