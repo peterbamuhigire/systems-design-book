@@ -294,6 +294,12 @@ test suite).
 - **Evidence.** Each task writes its evidence under
   `docs/plans/kaizen/evidence/<task-id>/` with the command, result, tested
   revision and SHA-256 digest, and links it from the contract.
+  In `RUN.contract.json`, `tested_revision` is the full 40-character commit
+  ID (never a short form such as `73ee768`), and `sha256` is the digest of
+  the committed file with line endings normalised to LF, computed as
+  `git show HEAD:<path>` with CRLF replaced by LF, never of a working copy.
+  JAD validates the contract in the owner checkout too, and a working-copy
+  digest fails there (blocks of 18 Dec 2026).
 
 ## Changes to approved intent
 
