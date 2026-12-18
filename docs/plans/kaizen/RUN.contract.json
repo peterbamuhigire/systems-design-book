@@ -1784,7 +1784,7 @@
           "evidence_oracle": "book/appendices.md sections C, D, G; REVIEW-QUEUE.md entry"
         }
       ],
-      "state": "done",
+      "state": "complete",
       "evidence": [
         {
           "criterion_id": "AC-K10-01-1",
