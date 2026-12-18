@@ -50,7 +50,13 @@ Two shapes can run the flow, set out in Table 88.1.
 | Failure handling | The conductor calls each undo in reverse order | Each service must listen for a failure event |
 | Fits | Four steps or more, or one team | Three steps or fewer, across three teams or more |
 
+The loan flow used in this chapter is drawn in Figure 88.1, with the effect, the undo and the status of each step.
+
 *Diagram: A loan flow of five steps, each with an effect and an undo, and the status the user sees beside each step (diagram · what undoes each step?)*
+
+![Five boxes in a row, joined by arrows. Step 1 checks eligibility and has no undo. Step 2 reserves 500,000 from the pool and its undo moves it back. Step 3 sends the money and its undo is a reversing entry. Step 4 records the loan and its undo marks it void. Step 5 sends one notice and has no undo. Under each step is the status the user reads. If a step fails for good, the failed step and the steps before it are undone in reverse order and the user reads Loan cancelled, money returned.](../figures/part9/figure_88_1.svg)
+
+**Figure 88.1.** Each step has an undo that restores the state before it. Source: section 88.3.
 
 A last point before the example. An undo must be safe to run when the effect never happened and safe to run twice, because the program often cannot tell which case it is in.
 
@@ -230,6 +236,10 @@ By the end of this chapter you will be able to:
 Think of the index at the back of a book. To find "paracetamol" you do not read every page. You look the word up and get a list of pages. An inverted index does the same for a catalogue: it maps each word to the products that hold it. Chapter 22 introduced this index and Chapter 54 used it for posts. Figure 89.1 shows it for three products.
 
 *Diagram: An inverted index built from three product names, with each word pointing to the products that hold it (diagram · how does a search avoid reading every product?)*
+
+![Three product names, P1 Paracetamol tablets 500 mg, P2 Paracetamol syrup 250 mg and P3 Ibuprofen tablets 400 mg, and the index built from them. Each word points to the products that hold it: 250 in P2; 400 in P3; 500 in P1; ibuprofen in P3; mg in P1, P2, P3; paracetamol in P1, P2; syrup in P2; tablets in P1, P3.](../figures/part9/figure_89_1.svg)
+
+**Figure 89.1.** The index maps each word to the documents that hold it. Source: section 89.3.
 
 A query is cut into words. For each word the index gives a list, and the lists are merged. The cost depends on the lists read and not on the 2,000 products.
 
@@ -441,6 +451,10 @@ Because of that, the first question is whether a model is needed. Table 90.1 sor
 When a model is used, it should answer from text you hand it and not from its memory. The program first searches (Chapter 89), puts the best passages into the request, and asks the model to answer from them and to name the source. The reply can then be checked: the named source either holds the claim or it does not. The weak point of this design is drawn in Figure 90.1.
 
 *Diagram: Where untrusted text enters an assistant: the user's question and the retrieved passages both flow into the request as data, and only the program's own rules are instructions (diagram · how does an injection get in?)*
+
+![The program's own rules, the user's question and the retrieved passages all flow into one request to the model. Only the program's rules are instructions; the question and the passages are untrusted data, and a passage may hold text worded as an order. The model's reply goes to the program, which checks every action it asks for before anything happens.](../figures/part9/figure_90_1.svg)
+
+**Figure 90.1.** Retrieved text and user text are data, not instructions. Source: section 90.3.
 
 The request holds the program's rules and also text from outside: the question, and passages that suppliers, customers or web pages wrote. The model sees one stream of words and cannot tell for certain which are orders.
 

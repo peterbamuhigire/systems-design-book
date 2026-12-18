@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 290" width="560" height="290" role="img">
+<title>A loan flow of five steps, each with an effect, an undo and a status</title>
+<desc>Five boxes in a row, joined by arrows. Step 1 checks eligibility and has no undo. Step 2 reserves 500,000 from the pool and its undo moves it back. Step 3 sends the money and its undo is a reversing entry. Step 4 records the loan and its undo marks it void. Step 5 sends one notice and has no undo. Under each step is the status the user reads. If a step fails for good, the failed step and the steps before it are undone in reverse order and the user reads Loan cancelled, money returned.</desc>
+<rect width="560" height="290" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Loan L1: five steps, what each does, how it is undone and what the user reads</text>
+<rect x="20" y="36" width="100" height="30" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="70.0" y="56.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">1 Check eligibility</text>
+<text x="70.0" y="84.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">Effect</text>
+<text x="70.0" y="98.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Check the</text>
+<text x="70.0" y="112.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">customer;</text>
+<text x="70.0" y="126.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">no money moves</text>
+<text x="70.0" y="150.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">Undo</text>
+<rect x="20" y="156" width="100" height="26" rx="2" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<text x="70.0" y="173.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">no undo</text>
+<text x="70.0" y="204.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">User reads</text>
+<text x="70.0" y="218.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Checking eligibility</text>
+<line x1="120" y1="51" x2="126" y2="51" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="128,51 120,47 120,55" fill="#1A1A1A"/>
+<rect x="128" y="36" width="100" height="30" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="178.0" y="56.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">2 Reserve funds</text>
+<text x="178.0" y="84.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">Effect</text>
+<text x="178.0" y="98.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Pool to reserved,</text>
+<text x="178.0" y="112.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">500,000, key</text>
+<text x="178.0" y="126.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">L1:reserve</text>
+<text x="178.0" y="150.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">Undo</text>
+<rect x="128" y="156" width="100" height="26" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="178.0" y="173.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Move it back</text>
+<text x="178.0" y="204.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">User reads</text>
+<text x="178.0" y="218.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Reserving funds</text>
+<line x1="228" y1="51" x2="234" y2="51" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="236,51 228,47 228,55" fill="#1A1A1A"/>
+<rect x="236" y="36" width="100" height="30" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="286.0" y="56.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">3 Send the money</text>
+<text x="286.0" y="84.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">Effect</text>
+<text x="286.0" y="98.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Reserved to out-</text>
+<text x="286.0" y="112.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">bound, provider</text>
+<text x="286.0" y="126.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">sends, key L1:send</text>
+<text x="286.0" y="150.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">Undo</text>
+<rect x="236" y="156" width="100" height="26" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="286.0" y="173.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Reversing entry</text>
+<text x="286.0" y="204.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">User reads</text>
+<text x="286.0" y="218.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Sending money</text>
+<line x1="336" y1="51" x2="342" y2="51" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="344,51 336,47 336,55" fill="#1A1A1A"/>
+<rect x="344" y="36" width="100" height="30" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="394.0" y="56.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">4 Record the loan</text>
+<text x="394.0" y="84.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">Effect</text>
+<text x="394.0" y="98.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Mark loan L1</text>
+<text x="394.0" y="112.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">active</text>
+<text x="394.0" y="150.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">Undo</text>
+<rect x="344" y="156" width="100" height="26" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="394.0" y="173.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Mark loan void</text>
+<text x="394.0" y="204.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">User reads</text>
+<text x="394.0" y="218.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Recording the loan</text>
+<line x1="444" y1="51" x2="450" y2="51" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="452,51 444,47 444,55" fill="#1A1A1A"/>
+<rect x="452" y="36" width="100" height="30" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="502.0" y="56.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">5 Send the notice</text>
+<text x="502.0" y="84.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">Effect</text>
+<text x="502.0" y="98.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">One notice,</text>
+<text x="502.0" y="112.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">key L1:notice</text>
+<text x="502.0" y="150.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">Undo</text>
+<rect x="452" y="156" width="100" height="26" rx="2" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<text x="502.0" y="173.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">no undo</text>
+<text x="502.0" y="204.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">User reads</text>
+<text x="502.0" y="218.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Sending your notice</text>
+<line x1="20" y1="240" x2="520" y2="240" stroke="#C25A00" stroke-width="1" stroke-dasharray="5 3"/>
+<text x="20.0" y="258.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">If a step fails for good: undo it and every step before it, in reverse order.</text>
+<text x="20.0" y="274.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">The user then reads: Loan cancelled, money returned.</text>
+</svg>
