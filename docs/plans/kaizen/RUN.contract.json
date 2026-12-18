@@ -664,7 +664,7 @@
           "evidence_oracle": "figures/STYLE.md; REVIEW-QUEUE.md entry"
         }
       ],
-      "state": "pending",
+      "state": "complete",
       "evidence": [
         {
           "criterion_id": "AC-K04-01-2",
@@ -672,6 +672,21 @@
           "tested_revision": "b071213f395ed5149bb30df01b373dc470d01502",
           "sha256": "2ffcdbce1eeb38343e762f95d727d0c42e1548323460372fa4ddda3e90250e3a",
           "command": "oracle: figures/STYLE.md; REVIEW-QUEUE.md entry",
+          "result": "PASS"
+        },
+        {
+          "criterion_id": "AC-K04-01-1",
+          "path": "figures/register.csv",
+          "tested_revision": "f8eacb2cbf5a3da99d8e46c1ae55d8253a4f5319",
+          "sha256": "b71d9609be9bdc53242c50a81e2eeedf4c6d4f17b2367beb31ecdb0d2bfe6078",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_figures.py",
+            "--register-only",
+            "--chapter",
+            "1-76"
+          ],
           "result": "PASS"
         }
       ]
