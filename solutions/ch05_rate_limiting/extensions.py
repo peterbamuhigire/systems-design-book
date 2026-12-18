@@ -1,4 +1,4 @@
-"""Chapter 5 answer key, exercises 4 to 6. Run: python -m solutions.ch05_rate_limiting.extensions"""
+"""Chapter 5 answer key, exercises 5 to 7. Run: python -m solutions.ch05_rate_limiting.extensions"""
 import threading
 
 from labs.ch05_rate_limiting import rate_limit_lab as lab

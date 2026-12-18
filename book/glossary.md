@@ -2,6 +2,16 @@
 
 **Accidental complexity.** Difficulty that comes from the way we chose to build, not from the problem itself (Chapter F2).
 
+**ACID.** The four guarantees of a transaction: atomicity, consistency, isolation and durability (Chapter 4).
+
+**ACID consistency.** A transaction moves the database from one valid state to another, with declared rules such as constraints kept true; not the same as consistency in the CAP theorem (Chapter 4).
+
+**AP systems.** Systems that answer on every side of a partition and reconcile later, which can lose or duplicate writes (Chapter 3).
+
+**Atomicity.** All of a transaction happens, or none of it; a crash halfway leaves no trace (Chapter 4).
+
+**Availability.** In the CAP theorem, every request sent to a working node gets a non-error response (Chapter 3).
+
 **Average.** The sum of the values divided by how many there are; a few extremes can pull it far from a typical value (Chapter F10).
 
 **Big-O.** A short way to say how the cost of a job grows with the size of its input, such as O(1), O(n) or O(n squared) (Chapter F8).
@@ -13,6 +23,8 @@
 **Boundary.** The line that separates a system from its environment; inside it are the parts you design and answer for (Chapter F1).
 
 **Cache.** A small, fast store that keeps a copy of recently used data so the next request for it is quick (Chapter F3).
+
+**CAP theorem.** During a network partition, a distributed system must give up either consistency or availability (Chapter 3).
 
 **Capacity.** The highest throughput a system can sustain (Chapter 2).
 
@@ -30,6 +42,8 @@
 
 **Comprehension.** A one-line way to build a list or dictionary from another sequence (Chapter F8).
 
+**Consistency.** In the CAP theorem, linearisability: every read returns the most recent acknowledged write, as if there were one copy of the data (Chapter 3).
+
 **Contention.** Waiting caused by work that must happen one request at a time, such as taking a lock; it caps throughput (Chapter 1).
 
 **Context manager.** A `with` block that sets something up and always tidies it up at the end, even after a fault (Chapter F8).
@@ -37,6 +51,10 @@
 **Coordinated omission.** A load-testing error: the tester waits for each reply before sending the next request, so it sends fewer requests exactly when the server is slow and under-reports latency (Chapter 2).
 
 **Core.** One unit inside a processor that follows one stream of instructions at a time (Chapter F3).
+
+**CP systems.** Systems that refuse requests they cannot make consistent, usually by using a majority quorum (Chapter 3).
+
+**Cursor pagination.** Paging by the last key seen, such as ids below 16, so that inserts cannot shift a page (Chapter 6).
 
 **Database table.** A set of records of one kind, laid out as rows and columns (Chapter F5).
 
@@ -47,6 +65,8 @@
 **Disk.** Storage that keeps data without power; large and slow compared with memory (Chapter F3).
 
 **DNS.** The Domain Name System, which turns a name into an IP address (Chapter F4).
+
+**Durability.** Once the database says a change is committed, it survives a crash or a power cut (Chapter 4).
 
 **Essential complexity.** Difficulty that belongs to the problem itself and cannot be designed away (Chapter F2).
 
@@ -59,6 +79,8 @@
 **Failure.** The moment a component stops doing what its interface promises (Chapter F1).
 
 **Feedback loop.** A chain in which a system's output comes back to change its input; it steadies the system when it shrinks a gap and makes it run away when it widens one (Chapter F1).
+
+**Fixed window counter.** A limiter that counts requests in each whole window and rejects once the count reaches the limit; it can let twice the limit through at a window boundary (Chapter 5).
 
 **Flow.** The movement of a message, a sum of money or a file between two components (Chapter F1).
 
@@ -80,6 +102,10 @@
 
 **HTTP.** The rules for a web request and its reply: plain text with a start line, headers, a blank line and a body (Chapter F4).
 
+**Idempotency.** The property that doing an operation twice has the same effect as doing it once (Chapter 6).
+
+**Idempotency key.** A unique value the client sends with a request so the server can recognise a retry and return the stored response without repeating the side effect (Chapter 6).
+
 **Independent events.** Events that do not affect each other, so the chance that all happen is the product of their chances (Chapter F10).
 
 **Input and output.** An input crosses a system's boundary inward; an output crosses it outward (Chapter F1).
@@ -88,11 +114,17 @@
 
 **IP address.** The number that names one machine on a network; 127.0.0.1 always means this machine (Chapter F4).
 
+**Isolation.** Concurrent transactions do not see each other's partial work (Chapter 4).
+
 **Join.** A query step that pairs each row of one table with the matching rows of another by comparing keys (Chapter F5).
 
 **JSON.** A text format that writes named values inside curly braces; most web services send data this way (Chapter F4).
 
+**Last writer wins.** A conflict rule that keeps the write with the latest timestamp and silently discards the others (Chapter 3).
+
 **Latency.** The time one request takes, from arrival until its response leaves; service time plus waiting time (Chapters F3 and 2).
+
+**Leaky bucket.** A limiter that queues requests and releases them at a constant rate, which smooths bursts at the cost of delay (Chapter 5).
 
 **Lifecycle.** The stages software passes through from idea to retirement, each ending in a gate (Chapter F2).
 
@@ -108,6 +140,8 @@
 
 **Loop.** A block of code that runs again and again, once for each item or while a test stays true (Chapter F7).
 
+**Majority quorum.** A rule that an operation succeeds only if more than half the nodes take part, so two sides of a partition cannot both accept writes (Chapter 3).
+
 **Median.** The middle value when the values are put in order; a few extreme values do not move it (Chapter F10).
 
 **Memory.** Fast, small storage for the data the processor is working on now; it forgets when the power goes off (Chapter F3).
@@ -120,7 +154,13 @@
 
 **NOT ASSESSED.** The words written in a record for a check that was not run, so that nothing is claimed about it (Chapter F9).
 
+**Offset pagination.** Paging by position, such as items 21 to 30, which repeats or skips items when rows are inserted or deleted between pages (Chapter 6).
+
 **Option.** A word added to a command, such as --seed 2, that changes what a program does; --help lists them (Chapter F9).
+
+**PACELC.** An extension of CAP: if there is a Partition, choose Availability or Consistency; Else, choose Latency or Consistency (Chapter 3).
+
+**Partition tolerance.** The system keeps operating when the network drops or delays messages between its nodes (Chapter 3).
 
 **Path.** The written address of a file or folder (Chapter F6).
 
@@ -150,6 +190,8 @@
 
 **Rate.** An amount per unit of time, such as 50 requests per second (Chapter F10).
 
+**Rate limiting.** Capping how many requests a client may make in a span of time (Chapter 5).
+
 **Repository.** A folder that Git tracks, together with its history (Chapter F6).
 
 **Reproducible.** Giving the same answer when another person runs the same command on the same code (Chapter F9).
@@ -161,6 +203,10 @@
 **Scalability.** How a system's throughput changes as you add resources such as threads, cores or servers (Chapter 1).
 
 **Seed.** The starting number that fixes a random series, so that a run can be repeated exactly (Chapter F8).
+
+**Sliding log.** A limiter that keeps the timestamp of every accepted request and counts those inside the last window; exact, but memory grows with the limit (Chapter 5).
+
+**Sliding window counter.** A limiter that keeps two counters, the current and previous windows, and estimates the count in the sliding window from them (Chapter 5).
 
 **SQL.** The Structured Query Language, which nearly every database speaks (Chapter F5).
 
@@ -188,6 +234,8 @@
 
 **TLS.** The protocol that scrambles bytes on the wire so only the two ends can read them, and proves who the server is (Chapter F4).
 
+**Token bucket.** A limiter with a bucket of tokens that refills at a steady rate; each request takes one token, and a full bucket allows a burst (Chapter 5).
+
 **Traceback.** The report of the calls that led to a fault, with the fault named on the last line; read it from the bottom up (Chapter F7).
 
 **Transaction.** A group of changes that the database treats as one: all happen or none does (Chapters F5 and 4).
@@ -205,3 +253,5 @@
 **Variable.** A name that points at a value, so that the value can be used again (Chapter F7).
 
 **Virtual environment.** A private folder of tools for one project, so that its packages do not mix with another project's (Chapter F6).
+
+**Write-ahead log.** A log in which the database records each change and forces it to disk before changing its data pages, so it can replay committed changes after a crash (Chapter 4).

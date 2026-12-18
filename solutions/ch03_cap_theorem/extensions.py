@@ -1,4 +1,4 @@
-"""Chapter 3 answer key, exercises 4 to 6. Run: python -m solutions.ch03_cap_theorem.extensions"""
+"""Chapter 3 answer key, exercises 5 to 7. Run: python -m solutions.ch03_cap_theorem.extensions"""
 from labs.ch03_cap_theorem import cap_lab as lab
 
 

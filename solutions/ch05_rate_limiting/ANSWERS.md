@@ -14,12 +14,16 @@
 2. Capacity is the largest burst allowed at once; the refill rate is the long-run average rate.
 3. 503 means the server failed, and many clients retry it immediately. 429 says "you are sending too fast" and, with Retry-After, tells the client when to try again.
 
+## Apply
+
+4. The bucket starts full, so 20 of the first 40 are accepted and 20 are refused. After 2 seconds the bucket has refilled 2 x 5 = 10 tokens, so 10 of the next 40 are accepted. The common wrong answer is 20 again: that treats the bucket as refilling completely each period, which is how a fixed window behaves, not a token bucket.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch05_rate_limiting.extensions`: three servers each handling 10 requests in one window, with the limit at 10. The script forces the worst interleaving (every server reads the count before any writes): **30 requests allowed** without a lock, 10 with one. A real race allows extra requests only some of the time, which is why it slips through testing. An atomic increment-and-return in the store (as Redis INCR does) fixes it without a lock.
-5. Measured over 3 seconds, one token bucket per school: the school sending 50 a second gets 39 of 150 through (its burst of 10, then 10 a second); the two schools sending 5 a second get 15 of 15 each. Separate state means one school cannot use up another's limit.
-6. Measured: GCRA accepts 51 of the 60 lab requests and the token bucket 51, with at most 11 in any second for both. They differ on one request: GCRA accepts the one at exactly 1.05 s, the moment the next token is due, while the bucket's floating-point refill comes out a hair short of 1 and accepts the next request (1.051 s) instead. Same policy, one stored number instead of two.
+5. Measured with `python -m solutions.ch05_rate_limiting.extensions`: three servers each handling 10 requests in one window, with the limit at 10. The script forces the worst interleaving (every server reads the count before any writes): **30 requests allowed** without a lock, 10 with one. A real race allows extra requests only some of the time, which is why it slips through testing. An atomic increment-and-return in the store (as Redis INCR does) fixes it without a lock.
+6. Measured over 3 seconds, one token bucket per school: the school sending 50 a second gets 39 of 150 through (its burst of 10, then 10 a second); the two schools sending 5 a second get 15 of 15 each. Separate state means one school cannot use up another's limit.
+7. Measured: GCRA accepts 51 of the 60 lab requests and the token bucket 51, with at most 11 in any second for both. They differ on one request: GCRA accepts the one at exactly 1.05 s, the moment the next token is due, while the bucket's floating-point refill comes out a hair short of 1 and accepts the next request (1.051 s) instead. Same policy, one stored number instead of two.
 
 ## Interview question
 
-7. Keep counters in a shared store (a Redis cluster, sharded by school account) and use a sliding window counter or token bucket implemented as an atomic script: about 2 numbers x 1 million accounts, a few tens of megabytes. Gateways call it on every request; add a small local token cache per server to cut round trips (Chapter 37). If the store is down, fail open with a conservative local limit per server (limit / number of servers) rather than rejecting all traffic, and alert.
+8. Keep counters in a shared store (a Redis cluster, sharded by school account) and use a sliding window counter or token bucket implemented as an atomic script: about 2 numbers x 1 million accounts, a few tens of megabytes. Gateways call it on every request; add a small local token cache per server to cut round trips (Chapter 37). If the store is down, fail open with a conservative local limit per server (limit / number of servers) rather than rejecting all traffic, and alert.

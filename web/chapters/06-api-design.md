@@ -3,15 +3,15 @@ title: "API design"
 description: "Design HTTP APIs that are safe to retry and stable to page through, then build a real server with idempotency keys and cursor pagination in the lab."
 chapter: 6
 part: 1
-needs: [4]
+needs: [4, 5]
 read_minutes: 120
 lab_minutes: 90
 updated: 2026-12-18
 ---
 
-*Needs: [Chapter 4](ch:4) (atomicity). You should know what an HTTP request and response look like. Time: about 2 hours to read, 1.5 hours for the lab.*
+*Needs: [Chapter 4](ch:4) (atomicity: a change happens fully or not at all); [Chapter 5](ch:5) (the rate-limit response and Retry-After). You should know what an HTTP request and response look like. You will meet: idempotency, idempotency key, offset pagination, cursor pagination. Time: about 2 hours to read, 1.5 hours for the lab.*
 
-## 6.1 The problem
+## 6.1 The problem: A lost response charges a parent twice and paging shows the same payment twice
 
 A parent pays 50,000 shillings of school fees from a mobile app. The request reaches the server and her mobile-money wallet is debited, but the phone loses signal before the response arrives. The app sees a timeout and does what any sensible client does: it retries. She pays twice.
 
@@ -19,7 +19,7 @@ In the same app, the school bursar scrolls through the fee-payment history, 10 a
 
 Both bugs come from API design, not from the code behind it. This chapter shows how to design an API that is safe to retry and stable to page through.
 
-## 6.2 Learning goals
+## 6.2 Learning goals: Design an API that is safe to retry and stable to page through
 
 By the end of this chapter you will be able to:
 
@@ -29,11 +29,13 @@ By the end of this chapter you will be able to:
 - explain why offset pagination breaks under concurrent writes, and implement cursor pagination;
 - build and test a real HTTP API with both features.
 
-## 6.3 Core ideas
+## 6.3 Core ideas: A retry must repeat no side effect and a page must not shift
 
-**Resources and methods.** A REST API names things (nouns) in URLs and uses HTTP methods as verbs: `GET /payments` lists, `POST /payments` creates, `GET /payments/42` reads one, `PATCH /payments/42` changes part of it, `DELETE /payments/42` removes it. Plural nouns and no verbs in paths (`/payments`, not `/createPayment`) keep an API predictable.
+*Resources and methods.* A REST API names things (nouns) in URLs and uses HTTP methods as verbs: `GET /payments` lists, `POST /payments` creates, `GET /payments/42` reads one, `PATCH /payments/42` changes part of it, `DELETE /payments/42` removes it. Plural nouns and no verbs in paths (`/payments`, not `/createPayment`) keep an API predictable.
 
-**Status codes carry meaning that clients act on.**
+*Status codes carry meaning that clients act on.* Table 6.1 lists the main codes and what a client should do.
+
+**Table 6.1.** Status codes and what a client should do
 
 | Code | Meaning | What a client should do |
 | --- | --- | --- |
@@ -50,13 +52,13 @@ By the end of this chapter you will be able to:
 
 The trouble is that a client cannot tell "the request never arrived" from "the request succeeded but the response was lost". Both look like a timeout. So the client must be able to retry safely, and for POST that needs help from the server.
 
-**Idempotency keys.** The client generates a unique key (a UUID) for each logical operation and sends it in a header, `Idempotency-Key`. The server stores the key with the response the first time. If the same key arrives again, the server returns the stored response without repeating the side effect. Three rules make it correct:
+**Idempotency key.** The client generates a unique key (a UUID) for each logical operation and sends it in a header, `Idempotency-Key`. The server stores the key with the response the first time. If the same key arrives again, the server returns the stored response without repeating the side effect. Three rules make it correct:
 
 1. Check for the key and perform the side effect atomically, so that two concurrent retries cannot both charge.
 2. If the same key arrives with a *different* body, reject it with 422: it is a client bug, not a retry.
 3. Keep keys for long enough to cover retries (Stripe may remove keys once they are at least 24 hours old), then expire them.
 
-**Pagination.** Offset pagination (`?offset=20&limit=10`) asks for "items 21 to 30 of the list as it is now". If items are inserted or deleted between pages, everything shifts and the client sees duplicates or misses items. It is also slow on deep pages, because the database must count past every skipped row.
+**Offset pagination** (`?offset=20&limit=10`) asks for "items 21 to 30 of the list as it is now". If items are inserted or deleted between pages, everything shifts and the client sees duplicates or misses items. It is also slow on deep pages, because the database must count past every skipped row.
 
 **Cursor (keyset) pagination** asks for "the next 10 items after the last one I saw". The server returns an opaque `next_cursor` that encodes the last item's sort key, here its id. New inserts cannot shift a position that is defined by a key, not a count. The query is `WHERE id < :last_id ORDER BY id DESC LIMIT 10`, which an index answers in constant time at any depth.
 
@@ -66,9 +68,11 @@ The trouble is that a client cannot tell "the request never arrived" from "the r
 
 Only a new key reaches the charge, and the charge and the stored key commit together, so a crash cannot leave one without the other.
 
-## 6.4 Worked example
+## 6.4 Worked example: Offset paging shows three payments twice and cursor paging shows none
 
-There are 25 payments, newest first (ids 25 down to 1). A client reads 10 per page. After page 1, three new payments (26, 27, 28) arrive.
+There are 25 payments, newest first (ids 25 down to 1). A client reads 10 per page. After page 1, three new payments (26, 27, 28) arrive. Table 6.2 compares what each method returns.
+
+**Table 6.2.** Offset against cursor pagination while rows are added
 
 |  | Offset pagination | Cursor pagination |
 | --- | --- | --- |
@@ -79,26 +83,26 @@ There are 25 payments, newest first (ids 25 down to 1). A client reads 10 per pa
 
 The offset client sees three items twice. If three items had been *deleted* instead, it would have skipped three items it never saw, which is worse because nothing looks wrong.
 
-## 6.5 Trade-offs in practice
+## 6.5 Trade-offs: Cursors and keys add safety and cost a new store and no page jumps
 
-- **Cursors cannot jump to page 50.** If users need "go to page N", offset is the only simple option. Feeds, logs and APIs rarely need it.
-- **Cursors must be opaque.** Encode them (base64 JSON, or signed) so that clients do not build them by hand and you can change what they contain later.
-- **The idempotency store is a new dependency.** It must be as durable as the side effect it guards; keep it in the same database transaction as the payment when you can.
-- **Version the API from day one.** A path prefix (`/v1/`) or a date header lets you change response shapes without breaking old clients.
-- **Errors should be machine-readable.** A consistent error body (RFC 9457, "problem details") with a stable error code lets clients act without parsing English.
+- *Cursors cannot jump to page 50.* If users need "go to page N", offset is the only simple option. Feeds, logs and APIs rarely need it.
+- *Cursors must be opaque.* Encode them (base64 JSON, or signed) so that clients do not build them by hand and you can change what they contain later.
+- *The idempotency store is a new dependency.* It must be as durable as the side effect it guards; keep it in the same database transaction as the payment when you can.
+- *Version the API from day one.* A path prefix (`/v1/`) or a date header lets you change response shapes without breaking old clients.
+- *Errors should be machine-readable.* A consistent error body (RFC 9457, "problem details") with a stable error code lets clients act without parsing English.
 
-## 6.6 Common mistakes
+## 6.6 Common mistakes: Four habits that cause double charges and shifting pages
 
-- **Using 200 for errors** with `{"success": false}` in the body. Proxies, retries and monitoring all rely on the status code.
-- **Retrying POST without a key.** Every retry layer (the app, a proxy, a gateway) multiplies the risk of a double charge.
-- **Storing the key after the side effect, outside a transaction.** A crash between the two leaves the charge done and the key missing, so the retry charges again.
-- **Exposing database offsets or ids as cursors** that clients can tamper with.
+- *Using 200 for errors* with `{"success": false}` in the body. Proxies, retries and monitoring all rely on the status code.
+- *Retrying POST without a key.* Every retry layer (the app, a proxy, a gateway) multiplies the risk of a double charge.
+- *Storing the key after the side effect, outside a transaction.* A crash between the two leaves the charge done and the key missing, so the retry charges again.
+- *Exposing database offsets or ids as cursors* that clients can tamper with.
 
-## 6.7 The lab: build a real HTTP API with idempotency keys and cursors
+## 6.7 The lab: Build a real HTTP API with idempotency keys and cursors
 
-**Goal.** Run a real HTTP server on your machine, show that retries with the same idempotency key charge once, then page through a list while new items arrive, with offsets and with cursors.
+*Goal.* Run a real HTTP server on your machine, show that retries with the same idempotency key charge once, then page through a list while new items arrive, with offsets and with cursors.
 
-**Setup.** Python 3.11 or later, standard library only (`http.server`, `urllib`). The full file is `labs/ch06_api_design/api_lab.py` in the companion repository. The server listens on a free local port and runs in a background thread; the lab talks to it over real HTTP.
+*Setup.* Python 3.11 or later, standard library only (`http.server`, `urllib`). The full file is `labs/ch06_api_design/api_lab.py` in the companion repository. The server listens on a free local port and runs in a background thread; the lab talks to it over real HTTP.
 
 The idempotent create. The lock makes "check the key, charge, store the key" one atomic step:
 
@@ -128,7 +132,7 @@ nxt = encode_cursor(items[-1]["id"]) if len(items) == limit else None
 self.send_json(200, {"items": items, "next_cursor": nxt})
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch06_api_design.api_lab`.
 2. In Part A, check that the retry returned the same payment id and the header `Idempotent-Replayed: true`, and that the wallet was debited once.
@@ -137,7 +141,9 @@ self.send_json(200, {"items": items, "next_cursor": nxt})
 5. Run `python -m labs.ch06_api_design.api_lab --race 20`. Part C sends the same key from 20 clients at once, first to the server above and then to a broken copy that checks the key, waits 200 ms (as if calling a slow wallet service) and only then charges. How many debits happen on each?
 6. Run with `--change delete`: Part B now deletes the three newest payments after page 1. What does each paging method miss?
 
-**Results to expect.**
+*Results to expect.* The lab prints what Table 6.3, Table 6.4 and Table 6.5 show.
+
+**Table 6.3.** Lab results part A: requests with idempotency keys
 
 | Part A request | Status | Response |
 | --- | --- | --- |
@@ -148,42 +154,71 @@ self.send_json(200, {"items": items, "next_cursor": nxt})
 
 Wallets debited: 1.
 
+**Table 6.4.** Lab results part B: pagination under inserts (from the lab)
+
 | Part B | Items read | Duplicates | Missed from the original 25 |
 | --- | --- | --- | --- |
 | Offset | 28 | 3 | none |
 | Cursor | 25 | 0 | none |
+
+**Table 6.5.** Lab results: options run (from the lab)
 
 | Option run | Result |
 | --- | --- |
 | `--race 20` | with the lock: wallet debited 1 time; check, then charge: 20 times |
 | `--change delete` | offset: read 22 items, missed payments 13, 14 and 15; cursor: missed none |
 
-**Check your work.**
+*Check your work.*
 
 - [ ] The wallet was debited exactly once in Part A.
 - [ ] Offset paging read 3 duplicates and cursor paging read none.
 - [ ] In step 5, the broken server debited the wallet 20 times and the locked one once.
 - [ ] I can explain why the key must be stored in the same atomic step as the charge.
 
-## 6.8 Exercises and review questions
+## 6.8 Exercises: Recall, apply, extend and one interview question
 
-**Recall**
+The answers are in `solutions/ch06_api_design/ANSWERS.md`.
+
+*Recall*
 
 1. Which of GET, POST, PUT, PATCH and DELETE are idempotent by definition?
 2. Why can a client not tell a lost request from a lost response?
 3. Why is offset pagination slow on page 10,000?
 
-**Extend the lab**
+*Apply*
 
-4. Add expiry: forget idempotency keys after 24 hours (use a fake clock). What should happen to a retry that arrives after expiry?
-5. Store payments and keys in SQLite ([Chapter 4](ch:4)) in one transaction, and show that a crash between the charge and the key write cannot cause a double charge.
-6. Add `GET /payments?created_after=...` with cursor paging sorted by (created\_at, id). Why does the cursor need both fields?
+4. A school fees app sends `POST /payments` and the mobile network drops the response. The app retries three times with the same `Idempotency-Key`, then once with the same key and a changed amount. List the status each of the five requests should get and how many debits happen.
 
-**Interview question**
+*Extend the lab*
 
-7. "Design the API for a boda-boda app's 'request a ride' endpoint. Mobile networks are unreliable and users tap the button repeatedly. How do you make sure each tap sequence creates at most one ride?"
+5. Add expiry: forget idempotency keys after 24 hours (use a fake clock). What should happen to a retry that arrives after expiry?
+6. Store payments and keys in SQLite ([Chapter 4](ch:4)) in one transaction, and show that a crash between the charge and the key write cannot cause a double charge.
+7. Add `GET /payments?created_after=...` with cursor paging sorted by (created\_at, id). Why does the cursor need both fields?
 
-## 6.9 Summary and further reading
+*Interview question*
+
+8. "Design the API for a boda-boda app's 'request a ride' endpoint. Mobile networks are unreliable and users tap the button repeatedly. How do you make sure each tap sequence creates at most one ride?"
+
+## 6.9 Design record: An API decision record for the ride-request endpoint
+
+A design record writes the decisions down so that the next engineer can see why. Table 6.6 does it for the boda-boda "request a ride" endpoint from the interview question.
+
+**Table 6.6.** API decision record for the ride-request endpoint
+
+| Decision | Choice | Reason | Revisit when |
+| --- | --- | --- | --- |
+| Route and method | `POST /v1/rides` | A noun, versioned from day one | A breaking change to the response shape |
+| Retry safety | Client sends an `Idempotency-Key`, made at the first tap and reused | Taps and network retries must create at most one ride | Keys are seen reused across different riders |
+| Key storage | Same database transaction as the ride, kept 24 hours | A crash cannot leave a ride without its key | Retries are seen after 24 hours |
+| Reused key, new body | 422 with a problem-details body | It is a client bug, not a retry | Never; this is the rule |
+| Second ride for one rider | 409 from a unique constraint on active rides | A second line of defence behind the key | Riders may book for others |
+| Listing rides | Cursor pagination on (created_at, id), opaque cursor | Inserts never shift a page | A screen needs "go to page N" |
+
+## 6.10 Notes for practitioners: Stripe's keys and the cost of a store
+
+Stripe documents idempotent requests: the first result is saved, including failures, and a retry with the same key returns that result; a reused key with different parameters is an error. Brandur Leach's 2017 article, "Implementing Stripe-like idempotency keys in Postgres", shows the key and the side effect committed together in one database, which is rule 1 of this chapter. RFC 9110 defines which methods are idempotent, and RFC 9457 defines the problem-details error body. Read dates: December 2026. The cost is a new store to keep alive, so size it as you would size any table: one row per write that a client may retry.
+
+## 6.11 Summary: Make retries safe, page by key and say what went wrong
 
 - Status codes tell clients whether to retry; use them precisely.
 - GET, PUT and DELETE are idempotent; POST needs idempotency keys.

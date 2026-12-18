@@ -14,12 +14,16 @@
 2. A 7-node majority quorum tolerates 3 failures (majority = 4).
 3. Last-writer-wins by timestamp; keep both versions (siblings) for the application or user to merge; merge automatically with a CRDT such as a set union or a counter.
 
+## Apply
+
+4. The 5-node side keeps working, because 5 is a majority of 9 (the majority is 5). A cluster of 2f + 1 = 9 nodes tolerates f = 4 failures. The common wrong answer is that the 4-node side also works at reduced capacity: it is not a majority, so in CP mode it refuses every request.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch03_cap_theorem.extensions`: after 100 writes on each side of the partition, the two sides' latest versions are concurrent (neither side saw the other's), so the client must resolve **1 conflict** for the key, choosing between A'99 and C'99. Last-writer-wins would silently keep C'99.
-5. Measured: union merge loses no added address (clinic and school both survive). But "market", deleted on one side during the partition, comes back, because union cannot tell "deleted" from "never added". Fix with an observed-remove set (OR-Set) that records removals as tombstones.
-6. Measured: in AP mode the write via A is accepted and the read via A returns it, so read-your-writes holds during the partition. In CP mode A is in the minority: the write is refused and so is the read (it returns nothing). The guarantee is not violated, but the client can neither write nor read.
+5. Measured with `python -m solutions.ch03_cap_theorem.extensions`: after 100 writes on each side of the partition, the two sides' latest versions are concurrent (neither side saw the other's), so the client must resolve **1 conflict** for the key, choosing between A'99 and C'99. Last-writer-wins would silently keep C'99.
+6. Measured: union merge loses no added address (clinic and school both survive). But "market", deleted on one side during the partition, comes back, because union cannot tell "deleted" from "never added". Fix with an observed-remove set (OR-Set) that records removals as tombstones.
+7. Measured: in AP mode the write via A is accepted and the read via A returns it, so read-your-writes holds during the partition. In CP mode A is in the minority: the write is refused and so is the read (it returns nothing). The guarantee is not violated, but the client can neither write nor read.
 
 ## Interview question
 
-7. A merchant code must be unique across regions, which needs agreement, so the claim operation must be CP: a consensus group (Raft or Paxos) spanning at least three regions, where a new code is issued only with a majority. During a partition, a region cut off from the majority cannot issue new codes: the agent sees "try again later" and the merchant can trade with a temporary receipt. Looking up existing codes can be served from local replicas. Alternative: give each region its own block of codes (a regional prefix), which avoids global consensus at the cost of codes that reveal the region.
+8. A merchant code must be unique across regions, which needs agreement, so the claim operation must be CP: a consensus group (Raft or Paxos) spanning at least three regions, where a new code is issued only with a majority. During a partition, a region cut off from the majority cannot issue new codes: the agent sees "try again later" and the merchant can trade with a temporary receipt. Looking up existing codes can be served from local replicas. Alternative: give each region its own block of codes (a regional prefix), which avoids global consensus at the cost of codes that reveal the region.

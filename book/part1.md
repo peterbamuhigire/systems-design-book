@@ -24,7 +24,9 @@ By the end of this chapter you will be able to:
 
 ### 1.3 Core ideas: Contention and coherence cap scaling, and the weakest tier sets the pace
 
-**Performance** is how fast the system serves one unit of load. **Scalability** is how throughput changes as you add resources: threads, cores, servers. A system scales *linearly* if twice the resources give twice the throughput. Almost nothing does, for two reasons.
+**Performance** is how fast the system serves one unit of load.
+
+**Scalability** is how throughput changes as you add resources: threads, cores, servers. A system scales *linearly* if twice the resources give twice the throughput. Almost nothing does, for two reasons.
 
 **Contention (σ, sigma).** Some work must happen one request at a time: taking a lock, appending to a log, updating a shared counter. While one worker holds the resource, the others wait. Contention caps throughput. This is Amdahl's Law: if 5% of the work is serial, no number of workers can go faster than 20 times one worker.
 
@@ -532,15 +534,15 @@ Further reading: Jeffrey Dean and Luiz André Barroso, "The Tail at Scale", *Com
 
 ## Chapter 3: The CAP theorem
 
-*Needs: nothing beyond Chapter 1. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 1 (workers that must agree cost throughput). You will meet: the CAP theorem, consistency, availability, partition tolerance, CP systems, AP systems, majority quorum, last writer wins, PACELC. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 3.1 The problem
+### 3.1 The problem: A cut cable forces a choice between answering and being right
 
 A boda-boda ride app stores each rider's status (available, on a trip, offline) on three servers in two data centres, one in Kampala and one in Mbarara. One afternoon the fibre link between them is cut. A passenger in Mbarara requests a ride, and the app tries to mark the nearest rider as "on a trip".
 
 The server in Mbarara cannot talk to the other two. It has two choices. It can refuse the request, because it cannot confirm that the other servers agree the rider is free. Or it can accept the request and reconcile later, knowing that a server in Kampala may be giving the same rider to another passenger at the same moment. There is no third choice, and this chapter explains why.
 
-### 3.2 Learning goals
+### 3.2 Learning goals: State the theorem, size a quorum and count the cost of each choice
 
 By the end of this chapter you will be able to:
 
@@ -551,21 +553,25 @@ By the end of this chapter you will be able to:
 - use PACELC to discuss the trade-off when there is no partition;
 - run both designs through a partition and count the cost of each.
 
-### 3.3 Core ideas
+### 3.3 Core ideas: During a partition a system keeps consistency or availability, never both
 
-**The three properties.** In the CAP theorem's precise sense:
+*The three properties.* In the CAP theorem's precise sense:
 
 - **Consistency (C)** means linearisability: every read returns the most recent acknowledged write, as if there were one copy of the data. This is not the C in ACID (Chapter 4).
 - **Availability (A)** means every request sent to a working node gets a non-error response.
 - **Partition tolerance (P)** means the system keeps operating when the network drops or delays messages between nodes.
 
-**The theorem.** When a partition happens, a system must give up either C or A. Eric Brewer stated this in 2000; Seth Gilbert and Nancy Lynch proved it in 2002. The proof fits in a paragraph: put nodes on both sides of a partition, write a value on one side, read on the other. The reader either answers (and may return an old value, losing C) or waits until the partition heals (losing A).
+**CAP theorem.** When a partition happens, a system must give up either C or A. Eric Brewer stated this in 2000; Seth Gilbert and Nancy Lynch proved it in 2002. The proof fits in a paragraph: put nodes on both sides of a partition, write a value on one side, read on the other. The reader either answers (and may return an old value, losing C) or waits until the partition heals (losing A).
 
-**P is not optional.** Networks do partition: links fail, switches reboot, garbage-collection pauses make a node look dead. A distributed system cannot choose to be "CA". The real question is what it does *during* a partition.
+*P is not optional.* Networks do partition: links fail, switches reboot, garbage-collection pauses make a node look dead. A distributed system cannot choose to be "CA". The real question is what it does *during* a partition.
 
-**CP systems** refuse requests they cannot make consistent. The usual tool is a **majority quorum**: an operation succeeds only if more than half the nodes take part. Two majorities always overlap, so two sides of a partition can never both accept writes. With 3 nodes, the side with 2 keeps working and the side with 1 refuses everything. Examples: ZooKeeper, etcd, and databases that use Raft or Paxos.
+**CP systems** refuse requests they cannot make consistent. The usual tool is a majority quorum.
 
-**AP systems** accept requests on every side and reconcile after the partition heals. Each side may accept writes to the same key, so the system needs a rule to resolve conflicts. The simplest is **last writer wins (LWW)**: keep the write with the latest timestamp and discard the other. LWW is simple and silently loses data. Better rules keep both versions (siblings) or merge them with CRDTs (Chapter 60). Examples: Cassandra and DynamoDB in their default modes.
+**Majority quorum.** An operation succeeds only if more than half the nodes take part. Two majorities always overlap, so two sides of a partition can never both accept writes. With 3 nodes, the side with 2 keeps working and the side with 1 refuses everything. Examples: ZooKeeper, etcd, and databases that use Raft or Paxos.
+
+**AP systems** accept requests on every side and reconcile after the partition heals. Each side may accept writes to the same key, so the system needs a rule to resolve conflicts. The simplest rule is last writer wins.
+
+**Last writer wins.** Keep the write with the latest timestamp and discard the other (LWW). LWW is simple and silently loses data. Better rules keep both versions (siblings) or merge them with CRDTs (Chapter 60). Examples: Cassandra and DynamoDB in their default modes.
 
 **PACELC.** Daniel Abadi extended CAP: if there is a Partition, choose Availability or Consistency; Else, choose Latency or Consistency. Even with a healthy network, waiting for a majority to confirm a write takes time. Many systems choose low latency and weaker consistency most of the time, not only during partitions.
 
@@ -573,9 +579,11 @@ By the end of this chapter you will be able to:
 
 The same partition, two designs. CP gives up availability on the minority side; AP gives up consistency on both sides and loses writes when it heals.
 
-### 3.4 Worked example
+### 3.4 Worked example: A three-node cluster split one against two refuses or diverges
 
-A 3-node cluster is split into {A} and {B, C}. Clients write through A and through C.
+A 3-node cluster is split into {A} and {B, C}. Clients write through A and through C. Table 3.1 shows what each design does with the same requests.
+
+**Table 3.1.** CP and AP behaviour during the worked partition
 
 |  | CP (majority quorum) | AP (accept everywhere, LWW on heal) |
 | --- | --- | --- |
@@ -587,25 +595,25 @@ A 3-node cluster is split into {A} and {B, C}. Clients write through A and throu
 
 With 5 nodes, a majority is 3, so the cluster tolerates any 2 failed or cut-off nodes. In general, a cluster of 2f + 1 nodes tolerates f failures. That is why quorum clusters have odd sizes: a 4th node adds cost without tolerating any more failures than 3.
 
-### 3.5 Trade-offs in practice
+### 3.5 Trade-offs: Refuse requests to protect money, or answer them to stay up
 
-- **Choose CP for money and coordination.** Account balances, leader election, locks and unique merchant codes must never diverge. A few seconds of refused requests is the lesser harm.
-- **Choose AP for availability-critical, merge-friendly data.** Rider locations, view counts, online presence and metrics can tolerate brief divergence, especially when merges are well defined (add-only sets, counters).
-- **The choice can be per operation.** Many databases let you set consistency per request: a quorum read for a wallet balance, a single-replica read for the list of nearby riders. Chapter 7 measures this.
-- **Partitions are rarer than latency.** In practice the PACELC "else" branch matters more often: every write in a CP system pays a round trip to a majority.
+- *Choose CP for money and coordination.* Account balances, leader election, locks and unique merchant codes must never diverge. A few seconds of refused requests is the lesser harm.
+- *Choose AP for availability-critical, merge-friendly data.* Rider locations, view counts, online presence and metrics can tolerate brief divergence, especially when merges are well defined (add-only sets, counters).
+- *The choice can be per operation.* Many databases let you set consistency per request: a quorum read for a wallet balance, a single-replica read for the list of nearby riders. Chapter 7 measures this.
+- *Partitions are rarer than latency.* In practice the PACELC "else" branch matters more often: every write in a CP system pays a round trip to a majority.
 
-### 3.6 Common mistakes
+### 3.6 Common mistakes: Four ways to misuse the theorem
 
-- **Calling a system "CA".** A system on one machine is CA only because it is not distributed. Once it has two nodes, partitions can happen.
-- **Thinking CAP is a three-way pick.** You choose between C and A only *while* partitioned. A healthy CP system is also available.
-- **Assuming AP means "no data loss".** With last-writer-wins, acknowledged writes disappear when the partition heals, and nothing reports it.
-- **Using an even number of quorum nodes.** Four nodes need 3 for a majority and tolerate only 1 failure, the same as 3 nodes.
+- *Calling a system "CA".* A system on one machine is CA only because it is not distributed. Once it has two nodes, partitions can happen.
+- *Thinking CAP is a three-way pick.* You choose between C and A only *while* partitioned. A healthy CP system is also available.
+- *Assuming AP means "no data loss".* With last-writer-wins, acknowledged writes disappear when the partition heals, and nothing reports it.
+- *Using an even number of quorum nodes.* Four nodes need 3 for a majority and tolerate only 1 failure, the same as 3 nodes.
 
-### 3.7 The lab: run CP and AP clusters through a real partition
+### 3.7 The lab: Run CP and AP clusters through a partition and count the cost
 
-**Goal.** Run the same traffic through a CP cluster and an AP cluster, before, during and after a partition, and count refused requests, stale reads and lost writes.
+*Goal.* Run the same traffic through a CP cluster and an AP cluster, before, during and after a partition, and count refused requests, stale reads and lost writes.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch03_cap_theorem/cap_lab.py` in the companion repository. Three in-process nodes, A, B and C, hold one rider's status with a version (a logical timestamp plus the writer's name). The network is modelled as groups of nodes that can reach each other.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch03_cap_theorem/cap_lab.py` in the companion repository. Three in-process nodes, A, B and C, hold one rider's status with a version (a logical timestamp plus the writer's name). The network is modelled as groups of nodes that can reach each other.
 
 The write and read paths, where the two modes differ:
 
@@ -645,16 +653,18 @@ def heal(self):
 
 The traffic has three phases of 100 rounds. In each round, a client writes via A and reads via C, then writes via C and reads via A. Phase 1 is healthy, phase 2 has A cut off from B and C, and phase 3 is healed.
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch03_cap_theorem.cap_lab`.
 2. For the CP column, explain each refused write and read: which side of the partition was it on?
 3. For the AP column, explain why there are exactly 200 stale reads.
 4. Explain where the 100 lost writes went, and why no client received an error for them.
 5. Cut C off instead of A: add `--partition "AB|C"`. Predict both columns before you look. Whose writes does last-writer-wins drop now, and are they on the minority side?
-6. Make the cluster 5 nodes (add D and E in the code, majority 3) and partition {A, B} from {C, D, E}. Which side keeps working in CP mode?
+6. On paper, take a 5-node cluster (majority 3) split into {A, B} and {C, D, E}. Which side keeps working in CP mode?
 
-**Results to expect.**
+*Results to expect.* Table 3.2 is what the lab prints.
+
+**Table 3.2.** Lab results: CP and AP clusters through a partition (from the lab, default seed)
 
 |  | CP | AP |
 | --- | --- | --- |
@@ -667,31 +677,74 @@ The traffic has three phases of 100 rounds. In each round, a client writes via A
 
 CP refused every request that reached A during the partition: 100 writes and 100 reads. It never returned stale data and never lost a write. AP answered everything, but during the partition each side read only its own writes, giving 200 stale reads. When the partition healed, last-writer-wins kept C's newer value and discarded all 100 writes that A had acknowledged while cut off.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can say, for each mode, which clients would have noticed the partition and which would not.
 - [ ] I can explain why the AP mode's lost writes are worse than the CP mode's refused writes for a mobile-money balance, and better for a rider's live location.
 
-### 3.8 Exercises and review questions
+### 3.8 Exercises: Recall the ideas, size a quorum, extend the lab
 
-**Recall**
+*Recall*
 
 1. What does the C in CAP mean, and how does it differ from the C in ACID?
 2. How many node failures does a 7-node majority-quorum cluster tolerate?
 3. During a partition, an AP system accepts a write on both sides for the same key. Name two ways to resolve the conflict.
 
-**Extend the lab**
+*Apply*
 
-4. Replace last-writer-wins with siblings: on heal, keep both values if their versions are concurrent, and count how many conflicts a client would have to resolve.
-5. Store a passenger's saved pickup addresses as a set and merge by union on heal. How many are lost now? What goes wrong when the passenger deletes an address on one side?
-6. Add a "read-your-writes" check: a client that wrote via A then reads via A. Does AP mode satisfy it during the partition? Does CP?
+4. A 9-node majority-quorum cluster is split into 4 nodes and 5 nodes. Which side keeps working, and how many node failures does the cluster tolerate in all?
 
-**Interview question**
+*Extend*
 
-7. "Design the storage that issues merchant codes for a mobile-money network. Two merchants in different regions must never get the same code. What happens when the regions are partitioned?"
+5. Replace last-writer-wins with siblings: on heal, keep both values if their versions are concurrent, and count how many conflicts a client would have to resolve.
+6. Store a passenger's saved pickup addresses as a set and merge by union on heal. How many are lost now? What goes wrong when the passenger deletes an address on one side?
+7. Add a "read-your-writes" check: a client that wrote via A then reads via A. Does AP mode satisfy it during the partition? Does CP?
 
-### 3.9 Summary and further reading
+*Interview question*
+
+8. "Design the storage that issues merchant codes for a mobile-money network. Two merchants in different regions must never get the same code. What happens when the regions are partitioned?"
+
+The answers are in `solutions/ch03_cap_theorem/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
+
+### 3.9 Design record: A decision record for the rider app's data
+
+The artefact is a **decision record** (template in Appendix A). Table 3.3 records the choice for each kind of data in the boda-boda app, using the lab result in 3.7.
+
+**Table 3.3.** Decision record for the rider app's data under a partition
+
+| Data | Choice | Reason | During a partition | Revisit when |
+| --- | --- | --- | --- | --- |
+| Wallet balance | CP | A balance must never diverge | The minority side refuses; the lab refused 100 writes | Refusals pass the agreed limit |
+| Merchant code | CP | Two merchants must never share a code | Claims on the minority side wait | A region cannot reach a majority for hours |
+| Rider status | AP | A stale status is cheap and the next update fixes it | Each side answers; the lab counted 200 stale reads | Double-booked riders pass the agreed limit |
+| Saved pickup addresses | AP with a set merge | Union loses no addition | A deleted address can return | Users report returned deletions |
+
+Now do the same for your own system.
+
+### 3.10 Notes for practitioners: Quorum settings, merge rules and what a partition looks like
+
+Skippable on a first reading.
+
+*Production realities.* Partitions often look like slowness: a node pauses, a switch drops packets, a route flaps. Clients cannot tell a dead node from a slow one, so timeouts decide which side acts. Quorum databases let you set the number of nodes a read or write must reach per request, so the choice can differ for each operation.
+
+*Review checklist.*
+
+- Is every kind of data marked CP or AP, with a reason?
+- Does every quorum cluster have an odd number of nodes?
+- Is the merge rule for AP data written down, and does it lose nothing that matters?
+- Are refused requests counted and shown to the owner of the data?
+- Has the partition case been rehearsed with a real or simulated cut?
+- Is it clear which clients sit on the minority side?
+
+*Failure stories.*
+
+- The Dynamo paper describes a shopping cart that is always writable. When two copies diverge, the cart is merged by union, and an item that was deleted can come back. Source: Giuseppe DeCandia and others, "Dynamo: Amazon's highly available key-value store", *Proceedings of the 21st ACM Symposium on Operating Systems Principles*, 2007; read in December 2026. It is the same flaw as exercise 6.
+- Martin Kleppmann argues that "CP" and "AP" labels describe real databases badly, because the theorem's definitions are narrower than the guarantees products give. Source: "A critique of the CAP theorem", arXiv 1509.05393, 2015; read in December 2026.
+
+*Further reading.* The two sources above, and Chapter 7 on consistency in practice.
+
+### 3.11 Summary: Choose consistency or availability for each kind of data before the partition comes
 
 - During a network partition, a distributed system must choose consistency or availability.
 - CP systems use majority quorums; the minority side refuses requests.
@@ -703,9 +756,9 @@ Further reading: Seth Gilbert and Nancy Lynch, "Brewer's conjecture and the feas
 
 ## Chapter 4: ACID transactions
 
-*Needs: basic SQL (SELECT, INSERT, UPDATE). Time: about 2 hours to read, 1 hour for the lab.*
+*Needs: Chapter F5 (tables, rows and basic SQL); Chapter 3 (nodes that must agree). You will meet: ACID, atomicity, ACID consistency, isolation, durability, write-ahead log. Time: about 2 hours to read, 1 hour for the lab.*
 
-### 4.1 The problem
+### 4.1 The problem: A crash or a race can destroy money in a bank app
 
 A SACCO's app moves 30,000 shillings from a member's savings account to her loan account with two statements: subtract 30,000 from savings, add 30,000 to the loan repayment. The server crashes between them. Her savings are 30,000 lower, the loan has received nothing, and the SACCO's books no longer balance.
 
@@ -713,7 +766,7 @@ In another incident, two relatives send the same member 10,000 shillings by mobi
 
 Neither bug shows up in testing with one user and no crashes. Both are fixed by transactions, used correctly.
 
-### 4.2 Learning goals
+### 4.2 Learning goals: Name the guarantees, name the anomalies and fix both
 
 By the end of this chapter you will be able to:
 
@@ -723,18 +776,24 @@ By the end of this chapter you will be able to:
 - recognise the read-modify-write pattern that causes lost updates, and fix it three ways;
 - crash a transfer and cause a lost update in a real database, then prevent both.
 
-### 4.3 Core ideas
+### 4.3 Core ideas: A transaction makes a group of changes all-or-nothing and isolated
 
-A **transaction** is a group of operations that the database treats as one unit. ACID names four guarantees:
+A transaction (Chapter F5) is a group of operations that the database treats as one unit.
+
+**ACID** names four guarantees:
 
 - **Atomicity.** All of the transaction happens, or none of it. A crash halfway leaves no trace.
-- **Consistency.** The transaction moves the database from one valid state to another. The database enforces declared rules (NOT NULL, foreign keys, CHECK constraints); the application must not break invariants such as "money is neither created nor destroyed".
+- **ACID consistency.** The transaction moves the database from one valid state to another. The database enforces declared rules (NOT NULL, foreign keys, CHECK constraints); the application must not break invariants such as "money is neither created nor destroyed".
 - **Isolation.** Concurrent transactions do not see each other's partial work. Ideally the result equals some order of running them one at a time (serialisability).
 - **Durability.** Once the database says "committed", the change survives a crash or power cut.
 
-**How atomicity and durability work.** Before changing data pages, the database writes a record of the change to a log and forces it to disk with fsync. A **write-ahead log (WAL)** records new values; on restart, the database replays committed changes and ignores uncommitted ones. A **rollback journal** (SQLite's default) saves old values first; on restart, it restores them for any transaction that did not commit. Either way, a commit becomes real at one moment: when one record reaches disk.
+*How atomicity and durability work.* Before changing data pages, the database writes a record of the change to a log and forces it to disk with fsync. A write-ahead log records new values; on restart, the database replays committed changes and ignores uncommitted ones.
 
-**Isolation anomalies.** Weaker isolation is faster, and allows these anomalies:
+**Write-ahead log.** The log (WAL) is written before the data pages. A **rollback journal** (SQLite's default) saves old values first; on restart, it restores them for any transaction that did not commit. Either way, a commit becomes real at one moment: when one record reaches disk.
+
+*Isolation anomalies.* Weaker isolation is faster, and allows the anomalies in Table 4.1.
+
+**Table 4.1.** Isolation anomalies and the levels that prevent them
 
 | Anomaly | What happens | Prevented from |
 | --- | --- | --- |
@@ -745,19 +804,21 @@ A **transaction** is a group of operations that the database treats as one unit.
 
 PostgreSQL defaults to read committed and MySQL InnoDB to repeatable read. SQLite is always serialisable because it allows only one writer at a time.
 
-**The read-modify-write trap.** The lost update in 4.1 happens when an application reads a value in one statement, computes in application code, and writes in another statement, with no transaction spanning all three. The database sees two harmless statements per client and cannot protect what it cannot see. Three fixes:
+*The read-modify-write trap.* The lost update in 4.1 happens when an application reads a value in one statement, computes in application code, and writes in another statement, with no transaction spanning all three. The database sees two harmless statements per client and cannot protect what it cannot see. Three fixes:
 
-1. **Do the arithmetic in the database:** `UPDATE accounts SET balance = balance + 10`. One statement, atomic.
-2. **Put the read and write in one transaction** with enough isolation. The database then detects the conflict and makes one client wait or fail, and that client retries.
-3. **Lock the row on read:** `SELECT ... FOR UPDATE` in PostgreSQL and MySQL, or `BEGIN IMMEDIATE` in SQLite, which takes the write lock at the start.
+1. *Do the arithmetic in the database:* `UPDATE accounts SET balance = balance + 10`. One statement, atomic.
+2. *Put the read and write in one transaction* with enough isolation. The database then detects the conflict and makes one client wait or fail, and that client retries.
+3. *Lock the row on read:* `SELECT ... FOR UPDATE` in PostgreSQL and MySQL, or `BEGIN IMMEDIATE` in SQLite, which takes the write lock at the start.
 
 *Diagram: Read-modify-write without a transaction loses a deposit (two deposits of 10, interleaved, no transaction)*
 
 Each client's read and write are separate statements, so the database cannot tell that client 2's write depends on a value that changed after it read.
 
-### 4.4 Worked example
+### 4.4 Worked example: Only the deposit with no transaction loses money
 
-From here on, amounts are in thousands of shillings. The savings and loan accounts each start at 100. Two clients each deposit 10 into the savings account, interleaved: client 1 reads, client 2 reads, client 1 writes, client 2 writes.
+From here on, amounts are in thousands of shillings. The savings and loan accounts each start at 100. Two clients each deposit 10 into the savings account, interleaved: client 1 reads, client 2 reads, client 1 writes, client 2 writes. Table 4.2 shows the four ways the lab handles it.
+
+**Table 4.2.** Four ways to make two deposits of 10
 
 | Approach | c1 reads | c2 reads | c1 writes | c2 writes | Savings end at |
 | --- | --- | --- | --- | --- | --- |
@@ -768,26 +829,26 @@ From here on, amounts are in thousands of shillings. The savings and loan accoun
 
 The second and third rows are both correct, but the work moves to the application: it must catch the "database is locked" error and retry the whole transaction.
 
-### 4.5 Trade-offs in practice
+### 4.5 Trade-offs: Stronger isolation costs throughput and retries
 
-- **Isolation costs throughput.** Serialisable isolation means more waiting and more retries. Most applications run at read committed and fix specific hot spots with atomic updates or row locks.
-- **Keep transactions short.** A transaction that holds locks while it calls an external API blocks everyone else. Gather the data first, then open the transaction, write and commit.
-- **Durability has a price per commit.** Each fsync takes 0.1 to 10 ms depending on the disk. Batching commits (group commit) raises throughput at the cost of latency, the trade-off from Chapter 2.
-- **Transactions stop at the database boundary.** Moving money between two services, each with its own database, needs a saga (Chapter 27) or an outbox (Chapter 44), not an ACID transaction.
+- *Isolation costs throughput.* Serialisable isolation means more waiting and more retries. Most applications run at read committed and fix specific hot spots with atomic updates or row locks.
+- *Keep transactions short.* A transaction that holds locks while it calls an external API blocks everyone else. Gather the data first, then open the transaction, write and commit.
+- *Durability has a price per commit.* Each fsync takes 0.1 to 10 ms depending on the disk. Batching commits (group commit) raises throughput at the cost of latency, the trade-off from Chapter 2.
+- *Transactions stop at the database boundary.* Moving money between two services, each with its own database, needs a saga (Chapter 27) or an outbox (Chapter 44), not an ACID transaction.
 
-### 4.6 Common mistakes
+### 4.6 Common mistakes: Five ways transactions are used wrongly
 
-- **Autocommit by accident.** Many drivers commit each statement on its own unless you open a transaction. Two statements are then two transactions.
-- **Read-modify-write in application code.** The most common source of lost updates. Prefer atomic SQL updates.
-- **Not retrying on serialisation failures.** A serialisable database will abort some transactions. Code that does not retry turns correctness into errors for users.
-- **Assuming "repeatable read" means serialisable.** It does not prevent write skew in PostgreSQL or MySQL.
-- **Storing money as floating point.** 0.1 + 0.2 is not 0.3 in binary floating point. Store whole numbers of the smallest unit, such as shillings (Chapter 32).
+- *Autocommit by accident.* Many drivers commit each statement on its own unless you open a transaction. Two statements are then two transactions.
+- *Read-modify-write in application code.* The most common source of lost updates. Prefer atomic SQL updates.
+- *Not retrying on serialisation failures.* A serialisable database will abort some transactions. Code that does not retry turns correctness into errors for users.
+- *Assuming "repeatable read" means serialisable.* It does not prevent write skew in PostgreSQL or MySQL.
+- *Storing money as floating point.* 0.1 + 0.2 is not 0.3 in binary floating point. Store whole numbers of the smallest unit, such as shillings (Chapter 32).
 
-### 4.7 The lab: crash a bank transfer in SQLite, and cause a lost update
+### 4.7 The lab: Crash a transfer in SQLite, then cause a lost update and prevent it
 
-**Goal.** Use a real SQLite database to show a crashed transfer destroying money and a transaction preventing it, then cause a lost update and prevent it three ways.
+*Goal.* Use a real SQLite database to show a crashed transfer destroying money and a transaction preventing it, then cause a lost update and prevent it three ways.
 
-**Setup.** Python 3.11 or later; `sqlite3` is in the standard library. The full file is `labs/ch04_acid_transactions/acid_lab.py` in the companion repository. Connections are opened with `isolation_level=None`, so Python's driver does not open transactions for you and every BEGIN and COMMIT in the code is explicit.
+*Setup.* Python 3.11 or later; `sqlite3` is in the standard library. The full file is `labs/ch04_acid_transactions/acid_lab.py` in the companion repository. Connections are opened with `isolation_level=None`, so Python's driver does not open transactions for you and every BEGIN and COMMIT in the code is explicit.
 
 Part A, the transfer. Raising `Crash` and closing the connection without COMMIT behaves like a killed process: SQLite discards the open transaction.
 
@@ -832,21 +893,25 @@ class Client:
 
 The `interleave` function runs: c1 read, c2 read, c1 write, c2 write. When a step is refused, the refused client rolls back and retries after the other commits, as a real application would.
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch04_acid_transactions.acid_lab`.
 2. In Part A, check the total of both balances in each row. Which row breaks the invariant?
 3. In Part B, read the step log for each approach. Find the exact step where SQLite refused a client, and explain which lock caused it.
 4. Rerun Part B in write-ahead-log mode: add `--wal`. Does c1's write still fail, or does c2's? Readers no longer block the writer in WAL mode, so the conflict moves; find where.
-5. Make the crash real: run the transfer in a child process (`multiprocessing`) and kill it with `os._exit(1)` between the two updates. Confirm the result matches Part A.
+5. Predict what a real kill of the process (`os._exit(1)` between the two updates) would leave on disk, and compare it with the Part A rows.
 
-**Results to expect.**
+*Results to expect.* Table 4.3 and Table 4.4 are what the lab prints.
+
+**Table 4.3.** Lab results part A: crashed transfer (from the lab)
 
 | Part A: transfer 30 from savings to loan, crash midway | Savings | Loan | Total |
 | --- | --- | --- | --- |
 | Without a transaction | 70 | 100 | 170 |
 | With a transaction | 100 | 100 | 200 |
 | No crash, with a transaction | 70 | 130 | 200 |
+
+**Table 4.4.** Lab results part B: two deposits into savings (from the lab)
 
 | Part B: two deposits of 10 into savings | Step log | Savings |
 | --- | --- | --- |
@@ -857,32 +922,77 @@ The `interleave` function runs: c1 read, c2 read, c1 write, c2 write. When a ste
 
 Without a transaction, the crash lost 30,000 shillings. With a transaction, SQLite rolled the debit back. In Part B, only the approach with no transaction lost a deposit. Both transactional approaches were correct because SQLite refused the conflicting client, which then retried. Plain BEGIN refused at the write, after both clients had read; BEGIN IMMEDIATE refused earlier, at the second client's BEGIN.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My Part A totals are 170, 200 and 200.
 - [ ] I can explain why the no-transaction deposit lost 10 even though SQLite is serialisable.
 - [ ] I can say which lock (shared read lock or reserved write lock) refused the client in each transactional row.
 - [ ] I completed step 4 and can say where the conflict appears in WAL mode.
 
-### 4.8 Exercises and review questions
+### 4.8 Exercises: Recall the ideas, apply the rules, extend the lab
 
-**Recall**
+*Recall*
 
 1. Which ACID property does a write-ahead log provide, and how?
 2. Give an example of write skew with two doctors and an on-call rule.
 3. Why is `UPDATE ... SET balance = balance + 10` safe when read-then-write is not?
 
-**Extend the lab**
+*Apply*
 
-4. Add a CHECK constraint `balance >= 0` and try to transfer 150 out of savings. What does the transaction do?
-5. Run 4 threads, each making 1,000 deposits of 1 using read-modify-write without a transaction. How many deposits are lost? Repeat with atomic updates.
-6. Implement the two-doctors write skew in SQLite. Can you make it happen? Why or why not?
+4. A savings account holds 500 and two deposits of 40 and 60 are read at the same moment, each by read-modify-write with no transaction. List the two possible final balances, then say which statement would make the result always 600.
 
-**Interview question**
+*Extend*
 
-7. "Users report that their airtime bonus-points balance sometimes comes out too low after two airtime purchases at the same moment. The code reads the balance, adds points and saves it. Explain the bug and give two fixes, with the trade-offs of each."
+5. Add a CHECK constraint `balance >= 0` and try to transfer 150 out of savings. What does the transaction do?
+6. Run 4 threads, each making 1,000 deposits of 1 using read-modify-write without a transaction. How many deposits are lost? Repeat with atomic updates.
+7. Implement the two-doctors write skew in SQLite. Can you make it happen? Why or why not?
 
-### 4.9 Summary and further reading
+*Interview question*
+
+8. "Users report that their airtime bonus-points balance sometimes comes out too low after two airtime purchases at the same moment. The code reads the balance, adds points and saves it. Explain the bug and give two fixes, with the trade-offs of each."
+
+The answers are in `solutions/ch04_acid_transactions/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
+
+### 4.9 Design record: A failure-mode table for the SACCO transfer
+
+The artefact is a **failure-mode table** (template in Appendix A). Table 4.5 records what each failure does to the SACCO's transfer of 30 from savings to loan, using the lab results in 4.7.
+
+**Table 4.5.** Failure-mode table for the SACCO transfer
+
+| Failure | Without a transaction | With a transaction | Check |
+| --- | --- | --- | --- |
+| Crash between debit and credit | Total falls from 200 to 170 | Debit rolled back; total stays 200 | Table 4.3 |
+| Two deposits at once | One deposit lost; savings 110 | One client retries; savings 120 | Table 4.4 |
+| Debit larger than the balance | Balance goes negative | CHECK constraint refuses it; transaction rolled back | Exercise 5 |
+| Power cut after commit | Not applicable | Committed change replayed from the log | WAL, 4.3 |
+| Transfer across two services | Not applicable | A transaction cannot span them; use a saga | Chapter 27 |
+
+Now do the same for your own system.
+
+### 4.10 Notes for practitioners: Isolation levels, retries and the limits of a transaction
+
+Skippable on a first reading.
+
+*Production realities.* Know your database's default isolation level, because the same code behaves differently on PostgreSQL and MySQL. Retries must replay the whole transaction, and the operation must be safe to repeat. Long transactions hold locks and slow everyone, so external calls belong outside them.
+
+*Review checklist.*
+
+- Is every multi-statement change inside one transaction?
+- Does the code retry a transaction that was refused or aborted?
+- Is any read-modify-write replaced by an atomic update or a row lock?
+- Is the isolation level named and checked against the anomalies it allows?
+- Are transactions short, with no network calls inside?
+- Is money stored as whole numbers of the smallest unit?
+- Is there a plan for changes that cross more than one database?
+
+*Failure stories.*
+
+- Bailis and others studied the integrity checks that web applications written with a popular framework run in application code, such as uniqueness checks. They found that concurrent requests can break many of them, because the check and the write are not one transaction. Source: Peter Bailis and others, "Feral concurrency control: an empirical investigation of modern application integrity", *ACM SIGMOD*, 2015; read in December 2026.
+- Berenson and others showed that the standard's isolation levels were ambiguous and that a popular level, snapshot isolation, allows write skew. Source: Hal Berenson and others, "A critique of ANSI SQL isolation levels", *ACM SIGMOD*, 1995; read in December 2026.
+
+*Further reading.* The two sources above, and Chapter 27 on sagas.
+
+### 4.11 Summary: Put related changes in one transaction and know what your isolation level allows
 
 - A transaction is all or nothing; a crash midway leaves no trace.
 - Logs (write-ahead or rollback journal) plus fsync give atomicity and durability.
@@ -894,15 +1004,15 @@ Further reading: Martin Kleppmann, *Designing Data-Intensive Applications*, O'Re
 
 ## Chapter 5: Rate limiting
 
-*Needs: Chapter 2. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 2 (latency and throughput limits); Chapter 4 (a read then a write loses updates). You will meet: rate limiting, fixed window counter, sliding log, sliding window counter, token bucket, leaky bucket. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 5.1 The problem
+### 5.1 The problem: One school's burst crowded out the others at a boundary
 
 A bulk SMS gateway lets schools send fee reminders to parents, and limits each school to 10 messages a second so that one school cannot crowd out the rest. The team implements it the obvious way: count messages per calendar second, and reset the count when the second changes. A school's batch job sends 10 messages at 12:00:00.95 and 10 more at 12:00:01.05. All 20 are accepted within a tenth of a second, double the promised rate, at exactly the moment the gateway is busiest.
 
 Rate limiting protects a service from overload, enforces fair use between customers, and controls cost. This chapter compares the five standard algorithms on exactly this kind of burst.
 
-### 5.2 Learning goals
+### 5.2 Learning goals: Implement five limiters and choose one for the traffic
 
 By the end of this chapter you will be able to:
 
@@ -912,9 +1022,9 @@ By the end of this chapter you will be able to:
 - choose an algorithm from the trade-off between accuracy, memory and burst tolerance;
 - describe the response a limited client should receive and how it should react.
 
-### 5.3 Core ideas
+### 5.3 Core ideas: Five algorithms enforce one limit and differ in memory and strictness
 
-Every algorithm below enforces "L requests per window W". They differ in what they remember and how strictly they hold the line.
+**Rate limiting** caps how many requests a client may make in a span of time. Every algorithm below enforces "L requests per window W". They differ in what they remember and how strictly they hold the line.
 
 **Fixed window counter.** Divide time into windows (each whole second), count requests in the current window, reject when the count reaches L. One integer per client. Its flaw is the boundary: L requests at the end of one window and L at the start of the next are 2L in a very short span.
 
@@ -932,17 +1042,19 @@ where f is how far we are into the current window (0 to 1). It assumes the previ
 
 **Leaky bucket.** Requests join a queue of size B that drains at a constant L/W per second. The queue absorbs bursts, and the backend sees a perfectly steady rate, at the cost of added delay for queued requests. With a queue of zero it becomes a strict spacer: at most one request every W/L seconds.
 
-**Where limiters sit.** Usually in the API gateway (Chapter 25) or a shared store such as Redis, so every server sees the same counts. A limiter on each server separately allows L times the number of servers. Chapter 37 builds a distributed limiter.
+*Where limiters sit.* Usually in the API gateway (Chapter 25) or a shared store such as Redis, so every server sees the same counts. A limiter on each server separately allows L times the number of servers. Chapter 37 builds a distributed limiter.
 
-**What the client sees.** HTTP 429 Too Many Requests with a `Retry-After` header. Well-behaved clients wait that long, with jitter (Chapter 11). Many APIs also send `RateLimit-Limit` and `RateLimit-Remaining` so clients can slow down before they hit the wall.
+*What the client sees.* HTTP 429 Too Many Requests with a `Retry-After` header. Well-behaved clients wait that long, with jitter (Chapter 11). Many APIs also send `RateLimit-Limit` and `RateLimit-Remaining` so clients can slow down before they hit the wall.
 
 *Diagram: A token bucket allows bursts up to its capacity, then the refill rate (token bucket · refill, take, allow or reject)*
 
 The bucket's capacity B sets the largest burst; the refill rate sets the long-run limit. Every other algorithm in this chapter answers the same question, "allow this request?", with different memory.
 
-### 5.4 Worked example
+### 5.4 Worked example: Only the fixed window lets twenty requests through in a tenth of a second
 
-Limit: 10 per second. Ten requests arrive at 0.95 s and ten more at 1.05 s.
+Limit: 10 per second. Ten requests arrive at 0.95 s and ten more at 1.05 s. Table 5.1 shows what each algorithm accepts.
+
+**Table 5.1.** Five algorithms at a window boundary
 
 | Algorithm | Accepted at 0.95 s | Accepted at 1.05 s | Why |
 | --- | --- | --- | --- |
@@ -954,7 +1066,11 @@ Limit: 10 per second. Ten requests arrive at 0.95 s and ten more at 1.05 s.
 
 Only the fixed window lets 20 requests through in 0.1 s. The other four stay at or near the limit.
 
-### 5.5 Trade-offs in practice
+### 5.5 Trade-offs: No algorithm wins on every column, so choose by the failure that matters
+
+The five algorithms compare on memory, accuracy, bursts and delay as Table 5.2 shows.
+
+**Table 5.2.** Five algorithms compared on memory, accuracy, bursts and delay
 
 | Algorithm | Memory per client | Accuracy at boundaries | Allows bursts | Adds delay |
 | --- | --- | --- | --- | --- |
@@ -964,23 +1080,23 @@ Only the fixed window lets 20 requests through in 0.1 s. The other four stay at 
 | Token bucket | 2 numbers | Good | Yes, up to B, by design | No |
 | Leaky bucket | Queue of B | Exact output rate | Absorbed in the queue | Yes |
 
-- **Token bucket** is the usual default for public APIs: cheap, and it allows short bursts that real clients produce.
-- **Sliding window counter** suits per-minute or per-hour quotas where a sliding log would hold too many timestamps.
-- **Leaky bucket** fits when the downstream needs a steady rate, such as handing messages to a mobile network's SMS centre that throttles you.
-- **Fixed window** is acceptable only where a brief double rate is harmless, such as daily quotas.
+- *Token bucket* is the usual default for public APIs: cheap, and it allows short bursts that real clients produce.
+- *Sliding window counter* suits per-minute or per-hour quotas where a sliding log would hold too many timestamps.
+- *Leaky bucket* fits when the downstream needs a steady rate, such as handing messages to a mobile network's SMS centre that throttles you.
+- *Fixed window* is acceptable only where a brief double rate is harmless, such as daily quotas.
 
-### 5.6 Common mistakes
+### 5.6 Common mistakes: Four ways a limiter lets traffic through or blocks the wrong clients
 
-- **Per-server limits behind a load balancer.** Ten servers each allowing 10/s allow 100/s in total.
-- **Read-then-increment races.** Two servers read the count 9 from Redis and both allow. Use an atomic increment or a Lua script (the lost update from Chapter 4 again).
-- **Rejecting with 500 or 503.** Clients treat these as server faults and retry immediately. Send 429 with Retry-After.
-- **Limiting by IP only.** Many users share one IP behind a corporate proxy or mobile carrier. Limit by API key or account where you can.
+- *Per-server limits behind a load balancer.* Ten servers each allowing 10/s allow 100/s in total.
+- *Read-then-increment races.* Two servers read the count 9 from Redis and both allow. Use an atomic increment or a Lua script (the lost update from Chapter 4 again).
+- *Rejecting with 500 or 503.* Clients treat these as server faults and retry immediately. Send 429 with Retry-After.
+- *Limiting by IP only.* Many users share one IP behind a corporate proxy or mobile carrier. Limit by API key or account where you can.
 
-### 5.7 The lab: race five algorithms through a boundary burst
+### 5.7 The lab: Race five algorithms through a boundary burst
 
-**Goal.** Implement the five algorithms, send each the same traffic (a burst across the 1-second boundary, then a steady 5 requests per second), and measure how many requests each accepts in its worst 1-second span.
+*Goal.* Implement the five algorithms, send each the same traffic (a burst across the 1-second boundary, then a steady 5 requests per second), and measure how many requests each accepts in its worst 1-second span.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch05_rate_limiting/rate_limit_lab.py` in the companion repository. Every limiter has one method, `allow(t)`, which takes a time in seconds and returns True or False.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch05_rate_limiting/rate_limit_lab.py` in the companion repository. Every limiter has one method, `allow(t)`, which takes a time in seconds and returns True or False.
 
 Three of the five, to compare:
 
@@ -1030,16 +1146,18 @@ class TokenBucket:
 
 The measuring function slides a 1-second span across the accepted requests and returns the most it ever contains. For the leaky bucket it measures the times requests *leave* the queue, because that is the rate the backend sees.
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch05_rate_limiting.rate_limit_lab`.
 2. Confirm that only the fixed window exceeds 10 in any 1-second span, and by how much.
 3. Explain why the token bucket accepted 11 of the burst, not 10.
 4. Give both buckets a capacity of 20: add `--bucket-capacity 20`. What is the token bucket's worst 1-second span now, and is that acceptable? Why does the leaky bucket still deliver at most 10 a second?
 5. See how long messages wait in the leaky bucket: add `--show-waits`. What is the longest wait?
-6. Write your own traffic: 100 messages spread evenly over 10 seconds (exactly 10 per second). Which algorithms reject any of them, and why?
+6. Work out, on paper, what happens to 100 messages spread evenly over 10 seconds (exactly 10 per second). Which algorithms reject any of them, and why? Check your answer in the answer key.
 
-**Results to expect.**
+*Results to expect.* Table 5.3 is what the lab prints.
+
+**Table 5.3.** Lab results: five algorithms through a boundary burst (from the lab)
 
 | Algorithm | Accepted (of 60) | Accepted from the burst (of 20) | Most in any 1-second span |
 | --- | --- | --- | --- |
@@ -1051,32 +1169,78 @@ The measuring function slides a 1-second span across the accepted requests and r
 
 Every algorithm accepts all 40 steady requests. They differ only on the burst. The fixed window doubles the limit; the sliding log holds it exactly; the other three allow one extra request because of refill or overlap weighting, while the leaky bucket delivers it later so that the backend never sees more than 10 in a second.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My table matches.
 - [ ] I can explain the sliding window counter's 11th request using the formula in 5.3.
 - [ ] In step 4 I found that a larger bucket raises the worst span to about 20.
 - [ ] I can say which algorithm I would put in front of a payment API and why.
 
-### 5.8 Exercises and review questions
+### 5.8 Exercises: Recall the ideas, apply the buckets, extend the lab
 
-**Recall**
+*Recall*
 
 1. A sliding log enforces 1,000 requests per hour. How many timestamps might it store per client?
 2. What does a token bucket's capacity control, and what does its refill rate control?
 3. Why should a rate-limited response be 429 rather than 503?
 
-**Extend the lab**
+*Apply*
 
-4. Implement a distributed fixed window using a dictionary standing in for Redis, shared by 3 "servers" in threads. Show the race with a non-atomic read then write, then fix it with a lock.
-5. Add per-client limits: 3 schools, one sending 50 messages a second. Show that the other two are unaffected.
-6. Implement the Generic Cell Rate Algorithm (GCRA), which stores one timestamp per client. Compare it with the token bucket on the lab traffic.
+4. A token bucket holds at most 20 tokens, refills at 5 tokens a second and starts full. Forty requests arrive at once at time 0. How many are accepted? Two seconds later another 40 arrive at once. How many are accepted?
 
-**Interview question**
+*Extend*
 
-7. "Design rate limiting for an SMS gateway with 1 million sender accounts, a limit of 100 messages per minute per account, and 50 gateway servers. Where is the state, what algorithm, and what happens if the state store goes down?"
+5. Implement a distributed fixed window using a dictionary standing in for Redis, shared by 3 "servers" in threads. Show the race with a non-atomic read then write, then fix it with a lock.
+6. Add per-client limits: 3 schools, one sending 50 messages a second. Show that the other two are unaffected.
+7. Implement the Generic Cell Rate Algorithm (GCRA), which stores one timestamp per client. Compare it with the token bucket on the lab traffic.
 
-### 5.9 Summary and further reading
+*Interview question*
+
+8. "Design rate limiting for an SMS gateway with 1 million sender accounts, a limit of 100 messages per minute per account, and 50 gateway servers. Where is the state, what algorithm, and what happens if the state store goes down?"
+
+The answers are in `solutions/ch05_rate_limiting/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
+
+### 5.9 Design record: A rate-limit decision record for the SMS gateway
+
+The artefact is a **decision record** (template in Appendix A). Table 5.4 records the rate limit for the school SMS gateway, using the lab result in 5.7.
+
+**Table 5.4.** Rate-limit decision record for the school SMS gateway
+
+| Item | Choice | Basis |
+| --- | --- | --- |
+| Rule | 10 messages a second for each school | assumption (set by the product) |
+| Key | School account, not IP address | one school may send from many addresses |
+| Algorithm | Token bucket with capacity 10 | allows short bursts; the lab's worst second was 11 |
+| Smooth output to the SMS centre | Leaky bucket in front of it | the lab's backend saw at most 10 a second |
+| State | Shared store with atomic increments | per-server counters allow 10 times the limit on 10 servers |
+| Response | 429 with Retry-After | clients back off instead of retrying at once |
+| Revisit when | Complaints about refused bursts, or worst second above 12 | from the lab, the fixed window reached 20 |
+
+Now do the same for your own system.
+
+### 5.10 Notes for practitioners: Where the state lives and what clients should see
+
+Skippable on a first reading.
+
+*Production realities.* A limiter needs shared state, so it adds a call to a store on every request; keep that call fast and decide what happens when the store is down (allow or refuse). Limits are usually set per key and per route, with a higher limit for trusted clients. Send the headers that tell a client how much is left.
+
+*Review checklist.*
+
+- Is the limit keyed by account, not only by address?
+- Is the counter shared across servers and updated atomically?
+- Does the response carry 429 and Retry-After?
+- Is the failure mode of the limiter's store decided and tested?
+- Is the algorithm chosen for the burst behaviour the client needs?
+- Are limited requests counted, so the limit can be tuned?
+
+*Failure stories.*
+
+- Stripe describes four kinds of limiter it runs: one on request rate, one on concurrent requests and two load shedders that drop lower-priority traffic first when the fleet is busy. The load shedders protect critical requests when the others are not enough. Source: Paul Tarjan, "Scaling your API with rate limiters", Stripe engineering blog, 2017; read in December 2026.
+- Cloudflare reports that its sliding window counter, which uses the approximation in 5.3, was accurate on real traffic. Source: Cloudflare engineering blog, "How we built rate limiting capable of scaling to millions of domains", 2017; read in December 2026.
+
+*Further reading.* The two sources above, and Chapter 25 on the API gateway.
+
+### 5.11 Summary: Limit centrally, count atomically and answer with 429
 
 - Fixed windows are cheap but allow double the limit at boundaries.
 - Sliding logs are exact but cost memory proportional to the limit.
@@ -1088,9 +1252,9 @@ Further reading: Cloudflare engineering blog, "How we built rate limiting capabl
 
 ## Chapter 6: API design
 
-*Needs: Chapter 4 (atomicity). You should know what an HTTP request and response look like. Time: about 2 hours to read, 1.5 hours for the lab.*
+*Needs: Chapter 4 (atomicity: a change happens fully or not at all); Chapter 5 (the rate-limit response and Retry-After). You should know what an HTTP request and response look like. You will meet: idempotency, idempotency key, offset pagination, cursor pagination. Time: about 2 hours to read, 1.5 hours for the lab.*
 
-### 6.1 The problem
+### 6.1 The problem: A lost response charges a parent twice and paging shows the same payment twice
 
 A parent pays 50,000 shillings of school fees from a mobile app. The request reaches the server and her mobile-money wallet is debited, but the phone loses signal before the response arrives. The app sees a timeout and does what any sensible client does: it retries. She pays twice.
 
@@ -1098,7 +1262,7 @@ In the same app, the school bursar scrolls through the fee-payment history, 10 a
 
 Both bugs come from API design, not from the code behind it. This chapter shows how to design an API that is safe to retry and stable to page through.
 
-### 6.2 Learning goals
+### 6.2 Learning goals: Design an API that is safe to retry and stable to page through
 
 By the end of this chapter you will be able to:
 
@@ -1108,11 +1272,13 @@ By the end of this chapter you will be able to:
 - explain why offset pagination breaks under concurrent writes, and implement cursor pagination;
 - build and test a real HTTP API with both features.
 
-### 6.3 Core ideas
+### 6.3 Core ideas: A retry must repeat no side effect and a page must not shift
 
-**Resources and methods.** A REST API names things (nouns) in URLs and uses HTTP methods as verbs: `GET /payments` lists, `POST /payments` creates, `GET /payments/42` reads one, `PATCH /payments/42` changes part of it, `DELETE /payments/42` removes it. Plural nouns and no verbs in paths (`/payments`, not `/createPayment`) keep an API predictable.
+*Resources and methods.* A REST API names things (nouns) in URLs and uses HTTP methods as verbs: `GET /payments` lists, `POST /payments` creates, `GET /payments/42` reads one, `PATCH /payments/42` changes part of it, `DELETE /payments/42` removes it. Plural nouns and no verbs in paths (`/payments`, not `/createPayment`) keep an API predictable.
 
-**Status codes carry meaning that clients act on.**
+*Status codes carry meaning that clients act on.* Table 6.1 lists the main codes and what a client should do.
+
+**Table 6.1.** Status codes and what a client should do
 
 | Code | Meaning | What a client should do |
 | --- | --- | --- |
@@ -1129,13 +1295,13 @@ By the end of this chapter you will be able to:
 
 The trouble is that a client cannot tell "the request never arrived" from "the request succeeded but the response was lost". Both look like a timeout. So the client must be able to retry safely, and for POST that needs help from the server.
 
-**Idempotency keys.** The client generates a unique key (a UUID) for each logical operation and sends it in a header, `Idempotency-Key`. The server stores the key with the response the first time. If the same key arrives again, the server returns the stored response without repeating the side effect. Three rules make it correct:
+**Idempotency key.** The client generates a unique key (a UUID) for each logical operation and sends it in a header, `Idempotency-Key`. The server stores the key with the response the first time. If the same key arrives again, the server returns the stored response without repeating the side effect. Three rules make it correct:
 
 1. Check for the key and perform the side effect atomically, so that two concurrent retries cannot both charge.
 2. If the same key arrives with a *different* body, reject it with 422: it is a client bug, not a retry.
 3. Keep keys for long enough to cover retries (Stripe may remove keys once they are at least 24 hours old), then expire them.
 
-**Pagination.** Offset pagination (`?offset=20&limit=10`) asks for "items 21 to 30 of the list as it is now". If items are inserted or deleted between pages, everything shifts and the client sees duplicates or misses items. It is also slow on deep pages, because the database must count past every skipped row.
+**Offset pagination** (`?offset=20&limit=10`) asks for "items 21 to 30 of the list as it is now". If items are inserted or deleted between pages, everything shifts and the client sees duplicates or misses items. It is also slow on deep pages, because the database must count past every skipped row.
 
 **Cursor (keyset) pagination** asks for "the next 10 items after the last one I saw". The server returns an opaque `next_cursor` that encodes the last item's sort key, here its id. New inserts cannot shift a position that is defined by a key, not a count. The query is `WHERE id < :last_id ORDER BY id DESC LIMIT 10`, which an index answers in constant time at any depth.
 
@@ -1143,9 +1309,11 @@ The trouble is that a client cannot tell "the request never arrived" from "the r
 
 Only a new key reaches the charge, and the charge and the stored key commit together, so a crash cannot leave one without the other.
 
-### 6.4 Worked example
+### 6.4 Worked example: Offset paging shows three payments twice and cursor paging shows none
 
-There are 25 payments, newest first (ids 25 down to 1). A client reads 10 per page. After page 1, three new payments (26, 27, 28) arrive.
+There are 25 payments, newest first (ids 25 down to 1). A client reads 10 per page. After page 1, three new payments (26, 27, 28) arrive. Table 6.2 compares what each method returns.
+
+**Table 6.2.** Offset against cursor pagination while rows are added
 
 |  | Offset pagination | Cursor pagination |
 | --- | --- | --- |
@@ -1156,26 +1324,26 @@ There are 25 payments, newest first (ids 25 down to 1). A client reads 10 per pa
 
 The offset client sees three items twice. If three items had been *deleted* instead, it would have skipped three items it never saw, which is worse because nothing looks wrong.
 
-### 6.5 Trade-offs in practice
+### 6.5 Trade-offs: Cursors and keys add safety and cost a new store and no page jumps
 
-- **Cursors cannot jump to page 50.** If users need "go to page N", offset is the only simple option. Feeds, logs and APIs rarely need it.
-- **Cursors must be opaque.** Encode them (base64 JSON, or signed) so that clients do not build them by hand and you can change what they contain later.
-- **The idempotency store is a new dependency.** It must be as durable as the side effect it guards; keep it in the same database transaction as the payment when you can.
-- **Version the API from day one.** A path prefix (`/v1/`) or a date header lets you change response shapes without breaking old clients.
-- **Errors should be machine-readable.** A consistent error body (RFC 9457, "problem details") with a stable error code lets clients act without parsing English.
+- *Cursors cannot jump to page 50.* If users need "go to page N", offset is the only simple option. Feeds, logs and APIs rarely need it.
+- *Cursors must be opaque.* Encode them (base64 JSON, or signed) so that clients do not build them by hand and you can change what they contain later.
+- *The idempotency store is a new dependency.* It must be as durable as the side effect it guards; keep it in the same database transaction as the payment when you can.
+- *Version the API from day one.* A path prefix (`/v1/`) or a date header lets you change response shapes without breaking old clients.
+- *Errors should be machine-readable.* A consistent error body (RFC 9457, "problem details") with a stable error code lets clients act without parsing English.
 
-### 6.6 Common mistakes
+### 6.6 Common mistakes: Four habits that cause double charges and shifting pages
 
-- **Using 200 for errors** with `{"success": false}` in the body. Proxies, retries and monitoring all rely on the status code.
-- **Retrying POST without a key.** Every retry layer (the app, a proxy, a gateway) multiplies the risk of a double charge.
-- **Storing the key after the side effect, outside a transaction.** A crash between the two leaves the charge done and the key missing, so the retry charges again.
-- **Exposing database offsets or ids as cursors** that clients can tamper with.
+- *Using 200 for errors* with `{"success": false}` in the body. Proxies, retries and monitoring all rely on the status code.
+- *Retrying POST without a key.* Every retry layer (the app, a proxy, a gateway) multiplies the risk of a double charge.
+- *Storing the key after the side effect, outside a transaction.* A crash between the two leaves the charge done and the key missing, so the retry charges again.
+- *Exposing database offsets or ids as cursors* that clients can tamper with.
 
-### 6.7 The lab: build a real HTTP API with idempotency keys and cursors
+### 6.7 The lab: Build a real HTTP API with idempotency keys and cursors
 
-**Goal.** Run a real HTTP server on your machine, show that retries with the same idempotency key charge once, then page through a list while new items arrive, with offsets and with cursors.
+*Goal.* Run a real HTTP server on your machine, show that retries with the same idempotency key charge once, then page through a list while new items arrive, with offsets and with cursors.
 
-**Setup.** Python 3.11 or later, standard library only (`http.server`, `urllib`). The full file is `labs/ch06_api_design/api_lab.py` in the companion repository. The server listens on a free local port and runs in a background thread; the lab talks to it over real HTTP.
+*Setup.* Python 3.11 or later, standard library only (`http.server`, `urllib`). The full file is `labs/ch06_api_design/api_lab.py` in the companion repository. The server listens on a free local port and runs in a background thread; the lab talks to it over real HTTP.
 
 The idempotent create. The lock makes "check the key, charge, store the key" one atomic step:
 
@@ -1205,7 +1373,7 @@ nxt = encode_cursor(items[-1]["id"]) if len(items) == limit else None
 self.send_json(200, {"items": items, "next_cursor": nxt})
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch06_api_design.api_lab`.
 2. In Part A, check that the retry returned the same payment id and the header `Idempotent-Replayed: true`, and that the wallet was debited once.
@@ -1214,7 +1382,9 @@ self.send_json(200, {"items": items, "next_cursor": nxt})
 5. Run `python -m labs.ch06_api_design.api_lab --race 20`. Part C sends the same key from 20 clients at once, first to the server above and then to a broken copy that checks the key, waits 200 ms (as if calling a slow wallet service) and only then charges. How many debits happen on each?
 6. Run with `--change delete`: Part B now deletes the three newest payments after page 1. What does each paging method miss?
 
-**Results to expect.**
+*Results to expect.* The lab prints what Table 6.3, Table 6.4 and Table 6.5 show.
+
+**Table 6.3.** Lab results part A: requests with idempotency keys
 
 | Part A request | Status | Response |
 | --- | --- | --- |
@@ -1225,42 +1395,71 @@ self.send_json(200, {"items": items, "next_cursor": nxt})
 
 Wallets debited: 1.
 
+**Table 6.4.** Lab results part B: pagination under inserts (from the lab)
+
 | Part B | Items read | Duplicates | Missed from the original 25 |
 | --- | --- | --- | --- |
 | Offset | 28 | 3 | none |
 | Cursor | 25 | 0 | none |
+
+**Table 6.5.** Lab results: options run (from the lab)
 
 | Option run | Result |
 | --- | --- |
 | `--race 20` | with the lock: wallet debited 1 time; check, then charge: 20 times |
 | `--change delete` | offset: read 22 items, missed payments 13, 14 and 15; cursor: missed none |
 
-**Check your work.**
+*Check your work.*
 
 - [ ] The wallet was debited exactly once in Part A.
 - [ ] Offset paging read 3 duplicates and cursor paging read none.
 - [ ] In step 5, the broken server debited the wallet 20 times and the locked one once.
 - [ ] I can explain why the key must be stored in the same atomic step as the charge.
 
-### 6.8 Exercises and review questions
+### 6.8 Exercises: Recall, apply, extend and one interview question
 
-**Recall**
+The answers are in `solutions/ch06_api_design/ANSWERS.md`.
+
+*Recall*
 
 1. Which of GET, POST, PUT, PATCH and DELETE are idempotent by definition?
 2. Why can a client not tell a lost request from a lost response?
 3. Why is offset pagination slow on page 10,000?
 
-**Extend the lab**
+*Apply*
 
-4. Add expiry: forget idempotency keys after 24 hours (use a fake clock). What should happen to a retry that arrives after expiry?
-5. Store payments and keys in SQLite (Chapter 4) in one transaction, and show that a crash between the charge and the key write cannot cause a double charge.
-6. Add `GET /payments?created_after=...` with cursor paging sorted by (created\_at, id). Why does the cursor need both fields?
+4. A school fees app sends `POST /payments` and the mobile network drops the response. The app retries three times with the same `Idempotency-Key`, then once with the same key and a changed amount. List the status each of the five requests should get and how many debits happen.
 
-**Interview question**
+*Extend the lab*
 
-7. "Design the API for a boda-boda app's 'request a ride' endpoint. Mobile networks are unreliable and users tap the button repeatedly. How do you make sure each tap sequence creates at most one ride?"
+5. Add expiry: forget idempotency keys after 24 hours (use a fake clock). What should happen to a retry that arrives after expiry?
+6. Store payments and keys in SQLite (Chapter 4) in one transaction, and show that a crash between the charge and the key write cannot cause a double charge.
+7. Add `GET /payments?created_after=...` with cursor paging sorted by (created\_at, id). Why does the cursor need both fields?
 
-### 6.9 Summary and further reading
+*Interview question*
+
+8. "Design the API for a boda-boda app's 'request a ride' endpoint. Mobile networks are unreliable and users tap the button repeatedly. How do you make sure each tap sequence creates at most one ride?"
+
+### 6.9 Design record: An API decision record for the ride-request endpoint
+
+A design record writes the decisions down so that the next engineer can see why. Table 6.6 does it for the boda-boda "request a ride" endpoint from the interview question.
+
+**Table 6.6.** API decision record for the ride-request endpoint
+
+| Decision | Choice | Reason | Revisit when |
+| --- | --- | --- | --- |
+| Route and method | `POST /v1/rides` | A noun, versioned from day one | A breaking change to the response shape |
+| Retry safety | Client sends an `Idempotency-Key`, made at the first tap and reused | Taps and network retries must create at most one ride | Keys are seen reused across different riders |
+| Key storage | Same database transaction as the ride, kept 24 hours | A crash cannot leave a ride without its key | Retries are seen after 24 hours |
+| Reused key, new body | 422 with a problem-details body | It is a client bug, not a retry | Never; this is the rule |
+| Second ride for one rider | 409 from a unique constraint on active rides | A second line of defence behind the key | Riders may book for others |
+| Listing rides | Cursor pagination on (created_at, id), opaque cursor | Inserts never shift a page | A screen needs "go to page N" |
+
+### 6.10 Notes for practitioners: Stripe's keys and the cost of a store
+
+Stripe documents idempotent requests: the first result is saved, including failures, and a retry with the same key returns that result; a reused key with different parameters is an error. Brandur Leach's 2017 article, "Implementing Stripe-like idempotency keys in Postgres", shows the key and the side effect committed together in one database, which is rule 1 of this chapter. RFC 9110 defines which methods are idempotent, and RFC 9457 defines the problem-details error body. Read dates: December 2026. The cost is a new store to keep alive, so size it as you would size any table: one row per write that a client may retry.
+
+### 6.11 Summary: Make retries safe, page by key and say what went wrong
 
 - Status codes tell clients whether to retry; use them precisely.
 - GET, PUT and DELETE are idempotent; POST needs idempotency keys.

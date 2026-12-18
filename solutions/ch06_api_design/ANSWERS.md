@@ -14,12 +14,16 @@
 2. In both cases the client sends a request and receives no response before its timeout.
 3. The database has to find and skip the first 100,000 rows (for 10 per page) before returning 10, so the cost grows with the page number.
 
+## Apply
+
+4. The five requests get 201, 201 (replayed, same payment id), 201 (replayed), 201 (replayed) and then 422 for the changed amount. One debit happens in total, because only the first request reaches the charge.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch06_api_design.extensions` (a fake clock): a retry one hour later is replayed; a retry 24 hours and 1 minute later is treated as new and **charges the wallet a second time**. Keep keys longer than any client's retry window, and make clients stop retrying after a deadline shorter than the key lifetime.
-5. Measured: with the payment and the key written separately, a crash between them followed by a retry records 2 payments; with both in one SQLite transaction (Chapter 4), the crash rolls back the payment too, and the retry records 1.
-6. Measured: 25 payments, four of which (15 to 18) share one `created_at` second, so the first page of 10 ends inside the tie. A cursor of `created_at` alone reads 24 and **misses one payment**; a cursor of `(created_at, id)` reads all 25. Use `WHERE (created_at, id) < (:c, :i)`.
+5. Measured with `python -m solutions.ch06_api_design.extensions` (a fake clock): a retry one hour later is replayed; a retry 24 hours and 1 minute later is treated as new and **charges the wallet a second time**. Keep keys longer than any client's retry window, and make clients stop retrying after a deadline shorter than the key lifetime.
+6. Measured: with the payment and the key written separately, a crash between them followed by a retry records 2 payments; with both in one SQLite transaction (Chapter 4), the crash rolls back the payment too, and the retry records 1.
+7. Measured: 25 payments, four of which (15 to 18) share one `created_at` second, so the first page of 10 ends inside the tie. A cursor of `created_at` alone reads 24 and **misses one payment**; a cursor of `(created_at, id)` reads all 25. Use `WHERE (created_at, id) < (:c, :i)`.
 
 ## Interview question
 
-7. The app generates one idempotency key per "ride request" when the passenger first taps, and reuses it for every retry and repeated tap until the request resolves. The server stores the key with the created ride in the same transaction and returns the existing ride for repeats; a different body with the same key gets 422. Also enforce "one active ride per passenger" with a unique constraint as a second line of defence. Respond 201 with the ride, or 409 if a different active ride exists.
+8. The app generates one idempotency key per "ride request" when the passenger first taps, and reuses it for every retry and repeated tap until the request resolves. The server stores the key with the created ride in the same transaction and returns the existing ride for repeats; a different body with the same key gets 422. Also enforce "one active ride per passenger" with a unique constraint as a second line of defence. Respond 201 with the ride, or 409 if a different active ride exists.

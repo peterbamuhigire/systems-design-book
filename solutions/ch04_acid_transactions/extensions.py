@@ -1,4 +1,4 @@
-"""Chapter 4 answer key, exercises 4 to 6. Run: python -m solutions.ch04_acid_transactions.extensions"""
+"""Chapter 4 answer key, exercises 5 to 7. Run: python -m solutions.ch04_acid_transactions.extensions"""
 import os
 import sqlite3
 import tempfile

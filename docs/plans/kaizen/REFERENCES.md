@@ -130,3 +130,13 @@ primary sources.
 Appendix F (sources) cites a book only where a chapter adapts a named idea from
 it, such as the conversion strategies in Dennis et al., with the edition
 stated. It never cites a book for a fact or a figure.
+
+### Sources cited in Part 1 practitioner notes (K11-01, read December 2026)
+
+| Chapter | Source | Used for |
+| --- | --- | --- |
+| Ch 3 | DeCandia et al., Dynamo, SOSP 2007; Kleppmann, "A critique of the CAP theorem", arXiv 1509.05393, 2015 | Availability chosen over strict consistency; limits of the CAP labels |
+| Ch 4 | Bailis et al., "Feral concurrency control", SIGMOD 2015; Berenson et al., SIGMOD 1995 | Application checks racing without transactions; isolation levels |
+| Ch 5 | Stripe, "Scaling your API with rate limiters" (Tarjan, 2017); Cloudflare rate-limiting blog (2017) | Token-bucket limiters in production |
+| Ch 6 | Stripe API documentation, idempotent requests; Leach, "Implementing Stripe-like idempotency keys in Postgres" (2017); RFC 9110; RFC 9457 | Idempotency keys, method semantics, problem details |
+| Ch 1 | No sourced story (NOT_ASSESSED), as in Part 0 | |

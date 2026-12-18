@@ -1,4 +1,4 @@
-"""Chapter 6 answer key, exercises 4 to 6. Run: python -m solutions.ch06_api_design.extensions
+"""Chapter 6 answer key, exercises 5 to 7. Run: python -m solutions.ch06_api_design.extensions
 
 These are standalone models of the lab's payment endpoint, small enough to
 read in one go."""
