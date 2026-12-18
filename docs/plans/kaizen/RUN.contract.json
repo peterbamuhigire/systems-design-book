@@ -1784,8 +1784,31 @@
           "evidence_oracle": "book/appendices.md sections C, D, G; REVIEW-QUEUE.md entry"
         }
       ],
-      "state": "pending",
-      "evidence": []
+      "state": "done",
+      "evidence": [
+        {
+          "criterion_id": "AC-K10-01-1",
+          "path": "docs/plans/kaizen/evidence/K10-01/appendices-run.log",
+          "tested_revision": "92730c10613c07b7a300b3dac1d22c46167c5d85",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_terms.py"
+          ],
+          "result": "PASS",
+          "sha256": "2cbcd09b97c847aa75408e8f8147d77f96ec15a2d4ea6bea53ee956fc766caa5"
+        },
+        {
+          "criterion_id": "AC-K10-01-2",
+          "path": "book/appendices.md",
+          "tested_revision": "92730c10613c07b7a300b3dac1d22c46167c5d85",
+          "command": [
+            "oracle"
+          ],
+          "result": "PASS",
+          "sha256": "6d13f6e406c9893c03e5e3d0cad9fc5a64ca970eed14178243b5740cef647586"
+        }
+      ]
     },
     {
       "id": "K11-01",
