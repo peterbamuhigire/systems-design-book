@@ -1,0 +1,11 @@
+$ python -B figures/part1/make_ch02.py   (run twice; same sha256 both times)
+$ python -B tools/check_figures.py --chapter 1-11
+check_figures: 0 finding(s), 0 gating
+$ python -B tools/check_prose.py --gate --chapter 2
+chapter 2 (book/part1.md, GATED): 0 finding(s)
+$ python -B tools/check_private.py
+check_private: 0 hit(s)
+$ python -B tools/check_web_export.py --chapters 1,6,27
+files: 3 chapters checked of 3 expected, images: 5 on disk, 5 referenced, failures: 0
+$ python -B -m pytest -q tests/test_web_export.py tests/test_book_structure.py tests/kaizen/test_figures.py tests/kaizen/test_lists.py
+29 passed

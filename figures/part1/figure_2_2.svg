@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 290" width="460" height="290" role="img">
+<title>Mean and p99 latency against utilisation, from the lab</title>
+<desc>Mean latency and p99 latency both stay low up to about 70 per cent busy and then climb; p99 climbs faster and is several times the mean at every load, reaching about 3,700 ms at 99 per cent busy.</desc>
+<rect width="460" height="290" fill="#FFFFFF"/>
+<line x1="70" y1="250.0" x2="440" y2="250.0" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="64.0" y="254.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">0</text>
+<line x1="70" y1="192.5" x2="440" y2="192.5" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="64.0" y="196.5" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">1,000</text>
+<line x1="70" y1="135.0" x2="440" y2="135.0" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="64.0" y="139.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">2,000</text>
+<line x1="70" y1="77.5" x2="440" y2="77.5" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="64.0" y="81.5" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">3,000</text>
+<line x1="70" y1="20.0" x2="440" y2="20.0" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="64.0" y="24.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">4,000</text>
+<line x1="70" y1="250" x2="440" y2="250" stroke="#6B6B6B" stroke-width="0.75"/>
+<line x1="70" y1="250" x2="70" y2="20" stroke="#6B6B6B" stroke-width="0.75"/>
+<text x="70.0" y="266.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">0</text>
+<text x="162.5" y="266.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">25</text>
+<text x="255.0" y="266.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">50</text>
+<text x="347.5" y="266.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">75</text>
+<text x="403.0" y="266.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">90</text>
+<text x="436.3" y="266.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">99</text>
+<text x="255.0" y="284.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Utilisation (per cent busy)</text>
+<text x="14.0" y="135.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif" transform="rotate(-90 14 135.0)">Latency (ms)</text>
+<polyline points="107.0,247.1 180.9,246.2 254.8,244.7 328.8,241.3 365.7,236.4 402.7,222.1 421.2,181.3 435.9,35.1" fill="none" stroke="#C25A00" stroke-width="1.5"/>
+<circle cx="107.0" cy="247.1" r="3.5" fill="#FFFFFF" stroke="#C25A00" stroke-width="1.5"/>
+<circle cx="180.9" cy="246.2" r="3.5" fill="#FFFFFF" stroke="#C25A00" stroke-width="1.5"/>
+<circle cx="254.8" cy="244.7" r="3.5" fill="#FFFFFF" stroke="#C25A00" stroke-width="1.5"/>
+<circle cx="328.8" cy="241.3" r="3.5" fill="#FFFFFF" stroke="#C25A00" stroke-width="1.5"/>
+<circle cx="365.7" cy="236.4" r="3.5" fill="#FFFFFF" stroke="#C25A00" stroke-width="1.5"/>
+<circle cx="402.7" cy="222.1" r="3.5" fill="#FFFFFF" stroke="#C25A00" stroke-width="1.5"/>
+<circle cx="421.2" cy="181.3" r="3.5" fill="#FFFFFF" stroke="#C25A00" stroke-width="1.5"/>
+<circle cx="435.9" cy="35.1" r="3.5" fill="#FFFFFF" stroke="#C25A00" stroke-width="1.5"/>
+<polyline points="107.0,249.4 180.9,249.2 254.8,248.8 328.8,248.1 365.7,247.1 402.7,244.3 421.2,237.3 435.9,189.1" fill="none" stroke="#0F3A66" stroke-width="1.5"/>
+<rect x="104.0" y="246.4" width="6" height="6" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.5"/>
+<rect x="177.9" y="246.2" width="6" height="6" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.5"/>
+<rect x="251.8" y="245.8" width="6" height="6" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.5"/>
+<rect x="325.8" y="245.1" width="6" height="6" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.5"/>
+<rect x="362.7" y="244.1" width="6" height="6" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.5"/>
+<rect x="399.7" y="241.3" width="6" height="6" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.5"/>
+<rect x="418.2" y="234.3" width="6" height="6" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.5"/>
+<rect x="432.9" y="186.1" width="6" height="6" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.5"/>
+<text x="392.7" y="216.1" font-size="11" text-anchor="end" fill="#C25A00" font-family="sans-serif">p99 latency (circles)</text>
+<text x="395.6" y="198.2" font-size="11" text-anchor="end" fill="#0F3A66" font-family="sans-serif">Mean latency (squares)</text>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 290" width="460" height="290" role="img">
+<title>Latency distribution at 50 and 90 per cent utilisation</title>
+<desc>Two step curves of the share of requests by latency: at 50 per cent busy most requests finish within 50 ms and the tail is short; at 90 per cent busy the curve is flat and wide, with a long tail.</desc>
+<rect width="460" height="290" fill="#FFFFFF"/>
+<line x1="70" y1="250.0" x2="440" y2="250.0" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="64.0" y="254.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">0</text>
+<line x1="70" y1="192.5" x2="440" y2="192.5" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="64.0" y="196.5" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">20</text>
+<line x1="70" y1="135.0" x2="440" y2="135.0" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="64.0" y="139.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">40</text>
+<line x1="70" y1="77.5" x2="440" y2="77.5" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="64.0" y="81.5" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">60</text>
+<line x1="70" y1="20.0" x2="440" y2="20.0" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="64.0" y="24.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">80</text>
+<line x1="70" y1="250" x2="440" y2="250" stroke="#6B6B6B" stroke-width="0.75"/>
+<line x1="70" y1="250" x2="70" y2="20" stroke="#6B6B6B" stroke-width="0.75"/>
+<text x="70.0" y="266.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">0</text>
+<text x="144.0" y="266.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">100</text>
+<text x="218.0" y="266.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">200</text>
+<text x="292.0" y="266.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">300</text>
+<text x="366.0" y="266.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">400</text>
+<text x="440.0" y="266.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">500</text>
+<text x="255.0" y="284.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Latency (ms, 25 ms bins)</text>
+<text x="14.0" y="135.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif" transform="rotate(-90 14 135.0)">Share of requests (per cent)</text>
+<polyline points="70.0,44.8 88.5,44.8 88.5,191.2 107.0,191.2 107.0,233.3 125.5,233.3 125.5,245.1 144.0,245.1 144.0,248.7 162.5,248.7 162.5,249.6 181.0,249.6 181.0,249.8 199.5,249.8 199.5,250.0 218.0,250.0 218.0,250.0 236.5,250.0 236.5,250.0 255.0,250.0 255.0,250.0 273.5,250.0 273.5,250.0 292.0,250.0 292.0,250.0 310.5,250.0 310.5,250.0 329.0,250.0 329.0,250.0 347.5,250.0 347.5,250.0 366.0,250.0 366.0,250.0 384.5,250.0 384.5,250.0 403.0,250.0 403.0,250.0 421.5,250.0 421.5,250.0 440.0,250.0" fill="none" stroke="#0F3A66" stroke-width="1.5"/>
+<polyline points="70.0,185.4 88.5,185.4 88.5,199.4 107.0,199.4 107.0,211.1 125.5,211.1 125.5,219.0 144.0,219.0 144.0,226.2 162.5,226.2 162.5,232.1 181.0,232.1 181.0,236.3 199.5,236.3 199.5,239.1 218.0,239.1 218.0,242.5 236.5,242.5 236.5,244.3 255.0,244.3 255.0,245.6 273.5,245.6 273.5,246.5 292.0,246.5 292.0,246.9 310.5,246.9 310.5,247.6 329.0,247.6 329.0,248.0 347.5,248.0 347.5,248.5 366.0,248.5 366.0,248.7 384.5,248.7 384.5,249.1 403.0,249.1 403.0,249.3 421.5,249.3 421.5,249.4 440.0,249.4" fill="none" stroke="#C25A00" stroke-width="1.5"/>
+<text x="99.6" y="163.2" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">50% busy: short tail</text>
+<text x="158.8" y="202.2" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">90% busy: long tail</text>
+<text x="436.0" y="227.0" font-size="11" text-anchor="end" fill="#6B6B6B" font-family="sans-serif">beyond 500 ms: 0.0% and 0.9%</text>
+</svg>
