@@ -1,0 +1,132 @@
+"""Tests for tools/extract.py and tools/check_extracts.py (K03-02): cover, back page, page identity, metadata, tags."""
+import pathlib
+import shutil
+import subprocess
+import sys
+
+import pytest
+
+fitz = pytest.importorskip("fitz", reason="PyMuPDF is needed")
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+import check_extracts as ce  # noqa: E402
+import check_pdf as cp  # noqa: E402
+import extract as ex  # noqa: E402
+
+pytestmark = pytest.mark.skipif(shutil.which("typst") is None, reason="the typst command is needed")
+
+SRC = """#set document(title: "Master", author: "Peter Bamuhigire", keywords: ("a",))
+#set page(width: 6in, height: 9in)
+#set text(font: "Spectral", lang: "en")
+#show heading.where(level: 1): it => { pagebreak(weak: true); it }
+= Part 9: Test part
+Part overview.
+= Chapter 1: First chapter
+#lorem(40)
+#pagebreak()
+Second page of chapter one.
+#figure(rect(width: 1cm, height: 1cm), alt: "A small square", caption: [Square])
+= Chapter 2: Second chapter
+By the end of this chapter you will be able to: - first aim; - second aim 1.3
+#lorem(30)
+"""
+
+
+@pytest.fixture(scope="module")
+def master(tmp_path_factory):
+    d = tmp_path_factory.mktemp("master")
+    typ = d / "m.typ"
+    typ.write_text(SRC, encoding="utf-8")
+    pdf = d / "m.pdf"
+    r = subprocess.run(["typst", "compile", "--font-path", str(ex.FONTS), "--ignore-system-fonts", str(typ), str(pdf)],
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    return pdf
+
+
+def run(master, tmp_path, *args):
+    return ex.main(["--master", str(master), "--out", str(tmp_path / "out"), "--meta", str(tmp_path / "m.csv"), *args])
+
+
+def test_sections_and_ranges(master):
+    d = fitz.open(master)
+    assert [s[:2] for s in ex.sections(d)] == [("part", "9"), ("chapter", "1"), ("chapter", "2")]
+    assert ex.chapters_of(d, "9") == ["1", "2"]
+    title, first, last = ex.find_range(d, "chapter", "1")
+    assert title == "First chapter" and last > first
+    with pytest.raises(SystemExit):
+        ex.find_range(d, "chapter", "7")
+
+
+def test_chapter_extract_has_cover_back_and_identity(master, tmp_path):
+    assert run(master, tmp_path, "--chapter", "1") == 0
+    pdf = next((tmp_path / "out").glob("*ch1-first-chapter.pdf"))
+    e = fitz.open(pdf)
+    _, first, last = ex.find_range(fitz.open(master), "chapter", "1")
+    assert e.page_count == last - first + 3
+    assert "Chapter 1: First chapter" in " ".join(e[0].get_text().split())
+    assert "CC BY 4.0" in " ".join(e[-1].get_text().split())
+    assert ce.compare(master, pdf, first, last) == []
+
+
+def test_identity_check_detects_a_difference(master, tmp_path):
+    run(master, tmp_path, "--chapter", "1")
+    pdf = next((tmp_path / "out").glob("*ch1-first-chapter.pdf"))
+    _, first, last = ex.find_range(fitz.open(master), "chapter", "1")
+    e = fitz.open(pdf)
+    e[1].insert_text((50, 50), "tampered", fontname="helv")
+    bad = tmp_path / "bad.pdf"
+    e.save(bad)
+    assert any("differs" in f for f in ce.compare(master, bad, first, last))
+    assert any("pages" in f for f in ce.compare(master, bad, first, last + 1))
+
+
+def test_part_option_writes_part_and_every_chapter(master, tmp_path):
+    assert run(master, tmp_path, "--part", "9") == 0
+    names = sorted(p.name for p in (tmp_path / "out").glob("*.pdf"))
+    assert len(names) == 3 and any("part9-test-part" in n for n in names)
+    assert all(ce.compare(master, tmp_path / "out" / n, *r) == [] for n, *r in ce.rows_for(tmp_path / "m.csv", "9"))
+
+
+def test_metadata_tags_and_bookmarks_pass_the_checker(master, tmp_path):
+    run(master, tmp_path, "--part", "9")
+    assert cp.main(["--meta", str(tmp_path / "m.csv"), "--draft", str(tmp_path / "out")]) in (0, 1)
+    rows, _ = cp.load_meta(tmp_path / "m.csv")
+    for pdf in (tmp_path / "out").glob("*.pdf"):
+        found = [m for m in cp.check(str(pdf), rows[pdf.name], True) if m[0] not in ("length",)]
+        assert found == [], found
+        d = fitz.open(pdf)
+        assert d.get_toc()[0][1] == "Cover" and d.metadata["title"].startswith("Systems Design by Doing")
+
+
+def test_tag_tree_has_no_element_on_a_dropped_page(master, tmp_path):
+    run(master, tmp_path, "--chapter", "2")
+    d = fitz.open(next((tmp_path / "out").glob("*ch2-*.pdf")))
+    pages = {d.page_xref(i) for i in range(d.page_count)}
+    for x in range(1, d.xref_length()):
+        try:
+            kind, val = d.xref_get_key(x, "Pg")
+        except Exception:
+            continue
+        if kind == "xref":
+            assert int(val.split()[0]) in pages
+
+
+def test_meta_file_keeps_other_rows_and_description_length(master, tmp_path):
+    (tmp_path / "m.csv").write_text(",".join(ex.COLUMNS) + "\nold.pdf" + "," * 15 + "\n", encoding="utf-8")
+    run(master, tmp_path, "--chapter", "2")
+    rows, _ = cp.load_meta(tmp_path / "m.csv")
+    assert "old.pdf" in rows and len(rows) == 2
+    new = [r for k, r in rows.items() if k != "old.pdf"][0]
+    assert 150 <= len(new["subject"]) <= 300 and "first aim" in new["subject"]
+
+
+def test_check_extracts_main_and_missing_master(tmp_path, capsys):
+    assert ce.main(["--part", "9", "--master", str(tmp_path / "none.pdf"), "--meta", str(tmp_path / "m.csv")]) == 1
+    assert "not found" in capsys.readouterr().out
+
+
+def test_describe_and_slug():
+    d = ex.describe("chapter", "3", "Name", "x")
+    assert 150 <= len(d) <= 300
+    assert ex.slug("The CAP theorem!") == "the-cap-theorem"

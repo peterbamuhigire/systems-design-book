@@ -1,0 +1,23 @@
+# K03-02 acceptance run (18 Dec 2026)
+$ python -B -m pytest -q tests/kaizen/test_extract.py
+.........                                                                [100%]
+9 passed in 2.16s
+$ python -B tools/check_extracts.py --build --part 1
+typeset: built part1.pdf
+extract: wrote systems-design-by-doing-part1-core-concepts.pdf (84 pages, master pages 1 to 82)
+extract: wrote systems-design-by-doing-ch1-scalability.pdf (9 pages, master pages 2 to 8)
+extract: wrote systems-design-by-doing-ch2-latency-vs-throughput.pdf (11 pages, master pages 9 to 17)
+extract: wrote systems-design-by-doing-ch3-the-cap-theorem.pdf (9 pages, master pages 18 to 24)
+extract: wrote systems-design-by-doing-ch4-acid-transactions.pdf (10 pages, master pages 25 to 32)
+extract: wrote systems-design-by-doing-ch5-rate-limiting.pdf (9 pages, master pages 33 to 39)
+extract: wrote systems-design-by-doing-ch6-api-design.pdf (9 pages, master pages 40 to 46)
+extract: wrote systems-design-by-doing-ch7-strong-vs-eventual-consistency.pdf (9 pages, master pages 47 to 53)
+extract: wrote systems-design-by-doing-ch8-distributed-tracing.pdf (9 pages, master pages 54 to 60)
+extract: wrote systems-design-by-doing-ch9-synchronous-vs-asynchronous-communication.pdf (9 pages, master pages 61 to 67)
+extract: wrote systems-design-by-doing-ch10-batch-vs-stream-processing.pdf (9 pages, master pages 68 to 74)
+extract: wrote systems-design-by-doing-ch11-fault-tolerance.pdf (10 pages, master pages 75 to 82)
+check_extracts: 12 extracts, 0 findings
+exit 0
+$ python -B tools/check_pdf.py --draft build/pdf
+check_pdf: 12 PDFs, 0 findings
+exit 0

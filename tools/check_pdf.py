@@ -1,6 +1,6 @@
 """check_pdf: metadata and structure checker for the book's PDFs (K02-05, D19).
 
-Usage: python tools/check_pdf.py [--draft] [--meta tools/pdf_meta.csv] FILE.pdf ...
+Usage: python tools/check_pdf.py [--draft] [--meta tools/pdf_meta.csv] FILE.pdf|FOLDER ...
 
 Every PDF has one row in tools/pdf_meta.csv (the file name is the key). The
 checker reads the document information and the XMP packet of each PDF and
@@ -229,10 +229,13 @@ def main(argv=None):
     ap.add_argument("--meta", default=str(META))
     ap.add_argument("--draft", action="store_true", help="accept illustration placeholders")
     a = ap.parse_args(argv)
-    found = run(a.pdfs, pathlib.Path(a.meta), a.draft)
+    pdfs = []
+    for p in a.pdfs:                      # a folder stands for every PDF in it
+        pdfs += sorted(str(f) for f in pathlib.Path(p).glob("*.pdf")) if pathlib.Path(p).is_dir() else [p]
+    found = run(pdfs, pathlib.Path(a.meta), a.draft)
     for _, kind, msg in found:
         print(f"{kind}: {msg}")
-    print(f"check_pdf: {len(a.pdfs)} PDFs, {len(found)} findings")
+    print(f"check_pdf: {len(pdfs)} PDFs, {len(found)} findings")
     return 1 if found else 0
 
 
