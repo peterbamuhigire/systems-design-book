@@ -2307,7 +2307,11 @@ When the watermark passes the end of a window, the window is emitted. An event t
 
 *Diagram: A window closes when the watermark passes its end; later events are late (what a stream processor does with each event)*
 
-Every event runs through this loop. Allowed lateness is the one dial: it decides how far the watermark trails the newest event, and so how many events take the "late" branch.
+The loop is drawn in Figure 10.1. Every event runs through it. Allowed lateness is the one dial: it decides how far the watermark trails the newest event, and so how many events take the "late" branch.
+
+![Flow diagram. Each event arrives with an event time. If its window is already emitted it is late and is dropped or sent to a correction table. Otherwise it is counted in its window. Every event moves the newest event time, so the watermark, which is the newest event time minus the allowed lateness, moves too. Each window that ends before the watermark is emitted.](../figures/part1/figure_10_1.svg)
+
+**Figure 10.1.** A window closes when the watermark passes its end; later events are late. Source: section 10.3.
 
 ### 10.4 Worked example: A watermark at 30.2 closes the window and drops the event at 27.1
 
@@ -2392,7 +2396,15 @@ A window is "exact" if its emitted count equals the true count of events whose e
 
 A batch job run once after the last event arrived would drop nothing and get every window exact, but only after waiting for the whole data set.
 
-Each step up in lateness buys fewer dropped events with a matching delay: result delay is almost exactly the lateness. Exact windows stay rare until lateness covers the minute-late stragglers, because one missing event makes a window inexact. For a live dashboard, 5 to 10 s is reasonable; for anything that must balance, add a correction path or a batch job.
+Each step up in lateness buys fewer dropped events with a matching delay: result delay is almost exactly the lateness. Exact windows stay rare until lateness covers the minute-late stragglers, because one missing event makes a window inexact. For a live dashboard, 5 to 10 s is reasonable; for anything that must balance, add a correction path or a batch job. Figure 10.2 plots the drops and Figure 10.3 the exact windows with the median delay.
+
+![Bar chart of the share of 6,000 events dropped as late for each allowed lateness: 0 s drops 10.00%; 2 s drops 3.95%; 5 s drops 2.10%; 10 s drops 1.22%; 30 s drops 0.55%; 120 s drops 0.05%. Most of the fall comes in the first 5 seconds.](../figures/part1/figure_10_2.svg)
+
+**Figure 10.2.** Events dropped against allowed lateness. Source: lab ch10_batch_vs_stream, `python -m labs.ch10_batch_vs_stream.watermark_lab`.
+
+![Bar chart of the share of windows whose count is exact for each allowed lateness: 0 s gives 2% exact with a median delay of 0.4 s; 2 s gives 2% exact with a median delay of 2.4 s; 5 s gives 8% exact with a median delay of 5.5 s; 10 s gives 25% exact with a median delay of 10.4 s; 30 s gives 63% exact with a median delay of 30.4 s; 120 s gives 95% exact with a median delay of 120.5 s. Exact windows stay rare until the lateness covers the minute-late stragglers, and the delay grows with the lateness.](../figures/part1/figure_10_3.svg)
+
+**Figure 10.3.** Exact windows against allowed lateness, with the median result delay. Source: lab ch10_batch_vs_stream, `python -m labs.ch10_batch_vs_stream.watermark_lab`.
 
 *Check your work.*
 

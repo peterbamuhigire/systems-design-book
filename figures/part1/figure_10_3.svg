@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 290" width="580" height="290" role="img">
+<title>Windows with an exact count, by allowed lateness</title>
+<desc>Bar chart of the share of windows whose count is exact for each allowed lateness: 0 s gives 2% exact with a median delay of 0.4 s; 2 s gives 2% exact with a median delay of 2.4 s; 5 s gives 8% exact with a median delay of 5.5 s; 10 s gives 25% exact with a median delay of 10.4 s; 30 s gives 63% exact with a median delay of 30.4 s; 120 s gives 95% exact with a median delay of 120.5 s. Exact windows stay rare until the lateness covers the minute-late stragglers, and the delay grows with the lateness.</desc>
+<rect width="580" height="290" fill="#FFFFFF"/>
+<text x="20.0" y="22.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Windows with an exact count, by allowed lateness</text>
+<line x1="60" y1="230.0" x2="540" y2="230.0" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="54.0" y="234.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">0%</text>
+<line x1="60" y1="182.5" x2="540" y2="182.5" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="54.0" y="186.5" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">25%</text>
+<line x1="60" y1="135.0" x2="540" y2="135.0" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="54.0" y="139.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">50%</text>
+<line x1="60" y1="87.5" x2="540" y2="87.5" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="54.0" y="91.5" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">75%</text>
+<line x1="60" y1="40.0" x2="540" y2="40.0" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="54.0" y="44.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">100%</text>
+<line x1="60" y1="230" x2="540" y2="230" stroke="#6B6B6B" stroke-width="0.75"/>
+<line x1="60" y1="230" x2="60" y2="40" stroke="#6B6B6B" stroke-width="0.75"/>
+<rect x="78.0" y="226.8" width="44" height="3.2" fill="#F8DDC2" stroke="#C25A00" stroke-width="1.5"/>
+<text x="100.0" y="220.8" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">2%</text>
+<text x="100.0" y="246.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">0 s</text>
+<text x="100.0" y="262.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">0.4 s</text>
+<rect x="158.0" y="226.8" width="44" height="3.2" fill="#F8DDC2" stroke="#C25A00" stroke-width="1.5"/>
+<text x="180.0" y="220.8" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">2%</text>
+<text x="180.0" y="246.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">2 s</text>
+<text x="180.0" y="262.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">2.4 s</text>
+<rect x="238.0" y="214.2" width="44" height="15.8" fill="#F8DDC2" stroke="#C25A00" stroke-width="1.5"/>
+<text x="260.0" y="208.2" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">8%</text>
+<text x="260.0" y="246.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">5 s</text>
+<text x="260.0" y="262.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">5.5 s</text>
+<rect x="318.0" y="182.5" width="44" height="47.5" fill="#F8DDC2" stroke="#C25A00" stroke-width="1.5"/>
+<text x="340.0" y="176.5" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">25%</text>
+<text x="340.0" y="246.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">10 s</text>
+<text x="340.0" y="262.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">10.4 s</text>
+<rect x="398.0" y="109.7" width="44" height="120.3" fill="#F8DDC2" stroke="#C25A00" stroke-width="1.5"/>
+<text x="420.0" y="103.7" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">63%</text>
+<text x="420.0" y="246.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">30 s</text>
+<text x="420.0" y="262.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">30.4 s</text>
+<rect x="478.0" y="49.5" width="44" height="180.5" fill="#F8DDC2" stroke="#C25A00" stroke-width="1.5"/>
+<text x="500.0" y="43.5" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">95%</text>
+<text x="500.0" y="246.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">120 s</text>
+<text x="500.0" y="262.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">120.5 s</text>
+<text x="540.0" y="276.0" font-size="11" text-anchor="end" fill="#6B6B6B" font-family="sans-serif">allowed lateness (median result delay below)</text>
+</svg>

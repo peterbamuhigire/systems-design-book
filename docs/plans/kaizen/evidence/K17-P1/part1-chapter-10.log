@@ -1,0 +1,6 @@
+$ python -B figures/part1/make_ch10.py   (run twice; same sha256 both times)
+check_figures: 0 finding(s), 0 gating
+chapter 10 (book/part1.md, GATED): 0 finding(s)
+totals: none
+check_private: 0 hit(s)
+tests/kaizen/test_lists.py tests/kaizen/test_figures.py: 21 passed

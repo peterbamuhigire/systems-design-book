@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 290" width="580" height="290" role="img">
+<title>Events dropped as late, by allowed lateness</title>
+<desc>Bar chart of the share of 6,000 events dropped as late for each allowed lateness: 0 s drops 10.00%; 2 s drops 3.95%; 5 s drops 2.10%; 10 s drops 1.22%; 30 s drops 0.55%; 120 s drops 0.05%. Most of the fall comes in the first 5 seconds.</desc>
+<rect width="580" height="290" fill="#FFFFFF"/>
+<text x="20.0" y="22.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Events dropped as late, by allowed lateness</text>
+<line x1="60" y1="230.0" x2="540" y2="230.0" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="54.0" y="234.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">0%</text>
+<line x1="60" y1="166.66666666666666" x2="540" y2="166.66666666666666" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="54.0" y="170.7" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">4%</text>
+<line x1="60" y1="103.33333333333333" x2="540" y2="103.33333333333333" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="54.0" y="107.3" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">8%</text>
+<line x1="60" y1="40.0" x2="540" y2="40.0" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="54.0" y="44.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">12%</text>
+<line x1="60" y1="230" x2="540" y2="230" stroke="#6B6B6B" stroke-width="0.75"/>
+<line x1="60" y1="230" x2="60" y2="40" stroke="#6B6B6B" stroke-width="0.75"/>
+<rect x="78.0" y="71.7" width="44" height="158.3" fill="#CFE2F3" stroke="#0F3A66" stroke-width="1.5"/>
+<text x="100.0" y="65.7" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">10.00%</text>
+<text x="100.0" y="246.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">0 s</text>
+<rect x="158.0" y="167.5" width="44" height="62.5" fill="#CFE2F3" stroke="#0F3A66" stroke-width="1.5"/>
+<text x="180.0" y="161.5" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">3.95%</text>
+<text x="180.0" y="246.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">2 s</text>
+<rect x="238.0" y="196.8" width="44" height="33.2" fill="#CFE2F3" stroke="#0F3A66" stroke-width="1.5"/>
+<text x="260.0" y="190.8" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">2.10%</text>
+<text x="260.0" y="246.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">5 s</text>
+<rect x="318.0" y="210.7" width="44" height="19.3" fill="#CFE2F3" stroke="#0F3A66" stroke-width="1.5"/>
+<text x="340.0" y="204.7" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">1.22%</text>
+<text x="340.0" y="246.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">10 s</text>
+<rect x="398.0" y="221.3" width="44" height="8.7" fill="#CFE2F3" stroke="#0F3A66" stroke-width="1.5"/>
+<text x="420.0" y="215.3" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">0.55%</text>
+<text x="420.0" y="246.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">30 s</text>
+<rect x="478.0" y="229.2" width="44" height="0.8" fill="#CFE2F3" stroke="#0F3A66" stroke-width="1.5"/>
+<text x="500.0" y="223.2" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">0.05%</text>
+<text x="500.0" y="246.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">120 s</text>
+<text x="540.0" y="262.0" font-size="11" text-anchor="end" fill="#6B6B6B" font-family="sans-serif">allowed lateness</text>
+</svg>
