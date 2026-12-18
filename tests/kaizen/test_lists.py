@@ -35,7 +35,8 @@ def test_numbers_match_between_book_part_and_chapter(parts):
     part1 = NUMBER.findall(T.part_source(1, parts))
     ch3 = NUMBER.findall(T.chapter_source("3", parts))
     assert ch3 and part1 and ch3 == [n for n in book if n.startswith("3.")]
-    assert book[:len(part1)] == part1
+    numbered = [n for n in book if not n.startswith("F")]   # Part 0 (F1-F10) comes first in the book
+    assert numbered[:len(part1)] == part1
     assert len(book) == len(set(book))
 
 

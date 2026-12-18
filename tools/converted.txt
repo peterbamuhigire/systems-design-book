@@ -2,3 +2,6 @@
 # F1 to F10, 1 to 90. tools/check_prose.py, the term checker and the structure
 # test gate only the chapters listed here. Blank lines and lines starting '#' are ignored.
 2
+F1
+F2
+F3

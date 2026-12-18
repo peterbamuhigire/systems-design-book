@@ -6,6 +6,7 @@ it can come out faster than a disk write on some computers. A real wire is slowe
 Default output is fixed (nominal figures scaled so 1 ns is 1 s). Use --measure to
 time your own machine; measured numbers vary, so they are never part of the default.
 """
+import argparse
 import os
 import socket
 import sys
@@ -81,11 +82,13 @@ def measure(repeats=200):
 
 
 def main(argv=None):
-    argv = argv or []
+    ap = argparse.ArgumentParser(description="Scaled access times for memory, disk and network.")
+    ap.add_argument("--measure", action="store_true", help="also time this machine (values vary)")
+    args = ap.parse_args(argv)
     print("Nominal costs, scaled so 1 nanosecond is 1 second")
     for name, ns in scaled_table():
         print(f"  {name:<8} {ns:>9,} s  (about {ns / 86400:.2f} days)")
-    if "--measure" in argv:
+    if args.measure:
         print("Measured on this machine (median nanoseconds)")
         for name, ns in measure().items():
             print(f"  {name:<8} {ns:>12,} ns")
