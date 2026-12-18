@@ -526,7 +526,22 @@
         }
       ],
       "state": "pending",
-      "evidence": []
+      "evidence": [
+        {
+          "criterion_id": "AC-K03-01-2",
+          "path": "docs/plans/kaizen/phase-status/K03-01.md",
+          "tested_revision": "b4765bf981c051b74fd6f800c7ca109cf84e9aa4",
+          "sha256": "df29d7cc28e097fe07d8a7f9a52e0235c181a7054885fe34040d5b05640d858d",
+          "command": [
+            "typst",
+            "fonts",
+            "--font-path",
+            "typeset/fonts",
+            "--ignore-system-fonts"
+          ],
+          "result": "PASS"
+        }
+      ]
     },
     {
       "id": "K03-02",
