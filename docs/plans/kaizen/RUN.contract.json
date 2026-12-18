@@ -832,8 +832,31 @@
           "cwd": "."
         }
       ],
-      "state": "pending",
-      "evidence": []
+      "state": "complete",
+      "evidence": [
+        {
+          "criterion_id": "AC-K05-01-1",
+          "path": "docs/plans/kaizen/TEMPLATE.md",
+          "tested_revision": "8ddd85e420ad4e241f9f624ea83b8a841922594e",
+          "sha256": "3c75818d4b210680cd5d847ffbb27dde64def7c1767161740c59a214efab8d87",
+          "result": "PASS"
+        },
+        {
+          "criterion_id": "AC-K05-01-2",
+          "path": "docs/plans/kaizen/evidence/K05-01/template-run.log",
+          "tested_revision": "8ddd85e420ad4e241f9f624ea83b8a841922594e",
+          "sha256": "4d8a5755457a57a4ae9da744ffce54e82d1e37052a2f2a33c671a75e423c3852",
+          "command": [
+            "python",
+            "-B",
+            "-m",
+            "pytest",
+            "-q",
+            "tests/test_book_structure.py"
+          ],
+          "result": "PASS"
+        }
+      ]
     },
     {
       "id": "K05-02",

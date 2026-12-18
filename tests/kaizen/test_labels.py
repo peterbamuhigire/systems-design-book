@@ -12,7 +12,9 @@ import export_web  # noqa: E402
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 OLD = "\n".join(["## Chapter 5: T", *[f"### 5.{k} Name" for k in range(1, 10)]])
-TEMPLATE = "\n".join(["## Chapter F3: T", *[f"### F3.{k} Name" for k in range(1, 7)]])
+NAMES = ["The problem", "Learning goals", "Core ideas", "Worked example", "Trade-offs",
+         "Common mistakes", "The lab", "Exercises", "Design record", "Notes for practitioners", "Summary"]
+TEMPLATE = "\n".join(["## Chapter F3: T", *[f"### F3.{k} {n}: a point" for k, n in enumerate(NAMES, 1)]])
 GAP = "\n".join(["## Chapter F3: T", "### F3.1 A", "### F3.3 B"])
 
 

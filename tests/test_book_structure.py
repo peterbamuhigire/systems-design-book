@@ -42,11 +42,20 @@ def numbered():
     return {int(k): v for k, v in chapters().items() if not k.startswith("F")}
 
 
+# Section names of the chapter template (docs/plans/kaizen/TEMPLATE.md), in order.
+TEMPLATE_NAMES = [r"the problem", r"learning goals", r"core ideas", r"worked example",
+                  r"trade-offs", r"common mistakes", r"(the )?lab\b", r"exercises",
+                  r"design record", r"notes for practitioners", r"summary"]
+
+
 def section_problem(label, chap, template):
     """None when the chapter's sections are right for its form, else the sections found."""
     heads = re.findall(r"^### (\S+) ", chap, re.M)
-    if template:      # template form: contiguous label.1 .. label.k, at least one
-        ok = bool(heads) and heads == [f"{label}.{k}" for k in range(1, len(heads) + 1)]
+    if template:      # template form: label.1 .. label.11, the fixed names in order
+        names = re.findall(r"^### \S+ ([^:\n]+)", chap, re.M)
+        ok = (len(heads) == len(TEMPLATE_NAMES)
+              and heads == [f"{label}.{k}" for k in range(1, len(heads) + 1)]
+              and all(re.match(p, n.strip(), re.I) for p, n in zip(TEMPLATE_NAMES, names)))
     else:             # old form: exactly nine
         ok = heads == [f"{label}.{k}" for k in range(1, 10)]
     return None if ok else heads
