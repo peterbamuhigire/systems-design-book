@@ -2835,8 +2835,63 @@
           "evidence_oracle": "docs/plans/kaizen/phase-status/K13-01.md checklist per chapter; REVIEW-QUEUE.md entry"
         }
       ],
-      "state": "pending",
-      "evidence": []
+      "state": "complete",
+      "evidence": [
+        {
+          "criterion_id": "AC-K13-01-1",
+          "path": "docs/plans/kaizen/evidence/K13-01/part5-run.log",
+          "tested_revision": "e7d3aed3ce9c63585ddbf98dc31b9a54359805e7",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_prose.py",
+            "--gate",
+            "--chapter",
+            "35-40"
+          ],
+          "result": "PASS",
+          "sha256": "c8f21451e3a69c4cea8561c9bd04d01252ce9524f3eebe950eb6df566ed5cf53"
+        },
+        {
+          "criterion_id": "AC-K13-01-2",
+          "path": "docs/plans/kaizen/evidence/K13-01/part5-run.log",
+          "tested_revision": "e7d3aed3ce9c63585ddbf98dc31b9a54359805e7",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_terms.py",
+            "--chapter",
+            "35-40"
+          ],
+          "result": "PASS",
+          "sha256": "c8f21451e3a69c4cea8561c9bd04d01252ce9524f3eebe950eb6df566ed5cf53"
+        },
+        {
+          "criterion_id": "AC-K13-01-3",
+          "path": "docs/plans/kaizen/evidence/K13-01/part5-run.log",
+          "tested_revision": "e7d3aed3ce9c63585ddbf98dc31b9a54359805e7",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_figures.py",
+            "--register-only",
+            "--chapter",
+            "35-40"
+          ],
+          "result": "PASS",
+          "sha256": "c8f21451e3a69c4cea8561c9bd04d01252ce9524f3eebe950eb6df566ed5cf53"
+        },
+        {
+          "criterion_id": "AC-K13-01-4",
+          "path": "docs/plans/kaizen/phase-status/K13-01.md",
+          "tested_revision": "e7d3aed3ce9c63585ddbf98dc31b9a54359805e7",
+          "command": [
+            "oracle"
+          ],
+          "result": "PASS",
+          "sha256": "32f662d0d184d5e378a633f4b7e19eccaa9bab271d87c67254ffc837b1ab65c0"
+        }
+      ]
     },
     {
       "id": "K13-02",

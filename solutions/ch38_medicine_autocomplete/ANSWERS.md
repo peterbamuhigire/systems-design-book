@@ -13,12 +13,16 @@
 2. Store the k best completions at every node when the trie is built (or updated), so a lookup reads them instead of walking the subtree.
 3. Old counts are multiplied by a factor below 1 each day (a half-life), so recent lookups count more and seasonal changes show quickly.
 
+## Apply
+
+4. After 14 days, with a half-life of 7 days, A's 800 lookups have halved twice: 800 × ½ × ½ = 200. B's 150 lookups today count in full. A is still suggested first (200 against 150), because a half-life of 7 days forgets slowly. With a half-life of 2 days A has halved seven times: 800 ÷ 128 = 6.25, so B comes first. A shorter half-life follows the season faster and forgets steady favourites sooner.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch38_medicine_autocomplete.extensions`: the medicine wanted is in the top 5 for 53.7% of lookups after 1 letter, 63.3% after 2, 64.7% after 3, 89.8% after 4 and 93.2% after 5. Names that share their first three letters (one syllable) only separate at the fourth.
-5. Measured: 3,000 names with 32,012 letters make a trie of 15,485 nodes; storing the top 5 at each adds 17,361 entries (references to names, not copies). Memory grows with the number of nodes, not with traffic.
-6. Measured over 1,000 typed names: 10.6 requests per name without debouncing, 9.6 at 100 ms, 4.6 at 200 ms, 2.0 at 300 ms and 2.0 at 500 ms. Beyond about 300 ms the saving stops and the pharmacist only waits longer for suggestions.
+5. Measured with `python -m solutions.ch38_medicine_autocomplete.extensions`: the medicine wanted is in the top 5 for 53.7% of lookups after 1 letter, 63.3% after 2, 64.7% after 3, 89.8% after 4 and 93.2% after 5. Names that share their first three letters (one syllable) only separate at the fourth.
+6. Measured: 3,000 names with 32,012 letters make a trie of 15,485 nodes; storing the top 5 at each adds 17,361 entries (references to names, not copies). Memory grows with the number of nodes, not with traffic.
+7. Measured over 1,000 typed names: 10.6 requests per name without debouncing, 9.6 at 100 ms, 4.6 at 200 ms, 2.0 at 300 ms and 2.0 at 500 ms. Beyond about 300 ms the saving stops and the pharmacist only waits longer for suggestions.
 
 ## Interview question
 
-7. Build a trie (or a sorted list with prefix ranges) of medicine names from the national formulary, with brand names and common misspellings pointing to the generic. Keep the top 5 completions at each node from decayed lookup counts, rebuilt every few minutes from a log of lookups and swapped in atomically. Serve it from memory on several replicas, or ship the whole index to the phone: it is small. Debounce on the client (about 200 to 300 ms), cache recent prefixes on the phone for poor connections, and personalise by pharmacy region. Never let popularity hide a name the pharmacist typed exactly.
+8. Build a trie (or a sorted list with prefix ranges) of medicine names from the national formulary, with brand names and common misspellings pointing to the generic. Keep the top 5 completions at each node from decayed lookup counts, rebuilt every few minutes from a log of lookups and swapped in atomically. Serve it from memory on several replicas, or ship the whole index to the phone: it is small. Debounce on the client (about 200 to 300 ms), cache recent prefixes on the phone for poor connections, and personalise by pharmacy region. Never let popularity hide a name the pharmacist typed exactly.

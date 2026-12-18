@@ -208,3 +208,11 @@ stated. It never cites a book for a fact or a figure.
 | Ch 35 | Georgiev and Shmatikov, "Gone in Six Characters: Short URLs Considered Harmful for Cloud Services" (2016); Archive Team URLTeam project | Short codes that can be scanned; links that die with the service |
 | Ch 36 | Beyer and others, *Site Reliability Engineering* (2016), chapter 22; Brooker, "Exponential Backoff And Jitter" (2015); Nygard (2018) | Retries that multiply load; backoff with jitter; circuit breakers |
 | Ch 37 | Redis documentation, INCR rate-limiter pattern; Stripe engineering blog (2017) | A counter that never expires after a failed call; rate limiters at scale |
+
+### Sources cited in Part 5 practitioner notes, Chapters 38 to 40 (K13-01, recalled December 2026, not re-fetched)
+
+| Chapter | Source | Used for |
+| --- | --- | --- |
+| Ch 38 | Knuth, *The Art of Computer Programming, Volume 3* (1998); Xu, *System Design Interview* (2020) | Tries; autocomplete design; the failure story is the lab's own |
+| Ch 39 | Stripe engineering blog, idempotency keys (2017); RFC 9110; RFC 896 | A resent payment charged twice; idempotent methods; Nagle's algorithm |
+| Ch 40 | RFC 5861; RFC 9111 | Stale-while-revalidate; HTTP caching |

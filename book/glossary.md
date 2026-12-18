@@ -92,6 +92,8 @@
 
 **Comprehension.** A one-line way to build a list or dictionary from another sequence (Chapter F8).
 
+**Conditional request.** A re-check that asks whether a copy has changed (If-None-Match with an ETag); if not, the reply is a short 304 Not Modified (Chapter 40).
+
 **Connection pool.** A bounded set of open database connections that application workers borrow in turn, so that thousands of workers do not exhaust the server (Chapter 18).
 
 **Consistency.** In the CAP theorem, linearisability: every read returns the most recent acknowledged write, as if there were one copy of the data (Chapter 3).
@@ -124,6 +126,10 @@
 
 **Dead-letter queue.** A side queue that receives a message after too many failed receives, so that a person can inspect it and the main queue keeps moving (Chapter 26).
 
+**Debouncing.** Waiting for a pause in typing before sending a request, so that one request replaces one per keystroke (Chapter 38).
+
+**Decay.** Lowering old counts by a factor over time, set by a half-life, so recent lookups count more than old ones (Chapter 38).
+
 **Decision record.** A short note of what was chosen, what else was considered, why, and what would reverse it (Chapter F2).
 
 **Denormalisation.** Copying data into the places that read it so that a read needs no join; every copy must then be updated when the fact changes (Chapter 17).
@@ -139,6 +145,8 @@
 **Document store.** A database that keeps self-contained documents, often JSON with nested data, so that a page can be read in one lookup (Chapter 17).
 
 **Durability.** Once the database says a change is committed, it survives a crash or a power cut (Chapter 4).
+
+**Edge cache.** A cache placed near the users that answers the popular requests and passes its misses up a tier (Chapter 40).
 
 **Erasure coding.** Storing k data blocks plus m coded blocks, any k of which rebuild the rest; 6+3 survives three failures for 50% extra storage (Chapter 20).
 
@@ -230,6 +238,8 @@
 
 **Header.** One line of extra information in a request or reply, written as a name, a colon and a value (Chapter F4).
 
+**Health check.** A cheap question a balancer asks each back end on a schedule, so that it stops sending traffic to one that fails or answers too slowly (Chapter 39).
+
 **Heap.** A structure that always gives the smallest item first and keeps that order cheaply as items come and go (Chapter F8).
 
 **Heartbeat.** A small message sent at fixed intervals on a quiet connection, so that a dead peer is found and its resources freed (Chapter 24).
@@ -273,6 +283,8 @@
 **Join.** A query step that pairs each row of one table with the matching rows of another by comparing keys (Chapter F5).
 
 **JSON.** A text format that writes named values inside curly braces; most web services send data this way (Chapter F4).
+
+**Keep-alive.** Reusing one TCP connection for many requests instead of opening a new one each time (Chapter 39).
 
 **Key-value database.** A database that maps a key to an opaque value and can only look up by key (Chapter 17).
 
@@ -334,6 +346,8 @@
 
 **Multi-leader replication.** Several sites each accept writes and exchange them; it suits offline branches but creates conflicts when two sites change the same record (Chapter 19).
 
+**Nagle's algorithm.** A TCP rule that holds small pieces of data until the last one is acknowledged; on a kept-open connection it can add delay, so servers set TCP_NODELAY (Chapter 39).
+
 **Net balance.** What a member paid minus what they owe over a season; the balances of a group always sum to zero (Chapter 32).
 
 **Normalisation.** Storing each fact once, in one place, and linking to it by key, so a change is written once (Chapter 17).
@@ -355,6 +369,8 @@
 **Option.** A word added to a command, such as --seed 2, that changes what a program does; --help lists them (Chapter F9).
 
 **Orchestration.** A way to run a saga in which one coordinator tells each service what to do next and records the saga's state (Chapter 27).
+
+**Origin shield.** A regional cache in front of the origin that answers the misses several edge caches share, so the origin sees each popular item about once (Chapter 40).
 
 **PACELC.** An extension of CAP: if there is a Partition, choose Availability or Consistency; Else, choose Latency or Consistency (Chapter 3).
 
@@ -502,6 +518,8 @@
 
 **Stale-if-error.** A Cache-Control extension that lets a cache serve an expired copy while the origin is failing (Chapter 23).
 
+**Stale-while-revalidate.** A caching rule in which a stale copy is served at once while a fresh one is fetched in the background (Chapter 40).
+
 **Starvation.** Low-priority work that never runs because higher-priority work never stops arriving (Chapter 36).
 
 **Status code.** The three-digit number at the top of a reply; the first digit tells whether to read, fix the request or wait (Chapter F4).
@@ -553,6 +571,8 @@
 **Traceback.** The report of the calls that led to a fault, with the fault named on the last line; read it from the bottom up (Chapter F7).
 
 **Transaction.** A group of changes that the database treats as one: all happen or none does (Chapters F5 and 4).
+
+**Trie.** A tree with one letter per edge, in which every name that starts with a prefix sits below one node, so a prefix is found in one step per letter (Chapter 38).
 
 **TTL.** Time to live: how long a cached entry may be used after it was fetched, which bounds how stale it can be (Chapter 14).
 

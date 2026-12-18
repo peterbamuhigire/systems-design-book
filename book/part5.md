@@ -619,15 +619,15 @@ Further reading: the Redis documentation for INCR, including its rate-limiter pa
 
 ## Chapter 38: Medicine-name autocomplete for pharmacies
 
-*Needs: Chapters 14 and 22. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 14 (a cache keeps answers close to where they are asked) and Chapter 22 (a count can lose its meaning when it is old). You will meet: trie, decay, half-life, debouncing. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 38.1 The problem
+### 38.1 The problem: Suggest the five likeliest medicines after a few letters, even on a slow connection
 
 A pharmacy app looks up medicines from the national list as the pharmacist types: after three or four letters it should offer the five names most likely wanted, quickly, on a slow connection. Popularity changes with the seasons: in a malaria season, artemether combinations are looked up far more often than in the dry months.
 
 The design must answer a prefix in a few steps however long the list, keep suggestions up to date, and not flood the server with a request per keystroke.
 
-### 38.2 Learning goals
+### 38.2 Learning goals: Index by prefix, keep the answer ready and ask the server less often
 
 By the end of this chapter you will be able to:
 
@@ -637,23 +637,25 @@ By the end of this chapter you will be able to:
 - debounce requests on the client, and choose the delay;
 - check that a fast index gives the same answers as a slow one.
 
-### 38.3 Core ideas
+### 38.3 Core ideas: A trie finds a prefix in one step per letter, and a stored list answers at once
 
-**A trie.** A tree with one letter per edge: every name that starts with "art" sits under the node reached by a, r, t. Finding that node takes one step per letter, however many names there are. Collecting every name under it still means walking the whole subtree.
+**Trie.** A trie is a tree with one letter per edge: every name that starts with "art" sits under the node reached by a, r, t. Finding that node takes one step per letter, however many names there are. Collecting every name under it still means walking the whole subtree.
 
-**Top k at every node.** When the trie is built, each node stores the k most popular names below it, computed bottom-up from its children's lists. A lookup then finds the node and reads its list: one step per letter. The price is memory (k references per node) and rebuilding when counts change.
+*Top k at every node.* When the trie is built, each node stores the k most popular names below it, computed bottom-up from its children's lists. A lookup then finds the node and reads its list: one step per letter. The price is memory (k references per node) and rebuilding when counts change.
 
-**Decay.** Counting lookups for ever lets last year's favourites outrank this month's. Multiply every count by a factor each day so that a count halves over a chosen half-life; recent lookups then dominate. Rebuild the top-k lists every few minutes from the decayed counts, and swap the new trie in whole.
+**Decay.** Decay lowers old counts so that recent lookups count more. Counting lookups for ever lets last year's favourites outrank this month's. Multiply every count by a factor each day so that a count halves over a chosen half-life (the time a count takes to fall to half); recent lookups then dominate. Rebuild the top-k lists every few minutes from the decayed counts, and swap the new trie in whole.
 
-**Debouncing.** A phone that asks after every keystroke sends a request per letter, most of them for prefixes the pharmacist has already typed past. Waiting until typing pauses for a short time sends far fewer, at the cost of that wait.
+**Debouncing.** Debouncing waits for a pause in typing before sending a request. A phone that asks after every keystroke sends a request per letter, most of them for prefixes the pharmacist has already typed past. Waiting until typing pauses for a short time sends far fewer requests, at the cost of that wait.
 
 *Diagram: Each node keeps its top five, so a lookup costs one step per letter (autocomplete · a trie with cached top five, rebuilt from decayed counts)*
 
 A lookup walks three edges and reads a stored list; the heavy work happens when the trie is rebuilt from the log.
 
-### 38.4 Worked example
+### 38.4 Worked example: 300 million names a second by scanning, 300,000 node steps with stored lists
 
-With 3,000 names and lookups of three-letter prefixes:
+Take 3,000 names and lookups of three-letter prefixes. The three methods are compared in Table 38.1.
+
+**Table 38.1.** Work per lookup: scan, trie walk and stored top five
 
 | Method | Work per lookup | Grows with |
 | --- | --- | --- |
@@ -661,27 +663,27 @@ With 3,000 names and lookups of three-letter prefixes:
 | Walk the trie below the prefix | about 500 nodes | the names under the prefix |
 | Read the stored top 5 | 3 nodes | the letters typed |
 
-At 50 lookups a second per pharmacy and 2,000 pharmacies, the scan would examine 300 million names a second; the stored lists, 300,000 node steps.
+The scan grows with the whole list; the stored lists grow only with the letters typed. At 50 lookups a second per pharmacy (an assumption) and 2,000 pharmacies, the scan would examine 300 million names a second; the stored lists, 300,000 node steps.
 
-### 38.5 Trade-offs in practice
+### 38.5 Trade-offs: Freshness, half-life, debounce delay and where the index lives
 
-- **Freshness against cost.** Rebuilding the lists often keeps them current and costs CPU; a few minutes is fresh enough for medicines.
-- **Half-life.** A short half-life follows a season fast and forgets steady favourites; a long one is stable and slow.
-- **Debounce delay.** Too short saves little; too long makes the pharmacist wait.
-- **Server or phone.** A few thousand names fit on the phone; sending the index once avoids requests altogether on poor connections.
+- *Freshness against cost.* Rebuilding the lists often keeps them current and costs CPU; a few minutes is fresh enough for medicines.
+- *Half-life.* A short half-life follows a season fast and forgets steady favourites; a long one is stable and slow.
+- *Debounce delay.* Too short saves little; too long makes the pharmacist wait.
+- *Server or phone.* A few thousand names fit on the phone; sending the index once avoids requests altogether on poor connections.
 
-### 38.6 Common mistakes
+### 38.6 Common mistakes: Four ways autocomplete is slow, stale or misleading
 
-- **Walking the subtree on every keystroke.** Fine for a hundred names, slow for a national list with brand names.
-- **Counting for ever.** Suggestions lag the season.
-- **Testing with different popularity in different data sets.** The lab's first version reshuffled which medicines were popular in each stream, so counts and lookups disagreed and the top five looked useless (6% coverage instead of 65%).
-- **Hiding an exact match.** If the pharmacist typed a full name, show it, whatever its popularity.
+- *Walking the subtree on every keystroke.* Fine for a hundred names, slow for a national list with brand names.
+- *Counting for ever.* Suggestions lag the season.
+- *Testing with different popularity in different data sets.* The lab's first version reshuffled which medicines were popular in each stream, so counts and lookups disagreed and the top five looked useless (6% coverage instead of 65%).
+- *Hiding an exact match.* If the pharmacist typed a full name, show it, whatever its popularity.
 
-### 38.7 The lab: three lookups, a season and a typist
+### 38.7 The lab: Answer a prefix three ways, run a season and count a typist's requests
 
-**Goal.** Answer 2,000 prefix lookups three ways and count the work; run 60 days of lookups with a malaria season from day 50, with and without decay; and count the requests a typist sends with and without debouncing.
+*Goal.* Answer 2,000 prefix lookups three ways and count the work; run 60 days of lookups with a malaria season from day 50, with and without decay; and count the requests a typist sends with and without debouncing.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch38_medicine_autocomplete/autocomplete_lab.py` in the companion repository. The 3,000 names are made up from common drug-name syllables; popularity follows a Zipf curve with a fixed seed.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch38_medicine_autocomplete/autocomplete_lab.py` in the companion repository. The 3,000 names are made up from common drug-name syllables; popularity follows a Zipf curve with a fixed seed.
 
 The top 5 are computed bottom-up once, then read in one step per letter:
 
@@ -701,7 +703,7 @@ The top 5 are computed bottom-up once, then read in one step per letter:
         return [w for _, w in node.top] if node else []
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch38_medicine_autocomplete.autocomplete_lab`.
 2. In Part A, compare the work per lookup, and check that all three methods agree.
@@ -709,7 +711,9 @@ The top 5 are computed bottom-up once, then read in one step per letter:
 4. In Part B, compare the season's medicines found in the top 5 with counts kept for ever and with a 7-day half-life; then try `--half-life 2`.
 5. In Part C, count the requests sent while typing one name.
 
-**Results to expect.**
+*Results to expect.* Table 38.2 gives the results (from the lab, default seeds).
+
+**Table 38.2.** Lab results: lookups, decayed counts and debouncing
 
 | Run | Result |
 | --- | --- |
@@ -722,32 +726,76 @@ The top 5 are computed bottom-up once, then read in one step per letter:
 
 The stored lists make lookups cost the same for any list size; decay lifts the season's medicines into view; a 300 ms debounce sends a seventh of the requests.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can explain why the stored top 5 costs 3 node visits.
 - [ ] I can say what a shorter half-life gains and loses.
 - [ ] I can say why 100 ms debouncing barely helps here.
 
-### 38.8 Exercises and review questions
+### 38.8 Exercises: Recall the pieces, rank by decayed count, extend the lab
 
-**Recall**
+The answers are in `solutions/ch38_medicine_autocomplete/ANSWERS.md`.
+
+*Recall*
 
 1. What is a trie, and what does finding a prefix cost?
 2. How are the top completions kept at each node?
 3. What does a half-life do to popularity counts?
 
-**Extend the lab**
+*Apply*
 
-4. How often is the medicine wanted in the top 5 after 1, 2, 3, 4 and 5 letters?
-5. How many nodes does the trie have, and how many entries do the stored top-5 lists hold?
-6. Over 1,000 typed names, how many requests per name do debounce delays of 0, 100, 200, 300 and 500 ms send?
+4. With a 7-day half-life, medicine A had 800 lookups 14 days ago and none since, and medicine B had 150 lookups today. What is each count worth now, and which is suggested first? Which half-life would put B first?
 
-**Interview question**
+*Extend the lab*
 
-7. "Design autocomplete for a national medicine list used by thousands of pharmacies on slow connections, with suggestions that follow the season."
+5. How often is the medicine wanted in the top 5 after 1, 2, 3, 4 and 5 letters?
+6. How many nodes does the trie have, and how many entries do the stored top-5 lists hold?
+7. Over 1,000 typed names, how many requests per name do debounce delays of 0, 100, 200, 300 and 500 ms send?
 
-### 38.9 Summary and further reading
+*Interview question*
+
+8. "Design autocomplete for a national medicine list used by thousands of pharmacies on slow connections, with suggestions that follow the season."
+
+### 38.9 Design record: A decision record for the autocomplete index
+
+The artefact here is a decision record (template in Appendix A). Table 38.3 fills one from the lab results and the answer-key extensions.
+
+**Table 38.3.** Decision record for the medicine autocomplete index
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Lookup method | Top 5 stored at every node | 3 node visits a lookup, against 497 for a trie walk and 3,000 for a scan; the same answer on 2,000 of 2,000 lookups (from the lab) | The list is rebuilt too slowly to follow the season |
+| Memory | Accept it | 15,485 nodes plus 17,361 stored entries for 3,000 names (from `solutions/ch38_medicine_autocomplete/extensions.py`) | The list grows to hundreds of thousands of names |
+| Popularity | Decay with a 7-day half-life | Season's medicines in the top 5: 46.4% with counts kept for ever, 62.1% with a 7-day half-life, 64.3% with 2 days (from the lab) | A steady favourite drops out of view too often |
+| Debounce | 300 ms on the phone | 14 requests for one name become 2; 100 ms sends 13 (from the lab) | Pharmacists report that suggestions feel slow |
+| Index location | Serve from memory, and consider shipping it to the phone | A few thousand names are small; this is a choice, not a measurement | Connections stay poor and the list outgrows the phone |
+| Exact match | Always show it | Popularity must not hide a name typed in full (a rule, not a measurement) | Never |
+
+Now do the same for your own system.
+
+### 38.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Normalise what people type (case, accents, spaces) before it reaches the trie, and map brand names and common misspellings to the generic name. Show the strength and form beside each suggestion, because look-alike names are a known cause of dispensing errors. Log lookups without the patient's identity, since a lookup log can reveal what someone buys. Build the new trie off to one side and swap it in whole, so a lookup never sees half a rebuild.
+
+*Review checklist.*
+
+- Is each prefix answered from a stored list, not a walk of the subtree?
+- Do counts decay, and is the half-life chosen with a reason?
+- Is the index rebuilt often enough for the season, and swapped in whole?
+- Is the debounce delay chosen against the pharmacist's wait?
+- Is an exact match always shown?
+- Do suggestions show strength and form?
+- Is the lookup log free of patient identities?
+- Does a test compare the fast index with the slow one?
+
+*Failure stories.* The lab's own first version gave the popular medicines a different order in each data stream, so counts and lookups disagreed and the top five covered 6% of lookups instead of 65%. The check that the fast and slow methods agree is what exposed it; no outside incident is quoted here.
+
+*Further reading.* Donald E. Knuth, *The Art of Computer Programming, Volume 3*, second edition, 1998, section 6.3. Alex Xu, *System Design Interview*, 2020, the chapter on search autocomplete.
+
+### 38.11 Summary: Store the answer at each node, decay the counts and debounce the phone
 
 - A trie finds a prefix in one step per letter; stored top-k lists make the whole lookup that cheap.
 - Decay counts so suggestions follow what people look up now.
@@ -757,15 +805,15 @@ Further reading: Donald E. Knuth, *The Art of Computer Programming, Volume 3: So
 
 ## Chapter 39: A load balancer for a tax-filing portal on deadline day
 
-*Needs: Chapters 11, 16 and 23. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 11 (retries can multiply load), Chapter 16 (ways to choose a back end) and Chapter 23 (a request can be resent safely). You will meet: health check, keep-alive, Nagle's algorithm. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 39.1 The problem
+### 39.1 The problem: Keep filings flowing, and neither lost nor doubled, while back ends fail
 
 On the last day for filing returns, a revenue authority's portal gets more traffic in a few hours than in the rest of the month. Back-end servers will fail during that day: one crashes and restarts, another slows down as its disk fills. The load balancer in front decides whether taxpayers notice, and, for the request that files a return, whether a return is lost or filed twice.
 
 Chapter 16 compared ways to choose a back end. This chapter builds a working balancer and asks what it must do when back ends fail: notice, avoid, retry, and not do harm by retrying.
 
-### 39.2 Learning goals
+### 39.2 Learning goals: Notice failure, retry what is safe and file each return once
 
 By the end of this chapter you will be able to:
 
@@ -775,23 +823,27 @@ By the end of this chapter you will be able to:
 - explain why keeping connections alive matters, and the Nagle trap that can make it slower;
 - choose a health-check interval.
 
-### 39.3 Core ideas
+### 39.3 Core ideas: Skip dead back ends, retry only what is safe and recognise a repeat
 
-**Health checks.** The balancer asks each back end a cheap question (GET /health) every few seconds and stops sending traffic to one that fails, until it answers again. Between checks, it can still send requests to a back end that has just died. A good check also counts a slow answer as a failure.
+**Health check.** A health check is a cheap question the balancer asks each back end on a schedule. The balancer asks each back end a cheap question (GET /health) every few seconds and stops sending traffic to one that fails, until it answers again. Between checks, it can still send requests to a back end that has just died. A good check also counts a slow answer as a failure.
 
-**Retries, and which are safe.** If the connection is refused, the back end never saw the request, so any request can go to another back end. If the request times out, the back end may have finished it: retrying a read is harmless, but retrying a filing can file it twice. Reads are idempotent; writes need an idempotency key, a unique id (here the return's id) that the store uses to recognise a repeat (Chapter 6).
+*Retries, and which are safe.* If the connection is refused, the back end never saw the request, so any request can go to another back end. If the request times out, the back end may have finished it: retrying a read is harmless, but retrying a filing can file it twice. Reads are idempotent; writes need an idempotency key, a unique id (here the return's id) that the store uses to recognise a repeat (Chapter 6).
 
-**Telling the truth after a timeout.** Not retrying is not safe either: the balancer tells the taxpayer "failed" while the return was saved, and the taxpayer files again. With an idempotency key, the second attempt finds the first and answers "already received".
+*Telling the truth after a timeout.* Not retrying is not safe either: the balancer tells the taxpayer "failed" while the return was saved, and the taxpayer files again. With an idempotency key, the second attempt finds the first and answers "already received".
 
-**Connections.** Opening a TCP connection per request costs a handshake and leaves sockets waiting to close. Balancers keep connections to back ends open and reuse them. On a kept-open connection, a reply sent in two small pieces can wait for the other side's delayed acknowledgement (Nagle's algorithm); servers that reuse connections turn it off with TCP\_NODELAY.
+**Keep-alive.** Keep-alive means reusing one connection for many requests. Opening a TCP connection per request costs a handshake and leaves sockets waiting to close, so balancers keep connections to back ends open.
+
+**Nagle's algorithm.** Nagle's algorithm holds back small pieces of data until the other side acknowledges the last one. On a kept-open connection, a reply sent in two small pieces can wait for the other side's delayed acknowledgement; servers that reuse connections turn the algorithm off with TCP\_NODELAY.
 
 *Diagram: Skip dead back ends, retry what is safe, and file each return once (the filing portal on deadline day · one dead and one slow back end)*
 
 The balancer works around B, which refuses connections, and C, which saves filings but answers too late; the ledger's return id keeps a resent filing from counting twice.
 
-### 39.4 Worked example
+### 39.4 Worked example: 66 failed requests with no defences, none with checks and retries
 
-Three back ends, round robin, 600 requests; back end B dies at request 200 and returns at request 400.
+Take three back ends with round robin and 600 requests; back end B dies at request 200 and returns at request 400. Table 39.1 compares three balancers.
+
+**Table 39.1.** Failed requests with and without health checks and retries
 
 | Balancer | Failed requests | Why |
 | --- | --- | --- |
@@ -801,25 +853,25 @@ Three back ends, round robin, 600 requests; back end B dies at request 200 and r
 
 Retries hide the failure from users; health checks stop the balancer wasting attempts on it.
 
-### 39.5 Trade-offs in practice
+### 39.5 Trade-offs: Check interval, timeout length, retry budget and balancer layer
 
-- **Check interval.** Frequent checks find failures sooner and add load; retries cover the gap.
-- **Timeout length.** A short timeout gives up on a slow back end quickly, and turns more filings into "did it work?".
-- **Retry budget.** Retrying everything during an overload multiplies the load (Chapter 11); cap retries.
-- **Layer 4 or layer 7.** A TCP balancer is faster and sees less; an HTTP balancer can read paths, retry per request and add headers.
+- *Check interval.* Frequent checks find failures sooner and add load; retries cover the gap.
+- *Timeout length.* A short timeout gives up on a slow back end quickly, and turns more filings into "did it work?".
+- *Retry budget.* Retrying everything during an overload multiplies the load (Chapter 11); cap retries.
+- *Layer 4 or layer 7.* A TCP balancer is faster and sees less; an HTTP balancer can read paths, retry per request and add headers.
 
-### 39.6 Common mistakes
+### 39.6 Common mistakes: Four ways a balancer loses or doubles a filing
 
-- **Retrying writes after a timeout without an idempotency key.** Returns are filed twice.
-- **Health checks that only test that the port is open.** A slow or broken back end still passes.
-- **"Stopping" a test server without closing open connections.** The lab's first version did this: kept-alive connections went on being served, so a "dead" back end failed no requests.
-- **Keep-alive with Nagle's algorithm on.** The lab measured 14.6 ms per request instead of 0.19 ms.
+- *Retrying writes after a timeout without an idempotency key.* Returns are filed twice.
+- *Health checks that only test that the port is open.* A slow or broken back end still passes.
+- *"Stopping" a test server without closing open connections.* The lab's first version did this: kept-alive connections went on being served, so a "dead" back end failed no requests.
+- *Keep-alive with Nagle's algorithm on.* The lab measured 14.6 ms per request instead of 0.19 ms.
 
-### 39.7 The lab: a dead back end, a slow one, and connections
+### 39.7 The lab: Kill a back end, slow another and count the connections
 
-**Goal.** Send 600 requests through a balancer to three real HTTP back ends while one dies and returns; file 60 returns while one back end answers too late; and count the TCP connections with and without keep-alive.
+*Goal.* Send 600 requests through a balancer to three real HTTP back ends while one dies and returns; file 60 returns while one back end answers too late; and count the TCP connections with and without keep-alive.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch39_tax_portal_lb/lb_lab.py` in the companion repository. The back ends and the balancer run on this machine. Health checks run every 25 requests instead of every few seconds, so that the counts do not depend on the machine's speed; only Part C's times do.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch39_tax_portal_lb/lb_lab.py` in the companion repository. The back ends and the balancer run on this machine. Health checks run every 25 requests instead of every few seconds, so that the counts do not depend on the machine's speed; only Part C's times do.
 
 The balancer's retry decision:
 
@@ -839,7 +891,7 @@ The balancer's retry decision:
         return "error"
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch39_tax_portal_lb.lb_lab`.
 2. In Part A, compare the failed requests with and without health checks and retries.
@@ -847,7 +899,9 @@ The balancer's retry decision:
 4. In Part B, compare what filers are told and what is saved, for the three ways of handling a timed-out filing.
 5. In Part C, count the TCP connections opened with and without keep-alive.
 
-**Results to expect.**
+*Results to expect.* Table 39.2 gives the results (from the lab, default seeds).
+
+**Table 39.2.** Lab results: failed requests, filings and connections
 
 | Run | Result |
 | --- | --- |
@@ -860,32 +914,76 @@ The balancer's retry decision:
 
 Retries handle a dead back end; only an idempotency key makes a slow one safe to retry for writes.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My counts match the table.
 - [ ] I can work out the 66 and the 8.
 - [ ] I can say which exception means "safe to retry anything".
 - [ ] I can explain why not resending still leads to duplicate returns in real life.
 
-### 39.8 Exercises and review questions
+### 39.8 Exercises: Recall the pieces, size the gap between checks, extend the lab
 
-**Recall**
+The answers are in `solutions/ch39_tax_portal_lb/ANSWERS.md`.
+
+*Recall*
 
 1. What does a health check do, and what can happen between two checks?
 2. Which failures allow any request to be retried, and which only some?
 3. Why do balancers keep connections to back ends open?
 
-**Extend the lab**
+*Apply*
 
-4. Without retries, run health checks every 5, 25 and 100 requests. How many requests fail, and how many checks are sent?
-5. Make back end C slow for reads too. With retries, how many of 120 reads wait for a timeout with and without health checks?
-6. Turn Nagle's algorithm back on at the back ends and time requests over kept-alive connections.
+4. Three back ends, round robin, no retries, health checks every 60 requests. Back end B dies just after a check. At most how many requests fail before the next check removes it? How many fail if the balancer also retries refused connections?
 
-**Interview question**
+*Extend the lab*
 
-7. "Design the load balancing for a tax-filing portal on deadline day. How do you keep filings from being lost or doubled when back ends fail?"
+5. Without retries, run health checks every 5, 25 and 100 requests. How many requests fail, and how many checks are sent?
+6. Make back end C slow for reads too. With retries, how many of 120 reads wait for a timeout with and without health checks?
+7. Turn Nagle's algorithm back on at the back ends and time requests over kept-alive connections.
 
-### 39.9 Summary and further reading
+*Interview question*
+
+8. "Design the load balancing for a tax-filing portal on deadline day. How do you keep filings from being lost or doubled when back ends fail?"
+
+### 39.9 Design record: A decision record for the deadline-day balancer
+
+The artefact here is a decision record (template in Appendix A). Table 39.3 fills one from the lab results and the answer-key extensions.
+
+**Table 39.3.** Decision record for the deadline-day balancer
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Health checks | Every few seconds, counting slow answers as failures | Checks every 5, 25 and 100 requests fail 1, 8 and 33 requests and send 360, 72 and 18 checks (from `solutions/ch39_tax_portal_lb/extensions.py`) | Check traffic itself becomes a load |
+| Refused connections | Retry on another back end, for any request | 66 failures without defences fall to 0 with retries (from the lab) | Never; nothing was sent |
+| Timed-out reads | Retry | With C slow, no read fails, but 40 of 120 wait for a timeout without health checks and 8 with them (from the extensions) | Reads stop being idempotent |
+| Timed-out filings | Retry with the return's id as idempotency key | 60 saved, 0 twice, 0 told it failed; not resending tells 20 filers it failed, blind resending saves 20 twice (from the lab) | The store cannot check a key atomically |
+| Connections | Keep alive, with TCP_NODELAY | 3 connections instead of 600; with Nagle's algorithm left on, 14.6 ms a request against 0.19 ms (from the lab and the extensions; times vary by machine) | A back end cannot hold many connections open |
+| Overload | Cap retries and queue or limit by taxpayer | A choice, not a measurement: retrying everything during overload multiplies load (Chapter 11) | Retries exceed a set share of traffic |
+
+Now do the same for your own system.
+
+### 39.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Use at least two balancers with a shared address, so the balancer is not the single point of failure. Take a back end out after a few failed checks and bring it back after a few good ones, to stop it flapping. Cap retries as a share of traffic, and add a random delay between them. Keep idempotency keys long enough to cover a taxpayer who retries an hour later, and show a clear "your return was received" page once the filing is stored. Scale out before the deadline, not during it.
+
+*Review checklist.*
+
+- Does the health check test a real answer and a time limit, not only an open port?
+- Are refused connections retried and timed-out writes protected by an idempotency key?
+- Are retries capped?
+- Do connections stay open, with TCP_NODELAY set?
+- Is there more than one balancer?
+- Is a back end taken out and returned only after several checks?
+- Does the taxpayer see a clear result after a timeout?
+- Is capacity added before the deadline?
+
+*Failure stories.* Stripe's engineering account of idempotency keys describes clients that retried a payment after a network error and were charged twice until the server learned to recognise the repeat. Source: Stripe engineering blog, post on idempotency keys, 2017, recalled and not re-fetched in this run (December 2026); no numbers are taken from it.
+
+*Further reading.* RFC 9110, *HTTP Semantics*, 2022, section 9.2.2. John Nagle, RFC 896, 1984.
+
+### 39.11 Summary: Check health, retry only what is safe and keep connections open
 
 - Health checks avoid dead and slow back ends; retries cover the time between checks.
 - Refused connections are always safe to retry; timeouts are safe only for idempotent requests or with an idempotency key.
@@ -895,15 +993,15 @@ Further reading: RFC 9110, *HTTP Semantics*, 2022, section 9.2.2 (idempotent met
 
 ## Chapter 40: A video-lesson delivery network for rural schools
 
-*Needs: Chapters 14, 15 and 23. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 14 (a cache keeps popular answers close), Chapter 15 (a cache has a freshness time) and Chapter 23 (a request can be repeated safely). You will meet: edge cache, origin shield, stale-while-revalidate, conditional request. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 40.1 The problem
+### 40.1 The problem: Stream lessons to 200 schools over one slow, costly link, and keep them correct
 
 A ministry records lessons by its best teachers and streams them to 200 rural schools in 20 districts. The link from each district to the capital is slow and expensive; inside a district, a server at the district office can reach the schools quickly. Lessons are watched unevenly: this week's mathematics lesson by everyone, last term's history by a few. Teachers fix mistakes in lessons, so copies must be re-checked, and a new lesson released on Monday morning is opened by every school at 08:00.
 
 The design is a small content delivery network: where to keep copies, how many layers of cache, and how to keep them fresh without making teachers wait.
 
-### 40.2 Learning goals
+### 40.2 Learning goals: Tier the caches, serve stale safely and make a release cost one fetch
 
 By the end of this chapter you will be able to:
 
@@ -913,23 +1011,29 @@ By the end of this chapter you will be able to:
 - prevent a thundering herd on a new release with request coalescing;
 - use conditional requests (ETags and 304 replies) to make re-checks cheap.
 
-### 40.3 Core ideas
+### 40.3 Core ideas: Tiers share fetches, stale copies hide re-checks and coalescing tames a release
 
-**Tiers.** An edge cache near the users answers the popular lessons. Its misses go up a tier. Without a shield, every edge goes straight to the origin, and twenty districts fetch the same lesson twenty times over the expensive link. A regional shield in front of the origin answers the misses the districts share, so the origin sees each popular lesson about once.
+**Edge cache.** An edge cache sits near the users and answers the popular lessons; its misses go up a tier.
 
-**Freshness.** A cached copy is fresh for a set time (Cache-Control max-age), then must be re-checked. Re-checking while the teacher waits puts the origin's latency in front of the class. With stale-while-revalidate, the edge serves the stale copy at once and re-checks in the background; the next viewer gets the fresh one.
+**Origin shield.** An origin shield is a regional cache in front of the origin. Without it, every edge goes straight to the origin, and twenty districts fetch the same lesson twenty times over the expensive link. The shield answers the misses the districts share, so the origin sees each popular lesson about once.
 
-**Cheap re-checks.** A re-check can ask "has this changed since the version I have?" (If-None-Match with the copy's ETag). If not, the origin answers 304 Not Modified in a few hundred bytes instead of sending the whole video.
+*Freshness.* A cached copy is fresh for a set time (Cache-Control max-age), then must be re-checked. Re-checking while the teacher waits puts the origin's latency in front of the class.
 
-**Thundering herd.** When a new lesson is released and every school opens it at once, every edge misses together. If each miss becomes an origin fetch, the origin gets as many requests as there are schools at the worst moment. Coalescing makes later requests wait for the fetch already in flight.
+**Stale-while-revalidate.** With stale-while-revalidate, the edge serves the stale copy at once and re-checks in the background; the next viewer gets the fresh one.
+
+**Conditional request.** A conditional request asks whether the copy has changed. A re-check can ask "has this changed since the version I have?" (If-None-Match with the copy's ETag). If not, the origin answers 304 Not Modified in a few hundred bytes instead of sending the whole video.
+
+*Thundering herd.* When a new lesson is released and every school opens it at once, every edge misses together. If each miss becomes an origin fetch, the origin gets as many requests as there are schools at the worst moment. Coalescing makes later requests wait for the fetch already in flight.
 
 *Diagram: Edges answer half the views; the shield halves what is left for the origin (the lesson network · edges, a regional shield, the origin)*
 
 Each tier answers what it can and sends the rest up; the shield is what keeps the capital's link quiet.
 
-### 40.4 Worked example
+### 40.4 Worked example: 900 GB over the link without a shield, 45 GB or less with one
 
-A lesson is 300 MB. Suppose 20 districts each need this week's 30 popular lessons once a day for five days.
+A lesson is 300 MB. Suppose 20 districts each need this week's 30 popular lessons once a day for five days (assumptions). Table 40.1 compares three designs.
+
+**Table 40.1.** Data over the link to the capital: no shield, shield and night pre-load
 
 | Design | Lessons fetched from the origin | Data over the link to the capital |
 | --- | --- | --- |
@@ -939,25 +1043,25 @@ A lesson is 300 MB. Suppose 20 districts each need this week's 30 popular lesson
 
 The shield turns twenty copies of every fetch into one, and conditional re-checks turn most of those into a few bytes.
 
-### 40.5 Trade-offs in practice
+### 40.5 Trade-offs: Freshness against load, stale serving, cache size and push or pull
 
-- **Freshness against load.** Short freshness times spread corrections quickly and cause more re-checks.
-- **Stale serving.** Stale-while-revalidate hides latency and may show a version one re-check old; set a limit on how stale.
-- **Cache size.** Bigger edges answer more views; the origin only notices once edges hold more than the shield already covers.
-- **Push or pull.** Pre-loading popular lessons at night uses idle links; pulling on demand needs no forecast.
+- *Freshness against load.* Short freshness times spread corrections quickly and cause more re-checks.
+- *Stale serving.* Stale-while-revalidate hides latency and may show a version one re-check old; set a limit on how stale.
+- *Cache size.* Bigger edges answer more views; the origin only notices once edges hold more than the shield already covers.
+- *Push or pull.* Pre-loading popular lessons at night uses idle links; pulling on demand needs no forecast.
 
-### 40.6 Common mistakes
+### 40.6 Common mistakes: Four ways a lesson network wastes its slow link
 
-- **No shield.** Every district fetches the same popular lesson over the expensive link.
-- **Re-checks that download the whole file.** Use ETags and 304 replies.
-- **No coalescing.** A release turns into a burst of identical origin fetches.
-- **One freshness time for everything.** Video segments never change; playlists and lesson lists do.
+- *No shield.* Every district fetches the same popular lesson over the expensive link.
+- *Re-checks that download the whole file.* Use ETags and 304 replies.
+- *No coalescing.* A release turns into a burst of identical origin fetches.
+- *One freshness time for everything.* Video segments never change; playlists and lesson lists do.
 
-### 40.7 The lab: tiers, freshness and a Monday release
+### 40.7 The lab: Serve a week of views, re-check hourly and release a lesson to every school
 
-**Goal.** Serve a week of lesson views through district edges with and without a shield; re-check lessons hourly with and without stale-while-revalidate; and release a new lesson to every school at once.
+*Goal.* Serve a week of lesson views through district edges with and without a shield; re-check lessons hourly with and without stale-while-revalidate; and release a new lesson to every school at once.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch40_lesson_cdn/cdn_lab.py` in the companion repository. The simulation uses 2,000 lessons with Zipf popularity and a fixed seed; edges and the shield are LRU caches.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch40_lesson_cdn/cdn_lab.py` in the companion repository. The simulation uses 2,000 lessons with Zipf popularity and a fixed seed; edges and the shield are LRU caches.
 
 What an edge does with a fresh, stale or missing lesson:
 
@@ -978,7 +1082,7 @@ What an edge does with a fresh, stale or missing lesson:
         edge.put(lesson, now)
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch40_lesson_cdn.cdn_lab`.
 2. In Part A, compare origin fetches with and without the shield.
@@ -986,7 +1090,9 @@ What an edge does with a fresh, stale or missing lesson:
 4. In Part B, compare the views on which teachers wait, with and without stale-while-revalidate; then re-check every six hours: `--ttl-hours 6`.
 5. In Part C, count origin fetches for the Monday release with and without coalescing.
 
-**Results to expect.**
+*Results to expect.* Table 40.2 gives the results (from the lab, default seeds).
+
+**Table 40.2.** Lab results: shield, stale-while-revalidate and coalescing
 
 | Run | Result |
 | --- | --- |
@@ -998,32 +1104,76 @@ What an edge does with a fresh, stale or missing lesson:
 
 The shield cuts origin traffic by more than half, stale-while-revalidate removes every wait that is only a re-check, and coalescing turns a release into one fetch.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can say why the edges' hit ratio does not change when the shield is added.
 - [ ] I can say which waits stale-while-revalidate removes and which it cannot.
 - [ ] I can explain the 77 fetches in Part C.
 
-### 40.8 Exercises and review questions
+### 40.8 Exercises: Recall the pieces, count the link, extend the lab
 
-**Recall**
+The answers are in `solutions/ch40_lesson_cdn/ANSWERS.md`.
+
+*Recall*
 
 1. What does a shield do that edges cannot?
 2. What is stale-while-revalidate, and what does a viewer see?
 3. What is request coalescing, and when does it matter?
 
-**Extend the lab**
+*Apply*
 
-4. Of the week's origin requests with hourly re-checks, how many re-check a stale copy? How much data crosses the link if each downloads the 300 MB lesson, and if each gets a 1 KB 304 reply?
-5. With the shield, measure the edge hit ratio and origin fetches for edges of 50, 100, 200, 400 and 800 lessons.
-6. Without coalescing, how many origin fetches does the release cause when a fetch takes 0.5, 2 and 5 seconds?
+4. A new 300 MB lesson is fetched once by each of 12 district edges. How much data crosses the link to the capital with no shield, and with a shield that fetches it once? The next day each edge re-checks the lesson through the shield, the shield re-checks it once, and it has not changed (a 1 KB 304 reply). How much crosses the link then?
 
-**Interview question**
+*Extend the lab*
 
-7. "Design video delivery for rural schools over slow, expensive links to the capital, so that new lessons arrive on time and corrections spread."
+5. Of the week's origin requests with hourly re-checks, how many re-check a stale copy? How much data crosses the link if each downloads the 300 MB lesson, and if each gets a 1 KB 304 reply?
+6. With the shield, measure the edge hit ratio and origin fetches for edges of 50, 100, 200, 400 and 800 lessons.
+7. Without coalescing, how many origin fetches does the release cause when a fetch takes 0.5, 2 and 5 seconds?
 
-### 40.9 Summary and further reading
+*Interview question*
+
+8. "Design video delivery for rural schools over slow, expensive links to the capital, so that new lessons arrive on time and corrections spread."
+
+### 40.9 Design record: A decision record for the lesson network
+
+The artefact here is a decision record (template in Appendix A). Table 40.3 fills one from the lab results and the answer-key extensions.
+
+**Table 40.3.** Decision record for the lesson network
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Tiers | District edges plus a regional shield | The origin sees 42,388 fetches with the shield against 99,209 without it; edges answer 50.4% either way (from the lab) | The shield itself becomes the bottleneck |
+| Edge size | At least as large as the shield shares | Edges of 50 to 800 lessons answer 40.3% to 80.6% of views, but the origin falls from 42,454 to 24,910 fetches only as edges grow past 200 (from `solutions/ch40_lesson_cdn/extensions.py`) | Disk at the schools costs more than the link |
+| Freshness | Stale-while-revalidate with a stated window | 135,881 waiting views fall to 99,209, with 36,672 served stale; the origin sees 65,358 either way (from the lab) | A correction must reach classes at once |
+| Re-checks | Conditional, with ETags | 19,607 GB if each re-check downloads the lesson, 12,721 GB with 304 replies (from the extensions) | Lessons change more than they stay |
+| Release | Coalesce at the shield and edges | 77 origin fetches without coalescing, 1 with; 20 to 200 as a fetch slows from 0.5 s to 5 s (from the lab and the extensions) | Never |
+| Pre-loading | Next week's lessons to the shield at night | A choice, not a measurement: it uses an idle link and needs a forecast of popularity | The forecast is often wrong |
+
+Now do the same for your own system.
+
+### 40.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Give video segments long freshness times, since they never change, and playlists short ones. Put a limit on how stale a served copy may be. Let a school keep watching from its edge when the link to the capital is down, and pre-load next week's lessons while the link is idle. Name each file by a hash of its content, so a corrected lesson is a new file and no old copy can be mistaken for it. Watch the shield's hit ratio and the bytes over the link, because they are the numbers that cost money.
+
+*Review checklist.*
+
+- Is there a shield between the edges and the origin?
+- Do re-checks use ETags and 304 replies?
+- Does stale-while-revalidate have a limit?
+- Do misses on the same lesson coalesce?
+- Do segments and playlists have different freshness times?
+- Can a school watch while the link is down?
+- Is the next week's popular content pre-loaded at night?
+- Is the shield's hit ratio measured?
+
+*Failure stories.* RFC 5861 exists because caches that had to wait for the origin on every expired copy made users wait for a check that usually found nothing changed; the stale-while-revalidate directive was written to remove that wait. Source: RFC 5861, *HTTP Cache-Control Extensions for Stale Content*, 2010, recalled and not re-fetched in this run (December 2026); no numbers are taken from it.
+
+*Further reading.* RFC 9111, *HTTP Caching*, 2022. RFC 5861, 2010.
+
+### 40.11 Summary: Tier the caches, serve stale while re-checking and coalesce a release
 
 - Edges answer the popular content; a shield answers what the edges share.
 - Serve stale while re-checking; make re-checks conditional.
