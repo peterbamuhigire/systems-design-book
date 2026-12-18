@@ -1,0 +1,10 @@
+# K15-04 evidence (repository-relative)
+$ python -B -m pytest -q tests/test_part8_85_87.py
+...............................                                          [100%]
+31 passed in 2.87s
+$ python -B tools/check_repro.py ch85 ch86 ch87
+ch85: labs.ch85_design_review.design_review reproducible (5 lines)
+ch86: labs.ch86_interfaces.interfaces reproducible (10 lines)
+ch87: labs.ch87_legacy_change.legacy_change reproducible (10 lines)
+check_repro: PASS
+exit 0
