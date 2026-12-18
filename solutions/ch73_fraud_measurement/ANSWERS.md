@@ -13,12 +13,16 @@
 2. Because both models are scored on the same transactions, their errors are correlated; the paired difference cancels the shared luck of the test set and gives a narrower, fairer interval than two separate intervals.
 3. Power is the chance that a test detects an effect of a given size if it is real. Fraud is rare, so the number of frauds, not of transactions, limits power.
 
+## Apply
+
+4. The interval is 0.644 − 0.468 = 0.176 wide. The difference of 0.007 is 0.007 ÷ 0.176 = 0.04 of that width, about one twenty-fifth.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch73_fraud_measurement.extensions`: seed 10 minus seed 0 on days 30 to 37 is +0.0123 with a 95% interval of -0.0254 to +0.0502. The interval includes zero: Chapter 71's promotion of seed 10 had no support.
-5. Measured: analysing the A/A tests per customer (each customer's flag rate, compared between arms) gives 3.5% significant, at or below the 5% expected. Arms were assigned by customer, so the customer, not the transaction, is the independent unit; counting transactions as independent overstates certainty (8.0%).
-6. Measured: looking every day but requiring p below 0.05/30 gives 1.5% false positives, against 31.5% with p below 0.05 at every look. Correcting for repeated looks restores the error rate, at the price of needing a larger effect to stop early; a planned sequential test is the usual answer.
+5. Measured with `python -m solutions.ch73_fraud_measurement.extensions`: seed 10 minus seed 0 on days 30 to 37 is +0.0123 with a 95% interval of -0.0254 to +0.0502. The interval includes zero: Chapter 71's promotion of seed 10 had no support.
+6. Measured: analysing the A/A tests per customer (each customer's flag rate, compared between arms) gives 3.5% significant, at or below the 5% expected. Arms were assigned by customer, so the customer, not the transaction, is the independent unit; counting transactions as independent overstates certainty (8.0%).
+7. Measured: looking every day but requiring p below 0.05/30 gives 1.5% false positives, against 31.5% with p below 0.05 at every look. Correcting for repeated looks restores the error rate, at the price of needing a larger effect to stop early; a planned sequential test is the usual answer.
 
 ## Interview question
 
-7. Fix the decision, the metric (frauds caught, loss, customers wrongly blocked) and the smallest effect worth acting on before starting; compute the number of frauds needed and therefore the duration; randomise by customer and analyse by customer; run an A/A test to check the set-up; do not stop early unless the plan allows it (sequential boundaries); report the difference with a confidence interval and the guardrail metrics. When fraud is too rare for an online test, compare models offline on a long shadow period with paired bootstrap intervals, and use the online test mainly for guardrails such as false alarms and latency.
+8. Fix the decision, the metric (frauds caught, loss, customers wrongly blocked) and the smallest effect worth acting on before starting; compute the number of frauds needed and therefore the duration; randomise by customer and analyse by customer; run an A/A test to check the set-up; do not stop early unless the plan allows it (sequential boundaries); report the difference with a confidence interval and the guardrail metrics. When fraud is too rare for an online test, compare models offline on a long shadow period with paired bootstrap intervals, and use the online test mainly for guardrails such as false alarms and latency.

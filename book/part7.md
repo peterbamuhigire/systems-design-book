@@ -1174,13 +1174,13 @@ Now do the same for your own system.
 
 ## Chapter 72: Features and training-serving skew
 
-*Needs: Chapters 66 to 71. Time: about 1 hour to read, 1 hour for the lab.*
+*Needs: Chapters 66 to 71. You will meet: training-serving skew, feature registry. Time: about 1 hour to read, 1 hour for the lab.*
 
-### 72.1 The problem
+### 72.1 The problem: A model can be wrong in production while nothing crashes
 
 The model was trained on features computed in batch from history. In production, a separate service computes the same features one transaction at a time, written by another team from a description in a ticket. If the two disagree, the model receives inputs it never saw in training, and nothing crashes: the scores are simply wrong. This chapter makes the disagreement visible and builds the guards against it.
 
-### 72.2 Learning goals
+### 72.2 Learning goals: Find skew, price it and refuse to serve a mismatch
 
 By the end of this chapter you will be able to:
 
@@ -1190,21 +1190,25 @@ By the end of this chapter you will be able to:
 - explain why a skew that touches few transactions can cost the most;
 - refuse to serve a model whose feature versions do not match.
 
-### 72.3 Core ideas
+### 72.3 Core ideas: Feature definitions, skew, why ranking metrics miss it and one checked definition
 
-**A feature is a definition, not a column.** "Sender's transactions in the last 24 hours" fixes the window, the clock and what counts. "Transactions today" is a different feature with the same column name. A feature registry records, for each feature, its definition, window, version and owner, and the model records which versions it was trained on.
+*A feature is a definition, not a column.* "Sender's transactions in the last 24 hours" fixes the window, the clock and what counts. "Transactions today" is a different feature with the same column name.
 
-**Skew.** Training-serving skew is any difference between the values a model learned from and the values it is served. Common causes: two code paths (batch SQL and online code), different windows, a different statistic (mean for median), time zones, defaults for missing values, and stale copies of reference data.
+**Feature registry.** The record of each feature's definition, window, version and owner; the model records which versions it was trained on.
+
+**Training-serving skew.** Any difference between the values a model learned from and the values it is served. Common causes: two code paths (batch SQL and online code), different windows, a different statistic (mean for median), time zones, defaults for missing values, and stale copies of reference data.
 
 *Diagram: The rarest training-serving mismatch costs the most (The rarest training-serving mismatch costs the most (four serving mistakes, days 30 to 44, at the launch threshold))*
 
-**Why ranking metrics miss it.** Skew often shifts many scores a little in the same direction, which barely changes their order, so PR-AUC hardly moves. But the threshold was chosen on clean scores, so the number of alerts and the frauds caught change. And a skew can land exactly on the transactions that matter: new accounts, night transfers, first payments.
+*Why ranking metrics miss it.* Skew often shifts many scores a little in the same direction, which barely changes their order, so PR-AUC hardly moves. But the threshold was chosen on clean scores, so the number of alerts and the frauds caught change. And a skew can land exactly on the transactions that matter: new accounts, night transfers, first payments.
 
-**One definition, checked.** The cure is to compute each feature with one piece of code for both training (replayed point in time) and serving, or to log served features and train on the logs. The guard is a skew check: recompute a sample of served features offline and alert on any mismatch.
+*One definition, checked.* The cure is to compute each feature with one piece of code for both training (replayed point in time) and serving, or to log served features and train on the logs. The guard is a skew check: recompute a sample of served features offline and alert on any mismatch.
 
-### 72.4 Worked example
+### 72.4 Worked example: The stale copy touches 1.5% of transactions and costs four times as much as no skew
 
-Four plausible mistakes in the serving code, on days 30 to 44, with the model and threshold chosen before launch (no skew: 97 frauds caught, cost 234,800):
+Four plausible mistakes in the serving code, on days 30 to 44, with the model and threshold chosen before launch (no skew: 97 frauds caught, cost 234,800), in Table 72.1:
+
+**Table 72.1.** Four serving mistakes and their cost
 
 | Mistake | Transactions whose feature differs | Frauds caught | Cost at threshold 0.030 |
 | --- | --- | --- | --- |
@@ -1215,26 +1219,26 @@ Four plausible mistakes in the serving code, on days 30 to 44, with the model an
 
 The stale copy changes only 838 transactions, but 11 of the 103 frauds are among them: fraud is nearly seven times as common there as overall. It costs four times as much as no skew.
 
-### 72.5 Trade-offs in practice
+### 72.5 Trade-offs in practice: Shared code or logs, exact or approximate, fresh or cached, sample size
 
-- **Shared code or logged features.** Shared code keeps definitions identical but ties batch and online systems to one language; logging served features is exact but only starts when logging starts.
-- **Exact or approximate features.** Online systems may approximate (a sketch for distinct counts); then train on the same approximation.
-- **Freshness of reference data.** A copy is fast and cheap; a live lookup is fresh but adds latency (Chapter 74).
-- **Check size and tolerance.** A larger sample finds rare mismatches; deterministic features should have zero tolerance.
+- *Shared code or logged features.* Shared code keeps definitions identical but ties batch and online systems to one language; logging served features is exact but only starts when logging starts.
+- *Exact or approximate features.* Online systems may approximate (a sketch for distinct counts); then train on the same approximation.
+- *Freshness of reference data.* A copy is fast and cheap; a live lookup is fresh but adds latency (Chapter 74).
+- *Check size and tolerance.* A larger sample finds rare mismatches; deterministic features should have zero tolerance.
 
-### 72.6 Common mistakes
+### 72.6 Common mistakes: Five ways to let two implementations drift apart
 
-- **Two implementations from one description.** They will differ somewhere.
-- **Judging skew by PR-AUC.** Check the feature values and the alert counts.
-- **A tolerance for deterministic features.** Any mismatch is a bug.
-- **Silent defaults.** A missing value replaced by a typical one hides the very cases that are new.
-- **Changing a definition in place.** Give it a new version and retrain.
+- *Two implementations from one description.* They will differ somewhere.
+- *Judging skew by PR-AUC.* Check the feature values and the alert counts.
+- *A tolerance for deterministic features.* Any mismatch is a bug.
+- *Silent defaults.* A missing value replaced by a typical one hides the very cases that are new.
+- *Changing a definition in place.* Give it a new version and retrain.
 
-### 72.7 The lab: a serving service with four mistakes
+### 72.7 The lab: A serving service with four mistakes
 
-**Goal.** Compute features again in a serving service, introduce four mistakes, measure what each costs, and catch them with a skew check and a feature registry.
+*Goal.* Compute features again in a serving service, introduce four mistakes, measure what each costs, and catch them with a skew check and a feature registry.
 
-**Setup.** Python 3.11 or later, standard library only. The lab is `labs/ch72_fraud_features/feature_lab.py`. Batch features come from `labs/fraud/data.py`; the serving service keeps its own state in memory and sees one transaction at a time. The model trains on days 0 to 29 and its threshold is chosen on days 30 to 44 with clean features.
+*Setup.* Python 3.11 or later, standard library only. The lab is `labs/ch72_fraud_features/feature_lab.py`. Batch features come from `labs/fraud/data.py`; the serving service keeps its own state in memory and sees one transaction at a time. The model trains on days 0 to 29 and its threshold is chosen on days 30 to 44 with clean features.
 
 The serving code, with the switches for the four mistakes:
 
@@ -1264,7 +1268,7 @@ The serving code, with the switches for the four mistakes:
         hour = int((x.t - 3) % 24) if "utc" in self.skews else int(x.t % 24)
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch72_fraud_features.feature_lab`.
 2. Part A: check that the serving code with no skew matches the batch features, then read how often each feature differs with the mistakes on.
@@ -1272,7 +1276,9 @@ The serving code, with the switches for the four mistakes:
 4. Part C: read the skew check's alerts and the registry's decisions.
 5. Check only the stale copy with a looser tolerance: `--skews stale --tolerance 0.02`.
 
-**Results to expect.**
+*Results to expect.* Table 72.2 gives the results (from the lab, default seed).
+
+**Table 72.2.** Lab results: a serving service with four mistakes
 
 | Run | Result |
 | --- | --- |
@@ -1288,48 +1294,86 @@ The serving code, with the switches for the four mistakes:
 
 Skew barely moves PR-AUC, but it changes what the launch threshold catches, and the rarest mismatch costs most. The UTC mistake happens to lower the cost slightly; a mistake can help by luck and still be a mistake.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can say why PR-AUC rose with two of the mistakes while the cost rose too.
 - [ ] I can say why the stale copy hurts scams more than takeovers.
 - [ ] I can say what tolerance a skew check should use for these features.
 
-### 72.8 Exercises and review questions
+### 72.8 Exercises and review questions: Recall the skew, price a mistake, extend the lab
 
-**Recall**
+The answers are in `solutions/ch72_fraud_features/ANSWERS.md`.
+
+*Recall*
 
 1. What is training-serving skew, and what causes it?
 2. What does a feature registry record, and how does it prevent skew?
 3. Why can a skew raise costs while PR-AUC stays the same?
 
-**Extend the lab**
+*Apply*
 
-4. Count frauds caught by kind with correct and with stale account ages. How many transactions does the stale copy change, and how many frauds are among them?
-5. Run the skew check on the stale copy with tolerance 0, sampling every 50th, 200th and 1,000th transaction. When is it caught?
-6. Train and serve the model on the mean instead of the median. Is the mean a worse feature?
+4. In Table 72.1 the stale copy costs 985,300 and no skew costs 234,800. How much more is that, and how many times as much?
 
-**Interview question**
+*Extend the lab*
 
-7. "Your fraud model performed well offline and badly in production, with no errors in the logs. How do you find out whether training-serving skew is the cause, and how do you prevent it?"
+5. Count frauds caught by kind with correct and with stale account ages. How many transactions does the stale copy change, and how many frauds are among them?
+6. Run the skew check on the stale copy with tolerance 0, sampling every 50th, 200th and 1,000th transaction. When is it caught?
+7. Train and serve the model on the mean instead of the median. Is the mean a worse feature?
 
-### 72.9 Summary and further reading
+*Interview question*
+
+8. "Your fraud model performed well offline and badly in production, with no errors in the logs. How do you find out whether training-serving skew is the cause, and how do you prevent it?"
+
+### 72.9 Design record: A decision record for feature serving
+
+The artefact here is a decision record (template in Appendix A). Table 72.3 fills one from the lab results and the answer-key extensions.
+
+**Table 72.3.** Decision record for feature serving
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Feature definition | One definition per feature, with a name, version, owner and window, computed by the same code for training and serving | The mean in place of the median differed on 99.7% of transactions and raised the cost from 234,800 to 398,900 (from the lab) | A feature can only be approximated online, so training must use the same approximation |
+| Skew check | Recompute a sample of served features offline; zero tolerance for deterministic features | A 2% tolerance passed the stale copy that cost 985,300; checking every 1,000th transaction found nothing (from the lab and the answer-key extensions) | A feature is statistical and cannot match exactly |
+| Reference data | Refresh the copy often, or look it up live and pay the latency (Chapter 74) | The stale copy changed 838 transactions, and 11 of the 103 frauds were among them (from the lab) | The latency budget cannot afford a live lookup |
+| Version pin | The model records its feature versions and is refused when they differ | The registry deployed the model with matching versions and refused it after sender\_24h became version 2 (from the lab) | A definition must change: give it a new version and retrain |
+
+Now do the same for your own system.
+
+### 72.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Real systems add a feature store, streaming jobs that compute counts as events arrive, and a backfill job that rebuilds history when a definition changes; each is one more place where the training and serving values can part. Log the features a model was served, with their versions, so that a doubtful score can be recomputed later. Watch the distribution of each served feature against its training distribution as a second line of defence, for features that cannot be matched exactly.
+
+*Review checklist.*
+
+- Does every feature have one definition, a version and an owner in a registry?
+- Is each feature computed by the same code for training and for serving, or are served values logged and used for training?
+- Does a skew check recompute a sample of served features offline, with zero tolerance for deterministic ones?
+- Is the sample large enough to contain the rare cases, such as new accounts?
+- Does the model record its feature versions, and does the service refuse a mismatch?
+- Is reference data refreshed, or looked up, often enough?
+
+*Failure stories.* In the lab, a copy of the sign-up table taken at launch changed only 1.5% of transactions, yet it cost 985,300 against 234,800 with no skew, because the newest accounts hold the most fraud (from the lab, default seed). A 2% tolerance on the skew check let it through. Source: the lab, not an outside incident.
+
+*Further reading.* Martin Zinkevich, "Rules of Machine Learning: Best Practices for ML Engineering", Google, rules 29 to 37 (training-serving skew). Eric Breck and others, "The ML Test Score" (Chapter 71), the tests on data and features.
+
+### 72.11 Summary: Define each feature once, check what is served and judge skew by cost
 
 - Give each feature one definition, a version and an owner, and compute it with the same code for training and serving.
 - Check served features against a batch recomputation, with zero tolerance for deterministic features.
 - Judge skew by feature values and alert counts, not by PR-AUC.
 
-Further reading: Martin Zinkevich, "Rules of Machine Learning: Best Practices for ML Engineering", Google, rules 29 to 37 (training-serving skew). Eric Breck and others, "The ML Test Score" (Chapter 71), the tests on data and features.
-
 ## Chapter 73: Measuring with uncertainty
 
-*Needs: Chapters 67, 69 and 71. Time: about 1 hour to read, 1 hour for the lab.*
+*Needs: Chapters 67, 69 and 71. You will meet: bootstrap interval, paired comparison, statistical power, A/A test. Time: about 1 hour to read, 1 hour for the lab.*
 
-### 73.1 The problem
+### 73.1 The problem: A gain of 0.008 in PR-AUC may be luck, and a two-week test may see nothing
 
 The team wants to replace the 3-epoch model with a 6-epoch one: its PR-AUC is 0.569 against 0.561. Then the product manager proposes an online test: half the customers on each model for two weeks. Both plans assume that the numbers mean more than they do. A test set with 103 frauds, and an experiment that sees seven frauds a day, carry a lot of luck. This chapter measures how much.
 
-### 73.2 Learning goals
+### 73.2 Learning goals: Put an interval on a metric, size a test and catch peeking
 
 By the end of this chapter you will be able to:
 
@@ -1339,21 +1383,25 @@ By the end of this chapter you will be able to:
 - run an A/A test and read what it says about the set-up;
 - explain why looking at an experiment every day invents winners.
 
-### 73.3 Core ideas
+### 73.3 Core ideas: Bootstrap intervals, paired comparison, power and A/A tests
 
-**Bootstrap intervals.** Draw a new test set of the same size from the old one, with replacement; recompute the metric; repeat a few hundred times. The middle 95% of the values is a confidence interval. It shows how much the metric would move on another, equally likely, test set.
+**Bootstrap interval.** Draw a new test set of the same size from the old one, with replacement; recompute the metric; repeat a few hundred times. The middle 95% of the values is a confidence interval. It shows how much the metric would move on another, equally likely, test set.
 
-**Paired comparison.** Two models scored on the same transactions share most of their luck. Resample once and score both on the same resample: the interval on the difference is much narrower than the two intervals suggest.
+**Paired comparison.** Scoring two models on the same resample, so that they share the luck of the test set. Two models scored on the same transactions share most of their luck. Resample once and score both on the same resample; the interval on the difference is much narrower than the two intervals suggest.
 
 *Diagram: Rare fraud means wide intervals, and daily peeking invents winners (Rare fraud means wide intervals, and daily peeking invents winners (bootstrap intervals on days 30 to 44; 200 A/A tests on days 30 to 59))*
 
-**Power.** For fraud, the sample size is the number of frauds, not transactions. Detecting a catch rate of 90% against 85% needs about 680 frauds in each arm. At seven frauds a day, that is months, not weeks.
+**Statistical power.** The chance that a test detects an effect of a stated size when it is real. For fraud, the sample size is the number of frauds, not transactions. Detecting a catch rate of 90% against 85% needs about 680 frauds in each arm. At seven frauds a day, that is months, not weeks.
 
-**A/A tests and peeking.** Give both arms the same model: any "significant" difference is a false alarm, and about 5% of such tests should show one. Checking every day and stopping at the first p below 0.05 gives the noise thirty chances to cross the line.
+**A/A test.** An experiment that gives both arms the same model, so that any "significant" difference is a false alarm; about 5% of such tests should show one.
 
-### 73.4 Worked example
+*Peeking.* Checking every day and stopping at the first p below 0.05 gives the noise thirty chances to cross the line.
 
-The 3-epoch and 6-epoch models on days 30 to 44 (103 frauds), 200 bootstrap resamples:
+### 73.4 Worked example: The 6-epoch gain of 0.007 sits inside an interval that includes zero
+
+The 3-epoch and 6-epoch models on days 30 to 44 (103 frauds), 200 bootstrap resamples, in Table 73.1:
+
+**Table 73.1.** PR-AUC with 95% intervals for 3 and 6 epochs
 
 |  | PR-AUC | 95% interval |
 | --- | --- | --- |
@@ -1363,26 +1411,26 @@ The 3-epoch and 6-epoch models on days 30 to 44 (103 frauds), 200 bootstrap resa
 
 The difference is less than a twentieth of the width of either interval, and its own interval includes zero. The 6-epoch model is ahead on 65% of resamples: a little better than a coin.
 
-### 73.5 Trade-offs in practice
+### 73.5 Trade-offs in practice: Offline or online, which metric, fixed or sequential, which unit
 
-- **Offline or online.** Offline comparisons on long held-out periods use every fraud at once; online tests measure real effects (customer behaviour, latency) but see frauds slowly.
-- **Metric choice.** Catch rate needs frauds; the false-alarm rate uses every honest transaction and reaches significance much faster, which makes it a good guardrail.
-- **Fixed horizon or sequential.** A fixed horizon is simple; a sequential design allows early stopping with a stricter bar at each look.
-- **Unit of randomisation.** Splitting by customer avoids one customer seeing both models; then analyse by customer.
+- *Offline or online.* Offline comparisons on long held-out periods use every fraud at once; online tests measure real effects (customer behaviour, latency) but see frauds slowly.
+- *Metric choice.* Catch rate needs frauds; the false-alarm rate uses every honest transaction and reaches significance much faster, which makes it a good guardrail.
+- *Fixed horizon or sequential.* A fixed horizon is simple; a sequential design allows early stopping with a stricter bar at each look.
+- *Unit of randomisation.* Splitting by customer avoids one customer seeing both models; then analyse by customer.
 
-### 73.6 Common mistakes
+### 73.6 Common mistakes: Five ways to read noise as a result
 
-- **Single numbers.** Report the interval, and for comparisons the paired interval.
-- **Underpowered tests.** A two-week test of a small fraud improvement is mostly noise; work out the duration first.
-- **Peeking.** Stopping at the first good-looking day multiplies false winners.
-- **Counting transactions as independent** when customers were randomised.
-- **No A/A test.** It is the cheapest check that the experiment machinery is honest.
+- *Single numbers.* Report the interval, and for comparisons the paired interval.
+- *Underpowered tests.* A two-week test of a small fraud improvement is mostly noise; work out the duration first.
+- *Peeking.* Stopping at the first good-looking day multiplies false winners.
+- *Counting transactions as independent* when customers were randomised.
+- *No A/A test.* It is the cheapest check that the experiment machinery is honest.
 
-### 73.7 The lab: intervals, power and A/A tests
+### 73.7 The lab: Intervals, power and A/A tests
 
-**Goal.** Put intervals on two models' PR-AUC and on their difference; work out how long an online test must run; and run A/A tests with and without daily peeking.
+*Goal.* Put intervals on two models' PR-AUC and on their difference; work out how long an online test must run; and run A/A tests with and without daily peeking.
 
-**Setup.** Python 3.11 or later, standard library only. The lab is `labs/ch73_fraud_measurement/measure_lab.py`. Part A uses the 3- and 6-epoch models (seed 0) on days 30 to 44. Part B assumes a catch rate of 85% for the current model. Part C trains on days 0 to 29, splits customers into two arms by a salted hash and compares the share of honest transactions flagged on days 30 to 59.
+*Setup.* Python 3.11 or later, standard library only. The lab is `labs/ch73_fraud_measurement/measure_lab.py`. Part A uses the 3- and 6-epoch models (seed 0) on days 30 to 44. Part B assumes a catch rate of 85% for the current model. Part C trains on days 0 to 29, splits customers into two arms by a salted hash and compares the share of honest transactions flagged on days 30 to 59.
 
 The paired bootstrap; each resample is a list of counts, so it needs one pass instead of a sort:
 
@@ -1405,7 +1453,7 @@ def bootstrap(y, a, b=None, resamples=200, seed=73):
     return sorted(out)
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch73_fraud_measurement.measure_lab`.
 2. Part A: compare the two intervals with the paired interval on the difference.
@@ -1413,7 +1461,9 @@ def bootstrap(y, a, b=None, resamples=200, seed=73):
 4. Part C: compare the share of A/A tests called significant once at the end and with daily peeking.
 5. Look for a bigger improvement with fewer A/A tests and resamples: `--lift 0.1 --salts 50 --resamples 100`.
 
-**Results to expect.**
+*Results to expect.* Table 73.2 gives the results (from the lab, default seed).
+
+**Table 73.2.** Lab results: intervals, power and A/A tests
 
 | Run | Result |
 | --- | --- |
@@ -1427,38 +1477,76 @@ def bootstrap(y, a, b=None, resamples=200, seed=73):
 
 The two models cannot be told apart on this test set; a two-week online test would detect a five-point improvement in catch rate only 13% of the time; and daily peeking turns 5% false alarms into about a third.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can say why the paired interval is narrower than the two separate ones.
 - [ ] I can say why power depends on frauds, not transactions.
 - [ ] I can say why the once-at-the-end A/A rate is 8.0% rather than 5%.
 
-### 73.8 Exercises and review questions
+### 73.8 Exercises and review questions: Recall the method, measure the width, extend the lab
 
-**Recall**
+The answers are in `solutions/ch73_fraud_measurement/ANSWERS.md`.
+
+*Recall*
 
 1. How do you compute a bootstrap confidence interval for PR-AUC?
 2. Why compare two models with a paired bootstrap?
 3. What is power, and what limits it in a fraud experiment?
 
-**Extend the lab**
+*Apply*
 
-4. Put a paired interval on Chapter 71's promotion: seed 10 against seed 0 on days 30 to 37.
-5. Analyse the A/A tests per customer instead of per transaction. What share is significant?
-6. Look every day but require p below 0.05/30 at each look. What share of A/A tests is significant now?
+4. In Table 73.1 the 3-epoch interval runs from 0.468 to 0.644 and the paired difference is +0.007. How wide is the interval, and what fraction of that width is the difference?
 
-**Interview question**
+*Extend the lab*
 
-7. "Product wants a two-week A/B test of the new fraud model. How do you design it, and what would you tell them about what it can show?"
+5. Put a paired interval on Chapter 71's promotion: seed 10 against seed 0 on days 30 to 37.
+6. Analyse the A/A tests per customer instead of per transaction. What share is significant?
+7. Look every day but require p below 0.05/30 at each look. What share of A/A tests is significant now?
 
-### 73.9 Summary and further reading
+*Interview question*
+
+8. "Product wants a two-week A/B test of the new fraud model. How do you design it, and what would you tell them about what it can show?"
+
+### 73.9 Design record: A decision record for measuring a model change
+
+The artefact here is a decision record (template in Appendix A). Table 73.3 fills one from the lab results and the answer-key extensions.
+
+**Table 73.3.** Decision record for measuring a model change
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Reporting | Every metric with a bootstrap interval, and a paired interval for a comparison | The paired interval for 6 minus 3 epochs ran from -0.047 to +0.053, so the gain of 0.007 was not shown (from the lab) | A longer test period gives more frauds |
+| Online test size | Size by frauds per arm, and use false alarms and latency as guardrails | Detecting 90% against 85% needs 683 frauds per arm, about 199 days; power after 14 days is 13% (from the lab) | The expected gain is larger, as with 95% against 85% (about 41 days) |
+| Unit of analysis | Randomise and analyse by customer | Per transaction, 8.0% of A/A tests were significant; per customer, 3.5% (from the lab and the answer-key extensions) | One customer can be split across arms |
+| Looks at the data | Fix the looks in advance and correct each one | Daily looks at p below 0.05 gave 31.5% false alarms; p below 0.05/30 gave 1.5% (from the lab and the answer-key extensions) | A planned sequential design replaces the correction |
+
+Now do the same for your own system.
+
+### 73.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Real experiment platforms assign customers by a salted hash, log the assignment, and compute intervals for every metric by default. Fraud is rare, so most teams run models in shadow mode first, scoring live traffic without acting, and compare offline over a long period before any online test. Agree the decision rule and the stopping rule before the test starts, and record them with the result.
+
+*Review checklist.*
+
+- Does every reported metric have an interval, and every comparison a paired interval?
+- Was the number of frauds, and so the duration, worked out before the test?
+- Are customers randomised and analysed as the unit?
+- Has an A/A test shown that the set-up is honest?
+- Are the looks fixed in advance, with the error rate corrected for them?
+- Do guardrail metrics, such as false alarms and latency, run alongside the fraud metric?
+
+*Failure stories.* In the lab, 200 A/A tests with the same model in both arms called 31.5% of them significant when the team stopped at the first p below 0.05 in daily looks, against the 5% expected (from the lab, default seed). Source: the lab, not an outside incident.
+
+*Further reading.* Bradley Efron and Robert J. Tibshirani, *An Introduction to the Bootstrap*, Chapman and Hall, 1993. Ron Kohavi, Diane Tang and Ya Xu, *Trustworthy Online Controlled Experiments*, Cambridge University Press, 2020, chapter 19 (the A/A test).
+
+### 73.11 Summary: Report intervals, size tests by frauds and plan the looks
 
 - Report every metric with an interval; compare models with a paired interval.
 - Size experiments by the number of frauds they will see; use false alarms and latency as faster guardrails.
 - Randomise and analyse by customer, run an A/A test, and decide in advance when to look.
-
-Further reading: Bradley Efron and Robert J. Tibshirani, *An Introduction to the Bootstrap*, Chapman and Hall, 1993. Ron Kohavi, Diane Tang and Ya Xu, *Trustworthy Online Controlled Experiments*, Cambridge University Press, 2020, chapter 19 (the A/A test).
 
 ## Chapter 74: Integration: latency, fallbacks and safe rollout
 

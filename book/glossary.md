@@ -2,6 +2,8 @@
 
 **A* search.** Dijkstra's algorithm with the queue ordered by time so far plus an estimate of the time left, so that it explores far fewer junctions (Chapter 62).
 
+**A/A test.** An experiment that gives both arms the same model, so that any significant difference is a false alarm; about 5% of such tests should show one (Chapter 73).
+
 **Access token.** A short-lived signed document of claims (who, until when) that any server can check without a database lookup (Chapter 43).
 
 **Accidental complexity.** Difficulty that comes from the way we chose to build, not from the problem itself (Chapter F2).
@@ -61,6 +63,8 @@
 **Blast radius.** The share of capacity or users affected when one component fails; one machine is 100%, one of n identical machines is 1/n (Chapter 13).
 
 **Bloom filter.** A compact set that answers "certainly not" or "maybe" for a key: it never says no to a member, and it says maybe to a few non-members at a chosen rate (Chapter 42).
+
+**Bootstrap interval.** A range for a metric, found by resampling the test set with replacement many times and taking the middle 95% of the results (Chapter 73).
 
 **Bottleneck.** The tier or part that limits the throughput of the whole system (Chapter 1).
 
@@ -251,6 +255,8 @@
 **Fan-out on read.** Building each reader's feed when the app is opened, by reading the newest posts of every account they follow and merging them (Chapter 47).
 
 **Fan-out on write.** Copying each new post into every follower's feed when it is posted, so that opening the app is one read (Chapter 47).
+
+**Feature registry.** The record of each feature's definition, window, version and owner, against which a model's feature versions are checked (Chapter 72).
 
 **Feedback loop.** A chain in which a system's output comes back to change its input; it steadies the system when it shrinks a gap and makes it run away when it widens one (Chapter F1).
 
@@ -504,6 +510,8 @@
 
 **PACELC.** An extension of CAP: if there is a Partition, choose Availability or Consistency; Else, choose Latency or Consistency (Chapter 3).
 
+**Paired comparison.** Scoring two models on the same resample, so that they share the luck of the test set and the interval on their difference is narrower (Chapter 73).
+
 **Partition.** One ordered slice of a log, held on one broker and replicated; a key decides which partition an event goes to (Chapter 34).
 
 **Partition tolerance.** The system keeps operating when the network drops or delays messages between its nodes (Chapter 3).
@@ -698,6 +706,8 @@
 
 **Starvation.** Low-priority work that never runs because higher-priority work never stops arriving (Chapter 36).
 
+**Statistical power.** The chance that a test detects an effect of a stated size when it is real; for fraud it depends on the number of frauds, not of transactions (Chapter 73).
+
 **Status code.** The three-digit number at the top of a reply; the first digit tells whether to read, fix the request or wait (Chapter F4).
 
 **Steering.** The choice, when a viewer presses play, of the server that will stream the film, one that has it and has room (Chapter 56).
@@ -761,6 +771,8 @@
 **Tombstone.** A deleted character kept as a marker, because later edits from other replicas may still refer to it (Chapter 60).
 
 **Traceback.** The report of the calls that led to a fault, with the fault named on the last line; read it from the bottom up (Chapter F7).
+
+**Training-serving skew.** Any difference between the feature values a model learned from and the values it is served, from different code, windows, defaults, time zones or stale reference data (Chapter 72).
 
 **Transaction.** A group of changes that the database treats as one: all happen or none does (Chapters F5 and 4).
 

@@ -13,12 +13,16 @@
 2. One definition per feature, computed by the same code for training and serving (or serving logs its features and training uses the logs), recorded in a registry with a version, owner and window.
 3. Because skew shifts scores against a threshold chosen on clean features, and because it may touch only the transactions that matter; check the values, not only a ranking metric.
 
+## Apply
+
+4. The stale copy costs 985,300 − 234,800 = 750,500 more, and 985,300 ÷ 234,800 = 4.2, so about four times as much.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch72_fraud_features.extensions`: with correct ages the model catches 32 of 32 takeovers and 65 of 71 scams; with the stale copy, 31 and 57. The stale copy changes 838 transactions, and 11 of the 103 frauds are among them: the newest accounts are where mule activity concentrates.
-5. Measured, stale skew with tolerance 0: checking every 50th transaction (574) finds 1.6% mismatched; every 200th (144) finds 0.7%; every 1,000th (29) finds nothing. For a deterministic feature any mismatch is a bug, so the tolerance should be zero, and the sample must be large enough to contain the rare cases.
-6. Measured: training and serving both on the mean gives PR-AUC 0.562 and a best cost of 240,300 at threshold 0.027 (97 caught, 291 honest flagged), close to the median's 234,800. The mean was not a bad feature; using a different one in serving was the bug.
+5. Measured with `python -m solutions.ch72_fraud_features.extensions`: with correct ages the model catches 32 of 32 takeovers and 65 of 71 scams; with the stale copy, 31 and 57. The stale copy changes 838 transactions, and 11 of the 103 frauds are among them: the newest accounts are where mule activity concentrates.
+6. Measured, stale skew with tolerance 0: checking every 50th transaction (574) finds 1.6% mismatched; every 200th (144) finds 0.7%; every 1,000th (29) finds nothing. For a deterministic feature any mismatch is a bug, so the tolerance should be zero, and the sample must be large enough to contain the rare cases.
+7. Measured: training and serving both on the mean gives PR-AUC 0.562 and a best cost of 240,300 at threshold 0.027 (97 caught, 291 honest flagged), close to the median's 234,800. The mean was not a bad feature; using a different one in serving was the bug.
 
 ## Interview question
 
-7. Put each feature's definition in one place (a feature registry or store) with a name, version, owner and window; compute it with the same code for training (by replaying history point in time) and serving, or log the served values and train on the logs. Pin the model to the feature versions it was trained on and refuse to serve it otherwise. In production, log a sample of served features, recompute them offline and alert on any mismatch in deterministic features; watch distributions for the rest; and test serving code against batch code on recorded traffic before every release.
+8. Put each feature's definition in one place (a feature registry or store) with a name, version, owner and window; compute it with the same code for training (by replaying history point in time) and serving, or log the served values and train on the logs. Pin the model to the feature versions it was trained on and refuse to serve it otherwise. In production, log a sample of served features, recompute them offline and alert on any mismatch in deterministic features; watch distributions for the rest; and test serving code against batch code on recorded traffic before every release.
