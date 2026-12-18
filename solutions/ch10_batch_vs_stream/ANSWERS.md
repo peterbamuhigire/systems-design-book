@@ -14,12 +14,16 @@
 2. It is dropped, sent to a side output for correction, or used to update and re-emit the window, depending on the system's policy.
 3. One codebase and one processing model: no keeping two implementations (batch and stream) consistent.
 
+## Apply
+
+4. The watermark is the newest event time minus 5 s: 7, 13 and 21 after the first three events. When 26.0 arrives the watermark (21) passes 20, so window [10, 20) is emitted with two events (12.0 and 18.0). Event 31.0 moves the watermark to 26. Event 17.5 then arrives for a window that is already out, so it is late and is dropped (or sent to a correction path). With allowed lateness of 15 s the watermarks are -3, 3, 11 and 16 after the first four events, so window [10, 20) is still open when 17.5 arrives, and 17.5 is counted. The window would close once the newest event time reached 35. The common wrong answer is to compare 17.5 with the time it arrived; lateness is judged against the watermark, not the clock.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch10_batch_vs_stream.extensions`: every event after the first 50 seconds belongs to exactly 6 windows (60 / 10); 5,515 of the 6,000 do. Events in the first 50 seconds belong to fewer (1 to 5), because no window starts before 0.
-5. Measured, with 200 riders and a 30 s gap: building sessions in event-time order gives 1,410 sessions; building them in arrival order gives 1,446, because a late event arriving after a gap splits a session that was really continuous. A production system keeps sessions open until the watermark passes and merges them when a late event fills a gap.
-6. Measured at 5 s allowed lateness: with one watermark, 2.10% of events are dropped and results come out 5.5 s after their window (median). With a watermark per source, the minimum of the two, drops fall to 0.42%, but every result waits 50.3 s, because the slow source holds the watermark back. The alternative is to keep the fast watermark and correct results when the slow source's events arrive.
+5. Measured with `python -m solutions.ch10_batch_vs_stream.extensions`: every event after the first 50 seconds belongs to exactly 6 windows (60 / 10); 5,515 of the 6,000 do. Events in the first 50 seconds belong to fewer (1 to 5), because no window starts before 0.
+6. Measured, with 200 riders and a 30 s gap: building sessions in event-time order gives 1,410 sessions; building them in arrival order gives 1,446, because a late event arriving after a gap splits a session that was really continuous. A production system keeps sessions open until the watermark passes and merges them when a late event fills a gap.
+7. Measured at 5 s allowed lateness: with one watermark, 2.10% of events are dropped and results come out 5.5 s after their window (median). With a watermark per source, the minimum of the two, drops fall to 0.42%, but every result waits 50.3 s, because the slow source holds the watermark back. The alternative is to keep the fast watermark and correct results when the slow source's events arrive.
 
 ## Interview question
 
-7. A partitioned stream (for example Kafka, keyed by pickup area) into a stream processor with 5-minute sliding windows every 10 s over event time, a watermark with about 10 s of allowed lateness, and a top-k step per window to find the busiest areas. Late events go to a side output. A nightly batch job recomputes exact daily trip counts from the raw event log and compares them with the summed stream results; differences above a threshold raise an alert and show how much lateness costs.
+8. A partitioned stream (for example Kafka, keyed by pickup area) into a stream processor with 5-minute sliding windows every 10 s over event time, a watermark with about 10 s of allowed lateness, and a top-k step per window to find the busiest areas. Late events go to a side output. A nightly batch job recomputes exact daily trip counts from the raw event log and compares them with the summed stream results; differences above a threshold raise an alert and show how much lateness costs.

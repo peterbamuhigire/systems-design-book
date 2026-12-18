@@ -140,3 +140,14 @@ stated. It never cites a book for a fact or a figure.
 | Ch 5 | Stripe, "Scaling your API with rate limiters" (Tarjan, 2017); Cloudflare rate-limiting blog (2017) | Token-bucket limiters in production |
 | Ch 6 | Stripe API documentation, idempotent requests; Leach, "Implementing Stripe-like idempotency keys in Postgres" (2017); RFC 9110; RFC 9457 | Idempotency keys, method semantics, problem details |
 | Ch 1 | No sourced story (NOT_ASSESSED), as in Part 0 | |
+
+### Sources cited in Part 1 practitioner notes, Chapters 7 to 11 (K11-02, recalled December 2026, not re-fetched)
+
+| Chapter | Source | Used for |
+| --- | --- | --- |
+| Ch 7 | DeCandia et al., Dynamo, SOSP 2007; Vogels, "Eventually consistent", CACM 2009; Kleppmann, *Designing Data-Intensive Applications* (2017), Chapters 5 and 9 | Sloppy quorums, per-request consistency levels, replication lag |
+| Ch 8 | Sigelman et al., Dapper, Google technical report 2010; W3C Trace Context; OpenTelemetry sampling documentation | Context header, sampling, tail-sampler collector routing |
+| Ch 9 | Amazon SQS documentation (standard queues, at-least-once delivery); Richardson, "Transactional outbox", microservices.io; Kleppmann (2017), Chapter 11 | At-least-once delivery, outbox pattern |
+| Ch 10 | Akidau et al., "The Dataflow Model", VLDB 2015; Akidau, Chernyak and Lax, *Streaming Systems* (2018); Kreps, "Questioning the Lambda Architecture" (2014) | Watermarks, allowed lateness, Lambda and Kappa |
+| Ch 11 | Brooker, "Timeouts, retries and backoff with jitter", Amazon Builders' Library; Beyer et al., *Site Reliability Engineering* (2016), cascading failures; Nygard, *Release It!* (2nd ed., 2018) | Jitter, retry budgets, circuit breakers |
+| Ch 8 to 11 | No sourced incident stories (NOT_ASSESSED); the failures shown come from the labs | |

@@ -14,6 +14,8 @@
 
 **Average.** The sum of the values divided by how many there are; a few extremes can pull it far from a typical value (Chapter F10).
 
+**Batch processing.** Running a job over a bounded set of data that has already been collected, to produce a result once (Chapter 10).
+
 **Big-O.** A short way to say how the cost of a job grows with the size of its input, such as O(1), O(n) or O(n squared) (Chapter F8).
 
 **Bit and byte.** A bit is one binary digit, 0 or 1; a byte is eight bits and holds 256 values (Chapter F3).
@@ -48,11 +50,15 @@
 
 **Context manager.** A `with` block that sets something up and always tidies it up at the end, even after a fault (Chapter F8).
 
+**Context propagation.** Passing the trace id and the caller's span id to the next service in a header, so that its spans join the same trace (Chapter 8).
+
 **Coordinated omission.** A load-testing error: the tester waits for each reply before sending the next request, so it sends fewer requests exactly when the server is slow and under-reports latency (Chapter 2).
 
 **Core.** One unit inside a processor that follows one stream of instructions at a time (Chapter F3).
 
 **CP systems.** Systems that refuse requests they cannot make consistent, usually by using a majority quorum (Chapter 3).
+
+**Critical path.** The chain of spans a request waited for, found by walking back from the end through the children each span waited on; speeding up a span on it shortens the request (Chapter 8).
 
 **Cursor pagination.** Paging by the last key seen, such as ids below 16, so that inserts cannot shift a page (Chapter 6).
 
@@ -72,9 +78,15 @@
 
 **Estimate.** A rough answer worked out quickly, to the right size of number, before you build or measure (Chapter F10).
 
+**Event time.** When something happened, as opposed to when the system saw it (Chapter 10).
+
+**Eventual consistency.** If writes stop, all replicas eventually hold the same value; until then reads may return old values (Chapter 7).
+
 **Evidence record.** A short note of the command that was run, the result that came out and the revision of the code, with any check not run marked NOT ASSESSED (Chapter F9).
 
 **Exception.** An object that Python raises when something goes wrong at run time; it stops the program unless the code catches it (Chapter F7).
+
+**Exponential backoff.** Waiting before each retry and doubling the wait each time, so that a struggling dependency gets room to recover (Chapter 11).
 
 **Failure.** The moment a component stops doing what its interface promises (Chapter F1).
 
@@ -92,7 +104,11 @@
 
 **Git.** A program that records the history of a folder of files (Chapter F6).
 
+**Gossip.** A way for nodes to spread an update with no coordinator: each round, every node that knows it tells one random node (Chapter 7).
+
 **Hash table.** A structure that turns a key into a slot number and goes straight to the slot, so lookup does not scan; Python's dictionary and set are hash tables (Chapter F8).
+
+**Head-based sampling.** Deciding at the first span, before anything is known about the request, whether to keep its trace (Chapter 8).
 
 **Header.** One line of extra information in a request or reply, written as a name, a colon and a value (Chapter F4).
 
@@ -115,6 +131,8 @@
 **IP address.** The number that names one machine on a network; 127.0.0.1 always means this machine (Chapter F4).
 
 **Isolation.** Concurrent transactions do not see each other's partial work (Chapter 4).
+
+**Jitter.** Randomness added to a retry wait so that clients that failed together do not retry together (Chapter 11).
 
 **Join.** A query step that pairs each row of one table with the matching rows of another by comparing keys (Chapter F5).
 
@@ -192,6 +210,10 @@
 
 **Rate limiting.** Capping how many requests a client may make in a span of time (Chapter 5).
 
+**Redundancy.** Keeping spare copies of a part so that one failure does not stop the system; it helps only when the copies fail independently (Chapter 11).
+
+**Replication lag.** The time a write takes to reach every replica; a read that lands on a lagging replica is stale (Chapter 7).
+
 **Repository.** A folder that Git tracks, together with its history (Chapter F6).
 
 **Reproducible.** Giving the same answer when another person runs the same command on the same code (Chapter F9).
@@ -204,9 +226,15 @@
 
 **Seed.** The starting number that fixes a random series, so that a run can be repeated exactly (Chapter F8).
 
+**Session guarantees.** Promises between strong and eventual consistency, such as read-your-writes and monotonic reads, given to one user (Chapter 7).
+
+**Session windows.** Windows made of a burst of activity per user, closed after a gap of inactivity (Chapter 10).
+
 **Sliding log.** A limiter that keeps the timestamp of every accepted request and counts those inside the last window; exact, but memory grows with the limit (Chapter 5).
 
 **Sliding window counter.** A limiter that keeps two counters, the current and previous windows, and estimates the count in the sliding window from them (Chapter 5).
+
+**Sliding windows.** Windows of fixed length that overlap, such as the last 60 seconds updated every 10 (Chapter 10).
 
 **SQL.** The Structured Query Language, which nearly every database speaks (Chapter F5).
 
@@ -214,9 +242,15 @@
 
 **Status code.** The three-digit number at the top of a reply; the first digit tells whether to read, fix the request or wait (Chapter F4).
 
+**Stream processing.** Running continuously over an unbounded flow of events and updating results as they arrive (Chapter 10).
+
+**Strong consistency.** Once a write is acknowledged, every later read sees it, as if there were one copy; also called linearisability (Chapter 7).
+
 **System.** A set of parts that work together to do something no part does alone (Chapter F1).
 
 **Tail amplification.** The effect by which a request that must wait for many servers is as slow as the slowest, so rare slow responses become common (Chapter 2).
+
+**Tail-based sampling.** Buffering each trace until it completes and then deciding which to keep, so that every error and slow trace is kept (Chapter 8).
 
 **Target.** A number that says how good a quality must be, with a measure that says how it will be checked (Chapter F2).
 
@@ -239,6 +273,8 @@
 **Traceback.** The report of the calls that led to a fault, with the fault named on the last line; read it from the bottom up (Chapter F7).
 
 **Transaction.** A group of changes that the database treats as one: all happen or none does (Chapters F5 and 4).
+
+**Tumbling windows.** Fixed, non-overlapping windows, such as every 10 seconds (Chapter 10).
 
 **Type.** The kind of a value, which decides what you may do with it (Chapter F7).
 

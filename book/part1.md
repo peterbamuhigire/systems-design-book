@@ -1044,7 +1044,7 @@ where f is how far we are into the current window (0 to 1). It assumes the previ
 
 *Where limiters sit.* Usually in the API gateway (Chapter 25) or a shared store such as Redis, so every server sees the same counts. A limiter on each server separately allows L times the number of servers. Chapter 37 builds a distributed limiter.
 
-*What the client sees.* HTTP 429 Too Many Requests with a `Retry-After` header. Well-behaved clients wait that long, with jitter (Chapter 11). Many APIs also send `RateLimit-Limit` and `RateLimit-Remaining` so clients can slow down before they hit the wall.
+*What the client sees.* HTTP 429 Too Many Requests with a `Retry-After` header. Well-behaved clients wait that long, with a random extra delay (Chapter 11). Many APIs also send `RateLimit-Limit` and `RateLimit-Remaining` so clients can slow down before they hit the wall.
 
 *Diagram: A token bucket allows bursts up to its capacity, then the refill rate (token bucket · refill, take, allow or reject)*
 
@@ -1471,15 +1471,15 @@ Further reading: Stripe API documentation, "Idempotent requests". RFC 9110, *HTT
 
 ## Chapter 7: Strong vs eventual consistency
 
-*Needs: Chapter 3. Time: about 2 hours to read, 1 hour for the lab.*
+*Needs: Chapter 3 (the choice between consistency and availability during a partition). You will meet: strong consistency, eventual consistency, session guarantees, replication lag, quorum, gossip. Time: about 2 hours to read, 1 hour for the lab.*
 
-### 7.1 The problem
+### 7.1 The problem: A price saved a moment ago still reads back as the old one
 
 A trader updates the price of a 100 kg bag of maize in a market-price app. The app says "saved", and the page reloads showing the old price. She saves again. Same result. A few seconds later the new price appears.
 
 The write went to one replica of the price store and was copied to the others in the background. The reload read from a replica that had not caught up yet. Nothing was broken: the system was *eventually* consistent, and the user read during the gap. This chapter measures that gap and shows how quorums close it.
 
-### 7.2 Learning goals
+### 7.2 Learning goals: Choose a quorum and measure the stale reads it leaves
 
 By the end of this chapter you will be able to:
 
@@ -1489,17 +1489,17 @@ By the end of this chapter you will be able to:
 - explain how gossip spreads updates and why it takes about log N rounds;
 - measure stale-read rates and write latency for different quorum settings.
 
-### 7.3 Core ideas
+### 7.3 Core ideas: Replicas agree eventually, and R + W > N makes every read meet the latest write
 
-**A spectrum, not a switch.**
+*A spectrum, not a switch.*
 
-- **Strong consistency (linearisability).** Once a write is acknowledged, every later read sees it, as if there were one copy.
-- **Eventual consistency.** If writes stop, all replicas eventually hold the same value. Until then, reads may return old values. It promises nothing about *when*.
+- **Strong consistency** (linearisability) means that once a write is acknowledged, every later read sees it, as if there were one copy.
+- **Eventual consistency** means that if writes stop, all replicas eventually hold the same value. Until then, reads may return old values. It promises nothing about *when*.
 - **Session guarantees** sit between them. *Read-your-writes*: a user always sees her own writes. *Monotonic reads*: a user never sees time go backwards (a newer value, then an older one). These cover most user-facing complaints at far lower cost than strong consistency.
 
-**Replication lag.** In leader-follower or leaderless replication, a write reaches replicas at different times. The lag is usually milliseconds but grows to seconds or minutes under load, during network trouble, or after a replica restarts. A read that lands on a lagging replica is *stale*.
+**Replication lag** is the time a write takes to reach every replica. In leader-follower or leaderless replication, a write reaches replicas at different times. The lag is usually milliseconds but grows to seconds or minutes under load, during network trouble, or after a replica restarts. A read that lands on a lagging replica is *stale*.
 
-**Quorums.** Leaderless stores (Dynamo, Cassandra, Riak) keep N copies of each key. A write is acknowledged once W replicas have stored it; a read asks R replicas and returns the newest version among their answers.
+A **quorum** is the number of replicas that must answer before an operation counts. Leaderless stores (Dynamo, Cassandra, Riak) keep N copies of each key. A write is acknowledged once W replicas have stored it; a read asks R replicas and returns the newest version among their answers.
 
 ```latex
 R + W > N \implies \text{every read set overlaps every acknowledged write set}
@@ -1509,9 +1509,9 @@ If any R replicas and any W replicas must share at least one member, the read al
 
 Quorums trade latency for freshness. A write must wait for the W-th fastest replica, and a read for the R-th fastest. W = 1 and R = 1 is fastest and stalest.
 
-**Limits of quorums.** R + W > N closes the gap in the simple model this chapter uses. Real systems have edge cases: a write that fails after reaching fewer than W replicas may still be visible on some, and "sloppy quorums" during failures (Chapter 41) write to stand-in nodes outside the usual N. Linearisable reads need extra mechanisms such as read repair before returning, or a consensus protocol.
+*Limits of quorums.* R + W > N closes the gap in the simple model this chapter uses. Real systems have edge cases: a write that fails after reaching fewer than W replicas may still be visible on some, and "sloppy quorums" during failures (Chapter 41) write to stand-in nodes outside the usual N. Linearisable reads need extra mechanisms such as read repair before returning, or a consensus protocol.
 
-**Gossip.** How do replicas, or the nodes of a large cluster, learn about changes without a central coordinator? In each round, every node that knows an update tells one random other node. The number of informed nodes roughly doubles each round until most know, then the last few are found slowly. The expected number of rounds to reach all N nodes is about:
+**Gossip** lets replicas, or the nodes of a large cluster, learn about changes without a central coordinator. In each round, every node that knows an update tells one random other node. The number of informed nodes roughly doubles each round until most know, then the last few are found slowly. The expected number of rounds to reach all N nodes is about:
 
 ```latex
 \log_2 N + \ln N
@@ -1523,9 +1523,11 @@ That is about 23 rounds for 10,000 nodes. Cassandra and Consul use gossip for me
 
 This is one pair of sets. Try any other two replicas for the write and any two for the read: they always share one, and that replica returns the latest acknowledged version.
 
-### 7.4 Worked example
+### 7.4 Worked example: With three replicas only the settings above R + W = 3 are guaranteed fresh
 
-N = 3 replicas, mean replication delay 50 ms, a new version every 10 ms.
+N = 3 replicas, mean replication delay 50 ms, a new version every 10 ms. Table 7.1 shows which settings guarantee a fresh read.
+
+**Table 7.1.** Quorum settings for N = 3 and what each gives
 
 | Setting | Overlap guaranteed? | Effect |
 | --- | --- | --- |
@@ -1537,25 +1539,25 @@ N = 3 replicas, mean replication delay 50 ms, a new version every 10 ms.
 
 With exponential delays of mean 50 ms, the expected wait for the fastest of 3 replicas is 50/3 ≈ 17 ms, for the second fastest 17 + 25 = 42 ms, and for the slowest 42 + 50 = 92 ms. Those are means; the lab measures the medians.
 
-### 7.5 Trade-offs in practice
+### 7.5 Trade-offs: Quorums move cost between reads and writes, so choose per operation
 
-- **Choose per operation.** Cassandra and DynamoDB let you choose the consistency level per request. Use quorum (or strongly consistent) reads where staleness causes harm (balances, permissions), and fast reads elsewhere (feeds, view counts).
-- **Read-your-writes cheaply.** Route a user's reads to the leader for a few seconds after she writes, or carry the version she wrote in her session and wait for a replica that has it.
-- **Geography multiplies latency.** A quorum across three regions waits for a cross-region round trip of 50 to 150 ms. Many systems keep quorums inside one region and replicate between regions asynchronously.
-- **Gossip is slow but robust.** It needs no coordinator and survives node failures, at the cost of seconds of propagation in large clusters.
+- *Choose per operation.* Cassandra and DynamoDB let you choose the consistency level per request. Use quorum (or strongly consistent) reads where staleness causes harm (balances, permissions), and fast reads elsewhere (feeds, view counts).
+- *Read-your-writes cheaply.* Route a user's reads to the leader for a few seconds after she writes, or carry the version she wrote in her session and wait for a replica that has it.
+- *Geography multiplies latency.* A quorum across three regions waits for a cross-region round trip of 50 to 150 ms. Many systems keep quorums inside one region and replicate between regions asynchronously.
+- *Gossip is slow but survives failures.* It needs no coordinator, at the cost of seconds of propagation in large clusters.
 
-### 7.6 Common mistakes
+### 7.6 Common mistakes: Four ways to misjudge stale reads
 
-- **Reading from replicas behind a load balancer without thinking.** Two requests from one user can hit replicas at different lags and see time go backwards.
-- **W = N for safety.** One slow or dead replica then blocks every write.
-- **Treating R + W > N as linearisability.** It prevents stale reads in the simple case, not every anomaly.
-- **Measuring lag only on average.** The tail of replication lag (p99) decides how many users see stale data.
+- *Reading from replicas behind a load balancer without thinking.* Two requests from one user can hit replicas at different lags and see time go backwards.
+- *W = N for safety.* One slow or dead replica then blocks every write.
+- *Treating R + W > N as linearisability.* It prevents stale reads in the simple case, not every anomaly.
+- *Measuring lag only on average.* The tail of replication lag (p99) decides how many users see stale data.
 
-### 7.7 The lab: measure stale reads, quorums and gossip
+### 7.7 The lab: Measure stale reads, quorums and gossip
 
-**Goal.** Simulate three replicas receiving a stream of writes with random replication delays, measure the stale-read rate and write latency for six (R, W) settings, then measure how many gossip rounds it takes to reach every node.
+*Goal.* Simulate three replicas receiving a stream of writes with random replication delays, measure the stale-read rate and write latency for six (R, W) settings, then measure how many gossip rounds it takes to reach every node.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch07_consistency/consistency_lab.py` in the companion repository. Version k is written at time k × 10 ms and reaches each replica after its own random delay (exponential, mean 50 ms). A replica always keeps the highest version it has received. A write is acknowledged when W replicas have it. A read at a random time picks R replicas at random and returns the newest version among them. It is stale if that version is older than the newest acknowledged write.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch07_consistency/consistency_lab.py` in the companion repository. Version k is written at time k × 10 ms and reaches each replica after its own random delay (exponential, mean 50 ms). A replica always keeps the highest version it has received. A write is acknowledged when W replicas have it. A read at a random time picks R replicas at random and returns the newest version among them. It is stale if that version is older than the newest acknowledged write.
 
 The heart of the measurement:
 
@@ -1583,7 +1585,7 @@ def gossip_rounds(n, seed):
     return rounds
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch07_consistency.consistency_lab`.
 2. Check that every row with R + W > N shows 0.00% stale reads.
@@ -1592,7 +1594,9 @@ def gossip_rounds(n, seed):
 5. Make replication four times slower: add `--mean-lag-ms 200`. Which rows change, and which stay at zero?
 6. In Part B, check how close the gossip rounds are to log₂ N + ln N.
 
-**Results to expect.**
+*Results to expect.* Table 7.2 and Table 7.3 give the results.
+
+**Table 7.2.** Lab results: stale reads and write latency by R and W
 
 | R | W | R + W > N | Stale reads | Write latency p50 (ms) |
 | --- | --- | --- | --- | --- |
@@ -1603,6 +1607,8 @@ def gossip_rounds(n, seed):
 | 1 | 3 | Yes | 0.00% | 79.8 |
 | 3 | 1 | Yes | 0.00% | 11.9 |
 
+**Table 7.3.** Lab results: gossip rounds against cluster size
+
 | Nodes | Gossip rounds (mean of 20) | log₂ N + ln N |
 | --- | --- | --- |
 | 10 | 6.5 | 5.6 |
@@ -1612,32 +1618,73 @@ def gossip_rounds(n, seed):
 
 With writes every 10 ms and 50 ms of lag, reading one replica after a one-replica write is stale more than half the time. Every overlapping setting removes stale reads entirely; they differ only in who pays the latency. The gossip rounds track the formula closely and grow by only about 5 rounds for each tenfold increase in cluster size.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] All three overlapping rows show 0.00% stale reads.
 - [ ] I can explain why W = 3 has a much higher write latency than W = 2.
 - [ ] In step 5, the overlapping rows stayed at zero stale reads while their write latency roughly quadrupled, and I can explain why one non-overlapping row (R = 1, W = 2) got slightly better rather than worse.
 - [ ] My gossip rounds for 10,000 nodes are between 21 and 26.
 
-### 7.8 Exercises and review questions
+### 7.8 Exercises: Recall the rules, size a quorum, extend the lab
 
-**Recall**
+The answers are in `solutions/ch07_consistency/ANSWERS.md`.
+
+*Recall*
 
 1. With N = 5, list every (R, W) pair with R + W > N and W ≤ 3.
 2. What is the difference between read-your-writes and linearisability?
 3. Why does gossip slow down at the end, when almost every node is informed?
 
-**Extend the lab**
+*Apply*
 
-4. Add read repair: when a quorum read sees an older version on one replica, write the newest version back to it. Measure how this changes staleness for later R = 1 reads.
-5. Implement read-your-writes for R = 1: a client remembers the version it last wrote and retries the read on another replica if it gets an older one. Measure the extra read latency.
-6. Implement push-pull gossip (informed nodes push, uninformed nodes also ask a random node). Compare the rounds needed with push only.
+4. A price store has N = 5 replicas. Reads of a trader's own prices must be fresh, and writes must still succeed when one replica is down. Choose W and R, and say how many replicas each write and read waits for.
 
-**Interview question**
+*Extend the lab*
 
-7. "A market-price app shows how many traders viewed each price, and lets each trader choose who may see her phone number. Both are stored in a replicated store with N = 3. What R and W would you choose for each, and why?"
+5. Add read repair: when a quorum read sees an older version on one replica, write the newest version back to it. Measure how this changes staleness for later R = 1 reads.
+6. Implement read-your-writes for R = 1: a client remembers the version it last wrote and retries the read on another replica if it gets an older one. Measure the extra read latency.
+7. Implement push-pull gossip (informed nodes push, uninformed nodes also ask a random node). Compare the rounds needed with push only.
 
-### 7.9 Summary and further reading
+*Interview question*
+
+8. "A market-price app shows how many traders viewed each price, and lets each trader choose who may see her phone number. Both are stored in a replicated store with N = 3. What R and W would you choose for each, and why?"
+
+### 7.9 Design record: A consistency decision record for the market-price app
+
+The artefact here is a decision record (template in Appendix A). Table 7.4 fills one from the lab results and the worked example, so that the next engineer can see why each choice was made.
+
+**Table 7.4.** Consistency decision record for the market-price app
+
+| Data | Setting | Reason | Revisit when |
+| --- | --- | --- | --- |
+| A trader's price update | N = 3, W = 2, R = 2 | R + W > N, so every read meets the latest write (from the lab: 0.00% stale) | Write latency passes the target (from the lab: 34.4 ms median) |
+| View counts | W = 1, R = 1 | A count a few hundred milliseconds old harms nobody (assumption); from the lab, 55.41% of such reads are stale | Counts start to drive billing |
+| Who may see a phone number | W = 2, R = 2 | A stale read could show a number to a blocked person | Never relax this |
+| Reload after saving | Read from the leader for 5 seconds after a write (assumption) | Gives read-your-writes without a quorum read | Measured p99 replication lag passes 5 seconds |
+| Quorum scope | Inside one region | A cross-region round trip adds 50 to 150 ms (assumption) | Traders in a second region need fresh reads |
+
+Now do the same for your own system.
+
+### 7.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Cassandra lets each request choose its consistency level (ONE, QUORUM or ALL), and DynamoDB reads are eventually consistent unless you ask for a strongly consistent read. Replication lag is not constant: it grows after a restart, during a repair and under heavy writes, so watch its tail, not its mean.
+
+*Review checklist.*
+
+- Does every table or query name the consistency it needs?
+- Is R + W > N true for every read that must be fresh?
+- Can a write still succeed with one replica down (W below N)?
+- Is read-your-writes handled for a user's own edits?
+- Is replication lag measured at p99 and not only on average?
+- Do quorums stay inside one region?
+
+*Failure stories.* The Dynamo paper describes sloppy quorums and hinted handoff: during failures, writes go to stand-in nodes so that they stay available, which means R + W > N no longer guarantees a fresh read. Sources were recalled from the named documents and not re-fetched in this run (December 2026).
+
+*Further reading.* Giuseppe DeCandia et al., "Dynamo: Amazon's highly available key-value store", SOSP, 2007. Werner Vogels, "Eventually consistent", *Communications of the ACM*, 2009. Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, Chapters 5 and 9.
+
+### 7.11 Summary: Choose R and W for each kind of data, and measure the lag
 
 - Eventual consistency promises convergence, not freshness; replication lag causes stale reads.
 - Session guarantees such as read-your-writes fix most user-facing staleness cheaply.
@@ -1649,15 +1696,15 @@ Further reading: Giuseppe DeCandia et al., "Dynamo: Amazon's highly available ke
 
 ## Chapter 8: Distributed tracing
 
-*Needs: Chapter 2. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 2 (latency is service time plus waiting). You will meet: trace, span, context propagation, waterfall, total time, self time, critical path, sampling, head-based sampling, tail-based sampling. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 8.1 The problem
+### 8.1 The problem: Every team's dashboard is green and the purchase still takes 412 ms
 
 Buying a prepaid electricity token with mobile money takes 412 ms, and the target is 250 ms. Five teams own the five services a purchase touches: login, the meter lookup, the tariff, payment and fraud checks. Each team's dashboard shows its own service as fast. Each team suspects another.
 
 Logs do not settle it: each service logs its own work, with its own clock, and nothing ties one request's log lines together across services. Distributed tracing does. It records the path of one request through every service, with timings, so that you can see where the 412 ms went.
 
-### 8.2 Learning goals
+### 8.2 Learning goals: Read a trace, find the critical path and choose a sampling rule
 
 By the end of this chapter you will be able to:
 
@@ -1667,19 +1714,19 @@ By the end of this chapter you will be able to:
 - compute a span's self time and explain why total time misleads;
 - compare head-based and tail-based sampling and choose between them.
 
-### 8.3 Core ideas
+### 8.3 Core ideas: Spans joined by context show where the time went, and the critical path sets the latency
 
-**Traces and spans.** A **trace** is the record of one request. It is made of **spans**: one span per unit of work (an HTTP handler, a database query, a call to another service), each with a name, a start time, an end time and a parent. The spans form a tree whose root is the first service the request reached.
+*Traces and spans.* A **trace** is the record of one request. It is made of **spans**: one span per unit of work (an HTTP handler, a database query, a call to another service), each with a name, a start time, an end time and a parent. The spans form a tree whose root is the first service the request reached.
 
-**Context propagation.** When service A calls service B, it passes the trace id and its own span id in a header. The W3C standard header is `traceparent`. B creates its spans as children of A's span. If any service in the chain drops the header, the trace breaks into pieces. OpenTelemetry is the common open-source toolkit that does this for most languages and frameworks.
+**Context propagation** carries the trace through every call. When service A calls service B, it passes the trace id and its own span id in a header. The W3C standard header is `traceparent`. B creates its spans as children of A's span. If any service in the chain drops the header, the trace breaks into pieces. OpenTelemetry is the common open-source toolkit that does this for most languages and frameworks.
 
-**The waterfall.** Drawing each span as a bar on a shared time axis, indented under its parent, gives a waterfall. Bars that overlap ran in parallel; bars that follow each other ran in sequence.
+Drawing each span as a bar on a shared time axis, indented under its parent, gives a **waterfall**. Bars that overlap ran in parallel; bars that follow each other ran in sequence.
 
-**Total time and self time.** A span's *total* time includes its children. Its *self* time is the part not covered by any child: the work the span did itself, or time it spent waiting on something that was not traced. A gateway span with a total of 412 ms may have a self time of only 15 ms.
+A span's **total time** includes its children. Its **self time** is the part not covered by any child: the work the span did itself, or time it spent waiting on something that was not traced. A gateway span with a total of 412 ms may have a self time of only 15 ms.
 
-**The critical path.** A parent finishes only after the children it waits for. To find them, walk back from the parent's end: take the child that finished last, then the child that finished last *before that one started*, and so on. Children that overlap a chosen child ran alongside it and are skipped. Repeat inside every chosen child. The spans you collect are the **critical path**: the spans that set the request's latency. Speeding up a span *off* the critical path does not make the request faster; speeding up one *on* it does. The rule assumes each parent waits on its children; a parent's own work between and after them shows up as its self time.
+**Critical path.** A parent finishes only after the children it waits for. To find them, walk back from the parent's end: take the child that finished last, then the child that finished last *before that one started*, and so on. Children that overlap a chosen child ran alongside it and are skipped. Repeat inside every chosen child. The spans you collect are the **critical path**: the spans that set the request's latency. Speeding up a span *off* the critical path does not make the request faster; speeding up one *on* it does. The rule assumes each parent waits on its children; a parent's own work between and after them shows up as its self time.
 
-**Sampling.** Tracing every request is expensive at scale: storage, network and CPU. Systems keep only some traces.
+Tracing every request is expensive at scale: storage, network and CPU. Systems keep only some traces, which is called **sampling**.
 
 - **Head-based sampling** decides at the first span, before anything is known about the request: "keep 1% of traces". It is cheap and simple, and it throws away most of the rare, interesting traces: errors and slow requests.
 - **Tail-based sampling** buffers each trace until it completes, then decides: keep every error, every trace slower than a threshold, and a small random share of the rest. It keeps what you need for debugging but needs a collector that holds whole traces in memory for a few seconds.
@@ -1688,9 +1735,11 @@ By the end of this chapter you will be able to:
 
 The same spans as the table in 8.4, drawn as a tree. The meter lookup, the tariff quote and payment ran one after another, and inside payment, the fraud score then the mobile-money debit; auth ran alongside the meter lookup and finished first, so it is the only span the request did not wait for.
 
-### 8.4 Worked example
+### 8.4 Worked example: The mobile-money debit holds 58% of a 412 ms purchase
 
-The token-purchase trace in the lab:
+The token-purchase trace in the lab is in Table 8.1.
+
+**Table 8.1.** Spans of the token-purchase trace with start, end and parent
 
 | Span | Start (ms) | End (ms) | Total (ms) | Parent |
 | --- | --- | --- | --- | --- |
@@ -1704,25 +1753,25 @@ The token-purchase trace in the lab:
 
 Auth and the meter lookup ran in parallel (they overlap). The tariff quote waited for both; payment waited for the tariff. Walk back from the gateway's end: payment finished last; the tariff quote finished before payment started; the meter lookup finished before the tariff started; auth is skipped, because it overlapped the meter lookup. Inside payment, the mobile-money debit finished last and the fraud score finished before it started. So the critical path is the meter lookup, then the tariff, then payment (fraud score, then mobile-money debit), with auth the only span off it. The debit's self time is 238 ms, 58% of the request. Making auth twice as fast would save nothing: it ran alongside the meter lookup, which took longer.
 
-### 8.5 Trade-offs in practice
+### 8.5 Trade-offs: Sampling saves storage and can throw away the traces you need
 
-- **Sampling rate vs cost.** At 10,000 requests a second with 20 spans each, tracing everything means 200,000 spans a second to store. Tail sampling keeps cost close to a 1-2% head sample while keeping all errors.
-- **Tail sampling needs whole traces in one place.** All spans of a trace must reach the same collector, which needs routing by trace id and enough memory to buffer recent traces.
-- **Instrumentation depth.** Auto-instrumentation covers HTTP, gRPC and database clients. Business steps ("apply promotions") need manual spans, or they show up only as unexplained self time.
-- **Traces, metrics and logs work together.** Metrics tell you *that* p99 rose; traces tell you *where*; logs tell you *why*. Link them by trace id.
+- *Sampling rate vs cost.* At 10,000 requests a second with 20 spans each, tracing everything means 200,000 spans a second to store. Tail sampling keeps cost close to a 1-2% head sample while keeping all errors.
+- *Tail sampling needs whole traces in one place.* All spans of a trace must reach the same collector, which needs routing by trace id and enough memory to buffer recent traces.
+- *Instrumentation depth.* Auto-instrumentation covers HTTP, gRPC and database clients. Business steps ("apply promotions") need manual spans, or they show up only as unexplained self time.
+- *Traces, metrics and logs work together.* Metrics tell you *that* p99 rose; traces tell you *where*; logs tell you *why*. Link them by trace id.
 
-### 8.6 Common mistakes
+### 8.6 Common mistakes: Four ways to read a trace wrongly
 
-- **Optimising the biggest span instead of the critical path.** A big span that runs in parallel with a bigger one is free.
-- **Reading total time as self time.** The gateway is not slow because its span is 412 ms long.
-- **Dropping context at an async boundary.** Messages on a queue (Chapter 9) need the trace context in their headers, or the trace stops at the producer.
-- **Head sampling at 1% and expecting to debug rare errors.** At 0.5% errors and 1% sampling, you keep one error trace in about every 20,000 requests.
+- *Optimising the biggest span instead of the critical path.* A big span that runs in parallel with a bigger one is free.
+- *Reading total time as self time.* The gateway is not slow because its span is 412 ms long.
+- *Dropping context at an async boundary.* Messages on a queue (Chapter 9) need the trace context in their headers, or the trace stops at the producer.
+- *Head sampling at 1% and expecting to debug rare errors.* At 0.5% errors and 1% sampling, you keep one error trace in about every 20,000 requests.
 
-### 8.7 The lab: build a waterfall, find the bottleneck, compare sampling
+### 8.7 The lab: Build a waterfall, find the bottleneck, compare sampling
 
-**Goal.** Build a trace from spans, draw it as a text waterfall, compute self times and the critical path, then sample 10,000 synthetic traces three ways and count the errors and slow requests each keeps.
+*Goal.* Build a trace from spans, draw it as a text waterfall, compute self times and the critical path, then sample 10,000 synthetic traces three ways and count the errors and slow requests each keeps.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch08_distributed_tracing/tracing_lab.py` in the companion repository.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch08_distributed_tracing/tracing_lab.py` in the companion repository.
 
 Self time merges the children's intervals (they may overlap) and subtracts the covered time:
 
@@ -1770,16 +1819,18 @@ def tail_sample(traces, slow_ms, base_rate, seed=9):
             if t["error"] or t["latency"] > slow_ms or rng.random() < base_rate]
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch08_distributed_tracing.tracing_lab`.
 2. In the waterfall, identify which spans ran in parallel and which in sequence.
 3. Check the critical path and self times against the worked example.
-4. Move `mobile_money.debit` to finish at 300 ms (and payment.collect at 304) in the code. Rerun. Is it still the bottleneck? What is the new request latency?
-5. Add a span to `meter.lookup` that runs from 20 to 100 ms. What happens to the tariff quote's start time in a real system, and how much longer would the whole request take?
+4. On paper, move `mobile_money.debit` so that it ends at 300 ms and `payment.collect` at 304 ms. Is the debit still the bottleneck? What is the new request latency?
+5. Suppose `meter.lookup` ran from 20 to 100 ms instead. What happens to the tariff quote's start time in a real system, and how much longer would the whole request take?
 6. In Part C, find the head-based rate that keeps at least 50 of the 57 errors: try `--head-rate 0.5`, then higher. How many traces does it keep in total, compared with tail sampling?
 
-**Results to expect.** The waterfall shows auth and the meter lookup overlapping at the start, then the tariff quote, then payment, which covers most of the request.
+*Results to expect.* The waterfall shows auth and the meter lookup overlapping at the start, then the tariff quote, then payment, which covers most of the request. Table 8.2 lists the critical path.
+
+**Table 8.2.** Lab results: critical path with total and self time
 
 | Span on the critical path | Total (ms) | Self (ms) |
 | --- | --- | --- |
@@ -1797,7 +1848,9 @@ The self times add up to 411 ms; the remaining 1 ms is the moment when auth had 
 
 Bottleneck: mobile\_money.debit, 238 of 412 ms (58%).
 
-There are 10,000 traces, 57 of them errors; 99 are slower than the p99 of 538 ms.
+There are 10,000 traces, 57 of them errors; 99 are slower than the p99 of 538 ms. Table 8.3 shows what each strategy keeps.
+
+**Table 8.3.** Lab results: traces, errors and slow requests kept by sampling strategy
 
 | Sampling strategy | Traces kept | Errors kept (of 57) | Slow kept (of 99) |
 | --- | --- | --- | --- |
@@ -1807,32 +1860,73 @@ There are 10,000 traces, 57 of them errors; 99 are slower than the p99 of 538 ms
 
 The 1% head sample kept 119 traces and not one error. Tail sampling stored only twice as many traces and kept every error and every slow request.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My critical path has nine spans and leaves out only auth.verify\_token.
 - [ ] I can explain why the gateway's self time is 15 ms (the gaps between its children).
 - [ ] In step 4, I found the new latency and whether the bottleneck moved.
 - [ ] I can explain why head sampling misses errors even at 10%.
 
-### 8.8 Exercises and review questions
+### 8.8 Exercises: Recall the terms, compute a critical path, extend the lab
 
-**Recall**
+The answers are in `solutions/ch08_distributed_tracing/ANSWERS.md`.
+
+*Recall*
 
 1. What does a service need to pass to the next service so that its spans join the same trace?
 2. A span has a total of 300 ms and two children of 100 ms each that ran in parallel. What is its self time?
 3. Name one cost of tail-based sampling that head-based sampling does not have.
 
-**Extend the lab**
+*Apply*
 
-4. Write a function that, given a trace, prints the top three spans by self time on the critical path. Test it on a trace where the slowest span is *not* on the critical path.
-5. Generate traces as JSON in the OpenTelemetry format (trace id, span id, parent span id, start and end in nanoseconds) and rebuild the tree from a flat list of spans.
-6. Add a "slow-endpoint" rule to tail sampling: keep 100% of traces for an endpoint whose p99 exceeds its SLO. Measure how many extra traces it keeps.
+4. A span `checkout` runs from 0 to 500 ms. Its children are A (10 to 210 ms), B (10 to 110 ms) and C (220 to 480 ms). Find the critical path and the self time of `checkout`. Would making B twice as fast shorten the request?
 
-**Interview question**
+*Extend the lab*
 
-7. "Our p99 token-purchase latency doubled after a release, but no service's own p99 changed much. How would you find the cause using traces?"
+5. Write a function that, given a trace, prints the top three spans by self time on the critical path. Test it on a trace where the slowest span is *not* on the critical path.
+6. Generate traces as JSON in the OpenTelemetry format (trace id, span id, parent span id, start and end in nanoseconds) and rebuild the tree from a flat list of spans.
+7. Add a "slow-endpoint" rule to tail sampling: keep 100% of traces for an endpoint whose p99 exceeds its SLO. Measure how many extra traces it keeps.
 
-### 8.9 Summary and further reading
+*Interview question*
+
+8. "Our p99 token-purchase latency doubled after a release, but no service's own p99 changed much. How would you find the cause using traces?"
+
+### 8.9 Design record: A tracing decision record for the token-purchase service
+
+The artefact here is a decision record (template in Appendix A). Table 8.4 fills one from the lab results and the worked example, so that the next engineer can see why each choice was made.
+
+**Table 8.4.** Tracing decision record for the token-purchase service
+
+| Decision | Choice | Reason | Revisit when |
+| --- | --- | --- | --- |
+| Context header | `traceparent` on every call and every queue message | A dropped header breaks the trace | A service cannot forward headers |
+| Spans | Auto-instrumentation plus manual spans for the tariff and the subsidy | Untraced work shows only as self time | Unexplained self time passes 10% (assumption) |
+| Sampling | Tail-based: every error, every trace over the p99 (538 ms), 1% of the rest | From the lab, it kept all 57 errors in 232 traces; a 1% head sample kept none | The collector runs out of memory |
+| Collector routing | By trace id | A tail sampler needs the whole trace in one place | The trace rate outgrows one collector |
+| First look at a slow trace | Self time along the critical path | From the lab, the debit holds 238 of 412 ms | The debit is fixed and the next span leads |
+
+Now do the same for your own system.
+
+### 8.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* The W3C Trace Context recommendation defines the `traceparent` header, and OpenTelemetry carries it through most languages. A tail sampler in the OpenTelemetry Collector holds spans in memory until a trace completes, so all spans of one trace must reach the same collector instance. Dapper, Google's tracer, kept its cost low by sampling a small share of requests.
+
+*Review checklist.*
+
+- Does every service forward `traceparent`, including through queues?
+- Are the business steps spans, not only the HTTP and database calls?
+- Does the sampler keep every error and every slow trace?
+- Is trace routing by trace id when tail sampling is on?
+- Can you jump from a trace to its logs by trace id?
+- Do you read self time on the critical path before you optimise?
+
+*Failure stories.* No outside incident is cited for this chapter; the failure shown, a 1% head sample that kept none of 57 errors, comes from the lab (from the lab, seed 1). Outside incident sources: NOT_ASSESSED. Sources were recalled from the named documents and not re-fetched in this run (December 2026).
+
+*Further reading.* Benjamin Sigelman et al., "Dapper, a large-scale distributed systems tracing infrastructure", Google technical report, 2010. The W3C Trace Context recommendation. The OpenTelemetry documentation on sampling.
+
+### 8.11 Summary: Read the critical path by self time and keep the traces that matter
 
 - A trace is a tree of spans joined by context passed between services.
 - Self time, not total time, shows where work happens.
@@ -1844,15 +1938,15 @@ Further reading: Benjamin Sigelman et al., "Dapper, a large-scale distributed sy
 
 ## Chapter 9: Synchronous vs asynchronous communication
 
-*Needs: Chapter 2. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 2 (waiting grows sharply as load nears capacity). You will meet: synchronous communication, asynchronous communication, message queue. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 9.1 The problem
+### 9.1 The problem: A five-minute SMS outage failed 600 bookings that did not need the SMS yet
 
 A bus company's booking service calls an SMS provider to send the ticket before it tells the passenger "booked". One evening the SMS provider goes down for five minutes. For those five minutes, every booking fails. The company loses 600 bookings because a ticket message could not be sent at that moment.
 
 The booking did not need the SMS to go out *now*. It needed the SMS to go out *eventually*. That difference is the difference between synchronous and asynchronous communication.
 
-### 9.2 Learning goals
+### 9.2 Learning goals: Compute the cost of waiting on a dependency and size a queue for an outage
 
 By the end of this chapter you will be able to:
 
@@ -1862,11 +1956,11 @@ By the end of this chapter you will be able to:
 - size a queue for an outage and compute how long it takes to drain;
 - decide which steps of a workflow should be synchronous and which asynchronous.
 
-### 9.3 Core ideas
+### 9.3 Core ideas: Synchronous calls multiply failure, and a queue trades failure for delay
 
-**Synchronous communication.** The caller sends a request and waits for the response before continuing (HTTP, gRPC). It is simple, gives an immediate answer, and couples the caller to the callee in time: if the callee is slow, the caller is slow; if the callee is down, the caller fails.
+In **synchronous communication**, the caller sends a request and waits for the response before continuing (HTTP, gRPC). It is simple, gives an immediate answer, and couples the caller to the callee in time: if the callee is slow, the caller is slow; if the callee is down, the caller fails.
 
-**Availability multiplies.** If a request needs services A, B and C to all succeed, synchronously, its availability is the product of theirs:
+*Availability multiplies.* If a request needs services A, B and C to all succeed, synchronously, its availability is the product of theirs:
 
 ```latex
 A_{\text{request}} = A_1 \times A_2 \times \dots \times A_n
@@ -1874,21 +1968,21 @@ A_{\text{request}} = A_1 \times A_2 \times \dots \times A_n
 
 Three services at 99.9% each give 99.7%: three times the downtime of any one. Ten give 99.0%, about 7 hours a month.
 
-**Asynchronous communication.** The caller hands a message to an intermediary, usually a **message queue** (Chapter 26) or a log (Chapter 34), and continues at once. A consumer processes the message later. The producer needs only the queue to be up, not the consumer.
+In **asynchronous communication**, the caller hands a message to an intermediary, usually a **message queue** (Chapter 26) or a log (Chapter 34), and continues at once. A consumer processes the message later. The producer needs only the queue to be up, not the consumer.
 
-**What a queue buys.**
+*What a queue buys.*
 
-- **Outage absorption.** Messages wait while the consumer is down and are processed when it recovers.
-- **Load levelling.** A burst of 1,000 messages does not hit the consumer at once; it drains at the consumer's pace.
-- **Independent scaling.** Add consumers to drain faster, without touching the producer.
+- *Outage absorption.* Messages wait while the consumer is down and are processed when it recovers.
+- *Load levelling.* A burst of 1,000 messages does not hit the consumer at once; it drains at the consumer's pace.
+- *Independent scaling.* Add consumers to drain faster, without touching the producer.
 
-**What a queue costs.**
+*What a queue costs.*
 
-- **No immediate answer.** The passenger is told "booked, your ticket is on its way", not "ticket delivered".
-- **Delivery semantics.** Most queues deliver *at least once*: after a consumer crash, a message may be delivered again. Consumers must be idempotent (Chapter 6).
-- **A new thing to run and watch.** The queue's depth and the age of its oldest message become key metrics.
+- *No immediate answer.* The passenger is told "booked, your ticket is on its way", not "ticket delivered".
+- *Delivery semantics.* Most queues deliver *at least once*: after a consumer crash, a message may be delivered again. Consumers must be idempotent (Chapter 6).
+- *A new thing to run and watch.* The queue's depth and the age of its oldest message become key metrics.
 
-**Sizing and draining.** During an outage of length T with arrivals at rate λ, the backlog grows to λT. After recovery, a consumer with capacity μ drains it while new messages keep arriving, so:
+*Sizing and draining.* During an outage of length T with arrivals at rate λ, the backlog grows to λT. After recovery, a consumer with capacity μ drains it while new messages keep arriving, so:
 
 ```latex
 t_{\text{drain}} = \frac{\lambda T}{\mu - \lambda}
@@ -1900,9 +1994,11 @@ If μ is barely above λ, draining takes a very long time: the same 1/(1 − ρ)
 
 The queue moves the failure from the passenger to the backlog: nothing is lost, and the cost is delay.
 
-### 9.4 Worked example
+### 9.4 Worked example: A queue turns 600 lost bookings into 600 late tickets
 
-Bookings arrive at λ = 2 per second. The SMS provider sends up to μ = 5 per second and is down for T = 300 s.
+Bookings arrive at λ = 2 per second. The SMS provider sends up to μ = 5 per second and is down for T = 300 s. Table 9.1 compares the two designs.
+
+**Table 9.1.** Synchronous and asynchronous design during a 5-minute outage
 
 |  | Synchronous | Asynchronous (queue) |
 | --- | --- | --- |
@@ -1913,25 +2009,25 @@ Bookings arrive at λ = 2 per second. The SMS provider sends up to μ = 5 per se
 
 The asynchronous design turns 600 lost bookings into 600 late tickets. If the SMS provider could send only 2.5 per second, the drain would take 600 / 0.5 = 1,200 s: twenty minutes of late tickets after a five-minute outage.
 
-### 9.5 Trade-offs in practice
+### 9.5 Trade-offs: Keep synchronous only what the passenger waits for
 
-- **Keep synchronous what the passenger is waiting for.** Collecting the fare must succeed before "booked": the passenger needs the answer. The SMS ticket, the analytics event and the conductor's manifest update can all be asynchronous.
-- **Bound every queue, deliberately.** An unbounded queue hides problems until memory runs out. Choose the bound from the longest outage you want to absorb, and decide what happens when it is full.
-- **Watch age, not only depth.** A queue of 600 is fine if it drains in minutes, and alarming if it is growing.
-- **Timeouts make synchronous calls safer.** If you must call synchronously, set a timeout shorter than the caller's own deadline and decide what to do on timeout. Chapter 11 adds retries and circuit breakers.
+- *Keep synchronous what the passenger is waiting for.* Collecting the fare must succeed before "booked": the passenger needs the answer. The SMS ticket, the analytics event and the conductor's manifest update can all be asynchronous.
+- *Bound every queue, deliberately.* An unbounded queue hides problems until memory runs out. Choose the bound from the longest outage you want to absorb, and decide what happens when it is full.
+- *Watch age, not only depth.* A queue of 600 is fine if it drains in minutes, and alarming if it is growing.
+- *Timeouts make synchronous calls safer.* If you must call synchronously, set a timeout shorter than the caller's own deadline and decide what to do on timeout. Chapter 11 adds retries and circuit breakers.
 
-### 9.6 Common mistakes
+### 9.6 Common mistakes: Four ways a queue still lets you down
 
-- **Calling non-essential services synchronously.** Every synchronous dependency lowers your availability.
-- **Assuming exactly-once delivery.** Duplicate tickets follow when consumers are not idempotent.
-- **Ignoring the drain.** A queue that absorbs an outage but drains at a rate barely above arrivals leaves users waiting long after the incident is over.
-- **Writing to the database and the queue separately.** A crash between the two loses the message or sends one for a booking that does not exist. The outbox pattern (Chapter 44) fixes this.
+- *Calling non-essential services synchronously.* Every synchronous dependency lowers your availability.
+- *Assuming exactly-once delivery.* Duplicate tickets follow when consumers are not idempotent.
+- *Ignoring the drain.* A queue that absorbs an outage but drains at a rate barely above arrivals leaves users waiting long after the incident is over.
+- *Writing to the database and the queue separately.* A crash between the two loses the message or sends one for a booking that does not exist. The outbox pattern (Chapter 44) fixes this.
 
-### 9.7 The lab: survive a 5-minute outage with a queue
+### 9.7 The lab: Survive a 5-minute outage with a queue
 
-**Goal.** Simulate 15 minutes of bookings with a 5-minute SMS-provider outage, first with a synchronous call, then with an unbounded queue, then with a queue that holds only 300 messages, and compare failures, backlog, delay and recovery time.
+*Goal.* Simulate 15 minutes of bookings with a 5-minute SMS-provider outage, first with a synchronous call, then with an unbounded queue, then with a queue that holds only 300 messages, and compare failures, backlog, delay and recovery time.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch09_sync_vs_async/outage_lab.py` in the companion repository. Time moves in 1-second steps. Each second, 2 bookings arrive; when the SMS provider is up, it sends up to 5 messages.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch09_sync_vs_async/outage_lab.py` in the companion repository. Time moves in 1-second steps. Each second, 2 bookings arrive; when the SMS provider is up, it sends up to 5 messages.
 
 The synchronous booking handler fails the booking when the SMS call fails:
 
@@ -1963,16 +2059,18 @@ for t in range(DURATION):
             sent += 1
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch09_sync_vs_async.outage_lab`.
 2. Check the synchronous failures and the queue's peak depth against the worked example.
 3. Check the measured drain time against the formula in 9.3.
 4. Make the SMS provider slower: add `--sms-capacity 3 --duration 1200` (the run must be long enough to see the drain). Predict the drain time first.
-5. For the bounded queue, replace dropping with back-pressure in the code: when the queue is full, fail the booking instead. Which is better for this bus company, a lost SMS or a failed booking?
-6. Add a second SMS worker (double the capacity) only while the queue holds more than 100 messages. How much faster is the recovery?
+5. For the bounded queue, predict the result of back-pressure instead of dropping: when the queue is full, the booking fails. Which is better for this bus company, a lost SMS or a failed booking?
+6. Predict how much faster the recovery would be with a second SMS worker (double the capacity) running only while the queue holds more than 100 messages.
 
-**Results to expect.**
+*Results to expect.* Table 9.2 gives the results.
+
+**Table 9.2.** Lab results: synchronous, unbounded queue and bounded queue
 
 |  | Synchronous | Queue, unbounded | Queue, capacity 300 |
 | --- | --- | --- | --- |
@@ -1986,32 +2084,74 @@ for t in range(DURATION):
 
 The synchronous design lost a third of the evening's bookings. The unbounded queue lost nothing and recovered in 199 s, matching 600 / (5 − 2) = 200 s. The 300-message queue recovered faster because it had less to drain, but it dropped 302 tickets: the 300 that did not fit during the outage, and 2 more in the first second after it, because that second's bookings arrived before the worker began draining.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My synchronous run failed 600 bookings and the unbounded queue failed none.
 - [ ] My drain time is within 2 seconds of the formula.
 - [ ] In step 4 I predicted the new drain time before running it.
 - [ ] I can argue for one choice in step 5.
 
-### 9.8 Exercises and review questions
+### 9.8 Exercises: Recall the ideas, size a backlog, extend the lab
 
-**Recall**
+The answers are in `solutions/ch09_sync_vs_async/ANSWERS.md`.
+
+*Recall*
 
 1. A request synchronously depends on 5 services, each 99.95% available. What is its availability?
 2. Why must queue consumers be idempotent?
 3. An outage lasts 10 minutes, messages arrive at 50 per second, and consumers handle 60 per second. How long does draining take?
 
-**Extend the lab**
+*Apply*
 
-4. Add consumer crashes: each sent SMS has a 1% chance that the worker crashes before acknowledging it, so it is delivered again. Count duplicates, then deduplicate them with a booking id.
-5. Make arrivals random (Poisson, mean 2 per second) instead of exactly 2. How much larger must the queue be to drop nothing in 99 of 100 runs?
-6. Add a dead-letter queue: an SMS that fails 3 times moves aside instead of blocking the queue.
+4. Orders arrive at 4 a second. The notification provider is down for 120 s and sends at most 10 a second when it is back. How many orders fail if the call is synchronous? With a queue, what is the backlog at recovery and how long does it take to drain?
 
-**Interview question**
+*Extend the lab*
 
-7. "Walk me through what happens, end to end, when a passenger books a bus seat in your design. Which steps are synchronous, which are asynchronous, and what does the user see if the mobile-money operator, the conductor's manifest system or the SMS provider is down?"
+5. Add consumer crashes: each sent SMS has a 1% chance that the worker crashes before acknowledging it, so it is delivered again. Count duplicates, then deduplicate them with a booking id.
+6. Make arrivals random (Poisson, mean 2 per second) instead of exactly 2. How much larger must the queue be to drop nothing in 99 of 100 runs?
+7. Add a dead-letter queue: an SMS that fails 3 times moves aside instead of blocking the queue.
 
-### 9.9 Summary and further reading
+*Interview question*
+
+8. "Walk me through what happens, end to end, when a passenger books a bus seat in your design. Which steps are synchronous, which are asynchronous, and what does the user see if the mobile-money operator, the conductor's manifest system or the SMS provider is down?"
+
+### 9.9 Design record: A communication decision record for the bus booking workflow
+
+The artefact here is a decision record (template in Appendix A). Table 9.3 fills one from the lab results and the worked example, so that the next engineer can see why each choice was made.
+
+**Table 9.3.** Communication decision record for the bus booking workflow
+
+| Step | Style | Reason | Revisit when |
+| --- | --- | --- | --- |
+| Collect the fare | Synchronous | The passenger needs the answer before "booked" | Never |
+| Send the SMS ticket | Asynchronous, through a queue | From the lab, a queue lost no bookings in a 5-minute outage | The ticket must arrive before the seat is held |
+| Queue bound | 600 messages (300 s at 2 a second) | Covers the 5-minute outage we want to absorb | Outages grow beyond 5 minutes |
+| Queue full | Drop the SMS, raise an alert, keep the booking | A lost SMS costs less than a failed booking | Tickets can never be re-sent |
+| Consumer | Idempotent, keyed by booking id | Most queues deliver at least once | The queue gives exactly-once delivery |
+| Alert | Age of the oldest message over 120 s (assumption) | Depth alone hides a queue that keeps growing | Drain time is measured in production |
+
+Now do the same for your own system.
+
+### 9.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Standard queues in Amazon SQS deliver a message at least once and do not promise order, so consumers must handle duplicates. Kafka keeps messages in a log that consumers read at their own pace, which suits replay. Chris Richardson's outbox pattern, described on microservices.io, writes the message to the same database as the booking and publishes it afterwards.
+
+*Review checklist.*
+
+- Is every synchronous call one the user is actually waiting for?
+- Does every queue have a bound chosen from the outage you want to absorb?
+- Is every consumer idempotent?
+- Do you alert on the age of the oldest message?
+- Is the database write and the publish done with an outbox?
+- Do you know the drain time after an outage, not only the peak depth?
+
+*Failure stories.* The chapter's own story, 600 bookings lost in a five-minute SMS outage, is an illustration built for this book, not a reported incident. Outside incident sources: NOT_ASSESSED. Sources were recalled from the named documents and not re-fetched in this run (December 2026).
+
+*Further reading.* Amazon SQS documentation on standard queues and at-least-once delivery. Chris Richardson, "Transactional outbox", microservices.io. Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, Chapter 11.
+
+### 9.11 Summary: Keep the answer synchronous and size the queue for the outage
 
 - Synchronous calls couple services in time; availability multiplies along the chain.
 - A queue lets the producer succeed while the consumer is down, at the price of delay.
@@ -2019,19 +2159,19 @@ The synchronous design lost a third of the evening's bookings. The unbounded que
 - Bound queues deliberately and decide between back-pressure and dropping.
 - Consumers must be idempotent, because delivery is at least once.
 
-Further reading: Gregor Hohpe and Bobby Woolf, *Enterprise Integration Patterns*, Addison-Wesley, 2003. Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, the chapter on stream processing.
+Further reading: Gregor Hohpe and Bobby Woolf, *Enterprise Integration Patterns*, Addison-Wesley, 2003. Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, the chapter on streams.
 
 ## Chapter 10: Batch vs stream processing
 
-*Needs: Chapter 9. Time: about 2 hours to read, 1 hour for the lab.*
+*Needs: Chapter 9 (a queue holds a backlog while a consumer is slow or down). You will meet: batch processing, stream processing, event time, processing time, tumbling window, sliding window, session window, watermark, late event, allowed lateness, Lambda architecture, Kappa architecture. Time: about 2 hours to read, 1 hour for the lab.*
 
-### 10.1 The problem
+### 10.1 The problem: A live count must choose between waiting for stragglers and being current
 
 A boda-boda ride app shows dispatchers "trips started in the last 10 seconds" for each area of the city, counted from events sent by riders' phones. Some phones are on slow networks; a few lose coverage and send their events a minute later. The dashboard must decide, for each 10-second window, when to stop waiting and publish the count.
 
 Publish too early and late events are missed, so counts are wrong. Wait too long and the "live" dashboard is a minute behind. A nightly batch job would count every event exactly, a day late. This chapter is about that trade-off between completeness and freshness, and the tool stream processors use to manage it: the watermark.
 
-### 10.2 Learning goals
+### 10.2 Learning goals: Compare batch and stream and tune allowed lateness
 
 By the end of this chapter you will be able to:
 
@@ -2041,39 +2181,41 @@ By the end of this chapter you will be able to:
 - explain watermarks and allowed lateness, and what happens to events that arrive after the watermark;
 - tune allowed lateness by measuring dropped events against result delay.
 
-### 10.3 Core ideas
+### 10.3 Core ideas: A watermark says when a window is complete, and allowed lateness sets the price
 
 **Batch processing** runs over a bounded set of data that has already been collected (yesterday's logs, a full table) and produces a result once. It is simple, cheap per record and exact, because by the time it runs, everything has arrived. Its latency is the batch interval: hours or a day. MapReduce and Spark batch jobs are the classic tools.
 
 **Stream processing** runs continuously over an unbounded flow of events and updates results as events arrive. Latency is seconds or less. The difficulty is that it must produce answers before it can know that all the data is in. Apache Flink, Kafka Streams and Spark Structured Streaming are common tools.
 
-**Event time and processing time.** *Event time* is when something happened (the rider started the trip). *Processing time* is when the system sees the event. Network delays, retries, offline phones and queue backlogs (Chapter 9) put gaps between them, often milliseconds, sometimes hours, and events arrive out of order. Counting by processing time is easy and wrong; counting by event time is correct and needs a way to decide when a window is complete.
+**Event time** is when something happened (the rider started the trip). **Processing time** is when the system sees the event. Network delays, retries, offline phones and queue backlogs (Chapter 9) put gaps between them, often milliseconds, sometimes hours, and events arrive out of order. Counting by processing time is easy and wrong; counting by event time is correct and needs a way to decide when a window is complete.
 
-**Windows.**
+*Windows.*
 
-- **Tumbling windows:** fixed, non-overlapping intervals (every 10 seconds).
-- **Sliding windows:** fixed length, overlapping (the last 60 seconds, updated every 10).
-- **Session windows:** a burst of activity per user, closed after a gap of inactivity.
+- **Tumbling windows** are fixed, non-overlapping intervals (every 10 seconds).
+- **Sliding windows** have a fixed length and overlap (the last 60 seconds, updated every 10).
+- **Session windows** hold a burst of activity per user and close after a gap of inactivity.
 
-**Watermarks.** A watermark is the system's statement "I believe I have now seen all events with event time up to W". A simple and common heuristic:
+A **watermark** is the system's statement "I believe I have now seen all events with event time up to W". A simple and common heuristic:
 
 ```latex
 \text{watermark} = \max(\text{event time seen so far}) - \text{allowed lateness}
 ```
 
-When the watermark passes the end of a window, the window is emitted. An event that arrives for a window already emitted is **late**. The system can drop it, send it to a side output for correction, or update the result and emit a correction (which downstream consumers must handle).
+When the watermark passes the end of a window, the window is emitted. An event that arrives for a window already emitted is a **late event**. The system can drop it, send it to a side output for correction, or update the result and emit a correction (which downstream consumers must handle).
 
-**The trade-off.** Allowed lateness is a dial. Higher lateness waits for more stragglers: fewer dropped events, more exact windows, and results published later. The right setting depends on how late your events really are, so you measure the delay distribution and choose.
+*The trade-off.* **Allowed lateness** is a dial. Higher lateness waits for more stragglers: fewer dropped events, more exact windows, and results published later. The right setting depends on how late your events really are, so you measure the delay distribution and choose.
 
-**Lambda and Kappa.** The *Lambda architecture* runs both a fast, approximate stream job and a slow, exact batch job, and merges their outputs. The *Kappa architecture* uses only a stream processor, and recomputes by replaying the event log (Chapter 34) when logic changes. Kappa avoids keeping two implementations in step; Lambda keeps batch's simplicity for the exact numbers.
+*Lambda and Kappa.* The **Lambda architecture** runs both a fast, approximate stream job and a slow, exact batch job, and merges their outputs. The **Kappa architecture** uses only a stream processor, and recomputes by replaying the event log (Chapter 34) when logic changes. Kappa avoids keeping two implementations in step; Lambda keeps batch's simplicity for the exact numbers.
 
 *Diagram: A window closes when the watermark passes its end; later events are late (what a stream processor does with each event)*
 
 Every event runs through this loop. Allowed lateness is the one dial: it decides how far the watermark trails the newest event, and so how many events take the "late" branch.
 
-### 10.4 Worked example
+### 10.4 Worked example: A watermark at 30.2 closes the window and drops the event at 27.1
 
-Windows are 10 s long and allowed lateness is 5 s. Consider the window \[20 s, 30 s).
+Windows are 10 s long and allowed lateness is 5 s. Consider the window \[20 s, 30 s). Table 10.1 follows four events.
+
+**Table 10.1.** Four events against the watermark in the worked example
 
 | Arrival order | Event time | Max event time seen | Watermark | What happens |
 | --- | --- | --- | --- | --- |
@@ -2084,25 +2226,25 @@ Windows are 10 s long and allowed lateness is 5 s. Consider the window \[20 s, 3
 
 With allowed lateness 10 s, the window would stay open until an event with event time of at least 40 arrived, and event 4 would be counted. The result would be published about 5 seconds later.
 
-### 10.5 Trade-offs in practice
+### 10.5 Trade-offs: More lateness buys completeness and costs freshness and memory
 
-- **Choose lateness from the delay distribution.** If 99% of events arrive within 5 s, lateness of 5 s drops about 1% and costs 5 s of freshness.
-- **Late data has to go somewhere.** Dropping is simplest. Billing and reporting usually send late events to a correction path, so that daily totals still balance.
-- **Batch is still the right tool for exact history.** Invoices, payroll and monthly reports do not need second-by-second freshness.
-- **State costs memory.** Every open window is state held by the stream processor. Long lateness on many keys needs much more memory.
+- *Choose lateness from the delay distribution.* If 99% of events arrive within 5 s, lateness of 5 s drops about 1% and costs 5 s of freshness.
+- *Late data has to go somewhere.* Dropping is simplest. Billing and reporting usually send late events to a correction path, so that daily totals still balance.
+- *Batch is still the right tool for exact history.* Invoices, payroll and monthly reports do not need second-by-second freshness.
+- *State costs memory.* Every open window is state held by the stream processor. Long lateness on many keys needs much more memory.
 
-### 10.6 Common mistakes
+### 10.6 Common mistakes: Four ways to get event time wrong
 
-- **Windowing by processing time** when the question is about event time. A backlog after an outage then appears as a traffic spike.
-- **Trusting device clocks blindly.** Phones' clocks are wrong by minutes or more. Correct with server receive time, or reject event times too far in the future.
-- **One watermark for very different sources.** A slow source holds back the watermark for all, or its events are all dropped. Track watermarks per source and take the minimum.
-- **Assuming streams are exact.** A stream result with lateness is an estimate; label it so.
+- *Windowing by processing time* when the question is about event time. A backlog after an outage then appears as a traffic spike.
+- *Trusting device clocks blindly.* Phones' clocks are wrong by minutes or more. Correct with server receive time, or reject event times too far in the future.
+- *One watermark for very different sources.* A slow source holds back the watermark for all, or its events are all dropped. Track watermarks per source and take the minimum.
+- *Assuming streams are exact.* A stream result with lateness is an estimate; label it so.
 
-### 10.7 The lab: tune watermarks and late events
+### 10.7 The lab: Tune watermarks and late events
 
-**Goal.** Count 6,000 events in 10-second event-time windows as they arrive late and out of order, with allowed lateness from 0 to 120 seconds, and measure dropped events, exact windows and how long results take to publish.
+*Goal.* Count 6,000 events in 10-second event-time windows as they arrive late and out of order, with allowed lateness from 0 to 120 seconds, and measure dropped events, exact windows and how long results take to publish.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch10_batch_vs_stream/watermark_lab.py` in the companion repository. Events happen uniformly over 10 minutes. Their delay is random: 90% average 1 second late, 9% average 5 seconds, and 1% average 60 seconds (phones that were offline). The stream delivers events in arrival order.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch10_batch_vs_stream/watermark_lab.py` in the companion repository. Events happen uniformly over 10 minutes. Their delay is random: 90% average 1 second late, 9% average 5 seconds, and 1% average 60 seconds (phones that were offline). The stream delivers events in arrival order.
 
 The stream processor:
 
@@ -2128,16 +2270,18 @@ def stream(events, allowed_lateness):
 
 A window is "exact" if its emitted count equals the true count of events whose event time falls in it. "Result delay" is the processing time at emission minus the window's end.
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch10_batch_vs_stream.watermark_lab`.
 2. Explain why lateness 0 drops about 10% of events even though 90% of events are only about a second late.
 3. Find the lateness that gives at least 99% of events counted. What does it cost in result delay?
 4. Explain why few windows are exact even at 30 s of lateness. (Look at the 1% of events that are a minute late.)
 5. Use 60-second windows: add `--window 60`. Do the dropped percentages go up or down, and why?
-6. Instead of dropping late events, count them into a correction table, and show that windows plus corrections equal the true counts.
+6. Explain how a correction table, filled from the dropped late events, would make the windows plus the corrections equal the true counts.
 
-**Results to expect.**
+*Results to expect.* Table 10.2 gives the results.
+
+**Table 10.2.** Lab results: allowed lateness against drops, exact windows and delay
 
 | Allowed lateness | Events dropped | Exact windows | Result delay (median) |
 | --- | --- | --- | --- |
@@ -2152,32 +2296,74 @@ A batch job run once after the last event arrived would drop nothing and get eve
 
 Each step up in lateness buys fewer dropped events with a matching delay: result delay is almost exactly the lateness. Exact windows stay rare until lateness covers the minute-late stragglers, because one missing event makes a window inexact. For a live dashboard, 5 to 10 s is reasonable; for anything that must balance, add a correction path or a batch job.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My table matches.
 - [ ] I can explain why result delay tracks allowed lateness so closely.
 - [ ] In step 3 I chose a lateness and stated its cost in seconds.
-- [ ] My correction table in step 6 makes every window exact.
+- [ ] In step 6 I explained why the windows plus the corrections equal the true counts.
 
-### 10.8 Exercises and review questions
+### 10.8 Exercises: Recall the ideas, place events in windows, extend the lab
 
-**Recall**
+The answers are in `solutions/ch10_batch_vs_stream/ANSWERS.md`.
+
+*Recall*
 
 1. What is the difference between event time and processing time? Give a cause of the gap.
 2. What happens to an event that arrives after the watermark has passed its window?
 3. Name one advantage of the Kappa architecture over Lambda.
 
-**Extend the lab**
+*Apply*
 
-4. Implement sliding windows of 60 s every 10 s. How many windows does each event belong to?
-5. Implement session windows per rider with a 30 s gap, using a rider id added to each event.
-6. Make the 1% of very late events come from one "source" and track a watermark per source (the minimum across sources). How does that change drops and delay?
+4. Windows are 10 s long and allowed lateness is 5 s. Events arrive in this order, with these event times in seconds: 12.0, 18.0, 26.0, 31.0 and then 17.5. Say when window [10, 20) is emitted and what happens to 17.5. Would an allowed lateness of 15 s count 17.5?
 
-**Interview question**
+*Extend the lab*
 
-7. "Design the pipeline that computes 'the busiest pickup areas in the last 5 minutes' for a ride app with 50,000 events a second. How do you handle late events, and how would you check the numbers against an exact daily count?"
+5. Implement sliding windows of 60 s every 10 s. How many windows does each event belong to?
+6. Implement session windows per rider with a 30 s gap, using a rider id added to each event.
+7. Make the 1% of very late events come from one "source" and track a watermark per source (the minimum across sources). How does that change drops and delay?
 
-### 10.9 Summary and further reading
+*Interview question*
+
+8. "Design the pipeline that computes 'the busiest pickup areas in the last 5 minutes' for a ride app with 50,000 events a second. How do you handle late events, and how would you check the numbers against an exact daily count?"
+
+### 10.9 Design record: A windowing decision record for the dispatcher dashboard
+
+The artefact here is a decision record (template in Appendix A). Table 10.3 fills one from the lab results and the worked example, so that the next engineer can see why each choice was made.
+
+**Table 10.3.** Windowing decision record for the dispatcher dashboard
+
+| Decision | Choice | Reason | Revisit when |
+| --- | --- | --- | --- |
+| Window | Tumbling, 10 seconds, by event time | The question is trips started in 10 seconds | Dispatchers want a rolling view |
+| Allowed lateness | 5 seconds | From the lab, 2.10% of events are dropped and results lag by 5.5 s | Dispatchers accept a later number |
+| Late events | Send to a correction table | Daily totals still balance | Corrections are too many to apply |
+| Event time source | The phone's time, rejected if over a minute in the future (assumption) | Phone clocks are often wrong | Server receive time proves better |
+| Exact figures | A nightly batch recount | From the lab, only 8% of windows are exact at 5 s | Billing needs fresher exact figures |
+| Dashboard label | "Live, approximate" | A stream result with lateness is an estimate | The numbers become exact |
+
+Now do the same for your own system.
+
+### 10.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Apache Flink and Apache Beam both let you set allowed lateness and a side output for late events, and both generate watermarks from the event times they see. A watermark that waits for the slowest source holds back every result, so production jobs watch watermark lag as a metric.
+
+*Review checklist.*
+
+- Is the window defined by event time, not processing time?
+- Is allowed lateness chosen from the measured delay distribution?
+- Do late events go to a correction path?
+- Are watermarks tracked per source?
+- Do you reject event times too far in the future?
+- Is the output labelled approximate where lateness can still change it?
+
+*Failure stories.* No outside incident is cited for this chapter; the dropped and inexact windows come from the lab (from the lab, seed 1). Outside incident sources: NOT_ASSESSED. Sources were recalled from the named documents and not re-fetched in this run (December 2026).
+
+*Further reading.* Tyler Akidau et al., "The Dataflow Model", *Proceedings of the VLDB Endowment*, 2015. Tyler Akidau, Slava Chernyak and Reuven Lax, *Streaming Systems*, O'Reilly, 2018. Jay Kreps, "Questioning the Lambda Architecture", O'Reilly Radar, 2014.
+
+### 10.11 Summary: Set allowed lateness from the measured delay and plan for corrections
 
 - Batch is exact and late; streams are fresh and must decide when to stop waiting.
 - Count by event time; processing time mixes up when things happened with when you heard.
@@ -2189,15 +2375,15 @@ Further reading: Tyler Akidau et al., "The Dataflow Model", *Proceedings of the 
 
 ## Chapter 11: Fault tolerance
 
-*Needs: Chapters 2 and 9. Time: about 2 hours to read, 1.5 hours for the lab.*
+*Needs: Chapter 2 (load and waiting); Chapter 9 (queues and timeouts). You will meet: fault, failure, exponential backoff, jitter, circuit breaker, redundancy. Time: about 2 hours to read, 1.5 hours for the lab.*
 
-### 11.1 The problem
+### 11.1 The problem: Retries turned a three-second blip into a long outage
 
 The ledger database behind a mobile-money agent app fails over to its standby, and for three seconds every query fails. Every agent's app was written to be resilient: on error, retry. Within a second the database, now back, is receiving four times its normal traffic: every original request plus three retries. It slows down, more requests time out, and those retry too. A three-second blip has become an outage that lasts long after the database is healthy again.
 
 Retries are the most common fault-tolerance tool, and the most common way to turn a small failure into a large one. This chapter compares retry strategies, circuit breakers and redundancy, and shows the cost of each.
 
-### 11.2 Learning goals
+### 11.2 Learning goals: Choose retry, breaker and redundancy policies and measure their cost
 
 By the end of this chapter you will be able to:
 
@@ -2207,27 +2393,27 @@ By the end of this chapter you will be able to:
 - compute the availability of redundant replicas, and explain why shared failures cap it;
 - measure load, lost requests and recovery time for five retry policies.
 
-### 11.3 Core ideas
+### 11.3 Core ideas: Retries amplify load, so add backoff, jitter and a breaker, and count failure domains
 
-**Faults and failures.** A *fault* is one component misbehaving: a crashed process, a dropped packet, a slow disk. A *failure* is the system as a whole not doing its job. Fault tolerance keeps faults from becoming failures, by retrying, isolating, or having a spare.
+A **fault** is one component misbehaving: a crashed process, a dropped packet, a slow disk. A **failure** is the system as a whole not doing its job. Fault tolerance keeps faults from becoming failures, by retrying, isolating, or having a spare.
 
-**Retries amplify load.** If each request is retried up to r times and the dependency fails every attempt, the dependency receives up to (r + 1) times its normal traffic, exactly when it is least able to cope. Retries at several layers multiply: 3 retries in the app, 3 in a library and 3 in a proxy can turn 1 request into 64 attempts.
+*Retries amplify load.* If each request is retried up to r times and the dependency fails every attempt, the dependency receives up to (r + 1) times its normal traffic, exactly when it is least able to cope. Retries at several layers multiply: 3 retries in the app, 3 in a library and 3 in a proxy can turn 1 request into 64 attempts.
 
-**Exponential backoff.** Wait before each retry, and double the wait each time: 0.5 s, 1 s, 2 s. Spreading retries over time gives a struggling dependency room to recover, and gives a short outage time to end before the last retry.
+**Exponential backoff** waits before each retry and doubles the wait each time: 0.5 s, 1 s, 2 s. Spreading retries over time gives a struggling dependency room to recover, and gives a short outage time to end before the last retry.
 
-**Jitter.** If many clients fail at the same moment (a restart, a network blip), plain backoff makes them all retry at the same moment too, in waves. *Full jitter* picks a random wait between 0 and the backoff value, so that retries spread out instead of arriving together.
+**Jitter** is randomness added to the wait. If many clients fail at the same moment (a restart, a network blip), plain backoff makes them all retry at the same moment too, in waves. *Full jitter* picks a random wait between 0 and the backoff value, so that retries spread out instead of arriving together.
 
-**Retry only what is safe.** Retry timeouts and 503s on idempotent operations (Chapter 6). Do not retry 400s or 422s; they will fail again. Honour 429's Retry-After (Chapter 5).
+*Retry only what is safe.* Retry timeouts and 503s on idempotent operations (Chapter 6). Do not retry 400s or 422s; they will fail again. Honour 429's Retry-After (Chapter 5).
 
-**Circuit breakers.** A breaker wraps calls to a dependency and watches their outcomes. It has three states:
+A **circuit breaker** wraps calls to a dependency and watches their outcomes. It has three states:
 
-- **Closed:** calls pass through. If too many fail recently (say over half of at least 20 calls in the last second), the breaker *trips*.
-- **Open:** every call fails immediately, without touching the dependency, for a cool-down period (2 s here). Users get a fast error or a fallback instead of a slow one, and the dependency gets a rest.
-- **Half-open:** after the cool-down, one probe call goes through. If it succeeds, the breaker closes; if it fails, it opens again.
+- *Closed:* calls pass through. If too many fail recently (say over half of at least 20 calls in the last second), the breaker *trips*.
+- *Open:* every call fails immediately, without touching the dependency, for a cool-down period (2 s here). Users get a fast error or a fallback instead of a slow one, and the dependency gets a rest.
+- *Half-open:* after the cool-down, one probe call goes through. If it succeeds, the breaker closes; if it fails, it opens again.
 
 A call refused by an open breaker must not be retried by the client. Otherwise the retries pile up and hit the dependency the moment the breaker closes, trip it again, and the cycle never ends. The lab first got this wrong and never recovered; section 11.7 shows the fix.
 
-**Redundancy.** If one replica is down a fraction p of the time, independently, then n replicas are all down a fraction pⁿ of the time:
+**Redundancy** means keeping spare replicas. If one replica is down a fraction p of the time, independently, then n replicas are all down a fraction pⁿ of the time:
 
 ```latex
 A_n = 1 - p^n
@@ -2239,9 +2425,11 @@ The word *independently* carries the weight. Replicas that share a power supply,
 
 The thresholds shown are the lab's: trip when over half of at least 20 calls in the last second failed, stay open for 2 seconds, then send one probe.
 
-### 11.4 Worked example
+### 11.4 Worked example: A third replica adds almost nothing once a shared failure dominates
 
-Each replica is down 2% of the time.
+Each replica is down 2% of the time. Table 11.1 gives the availability of one, two and three replicas.
+
+**Table 11.1.** Availability of one, two and three replicas with and without a shared failure
 
 | Replicas | Independent failures only | With a 0.5% shared failure |
 | --- | --- | --- |
@@ -2251,28 +2439,28 @@ Each replica is down 2% of the time.
 
 Going from 2 to 3 replicas buys almost nothing once the shared failure dominates. The next gain comes from removing the shared failure (separate regions, staged deploys), not from more copies.
 
-**Retry amplification.** New traffic is 80 requests a second and the database fails for 3 seconds. With 3 immediate retries, every new request makes 4 attempts during the outage: up to 320 attempts a second on a server built for 100.
+*Retry amplification.* New traffic is 80 requests a second and the database fails for 3 seconds. With 3 immediate retries, every new request makes 4 attempts during the outage: up to 320 attempts a second on a server built for 100.
 
-### 11.5 Trade-offs in practice
+### 11.5 Trade-offs: Every protection buys safety with load, errors or cost
 
-- **Retries trade load for success.** Backoff with jitter wins back requests that would otherwise be lost, and pays for it with extra load after the outage. Cap the extra load with a *retry budget*: retries may add at most 10% to normal traffic.
-- **Breakers trade errors for protection.** An open breaker gives users fast errors, so more requests fail outright, but it keeps a struggling dependency from being buried. Pair it with a fallback (a cached result, a default) where one exists.
-- **Timeouts come first.** Without a timeout, a slow dependency holds your threads until you run out. Every network call needs one, shorter than the caller's own deadline.
-- **Redundancy needs independence.** Spread replicas across failure domains: racks, zones, regions. Each step costs more and protects against a rarer, larger fault.
+- *Retries trade load for success.* Backoff with jitter wins back requests that would otherwise be lost, and pays for it with extra load after the outage. Cap the extra load with a *retry budget*: retries may add at most 10% to normal traffic.
+- *Breakers trade errors for protection.* An open breaker gives users fast errors, so more requests fail outright, but it keeps a struggling dependency from being buried. Pair it with a fallback (a cached result, a default) where one exists.
+- *Timeouts come first.* Without a timeout, a slow dependency holds your threads until you run out. Every network call needs one, shorter than the caller's own deadline.
+- *Redundancy needs independence.* Spread replicas across failure domains: racks, zones, regions. Each step costs more and protects against a rarer, larger fault.
 
-### 11.6 Common mistakes
+### 11.6 Common mistakes: Five ways fault tolerance causes outages
 
-- **Retrying at every layer.** Pick one layer to retry, usually the one closest to the user, and make the others fail fast.
-- **Backoff without jitter** for clients that fail together.
-- **Retrying fast failures** from an open breaker.
-- **Counting replicas instead of failure domains.** Three replicas in one rack are one replica during a rack power failure.
-- **No retry limit.** Infinite retries turn every outage into a permanent overload.
+- *Retrying at every layer.* Pick one layer to retry, usually the one closest to the user, and make the others fail fast.
+- *Backoff without jitter* for clients that fail together.
+- *Retrying fast failures* from an open breaker.
+- *Counting replicas instead of failure domains.* Three replicas in one rack are one replica during a rack power failure.
+- *No retry limit.* Infinite retries turn every outage into a permanent overload.
 
-### 11.7 The lab: compare retry storms, jitter, circuit breakers and redundancy
+### 11.7 The lab: Compare retry storms, jitter, circuit breakers and redundancy
 
-**Goal.** Simulate a 3-second database outage under five client policies (no retry, immediate retry, exponential backoff, backoff with jitter, and a circuit breaker) and measure peak load, calls that reached the failing database, lost requests and recovery time. Then measure the availability of redundant replicas with and without a shared failure.
+*Goal.* Simulate a 3-second database outage under five client policies (no retry, immediate retry, exponential backoff, backoff with jitter, and a circuit breaker) and measure peak load, calls that reached the failing database, lost requests and recovery time. Then measure the availability of redundant replicas with and without a shared failure.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch11_fault_tolerance/retry_lab.py` in the companion repository. Time moves in 0.1-second steps. The server processes up to 100 requests a second; clients send 80 new requests a second; every call between t = 10 s and t = 13 s fails. Each request may be retried up to 3 times. A request is "lost" when its last attempt fails.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch11_fault_tolerance/retry_lab.py` in the companion repository. Time moves in 0.1-second steps. The server processes up to 100 requests a second; clients send 80 new requests a second; every call between t = 10 s and t = 13 s fails. Each request may be retried up to 3 times. A request is "lost" when its last attempt fails.
 
 The retry delays:
 
@@ -2331,18 +2519,20 @@ elif policy != "none" and tries < MAX_RETRIES and not fast_fail:
     pending[due].append(tries + 1)
 ```
 
-*A note from writing this lab.* The first version did retry fast failures. Its breaker tripped at 10.4 s and then reopened every 2 seconds until the end of the run, long after the database had recovered: each time it closed, the retries it had held back arrived together, overloaded the server and tripped it again. Delete `and not fast_fail` to see it for yourself.
+*A note from writing this lab.* The first version did retry fast failures. Its breaker tripped at 10.4 s and then reopened every 2 seconds until the end of the run, long after the database had recovered: each time it closed, the retries it had held back arrived together, overloaded the server and tripped it again. Without that rule the cycle repeats until the end of the run.
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch11_fault_tolerance.retry_lab`.
 2. Explain why immediate retries reach a peak of exactly 320 a second, and why they save almost no requests.
 3. Compare backoff with and without jitter. Which loses fewer requests? Did jitter lower the peak? Explain why not in this scenario (look at when each client's first failure happens).
 4. Make the failures synchronised: add `--burst 300`, so that 300 extra requests arrive and fail together at t = 10 s (a connection-pool reset). Compare the busiest 0.1-second tick after the burst with and without jitter.
-5. Delete `and not fast_fail` in the code and rerun the breaker. Describe what happens and why.
+5. Predict what happens if the client retries calls that the open breaker refused. Describe the cycle and say why it never ends.
 6. Make the outage 30 seconds: add `--outage 30`. Which policy now loses the fewest requests, and which protects the database best?
 
-**Results to expect.**
+*Results to expect.* Table 11.2 and Table 11.3 give the results.
+
+**Table 11.2.** Lab results: retry, backoff, jitter and circuit breaker policies
 
 | Policy | Peak load (per second) | Calls during the outage | Requests lost | Recovered after |
 | --- | --- | --- | --- | --- |
@@ -2354,6 +2544,8 @@ elif policy != "none" and tries < MAX_RETRIES and not fast_fail:
 
 The server's capacity is 100 a second and new traffic is 80 a second, 4,800 requests in total. "Recovered after" is the first full second after the outage in which 99% of calls succeed.
 
+**Table 11.3.** Lab results: replica availability with independent and shared failure
+
 | Replicas (each down 2%) | Independent | With 0.5% shared failure |
 | --- | --- | --- |
 | 1 | 98.03% | 97.52% |
@@ -2362,33 +2554,76 @@ The server's capacity is 100 a second and new traffic is 80 a second, 4,800 requ
 
 Immediate retries quadrupled the load and saved only 6 requests, because all three retries fell inside the 3-second outage. Backoff saved more by retrying after the outage ended, but its delayed retries landed on a server already busy with new traffic, pushing load above capacity and delaying full recovery to 4 to 5 seconds. Jitter saved a further 30 requests. The breaker sent only 42 calls to the failing database instead of 240 to 912, and recovered in 2 seconds, at the cost of the most lost requests: users got fast errors. No single policy wins every column. Production systems combine them: jittered backoff with a retry budget, behind a breaker.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My table matches.
 - [ ] I can explain each policy's "requests lost" in one sentence.
 - [ ] In step 4 I saw plain backoff send its retries back as one wave of over 300 calls in a single tick, and jitter spread them to under 70 per tick.
-- [ ] In step 5 I reproduced the breaker that never recovers.
+- [ ] In step 5 I explained why a breaker whose refusals are retried never recovers.
 - [ ] My redundancy numbers stop improving after 2 replicas when the shared failure is on.
 
-### 11.8 Exercises and review questions
+### 11.8 Exercises: Recall the ideas, compute availability, extend the lab
 
-**Recall**
+The answers are in `solutions/ch11_fault_tolerance/ANSWERS.md`.
+
+*Recall*
 
 1. A request passes through 3 layers, each retrying up to 2 times. In the worst case, how many attempts reach the bottom service?
 2. What problem does jitter solve that backoff alone does not?
 3. Why must a half-open breaker allow only a few probe calls?
 
-**Extend the lab**
+*Apply*
 
-4. Add a retry budget: retries may not exceed 10% of new requests in the last second. Compare load and lost requests with plain backoff with jitter.
-5. Add a fallback to the breaker: when open, serve a cached answer that is good enough for 70% of requests. How many requests are lost now?
-6. Model a dependency that slows down under load instead of failing: latency grows as in Chapter 2, and calls time out after 200 ms. Show a retry storm keeping it overloaded after the trigger is gone (a metastable failure).
+4. Each replica is down 5% of the time, independently. Find the availability of two replicas. A shared failure takes both down 1% of the time as well: what is the ceiling, and what is the availability of two replicas?
 
-**Interview question**
+*Extend the lab*
 
-7. "Our prepaid-electricity service calls a mobile-money operator's API that occasionally has 30-second outages. Design the client side: timeouts, retries, circuit breaking and what the user sees. How do you avoid debiting a customer twice?"
+5. Add a retry budget: retries may not exceed 10% of new requests in the last second. Compare load and lost requests with plain backoff with jitter.
+6. Add a fallback to the breaker: when open, serve a cached answer that is good enough for 70% of requests. How many requests are lost now?
+7. Model a dependency that slows down under load instead of failing: latency grows as in Chapter 2, and calls time out after 200 ms. Show a retry storm keeping it overloaded after the trigger is gone (a metastable failure).
 
-### 11.9 Summary and further reading
+*Interview question*
+
+8. "Our prepaid-electricity service calls a mobile-money operator's API that occasionally has 30-second outages. Design the client side: timeouts, retries, circuit breaking and what the user sees. How do you avoid debiting a customer twice?"
+
+### 11.9 Design record: A fault-tolerance decision record for the ledger client
+
+The artefact here is a decision record (template in Appendix A). Table 11.4 fills one from the lab results and the worked example, so that the next engineer can see why each choice was made.
+
+**Table 11.4.** Fault-tolerance decision record for the ledger client
+
+| Decision | Choice | Reason | Revisit when |
+| --- | --- | --- | --- |
+| Timeout | On every call, shorter than the caller's deadline | A slow dependency must not hold threads | Calls often finish just after the timeout |
+| Retries | Up to 3, exponential backoff with full jitter, in one layer only | From the lab, 140 requests lost against 240 with no retry | A dependency is down for longer than the retries last |
+| Retry budget | Retries add at most 10% to normal traffic (assumption) | Caps the load added after an outage | Capacity changes |
+| Circuit breaker | Trip when over half of at least 20 calls in a second fail; open 2 s; refused calls are not retried | From the lab, 42 calls reached the failing database instead of 240 to 912 | Fast errors cost more than slow ones |
+| Replicas | Two, in separate zones | From the lab, 99.96% independent and 99.46% with a 0.5% shared failure | The shared failure is removed |
+| Fallback | Show the last known balance, marked stale (assumption) | Users prefer a flagged old answer to an error | The ledger is the only source of truth for a decision |
+
+Now do the same for your own system.
+
+### 11.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Marc Brooker's article in the Amazon Builders' Library, "Timeouts, retries and backoff with jitter", argues for jitter on every retry and for retrying at one layer only. Google's *Site Reliability Engineering* book describes retry budgets in its chapter on cascading failures. Michael Nygard's *Release It!* made the circuit breaker a common pattern, and Martin Fowler's short article describes the same three states used here.
+
+*Review checklist.*
+
+- Does every network call have a timeout shorter than its caller's deadline?
+- Do retries happen in one layer only?
+- Is there backoff with jitter and a retry cap?
+- Is there a retry budget for the whole client?
+- Are refused calls from an open breaker left unretried?
+- Are replicas spread across failure domains, not only counted?
+- Is there a fallback for when the breaker is open?
+
+*Failure stories.* The chapter's own story, a three-second failover that became a long outage, is built for this book from the pattern the sources describe, not from one named incident. Outside incident sources: NOT_ASSESSED. Sources were recalled from the named documents and not re-fetched in this run (December 2026).
+
+*Further reading.* Marc Brooker, "Timeouts, retries and backoff with jitter", Amazon Builders' Library. Betsy Beyer et al., *Site Reliability Engineering*, O'Reilly, 2016, the chapter on cascading failures. Michael Nygard, *Release It!*, Pragmatic Bookshelf, 2nd edition, 2018.
+
+### 11.11 Summary: Retry with backoff and jitter, trip a breaker and remove shared failures
 
 - Retries multiply load on a failing dependency; limit them, back off, and add jitter.
 - Retry only idempotent operations and only retryable errors.

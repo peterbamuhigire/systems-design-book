@@ -14,12 +14,16 @@
 2. Synchronised retries from clients that failed at the same moment.
 3. The dependency may be only just recovering; a flood of probe calls could knock it over again.
 
+## Apply
+
+4. Two replicas, independent: 1 - 0.05^2 = 1 - 0.0025 = 99.75%. A shared failure of 1% caps availability at 99%, however many replicas there are. With both effects, about 0.99 x 0.9975 = 98.75%. The common wrong answer is 99.75% for the whole system, which ignores the shared failure.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch11_fault_tolerance.extensions`: backoff with jitter peaks at 246 calls a second and loses 140 requests. Capping retries at 10% of the last second's new requests (8 a second) peaks at **88** and loses 238, because the budget refuses 238 retries during the outage. The budget protects the server; it does not save requests.
-5. Measured: the breaker alone loses 352 requests. With a fallback that answers 70% of requests while the breaker is open, 238 are answered from the fallback and 114 are lost.
-6. Measured with a server that queues instead of failing: clients give up after 200 ms, the server still works on abandoned requests, and traffic rises from 80 to 130 a second for 10 seconds. Without retries, useful answers fall to 9 a second during the trigger, recover to 51 a second on average over the next 25 seconds as the queue drains, and reach 80 a second by the end. With immediate retries, they fall to 9 a second and stay at **0** to the end of the run, 40 seconds after the trigger stopped: every answer arrives after its client has given up, and every give-up adds a retry. That is a metastable failure. Retry budgets and load shedding break the loop.
+5. Measured with `python -m solutions.ch11_fault_tolerance.extensions`: backoff with jitter peaks at 246 calls a second and loses 140 requests. Capping retries at 10% of the last second's new requests (8 a second) peaks at **88** and loses 238, because the budget refuses 238 retries during the outage. The budget protects the server; it does not save requests.
+6. Measured: the breaker alone loses 352 requests. With a fallback that answers 70% of requests while the breaker is open, 238 are answered from the fallback and 114 are lost.
+7. Measured with a server that queues instead of failing: clients give up after 200 ms, the server still works on abandoned requests, and traffic rises from 80 to 130 a second for 10 seconds. Without retries, useful answers fall to 9 a second during the trigger, recover to 51 a second on average over the next 25 seconds as the queue drains, and reach 80 a second by the end. With immediate retries, they fall to 9 a second and stay at **0** to the end of the run, 40 seconds after the trigger stopped: every answer arrives after its client has given up, and every give-up adds a retry. That is a metastable failure. Retry budgets and load shedding break the loop.
 
 ## Interview question
 
-7. Timeouts: about 2 s on the call to the mobile-money operator, below the purchase's own deadline. Retries: at most 2, exponential backoff with full jitter, only on timeouts and 5xx responses, always with the same idempotency key, so a retry can never debit the customer twice (Chapter 6). Circuit breaker on the operator's API: when open, show "mobile money is unavailable, your request is saved" and queue the request if the business allows. For long outages, consider a second payment channel behind the breaker. Monitor breaker state and retry rates.
+8. Timeouts: about 2 s on the call to the mobile-money operator, below the purchase's own deadline. Retries: at most 2, exponential backoff with full jitter, only on timeouts and 5xx responses, always with the same idempotency key, so a retry can never debit the customer twice (Chapter 6). Circuit breaker on the operator's API: when open, show "mobile money is unavailable, your request is saved" and queue the request if the business allows. For long outages, consider a second payment channel behind the breaker. Monitor breaker state and retry rates.

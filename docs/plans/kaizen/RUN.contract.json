@@ -2023,8 +2023,63 @@
           "evidence_oracle": "docs/plans/kaizen/phase-status/K11-02.md checklist per chapter; REVIEW-QUEUE.md entry"
         }
       ],
-      "state": "pending",
-      "evidence": []
+      "state": "complete",
+      "evidence": [
+        {
+          "criterion_id": "AC-K11-02-1",
+          "path": "docs/plans/kaizen/evidence/K11-02/part1-run.log",
+          "tested_revision": "6b1257dfe74ec582d308896a8f602f4331f3bb9f",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_prose.py",
+            "--gate",
+            "--chapter",
+            "7-11"
+          ],
+          "result": "PASS",
+          "sha256": "74977828ca87fb59aa2133da6f5771e5fd90818b2054baefd7bd7b1ecaeaca39"
+        },
+        {
+          "criterion_id": "AC-K11-02-2",
+          "path": "docs/plans/kaizen/evidence/K11-02/part1-run.log",
+          "tested_revision": "6b1257dfe74ec582d308896a8f602f4331f3bb9f",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_terms.py",
+            "--chapter",
+            "7-11"
+          ],
+          "result": "PASS",
+          "sha256": "74977828ca87fb59aa2133da6f5771e5fd90818b2054baefd7bd7b1ecaeaca39"
+        },
+        {
+          "criterion_id": "AC-K11-02-3",
+          "path": "docs/plans/kaizen/evidence/K11-02/part1-run.log",
+          "tested_revision": "6b1257dfe74ec582d308896a8f602f4331f3bb9f",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_figures.py",
+            "--register-only",
+            "--chapter",
+            "7-11"
+          ],
+          "result": "PASS",
+          "sha256": "74977828ca87fb59aa2133da6f5771e5fd90818b2054baefd7bd7b1ecaeaca39"
+        },
+        {
+          "criterion_id": "AC-K11-02-4",
+          "path": "docs/plans/kaizen/phase-status/K11-02.md",
+          "tested_revision": "6b1257dfe74ec582d308896a8f602f4331f3bb9f",
+          "command": [
+            "oracle"
+          ],
+          "result": "PASS",
+          "sha256": "675cf6089a7082dc77a43562a4cd4c65ddd49159cc39289aa8ae39d2e32611d2"
+        }
+      ]
     },
     {
       "id": "K11-03",

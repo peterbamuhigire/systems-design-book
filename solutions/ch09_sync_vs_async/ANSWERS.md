@@ -14,12 +14,16 @@
 2. Most queues deliver at least once: a consumer that crashes after doing the work but before acknowledging gets the message again.
 3. Backlog = 50 x 600 = 30,000; drain = 30,000 / (60 - 50) = 3,000 s, 50 minutes.
 
+## Apply
+
+4. Synchronous: 4 x 120 = 480 orders fail. With a queue, none fail, the backlog at recovery is 480, and it drains at 10 - 4 = 6 a second: 480 / 6 = 80 s. The common wrong answer is 480 / 10 = 48 s, which forgets that new orders keep arriving while the backlog drains.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch09_sync_vs_async.extensions`: with a 1% chance of a worker crashing after sending but before acknowledging, 1,813 SMS go out for 1,800 bookings: 13 duplicates (0.7%). Recording the booking id as sent before acknowledging, and skipping ids already recorded, brings it to 1,800 and 0. A crash between sending and recording can still duplicate; that window is much smaller.
-5. Measured: with exactly 2 bookings a second the backlog peaks at 600. With Poisson arrivals, over 100 runs, the peak has median 606, and the 99th of 100 runs needs 653 (the worst 654). Size the queue for about 660, not 600.
-6. Measured: with 0.1% of numbers malformed and no dead-letter queue, the first bad message stays at the head and blocks everything behind it: 668 SMS sent and 1,132 stuck in the queue. Moving a message aside after 3 failed attempts sends 1,799 and dead-letters 1. Alert on the dead-letter queue's size.
+5. Measured with `python -m solutions.ch09_sync_vs_async.extensions`: with a 1% chance of a worker crashing after sending but before acknowledging, 1,813 SMS go out for 1,800 bookings: 13 duplicates (0.7%). Recording the booking id as sent before acknowledging, and skipping ids already recorded, brings it to 1,800 and 0. A crash between sending and recording can still duplicate; that window is much smaller.
+6. Measured: with exactly 2 bookings a second the backlog peaks at 600. With Poisson arrivals, over 100 runs, the peak has median 606, and the 99th of 100 runs needs 653 (the worst 654). Size the queue for about 660, not 600.
+7. Measured: with 0.1% of numbers malformed and no dead-letter queue, the first bad message stays at the head and blocks everything behind it: 668 SMS sent and 1,132 stuck in the queue. Moving a message aside after 3 failed attempts sends 1,799 and dead-letters 1. Alert on the dead-letter queue's size.
 
 ## Interview question
 
-7. Synchronous: check that the seat is free and hold it (the passenger needs the answer), collect the fare by mobile money with an idempotency key (Chapter 6), and write the booking. Asynchronous, via an outbox (Chapter 44) and a queue: the SMS ticket, the manifest update for the bus conductor, and analytics. If the mobile-money operator is down: the booking cannot complete, so tell the passenger and release the seat hold after a timeout. If the SMS provider or the manifest system is down: the booking succeeds and messages wait in the queue; the passenger sees "booked, your ticket is on its way".
+8. Synchronous: check that the seat is free and hold it (the passenger needs the answer), collect the fare by mobile money with an idempotency key (Chapter 6), and write the booking. Asynchronous, via an outbox (Chapter 44) and a queue: the SMS ticket, the manifest update for the bus conductor, and analytics. If the mobile-money operator is down: the booking cannot complete, so tell the passenger and release the seat hold after a timeout. If the SMS provider or the manifest system is down: the booking succeeds and messages wait in the queue; the passenger sees "booked, your ticket is on its way".
