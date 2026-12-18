@@ -51,7 +51,7 @@
           "criterion_id": "AC-K01-01-3",
           "path": "docs/plans/kaizen/REVIEW-QUEUE.md",
           "tested_revision": "24cb1bc6a56c4a1d51839853c77ae2c30fbe39f6",
-          "sha256": "d1def2bb36349eae6b4929fab758e7723e217b4a375191fc5835ac14a7bc889c",
+          "sha256": "f7f44e5d93f542b8f5d3a639c24e85827f1a090cbbe77d0bb19b35f6058ac042",
           "command": "python -B tools/baseline_measure.py",
           "result": "PASS"
         }
@@ -783,7 +783,7 @@
           "criterion_id": "AC-K04-01-1",
           "path": "figures/register.csv",
           "tested_revision": "581bfa980c0a13acc6a84b5b37771884b437b827",
-          "sha256": "04107f21c3239382a529e5f355b5885486b5b573627c432f1cb451f97bcc8f37",
+          "sha256": "0eaeb97dd59dc6af6ad3c903fb504ea878240b7f4f1f7203f85784d302246d05",
           "command": [
             "python",
             "-B",
