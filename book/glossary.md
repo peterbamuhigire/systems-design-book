@@ -2,6 +2,8 @@
 
 **Accidental complexity.** Difficulty that comes from the way we chose to build, not from the problem itself (Chapter F2).
 
+**Average.** The sum of the values divided by how many there are; a few extremes can pull it far from a typical value (Chapter F10).
+
 **Big-O.** A short way to say how the cost of a job grows with the size of its input, such as O(1), O(n) or O(n squared) (Chapter F8).
 
 **Bit and byte.** A bit is one binary digit, 0 or 1; a byte is eight bits and holds 256 values (Chapter F3).
@@ -42,6 +44,10 @@
 
 **Essential complexity.** Difficulty that belongs to the problem itself and cannot be designed away (Chapter F2).
 
+**Estimate.** A rough answer worked out quickly, to the right size of number, before you build or measure (Chapter F10).
+
+**Evidence record.** A short note of the command that was run, the result that came out and the revision of the code, with any check not run marked NOT ASSESSED (Chapter F9).
+
 **Exception.** An object that Python raises when something goes wrong at run time; it stops the program unless the code catches it (Chapter F7).
 
 **Failure.** The moment a component stops doing what its interface promises (Chapter F1).
@@ -68,6 +74,8 @@
 
 **HTTP.** The rules for a web request and its reply: plain text with a start line, headers, a blank line and a body (Chapter F4).
 
+**Independent events.** Events that do not affect each other, so the chance that all happen is the product of their chances (Chapter F10).
+
 **Input and output.** An input crosses a system's boundary inward; an output crosses it outward (Chapter F1).
 
 **Interface.** The agreed way for one component to ask another for something (Chapter F1).
@@ -90,7 +98,11 @@
 
 **Lock.** A device that lets one thread at a time work on a shared value, which prevents a race (Chapter F3).
 
+**Logarithm.** The number of times you multiply, or halve, to reach a value; the logarithm base 2 of 1,024 is 10 (Chapter F10).
+
 **Loop.** A block of code that runs again and again, once for each item or while a test stays true (Chapter F7).
+
+**Median.** The middle value when the values are put in order; a few extreme values do not move it (Chapter F10).
 
 **Memory.** Fast, small storage for the data the processor is working on now; it forgets when the power goes off (Chapter F3).
 
@@ -100,13 +112,21 @@
 
 **Module.** A file of Python code that you can load with `import` (Chapter F8).
 
+**NOT ASSESSED.** The words written in a record for a check that was not run, so that nothing is claimed about it (Chapter F9).
+
+**Option.** A word added to a command, such as --seed 2, that changes what a program does; --help lists them (Chapter F9).
+
 **Path.** The written address of a file or folder (Chapter F6).
 
 **Percentile.** The value that a stated share of observations beat; p99 is the latency that 99% of requests beat (Chapter 2).
 
 **Port.** A number that picks one program on a machine, as a flat number picks one home in a building (Chapter F4).
 
+**Power.** A number multiplied by itself a stated number of times; two to the power 10 is 1,024 (Chapter F10).
+
 **Primary key.** A column whose value is different in every row, so that it names one row (Chapter F5).
+
+**Probability.** A number from 0 to 1 that says how likely something is (Chapter F10).
 
 **Processor.** The part of a computer that carries out instructions (Chapter F3).
 
@@ -120,7 +140,11 @@
 
 **Race condition.** A fault in which the result depends on which thread runs first; a lost update is one kind (Chapter F3).
 
+**Rate.** An amount per unit of time, such as 50 requests per second (Chapter F10).
+
 **Repository.** A folder that Git tracks, together with its history (Chapter F6).
+
+**Reproducible.** Giving the same answer when another person runs the same command on the same code (Chapter F9).
 
 **Requirement.** A statement of what a system must do or be (Chapter F2).
 
@@ -143,6 +167,8 @@
 **TCP.** The protocol that opens a connection and makes sure every byte arrives in order (Chapter F4).
 
 **Terminal.** A window where you type commands and read the replies (Chapter F6).
+
+**Test.** A short program that runs part of the code and checks the answer against a value known to be right (Chapter F9).
 
 **Testable requirement.** A requirement with a verb and a number, so that a test can pass or fail it (Chapter F2).
 

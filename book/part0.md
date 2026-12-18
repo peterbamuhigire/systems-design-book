@@ -1582,3 +1582,410 @@ Skippable on a first reading.
 - Choose the container by the job you do most often, then measure.
 
 Further reading: Chapter F9 on running the labs and Chapter 2 on queues and load.
+
+## Chapter F9: Running and reading the labs
+
+*Needs: Chapters F6, F7 and F8. You will meet: option, reproducible, test, evidence record, NOT ASSESSED. Time: about 2 hours to read and practise, 30 minutes for the lab.*
+
+### F9.1 The problem: You ran the lab, and nobody can tell what you ran
+
+You run a lab. A page of numbers scrolls past, and you think it worked. A week later you want to tell a colleague what you found, or check that a change did not break anything. You cannot remember which command you typed, which numbers mattered, or which version of the code you used. Your note says "it worked".
+
+That note is worth nothing. A claim that a check passed is only as good as the record of what was run, what came out and which code it ran on. In this book every lab ends with a result that you can compare with the book's, and every chapter asks you to keep a short record of your own.
+
+This chapter answers two questions. How do you run a lab and its tests, and read what they print? And how do you write down what you did so that someone else can trust it?
+
+### F9.2 Learning goals: Run a lab, read its output and write the record
+
+By the end of this chapter you will be able to:
+
+- run a lab with `python -m` and read its options with `--help`;
+- run the tests with `pytest` and tell a pass from a failure;
+- say why a fixed seed reproduces the book's numbers, and which numbers still vary by machine;
+- read a lab's output block and tie each number to the chapter;
+- write an evidence record with the command, the result and the revision, and mark a check you did not run as NOT ASSESSED.
+
+### F9.3 Core ideas: Command, result, revision and the record that joins them
+
+Think of a cook who follows a recipe twice. The same ingredients and the same oven give the same cake. A different oven changes the baking time, but it does not change the recipe. A lab is the recipe, and your machine is the oven.
+
+**Lab.** A lab in this book is a small program, with its tests, that lets you see an idea work. Each lab lives in its own folder under `labs/`, uses only the Python standard library and needs no network. You run it from the repository folder with `python -m`, followed by the folder and file name without `.py`. For example, `python -m labs.ch01_scalability.usl_lab` runs the Chapter 1 lab.
+
+**Option.** An option is a word that you add to the command to change what the lab does, such as the seed or the number of customers in Chapter F8's lab. Every lab that has options will list them if you add `--help`. Run `--help` first. It costs a second and it tells you what you can change.
+
+**Test.** A test is a short program that runs part of the lab and checks the answer against a number that you know to be right. You run the tests for one lab with `python -B -m pytest -q labs/f10_maths`, or all of them with `python -B -m pytest -q`. A pass prints a dot. A failure prints the name of the test, the line that failed and the two values that did not match. Read the last lines first, as you did with a traceback in Chapter F7.
+
+Next, why your numbers can match the book's.
+
+**Reproducible.** A result is reproducible when another person, running the same command on the same code, gets the same answer. A lab that uses chance becomes reproducible when it uses a fixed seed (Chapter F8). Counts, ratios and every number that comes from the seeded series should match the book exactly. What can differ is anything that depends on the machine: the time a run takes, the order of lines from tasks that run together and the number of the port that a server uses. Table F9.1 sorts them.
+
+**Table F9.1.** What stays fixed and what varies by machine
+
+| Kind of number | Example | Should it match the book? |
+| --- | --- | --- |
+| Count from a seeded run | 25 customers arrived | Yes, exactly |
+| Result computed from fixed input | peak at 31.8 workers, 9086 req/s | Yes, exactly |
+| Time a run takes | 0.23 seconds for 40,000 items | No; it depends on your machine |
+| Port or process number | port 8000 | No; it can differ |
+| Result with a different seed | mean wait 1.9 minutes | No; a new seed gives a new series |
+
+When a number should match and does not, you have found something worth a note. When it need not match and does not, you have found nothing.
+
+Now the record.
+
+**Evidence record.** An evidence record states what you ran, what you saw and on which version of the code. It has three parts, and Figure F9.1 shows where each comes from.
+
+*Diagram: three boxes in a row, a command typed at the terminal, the result block that it prints and the revision of the code, with arrows into one record (flow diagram · shows that an evidence record joins the command, the result and the revision)*
+
+1. The *command*: the exact text that you typed, so that anyone can type it again.
+2. The *result*: the line or lines that came out, or the number that you read from them.
+3. The *revision*: the short code that names the saved version of the code, which `git rev-parse --short HEAD` prints (Chapter F6).
+
+If you did not run a check, you do not leave it out and you do not guess. You write NOT ASSESSED in the result.
+
+**NOT ASSESSED.** These words, written in the result of a record, tell the reader that the check exists, that it was not run and that nothing is claimed about it. That one phrase tells the reader that the check exists, that it was not done and that nothing is claimed about it. A record that says NOT ASSESSED is honest. A record that says "passed" for a check nobody ran is a lie, even if the code is fine.
+
+### F9.4 Worked example: Run Chapter 1's lab and write its record
+
+Take the Chapter 1 lab, which fits a scaling curve and prints the number of workers at which adding more stops helping.
+
+1. *Read the options.* Run `python -m labs.ch01_scalability.usl_lab --help`. You see `--fit-points` and `--db-instances`.
+2. *Run it with no options.* Many lines print. The one that matters is `peak at 31.8 workers, 9086 req/s`.
+3. *Compare with the book.* Table F9.1 says a result computed from fixed input should match exactly. It does.
+4. *Read the revision.* Run `git rev-parse --short HEAD`. Suppose it prints `abc1234`.
+5. *Write the record.*
+
+```
+Command: python -B -m labs.ch01_scalability.usl_lab
+Result: peak at 31.8 workers, 9086 req/s
+Revision: abc1234
+```
+
+6. *Record the check you did not run.* You did not run the tests, so write a second record with `Result: NOT ASSESSED (check not run)`. You do not say that they passed.
+
+Notice what the record leaves out. It does not say "it worked", and it does not copy the whole screen. It holds the least that lets another person repeat the run and compare.
+
+### F9.5 Trade-offs: A fuller record costs minutes and saves arguments
+
+- *A three-line record.* You gain: It takes a minute and anyone can read it. You pay: It leaves out the machine and the options. Choose it for: A lab you run once to learn.
+- *A record with the machine and the options.* You gain: Someone with different numbers can see why. You pay: More to write, and more that can go out of date. Choose it for: A result that others will rely on.
+- *A saved log of the whole run.* You gain: Nothing is missing. You pay: Long to read, and it may hold paths or names that you do not want to share. Choose it for: A check that failed and that you need to examine.
+- *A fixed seed.* You gain: Your numbers match the book's. You pay: One seed shows one run, so it can hide a result that depends on chance. Choose it for: Learning and testing; then try a second seed to see the spread.
+
+### F9.6 Common mistakes: Five ways a record goes wrong
+
+- *Writing "it worked".* The symptom is a note that no one can check. The fix is the three parts.
+- *Leaving out the revision.* The symptom is a result that no one can tie to a version, so a later change cannot be ruled in or out. The fix is to run `git rev-parse --short HEAD` and paste it.
+- *Writing a pass for a check you did not run.* The symptom is a trust that breaks the first time the check is run. The fix is NOT ASSESSED.
+- *Comparing a timing with the book.* The symptom is worry about a number that is allowed to differ. The fix is Table F9.1.
+- *Running the lab from the wrong folder.* The symptom is `No module named labs`. The fix is to change to the repository folder first (Chapter F6).
+
+### F9.7 The lab: Run Chapter 1's lab and write the record
+
+*Goal.* Run a lab and its tests end to end, then write an evidence record from what you see.
+
+*Setup.* A terminal in the repository folder. The code is `labs/f09_running_labs/record.py`. It uses only the standard library and changes no files.
+
+*Steps.*
+
+1. Run `python -m labs.ch01_scalability.usl_lab --help` and read the options.
+2. Run `python -B -m labs.ch01_scalability.usl_lab` and find the line that starts `peak at`.
+3. Run `git rev-parse --short HEAD` and note the revision.
+4. Run `python -B -m labs.f09_running_labs.record`. It builds three records and reports the parts that each one lacks.
+5. Write your own record for step 2 in a file or a note, then use `check_record` in `record.py` on it, or read the three examples and compare.
+6. Run `python -B -m pytest -q tests/test_part0_f06_f10.py` and write a record for it, with the number of tests that passed.
+
+*Results to expect.* Step 2 prints the line `peak at 31.8 workers, 9086 req/s`. Step 4 prints:
+
+```
+[complete]
+Command: python -B -m labs.ch01_scalability.usl_lab
+Result: peak at 31.8 workers, 9086 req/s
+Revision: abc1234
+missing: nothing
+[unrun check]
+Command: python -B -m pytest -q
+Result: NOT ASSESSED (check not run)
+Revision: abc1234
+missing: nothing
+[incomplete]
+Result: it worked
+missing: ['command', 'revision']
+```
+
+The revision in your own record will differ from `abc1234`, because it names your copy of the code.
+
+*Check your work.* You have finished the lab when you can answer yes to each:
+
+- [ ] My record has a command, a result and a revision.
+- [ ] A check that I did not run says NOT ASSESSED.
+- [ ] I can say which numbers in a lab's output should match the book and which may not.
+- [ ] I read `--help` before I changed an option.
+
+### F9.8 Exercises: Recall the parts, read an output, mend a record
+
+*Recall*
+
+1. What are the three parts of an evidence record?
+2. What does a fixed seed make reproducible, and what can it not fix?
+3. What do you write for a check that you did not run?
+
+*Apply*
+
+4. A reader reports that their run of the Chapter 1 lab printed `peak at 31.8 workers, 9086 req/s` but the run took 4 seconds and the book's author's run took 2. Is anything wrong? Say why.
+
+*Extend*
+
+5. Your colleague sends this record: "Tests passed. Revision abc1234." List what is missing and write the record again, with the command and the result as you would expect them.
+6. Change `check_record` so that a result of `NOT ASSESSED` with no reason counts as incomplete, and say why a reason helps the reader.
+
+The answers are in `labs/f09_running_labs/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
+
+### F9.9 Design record: An evidence record for one run
+
+The artefact is an **evidence record**, here in its plainest form. Table F9.2 holds the record for the Chapter 1 run in the worked example.
+
+**Table F9.2.** Evidence record for the Chapter 1 lab run
+
+| Part | Entry |
+| --- | --- |
+| Command | `python -B -m labs.ch01_scalability.usl_lab` |
+| Result | peak at 31.8 workers, 9086 req/s |
+| Revision | The short code printed by `git rev-parse --short HEAD` |
+| Not run | The tests: NOT ASSESSED |
+| Matches the book | Yes; the result is computed from fixed input |
+
+Now write the same record for a lab of your own.
+
+### F9.10 Notes for practitioners: Evidence in production
+
+Skippable on a first reading.
+
+*Production realities.* Teams keep the same three parts, with more detail. A test report names the command, the build number and the version of the code, and a release is signed off against it. A check that did not run is listed as not run, because a gap that is written down can be closed, and a gap that is hidden turns up in production. Records are kept with the code, so that the revision they name still exists.
+
+*Review checklist.*
+
+- Does every claim of a pass point to a command, a result and a revision?
+- Is every check that was skipped marked NOT ASSESSED, with a reason?
+- Are timings kept out of the comparison with expected values?
+- Is the seed recorded with every result that uses chance?
+- Does the record hold only repository paths, with no names or machine paths?
+
+*Failure stories.* No sourced failure story is cited here yet. A release approved on a note that said "tested" while the tests had not run is a teaching case. Chapter 84 on testing cites sourced cases.
+
+*Further reading.* Chapter F10 on the maths that the book uses and Chapter 84 on designing tests.
+
+### F9.11 Summary: Command, result, revision, and say what you did not run
+
+- A lab is a small program with tests; run it with `python -m` and read `--help` first.
+- A fixed seed makes counts and computed results reproducible; timings and ports vary by machine.
+- An evidence record holds the command, the result and the revision.
+- A check that you did not run is marked NOT ASSESSED and never left out or guessed.
+
+Further reading: Chapter F10 on the maths that the book uses and Chapter 84 on designing tests.
+
+## Chapter F10: The maths in this book
+
+*Needs: Chapters F3, F7, F8 and F9. You will meet: average, median, percentile, power, logarithm, probability, independent events, rate, Little's Law, estimate. Time: about 4 hours to read and practise, 45 minutes for the lab.*
+
+### F10.1 The problem: The average says the service is fine, and the users say it is not
+
+A service answers 100 requests. Most take 80 to 100 milliseconds. Five take far longer: three take 800 and two take 2,000. The average is 146 milliseconds, and the dashboard shows it in green. Yet one user in twenty waited close to a second or more, and the two unluckiest waited two seconds.
+
+Nothing in that dashboard is false. It is the wrong number for the question. The book's later chapters use a small set of ideas from school maths again and again: averages and percentiles, powers and logarithms, the chance of several things going right, rates, and rough estimates. You do not need more than that, and you need to feel at home with it.
+
+This chapter answers two questions. Which numbers describe a service fairly, and which ones hide its worst moments? And how do you work out roughly how much a system can do, and check the estimate?
+
+### F10.2 Learning goals: Describe data fairly and estimate before you build
+
+By the end of this chapter you will be able to:
+
+- work with percentages, averages, the median and percentiles by hand and in Python;
+- use powers and logarithms and say what a logarithm counts;
+- find the chance that independent events all happen;
+- state Little's Law in words and use it once;
+- read a formula and its Greek letters, and read a chart without being fooled;
+- make a back-of-the-envelope estimate and check it by simulation.
+
+### F10.3 Core ideas: Spread, powers, chance, flow and honest charts
+
+Think of a queue at a clinic. The average wait looks fine, while the last patient waits all afternoon. The average describes the queue and hides the patient.
+
+**Average.** The average, or mean, is the sum of the values divided by how many there are. For the 100 response times, it is 14,600 divided by 100, which is 146 milliseconds. A few very large values pull it up, and a few very small ones pull it down, so it can describe a number that almost no request had.
+
+**Median.** The median is the middle value when the values are put in order. For 100 values it sits between the 50th and the 51st. Here both are 80 milliseconds, so the median is 80. A few slow requests do not move it. It tells you what a typical request feels like.
+
+**Percentile.** A percentile says how a value ranks. The 99th percentile, or p99, is the smallest value that 99 of every 100 values do not exceed. We use the nearest-rank method: sort the values, work out the rank as the percentage times the count, round up, and read the value at that place. For p99 of 100 values the rank is 99, and the 99th value is 2,000 milliseconds. The p50 is the median. The tail is where users who leave are found. Figure F10.1 puts the mean and the p99 side by side.
+
+*Chart: the 100 response times as a bar chart with the mean at 146 ms and the p99 at 2,000 ms marked (bar chart · shows how far the mean sits from the slow tail)*
+
+**Power.** A power says how many times to multiply a number by itself: two to the power 10, written 2^10, is 1,024. Memory sizes and the number of nodes in a tree grow like this. 
+
+**Logarithm.** The reverse question gives the logarithm: it counts how many times you multiply, or halve. The logarithm base 2 of 1,024 is 10, because you halve 1,024 ten times to reach 1. Searching a sorted list of a million items by halving takes about 20 steps, because 2^20 is just over a million. That is why O(log n) in Chapter F8 is so cheap.
+
+**Probability.** Probability is a number from 0 to 1 that says how likely something is: 0.9 means nine times in ten.
+
+**Independent events.** When two things do not affect each other they are independent events, and the chance that both happen is the product of their chances. If a call to each of two services succeeds 90 times in 100, the chance that both succeed is 0.9 times 0.9, which is 0.81. Five steps that each succeed 99 times in 100 succeed together about 95 times in 100. The more parts a request touches, the worse its chance.
+
+**Rate.** A rate is an amount per unit of time, such as 50 requests per second.
+
+**Little's Law.** Rates join up through Little's Law (Chapter 2), which says that the average number of requests in a system equals the arrival rate times the average time each stays. At 50 requests per second, with each request taking 0.2 seconds, there are 10 requests in the system at any moment. You will use it to size queues and pools.
+
+**Estimate.** An estimate is a rough answer that you work out quickly, to the right size of number, before you build or measure. Eight workers that each take 40 milliseconds per request can do 25 requests per second each, so 200 in all. The estimate is not exact, because real times vary. So you check it by simulation, which is a program that mimics the system with chance in it and a fixed seed. If the two agree, you can trust the estimate. If they do not, the gap tells you something.
+
+You must also read formulas and charts without being fooled. A formula is a sentence in symbols. Greek letters are names for numbers: sigma, the contention in Chapter 1, and lambda, an arrival rate. Table F10.1 lists the symbols this book uses most.
+
+**Table F10.1.** Reading a formula: symbols and what they mean
+
+| Symbol | Name | In plain words | Example |
+| --- | --- | --- | --- |
+| n | n | Count or size of the input | 1,000 items |
+| p | p | A probability or a percentile | p = 0.9, or p99 |
+| lambda (λ) | lambda | Arrival rate | 50 requests per second |
+| W | W | Average time in the system | 0.2 seconds |
+| L | L | Average number in the system | 10 requests |
+| sigma (σ) | sigma | Share of work that waits in line | 0.05 |
+| log2 | log base 2 | How many halvings | log2 of 1,024 is 10 |
+
+Two traps catch careful readers. The first is the truncated axis. Two bars of 102 and 98 are 1.04 times apart, but a chart whose axis starts at 97.5 draws them 9 times apart. Figure F10.3 shows the same data on both axes.
+
+*Chart: two bar charts of the values 102 and 98, one with the axis starting at 97.5 and one starting at zero (bar chart · shows how a truncated axis makes a small change look large)*
+
+The second is Simpson's paradox: a result can hold in every group and reverse when the groups are added together. Treatment A heals 93 in 100 in the first group against 87 for B, and 73 against 69 in the second. A wins both. Yet added together, A heals 78 in 100 and B heals 83. The groups are not the same size, so the totals tell a different story. Figure F10.4 draws the groups and the total.
+
+*Diagram: two groups, each with treatment A ahead of B, and a combined total with B ahead of A (grouped diagram · shows how the whole can disagree with every part)*
+
+The cure for both traps is the same: ask what the numbers are counted from, and look at the full scale.
+
+### F10.4 Worked example: The slow tail, the capacity and the formula
+
+Take the 100 response times from the lab: 50 at 80 ms, 30 at 90, 15 at 100, 3 at 800 and 2 at 2,000.
+
+1. *Find the mean.* The sum is 4,000 plus 2,700 plus 1,500 plus 2,400 plus 4,000, which is 14,600. Divided by 100 it is 146 ms.
+2. *Find the median.* Sort the values. The first 50 are all 80, so the 50th is 80. With nearest rank, p50 is the 50th value, 80 ms.
+3. *Find p99.* The rank is 99. The 96th to 98th values are 800 and the 99th and 100th are 2,000. So p99 is 2,000 ms.
+4. *Say what it means.* The mean is 146 ms and looks healthy, but one request in 20 takes 800 ms or more, and p99 is 25 times the median.
+5. *Estimate the capacity.* Eight workers, 40 ms each: 8 times 1,000 divided by 40 is 200 requests per second.
+6. *Check by simulation.* The lab sends 4,000 requests, with service times that vary by 20 per cent either way, to the first free worker. It finds about 200. The estimate was close.
+7. *Use Little's Law once.* At 50 requests per second and 0.2 seconds each, 10 requests are in the system. If each worker holds one request at a time, you need at least 10 workers.
+
+Step 7 is the kind of check that saves a design: it tells you that a pool of 8 is too small before you build it.
+
+### F10.5 Trade-offs: A simple number is easy to read and easy to misuse
+
+- *The average.* You gain: Easy to compute and to explain. You pay: A few extremes hide or distort it. Choose it for: Data with no long tail, or totals such as cost per day.
+- *The median.* You gain: A typical value that outliers cannot move. You pay: It says nothing about the worst cases. Choose it for: What a typical user sees.
+- *A high percentile.* You gain: It shows the slow tail that users feel. You pay: It needs many values to be steady, and it is noisier than the median. Choose it for: Promises about response time.
+- *A quick estimate.* You gain: An answer in minutes, before any code. You pay: It ignores variation and waiting. Choose it for: Ruling designs in or out.
+- *A simulation.* You gain: It includes chance and waiting. You pay: It takes code and care, and it is only as good as its model. Choose it for: Checking an estimate that matters.
+
+### F10.6 Common mistakes: Five ways the numbers fool you
+
+- *Reporting only the average.* The symptom is a green dashboard and unhappy users. The fix is to report p50 and p99 together.
+- *Averaging percentiles.* The symptom is a number that matches no group of requests. The fix is to merge the raw values, or the counts in each bucket, and take the percentile of the merged data.
+- *Multiplying chances that are not independent.* The symptom is an estimate far too good, such as a pair of services that fail together because they share one database. The fix is to ask whether one failure makes another more likely.
+- *Trusting a chart with a cut axis.* The symptom is a large change in the picture and a small one in the numbers. The fix is to read the axis labels and start bars at zero.
+- *Skipping the check on an estimate.* The symptom is a design built on a number never tested. The fix is a short simulation with a seed.
+
+### F10.7 The lab: Compute percentiles by hand and by code, then estimate and simulate
+
+*Goal.* Work out p50 and p99 by hand and in Python, estimate a service's capacity, then check the estimate by simulation.
+
+*Setup.* A terminal in the repository folder. The code is `labs/f10_maths/stats.py`. It uses only the standard library, uses a fixed seed and changes no files.
+
+*Steps.*
+
+1. By hand, work out the mean, p50 and p99 of the 100 response times in section F10.4, before you run anything.
+2. Run `python -m labs.f10_maths.stats`.
+3. Compare each number with yours. If one differs, find out why before you go on.
+4. Look at `percentile` in `stats.py`. Check that it matches the nearest-rank rule from section F10.3.
+5. Change `simulate_capacity` to use 4 workers and 40 ms, and call `estimate_capacity` with the same numbers. They should agree again, near 100.
+6. Run `python -B -m pytest -q tests/test_part0_f06_f10.py` and write an evidence record for it (Chapter F9).
+
+*Results to expect.* The run prints:
+
+```
+mean 146.0 ms   p50 80 ms   p99 2000 ms
+Little's Law: 50 req/s x 0.2 s = 10.0 in the system
+estimate: 200 req/s; simulated: 200 req/s
+truncated axis: {'true_ratio': 1.04, 'visual_ratio': 9.0}
+Simpson: {'a_better_in_every_group': True, 'a_better_overall': False, 'overall_a': 0.78, 'overall_b': 0.826}
+```
+
+In Figure F10.2 the estimate and the simulated capacity sit side by side.
+
+*Chart: two bars, estimated capacity of 200 requests per second and simulated capacity of 200, with a note that the tolerance is 5 per cent (bar chart · shows how close the estimate came to the simulation)*
+
+*Check your work.* You have finished the lab when you can answer yes to each:
+
+- [ ] My hand figures for the mean, p50 and p99 match the output.
+- [ ] I can say why the p99 is 25 times the median.
+- [ ] My estimate and the simulation agree within 5 per cent.
+- [ ] I can explain why the truncated axis shows 9 times and not 1.04.
+
+### F10.8 Exercises: Recall the terms, work a percentile, check an estimate
+
+*Recall*
+
+1. Why can the average mislead for response times?
+2. What does a logarithm count?
+3. State Little's Law in words.
+
+*Apply*
+
+4. A request calls three services that each succeed 95 times in 100, independently. What is the chance that all three succeed?
+5. A service gets 120 requests per second and each takes 0.5 seconds. How many requests are in the system on average?
+
+*Extend*
+
+6. Take the values 10, 10, 10, 10, 500. Find the mean, the median and the 80th percentile, and say which describes the typical value best.
+7. A report says "average p99 across ten servers is 300 ms". Say what is wrong with that figure and what to ask for.
+
+The answers are in `labs/f10_maths/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
+
+### F10.9 Design record: A capacity estimate for one service
+
+The artefact is an **estimate record**, here in its smallest form: the inputs, the arithmetic and the check. Table F10.2 records the estimate for the eight-worker service.
+
+**Table F10.2.** Capacity estimate for one service
+
+| Question | Answer |
+| --- | --- |
+| Question asked | How many requests per second can eight workers serve? |
+| Inputs | 8 workers; 40 ms per request |
+| Arithmetic | 8 times 1,000 divided by 40 is 200 |
+| Estimate | 200 requests per second |
+| Check | Seeded simulation of 4,000 requests gives 200 |
+| Tolerance | Within 5 per cent |
+| Not covered | Waiting under bursts; slow requests |
+
+Now write the same record for a service of your own.
+
+### F10.10 Notes for practitioners: Percentiles and estimates in production
+
+Skippable on a first reading.
+
+*Production realities.* Teams set promises as percentiles, such as "99 per cent of requests in under 300 ms", because a mean cannot say that. Monitoring systems keep counts in buckets so that percentiles can be merged across servers, and they never average the percentiles themselves. Capacity is first estimated on paper, then tested under load, and the estimate is kept so that the difference between the two can be studied.
+
+*Review checklist.*
+
+- Are p50 and p99 reported together, with the number of values behind them?
+- Are percentiles merged from raw counts and never averaged?
+- Is each product of probabilities based on events that are really independent?
+- Is every estimate checked by a simulation or a measurement?
+- Do charts of bars start at zero, and are the axes labelled?
+
+*Failure stories.* No sourced failure story is cited here yet. A dashboard that showed a healthy average while the slowest users gave up is a teaching case. Chapter 2 on latency and throughput cites sourced cases.
+
+*Further reading.* Chapter 2 on latency, throughput and Little's Law, Chapter F8 on how cost grows and Chapter 84 on designing tests.
+
+### F10.11 Summary: Report the tail, multiply chances with care and check every estimate
+
+- The average hides a slow tail; the median shows the typical value and p99 shows the worst common case.
+- A logarithm counts the halvings, so halving a million items takes about 20 steps.
+- The chance that independent events all happen is the product of their chances.
+- Little's Law links the number in a system to the arrival rate and the time each stays.
+- A quick estimate is worth having, and a seeded simulation checks it.
+- Read the axis of every chart, and ask what a total is counted from.
+
+Further reading: Chapter 2 on latency and throughput, and Chapter 84 on designing tests.
