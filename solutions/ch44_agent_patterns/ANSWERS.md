@@ -14,12 +14,16 @@
 2. A lease can expire while its holder is paused, and the holder cannot tell. Each new lease carries a higher token; the store refuses writes with a token lower than one it has seen.
 3. Back-pressure bounds the queue and pushes the excess back to the producer (slow down, retry later), so waits stay bounded; hedging sends a second request when the first is slower than usual and takes whichever answers first.
 
+## Apply
+
+4. With write-then-publish, a crash between the two writes loses the message: 20,000 / 500 = 40 receipts are never sent. With the outbox the message is already in the database, so none is lost; the relay's crash after publishing and before marking sends the same row again, about 20,000 / 500 = 40 receipts twice. The common wrong answer is that an outbox sends each message once; it sends at least once, so the receipt service must ignore a repeated transaction id.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch44_agent_patterns.extensions`: at crash rates of 1% and 5%, the outbox announces 107 and 471 cash-ins twice; an SMS-receipt service that keeps the ids it has handled and skips repeats sends 0 receipts twice. At-least-once delivery needs idempotent consumers.
-5. Measured: pauses of 10 s and 25 s cause no double settlement, because the lease (last renewed at 90, valid until 120) has not expired when A wakes; pauses of 40 s and 60 s cause one with the lease alone, and none with fencing. A lease protects only against pauses shorter than what is left of it.
-6. Measured: hedging after 10, 20, 30, 50 and 100 ms gives p99 of 19.6, 29.2, 39.2, 59.2 and 109.2 ms, for 38.1%, 2.5%, 2.1%, 2.1% and 2.1% extra requests. Hedge at about the 95th to 98th percentile of normal latency: earlier doubles load for little gain.
+5. Measured with `python -m solutions.ch44_agent_patterns.extensions`: at crash rates of 1% and 5%, the outbox announces 107 and 471 cash-ins twice; an SMS-receipt service that keeps the ids it has handled and skips repeats sends 0 receipts twice. At-least-once delivery needs idempotent consumers.
+6. Measured: pauses of 10 s and 25 s cause no double settlement, because the lease (last renewed at 90, valid until 120) has not expired when A wakes; pauses of 40 s and 60 s cause one with the lease alone, and none with fencing. A lease protects only against pauses shorter than what is left of it.
+7. Measured: hedging after 10, 20, 30, 50 and 100 ms gives p99 of 19.6, 29.2, 39.2, 59.2 and 109.2 ms, for 38.1%, 2.5%, 2.1%, 2.1% and 2.1% extra requests. Hedge at about the 95th to 98th percentile of normal latency: earlier doubles load for little gain.
 
 ## Interview question
 
-7. Record each cash-in and cash-out in the ledger with an outbox row in the same transaction; a relay publishes to the bus, and every consumer (receipts, commissions, fraud) is idempotent by transaction id. Run settlement under a lease with fencing tokens checked by the store. Put bounded queues between stages, with back-pressure to agents' apps ("busy, retrying") and to partner gateways. Hedge read-only lookups such as balances after the 95th-percentile latency, never transfers. Watch outbox lag, refused work and hedge rates.
+8. Record each cash-in and cash-out in the ledger with an outbox row in the same transaction; a relay publishes to the bus, and every consumer (receipts, commissions, fraud) is idempotent by transaction id. Run settlement under a lease with fencing tokens checked by the store. Put bounded queues between stages, with back-pressure to agents' apps ("busy, retrying") and to partner gateways. Hedge read-only lookups such as balances after the 95th-percentile latency, never transfers. Watch outbox lag, refused work and hedge rates.

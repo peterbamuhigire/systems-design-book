@@ -224,3 +224,11 @@ stated. It never cites a book for a fact or a figure.
 | Ch 41 | DeCandia and others, "Dynamo: Amazon's Highly Available Key-value Store" (2007); Merkle (1987) | Hinted handoff and anti-entropy chosen to keep accepting writes; hash trees |
 | Ch 42 | Vattani, Chierichetti and Lowenstein, "Optimal Probabilistic Cache Stampede Prevention" (2015); Bloom (1970) | The stampede and early refresh; the Bloom filter |
 | Ch 43 | McLean, "Critical vulnerabilities in JSON Web Token libraries" (2015); RFC 6238; RFC 7519; OWASP Password Storage Cheat Sheet | Tokens accepted with "alg: none"; one-time codes; token format; PIN and password storage |
+
+### Sources cited in Part 5 practitioner notes, Chapters 44 to 46 (K13-02, recalled December 2026, not re-fetched)
+
+| Chapter | Source | Used for |
+| --- | --- | --- |
+| Ch 44 | Kleppmann, "How to do distributed locking" (2016); Dean and Barroso, "The Tail at Scale" (2013); Richardson, *Microservices Patterns* (2018) | A paused lease holder and fencing tokens; hedged requests; the transactional outbox |
+| Ch 45 | Karger and others (1997); Mirrokni, Thorup and Zadimoghaddam (2018) | The ring and bounded loads; the failure story is the lab's own |
+| Ch 46 | Twitter Engineering, "Announcing Snowflake" (2010); RFC 9562 | Time-based IDs and refusing on a clock step; UUID version 7 |

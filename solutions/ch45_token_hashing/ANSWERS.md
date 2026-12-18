@@ -13,12 +13,16 @@
 2. Each server is placed at many points (virtual nodes), so each owns many small arcs, which average out; weights are expressed as more points.
 3. No server may take more than c times the average load; requests beyond that go clockwise to the next server with room.
 
+## Apply
+
+4. Under hash mod N a key keeps its server only when its hash gives the same remainder for 12 and for 13, which is true for 12 of every 156 hash values, 1 in 13. So 12/13 of 60,000 meters move: about 55,385. An ideal ring moves only the new server's fair share, 1/13 of 60,000: about 4,615, which is 12 times fewer. The common wrong answer is that mod N moves 1/13 of the keys; that is the share that stays.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch45_token_hashing.extensions`: when server s3 fails, with 1 point per server all of its meters go to its single neighbour, and the busiest server then holds 1.89 times its share of the remaining 7; with 100 virtual nodes they spread over all 7 survivors and the busiest holds 1.11 times its share.
-5. Measured: 10, 50, 100, 200 and 500 virtual nodes per server put 80, 400, 800, 1,600 and 4,000 points on the ring, and the busiest server holds 1.47, 1.18, 1.09, 1.14 and 1.02 times its share. Evenness improves roughly with the square root of the points, not steadily: 200 happened to be worse than 100 here.
-6. Measured on the small ring: c = 1.05, 1.1, 1.25, 1.5 and 2 hold the busiest server to 1.05, 1.10, 1.25, 1.46 and 1.46 times the average, sending 8.6%, 5.3%, 2.6%, 0% and 0% of requests to a server that does not own the meter (and so must fetch its state). A bound looser than the natural imbalance does nothing.
+5. Measured with `python -m solutions.ch45_token_hashing.extensions`: when server s3 fails, with 1 point per server all of its meters go to its single neighbour, and the busiest server then holds 1.89 times its share of the remaining 7; with 100 virtual nodes they spread over all 7 survivors and the busiest holds 1.11 times its share.
+6. Measured: 10, 50, 100, 200 and 500 virtual nodes per server put 80, 400, 800, 1,600 and 4,000 points on the ring, and the busiest server holds 1.47, 1.18, 1.09, 1.14 and 1.02 times its share. Evenness improves roughly with the square root of the points, not steadily: 200 happened to be worse than 100 here.
+7. Measured on the small ring: c = 1.05, 1.1, 1.25, 1.5 and 2 hold the busiest server to 1.05, 1.10, 1.25, 1.46 and 1.46 times the average, sending 8.6%, 5.3%, 2.6%, 0% and 0% of requests to a server that does not own the meter (and so must fetch its state). A bound looser than the natural imbalance does nothing.
 
 ## Interview question
 
-7. Place meter records on token servers with a consistent-hash ring of about 100 virtual nodes per unit of capacity, weighted by each server's size; keep 2 or 3 replicas on the next distinct servers. When a server is added, only its share moves, and it can be copied before it takes traffic. Clients (the payment gateway) keep the ring and route each purchase directly. Use bounded loads, or caching of hot meters, for the busy ones. Token generation per meter must be serialised, so each meter's requests go to its owner and its replica takes over only through a lease with fencing (Chapter 44).
+8. Place meter records on token servers with a consistent-hash ring of about 100 virtual nodes per unit of capacity, weighted by each server's size; keep 2 or 3 replicas on the next distinct servers. When a server is added, only its share moves, and it can be copied before it takes traffic. Clients (the payment gateway) keep the ring and route each purchase directly. Use bounded loads, or caching of hot meters, for the busy ones. Token generation per meter must be serialised, so each meter's requests go to its owner and its replica takes over only through a lease with fencing (Chapter 44).

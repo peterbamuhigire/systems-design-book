@@ -30,6 +30,8 @@
 
 **B-tree index.** A sorted second structure, a shallow tree of pages, that maps each value of a column to where its row lives, so a lookup reads one page per level (Chapter 12).
 
+**Back-pressure.** Refusing or slowing new work when a bounded queue is full, so that the overload shows at the producer instead of as a growing wait (Chapter 44).
+
 **Backup.** A separate, older, ideally immutable copy of data, which survives deletion, corruption and ransomware that redundancy copies to every replica (Chapter 20).
 
 **Base62.** A way to write a number with 62 symbols (0-9, A-Z, a-z), so that five characters hold about 916 million different codes (Chapter 35).
@@ -51,6 +53,8 @@
 **Bottleneck.** The tier or part that limits the throughput of the whole system (Chapter 1).
 
 **Boundary.** The line that separates a system from its environment; inside it are the parts you design and answer for (Chapter F1).
+
+**Bounded loads.** A rule that no server takes more than a set multiple of the average load; a key whose owner is full goes to the next server with room (Chapter 45).
 
 **Bulkhead.** A separate limit of workers or connections for each route or dependency, so one slow back end cannot use up what the others need (Chapter 25).
 
@@ -84,6 +88,8 @@
 
 **Client and server.** A client asks for something; a server waits for asks and answers them (Chapter F4).
 
+**Clock step.** A sudden change of a machine's clock, usually backwards, after time synchronisation; a generator that ignores it can repeat IDs (Chapter 46).
+
 **Coherence.** The cost of workers agreeing with each other, such as cache lines bouncing or replicas confirming writes; it can make throughput fall as workers are added (Chapter 1).
 
 **Cold start.** The wait of a request that finds no idle instance while the platform starts one (Chapter 29).
@@ -111,6 +117,8 @@
 **Consistency.** In the CAP theorem, linearisability: every read returns the most recent acknowledged write, as if there were one copy of the data (Chapter 3).
 
 **Consistent hashing.** Placing nodes and keys on a ring of hash values so that a key belongs to the first node clockwise from it; adding a node moves only the keys in its arc (Chapter 15).
+
+**Consistent-hash ring.** A circle on which servers and keys are hashed; a key belongs to the first server clockwise from it, so adding or removing a server moves only one arc (Chapter 45).
 
 **Consumer group.** A set of consumers that share the partitions of a log, each partition read by exactly one member; different groups read the same log independently (Chapter 34).
 
@@ -206,6 +214,8 @@
 
 **Fencing.** Giving each leader a rising term number that storage or clients check, so writes from an old leader are refused (Chapter 19).
 
+**Fencing token.** A number that rises with each lease; the store refuses a write whose token is lower than one it has already seen (Chapter 44).
+
 **FIFO eviction.** First in, first out: an eviction policy that removes the oldest entry, however often it is used (Chapter 14).
 
 **First fit.** Giving each arrival the nearest free bay that fits, which lets small vehicles fill the large bays (Chapter 31).
@@ -257,6 +267,8 @@
 **Heap.** A structure that always gives the smallest item first and keeps that order cheaply as items come and go (Chapter F8).
 
 **Heartbeat.** A small message sent at fixed intervals on a quiet connection, so that a dead peer is found and its resources freed (Chapter 24).
+
+**Hedged request.** A second copy of a read, sent to another replica when the first is slower than usual; the first reply wins (Chapter 44).
 
 **Hexadecimal.** Numbers written in base 16 with the digits 0 to 9 and a to f; two digits stand for one byte (Chapter F3).
 
@@ -344,6 +356,8 @@
 
 **LRU.** Least recently used: an eviction policy that removes the entry unused for the longest time (Chapter 14).
 
+**Machine number.** The number that tells apart the machines making time-based IDs; it must be handed out by one authority so that no two share it (Chapter 46).
+
 **Majority quorum.** A rule that an operation succeeds only if more than half the nodes take part, so two sides of a partition cannot both accept writes (Chapter 3).
 
 **Median.** The middle value when the values are put in order; a few extreme values do not move it (Chapter F10).
@@ -391,6 +405,8 @@
 **Orchestration.** A way to run a saga in which one coordinator tells each service what to do next and records the saga's state (Chapter 27).
 
 **Origin shield.** A regional cache in front of the origin that answers the misses several edge caches share, so the origin sees each popular item about once (Chapter 40).
+
+**Outbox.** A table written in the same database transaction as the data it describes; a relay reads it and publishes each message at least once (Chapter 44).
 
 **PACELC.** An extension of CAP: if there is a Partition, choose Availability or Consistency; Else, choose Latency or Consistency (Chapter 3).
 
@@ -589,6 +605,8 @@
 **Thundering herd.** Many requests for the same missing or expired entry reaching the origin at once (Chapter 23).
 
 **Tier.** One layer of a system with its own servers, such as the web, application or database tier (Chapter 28).
+
+**Time-based ID.** An ID made of milliseconds since an epoch, a machine number and a sequence within the millisecond, so that a machine can make it alone (Chapter 46).
 
 **Tit-for-tat.** A sharing rule in which a peer uploads first to the peers that upload to it (Chapter 28).
 

@@ -1770,15 +1770,15 @@ Further reading: RFC 6238, *TOTP: Time-Based One-Time Password Algorithm*, 2011.
 
 ## Chapter 44: Tricky patterns in a mobile-money agent network
 
-*Needs: Chapters 11, 26 and 27. Time: about 2 hours to read, 1 hour for the lab.*
+*Needs: Chapter 11 (a failure can be retried or routed around), Chapter 26 (a queue holds messages until a worker takes them) and Chapter 27 (events tell other services that something happened). You will meet: outbox, fencing token, back-pressure, hedged request. Time: about 2 hours to read, 1 hour for the lab.*
 
-### 44.1 The problem
+### 44.1 The problem: Four quiet failures can lose, repeat, stall or slow a money transaction
 
 Thousands of agents in shops take cash in and pay cash out for customers' mobile wallets. Each transaction is recorded in the ledger and announced to other systems: SMS receipts, agents' commissions, fraud checks. A settlement worker squares agents' accounts every half-minute. Notifications queue for an SMS gateway; balance lookups go to replicas.
 
 Four things go wrong in such a network that ordinary designs miss: a crash between two writes, a worker that does not know it has lost its job, a queue that grows without limit, and the rare request that is a hundred times slower than the rest. Each has a known pattern.
 
-### 44.2 Learning goals
+### 44.2 Learning goals: Fix a lost message, a stale worker, a growing queue and a slow tail
 
 By the end of this chapter you will be able to:
 
@@ -1788,23 +1788,25 @@ By the end of this chapter you will be able to:
 - cut tail latency with hedged requests, and choose when to hedge;
 - say which patterns need idempotent consumers.
 
-### 44.3 Core ideas
+### 44.3 Core ideas: Each pattern turns a silent failure into a bounded, visible one
 
 **Outbox.** Saving a transaction and then publishing a message are two writes to two systems; a crash between them loses the message. Write the message into an outbox table in the same database transaction as the ledger row. A relay reads the outbox and publishes, marking rows as sent. The relay can crash after publishing and before marking, so messages arrive at least once: consumers must ignore repeats.
 
-**Fencing tokens.** A lease says "you may settle until 10:02:00". A worker can check its lease, pause (a long garbage collection, a slow disk), and resume after the lease has passed to someone else, still believing it holds it. Each lease grant carries a number that only goes up; the store remembers the highest number it has seen and refuses writes with a lower one.
+**Fencing token.** A lease says "you may settle until 10:02:00". A worker can check its lease, pause (a long garbage collection, a slow disk), and resume after the lease has passed to someone else, still believing it holds it. Each lease grant carries a number that only goes up; the store remembers the highest number it has seen and refuses writes with a lower one.
 
 **Back-pressure.** If work arrives faster than it is done, an unbounded queue grows without limit, and so does the wait. A bounded queue refuses work when full, telling the producer to slow down or retry later. Waits stay bounded, and the overload becomes visible where it can be handled.
 
-**Hedged requests.** Most balance lookups take 10 ms; a few stall for hundreds of milliseconds. Sending the same read to a second replica if the first has not answered after about the 95th-percentile time, and taking the first reply, cuts the slow tail for a few percent more load. Only for reads, or requests that are safe to do twice.
+**Hedged request.** Most balance lookups take 10 ms; a few stall for hundreds of milliseconds. Sending the same read to a second replica if the first has not answered after about the 95th-percentile time, and taking the first reply, cuts the slow tail for a few percent more load. Only for reads, or requests that are safe to do twice.
 
 *Diagram: Four failures in a money network, and the pattern that handles each (four patterns · the failure, the pattern and the lab's result)*
 
 Each pattern turns an occasional, silent failure into something bounded and visible.
 
-### 44.4 Worked example
+### 44.4 Worked example: Hedging cuts the chance of a stall from 2% to 0.04%
 
-If 2% of lookups stall and the rest take about 10 ms, the chance that a hedged request is slow is the chance that both copies stall:
+If 2% of lookups stall and the rest take about 10 ms, the chance that a hedged request is slow is the chance that both copies stall, as Table 44.1 shows.
+
+**Table 44.1.** Hedged requests against a stalled lookup
 
 | Requests | Chance of a stall | p99 |
 | --- | --- | --- |
@@ -1814,25 +1816,25 @@ If 2% of lookups stall and the rest take about 10 ms, the chance that a hedged r
 
 The lab measures p99 falling from 509 ms to 39 ms for 2.1% more requests.
 
-### 44.5 Trade-offs in practice
+### 44.5 Trade-offs: Each pattern trades a rare loss for a duplicate, a wait, a refusal or extra load
 
-- **At least once.** The outbox never loses a message and sometimes sends one twice; consumers must deduplicate.
-- **Lease length.** Longer leases survive longer pauses and delay takeover after a real crash; fencing makes the length a question of speed, not safety.
-- **Refusing work.** Back-pressure moves the problem to the producer, which must be able to wait or retry.
-- **Hedging.** Too early doubles the load; never hedge writes that are not idempotent.
+- *At least once.* The outbox never loses a message and sometimes sends one twice; consumers must deduplicate.
+- *Lease length.* Longer leases survive longer pauses and delay takeover after a real crash; fencing makes the length a question of speed, not safety.
+- *Refusing work.* Back-pressure moves the problem to the producer, which must be able to wait or retry.
+- *Hedging.* Too early doubles the load; never hedge writes that are not idempotent.
 
-### 44.6 Common mistakes
+### 44.6 Common mistakes: Four ways the patterns are applied wrongly
 
-- **Publishing from inside the database transaction.** The message goes out, then the transaction rolls back.
-- **Trusting a lease check made before a pause.**
-- **Unbounded queues as a buffer for overload.** They turn overload into delay and memory exhaustion.
-- **Hedging everything at the median.** The load doubles and the stalls get worse.
+- *Publishing from inside the database transaction.* The message goes out, then the transaction rolls back.
+- *Trusting a lease check made before a pause.* The fix is the fencing token, checked by the store at the write.
+- *Unbounded queues as a buffer for overload.* They turn overload into delay and memory exhaustion.
+- *Hedging everything at the median.* The load doubles and the stalls get worse.
 
-### 44.7 The lab: four patterns
+### 44.7 The lab: Crash a ledger, pause a worker, flood a queue and hedge a lookup
 
-**Goal.** Record 10,000 cash-ins with and without an outbox while the process crashes; let a paused settlement worker lose its lease, with and without fencing; queue notifications faster than they are sent, with and without a bound; and hedge balance lookups.
+*Goal.* Record 10,000 cash-ins with and without an outbox while the process crashes; let a paused settlement worker lose its lease, with and without fencing; queue notifications faster than they are sent, with and without a bound; and hedge balance lookups.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch44_agent_patterns/patterns_lab.py` in the companion repository. Each part is a small simulation with a fixed seed.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch44_agent_patterns/patterns_lab.py` in the companion repository. Each part is a small simulation with a fixed seed.
 
 The outbox and its relay:
 
@@ -1857,7 +1859,7 @@ The outbox and its relay:
             sent += 1
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch44_agent_patterns.patterns_lab`.
 2. In Part A, compare the cash-ins never announced and announced twice; then crash more often: `--crash 0.05`.
@@ -1865,7 +1867,9 @@ The outbox and its relay:
 4. In Part C, compare the queue and the longest wait with and without a bound; try `--bound 5000`.
 5. In Part D, compare the latency percentiles and the extra load; try hedging earlier: `--hedge-ms 15`.
 
-**Results to expect.**
+*Results to expect.* Table 44.2 gives the results (from the lab, default seeds).
+
+**Table 44.2.** Lab results: outbox, fencing, bounded queues and hedging
 
 | Run | Result |
 | --- | --- |
@@ -1879,32 +1883,73 @@ The outbox and its relay:
 
 The outbox trades lost messages for duplicates, which an idempotent consumer absorbs.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can say where the 107 duplicates come from.
 - [ ] I can trace worker A's late write and why the store refuses it.
 - [ ] I can predict the hedged p99 from the stall rate.
 
-### 44.8 Exercises and review questions
+### 44.8 Exercises: Recall the patterns, count lost receipts, extend the lab
 
-**Recall**
+The answers are in `solutions/ch44_agent_patterns/ANSWERS.md`.
+
+*Recall*
 
 1. What is the dual-write problem, and how does an outbox solve it?
 2. Why is a lease not enough, and what does a fencing token add?
 3. What do back-pressure and hedging each do to latency?
 
-**Extend the lab**
+*Apply*
 
-4. Add a consumer that keeps the ids it has handled. How many receipts are sent twice at crash rates of 1% and 5%, with and without it?
-5. Make worker A's pause 10, 25, 40 and 60 seconds. When is a period settled twice?
-6. Hedge after 10, 20, 30, 50 and 100 ms. Compare p99 and extra load.
+4. An agent's till posts 20,000 cash-ins a day, and the process crashes between the ledger write and the publish once in every 500. How many receipts are never sent with write-then-publish? With an outbox whose relay crashes after publishing once in every 500 messages, how many are never sent, and about how many are sent twice?
 
-**Interview question**
+*Extend the lab*
 
-7. "Design the transaction pipeline for a mobile-money agent network so that no transaction is lost or applied twice, settlement never runs twice, and overload is handled gracefully."
+5. Add a consumer that keeps the ids it has handled. How many receipts are sent twice at crash rates of 1% and 5%, with and without it?
+6. Make worker A's pause 10, 25, 40 and 60 seconds. When is a period settled twice?
+7. Hedge after 10, 20, 30, 50 and 100 ms. Compare p99 and extra load.
 
-### 44.9 Summary and further reading
+*Interview question*
+
+8. "Design the transaction pipeline for a mobile-money agent network so that no transaction is lost or applied twice, settlement never runs twice, and overload is handled gracefully."
+
+### 44.9 Design record: A failure-mode table for the agent network
+
+The artefact here is a failure-mode table (template in Appendix A). Table 44.3 fills one from the lab results and the answer-key extensions.
+
+**Table 44.3.** Failure-mode table for the agent network
+
+| Failure | Pattern | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Crash between the ledger write and the publish | Transactional outbox | Write-then-publish left 109 cash-ins never announced; the outbox left 0 and sent 107 twice, so consumers must deduplicate (from the lab, default seed) | A consumer cannot ignore a repeated transaction id |
+| A paused settlement worker still believes it holds its lease | Lease with a fencing token | The lease alone settled one period twice; fencing settled none twice and wrote 7 batches instead of 8; pauses of 10 s and 25 s were harmless (from the lab and `solutions/ch44_agent_patterns/extensions.py`) | The store cannot compare tokens at the write |
+| Notifications arrive faster than the gateway sends | Bounded queue with back-pressure | Unbounded: 12,000 queued and a 13 s wait; bounded at 1,000: 12,000 refused and a wait of at most 1 s (from the lab) | Producers cannot wait or retry |
+| A few lookups stall for hundreds of milliseconds | Hedge reads after about the 95th percentile | p99 fell from 509.2 ms to 39.2 ms for 2.1% extra requests; hedging at 10 ms cost 38.1% extra (from the lab and the extensions) | The stall rate changes, or a request is not safe to repeat |
+
+Now do the same for your own system.
+
+### 44.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Run the relay as its own small service: poll the outbox in order, publish, mark rows sent, and archive old rows so the table stays small. Alert on the age of the oldest unsent row. Consumers keep a table of handled transaction ids and expire it after longer than any message can be delayed. Use a store whose writes can check a version number, such as a lock service's counter, to make fencing real. Give each queue a depth limit and show producers a clear "busy, retry later" reply. Cap hedged requests as a share of traffic per client, and hedge only reads.
+
+*Review checklist.*
+
+- Is every message about a change written in the same transaction as the change?
+- Does every consumer ignore a transaction id it has already handled?
+- Does the store, not the worker, refuse a write with an old fencing token?
+- Is every queue bounded, with a reply that tells producers to wait?
+- Do producers retry with delay and a limit?
+- Are hedged requests limited to reads that are safe to repeat?
+- Is the oldest outbox row's age on a dashboard with an alert?
+
+*Failure stories.* In 2016 Martin Kleppmann analysed a lease-based lock in which a client paused for a long garbage collection and then wrote to storage after its lease had passed to another client; his fix is the fencing token. His account is an analysis of a design, not an incident report. Source: Martin Kleppmann, "How to do distributed locking", 2016, recalled and not re-fetched in this run (December 2026); no numbers are taken from it. Jeffrey Dean and Luiz André Barroso described hedged requests as a way to cut tail latency in large services. Source: "The Tail at Scale", Communications of the ACM 56(2), 2013, recalled and not re-fetched; no numbers are taken from it.
+
+*Further reading.* Chris Richardson, *Microservices Patterns*, Manning, 2018, on the transactional outbox. The sources named above.
+
+### 44.11 Summary: Write the message with the data, let the store judge leases, bound queues and hedge reads
 
 - Outbox: one transaction for the data and the message; consumers deduplicate.
 - Fencing tokens: the store, not the worker, decides whose lease is current.
@@ -1915,13 +1960,13 @@ Further reading: Chris Richardson, *Microservices Patterns*, Manning, 2018, on t
 
 ## Chapter 45: Consistent hashing for prepaid-electricity token servers
 
-*Needs: Chapters 15, 21 and 41. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 15 (a cache keeps hot items near the reader), Chapter 21 (sharding splits data across machines by a key) and Chapter 41 (replicas sit on a hash ring). You will meet: consistent-hash ring, bounded loads. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 45.1 The problem
+### 45.1 The problem: Adding or losing a token server must move as few meters as possible
 
 Customers top up prepaid electricity meters by mobile money and receive a 20-digit token to type into the meter. Each meter's state (credit, tariff band, the last token number issued) lives on one of eight token servers; each purchase must go to the server that holds its meter. The utility will add servers as customers grow, and servers will fail, and in both cases as few meters as possible should change server, because each move means copying state and risking a duplicate token.
 
-### 45.2 Learning goals
+### 45.2 Learning goals: Place keys on a ring, even the load and bound the busiest server
 
 By the end of this chapter you will be able to:
 
@@ -1931,13 +1976,13 @@ By the end of this chapter you will be able to:
 - bound any server's load and say what that costs;
 - describe what happens to a failed server's keys.
 
-### 45.3 Core ideas
+### 45.3 Core ideas: A ring moves one arc where mod N moves almost everything
 
-**Mod N.** Taking a key's hash modulo the number of servers spreads keys evenly, but when N changes from 8 to 9, a key keeps its server only if its hash gives the same remainder for both: about one key in nine. Nearly everything moves.
+*Mod N.* Taking a key's hash modulo the number of servers spreads keys evenly, but when N changes from 8 to 9, a key keeps its server only if its hash gives the same remainder for both: about one key in nine. Nearly everything moves.
 
-**A ring.** Hash servers and keys onto the same circle; a key belongs to the first server clockwise from it. A new server takes over only the arc between itself and the server before it; a removed server's arc passes to the next one. Only about 1/N of the keys move (Chapter 41 used the same ring for replicas).
+**Consistent-hash ring.** Hash servers and keys onto the same circle; a key belongs to the first server clockwise from it. A new server takes over only the arc between itself and the server before it; a removed server's arc passes to the next one. Only about 1/N of the keys move (Chapter 41 used the same ring for replicas).
 
-**Virtual nodes.** With one point per server, arcs differ wildly in length, and one server can own twice its share. Placing each server at many points gives each many small arcs, which average out. A failed server's arcs are then scattered, so its keys spread over all the survivors instead of landing on one neighbour. A server twice as big gets twice as many points.
+*Virtual nodes.* With one point per server, arcs differ wildly in length, and one server can own twice its share. Placing each server at many points gives each many small arcs, which average out. A failed server's arcs are then scattered, so its keys spread over all the survivors instead of landing on one neighbour. A server twice as big gets twice as many points.
 
 **Bounded loads.** Even a good ring can leave one server busy, from uneven arcs or busy keys. With bounded loads, no server takes more than c times the average; a key whose owner is full goes clockwise to the next server with room. A small c evens the load and moves more requests off their home server.
 
@@ -1945,9 +1990,11 @@ By the end of this chapter you will be able to:
 
 On the left every remainder changes; on the right the new server takes one arc, and the rest of the ring is untouched.
 
-### 45.4 Worked example
+### 45.4 Worked example: A ring moves about a tenth of the meters where mod N moves nearly nine tenths
 
-With 100,000 meters on 8 servers, adding a ninth:
+With 100,000 meters on 8 servers, adding a ninth moves the meters shown in Table 45.1.
+
+**Table 45.1.** Meters that move when a ninth server joins
 
 | Scheme | Meters that move | Why |
 | --- | --- | --- |
@@ -1957,25 +2004,25 @@ With 100,000 meters on 8 servers, adding a ninth:
 
 At 2 KB of state per meter, mod N copies 178 MB; the ring copies about 21 MB.
 
-### 45.5 Trade-offs in practice
+### 45.5 Trade-offs: Evenness, bounded loads and ring changes each have a price
 
-- **Points against evenness.** More virtual nodes even the load and make the ring larger for every client to hold and update.
-- **Bounded loads.** Even load, but some requests go to a server that does not hold the meter's state and must fetch it.
-- **Ring changes.** Clients must agree on the ring; push changes from one place, versioned.
-- **Other schemes.** Rendezvous (highest random weight) hashing and jump consistent hashing need no ring at all, with other trade-offs.
+- *Points against evenness.* More virtual nodes even the load and make the ring larger for every client to hold and update.
+- *Bounded loads.* Even load, but some requests go to a server that does not hold the meter's state and must fetch it.
+- *Ring changes.* Clients must agree on the ring; push changes from one place, versioned.
+- *Other schemes.* Rendezvous (highest random weight) hashing and jump consistent hashing need no ring at all, with other trade-offs.
 
-### 45.6 Common mistakes
+### 45.6 Common mistakes: Four ways a ring still moves the wrong data
 
-- **Hash mod N for state that is expensive to move.**
-- **One point per server.** Uneven, and a failure doubles one neighbour's load.
-- **Forgetting capacity.** Equal shares for unequal servers.
-- **Moving keys before their state is copied.** A new server answers before it has the meter's last token number.
+- *Hash mod N for state that is expensive to move.* The fix is a ring, so that growth moves about 1/N of the state.
+- *One point per server.* Uneven, and a failure doubles one neighbour's load.
+- *Forgetting capacity.* Equal shares for unequal servers.
+- *Moving keys before their state is copied.* A new server answers before it has the meter's last token number.
 
-### 45.7 The lab: adding, evening out, weighting and bounding
+### 45.7 The lab: Add a server, even the load, weight two servers and bound the busiest
 
-**Goal.** Add a ninth server under mod N and under a ring; measure evenness with 1 to 1,000 virtual nodes; weight two servers double; and cap the busiest server with bounded loads.
+*Goal.* Add a ninth server under mod N and under a ring; measure evenness with 1 to 1,000 virtual nodes; weight two servers double; and cap the busiest server with bounded loads.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch45_token_hashing/hashing_lab.py` in the companion repository. Meter numbers are hashed with MD5; purchases are random with a fixed seed.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch45_token_hashing/hashing_lab.py` in the companion repository. Meter numbers are hashed with MD5; purchases are random with a fixed seed.
 
 The ring and the lookup:
 
@@ -1991,7 +2038,7 @@ class Ring:
         return self.points[i][1]
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch45_token_hashing.hashing_lab`.
 2. In Part A, compare the meters that move; try fewer virtual nodes: `--vnodes 10`.
@@ -1999,7 +2046,9 @@ class Ring:
 4. In Part C, check that the double-capacity servers get about twice as many meters.
 5. In Part D, compare the busiest server with and without bounded loads; try a tighter bound: `--bound 1.1`.
 
-**Results to expect.**
+*Results to expect.* Table 45.2 gives the results (from the lab, default seeds).
+
+**Table 45.2.** Lab results: adding, evening out, weighting and bounding
 
 | Run | Result |
 | --- | --- |
@@ -2012,32 +2061,74 @@ class Ring:
 
 The ring makes growth cheap; virtual nodes make it even; bounded loads clip what is left.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can work out why mod N moves about 8/9 of keys.
 - [ ] I can explain why more virtual nodes even out the load.
 - [ ] I can say what a request sent to a non-owner costs.
 
-### 45.8 Exercises and review questions
+### 45.8 Exercises: Recall the ring, count moved meters, extend the lab
 
-**Recall**
+The answers are in `solutions/ch45_token_hashing/ANSWERS.md`.
+
+*Recall*
 
 1. Why does mod N move most keys when N changes, and how does a ring avoid it?
 2. What do virtual nodes do for evenness and for failures?
 3. What is consistent hashing with bounded loads?
 
-**Extend the lab**
+*Apply*
 
-4. Remove server s3 from a ring with 1 and with 100 virtual nodes. How many servers receive its meters, and how loaded is the busiest afterwards?
-5. Compare 10, 50, 100, 200 and 500 virtual nodes: points on the ring and the busiest server's share.
-6. On the small ring, try bounds c of 1.05, 1.1, 1.25, 1.5 and 2. How busy is the busiest server, and how many requests go elsewhere?
+4. A utility has 12 token servers and 60,000 meters, and adds a 13th. How many meters move under hash mod N, and how many in an ideal ring?
 
-**Interview question**
+*Extend the lab*
 
-7. "Design how prepaid-meter records are spread over token servers so that servers can be added and can fail without reissuing or losing tokens."
+5. Remove server s3 from a ring with 1 and with 100 virtual nodes. How many servers receive its meters, and how loaded is the busiest afterwards?
+6. Compare 10, 50, 100, 200 and 500 virtual nodes: points on the ring and the busiest server's share.
+7. On the small ring, try bounds c of 1.05, 1.1, 1.25, 1.5 and 2. How busy is the busiest server, and how many requests go elsewhere?
 
-### 45.9 Summary and further reading
+*Interview question*
+
+8. "Design how prepaid-meter records are spread over token servers so that servers can be added and can fail without reissuing or losing tokens."
+
+### 45.9 Design record: A decision record for the token-server ring
+
+The artefact here is a decision record (template in Appendix A). Table 45.3 fills one from the lab results and the answer-key extensions.
+
+**Table 45.3.** Decision record for the token-server ring
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Placement | A consistent-hash ring, not hash mod N | Adding a ninth server moved 10.3% of the meters with a ring and 88.9% with mod N (from the lab, default seed) | Servers rarely change and the state is cheap to move |
+| Virtual nodes | 100 for each unit of capacity | The busiest server held 1.09 times its share, against 2.15 with one point; the ring holds 800 points for 8 servers (from the lab) | Clients cannot hold or update a ring that size |
+| Capacity | Weight by points | Two double-capacity servers held 18,146 and 20,121 meters against 9,181 to 10,892 for the others, at most 1.09 times the weighted share (from the lab) | Capacities change often |
+| A failed server | Spread its meters over the survivors | With 100 virtual nodes the busiest survivor held 1.11 times its share; with one point, 1.89 times (from `solutions/ch45_token_hashing/extensions.py`) | Failures arrive together, for example a whole rack |
+| Busy meters | Bounded loads at c = 1.25 | The busiest server held 1.25 times the average and 2.6% of requests went elsewhere; at c = 1.1, 5.3% (from the lab) | Fetching a meter's state from another server costs more than the imbalance |
+
+Now do the same for your own system.
+
+### 45.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Version the ring and publish each change from one place, so that every client routes with the same ring. Copy a meter's state to its new owner before the ring change takes effect, and keep the old owner answering until the copy is checked. Place each meter's replicas on the next distinct servers, in different racks where you can. A ring does not fix a single very busy meter, so keep that meter's token numbers serialised on its owner. Rendezvous and jump hashing are alternatives when the server list is small and changes slowly.
+
+*Review checklist.*
+
+- Is the ring built from a version that every client can read?
+- Is a server's state copied before it takes traffic?
+- Does each server hold enough virtual nodes for the evenness you need?
+- Are weights set from real capacity?
+- Do replicas sit on distinct servers and racks?
+- Is there a bound or a cache for hot meters?
+- Are token numbers for one meter issued by one server at a time?
+
+*Failure stories.* The lab's own first design gave each server one point on the ring: the busiest server held 2.15 times its share, and when s3 failed all of its meters went to one neighbour, which then held 1.89 times its share (from the lab and the extensions, default seed). Source: the lab, not an outside incident.
+
+*Further reading.* David Karger and others, "Consistent Hashing and Random Trees", STOC, 1997. Vahab Mirrokni, Mikkel Thorup and Morteza Zadimoghaddam, "Consistent Hashing with Bounded Loads", SODA, 2018.
+
+### 45.11 Summary: A ring moves about 1/N of the keys, virtual nodes even the load and bounds clip the rest
 
 - Mod N moves almost every key; a ring moves about 1/N.
 - Virtual nodes even the load and spread a failed server's keys; weights are more points.
@@ -2047,15 +2138,15 @@ Further reading: David Karger et al., "Consistent Hashing and Random Trees", STO
 
 ## Chapter 46: A receipt-number generator for tax e-receipts
 
-*Needs: Chapters 4 and 37. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 4 (a transaction makes a read and a write one step) and Chapter 37 (an atomic increment stops two callers taking one number). You will meet: time-based ID, machine number, clock step. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 46.1 The problem
+### 46.1 The problem: Every receipt needs a unique number, even on a till that is offline for hours
 
 Registered businesses issue electronic receipts that the tax authority can verify. Every receipt needs a number that no other receipt anywhere has, issued by thousands of tills at once, including tills that are offline for hours. Asking a central server for each number would make every sale wait on the network and stop sales when the network is down.
 
 The design makes numbers locally, on each till, from parts that guarantee uniqueness: when, where, and which one in that moment.
 
-### 46.2 Learning goals
+### 46.2 Learning goals: Pack an ID, lock the generator, survive a clock step and know its limits
 
 By the end of this chapter you will be able to:
 
@@ -2065,23 +2156,25 @@ By the end of this chapter you will be able to:
 - say how well such IDs sort by time across machines with different clocks;
 - say when a regulator's rules need something else (gapless numbering).
 
-### 46.3 Core ideas
+### 46.3 Core ideas: Time, till and sequence together give each receipt a number no other till can make
 
-**Three parts.** Milliseconds since a chosen epoch (41 bits), the machine's number (10 bits) and a sequence within the millisecond (12 bits) fit in a signed 64-bit integer. Two IDs can only be equal if the same machine issued both in the same millisecond with the same sequence, which the generator prevents. Because time comes first, IDs sort roughly by when they were issued.
+**Time-based ID.** An ID made of three parts: milliseconds since a chosen epoch (41 bits), the machine's number (10 bits) and a sequence within the millisecond (12 bits) fit in a signed 64-bit integer. Two IDs can only be equal if the same machine issued both in the same millisecond with the same sequence, which the generator prevents. Because time comes first, IDs sort roughly by when they were issued.
 
-**Unique machine numbers.** The guarantee holds only if no two machines share a number. Numbers must be handed out by one authority (leased at start-up, or tied to the till's registration), never typed by hand.
+**Machine number.** The guarantee holds only if no two machines share a number. Numbers must be handed out by one authority (leased at start-up, or tied to the till's registration), never typed by hand.
 
-**Threads.** Reading the sequence and storing the next value must happen as one step; otherwise two threads take the same number. A lock around the generator does it.
+*Threads.* Reading the sequence and storing the next value must happen as one step; otherwise two threads take the same number. A lock around the generator does it.
 
-**Clocks.** Time synchronisation sometimes sets a clock back. A generator that does not notice reuses milliseconds it has already used, and the sequence restarts at zero: duplicates. It must wait until the clock passes the last millisecond used (or refuse to issue until then), and remember that millisecond across restarts. When a till uses all 4,096 numbers in one millisecond, it waits for the next.
+**Clock step.** Time synchronisation sometimes sets a clock back. A generator that does not notice reuses milliseconds it has already used, and the sequence restarts at zero: duplicates. It must wait until the clock passes the last millisecond used (or refuse to issue until then), and remember that millisecond across restarts. When a till uses all 4,096 numbers in one millisecond, it waits for the next.
 
 *Diagram: A receipt ID packs time, till and sequence into 64 bits, made on the till (a 64-bit receipt ID · time, till, sequence)*
 
 Uniqueness comes from the till number and the sequence; the clock rules stop the same millisecond being used twice.
 
-### 46.4 Worked example
+### 46.4 Worked example: A 41/10/12 split lasts 69.7 years, but 50,000 tills need more machine bits
 
-What the bit budget allows, and a different split:
+The bit budget and two other splits are set out in Table 46.1, with what each allows and trades away.
+
+**Table 46.1.** Three ways to split 64 bits into time, machine and sequence
 
 | Split (time / machine / sequence) | Lasts | Tills | IDs per ms per till |
 | --- | --- | --- | --- |
@@ -2091,25 +2184,25 @@ What the bit budget allows, and a different split:
 
 A national system with 50,000 tills does not fit 10 or even 14 machine bits; it gives a number to each receipt server rather than each till, or uses a wider ID.
 
-### 46.5 Trade-offs in practice
+### 46.5 Trade-offs: Local generation is fast and offline-safe, but only roughly ordered
 
-- **Local against central.** Local generation needs no network; a central counter gives gapless, strictly ordered numbers and is a bottleneck and a single point of failure.
-- **Roughly sorted.** IDs sort by time only to within the clocks' disagreement; use the ID for identity, a recorded time for ordering.
-- **Gapless numbering.** Some tax rules require each business's receipts numbered without gaps; that needs a per-till counter, reserved in blocks, with voids recorded.
-- **Guessability.** Time-based IDs reveal when and roughly how many receipts were issued.
+- *Local against central.* Local generation needs no network; a central counter gives gapless, strictly ordered numbers and is a bottleneck and a single point of failure.
+- *Roughly sorted.* IDs sort by time only to within the clocks' disagreement; use the ID for identity, a recorded time for ordering.
+- *Gapless numbering.* Some tax rules require each business's receipts numbered without gaps; that needs a per-till counter, reserved in blocks, with voids recorded.
+- *Guessability.* Time-based IDs reveal when and roughly how many receipts were issued.
 
-### 46.6 Common mistakes
+### 46.6 Common mistakes: Four ways a generator quietly repeats or misorders numbers
 
-- **No lock.** Duplicates appear only under load.
-- **Ignoring clock steps.** A synchronisation correction duplicates IDs.
-- **Machine numbers typed into configuration.** Two tills with the same number duplicate everything.
-- **Assuming IDs give exact order across tills.**
+- *No lock.* Duplicates appear only under load.
+- *Ignoring clock steps.* A synchronisation correction duplicates IDs.
+- *Machine numbers typed into configuration.* Two tills with the same number duplicate everything.
+- *Assuming IDs give exact order across tills.* The fix is a recorded time for ordering.
 
-### 46.7 The lab: threads, a clock step and sorting
+### 46.7 The lab: Make IDs from four threads, step the clock back and sort receipts from 20 tills
 
-**Goal.** Make 80,000 IDs from four threads with and without a lock; step the clock back during 60,000 IDs and compare ignoring, refusing and waiting; and sort receipts from 20 tills whose clocks disagree.
+*Goal.* Make 80,000 IDs from four threads with and without a lock; step the clock back during 60,000 IDs and compare ignoring, refusing and waiting; and sort receipts from 20 tills whose clocks disagree.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch46_receipt_ids/receipt_id_lab.py` in the companion repository. Part A uses real threads, so its duplicate count varies from run to run; Parts B and C use a simulated clock and a fixed seed.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch46_receipt_ids/receipt_id_lab.py` in the companion repository. Part A uses real threads, so its duplicate count varies from run to run; Parts B and C use a simulated clock and a fixed seed.
 
 The generator's core:
 
@@ -2138,7 +2231,7 @@ The generator's core:
         return ((now - EPOCH_MS) << (MACHINE_BITS + SEQ_BITS)) | (self.machine << SEQ_BITS) | self.seq
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch46_receipt_ids.receipt_id_lab`.
 2. In Part A, compare the duplicates with and without a lock; try `--threads 2`.
@@ -2146,7 +2239,9 @@ The generator's core:
 4. In Part C, see how far receipts sort out of their true order as the tills' clocks disagree more.
 5. Check that an ID decodes back to its time, till and sequence.
 
-**Results to expect.**
+*Results to expect.* Table 46.2 gives the results (from the lab; Part A varies from run to run).
+
+**Table 46.2.** Lab results: threads, a clock step and sorting
 
 | Run | Result |
 | --- | --- |
@@ -2158,32 +2253,75 @@ The generator's core:
 
 The lock and the clock rules make IDs unique; nothing makes them sort better than the clocks agree.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My Part B and C numbers match; my Part A shows duplicates without the lock and none with it.
 - [ ] I can say where the 15 duplicates in Part B come from.
 - [ ] I can work out a bit budget for a given number of tills.
 - [ ] I can explain why the worst ordering error is about twice the clock error.
 
-### 46.8 Exercises and review questions
+### 46.8 Exercises: Recall the parts, size a bit budget, extend the lab
 
-**Recall**
+The answers are in `solutions/ch46_receipt_ids/ANSWERS.md`.
+
+*Recall*
 
 1. What are the three parts of the ID, and what guarantees uniqueness?
 2. Why does the generator need a lock?
 3. What must happen when the clock moves backwards?
 
-**Extend the lab**
+*Apply*
 
-4. Work out how long 41 bits of milliseconds last, and how many tills and IDs per millisecond 10 and 12 bits allow.
-5. Give two tills the same machine number. How many duplicates do 100,000 IDs contain?
-6. Ask for 40,000 IDs at 10,000 a millisecond. Are they unique, over how many milliseconds, and how long does the generator wait?
+4. A national system has 6,000 receipt servers, and each must be able to make 2,000 IDs in a millisecond. How many machine bits and sequence bits does it need? How many time bits remain in 63 usable bits, and how many years do they last?
 
-**Interview question**
+*Extend the lab*
 
-7. "Design receipt numbering for a national e-receipt system with tens of thousands of tills, some offline for hours. Numbers must be unique and verifiable."
+5. Work out how long 41 bits of milliseconds last, and how many tills and IDs per millisecond 10 and 12 bits allow.
+6. Give two tills the same machine number. How many duplicates do 100,000 IDs contain?
+7. Ask for 40,000 IDs at 10,000 a millisecond. Are they unique, over how many milliseconds, and how long does the generator wait?
 
-### 46.9 Summary and further reading
+*Interview question*
+
+8. "Design receipt numbering for a national e-receipt system with tens of thousands of tills, some offline for hours. Numbers must be unique and verifiable."
+
+### 46.9 Design record: A decision record for the receipt-ID generator
+
+The artefact here is a decision record (template in Appendix A). Table 46.3 fills one from the lab results and the answer-key extensions.
+
+**Table 46.3.** Decision record for the receipt-ID generator
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Layout | 41 time, 10 machine and 12 sequence bits | Lasts 69.7 years for 1,024 generators at 4,096 IDs a millisecond each (computed) | More than 1,024 generators, which needs the other splits in Table 46.1 |
+| Machine numbers | Leased from one authority, checked at start-up | Two tills with the same number produced 50,000 duplicates among 100,000 IDs (from `solutions/ch46_receipt_ids/extensions.py`) | A till cannot reach the registry; lease numbers in advance |
+| Threads | One lock around the read and the update | 58,208 of 80,000 IDs repeated without it and none with it (from the lab; the count varies) | The lock limits a till's rate |
+| Clock steps | Wait until the clock passes the last millisecond used | A 5 ms step: ignoring gave 15 duplicates, refusing refused 12, waiting gave 0 and cost 4 ms (from the lab) | Waits get long enough to refuse instead |
+| Ordering | Use a recorded time, not the ID | With clocks within 20 ms, 79.1% of receipts sorted out of order, by up to 39 ms (from the lab) | Clocks are held to a millisecond |
+| Gapless numbers | A counter for each till, reserved in blocks, with voids recorded | Not measured here; depends on the tax authority's rules (assumption) | The regulator requires numbers without gaps |
+
+Now do the same for your own system.
+
+### 46.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Lease each machine number with an expiry, and store the last millisecond used on disk so a restart cannot reuse it. Watch for clock steps in the time service's logs and alarm on any step larger than a few milliseconds. Refuse to start if the clock is behind the stored time. If a 64-bit ID is not required, UUID version 7 gives a time-ordered ID with random bits instead of a machine number. Print the ID with a check digit so that a typing error is caught, and remember that time-based IDs reveal when and how often a business sells.
+
+*Review checklist.*
+
+- Does one authority hand out machine numbers?
+- Is the generator's read and update one step?
+- Does it wait or refuse when the clock moves back?
+- Is the last time used stored across restarts?
+- Is the bit budget enough for the number of generators and the peak rate?
+- Does anything depend on the ID being in exact time order?
+- If the law needs gapless numbers, is there a counter for each till with voids recorded?
+
+*Failure stories.* Twitter's Snowflake, announced in 2010 to make IDs without a central counter, refuses to issue IDs when it sees the clock move backwards. Source: Twitter Engineering, "Announcing Snowflake", 2010, recalled and not re-fetched in this run (December 2026); no numbers are taken from it.
+
+*Further reading.* Twitter Engineering, "Announcing Snowflake", 2010. RFC 9562, *Universally Unique IDentifiers (UUIDs)*, 2024.
+
+### 46.11 Summary: Unique machine numbers, a lock and clock rules make IDs unique; order needs a recorded time
 
 - Time, machine and sequence give unique, roughly ordered IDs without coordination.
 - Unique machine numbers, a lock, and waiting on clock steps are what make them unique.
