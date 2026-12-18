@@ -43,15 +43,15 @@
           "criterion_id": "AC-K01-01-2",
           "path": "docs/plans/kaizen/baseline/figure-audit.csv",
           "tested_revision": "24cb1bc6a56c4a1d51839853c77ae2c30fbe39f6",
-          "sha256": "09af03a3081affa584bbf063c4f7d2dd0af44c71180053507b41a42cc24d5926",
+          "sha256": "23443b69535bef412ed0c0bf6c0c8550e2d19cd2ee0070c5de668e3f734a7456",
           "command": "python -B tools/baseline_measure.py",
           "result": "PASS"
         },
         {
           "criterion_id": "AC-K01-01-3",
-          "path": "docs/plans/kaizen/REVIEW-QUEUE.md",
+          "path": "docs/plans/kaizen/evidence/K01-01/REVIEW-QUEUE-at-24cb1bc.md",
           "tested_revision": "24cb1bc6a56c4a1d51839853c77ae2c30fbe39f6",
-          "sha256": "9ea391515321e223e4aaccbeb35178710c34bce359c3659f60a13133ec9cc026",
+          "sha256": "fc66eb6ed5d355e571f09b2c24c4e1510a3b09674ebd2417bc656b3ef42a28d7",
           "command": "python -B tools/baseline_measure.py",
           "result": "PASS"
         }
@@ -288,7 +288,7 @@
           "criterion_id": "AC-K02-02-1",
           "path": "docs/plans/kaizen/phase-status/K02-02.md",
           "tested_revision": "6af4c705a312142d3953623e4b30d64178f3e2f8",
-          "sha256": "57df8b69c4af442a98371dade7f93e8639ee30d4264781261ab658b271c7537b",
+          "sha256": "f1c3b54f88e03bc89980fd3b055378e8023c4f7601b9e5c9231ce4f7077ecb2d",
           "command": [
             "python",
             "-B",
@@ -303,7 +303,7 @@
           "criterion_id": "AC-K02-02-2",
           "path": "docs/plans/kaizen/phase-status/K02-02.md",
           "tested_revision": "6af4c705a312142d3953623e4b30d64178f3e2f8",
-          "sha256": "57df8b69c4af442a98371dade7f93e8639ee30d4264781261ab658b271c7537b",
+          "sha256": "f1c3b54f88e03bc89980fd3b055378e8023c4f7601b9e5c9231ce4f7077ecb2d",
           "command": [
             "python",
             "-B",
@@ -545,7 +545,7 @@
           "criterion_id": "AC-K03-01-1",
           "path": "docs/plans/kaizen/evidence/K03-01/typeset-run.log",
           "tested_revision": "3b9cf58cf09a9e36fa080d4ef429f5160ef34b4a",
-          "sha256": "bb1e6fd6b6994fcace347c41aead9a31a70cbdf130cc008b1d8ab74a468f6169",
+          "sha256": "6b40c2ac4e076a23f70ea0f1b7b6c9be1d84f1217939c4cbb613ae68020bb61e",
           "command": [
             "python",
             "-B",
@@ -559,7 +559,7 @@
           "criterion_id": "AC-K03-01-3",
           "path": "docs/plans/kaizen/evidence/K03-01/typeset-run.log",
           "tested_revision": "3b9cf58cf09a9e36fa080d4ef429f5160ef34b4a",
-          "sha256": "bb1e6fd6b6994fcace347c41aead9a31a70cbdf130cc008b1d8ab74a468f6169",
+          "sha256": "6b40c2ac4e076a23f70ea0f1b7b6c9be1d84f1217939c4cbb613ae68020bb61e",
           "command": [
             "python",
             "-B",
@@ -639,7 +639,7 @@
           "criterion_id": "AC-K03-02-1",
           "path": "docs/plans/kaizen/evidence/K03-02/extract-run.log",
           "tested_revision": "b968aa5468f1229ab8ebf030b1dbf1234b50d055",
-          "sha256": "a1c73f44c9c1f9cc8967da4e9c76b1544cb2293361f5dd19d31880897deef822",
+          "sha256": "1e3072b9d615a1498db3489c86739006e77fbacf6574f8333c64bca6e76d1319",
           "command": [
             "python",
             "-B",
@@ -654,7 +654,7 @@
           "criterion_id": "AC-K03-02-2",
           "path": "docs/plans/kaizen/evidence/K03-02/extract-run.log",
           "tested_revision": "b968aa5468f1229ab8ebf030b1dbf1234b50d055",
-          "sha256": "a1c73f44c9c1f9cc8967da4e9c76b1544cb2293361f5dd19d31880897deef822",
+          "sha256": "1e3072b9d615a1498db3489c86739006e77fbacf6574f8333c64bca6e76d1319",
           "command": [
             "python",
             "-B",
@@ -669,7 +669,7 @@
           "criterion_id": "AC-K03-02-3",
           "path": "docs/plans/kaizen/evidence/K03-02/extract-run.log",
           "tested_revision": "b968aa5468f1229ab8ebf030b1dbf1234b50d055",
-          "sha256": "a1c73f44c9c1f9cc8967da4e9c76b1544cb2293361f5dd19d31880897deef822",
+          "sha256": "1e3072b9d615a1498db3489c86739006e77fbacf6574f8333c64bca6e76d1319",
           "command": [
             "python",
             "-B",
@@ -775,15 +775,15 @@
           "criterion_id": "AC-K04-01-2",
           "path": "figures/STYLE.md",
           "tested_revision": "b071213f395ed5149bb30df01b373dc470d01502",
-          "sha256": "2ffcdbce1eeb38343e762f95d727d0c42e1548323460372fa4ddda3e90250e3a",
+          "sha256": "47928d7e61eed34d075ebf557fa3231c9a9b879f9fd4fea061212b04a7b27cdb",
           "command": "oracle: figures/STYLE.md; REVIEW-QUEUE.md entry",
           "result": "PASS"
         },
         {
           "criterion_id": "AC-K04-01-1",
-          "path": "figures/register.csv",
+          "path": "docs/plans/kaizen/evidence/K04-01/register-at-581bfa9.csv",
           "tested_revision": "581bfa980c0a13acc6a84b5b37771884b437b827",
-          "sha256": "e34f6705d7269995a427806a7277210c4e721e9c33b67712137909bf9d8f317f",
+          "sha256": "04107f21c3239382a529e5f355b5885486b5b573627c432f1cb451f97bcc8f37",
           "command": [
             "python",
             "-B",
@@ -846,7 +846,7 @@
           "criterion_id": "AC-K05-01-2",
           "path": "docs/plans/kaizen/evidence/K05-01/template-run.log",
           "tested_revision": "8ddd85e420ad4e241f9f624ea83b8a841922594e",
-          "sha256": "4d8a5755457a57a4ae9da744ffce54e82d1e37052a2f2a33c671a75e423c3852",
+          "sha256": "ede5eb4232bf22e853aac5fcbd5b6d6f3eb893f57b0db8c5937907a227c1e332",
           "command": [
             "python",
             "-B",
@@ -934,7 +934,7 @@
           "criterion_id": "AC-K05-02-1",
           "path": "docs/plans/kaizen/evidence/K05-02/chapter2-run.log",
           "tested_revision": "d1f26cf89000039f8fe47b7d5f6c712d4336037f",
-          "sha256": "170fba9ad3e80756669229d0ba588450031b3866686ad8f7a0e26b9be35d9f07",
+          "sha256": "c03d767a8611e6ec75fecf4f4033f976bd4364e4a916b8922f837715e163ac63",
           "command": [
             "python",
             "-B",
@@ -949,7 +949,7 @@
           "criterion_id": "AC-K05-02-2",
           "path": "docs/plans/kaizen/evidence/K05-02/chapter2-run.log",
           "tested_revision": "d1f26cf89000039f8fe47b7d5f6c712d4336037f",
-          "sha256": "170fba9ad3e80756669229d0ba588450031b3866686ad8f7a0e26b9be35d9f07",
+          "sha256": "c03d767a8611e6ec75fecf4f4033f976bd4364e4a916b8922f837715e163ac63",
           "command": [
             "python",
             "-B",
@@ -963,7 +963,7 @@
           "criterion_id": "AC-K05-02-3",
           "path": "docs/plans/kaizen/evidence/K05-02/chapter2-run.log",
           "tested_revision": "d1f26cf89000039f8fe47b7d5f6c712d4336037f",
-          "sha256": "170fba9ad3e80756669229d0ba588450031b3866686ad8f7a0e26b9be35d9f07",
+          "sha256": "c03d767a8611e6ec75fecf4f4033f976bd4364e4a916b8922f837715e163ac63",
           "command": [
             "python",
             "-B",
@@ -1024,7 +1024,7 @@
           "criterion_id": "AC-K06-01-1",
           "path": "docs/plans/kaizen/evidence/K06-01/specs-run.log",
           "tested_revision": "baad6e2dcab61651530e10fbcc1fb136e98b1005",
-          "sha256": "5169d79a0261aaa1b4e71b34c75c6964cfee936893ce5b1404456ae08625e00c",
+          "sha256": "779e0ed77f647f3389d60a2d8126a3c60f7e66019177c56e44747a9927f21ef4",
           "command": "oracle: ten files docs/plans/kaizen/specs/part0/fNN.md with every heading; REVIEW-QUEUE.md entry",
           "result": "PASS"
         },
@@ -1032,7 +1032,7 @@
           "criterion_id": "AC-K06-01-2",
           "path": "docs/plans/kaizen/evidence/K06-01/specs-run.log",
           "tested_revision": "baad6e2dcab61651530e10fbcc1fb136e98b1005",
-          "sha256": "5169d79a0261aaa1b4e71b34c75c6964cfee936893ce5b1404456ae08625e00c",
+          "sha256": "779e0ed77f647f3389d60a2d8126a3c60f7e66019177c56e44747a9927f21ef4",
           "command": [
             "python",
             "-B",
@@ -1102,7 +1102,7 @@
           "criterion_id": "AC-K07-01-1",
           "path": "docs/plans/kaizen/evidence/K07-01/labs-run.log",
           "tested_revision": "70ac6895d036c36ab3b92c90d41e284ccb4185d4",
-          "sha256": "a7d13ed4dbb0434d05c49ccdd242dee1282b9c1cfd260ee2cb4c64d148f4c0ad",
+          "sha256": "acc6a7abfa8138fc2f9d02c42556436f3c043d95d43f71293293e4f04a254db4",
           "command": [
             "python",
             "-B",
@@ -1117,7 +1117,7 @@
           "criterion_id": "AC-K07-01-2",
           "path": "docs/plans/kaizen/evidence/K07-01/labs-run.log",
           "tested_revision": "70ac6895d036c36ab3b92c90d41e284ccb4185d4",
-          "sha256": "a7d13ed4dbb0434d05c49ccdd242dee1282b9c1cfd260ee2cb4c64d148f4c0ad",
+          "sha256": "acc6a7abfa8138fc2f9d02c42556436f3c043d95d43f71293293e4f04a254db4",
           "command": [
             "python",
             "-B",
@@ -1189,7 +1189,7 @@
           "criterion_id": "AC-K07-02-1",
           "path": "docs/plans/kaizen/evidence/K07-02/labs-run.log",
           "tested_revision": "5ad5f0a3d5006748efb678691310e0f323ae18cc",
-          "sha256": "fb43a41dcc295b3c072a103c3b1bd448a438d33547989b8c1611a40e554094c8",
+          "sha256": "d4d45e45e2527a49b21423fcc9157b5fe14adbc4c4a7b6a04e94fd5f00d39765",
           "command": [
             "python",
             "-B",
@@ -1204,7 +1204,7 @@
           "criterion_id": "AC-K07-02-2",
           "path": "docs/plans/kaizen/evidence/K07-02/labs-run.log",
           "tested_revision": "5ad5f0a3d5006748efb678691310e0f323ae18cc",
-          "sha256": "fb43a41dcc295b3c072a103c3b1bd448a438d33547989b8c1611a40e554094c8",
+          "sha256": "d4d45e45e2527a49b21423fcc9157b5fe14adbc4c4a7b6a04e94fd5f00d39765",
           "command": [
             "python",
             "-B",
@@ -1296,7 +1296,7 @@
           "criterion_id": "AC-K08-01-1",
           "path": "docs/plans/kaizen/evidence/K08-01/part0-run.log",
           "tested_revision": "6b1d0b21c97da6f96f7931c29bad6ad74d84856b",
-          "sha256": "3214f27098af00175a8fce7ba6d55e0c78cebd63992aa2d3e1b81797b4d3f06f",
+          "sha256": "ca42fa961be60920f04bfce8194a101177943569f33fa299102b93e8d93cf35d",
           "command": [
             "python",
             "-B",
@@ -1311,7 +1311,7 @@
           "criterion_id": "AC-K08-01-2",
           "path": "docs/plans/kaizen/evidence/K08-01/part0-run.log",
           "tested_revision": "6b1d0b21c97da6f96f7931c29bad6ad74d84856b",
-          "sha256": "3214f27098af00175a8fce7ba6d55e0c78cebd63992aa2d3e1b81797b4d3f06f",
+          "sha256": "ca42fa961be60920f04bfce8194a101177943569f33fa299102b93e8d93cf35d",
           "command": [
             "python",
             "-B",
@@ -1325,7 +1325,7 @@
           "criterion_id": "AC-K08-01-3",
           "path": "docs/plans/kaizen/evidence/K08-01/part0-run.log",
           "tested_revision": "6b1d0b21c97da6f96f7931c29bad6ad74d84856b",
-          "sha256": "3214f27098af00175a8fce7ba6d55e0c78cebd63992aa2d3e1b81797b4d3f06f",
+          "sha256": "ca42fa961be60920f04bfce8194a101177943569f33fa299102b93e8d93cf35d",
           "command": [
             "python",
             "-B",
@@ -1424,7 +1424,7 @@
           "criterion_id": "AC-K08-02-1",
           "path": "docs/plans/kaizen/evidence/K08-02/part0-run.log",
           "tested_revision": "73ee768e4b55577f40d605046e72659723e0e807",
-          "sha256": "643bc7e32e3606b8206426cfede053e8d0b9204d148129764e267729d034d148",
+          "sha256": "19b4d63e6ac5bb7bff2514e23fd2fe5476cb22255b45546d346215ce45f63546",
           "command": [
             "python",
             "-B",
@@ -1439,7 +1439,7 @@
           "criterion_id": "AC-K08-02-2",
           "path": "docs/plans/kaizen/evidence/K08-02/part0-run.log",
           "tested_revision": "73ee768e4b55577f40d605046e72659723e0e807",
-          "sha256": "643bc7e32e3606b8206426cfede053e8d0b9204d148129764e267729d034d148",
+          "sha256": "19b4d63e6ac5bb7bff2514e23fd2fe5476cb22255b45546d346215ce45f63546",
           "command": [
             "python",
             "-B",
@@ -1453,7 +1453,7 @@
           "criterion_id": "AC-K08-02-3",
           "path": "docs/plans/kaizen/evidence/K08-02/part0-run.log",
           "tested_revision": "73ee768e4b55577f40d605046e72659723e0e807",
-          "sha256": "643bc7e32e3606b8206426cfede053e8d0b9204d148129764e267729d034d148",
+          "sha256": "19b4d63e6ac5bb7bff2514e23fd2fe5476cb22255b45546d346215ce45f63546",
           "command": [
             "python",
             "-B",
@@ -1552,7 +1552,7 @@
           "criterion_id": "AC-K08-03-1",
           "path": "docs/plans/kaizen/evidence/K08-03/part0-run.log",
           "tested_revision": "3f191858f75276878449c2b66805f25773594f82",
-          "sha256": "7e68d48c1537e511664e6e277fc131ee24fea2a497822c9ffde13937d02914e7",
+          "sha256": "35cd9388081e73cc2f50e9616064921a81d28825d3eeb089512abd7bca6843ab",
           "command": [
             "python",
             "-B",
@@ -1567,7 +1567,7 @@
           "criterion_id": "AC-K08-03-2",
           "path": "docs/plans/kaizen/evidence/K08-03/part0-run.log",
           "tested_revision": "3f191858f75276878449c2b66805f25773594f82",
-          "sha256": "7e68d48c1537e511664e6e277fc131ee24fea2a497822c9ffde13937d02914e7",
+          "sha256": "35cd9388081e73cc2f50e9616064921a81d28825d3eeb089512abd7bca6843ab",
           "command": [
             "python",
             "-B",
@@ -1581,7 +1581,7 @@
           "criterion_id": "AC-K08-03-3",
           "path": "docs/plans/kaizen/evidence/K08-03/part0-run.log",
           "tested_revision": "3f191858f75276878449c2b66805f25773594f82",
-          "sha256": "7e68d48c1537e511664e6e277fc131ee24fea2a497822c9ffde13937d02914e7",
+          "sha256": "35cd9388081e73cc2f50e9616064921a81d28825d3eeb089512abd7bca6843ab",
           "command": [
             "python",
             "-B",
@@ -1680,7 +1680,7 @@
           "criterion_id": "AC-K08-04-1",
           "path": "docs/plans/kaizen/evidence/K08-04/part0-run.log",
           "tested_revision": "5ff01a716eb74d41d76c102c81174201ab7303d4",
-          "sha256": "be91bebdd82c4b4fe1021f0e6d1dc6d276af639d68ea6d4b6ef2aca847faed90",
+          "sha256": "3d6aaa09b49e1231b9a353b06f2bba381a18136867aed1b91df600e7d9f0b9f7",
           "command": [
             "python",
             "-B",
@@ -1695,7 +1695,7 @@
           "criterion_id": "AC-K08-04-2",
           "path": "docs/plans/kaizen/evidence/K08-04/part0-run.log",
           "tested_revision": "5ff01a716eb74d41d76c102c81174201ab7303d4",
-          "sha256": "be91bebdd82c4b4fe1021f0e6d1dc6d276af639d68ea6d4b6ef2aca847faed90",
+          "sha256": "3d6aaa09b49e1231b9a353b06f2bba381a18136867aed1b91df600e7d9f0b9f7",
           "command": [
             "python",
             "-B",
@@ -1709,7 +1709,7 @@
           "criterion_id": "AC-K08-04-3",
           "path": "docs/plans/kaizen/evidence/K08-04/part0-run.log",
           "tested_revision": "5ff01a716eb74d41d76c102c81174201ab7303d4",
-          "sha256": "be91bebdd82c4b4fe1021f0e6d1dc6d276af639d68ea6d4b6ef2aca847faed90",
+          "sha256": "3d6aaa09b49e1231b9a353b06f2bba381a18136867aed1b91df600e7d9f0b9f7",
           "command": [
             "python",
             "-B",
@@ -1796,7 +1796,7 @@
             "tools/check_terms.py"
           ],
           "result": "PASS",
-          "sha256": "2cbcd09b97c847aa75408e8f8147d77f96ec15a2d4ea6bea53ee956fc766caa5"
+          "sha256": "864ef9ea1bc64647192f39d91c04f1bb0b3d7657ff7c02fe4bb48a6cde3e1805"
         },
         {
           "criterion_id": "AC-K10-01-2",
@@ -1903,7 +1903,7 @@
             "1-6"
           ],
           "result": "PASS",
-          "sha256": "7656bc40b6af63207ebb512479567c121a2c7c883c9c151bafecb48936626ab7"
+          "sha256": "0666da2e5b505c0a4666a79c37fc2c182b62385e57d39726ab1c44b66b572648"
         },
         {
           "criterion_id": "AC-K11-01-2",
@@ -1917,7 +1917,7 @@
             "1-6"
           ],
           "result": "PASS",
-          "sha256": "7656bc40b6af63207ebb512479567c121a2c7c883c9c151bafecb48936626ab7"
+          "sha256": "0666da2e5b505c0a4666a79c37fc2c182b62385e57d39726ab1c44b66b572648"
         },
         {
           "criterion_id": "AC-K11-01-3",
@@ -1932,7 +1932,7 @@
             "1-6"
           ],
           "result": "PASS",
-          "sha256": "7656bc40b6af63207ebb512479567c121a2c7c883c9c151bafecb48936626ab7"
+          "sha256": "0666da2e5b505c0a4666a79c37fc2c182b62385e57d39726ab1c44b66b572648"
         },
         {
           "criterion_id": "AC-K11-01-4",
@@ -3026,7 +3026,7 @@
           "criterion_id": "AC-K15-01-1",
           "path": "docs/plans/kaizen/evidence/K15-01/specs-run.log",
           "tested_revision": "0d8cd34ea26656b93ff38494bd4587a7190e4f18",
-          "sha256": "45ff0cee5a0d3a8de8d80a559bbeb50db110f9b7e149df20ca1b7ed34e8b1bca",
+          "sha256": "3a9cc2fba998aa27dc009763137492d508d5702707f7b3a6b4c4a891de221f84",
           "command": "oracle: fourteen spec files; legal and product claims carry a source and as-of date; REVIEW-QUEUE.md entry",
           "result": "PASS"
         },
@@ -3034,7 +3034,7 @@
           "criterion_id": "AC-K15-01-2",
           "path": "docs/plans/kaizen/evidence/K15-01/specs-run.log",
           "tested_revision": "0d8cd34ea26656b93ff38494bd4587a7190e4f18",
-          "sha256": "45ff0cee5a0d3a8de8d80a559bbeb50db110f9b7e149df20ca1b7ed34e8b1bca",
+          "sha256": "3a9cc2fba998aa27dc009763137492d508d5702707f7b3a6b4c4a891de221f84",
           "command": [
             "python",
             "-B",
@@ -3102,7 +3102,7 @@
           "criterion_id": "AC-K15-02-1",
           "path": "docs/plans/kaizen/evidence/K15-02/labs-run.log",
           "tested_revision": "9a25607468303987d523f702ffc2bc502f6bd489",
-          "sha256": "81681dcf37a6db9d784ae2c1c806c04005f17f2a2d0e1460f5f5a99cadb63891",
+          "sha256": "ad98a8692b0468e4a2369a0f5e79c9542128e9890301d0359ea101d53cec7e66",
           "command": [
             "python",
             "-B",
@@ -3117,7 +3117,7 @@
           "criterion_id": "AC-K15-02-2",
           "path": "docs/plans/kaizen/evidence/K15-02/labs-run.log",
           "tested_revision": "9a25607468303987d523f702ffc2bc502f6bd489",
-          "sha256": "81681dcf37a6db9d784ae2c1c806c04005f17f2a2d0e1460f5f5a99cadb63891",
+          "sha256": "ad98a8692b0468e4a2369a0f5e79c9542128e9890301d0359ea101d53cec7e66",
           "command": [
             "python",
             "-B",
@@ -3186,7 +3186,7 @@
           "criterion_id": "AC-K15-03-1",
           "path": "docs/plans/kaizen/evidence/K15-03/labs-run.log",
           "tested_revision": "27000e7124a463de964d3fb06c0ae36f4b8d9a8b",
-          "sha256": "65967c8c104c2516a0d18e2581d50307e0f3c759eb0581bb36e9b641fd388223",
+          "sha256": "100a125e69539968c7192e8ff1e67aef5329bb5a0aa6e4750b1334133b5b0a01",
           "command": [
             "python",
             "-B",
@@ -3201,7 +3201,7 @@
           "criterion_id": "AC-K15-03-2",
           "path": "docs/plans/kaizen/evidence/K15-03/labs-run.log",
           "tested_revision": "27000e7124a463de964d3fb06c0ae36f4b8d9a8b",
-          "sha256": "65967c8c104c2516a0d18e2581d50307e0f3c759eb0581bb36e9b641fd388223",
+          "sha256": "100a125e69539968c7192e8ff1e67aef5329bb5a0aa6e4750b1334133b5b0a01",
           "command": [
             "python",
             "-B",
@@ -3268,7 +3268,7 @@
           "criterion_id": "AC-K15-04-1",
           "path": "docs/plans/kaizen/evidence/K15-04/labs-run.log",
           "tested_revision": "d131c7784a357f3cd9aaf61ba99648328000dc30",
-          "sha256": "c102b524ec467353cf66ada3876648473dca910de7a4b5e530bee3f9956bf272",
+          "sha256": "b49f0c85b934cce8e73b180abdb450191c30696e926e32502349b663dd3c8d14",
           "command": [
             "python",
             "-B",
@@ -3283,7 +3283,7 @@
           "criterion_id": "AC-K15-04-2",
           "path": "docs/plans/kaizen/evidence/K15-04/labs-run.log",
           "tested_revision": "d131c7784a357f3cd9aaf61ba99648328000dc30",
-          "sha256": "c102b524ec467353cf66ada3876648473dca910de7a4b5e530bee3f9956bf272",
+          "sha256": "b49f0c85b934cce8e73b180abdb450191c30696e926e32502349b663dd3c8d14",
           "command": [
             "python",
             "-B",
@@ -3349,7 +3349,7 @@
           "criterion_id": "AC-K15-05-1",
           "path": "docs/plans/kaizen/evidence/K15-05/labs-run.log",
           "tested_revision": "f7a09d04e450c0f7b9ec349fc44f3a9f548c5560",
-          "sha256": "3be1f9724749e3f56575dbc8e5adad4912524b9d1150119dba0fe1e3cfb21130",
+          "sha256": "ba8638956ebafe7d120dab1d7142ce294c1e769f4af2e8d052d115f74e1a1189",
           "command": [
             "python",
             "-B",
@@ -3364,7 +3364,7 @@
           "criterion_id": "AC-K15-05-2",
           "path": "docs/plans/kaizen/evidence/K15-05/labs-run.log",
           "tested_revision": "f7a09d04e450c0f7b9ec349fc44f3a9f548c5560",
-          "sha256": "3be1f9724749e3f56575dbc8e5adad4912524b9d1150119dba0fe1e3cfb21130",
+          "sha256": "ba8638956ebafe7d120dab1d7142ce294c1e769f4af2e8d052d115f74e1a1189",
           "command": [
             "python",
             "-B",
