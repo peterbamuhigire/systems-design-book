@@ -11,12 +11,16 @@
 2. Each file has a strong hash per chunk; the client sends the list of hashes and uploads only the chunks the server does not have, which also deduplicates identical content across files and clinics.
 3. A file's access is decided by walking up its folders to the nearest rule; changing a folder's rule changes access for everything below at once, with nothing to copy.
 
+## Apply
+
+4. Chunk 3 holds the insert (offset 20,000 lies between 16,384 and 24,575). Only chunks 1 and 2 stay on the server, 2 x 8,192 = 16,384 bytes, so 3,000,100 - 16,384 = 2,983,716 bytes upload, almost the whole file.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch61_clinic_sync.extensions`: average chunks of about 2, 8 and 32 KB upload 2,743, 15,017 and 14,623 bytes after the edit, with 776, 189 and 52 chunks to list. Small chunks send less after an edit but make longer chunk lists for every file; 8 KB to 32 KB is a common middle.
-5. Measured: 20 clinics' copies of the same 1 MB guideline, each with its own name stamped on the first page, take 20,000,663 bytes as whole files, 3,139,366 bytes with fixed 8 KB chunks (the stamps come in three lengths, so three alignments), and 1,126,652 bytes with content-defined chunks.
-6. Measured: with an allow rule on clinic 4 and a deny rule on one patient's folder, the nearest rule wins: the nurse can open 996 of the clinic's 1,000 files and none of clinic 5's.
+5. Measured with `python -m solutions.ch61_clinic_sync.extensions`: average chunks of about 2, 8 and 32 KB upload 2,743, 15,017 and 14,623 bytes after the edit, with 776, 189 and 52 chunks to list. Small chunks send less after an edit but make longer chunk lists for every file; 8 KB to 32 KB is a common middle.
+6. Measured: 20 clinics' copies of the same 1 MB guideline, each with its own name stamped on the first page, take 20,000,663 bytes as whole files, 3,139,366 bytes with fixed 8 KB chunks (the stamps come in three lengths, so three alignments), and 1,126,652 bytes with content-defined chunks.
+7. Measured: with an allow rule on clinic 4 and a deny rule on one patient's folder, the nearest rule wins: the nurse can open 996 of the clinic's 1,000 files and none of clinic 5's.
 
 ## Interview question
 
-7. Each clinic runs a sync client that splits files into content-defined chunks, hashes them, and uploads only chunks the district lacks, resuming after drops (Chapter 49) and preferring night hours on metered links. Metadata (folder tree, versions, chunk lists) syncs first and is small; conflicting edits made offline become two versions for a person to reconcile. Permissions are rules on folders with inheritance and explicit deny, evaluated on the server and cached per user; patient files are encrypted at rest and in transit, and every open is logged for audit. Old versions are kept for a retention period, and deduplicated chunks are garbage-collected when no version refers to them.
+8. Each clinic runs a sync client that splits files into content-defined chunks, hashes them, and uploads only chunks the district lacks, resuming after drops (Chapter 49) and preferring night hours on metered links. Metadata (folder tree, versions, chunk lists) syncs first and is small; conflicting edits made offline become two versions for a person to reconcile. Permissions are rules on folders with inheritance and explicit deny, evaluated on the server and cached per user; patient files are encrypted at rest and in transit, and every open is logged for audit. Old versions are kept for a retention period, and deduplicated chunks are garbage-collected when no version refers to them.

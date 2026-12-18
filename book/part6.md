@@ -2234,15 +2234,15 @@ Further reading: Szymon Wasik, Maciej Antczak, Jan Badura, Artur Laskowski and T
 
 ## Chapter 59: A publishing platform for community journalists
 
-*Needs: Chapters 40, 51 and 54. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 40 (caching and stale copies), Chapter 51 (user uploads) and Chapter 54 (a ranking built from many small counts). You will meet: revision keyframe, escape-first rendering, TF-IDF, capped applause. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 59.1 The problem
+### 59.1 The problem: Keep every revision, publish safely and suggest related stories
 
 A platform helps community reporters (teachers, health workers, youth groups) publish local news: a road finally repaired, a clinic's new opening hours, a school's exam results. Writers draft in the browser and edit their stories many times; editors compare versions before publishing; readers clap for stories they value and get suggestions for related ones.
 
 The platform must keep every revision without storing the whole story each time, must turn writers' text into web pages without letting anyone plant code in readers' browsers, must suggest stories that are actually related, and must stop one enthusiastic reader from deciding what is popular.
 
-### 59.2 Learning goals
+### 59.2 Learning goals: Store differences, escape first, weigh rare words and cap applause
 
 By the end of this chapter you will be able to:
 
@@ -2252,21 +2252,23 @@ By the end of this chapter you will be able to:
 - find related stories with TF-IDF and cosine similarity;
 - cap reactions so one reader cannot dominate a ranking.
 
-### 59.3 Core ideas
+### 59.3 Core ideas: Differences between keyframes, escaped text, rare-word weights and capped applause
 
-**Differences and keyframes.** Most edits change a paragraph or two. Storing each revision as the operations that turn the previous one into it (keep these paragraphs, insert those) is small; rebuilding a late revision means applying many of them. A full copy every few revisions bounds the work.
+**Revision keyframe.** A full copy of a story kept every few revisions, so that rebuilding any revision applies only the differences since the nearest keyframe. Most edits change a paragraph or two, so storing each revision as the operations that turn the previous one into it (keep these paragraphs, insert those) is small; rebuilding a late revision means applying many of them. A keyframe every few revisions bounds the work.
 
 *Diagram: Store a full copy now and then, and differences in between (revision storage · full copies every 10 revisions, differences between)*
 
-**Escape first, then add markup.** A writer's text is untrusted. If the renderer passes HTML through, a story can carry a script that runs in every reader's browser (stored cross-site scripting). Escaping every <, >, & and quote first makes any HTML in the text show as text; the renderer then adds only its own tags, and only http and https links.
+**Escape-first rendering.** Turning every <, >, & and quote in a writer's text into characters the browser shows instead of runs, before the renderer adds any markup of its own. A writer's text is untrusted. If the renderer passes HTML through, a story can carry a script that runs in every reader's browser (stored cross-site scripting). Escaping every <, >, & and quote first makes any HTML in the text show as text; the renderer then adds only its own tags, and only http and https links.
 
 **TF-IDF.** A word's weight in a story is how often it appears there times the logarithm of how rare it is across all stories (its inverse document frequency). Words in every story weigh nothing; words specific to a topic weigh a lot. Two stories are related when the cosine of their weight vectors is high.
 
-**Capped applause.** Letting a reader clap many times expresses enthusiasm; capping claps per reader, or counting readers rather than claps, keeps one person from deciding the ranking.
+**Capped applause.** A limit on how much one reader's claps count towards a story's ranking, or a count of readers who clapped instead of claps. Letting a reader clap many times expresses enthusiasm; the cap keeps one person from deciding the ranking.
 
-### 59.4 Worked example
+### 59.4 Worked example: A word in nearly every story weighs nothing, a topic word weighs a lot
 
-Inverse document frequency in the lab's 2,000 stories (idf = ln(2,000 / stories containing the word)):
+The inverse document frequency of three words in the lab's 2,000 stories (idf = ln(2,000 / stories containing the word)) is in Table 59.1.
+
+**Table 59.1.** Rare words carry the weight in TF-IDF
 
 | Word | Stories containing it | idf |
 | --- | --- | --- |
@@ -2276,25 +2278,25 @@ Inverse document frequency in the lab's 2,000 stories (idf = ln(2,000 / stories 
 
 A story that says "the" ten times and "water7" once still gets almost all its weight from "water7": counting shared words would match it with every story that says "the".
 
-### 59.5 Trade-offs in practice
+### 59.5 Trade-offs in practice: Keyframe interval, markup language, TF-IDF or embeddings, claps or readers
 
-- **Keyframe interval.** More full copies cost storage; fewer make old revisions slower to rebuild.
-- **Markup language.** A small markup (bold, links, headings) is easy to render safely; accepting HTML means writing or trusting a sanitiser.
-- **TF-IDF or embeddings.** TF-IDF is cheap and explainable; learned embeddings also match synonyms and other languages.
-- **Claps or readers.** Claps show depth of feeling; readers resist manipulation.
+- *Keyframe interval.* More full copies cost storage; fewer make old revisions slower to rebuild.
+- *Markup language.* A small markup (bold, links, headings) is easy to render safely; accepting HTML means writing or trusting a sanitiser.
+- *TF-IDF or embeddings.* TF-IDF is cheap and explainable; learned embeddings also match synonyms and other languages.
+- *Claps or readers.* Claps show depth of feeling; readers resist manipulation.
 
-### 59.6 Common mistakes
+### 59.6 Common mistakes: Four ways a publishing platform lets in code, bloats history or crowns the wrong story
 
-- **Removing "\<script>" and calling it safe.** Event attributes, javascript: and data: links remain.
-- **Escaping after adding markup.** Your own tags are escaped too, or the writer's are not.
-- **Comparing stories by shared words.** Common words decide the match.
-- **Uncapped claps.** One account can lift any story to the top.
+- *Removing "\<script>" and calling it safe.* Event attributes, javascript: and data: links remain.
+- *Escaping after adding markup.* Your own tags are escaped too, or the writer's are not.
+- *Comparing stories by shared words.* Common words decide the match.
+- *Uncapped claps.* One account can lift any story to the top.
 
-### 59.7 The lab: revisions, safe pages and related stories
+### 59.7 The lab: Store revisions, render attacks safely and find related stories
 
-**Goal.** Store 50 revisions of a story in full and as differences; render six pieces of writer text, five of them attacks, naively and safely; find related stories for 200 of 2,000 stories by shared words and by TF-IDF.
+*Goal.* Store 50 revisions of a story in full and as differences; render six pieces of writer text, five of them attacks, naively and safely; find related stories for 200 of 2,000 stories by shared words and by TF-IDF.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch59_community_news/news_lab.py` in the companion repository. Differences come from `difflib`; the danger check parses each page with `html.parser`, as a browser would, so escaped text does not count. Stories are short and 60% everyday words. Random choices use a fixed seed.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch59_community_news/news_lab.py` in the companion repository. Differences come from `difflib`; the danger check parses each page with `html.parser`, as a browser would, so escaped text does not count. Stories are short and 60% everyday words. Random choices use a fixed seed.
 
 The safe renderer:
 
@@ -2313,13 +2315,15 @@ def render_safe(text):
     return re.sub(r"\[(.+?)\]\((.+?)\)", link, text)
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch59_community_news.news_lab`.
 2. Compare the storage of the two ways of keeping revisions; count dangerous pages from each renderer; compare the two ways of finding related stories.
 3. Use fewer full copies and fewer queries: `--keyframe-every 25 --queries 50`.
 
-**Results to expect.**
+*Results to expect.* Table 59.2 gives the results (from the lab, default seed).
+
+**Table 59.2.** Lab results: revisions, safe pages and related stories
 
 | Run | Result |
 | --- | --- |
@@ -2333,32 +2337,72 @@ def render_safe(text):
 
 Differences store the history in an eighth of the space; escaping first stops all five attacks while keeping legitimate formatting; and TF-IDF finds related stories far more reliably than counting shared words.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can say which of the six texts the naive renderer let through, and why.
 - [ ] I can explain why "the" contributes almost nothing in TF-IDF.
 - [ ] I can say what the keyframe interval trades.
 
-### 59.8 Exercises and review questions
+### 59.8 Exercises and review questions: Recall the three ideas, size a word's weight, extend the lab
 
-**Recall**
+The answers are in `solutions/ch59_community_news/ANSWERS.md`.
+
+*Recall*
 
 1. How are revisions stored as differences, and why keep occasional full copies?
 2. Why must a renderer escape writers' text before adding its own markup?
 3. What do the TF and the IDF in TF-IDF each measure?
 
-**Extend the lab**
+*Apply*
 
-4. Store a full copy every 1, 5, 10, 25 and 50 revisions. How do storage and rebuild cost move?
-5. Try three attacks aimed at the safe renderer's own markup: a link that tries to close its quote, a data: link and an svg inside bold text.
-6. A superfan claps 5,000 times for the least-read story. Where does it rank by total claps, by claps capped at 50 per reader, and by readers who clapped?
+4. A word appears in 40 of the 2,000 stories. What is its idf (idf = ln(2,000 / stories containing the word)), and how many times heavier is one mention of it than one mention of "council" (idf 0.45 in Table 59.1)?
 
-**Interview question**
+*Extend the lab*
 
-7. "Design a publishing platform for community journalists with revision history, safe rich text, related stories and reader applause."
+5. Store a full copy every 1, 5, 10, 25 and 50 revisions. How do storage and rebuild cost move?
+6. Try three attacks aimed at the safe renderer's own markup: a link that tries to close its quote, a data: link and an svg inside bold text.
+7. A superfan claps 5,000 times for the least-read story. Where does it rank by total claps, by claps capped at 50 per reader, and by readers who clapped?
 
-### 59.9 Summary and further reading
+*Interview question*
+
+8. "Design a publishing platform for community journalists with revision history, safe rich text, related stories and reader applause."
+
+### 59.9 Design record: A decision record for the publishing platform
+
+The artefact here is a decision record (template in Appendix A). Table 59.3 fills one from the lab results and the answer-key extensions.
+
+**Table 59.3.** Decision record for the publishing platform
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Revisions | Differences between revisions, with a full copy every 10 | 119,343 bytes against 923,980 for full copies, and 9 differences to rebuild the latest revision (from the lab) | Rebuilding is slow, or storage is cheap enough to copy every revision |
+| Rendering | Escape first, then add only the platform's own tags and http or https links | 5 of 6 attack pages carry markup the browser would run with the naive renderer, and 0 of 6 with the safe one (from the lab) | Writers need markup the short list lacks |
+| Related stories | TF-IDF weights compared by cosine | 82.0% of the top 5 on topic, against 52.7% for shared words (from the lab) | Stories come in several languages, or synonyms matter |
+| Reactions | Cap claps per reader, or count readers | One superfan's 5,000 claps lift the least-read story to number 3 of 50 by total claps, number 30 capped at 50 and number 33 by readers (from the answer-key extensions) | One person can open many accounts |
+
+Now do the same for your own system.
+
+### 59.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Send a content security policy with every page as a second line of defence behind escaping, and sanitise on output rather than only on input. Keep the full text of the published revision, so readers do not wait for a rebuild, and keep differences for the drafts. Run images through the upload pipeline (Chapter 51). Recompute related stories on a schedule rather than on every request, and keep the weights beside the story so a new story does not force a rebuild of the rest. Rank by readers who reacted, and keep the raw claps for the writer's own page. Cache published pages (Chapter 40) and clear a story's page when it is edited.
+
+*Review checklist.*
+
+- Is every piece of writer text escaped before the renderer adds markup?
+- Are links limited to http and https?
+- Is there a content security policy as a second line of defence?
+- Can any revision be rebuilt in a bounded number of steps?
+- Does one reader's reactions count only up to a cap?
+- Is the related-stories job run on a schedule, not on every request?
+
+*Failure stories.* The lab's own naive renderer let 5 of 6 test pages carry markup the browser would run, and the lab's safe renderer stopped all five attacks while keeping bold text and the real link (from the lab, default seed). Source: the lab, not an outside incident.
+
+*Further reading.* OWASP, "Cross Site Scripting Prevention Cheat Sheet", cheatsheetseries.owasp.org. Gerard Salton and Christopher Buckley, "Term-weighting Approaches in Automatic Text Retrieval", Information Processing & Management 24(5), 1988. Chapter 40 covers caching and Chapter 51 uploads.
+
+### 59.11 Summary: Differences, escaped text, rare-word weights and capped claps keep the platform small, safe and fair
 
 - Keep revisions as differences with a full copy every few.
 - Escape everything the writer typed, then add only your own markup and safe links.
@@ -2369,15 +2413,15 @@ Further reading: OWASP, "Cross Site Scripting Prevention Cheat Sheet", cheatshee
 
 ## Chapter 60: A shared editor for district planning documents
 
-*Needs: Chapters 19, 24 and 48. Time: about 2 hours to read, 1 hour for the lab.*
+*Needs: Chapter 19 (replication and conflicts), Chapter 24 (pushing updates to clients) and Chapter 48 (ordering messages from several senders). You will meet: operational transformation, sequence CRDT, tombstone. Time: about 2 hours to read, 1 hour for the lab.*
 
-### 60.1 The problem
+### 60.1 The problem: Let officers edit one plan together, including offline, and end with the same text
 
 A district's five-year development plan is written by officers from health, education, works and planning, in the district headquarters and in sub-county offices with patchy internet. They edit the same document at the same time, and some work offline for an afternoon and sync when the connection returns.
 
 The editor must show every officer the same document once all edits have arrived, without locking sections, without losing anyone's work, and without a central server deciding every keystroke for officers who are offline.
 
-### 60.2 Learning goals
+### 60.2 Learning goals: Transform edits, order characters by id and decide when tombstones go
 
 By the end of this chapter you will be able to:
 
@@ -2387,19 +2431,23 @@ By the end of this chapter you will be able to:
 - explain tombstones and why they accumulate;
 - choose between OT with a server and a CRDT for offline work.
 
-### 60.3 Core ideas
+### 60.3 Core ideas: Positions move, so transform edits or give every character an id
 
-**Positions move.** An edit says "insert X at 1" or "delete at 3". If another officer edited earlier in the text at the same time, those positions now point at different characters. Applying the remote edit as sent damages the text, and differently on each side.
+*Positions move.* An edit says "insert X at 1" or "delete at 3". If another officer edited earlier in the text at the same time, those positions now point at different characters. Applying the remote edit as sent damages the text, and differently on each side.
 
-**Operational transformation.** Before applying a remote edit, rewrite it against each local edit it did not know about: shift it right past an earlier insert, left past an earlier delete; two deletes of the same character become one; two inserts at the same place are ordered by site. With a server that orders all edits, OT is the classic design for live editing.
+**Operational transformation.** Rewriting a remote edit against each local edit it did not know about, so that every copy ends with the same text. Before applying a remote edit, rewrite it against each local edit it did not know about: shift it right past an earlier insert, left past an earlier delete; two deletes of the same character become one; two inserts at the same place are ordered by site. With a server that orders all edits, OT is the classic design for live editing.
 
 *Diagram: Transform the other officer's edit before applying it (two concurrent edits to PLAN · as sent and transformed)*
 
-**Sequence CRDTs.** Give every character a unique id (a counter and the site) and say which character it was inserted after. When several characters are inserted after the same one, put the larger id first. Every replica that has seen the same edits builds the same sequence, in whatever order the edits arrived, as long as each site's edits arrive in order. Deleting only marks a character as a tombstone, because later edits may still refer to it.
+**Sequence CRDT.** A text structure in which every character has a unique id (a counter and the site) and records which character it was inserted after. When several characters are inserted after the same one, the larger id goes first. Every replica that has seen the same edits builds the same sequence, in whatever order the edits arrived, as long as each site's edits arrive in order.
 
-### 60.4 Worked example
+**Tombstone.** A deleted character kept as a marker, because later edits from other replicas may still refer to it. Deleting in a sequence CRDT only marks the character.
 
-The text is PLAN. Officer 1 inserts X at position 1; at the same moment officer 2 deletes position 3 (the N).
+### 60.4 Worked example: Applied as sent PLAN splits into two texts; transformed, both copies read PXLA
+
+The text is PLAN. Officer 1 inserts X at position 1; at the same moment officer 2 deletes position 3 (the N). Table 60.1 follows each copy.
+
+**Table 60.1.** Two concurrent edits to PLAN, as sent and transformed
 
 | Step | Officer 1's copy | Officer 2's copy |
 | --- | --- | --- |
@@ -2409,25 +2457,25 @@ The text is PLAN. Officer 1 inserts X at position 1; at the same moment officer 
 
 Applied as sent, the copies end PXLN and PXLA; transformed, both PXLA.
 
-### 60.5 Trade-offs in practice
+### 60.5 Trade-offs in practice: OT or CRDT, tombstones, granularity and intent
 
-- **OT or CRDT.** OT keeps operations small and suits a central server; a CRDT merges anywhere, offline included, at the cost of ids and tombstones.
-- **Tombstones.** They make merging safe and grow without bound; removing them needs every replica to have seen the delete.
-- **Granularity.** Character-level edits merge precisely; paragraph-level edits are cheaper and conflict more.
-- **Intent.** Both methods converge, but convergence is not always what both officers meant; comments and highlighted changes help people notice.
+- *OT or CRDT.* OT keeps operations small and suits a central server; a CRDT merges anywhere, offline included, at the cost of ids and tombstones.
+- *Tombstones.* They make merging safe and grow without bound; removing them needs every replica to have seen the delete.
+- *Granularity.* Character-level edits merge precisely; paragraph-level edits are cheaper and conflict more.
+- *Intent.* Both methods converge, but convergence is not always what both officers meant; comments and highlighted changes help people notice.
 
-### 60.6 Common mistakes
+### 60.6 Common mistakes: Four ways a shared editor loses work or never agrees
 
-- **Applying remote edits by position.** Copies diverge.
-- **Locking whole sections.** An offline officer blocks everyone.
-- **Ties broken by arrival order.** Replicas that heard edits in different orders disagree forever.
-- **Never collecting tombstones.** The document grows with every delete.
+- *Applying remote edits by position.* Copies diverge.
+- *Locking whole sections.* An offline officer blocks everyone.
+- *Ties broken by arrival order.* Replicas that heard edits in different orders disagree forever.
+- *Never collecting tombstones.* The document grows with every delete.
 
-### 60.7 The lab: merge edits by OT and by CRDT
+### 60.7 The lab: Merge concurrent edits by transformation and by a sequence CRDT
 
-**Goal.** Apply 1,000 pairs of concurrent edits as sent and transformed; run three replicas of a sequence CRDT for 200 rounds with and without the id rule for ties.
+*Goal.* Apply 1,000 pairs of concurrent edits as sent and transformed; run three replicas of a sequence CRDT for 200 rounds with and without the id rule for ties.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch60_shared_editor/editor_lab.py` in the companion repository. Part A edits single characters; Part B has each replica make 5 edits a round and receive the others' edits interleaved, each site's in its own order. Random choices use a fixed seed.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch60_shared_editor/editor_lab.py` in the companion repository. Part A edits single characters; Part B has each replica make 5 edits a round and receive the others' edits interleaved, each site's in its own order. Random choices use a fixed seed.
 
 The transformation:
 
@@ -2455,13 +2503,15 @@ def transform(a, b):
     return ("del", pa - 1) if pb < pa else a
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch60_shared_editor.editor_lab`.
 2. Compare the pairs that end different with and without transformation; compare the rounds that end in disagreement with and without the id rule.
 3. Fewer pairs, more replicas: `--pairs 300 --replicas 5`.
 
-**Results to expect.**
+*Results to expect.* Table 60.2 gives the results (from the lab, default seed).
+
+**Table 60.2.** Lab results: transformation and tie rules
 
 | Run | Result |
 | --- | --- |
@@ -2474,32 +2524,72 @@ def transform(a, b):
 
 Almost every concurrent pair needs transforming, and a CRDT without a deterministic rule for ties never converges. With the rule, any number of replicas agree, carrying tombstones nearly as numerous as the text.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can work the PLAN example by hand.
 - [ ] I can say why arrival order cannot break ties.
 - [ ] I can say why tombstones cannot simply be deleted.
 
-### 60.8 Exercises and review questions
+### 60.8 Exercises and review questions: Recall the two methods, transform an edit, extend the lab
 
-**Recall**
+The answers are in `solutions/ch60_shared_editor/ANSWERS.md`.
+
+*Recall*
 
 1. How does OT rewrite a remote insert or delete?
 2. How does a sequence CRDT place a character so that every replica agrees?
 3. What is a tombstone, and why is it kept?
 
-**Extend the lab**
+*Apply*
 
-4. Which kinds of concurrent pair (insert/insert, insert/delete, delete/delete) diverge without transformation, and how often?
-5. After 200 rounds, compare visible characters and tombstones when 30% and 50% of edits are deletes.
-6. Take one replica offline for 50 rounds while all three keep editing. Do they agree after it reconnects, and how many edits does it exchange?
+4. The text is PLAN. Officer 1 deletes position 0 (the P) while officer 2 inserts X at position 3. Using the lab's `transform`, what is officer 2's edit after officer 1's delete, and what text do both copies end with?
 
-**Interview question**
+*Extend the lab*
 
-7. "Design a collaborative editor for planning documents used by officers who are sometimes offline for hours."
+5. Which kinds of concurrent pair (insert/insert, insert/delete, delete/delete) diverge without transformation, and how often?
+6. After 200 rounds, compare visible characters and tombstones when 30% and 50% of edits are deletes.
+7. Take one replica offline for 50 rounds while all three keep editing. Do they agree after it reconnects, and how many edits does it exchange?
 
-### 60.9 Summary and further reading
+*Interview question*
+
+8. "Design a collaborative editor for planning documents used by officers who are sometimes offline for hours."
+
+### 60.9 Design record: A decision record for the shared editor
+
+The artefact here is a decision record (template in Appendix A). Table 60.3 fills one from the lab results and the answer-key extensions.
+
+**Table 60.3.** Decision record for the shared editor
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Merging | Operational transformation through a server for live work; a sequence CRDT for long offline work | 853 of 1,000 pairs end with different text when applied as sent, and 0 when transformed (from the lab) | Officers work offline for hours, or the server cannot be kept |
+| Ties | Break by character id, never by arrival order | Replicas disagree after all 200 rounds without the rule, and agree after every round with it (from the lab) | Never; arrival order differs by replica |
+| Deletes | Keep tombstones; remove them only when every replica has seen the delete | 876 tombstones beside 1,242 visible characters; at 50% deletes, 1,421 tombstones beside 93 visible (from the lab and the answer-key extensions) | Tombstones outnumber the text |
+| Offline | A replica may stay offline and merge on return | A replica offline for 50 rounds sends 250 edits and receives 500, and all three then show the same text (from the answer-key extensions) | Two officers' edits to the same sentence need a person to decide |
+
+Now do the same for your own system.
+
+### 60.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Store each document as a snapshot plus the operations since, and take a new snapshot often, so a device that joins does not replay the whole history. Compact tombstones only once every replica is known to have passed the delete, and give a long-offline device a way to rebuild from a snapshot instead. Send operations in batches with the last version the client has seen. Show who changed what, with comments and highlighted changes, because convergence is not the same as agreement. Keep an undo that reverses a person's own edits, not the last edit anyone made.
+
+*Review checklist.*
+
+- Is a remote edit ever applied by position without transformation or ids?
+- Are ties broken by id and never by arrival order?
+- Is there a rule for when tombstones are removed?
+- Can a device join from a snapshot rather than the whole history?
+- Can officers see who changed what?
+- Does undo reverse a person's own edits?
+
+*Failure stories.* The lab's own first design placed each new character straight after its neighbour, and the three replicas disagreed after all 200 rounds (from the lab, default seed). Source: the lab, not an outside incident.
+
+*Further reading.* C. A. Ellis and S. J. Gibbs, "Concurrency Control in Groupware Systems", SIGMOD 1989. Hyun-Gul Roh, Myeongjae Jeon, Jin-Soo Kim and Joonwon Lee, "Replicated Abstract Data Types: Building Blocks for Collaborative Applications", Journal of Parallel and Distributed Computing 71(3), 2011. Chapter 19 covers conflicts between replicas.
+
+### 60.11 Summary: Transformed edits, ids for ties and careful tombstones keep every officer's copy the same
 
 - Concurrent edits by position must be transformed, or carry ids.
 - OT suits live editing through a server; a CRDT merges anywhere, including after a long time offline.
@@ -2509,15 +2599,15 @@ Further reading: C. A. Ellis and S. J. Gibbs, "Concurrency Control in Groupware 
 
 ## Chapter 61: File sync for clinics with poor connectivity
 
-*Needs: Chapters 20, 43 and 49. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 20 (partitioning data), Chapter 43 (who may do what) and Chapter 49 (resuming transfers). You will meet: content-defined chunking, chunk hash, inherited permission. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 61.1 The problem
+### 61.1 The problem: Send little over a metered link, store shared content once and change access safely
 
 Health centres in a district keep their registers, monthly reports and scanned forms in shared folders. Each centre's folders sync to the district office over a slow, metered link that drops several times a day. Records officers edit a 2 MB register by adding a few lines, and every centre holds a copy of the same national guidelines. Staff move between centres, and patients' files must be open only to the staff who care for them.
 
 The sync service must send as little as possible after a small edit, store shared content once, and change who can open thousands of files reliably when one person's role changes.
 
-### 61.2 Learning goals
+### 61.2 Learning goals: Cut at content boundaries, deduplicate by hash and inherit permissions
 
 By the end of this chapter you will be able to:
 
@@ -2527,19 +2617,21 @@ By the end of this chapter you will be able to:
 - compare copying permissions onto files with inheriting them from folders;
 - combine inherited allow rules with an explicit deny.
 
-### 61.3 Core ideas
+### 61.3 Core ideas: Chunk hashes, content-defined boundaries and permissions on folders
 
-**Chunks and hashes.** The client splits each file into chunks and hashes each one. It sends the list of hashes; the server answers with the hashes it lacks, and only those chunks travel.
+**Chunk hash.** A strong hash of one chunk of a file, used as the chunk's name. The client splits each file into chunks and hashes each one. It sends the list of hashes; the server answers with the hashes it lacks, and only those chunks travel.
 
-**Content-defined boundaries.** If chunks are cut every 8 KB, inserting 100 bytes shifts every later chunk, and none of them match any more. If chunks end wherever a rolling hash of the last few bytes matches a pattern, boundaries move with the content: only the chunk with the insert changes.
+**Content-defined chunking.** Ending a chunk wherever a rolling hash of the last few bytes matches a pattern, so that boundaries move with the content. If chunks are cut every 8 KB, inserting 100 bytes shifts every later chunk, and none of them match any more. If chunks end wherever a rolling hash of the last few bytes matches a pattern, boundaries move with the content: only the chunk with the insert changes.
 
 *Diagram: Cut where the content says, and an insert changes one chunk (fixed and content-defined chunks before and after an insert)*
 
-**Inherited permissions.** Rules live on folders (allow this group, deny that person); a file's access comes from the nearest rule on the way up. Changing a folder's rule changes access for everything below at once. Copying rules onto every file makes checks one lookup, but every change becomes a job over thousands of files, and a job that stops half way leaves access wrong.
+**Inherited permission.** Access to a file taken from the nearest rule on a folder above it, instead of from a copy stored on the file. Rules live on folders (allow this group, deny that person); a file's access comes from the nearest rule on the way up. Changing a folder's rule changes access for everything below at once. Copying rules onto every file makes checks one lookup, but every change becomes a job over thousands of files, and a job that stops half way leaves access wrong.
 
-### 61.4 Worked example
+### 61.4 Worked example: A 100-byte insert re-uploads 1,991,908 bytes with fixed chunks
 
-Insert 100 bytes at offset 10,000 of a 2,000,000-byte file cut into fixed 8,192-byte chunks.
+Insert 100 bytes at offset 10,000 of a 2,000,000-byte file cut into fixed 8,192-byte chunks. Table 61.1 follows each chunk.
+
+**Table 61.1.** An insert in a 2,000,000-byte file, chunk by chunk
 
 | Chunk | Bytes before | After the insert |
 | --- | --- | --- |
@@ -2550,25 +2642,25 @@ Insert 100 bytes at offset 10,000 of a 2,000,000-byte file cut into fixed 8,192-
 
 With content-defined chunks, the chunk holding the insert changes and the boundary after it is found again by the content: the lab uploads 15,017 bytes.
 
-### 61.5 Trade-offs in practice
+### 61.5 Trade-offs in practice: Chunk size, deduplication, inherited or copied permissions and offline conflicts
 
-- **Chunk size.** Smaller chunks send less after an edit but make longer chunk lists for every file and every sync.
-- **Deduplication.** Storing chunks once saves storage across sites; deleting a file means counting which chunks are still referenced.
-- **Inherited or copied permissions.** Inheritance makes changes atomic and checks a short walk; copies make checks one lookup and changes a risky job.
-- **Offline conflicts.** Two centres editing the same file offline produce two versions; merging spreadsheets automatically is rarely safe.
+- *Chunk size.* Smaller chunks send less after an edit but make longer chunk lists for every file and every sync.
+- *Deduplication.* Storing chunks once saves storage across sites; deleting a file means counting which chunks are still referenced.
+- *Inherited or copied permissions.* Inheritance makes changes atomic and checks a short walk; copies make checks one lookup and changes a risky job.
+- *Offline conflicts.* Two centres editing the same file offline produce two versions; merging spreadsheets automatically is rarely safe.
 
-### 61.6 Common mistakes
+### 61.6 Common mistakes: Four ways a sync service wastes a slow link or leaves access open
 
-- **Fixed offsets for chunks.** One insert re-uploads the file.
-- **Whole-file sync on metered links.** A one-line edit costs the whole file.
-- **Copying permissions onto files.** A failed update leaves former staff with access.
-- **No deny rule.** A confidential folder inherits the clinic's allow.
+- *Fixed offsets for chunks.* One insert re-uploads the file.
+- *Whole-file sync on metered links.* A one-line edit costs the whole file.
+- *Copying permissions onto files.* A failed update leaves former staff with access.
+- *No deny rule.* A confidential folder inherits the clinic's allow.
 
-### 61.7 The lab: chunk a register and revoke access
+### 61.7 The lab: Chunk a register and revoke a nurse's access
 
-**Goal.** Insert 100 bytes into a 2 MB register and measure what fixed and content-defined chunks must upload; revoke a nurse's access to a clinic's 1,000 files with copied and with inherited permissions, when the copy job stops at 60%.
+*Goal.* Insert 100 bytes into a 2 MB register and measure what fixed and content-defined chunks must upload; revoke a nurse's access to a clinic's 1,000 files with copied and with inherited permissions, when the copy job stops at 60%.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch61_clinic_sync/sync_lab.py` in the companion repository. Chunks are hashed with SHA-256; the rolling hash is a gear hash with a seeded table. The folder tree has 20 clinics, 5 departments, 50 patients and 4 files per patient.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch61_clinic_sync/sync_lab.py` in the companion repository. Chunks are hashed with SHA-256; the rolling hash is a gear hash with a seeded table. The folder tree has 20 clinics, 5 departments, 50 patients and 4 files per patient.
 
 The content-defined chunker:
 
@@ -2590,13 +2682,15 @@ def cdc_chunks(data, mask_bits=13, min_size=2048, max_size=65536):
     return chunks
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch61_clinic_sync.sync_lab`.
 2. Compare bytes to upload for the two chunkers; compare records changed, files still open and lookups for the two permission models.
 3. Insert more and let the copy job get further: `--insert 5000 --failure-after 0.9`.
 
-**Results to expect.**
+*Results to expect.* Table 61.2 gives the results (from the lab, default seed).
+
+**Table 61.2.** Lab results: chunking and permission models
 
 | Run | Result |
 | --- | --- |
@@ -2608,32 +2702,73 @@ def cdc_chunks(data, mask_bits=13, min_size=2048, max_size=65536):
 
 Content-defined chunks send less than 1% of what fixed chunks send after the same edit. Inheritance turns a thousand-file job that can fail half way into one change, for the price of walking five folders per check, which a cache makes cheap.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can work out the fixed-chunk upload by hand.
 - [ ] I can say why content-defined boundaries survive an insert.
 - [ ] I can say how the nurse keeps access to 400 files.
 
-### 61.8 Exercises and review questions
+### 61.8 Exercises and review questions: Recall chunking, size an upload, extend the lab
 
-**Recall**
+The answers are in `solutions/ch61_clinic_sync/ANSWERS.md`.
+
+*Recall*
 
 1. How does content-defined chunking decide where a chunk ends?
 2. How do chunk hashes save upload and storage?
 3. How are inherited permissions evaluated, and what does a change cost?
 
-**Extend the lab**
+*Apply*
 
-4. Try average chunks of about 2, 8 and 32 KB. What does the edit cost, and how long are the chunk lists?
-5. Twenty clinics hold the same 1 MB guideline with their own name stamped on the first page. How much does the district store as whole files, fixed chunks and content-defined chunks?
-6. Add a deny rule for the nurse on one confidential patient folder in clinic 4, where the nurse is allowed. Which files can the nurse open?
+4. A 3,000,000-byte file is cut into fixed 8,192-byte chunks and 100 bytes are inserted at offset 20,000. Which chunk holds the insert, how many bytes stay on the server, and how many bytes upload?
 
-**Interview question**
+*Extend the lab*
 
-7. "Design file sync for health centres on slow, metered links, with patient files that only the right staff may open."
+5. Try average chunks of about 2, 8 and 32 KB. What does the edit cost, and how long are the chunk lists?
+6. Twenty clinics hold the same 1 MB guideline with their own name stamped on the first page. How much does the district store as whole files, fixed chunks and content-defined chunks?
+7. Add a deny rule for the nurse on one confidential patient folder in clinic 4, where the nurse is allowed. Which files can the nurse open?
 
-### 61.9 Summary and further reading
+*Interview question*
+
+8. "Design file sync for health centres on slow, metered links, with patient files that only the right staff may open."
+
+### 61.9 Design record: A decision record for file sync
+
+The artefact here is a decision record (template in Appendix A). Table 61.3 fills one from the lab results and the answer-key extensions.
+
+**Table 61.3.** Decision record for clinic file sync
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Chunking | Content-defined chunks of about 8 KB | 15,017 bytes upload after a 100-byte insert, against 1,991,908 with fixed chunks (from the lab) | Files are mostly replaced whole, not edited |
+| Chunk size | About 8 KB to 32 KB | Chunks of about 2, 8 and 32 KB upload 2,743, 15,017 and 14,623 bytes, with 776, 189 and 52 chunks to list (from the answer-key extensions) | The link gets much faster or slower |
+| Deduplication | Store each chunk once, named by its hash | 20 clinics' copies of a 1 MB guideline take 20,000,663 bytes as whole files, 3,139,366 as fixed chunks and 1,126,652 as content-defined chunks (from the answer-key extensions) | Deleting a file means counting which chunks are still referenced |
+| Permissions | Rules on folders, inherited, with explicit deny | 1 record changed and 0 files still open, against 600 changed and 400 still open when copied and the job stops at 60%; 50,000 lookups against 10,000 (from the lab) | Checks are too slow even with a cache |
+| Exceptions | The nearest rule wins, so a deny on one folder overrides the clinic's allow | The nurse opens 996 of the clinic's 1,000 files with one patient folder denied (from the answer-key extensions) | Many exceptions make the rules hard to read |
+
+Now do the same for your own system.
+
+### 61.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Sync the small metadata first (folder tree, versions, chunk lists) and the chunks after, resuming each upload where it dropped (Chapter 49). Prefer night hours on metered links, and show staff what is waiting to send. Keep a reference count for each chunk so that deleting a file frees only chunks nothing else uses, and verify a chunk's hash on arrival. Cache the permission walk and clear the cache when a folder's rule changes. Log every change of access, because a record of who could open a patient's file is part of the clinic's duty of care. Keep both versions when two centres edit the same file offline, and ask a person to reconcile them.
+
+*Review checklist.*
+
+- Are chunk boundaries set by content and not by offset?
+- Is only the list of hashes sent first, and then only the chunks the server lacks?
+- Does deleting a file count the references to each chunk?
+- Are permissions held on folders and inherited, with explicit deny?
+- Is a change of access one record, not a job over thousands of files?
+- Is every change of access logged?
+
+*Failure stories.* The lab's copied-permissions model stopped at 60% and left 400 of 1,000 files open to a nurse who had left the clinic (from the lab, default seed). Source: the lab, not an outside incident.
+
+*Further reading.* Athicha Muthitacharoen, Benjie Chen and David Mazières, "A Low-bandwidth Network File System", SOSP 2001. Wen Xia and others, "FastCDC: a Fast and Efficient Content-Defined Chunking Approach for Data Deduplication", USENIX ATC 2016. Chapter 49 covers resuming transfers.
+
+### 61.11 Summary: Content-defined chunks, hashes and inherited rules send little and keep access right
 
 - Cut chunks where the content says; upload only chunks the server lacks.
 - Deduplicate by chunk hash across files and sites.

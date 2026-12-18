@@ -259,3 +259,6 @@ stated. It never cites a book for a fact or a figure.
 | Ch 56 | Nygren, Sitaraman and Sun (2010) | Mapping users to servers; the failure story is the lab's own (recalled, not re-fetched) |
 | Ch 57 | Kleppmann (2017) | Transactions and atomicity; the failure story is the lab's own (recalled, not re-fetched) |
 | Ch 58 | Wasik and others (2018) | A survey of online judge systems; the failure story is the lab's own (recalled, not re-fetched) |
+| Ch 59 | OWASP (Cross Site Scripting Prevention Cheat Sheet); Salton and Buckley (1988) | Output encoding and safe sinks; term weighting; the failure story is the lab's own (recalled, not re-fetched) |
+| Ch 60 | Ellis and Gibbs (1989); Roh and others (2011) | Operational transformation; the RGA sequence type; the failure story is the lab's own (recalled, not re-fetched) |
+| Ch 61 | Muthitacharoen, Chen and Mazières (2001); Xia and others (2016) | A low-bandwidth file system and content-defined chunking; the failure story is the lab's own (recalled, not re-fetched) |

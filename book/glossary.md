@@ -82,11 +82,15 @@
 
 **Capacity.** The highest throughput a system can sustain (Chapter 2).
 
+**Capped applause.** A limit on how much one reader's claps count towards a story's ranking, or a count of readers who clapped instead of claps (Chapter 59).
+
 **Cart hold.** A claim on one item while its buyer pays, ended by payment or a timer, so that abandoned carts return stock to sale (Chapter 55).
 
 **Check-then-act.** A fault in which a program checks a fact, then acts on it after the fact has changed; a lock or a conditional write makes the two steps one (Chapter 31).
 
 **Choreography.** A way to run a saga in which each service reacts to the others' events and nothing coordinates (Chapter 27).
+
+**Chunk hash.** A strong hash of one chunk of a file, used as the chunk's name so that the server can say which chunks it already holds (Chapter 61).
 
 **Circuit breaker.** A guard that stops calls to a failing provider after a run of failures, sends them elsewhere for a while, then tries the provider again (Chapter 36).
 
@@ -127,6 +131,8 @@
 **Consistent-hash ring.** A circle on which servers and keys are hashed; a key belongs to the first server clockwise from it, so adding or removing a server moves only one arc (Chapter 45).
 
 **Consumer group.** A set of consumers that share the partitions of a log, each partition read by exactly one member; different groups read the same log independently (Chapter 34).
+
+**Content-defined chunking.** Ending a chunk wherever a rolling hash of the last few bytes matches a pattern, so that chunk boundaries move with the content (Chapter 61).
 
 **Contention.** Waiting caused by work that must happen one request at a time, such as taking a lock; it caps throughput (Chapter 1).
 
@@ -181,6 +187,8 @@
 **Edge cache.** A cache placed near the users that answers the popular requests and passes its misses up a tier (Chapter 40).
 
 **Erasure coding.** Storing k data blocks plus m coded blocks, any k of which rebuild the rest; 6+3 survives three failures for 50% extra storage (Chapter 20).
+
+**Escape-first rendering.** Turning every <, >, & and quote in a writer's text into characters the browser shows instead of runs, before the renderer adds any markup of its own (Chapter 59).
 
 **Essential complexity.** Difficulty that belongs to the problem itself and cannot be designed away (Chapter F2).
 
@@ -322,6 +330,8 @@
 
 **Independent events.** Events that do not affect each other, so the chance that all happen is the product of their chances (Chapter F10).
 
+**Inherited permission.** Access to a file taken from the nearest rule on a folder above it, instead of from a copy stored on the file (Chapter 61).
+
 **Input and output.** An input crosses a system's boundary inward; an output crosses it outward (Chapter F1).
 
 **Interface.** The agreed way for one component to ask another for something (Chapter F1).
@@ -433,6 +443,8 @@
 **OLTP.** Online transaction processing: reading and writing a few rows at a time, many times a second, such as payments and bookings (Chapter 12).
 
 **One-time code.** A short code made from a shared secret and the current time step (TOTP, RFC 6238), used once to approve a risky action (Chapter 43).
+
+**Operational transformation.** Rewriting a remote edit against each local edit it did not know about, so that every copy ends with the same text (Chapter 60).
 
 **OPT.** Belady's optimal policy: evict the entry whose next use is furthest away; no real cache can see the future, but OPT gives the best hit ratio any policy could reach (Chapter 14).
 
@@ -552,6 +564,8 @@
 
 **Reverse proxy.** A proxy that acts for servers: one address in front of a site that receives every request and passes it to the servers behind (Chapter 23).
 
+**Revision keyframe.** A full copy of a story kept every few revisions, so that rebuilding any revision applies only the differences since the nearest keyframe (Chapter 59).
+
 **Room-night row.** One row for one room on one night, with a unique key on the pair, so that a second booking of the same night fails (Chapter 57).
 
 **Round robin.** A balancing rule that sends requests to servers in turn; counts are even but it ignores how busy each server is (Chapter 16).
@@ -579,6 +593,8 @@
 **Selectivity.** The fraction of rows a query picks out; an index helps most when the fraction is small (Chapter 12).
 
 **Semi-synchronous replication.** The leader acknowledges a write once at least one follower confirms it; nothing acknowledged is lost if failover picks the longest log, and one dead follower does not stop writes (Chapter 19).
+
+**Sequence CRDT.** A text structure in which every character has a unique id and records which character it follows, so replicas that have seen the same edits build the same sequence in any order (Chapter 60).
 
 **Server-sent events.** One HTTP response kept open to stream text events from the server to the client, in one direction only (Chapter 24).
 
@@ -658,6 +674,8 @@
 
 **Testable requirement.** A requirement with a verb and a number, so that a test can pass or fail it (Chapter F2).
 
+**TF-IDF.** A word's weight in a story: how often it appears there times the logarithm of how rare it is across all stories (Chapter 59).
+
 **Thread.** One stream of work inside a running program; threads share the program's memory (Chapter F3).
 
 **Thread pool.** A fixed number of threads that serve that many requests at once and queue the rest, which bounds memory (Chapter 28).
@@ -677,6 +695,8 @@
 **Token bucket.** A limiter with a bucket of tokens that refills at a steady rate; each request takes one token, and a full bucket allows a burst (Chapter 5).
 
 **Token rotation.** Returning a new refresh token with each refresh and retiring the old one, so that a retired token presented again shows that a copy exists and every token descended from it can be revoked (Chapter 43).
+
+**Tombstone.** A deleted character kept as a marker, because later edits from other replicas may still refer to it (Chapter 60).
 
 **Traceback.** The report of the calls that led to a fault, with the fault named on the last line; read it from the bottom up (Chapter F7).
 

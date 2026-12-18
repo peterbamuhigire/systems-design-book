@@ -11,12 +11,16 @@
 2. Escaping turns every <, >, & and quote in the writer's text into characters the browser shows instead of running; the platform then adds only its own tags, and only safe link addresses.
 3. A word's weight is how often it appears in this story times the log of how rare it is across all stories; stories are compared by the cosine of their weight vectors, so common words count for little.
 
+## Apply
+
+4. idf = ln(2,000 / 40) = ln(50) = 3.91. One mention is worth 3.91 / 0.45, about 8.7 times one mention of "council", so a topic word steers the match far more than a common one.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch59_community_news.extensions`: a full copy every 1, 5, 10, 25 and 50 revisions takes 923,980, 207,875, 119,343, 65,035 and 47,242 bytes, and rebuilding the latest revision applies 0, 4, 9, 24 and 49 differences. Every 10 is a reasonable middle.
-5. Measured: a link whose address tries to close the quote and add an onmouseover attribute, a data: link carrying a script, and an svg with onload inside bold text are all dangerous through the naive renderer and all harmless through the safe one: escaping first means the writer's text can never become markup.
-6. Measured: one superfan clapping 5,000 times lifts the least-read story to number 3 of 50 by total claps; capping claps at 50 per reader puts it at 30; counting readers who clapped, at 33. Cap claps per reader, or rank by readers.
+5. Measured with `python -m solutions.ch59_community_news.extensions`: a full copy every 1, 5, 10, 25 and 50 revisions takes 923,980, 207,875, 119,343, 65,035 and 47,242 bytes, and rebuilding the latest revision applies 0, 4, 9, 24 and 49 differences. Every 10 is a reasonable middle.
+6. Measured: a link whose address tries to close the quote and add an onmouseover attribute, a data: link carrying a script, and an svg with onload inside bold text are all dangerous through the naive renderer and all harmless through the safe one: escaping first means the writer's text can never become markup.
+7. Measured: one superfan clapping 5,000 times lifts the least-read story to number 3 of 50 by total claps; capping claps at 50 per reader puts it at 30; counting readers who clapped, at 33. Cap claps per reader, or rank by readers.
 
 ## Interview question
 
-7. Writers edit in the browser; drafts autosave as differences with periodic full copies, so every revision can be restored and compared. Publishing renders a restricted markup on the server, escaping first and allowing a short list of tags and http(s) links, with a content security policy as a second line of defence; images go through the upload pipeline (Chapter 51). Published stories are served as cached pages through a CDN (Chapter 40). Related stories come from a nightly TF-IDF (or embedding) job; claps are capped per reader and counted with batched counters; editors review stories from new writers before they publish.
+8. Writers edit in the browser; drafts autosave as differences with periodic full copies, so every revision can be restored and compared. Publishing renders a restricted markup on the server, escaping first and allowing a short list of tags and http(s) links, with a content security policy as a second line of defence; images go through the upload pipeline (Chapter 51). Published stories are served as cached pages through a CDN (Chapter 40). Related stories come from a nightly TF-IDF (or embedding) job; claps are capped per reader and counted with batched counters; editors review stories from new writers before they publish.
