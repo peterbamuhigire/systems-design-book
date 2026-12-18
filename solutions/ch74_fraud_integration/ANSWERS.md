@@ -13,12 +13,16 @@
 2. Allow (fail open), hold or block (fail closed), or a cheaper fallback such as rules. The right choice depends on what late requests are: here they are disproportionately frauds, so failing open is the most expensive.
 3. A canary exposes a small share of customers to the new version and compares it with the rest; shadow mode runs the new version on all traffic without acting, which allows a paired comparison on the same transactions and is much more sensitive.
 
+## Apply
+
+4. Allowing late checks costs 2,236,600 − 234,800 = 2,001,800 more, and 2,236,600 ÷ 234,800 = 9.5, so nearly ten times as much.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch74_fraud_integration.extensions`, with the rules fallback: a 50 ms timeout leaves 3.72% late and costs 606,800; 100 ms 3.32% and 597,800; 200 ms 2.23% and 378,800; 300 ms 1.21% and 346,800; 500 ms 0.00% and 234,800. In this simulation every check finishes within 500 ms, so that timeout never fires; whether a payment can wait that long is a product decision.
-5. Measured: fetching the recipient's features when the payment form opens (first-payment misses fall from 30% to 2%) leaves 213 checks late at 100 ms, p99 latency 38.2 ms, cost 239,300 with the rules fallback, and 23% of the error budget used. Fixing the cause beats tuning the fallback.
-6. Measured: version 2 at its own threshold 0.628, chosen to raise as many alerts as version 1 (377), catches 99 frauds; only version 2 alerts on 91 transactions and only version 1 on 91, and the shadow comparison never stops it. The faulty part of version 2 was its threshold, not the model.
+5. Measured with `python -m solutions.ch74_fraud_integration.extensions`, with the rules fallback: a 50 ms timeout leaves 3.72% late and costs 606,800; 100 ms 3.32% and 597,800; 200 ms 2.23% and 378,800; 300 ms 1.21% and 346,800; 500 ms 0.00% and 234,800. In this simulation every check finishes within 500 ms, so that timeout never fires; whether a payment can wait that long is a product decision.
+6. Measured: fetching the recipient's features when the payment form opens (first-payment misses fall from 30% to 2%) leaves 213 checks late at 100 ms, p99 latency 38.2 ms, cost 239,300 with the rules fallback, and 23% of the error budget used. Fixing the cause beats tuning the fallback.
+7. Measured: version 2 at its own threshold 0.628, chosen to raise as many alerts as version 1 (377), catches 99 frauds; only version 2 alerts on 91 transactions and only version 1 on 91, and the shadow comparison never stops it. The faulty part of version 2 was its threshold, not the model.
 
 ## Interview question
 
-7. Put the check in the payment path with a latency budget and a timeout; decide the fallback from what late requests are (measure fraud among them) and keep a cheap rule-based path for when the model is slow or down; prefetch or cache features to fix the slow path at its cause. Version every model with its threshold; run a new version in shadow on all traffic and compare decisions on the same transactions, then a small canary with automatic rollback on alert rate, latency and errors; and define SLOs (latency, availability, alert volume) with error budgets that decide when to stop shipping and fix reliability.
+8. Put the check in the payment path with a latency budget and a timeout; decide the fallback from what late requests are (measure fraud among them) and keep a cheap rule-based path for when the model is slow or down; prefetch or cache features to fix the slow path at its cause. Version every model with its threshold; run a new version in shadow on all traffic and compare decisions on the same transactions, then a small canary with automatic rollback on alert rate, latency and errors; and define SLOs (latency, availability, alert volume) with error budgets that decide when to stop shipping and fix reliability.

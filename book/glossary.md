@@ -210,6 +210,8 @@
 
 **Erasure coding.** Storing k data blocks plus m coded blocks, any k of which rebuild the rest; 6+3 survives three failures for 50% extra storage (Chapter 20).
 
+**Error budget.** The share of checks that a service level objective allows to miss; when it runs low, reliability work comes before new features (Chapter 74).
+
 **Escape-first rendering.** Turning every <, >, & and quote in a writer's text into characters the browser shows instead of runs, before the renderer adds any markup of its own (Chapter 59).
 
 **Essential complexity.** Difficulty that belongs to the problem itself and cannot be designed away (Chapter F2).
@@ -396,6 +398,8 @@
 
 **Label delay.** The time between a fraud and its report, which is when it can first be labelled; recent transactions are not yet labelled (Chapter 66).
 
+**Label maturity.** The share of a period's frauds that have been reported so far; a recall figure is shown with it and revised as labels arrive (Chapter 75).
+
 **Largest-remainder method.** Splitting an amount by weight: give each member the whole part of their share, then hand the leftover units to the largest fractional remainders (Chapter 32).
 
 **Last writer wins.** A conflict rule that keeps the write with the latest timestamp and silently discards the others (Chapter 3).
@@ -538,6 +542,8 @@
 
 **Popularity skew.** Uneven popularity, in which a few items receive most of the requests; it lets a small cache answer a large share of lookups (Chapter 14).
 
+**Population stability index.** A score of how far the share of values in each bin today has moved from the share at training time; above 0.2 is commonly read as a large shift (Chapter 75).
+
 **Port.** A number that picks one program on a machine, as a flat number picks one home in a building (Chapter F4).
 
 **Posting list.** The list of posts that contain one word; an inverted index maps each word to its posting list and a query intersects the lists (Chapter 54).
@@ -672,6 +678,8 @@
 
 **Session windows.** Windows made of a burst of activity per user, closed after a gap of inactivity (Chapter 10).
 
+**Shadow deployment.** Running a new version on all traffic without acting on it, and comparing its decisions with the old version's on the same transactions (Chapter 74).
+
 **Shard key.** The column whose value decides which shard owns a row; a query that names it goes to one shard (Chapter 21).
 
 **Shard map.** A small table saying which database holds each logical shard, so that adding a database moves whole logical shards and changes no id (Chapter 51).
@@ -729,6 +737,8 @@
 **System.** A set of parts that work together to do something no part does alone (Chapter F1).
 
 **Tail amplification.** The effect by which a request that must wait for many servers is as slow as the slowest, so rare slow responses become common (Chapter 2).
+
+**Tail percentile.** The latency that the slowest few requests see, read as the 99th or 99.9th percentile, not the median (Chapter 74).
 
 **Tail-based sampling.** Buffering each trace until it completes and then deciding which to keep, so that every error and slow trace is kept (Chapter 8).
 

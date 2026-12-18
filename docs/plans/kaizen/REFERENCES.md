@@ -274,3 +274,5 @@ stated. It never cites a book for a fact or a figure.
 | Ch 71 | Sculley and others (2015); Breck and others (2017) | Hidden technical debt and the ML test score; the failure story is the lab's own (recalled, not re-fetched) |
 | Ch 72 | Zinkevich, Rules of Machine Learning; Breck and others (2017) | Training-serving skew and tests on data and features; the failure story is the lab's own (recalled, not re-fetched) |
 | Ch 73 | Efron and Tibshirani (1993); Kohavi, Tang and Xu (2020) | The bootstrap and online controlled experiments; the failure story is the lab's own (recalled, not re-fetched) |
+| Ch 74 | Beyer and others (2016); Dean and Barroso (2013) | Service level objectives and tail latency; the failure story is the lab's own (recalled, not re-fetched) |
+| Ch 75 | Gama and others (2014); Dal Pozzolo and others (2018) | Concept drift and delayed labels in fraud detection; the failure story is the lab's own (recalled, not re-fetched) |

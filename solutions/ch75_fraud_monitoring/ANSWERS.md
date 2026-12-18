@@ -13,12 +13,16 @@
 2. Because fraud is rare, a change in fraud behaviour barely moves the input distributions; and inputs can drift for harmless reasons. Drift is a reason to look, not a measure of harm.
 3. Labels arrive days to weeks later, so recent performance is measured on the frauds reported quickly, which are not representative; report it with its maturity and update it as labels arrive.
 
+## Apply
+
+4. 52 − 26 = 26 frauds, half of them, were still unreported after 3 days. Recall rose from 15 ÷ 26 = 58% to 39 ÷ 52 = 75%, a rise of 17 percentage points.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch75_fraud_monitoring.extensions`: version 1 raises 25.5 alerts a day on days 30 to 44 and 21.7 on days 45 to 59 (range 7 to 31). Alert volume is available at once and does fall, by 15%, but daily swings are far larger than that: on its own it would not raise an alarm.
-5. Measured: retraining every 5 days only on days whose labels have matured (at least 14 days old) costs 1,835,800 (76 caught, 217 honest flagged), worse than keeping version 1: the training data never contains the new pattern. Fresh but incomplete labels beat complete but stale ones here.
-6. Measured, takeovers caught per window: version 1 9/20, 13/25, 7/25; retraining with swap_72h 8/20, 15/25, 18/25. The new feature helps only once the new pattern has been reported and enters training; monitoring by fraud kind shows which feature to add.
+5. Measured with `python -m solutions.ch75_fraud_monitoring.extensions`: version 1 raises 25.5 alerts a day on days 30 to 44 and 21.7 on days 45 to 59 (range 7 to 31). Alert volume is available at once and does fall, by 15%, but daily swings are far larger than that: on its own it would not raise an alarm.
+6. Measured: retraining every 5 days only on days whose labels have matured (at least 14 days old) costs 1,835,800 (76 caught, 217 honest flagged), worse than keeping version 1: the training data never contains the new pattern. Fresh but incomplete labels beat complete but stale ones here.
+7. Measured, takeovers caught per window: version 1 9/20, 13/25, 7/25; retraining with swap_72h 8/20, 15/25, 18/25. The new feature helps only once the new pattern has been reported and enters training; monitoring by fraud kind shows which feature to add.
 
 ## Interview question
 
-7. Monitor at three levels: inputs (PSI per feature, missing values, skew checks from Chapter 72), outputs (alert volume, score distribution, calibration as labels arrive) and outcomes (recall and losses by fraud kind and by report date, with label maturity shown), plus fraud reported by customers that the model missed, which is the earliest outcome signal. Alarm on outcomes, investigate on drift. Retrain on a schedule using the freshest labels, check each retrain through the Chapter 71 registry and Chapter 74 shadow comparison, and when performance falls for one fraud kind, look for the feature that changed meaning, not only for more data.
+8. Monitor at three levels: inputs (PSI per feature, missing values, skew checks from Chapter 72), outputs (alert volume, score distribution, calibration as labels arrive) and outcomes (recall and losses by fraud kind and by report date, with label maturity shown), plus fraud reported by customers that the model missed, which is the earliest outcome signal. Alarm on outcomes, investigate on drift. Retrain on a schedule using the freshest labels, check each retrain through the Chapter 71 registry and Chapter 74 shadow comparison, and when performance falls for one fraud kind, look for the feature that changed meaning, not only for more data.
