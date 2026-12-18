@@ -630,7 +630,7 @@ By the end of this chapter you will be able to:
 
 ### 69.4 Worked example: Three splits said 0.49 to 0.56 and the actual result was 0.312
 
-Table 69.1 sets what each way of estimating assumes beside what it said for days 45 to 59.
+Each way of estimating assumes something different, and Table 69.1 sets that beside what each said for days 45 to 59.
 
 **Table 69.1.** Three estimates against the actual result
 
