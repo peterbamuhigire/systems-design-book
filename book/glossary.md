@@ -472,6 +472,8 @@
 
 **Power of two choices.** A balancing rule that picks two servers at random and sends the request to the less busy one; it needs only two counts per decision (Chapter 16).
 
+**Predictive fill.** A nightly copy of the films a region is expected to watch onto its servers, chosen from yesterday's regional views and scheduled releases (Chapter 56).
+
 **Prefetch.** Fetching what is likely to be needed next before it is asked for, to hide the start-up delay (Chapter 50).
 
 **Primary key.** A column whose value is different in every row, so that it names one row (Chapter F5).
@@ -586,6 +588,8 @@
 
 **Sharding.** Splitting the rows of a table across several independent databases, called shards, so that writes are divided as well as reads (Chapter 21).
 
+**Shared hot set.** The few films that would overload one server, copied to every server in a city so that their viewers spread across all of them (Chapter 56).
+
 **Short polling.** The client asks the server for news every few seconds, whether or not anything has changed (Chapter 24).
 
 **Sliding log.** A limiter that keeps the timestamp of every accepted request and counts those inside the last window; exact, but memory grows with the limit (Chapter 5).
@@ -609,6 +613,8 @@
 **Starvation.** Low-priority work that never runs because higher-priority work never stops arriving (Chapter 36).
 
 **Status code.** The three-digit number at the top of a reply; the first digit tells whether to read, fix the request or wait (Chapter F4).
+
+**Steering.** The choice, when a viewer presses play, of the server that will stream the film, one that has it and has room (Chapter 56).
 
 **Sticky routing.** Sending a user's or key's requests to the same server each time, for example by hashing, at the cost of uneven load (Chapter 16).
 
