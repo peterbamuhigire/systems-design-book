@@ -782,8 +782,8 @@
         {
           "criterion_id": "AC-K04-01-1",
           "path": "figures/register.csv",
-          "tested_revision": "f8eacb2cbf5a3da99d8e46c1ae55d8253a4f5319",
-          "sha256": "d1679b7d31be0d7f212bd20a79799c603f55e3954f0c99c1ef34efb93bd40b62",
+          "tested_revision": "0a671882a52ef95197600e07c5a947673f10a0f5",
+          "sha256": "1f5d569b35fea22a4ccc24e5daf38528347b3233f8edbba9f1953cd51697d167",
           "command": [
             "python",
             "-B",
