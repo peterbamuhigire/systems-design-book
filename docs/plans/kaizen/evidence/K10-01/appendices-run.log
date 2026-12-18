@@ -1,0 +1,4 @@
+check_book book/appendices.md: pass
+check_private: 0 hits
+check_terms.py (whole book): exit 0
+check_figures.py: exit 0
