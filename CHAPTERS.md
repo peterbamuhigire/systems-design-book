@@ -118,3 +118,4 @@ Status of every chapter's lab, solutions and tests. Done means all three exist a
 | 79 | Threats and trust boundaries | Draft |
 | 80 | Personal data and the law | Draft |
 | 81 | Money that adds up | Draft |
+| 82 | Many customers, one system | Draft |

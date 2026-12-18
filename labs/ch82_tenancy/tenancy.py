@@ -88,12 +88,23 @@ def advise(customers, high_risk):
 
 
 if __name__ == "__main__":
-    for leaky in (True, False):
+    import argparse
+
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--build", choices=("both", "leaky", "fixed"), default="both", help="which build to test")
+    ap.add_argument("--limit", type=int, default=3, help="calls each tenant may make")
+    ap.add_argument("--calls", type=int, default=5, help="calls the noisy tenant makes")
+    ap.add_argument("--customers", type=int, default=500, help="customers for the model advice")
+    ap.add_argument("--high-risk", action="store_true", help="customer data is high risk")
+    args = ap.parse_args()
+    builds = {"both": (True, False), "leaky": (True,), "fixed": (False,)}[args.build]
+    for leaky in builds:
         build = "leaky" if leaky else "fixed"
         failures = isolation_suite(ResultsSystem(leaky=leaky))
         print(f"{build} build: {len(failures)} isolation failure(s)", *failures)
-    lim = TenantLimiter(3)
-    print("noisy tenant:", [lim.allow("school_a") for _ in range(5)], "| quiet tenant:", lim.allow("school_b"))
+    lim = TenantLimiter(args.limit)
+    print("noisy tenant:", [lim.allow("school_a") for _ in range(args.calls)], "| quiet tenant:", lim.allow("school_b"))
     nums = TenantNumbers()
     print("numbers:", [nums.issue("school_a", "report") for _ in range(3)], [nums.issue("school_b", "report") for _ in range(2)])
-    print("advice for 500 customers, normal risk:", advise(500, False))
+    risk = "high" if args.high_risk else "normal"
+    print(f"advice for {args.customers} customers, {risk} risk:", advise(args.customers, args.high_risk))

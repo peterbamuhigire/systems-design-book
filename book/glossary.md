@@ -526,6 +526,8 @@
 
 **Net balance.** What a member paid minus what they owe over a season; the balances of a group always sum to zero (Chapter 32).
 
+**Noisy neighbour.** A tenant that uses so much of a shared resource that the others slow down or fail; a limit for each tenant, counted apart, contains it (Chapter 82).
+
 **Non-functional requirement.** A statement of how well the system must do its work or within what limits, such as speed, availability or security; this book also calls it a quality requirement (Chapter 77).
 
 **Non-goal.** Something a design deliberately does not try to do, written down so that nobody expects it (Chapter 78).
@@ -819,6 +821,12 @@
 **Task graph.** A set of tasks in which each names the tasks it needs first; any task whose inputs are ready may run on a free worker, and the longest chain sets the shortest total time (Chapter 49).
 
 **TCP.** The protocol that opens a connection and makes sure every byte arrives in order (Chapter F4).
+
+**Tenancy model.** The way a shared system keeps its tenants' data apart: shared tables, separate schemas or separate databases (Chapter 82).
+
+**Tenant.** One customer of a shared system, such as one school, with its own users and data; tenants share the code and machines and never each other's data (Chapter 82).
+
+**Tenant context.** The identity of the tenant for the request in hand, set once at the door and carried to every read, write, cache, job and export (Chapter 82).
 
 **Terminal.** A window where you type commands and read the replies (Chapter F6).
 
