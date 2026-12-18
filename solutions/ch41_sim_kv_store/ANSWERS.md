@@ -13,12 +13,16 @@
 2. If every write waits for W replicas and every read asks R, and R + W > N, the replicas read and written overlap, so a read always sees the latest successful write.
 3. Hinted handoff covers short outages (a stand-in keeps missed writes); anti-entropy with Merkle trees repairs whatever is left, comparing hashes instead of records.
 
+## Apply
+
+4. Quorums overlap when R + W > 5. W/R of 3/3 (6), 4/2 (6) and 1/5 (6) give up-to-date reads; 2/2 (4) does not. A write with W = 3 fails when 3 or more of the 5 nodes are down: 10 × 0.1³ × 0.9² + 5 × 0.1⁴ × 0.9 + 0.1⁵ = 0.0081 + 0.00045 + 0.00001 ≈ 0.86%. With W = 5 it fails when any node is down: 1 − 0.9⁵ ≈ 41%. The common wrong answer is to pick W = 5 for safety and forget that every write now fails whenever one node is down.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch41_sim_kv_store.extensions`, with N=5 and nodes down 20% of the time: W=3, R=3 fails 584 writes and 627 reads; W=4, R=2 fails 2,606 writes and 87 reads; W=2, R=4 fails 62 writes and 2,579 reads; W=5, R=1 fails 6,628 writes and 3 reads; all four give no stale reads. W=2, R=2 (R + W = 4, not more than 5) fails only 72 writes and 87 reads but returns 249 stale reads. Choose the split by whether registrations or fraud checks must keep working when nodes fail.
-5. Measured: with W=1, R=2 (not a strict quorum), 26 reads are stale without read repair and 17 with it. Writing the newest version back to the replicas a read asked shrinks the window in which later reads can be stale.
-6. Measured: Merkle trees with 64, 256, 1,024, 4,096 and 16,384 leaves compare 113, 231, 379, 531 and 661 hashes and then exchange 45,304, 13,332, 3,574, 950 and 248 records. More leaves cost a few more hash comparisons and save many records; real stores choose a depth so that leaves hold a few records each.
+5. Measured with `python -m solutions.ch41_sim_kv_store.extensions`, with N=5 and nodes down 20% of the time: W=3, R=3 fails 584 writes and 627 reads; W=4, R=2 fails 2,606 writes and 87 reads; W=2, R=4 fails 62 writes and 2,579 reads; W=5, R=1 fails 6,628 writes and 3 reads; all four give no stale reads. W=2, R=2 (R + W = 4, not more than 5) fails only 72 writes and 87 reads but returns 249 stale reads. Choose the split by whether registrations or fraud checks must keep working when nodes fail.
+6. Measured: with W=1, R=2 (not a strict quorum), 26 reads are stale without read repair and 17 with it. Writing the newest version back to the replicas a read asked shrinks the window in which later reads can be stale.
+7. Measured: Merkle trees with 64, 256, 1,024, 4,096 and 16,384 leaves compare 113, 231, 379, 531 and 661 hashes and then exchange 45,304, 13,332, 3,574, 950 and 248 records. More leaves cost a few more hash comparisons and save many records; real stores choose a depth so that leaves hold a few records each.
 
 ## Interview question
 
-7. Partition by phone number on a consistent-hash ring with virtual nodes; keep 3 replicas, in different racks or sites. Use W=2, R=2 for registrations and fraud reads, so reads see the latest registration and one node can fail. Version each record (a version number from the registration system, or vector clocks if concurrent writes can happen) and resolve conflicts by a stated rule. Use hinted handoff for short outages, read repair on reads, and Merkle-tree anti-entropy in the background. Add a secondary index by national ID for "how many SIMs does this person hold", maintained asynchronously.
+8. Partition by phone number on a consistent-hash ring with virtual nodes; keep 3 replicas, in different racks or sites. Use W=2, R=2 for registrations and fraud reads, so reads see the latest registration and one node can fail. Version each record (a version number from the registration system, or vector clocks if concurrent writes can happen) and resolve conflicts by a stated rule. Use hinted handoff for short outages, read repair on reads, and Merkle-tree anti-entropy in the background. Add a secondary index by national ID for "how many SIMs does this person hold", maintained asynchronously.

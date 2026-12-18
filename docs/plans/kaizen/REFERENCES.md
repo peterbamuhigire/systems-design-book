@@ -216,3 +216,11 @@ stated. It never cites a book for a fact or a figure.
 | Ch 38 | Knuth, *The Art of Computer Programming, Volume 3* (1998); Xu, *System Design Interview* (2020) | Tries; autocomplete design; the failure story is the lab's own |
 | Ch 39 | Stripe engineering blog, idempotency keys (2017); RFC 9110; RFC 896 | A resent payment charged twice; idempotent methods; Nagle's algorithm |
 | Ch 40 | RFC 5861; RFC 9111 | Stale-while-revalidate; HTTP caching |
+
+### Sources cited in Part 5 practitioner notes, Chapters 41 to 43 (K13-02, recalled December 2026, not re-fetched)
+
+| Chapter | Source | Used for |
+| --- | --- | --- |
+| Ch 41 | DeCandia and others, "Dynamo: Amazon's Highly Available Key-value Store" (2007); Merkle (1987) | Hinted handoff and anti-entropy chosen to keep accepting writes; hash trees |
+| Ch 42 | Vattani, Chierichetti and Lowenstein, "Optimal Probabilistic Cache Stampede Prevention" (2015); Bloom (1970) | The stampede and early refresh; the Bloom filter |
+| Ch 43 | McLean, "Critical vulnerabilities in JSON Web Token libraries" (2015); RFC 6238; RFC 7519; OWASP Password Storage Cheat Sheet | Tokens accepted with "alg: none"; one-time codes; token format; PIN and password storage |

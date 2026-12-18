@@ -1183,15 +1183,15 @@ Further reading: RFC 9111, *HTTP Caching*, 2022. RFC 5861, *HTTP Cache-Control E
 
 ## Chapter 41: A key-value store for SIM-card registrations
 
-*Needs: Chapters 3, 7, 19 and 21. Time: about 2 hours to read, 1 hour for the lab.*
+*Needs: Chapter 3 (consistency and the CAP theorem), Chapter 7 (replicas and quorums), Chapter 19 (replication) and Chapter 21 (key-value stores). You will meet: quorum, hinted handoff, read repair, anti-entropy, Merkle tree. Time: about 2 hours to read, 1 hour for the lab.*
 
-### 41.1 The problem
+### 41.1 The problem: Keep every SIM registration readable and never lose one while machines fail
 
 Every SIM card must be registered to a national ID before it works. Agents in shops and markets register cards all day; fraud checks and the regulator read registrations back, by phone number. Each record is small, and the only question ever asked is "what is the registration for this number?": a key-value store. It must keep working when a machine fails, and never lose a registration.
 
 The design puts each record on three of six machines. The questions are how many of the three a write must reach and a read must ask, and how replicas that missed writes catch up.
 
-### 41.2 Learning goals
+### 41.2 Learning goals: Place replicas, choose W and R, and repair what a failure missed
 
 By the end of this chapter you will be able to:
 
@@ -1201,23 +1201,31 @@ By the end of this chapter you will be able to:
 - repair missed writes with hinted handoff and read repair;
 - find differences between replicas with a Merkle tree.
 
-### 41.3 Core ideas
+### 41.3 Core ideas: Overlapping quorums give fresh reads, and three repairs close the gaps
 
-**A ring.** Hash each node (several times, as virtual nodes) and each key onto a circle. A key's replicas are the first N distinct nodes clockwise from it. Adding a node moves only the keys next to it (Chapter 45).
+*A ring.* Hash each node (several times, as virtual nodes) and each key onto a circle. A key's replicas are the first N distinct nodes clockwise from it. Adding a node moves only the keys next to it (Chapter 45).
 
-**Quorums.** Each write goes to all N replicas and succeeds once W acknowledge; each read asks R replicas and takes the newest version. If R + W > N, any read set and any write set share at least one replica, so a read sees the latest successful write. Bigger W makes writes fail when nodes are down; bigger R does the same to reads (Chapters 3 and 7).
+**Quorum.** A quorum is the number of replicas an operation must reach. Each write goes to all N replicas and succeeds once W acknowledge; each read asks R replicas and takes the newest version. If R + W > N, any read set and any write set share at least one replica, so a read sees the latest successful write. Bigger W makes writes fail when nodes are down; bigger R does the same to reads (Chapters 3 and 7).
 
-**Missed writes.** A replica that was down misses writes. Hinted handoff: another node accepts the write for it, with a note, and hands it over when the replica returns. Read repair: a read that finds an old version writes the newest one back. Anti-entropy: replicas compare their data in the background and copy what differs.
+*Missed writes.* A replica that was down misses writes. Three repairs cover that, each at a different scale.
 
-**Merkle trees.** Comparing every record between two replicas sends everything. A Merkle tree hashes records into leaves and each pair of hashes into a parent; two replicas compare roots, and open only the branches whose hashes differ, down to the few leaves where records differ.
+**Hinted handoff.** Another node accepts the write for the missing replica, with a note, and hands it over when the replica returns.
+
+**Read repair.** A read that finds an old version writes the newest one back to the replicas it asked.
+
+**Anti-entropy.** Replicas compare their data in the background and copy what differs.
+
+**Merkle tree.** Comparing every record between two replicas sends everything. A Merkle tree hashes records into leaves and each pair of hashes into a parent; two replicas compare roots, and open only the branches whose hashes differ, down to the few leaves where records differ.
 
 *Diagram: A record lives on the next three nodes clockwise; quorums of two overlap (the registration store · a hash ring of six nodes, three replicas per record)*
 
 A write to n2, n3 and n4 succeeds with two acknowledgements; a read asks two of them, and at least one has the write.
 
-### 41.4 Worked example
+### 41.4 Worked example: Writing to two of three replicas fails in under 1% of operations
 
-With N = 3 and each node down 5% of the time, independently:
+With N = 3 and each node down 5% of the time, independently, Table 41.1 gives the chance that an operation fails for each write quorum.
+
+**Table 41.1.** Chance an operation fails for each write quorum
 
 | Setting | Fails when | Chance per operation |
 | --- | --- | --- |
@@ -1227,25 +1235,25 @@ With N = 3 and each node down 5% of the time, independently:
 
 Of the lab's 10,000 or so writes, that predicts about 1, 73 and 1,430 failures; the lab measures 3, 80 and 1,443. W = 2, R = 2 costs under 1% of operations and gives up-to-date reads.
 
-### 41.5 Trade-offs in practice
+### 41.5 Trade-offs: W and R against failed operations, and availability against overlap
 
-- **W and R.** Registrations must not fail: favour a low W. Fraud checks must see the latest record: then R must be high enough that R + W > N.
-- **Sloppy quorums.** Counting a hint-holding stand-in towards W keeps writes available during outages, and weakens the overlap guarantee until hints are delivered.
-- **Conflicts.** Two agents updating one number at once need versions and a rule (last writer wins, or keep both and decide later).
-- **Tree size.** More Merkle leaves mean more hashes to keep and fewer records to send when they differ.
+- *W and R.* Registrations must not fail: favour a low W. Fraud checks must see the latest record: then R must be high enough that R + W > N.
+- *Sloppy quorums.* Counting a hint-holding stand-in towards W keeps writes available during outages, and weakens the overlap guarantee until hints are delivered.
+- *Conflicts.* Two agents updating one number at once need versions and a rule (last writer wins, or keep both and decide later).
+- *Tree size.* More Merkle leaves mean more hashes to keep and fewer records to send when they differ.
 
-### 41.6 Common mistakes
+### 41.6 Common mistakes: Four ways a replicated store serves old data or loses a write
 
-- **R + W ≤ N, expecting fresh reads.** Reads can miss the latest write.
-- **Replicas on the same rack.** One power failure takes all three.
-- **No anti-entropy.** Hints are lost if the stand-in fails; something must repair what is left.
-- **Last writer wins with unsynchronised clocks.** A machine with a fast clock wins every conflict.
+- *R + W ≤ N, expecting fresh reads.* Reads can miss the latest write.
+- *Replicas on the same rack.* One power failure takes all three.
+- *No anti-entropy.* Hints are lost if the stand-in fails; something must repair what is left.
+- *Last writer wins with unsynchronised clocks.* A machine with a fast clock wins every conflict.
 
-### 41.7 The lab: quorums, an outage and two replicas
+### 41.7 The lab: Run quorums, take a node down for a third of a day and compare two replicas
 
-**Goal.** Run 20,000 registrations and lookups while nodes fail at random, with five W and R settings; take one node down for a third of the day with and without hinted handoff; and find the 37 records on which two replicas of 50,000 disagree.
+*Goal.* Run 20,000 registrations and lookups while nodes fail at random, with five W and R settings; take one node down for a third of the day with and without hinted handoff; and find the 37 records on which two replicas of 50,000 disagree.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch41_sim_kv_store/kv_lab.py` in the companion repository. The store is simulated in one process with a fixed seed; the ring uses 32 virtual nodes per machine.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch41_sim_kv_store/kv_lab.py` in the companion repository. The store is simulated in one process with a fixed seed; the ring uses 32 virtual nodes per machine.
 
 A read asks R replicas that are up and keeps the newest version:
 
@@ -1259,7 +1267,7 @@ A read asks R replicas that are up and keeps the newest version:
                     stores[node][key] = seen
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch41_sim_kv_store.kv_lab`.
 2. In Part A, compare failed writes, failed reads and stale reads for each W and R.
@@ -1267,7 +1275,9 @@ A read asks R replicas that are up and keeps the newest version:
 4. In Part B, count the records n3 has out of date when it returns, with and without hinted handoff.
 5. In Part C, compare the work of finding the differing records; then try a smaller tree: `--leaves 64`.
 
-**Results to expect.**
+*Results to expect.* Table 41.2 gives the results (from the lab, default seeds).
+
+**Table 41.2.** Lab results: quorums, hinted handoff and Merkle trees
 
 | Run | Result |
 | --- | --- |
@@ -1282,32 +1292,76 @@ A read asks R replicas that are up and keeps the newest version:
 
 R + W > N removes stale reads, at a price in failed operations that grows as nodes fail more often.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can say which settings give fresh reads, and why.
 - [ ] I can predict W=3's failures from the chance a node is down.
 - [ ] I can explain how a Merkle tree narrows 50,000 records to a few thousand.
 
-### 41.8 Exercises and review questions
+### 41.8 Exercises: Recall the pieces, choose a quorum, extend the lab
 
-**Recall**
+The answers are in `solutions/ch41_sim_kv_store/ANSWERS.md`.
+
+*Recall*
 
 1. How does a hash ring choose a key's replicas?
 2. Why does R + W > N give up-to-date reads?
 3. What do hinted handoff, read repair and anti-entropy each fix?
 
-**Extend the lab**
+*Apply*
 
-4. With N = 5 and nodes down 20% of the time, compare W/R of 3/3, 4/2, 2/4, 5/1 and 2/2.
-5. With W = 1 and R = 2, count stale reads with and without read repair.
-6. Compare Merkle trees of 64, 256, 1,024, 4,096 and 16,384 leaves: hashes compared and records exchanged.
+4. A store keeps N = 5 replicas, and each node is down 10% of the time. Which of W/R = 3/3, 2/2, 4/2 and 1/5 give up-to-date reads? What is the chance that a write fails with W = 3, and with W = 5?
 
-**Interview question**
+*Extend the lab*
 
-7. "Design a store for SIM-card registrations keyed by phone number that keeps working when machines fail and never shows a fraud check an old registration."
+5. With N = 5 and nodes down 20% of the time, compare W/R of 3/3, 4/2, 2/4, 5/1 and 2/2.
+6. With W = 1 and R = 2, count stale reads with and without read repair.
+7. Compare Merkle trees of 64, 256, 1,024, 4,096 and 16,384 leaves: hashes compared and records exchanged.
 
-### 41.9 Summary and further reading
+*Interview question*
+
+8. "Design a store for SIM-card registrations keyed by phone number that keeps working when machines fail and never shows a fraud check an old registration."
+
+### 41.9 Design record: A decision record for the registration store
+
+The artefact here is a decision record (template in Appendix A). Table 41.3 fills one from the lab results and the answer-key extensions.
+
+**Table 41.3.** Decision record for the registration store
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Placement | Three replicas on a ring with virtual nodes, in different racks | Replicas in one rack fail together; the lab spreads each machine over 32 points on the ring | A whole site must survive, which needs replicas in another site |
+| Quorum | W = 2, R = 2 | 81 writes and 67 reads failed of about 20,000, with 0 stale reads; W = 1, R = 1 failed 3 writes but returned 422 stale reads (from the lab) | Nodes fail more often: at 20% down, W = 2, R = 2 failed 988 writes and 1,102 reads |
+| Short outage | Hinted handoff | A node down a third of the day came back with 4,018 of 12,285 records out of date, and 0 with hints (from the lab) | Outages outlast the time a stand-in keeps its hints |
+| Reads | Read repair | With W = 1, R = 2, stale reads fell from 26 to 17 (from `solutions/ch41_sim_kv_store/extensions.py`) | Most keys are read rarely, so reads repair little |
+| Background repair | Merkle trees of about 1,024 leaves | 379 hashes and 3,574 records found all 37 differences among 50,000; 64 leaves needed 45,304 records (from the lab) | Leaves hold many records each, so the tree is too shallow |
+| Conflicts | A version on each record and a stated rule | A choice, not a measurement: last writer wins is simple and depends on trusted clocks | Two agents often update one number at once |
+
+Now do the same for your own system.
+
+### 41.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Spread the three replicas across racks or sites, and test the loss of a whole rack before it happens. Version every record, and decide what a conflict does before the first one arrives. Run anti-entropy at a low priority so that repair does not slow registrations, and watch how many hints are waiting, since a growing pile means a replica has been gone too long. Replace a failed machine by streaming its ranges from the other replicas, and throttle the stream. Keep the registration and the national-ID index separate, because one is read by number and the other by person.
+
+*Review checklist.*
+
+- Are the replicas in different racks or sites?
+- Is R + W > N for the reads that must be fresh?
+- What do writes do when W replicas are not up?
+- Do hints expire, and does anti-entropy catch what they miss?
+- Is there a stated rule for two writes to one key?
+- Do clocks, if used for versions, have a known error?
+- Is the repair traffic limited?
+- Is a rack failure tested?
+
+*Failure stories.* The Dynamo paper describes a store built for shopping carts, where refusing a write cost more than showing an old cart. Its designers accepted writes during failures with hinted handoff and repaired differences later with Merkle trees. Source: DeCandia and others, "Dynamo: Amazon's Highly Available Key-value Store", SOSP, 2007, recalled and not re-fetched in this run (December 2026); no numbers are taken from it.
+
+*Further reading.* DeCandia and others (2007) above. Ralph C. Merkle, "A Digital Signature Based on a Conventional Encryption Function", CRYPTO, 1987.
+
+### 41.11 Summary: Overlap the quorums, hand off short outages and compare trees for the rest
 
 - Hash rings place keys and replicas; virtual nodes even out the load.
 - R + W > N gives fresh reads; W and R decide what fails during outages.
@@ -1317,13 +1371,13 @@ Further reading: Giuseppe DeCandia et al., "Dynamo: Amazon's Highly Available Ke
 
 ## Chapter 42: A cache for national exam results on results day
 
-*Needs: Chapters 14 and 15. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 14 (a cache keeps popular answers close) and Chapter 15 (a cache has a freshness time). You will meet: cache stampede, early refresh, cache penetration, Bloom filter, cache avalanche. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 42.1 The problem
+### 42.1 The problem: Keep the database alive at 10:00 when three cache failures each send a flood
 
 At 10:00 the examinations board publishes results for 600,000 candidates. Within minutes, candidates, parents, schools and newspapers ask for individual results, school lists and the national summary. A cache in front of the results database takes most of the load; but on results day caches fail in three particular ways, each of which sends a flood to the database at the worst moment.
 
-### 42.2 Learning goals
+### 42.2 Learning goals: Stop a stampede, a penetration and an avalanche, and size the filter
 
 By the end of this chapter you will be able to:
 
@@ -1333,21 +1387,27 @@ By the end of this chapter you will be able to:
 - size a Bloom filter for a false-positive rate;
 - say when each fix helps and when it does not.
 
-### 42.3 Core ideas
+### 42.3 Core ideas: One rebuild at a time, a filter of real keys and lifetimes with jitter
 
-**Stampede.** A hot page (the national summary) expires. In the two seconds it takes to rebuild, a thousand requests miss, and each starts its own rebuild. One rebuild at a time (a lock, or single flight) keeps the database to one query; the others wait. Better: refresh before expiry. XFetch lets each request, while the page is still fresh, start a background rebuild with a chance that rises as expiry nears, so the page is replaced before anyone misses.
+**Cache stampede.** A hot page (the national summary) expires. In the two seconds it takes to rebuild, a thousand requests miss, and each starts its own rebuild. One rebuild at a time (a lock, or single flight) keeps the database to one query; the others wait.
 
-**Penetration.** Lookups for candidate numbers that do not exist (typing mistakes, scrapers trying numbers) never find anything in the cache, so every one reaches the database. Caching "not found" for a short time helps when the same wrong numbers repeat. A Bloom filter of every real number answers "certainly not" for almost all wrong ones without touching the database; it can say "maybe" for a few wrong numbers, never "no" for a real one.
+**Early refresh.** Better than waiting is refreshing before expiry. XFetch lets each request, while the page is still fresh, start a background rebuild with a chance that rises as expiry nears, so the page is replaced before anyone misses.
 
-**Avalanche.** Pages cached in the same minute with the same lifetime all expire in the same minute an hour later. Adding a random extra lifetime (jitter) spreads the expiries; so does warming the cache gradually.
+**Cache penetration.** Lookups for candidate numbers that do not exist (typing mistakes, scrapers trying numbers) never find anything in the cache, so every one reaches the database. Caching "not found" for a short time (negative caching) helps when the same wrong numbers repeat.
+
+**Bloom filter.** A Bloom filter of every real number answers "certainly not" for almost all wrong ones without touching the database; it can say "maybe" for a few wrong numbers, never "no" for a real one.
+
+**Cache avalanche.** Pages cached in the same minute with the same lifetime all expire in the same minute an hour later. Adding a random extra lifetime (jitter) spreads the expiries; so does warming the cache gradually.
 
 *Diagram: Three ways a results-day cache fails, and the fix for each (stampede, penetration and avalanche · problem, fix and the lab's numbers)*
 
 Each failure sends a flood to the database at the busiest time; each fix is small and cheap.
 
-### 42.4 Worked example
+### 42.4 Worked example: A Bloom filter of 702 KB holds back nearly every wrong lookup
 
-Sizing a Bloom filter for 600,000 real candidate numbers with a 1% false-positive rate:
+Sizing a Bloom filter for 600,000 real candidate numbers with a 1% false-positive rate: Table 42.1 gives the bits as the numbers times the natural log of the rate, over the square of the log of 2 (m = −n ln p / (ln 2)², with n numbers, p the rate and m bits), and the hash functions as the bits per number times the log of 2 (k = (m / n) ln 2).
+
+**Table 42.1.** Sizing a Bloom filter for 600,000 candidate numbers
 
 | Quantity | Formula | Value |
 | --- | --- | --- |
@@ -1357,25 +1417,25 @@ Sizing a Bloom filter for 600,000 real candidate numbers with a 1% false-positiv
 
 Under a megabyte of memory turns 40,000 wasted database queries into a few hundred.
 
-### 42.5 Trade-offs in practice
+### 42.5 Trade-offs: Waiting against rebuilds, and memory against false alarms
 
-- **Waiting or stale.** One rebuild at a time protects the database but makes requests wait; early refresh avoids the wait at the cost of a few extra rebuilds.
-- **Negative caching.** Helps with repeated wrong keys; must expire quickly, in case the key is created.
-- **Bloom filters.** Cannot delete entries (a counting filter can) and must be rebuilt when the set of real keys changes.
-- **Jitter.** Spreads expiries; some pages are refreshed sooner than needed.
+- *Waiting or stale.* One rebuild at a time protects the database but makes requests wait; early refresh avoids the wait at the cost of a few extra rebuilds.
+- *Negative caching.* Helps with repeated wrong keys; must expire quickly, in case the key is created.
+- *Bloom filters.* Cannot delete entries (a counting filter can) and must be rebuilt when the set of real keys changes.
+- *Jitter.* Spreads expiries; some pages are refreshed sooner than needed.
 
-### 42.6 Common mistakes
+### 42.6 Common mistakes: Four ways a results-day cache lets a flood through
 
-- **The same lifetime for everything cached at once.**
-- **Letting every miss rebuild a hot page.**
-- **Trusting negative caching against scrapers.** Random wrong numbers rarely repeat; the lab's negative cache saved 90 queries out of 40,719.
-- **Warming nothing before a known peak.** Results day is in the calendar.
+- *The same lifetime for everything cached at once.*
+- *Letting every miss rebuild a hot page.*
+- *Trusting negative caching against scrapers.* Random wrong numbers rarely repeat; the lab's negative cache saved 90 queries out of 40,719.
+- *Warming nothing before a known peak.* Results day is in the calendar.
 
-### 42.7 The lab: three results-day failures
+### 42.7 The lab: Rebuild a hot page, look up missing numbers and expire 60,000 pages together
 
-**Goal.** Serve the summary page at 500 requests a second with no protection, one rebuild at a time, and early refresh; serve 200,000 lookups of which 20% are for numbers that do not exist; and expire 60,000 pages cached in the same minute, with and without jitter.
+*Goal.* Serve the summary page at 500 requests a second with no protection, one rebuild at a time, and early refresh; serve 200,000 lookups of which 20% are for numbers that do not exist; and expire 60,000 pages cached in the same minute, with and without jitter.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch42_results_cache/results_cache_lab.py` in the companion repository. Each part is a simulation with a fixed seed.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch42_results_cache/results_cache_lab.py` in the companion repository. Each part is a simulation with a fixed seed.
 
 What a request does to the summary page, for each mode:
 
@@ -1399,7 +1459,7 @@ What a request does to the summary page, for each mode:
             done_at = now + rebuild_s
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch42_results_cache.results_cache_lab`.
 2. In Part A, compare database rebuilds and waiting requests for the three modes.
@@ -1407,7 +1467,9 @@ What a request does to the summary page, for each mode:
 4. In Part B, compare database queries for the three ways of handling missing numbers; then make half the lookups wrong: `--invalid 0.5`.
 5. In Part C, compare the busiest second with and without jitter; then try less jitter: `--jitter-min 2`.
 
-**Results to expect.**
+*Results to expect.* Table 42.2 gives the results (from the lab, default seeds).
+
+**Table 42.2.** Lab results: stampede, penetration and avalanche
 
 | Run | Result |
 | --- | --- |
@@ -1420,32 +1482,76 @@ What a request does to the summary page, for each mode:
 
 The 1,000 waits left under early refresh are the very first build, before anything was cached; pre-warming removes them too.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can explain why one rebuild at a time still leaves 4,000 waits.
 - [ ] I can say why negative caching barely helps here.
 - [ ] I can size a Bloom filter by hand.
 
-### 42.8 Exercises and review questions
+### 42.8 Exercises: Recall the pieces, size a filter, extend the lab
 
-**Recall**
+The answers are in `solutions/ch42_results_cache/ANSWERS.md`.
+
+*Recall*
 
 1. What is a cache stampede, and what are two ways to stop it?
 2. What is cache penetration, and how does a Bloom filter stop it?
 3. What is a cache avalanche, and how does jitter help?
 
-**Extend the lab**
+*Apply*
 
-4. Draw wrong numbers from 5,000 common mistakes, so that they repeat. Compare the three ways of handling missing numbers.
-5. Build Bloom filters at 10%, 1% and 0.1% false-positive rates. How much memory does each take, and how many queries still reach the database?
-6. Run early refresh with beta 0.5, 1, 2 and 4. How many rebuilds, and how many waits?
+4. A board holds 100,000 real candidate numbers. Size a Bloom filter for a 1% false-positive rate: how many bits, how many kilobytes and how many hash functions?
 
-**Interview question**
+*Extend the lab*
 
-7. "Design the caching for national exam results so that the database survives 10:00 on results day."
+5. Draw wrong numbers from 5,000 common mistakes, so that they repeat. Compare the three ways of handling missing numbers.
+6. Build Bloom filters at 10%, 1% and 0.1% false-positive rates. How much memory does each take, and how many queries still reach the database?
+7. Run early refresh with beta 0.5, 1, 2 and 4. How many rebuilds, and how many waits?
 
-### 42.9 Summary and further reading
+*Interview question*
+
+8. "Design the caching for national exam results so that the database survives 10:00 on results day."
+
+### 42.9 Design record: A decision record for the results cache
+
+The artefact here is a decision record (template in Appendix A). Table 42.3 fills one from the lab results and the answer-key extensions.
+
+**Table 42.3.** Decision record for the results cache
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Hot page | Early refresh, with one rebuild at a time as a backstop | 4,000 rebuilds without protection, 4 with one at a time (4,000 requests waited), 7 with early refresh (1,000 waited, all at the cold start) (from the lab) | The first build cannot be done before the peak |
+| Refresh timing | Beta about 1 | Beta 0.5, 1, 2 and 4 gave 5, 7, 25 and 58 rebuilds, with only the cold-start waits (from `solutions/ch42_results_cache/extensions.py`) | Rebuilds are cheap, or a miss is costly enough to refresh earlier |
+| Wrong numbers | Bloom filter of real numbers | 40,719 queries without protection, 40,629 with negative caching, 805 with the filter (from the lab) | The set of real numbers changes often, so the filter needs rebuilding |
+| Filter size | 1% false-positive rate | 351 KB and 4,439 queries at 10%; 702 KB and 805 at 1%; 1,053 KB and 441 at 0.1% (from the extensions) | Memory is short, or each wasted query is costly |
+| Negative caching | Short, as a second layer | Saved 90 of 40,719 queries for random wrong numbers, but cut 40,465 to 5,404 when wrong numbers repeated (from the lab and the extensions) | Scrapers try each number once |
+| Lifetimes | Add jitter of up to 10 minutes | The busiest second fell from 1,074 rebuilds to 138; 2 minutes of jitter gave 548 (from the lab) | Pages must all change at the same moment |
+
+Now do the same for your own system.
+
+### 42.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Warm the cache before the peak, in stages, with jittered lifetimes. Keep published results unchanged, so that lifetimes can be long, and put a content delivery network in front of static pages. Limit requests for each client, because a scraper is also a penetration. Alarm on the database's query rate and on the hit ratio of the hot pages, since a sudden fall is the first sign of a stampede. Keep a plain, static fallback page for the national summary if the rebuild fails.
+
+*Review checklist.*
+
+- Does one rebuild at a time protect each hot page?
+- Is early refresh used for pages everyone reads?
+- Is there a filter or other guard against lookups for keys that do not exist?
+- Do cached lifetimes carry jitter?
+- Is the cache warmed before a known peak?
+- Is there a request limit for each client?
+- Is the hit ratio of the hot pages watched?
+- Is there a static fallback?
+
+*Failure stories.* The XFetch paper describes the stampede, which others call the dogpile effect: when a popular entry expires, many requests miss together and rebuild it at once, and the database behind the cache can fall over. Its early-refresh rule is written to remove that moment. Source: Vattani, Chierichetti and Lowenstein, "Optimal Probabilistic Cache Stampede Prevention", PVLDB, 2015, recalled and not re-fetched in this run (December 2026); no numbers are taken from it.
+
+*Further reading.* Vattani and others (2015) above. Burton H. Bloom, "Space/Time Trade-offs in Hash Coding with Allowable Errors", Communications of the ACM 13(7), 1970.
+
+### 42.11 Summary: Refresh early, filter the wrong keys and spread the expiries
 
 - Stampede: one rebuild at a time, and refresh before expiry.
 - Penetration: a Bloom filter of real keys, and short-lived negative caching.
@@ -1455,15 +1561,15 @@ Further reading: Andrea Vattani, Flavio Chierichetti and Keegan Lowenstein, "Opt
 
 ## Chapter 43: Login for a mobile-banking app
 
-*Needs: Chapters 5 and 6. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 5 (hashing and signatures) and Chapter 6 (sessions and identity). You will meet: salt, access token, refresh token, token rotation, one-time code. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 43.1 The problem
+### 43.1 The problem: Make a stolen database, phone, token or guessed PIN worth as little as possible
 
 A bank's app lets customers check balances, pay school fees and send money. They sign in with their phone number and a 4-digit PIN, on phones that are shared, lost and sometimes infected. The bank must make a stolen database, a stolen phone, a stolen token and a guessed PIN each worth as little as possible to a thief, without making the app tiresome to use.
 
 This chapter designs the sign-in: how PINs are stored, what the app holds after signing in, how sessions are renewed and ended, and when to ask for more proof.
 
-### 43.2 Learning goals
+### 43.2 Learning goals: Store PINs well, check tokens, rotate refresh tokens and test one-time codes
 
 By the end of this chapter you will be able to:
 
@@ -1473,23 +1579,29 @@ By the end of this chapter you will be able to:
 - rotate refresh tokens with reuse detection, and say what it does not cover;
 - implement time-based one-time codes and check them against the published test values.
 
-### 43.3 Core ideas
+### 43.3 Core ideas: Each layer limits what a thief gains from defeating another
 
-**Storing PINs.** Never store the PIN. Store a hash made with a salt (random bytes, different for each customer) and a deliberately slow function (scrypt, bcrypt or Argon2). The salt stops one guess from testing every customer at once; the slowness makes each guess expensive. But a 4-digit PIN has only 10,000 values: whoever holds the hashes can try them all. Short PINs are protected by the server: a small number of attempts before the account locks, refusing the most common PINs, and binding the account to the device.
+*Storing PINs.* Never store the PIN. Store a hash made with a salt and a deliberately slow function (scrypt, bcrypt or Argon2). The slowness makes each guess expensive. But a 4-digit PIN has only 10,000 values: whoever holds the hashes can try them all. Short PINs are protected by the server: a small number of attempts before the account locks, refusing the most common PINs, and binding the account to the device.
 
-**Tokens.** After sign-in the server issues an access token: a small document of claims (who, until when) with a signature made with a key only the server holds. Any server can check it without a database lookup. The server must choose the algorithm itself (never trust the token's "alg" field) and check expiry. Access tokens live minutes, so a stolen one is soon useless.
+**Salt.** A salt is random bytes, different for each customer, stored beside the hash and mixed into it. It stops one guess from testing every customer at once.
 
-**Refresh tokens.** A longer-lived refresh token gets new access tokens. With rotation, each refresh returns a new refresh token and retires the old one; if a retired token is ever presented again, two parties hold copies, and the bank revokes every token descended from it.
+**Access token.** After sign-in the server issues an access token: a small document of claims (who, until when) with a signature made with a key only the server holds. Any server can check it without a database lookup. The server must choose the algorithm itself (never trust the token's "alg" field) and check expiry. Access tokens live minutes, so a stolen one is soon useless.
 
-**One-time codes.** For large transfers and new payees, ask for a code from an authenticator app: HMAC of a shared secret and the current 30-second step, cut to 6 digits (TOTP, RFC 6238). Accept a step either side for clock drift, and limit attempts.
+**Refresh token.** A longer-lived refresh token gets new access tokens.
+
+**Token rotation.** With rotation, each refresh returns a new refresh token and retires the old one; if a retired token is ever presented again, two parties hold copies, and the bank revokes every token descended from it.
+
+**One-time code.** For large transfers and new payees, ask for a code from an authenticator app: HMAC of a shared secret and the current 30-second step, cut to 6 digits (TOTP, RFC 6238). Accept a step either side for clock drift, and limit attempts.
 
 *Diagram: Each layer limits what a stolen PIN, token or phone is worth (signing in to the banking app · PIN, tokens, refresh and one-time codes)*
 
 No single layer is enough; each one limits what a thief gains from defeating another.
 
-### 43.4 Worked example
+### 43.4 Worked example: Slow hashing turns seconds into weeks, but the attempt limit does the real work
 
-What a stolen PIN database is worth:
+What a stolen PIN database is worth for each way of storing it is set out in Table 43.1.
+
+**Table 43.1.** Work to recover PINs from a stolen database by storage method
 
 | Storage | Work to recover one customer's PIN | For 10,000 customers |
 | --- | --- | --- |
@@ -1499,25 +1611,25 @@ What a stolen PIN database is worth:
 
 Slow hashing turns seconds into weeks, which matters for passwords; for 4-digit PINs it only buys time, which is why the attempt limit, enforced by the server, is the real protection.
 
-### 43.5 Trade-offs in practice
+### 43.5 Trade-offs: Hash cost, lock-outs, token lifetimes and stateless checks
 
-- **Hash cost.** Slower hashes protect stolen data and cost the bank CPU at every sign-in.
-- **Lock-outs.** Few attempts stop guessing and let an attacker lock customers out on purpose; unlock through a second channel.
-- **Token lifetimes.** Short access tokens limit a theft and cost refreshes; long refresh tokens are convenient and widen the window when rotation cannot help.
-- **Stateless tokens.** Signed tokens need no lookup but cannot be revoked before they expire; keep them short, or keep a revocation list.
+- *Hash cost.* Slower hashes protect stolen data and cost the bank CPU at every sign-in.
+- *Lock-outs.* Few attempts stop guessing and let an attacker lock customers out on purpose; restore access through a second channel.
+- *Token lifetimes.* Short access tokens limit a theft and cost refreshes; long refresh tokens are convenient and widen the window when rotation cannot help.
+- *Stateless tokens.* Signed tokens need no lookup but cannot be revoked before they expire; keep them short, or keep a revocation list.
 
-### 43.6 Common mistakes
+### 43.6 Common mistakes: Four ways a sign-in lets a thief keep access
 
-- **Unsalted or fast hashes.** One table cracks everyone.
-- **Trusting the token header's algorithm.** "alg: none" tokens have been accepted by real libraries.
-- **Refresh tokens that never rotate.** A copy works for a month.
-- **Thinking rotation ends every theft.** If the customer stops using the app, nobody reuses the token, and nothing is detected; customers need "sign out everywhere".
+- *Unsalted or fast hashes.* One table cracks everyone.
+- *Trusting the token header's algorithm.* "alg: none" tokens have been accepted by real libraries.
+- *Refresh tokens that never rotate.* A copy works for a month.
+- *Thinking rotation ends every theft.* If the customer stops using the app, nobody reuses the token, and nothing is detected; customers need "sign out everywhere".
 
-### 43.7 The lab: four layers of sign-in
+### 43.7 The lab: Hash PINs, check tokens, follow a stolen refresh token and test one-time codes
 
-**Goal.** Compare unsalted, salted fast and slow PIN hashes and attempt limits for 10,000 customers; sign and check access tokens, including forged ones; follow a stolen refresh token with and without rotation; and check one-time codes against RFC 6238.
+*Goal.* Compare unsalted, salted fast and slow PIN hashes and attempt limits for 10,000 customers; sign and check access tokens, including forged ones; follow a stolen refresh token with and without rotation; and check one-time codes against RFC 6238.
 
-**Setup.** Python 3.11 or later, standard library only (hashlib.scrypt, hmac). The full file is `labs/ch43_bank_login/login_lab.py` in the companion repository. Hash timings in Part A vary by machine; everything else is deterministic.
+*Setup.* Python 3.11 or later, standard library only (hashlib.scrypt, hmac). The full file is `labs/ch43_bank_login/login_lab.py` in the companion repository. Hash timings in Part A vary by machine; everything else is deterministic.
 
 Checking a token: the server fixes the algorithm, compares signatures in constant time, and checks expiry:
 
@@ -1553,7 +1665,7 @@ def totp(secret, unix_time, step=30, digits=6):
     return hotp(secret, int(unix_time // step), digits)
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch43_bank_login.login_lab`.
 2. In Part A, compare the shared hashes and the guessing times; try a cheaper scrypt: `--scrypt-n 1024`.
@@ -1562,7 +1674,9 @@ def totp(secret, unix_time, step=30, digits=6):
 5. In Part C, compare how long the thief keeps access with and without rotation.
 6. In Part D, check the test values; then accept no clock drift: `--window 0`.
 
-**Results to expect.**
+*Results to expect.* Table 43.2 gives the results (from the lab, default seeds).
+
+**Table 43.2.** Lab results: hashing, tokens, rotation and one-time codes
 
 | Run | Result |
 | --- | --- |
@@ -1576,32 +1690,76 @@ def totp(secret, unix_time, step=30, digits=6):
 
 The hash protects a stolen database for days, not for ever; the attempt limit, short tokens and rotation are what limit a thief day to day.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My counts match the table, and my times are of the same order.
 - [ ] I can say why a salt helps even though it is stored next to the hash.
 - [ ] I can explain each rejected token.
 - [ ] I can say when rotation does not detect a stolen token.
 
-### 43.8 Exercises and review questions
+### 43.8 Exercises: Recall the pieces, cost a theft, extend the lab
 
-**Recall**
+The answers are in `solutions/ch43_bank_login/ANSWERS.md`.
+
+*Recall*
 
 1. How should PINs be stored, and what protects a 4-digit PIN when the hashes are stolen?
 2. What does a signed access token contain, and what must the server check?
 3. How does refresh-token rotation detect theft?
 
-**Extend the lab**
+*Apply*
 
-4. With 3, 5 and 10 attempts before lock-out, what share of accounts do the most common PINs open? And if the 20 most common PINs are refused at sign-up?
-5. How long does the thief keep access if the customer refreshes every 5, 15 or 60 minutes, or stops using the app?
-6. What is the chance of guessing a 6-digit code in a day with 5 or 100 guesses per 30 seconds, if three codes are accepted?
+4. A thief holds the stored PIN hashes of 5,000 customers. How long does it take to recover every PIN on one machine if the hashes are plain SHA-256 with no salt (about 1 µs a guess), salted SHA-256 (the same speed), and salted scrypt (about 35 ms a guess)?
 
-**Interview question**
+*Extend the lab*
 
-7. "Design sign-in for a mobile-banking app used on shared and often-lost phones. How do you limit what a thief gains from a stolen database, phone, token or guessed PIN?"
+5. With 3, 5 and 10 attempts before lock-out, what share of accounts do the most common PINs open? And if the 20 most common PINs are refused at sign-up?
+6. How long does the thief keep access if the customer refreshes every 5, 15 or 60 minutes, or stops using the app?
+7. What is the chance of guessing a 6-digit code in a day with 5 or 100 guesses per 30 seconds, if three codes are accepted?
 
-### 43.9 Summary and further reading
+*Interview question*
+
+8. "Design sign-in for a mobile-banking app used on shared and often-lost phones. How do you limit what a thief gains from a stolen database, phone, token or guessed PIN?"
+
+### 43.9 Design record: A decision record for the banking sign-in
+
+The artefact here is a decision record (template in Appendix A). Table 43.3 fills one from the lab results and the answer-key extensions.
+
+**Table 43.3.** Decision record for the banking sign-in
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| PIN storage | Salted scrypt (N = 16,384) | About 35 ms a guess, so about 40 days to recover 10,000 PINs; unsalted, 280 customers shared one hash (from the lab; times vary by machine) | Guess hardware gets much faster, or sign-in CPU cost becomes a limit |
+| Attempts | Three, then a cooling-off lock | Random guessing opens 0.03% of accounts; the three most common PINs open 8.1% with 3 attempts, 13.3% with 5 and 25.3% with 10 (from the lab and `solutions/ch43_bank_login/extensions.py`) | Lock-outs are used against customers on purpose |
+| Weak PINs | Refuse the 20 most common | The same attacks open 0.2%, 0.3% and 0.5% (from the extensions) | Customers cannot remember a PIN that is not common |
+| Access token | Signed, minutes of life, algorithm fixed by the server | A changed payload, "alg: none" and an expired token were all rejected (from the lab) | A token must be revoked before it expires |
+| Refresh token | Rotating, with reuse detection | A thief kept access for 42,600 minutes without rotation and 15 with it, when the customer kept using the app (from the lab) | Customers use the app rarely, so reuse is rarely seen |
+| Large transfers | One-time code, one step either side | All 6 RFC 6238 test values matched; with three codes accepted, 5 guesses every 30 seconds for a day hit 4.2% and 100 hit 57.9% (from the lab and the extensions) | Attempts for each account cannot be limited |
+
+Now do the same for your own system.
+
+### 43.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Bind the app to the phone with a key kept in the phone's secure store, and tie both tokens to it. Check the registered number against SIM-swap records before trusting an SMS. Log every sign-in, alert on new devices, and let customers sign out other devices. Keep the signing keys in a hardware module or a managed key store, and rotate them on a schedule. Rate-limit sign-in by account and by address, since an attacker spreads guesses across both.
+
+*Review checklist.*
+
+- Are PINs and passwords stored as salted, slow hashes?
+- Is there a server-side attempt limit, with a way back in through a second channel?
+- Are the most common PINs refused?
+- Does the server fix the token algorithm and check expiry?
+- Do refresh tokens rotate, with reuse detection?
+- Can a customer sign out everywhere?
+- Are one-time codes limited in attempts and in window?
+- Is the app bound to the device?
+
+*Failure stories.* In 2015 Tim McLean reported that several widely used libraries for signed tokens accepted a token whose header said "alg: none", so a forger could write any claims without a key. Source: Tim McLean, "Critical vulnerabilities in JSON Web Token libraries", 2015, recalled and not re-fetched in this run (December 2026); no numbers are taken from it.
+
+*Further reading.* RFC 6238, *TOTP: Time-Based One-Time Password Algorithm*, 2011. RFC 7519, *JSON Web Token (JWT)*, 2015. OWASP, *Password Storage Cheat Sheet* (cheatsheetseries.owasp.org).
+
+### 43.11 Summary: Slow-hash the PIN, limit attempts, keep tokens short and rotate refresh tokens
 
 - Salt and slow-hash every PIN and password; protect short PINs with attempt limits and device binding.
 - Short, signed access tokens; the server fixes the algorithm and checks expiry.

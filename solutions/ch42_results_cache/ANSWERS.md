@@ -13,12 +13,16 @@
 2. Penetration is lookups for keys that do not exist: they always miss and always reach the database. Cache "not found" for a short time, and put a Bloom filter of the real keys in front.
 3. An avalanche is many keys expiring together because they were cached together with the same lifetime. Add random jitter to lifetimes, and warm the cache gradually.
 
+## Apply
+
+4. Bits: m = −n ln p / (ln 2)² = 100,000 × 4.605 / 0.4805 ≈ 958,500 bits. In kilobytes (1 KB = 1,024 bytes): 958,500 / 8 / 1,024 ≈ 117 KB. Hash functions: k = (m / n) ln 2 = 9.585 × 0.693 ≈ 6.6, so 7. The size scales with the count: one sixth of the 600,000-number filter (702 KB).
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch42_results_cache.extensions`: when wrong numbers come from 5,000 common mistakes, so that they repeat, caching only found results sends 40,465 queries to the database, caching "not found" 5,404, and the Bloom filter 912. Negative caching works when the same missing keys come back; the Bloom filter works either way.
-5. Measured: a Bloom filter of 600,000 numbers needs 351 KB with 3 hash functions at a 10% false-positive rate, 702 KB with 7 at 1%, and 1,053 KB with 10 at 0.1%; the database then gets 4,439, 805 and 441 queries.
-6. Measured, at 500 requests a second over 2 minutes: XFetch with beta 0.5, 1, 2 and 4 rebuilds 5, 7, 25 and 58 times, and in every case only the 1,000 cold-start requests wait. A larger beta refreshes earlier and more often; around 1 avoids waiting without many extra rebuilds.
+5. Measured with `python -m solutions.ch42_results_cache.extensions`: when wrong numbers come from 5,000 common mistakes, so that they repeat, caching only found results sends 40,465 queries to the database, caching "not found" 5,404, and the Bloom filter 912. Negative caching works when the same missing keys come back; the Bloom filter works either way.
+6. Measured: a Bloom filter of 600,000 numbers needs 351 KB with 3 hash functions at a 10% false-positive rate, 702 KB with 7 at 1%, and 1,053 KB with 10 at 0.1%; the database then gets 4,439, 805 and 441 queries.
+7. Measured, at 500 requests a second over 2 minutes: XFetch with beta 0.5, 1, 2 and 4 rebuilds 5, 7, 25 and 58 times, and in every case only the 1,000 cold-start requests wait. A larger beta refreshes earlier and more often; around 1 avoids waiting without many extra rebuilds.
 
 ## Interview question
 
-7. Pre-compute and warm the cache before 10:00 (results, school pages, the national summary) in stages, with jittered lifetimes. Serve hot pages with early refresh and single-flight rebuilds; never let a miss on the summary page reach the database more than once. Put a Bloom filter of valid candidate numbers in front of lookups, cache "not found" briefly, and rate-limit by client. Keep results immutable once published, so lifetimes can be long; add a CDN for static pages and an SMS short code for those without data.
+8. Pre-compute and warm the cache before 10:00 (results, school pages, the national summary) in stages, with jittered lifetimes. Serve hot pages with early refresh and single-flight rebuilds; never let a miss on the summary page reach the database more than once. Put a Bloom filter of valid candidate numbers in front of lookups, cache "not found" briefly, and rate-limit by client. Keep results immutable once published, so lifetimes can be long; add a CDN for static pages and an SMS short code for those without data.

@@ -1,10 +1,14 @@
 # Glossary
 
+**Access token.** A short-lived signed document of claims (who, until when) that any server can check without a database lookup (Chapter 43).
+
 **Accidental complexity.** Difficulty that comes from the way we chose to build, not from the problem itself (Chapter F2).
 
 **ACID.** The four guarantees of a transaction: atomicity, consistency, isolation and durability (Chapter 4).
 
 **ACID consistency.** A transaction moves the database from one valid state to another, with declared rules such as constraints kept true; not the same as consistency in the CAP theorem (Chapter 4).
+
+**Anti-entropy.** A background repair in which replicas compare their data and copy what differs (Chapter 41).
 
 **AP systems.** Systems that answer on every side of a partition and reconcile later, which can lose or duplicate writes (Chapter 3).
 
@@ -42,6 +46,8 @@
 
 **Blast radius.** The share of capacity or users affected when one component fails; one machine is 100%, one of n identical machines is 1/n (Chapter 13).
 
+**Bloom filter.** A compact set that answers "certainly not" or "maybe" for a key: it never says no to a member, and it says maybe to a few non-members at a chosen rate (Chapter 42).
+
 **Bottleneck.** The tier or part that limits the throughput of the whole system (Chapter 1).
 
 **Boundary.** The line that separates a system from its environment; inside it are the parts you design and answer for (Chapter F1).
@@ -50,9 +56,15 @@
 
 **Cache.** A small, fast store that keeps a copy of recently used data so the next request for it is quick (Chapter F3).
 
+**Cache avalanche.** Many cached entries expiring in the same moment because they were stored together with the same lifetime, so that rebuilds arrive together (Chapter 42).
+
 **Cache key.** The values a cache uses to decide whether two requests are the same; if the answer depends on anything outside the key, one user can be served another's page (Chapter 23).
 
 **Cache partitioning.** Spreading keys across several cache servers so that every client can tell, without asking anyone, which server holds a key (Chapter 15).
+
+**Cache penetration.** Lookups for keys that do not exist, which never find anything in the cache and so always reach the database (Chapter 42).
+
+**Cache stampede.** Many requests missing the same hot key at once and each rebuilding it, so that the database behind the cache is flooded (Chapter 42).
 
 **Cache-aside.** A caching pattern in which the application reads the cache first and, on a miss, reads the database and stores the result in the cache (Chapter 14).
 
@@ -145,6 +157,8 @@
 **Document store.** A database that keeps self-contained documents, often JSON with nested data, so that a page can be read in one lookup (Chapter 17).
 
 **Durability.** Once the database says a change is committed, it survives a crash or a power cut (Chapter 4).
+
+**Early refresh.** Rebuilding a cached page in the background shortly before it expires, with a chance that rises as expiry nears, so that nobody waits for a miss (Chapter 42).
 
 **Edge cache.** A cache placed near the users that answers the popular requests and passes its misses up a tier (Chapter 40).
 
@@ -246,6 +260,8 @@
 
 **Hexadecimal.** Numbers written in base 16 with the digits 0 to 9 and a to f; two digits stand for one byte (Chapter F3).
 
+**Hinted handoff.** A repair in which another node accepts a write meant for a replica that is down, keeps it with a note, and hands it over when the replica returns (Chapter 41).
+
 **Hit ratio.** The share of lookups a cache answers without going to the source; average latency is the hit share times the cache time plus the miss share times the source time (Chapter 14).
 
 **Home node.** The one node that counts for a given key, because the router sends all of that key's requests to it (Chapter 37).
@@ -334,6 +350,8 @@
 
 **Memory.** Fast, small storage for the data the processor is working on now; it forgets when the power goes off (Chapter F3).
 
+**Merkle tree.** A tree of hashes, with a hash for each record at the leaves and a hash of each pair above, so that two replicas can find the few records that differ by comparing roots and opening only the branches that disagree (Chapter 41).
+
 **Method.** The first word of an HTTP request, such as GET or POST, which says what the client wants done (Chapter F4).
 
 **Microservice.** A small service that one team deploys on its own, scales separately and gives its own data store (Chapter 30).
@@ -363,6 +381,8 @@
 **OLAP.** Online analytical processing: reading many rows but few columns, less often, such as monthly reports and dashboards (Chapter 12).
 
 **OLTP.** Online transaction processing: reading and writing a few rows at a time, many times a second, such as payments and bookings (Chapter 12).
+
+**One-time code.** A short code made from a shared secret and the current time step (TOTP, RFC 6238), used once to approve a risky action (Chapter 43).
 
 **OPT.** Belady's optimal policy: evict the entry whose next use is furthest away; no real cache can see the future, but OPT gives the best hit ratio any policy could reach (Chapter 14).
 
@@ -424,6 +444,8 @@
 
 **Queue.** A line in which the first to arrive is the first to be served (Chapter F8).
 
+**Quorum.** The number of replicas an operation must reach: a write succeeds once W replicas acknowledge, a read asks R, and R + W > N makes every read overlap the latest write (Chapter 41).
+
 **Race condition.** A fault in which the result depends on which thread runs first; a lost update is one kind (Chapter F3).
 
 **Range placement.** Giving each shard a range of key values, or mapping groups to shards by a directory, which keeps related rows together but can make one shard hot (Chapter 21).
@@ -434,6 +456,8 @@
 
 **Read model.** A table that answers questions, derived from the event log and rebuildable from it (Chapter 27).
 
+**Read repair.** A repair in which a read that finds an old version writes the newest one back to the replicas it asked (Chapter 41).
+
 **Read replica.** A copy of a database that serves reads and applies every write the primary takes, so it divides reads and never writes (Chapter 18).
 
 **Read-your-writes.** A routing rule that sends a user's reads to the primary for a short window after that user writes, so they see their own change (Chapter 18).
@@ -441,6 +465,8 @@
 **Rebalance.** A consumer group's reassignment of partitions when a member joins or dies (Chapter 34).
 
 **Redundancy.** Keeping spare copies of a part so that one failure does not stop the system; it helps only when the copies fail independently (Chapter 11).
+
+**Refresh token.** A longer-lived token that is exchanged for new access tokens (Chapter 43).
 
 **Relational model.** A way of storing data in tables with a fixed set of columns, linking rows by keys and joining tables to read related data (Chapter 17).
 
@@ -469,6 +495,8 @@
 **Row store.** A layout that keeps all the fields of a row together, so one page read returns the whole record; suits OLTP (Chapter 12).
 
 **Saga.** A business action across services split into local steps, each with a compensating step run in reverse order if a later step fails (Chapter 27).
+
+**Salt.** Random bytes, different for each customer, mixed into a password or PIN hash so that one guess cannot test every customer at once (Chapter 43).
 
 **Scalability.** How a system's throughput changes as you add resources such as threads, cores or servers (Chapter 1).
 
@@ -567,6 +595,8 @@
 **TLS.** The protocol that scrambles bytes on the wire so only the two ends can read them, and proves who the server is (Chapter F4).
 
 **Token bucket.** A limiter with a bucket of tokens that refills at a steady rate; each request takes one token, and a full bucket allows a burst (Chapter 5).
+
+**Token rotation.** Returning a new refresh token with each refresh and retiring the old one, so that a retired token presented again shows that a copy exists and every token descended from it can be revoked (Chapter 43).
 
 **Traceback.** The report of the calls that led to a fault, with the fault named on the last line; read it from the bottom up (Chapter F7).
 
