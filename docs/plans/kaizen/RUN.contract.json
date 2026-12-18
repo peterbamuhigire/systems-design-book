@@ -1418,8 +1418,61 @@
           "evidence_oracle": "docs/plans/kaizen/phase-status/K08-02.md checklist per chapter; REVIEW-QUEUE.md entry"
         }
       ],
-      "state": "pending",
-      "evidence": []
+      "state": "complete",
+      "evidence": [
+        {
+          "criterion_id": "AC-K08-02-1",
+          "path": "docs/plans/kaizen/evidence/K08-02/part0-run.log",
+          "tested_revision": "73ee768",
+          "sha256": "643bc7e32e3606b8206426cfede053e8d0b9204d148129764e267729d034d148",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_prose.py",
+            "--gate",
+            "--chapter",
+            "F4-F6"
+          ],
+          "result": "PASS"
+        },
+        {
+          "criterion_id": "AC-K08-02-2",
+          "path": "docs/plans/kaizen/evidence/K08-02/part0-run.log",
+          "tested_revision": "73ee768",
+          "sha256": "643bc7e32e3606b8206426cfede053e8d0b9204d148129764e267729d034d148",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_terms.py",
+            "--chapter",
+            "F4-F6"
+          ],
+          "result": "PASS"
+        },
+        {
+          "criterion_id": "AC-K08-02-3",
+          "path": "docs/plans/kaizen/evidence/K08-02/part0-run.log",
+          "tested_revision": "73ee768",
+          "sha256": "643bc7e32e3606b8206426cfede053e8d0b9204d148129764e267729d034d148",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_figures.py",
+            "--register-only",
+            "--chapter",
+            "F4-F6"
+          ],
+          "result": "PASS"
+        },
+        {
+          "criterion_id": "AC-K08-02-4",
+          "path": "docs/plans/kaizen/phase-status/K08-02.md",
+          "tested_revision": "73ee768",
+          "sha256": "3f64996d13022169a5572aa0b03bb139787d01548cb929068ad46ae65fed5def",
+          "command": "oracle: K08-02.md checklist per chapter; REVIEW-QUEUE.md entry",
+          "result": "PASS"
+        }
+      ]
     },
     {
       "id": "K08-03",

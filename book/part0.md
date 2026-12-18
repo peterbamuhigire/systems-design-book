@@ -553,3 +553,579 @@ Skippable on a first reading.
 - A lock makes the updates happen one at a time.
 
 Further reading: Chapter 4 on transactions and Chapter 14 on caching.
+
+## Chapter F4: How the internet carries a request
+
+*Needs: Chapter F1 (a system has parts and flows); Chapter F3 (latency and bytes). You will meet: client, server, IP address, port, DNS, TCP, TLS, HTTP, method, header, status code, JSON. Time: about 2 hours to read, 1 hour for the lab.*
+
+### F4.1 The problem: A parent taps "check balance" and the page does not load
+
+A parent opens the school's app to see a child's fee balance. The screen spins for ten seconds and then says "Something went wrong". The parent cannot tell what failed. The phone may have no signal. The school's name may not have been found. The school's computer may be down, or it may be turning away callers because too many are asking at once.
+
+Each of those causes needs a different reaction. A parent with no signal should move to a better spot. A school with a crashed computer should be told. An app that is being turned away should wait and ask again. To react well, you must know the steps that one request goes through and what each step can say back.
+
+This chapter answers two questions. What happens between a tap and a page? And what do the short codes at the top of a reply mean?
+
+### F4.2 Learning goals: Follow a request, read an address and read the reply
+
+By the end of this chapter you will be able to:
+
+- follow one web request from a browser to a server and back, naming each step;
+- read an IP address, a port and a URL;
+- say what DNS, TCP and TLS each add, in one sentence each;
+- read a raw HTTP request and reply and name the method, the headers, the status code and the body;
+- explain why 404, 429 and 503 differ and what a client should do on each.
+
+### F4.3 Core ideas: A request is a short text message that crosses four steps first
+
+**Client and server.** A client is a program that asks for something. A server is a program that waits for asks and answers them. A browser is a client. The school's computer is a server. One machine can be both, as you will see when the lab runs both on your own computer.
+
+Think of the post. You write a letter and the post office carries it to a street address. The building has many flats, so the letter also carries a flat number. If you only know the name of the person, you look the address up in a directory. For a letter that matters, you pay for a registered letter, so that both ends know it arrived, and you seal it in an envelope so that no one in between can read it. Each part of that story has a counterpart on the internet.
+
+**IP address.** The number that names one machine on a network, as a street address names one building. An address such as `192.168.1.20` is four numbers from 0 to 255. The address `127.0.0.1` is special. It always means "this machine", and traffic sent to it never leaves the machine. The lab uses it so that nothing goes out over the internet.
+
+**Port.** A number that picks one program on a machine, as a flat number picks one home in a building. A web server usually listens on port 80 for plain requests and port 443 for secure ones. A web address can name a port after a colon, as in `127.0.0.1:8000`.
+
+**DNS.** The Domain Name System, which turns a name such as `school.example` into an IP address. It is the directory. Your browser asks it first, because people remember names and machines need numbers.
+
+**TCP.** The Transmission Control Protocol, which opens a connection between two machines and makes sure that every byte arrives, in order, or tells you that it did not. It is the registered letter. Opening a connection costs one round trip, which is the time for a message to go across and come back.
+
+**TLS.** Transport Layer Security, which scrambles the bytes on the wire so that only the two ends can read them, and proves that the server is the one the address says. It is the sealed envelope. It costs one or two more round trips for its handshake.
+
+Put the four steps in order. The browser asks DNS for the address. It opens a TCP connection to that address and port. It runs the TLS handshake. Only then does it send the request. Figure F4.1 draws this path. Each step takes time, which is why a first visit to a site is slower than the second.
+
+*Diagram: browser, name lookup, connection, handshake, request and reply in order (sequence diagram · shows what happens before the first byte of the page is sent)*
+
+**HTTP.** The HyperText Transfer Protocol, the set of rules for the request and the reply that cross the connection. Both are plain text with a fixed shape. A request has a start line, some header lines, a blank line and sometimes a body. A reply has a status line, header lines, a blank line and a body.
+
+**Method.** The first word of a request, which says what the client wants done. `GET` means read this. `POST` means create or send this. `PUT` replaces something and `DELETE` removes it. A `GET` must not change anything on the server, so it is safe to repeat.
+
+**Header.** One line of extra information, written as a name, a colon and a value. `Accept: application/json` tells the server what kind of body the client can read. `Content-Length: 45` says how many bytes the body holds. `Retry-After: 30` tells the client to wait thirty seconds.
+
+**Status code.** A three-digit number at the top of a reply that says what happened. The first digit gives the family. A 2 means success. A 3 means look somewhere else. A 4 means the request was wrong, so repeating it unchanged will not help. A 5 means the server failed, so trying again later may help. Table F4.1 lists the codes that this chapter uses.
+
+**Table F4.1.** Common HTTP status codes and what a client does
+
+| Code | Name | Meaning | What a client does |
+| --- | --- | --- | --- |
+| 200 | OK | The request worked | Read the body |
+| 404 | Not Found | Nothing lives at this address | Stop and fix the address |
+| 429 | Too Many Requests | You are asking too often | Wait as long as `Retry-After` says, then retry |
+| 503 | Service Unavailable | The server cannot answer now | Retry later, with longer waits each time |
+
+**JSON.** JavaScript Object Notation, a text format for data. It writes a set of named values inside curly braces, as in `{"student": "amina", "balance_minor": 120000}`. Almost every web service sends its data this way, because people and programs can both read it. The name `balance_minor` follows the book's rule that money is a whole number in minor units, so 120000 is 1,200.00 in the major unit.
+
+### F4.4 Worked example: One fee-balance request, line by line
+
+The school keeps a fee balance for each student. The app asks for the balance of a student named amina. Figure F4.2 labels the exchange. Read it in order.
+
+The browser has the address `http://school.example/balance/amina`. It asks DNS for the IP address of `school.example`. It opens a connection to that address. On a real site the address would begin `https://` and the TLS handshake would come next. The request is then sent:
+
+```
+GET /balance/amina HTTP/1.1
+Host: school.example
+Accept: application/json
+```
+
+The first line is the start line. `GET` is the method. `/balance/amina` is the path, which names the thing wanted. `HTTP/1.1` is the version of the rules. The two lines after it are headers. The blank line that ends them tells the server that the request is over.
+
+The server finds amina and answers:
+
+```
+HTTP/1.1 200 OK
+Content-Type: application/json
+Content-Length: 45
+
+{"balance_minor": 120000, "student": "amina"}
+```
+
+The first line is the status line, with the status code 200. The headers say that the body is JSON and is 45 bytes long. After the blank line comes the body. The app reads `balance_minor`, divides by 100 and shows 1,200.00.
+
+Now ask for a student who does not exist. The server answers `404 Not Found`. The request was well formed, but nothing lives at that address. Asking again will give the same answer, so the client must stop and fix the address. Ask too often and the server answers `429 Too Many Requests` with `Retry-After: 30`, so wait thirty seconds. If the server is down for repair, it answers `503 Service Unavailable` with `Retry-After: 60`. Waiting helps in both cases. Only the 404 is a mistake that waiting cannot cure.
+
+### F4.5 Trade-offs: Every extra step buys safety and costs time
+
+- *Use a name (DNS).* You gain: People can remember the address, and the owner can move the server. You pay: One extra lookup before the first request. Choose it for: Every public service.
+- *Use a secure connection (TLS).* You gain: No one in between can read or change the bytes. You pay: One or two extra round trips on a new connection. Choose it for: Anything with a login, a name or money in it, which is nearly everything.
+- *Open a new connection for each request.* You gain: Simple code. You pay: The connection and handshake cost repeat every time. Choose it for: Rare requests.
+- *Keep a connection open and reuse it.* You gain: The set-up cost is paid once. You pay: The server holds memory for each open connection. Choose it for: Many requests close together.
+- *Retry at once on a failure.* You gain: A short blip is hidden from the user. You pay: A struggling server gets more load and may fall over. Choose it for: Nothing; wait first.
+
+### F4.6 Common mistakes: Four ways to misread a reply
+
+- *Retrying a 404.* The symptom is a client that sends the same wrong address again and again. The fix is to treat every 4xx code except 429 as "fix the request".
+- *Retrying a 429 or 503 at once.* The symptom is a flood of requests that makes the overload worse. The fix is to wait for `Retry-After`, or, when it is missing, to wait a little longer after each failure.
+- *Reading the body without the status.* The symptom is an app that tries to read a balance from an error message. The fix is to check the status code first.
+- *Putting money in a JSON number with a decimal point.* The symptom is a balance that shows 1199.9999. The fix is to send whole numbers in minor units and name the field to say so.
+
+### F4.7 The lab: Run a local server and read four raw exchanges
+
+*Goal.* Start a small web server and a client on your own machine, print each raw request and reply, and provoke a 404, a 429 and a 503 on purpose.
+
+*Setup.* Python 3.11 or later, no extra packages, no internet. The code is `labs/f04_internet/exchange.py`. The server listens only on `127.0.0.1`, and the operating system picks a free port, so the lab never touches a real network and never clashes with another program.
+
+*Steps.*
+
+1. Run `python -m labs.f04_internet.exchange`. It prints four exchanges.
+2. Find the method and the path in the first line of each request.
+3. Find the status line of each reply. Match each code to Table F4.1.
+4. Find the `Retry-After` header in the 429 and the 503 replies. Note the two values.
+5. Read the body of each reply. Find the one that has a balance in it.
+
+*Results to expect.* The four exchanges give these statuses, and the first one carries a balance in its body:
+
+```
+--- /balance/amina -> 200
+  {"balance_minor": 120000, "student": "amina"}
+--- /balance/nobody -> 404
+  {"error": "not found"}
+--- /limited -> 429
+  {"error": "too many requests"}
+--- /down -> 503
+  {"error": "service unavailable"}
+```
+
+The 429 reply carries `Retry-After: 30` and the 503 reply carries `Retry-After: 60`. The program prints each full request and reply too, and the text is the same on every run.
+
+*Check your work.* You have finished the lab when you can answer yes to each:
+
+- [ ] I can point to the method, the path and a header in a request.
+- [ ] I can say which of the four replies a client should never retry unchanged.
+- [ ] I can say how long a client waits after the 429 and after the 503.
+- [ ] I can say why the lab uses `127.0.0.1`.
+
+### F4.8 Exercises: Recall the steps, read a reply, plan a retry
+
+*Recall*
+
+1. What does DNS do, in one sentence?
+2. What is the difference between an IP address and a port?
+3. Which digit family means "the client made a mistake"?
+
+*Apply*
+
+4. A reply begins `HTTP/1.1 429 Too Many Requests` and has `Retry-After: 30`. Write what the client does, step by step.
+
+*Extend*
+
+5. A client calls a service that answers 503 twice, then 200. It waits 1 second, then 2 seconds. How long does it wait in all, and what would it wait for a fourth failure if the wait doubles each time?
+6. Using Table F3.1, a first visit needs one lookup, one connection round trip and one handshake round trip on a link that takes 500,000 nanoseconds for each. Estimate the set-up time before the request is sent, in milliseconds.
+
+The answers are in `labs/f04_internet/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
+
+### F4.9 Design record: A retry rule for each status code
+
+The artefact is a **decision record** (template in Appendix A), here in its smallest form: a rule for what the school's app does with each reply. Table F4.2 states the choice and the reason.
+
+**Table F4.2.** Retry rule for the fee-balance app
+
+| Status | Decision | Reason | Revisit when |
+| --- | --- | --- | --- |
+| 200 | Show the balance | The request worked | Never |
+| 404 | Show "student not found"; do not retry | The address is wrong, and waiting cannot fix it | The address scheme changes |
+| 429 | Wait `Retry-After` seconds, then retry once | The server asked us to slow down | The server's limit changes |
+| 503 | Retry after `Retry-After` seconds, doubling the wait up to three tries | The server is down and may return | Outages last longer than one minute |
+
+Now do the same for your own system.
+
+### F4.10 Notes for practitioners: Timeouts, retries and certificates in production
+
+Skippable on a first reading.
+
+*Production realities.* Real requests also fail with no status code at all: the name does not resolve, the connection is refused or the reply never comes. Set a timeout on every call, because a call with no timeout can wait for ever. Certificates for TLS expire, and an expired certificate stops every client at once. Many clients retrying together after an outage can knock the server down again, so add a small random delay to each wait.
+
+*Review checklist.*
+
+- Does every outgoing call have a timeout?
+- Does the client treat 4xx and 5xx codes differently?
+- Does it honour `Retry-After`?
+- Is the number of retries limited?
+- Is any money sent as a decimal fraction rather than a whole number in minor units?
+- Does anyone watch the expiry date of each certificate?
+
+*Failure stories.* No sourced failure story is cited here yet. The unclear "Something went wrong" screen is a teaching case. Chapter 5 on rate limiting and Chapter 11 on fault tolerance cite sourced cases.
+
+*Further reading.* Chapter 5 on rate limiting, Chapter 6 on API design and Chapter 23 on proxies.
+
+### F4.11 Summary: Know the four steps and read the code before you retry
+
+- A request goes through a name lookup, a connection and a handshake before any data moves.
+- An IP address picks a machine and a port picks a program on it.
+- A request and a reply are plain text: start line, headers, a blank line and a body.
+- The first digit of a status code says who must act: 4 means fix the request, 5 means wait.
+- Honour `Retry-After` and never retry a 404 unchanged.
+
+Further reading: Chapter 5 on rate limiting and Chapter 6 on API design.
+
+## Chapter F5: Data and databases
+
+*Needs: Chapter F1 (a system has parts and flows); Chapter F4 (a client asks a server). You will meet: table, row, column, primary key, foreign key, SQL, query, join, transaction, minor unit. Time: about 2 hours to read, 1 hour for the lab.*
+
+### F5.1 The problem: A savings group cannot say who has paid the least
+
+A chama is a savings group. Five members each put money in every week. The treasurer keeps a paper ledger, a page for each member and a line for each deposit. At the end of the month, the group asks who has paid the least. The treasurer adds up five pages by hand and makes a mistake on the third.
+
+A computer does that sum in an instant, if the data is stored in a form that it can search. A second problem is worse. When a member moves money to another member, the treasurer writes a line on one page and a line on another. If the treasurer is called away between the two lines, the ledger is wrong: money has left one page and not reached the other.
+
+This chapter answers two questions. How do you store data so that questions about it have exact answers? And how do you stop a two-line change from being left half done?
+
+### F5.2 Learning goals: Describe the tables, ask questions in SQL and keep money whole
+
+By the end of this chapter you will be able to:
+
+- describe a table, a row, a column and a key;
+- write SELECT, INSERT, UPDATE and JOIN statements against a small SQLite database;
+- explain a transaction and say what goes wrong without one;
+- say why money is stored as whole numbers in minor units and never as a decimal fraction.
+
+### F5.3 Core ideas: Tables hold rows, keys join them and a transaction keeps changes whole
+
+**Database table.** A set of records of one kind, laid out as a grid. The savings group has a table of members and a table of deposits. The paper ledger had one page for each member. The database holds all the pages in two grids.
+
+**Row.** One record in a table: one member, or one deposit.
+
+**Column.** One named kind of fact that every row holds, such as `name` or `amount_minor`. A table is rows going down and columns going across.
+
+**Primary key.** A column whose value is different in every row, so that it names one row and no other. The members table gives each member an `id`. Names can repeat in the world, and ids cannot.
+
+**Foreign key.** A column that holds the primary key of a row in another table. Each deposit has a `member_id` that points to one member. The deposit does not repeat the member's name. It points to it. Figure F5.1 shows the two tables and the pointer between them.
+
+*Diagram: members table and deposits table with an arrow from member_id to id (entity diagram · shows how one table refers to another)*
+
+**SQL.** The Structured Query Language, the language that nearly every database speaks. You describe the result that you want and the database works out how to get it. The four statements to learn first are `SELECT` to read, `INSERT` to add a row, `UPDATE` to change a row and `DELETE` to remove one.
+
+**Query.** One question put to a database in SQL. This query counts the members:
+
+```
+select count(*) from members
+```
+
+This one finds how much each member has paid, smallest first:
+
+```
+select m.name, sum(d.amount_minor) from members m join deposits d on d.member_id = m.id group by m.name order by 2
+```
+
+**Join.** A query step that pairs each row of one table with the matching rows of another, by comparing a foreign key with a primary key. The second query above joins members to deposits so that a name can sit beside its amounts. Without the join the deposits would show only `member_id` numbers.
+
+**Transaction.** A group of changes that the database treats as one: either every change happens or none does. To move 1,000 from amina to juma, the database subtracts 1,000 from amina and adds 1,000 to juma. If a power cut or an error falls between the two, a transaction undoes the first change. This is called a rollback. Without a transaction the money would leave amina and never reach juma. Figure F5.2 shows the same transfer with and without a transaction. Chapter 4 defines transactions in full, with the four properties that make them safe.
+
+*Diagram: the same transfer in two panels, a crash between the two updates with no transaction and with one (before and after diagram · shows what is left behind if the system fails halfway)*
+
+**Minor unit.** The smallest whole piece of a currency, such as the cent or the shilling. The book stores every amount of money as a whole number of minor units. An amount of 1,200.00 is stored as 120000 if the minor unit is one hundredth. A decimal fraction cannot hold every amount exactly, because a computer stores it in binary. In a fraction, 0.1 plus 0.2 does not equal 0.3 exactly, and tiny errors add up in a ledger. Whole numbers have no such error.
+
+### F5.4 Worked example: Six questions about five members
+
+The group has five members and four weeks of deposits. Every amount is in minor units. The table of deposits holds twenty rows, and a member who missed a week has a deposit of 0.
+
+You will find the six questions, the query that asks each one and its result in Table F5.1. The lab runs every query against the same fixed data, so you can check each by hand.
+
+**Table F5.1.** Result of the savings-group queries
+
+| Question | What the query does | Result |
+| --- | --- | --- |
+| How many members are there? | Counts the rows in `members` | 5 |
+| What did the group collect in total? | Sums every `amount_minor` | 270000 |
+| Who has paid least in total? | Joins, sums for each member, sorts | okello, 20000 |
+| Who missed a week? | Joins and keeps deposits of 0 | juma, neema |
+| What was the total of week 4? | Sums the deposits where `week` is 4 | 55000 |
+| Who paid more than 70,000, largest first? | Joins, sums, filters and sorts | zawadi 100000, amina 80000 |
+
+Check one by hand. Okello paid 5,000 in each of four weeks, which is 20,000 in all, and nobody else paid less. Zawadi paid 30,000, 25,000, 20,000 and 25,000, which is 100,000.
+
+Now the transfers. The lab tries two that must fail. The first moves more than amina has, and a rule on the `accounts` table, that a balance cannot go below zero, refuses it. The second moves 1,000 and then simulates a power cut after the first update. Both are rolled back. The balances afterwards are the balances before. A third transfer of 1,000, which is allowed, takes amina from 80000 to 79000 and juma from 25000 to 26000.
+
+### F5.5 Trade-offs: A database buys correct answers and costs a little effort
+
+- *Store data in a database.* You gain: Exact answers to new questions, and safe changes. You pay: You must plan tables and learn SQL. Choose it for: Data that people will ask many questions about.
+- *Store data in a spreadsheet or a file.* You gain: Nothing to set up. You pay: Two people editing at once can overwrite each other, and a crash can lose the file. Choose it for: Small, single-user lists.
+- *Split data into many linked tables.* You gain: Each fact is written once, so it cannot disagree with itself. You pay: Queries need joins. Choose it for: Data with a clear owner for each fact.
+- *Keep everything in one wide table.* You gain: No joins. You pay: The same fact repeats on many rows and drifts apart. Choose it for: A quick report that you will throw away.
+- *Use a transaction for every multi-step change.* You gain: No half-finished work. You pay: A little time to hold the change open. Choose it for: Any change of more than one row that must stay in step, especially money.
+
+### F5.6 Common mistakes: Five ways to damage your data
+
+- *Storing money as a decimal fraction.* The symptom is a total that is off by a tiny amount. The fix is to store whole numbers in minor units.
+- *Making two changes with no transaction.* The symptom is money that leaves one account and never arrives. The fix is to wrap both changes in a transaction.
+- *Using a name as the key.* The symptom is two members who share a name and a total that mixes them. The fix is to use a numeric `id` as the primary key.
+- *Joining on the wrong column.* The symptom is a result with far too many rows. The fix is to join the foreign key to the primary key and check the row count.
+- *Building a query by pasting user text into it.* The symptom is a query that does what an attacker typed. The fix is to pass values as parameters, as the lab does with the `?` marker.
+
+### F5.7 The lab: Build the group's database and roll back a failed transfer
+
+*Goal.* Build the members and deposits database in SQLite, answer six questions in SQL and show that a failed transfer leaves both balances unchanged.
+
+*Setup.* Python 3.11 or later, which includes SQLite. No extra packages, no internet. The code is `labs/f05_databases/savings.py`. The database lives in memory and disappears when the program ends, so the lab never changes a file.
+
+*Steps.*
+
+1. Run `python -m labs.f05_databases.savings`.
+2. Read the six questions and the answer to each. Compare them with Table F5.1.
+3. Read the first failed transfer. Find the rule that refused it.
+4. Read the second failed transfer. Find the line that says it was rolled back.
+5. Compare the balances before and after. Then read the balances after the good transfer.
+
+*Results to expect.* The program prints the answers in Table F5.1, then this:
+
+```
+Transfer (more than she has) failed: refused: CHECK constraint failed: balance_minor >= 0
+Transfer (power cut after debit) failed: rolled back: power cut between the two lines
+Balances after the failed transfers: {'amina': 80000, 'juma': 25000, 'neema': 45000, 'okello': 20000, 'zawadi': 100000} (unchanged)
+Balances after a good transfer of 1000: {'amina': 79000, 'juma': 26000, 'neema': 45000, 'okello': 20000, 'zawadi': 100000}
+```
+
+*Check your work.* You have finished the lab when you can answer yes to each:
+
+- [ ] I can write the query that counts the members.
+- [ ] I can say which query uses a join and why it needs one.
+- [ ] I can say why the balances did not change after the power cut.
+- [ ] I can say why every amount in the lab is a whole number.
+
+### F5.8 Exercises: Recall the words, write a query, break a transfer
+
+*Recall*
+
+1. What is the difference between a primary key and a foreign key?
+2. What does a rollback do?
+3. Why does the book store 1,200.00 as 120000?
+
+*Apply*
+
+4. Write a query that returns the name of every member, in alphabetical order. Then write one that sums the deposits of week 1.
+
+*Extend*
+
+5. Using the fixed data, work out by hand the total of week 2 and say which member has the largest week 2 deposit.
+6. Describe what the ledger would show if the power cut in the second failed transfer had struck without a transaction. Give both balances.
+
+The answers are in `labs/f05_databases/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
+
+### F5.9 Design record: A table design for the savings group
+
+The artefact is a **data model** (template in Appendix A), here in its smallest form: one line for each table and what each column is for. Table F5.2 records the design that the lab builds.
+
+**Table F5.2.** Tables of the savings-group database
+
+| Table | Columns | Key | Rule |
+| --- | --- | --- | --- |
+| `members` | `id`, `name` | `id` is the primary key | Every name is different |
+| `deposits` | `id`, `member_id`, `week`, `amount_minor` | `member_id` points to `members.id` | The amount is never negative |
+| `accounts` | `member_id`, `balance_minor` | `member_id` is the primary key | The balance is never below zero |
+
+Now do the same for your own data.
+
+### F5.10 Notes for practitioners: Constraints, backups and accented names in production
+
+Skippable on a first reading.
+
+*Production realities.* Let the database enforce the rules, with keys and checks, rather than trusting every program that touches it. A name with an accent, such as "Zoë", is stored as more than one byte per letter, so use a database setting that stores text as UTF-8 (Chapter F3). Real databases are not erased when a program ends, so a backup is a duty, and a restore must be tested before the day you need it. Chapter 12 and Chapter 4 go further.
+
+*Review checklist.*
+
+- Does every table have a primary key?
+- Does every link between tables use a foreign key?
+- Is every amount of money a whole number in minor units?
+- Is every change of more than one row inside a transaction?
+- Are query values passed as parameters, never pasted into the text?
+- Has a restore from backup been tested?
+
+*Failure stories.* No sourced failure story is cited here yet. The two-line ledger is a teaching case. Chapter 4 and Chapter 81 cite sourced cases of lost and doubled money.
+
+*Further reading.* Chapter 4 on transactions, Chapter 12 on databases and Chapter 22 on indexing.
+
+### F5.11 Summary: Keep each fact once, join by key and change money inside a transaction
+
+- A table holds rows, and each row has the same columns.
+- A primary key names one row, and a foreign key points to it.
+- A query asks a question, and a join pairs rows from two tables.
+- A transaction makes several changes happen together or not at all.
+- Store money as whole numbers in minor units.
+
+Further reading: Chapter 4 on transactions and Chapter 12 on databases.
+
+## Chapter F6: Your computer as a workshop
+
+*Needs: nothing from the book. You need a computer and an internet connection once, to install and to clone. You will meet: terminal, path, folder, Python interpreter, Git, repository, commit, virtual environment. Time: about 2 hours to read and set up, 30 minutes for the lab.*
+
+### F6.1 The problem: The code works for the author and fails for you
+
+You follow a book that has a lab. You type the command and see "command not found", or "no such file", or a wall of red text. The code is fine. Your machine is not set up the way the author's was. A workshop with no tools on the hooks and no clear bench cannot make anything.
+
+Most of this trouble comes from four things that can be set right in a short time: where you are in the folders, which version of Python is installed, whether Git is installed and whether you have a clean space for the book's tools. This chapter sets them right, one at a time, and tests each before the next.
+
+This chapter answers two questions. What does your machine need before the labs will run? And how do you know that it has it?
+
+### F6.2 Learning goals: Open a terminal, install the tools and run the check
+
+By the end of this chapter you will be able to:
+
+- open a terminal on Windows, macOS or Linux and move between folders by path;
+- install Python and confirm the version;
+- clone the repository with Git and say what a commit is;
+- create and use a virtual environment;
+- run the check script and read its pass or fail line.
+
+### F6.3 Core ideas: A terminal, a folder, a version history and a clean tray
+
+Think of a workshop. The tools hang on hooks, and you reach them through the terminal. The bench is a folder. A notebook records each change, and that is Git. For each job you take a clean tray, and that is the virtual environment.
+
+**Terminal.** A window where you type commands and read the replies, instead of clicking. It is also called the command line or the shell. On Windows, open PowerShell from the Start menu. On macOS, open Terminal from the Utilities folder. On Linux, press Ctrl, Alt and T on most desktops. Every lab in this book starts in a terminal.
+
+**Folder.** A place on the disk that holds files and other folders.
+
+**Path.** The written address of a file or folder, such as `C:\work\systems-design-book` on Windows or `/home/you/systems-design-book` on macOS and Linux. The terminal is always "in" one folder. Commands act on files in that folder unless you give a path. Table F6.1 gives the four jobs you need, written for each system.
+
+**Table F6.1.** Commands for Windows, macOS and Linux side by side
+
+| Job | Windows (PowerShell) | macOS and Linux |
+| --- | --- | --- |
+| Show where you are | `pwd` | `pwd` |
+| List the files here | `dir` | `ls` |
+| Move into a folder | `cd folder` | `cd folder` |
+| Make a folder | `mkdir folder` | `mkdir folder` |
+
+The paths differ a little: Windows paths use a backslash and a drive letter, and the other systems use a forward slash from a single root. PowerShell accepts the short names `ls` and `pwd` as well.
+
+**Python interpreter.** The program that reads Python code and runs it. The labs need Python 3.10 or newer, and the book is written for 3.11 or later. Download it from the official Python website and, on Windows, tick the box that adds Python to the path. Then open a new terminal and type `python --version`. The reply should name a version, such as `Python 3.12.1`. On macOS and Linux the command may be `python3`.
+
+**Git.** A program that records the history of a folder of files. Check it with `git --version`.
+
+**Repository.** A folder that Git tracks, together with its history. To get the book's code, you clone the repository, which copies the folder and its whole history to your machine.
+
+**Commit.** One saved point in a repository's history, with a message that says what changed. A commit is a page in the notebook: you can always turn back to it.
+
+**Virtual environment.** A private folder of tools for one project, so that its packages do not mix with those of another project. It is the clean tray. You make one with `python -m venv .venv` and switch it on, which is called activating it, so that the terminal uses its copy of Python. On Windows the activation command is `.venv\Scripts\Activate.ps1`. On macOS and Linux it is `source .venv/bin/activate`. The prompt then shows `(.venv)`.
+
+Where each thing sits on the disk is drawn in Figure F6.1: the repository, with its history, holds the files of the book; the working folder is the copy that you edit and run; and the virtual environment sits beside it with the tools.
+
+*Diagram: repository with its history, working folder and virtual environment on one disk (layout diagram · shows where each thing lives on disk)*
+
+### F6.4 Worked example: Set out the tools in order and test each one
+
+Set up the bench in the order of the steps, and test each step before you go on. If a step fails, stop and fix it, because the later steps rest on it.
+
+1. *Open a terminal.* Type `pwd`. The reply is the folder that you are in.
+2. *Check Python.* Type `python --version`. If it says `Python 3.10` or newer, go on. If it says an older number, or "not found", install Python and open a new terminal.
+3. *Check Git.* Type `git --version`. If it is missing, install Git and open a new terminal.
+4. *Clone the repository.* Type `git clone` and the address of the book's repository, then `cd` into the new folder.
+5. *Make and activate the environment.* Type `python -m venv .venv` and then the activation command for your system.
+6. *Run the check script.* Type `python -m labs.f06_workshop.check --here`. It reports each step as `ok` or `FAIL` and names the first one that failed, with the fix.
+
+The order matters. If you are in the wrong folder, the check script cannot find the book's files. If Python is too old, the labs fail in odd ways. A missing environment does no harm to a first lab, but it mixes tools between projects, so the check asks for it.
+
+### F6.5 Trade-offs: A tidy set-up costs time now and saves it later
+
+- *Use a virtual environment for each project.* You gain: Projects cannot break each other. You pay: One extra command and one folder. Choose it for: Every project.
+- *Install packages system-wide.* You gain: Nothing to activate. You pay: Two projects that need different versions of one package clash. Choose it for: Nothing that you plan to keep.
+- *Use Git for every project.* You gain: You can undo a change and see who changed what. You pay: A few commands to learn. Choose it for: Every project, even a solo one.
+- *Copy a folder as a backup.* You gain: No new tool. You pay: Many copies with no clear order, and no record of what changed. Choose it for: A one-off task only.
+- *Type commands in a terminal.* You gain: The same steps on every machine and in every book. You pay: The first week feels slow. Choose it for: All labs in this book.
+
+### F6.6 Common mistakes: Five set-up faults and their fixes
+
+- *Running a command in the wrong folder.* The symptom is "no such file" or a missing module. The fix is to run `pwd`, then `cd` to the repository folder.
+- *Installing Python but not opening a new terminal.* The symptom is "command not found" straight after the install. The fix is to close the terminal and open a new one.
+- *Using an old Python.* The symptom is a syntax error in code that is correct. The fix is to install 3.10 or newer and check the version.
+- *Forgetting to activate the environment.* The symptom is a missing package that you installed a minute ago. The fix is to activate and look for `(.venv)` at the prompt.
+- *Typing the command for the other system.* The symptom is "not recognised". The fix is to use the matching column of Table F6.1.
+
+### F6.7 The lab: Check your own workshop
+
+*Goal.* Run the check script on your own machine and read its pass or fail line.
+
+*Setup.* A terminal in the repository folder. The code is `labs/f06_workshop/check.py`. It reads facts about your machine and changes no files.
+
+*Steps.*
+
+1. Run `python -m labs.f06_workshop.check`. It shows two examples, a good setup and a broken one, so the output is the same on every machine.
+2. Read the broken example. Find the step where it first fails and the fix it prints.
+3. Run `python -m labs.f06_workshop.check --here`. This checks your own machine.
+4. If your machine prints `FAIL`, apply the fix it names, open a new terminal and run it again.
+
+*Results to expect.* The two examples print:
+
+```
+A good setup
+  ok   folder: repository files found here
+  ok   python: Python 3.12.1
+  ok   git: Git 2.43.0
+  ok   environment: virtual environment active
+PASS: workshop ready
+A broken setup (old Python, no environment)
+  ok   folder: repository files found here
+  FAIL python: Python 3.8.0
+  ok   git: Git 2.43.0
+  FAIL environment: virtual environment active
+FAIL at step 'python': install Python 3.10 or newer and open a new terminal
+```
+
+Your own run prints the versions that your machine has. The script names only the first failure, so fix it and run it again to find the next.
+
+*Check your work.* You have finished the lab when you can answer yes to each:
+
+- [ ] I can say which step the broken example fails at first, and why it stops there.
+- [ ] My own machine prints `PASS: workshop ready`.
+- [ ] I can say what a virtual environment is for.
+- [ ] I can say what a commit is.
+
+### F6.8 Exercises: Recall the tools, fix a set-up, plan your own bench
+
+*Recall*
+
+1. What is the difference between a folder and a repository?
+2. What does activating a virtual environment change?
+3. Which command shows the version of Python?
+
+*Apply*
+
+4. Your terminal says `python: command not found` straight after you installed Python. Give the two most likely causes and the fix for each.
+
+*Extend*
+
+5. The check script lists four steps in a fixed order. Explain why "folder" comes before "environment".
+6. Write the six commands that take a new machine from nothing to a passing check, for your own system.
+
+The answers are in `labs/f06_workshop/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
+
+### F6.9 Design record: A set-up record for one machine
+
+The artefact is a **runbook** (template in Appendix A), here in its smallest form: a record of what the machine has, so that you or a helper can rebuild it. Table F6.2 shows the form, filled in with the check script's good example.
+
+**Table F6.2.** Set-up record for one machine
+
+| Item | Value | How it was checked |
+| --- | --- | --- |
+| Folder | The repository folder | `pwd` and the check script, step "folder" |
+| Python | 3.12.1 | `python --version`, minimum 3.10 |
+| Git | 2.43.0 | `git --version` |
+| Environment | `.venv`, active | The `(.venv)` prompt and the check script |
+
+Now do the same for your own machine.
+
+### F6.10 Notes for practitioners: Reproducible set-ups in production
+
+Skippable on a first reading.
+
+*Production realities.* Teams write the set-up down so that a new person can reach a working machine in an hour, and they test that record by following it on a clean machine. They pin the versions of Python and of each package, so that the same code gives the same result everywhere. A virtual environment is the first step. Containers, which you will meet in Chapter 29, go further.
+
+*Review checklist.*
+
+- Is the required Python version written down and checked?
+- Are the package versions pinned in a file?
+- Is the environment folder excluded from Git?
+- Can a new machine reach a passing check by following the written steps alone?
+- Is every secret kept out of the repository?
+
+*Failure stories.* No sourced failure story is cited here yet. The "works on my machine" fault is a teaching case. Chapter 83 on operations cites sourced cases.
+
+*Further reading.* Chapter F9 on running the labs, Chapter 29 on serverless and containers and Chapter 83 on operations.
+
+### F6.11 Summary: Set up in order and test each step
+
+- The terminal is where you type commands, and the path says where you are.
+- The labs need Python 3.10 or newer.
+- Git records every change as a commit in a repository.
+- A virtual environment keeps one project's tools apart from another's.
+- The check script names the first step that fails and gives the fix.
+
+Further reading: Chapter F7 on reading Python and Chapter F9 on running the labs.

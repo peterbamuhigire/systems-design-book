@@ -10,15 +10,25 @@
 
 **Capacity.** The highest throughput a system can sustain (Chapter 2).
 
+**Client and server.** A client asks for something; a server waits for asks and answers them (Chapter F4).
+
+**Column.** One named kind of fact that every row of a table holds (Chapter F5).
+
+**Commit.** One saved point in a repository's history, with a message that says what changed (Chapter F6).
+
 **Component.** One part of a system that you can name and point at (Chapter F1).
 
 **Coordinated omission.** A load-testing error: the tester waits for each reply before sending the next request, so it sends fewer requests exactly when the server is slow and under-reports latency (Chapter 2).
 
 **Core.** One unit inside a processor that follows one stream of instructions at a time (Chapter F3).
 
+**Database table.** A set of records of one kind, laid out as rows and columns (Chapter F5).
+
 **Decision record.** A short note of what was chosen, what else was considered, why, and what would reverse it (Chapter F2).
 
 **Disk.** Storage that keeps data without power; large and slow compared with memory (Chapter F3).
+
+**DNS.** The Domain Name System, which turns a name into an IP address (Chapter F4).
 
 **Essential complexity.** Difficulty that belongs to the problem itself and cannot be designed away (Chapter F2).
 
@@ -28,11 +38,27 @@
 
 **Flow.** The movement of a message, a sum of money or a file between two components (Chapter F1).
 
+**Folder.** A place on the disk that holds files and other folders (Chapter F6).
+
+**Foreign key.** A column that holds the primary key of a row in another table (Chapter F5).
+
+**Git.** A program that records the history of a folder of files (Chapter F6).
+
+**Header.** One line of extra information in a request or reply, written as a name, a colon and a value (Chapter F4).
+
 **Hexadecimal.** Numbers written in base 16 with the digits 0 to 9 and a to f; two digits stand for one byte (Chapter F3).
+
+**HTTP.** The rules for a web request and its reply: plain text with a start line, headers, a blank line and a body (Chapter F4).
 
 **Input and output.** An input crosses a system's boundary inward; an output crosses it outward (Chapter F1).
 
 **Interface.** The agreed way for one component to ask another for something (Chapter F1).
+
+**IP address.** The number that names one machine on a network; 127.0.0.1 always means this machine (Chapter F4).
+
+**Join.** A query step that pairs each row of one table with the matching rows of another by comparing keys (Chapter F5).
+
+**JSON.** A text format that writes named values inside curly braces; most web services send data this way (Chapter F4).
 
 **Latency.** The time one request takes, from arrival until its response leaves; service time plus waiting time (Chapters F3 and 2).
 
@@ -46,17 +72,39 @@
 
 **Memory.** Fast, small storage for the data the processor is working on now; it forgets when the power goes off (Chapter F3).
 
+**Method.** The first word of an HTTP request, such as GET or POST, which says what the client wants done (Chapter F4).
+
+**Minor unit.** The smallest whole piece of a currency; the book stores money as whole numbers of minor units (Chapter F5).
+
+**Path.** The written address of a file or folder (Chapter F6).
+
 **Percentile.** The value that a stated share of observations beat; p99 is the latency that 99% of requests beat (Chapter 2).
+
+**Port.** A number that picks one program on a machine, as a flat number picks one home in a building (Chapter F4).
+
+**Primary key.** A column whose value is different in every row, so that it names one row (Chapter F5).
 
 **Processor.** The part of a computer that carries out instructions (Chapter F3).
 
+**Python interpreter.** The program that reads Python code and runs it (Chapter F6).
+
 **Quality attribute.** A property of a system as a whole, such as speed, safety or ease of change (Chapter F2).
+
+**Query.** One question put to a database in SQL (Chapter F5).
 
 **Race condition.** A fault in which the result depends on which thread runs first; a lost update is one kind (Chapter F3).
 
+**Repository.** A folder that Git tracks, together with its history (Chapter F6).
+
 **Requirement.** A statement of what a system must do or be (Chapter F2).
 
+**Row.** One record in a table (Chapter F5).
+
+**SQL.** The Structured Query Language, which nearly every database speaks (Chapter F5).
+
 **Stakeholder.** Anybody affected by a system or able to affect it (Chapter F2).
+
+**Status code.** The three-digit number at the top of a reply; the first digit tells whether to read, fix the request or wait (Chapter F4).
 
 **System.** A set of parts that work together to do something no part does alone (Chapter F1).
 
@@ -64,12 +112,22 @@
 
 **Target.** A number that says how good a quality must be, with a measure that says how it will be checked (Chapter F2).
 
+**TCP.** The protocol that opens a connection and makes sure every byte arrives in order (Chapter F4).
+
+**Terminal.** A window where you type commands and read the replies (Chapter F6).
+
 **Testable requirement.** A requirement with a verb and a number, so that a test can pass or fail it (Chapter F2).
 
 **Thread.** One stream of work inside a running program; threads share the program's memory (Chapter F3).
 
 **Throughput.** How many requests a system completes per second (Chapter 2).
 
+**TLS.** The protocol that scrambles bytes on the wire so only the two ends can read them, and proves who the server is (Chapter F4).
+
+**Transaction.** A group of changes that the database treats as one: all happen or none does (Chapters F5 and 4).
+
 **UTF-8.** The common way to turn text into bytes; plain English letters take one byte and accented letters two or more (Chapter F3).
 
 **Utilisation.** The fraction of time a server is busy: throughput divided by capacity (Chapter 2).
+
+**Virtual environment.** A private folder of tools for one project, so that its packages do not mix with another project's (Chapter F6).
