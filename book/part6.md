@@ -2778,15 +2778,15 @@ Further reading: Athicha Muthitacharoen, Benjie Chen and David Mazières, "A Low
 
 ## Chapter 62: A route planner for motorcycle-taxi deliveries
 
-*Needs: Chapters 4 and 52. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 4 (graphs and indexes) and Chapter 52 (matching riders to jobs). You will meet: map tile, Dijkstra's algorithm, A\* search, admissible estimate. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 62.1 The problem
+### 62.1 The problem: Show a city map on little data, find the fastest route and change it when a road jams
 
 A delivery service uses motorcycle taxis to carry parcels across a city: documents to offices, medicine to homes, spare parts to garages. Riders use cheap phones with little data. The app must show a map without downloading the whole city every day, find the fastest route through streets whose speeds range from a fast main road to a crowded market lane, and change the route when a road ahead jams.
 
 The chapter covers the three pieces under every routing app: map tiles, shortest paths on a road graph, and rerouting.
 
-### 62.2 Learning goals
+### 62.2 Learning goals: Count tiles, find the fastest route with Dijkstra and A\*, and decide when to reroute
 
 By the end of this chapter you will be able to:
 
@@ -2796,21 +2796,25 @@ By the end of this chapter you will be able to:
 - show what an overestimating estimate does;
 - decide when rerouting is worth it.
 
-### 62.3 Core ideas
+### 62.3 Core ideas: Tiles, Dijkstra's algorithm, A\* and rerouting
 
-**Tiles.** The world map is cut into square tiles: 1 at zoom 0, 4 at zoom 1, 4^z at zoom z. A tile's x comes from longitude, its y from latitude through the Web Mercator projection. A phone fetches only the tiles on screen, and can keep a city's tiles for offline use.
+**Map tile.** One square of the world map. The world map is cut into square tiles: 1 at zoom 0, 4 at zoom 1, 4^z at zoom z. A tile's x comes from longitude, its y from latitude through the Web Mercator projection. A phone fetches only the tiles on screen, and can keep a city's tiles for offline use.
 
-**Dijkstra.** Treat junctions as nodes and street segments as edges weighted by travel time. Repeatedly take the junction with the smallest time from the start and relax its neighbours; when the goal comes off the queue, its time is the fastest.
+**Dijkstra's algorithm.** Treat junctions as nodes and street segments as edges weighted by travel time. Repeatedly take the junction with the smallest time from the start and relax its neighbours; when the goal comes off the queue, its time is the fastest.
 
-**A\* search.** Order the queue by time so far plus an estimate of the time left. If the estimate never exceeds the true time (straight-line distance at the fastest possible speed), A\* still finds the fastest route but explores far fewer junctions. If it can exceed it, A\* may stop with a slower route.
+**A\* search.** Dijkstra's algorithm with the queue ordered by time so far plus an estimate of the time left, so that the search heads towards the goal and explores far fewer junctions.
+
+**Admissible estimate.** An estimate of the time left that never exceeds the true time, such as the straight-line distance driven at the fastest possible speed. With one, A\* still finds the fastest route. If the estimate can exceed the true time, A\* may stop with a slower route.
 
 *Diagram: A good estimate explores less and still finds the fastest route (what Dijkstra and A\* explore · with an honest and an overestimating heuristic)*
 
-**Rerouting.** Live speeds change: a lorry blocks a lane, a market day fills a street. When the road ahead slows, search again from where the rider is, and suggest the new route if it saves enough to be worth turning.
+*Rerouting.* Live speeds change: a lorry blocks a lane, a market day fills a street. When the road ahead slows, search again from where the rider is, and suggest the new route if it saves enough to be worth turning.
 
-### 62.4 Worked example
+### 62.4 Worked example: A point at latitude 0.3136 falls in tile 19349, 16355 at zoom 15
 
-The tile at zoom 15 for a point at latitude 0.3136, longitude 32.5811 (n = 2^15 = 32,768 tiles across):
+Find the tile at zoom 15 for a point at latitude 0.3136, longitude 32.5811 (n = 2^15 = 32,768 tiles across). Table 62.1 follows each step.
+
+**Table 62.1.** From a coordinate to a map tile at zoom 15
 
 | Step | Value |
 | --- | --- |
@@ -2820,25 +2824,25 @@ The tile at zoom 15 for a point at latitude 0.3136, longitude 32.5811 (n = 2^15 
 
 Near the equator a zoom-15 tile is about 1.2 km across, so a 28 km by 33 km city needs 644 of them.
 
-### 62.5 Trade-offs in practice
+### 62.5 Trade-offs in practice: Zoom levels, estimate strength, live speeds and the reroute threshold
 
-- **Zoom levels offline.** Each zoom costs four times the last; keep high zoom only where riders need detail.
-- **Estimate strength.** A higher admissible estimate explores less; a too-high one returns slower routes.
-- **Live speeds.** Fresh speeds make better routes but need location reports from many riders and a graph that updates.
-- **Reroute threshold.** Rerouting for tiny gains makes riders distrust the app; for big ones it saves real time.
+- *Zoom levels offline.* Each zoom costs four times the last; keep high zoom only where riders need detail.
+- *Estimate strength.* A higher admissible estimate explores less; a too-high one returns slower routes.
+- *Live speeds.* Fresh speeds make better routes but need location reports from many riders and a graph that updates.
+- *Reroute threshold.* Rerouting for tiny gains makes riders distrust the app; for big ones it saves real time.
 
-### 62.6 Common mistakes
+### 62.6 Common mistakes: Four ways a route planner sends riders the slow way or wastes their data
 
-- **Shortest distance instead of fastest time.** A short market lane can be the slowest way.
-- **An estimate at an average speed.** It overestimates on fast roads and misses the best route.
-- **Downloading every zoom.** An offline map at zoom 17 is 200 MB.
-- **Rerouting from the start of the trip.** Search from where the rider is now.
+- *Shortest distance instead of fastest time.* A short market lane can be the slowest way.
+- *An estimate at an average speed.* It overestimates on fast roads and misses the best route.
+- *Downloading every zoom.* An offline map at zoom 17 is 200 MB.
+- *Rerouting from the start of the trip.* Search from where the rider is now.
 
-### 62.7 The lab: tiles, routes and a jam
+### 62.7 The lab: Count tiles, route 100 trips and jam a road
 
-**Goal.** Count the tiles a city needs; route 100 trips on a 60 × 60 street grid with Dijkstra, A\* with an honest estimate and A\* with an overestimate; jam a road half way along each trip and compare riding on with rerouting.
+*Goal.* Count the tiles a city needs; route 100 trips on a 60 × 60 street grid with Dijkstra, A\* with an honest estimate and A\* with an overestimate; jam a road half way along each trip and compare riding on with rerouting.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch62_boda_routes/route_lab.py` in the companion repository. Junctions are 200 m apart; every tenth street is a 40 km/h main road; others run at 12 to 25 km/h; 10% of segments are missing. Random choices use a fixed seed.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch62_boda_routes/route_lab.py` in the companion repository. Junctions are 200 m apart; every tenth street is a 40 km/h main road; others run at 12 to 25 km/h; 10% of segments are missing. Random choices use a fixed seed.
 
 The search, Dijkstra or A\*:
 
@@ -2874,13 +2878,15 @@ def route(edges, start, goal, assumed_kmh=None, spacing_m=200):
     return float("inf"), [], explored
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch62_boda_routes.route_lab`.
 2. Note the tile count; compare junctions explored and routes missed by the three searches; compare riding on with rerouting.
 3. One zoom closer and a milder jam: `--zoom 16 --jam-factor 3`.
 
-**Results to expect.**
+*Results to expect.* Table 62.2 gives the results (from the lab, default seed).
+
+**Table 62.2.** Lab results: tiles, searches and a jam
 
 | Run | Result |
 | --- | --- |
@@ -2894,32 +2900,73 @@ def route(edges, start, goal, assumed_kmh=None, spacing_m=200):
 
 The honest estimate halves the work and loses nothing; the overestimate cuts the work tenfold but sends riders the slow way on three trips in four. A bad jam is worth rerouting around; a mild one barely is.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can compute a tile's x by hand.
 - [ ] I can say why 40 km/h is the right speed for the estimate.
 - [ ] I can say why rerouting helps less for a milder jam.
 
-### 62.8 Exercises and review questions
+### 62.8 Exercises and review questions: Recall tiles and search, work out a tile, extend the lab
 
-**Recall**
+The answers are in `solutions/ch62_boda_routes/ANSWERS.md`.
+
+*Recall*
 
 1. How are map tiles numbered, and how does the count grow with zoom?
 2. How does A\* differ from Dijkstra?
 3. What makes an A\* estimate admissible?
 
-**Extend the lab**
+*Apply*
 
-4. How many tiles, and how many MB, does the city need at zooms 13 to 17?
-5. Run A\* assuming 30, 40 and 60 km/h. How much does each explore, and does any miss the fastest route?
-6. Jam the road 1.5, 2, 4, 8 and 16 times slower. When does rerouting pay?
+4. At zoom 14, how many tiles lie across the world, and which tile x holds longitude 32.5811?
 
-**Interview question**
+*Extend the lab*
 
-7. "Design a routing app for motorcycle-taxi riders on cheap phones with little data."
+5. How many tiles, and how many MB, does the city need at zooms 13 to 17?
+6. Run A\* assuming 30, 40 and 60 km/h. How much does each explore, and does any miss the fastest route?
+7. Jam the road 1.5, 2, 4, 8 and 16 times slower. When does rerouting pay?
 
-### 62.9 Summary and further reading
+*Interview question*
+
+8. "Design a routing app for motorcycle-taxi riders on cheap phones with little data."
+
+### 62.9 Design record: A decision record for the route planner
+
+The artefact here is a decision record (template in Appendix A). Table 62.3 fills one from the lab results and the answer-key extensions.
+
+**Table 62.3.** Decision record for the route planner
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Offline map | Tiles at zoom 15, with zoom 16 only for busy areas | Zoom 15 needs 644 tiles, about 13 MB; zoom 16 needs 2,530, about 49 MB; zoom 17 needs 10,120, about 198 MB (from the answer-key extensions) | Phones get more storage or data gets cheaper |
+| Search | A\* with an estimate at 40 km/h, the fastest road | 727 junctions explored per trip against 1,624 for Dijkstra, and always the fastest route (from the lab) | Roads faster than 40 km/h join the graph |
+| Estimate | Never above the fastest speed on the map | An estimate at 20 km/h explores 161 junctions but sends 74 of 100 trips the slow way, 73.6 minutes lost in all; 30 km/h still misses on 29 trips (from the lab and the answer-key extensions) | The speed limits in the graph change |
+| Rerouting | Search again from the rider's position when the delay ahead is large | A jam 8 times slower costs 19.5 minutes riding on and 18.1 rerouting, which helped on 94 trips; a jam 3 times slower saves 0.2 minutes (from the lab) | Riders ignore suggestions, or live speeds become unreliable |
+| Reroute threshold | Suggest only a saving of a minute or two | Jams 1.5 and 2 times slower save nothing; 4 times saves 0.4 minutes (from the answer-key extensions) | Rider feedback says suggestions come too often or too late |
+
+Now do the same for your own system.
+
+### 62.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Ship the offline pack as one file per area and update it only when the map changes. Real road graphs are far larger than the lab's, so long trips use a precomputed index such as contraction hierarchies, and the search runs on the server while the phone keeps a compact graph for when data is missing. Live speeds come from riders' own location reports; keep them anonymous, drop reports from stationary phones and smooth them, or one bad report closes a road. Give the rider the reason for a reroute ("jam ahead, saves 3 minutes") and let them decline it. Batch location pings on poor networks.
+
+*Review checklist.*
+
+- Is the offline map limited to the zooms riders need?
+- Does the estimate never exceed the fastest possible speed on the map?
+- Is the search made from the rider's current position?
+- Is a reroute suggested only when the saving is worth the turn?
+- Are live speeds smoothed and anonymous?
+- Is the reason for a reroute shown to the rider?
+
+*Failure stories.* The lab's overestimating search, with the estimate set to 20 km/h, returned a slower route on 74 of 100 trips and lost 73.6 minutes in all (from the lab, default seed). Source: the lab, not an outside incident.
+
+*Further reading.* Peter Hart, Nils Nilsson and Bertram Raphael, "A Formal Basis for the Heuristic Determination of Minimum Cost Paths", IEEE Transactions on Systems Science and Cybernetics 4(2), 1968. Chapter 52 covers matching riders to jobs.
+
+### 62.11 Summary: Cheap tiles, an honest estimate and a sensible threshold get riders there fastest
 
 - Map tiles are cheap per screen and expensive per zoom: choose offline zooms carefully.
 - Dijkstra finds the fastest route; A\* with an estimate that never overestimates finds it with less work.
@@ -2929,15 +2976,15 @@ Further reading: Peter Hart, Nils Nilsson and Bertram Raphael, "A Formal Basis f
 
 ## Chapter 63: A replicated queue for mobile-money settlement
 
-*Needs: Chapters 19, 26 and 34. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 19 (replication), Chapter 26 (queues) and Chapter 34 (logs and partitions). You will meet: in-sync replica set, clean election, minimum in-sync size. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 63.1 The problem
+### 63.1 The problem: Never lose a settlement message that the queue has acknowledged
 
-When a customer of one mobile-money provider sends money to a customer of another, the two providers owe each other. Every such transfer becomes a settlement message on a queue; at the end of the day the settlement engine adds them up and the providers settle the balance through the bank. A message lost from the queue is money nobody accounts for.
+When a customer of one mobile-money provider sends money to a customer of another, the two providers owe each other. Every such transfer becomes a settlement message on a queue; each day the settlement engine adds them up and the providers settle the balance through the bank. A message lost from the queue is money nobody accounts for.
 
 The queue keeps each partition on three machines, a leader and two followers. The design must say when a message counts as safely written, what happens when the leader dies, and what to do when the followers fall behind.
 
-### 63.2 Learning goals
+### 63.2 Learning goals: Acknowledge safely, elect cleanly and set the minimum in-sync size
 
 By the end of this chapter you will be able to:
 
@@ -2947,21 +2994,25 @@ By the end of this chapter you will be able to:
 - use a minimum in-sync size to trade availability for durability;
 - size the lag limit and the cost of a distant follower.
 
-### 63.3 Core ideas
+### 63.3 Core ideas: In-sync replicas, acknowledgements, elections and the minimum in-sync size
 
-**Leader and followers.** Producers write to a partition's leader; followers copy its log in order. A follower that falls further behind than a limit (here 500 ms) leaves the in-sync set; it rejoins when it catches up.
+*Leader and followers.* Producers write to a partition's leader; followers copy its log in order.
 
-**When to acknowledge.** With acks=1 the leader answers as soon as it has written the message: fast, but the message exists in one place until a follower copies it. With acks=all the leader answers when every in-sync follower has the message: any of them can take over without losing it.
+**In-sync replica set.** The leader plus the followers that are no further behind than a limit (here 500 ms). A follower that falls further behind leaves the set and rejoins when it catches up.
+
+*When to acknowledge.* With acks=1 the leader answers as soon as it has written the message: fast, but the message exists in one place until a follower copies it. With acks=all the leader answers when every in-sync follower has the message: any of them can take over without losing it.
 
 *Diagram: Acknowledge only what an in-sync follower already holds (what each replica holds when the leader dies · acks=1, acks=all, unclean election)*
 
-**Clean elections.** When the leader dies, only an in-sync follower may replace it. Electing a follower that was out of sync (an unclean election) keeps the partition available but throws away everything it had not copied, including acknowledged messages.
+**Clean election.** Choosing a new leader only from the in-sync replica set when the leader dies, so that the new leader holds every acknowledged message. Electing a follower that was out of sync (an unclean election) keeps the partition available but throws away everything it had not copied, including acknowledged messages.
 
-**Minimum in-sync size.** If the in-sync set shrinks to the leader alone, acks=all means "acknowledged by one machine". Requiring at least two in-sync replicas makes the leader refuse writes instead, so producers wait and retry rather than trusting a single copy.
+**Minimum in-sync size.** The fewest replicas that must be in sync for the leader to accept a write. If the in-sync set shrinks to the leader alone, acks=all means "acknowledged by one machine". Requiring at least two in-sync replicas makes the leader refuse writes instead, so producers wait and retry rather than trusting a single copy.
 
-### 63.4 Worked example
+### 63.4 Worked example: A leader dying at 8 s loses 4, 0 or 1,995 acknowledged messages
 
-One message a millisecond. Follower A copies each message 5 ms after the leader writes it; follower B fell 2,000 ms behind at 3 s. The leader dies at 8,000 ms.
+One message a millisecond. Follower A copies each message 5 ms after the leader writes it; follower B fell 2,000 ms behind at 3 s. The leader dies at 8,000 ms. Table 63.1 gives the three cases.
+
+**Table 63.1.** A leader dying at 8,000 ms: what is lost
 
 | Case | Acknowledged before the crash | Held by the new leader | Lost |
 | --- | --- | --- | --- |
@@ -2971,25 +3022,25 @@ One message a millisecond. Follower A copies each message 5 ms after the leader 
 
 The only safe pairing is acknowledging after the in-sync followers and electing only an in-sync follower.
 
-### 63.5 Trade-offs in practice
+### 63.5 Trade-offs in practice: Acknowledgement mode, lag limit, minimum in-sync size and distant followers
 
-- **acks=1 or acks=all.** One write's latency against waiting for the slowest in-sync follower.
-- **Lag limit.** Tight: slow followers drop out and writes stay fast; loose: every write waits for them.
-- **Minimum in-sync size.** Higher protects acknowledged data and refuses writes sooner when replicas fail.
-- **Distant followers.** A replica in another site survives a site loss and adds its round trip to every acknowledgement.
+- *acks=1 or acks=all.* One write's latency against waiting for the slowest in-sync follower.
+- *Lag limit.* Tight: slow followers drop out and writes stay fast; loose: every write waits for them.
+- *Minimum in-sync size.* Higher protects acknowledged data and refuses writes sooner when replicas fail.
+- *Distant followers.* A replica in another site survives a site loss and adds its round trip to every acknowledgement.
 
-### 63.6 Common mistakes
+### 63.6 Common mistakes: Four ways a queue loses acknowledged settlement messages
 
-- **acks=1 for money.** The last few milliseconds before a crash vanish.
-- **Allowing unclean elections.** Availability bought with acknowledged messages.
-- **Minimum in-sync of 1 with acks=all.** It quietly becomes acks=1 when followers lag.
-- **No alert on in-sync set shrinkage.** The first sign of trouble is a lost day's settlement.
+- *acks=1 for money.* The last few milliseconds before a crash vanish.
+- *Allowing unclean elections.* Availability bought with acknowledged messages.
+- *Minimum in-sync of 1 with acks=all.* It quietly becomes acks=1 when followers lag.
+- *No alert on in-sync set shrinkage.* The first sign of trouble is a lost day's settlement.
 
-### 63.7 The lab: acknowledge, crash and elect
+### 63.7 The lab: Acknowledge, crash the leader and elect a new one
 
-**Goal.** Write one message a millisecond for 8 seconds, with follower B falling behind at 3 s and the leader dying at 8 s; compare acks=1, acks=all with a clean election and acks=all with an unclean one; then let both followers fall behind and compare minimum in-sync sizes of 1 and 2.
+*Goal.* Write one message a millisecond for 8 seconds, with follower B falling behind at 3 s and the leader dying at 8 s; compare acks=1, acks=all with a clean election and acks=all with an unclean one; then let both followers fall behind and compare minimum in-sync sizes of 1 and 2.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch63_settlement_queue/queue_lab.py` in the companion repository. Each follower's lag is a function of time; a follower more than 500 ms behind is out of sync. The model is deterministic.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch63_settlement_queue/queue_lab.py` in the companion repository. Each follower's lag is a function of time; a follower more than 500 ms behind is out of sync. The model is deterministic.
 
 The heart of the simulation:
 
@@ -3021,13 +3072,15 @@ The heart of the simulation:
     waits.sort()
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch63_settlement_queue.queue_lab`.
 2. Compare acknowledged and lost messages, and acknowledgement times, in Part A; compare lost and refused writes in Part B.
 3. Crash earlier, with a smaller lag: `--crash-ms 6000 --slow-lag-ms 800`.
 
-**Results to expect.**
+*Results to expect.* Table 63.2 gives the results (from the lab, default seed).
+
+**Table 63.2.** Lab results: acknowledgement, election and minimum in-sync size
 
 | Run | Result |
 | --- | --- |
@@ -3040,32 +3093,73 @@ The heart of the simulation:
 
 acks=all with clean elections loses nothing for 5 ms per message. Unclean elections and a minimum in-sync size of 1 both trade acknowledged money for availability; a minimum of 2 trades availability instead.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can say which 4 messages acks=1 loses.
 - [ ] I can explain why acks=all waits only 5 ms although B is 2 s behind.
 - [ ] I can say what producers do with the 3,000 refused writes.
 
-### 63.8 Exercises and review questions
+### 63.8 Exercises and review questions: Recall replication terms, work out a loss, extend the lab
 
-**Recall**
+The answers are in `solutions/ch63_settlement_queue/ANSWERS.md`.
+
+*Recall*
 
 1. What is the in-sync replica set, and how does a follower leave it?
 2. When is a message acknowledged under acks=1 and acks=all, and what can each lose?
 3. What does a minimum in-sync size do when followers fall behind?
 
-**Extend the lab**
+*Apply*
 
-4. Count a follower in sync while it is within 500 ms and within 3,000 ms. How long do acknowledgements take?
-5. With an unclean election, kill the leader at 3.2, 5 and 8 s. How much is lost?
-6. Put follower A in a recovery site 40 ms away. What do acks=all with minimum 2, and acks=1, cost and lose?
+4. Follower A copies each message 5 ms after the leader writes it, one message arrives a millisecond, and the leader dies at 2,000 ms. With acks=1 and A as the new leader, how many acknowledged messages are lost? How many with acks=all?
 
-**Interview question**
+*Extend the lab*
 
-7. "Design the queue that carries settlement messages between mobile-money providers so that no acknowledged message is ever lost."
+5. Count a follower in sync while it is within 500 ms and within 3,000 ms. How long do acknowledgements take?
+6. With an unclean election, kill the leader at 3.2, 5 and 8 s. How much is lost?
+7. Put follower A in a recovery site 40 ms away. What do acks=all with minimum 2, and acks=1, cost and lose?
 
-### 63.9 Summary and further reading
+*Interview question*
+
+8. "Design the queue that carries settlement messages between mobile-money providers so that no acknowledged message is ever lost."
+
+### 63.9 Design record: A decision record for the settlement queue
+
+The artefact here is a decision record (template in Appendix A). Table 63.3 fills one from the lab results and the answer-key extensions.
+
+**Table 63.3.** Decision record for the settlement queue
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Acknowledgement | acks=all, after every in-sync follower has the message | 7,996 acknowledged, 0 lost and 5 ms to acknowledge, against 4 lost with acks=1 (from the lab) | A stream carries nothing that money depends on |
+| Election | Clean only: the new leader comes from the in-sync set | An unclean election lost 1,995 acknowledged messages; with the leader dying at 3.2 s it lost 196 (from the lab and the answer-key extensions) | Never for settlement data |
+| Minimum in-sync size | 2 | 3,000 writes refused and 0 lost, against 1,999 lost with a minimum of 1 (from the lab) | Refused writes outlast what producers can hold and retry |
+| Lag limit | 500 ms | Acknowledgements take 5 ms; a limit of 3,000 ms keeps lagging B in the set and every write waits 2,000 ms (from the answer-key extensions) | Followers fall out of sync often in normal running |
+| Distant replica | One follower in a recovery site 40 ms away | acks=all with a minimum of 2 acknowledges in 40 ms and loses nothing (from the answer-key extensions) | The site link is slower or less reliable than 40 ms |
+
+Now do the same for your own system.
+
+### 63.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Alert on in-sync set shrinkage and on consumer lag, because the first sign of trouble must not be a lost day's settlement. Producers need idempotent writes with sequence numbers, so that a retry after a refused or timed-out write does not count a message twice, and they need somewhere to hold messages while writes are refused. Put followers in different failure domains, and one in another site. Rehearse a leader's death, and reconcile the day's totals against both providers' records. Consumers commit their offset in the same transaction as their result, so that a restart neither skips nor repeats a message.
+
+*Review checklist.*
+
+- Is every settlement write acknowledged after all in-sync followers hold it?
+- Are unclean elections switched off?
+- Is the minimum in-sync size at least 2?
+- Is there an alert when the in-sync set shrinks?
+- Are producer writes idempotent, with a place to hold messages while writes are refused?
+- Is one replica in another site?
+
+*Failure stories.* The lab's acks=all queue with an unclean election lost 1,995 acknowledged messages when a lagging follower became the leader (from the lab, default seed). Source: the lab, not an outside incident.
+
+*Further reading.* Apache Kafka documentation, "Replication" in the design section, kafka.apache.org (in-sync replicas, acks and unclean leader election). Chapter 19 covers replication and Chapter 34 covers logs.
+
+### 63.11 Summary: Acknowledge only what in-sync followers hold, elect only from them and refuse writes before trusting one copy
 
 - Acknowledge after every in-sync follower has the message, and elect only in-sync followers.
 - Require at least two in-sync replicas; prefer refusing writes to trusting one copy.

@@ -262,3 +262,5 @@ stated. It never cites a book for a fact or a figure.
 | Ch 59 | OWASP (Cross Site Scripting Prevention Cheat Sheet); Salton and Buckley (1988) | Output encoding and safe sinks; term weighting; the failure story is the lab's own (recalled, not re-fetched) |
 | Ch 60 | Ellis and Gibbs (1989); Roh and others (2011) | Operational transformation; the RGA sequence type; the failure story is the lab's own (recalled, not re-fetched) |
 | Ch 61 | Muthitacharoen, Chen and Mazières (2001); Xia and others (2016) | A low-bandwidth file system and content-defined chunking; the failure story is the lab's own (recalled, not re-fetched) |
+| Ch 62 | Hart, Nilsson and Raphael (1968) | The A* search and admissible estimates; the failure story is the lab's own (recalled, not re-fetched) |
+| Ch 63 | Apache Kafka documentation (Replication); Kreps, Narkhede and Rao (2011) | In-sync replicas, acks and unclean leader election; the failure story is the lab's own (recalled, not re-fetched) |

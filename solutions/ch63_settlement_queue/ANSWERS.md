@@ -11,12 +11,16 @@
 2. With acks=1 a message is acknowledged when the leader has it and is lost if the leader dies before a follower copies it; with acks=all it is acknowledged when every in-sync follower has it, so any in-sync follower that takes over has it.
 3. If too few replicas are in sync, the leader refuses writes rather than acknowledging messages only it holds: the system chooses unavailability over losing acknowledged data.
 
+## Apply
+
+4. With acks=1, messages 0 to 1,999 are acknowledged and follower A holds those written up to 1,995 (it copies each 5 ms after the leader writes it), so messages 1,996 to 1,999, which is 4, are lost. With acks=all a message is acknowledged only after A has it, so 0 are lost. The loss with acks=1 is the copy delay, however early the leader dies.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch63_settlement_queue.extensions`: counting a follower in sync while it is within 500 ms gives acknowledgements in 5 ms; within 3,000 ms keeps lagging B in the set, and acks=all then waits 2,000 ms (p50 and p99). A loose limit makes every write as slow as the slowest follower.
-5. Measured: with an unclean election, a leader death at 3.2, 5 and 8 s loses 196, 1,995 and 1,995 acknowledged messages: the loss is everything the lagging follower had not yet copied, up to its lag.
-6. Measured: with follower A in a recovery site 40 ms away, acks=all with minimum in-sync 2 acknowledges in 40 ms and loses nothing when the leader dies; acks=1 answers at once and loses 4. For settlement, 40 ms is a small price.
+5. Measured with `python -m solutions.ch63_settlement_queue.extensions`: counting a follower in sync while it is within 500 ms gives acknowledgements in 5 ms; within 3,000 ms keeps lagging B in the set, and acks=all then waits 2,000 ms (p50 and p99). A loose limit makes every write as slow as the slowest follower.
+6. Measured: with an unclean election, a leader death at 3.2, 5 and 8 s loses 196, 1,995 and 1,995 acknowledged messages: the loss is everything the lagging follower had not yet copied, up to its lag.
+7. Measured: with follower A in a recovery site 40 ms away, acks=all with minimum in-sync 2 acknowledges in 40 ms and loses nothing when the leader dies; acks=1 answers at once and loses 4. For settlement, 40 ms is a small price.
 
 ## Interview question
 
-7. Each settlement stream is split into partitions by provider pair, each with a leader and two followers in different failure domains (one in a recovery site). Producers use acks=all, idempotent writes with sequence numbers, and retries; partitions require a minimum of 2 in-sync replicas and never elect an out-of-sync follower. Consumers (the settlement engine) commit offsets only after writing results with the offset in the same transaction, so a restart neither skips nor double-counts. Monitoring alerts on in-sync set shrinkage and consumer lag; daily totals are reconciled against both providers' records.
+8. Each settlement stream is split into partitions by provider pair, each with a leader and two followers in different failure domains (one in a recovery site). Producers use acks=all, idempotent writes with sequence numbers, and retries; partitions require a minimum of 2 in-sync replicas and never elect an out-of-sync follower. Consumers (the settlement engine) commit offsets only after writing results with the offset in the same transaction, so a restart neither skips nor double-counts. Monitoring alerts on in-sync set shrinkage and consumer lag; daily totals are reconciled against both providers' records.

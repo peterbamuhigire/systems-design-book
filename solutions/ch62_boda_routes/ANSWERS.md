@@ -11,12 +11,16 @@
 2. Dijkstra takes the junction with the smallest time so far; A* takes the junction with the smallest time so far plus an estimate of the time left, so it heads towards the goal and explores less.
 3. The estimate must never be more than the true time left (admissible), for example straight-line distance at the fastest possible speed; an estimate that is too high can make A* miss the fastest route.
 
+## Apply
+
+4. At zoom 14 there are 2^14 = 16,384 tiles across the world. For longitude 32.5811, x = (32.5811 + 180) / 360 x 16,384 = 212.5811 / 360 x 16,384 = 9,674.8, so tile x is 9674. This is half of the zoom-15 value, 19,349.6, because each zoom doubles the tiles across.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch62_boda_routes.extensions`: zooms 13 to 17 need 56, 180, 644, 2,530 and 10,120 tiles, about 1, 4, 13, 49 and 198 MB. Each zoom costs four times the last; an offline pack at zoom 15 with zoom 16 only for busy areas is a reasonable choice on cheap phones.
-5. Measured: assuming 30 km/h explores 485 junctions per trip but returns a slower route on 29 trips; 40 km/h, 727 and none; 60 km/h, 999 and none. The best estimate is as high as possible without ever exceeding the truth.
-6. Measured: for jams 1.5, 2, 4, 8 and 16 times slower, riding on averages 17.0, 17.2, 18.0, 19.5 and 22.5 minutes and rerouting 17.0, 17.2, 17.6, 18.1 and 18.1; rerouting helped on 7, 16, 36, 94 and 100 trips. Reroute when the delay ahead is large, and only if the new route saves more than a minute or two, or riders will distrust the app.
+5. Measured with `python -m solutions.ch62_boda_routes.extensions`: zooms 13 to 17 need 56, 180, 644, 2,530 and 10,120 tiles, about 1, 4, 13, 49 and 198 MB. Each zoom costs four times the last; an offline pack at zoom 15 with zoom 16 only for busy areas is a reasonable choice on cheap phones.
+6. Measured: assuming 30 km/h explores 485 junctions per trip but returns a slower route on 29 trips; 40 km/h, 727 and none; 60 km/h, 999 and none. The best estimate is as high as possible without ever exceeding the truth.
+7. Measured: for jams 1.5, 2, 4, 8 and 16 times slower, riding on averages 17.0, 17.2, 18.0, 19.5 and 22.5 minutes and rerouting 17.0, 17.2, 17.6, 18.1 and 18.1; rerouting helped on 7, 16, 36, 94 and 100 trips. Reroute when the delay ahead is large, and only if the new route saves more than a minute or two, or riders will distrust the app.
 
 ## Interview question
 
-7. The phone keeps an offline map pack (vector or raster tiles at a few zooms) and a compact road graph for the city, so routes work without data. A routing service holds the full graph with live speeds from riders' anonymised GPS traces, updated every few minutes; it answers with A* (or contraction hierarchies for long trips) and pushes reroute suggestions when a jam on the current route costs more than a threshold. Deliveries are assigned by distance and rider status (Chapter 52), parcels are tracked with location pings batched on poor networks, and the customer sees an estimated arrival time.
+8. The phone keeps an offline map pack (vector or raster tiles at a few zooms) and a compact road graph for the city, so routes work without data. A routing service holds the full graph with live speeds from riders' anonymised GPS traces, updated every few minutes; it answers with A* (or contraction hierarchies for long trips) and pushes reroute suggestions when a jam on the current route costs more than a threshold. Deliveries are assigned by distance and rider status (Chapter 52), parcels are tracked with location pings batched on poor networks, and the customer sees an estimated arrival time.

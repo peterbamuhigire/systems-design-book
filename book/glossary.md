@@ -1,5 +1,7 @@
 # Glossary
 
+**A* search.** Dijkstra's algorithm with the queue ordered by time so far plus an estimate of the time left, so that it explores far fewer junctions (Chapter 62).
+
 **Access token.** A short-lived signed document of claims (who, until when) that any server can check without a database lookup (Chapter 43).
 
 **Accidental complexity.** Difficulty that comes from the way we chose to build, not from the problem itself (Chapter F2).
@@ -9,6 +11,8 @@
 **ACID consistency.** A transaction moves the database from one valid state to another, with declared rules such as constraints kept true; not the same as consistency in the CAP theorem (Chapter 4).
 
 **Adaptive bitrate.** Streaming video as a ladder of renditions cut into short segments listed in a manifest, with the player choosing the rendition for each segment from its measured throughput and buffer (Chapter 49).
+
+**Admissible estimate.** An estimate of the time left that never exceeds the true time, so that A* still finds the fastest route (Chapter 62).
 
 **Anti-entropy.** A background repair in which replicas compare their data and copy what differs (Chapter 41).
 
@@ -96,6 +100,8 @@
 
 **Class.** A blueprint that bundles data with the functions that work on it (Chapter F8).
 
+**Clean election.** Choosing a new leader only from the in-sync replica set, so that the new leader holds every acknowledged message (Chapter 63).
+
 **Client and server.** A client asks for something; a server waits for asks and answers them (Chapter F4).
 
 **Clock step.** A sudden change of a machine's clock, usually backwards, after time synchronisation; a generator that ignores it can repeat IDs (Chapter 46).
@@ -173,6 +179,8 @@
 **Dictionary.** A set of key and value pairs that you look up by key (Chapter F7).
 
 **Dictionary encoding.** Storing a column of repeated values as small codes that point into a short table of the distinct values (Chapter 12).
+
+**Dijkstra's algorithm.** A shortest-path search that repeatedly takes the junction with the smallest time so far and relaxes its neighbours; when the goal comes off the queue its time is the fastest (Chapter 62).
 
 **Disk.** Storage that keeps data without power; large and slow compared with memory (Chapter F3).
 
@@ -328,6 +336,8 @@
 
 **Image variant.** A stored copy of a photo at one size (thumbnail, feed or large), so that a client can fetch the smallest that fills its screen (Chapter 51).
 
+**In-sync replica set.** The leader plus the followers that are no further behind than a lag limit; a follower that falls behind leaves the set and rejoins when it catches up (Chapter 63).
+
 **Independent events.** Events that do not affect each other, so the chance that all happen is the product of their chances (Chapter F10).
 
 **Inherited permission.** Access to a file taken from the nearest rule on a folder above it, instead of from a copy stored on the file (Chapter 61).
@@ -402,6 +412,8 @@
 
 **Majority quorum.** A rule that an operation succeeds only if more than half the nodes take part, so two sides of a partition cannot both accept writes (Chapter 3).
 
+**Map tile.** One square of the world map: 1 at zoom 0, 4 at zoom 1 and 4^z at zoom z, so a phone fetches only the tiles on screen (Chapter 62).
+
 **Materialised path.** Each comment stores its chain of ancestors as text, with ids padded to one width, so that sorting by it returns a thread in display order in one query (Chapter 53).
 
 **Median.** The middle value when the values are put in order; a few extreme values do not move it (Chapter F10).
@@ -413,6 +425,8 @@
 **Method.** The first word of an HTTP request, such as GET or POST, which says what the client wants done (Chapter F4).
 
 **Microservice.** A small service that one team deploys on its own, scales separately and gives its own data store (Chapter 30).
+
+**Minimum in-sync size.** The fewest replicas that must be in sync for the leader to accept a write; below it the leader refuses writes instead of trusting one copy (Chapter 63).
 
 **Minor unit.** The smallest whole piece of a currency; the book stores money as whole numbers of minor units (Chapter F5).
 
