@@ -13,12 +13,16 @@
 2. Batching shares fixed per-call work (parsing, feature fetches, model set-up) across requests, raising throughput per core; the price is the time a request waits for the batch, so cap the wait.
 3. Quantization stores weights (and perhaps inputs) as small integers with a scale; it shrinks the model and speeds arithmetic but rounds every value, so check how many decisions change at the operating threshold, not just the average error.
 
+## Apply
+
+4. Two cores at 82.9% means 165.8% of one core's capacity is needed, so 5 cores carry 165.8 ÷ 5 = 33.2%. The load falls in proportion to the number of cores: 165.8 ÷ 6 = 27.6% and 165.8 ÷ 8 = 20.7%, the 6-core and 8-core rows. Past about 6 cores the p99 stops improving (1.6 ms, the service time), so more cores only add cost.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch76_fraud_serving.extensions`, for a p99 of at most 5 ms: at the busiest hour, 3 cores one request at a time or 1 core with batches of 8 within 2 ms; at twice that traffic, 5 cores or 1; at three times, 6 cores or 2.
-5. Measured: the 8-bit model with 99th-percentile ranges, given its own threshold (0.0147), costs 725,300 (86 caught, 444 honest flagged): far worse than the float model's 234,800. A new threshold cannot restore information that clipping destroyed.
-6. Measured: with 99th-percentile ranges, swap_24h is clipped for 34 of the 103 test frauds, new_device for 22, amount against usual for 7 and log amount for 1. The rare binary flags that matter most sit beyond the 99th percentile of their feature, so a percentile range flattens exactly the evidence of fraud. Ranges for quantization must cover the values that matter, not most values.
+5. Measured with `python -m solutions.ch76_fraud_serving.extensions`, for a p99 of at most 5 ms: at the busiest hour, 3 cores one request at a time or 1 core with batches of 8 within 2 ms; at twice that traffic, 5 cores or 1; at three times, 6 cores or 2.
+6. Measured: the 8-bit model with 99th-percentile ranges, given its own threshold (0.0147), costs 725,300 (86 caught, 444 honest flagged): far worse than the float model's 234,800. A new threshold cannot restore information that clipping destroyed.
+7. Measured: with 99th-percentile ranges, swap_24h is clipped for 34 of the 103 test frauds, new_device for 22, amount against usual for 7 and log amount for 1. The rare binary flags that matter most sit beyond the 99th percentile of their feature, so a percentile range flattens exactly the evidence of fraud. Ranges for quantization must cover the values that matter, not most values.
 
 ## Interview question
 
-7. Size from the peak (seasonal peaks, salary days, holidays) with headroom and N+1 redundancy, and verify p99 latency under load tests. Reduce per-request cost first: cache features, batch requests with a small wait cap, keep the model small (a linear model or small trees often suffice). Scale horizontally behind a load balancer with autoscaling on queue length and latency, not CPU alone. If quantizing, compare decisions at the operating threshold on recent traffic in shadow mode before switching, and choose ranges that keep rare, strong signals intact.
+8. Size from the peak (seasonal peaks, salary days, holidays) with headroom and N+1 redundancy, and verify p99 latency under load tests. Reduce per-request cost first: cache features, batch requests with a small wait cap, keep the model small (a linear model or small trees often suffice). Scale horizontally behind a load balancer with autoscaling on queue length and latency, not CPU alone. If quantizing, compare decisions at the operating threshold on recent traffic in shadow mode before switching, and choose ranges that keep rare, strong signals intact.

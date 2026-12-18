@@ -1,0 +1,18 @@
+$ python -B tools/check_prose.py --gate --chapter 72-76
+chapter 72 (book/part7.md, GATED): 0 finding(s)
+chapter 73 (book/part7.md, GATED): 0 finding(s)
+chapter 74 (book/part7.md, GATED): 0 finding(s)
+chapter 75 (book/part7.md, GATED): 0 finding(s)
+chapter 76 (book/part7.md, GATED): 0 finding(s)
+totals: none
+$ python -B tools/check_terms.py --chapter 72-76
+totals: none
+$ python -B tools/check_figures.py --register-only --chapter 72-76
+check_figures: 0 finding(s), 0 gating
+$ python -B tools/check_figures.py --chapter 72-76
+check_figures: 0 finding(s), 0 gating
+$ python -B tools/check_private.py
+check_private: 0 hit(s)
+$ python -B -m pytest -q tests/test_book_structure.py
+......                                                                   [100%]
+6 passed in 0.44s

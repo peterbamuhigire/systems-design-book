@@ -276,3 +276,4 @@ stated. It never cites a book for a fact or a figure.
 | Ch 73 | Efron and Tibshirani (1993); Kohavi, Tang and Xu (2020) | The bootstrap and online controlled experiments; the failure story is the lab's own (recalled, not re-fetched) |
 | Ch 74 | Beyer and others (2016); Dean and Barroso (2013) | Service level objectives and tail latency; the failure story is the lab's own (recalled, not re-fetched) |
 | Ch 75 | Gama and others (2014); Dal Pozzolo and others (2018) | Concept drift and delayed labels in fraud detection; the failure story is the lab's own (recalled, not re-fetched) |
+| Ch 76 | Harchol-Balter (2013); Jacob and others (2018) | Queueing theory for latency near full load and integer-only quantization; the failure story is the lab's own (recalled, not re-fetched) |

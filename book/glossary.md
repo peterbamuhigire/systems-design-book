@@ -460,6 +460,8 @@
 
 **Method.** The first word of an HTTP request, such as GET or POST, which says what the client wants done (Chapter F4).
 
+**Micro-batching.** Scoring several waiting requests in one call, with a cap on how long the first one waits, so that they share the fixed cost of the call (Chapter 76).
+
 **Microservice.** A small service that one team deploys on its own, scales separately and gives its own data store (Chapter 30).
 
 **Minimum in-sync size.** The fewest replicas that must be in sync for the leader to accept a write; below it the leader refuses writes instead of trusting one copy (Chapter 63).
@@ -487,6 +489,8 @@
 **NoSQL.** A name for several families of data stores that relax parts of the relational model: document, key-value, wide-column and graph (Chapter 17).
 
 **NOT ASSESSED.** The words written in a record for a check that was not run, so that nothing is claimed about it (Chapter F9).
+
+**Offered load.** The work that arrives in a period divided by the work the cores can do in it; near 100% the queue grows quickly and above it without limit (Chapter 76).
 
 **Offset.** An event's position in its partition; a consumer commits the offset it has processed up to (Chapter 34).
 
@@ -575,6 +579,8 @@
 **Python interpreter.** The program that reads Python code and runs it (Chapter F6).
 
 **Quality attribute.** A property of a system as a whole, such as speed, safety or ease of change (Chapter F2).
+
+**Quantization.** Storing a model's weights, and perhaps its inputs, as small integers with a scale, so the model is smaller and faster but every value is rounded and values outside the chosen range are clipped (Chapter 76).
 
 **Query.** One question put to a database in SQL (Chapter F5).
 
