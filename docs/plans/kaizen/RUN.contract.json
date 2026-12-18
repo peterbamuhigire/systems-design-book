@@ -713,8 +713,24 @@
           "cwd": "."
         }
       ],
-      "state": "pending",
-      "evidence": []
+      "state": "complete",
+      "evidence": [
+        {
+          "criterion_id": "AC-K03-03-1",
+          "path": "docs/plans/kaizen/evidence/K03-03/lists-run.log",
+          "tested_revision": "874e0d2be688d90ebe10ea004e99e915c96ec444",
+          "sha256": "753b01700b1985534f16a83297c3e5725bedd125c7963ff6a967853be2b80aaf",
+          "command": [
+            "python",
+            "-B",
+            "-m",
+            "pytest",
+            "-q",
+            "tests/kaizen/test_lists.py"
+          ],
+          "result": "PASS"
+        }
+      ]
     },
     {
       "id": "K04-01",

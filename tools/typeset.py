@@ -12,7 +12,10 @@ fonts), so the output does not depend on the machine. The source is plain
 Markdown as in book/partN.md: headings, paragraphs, lists, tables, fenced code,
 ```latex``` display formulas (a small LaTeX subset is converted to Typst maths)
 and figures written as ![alt text](path.svg). Tables and figures are numbered
-per chapter ("Table 1.2"); the full lists of figures and tables belong to K03-03.
+per chapter ("Table 1.2"). Only the whole-book build (--book, --all) carries the contents, the
+lists of figures and tables (generated from the captions, never typed) and, when book/glossary.md
+exists, the glossary as Appendix B (D21). Part and chapter builds carry none of these but keep the
+same figure and table numbers, because the numbers come from the chapter label.
 Needs the `typst` command.
 """
 import argparse
@@ -349,15 +352,34 @@ def chapter_source(label, parts):
     raise SystemExit(f"typeset: chapter {label} not found")
 
 
+FRONT_LISTS = """#outline(title: [Contents], target: heading.where(level: 1), depth: 1)
+#outline(title: [List of figures], target: figure.where(kind: image))
+#outline(title: [List of tables], target: figure.where(kind: table))
+"""
+GLOSSARY = BOOK / "glossary.md"
+
+
+def glossary_source(conv):
+    """Appendix B from book/glossary.md, or an empty string while that file does not exist."""
+    if not GLOSSARY.exists():
+        return ""
+    lines = GLOSSARY.read_text(encoding="utf-8").splitlines()
+    if lines and lines[0].startswith("# "):
+        lines = lines[1:]
+    conv.reset_chapter("B")
+    return "= Appendix B: Glossary\n\n" + conv.convert("\n".join(lines))
+
+
 def book_source(parts):
     conv = Converter()
-    body = [preamble(TITLE, TITLE)]
+    body = [preamble(TITLE, TITLE), FRONT_LISTS]
     for n in sorted(parts):
         title, intro, chs = parts[n]
         body.append(f"= Part {n}: {inline(title)}\n")
         body.append(conv.convert("\n".join(intro.splitlines()[1:])))
         for _, ch in chs:
             body.append(conv.convert(ch))
+    body.append(glossary_source(conv))
     return "\n\n".join(body) + "\n"
 
 

@@ -1,0 +1,9 @@
+# K03-03 acceptance run (18 Dec 2026)
+$ python -B -m pytest -q tests/kaizen/test_lists.py
+......                                                                   [100%]
+6 passed in 6.47s
+$ python -B -m pytest -q tests/kaizen/test_typeset.py
+..........                                                               [100%]
+10 passed in 3.60s
+$ extract Part 1 and chapter 3 from the whole-book master, then check_extracts (temporary folder, metadata copy)
+check_extracts: 12 extracts, 0 findings (whole book 465 pages)
