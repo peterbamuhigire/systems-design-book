@@ -240,3 +240,11 @@ stated. It never cites a book for a fact or a figure.
 | Ch 47 | Silberstein and others, "Feeding Frenzy" (2010); Kleppmann (2017) chapter 1 | Push, pull and the hybrid feed; the failure story is the lab's own |
 | Ch 48 | Lamport (1978); RFC 9293 | Ordering of events; sequence numbers, acknowledgements and retransmission; the failure story is the lab's own |
 | Ch 49 | RFC 8216; the tus protocol; Huang and others (2014) | Renditions, segments and playlists; resumable uploads; buffer-based rate adaptation; the failure story is the lab's own |
+
+### Sources cited in Part 6 practitioner notes, Chapters 50 to 52 (K13-03 part 2, recalled December 2026, not re-fetched)
+
+| Chapter | Source | Used for |
+| --- | --- | --- |
+| Ch 50 | Sarwar and others (2001); Linden, Smith and York (2003) | Item-to-item collaborative filtering; the failure story is the lab's own |
+| Ch 51 | Instagram Engineering, "Sharding & IDs at Instagram" (2011) | Time, logical shard and sequence in one id; the failure story is the lab's own |
+| Ch 52 | Niemeyer, geohash.org (2008); Morton (1966) | The geohash and its base-32 alphabet; the interleaved bits behind it; the failure story is the lab's own |

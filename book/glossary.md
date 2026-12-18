@@ -250,6 +250,8 @@
 
 **Gateway aggregation.** Calling several services in parallel through the gateway and returning one combined response, which waits for the slowest call, not the sum (Chapter 25).
 
+**Geohash.** A location written as a short text string by halving the longitude and latitude ranges in turn, so that points sharing a prefix lie in the same cell (Chapter 52).
+
 **Git.** A program that records the history of a folder of files (Chapter F6).
 
 **Gossip.** A way for nodes to spread an update with no coordinator: each round, every node that knows it tells one random node (Chapter 7).
@@ -292,6 +294,8 @@
 
 **Horizontal scaling.** Adding capacity by running more machines behind a load balancer; grows in small steps and works best with stateless servers (Chapter 13).
 
+**Hot counter.** A count, such as the likes on one listing, kept in one row whose lock lets only one write finish at a time, so heavy traffic queues behind it (Chapter 51).
+
 **Hot key.** A key that carries a large share of the traffic, so one partition stays busy however many partitions there are (Chapter 34).
 
 **HTTP.** The rules for a web request and its reply: plain text with a start line, headers, a blank line and a body (Chapter F4).
@@ -303,6 +307,8 @@
 **Idempotency key.** A unique value the client sends with a request so the server can recognise a retry and return the stored response without repeating the side effect (Chapter 6).
 
 **Idempotent consumer.** A queue worker that records each job's key as done in the same step as the work and skips keys already recorded, so a repeated delivery does no repeated work (Chapter 26).
+
+**Image variant.** A stored copy of a photo at one size (thumbnail, feed or large), so that a client can fetch the smallest that fills its screen (Chapter 51).
 
 **Independent events.** Events that do not affect each other, so the chance that all happen is the product of their chances (Chapter F10).
 
@@ -319,6 +325,8 @@
 **IP address.** The number that names one machine on a network; 127.0.0.1 always means this machine (Chapter F4).
 
 **Isolation.** Concurrent transactions do not see each other's partial work (Chapter 4).
+
+**Item-to-item similarity.** A score for how alike two items are from the people who used both; here cosine similarity, the shared listeners divided by the square root of the product of each song's listeners (Chapter 50).
 
 **Jitter.** Randomness added to a retry wait so that clients that failed together do not retry together (Chapter 11).
 
@@ -392,6 +400,8 @@
 
 **Multi-leader replication.** Several sites each accept writes and exchange them; it suits offline branches but creates conflicts when two sites change the same record (Chapter 19).
 
+**Mutual match.** A pairing that needs a yes from both sides, recorded once under a key that can exist only once, so that none is lost and none is doubled (Chapter 52).
+
 **Nagle's algorithm.** A TCP rule that holds small pieces of data until the last one is acknowledged; on a kept-open connection it can add delay, so servers set TCP_NODELAY (Chapter 39).
 
 **Net balance.** What a member paid minus what they owe over a season; the balances of a group always sum to zero (Chapter 32).
@@ -451,6 +461,8 @@
 **Power.** A number multiplied by itself a stated number of times; two to the power 10 is 1,024 (Chapter F10).
 
 **Power of two choices.** A balancing rule that picks two servers at random and sends the request to the less busy one; it needs only two counts per decision (Chapter 16).
+
+**Prefetch.** Fetching what is likely to be needed next before it is asked for, to hide the start-up delay (Chapter 50).
 
 **Primary key.** A column whose value is different in every row, so that it names one row (Chapter F5).
 
@@ -558,6 +570,10 @@
 
 **Shard key.** The column whose value decides which shard owns a row; a query that names it goes to one shard (Chapter 21).
 
+**Shard map.** A small table saying which database holds each logical shard, so that adding a database moves whole logical shards and changes no id (Chapter 51).
+
+**Shard-aware id.** A 64-bit id that packs creation time, a logical shard number and a sequence, so ids sort by time and the shard can be read from the id itself (Chapter 51).
+
 **Sharding.** Splitting the rows of a table across several independent databases, called shards, so that writes are divided as well as reads (Chapter 21).
 
 **Short polling.** The client asks the server for news every few seconds, whether or not anything has changed (Chapter 24).
@@ -585,6 +601,8 @@
 **Status code.** The three-digit number at the top of a reply; the first digit tells whether to read, fix the request or wait (Chapter F4).
 
 **Sticky routing.** Sending a user's or key's requests to the same server each time, for example by hashing, at the cost of uneven load (Chapter 16).
+
+**Storage tiers.** A fast, dearer hot tier for songs that are played often and a cheap, slower cold tier that charges per read for the rest (Chapter 50).
 
 **Strategy pattern.** Putting the rule that will change behind an interface, so a new rule is a new class and its callers do not change (Chapter 31).
 

@@ -11,12 +11,16 @@
 2. Fetching the likely next song (or its first seconds) during the current one, so playback can start at once.
 3. A hot tier is fast and dear per GB stored; a cold tier is cheap to store but slower, and charges for reads. Popular songs go hot, the long tail cold.
 
+## Apply
+
+4. Song D: 40 / sqrt(400 x 100) = 40 / 200 = 0.20. Song E: 120 / sqrt(400 x 1,600) = 120 / 800 = 0.15. D is more similar to A, although E shares three times as many listeners with A: E is played by so many that sharing it says less about taste.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch50_local_music.extensions`: giving the tenth slot to today's afrobeat release, for listeners whose most-played genre is afrobeat, reaches 419 listeners and lowers the hit rate only from 78.1% to 77.6%. Once those listeners play it, similarity takes over.
-5. Measured: if the listener picks something else 10%, 20% or 50% of the time, prefetching whole songs wastes 3,621, 7,258 and 18,086 MB, and prefetching the first 15 s wastes 226, 454 and 1,130 MB; average start is 0.19, 0.39 and 0.97 s either way. Prefetch only the start: the rest streams while it plays.
-6. Measured: 500, 1,000, 2,000, 2,200, 3,000, 5,000 and 10,000 hot songs cost 2,629, 2,475, 2,398, 2,397, 2,416, 2,551 and 3,082 units. The cheapest is about 2,200: a song belongs in the hot tier while its monthly cold reads cost more than its extra storage, which holds up to rank 2,176. Recompute monthly, since popularity changes.
+5. Measured with `python -m solutions.ch50_local_music.extensions`: giving the tenth slot to today's afrobeat release, for listeners whose most-played genre is afrobeat, reaches 419 listeners and lowers the hit rate only from 78.1% to 77.6%. Once those listeners play it, similarity takes over.
+6. Measured: if the listener picks something else 10%, 20% or 50% of the time, prefetching whole songs wastes 3,621, 7,258 and 18,086 MB, and prefetching the first 15 s wastes 226, 454 and 1,130 MB; average start is 0.19, 0.39 and 0.97 s either way. Prefetch only the start: the rest streams while it plays.
+7. Measured: 500, 1,000, 2,000, 2,200, 3,000, 5,000 and 10,000 hot songs cost 2,629, 2,475, 2,398, 2,397, 2,416, 2,551 and 3,082 units. The cheapest is about 2,200: a song belongs in the hot tier while its monthly cold reads cost more than its extra storage, which holds up to rank 2,176. Recompute monthly, since popularity changes.
 
 ## Interview question
 
-7. Songs are stored once per bitrate in object storage, the popular ones also in a hot tier, and served through a CDN (Chapter 40). The app streams in segments, adapts bitrate (Chapter 49), prefetches the start of the next song and lets listeners download for offline play on Wi-Fi. Plays are logged as events (batched on poor networks) and feed a nightly job that computes item-to-item similarity; new releases get a slot by genre and artist until they have plays. Royalties are counted from the same play log, deduplicated by play id. Search uses an index of titles, artists and lyrics in several local languages.
+8. Songs are stored once per bitrate in object storage, the popular ones also in a hot tier, and served through a CDN (Chapter 40). The app streams in segments, adapts bitrate (Chapter 49), prefetches the start of the next song and lets listeners download for offline play on Wi-Fi. Plays are logged as events (batched on poor networks) and feed a nightly job that computes item-to-item similarity; new releases get a slot by genre and artist until they have plays. Royalties are counted from the same play log, deduplicated by play id. Search uses an index of titles, artists and lyrics in several local languages.

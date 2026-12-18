@@ -552,15 +552,15 @@ Further reading: R. Pantos and W. May, RFC 8216, *HTTP Live Streaming*, 2017 (re
 
 ## Chapter 50: A streaming service for local music
 
-*Needs: Chapters 40 and 49. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 40 (a delivery network serves files near the listener) and Chapter 49 (media is cut into segments and the player adapts its quality). You will meet: item-to-item similarity, prefetch, storage tiers. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 50.1 The problem
+### 50.1 The problem: A listener expects the next song at once, and the service must recommend, prefetch and store sensibly
 
 A new service streams music by local artists: gospel, afrobeat, kadongo kamu, bongo flava, hip hop. Listeners use phones on mobile data and want the next song to start at once. The catalogue grows every week, a handful of songs get most of the plays, and the service must suggest songs listeners will like, including new releases nobody has heard yet.
 
 The service must choose what to recommend, what to fetch before it is asked for, and where to store 100,000 songs so that storage does not eat the margin.
 
-### 50.2 Learning goals
+### 50.2 Learning goals: Recommend from plays, find a way in for new songs, prefetch and split storage
 
 By the end of this chapter you will be able to:
 
@@ -570,11 +570,11 @@ By the end of this chapter you will be able to:
 - prefetch to hide start-up delay without wasting data;
 - split a catalogue between storage tiers by cost.
 
-### 50.3 Core ideas
+### 50.3 Core ideas: Similarity from plays, a route for new songs, prefetch and two storage tiers
 
 **Item-to-item similarity.** Two songs are similar when the same listeners play both. Cosine similarity divides the number of shared listeners by the square root of the product of each song's listeners, so a hit played by everyone is not similar to everything. A listener's recommendations are the songs with the highest total similarity to what they have played.
 
-**Cold start.** Similarity comes from plays, so a song nobody has played is never recommended. New songs need another route in: a slot for new releases by genre or artist, until they collect plays.
+*Cold start.* Similarity comes from plays, so a song nobody has played is never recommended. New songs need another route in: a slot for new releases by genre or artist, until they collect plays.
 
 **Prefetch.** While a song plays, the app fetches the start of the song most likely to come next, so it can begin at once. A wrong guess wastes the data fetched.
 
@@ -582,9 +582,11 @@ By the end of this chapter you will be able to:
 
 *Diagram: Keep a song hot while its reads cost more than its storage (music service · phone, two storage tiers and a nightly similarity job)*
 
-### 50.4 Worked example
+### 50.4 Worked example: A national hit shares 100 listeners with song A yet scores 0.16, against 0.30 for a local song
 
-How similar is a local gospel song A, played by 400 listeners, to two others?
+How similar is a local gospel song A, played by 400 listeners, to two others? Table 50.1 works it out.
+
+**Table 50.1.** Cosine similarity of two songs by shared listeners
 
 | Pair | Shared listeners | Cosine similarity |
 | --- | --- | --- |
@@ -593,25 +595,25 @@ How similar is a local gospel song A, played by 400 listeners, to two others?
 
 C shares more listeners with A but is less similar: almost everyone plays C, so sharing it says little about taste.
 
-### 50.5 Trade-offs in practice
+### 50.5 Trade-offs in practice: Popular or personal, exploring or exploiting, prefetch depth and hot tier size
 
-- **Popular or personal.** Popularity is simple and works for new listeners; similarity is better once a listener has history.
-- **Exploring or exploiting.** Slots for new releases cost a little accuracy today and give new artists a chance.
-- **Prefetch depth.** Whole songs waste data on wrong guesses; the first seconds hide the delay almost as well.
-- **Hot tier size.** Too small pays for slow, metered reads; too large pays for storing songs nobody plays.
+- *Popular or personal.* Popularity is simple and works for new listeners; similarity is better once a listener has history.
+- *Exploring or exploiting.* Slots for new releases cost a little accuracy today and give new artists a chance.
+- *Prefetch depth.* Whole songs waste data on wrong guesses; the first seconds hide the delay almost as well.
+- *Hot tier size.* Too small pays for slow, metered reads; too large pays for storing songs nobody plays.
 
-### 50.6 Common mistakes
+### 50.6 Common mistakes: Four ways a music service recommends the wrong songs or wastes data
 
-- **Raw co-play counts.** Hits dominate every list; normalise by popularity.
-- **Testing on the plays you trained on.** Hide some plays and test on those.
-- **Prefetching on metered data without a cap.** Listeners pay for songs they never hear.
-- **Placing songs in tiers once.** Popularity changes; move songs between tiers on a schedule.
+- *Raw co-play counts.* Hits dominate every list; normalise by popularity.
+- *Testing on the plays you trained on.* Hide some plays and test on those.
+- *Prefetching on metered data without a cap.* Listeners pay for songs they never hear.
+- *Placing songs in tiers once.* Popularity changes; move songs between tiers on a schedule.
 
-### 50.7 The lab: recommend, prefetch and tier
+### 50.7 The lab: Recommend, prefetch and tier
 
-**Goal.** Recommend 10 songs to 2,000 listeners by popularity and by similarity, scored on hidden plays; start the next song with and without prefetching; price three ways of splitting the catalogue between tiers.
+*Goal.* Recommend 10 songs to 2,000 listeners by popularity and by similarity, scored on hidden plays; start the next song with and without prefetching; price three ways of splitting the catalogue between tiers.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch50_local_music/music_lab.py` in the companion repository. Listeners have one or two favourite genres and mostly play popular songs from them; the last 5 songs each listener played are hidden for testing. Random choices use a fixed seed.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch50_local_music/music_lab.py` in the companion repository. Listeners have one or two favourite genres and mostly play popular songs from them; the last 5 songs each listener played are hidden for testing. Random choices use a fixed seed.
 
 Similarity and recommendation:
 
@@ -639,13 +641,15 @@ def recommend(heard, sim, count, k=10, method="similar"):
     return [s for s, _ in score.most_common(k)]
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch50_local_music.music_lab`.
 2. Compare the hit rates, check how many listeners the new release reaches, compare the three ways of starting the next song, and the three tier splits.
 3. Try fewer listeners and a bigger hot tier: `--listeners 500 --hot-songs 10000`.
 
-**Results to expect.**
+*Results to expect.* Table 50.2 gives the results (from the lab, default seeds).
+
+**Table 50.2.** Lab results: recommend, prefetch and tier
 
 | Run | Result |
 | --- | --- |
@@ -660,32 +664,72 @@ def recommend(heard, sim, count, k=10, method="similar"):
 
 Similarity beats popularity by about 32 points but cannot see a song without plays; prefetching the first 15 s gives the fast start of whole-song prefetch for a sixteenth of the waste; and a hot tier of 2,000 songs halves the bill.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can say why the new release reaches nobody.
 - [ ] I can explain why both prefetch modes start equally fast.
 - [ ] I can say why 10,000 hot songs cost more than 2,000.
 
-### 50.8 Exercises and review questions
+### 50.8 Exercises and review questions: Recall the mechanisms, work one similarity, extend the lab
 
-**Recall**
+The answers are in `solutions/ch50_local_music/ANSWERS.md`.
+
+*Recall*
 
 1. How does item-to-item collaborative filtering choose what to recommend?
 2. What does prefetching hide, and what does it cost?
 3. What makes a hot tier and a cold tier different, and which songs belong in each?
 
-**Extend the lab**
+*Apply*
 
-4. Give the tenth recommendation slot to today's afrobeat release, for listeners whose most-played genre is afrobeat. How many does it reach, and what happens to the hit rate?
-5. Let the listener pick something else 10%, 20% and 50% of the time. How much do the two prefetch modes waste?
-6. Price 500 to 10,000 hot songs. Which is cheapest, and what rule predicts it?
+4. Song A has 400 listeners. Song D has 100 listeners, 40 of whom also play A. Song E has 1,600 listeners, 120 of whom also play A. Which is more similar to A by cosine similarity?
 
-**Interview question**
+*Extend the lab*
 
-7. "Design a music streaming service for local artists whose listeners are mostly on mobile data."
+5. Give the tenth recommendation slot to today's afrobeat release, for listeners whose most-played genre is afrobeat. How many does it reach, and what happens to the hit rate?
+6. Let the listener pick something else 10%, 20% and 50% of the time. How much do the two prefetch modes waste?
+7. Price 500 to 10,000 hot songs. Which is cheapest, and what rule predicts it?
 
-### 50.9 Summary and further reading
+*Interview question*
+
+8. "Design a music streaming service for local artists whose listeners are mostly on mobile data."
+
+### 50.9 Design record: A decision record for the music service
+
+The artefact here is a decision record (template in Appendix A). Table 50.3 fills one from the lab results and the answer-key extensions.
+
+**Table 50.3.** Decision record for the music service
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Recommendations | Item-to-item similarity from plays | Hit rate 78.1% against 46.5% for the most popular songs (from the lab, default seed) | Plays are too few for similarity to beat popularity |
+| New releases | One slot by genre for songs with no plays | Without it a new release reaches 0 listeners; giving the tenth slot to afrobeat reaches 419 listeners and lowers the hit rate from 78.1% to 77.6% (from the lab and `solutions/ch50_local_music/extensions.py`) | New songs gather enough plays to be seen by similarity |
+| Prefetch | The first 15 s of the likely next song | Average start 0.39 s against 1.96 s with none; waste 454 MB against 7,258 MB for whole songs (from the lab) | Listeners pick something else half the time: waste rises to 1,130 MB and the start to 0.97 s |
+| Hot tier | The 2,000 to 2,200 most played songs | 2,398 units a month against 4,800 with every song cold and 16,000 with every song hot; 10,000 hot songs cost 3,082 (from the lab and the answer-key extensions) | Each month, as popularity moves |
+
+Now do the same for your own system.
+
+### 50.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Compute similarity offline each night and serve the lists from a cache (Chapter 14), not from the plays table. Reserve slots for new releases by genre or artist, and say in the interface that they are new. Prefetch only on Wi-Fi or under a data cap the listener can see and switch off. Serve segments from a delivery network (Chapter 40) and adapt the bitrate (Chapter 49). Move songs between tiers on a schedule from their recent plays. Count plays for royalties from the same log, deduplicated by play id, and keep the lyrics and artist names searchable in the local languages.
+
+*Review checklist.*
+
+- Are similarity scores normalised by each song's popularity?
+- Is the recommender tested on plays it was not trained on?
+- Does a new song have a route to listeners that needs no plays?
+- Does prefetch fetch only the start of the next song, under a data cap?
+- Are songs moved between tiers as their plays change?
+- Are royalties counted once per play?
+
+*Failure stories.* The lab's own first prefetch fetched whole songs: on the seeded run it wasted 7,258 MB to start songs 0.39 s after the previous one, and the first recommender, the most popular songs, found a hidden play for only 46.5% of listeners (from the lab, default seed). Source: the lab, not an outside incident.
+
+*Further reading.* Badrul Sarwar, George Karypis, Joseph Konstan and John Riedl, "Item-based Collaborative Filtering Recommendation Algorithms", WWW 2001. Greg Linden, Brent Smith and Jeremy York, "Amazon.com Recommendations: Item-to-Item Collaborative Filtering", IEEE Internet Computing 7(1), 2003.
+
+### 50.11 Summary: Similarity from plays, a route for new songs, a short prefetch and two tiers each fix one cost
 
 - Item-to-item similarity from plays beats popularity, once there are plays.
 - New songs need a route in that does not depend on plays.
@@ -696,15 +740,15 @@ Further reading: Badrul Sarwar, George Karypis, Joseph Konstan and John Riedl, "
 
 ## Chapter 51: A photo marketplace for second-hand goods
 
-*Needs: Chapters 45, 46 and 50. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 45 (a ring places keys on nodes), Chapter 46 (an id generator packs time, node and sequence) and Chapter 50 (storage tiers hold what is rarely read). You will meet: shard-aware id, shard map, image variant, hot counter. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 51.1 The problem
+### 51.1 The problem: Listings must be spread over many databases, photos must fit a phone and one viral listing must not stall its counter
 
 A marketplace lets people sell second-hand goods (phones, furniture, school uniforms, motorcycle parts) by posting a few photos and a price. Buyers scroll a feed of listings on their phones and like the ones they want. Millions of listings must be spread across several databases, photos taken on 12-megapixel phones must reach buyers on mobile data, and a listing that goes viral can collect thousands of likes a second.
 
 The marketplace must find any listing's database without a lookup, add databases without moving most of the data, send each phone a photo no larger than it needs, and count likes on a hot listing without a queue building behind one row.
 
-### 51.2 Learning goals
+### 51.2 Learning goals: Design an id, map shards to databases, choose photo sizes and spread a hot counter
 
 By the end of this chapter you will be able to:
 
@@ -714,21 +758,23 @@ By the end of this chapter you will be able to:
 - explain why one hot counter row limits throughput;
 - spread a counter over several rows, or buffer it, and state what each costs.
 
-### 51.3 Core ideas
+### 51.3 Core ideas: An id that carries its shard, a shard map, image variants and a split counter
 
-**Shard-aware ids.** A listing id packs three fields into 64 bits: milliseconds since the service's own epoch, a logical shard number and a sequence within that millisecond. Ids sort by time, and the shard can be read from the id itself.
+**Shard-aware id.** A listing id packs three fields into 64 bits: milliseconds since the service's own epoch, a logical shard number and a sequence within that millisecond. Ids sort by time, and the shard can be read from the id itself.
 
-**Logical shards and a shard map.** There are many more logical shards (8,192) than databases. A small shard map says which database holds each logical shard. Adding a database moves whole logical shards and updates the map; no id changes.
+**Shard map.** There are many more logical shards (8,192) than databases. A small shard map says which database holds each logical shard. Adding a database moves whole logical shards and updates the map; no id changes.
 
 *Diagram: An id carries its shard; a shard map says where the shard lives (a 64-bit listing id and the shard map · 4 databases grow to 5)*
 
-**Image variants.** Each photo is stored in a few sizes (thumbnail, feed, large). A client asks for the smallest that fills its screen.
+**Image variant.** Each photo is stored in a few sizes (thumbnail, feed, large). A client asks for the smallest that fills its screen.
 
-**Hot counters.** Every like on one listing updates one row, and each update holds that row's lock. One row can take only as many likes a second as it can finish writes. Splitting the counter into several rows spreads the writes; a read adds the rows up.
+**Hot counter.** Every like on one listing updates one row, and each update holds that row's lock. One row can take only as many likes a second as it can finish writes. Splitting the counter into several rows spreads the writes; a read adds the rows up.
 
-### 51.4 Worked example
+### 51.4 Worked example: Time, shard and sequence shift into one id, 250,047,937,643,759,623, and the shard reads back
 
-Build the id of a listing created 345 days and 37 seconds after the epoch, on logical shard 1234, as the 8th listing in that millisecond (sequence 7).
+Build the id of a listing created 345 days and 37 seconds after the epoch, on logical shard 1234, as the 8th listing in that millisecond (sequence 7). Table 51.1 builds it.
+
+**Table 51.1.** An id built from time, shard and sequence
 
 | Field | Value | Shifted into place |
 | --- | --- | --- |
@@ -739,25 +785,25 @@ Build the id of a listing created 345 days and 37 seconds after the epoch, on lo
 
 To read the shard back, shift right by 10 and keep the low 13 bits: 1234.
 
-### 51.5 Trade-offs in practice
+### 51.5 Trade-offs in practice: Id bits, eager or lazy variants, counter rows and buffered likes
 
-- **Bits for time, shard and sequence.** More shard bits allow more logical shards; fewer time bits run out sooner.
-- **Eager or lazy variants.** Making every size at upload costs storage for photos nobody opens; making them on demand slows the first view.
-- **Counter rows.** More rows take more writes a second but make every read add more rows up.
-- **Buffering likes.** Adding likes up in memory cuts writes to a few a second but loses the buffer in a crash.
+- *Bits for time, shard and sequence.* More shard bits allow more logical shards; fewer time bits run out sooner.
+- *Eager or lazy variants.* Making every size at upload costs storage for photos nobody opens; making them on demand slows the first view.
+- *Counter rows.* More rows take more writes a second but make every read add more rows up.
+- *Buffering likes.* Adding likes up in memory cuts writes to a few a second but loses the buffer in a crash.
 
-### 51.6 Common mistakes
+### 51.6 Common mistakes: Four ways a marketplace moves too many rows, sends too many bytes or queues likes
 
-- **Sharding by id mod the number of databases.** Adding one database moves most rows.
-- **Serving originals to phones.** A feed of 30 photos becomes 90 MB.
-- **One counter row for a popular item.** Writes queue behind the row lock and the queue never drains.
-- **Exact counts where approximate will do.** A like count can lag by a second; an account balance cannot.
+- *Sharding by id mod the number of databases.* Adding one database moves most rows.
+- *Serving originals to phones.* A feed of 30 photos becomes 90 MB.
+- *One counter row for a popular item.* Writes queue behind the row lock and the queue never drains.
+- *Exact counts where approximate will do.* A like count can lag by a second; an account balance cannot.
 
-### 51.7 The lab: ids, photo sizes and a hot listing
+### 51.7 The lab: Ids, photo sizes and a hot listing
 
-**Goal.** Build and decode shard-aware ids and measure how many rows move when a database is added; compare the data a feed downloads at three photo sizes; count 3,000 likes a second on one listing with one counter row and with eight.
+*Goal.* Build and decode shard-aware ids and measure how many rows move when a database is added; compare the data a feed downloads at three photo sizes; count 3,000 likes a second on one listing with one counter row and with eight.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch51_photo_marketplace/marketplace_lab.py` in the companion repository. A phone photo is 4,000 × 3,000 pixels at about 0.25 bytes per pixel. Each like's write holds its row's lock for 1 ms. Random choices use a fixed seed.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch51_photo_marketplace/marketplace_lab.py` in the companion repository. A phone photo is 4,000 × 3,000 pixels at about 0.25 bytes per pixel. Each like's write holds its row's lock for 1 ms. Random choices use a fixed seed.
 
 The counter simulation:
 
@@ -783,13 +829,15 @@ def likes(rate=3000, seconds=10, shards=1, write_ms=1.0, seed=510):
     return waits[int(0.99 * len(waits))], round(queued), shards
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch51_photo_marketplace.marketplace_lab`.
 2. Decode the sample id; compare the rows moved by the three ways of adding a database; compare feed sizes and storage; compare one counter row with eight.
 3. Double the likes and halve the rows: `--shards 4 --likes-per-s 6000`.
 
-**Results to expect.**
+*Results to expect.* Table 51.2 gives the results (from the lab, default seeds).
+
+**Table 51.2.** Lab results: ids, photo sizes and a hot listing
 
 | Run | Result |
 | --- | --- |
@@ -803,32 +851,72 @@ def likes(rate=3000, seconds=10, shards=1, write_ms=1.0, seed=510):
 
 A shard map moves a fifth of the rows instead of four-fifths; the feed variant is about a fortieth of the originals; and one row can absorb only 1,000 likes a second, so at 3,000 the queue grows by 2,000 every second.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can decode an id by hand.
 - [ ] I can explain why lazy large variants save so little here.
 - [ ] I can say how many counter rows 6,000 likes a second need, and why.
 
-### 51.8 Exercises and review questions
+### 51.8 Exercises and review questions: Recall the mechanisms, build an id, extend the lab
 
-**Recall**
+The answers are in `solutions/ch51_photo_marketplace/ANSWERS.md`.
+
+*Recall*
 
 1. What does a shard-aware id contain, and what does each part give you?
 2. Why store several sizes of each photo?
 3. What is a sharded counter, and what does it cost on reads?
 
-**Extend the lab**
+*Apply*
 
-4. How many years do 40 bits of milliseconds last, and how many ids a second can one logical shard make?
-5. How much storage do the originals take compared with the variants?
-6. At 6,000 likes a second, compare 4, 8 and 16 counter rows; then compare buffering likes in memory and writing every 100 ms or 1,000 ms.
+4. Using the layout of Table 51.1, build the id of the 4th listing (sequence 3) made on logical shard 5, exactly 1,000 ms after the epoch. Then read the shard back from the id.
 
-**Interview question**
+*Extend the lab*
 
-7. "Design a marketplace where people sell second-hand goods with photos, and buyers browse and like listings on their phones."
+5. How many years do 40 bits of milliseconds last, and how many ids a second can one logical shard make?
+6. How much storage do the originals take compared with the variants?
+7. At 6,000 likes a second, compare 4, 8 and 16 counter rows; then compare buffering likes in memory and writing every 100 ms or 1,000 ms.
 
-### 51.9 Summary and further reading
+*Interview question*
+
+8. "Design a marketplace where people sell second-hand goods with photos, and buyers browse and like listings on their phones."
+
+### 51.9 Design record: A decision record for the marketplace
+
+The artefact here is a decision record (template in Appendix A). Table 51.3 fills one from the lab results and the answer-key extensions.
+
+**Table 51.3.** Decision record for the marketplace
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Listing id | Time, logical shard and sequence packed into 64 bits | The shard reads back with no lookup; 40 bits of milliseconds last 34.8 years and a logical shard can make 1,024,000 ids a second (from the lab and `solutions/ch51_photo_marketplace/extensions.py`) | A shard needs more than 1,024,000 ids a second, or the epoch nears its end |
+| Placement | 8,192 logical shards and a shard map | Growing from 4 to 5 databases moves 20.0% of rows against 79.9% for id mod databases (from the lab, default seed) | Logical shards run short, or one logical shard grows too big for a database |
+| Photos | Thumbnail, feed and large variants; originals moved to a cold tier | A feed of 30 listings costs 2.3 MB at 640 px against 90.0 MB as originals; originals are 88% of storage, 13,566 GB against 1,566 GB for variants only (from the lab and the answer-key extensions) | Buyers ask for zoom beyond the largest variant |
+| Likes | A counter spread over 8 rows | At 3,000 likes a second the p99 wait is 2 ms against 20,010 ms for one row, and a view reads 8 rows; at 6,000 a second 4 rows wait 5,052 ms and 8 rows wait 8 ms (from the lab and the answer-key extensions) | The like rate doubles, or a lost like starts to matter |
+
+Now do the same for your own system.
+
+### 51.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Generate ids by the rules of Chapter 46, including refusing to issue when the clock steps back. Let sellers upload straight to object storage and make the variants in a queue (Chapter 26); move originals to a cold tier (Chapter 50). Moving a logical shard is a copy, a short pause on writes and a change to the shard map. Show an approximate like count and settle the exact one later; keep exact counts for money. Serve photos through a delivery network (Chapter 40) at the size the phone needs. Moderation, reports of stolen photos and takedown are part of the product.
+
+*Review checklist.*
+
+- Can the shard be read from the id with no lookup?
+- Are there many more logical shards than databases, with a shard map?
+- Does the client ask for the smallest variant that fills its screen?
+- Are originals in a cold tier, or deleted by policy?
+- Is any counter written by many users at once split or buffered?
+- Is a lost like acceptable, and is that written down?
+
+*Failure stories.* The lab's own first design kept every like in one counter row: at 3,000 likes a second the p99 wait was 20,010 ms and 20,214 likes were still queued after 10 s (from the lab, default seed). Source: the lab, not an outside incident.
+
+*Further reading.* Instagram Engineering, "Sharding & IDs at Instagram", 2011 (41-bit time, 13-bit logical shard and 10-bit sequence, and thousands of logical shards on few databases). Chapter 46 builds a time-ordered id generator; Chapter 45 compares ways to place keys on nodes.
+
+### 51.11 Summary: An id with its shard, a shard map, a few photo sizes and a split counter each remove one cost
 
 - Put the time and the logical shard in the id; keep a shard map from logical shards to databases.
 - Store a few photo sizes and serve the smallest that fills the screen.
@@ -838,15 +926,15 @@ Further reading: Instagram Engineering, "Sharding & IDs at Instagram", 2011 (41-
 
 ## Chapter 52: Matching casual workers with nearby jobs
 
-*Needs: Chapters 22 and 44. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 22 (an index turns a search into a lookup) and Chapter 44 (a retried action must be safe to repeat). You will meet: geohash, mutual match. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 52.1 The problem
+### 52.1 The problem: Find the workers near a job without measuring everyone, and record a match exactly once
 
 A service connects households and small businesses with casual workers: a day of laundry, painting a room, a shift on a building site, carrying stock at the market. Employers post a job with a place and a pay; workers within a few kilometres see it and say yes; the employer says yes to a worker; when both have said yes, they are matched and can chat.
 
 Two questions decide whether this works at city scale. How do you find the workers near a job without measuring the distance to every worker in the city? And how do you record a match exactly once when the employer and the worker say yes at the same moment?
 
-### 52.2 Learning goals
+### 52.2 Learning goals: Encode a location, search a cell and its neighbours and record a two-sided match once
 
 By the end of this chapter you will be able to:
 
@@ -856,19 +944,21 @@ By the end of this chapter you will be able to:
 - show how check-then-act loses matches under concurrency;
 - record a two-sided match exactly once.
 
-### 52.3 Core ideas
+### 52.3 Core ideas: A geohash, the neighbouring cells and a match row with a unique key
 
 **Geohash.** Halve the range of longitude, then latitude, then longitude, and so on; write 1 for the upper half and 0 for the lower. Every 5 bits become one base-32 character. Each character added shrinks the cell, and points that share a prefix lie in the same cell, so a plain text index on the geohash becomes a location index.
 
-**Neighbours.** A job near the edge of its cell has workers just across the edge. Looking in the job's cell and its 8 neighbours finds every worker within one cell side of the job, so the cell must be at least as large as the search radius.
+*Neighbours.* A job near the edge of its cell has workers just across the edge. Looking in the job's cell and its 8 neighbours finds every worker within one cell side of the job, so the cell must be at least as large as the search radius.
 
 *Diagram: Search the job's cell and its eight neighbours, never the cell alone (geohash nine-cell search around a job · lab results for 200 jobs)*
 
-**Mutual matches.** A match needs two yeses. Each side's action has two steps: record my yes, and look for the other's. If both sides look before either records, neither sees the other and the match is lost; if both record first, both see the other and the match is announced twice. A match row with a unique key, created by an insert that fails if the row exists, makes it happen once.
+**Mutual match.** A match needs two yeses. Each side's action has two steps: record my yes, and look for the other's. If both sides look before either records, neither sees the other and the match is lost; if both record first, both see the other and the match is announced twice. A match row with a unique key, created by an insert that fails if the row exists, makes it happen once.
 
-### 52.4 Worked example
+### 52.4 Worked example: Five halvings of longitude and latitude give the bits 11000 and the character s
 
-The first character of the geohash of a job at latitude 0.31, longitude 32.58:
+Table 52.1 builds the first character of the geohash of a job at latitude 0.31, longitude 32.58.
+
+**Table 52.1.** Building a geohash one bit at a time
 
 | Bit | Range halved | Point is in | Bit value |
 | --- | --- | --- | --- |
@@ -880,25 +970,25 @@ The first character of the geohash of a job at latitude 0.31, longitude 32.58:
 
 The bits 11000 are 24, and character 24 of the alphabet `0123456789bcdefghjkmnpqrstuvwxyz` is `s`. Carried on to six characters, the geohash is `s8p1v2`. Near the equator, precision 5 cells are 4.89 km square and precision 6 cells 0.61 km by 1.22 km.
 
-### 52.5 Trade-offs in practice
+### 52.5 Trade-offs in practice: Precision, geohash or tree, live locations and exact or rounded places
 
-- **Precision.** Larger cells mean more candidates to measure; cells smaller than the radius miss workers.
-- **Geohash or a tree.** Geohash works with any ordered key index; a spatial tree (an R-tree or a quadtree) handles any radius but needs its own index.
-- **Live locations.** Frequent location reports keep results fresh but cost index updates; update when the cell changes.
-- **Exact or approximate location.** Workers' homes should not be shown exactly; a rounded location is enough to rank by distance.
+- *Precision.* Larger cells mean more candidates to measure; cells smaller than the radius miss workers.
+- *Geohash or a tree.* Geohash works with any ordered key index; a spatial tree (an R-tree or a quadtree) handles any radius but needs its own index.
+- *Live locations.* Frequent location reports keep results fresh but cost index updates; update when the cell changes.
+- *Exact or approximate location.* Workers' homes should not be shown exactly; a rounded location is enough to rank by distance.
 
-### 52.6 Common mistakes
+### 52.6 Common mistakes: Four ways a matching service misses workers or announces a match twice
 
-- **Searching only the job's cell.** Workers across the edge are missed.
-- **Fixed precision for every radius.** A 10 km search needs coarser cells than a 1 km search.
-- **Check-then-act for matches.** Two simultaneous yeses each see nothing.
-- **Announcing from both sides without a unique key.** Both people get two notifications and two chats.
+- *Searching only the job's cell.* Workers across the edge are missed.
+- *Fixed precision for every radius.* A 10 km search needs coarser cells than a 1 km search.
+- *Check-then-act for matches.* Two simultaneous yeses each see nothing.
+- *Announcing from both sides without a unique key.* Both people get two notifications and two chats.
 
-### 52.7 The lab: find nearby workers and record matches
+### 52.7 The lab: Find nearby workers and record matches
 
-**Goal.** For 200 jobs and 20,000 workers, find the workers within 3 km by scanning everyone, by the job's geohash cell and by the cell and its neighbours; then let 1,000 employer-worker pairs say yes at the same moment under three ways of recording a match.
+*Goal.* For 200 jobs and 20,000 workers, find the workers within 3 km by scanning everyone, by the job's geohash cell and by the cell and its neighbours; then let 1,000 employer-worker pairs say yes at the same moment under three ways of recording a match.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch52_job_matching/matching_lab.py` in the companion repository. Workers cluster around 12 neighbourhoods of a city near the equator. Random choices use a fixed seed.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch52_job_matching/matching_lab.py` in the companion repository. Workers cluster around 12 neighbourhoods of a city near the equator. Random choices use a fixed seed.
 
 The search:
 
@@ -922,13 +1012,15 @@ def search(people, posts, radius_km=3.0, precision=5, cells="nine"):
     return found, work
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch52_job_matching.matching_lab`.
 2. Compare workers found, missed and distance calculations for the three searches; compare matches missed and doubled for the three ways of recording.
 3. Use cells smaller than the radius: `--precision 6`.
 
-**Results to expect.**
+*Results to expect.* Table 52.2 gives the results (from the lab, default seeds).
+
+**Table 52.2.** Lab results: find nearby workers and record matches
 
 | Run | Result |
 | --- | --- |
@@ -942,32 +1034,72 @@ def search(people, posts, radius_km=3.0, precision=5, cells="nine"):
 
 Nine cells find everyone with a fifth of the work; one cell misses 41% of the pairs; and of the three ways to record a yes, only the unique match row is both complete and single.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can compute the first character of a geohash by hand.
 - [ ] I can say why precision 6 misses workers even with nine cells.
 - [ ] I can list an interleaving of the four steps that loses a match.
 
-### 52.8 Exercises and review questions
+### 52.8 Exercises and review questions: Recall the mechanisms, encode a point, extend the lab
 
-**Recall**
+The answers are in `solutions/ch52_job_matching/ANSWERS.md`.
+
+*Recall*
 
 1. What does a geohash encode, and why does a shared prefix mean nearby?
 2. Why search the neighbouring cells?
 3. How can two simultaneous yeses produce no match, or two?
 
-**Extend the lab**
+*Apply*
 
-4. For radii of 1, 3 and 10 km, choose the finest safe precision and measure the misses and the work.
-5. If the two yeses come up to 0.1, 1 and 10 seconds apart, how often does check-then-write miss a match?
-6. Workers walk 200 m a minute. How often does a worker's cell change at precisions 5, 6 and 7?
+4. Using the method of Table 52.1, find the first character of the geohash of a point at latitude -1.29, longitude 36.82.
 
-**Interview question**
+*Extend the lab*
 
-7. "Design a service that matches casual workers with short jobs near them, where both sides must accept."
+5. For radii of 1, 3 and 10 km, choose the finest safe precision and measure the misses and the work.
+6. If the two yeses come up to 0.1, 1 and 10 seconds apart, how often does check-then-write miss a match?
+7. Workers walk 200 m a minute. How often does a worker's cell change at precisions 5, 6 and 7?
 
-### 52.9 Summary and further reading
+*Interview question*
+
+8. "Design a service that matches casual workers with short jobs near them, where both sides must accept."
+
+### 52.9 Design record: A decision record for the matching service
+
+The artefact here is a decision record (template in Appendix A). Table 52.3 fills one from the lab results and the answer-key extensions.
+
+**Table 52.3.** Decision record for the matching service
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Search | Geohash precision 5, the job's cell and its 8 neighbours | All 126,320 pairs found for 824,698 calculations, against 4,000,000 to measure everyone; the job's cell alone misses 52,346 pairs (from the lab, default seed) | The radius grows past the cell side |
+| Precision | 5 for radii of 1 and 3 km; 4 for 10 km | At 10 km precision 4 needs 3,999,842 calculations, close to measuring everyone; precision 6 misses 95,648 pairs at 3 km (from the lab and `solutions/ch52_job_matching/extensions.py`) | Searches over wide areas dominate; use a grid sized to the radius or a tree |
+| Location updates | Update a worker's index entry only when the cell changes | A walker changes cell in 4.8% of minutes at precision 5, 29.5% at precision 6 and 100% at precision 7 (from the answer-key extensions) | Workers move much faster, for example on motorcycles |
+| Match record | Record the yes first, then insert the match under a key that can exist once | Check-then-write misses 683 of 1,000 matches; write-then-check announces 683 twice; the unique match row misses none and doubles none (from the lab) | Matches span more than one database |
+
+Now do the same for your own system.
+
+### 52.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Keep the geohash in an ordered index, such as the primary key of a table of workers by cell, so that a cell lookup is a range read (Chapter 22). Round the stored location so that a worker's home is not exposed, and show distance bands, not points. Make each yes a request that is safe to repeat (Chapter 44), and create the match in the same transaction as the second yes. Close a job when it is filled so that searches skip it. Notifications and the chat follow from the match event. Identity checks, ratings and a way to report a job are part of the product, and payment can use the job id as its idempotency key.
+
+*Review checklist.*
+
+- Is the cell at least as large as the search radius?
+- Does the search include the eight neighbouring cells?
+- Is the index updated only when the cell changes?
+- Is a yes recorded before the other side is checked?
+- Can a match row exist only once for a job and worker?
+- Are stored locations rounded, and are filled jobs closed?
+
+*Failure stories.* The lab's own first matcher checked for the other side's yes before recording its own: with 1,000 pairs saying yes at the same moment it missed 683 matches, and the missed pairs never learned of them (from the lab, default seed). Source: the lab, not an outside incident.
+
+*Further reading.* Gustavo Niemeyer, geohash.org, 2008 (the geohash and its base-32 alphabet). G. M. Morton, "A Computer Oriented Geodetic Data Base and a New Technique in File Sequencing", IBM, 1966 (the interleaved bits behind it).
+
+### 52.11 Summary: A geohash with its neighbours and a unique match row each remove one failure
 
 - A geohash turns a location into a prefix you can index; search the cell and its 8 neighbours, with cells at least the radius.
 - Check-then-act loses matches under concurrency; write first and create the match under a unique key.

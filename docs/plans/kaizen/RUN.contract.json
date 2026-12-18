@@ -3103,8 +3103,63 @@
           "evidence_oracle": "docs/plans/kaizen/phase-status/K13-03.md checklist per chapter; REVIEW-QUEUE.md entry"
         }
       ],
-      "state": "pending",
-      "evidence": []
+      "state": "complete",
+      "evidence": [
+        {
+          "criterion_id": "AC-K13-03-1",
+          "path": "docs/plans/kaizen/evidence/K13-03/part6-chapters-47-52.log",
+          "tested_revision": "70a604dc502b41d59bdfb65ca51fcf5ff6f6c963",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_prose.py",
+            "--gate",
+            "--chapter",
+            "47-52"
+          ],
+          "result": "PASS",
+          "sha256": "a6c970c9747097a2c0875932260d6d7fd9db0ae5ec3fdea9c45444fbfe9cbf33"
+        },
+        {
+          "criterion_id": "AC-K13-03-2",
+          "path": "docs/plans/kaizen/evidence/K13-03/part6-chapters-47-52.log",
+          "tested_revision": "70a604dc502b41d59bdfb65ca51fcf5ff6f6c963",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_terms.py",
+            "--chapter",
+            "47-52"
+          ],
+          "result": "PASS",
+          "sha256": "a6c970c9747097a2c0875932260d6d7fd9db0ae5ec3fdea9c45444fbfe9cbf33"
+        },
+        {
+          "criterion_id": "AC-K13-03-3",
+          "path": "docs/plans/kaizen/evidence/K13-03/part6-chapters-47-52.log",
+          "tested_revision": "70a604dc502b41d59bdfb65ca51fcf5ff6f6c963",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_figures.py",
+            "--register-only",
+            "--chapter",
+            "47-52"
+          ],
+          "result": "PASS",
+          "sha256": "a6c970c9747097a2c0875932260d6d7fd9db0ae5ec3fdea9c45444fbfe9cbf33"
+        },
+        {
+          "criterion_id": "AC-K13-03-4",
+          "path": "docs/plans/kaizen/phase-status/K13-03.md",
+          "tested_revision": "70a604dc502b41d59bdfb65ca51fcf5ff6f6c963",
+          "result": "PASS",
+          "sha256": "611c4dd69eb4ff4472d00d8f48cc084e9df53e21ed329d5a62d4b5785eb35db2",
+          "command": [
+            "oracle"
+          ]
+        }
+      ]
     },
     {
       "id": "K13-04",

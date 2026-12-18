@@ -11,12 +11,16 @@
 2. A point near the edge of its cell has neighbours in the next cell; searching the cell and its 8 neighbours covers every point within one cell side.
 3. A match needs both sides' yes. If each side checks before recording, two simultaneous yeses each see nothing; if each records before checking, both may see the other and announce twice; a unique match row (or an atomic check-and-set) settles it once.
 
+## Apply
+
+4. Longitude -180 to 180: 36.82 is in the upper half (bit 1). Latitude -90 to 90: -1.29 is in the lower half (bit 0). Longitude 0 to 180: 36.82 is below 90 (bit 0). Latitude -90 to 0: -1.29 is above -45 (bit 1). Longitude 0 to 90: 36.82 is below 45 (bit 0). The bits 10010 are 18, and character 18 of the alphabet is `k`.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch52_job_matching.extensions`: for radii of 1, 3 and 10 km the finest safe precision is 5, 5 and 4, with no misses and 824,698, 824,698 and 3,999,842 distance calculations. Precision steps are coarse (each step divides a side by 4 or 8), so a 10 km search over one city covers nearly every worker; for wide searches, a grid sized to the radius or a tree index does better.
-5. Measured over 100,000 pairs with each side's check and write 5 ms apart: if the two yeses come up to 0.1, 1 and 10 s apart, check-then-write misses 9.74%, 1.05% and 0.09% of matches. Rare, but at thousands of matches a day it happens daily, and the missed pair never learns of the match.
-6. Measured: a worker walking 200 m a minute changes cell in 4.8% of minutes at precision 5, 29.5% at precision 6 and 100% at precision 7. Finer cells mean more index updates; update only when the cell changes, not on every location report.
+5. Measured with `python -m solutions.ch52_job_matching.extensions`: for radii of 1, 3 and 10 km the finest safe precision is 5, 5 and 4, with no misses and 824,698, 824,698 and 3,999,842 distance calculations. Precision steps are coarse (each step divides a side by 4 or 8), so a 10 km search over one city covers nearly every worker; for wide searches, a grid sized to the radius or a tree index does better.
+6. Measured over 100,000 pairs with each side's check and write 5 ms apart: if the two yeses come up to 0.1, 1 and 10 s apart, check-then-write misses 9.74%, 1.05% and 0.09% of matches. Rare, but at thousands of matches a day it happens daily, and the missed pair never learns of the match.
+7. Measured: a worker walking 200 m a minute changes cell in 4.8% of minutes at precision 5, 29.5% at precision 6 and 100% at precision 7. Finer cells mean more index updates; update only when the cell changes, not on every location report.
 
 ## Interview question
 
-7. Workers share their location (approximately, for privacy) and skills; employers post jobs with a place, pay and time. Workers and jobs are indexed by geohash and skill; a worker's feed is the nearby open jobs from the cell and its neighbours, ranked by distance, pay and fit. A yes from either side is recorded idempotently; a match is a row keyed by (job, worker) created once, which triggers notifications and opens a chat (Chapter 48). Jobs close when filled, so the search excludes them. Ratings after each job feed ranking, and payment can go through mobile money with the job id as the idempotency key.
+8. Workers share their location (approximately, for privacy) and skills; employers post jobs with a place, pay and time. Workers and jobs are indexed by geohash and skill; a worker's feed is the nearby open jobs from the cell and its neighbours, ranked by distance, pay and fit. A yes from either side is recorded idempotently; a match is a row keyed by (job, worker) created once, which triggers notifications and opens a chat (Chapter 48). Jobs close when filled, so the search excludes them. Ratings after each job feed ranking, and payment can go through mobile money with the job id as the idempotency key.
