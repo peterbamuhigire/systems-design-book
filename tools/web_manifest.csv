@@ -75,3 +75,4 @@ number,part,slug,title
 74,7,74-latency-fallbacks-safe-rollout,"Integration: latency, fallbacks and safe rollout"
 75,7,75-monitoring-and-retraining,Monitoring and retraining
 76,7,76-serving-at-scale,Serving at scale
+77,8,77-requirements-and-quality-scenarios,Requirements and quality scenarios

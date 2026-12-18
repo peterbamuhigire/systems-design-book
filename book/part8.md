@@ -31,7 +31,9 @@ A **stakeholder** is a person or group who pays for, uses, runs, maintains or is
 
 Requirements come from three kinds of fieldwork. An *interview* asks people what they need; it finds the wishes people can say aloud. *Observation* watches people work; it finds what they do and never mention, such as the nurse who writes the booking on paper first because the screen is slow. *Document analysis* reads the forms, rules and reports already in use; it finds the fields and rules that must carry over. Use all three, because each finds what the others miss.
 
-A **functional requirement** states something the system must do: "A nurse can book an appointment for a patient." A **non-functional requirement** states how well it must do it, within what limits: speed, availability, security, usability and the like. Many teams call these *quality requirements*, and this book does too. Table 77.1 lists the families to ask about, including the local-context family that is easiest to forget.
+**Functional requirement.** A statement of something the system must do: "A nurse can book an appointment for a patient."
+
+**Non-functional requirement.** A statement of how well the system must do it, within what limits: speed, availability, security, usability and the like. Many teams call these *quality requirements*, and this book does too. Table 77.1 lists the families to ask about, including the local-context family that is easiest to forget.
 
 **Table 77.1.** Requirement families, including the local-context family
 
@@ -44,9 +46,13 @@ A **functional requirement** states something the system must do: "A nurse can b
 | Usability | Who must be able to use it, and how? | A nurse with no training books in three taps |
 | Local context | Which language, connection and rules apply? | Luganda and English screens; a 2G link; health-record rules |
 
-A **fit criterion** is the measurable part of a quality requirement: a measure, a percentile, a unit and the values that count as acceptable. It makes the requirement testable. An **acceptance criterion** is the check that the customer agrees will show the requirement is met, for example "the lab run in section 77.7 reports a 95th percentile at or under the planned value". An **assumption** is something the requirement takes as true without having checked it, such as "40 users at once is the Monday peak". Write assumptions down with the requirement so that someone can later find out they were wrong.
+**Fit criterion.** The measurable part of a quality requirement: a measure, a percentile, a unit and the values that count as acceptable. It makes the requirement testable.
 
-A **quality scenario** puts a quality requirement into one concrete situation: who does what, under which conditions, and what response is measured. "When 40 nurses book at once on a 2G link, the booking screen answers within 800 ms at the 95th percentile" is a quality scenario. It names the source of the request, the load, the system and the measure, and it can be tested. Chapter F10 explains why the measure is a percentile and not an average: a few very slow bookings hide inside a good average.
+**Acceptance criterion.** The check that the customer agrees will show the requirement is met, for example "the lab run in section 77.7 reports a 95th percentile at or under the planned value".
+
+**Assumption.** Something the requirement takes as true without having checked it, such as "40 users at once is the Monday peak". Write assumptions down with the requirement so that someone can later find out they were wrong.
+
+**Quality scenario.** One concrete situation that tests a quality requirement: who does what, under which conditions, and what response is measured. "When 40 nurses book at once on a 2G link, the booking screen answers within 800 ms at the 95th percentile" is a quality scenario. It names the source of the request, the load, the system and the measure, and it can be tested. Chapter F10 explains why the measure is a percentile and not an average: a few very slow bookings hide inside a good average.
 
 The habit that sharpens these statements is to push each quality to its extreme and ask what breaks. If the clinic grew to 400 users, or the link dropped to nothing, which statements would still hold? The ones that fail are the ones whose assumptions you must write down.
 

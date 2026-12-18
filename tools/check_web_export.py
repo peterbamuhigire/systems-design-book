@@ -233,8 +233,8 @@ def main(argv=None):
     with open(WEB / "manifest.csv", encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f))
     man = {int(r["number"]): r for r in rows}
-    if len(man) != 76:
-        fail(WEB / "manifest.csv", 1, f"manifest has {len(man)} chapters, not 76")
+    if len(man) < 76:
+        fail(WEB / "manifest.csv", 1, f"manifest has {len(man)} chapters, fewer than the 76 of the first draft")
     wanted = sorted(int(x) for x in args.chapters.split(",")) if args.chapters else sorted(man)
     names = {f"{man[n]['slug']}.md": n for n in wanted}
     present = {p.name for p in (WEB / "chapters").glob("*")}
