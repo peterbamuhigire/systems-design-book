@@ -43,7 +43,7 @@
           "criterion_id": "AC-K01-01-2",
           "path": "docs/plans/kaizen/baseline/figure-audit.csv",
           "tested_revision": "24cb1bc6a56c4a1d51839853c77ae2c30fbe39f6",
-          "sha256": "23443b69535bef412ed0c0bf6c0c8550e2d19cd2ee0070c5de668e3f734a7456",
+          "sha256": "09af03a3081affa584bbf063c4f7d2dd0af44c71180053507b41a42cc24d5926",
           "command": "python -B tools/baseline_measure.py",
           "result": "PASS"
         },
@@ -51,7 +51,7 @@
           "criterion_id": "AC-K01-01-3",
           "path": "docs/plans/kaizen/REVIEW-QUEUE.md",
           "tested_revision": "24cb1bc6a56c4a1d51839853c77ae2c30fbe39f6",
-          "sha256": "b739e89592f01bb3fb98df98908538def03a7adea53af16a476d3e9ac6088bd9",
+          "sha256": "31c8b84281577cf91c41be00395e580e7fc42ea40a3d998ead245f31febd612b",
           "command": "python -B tools/baseline_measure.py",
           "result": "PASS"
         }
