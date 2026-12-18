@@ -63,7 +63,17 @@ def unlisted_fields(rows, inventory):
 
 
 if __name__ == "__main__":
-    kept, removed, report = run_job(ROWS, TODAY, ERASED, RULES)
+    import argparse
+
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--today", default=TODAY.isoformat(), help="date the job runs, as YYYY-MM-DD")
+    ap.add_argument("--erase", default=",".join(sorted(ERASED)), help="comma-separated subjects who asked for erasure")
+    ap.add_argument("--visit-days", type=int, default=RULES["visit"]["days"], help="days a visit row is kept")
+    args = ap.parse_args()
+    rules = copy.deepcopy(RULES)
+    rules["visit"]["days"] = args.visit_days
+    erased = {s for s in args.erase.split(",") if s}
+    kept, removed, report = run_job(ROWS, datetime.date.fromisoformat(args.today), erased, rules)
     print(f"before: {len(ROWS)} rows; after: {len(kept)} kept, {len(removed)} removed")
     for line in log_lines(report):
         print(line)

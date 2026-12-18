@@ -116,3 +116,4 @@ Status of every chapter's lab, solutions and tests. Done means all three exist a
 | 77 | Requirements and quality scenarios | Draft |
 | 78 | Decisions, design documents and traceability | Draft |
 | 79 | Threats and trust boundaries | Draft |
+| 80 | Personal data and the law | Draft |

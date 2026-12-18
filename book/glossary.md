@@ -160,6 +160,8 @@
 
 **Connection pool.** A bounded set of open database connections that application workers borrow in turn, so that thousands of workers do not exhaust the server (Chapter 18).
 
+**Consent.** A person's free, informed and specific agreement to a use of their data, given by a clear act and as easy to withdraw as to give (Chapter 80).
+
 **Consistency.** In the CAP theorem, linearisability: every read returns the most recent acknowledged write, as if there were one copy of the data (Chapter 3).
 
 **Consistent hashing.** Placing nodes and keys on a ring of hash values so that a key belongs to the first node clockwise from it; adding a node moves only the keys in its arc (Chapter 15).
@@ -189,6 +191,12 @@
 **Critical path.** The chain of spans a request waited for, found by walking back from the end through the children each span waited on; speeding up a span on it shortens the request (Chapter 8).
 
 **Cursor pagination.** Paging by the last key seen, such as ids below 16, so that inserts cannot shift a page (Chapter 6).
+
+**Data quality dimension.** One way to say how good a set of data is, such as accuracy, completeness, timeliness or consistency (Chapter 80).
+
+**Data steward.** The named person responsible for one set of data: what it holds, who may use it, how long it is kept and how its quality is checked (Chapter 80).
+
+**Data subject.** The person that personal data is about (Chapter 80).
 
 **Database page.** The fixed-size block, typically 4 to 16 KB, in which a database stores rows on disk; disk and memory move whole pages, so query cost is roughly pages touched (Chapter 12).
 
@@ -227,6 +235,8 @@
 **Early refresh.** Rebuilding a cached page in the background shortly before it expires, with a chance that rises as expiry nears, so that nobody waits for a miss (Chapter 42).
 
 **Edge cache.** A cache placed near the users that answers the popular requests and passes its misses up a tier (Chapter 40).
+
+**Erasure.** Removing a person's data on their request, or when its purpose has ended, so that the system can no longer use it; a rule that requires a record can limit it (Chapter 80).
 
 **Erasure coding.** Storing k data blocks plus m coded blocks, any k of which rebuild the rest; 6+3 survives three failures for 50% extra storage (Chapter 20).
 
@@ -488,6 +498,8 @@
 
 **Microservice.** A small service that one team deploys on its own, scales separately and gives its own data store (Chapter 30).
 
+**Minimisation.** Collecting only the data the stated purpose needs (Chapter 80).
+
 **Minimum in-sync size.** The fewest replicas that must be in sync for the leader to accept a write; below it the leader refuses writes instead of trusting one copy (Chapter 63).
 
 **Minor unit.** The smallest whole piece of a currency; the book stores money as whole numbers of minor units (Chapter F5).
@@ -567,6 +579,8 @@
 **Perft.** The number of legal move sequences of a given length from a chess position, used with published counts to test a move generator (Chapter 33).
 
 **Perft divide.** Splitting a perft count by first move, to compare with a trusted program and find the move under which a bug lives (Chapter 33).
+
+**Personal data.** Any information about a person who can be identified from it, alone or with other data (Chapter 80).
 
 **Platt scaling.** Fitting two numbers on later data so that a sigmoid of the model's linear score matches outcomes; it fixes what scores mean and leaves their order unchanged (Chapter 70).
 
@@ -667,6 +681,8 @@
 **Resumable upload.** An upload sent in chunks that the server counts, so that after a drop the client sends only what is missing (Chapter 49).
 
 **Retention.** How long a log keeps its events, which sets how far back a consumer can replay (Chapter 34).
+
+**Retention.** How long a kind of record is kept, with the reason and the action at the end: erase, anonymise or archive (Chapter 80).
 
 **Reverse proxy.** A proxy that acts for servers: one address in front of a site that receives every request and passes it to the servers behind (Chapter 23).
 

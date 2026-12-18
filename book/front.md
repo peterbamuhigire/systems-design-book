@@ -147,6 +147,7 @@ One example system, mobile-money fraud detection, runs through all eleven chapte
 | 77 | Requirements and quality scenarios | Stakeholders, fit criteria, quality scenarios, assumptions | Test a clinic's requirements against a simulated load |
 | 78 | Decisions, design documents and traceability | Decision records, weighted options, traceability and orphans | Weigh options and find the orphans in a planted trace |
 | 79 | Threats and trust boundaries | Trust boundaries, authorisation, abuse cases, audit events | Attack a weak results API and prove each fix |
+| 80 | Personal data and the law | Inventory, consent, minimisation, retention, erasure, regional laws | Run a retention and erasure job and prove what remains |
 
 ## How every chapter is built
 
