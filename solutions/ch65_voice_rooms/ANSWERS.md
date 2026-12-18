@@ -11,12 +11,16 @@
 2. In a mesh every phone sends its audio to every other; an SFU receives one stream from each phone and forwards copies; an MCU decodes and mixes, sending each phone one stream.
 3. Listeners only receive, so the show's servers send each listener either every speaker, the loudest few, or one mix; egress grows with listeners × streams per listener.
 
+## Apply
+
+4. In a mesh a phone sends n − 1 streams, so (n − 1) × 32 ≤ 100 gives n − 1 ≤ 3.1, so 3 and the call holds 4 people. In an SFU the phone sends one stream (32 ≤ 100) and receives n − 1, so (n − 1) × 32 ≤ 600 gives n − 1 ≤ 18.75, so 18 and the call holds 19 people. The weak uplink stops the mesh at 4; the downlink stops the SFU at 19.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch65_voice_rooms.extensions`: placing listeners room by room, biggest rooms first, keeps the busiest gateway at 5,000, puts the biggest room on 5 gateways (the fewest possible) and averages 1.8 gateways per room message. Reserve room for big rooms before small ones fill the gateways.
-5. Measured: across 1,000 five-person mesh calls, with 15% of people behind strict NATs, 178 Mbit/s must go through relays; an SFU carries all 800 Mbit/s of those calls but needs no separate relays, because every phone connects to the server.
-6. Measured: one server with 1 Gbit/s of egress feeds 7,812 listeners when it forwards all four speakers, 15,625 forwarding the two loudest, and 31,250 sending one mix.
+5. Measured with `python -m solutions.ch65_voice_rooms.extensions`: placing listeners room by room, biggest rooms first, keeps the busiest gateway at 5,000, puts the biggest room on 5 gateways (the fewest possible) and averages 1.8 gateways per room message. Reserve room for big rooms before small ones fill the gateways.
+6. Measured: across 1,000 five-person mesh calls, with 15% of people behind strict NATs, 178 Mbit/s must go through relays; an SFU carries all 800 Mbit/s of those calls but needs no separate relays, because every phone connects to the server.
+7. Measured: one server with 1 Gbit/s of egress feeds 7,812 listeners when it forwards all four speakers, 15,625 forwarding the two loudest, and 31,250 sending one mix.
 
 ## Interview question
 
-7. Listeners connect to gateways chosen by a placement service that keeps each room on as few gateways as capacity allows, with spill and room-level reservations for scheduled shows. Signalling (join, raise hand, speaker changes) goes over those connections (Chapter 24). Small group calls use SFUs in each region; big shows send speakers' audio to an SFU that mixes or picks the loudest few and fans out to listener-facing edge servers, so egress grows with listeners, not speakers × listeners. Callers on poor networks fall back to a phone-number dial-in bridged into the room; shows are recorded for replay, and moderation can mute or remove a caller at once.
+8. Listeners connect to gateways chosen by a placement service that keeps each room on as few gateways as capacity allows, with spill and room-level reservations for scheduled shows. Signalling (join, raise hand, speaker changes) goes over those connections (Chapter 24). Small group calls use SFUs in each region; big shows send speakers' audio to an SFU that mixes or picks the loudest few and fans out to listener-facing edge servers, so egress grows with listeners, not speakers × listeners. Callers on poor networks fall back to a phone-number dial-in bridged into the room; shows are recorded for replay, and moderation can mute or remove a caller at once.

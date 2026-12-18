@@ -264,3 +264,5 @@ stated. It never cites a book for a fact or a figure.
 | Ch 61 | Muthitacharoen, Chen and Mazières (2001); Xia and others (2016) | A low-bandwidth file system and content-defined chunking; the failure story is the lab's own (recalled, not re-fetched) |
 | Ch 62 | Hart, Nilsson and Raphael (1968) | The A* search and admissible estimates; the failure story is the lab's own (recalled, not re-fetched) |
 | Ch 63 | Apache Kafka documentation (Replication); Kreps, Narkhede and Rao (2011) | In-sync replicas, acks and unclean leader election; the failure story is the lab's own (recalled, not re-fetched) |
+| Ch 64 | Pelkonen and others (2015); Beyer and others (2016) | Timestamp and value compression; alerting on symptoms; the failure story is the lab's own (recalled, not re-fetched) |
+| Ch 65 | Westerlund and Wenger (2015), RFC 7667 | Mixers and selective forwarding topologies; the failure story is the lab's own (recalled, not re-fetched) |

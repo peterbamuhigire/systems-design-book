@@ -1,0 +1,14 @@
+$ python -B tools/check_prose.py --gate --chapter 59-65
+chapter 59 (book/part6.md, GATED): 0 finding(s)
+chapter 60 (book/part6.md, GATED): 0 finding(s)
+chapter 61 (book/part6.md, GATED): 0 finding(s)
+chapter 62 (book/part6.md, GATED): 0 finding(s)
+chapter 63 (book/part6.md, GATED): 0 finding(s)
+chapter 64 (book/part6.md, GATED): 0 finding(s)
+chapter 65 (book/part6.md, GATED): 0 finding(s)
+totals: none
+$ python -B tools/check_terms.py --chapter 59-65
+totals: none
+$ python -B tools/check_figures.py --register-only --chapter 59-65
+check_figures: 0 finding(s), 0 gating
+$ python -B tools/kaizen_verify.py: PASS (exit 0)

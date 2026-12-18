@@ -11,12 +11,16 @@
 2. A rollup keeps, per series and window, the minimum, maximum, sum and count, so averages and extremes can still be drawn; old raw points can then be deleted.
 3. A sustained rule requires the condition to hold for a period before alerting, which ignores noise; hysteresis clears an alert only below a lower threshold, which stops one problem from alerting again and again.
 
+## Apply
+
+4. The gaps are 10, 10, 12 and 10, so the changes in the gap are 0, +2 and −2. The zero costs 1 bit and each of the others 2 + 7 = 9 bits, so the timestamps after the first cost 1 + 9 + 9 = 19 bits, against 4 × 64 = 256 bits for four raw 8-byte timestamps. One late report costs two 9-bit changes, which is why regular reporting is worth keeping.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch64_tower_monitoring.extensions`: with values all equal, a day's timestamps take 2,177 bytes when the reporting clock is always exact, 2,551 bytes when it is a second off on 2% of reports, and 5,062 bytes at 20%. Regular reporting is worth keeping.
-5. Measured, with hysteresis: holding 1, 5 and 15 minutes gives no false alerts and 3, 2 and 1 alerts after the fault, first after 18.5, 30.7 and 482.5 minutes. The longer the hold, the later the alert; for a slowly overheating tower, a few minutes is a fair middle.
-6. Measured: a 30-day chart of one metric reads 259,200 raw points, 8,640 five-minute rollups or 720 hourly rollups; dashboards should pick the rollup that gives a few hundred to a few thousand points.
+5. Measured with `python -m solutions.ch64_tower_monitoring.extensions`: with values all equal, a day's timestamps take 2,177 bytes when the reporting clock is always exact, 2,551 bytes when it is a second off on 2% of reports, and 5,062 bytes at 20%. Regular reporting is worth keeping.
+6. Measured, with hysteresis: holding 1, 5 and 15 minutes gives no false alerts and 3, 2 and 1 alerts after the fault, first after 18.5, 30.7 and 482.5 minutes. The longer the hold, the later the alert; for a slowly overheating tower, a few minutes is a fair middle.
+7. Measured: a 30-day chart of one metric reads 259,200 raw points, 8,640 five-minute rollups or 720 hourly rollups; dashboards should pick the rollup that gives a few hundred to a few thousand points.
 
 ## Interview question
 
-7. Towers (or their controllers) push metrics every 10 s to regional collectors that batch and forward them to a time-series store partitioned by tower and time. The store compresses each series with delta-of-delta timestamps and XOR values, keeps raw points for days and min/max/sum/count rollups for months and years. An alerting service evaluates rules over a sliding window, with hold periods and hysteresis, groups alerts by site and region, and suppresses child alerts when a whole site is down (power or backhaul). Dashboards query rollups chosen by time range; a missing-data alert catches towers that stop reporting.
+8. Towers (or their controllers) push metrics every 10 s to regional collectors that batch and forward them to a time-series store partitioned by tower and time. The store compresses each series with delta-of-delta timestamps and XOR values, keeps raw points for days and min/max/sum/count rollups for months and years. An alerting service evaluates rules over a sliding window, with hold periods and hysteresis, groups alerts by site and region, and suppresses child alerts when a whole site is down (power or backhaul). Dashboards query rollups chosen by time range; a missing-data alert catches towers that stop reporting.

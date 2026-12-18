@@ -14,6 +14,8 @@
 
 **Admissible estimate.** An estimate of the time left that never exceeds the true time, so that A* still finds the fastest route (Chapter 62).
 
+**Alert hysteresis.** Clearing an alert only when the reading falls below a lower threshold than the one that raised it, so that one problem does not alert again and again (Chapter 64).
+
 **Anti-entropy.** A background repair in which replicas compare their data and copy what differs (Chapter 41).
 
 **AP systems.** Systems that answer on every side of a partition and reconcile later, which can lose or duplicate writes (Chapter 3).
@@ -174,6 +176,8 @@
 
 **Deduplication.** Dropping a message whose id has already been seen, so that a resend is shown once (Chapter 48).
 
+**Delta-of-delta timestamp.** A timestamp stored as the change in the gap since the previous one; regular readings make that zero, which costs one bit (Chapter 64).
+
 **Denormalisation.** Copying data into the places that read it so that a read needs no join; every copy must then be updated when the fact changes (Chapter 17).
 
 **Dictionary.** A set of key and value pairs that you look up by key (Chapter F7).
@@ -316,6 +320,8 @@
 
 **Hit ratio.** The share of lookups a cache answers without going to the source; average latency is the hit share times the cache time plus the miss share times the source time (Chapter 14).
 
+**Hold period.** How long a condition must last before it raises an alert, so that noise is ignored (Chapter 64).
+
 **Home node.** The one node that counts for a given key, because the router sends all of that key's requests to it (Chapter 37).
 
 **Horizontal scaling.** Adding capacity by running more machines behind a load balancer; grows in small steps and works best with stateless servers (Chapter 13).
@@ -422,6 +428,8 @@
 
 **Merkle tree.** A tree of hashes, with a hash for each record at the leaves and a hash of each pair above, so that two replicas can find the few records that differ by comparing roots and opening only the branches that disagree (Chapter 41).
 
+**Mesh call.** A group call in which every phone sends its audio to every other, so each phone's uplink grows with the size of the call (Chapter 65).
+
 **Method.** The first word of an HTTP request, such as GET or POST, which says what the client wants done (Chapter F4).
 
 **Microservice.** A small service that one team deploys on its own, scales separately and gives its own data store (Chapter 30).
@@ -429,6 +437,8 @@
 **Minimum in-sync size.** The fewest replicas that must be in sync for the leader to accept a write; below it the leader refuses writes instead of trusting one copy (Chapter 63).
 
 **Minor unit.** The smallest whole piece of a currency; the book stores money as whole numbers of minor units (Chapter F5).
+
+**Mixing server (MCU).** A server that decodes everyone in a call and sends each phone one mix: cheap for phones, expensive for the server (Chapter 65).
 
 **Module.** A file of Python code that you can load with `import` (Chapter F8).
 
@@ -580,6 +590,8 @@
 
 **Revision keyframe.** A full copy of a story kept every few revisions, so that rebuilding any revision applies only the differences since the nearest keyframe (Chapter 59).
 
+**Rollup.** A per-window summary (minimum, maximum, sum and count) that replaces old raw points and still draws averages and extremes (Chapter 64).
+
 **Room-night row.** One row for one room on one night, with a unique key on the pair, so that a second booking of the same night fails (Chapter 57).
 
 **Round robin.** A balancing rule that sends requests to servers in turn; counts are even but it ignores how busy each server is (Chapter 16).
@@ -603,6 +615,8 @@
 **Schema.** The set of rules about what a record may hold; relational databases check it on write, and document stores usually leave it to the application (Chapter 17).
 
 **Seed.** The starting number that fixes a random series, so that a run can be repeated exactly (Chapter F8).
+
+**Selective forwarding unit (SFU).** A server that receives one stream from each phone and forwards copies, so each uplink stays at one stream and the server never decodes (Chapter 65).
 
 **Selectivity.** The fraction of rows a query picks out; an index helps most when the fraction is small (Chapter 12).
 
@@ -639,6 +653,8 @@
 **Sliding windows.** Windows of fixed length that overlap, such as the last 60 seconds updated every 10 (Chapter 10).
 
 **Snapshot.** A saved copy of a read model's state, so a restart replays only the events after it (Chapter 27).
+
+**Spill placement.** Keeping each room on one gateway until it is full, then continuing on the next, so that room messages touch few gateways (Chapter 65).
 
 **Split brain.** Two nodes both believe they are the leader and both accept writes, so the ledgers diverge (Chapter 19).
 
@@ -761,3 +777,6 @@
 **Write-through.** A caching pattern in which writes go through the cache to the database, so the cache is updated with them (Chapter 14).
 
 **XOR parity.** One extra block holding the bytewise XOR of the data blocks, which rebuilds any one lost block but not two (Chapter 20).
+
+
+**XOR values.** Consecutive readings stored as the XOR of their bit patterns, keeping only the bits between the runs of zeros, so close values cost a few bits (Chapter 64).

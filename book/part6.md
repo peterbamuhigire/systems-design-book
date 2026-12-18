@@ -3169,15 +3169,15 @@ Further reading: Apache Kafka documentation, "Replication" in the design section
 
 ## Chapter 64: Monitoring and alerting for a mobile network's cell towers
 
-*Needs: Chapters 10, 26 and 36. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapters 10 (windows), 26 (queues) and 36 (time-series storage). You will meet: delta-of-delta timestamp, rollup, hold period, alert hysteresis. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 64.1 The problem
+### 64.1 The problem: Keep ten thousand readings a second and alert only on real faults
 
 A mobile operator runs 5,000 cell towers, many on hilltops reached by a long drive. Each tower reports about 20 metrics every 10 seconds: cabinet temperature, battery voltage, generator fuel, traffic, dropped calls. The network operations centre must keep this history, draw charts over days or years, and raise an alert when a tower is about to fail, without waking engineers for noise.
 
 That is 10,000 points a second, forever, and a stream of alerting decisions on noisy readings.
 
-### 64.2 Learning goals
+### 64.2 Learning goals: Compress, roll up, retain and alert without noise
 
 By the end of this chapter you will be able to:
 
@@ -3187,21 +3187,27 @@ By the end of this chapter you will be able to:
 - write alert rules with a hold period and hysteresis;
 - pick the rollup a chart should read.
 
-### 64.3 Core ideas
+### 64.3 Core ideas: Delta-of-delta timestamps, XOR values, rollups and alert rules
 
-**Delta-of-delta timestamps.** Readings arrive every 10 seconds, so the gap between timestamps barely changes. Storing the change in the gap costs one bit when it is zero and a few bits when the clock jitters.
+**Delta-of-delta timestamp.** Readings arrive every 10 seconds, so the gap between timestamps barely changes. Storing the change in the gap costs one bit when it is zero and a few bits when the clock jitters.
 
 **XOR values.** Consecutive readings are close. The XOR of their 64-bit patterns has long runs of zeros at both ends; storing only the bits between them, and reusing the previous window when it fits, makes most values a few bits. Decimal readings such as 38.3 have long, messy binary fractions, so the same readings stored as whole tenths (383) compress much better.
 
-**Rollups.** Old raw points are replaced by per-window summaries (minimum, maximum, sum and count), which still draw averages and extremes. The maximum matters: an average hides short spikes.
+**Rollup.** Old raw points are replaced by per-window summaries (minimum, maximum, sum and count), which still draw averages and extremes. The maximum matters: an average hides short spikes.
 
 *Diagram: Keep raw points for days and rollups for years (retention tiers for tower metrics · raw, 5-minute and hourly)*
 
-**Alert rules.** Alerting on every high reading fires on noise and again on every wobble. A hold period (high for 5 minutes) ignores noise; hysteresis (clear only below a lower threshold) stops one problem from alerting again and again.
+*Alert rules.* Alerting on every high reading fires on noise and again on every wobble. Two devices fix that.
 
-### 64.4 Worked example
+**Hold period.** How long a condition must last before it raises an alert (here, high for 5 minutes), so that noise is ignored.
 
-Timestamps 0, 10, 20, 31, 41 seconds, and two readings stored as floats and as tenths.
+**Alert hysteresis.** Clearing an alert only when the reading falls below a lower threshold than the one that raised it, so that one problem does not alert again and again.
+
+### 64.4 Worked example: A reading costs 8 bits as a whole number of tenths and 45 as a float
+
+Timestamps 0, 10, 20, 31, 41 seconds, and two readings stored as floats and as tenths. Table 64.1 counts the bits.
+
+**Table 64.1.** Bits stored for timestamps and readings
 
 | Item | Stored as | Bits |
 | --- | --- | --- |
@@ -3211,27 +3217,27 @@ Timestamps 0, 10, 20, 31, 41 seconds, and two readings stored as floats and as t
 
 The same reading costs about a sixth as many bits when it is stored as a whole number of tenths.
 
-### 64.5 Trade-offs in practice
+### 64.5 Trade-offs in practice: Raw retention, rollup windows, hold period and hysteresis gap
 
-- **Raw retention.** Longer raw history helps investigations and costs storage linearly.
-- **Rollup windows.** Finer windows draw better charts and cost more.
-- **Hold period.** Longer holds mean fewer false alerts and later true ones.
-- **Hysteresis gap.** Wider gaps stop flapping and can keep a recovered tower in alert for longer.
+- *Raw retention.* Longer raw history helps investigations and costs storage linearly.
+- *Rollup windows.* Finer windows draw better charts and cost more.
+- *Hold period.* Longer holds mean fewer false alerts and later true ones.
+- *Hysteresis gap.* Wider gaps stop flapping and can keep a recovered tower in alert for longer.
 
-### 64.6 Common mistakes
+### 64.6 Common mistakes: Four ways a monitoring system hides faults or cries wolf
 
-- **Storing decimal readings as floats.** They compress poorly.
-- **Rolling up with averages only.** Spikes disappear.
-- **Alerting on single readings.** Noise pages engineers at night.
-- **No alert for silence.** A tower that stops reporting looks perfectly healthy.
+- *Storing decimal readings as floats.* They compress poorly.
+- *Rolling up with averages only.* Spikes disappear.
+- *Alerting on single readings.* Noise pages engineers at night.
+- *No alert for silence.* A tower that stops reporting looks perfectly healthy.
 
-### 64.7 The lab: compress, roll up and alert
+### 64.7 The lab: Compress, roll up and alert
 
-**Goal.** Compress a day of one tower's temperature three ways and decode it; price two retention plans and look inside one 5-minute window; run three alert rules over a day in which a cooling fan fails.
+*Goal.* Compress a day of one tower's temperature three ways and decode it; price two retention plans and look inside one 5-minute window; run three alert rules over a day in which a cooling fan fails.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch64_tower_monitoring/monitor_lab.py` in the companion repository. The encoder follows the delta-of-delta and XOR scheme bit for bit, and the decoder reverses it. The fan failure leaves the temperature hovering just above the 70-degree threshold. Random choices use a fixed seed.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch64_tower_monitoring/monitor_lab.py` in the companion repository. The encoder follows the delta-of-delta and XOR scheme bit for bit, and the decoder reverses it. The fan failure leaves the temperature hovering just above the 70-degree threshold. Random choices use a fixed seed.
 
-The alert rules:
+The heart of the simulation, the alert rules:
 
 ```python
 def alerts(values, rule, high=70, low=66, hold=30):
@@ -3256,13 +3262,15 @@ def alerts(values, rule, high=70, low=66, hold=30):
     return before, len(after), (after[0] - 5400) * 10 / 60 if after else None
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch64_tower_monitoring.monitor_lab`.
 2. Compare bytes per point for the three encodings; compare the two retention plans and the spike's average and maximum; compare false alerts, alerts after the fault and delay for the three rules.
 3. Raise the threshold and shorten the hold: `--high 72 --hold 12`.
 
-**Results to expect.**
+*Results to expect.* Table 64.2 gives the results (from the lab, default seed).
+
+**Table 64.2.** Lab results: compression, retention and alerting
 
 | Run | Result |
 | --- | --- |
@@ -3279,32 +3287,73 @@ def alerts(values, rule, high=70, low=66, hold=30):
 
 Whole tenths compress to about a byte a point; tiered retention keeps two years for a twenty-seventh of the space; and a hold plus hysteresis turns 303 pages into 2.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can count the bits for the worked example's timestamps.
 - [ ] I can explain why random numbers barely compress.
 - [ ] I can say why the instant rule alerts 296 times for one fault.
 
-### 64.8 Exercises and review questions
+### 64.8 Exercises and review questions: Recall monitoring terms, count bits, extend the lab
 
-**Recall**
+The answers are in `solutions/ch64_tower_monitoring/ANSWERS.md`.
+
+*Recall*
 
 1. How are timestamps and values encoded, and why does it work for monitoring data?
 2. What does a rollup keep, and why the maximum?
 3. What do a hold period and hysteresis each prevent?
 
-**Extend the lab**
+*Apply*
 
-4. How many bytes do a day's timestamps take when the reporting clock is a second off on 0%, 2% and 20% of reports?
-5. Use holds of 1, 5 and 15 minutes with hysteresis. How do false alerts, repeats and delay change?
-6. How many points does a 30-day chart read from raw points, 5-minute rollups and hourly rollups?
+4. A tower reports at 0, 10, 20, 32 and 42 seconds. Write the changes in the gaps and count the bits, using the sizes in Table 64.1 (one bit for a zero change, 2 + 7 bits otherwise).
 
-**Interview question**
+*Extend the lab*
 
-7. "Design monitoring and alerting for 5,000 cell towers reporting 20 metrics every 10 seconds."
+5. How many bytes do a day's timestamps take when the reporting clock is a second off on 0%, 2% and 20% of reports?
+6. Use holds of 1, 5 and 15 minutes with hysteresis. How do false alerts, repeats and delay change?
+7. How many points does a 30-day chart read from raw points, 5-minute rollups and hourly rollups?
 
-### 64.9 Summary and further reading
+*Interview question*
+
+8. "Design monitoring and alerting for 5,000 cell towers reporting 20 metrics every 10 seconds."
+
+### 64.9 Design record: A decision record for tower monitoring
+
+The artefact here is a decision record (template in Appendix A). Table 64.3 fills one from the lab results and the answer-key extensions.
+
+**Table 64.3.** Decision record for tower monitoring
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Encoding | Delta-of-delta timestamps and XOR values, with readings stored as whole tenths | 1.32 bytes a point, against 6.34 as floats and 8.29 for random numbers (from the lab) | A reading cannot be scaled to a whole number |
+| Retention | Raw points for 7 days, 5-minute rollups for 90 days, hourly rollups for 2 years | 33 GB, against 883 GB for raw points for 2 years (from the lab) | Investigations need raw points older than 7 days |
+| Rollup contents | Minimum, maximum, sum and count | A 30-second spike to 96.0% shows as a window average of 46.4%; only the maximum shows it (from the lab) | Never drop the maximum |
+| Alert rule | A 5-minute hold with hysteresis, clearing below 66 | 0 false alerts and 2 after the fault, against 7 and 296 for the instant rule; the first alert comes 30.7 minutes after the fault (from the lab) | Engineers must hear of a fault sooner than that |
+| Charts | Read the rollup that gives hundreds to thousands of points | A 30-day chart reads 720 hourly points, against 259,200 raw ones (from the answer-key extensions) | Charts need a finer window than the rollups keep |
+
+Now do the same for your own system.
+
+### 64.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Alert on silence: a tower that stops reporting must raise its own alert, or it looks healthy. Group alerts by site and region, and suppress the child alerts when a whole site is down, so that one lost power feed is one page. Towers buffer readings while the backhaul is down, so the store must accept late and out-of-order points and the rollups must be recomputed for the windows they touch. Count the distinct series before choosing a store, because every tower, metric and label adds one. Page for faults that need a person now and open a ticket for the rest. Rehearse a real fault, such as switching off a cooling fan, and time how long the alert takes to arrive.
+
+*Review checklist.*
+
+- Are readings stored as scaled integers, not decimal floats?
+- Do rollups keep the minimum, maximum, sum and count?
+- Does every alert rule have a hold period and hysteresis?
+- Is there an alert for a tower that stops reporting?
+- Are child alerts suppressed when a whole site is down?
+- Does the store accept late and out-of-order points?
+
+*Failure stories.* The lab's instant rule raised 296 alerts after one fan failure, because the temperature hovered just above the threshold (from the lab, default seed). Source: the lab, not an outside incident.
+
+*Further reading.* Tuomas Pelkonen and others, "Gorilla: A Fast, Scalable, In-Memory Time Series Database", PVLDB 8(12), 2015 (the timestamp and value encodings). Betsy Beyer and others (eds.), *Site Reliability Engineering*, O'Reilly, 2016, chapter 6 (alerting on symptoms). Chapter 36 covers time-series storage.
+
+### 64.11 Summary: Store readings as scaled integers, keep rollups for years and alert on sustained conditions
 
 - Delta-of-delta timestamps and XOR values shrink regular, slowly changing series to about a byte a point; store readings as scaled integers.
 - Keep raw points for days and min/max/sum/count rollups for years.
@@ -3314,15 +3363,15 @@ Further reading: Tuomas Pelkonen and others, "Gorilla: A Fast, Scalable, In-Memo
 
 ## Chapter 65: A community voice-chat and call-in platform
 
-*Needs: Chapters 24, 45 and 48. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 24 (real-time connections), Chapter 45 (placement) and Chapter 48 (streaming). You will meet: spill placement, selective forwarding unit, mixing server, mesh call. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 65.1 The problem
+### 65.1 The problem: Carry live voice to thousands of listeners without a bill that grows with speakers times listeners
 
 Community radio presenters want to host live voice rooms on phones: a morning show where listeners call in about farming prices, a youth debate, a church choir rehearsal. A popular show has tens of thousands of listeners and a handful of speakers; a committee meeting has ten people who all speak. Most people join on mobile data with a weak uplink.
 
 The platform must decide where each listener's connection lives, how audio travels between speakers, and how to send a show to thousands of listeners without its bill growing with speakers times listeners.
 
-### 65.2 Learning goals
+### 65.2 Learning goals: Place connections, choose a call topology and size a show
 
 By the end of this chapter you will be able to:
 
@@ -3332,21 +3381,29 @@ By the end of this chapter you will be able to:
 - size the egress of a large show and cut it by mixing or forwarding the loudest speakers;
 - say when relays are needed.
 
-### 65.3 Core ideas
+### 65.3 Core ideas: Gateways, spill placement, mesh, SFU and MCU calls and big shows
 
-**Gateways and rooms.** Each listener holds one connection to a gateway. A message to a room ("Speaker 3 is live") must reach every gateway with one of the room's listeners. Hashing users spreads load evenly but puts every big room on every gateway; hashing rooms keeps a room on one gateway until a hit show overloads it. Placing by room and spilling to the next gateway when one is full gets close to both.
+*Gateways and rooms.* Each listener holds one connection to a gateway. A message to a room ("Speaker 3 is live") must reach every gateway with one of the room's listeners. Hashing users spreads load evenly but puts every big room on every gateway; hashing rooms keeps a room on one gateway until a hit show overloads it. Placing by room and spilling to the next gateway when one is full gets close to both.
 
-**Mesh, SFU and MCU.** In a mesh every phone sends its audio to every other, so uplink grows with the call. A selective forwarding unit (SFU) receives one stream from each phone and forwards copies, so uplink stays at one stream and the server never decodes. A mixing server (MCU) decodes everyone and sends each phone one mix, cheap for phones and expensive for the server.
+**Spill placement.** Keeping each room on one gateway until that gateway is full, then continuing on the next. A room that outgrows one gateway is a hot room; spill gives it the fewest gateways that hold it.
+
+**Mesh call.** A group call in which every phone sends its audio to every other, so each phone's uplink grows with the size of the call.
+
+**Selective forwarding unit (SFU).** A server that receives one stream from each phone and forwards copies, so each uplink stays at one stream and the server never decodes.
+
+**Mixing server (MCU).** A server that decodes everyone and sends each phone one mix: cheap for phones, expensive for the server.
 
 *Diagram: Who sends how much: mesh, forwarding server, mixing server (three ways to carry a group call · mesh, SFU, MCU)*
 
-**Big shows.** Listeners only receive. Sending every listener every speaker multiplies egress by the number of speakers; sending only the loudest one or two, or one mixed stream, keeps it close to one stream per listener.
+*Big shows.* Listeners only receive. Sending every listener every speaker multiplies egress by the number of speakers; sending only the loudest one or two, or one mixed stream, keeps it close to one stream per listener.
 
-**Relays.** Phones behind strict NATs cannot receive a direct connection; in a mesh their streams must go through a relay server. With an SFU every phone already connects to the server.
+*Relays.* Phones behind strict NATs cannot receive a direct connection; in a mesh their streams must go through a relay server. With an SFU every phone already connects to the server.
 
-### 65.4 Worked example
+### 65.4 Worked example: A mesh fails on the uplink at 8 people, an SFU on the downlink at 32
 
-A 10-person committee call at 32 kbit/s per voice, on phones with 250 kbit/s uplink and 1,000 kbit/s downlink:
+A 10-person committee call at 32 kbit/s per voice, on phones with 250 kbit/s uplink and 1,000 kbit/s downlink. Table 65.1 compares the topologies.
+
+**Table 65.1.** Traffic of a 10-person call by topology
 
 | Topology | Each phone sends | Each phone receives | Largest call the phone can join |
 | --- | --- | --- | --- |
@@ -3356,27 +3413,27 @@ A 10-person committee call at 32 kbit/s per voice, on phones with 250 kbit/s upl
 
 The mesh fails first on the uplink; the SFU on the downlink; the MCU on the server's CPU.
 
-### 65.5 Trade-offs in practice
+### 65.5 Trade-offs in practice: Placement, SFU or MCU, loudest speakers or a mix, and latency
 
-- **Placement.** Spread connections and room messages go everywhere; pack them and hot rooms overload one server.
-- **SFU or MCU.** Forwarding is cheap for servers and keeps voices separate (clients can adjust volumes); mixing is cheap for phones.
-- **Loudest speakers or a mix.** Forwarding the loudest keeps quality and lets clients mute; a mix is the smallest stream.
-- **Latency.** Each server hop adds delay; callers on a show need under a few hundred milliseconds to talk naturally.
+- *Placement.* Spread connections and room messages go everywhere; pack them and hot rooms overload one server.
+- *SFU or MCU.* Forwarding is cheap for servers and keeps voices separate (clients can adjust volumes); mixing is cheap for phones.
+- *Loudest speakers or a mix.* Forwarding the loudest keeps quality and lets clients mute; a mix is the smallest stream.
+- *Latency.* Each server hop adds delay; callers on a show need under a few hundred milliseconds to talk naturally.
 
-### 65.6 Common mistakes
+### 65.6 Common mistakes: Four ways a voice platform overloads a gateway or a phone
 
-- **Hashing rooms with no spill.** One show takes down a gateway.
-- **Mesh calls on mobile data.** The uplink runs out at a handful of people.
-- **Forwarding every speaker to every listener.** Egress grows with speakers × listeners.
-- **Placing small rooms first.** Big shows end up spread over many gateways.
+- *Hashing rooms with no spill.* One show takes down a gateway.
+- *Mesh calls on mobile data.* The uplink runs out at a handful of people.
+- *Forwarding every speaker to every listener.* Egress grows with speakers × listeners.
+- *Placing small rooms first.* Big shows end up spread over many gateways.
 
-### 65.7 The lab: gateways, calls and a show
+### 65.7 The lab: Place listeners, compare call topologies and size a show
 
-**Goal.** Place 200,000 listeners on 50 gateways three ways; compare mesh, SFU and MCU calls; size a 5,000-listener call-in show three ways.
+*Goal.* Place 200,000 listeners on 50 gateways three ways; compare mesh, SFU and MCU calls; size a 5,000-listener call-in show three ways.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch65_voice_rooms/voice_lab.py` in the companion repository. Room sizes follow Zipf's law over 2,000 rooms; gateways hold 5,000 connections. Parts B and C are arithmetic. Random choices use a fixed seed.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch65_voice_rooms/voice_lab.py` in the companion repository. Room sizes follow Zipf's law over 2,000 rooms; gateways hold 5,000 connections. Parts B and C are arithmetic. Random choices use a fixed seed.
 
-The placement:
+The heart of the simulation, the placement:
 
 ```python
 def place(members, gateways=50, capacity=5000, policy="by-user"):
@@ -3407,13 +3464,15 @@ def place(members, gateways=50, capacity=5000, policy="by-user"):
     return max(load.values()), len(where[biggest]), weighted
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch65_voice_rooms.voice_lab`.
 2. Compare the busiest gateway and the gateways a room message touches; compare per-phone traffic and the largest call for each topology; compare the show's egress three ways.
 3. More gateways and a weaker uplink: `--gateways 80 --uplink-kbps 100`.
 
-**Results to expect.**
+*Results to expect.* Table 65.2 gives the results (from the lab, default seed).
+
+**Table 65.2.** Lab results: placement, calls and a show
 
 | Run | Result |
 | --- | --- |
@@ -3428,32 +3487,73 @@ def place(members, gateways=50, capacity=5000, policy="by-user"):
 
 Spill placement keeps every gateway within capacity while room messages touch a few gateways instead of all of them; the SFU lets phones join calls four times larger than a mesh; mixing a show quarters its egress.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can say why hashing rooms overloads a gateway.
 - [ ] I can work out the largest mesh call by hand.
 - [ ] I can say why the MCU's limit is the server.
 
-### 65.8 Exercises and review questions
+### 65.8 Exercises and review questions: Recall call topologies, size a call, extend the lab
 
-**Recall**
+The answers are in `solutions/ch65_voice_rooms/ANSWERS.md`.
+
+*Recall*
 
 1. Why does a room message cost more when listeners are spread by user?
 2. How do mesh, SFU and MCU differ in what each phone sends and receives?
 3. How can a large show's egress be kept near one stream per listener?
 
-**Extend the lab**
+*Apply*
 
-4. Place listeners room by room, biggest rooms first. How many gateways does the biggest room need now?
-5. In 1,000 five-person mesh calls with 15% of people behind strict NATs, how much traffic goes through relays, and how much does an SFU carry?
-6. How many show listeners can one server with 1 Gbit/s of egress feed in each mode?
+4. Phones have a 100 kbit/s uplink and a 600 kbit/s downlink, and a voice stream is 32 kbit/s. What is the largest call in a mesh, and in an SFU?
 
-**Interview question**
+*Extend the lab*
 
-7. "Design a voice platform where community radio presenters host live shows with call-in listeners, and small groups hold voice meetings."
+5. Place listeners room by room, biggest rooms first. How many gateways does the biggest room need now?
+6. In 1,000 five-person mesh calls with 15% of people behind strict NATs, how much traffic goes through relays, and how much does an SFU carry?
+7. How many show listeners can one server with 1 Gbit/s of egress feed in each mode?
 
-### 65.9 Summary and further reading
+*Interview question*
+
+8. "Design a voice platform where community radio presenters host live shows with call-in listeners, and small groups hold voice meetings."
+
+### 65.9 Design record: A decision record for the voice platform
+
+The artefact here is a decision record (template in Appendix A). Table 65.3 fills one from the lab results and the answer-key extensions.
+
+**Table 65.3.** Decision record for the voice platform
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Placement | By room, spilling to the next gateway when full | Busiest gateway 5,000, biggest room on 16 gateways and 6.6 on average, against 43.7 when hashing by user (from the lab); placing the biggest rooms first puts the biggest on 5 (from the answer-key extensions) | Gateway capacity changes, or big shows are scheduled and can be reserved |
+| Group call | An SFU | A phone sends 32 kbit/s and joins calls of up to 32, against 8 in a mesh (from the lab) | Calls grow past what a phone's downlink carries |
+| Big show | One mixed stream, or the loudest two speakers | 160 or 320 Mbit/s for 5,000 listeners, against 640 forwarding all four speakers (from the lab) | Listeners need to mute or balance speakers themselves |
+| Server size | Plan egress as listeners times streams each | One server with 1 Gbit/s feeds 31,250 listeners with a mix and 7,812 with all four speakers (from the answer-key extensions) | Listener counts or bit rates change |
+| Relays | None for SFU calls | 1,000 five-person mesh calls with 15% of people behind strict NATs push 178 Mbit/s through relays (from the answer-key extensions) | A mesh is used for any call |
+
+Now do the same for your own system.
+
+### 65.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Real voice needs more than topology: a jitter buffer to smooth late packets, echo cancellation, loss concealment and a codec that adapts its bit rate to a weak uplink. Phones change network in the middle of a call, so a listener must be able to reconnect and rejoin the same room at once. Run SFUs in each region so that callers do not cross an ocean, and reserve gateway capacity before a scheduled show. Give listeners with poor data a phone-number dial-in bridged into the room. Moderation must be able to mute or remove a caller immediately, and a recording needs the consent your law and your community expect.
+
+*Review checklist.*
+
+- Are connections placed by room, with spill and room reserved for big shows?
+- Do group calls use an SFU, not a mesh, on mobile data?
+- Does a large show send one mix or the loudest few, not every speaker?
+- Is egress sized as listeners times streams each?
+- Can a caller be muted or removed at once?
+- Can a listener on a weak connection join by dial-in?
+
+*Failure stories.* The lab's gateways placed by room alone put 30,486 connections on one gateway built for 5,000 (from the lab, default seed). Source: the lab, not an outside incident.
+
+*Further reading.* Magnus Westerlund and Stephan Wenger, RFC 7667, *RTP Topologies*, 2015. Chapter 24 covers long-lived connections and Chapter 48 covers streaming.
+
+### 65.11 Summary: Place by room with spill, use an SFU for group calls and size a show by listeners times streams
 
 - Place connections by room, with spill and room for big shows, so room messages touch few gateways.
 - Use an SFU for group calls on mobile data; mix or pick the loudest speakers for large audiences.
