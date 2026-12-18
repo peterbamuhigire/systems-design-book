@@ -781,15 +781,15 @@ Further reading: Rob J. Hyndman and George Athanasopoulos, *Forecasting: Princip
 
 ## Chapter 70: Baselines, calibration and error analysis
 
-*Needs: Chapters 67 to 69. Time: about 1 hour to read, 1 hour for the lab.*
+*Needs: Chapters 67 to 69. You will meet: baseline scorer, calibrated score, Brier score, Platt scaling. Time: about 1 hour to read, 1 hour for the lab.*
 
-### 70.1 The problem
+### 70.1 The problem: A score of 0.561 that answers none of the risk manager's questions
 
 The fraud team now has a model with PR-AUC 0.561 on held-out days. The risk manager asks three questions the number does not answer. Is it better than the rules the analysts already run? When it says a transaction is 30% likely to be fraud, is that true? And which frauds does it miss, and which honest customers does it stop?
 
 This chapter answers each one with a measurement: a baseline, a calibration check and an error analysis.
 
-### 70.2 Learning goals
+### 70.2 Learning goals: Compare, calibrate and read the misses
 
 By the end of this chapter you will be able to:
 
@@ -799,21 +799,25 @@ By the end of this chapter you will be able to:
 - explain why calibration changes what scores mean but not how they rank;
 - break results down by kind of fraud and kind of transaction, and read the misses one by one.
 
-### 70.3 Core ideas
+### 70.3 Core ideas: Baselines, calibration, Platt scaling and error analysis
 
-**Baselines first.** A model is worth its cost only if it beats what is already there. The fairest baselines are the analysts' rules and the single strongest signal, each judged at its own cheapest threshold on the same held-out days, so the comparison is about ranking and not about one badly chosen cut-off.
+**Baseline scorer.** A simple scorer that a model must beat to be worth its cost. A model is worth its cost only if it beats what is already there. The fairest baselines are the analysts' rules and the single strongest signal, each judged at its own cheapest threshold on the same held-out days, so the comparison is about ranking and not about one badly chosen cut-off.
 
-**Calibration.** A score is calibrated when, of the transactions scored about p, a share p turn out to be fraud. Calibration matters whenever the number itself is used: an investigator queue sized by expected frauds, a threshold set from costs (Chapter 67), a loss reserve. Three checks: group scores into bands and compare each band's mean score with its fraud rate; compare the sum of all scores with the number of frauds; and compute the Brier score, the mean squared gap between score and outcome.
+**Calibrated score.** A score is calibrated when, of the transactions scored about p, a share p turn out to be fraud. Calibration matters whenever the number itself is used: an investigator queue sized by expected frauds, a threshold set from costs (Chapter 67), a loss reserve. Three checks: group scores into bands and compare each band's mean score with its fraud rate; compare the sum of all scores with the number of frauds; and compute the Brier score.
+
+**Brier score.** The mean squared gap between each score and its outcome (1 for fraud, 0 for honest); the lower it is, the closer the scores are to the truth.
 
 *Diagram: Weighted scores overstate fraud; Platt scaling makes them mean probabilities (Weighted scores overstate fraud; Platt scaling makes them mean probabilities (reliability by score band and expected frauds, days 38 to 44))*
 
 **Platt scaling.** Training with a weighted loss (Chapter 67) tells the model fraud is 50 times commoner than it is, so its scores are far too high. Platt scaling fits two numbers, a and b, so that sigmoid(a·z + b) matches outcomes on data the model did not train on, where z is the model's linear score. The function is increasing, so the order of transactions, and every ranking metric, stays the same.
 
-**Error analysis.** Averages hide who the model fails. Slice results by fraud kind, channel and customer group, then read the misses and the false alarms individually: they show which feature is missing.
+*Error analysis.* Averages hide who the model fails. Slice results by fraud kind, channel and customer group, then read the misses and the false alarms individually: they show which feature is missing.
 
-### 70.4 Worked example
+### 70.4 Worked example: Before scaling the model expected nearly four times the frauds that happened
 
-The weighted-loss model on days 38 to 44, before and after Platt scaling fitted on days 30 to 37 (49 frauds happened):
+Here is the weighted-loss model on days 38 to 44, before and after Platt scaling fitted on days 30 to 37 (49 frauds happened), in Table 70.1.
+
+**Table 70.1.** Weighted and Platt-scaled scores by score band
 
 | Score band | Weighted: transactions, mean score, fraud rate | After Platt: transactions, mean score, fraud rate |
 | --- | --- | --- |
@@ -824,26 +828,26 @@ The weighted-loss model on days 38 to 44, before and after Platt scaling fitted 
 
 Before scaling, the model expected nearly four times the frauds that happened. After scaling, the total is close and the top band is roughly right; the small bands are noisy, because 49 frauds spread over four bands leave few in each.
 
-### 70.5 Trade-offs in practice
+### 70.5 Trade-offs in practice: Scaling method, calibration data, rules and slice size
 
-- **Platt or isotonic scaling.** Platt fits two numbers and needs little data; isotonic regression fits any increasing curve and needs many frauds to avoid overfitting.
-- **Calibration data.** It must come after the training days and before the test days; using the test days to calibrate makes the check meaningless.
-- **Rules beside the model.** A rule the model cannot learn yet (a new scam pattern) is worth keeping; a rule for a signal the model already uses only adds false alarms.
-- **Slice size.** A slice with ten frauds cannot show a difference of a few points; report counts, not just percentages.
+- *Platt or isotonic scaling.* Platt fits two numbers and needs little data; isotonic regression fits any increasing curve and needs many frauds to avoid overfitting.
+- *Calibration data.* It must come after the training days and before the test days; using the test days to calibrate makes the check meaningless.
+- *Rules beside the model.* A rule the model cannot learn yet (a new scam pattern) is worth keeping; a rule for a signal the model already uses only adds false alarms.
+- *Slice size.* A slice with ten frauds cannot show a difference of a few points; report counts, not just percentages.
 
-### 70.6 Common mistakes
+### 70.6 Common mistakes: Five ways to trust a score too soon
 
-- **No baseline.** "PR-AUC 0.561" means nothing until the rules' figure sits beside it.
-- **A baseline at a bad threshold.** Judge each scorer at its own best threshold.
-- **Reading weighted scores as probabilities.** Recalibrate before anyone uses the number.
-- **Ranking by rounded probabilities.** Very likely frauds round to exactly 1.0 and lose their order; rank by the linear score.
-- **Only averages.** A model can be excellent on takeovers and poor on small scams.
+- *No baseline.* "PR-AUC 0.561" means nothing until the rules' figure sits beside it.
+- *A baseline at a bad threshold.* Judge each scorer at its own best threshold.
+- *Reading weighted scores as probabilities.* Recalibrate before anyone uses the number.
+- *Ranking by rounded probabilities.* Very likely frauds round to exactly 1.0 and lose their order; rank by the linear score.
+- *Only averages.* A model can be excellent on takeovers and poor on small scams.
 
-### 70.7 The lab: baselines, calibration and slices
+### 70.7 The lab: Baselines, calibration and slices
 
-**Goal.** Compare the model with two baselines, check and fix the calibration of a weighted model, and find whom the model fails.
+*Goal.* Compare the model with two baselines, check and fix the calibration of a weighted model, and find whom the model fails.
 
-**Setup.** Python 3.11 or later, standard library only. The lab is `labs/ch70_fraud_baselines/baseline_lab.py`. The models train on days 0 to 29 and are tested on days 30 to 44, as in Chapter 67. The rules flag a transaction within a day of a SIM swap, from a new device, or to a new recipient for over three times the sender's usual amount.
+*Setup.* Python 3.11 or later, standard library only. The lab is `labs/ch70_fraud_baselines/baseline_lab.py`. The models train on days 0 to 29 and are tested on days 30 to 44, as in Chapter 67. The rules flag a transaction within a day of a SIM swap, from a new device, or to a new recipient for over three times the sender's usual amount.
 
 Platt scaling, fitted by Newton's method on the model's linear score:
 
@@ -880,7 +884,7 @@ def platt(z, y, steps=30):
     return lambda zs: [smooth_sigmoid(a * zi + b) for zi in zs]
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch70_fraud_baselines.baseline_lab`.
 2. Part A: compare the three scorers' PR-AUC and cost.
@@ -888,7 +892,9 @@ def platt(z, y, steps=30):
 4. Part C: read which frauds are caught and which honest transactions are flagged.
 5. Make friction dearer and calibrate on fewer days: `--friction 2000 --split-day 35`.
 
-**Results to expect.**
+*Results to expect.* Table 70.2 gives the results (from the lab, default seed).
+
+**Table 70.2.** Lab results: baselines, calibration and slices
 
 | Run | Result |
 | --- | --- |
@@ -903,48 +909,86 @@ def platt(z, y, steps=30):
 
 The model costs about a sixth of what the rules cost. Platt scaling brings the weighted model's expected frauds from 180.1 to 46.7 without changing its PR-AUC. The misses are all scams, and the false alarms are mostly transfers to new recipients: the model struggles to tell a scam payment from an honest first payment.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can say why the rules flag so many honest transactions.
 - [ ] I can say why Platt scaling leaves PR-AUC unchanged.
 - [ ] I can say what the misses have in common.
 
-### 70.8 Exercises and review questions
+### 70.8 Exercises and review questions: Recall the checks, size the overstatement, extend the lab
 
-**Recall**
+The answers are in `solutions/ch70_fraud_baselines/ANSWERS.md`.
+
+*Recall*
 
 1. Why compare a model with baselines, and at what threshold?
 2. What does it mean for a score to be calibrated, and how do you check it?
 3. Why can Platt scaling not change PR-AUC?
 
-**Extend the lab**
+*Apply*
 
-4. Print the reliability bands for the weighted model before and after Platt scaling. Which bands improve?
-5. Add a rule on top of the model that always flags a transaction within a day of a SIM swap. Does the cost fall?
-6. List the frauds the model misses, with their amount, amount against usual, recipient and recipient's account age. What feature might catch them?
+4. On days 38 to 44 the weighted model's scores add up to 180.1 expected frauds and 49 happened. By how many is it too high, and how many times the real count is that?
 
-**Interview question**
+*Extend the lab*
 
-7. "Your new fraud model beats the old rules offline. How do you convince the risk team, and what do you check before anyone treats its scores as probabilities?"
+5. Print the reliability bands for the weighted model before and after Platt scaling. Which bands improve?
+6. Add a rule on top of the model that always flags a transaction within a day of a SIM swap. Does the cost fall?
+7. List the frauds the model misses, with their amount, amount against usual, recipient and recipient's account age. What feature might catch them?
 
-### 70.9 Summary and further reading
+*Interview question*
+
+8. "Your new fraud model beats the old rules offline. How do you convince the risk team, and what do you check before anyone treats its scores as probabilities?"
+
+### 70.9 Design record: A decision record for judging the model
+
+The artefact here is a decision record (template in Appendix A). Table 70.3 fills one from the lab results and the answer-key extensions.
+
+**Table 70.3.** Decision record for judging the model
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Baseline | Judge every scorer at its own cheapest threshold on the same held-out days | The rules cost 1,509,800 and the model 234,800 (from the lab) | The analysts change the rules |
+| Calibration | Fit Platt scaling on days after training and before testing | The weighted model expected 180.1 frauds against 49; after scaling, 46.7 (from the lab) | The loss weights change |
+| Rule beside the model | Do not add an always-flag rule after a SIM swap | The cost rises from 234,800 to 251,800 (from the answer-key extensions) | A scam pattern appears that the model cannot learn |
+| Error analysis | Report counts by fraud kind and read every miss | The 6 misses were all scams to new recipients; no takeover was missed (from the lab) | A new kind of fraud appears |
+
+Now do the same for your own system.
+
+### 70.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Rules and models run side by side for months, so keep the baseline's figures on the same held-out days each time the model is retrained. Calibration drifts when the fraud rate changes, so refit the scaling on recent matured labels and watch the expected count against the real one. Slices need counts: a slice with ten frauds cannot show a difference of a few points. Calibrated scores are also what an investigator queue and a loss reserve are sized from, so a miscalibrated model costs money before anyone looks at a ranking metric.
+
+*Review checklist.*
+
+- Is the model compared with the current rules at each one's own cheapest threshold?
+- Is calibration fitted on days after training and before testing?
+- Are expected and actual frauds compared, and the Brier score reported?
+- Are results sliced by fraud kind and channel, with counts?
+- Has someone read the misses and the false alarms one by one?
+- Does the cost of any rule kept beside the model pay for its friction?
+
+*Failure stories.* In the lab, the weighted model's scores added up to 180.1 expected frauds on days 38 to 44, when 49 happened; anyone sizing an investigator queue from them would have staffed for nearly four times the work (from the lab, default seed). Source: the lab, not an outside incident.
+
+*Further reading.* John C. Platt, "Probabilistic Outputs for Support Vector Machines and Comparisons to Regularized Likelihood Methods", in A. Smola, P. Bartlett, B. Schölkopf and D. Schuurmans (eds.), *Advances in Large Margin Classifiers*, MIT Press, 2000, pages 61 to 74. Alexandru Niculescu-Mizil and Rich Caruana, "Predicting Good Probabilities with Supervised Learning", ICML 2005. Chapter 67 sets the cost of a threshold and Chapter 71 turns these checks into promotion rules.
+
+### 70.11 Summary: Beat a baseline, check calibration and read the misses
 
 - Beat a baseline, each at its own best threshold, before claiming a model works.
 - Check calibration with bands, expected counts and the Brier score; recalibrate on later data.
 - Slice results and read the misses; they point to the next feature.
 
-Further reading: John C. Platt, "Probabilistic Outputs for Support Vector Machines and Comparisons to Regularized Likelihood Methods", in A. Smola, P. Bartlett, B. Schölkopf and D. Schuurmans (eds.), *Advances in Large Margin Classifiers*, MIT Press, 2000, pages 61 to 74. Alexandru Niculescu-Mizil and Rich Caruana, "Predicting Good Probabilities with Supervised Learning", ICML 2005.
-
 ## Chapter 71: The training pipeline
 
-*Needs: Chapters 67 to 70. Time: about 1 hour to read, 1 hour for the lab.*
+*Needs: Chapters 67 to 70. You will meet: runs log, model registry, promotion check. Time: about 1 hour to read, 1 hour for the lab.*
 
-### 71.1 The problem
+### 71.1 The problem: Nobody can say which model was running
 
 Three months after launch, an investigator asks why the model let a fraud through, and the team cannot say which model was running. A notebook trained it on someone's laptop; the data has since been refreshed; retraining gives a different model. A training pipeline fixes this by making every model a recorded function of its inputs, and by letting a model into production only through a registry that checks it.
 
-### 71.2 Learning goals
+### 71.2 Learning goals: Record, reproduce and promote with checks
 
 By the end of this chapter you will be able to:
 
@@ -954,21 +998,25 @@ By the end of this chapter you will be able to:
 - promote models through a registry with automatic checks, and roll back;
 - explain why one run's score is not enough to promote a model.
 
-### 71.3 Core ideas
+### 71.3 Core ideas: Recorded inputs, a runs log, a registry and promotion checks
 
-**A run is a function of its inputs.** The model depends on the config (loss, epochs, learning rate), the training data, the code, and the random seed. Fix all four and the weights come out the same, bit for bit; change any one and they may not. Record a hash of each, and a hash of the weights, so two runs can be compared at a glance.
+*A run is a function of its inputs.* The model depends on the config (loss, epochs, learning rate), the training data, the code, and the random seed. Fix all four and the weights come out the same, bit for bit; change any one and they may not. Record a hash of each, and a hash of the weights, so two runs can be compared at a glance.
 
-**Data includes its order.** Stochastic gradient descent visits rows in a shuffled order that starts from the order it is given. A query without an ORDER BY can return the same rows in a different order and give a different model. Hash the rows in the order training sees them.
+*Data includes its order.* Stochastic gradient descent visits rows in a shuffled order that starts from the order it is given. A query without an ORDER BY can return the same rows in a different order and give a different model. Hash the rows in the order training sees them.
 
 *Diagram: Record every input; promote only what passes the checks (Record every input; promote only what passes the checks (the lab's runs 9 to 12 and the registry's history))*
 
-**The runs log and the registry.** Every run appends one record: its inputs' hashes, its weights' hash and its validation results. The registry is the short list of runs allowed into production, each with a version number; promotion and rollback add to its history and never erase it.
+**Runs log.** An append-only file in which every run adds one record: its inputs' hashes, its weights' hash and its validation results.
 
-**Checks before promotion.** A challenger must pass automatic checks on matured labels (Chapter 68): calibration within a band, slices no worse (Chapter 70), and a ranking gain larger than chance. The last one is the hardest: one run's score includes luck from the seed.
+**Model registry.** The short list of runs allowed into production, each with a version number; promotion and rollback add to its history and never erase it.
 
-### 71.4 Worked example
+**Promotion check.** An automatic test a challenger must pass before it enters the registry. A challenger must pass checks on matured labels (Chapter 68): calibration within a band, slices no worse (Chapter 70), and a ranking gain larger than chance. The last one is the hardest: one run's score includes luck from the seed.
 
-The same logistic regression, the same data, five seeds (validation days 30 to 37, 54 frauds):
+### 71.4 Worked example: The seed alone moves PR-AUC by 0.06
+
+Here is the same logistic regression on the same data with five seeds (validation days 30 to 37, 54 frauds), in Table 71.1.
+
+**Table 71.1.** PR-AUC and model hash by seed
 
 | Seed | PR-AUC | Model hash |
 | --- | --- | --- |
@@ -980,26 +1028,26 @@ The same logistic regression, the same data, five seeds (validation days 30 to 3
 
 The seed alone moves PR-AUC by 0.06, six times a 0.01 promotion margin. Any comparison of two single runs is partly a comparison of two seeds.
 
-### 71.5 Trade-offs in practice
+### 71.5 Trade-offs in practice: Exact or statistical, snapshot or query, automatic or human, strict or loose
 
-- **Bit-for-bit or statistically reproducible.** Fixed seeds and single-threaded training give identical weights; parallel training on GPUs often cannot, so record the spread instead. Even the language version matters: Python 3.12 made sum() of floats more exact, so the same code trained different weights on 3.11 and on 3.13 until the shared model code was changed to add floats in a plain loop. Record the environment with the run.
-- **Snapshot or query.** Copying the training data costs storage; re-running a query is cheap but returns whatever the tables hold today.
-- **Automatic or human promotion.** Checks catch the known failures; a person signs off the change that reaches customers.
-- **Strict or loose margin.** A strict margin rejects real gains; a loose one promotes luck. Judge on several seeds or with a confidence interval (Chapter 73).
+- *Bit-for-bit or statistically reproducible.* Fixed seeds and single-threaded training give identical weights; parallel training on GPUs often cannot, so record the spread instead. Even the language version matters: Python 3.12 made sum() of floats more exact, so the same code trained different weights on 3.11 and on 3.13 until the shared model code was changed to add floats in a plain loop. Record the environment with the run.
+- *Snapshot or query.* Copying the training data costs storage; re-running a query is cheap but returns whatever the tables hold today.
+- *Automatic or human promotion.* Checks catch the known failures; a person signs off the change that reaches customers.
+- *Strict or loose margin.* A strict margin rejects real gains; a loose one promotes luck. Judge on several seeds or with a confidence interval (Chapter 73).
 
-### 71.6 Common mistakes
+### 71.6 Common mistakes: Five ways to lose track of a model
 
-- **Training from a notebook.** Nothing records what went in.
-- **Unordered data.** The same rows in a new order make a new model.
-- **Promoting on one run.** The winner may only have the luckier seed.
-- **Validating on immature labels.** Recent frauds are not reported yet, so every model looks overconfident or the check is meaningless.
-- **Overwriting the registry.** Without history there is nothing to roll back to.
+- *Training from a notebook.* Nothing records what went in.
+- *Unordered data.* The same rows in a new order make a new model.
+- *Promoting on one run.* The winner may only have the luckier seed.
+- *Validating on immature labels.* Recent frauds are not reported yet, so every model looks overconfident or the check is meaningless.
+- *Overwriting the registry.* Without history there is nothing to roll back to.
 
-### 71.7 The lab: a pipeline with a registry
+### 71.7 The lab: A pipeline with a registry
 
-**Goal.** Build a runs log and a registry; show what makes runs reproducible; promote and roll back models; rebuild a model from its record.
+*Goal.* Build a runs log and a registry; show what makes runs reproducible; promote and roll back models; rebuild a model from its record.
 
-**Setup.** Python 3.11 or later, standard library only. The lab is `labs/ch71_fraud_pipeline/pipeline_lab.py`. Models train on days 0 to 29 and are validated on days 30 to 37, with the labels known by day 52. The runs log (`runs.jsonl`) and the registry (`registry.json`) go into a new temporary directory unless you pass `--runs-dir`.
+*Setup.* Python 3.11 or later, standard library only. The lab is `labs/ch71_fraud_pipeline/pipeline_lab.py`. Models train on days 0 to 29 and are validated on days 30 to 37, with the labels known by day 52. The runs log (`runs.jsonl`) and the registry (`registry.json`) go into a new temporary directory unless you pass `--runs-dir`.
 
 One run, recorded:
 
@@ -1027,7 +1075,7 @@ def run(config, runs_path, order="time"):
     return record
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch71_fraud_pipeline.pipeline_lab`.
 2. Part A: compare the hashes and PR-AUC of runs with the same seed, other seeds, and the rows in another order.
@@ -1035,7 +1083,9 @@ def run(config, runs_path, order="time"):
 4. Part C: compare the rebuilt champion's hashes with its record, then roll back.
 5. Validate on immature labels with a stricter margin: `--margin 0.03 --label-day 38`.
 
-**Results to expect.**
+*Results to expect.* Table 71.2 gives the results (from the lab, default seed).
+
+**Table 71.2.** Lab results: a pipeline with a registry
 
 | Run | Result |
 | --- | --- |
@@ -1051,38 +1101,76 @@ def run(config, runs_path, order="time"):
 
 Recording the inputs makes a model reproducible; the registry's checks stop the weighted model, but they also stop the 6-epoch model, which beats version 1 but happened to be badly calibrated with seed 0, and they let in a challenger whose only change is its seed.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can name the four things a run depends on.
 - [ ] I can say why sorting the rows changed the model.
 - [ ] I can say why version 2 should not have been promoted.
 
-### 71.8 Exercises and review questions
+### 71.8 Exercises and review questions: Recall the record, measure the spread, extend the lab
 
-**Recall**
+The answers are in `solutions/ch71_fraud_pipeline/ANSWERS.md`.
+
+*Recall*
 
 1. What must be recorded to rebuild a model exactly?
 2. Why keep a registry with history, rather than a single "current model" file?
 3. Why is one run's validation score not enough to promote a model?
 
-**Extend the lab**
+*Apply*
 
-4. Train seeds 0 to 19. How wide is the spread, and how many seeds beat seed 0 by the margin?
-5. Compare 3 and 6 epochs on the mean of seeds 0 to 4. Which is better, and does its calibration pass?
-6. Change the label day in the config to 44 and to 40. Which changes the training data, according to the data hash?
+4. Seeds 0 to 3 gave PR-AUC 0.5579, 0.4960, 0.5297 and 0.5150. How wide is the spread, and how many times the 0.01 promotion margin is it?
 
-**Interview question**
+*Extend the lab*
 
-7. "Design the training and release process for a fraud model so that any model in production can be explained, rebuilt and rolled back."
+5. Train seeds 0 to 19. How wide is the spread, and how many seeds beat seed 0 by the margin?
+6. Compare 3 and 6 epochs on the mean of seeds 0 to 4. Which is better, and does its calibration pass?
+7. Change the label day in the config to 44 and to 40. Which changes the training data, according to the data hash?
 
-### 71.9 Summary and further reading
+*Interview question*
+
+8. "Design the training and release process for a fraud model so that any model in production can be explained, rebuilt and rolled back."
+
+### 71.9 Design record: A decision record for the release process
+
+The artefact here is a decision record (template in Appendix A). Table 71.3 fills one from the lab results and the answer-key extensions.
+
+**Table 71.3.** Decision record for the release process
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Recorded inputs | Hash the config, the data in order, the code and the seed; log every run append-only | Sorting the rows changed the data hash and moved PR-AUC from 0.5579 to 0.5638 (from the lab) | A new input, such as the environment, can change a model |
+| Promotion margin | 0.01, judged on several seeds and not on one run | Seeds 0 to 19 span PR-AUC 0.4960 to 0.5712, and 2 of the 19 other seeds beat seed 0 by the margin (from the answer-key extensions) | The spread of seeds is re-measured |
+| Calibration check | Expected frauds within reach of those labelled, on matured labels | The weighted run expected 245.6 of 54 and was rejected; with labels known by day 38 only 20 frauds were labelled and all four runs were rejected (from the lab) | Labels mature faster or slower (Chapter 68) |
+| Registry | Append-only history; rollback moves the current pointer | After a rollback the history reads 1, 2, 1, with 13 runs logged (from the lab) | Promotion needs a human sign-off |
+
+Now do the same for your own system.
+
+### 71.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Real pipelines add a feature store, a scheduler and a model server, and each is another input to record. Parallel training on several processors or GPUs often cannot give identical weights, so record the spread of several runs and judge a challenger against it. Keep the environment with the run: even the language version changed the weights in the lab until the shared model code added floats in a plain loop. A person should still sign off the release that reaches customers.
+
+*Review checklist.*
+
+- Does every run record the config, the data in the order training sees it, the code and the seed?
+- Is the runs log append-only?
+- Can the champion be rebuilt from its record, with the same hashes?
+- Is a challenger judged on several seeds or with an interval, not on one run?
+- Are the checks run on matured labels?
+- Can the previous version be redeployed in one step?
+
+*Failure stories.* In the lab, version 2 was promoted although the only change from version 1 was the seed, while a better 6-epoch model was rejected because seed 0 happened to expect only 33.6 of 54 frauds (from the lab, default seed). Source: the lab, not an outside incident.
+
+*Further reading.* D. Sculley and others, "Hidden Technical Debt in Machine Learning Systems", NIPS 2015, pages 2503 to 2511. Eric Breck, Shanqing Cai, Eric Nielsen, Michael Salib and D. Sculley, "The ML Test Score: A Rubric for ML Production Readiness and Technical Debt Reduction", IEEE Big Data 2017. Chapter 73 gives the confidence intervals that the promotion margin needs.
+
+### 71.11 Summary: Record every input, promote through checks and judge on more than one run
 
 - Record a hash of the config, data (in order), code and seed for every run, and log runs append-only.
 - Promote through a registry with checks on matured labels, and keep the history for rollback.
 - Judge challengers on several seeds or with confidence intervals; one run is partly luck.
-
-Further reading: D. Sculley and others, "Hidden Technical Debt in Machine Learning Systems", NIPS 2015, pages 2503 to 2511. Eric Breck, Shanqing Cai, Eric Nielsen, Michael Salib and D. Sculley, "The ML Test Score: A Rubric for ML Production Readiness and Technical Debt Reduction", IEEE Big Data 2017.
 
 ## Chapter 72: Features and training-serving skew
 

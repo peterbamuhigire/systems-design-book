@@ -270,3 +270,5 @@ stated. It never cites a book for a fact or a figure.
 | Ch 67 | Saito and Rehmsmeier (2015); Elkan (2001) | Precision-recall against ROC on imbalanced data; cost-sensitive thresholds; the failure story is the lab's own (recalled, not re-fetched) |
 | Ch 68 | Kaufman, Rosset and Perlich (2011) | Leakage in data mining; the failure story is the lab's own (recalled, not re-fetched) |
 | Ch 69 | Hyndman and Athanasopoulos (2021) | Time series cross-validation; the failure story is the lab's own (recalled, not re-fetched) |
+| Ch 70 | Platt (2000); Niculescu-Mizil and Caruana (2005) | Probability calibration; the failure story is the lab's own (recalled, not re-fetched) |
+| Ch 71 | Sculley and others (2015); Breck and others (2017) | Hidden technical debt and the ML test score; the failure story is the lab's own (recalled, not re-fetched) |

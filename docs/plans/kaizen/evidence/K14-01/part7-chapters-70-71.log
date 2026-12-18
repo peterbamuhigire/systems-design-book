@@ -1,0 +1,8 @@
+$ python -B tools/check_prose.py --gate --chapter 70-71
+chapter 70 (book/part7.md, GATED): 0 finding(s)
+chapter 71 (book/part7.md, GATED): 0 finding(s)
+totals: none
+$ python -B tools/check_terms.py --chapter 70-71
+totals: none
+$ python -B tools/check_figures.py --register-only --chapter 70-71
+check_figures: 0 finding(s), 0 gating

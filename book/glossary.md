@@ -46,6 +46,8 @@
 
 **Base62.** A way to write a number with 62 symbols (0-9, A-Z, a-z), so that five characters hold about 916 million different codes (Chapter 35).
 
+**Baseline scorer.** A simple scorer, such as the analysts' rules or the single strongest signal, that a model must beat to be worth its cost (Chapter 70).
+
 **Batch processing.** Running a job over a bounded set of data that has already been collected, to produce a result once (Chapter 10).
 
 **Best fit.** Giving each arrival the smallest free bay that fits, so large bays stay free for large vehicles (Chapter 31).
@@ -66,6 +68,8 @@
 
 **Bounded loads.** A rule that no server takes more than a set multiple of the average load; a key whose owner is full goes to the next server with room (Chapter 45).
 
+**Brier score.** The mean squared gap between each score and its outcome; the lower it is, the closer the scores are to the truth (Chapter 70).
+
 **Bulkhead.** A separate limit of workers or connections for each route or dependency, so one slow back end cannot use up what the others need (Chapter 25).
 
 **Cache.** A small, fast store that keeps a copy of recently used data so the next request for it is quick (Chapter F3).
@@ -83,6 +87,8 @@
 **Cache-aside.** A caching pattern in which the application reads the cache first and, on a miss, reads the database and stores the result in the cache (Chapter 14).
 
 **Cache-Control.** The HTTP header with which an origin says whether a response may be cached, by whom and for how long (Chapter 23).
+
+**Calibrated score.** A score for which, among transactions scored about p, a share p turn out to be fraud (Chapter 70).
 
 **CAP theorem.** During a network partition, a distributed system must give up either consistency or availability (Chapter 3).
 
@@ -452,6 +458,8 @@
 
 **Mixing server (MCU).** A server that decodes everyone in a call and sends each phone one mix: cheap for phones, expensive for the server (Chapter 65).
 
+**Model registry.** The short list of runs allowed into production, each with a version number, whose history promotion and rollback add to and never erase (Chapter 71).
+
 **Module.** A file of Python code that you can load with `import` (Chapter F8).
 
 **Modulo hashing.** Choosing the server as the hash of the key modulo the number of servers; it spreads evenly but moves N out of N + 1 keys when a server is added (Chapter 15).
@@ -514,6 +522,8 @@
 
 **Perft divide.** Splitting a perft count by first move, to compare with a trusted program and find the move under which a bug lives (Chapter 33).
 
+**Platt scaling.** Fitting two numbers on later data so that a sigmoid of the model's linear score matches outcomes; it fixes what scores mean and leaves their order unchanged (Chapter 70).
+
 **Point-in-time feature.** A feature computed for one transaction from only the events timestamped before it, so that it matches what production can know (Chapter 68).
 
 **Poison message.** A message that fails every time it is processed, such as a job with an invalid phone number (Chapter 26).
@@ -541,6 +551,8 @@
 **Probability.** A number from 0 to 1 that says how likely something is (Chapter F10).
 
 **Processor.** The part of a computer that carries out instructions (Chapter F3).
+
+**Promotion check.** An automatic test, such as calibration on matured labels or a gain larger than chance, that a challenger must pass before it enters the registry (Chapter 71).
 
 **Provisioned instance.** An instance you pay to keep warm at all times, which removes cold starts for that many requests at once (Chapter 29).
 
@@ -615,6 +627,8 @@
 **Row.** One record in a table (Chapter F5).
 
 **Row store.** A layout that keeps all the fields of a row together, so one page read returns the whole record; suits OLTP (Chapter 12).
+
+**Runs log.** An append-only file in which every training run adds a record of its input hashes, its model hash and its results (Chapter 71).
 
 **Saga.** A business action across services split into local steps, each with a compensating step run in reverse order if a later step fails (Chapter 27).
 
