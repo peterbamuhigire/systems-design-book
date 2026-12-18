@@ -208,6 +208,8 @@
 
 **Debouncing.** Waiting for a pause in typing before sending a request, so that one request replaces one per keystroke (Chapter 38).
 
+**Debt register.** A list of the shortcuts a team chose on purpose, each with a cost to repay and a trigger that says when to repay it (Chapter 85).
+
 **Decay.** Lowering old counts by a factor over time, set by a half-life, so recent lookups count more than old ones (Chapter 38).
 
 **Decision record.** A short note of what was chosen, what else was considered, why, and what would reverse it (Chapter F2).
@@ -219,6 +221,8 @@
 **Denormalisation.** Copying data into the places that read it so that a read needs no join; every copy must then be updated when the fact changes (Chapter 17).
 
 **Design document.** A short document, ideally one page, that says what will be built, why, which assumptions it rests on and what it will not do (Chapter 78).
+
+**Design review.** A planned reading of a design by people other than its author, before any code is written, to find gaps while they are cheap to fix (Chapter 85).
 
 **Dictionary.** A set of key and value pairs that you look up by key (Chapter F7).
 
@@ -305,6 +309,8 @@
 **Fencing token.** A number that rises with each lease; the store refuses a write whose token is lower than one it has already seen (Chapter 44).
 
 **FIFO eviction.** First in, first out: an eviction policy that removes the oldest entry, however often it is used (Chapter 14).
+
+**Firm decision.** A choice the team has settled and will reopen only on a new fact (Chapter 85).
 
 **First fit.** Giving each arrival the nearest free bay that fits, which lets small vehicles fill the large bays (Chapter 31).
 
@@ -710,6 +716,8 @@
 
 **Reverse proxy.** A proxy that acts for servers: one address in front of a site that receives every request and passes it to the servers behind (Chapter 23).
 
+**Review card.** A fixed list of questions asked of every design, each answered yes, no or unknown (Chapter 85).
+
 **Revision keyframe.** A full copy of a story kept every few revisions, so that rebuilding any revision applies only the differences since the nearest keyframe (Chapter 59).
 
 **Risk-based testing.** Choosing and ordering tests by the risk of each failure, how bad it is times how likely, so the strongest tests go to the worst risks (Chapter 84).
@@ -844,6 +852,8 @@
 
 **TCP.** The protocol that opens a connection and makes sure every byte arrives in order (Chapter F4).
 
+**Technical debt.** A shortcut taken on purpose that makes a design cheaper today and dearer later (Chapter 85).
+
 **Tenancy model.** The way a shared system keeps its tenants' data apart: shared tables, separate schemas or separate databases (Chapter 82).
 
 **Tenant.** One customer of a shared system, such as one school, with its own users and data; tenants share the code and machines and never each other's data (Chapter 82).
@@ -931,6 +941,8 @@
 **Volume test.** A test that raises the amount of stored data, with users held steady, to see what slows or breaks as data grows (Chapter 84).
 
 **Walk-forward validation.** Repeating the train-then-test step at several dates, training on everything before each date and testing on the next week, to see stability over time (Chapter 69).
+
+**Walkthrough.** A meeting in which the author presents a design step by step and four named roles look for gaps with the review card (Chapter 85).
 
 **Warm instance.** An idle instance a platform keeps for a while after its last request, so the next request skips the cold start (Chapter 29).
 

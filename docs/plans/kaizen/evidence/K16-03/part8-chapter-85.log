@@ -1,0 +1,36 @@
+K16-03 slice 3 (Chapter 85), 18 Dec 2026
+$ python -B tools/check_prose.py --gate --chapter 85
+chapter 85 (book/part8.md, GATED): 0 finding(s)
+totals: none
+$ python -B tools/check_terms.py --chapter 85
+chapter 85 (book/part8.md, GATED): 1 finding(s)
+   book/part8.md:1612: early: term 'technical debt' is used in chapter 66 before this chapter defines it
+totals: {'early': 1}
+$ python -B tools/check_figures.py --register-only --chapter 85
+check_figures: 0 finding(s), 0 gating
+$ python -B tools/check_figures.py --chapter 85
+check_figures: 0 finding(s), 0 gating
+$ python -B tools/check_prose.py --gate --chapter 83-85
+chapter 83 (book/part8.md, GATED): 0 finding(s)
+chapter 84 (book/part8.md, GATED): 0 finding(s)
+chapter 85 (book/part8.md, GATED): 0 finding(s)
+totals: none
+exit 0
+$ python -B tools/check_terms.py --chapter 83-85
+chapter 83 (book/part8.md, GATED): 2 finding(s)
+   book/part8.md:1195: early: term 'runbook' is used in chapter F6 before this chapter defines it
+   book/part8.md:1201: early: term 'rollback' is used in chapter F5 before this chapter defines it
+chapter 84 (book/part8.md, GATED): 2 finding(s)
+   book/part8.md:1413: early: term 'test plan' is used in chapter 33 before this chapter defines it
+   book/part8.md:1415: early: term 'test report' is used in chapter F9 before this chapter defines it
+chapter 85 (book/part8.md, GATED): 1 finding(s)
+   book/part8.md:1612: early: term 'technical debt' is used in chapter 66 before this chapter defines it
+totals: {'early': 5}
+exit 0
+$ python -B tools/check_figures.py --register-only --chapter 83-85
+check_figures: 0 finding(s), 0 gating
+exit 0
+$ python -B -m pytest -q tests/test_part8_85_87.py tests/test_part8_81_84.py tests/test_book_structure.py
+110 passed
+$ python -B tools/check_repro.py ch85
+ch85: reproducible; check_repro: PASS

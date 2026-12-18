@@ -72,6 +72,14 @@ def record_decision(text, status):
 
 
 if __name__ == "__main__":
+    import argparse
+
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--card", default=None, help="gaps a reader found, separated by semicolons, to score against the planted list")
+    ap.add_argument("--people", default=None, help="walkthrough roles as role=name pairs separated by commas, to check")
+    ap.add_argument("--status", default=None, help="a decision status to check (provisional or firm)")
+    ap.add_argument("--trigger", default=None, help="a repayment trigger for a new debt row; empty means none")
+    args = ap.parse_args()
     print("flawed design gaps:", ", ".join(review(FLAWED_DESIGN)))
     print("clean design gaps:", ", ".join(review(CLEAN_DESIGN)) or "none")
     print("a reader's card scores:", score_card(["no non-goal", "no failure plan", "slow database"], PLANTED_GAPS))
@@ -79,3 +87,15 @@ if __name__ == "__main__":
     debt = [{"item": "no retry", "cost": 3, "trigger": "first lost reminder"},
             {"item": "hard-coded sender", "cost": 8, "trigger": "second school joins"}]
     print("debt, costliest first:", [r["item"] for r in rank_debt(debt)])
+    if args.card is not None:
+        print("card from --card scores:", score_card([g.strip() for g in args.card.split(";") if g.strip()], PLANTED_GAPS))
+    if args.people is not None:
+        pairs = dict(p.split("=", 1) for p in args.people.split(",") if "=" in p)
+        print("walkthrough from --people:", walkthrough_problems(pairs) or "ok")
+    if args.status is not None:
+        try:
+            print("decision status:", record_decision("a choice", args.status)["status"])
+        except ValueError as e:
+            print("decision status rejected:", e)
+    if args.trigger is not None:
+        print("debt row problems:", debt_problems([{"item": "new row", "cost": 1, "trigger": args.trigger}]) or "none")

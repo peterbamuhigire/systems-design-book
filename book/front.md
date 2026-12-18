@@ -152,6 +152,7 @@ One example system, mobile-money fraud detection, runs through all eleven chapte
 | 82 | Many customers, one system | Tenants, tenant context, cache keys, isolation tests, per-tenant limits, tenancy models | Leak one school's data to another, then prove the fix |
 | 83 | Running a live system | Objectives, error budgets, alerts, runbooks, incidents, rollback, migrations | Run a simulated incident with a runbook and write the review |
 | 84 | Testing a design | Risk-based tests, test layers, independent expected values, load and failure tests, test plans and reports | Write a test plan for an earlier lab and catch a planted bug the original tests miss |
+| 85 | Reviewing a design before code exists | Review cards, walkthrough roles, provisional and firm decisions, planted gaps, technical-debt registers | Review a one-page design with a card and find the gaps planted in it |
 
 ## How every chapter is built
 
