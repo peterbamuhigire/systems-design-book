@@ -11,12 +11,16 @@
 2. A label is what is known on the day the data is taken; fraud reported later is labelled honest. Recent transactions are therefore under-labelled.
 3. Leave out the most recent days, as long as the typical report delay, or train on them with labels weighted by how likely they are to be final.
 
+## Apply
+
+4. Labelled honest: 243 − 195 = 48. Share: 48 ÷ 243 = 0.198, or about 20% (a fifth) of the training frauds.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch68_fraud_dataset.extensions`: leaving out the last 7, 14 and 21 days trains on 80,640, 55,791 and 31,244 rows with 173, 127 and 72 frauds, and PR-AUC 0.475, 0.536 and 0.489: too short a gap keeps unreported fraud, too long throws away data.
-5. Measured: training on day 45, 40 of 346 frauds are unreported (306 labelled); leaving out 14 days keeps 251 labelled frauds and none unreported.
-6. Measured: computing "amount compared with usual" against the customer's median over the whole extract gives offline PR-AUC 0.527 and 0.521 on production's features: a mild leak, but the offline number is still wrong in the flattering direction.
+5. Measured with `python -m solutions.ch68_fraud_dataset.extensions`: leaving out the last 7, 14 and 21 days trains on 80,640, 55,791 and 31,244 rows with 173, 127 and 72 frauds, and PR-AUC 0.475, 0.536 and 0.489: too short a gap keeps unreported fraud, too long throws away data.
+6. Measured: training on day 45, 40 of 346 frauds are unreported (306 labelled); leaving out 14 days keeps 251 labelled frauds and none unreported.
+7. Measured: computing "amount compared with usual" against the customer's median over the whole extract gives offline PR-AUC 0.527 and 0.521 on production's features: a mild leak, but the offline number is still wrong in the flattering direction.
 
 ## Interview question
 
-7. Build training data from an append-only event log: for each transaction, compute features with an as-of join against the feature history (Chapter 72), never against current tables; attach labels from fraud reports with their report time, and train only on transactions old enough for their labels to be mature (or model the delay). Version each dataset snapshot with its extraction time and code version (Chapter 71), and test for leakage by checking that no feature uses data timestamped after its transaction.
+8. Build training data from an append-only event log: for each transaction, compute features with an as-of join against the feature history (Chapter 72), never against current tables; attach labels from fraud reports with their report time, and train only on transactions old enough for their labels to be mature (or model the delay). Version each dataset snapshot with its extraction time and code version (Chapter 71), and test for leakage by checking that no feature uses data timestamped after its transaction.

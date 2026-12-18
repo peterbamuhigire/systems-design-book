@@ -410,15 +410,15 @@ Further reading: Takaya Saito and Marc Rehmsmeier, "The Precision-Recall Plot Is
 
 ## Chapter 68: Dataset and ETL
 
-*Needs: Chapters 10, 66 and 67. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapters 10, 66 and 67. You will meet: point-in-time feature, target leakage, maturity window. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 68.1 The problem
+### 68.1 The problem: A model that looks excellent offline and fails in production
 
 The data team extracts sixty days of transactions, joins on customer and complaint tables, labels every transaction reported as fraud, and hands over a training set. The model trained on it looks excellent. In production it is worse than the old rules.
 
 Two things usually cause this. Some feature used information that did not exist when the transaction happened (leakage), and some labels were wrong because fraud had not been reported yet when the data was taken (label delay).
 
-### 68.2 Learning goals
+### 68.2 Learning goals: Build features and labels as they were known at the time
 
 By the end of this chapter you will be able to:
 
@@ -428,19 +428,23 @@ By the end of this chapter you will be able to:
 - build labels as known on the training day, and leave immature labels out;
 - choose how long a maturity window to use.
 
-### 68.3 Core ideas
+### 68.3 Core ideas: Point-in-time features, target leakage and a maturity window
 
-**Point-in-time features.** For each transaction, a feature may use only events timestamped before it. Joining against a table as it is today (an account status, a complaint log, a customer's median over all their history) brings the future into the past.
+**Point-in-time feature.** A feature computed for one transaction from only the events timestamped before it. Joining against a table as it is today (an account status, a complaint log, a customer's median over all their history) brings the future into the past.
 
 *Diagram: A feature may only look back from its transaction (point-in-time and leaky windows around one transaction)*
 
-**Target leakage.** The worst leaks are fields that change because of the fraud: a complaint, a frozen account, a refund. They make offline metrics excellent and production poor, and a model that relied on them can do worse than one that never saw them.
+**Target leakage.** A feature that carries the answer because the fraud itself changed it: a complaint, a frozen account, a refund. Such fields make offline metrics excellent and production poor, and a model that relied on them can do worse than one that never saw them.
 
-**Label delay.** On the day the data is taken, fraud from the last week or two is mostly unreported and labelled honest. Training on it teaches the model that recent fraud patterns are honest. Leaving out the most recent days, about as long as the typical report delay, removes most of these wrong labels at the cost of fewer rows.
+*Late labels.* On the day the data is taken, fraud from the last week or two is mostly unreported and labelled honest. Training on it teaches the model that recent fraud patterns are honest.
 
-### 68.4 Worked example
+**Maturity window.** The number of most recent days left out of training, about as long as the typical report delay, so that the labels kept are nearly final; it removes most wrong labels at the cost of fewer rows.
 
-One transaction at noon on day 20 from an account that will file a fraud complaint on day 23.
+### 68.4 Worked example: A complaint feature reads 0 on day 20 in production and 1 in the extract
+
+One transaction at noon on day 20 comes from an account that will file a fraud complaint on day 23. Table 68.1 shows what the feature "complaint within 7 days" reads in three places.
+
+**Table 68.1.** One feature, three windows
 
 | Feature "complaint within 7 days" | Window looked at | Value |
 | --- | --- | --- |
@@ -450,25 +454,25 @@ One transaction at noon on day 20 from an account that will file a fraud complai
 
 The leaky model learns that this feature is a strong sign of fraud, then never sees it set at decision time.
 
-### 68.5 Trade-offs in practice
+### 68.5 Trade-offs in practice: Fresh labels, rich features, snapshots and leak fixes
 
-- **Fresh or mature labels.** Recent data catches new tricks; mature labels are correct. A maturity window trades one for the other.
-- **Rich or safe features.** Fields from other systems are tempting; each needs a timestamp to be joined point-in-time.
-- **Batch or event log.** Snapshots of current tables leak; an append-only event history makes point-in-time joins possible.
-- **Fixing leaks.** Removing a leaky feature lowers the offline number to the truth; that is the point.
+- *Fresh or mature labels.* Recent data catches new tricks; mature labels are correct. A maturity window trades one for the other.
+- *Rich or safe features.* Fields from other systems are tempting; each needs a timestamp to be joined point-in-time.
+- *Batch or event log.* Snapshots of current tables leak; an append-only event history makes point-in-time joins possible.
+- *Fixing leaks.* Removing a leaky feature lowers the offline number to the truth; that is the point.
 
-### 68.6 Common mistakes
+### 68.6 Common mistakes: Four ways to build a training set that lies
 
-- **Joining current tables.** Account status today is not account status at the transaction.
-- **Whole-history aggregates.** A customer's median over all time includes the future.
-- **Labelling with today's knowledge only.** Recent fraud is labelled honest.
-- **Celebrating a jump in offline metrics.** Check first what the new feature looks at.
+- *Joining current tables.* Account status today is not account status at the transaction.
+- *Whole-history aggregates.* A customer's median over all time includes the future.
+- *Labelling with today's knowledge only.* Recent fraud is labelled honest.
+- *Celebrating a jump in offline metrics.* Check first what the new feature looks at.
 
-### 68.7 The lab: a leak and late labels
+### 68.7 The lab: A leak and late labels
 
-**Goal.** Add a complaint feature computed point-in-time and from the extract, and compare offline and production PR-AUC; train with labels as eventually known, as known on day 30, and as known with the last 14 days left out.
+*Goal.* Add a complaint feature computed point-in-time and from the extract, and compare offline and production PR-AUC; train with labels as eventually known, as known on day 30, and as known with the last 14 days left out.
 
-**Setup.** Python 3.11 or later, standard library only. The lab is `labs/ch68_fraud_dataset/dataset_lab.py`. Complaints come from fraud reports and from ordinary disputes on 1% of honest transactions. Training uses days before the snapshot; testing, the days after up to day 44.
+*Setup.* Python 3.11 or later, standard library only. The lab is `labs/ch68_fraud_dataset/dataset_lab.py`. Complaints come from fraud reports and from ordinary disputes on 1% of honest transactions. Training uses days before the snapshot; testing, the days after up to day 44.
 
 The feature, both ways:
 
@@ -496,13 +500,15 @@ def complaint_7d(leaky, seed=68):
     return out
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch68_fraud_dataset.dataset_lab`.
 2. Compare the three PR-AUCs in Part A; compare unreported frauds and PR-AUC for the three labellings in Part B.
 3. Take the data later with a shorter maturity window: `--snapshot-day 40 --maturity-days 7`.
 
-**Results to expect.**
+*Results to expect.* Table 68.2 gives the results (from the lab, default seed).
+
+**Table 68.2.** Lab results: a leak and late labels
 
 | Run | Result |
 | --- | --- |
@@ -516,32 +522,73 @@ def complaint_7d(leaky, seed=68):
 
 The leak promised a jump from 0.559 to 0.638 and delivered a fall to 0.431. A fifth of the training frauds were labelled honest on the snapshot day; leaving out the immature fortnight removes all of them.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can say why the leaky model does worse than the honest one in production.
 - [ ] I can say which frauds are most often unreported on day 30, and why.
 - [ ] I can choose a maturity window from the report delays in Chapter 66.
 
-### 68.8 Exercises and review questions
+### 68.8 Exercises and review questions: Recall the rules, count the unlabelled, extend the lab
 
-**Recall**
+The answers are in `solutions/ch68_fraud_dataset/ANSWERS.md`.
+
+*Recall*
 
 1. What makes a feature point-in-time?
 2. Why is a field changed by the fraud itself the most dangerous leak?
 3. What is label delay, and how is it handled?
 
-**Extend the lab**
+*Apply*
 
-4. Leave out the last 7, 14 and 21 days. How do rows, frauds and PR-AUC change?
-5. Take the snapshot on day 45. How many frauds are unreported?
-6. Compute "amount compared with usual" against the customer's median over the whole extract. How do offline and production results compare?
+4. On day 30 a snapshot labels 195 of the 243 training frauds that will eventually be known. How many are labelled honest, and what share of the training frauds is that?
 
-**Interview question**
+*Extend the lab*
 
-7. "How would you build a training set for a fraud model so that it matches what the model will see in production?"
+5. Leave out the last 7, 14 and 21 days. How do rows, frauds and PR-AUC change?
+6. Take the snapshot on day 45. How many frauds are unreported?
+7. Compute "amount compared with usual" against the customer's median over the whole extract. How do offline and production results compare?
 
-### 68.9 Summary and further reading
+*Interview question*
+
+8. "How would you build a training set for a fraud model so that it matches what the model will see in production?"
+
+### 68.9 Design record: A decision record for the training set
+
+The artefact here is a decision record (template in Appendix A). Table 68.3 fills one from the lab results and the answer-key extensions.
+
+**Table 68.3.** Decision record for the training set
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Feature timing | Compute every feature from events before its transaction | The leaky complaint feature reported PR-AUC 0.638 offline and gave 0.431 in production, against 0.559 point-in-time (from the lab) | A new feature is added |
+| Whole-history aggregates | Use a median up to the transaction, not over the extract | The whole-extract median gave offline 0.527 and 0.521 on production's features, a milder leak (from the answer-key extensions) | The event history is rebuilt |
+| Label cut | Label as known on the snapshot day and drop immature days | On day 30, 48 of 243 training frauds were labelled honest and PR-AUC fell to 0.535 (from the lab) | The report delay changes |
+| Maturity window | 14 days | Leaving out 7, 14 and 21 days gives PR-AUC 0.475, 0.536 and 0.489 on 80,640, 55,791 and 31,244 rows (from the answer-key extensions) | Report delays are re-measured (Chapter 66) |
+| Snapshot day | Record it with every dataset | On day 45, 40 of 346 frauds were unreported; a 14-day gap leaves none (from the answer-key extensions) | Retraining runs more often |
+
+Now do the same for your own system.
+
+### 68.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Real extracts join dozens of tables owned by other teams, and each join is a place where today's value replaces the value at the time. Keep an append-only event log with an event time and a load time, and compute features from it as of each transaction. Chargebacks and complaints keep arriving for weeks, so the labels of any snapshot keep changing: store the snapshot date with the dataset so that a result can be reproduced. Fraud labels are also biased by what was checked: a transaction that was blocked never shows whether it was fraud.
+
+*Review checklist.*
+
+- Does every feature have an event time before its transaction?
+- Is any field changed by the fraud itself, such as a complaint or a block?
+- Are labels taken as of one stated snapshot day?
+- Is the maturity window at least as long as the typical report delay?
+- Is the offline metric compared with one measured on production's own features?
+- Is the dataset stored with its snapshot day and code version?
+
+*Failure stories.* In the lab, a complaint feature promised PR-AUC 0.638 offline and delivered 0.431 in production, worse than the 0.559 of the point-in-time feature (from the lab, default seed). Source: the lab, not an outside incident.
+
+*Further reading.* Shachar Kaufman, Saharon Rosset and Claudia Perlich, "Leakage in Data Mining: Formulation, Detection, and Avoidance", KDD 2011. Chapter 66 measures the report delays and Chapter 72 builds the same features at serving time.
+
+### 68.11 Summary: Compute features point-in-time, suspect fields the fraud changes and leave out immature labels
 
 - Compute every feature from events before its transaction; keep an event history so you can.
 - Suspect any field that changes because of the fraud.
@@ -551,15 +598,15 @@ Further reading: Shachar Kaufman, Saharon Rosset and Claudia Perlich, "Leakage i
 
 ## Chapter 69: Validation
 
-*Needs: Chapters 67 and 68. Time: about 1 hour to read, 1 hour for the lab.*
+*Needs: Chapters 67 and 68. You will meet: walk-forward validation, group split. Time: about 1 hour to read, 1 hour for the lab.*
 
-### 69.1 The problem
+### 69.1 The problem: Every estimate made from the past was about 0.2 too high
 
 Before the fraud model goes live, the team must say how well it will work next month. The usual answer, split the data at random into training and test sets and report the test score, assumes next month looks like a random sample of last month. In fraud it does not: criminals change tactics, and the same victims and mule accounts appear on both sides of a random split.
 
 This chapter compares ways of estimating future performance with what actually happens after the gangs change their habits on day 45.
 
-### 69.2 Learning goals
+### 69.2 Learning goals: Estimate future performance and know what the estimate cannot see
 
 By the end of this chapter you will be able to:
 
@@ -569,21 +616,23 @@ By the end of this chapter you will be able to:
 - judge how much one window's score can move by chance;
 - decide whether a shorter, recent training window helps.
 
-### 69.3 Core ideas
+### 69.3 Core ideas: Validate as you deploy, walk forward, hold out groups and know the limits
 
-**Validate the way you deploy.** In production the model is trained on the past and used on the future. A validation that does the same (train before a date, test after it) measures that; a random split measures something easier.
+*Validate the way you deploy.* In production the model is trained on the past and used on the future. A validation that does the same (train before a date, test after it) measures that; a random split measures something easier.
 
-**Walk forward.** Repeat the step at several dates: train on everything before each date, test on the following week. The series shows how stable the model is and when it starts to fail.
+**Walk-forward validation.** Repeating the train-then-test step at several dates: train on everything before each date, test on the following week. The series shows how stable the model is and when it starts to fail.
 
 *Diagram: Test the way you will deploy: forward in time, again and again (walk-forward validation over 60 days · PR-AUC per test week)*
 
-**Groups.** If the same customer or mule account can appear in training and test, the model can score well by remembering them. Holding out whole customers tests generalisation to new ones.
+**Group split.** A split that keeps every transaction of a customer or mule account on one side. If the same account appears in training and test, the model can score well by remembering it; holding out whole customers tests generalisation to new ones.
 
-**Limits.** A test week has a few dozen frauds; its score moves by tenths with luck. And when tactics change, every estimate made from the past is optimistic; only monitoring (Chapter 75) sees the change.
+*Limits.* A test week has a few dozen frauds; its score moves by tenths with luck. And when tactics change, every estimate made from the past is optimistic; only monitoring (Chapter 75) sees the change.
 
-### 69.4 Worked example
+### 69.4 Worked example: Three splits said 0.49 to 0.56 and the actual result was 0.312
 
-What each way of estimating assumes, and what it said for days 45 to 59:
+Table 69.1 sets what each way of estimating assumes beside what it said for days 45 to 59.
+
+**Table 69.1.** Three estimates against the actual result
 
 | Split of days 0 to 44 | Assumes | Estimate | Actual on days 45 to 59 |
 | --- | --- | --- | --- |
@@ -593,25 +642,25 @@ What each way of estimating assumes, and what it said for days 45 to 59:
 
 All three were optimistic by about 0.2, because the fraud changed.
 
-### 69.5 Trade-offs in practice
+### 69.5 Trade-offs in practice: Window size, training history, gaps and precision
 
-- **More windows or bigger windows.** More windows show stability; bigger ones hold more frauds and less noise.
-- **Expanding or sliding training.** All history gives more examples; recent history follows change, if its labels have matured.
-- **Gap or no gap.** Leaving out immature days (Chapter 68) avoids wrong labels and makes the test week further from training.
-- **Precision of the estimate.** Report a range, not a point (Chapter 73).
+- *More windows or bigger windows.* More windows show stability; bigger ones hold more frauds and less noise.
+- *Expanding or sliding training.* All history gives more examples; recent history follows change, if its labels have matured.
+- *Gap or no gap.* Leaving out immature days (Chapter 68) avoids wrong labels and makes the test week further from training.
+- *Precision of the estimate.* Report a range, not a point (Chapter 73).
 
-### 69.6 Common mistakes
+### 69.6 Common mistakes: Four ways to trust a validation too much
 
-- **Random splits for time-ordered data.** They mix the future into training.
-- **One test window.** Its score is one draw.
-- **Tuning on the test set.** Choose thresholds and settings on a validation window, then test once.
-- **Treating the estimate as a promise.** Monitor after launch.
+- *Random splits for time-ordered data.* They mix the future into training.
+- *One test window.* Its score is one draw.
+- *Tuning on the test set.* Choose thresholds and settings on a validation window, then test once.
+- *Treating the estimate as a promise.* Monitor after launch.
 
-### 69.7 The lab: three estimates and a walk forward
+### 69.7 The lab: Three estimates and a walk forward
 
-**Goal.** Estimate how a model trained on days 0 to 44 will do on days 45 to 59 with three splits and compare with the truth; then walk forward week by week.
+*Goal.* Estimate how a model trained on days 0 to 44 will do on days 45 to 59 with three splits and compare with the truth; then walk forward week by week.
 
-**Setup.** Python 3.11 or later, standard library only. The lab is `labs/ch69_fraud_validation/validation_lab.py`. The takeover gangs change their habits from day 45 (Chapter 66). Each fit is the logistic regression from `labs/fraud/model.py`.
+*Setup.* Python 3.11 or later, standard library only. The lab is `labs/ch69_fraud_validation/validation_lab.py`. The takeover gangs change their habits from day 45 (Chapter 66). Each fit is the logistic regression from `labs/fraud/model.py`.
 
 The three estimates and the truth:
 
@@ -635,13 +684,15 @@ def estimates(seed=69):
     return random_est, by_customer, by_time, truth
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch69_fraud_validation.validation_lab`.
 2. Compare the three estimates with the truth; read the walk-forward series.
 3. Start later with longer windows: `--first-day 30 --window-days 10`.
 
-**Results to expect.**
+*Results to expect.* Table 69.2 gives the results (from the lab, default seed).
+
+**Table 69.2.** Lab results: three estimates and a walk forward
 
 | Run | Result |
 | --- | --- |
@@ -654,32 +705,73 @@ def estimates(seed=69):
 
 Every estimate from the past was about 0.2 too high; the walk forward shows both the noise from week to week and the fall after day 45.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can say what each split assumes.
 - [ ] I can say why the first test week scores low.
 - [ ] I can say which of these numbers I would report, and how.
 
-### 69.8 Exercises and review questions
+### 69.8 Exercises and review questions: Recall the splits, measure the gap, extend the lab
 
-**Recall**
+The answers are in `solutions/ch69_fraud_validation/ANSWERS.md`.
+
+*Recall*
 
 1. Why should validation follow time for a fraud model?
 2. What does walk-forward validation show that one split does not?
 3. Why are all the estimates too high here?
 
-**Extend the lab**
+*Apply*
 
-4. Repeat the random split with five different shuffles. How much does the estimate move?
-5. Walk forward with 14-day windows from day 17.
-6. For days 49 to 55, train on all earlier days, the last 21 days and the last 14 days. Does recency help?
+4. A random split estimates a PR-AUC of 0.541 and the model scores 0.312 on the next fortnight. By how much was the estimate out, and as a share of the estimate?
 
-**Interview question**
+*Extend the lab*
 
-7. "How would you validate a fraud model before launch, and what would you promise the business about its performance?"
+5. Repeat the random split with five different shuffles. How much does the estimate move?
+6. Walk forward with 14-day windows from day 17.
+7. For days 49 to 55, train on all earlier days, the last 21 days and the last 14 days. Does recency help?
 
-### 69.9 Summary and further reading
+*Interview question*
+
+8. "How would you validate a fraud model before launch, and what would you promise the business about its performance?"
+
+### 69.9 Design record: A decision record for the validation plan
+
+The artefact here is a decision record (template in Appendix A). Table 69.3 fills one from the lab results and the answer-key extensions.
+
+**Table 69.3.** Decision record for the validation plan
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Split | Forward in time, with a maturity gap | The random, customer and time splits said 0.541, 0.491 and 0.561 against an actual 0.312 on days 45 to 59 (from the lab) | The data is not time-ordered |
+| Repeats | Walk forward at several dates | Weekly PR-AUC ran 0.296, 0.632, 0.461, 0.495, 0.281 and 0.186 on 54 to 75 frauds a week (from the lab) | Weekly fraud counts change a great deal |
+| Spread | Report a range, not a point | Five random shuffles gave 0.513, 0.624, 0.537, 0.499 and 0.563 (from the answer-key extensions) | More frauds are labelled |
+| Training window | All earlier days | For days 49 to 55 all earlier days gave 0.281, the last 21 days 0.287 and the last 14 days 0.288 (from the answer-key extensions) | Fresher labels or new features arrive |
+| After launch | Compare live results with the walk-forward series | Every estimate from the past was about 0.2 too high after day 45 (from the lab); monitoring is Chapter 75 | The tactics of the gangs change |
+
+Now do the same for your own system.
+
+### 69.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Validation should run as a script that anyone can repeat, with the cut-off dates, the gap and the seed written beside the result. Release approval usually needs one number, so agree early with risk staff which one it is and how wide its range is. Hold out customers as well as time if the model could memorise individuals, and keep one final test window untouched until the end. A validation score is a forecast made under old conditions: say so in the release note.
+
+*Review checklist.*
+
+- Does the split follow time, with a gap for immature labels?
+- Is the result a series over several dates, not one window?
+- Is a range reported, with the number of frauds in each window?
+- Were thresholds and settings chosen on a validation window, not the test window?
+- Could the same customer or account appear on both sides?
+- Does the release note say what the estimate cannot see?
+
+*Failure stories.* In the lab, every estimate made from days 0 to 44 said 0.49 to 0.56 and the model scored 0.312 once the takeover gangs changed their habits (from the lab, default seed). Source: the lab, not an outside incident.
+
+*Further reading.* Rob J. Hyndman and George Athanasopoulos, *Forecasting: Principles and Practice*, 3rd edition, OTexts, 2021, section 5.10 (time series cross-validation). Chapter 68 sets the maturity gap and Chapter 73 puts intervals on a score.
+
+### 69.11 Summary: Validate forward in time, report the spread and let monitoring see what no split can
 
 - Validate forward in time, at several dates, with a maturity gap.
 - Report the spread, not one number; hold out customers if memorising is possible.

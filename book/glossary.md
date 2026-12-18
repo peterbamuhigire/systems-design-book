@@ -298,6 +298,8 @@
 
 **Group sequence.** A number the server gives each message of a group, in the order it stores them, so that every member sorts the conversation the same way (Chapter 48).
 
+**Group split.** A split that keeps every transaction of a customer or account on one side, so that the model cannot score well by remembering individuals (Chapter 69).
+
 **Hash function.** A function that turns a key into a large number that looks random and is always the same for the same key (Chapter 15).
 
 **Hash index.** An index that finds an exact match in one step but cannot serve ranges (Chapter 22).
@@ -430,6 +432,8 @@
 
 **Materialised path.** Each comment stores its chain of ancestors as text, with ids padded to one width, so that sorting by it returns a thread in display order in one query (Chapter 53).
 
+**Maturity window.** The number of most recent days left out of training, about as long as the typical report delay, so that the labels kept are nearly final (Chapter 68).
+
 **Median.** The middle value when the values are put in order; a few extreme values do not move it (Chapter F10).
 
 **Memory.** Fast, small storage for the data the processor is working on now; it forgets when the power goes off (Chapter F3).
@@ -509,6 +513,8 @@
 **Perft.** The number of legal move sequences of a given length from a chess position, used with published counts to test a move generator (Chapter 33).
 
 **Perft divide.** Splitting a perft count by first move, to compare with a trusted program and find the move under which a bug lives (Chapter 33).
+
+**Point-in-time feature.** A feature computed for one transaction from only the events timestamped before it, so that it matches what production can know (Chapter 68).
 
 **Poison message.** A message that fails every time it is processed, such as a job with an invalid phone number (Chapter 26).
 
@@ -704,6 +710,8 @@
 
 **Target.** A number that says how good a quality must be, with a measure that says how it will be checked (Chapter F2).
 
+**Target leakage.** A feature that carries the answer because the fraud itself changed it, such as a complaint or a frozen account; it flatters offline results and fails in production (Chapter 68).
+
 **Task graph.** A set of tasks in which each names the tasks it needs first; any task whose inputs are ready may run on a free worker, and the longest chain sets the shortest total time (Chapter 49).
 
 **TCP.** The protocol that opens a connection and makes sure every byte arrives in order (Chapter F4).
@@ -771,6 +779,8 @@
 **Virtual node.** One of many points on a hash ring given to a single server, so that its many small arcs average out and load is close to even (Chapter 15).
 
 **Visibility timeout.** How long a received queue message stays hidden from other workers; if it is not deleted by then it becomes visible again (Chapter 26).
+
+**Walk-forward validation.** Repeating the train-then-test step at several dates, training on everything before each date and testing on the next week, to see stability over time (Chapter 69).
 
 **Warm instance.** An idle instance a platform keeps for a while after its last request, so the next request skips the cold start (Chapter 29).
 
