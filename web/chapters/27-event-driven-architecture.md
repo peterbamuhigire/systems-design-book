@@ -6,7 +6,7 @@ part: 3
 needs: [4, 6, 26]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 
 *Needs: [Chapter 4](ch:4) (a log keeps changes in order and can be replayed), [Chapter 6](ch:6) (a repeated request must be safe) and [Chapter 26](ch:26) (a queue delivers at least once). You will meet: event, event log, read model, saga, compensating step, orchestration, choreography, replay, snapshot. Time: about 1.5 hours to read, 1 hour for the lab.*
