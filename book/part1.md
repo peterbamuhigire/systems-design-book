@@ -1811,7 +1811,11 @@ Tracing every request is expensive at scale: storage, network and CPU. Systems k
 
 *Diagram: Only auth is off the critical path: the other spans ran one after another (token-purchase trace as a tree · critical path highlighted)*
 
-The same spans as the table in 8.4, drawn as a tree. The meter lookup, the tariff quote and payment ran one after another, and inside payment, the fraud score then the mobile-money debit; auth ran alongside the meter lookup and finished first, so it is the only span the request did not wait for.
+The same spans as the table in 8.4 are drawn as a tree in Figure 8.1. The meter lookup, the tariff quote and payment ran one after another, and inside payment, the fraud score then the mobile-money debit; auth ran alongside the meter lookup and finished first, so it is the only span the request did not wait for.
+
+![Ten spans under the gateway. Every span is on the critical path except auth.verify_token, which overlapped meter.lookup and finished first.](../figures/part1/figure_8_1.svg)
+
+**Figure 8.1.** Token-purchase trace as a tree with the critical path highlighted. Source: section 8.3.
 
 ### 8.4 Worked example: The mobile-money debit holds 58% of a 412 ms purchase
 
@@ -1906,7 +1910,11 @@ def tail_sample(traces, slow_ms, base_rate, seed=9):
 5. Suppose `meter.lookup` ran from 20 to 100 ms instead. What happens to the tariff quote's start time in a real system, and how much longer would the whole request take?
 6. In Part C, find the head-based rate that keeps at least 50 of the 57 errors: try `--head-rate 0.5`, then higher. How many traces does it keep in total, compared with tail sampling?
 
-*Results to expect.* The waterfall shows auth and the meter lookup overlapping at the start, then the tariff quote, then payment, which covers most of the request. Table 8.2 lists the critical path.
+*Results to expect.* The waterfall, drawn in Figure 8.2, shows auth and the meter lookup overlapping at the start, then the tariff quote, then payment, which covers most of the request. Table 8.2 lists the critical path.
+
+![Spans on a shared time axis from 0 to 412 ms. Auth and the meter lookup overlap at the start, then the tariff quote, then payment, whose mobile-money debit runs 238 ms, 58 percent of the request.](../figures/part1/figure_8_2.svg)
+
+**Figure 8.2.** Waterfall of the token-purchase trace. Source: lab ch08_distributed_tracing, `python -m labs.ch08_distributed_tracing.tracing_lab`.
 
 **Table 8.2.** Lab results: critical path with total and self time
 
@@ -1936,7 +1944,11 @@ There are 10,000 traces, 57 of them errors; 99 are slower than the p99 of 538 ms
 | Head-based 10% | 1,080 | 2 | 8 |
 | Tail: errors + slow + 1% | 232 | 57 | 99 |
 
-The 1% head sample kept 119 traces and not one error. Tail sampling stored only twice as many traces and kept every error and every slow request.
+The 1% head sample kept 119 traces and not one error. Tail sampling stored only twice as many traces and kept every error and every slow request. The same counts are plotted in Figure 8.3.
+
+![Of 10,000 traces with 57 errors and 99 slower than p99. Head 1% keeps 119 traces, 0 errors and 2 slow. Head 10% keeps 1,080 traces, 2 errors and 8 slow. Tail: errors + slow + 1% keeps 232 traces, 57 errors and 99 slow.](../figures/part1/figure_8_3.svg)
+
+**Figure 8.3.** Errors and slow requests kept by sampling strategy. Source: lab ch08_distributed_tracing, `python -m labs.ch08_distributed_tracing.tracing_lab`.
 
 *Check your work.*
 
