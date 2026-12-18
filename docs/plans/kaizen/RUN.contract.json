@@ -1018,8 +1018,32 @@
           "cwd": "."
         }
       ],
-      "state": "pending",
-      "evidence": []
+      "state": "complete",
+      "evidence": [
+        {
+          "criterion_id": "AC-K06-01-1",
+          "path": "docs/plans/kaizen/evidence/K06-01/specs-run.log",
+          "tested_revision": "baad6e2dcab61651530e10fbcc1fb136e98b1005",
+          "sha256": "779e0ed77f647f3389d60a2d8126a3c60f7e66019177c56e44747a9927f21ef4",
+          "command": "oracle: ten files docs/plans/kaizen/specs/part0/fNN.md with every heading; REVIEW-QUEUE.md entry",
+          "result": "PASS"
+        },
+        {
+          "criterion_id": "AC-K06-01-2",
+          "path": "docs/plans/kaizen/evidence/K06-01/specs-run.log",
+          "tested_revision": "baad6e2dcab61651530e10fbcc1fb136e98b1005",
+          "sha256": "779e0ed77f647f3389d60a2d8126a3c60f7e66019177c56e44747a9927f21ef4",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_figures.py",
+            "--register-only",
+            "--chapter",
+            "F1-F10"
+          ],
+          "result": "PASS"
+        }
+      ]
     },
     {
       "id": "K07-01",

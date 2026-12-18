@@ -1,0 +1,12 @@
+AC-K06-01-1 oracle: heading check over docs/plans/kaizen/specs/part0/f01.md to f10.md
+f01.md: all 9 headings
+f02.md: all 9 headings
+f03.md: all 9 headings
+f04.md: all 9 headings
+f05.md: all 9 headings
+f06.md: all 9 headings
+f07.md: all 9 headings
+f08.md: all 9 headings
+f09.md: all 9 headings
+f10.md: all 9 headings
+check_figures: 0 finding(s), 0 gating
