@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260" width="480" height="260" role="img">
+<title>Two clients read the same balance and both write 110, so one deposit is lost</title>
+<desc>Client 1 reads 100, client 2 reads 100, client 1 writes 110 and client 2 writes 110. The savings balance goes 100, 100, 110, 110, so it ends at 110 instead of 120 and one deposit of 10 is lost.</desc>
+<rect width="480" height="260" fill="#FFFFFF"/>
+<text x="20.0" y="28.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Two deposits of 10 into savings, no transaction (balance starts at 100)</text>
+<text x="20.0" y="79.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Client 1</text>
+<text x="20.0" y="129.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Client 2</text>
+<line x1="100" y1="80" x2="470" y2="80" stroke="#6B6B6B" stroke-width="0.75"/>
+<rect x="80" y="60" width="80" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="120.0" y="85.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">1. reads 100</text>
+<rect x="260" y="60" width="80" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="300.0" y="85.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">3. writes 110</text>
+<line x1="100" y1="130" x2="470" y2="130" stroke="#6B6B6B" stroke-width="0.75"/>
+<rect x="170" y="110" width="80" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="210.0" y="135.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">2. reads 100</text>
+<rect x="350" y="110" width="80" height="40" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="390.0" y="135.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">4. writes 110</text>
+<text x="20.0" y="192.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Savings</text>
+<text x="120.0" y="192.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">100</text>
+<text x="210.0" y="192.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">100</text>
+<text x="300.0" y="192.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">110</text>
+<text x="390.0" y="192.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">110</text>
+<text x="20.0" y="224.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">Client 2 wrote 110 from its old read, overwriting client 1's deposit.</text>
+<text x="20.0" y="242.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">Savings ends at 110, not 120: one deposit is lost.</text>
+</svg>

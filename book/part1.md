@@ -848,7 +848,11 @@ PostgreSQL defaults to read committed and MySQL InnoDB to repeatable read. SQLit
 
 *Diagram: Read-modify-write without a transaction loses a deposit (two deposits of 10, interleaved, no transaction)*
 
-Each client's read and write are separate statements, so the database cannot tell that client 2's write depends on a value that changed after it read.
+The interleaving is drawn in Figure 4.1. Each client's read and write are separate statements, so the database cannot tell that client 2's write depends on a value that changed after it read.
+
+![Client 1 reads 100, client 2 reads 100, client 1 writes 110 and client 2 writes 110. The savings balance goes 100, 100, 110, 110, so it ends at 110 instead of 120 and one deposit of 10 is lost.](../figures/part1/figure_4_1.svg)
+
+**Figure 4.1.** Read-modify-write without a transaction loses a deposit: two deposits of 10, interleaved. Source: section 4.4.
 
 ### 4.4 Worked example: Only the deposit with no transaction loses money
 
@@ -957,6 +961,12 @@ The `interleave` function runs: c1 read, c2 read, c1 write, c2 write. When a ste
 | Atomic UPDATE | n/a | 120 |
 
 Without a transaction, the crash lost 30,000 shillings. With a transaction, SQLite rolled the debit back. In Part B, only the approach with no transaction lost a deposit. Both transactional approaches were correct because SQLite refused the conflicting client, which then retried. Plain BEGIN refused at the write, after both clients had read; BEGIN IMMEDIATE refused earlier, at the second client's BEGIN.
+
+The savings balance through the two-deposit run is plotted in Figure 4.2.
+
+![Both runs start at 100. Without a transaction the balance rises to 110 after client 1 and stays at 110, so one deposit is lost. With a transaction the first write is refused, the balance reaches 110 after client 2, and client 1's retry brings it to 120.](../figures/part1/figure_4_2.svg)
+
+**Figure 4.2.** Savings balance after each step, with and without a transaction. The vertical axis starts at 95. Source: lab ch04_acid_transactions, `python -m labs.ch04_acid_transactions.acid_lab`.
 
 *Check your work.*
 
