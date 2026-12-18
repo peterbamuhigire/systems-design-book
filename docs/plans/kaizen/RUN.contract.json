@@ -839,6 +839,7 @@
           "path": "docs/plans/kaizen/TEMPLATE.md",
           "tested_revision": "8ddd85e420ad4e241f9f624ea83b8a841922594e",
           "sha256": "3c75818d4b210680cd5d847ffbb27dde64def7c1767161740c59a214efab8d87",
+          "command": "oracle: docs/plans/kaizen/TEMPLATE.md covers sections 1-7 of PLAN.md section 5",
           "result": "PASS"
         },
         {
