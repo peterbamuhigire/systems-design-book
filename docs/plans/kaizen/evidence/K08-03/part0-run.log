@@ -1,0 +1,27 @@
+# K08-03 evidence (repository-relative)
+$ python -B tools/check_prose.py --gate --chapter F7-F8
+chapter F7 (book/part0.md, GATED): 0 finding(s)
+chapter F8 (book/part0.md, GATED): 0 finding(s)
+totals: none
+exit 0
+$ python -B tools/check_terms.py --chapter F7-F8
+chapter F7 (book/part0.md, GATED): 5 finding(s)
+   book/part0.md:1160: early: term 'value' is used in chapter F2 before this chapter defines it
+   book/part0.md:1164: early: term 'type' is used in chapter F6 before this chapter defines it
+   book/part0.md:1178: early: term 'list' is used in chapter F1 before this chapter defines it
+   book/part0.md:1193: early: term 'loop' is used in chapter F1 before this chapter defines it
+   book/part0.md:1200: early: term 'function' is used in chapter F2 before this chapter defines it
+chapter F8 (book/part0.md, GATED): 2 finding(s)
+   book/part0.md:1422: early: term 'module' is used in chapter F6 before this chapter defines it
+   book/part0.md:1444: early: term 'queue' is used in chapter F1 before this chapter defines it
+totals: {'early': 7}
+exit 0
+$ python -B tools/check_figures.py --register-only --chapter F7-F8
+check_figures: 0 finding(s), 0 gating
+exit 0
+$ python -B -m pytest -q tests/test_book_structure.py tests/test_part0_f01_f05.py tests/test_part0_f06_f10.py
+........................................................................ [ 91%]
+.......                                                                  [100%]
+79 passed in 24.13s
+$ python -B tools/kaizen_verify.py
+kaizen_verify: PASS

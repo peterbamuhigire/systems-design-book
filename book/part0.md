@@ -1129,3 +1129,456 @@ Skippable on a first reading.
 - The check script names the first step that fails and gives the fix.
 
 Further reading: Chapter F7 on reading Python and Chapter F9 on running the labs.
+
+
+## Chapter F7: Python 1: first programs
+
+*Needs: Chapter F6, a working terminal and Python. You will meet: value, variable, type, list, dictionary, function, loop, exception, traceback. Time: about 3 hours to read and practise, 45 minutes for the lab.*
+
+### F7.1 The problem: A trader's price list needs a program, and the first error looks like a wall
+
+A market trader keeps a notebook of goods and prices. Each morning she looks for the cheapest good, totals a customer's basket and finds the goods that have no price yet. By hand it takes ten minutes. A short program does it in a blink, and it does the same thing every time.
+
+The first program a beginner writes almost never runs. Python prints a block of red text and stops. The block is not a punishment. It is a message that says what went wrong and where. A reader who can read it fixes most faults in a minute. A reader who cannot read it guesses.
+
+This chapter answers two questions. Which few parts of Python do you need to write programs like the trader's? And how do you read an error message so that it points at the fault?
+
+### F7.2 Learning goals: Write small programs and read what Python tells you
+
+By the end of this chapter you will be able to:
+
+- use values, variables, numbers and text;
+- hold a set of prices in a list and in a dictionary;
+- write an `if`, a `for`, a `while` and a function;
+- read an error message and a traceback from the bottom up;
+- catch an error with `try` and `except`, and say when not to.
+
+### F7.3 Core ideas: Values, containers, choices, repeats and functions
+
+Think of the trader's notebook. Each price is a **value**. A name on a page that points at a value is a **variable**. The list of goods is a **list**. The page that pairs each good with its price is a **dictionary**. The morning routine that she repeats is a **function**.
+
+**Value.** One piece of data, such as the number `2500` or the text `"maize"`.
+
+**Variable.** A name that points at a value, so that you can use the value again. In `price = 2500`, the name `price` now points at `2500`. A later line can change what it points at.
+
+**Type.** The kind of a value, which decides what you may do with it. You can add two numbers, but you cannot add a number to a piece of text. Table F7.1 shows the basic types with an example of each.
+
+**Table F7.1.** Python's basic types with an example of each
+
+| Type | Name in Python | Example | Use in the trader's program |
+| --- | --- | --- | --- |
+| Whole number | `int` | `2500` | A price in minor units, such as shillings |
+| Text | `str` | `"maize"` | The name of a good |
+| Truth value | `bool` | `True` | Whether a price exists |
+| List | `list` | `[2500, 4200]` | The prices in the order of the notebook |
+| Dictionary | `dict` | `{"maize": 2500}` | A good paired with its price |
+
+Money is always a whole number of minor units in this book, never a number with a decimal point. Fractions of a unit drift when a computer adds them, and a ledger that drifts cannot be trusted. Python has a second number type, `float`, for measurements such as time. Keep money out of it.
+
+**List.** An ordered set of values in square brackets, such as `[2500, 4200, 5000]`. You reach one by its position, and positions start at zero, so `prices[0]` is `2500`. `len(prices)` gives the count, so the last position is `len(prices) - 1`.
+
+**Dictionary.** A set of pairs, each with a key and a value, in curly brackets, such as `{"maize": 2500, "rice": 5000}`. You look up a value by its key: `prices["rice"]` is `5000`. A key with no entry is an error, so test with `"salt" in prices` first.
+
+A program does three things with these values. It chooses, it repeats and it names a routine.
+
+*Choosing.* An `if` runs a block only when a test is true:
+
+```
+if good in prices:
+    total = total + prices[good]
+```
+
+The block is the lines indented under the `if`. Python uses the indentation to see where a block begins and ends, so keep it exact, with four spaces for each level.
+
+**Loop.** A block that runs again and again. A `for` loop runs once for each item in a list. A `while` loop runs for as long as a test stays true. Use `for` when you know the items and `while` when you wait for a condition.
+
+```
+for good in basket:
+    total = total + prices[good]
+```
+
+**Function.** A named block of code that takes inputs and gives back a result. You write it once with `def` and use it as often as you like:
+
+```
+def cheapest(prices):
+    best = None
+    for good, price in prices.items():
+        if best is None or price < best[1]:
+            best = (good, price)
+    return best
+```
+
+The function name says what it does. Its inputs go in the brackets, and `return` hands back the answer. A good function does one job and has no hidden inputs.
+
+**Exception.** An object that Python raises when something goes wrong at run time, such as a `KeyError` for a missing key. It stops the program unless the code catches it.
+
+**Traceback.** The report that Python prints when an exception stops the program: the list of calls that led to the fault, with the fault named on the last line. Read it from the bottom up. The last line says what went wrong. The line above it says which line of code did it. The lines above that show how the program got there.
+
+You can catch an exception with `try` and `except`, so that the program goes on:
+
+```
+try:
+    total = basket_total(prices, basket)
+except KeyError:
+    total = None
+```
+
+Catch only the fault that you expect and can handle, and name it. A bare `except` that swallows every fault hides real mistakes, and a hidden mistake in a money program becomes a wrong total that nobody sees. If you cannot say what to do about a fault, let it stop the program.
+
+### F7.4 Worked example: Find the cheapest good, total a basket and flag a missing price
+
+The trader's list is `maize 2500`, `beans 4200`, `rice 5000` and `sugar 4800`, all in minor units. Each step adds one idea.
+
+1. *A dictionary.* `prices = {"maize": 2500, "beans": 4200, "rice": 5000, "sugar": 4800}`. One name now holds four pairs.
+2. *The cheapest.* A `for` loop walks the pairs and keeps the lowest. The answer is `maize`, at 2500.
+3. *A basket total.* A customer buys maize, rice and maize again. A loop adds `2500 + 5000 + 2500`, which is 10000.
+4. *A missing price.* A basket holds salt and tea, and the list has no price for either. A test with `in` finds them before any sum begins, so the program names the two goods instead of failing half way.
+5. *A fault on purpose.* Ask for `prices["salt"]` and Python stops with a `KeyError`.
+
+Now read a traceback. This program asks for a position one past the end of a list:
+
+```
+def last(xs):
+    return xs[len(xs)]
+
+print(last([2500, 4200, 5000]))
+```
+
+Python prints this, with the folder of your file in the quoted file name:
+
+```
+Traceback (most recent call last):
+  File "broken.py", line 5, in <module>
+    print(last([2500, 4200, 5000]))
+  File "broken.py", line 2, in last
+    return xs[len(xs)]
+IndexError: list index out of range
+```
+
+The order of reading is drawn in Figure F7.1: the last line first, the failing line second and the calls above them third.
+
+*Diagram: a traceback with the last line marked first, the failing line second and the calls above it third (annotated text diagram · shows where to look first)*
+
+Start at the bottom. `IndexError: list index out of range` says a position does not exist. The line above it, `return xs[len(xs)]`, is the line that asked. A list of three has positions 0, 1 and 2, and `len(xs)` is 3. The fix is `xs[len(xs) - 1]`, or simply `xs[-1]`. The lines above show that the call came from line 5. Often you need only the last two lines.
+
+### F7.5 Trade-offs: A list is simple and a dictionary is quick to search
+
+- *A list of pairs.* You gain: Order is kept and a pair is easy to print. You pay: To find one good you must scan the whole list. Choose it for: A short list, or when order matters most.
+- *A dictionary.* You gain: A lookup by name, without a scan. You pay: Python keeps keys in the order you added them, but you cannot reach an item by position. Choose it for: Anything you look up by name.
+- *`try` and `except`.* You gain: The program goes on after an expected fault. You pay: A wide `except` hides real mistakes. Choose it for: One named fault that you know how to handle.
+- *Testing first with `if`.* You gain: The reader sees the rule in the code. You pay: A test for each case that can fail. Choose it for: A fault that is common and easy to test for.
+- *A function.* You gain: One routine in one place, with a name. You pay: A little set-up. Choose it for: Any job that you do twice.
+
+### F7.6 Common mistakes: Five ways a first program goes wrong
+
+- *A missing colon or a wrong indent.* The symptom is a `SyntaxError` or an `IndentationError`. The fix is to put the colon at the end of `def`, `if`, `for` and `while` lines and to indent the block by four spaces.
+- *A misspelt name.* The symptom is a `NameError`. The fix is to compare the name in the message with the name where you made the variable.
+- *Joining text and a number.* The symptom is a `TypeError`. The fix is to turn the number into text with `str()` or to build the text with an f-string, which Chapter F8 shows.
+- *Counting from one.* The symptom is an `IndexError` on the last item, or a missing first item. The fix is to remember that lists start at zero.
+- *A wrong answer with no error.* The symptom is a program that runs and prints a wrong number. It is the hardest fault, because nothing points at it. The fix is to test the function on a case where you already know the answer.
+
+### F7.7 The lab: Run the price programs and fix five planted errors
+
+*Goal.* Run the trader's programs, then fix five faults, one of each kind.
+
+*Setup.* A terminal in the repository folder. The code is in `labs/f07_python_first/`: `prices.py` holds the trader's functions and `planted.py` holds five broken programs with their fixes. Both use only the standard library.
+
+*Steps.*
+
+1. Run `python -m labs.f07_python_first.prices`. Read the code in `prices.py` beside the three lines it prints.
+2. Run `python -m labs.f07_python_first.planted`. For each of the five kinds it prints the error that the broken program raises, then the result after the fix.
+3. For each kind, open `planted.py`, read the broken program and find the fault from the message alone. Then check the fix.
+4. Change a price in `PRICES` to `25.50` and run the first command again. Read the traceback from the bottom up.
+
+*Results to expect.* The first program prints:
+
+```
+cheapest: ('maize', 2500)
+basket maize, rice, maize: 10000
+no price for: ['salt', 'tea']
+```
+
+The second prints, for the five kinds:
+
+```
+syntax  before: SyntaxError: expected ':' (<planted>, line 1)
+        after:  6700
+name    before: NameError: name 'xss' is not defined
+        after:  6700
+type    before: TypeError: can only concatenate str (not "int") to str
+        after:  Price: 2500
+index   before: IndexError: list index out of range
+        after:  5000
+logic   before: AssertionError: cheapest is not the smallest
+        after:  2500
+```
+
+The `logic` fault raises an error only because the lab adds a check that compares the answer with the smallest price. Without that check the program would simply print a wrong price. In step 4, the program refuses a price that is not a whole number and says so.
+
+*Check your work.* You have finished the lab when you can answer yes to each:
+
+- [ ] I can say, for each of the five kinds, which line of the message told me where to look.
+- [ ] I can say why the `logic` fault gives no error unless a check is added.
+- [ ] I can say why prices in the lab are whole numbers.
+- [ ] I can read a traceback from the bottom up.
+
+### F7.8 Exercises: Recall the parts, trace a program, fix a function
+
+*Recall*
+
+1. What is the difference between a list and a dictionary?
+2. Which line of a traceback do you read first?
+3. Name the five kinds of fault in the lab.
+
+*Apply*
+
+4. `basket_total` with a basket that holds `"salt"` stops with a `KeyError`. Write a call that catches only that fault and returns `None`.
+
+*Extend*
+
+5. A trader's list may have two goods at the same lowest price. Say which one `cheapest` returns and why, then change the function to return both.
+6. Write `missing_count(prices, basket)`, which returns how many goods in a basket have no price. Test it on a basket you can count by hand.
+
+The answers are in `labs/f07_python_first/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
+
+### F7.9 Design record: A contract for one function
+
+The artefact is a **specification** (template in Appendix A), here in its smallest form: a written contract for a single function. It states what the function takes, what it gives back, and what it does when the input is wrong. Table F7.2 shows the contract for `basket_total` from the lab.
+
+**Table F7.2.** Contract for the function basket_total
+
+| Part | Statement |
+| --- | --- |
+| Name and job | `basket_total(prices, basket)`: add up the price of every good in the basket |
+| Inputs | `prices`, a dictionary from good to price in whole minor units; `basket`, a list of goods that may repeat |
+| Output | A whole number in minor units |
+| Fault: a good with no price | Raises `KeyError`; it never guesses a price |
+| Fault: a price that is not a whole number | Raises `TypeError` |
+| Example | Maize, rice, maize with the lab's prices gives 10000 |
+
+Now write the contract for `cheapest` in the same form, and test it against the lab.
+
+### F7.10 Notes for practitioners: Errors, tests and logs in production
+
+Skippable on a first reading.
+
+*Production realities.* In a real system, nobody sits at the terminal to read a traceback. The program writes it to a log, and a person reads it later, so a message must say what failed and with which input. Teams catch the faults that they can handle and let the rest stop the job, because a job that stops loudly is safer than one that goes on with a wrong total. They write a test for each fault that they fix, so that it cannot return unseen.
+
+*Review checklist.*
+
+- Does each function do one job and have a name that says which?
+- Is every `except` narrow, and does it name the fault?
+- Is money held in whole minor units everywhere?
+- Is there a test for each fault that has been fixed?
+- Does an error message name the input that caused it?
+
+*Failure stories.* No sourced failure story is cited here yet. The wrong total that comes from a silent `except` is a teaching case. Chapter 83 on operations cites sourced cases.
+
+*Further reading.* Chapter F8 on the Python that the labs use, and Chapter 84 on designing tests.
+
+### F7.11 Summary: Read the last line first and catch only what you can handle
+
+- A variable names a value, and every value has a type.
+- A list keeps order and a dictionary looks up by key.
+- `if` chooses, `for` and `while` repeat, and a function names a routine.
+- A traceback is read from the bottom up: the fault, then the line, then the path.
+- Catch one named fault that you can handle, and let the rest stop the program.
+
+Further reading: Chapter F8 on the Python that the labs use.
+
+
+## Chapter F8: Python 2: the Python the labs use
+
+*Needs: Chapter F7. You will meet: comprehension, module, class, context manager, seed, hash table, queue, heap, big-O. Time: about 3 hours to read and practise, 45 minutes for the lab.*
+
+### F8.1 The problem: The labs use a dozen Python habits that a first course skips
+
+You open a lab and the code has things you have not seen: a list built in one line, a line that begins `if __name__`, a `with` block, a `random` seed, a `deque`. Each is small. Together they look like a second language, and a reader who does not know them stops reading the code and starts copying it.
+
+You need only a short list of habits to read every lab in the book, and you can learn them in an afternoon. You also need one more idea, which is how the cost of a job grows when the job gets bigger. A program that is quick on ten items may take hours on ten million, and the choice of container decides which.
+
+This chapter answers two questions. What Python does a lab use beyond the first programs? And which container should you choose for a job?
+
+### F8.2 Learning goals: Read the lab style and choose a container
+
+By the end of this chapter you will be able to:
+
+- read and write comprehensions, f-strings and modules;
+- use the main guard, a class, `with`, `lambda`, a seeded `random`, `time`, `json`, `collections` and `heapq`;
+- write a command-line recipe with `argparse`;
+- choose a list, dictionary, set, queue or heap for a job;
+- say in plain words how the cost of a job grows with its size.
+
+### F8.3 Core ideas: Short forms, safe habits and the cost of a container
+
+Think of one till at the market. Customers join a line, and the order in which the till serves them is a design choice. That order is a **queue**, and the choice of how to hold it is the heart of this chapter.
+
+First, the short forms that the labs use.
+
+**Comprehension.** A one-line way to build a list or dictionary from another. `[p * 2 for p in prices]` builds a new list with every price doubled. `{g: p for g, p in pairs}` builds a dictionary. Use it when the loop is simple. When it needs more than a test and one expression, write a plain loop.
+
+An *f-string* puts values into text: `f"total: {total}"`. Money is always a whole number, so you print it as it is, or format it in the chapter that needs it.
+
+**Module.** A file of Python code that you can load with `import`. The labs use only modules from the standard library, so they need no installation. A module you write yourself is imported in the same way: `from labs.f07_python_first import prices`.
+
+The *main guard*, `if __name__ == "__main__":`, goes at the end of a lab file. The code under it runs when you run the file, and not when another file imports it. That lets a test import a function without printing anything.
+
+**Class.** A blueprint that bundles data and the functions that work on it. A `Till` class could hold its queue and have a method `serve()`. The labs use classes sparingly, only where the data and the routines belong together.
+
+**Context manager.** A block, started with `with`, that sets something up and always tidies it up at the end, even after a fault. The usual example is a file: `with open("prices.json") as f:` closes the file when the block ends. Without it, a fault can leave the file open.
+
+A `lambda` is a function with no name, written in one line, such as `lambda p: p[1]`. The labs use it for the key of a sort.
+
+Three more modules appear again and again. `random` makes random numbers. `time` reads the clock. `json` turns a dictionary into text and back, which is how labs save a result.
+
+**Seed.** The starting number that fixes the order of a random series. With the same seed, `random.Random(1)` gives the same numbers every time, on every machine. A lab that uses chance needs one. Without it, the reader's output cannot match the book's, and a test cannot tell a fault from bad luck. Change the seed and the run changes, so you can see how much the result depends on chance.
+
+`argparse` reads options from the command line, such as `--seed 2`, and writes the `--help` text. Every lab with options uses it.
+
+Now the cost of a container. Each container makes one job cheap and another dear.
+
+**Hash table.** A structure that turns a key into a slot number with a function called a hash, and then goes straight to the slot. Python's dictionary and set are hash tables. Lookup does not scan, so it takes about the same time on ten items and on ten million. Figure F8.2 draws the idea.
+
+*Diagram: a key passing through a hash to a slot number, then to the stored value (flow diagram · shows how a dictionary finds a key without scanning)*
+
+**Queue.** A line in which the first to arrive is the first to be served. The right container takes from the front without moving every other item. Python's `collections.deque` does. A plain list does not: removing the first item makes every other item shift one place.
+
+**Heap.** A structure that always gives you the smallest item first, and keeps that order cheaply as items come and go. Python's `heapq` module works on a list. A heap serves a priority lane: urgent customers first, and equal ones in arrival order.
+
+**Big-O.** A short way to say how the cost of a job grows with its size, written with a capital O. If a job takes `O(n)`, doubling the input doubles the work. If it takes `O(1)`, the work stays the same. If it takes `O(n squared)`, doubling the input makes four times the work. The letter n is the size of the input. Big-O ignores small constant costs, so it tells you the shape of the growth and not the exact time.
+
+The choice is set out in Table F8.1.
+
+**Table F8.1.** Which container for which job
+
+| Container | Cheap job | Dear job | Typical use |
+| --- | --- | --- | --- |
+| List | Add at the end, read by position: O(1) | Search for a value, remove from the front: O(n) | A short, ordered set of items |
+| Dictionary | Look up, add or remove by key: O(1) on average | Keep sorted order | Prices by good, users by id |
+| Set | Test whether an item is present: O(1) on average | Read by position | A set of ids seen so far |
+| Deque | Add or remove at either end: O(1) | Read from the middle | A first-come, first-served line |
+| Heap | Take the smallest: O(log n) | Search for a given item: O(n) | A priority lane |
+
+### F8.4 Worked example: One till, 25 customers and the same seed
+
+Take one till, open for 60 minutes. Twenty-five customers arrive at random minutes. Each takes one to three minutes to serve. The lab writes this as a function with four options: a seed, a number of customers, the minutes open and the container.
+
+1. *Fix the seed.* `random.Random(1)` draws the arrival minutes. Run it twice and you get the same minutes.
+2. *Sort the arrivals.* The queue then holds customers in the order that they came.
+3. *Serve.* Each minute, if the till is free and the queue is not empty, take the customer at the front and note how long they waited.
+4. *Count.* At the end, the customers who arrived equal the customers served plus the customers still waiting. If that sum fails, the code is wrong. This kind of check is called conservation.
+5. *Swap the container.* Run the same seed with a list and with a deque. The answers are the same. Only the cost of taking from the front differs.
+6. *Add a priority lane.* A heap orders four customers: those with priority 1 first, and equal ones in arrival order.
+
+### F8.5 Trade-offs: A fast container can cost clarity or memory
+
+- *A deque for a queue.* You gain: Taking from the front stays cheap as the line grows. You pay: Reading from the middle is slow, and the type is one more thing to import. Choose it for: Any first-come, first-served line.
+- *A list for a queue.* You gain: Nothing to import. You pay: Each removal from the front moves every other item. Choose it for: A queue that stays short, such as a dozen items.
+- *A set for membership tests.* You gain: A test costs the same however large the set. You pay: No order, and each item must be hashable, which means it has a fixed value. Choose it for: Has this id been seen?
+- *A heap for priority.* You gain: The most urgent item comes first, whenever it arrived. You pay: Only the front is ordered, not the whole line. Choose it for: A priority lane or a schedule.
+- *A comprehension.* You gain: A short form that reads well when it is simple. You pay: A long one is harder to read than a loop. Choose it for: One test and one expression.
+
+### F8.6 Common mistakes: Five habits that cause wrong or slow programs
+
+- *Running random code with no seed.* The symptom is output that differs on every run, so no test can pass. The fix is to make a `random.Random(seed)` object and to print the seed.
+- *Using a list as a queue for a big line.* The symptom is a program that is quick on a small test and very slow on real data. The fix is to use a `deque`.
+- *Putting work at the top level of a module.* The symptom is a test that prints or runs a long job when it only imported the file. The fix is the main guard.
+- *Forgetting to close a file.* The symptom is a file that is locked or half written. The fix is `with open(...)`.
+- *Believing a timing from one run.* The symptom is a conclusion that a container is faster, when the machine was busy. The fix is to repeat the run and to compare the shape of the growth, as the chart in the lab does.
+
+### F8.7 The lab: Run the till simulation and compare a list with a deque
+
+*Goal.* Run a seeded queue simulation, confirm that no customer is lost and compare two containers.
+
+*Setup.* A terminal in the repository folder. The code is `labs/f08_python_labs/sim.py`. It uses only the standard library and changes no files.
+
+*Steps.*
+
+1. Run `python -m labs.f08_python_labs.sim`. It runs the same simulation with a list and with a deque, then orders a priority lane.
+2. Run it again. The numbers are the same, because the seed is the same.
+3. Run `python -m labs.f08_python_labs.sim --seed 2`. The numbers change. Try `--help` to see the options.
+4. Add up `served` and `waiting` and compare with `arrived`.
+5. Run `python -m labs.f08_python_labs.sim --customers 20000 --minutes 20000 --container list`, then the same with `--container deque`. Time each with your terminal's timer. Figure F8.1 shows the shape that you should see: the list slows down as the line grows, and the deque does not.
+
+*Results to expect.* The default run prints:
+
+```
+list  arrived=25 served=24 waiting=1 mean wait=1.42 min
+deque arrived=25 served=24 waiting=1 mean wait=1.42 min
+priority lane: ['b', 'd', 'a', 'c']
+```
+
+The two containers agree. Customers are conserved: 25 arrived, 24 served and 1 waiting. In step 5 the times depend on your machine, so compare the two runs on your machine and not with anyone else's numbers.
+
+*Check your work.* You have finished the lab when you can answer yes to each:
+
+- [ ] Two runs with the same seed print the same numbers.
+- [ ] A different seed prints different numbers.
+- [ ] I can show that arrived equals served plus waiting.
+- [ ] I can say why the deque and the list agree on the answer but not on the cost.
+
+*Chart: time to run against line length for a list and a deque, with one curve rising steeply and one flat (line chart · shows how cost grows with size for each container)*
+
+### F8.8 Exercises: Recall the habits, pick a container, read a cost
+
+*Recall*
+
+1. What does the main guard do?
+2. Why does a lab need a seed?
+3. Which container takes the smallest item first?
+
+*Apply*
+
+4. You must test whether a customer id has been seen before, for a million ids. Choose a container and say why.
+
+*Extend*
+
+5. A job takes 1 second for 1,000 items and runs in O(n squared). Say how long it takes for 10,000 items, and say what that means for a list used as a queue.
+6. Change `service_order` so that equal priorities are served in reverse arrival order, and say why the order of ties matters to a real customer.
+
+The answers are in `labs/f08_python_labs/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
+
+### F8.9 Design record: A container choice for one job
+
+The artefact is a **decision record** (template in Appendix A), here in its smallest form: one choice, its options and the reason. Table F8.2 records the choice for the till's waiting line.
+
+**Table F8.2.** Container choice for the till's waiting line
+
+| Question | Answer |
+| --- | --- |
+| Job | Hold waiting customers and serve the earliest first |
+| Options | List, deque, heap |
+| Chosen | Deque for the main line; heap for the priority lane |
+| Why | Taking from the front is O(1) for a deque and O(n) for a list; a heap serves urgent customers first |
+| Test | Same seed gives the same answer with a list and a deque; arrived equals served plus waiting |
+| Revisit when | The line stays under a dozen customers, so a list would do, or priorities change often |
+
+Now write the same record for a job of your own.
+
+### F8.10 Notes for practitioners: Choosing containers and measuring cost in production
+
+Skippable on a first reading.
+
+*Production realities.* Teams rarely guess which container is faster. They measure on real data, on the machine that will run the job, and they repeat the run. Big-O tells them which choices will fail at ten times the size, and a measurement tells them whether the constant costs matter today. A simulation with a fixed seed is also how they replay a failure: the same seed gives the same run on any machine.
+
+*Review checklist.*
+
+- Is every random source seeded, and is the seed recorded with the result?
+- Is any list used as a queue for a line that can grow?
+- Is a membership test made against a list where a set would do?
+- Is a conservation check in the tests, such as arrived equals served plus waiting?
+- Is a cost claim backed by a repeated measurement?
+
+*Failure stories.* No sourced failure story is cited here yet. A list used as a queue that slows when the line grows is a teaching case. Chapter 83 on operations cites sourced cases.
+
+*Further reading.* Chapter F9 on running the labs, Chapter F10 on the maths that the book uses and Chapter 2 on queues and load.
+
+### F8.11 Summary: Seed your chance, guard your imports and match the container to the job
+
+- A comprehension is a short loop; a module is a file you can import; the main guard keeps a file quiet when imported.
+- A seed fixes a random series, so a result can be checked again.
+- A dictionary and a set look up by hash; a deque takes from either end cheaply; a heap gives the smallest first.
+- Big-O describes how cost grows with size and not the exact time.
+- Choose the container by the job you do most often, then measure.
+
+Further reading: Chapter F9 on running the labs and Chapter 2 on queues and load.

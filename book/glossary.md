@@ -2,6 +2,8 @@
 
 **Accidental complexity.** Difficulty that comes from the way we chose to build, not from the problem itself (Chapter F2).
 
+**Big-O.** A short way to say how the cost of a job grows with the size of its input, such as O(1), O(n) or O(n squared) (Chapter F8).
+
 **Bit and byte.** A bit is one binary digit, 0 or 1; a byte is eight bits and holds 256 values (Chapter F3).
 
 **Boundary.** The line that separates a system from its environment; inside it are the parts you design and answer for (Chapter F1).
@@ -9,6 +11,8 @@
 **Cache.** A small, fast store that keeps a copy of recently used data so the next request for it is quick (Chapter F3).
 
 **Capacity.** The highest throughput a system can sustain (Chapter 2).
+
+**Class.** A blueprint that bundles data with the functions that work on it (Chapter F8).
 
 **Client and server.** A client asks for something; a server waits for asks and answers them (Chapter F4).
 
@@ -18,6 +22,10 @@
 
 **Component.** One part of a system that you can name and point at (Chapter F1).
 
+**Comprehension.** A one-line way to build a list or dictionary from another sequence (Chapter F8).
+
+**Context manager.** A `with` block that sets something up and always tidies it up at the end, even after a fault (Chapter F8).
+
 **Coordinated omission.** A load-testing error: the tester waits for each reply before sending the next request, so it sends fewer requests exactly when the server is slow and under-reports latency (Chapter 2).
 
 **Core.** One unit inside a processor that follows one stream of instructions at a time (Chapter F3).
@@ -26,11 +34,15 @@
 
 **Decision record.** A short note of what was chosen, what else was considered, why, and what would reverse it (Chapter F2).
 
+**Dictionary.** A set of key and value pairs that you look up by key (Chapter F7).
+
 **Disk.** Storage that keeps data without power; large and slow compared with memory (Chapter F3).
 
 **DNS.** The Domain Name System, which turns a name into an IP address (Chapter F4).
 
 **Essential complexity.** Difficulty that belongs to the problem itself and cannot be designed away (Chapter F2).
+
+**Exception.** An object that Python raises when something goes wrong at run time; it stops the program unless the code catches it (Chapter F7).
 
 **Failure.** The moment a component stops doing what its interface promises (Chapter F1).
 
@@ -42,9 +54,15 @@
 
 **Foreign key.** A column that holds the primary key of a row in another table (Chapter F5).
 
+**Function.** A named block of code that takes inputs and gives back a result (Chapter F7).
+
 **Git.** A program that records the history of a folder of files (Chapter F6).
 
+**Hash table.** A structure that turns a key into a slot number and goes straight to the slot, so lookup does not scan; Python's dictionary and set are hash tables (Chapter F8).
+
 **Header.** One line of extra information in a request or reply, written as a name, a colon and a value (Chapter F4).
+
+**Heap.** A structure that always gives the smallest item first and keeps that order cheaply as items come and go (Chapter F8).
 
 **Hexadecimal.** Numbers written in base 16 with the digits 0 to 9 and a to f; two digits stand for one byte (Chapter F3).
 
@@ -64,17 +82,23 @@
 
 **Lifecycle.** The stages software passes through from idea to retirement, each ending in a gate (Chapter F2).
 
+**List.** An ordered set of values in square brackets, read by position from zero (Chapter F7).
+
 **Little's Law.** In a stable system, the average number of requests inside it equals the arrival rate times the average time each spends inside: L = λW (Chapter 2).
 
 **Load shedding.** Rejecting some requests early, when a queue is too long for them to meet their deadline, to protect the requests that can still succeed (Chapter 2).
 
 **Lock.** A device that lets one thread at a time work on a shared value, which prevents a race (Chapter F3).
 
+**Loop.** A block of code that runs again and again, once for each item or while a test stays true (Chapter F7).
+
 **Memory.** Fast, small storage for the data the processor is working on now; it forgets when the power goes off (Chapter F3).
 
 **Method.** The first word of an HTTP request, such as GET or POST, which says what the client wants done (Chapter F4).
 
 **Minor unit.** The smallest whole piece of a currency; the book stores money as whole numbers of minor units (Chapter F5).
+
+**Module.** A file of Python code that you can load with `import` (Chapter F8).
 
 **Path.** The written address of a file or folder (Chapter F6).
 
@@ -92,6 +116,8 @@
 
 **Query.** One question put to a database in SQL (Chapter F5).
 
+**Queue.** A line in which the first to arrive is the first to be served (Chapter F8).
+
 **Race condition.** A fault in which the result depends on which thread runs first; a lost update is one kind (Chapter F3).
 
 **Repository.** A folder that Git tracks, together with its history (Chapter F6).
@@ -99,6 +125,8 @@
 **Requirement.** A statement of what a system must do or be (Chapter F2).
 
 **Row.** One record in a table (Chapter F5).
+
+**Seed.** The starting number that fixes a random series, so that a run can be repeated exactly (Chapter F8).
 
 **SQL.** The Structured Query Language, which nearly every database speaks (Chapter F5).
 
@@ -124,10 +152,18 @@
 
 **TLS.** The protocol that scrambles bytes on the wire so only the two ends can read them, and proves who the server is (Chapter F4).
 
+**Traceback.** The report of the calls that led to a fault, with the fault named on the last line; read it from the bottom up (Chapter F7).
+
 **Transaction.** A group of changes that the database treats as one: all happen or none does (Chapters F5 and 4).
+
+**Type.** The kind of a value, which decides what you may do with it (Chapter F7).
 
 **UTF-8.** The common way to turn text into bytes; plain English letters take one byte and accented letters two or more (Chapter F3).
 
 **Utilisation.** The fraction of time a server is busy: throughput divided by capacity (Chapter 2).
+
+**Value.** One piece of data, such as the number 2500 or the text "maize" (Chapter F7).
+
+**Variable.** A name that points at a value, so that the value can be used again (Chapter F7).
 
 **Virtual environment.** A private folder of tools for one project, so that its packages do not mix with another project's (Chapter F6).
