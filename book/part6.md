@@ -1866,15 +1866,15 @@ Further reading: Erik Nygren, Ramesh Sitaraman and Jennifer Sun, "The Akamai Net
 
 ## Chapter 57: Booking guesthouses near national parks
 
-*Needs: Chapters 12, 22 and 55. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 12 (a unique key and a transaction), Chapter 22 (an index finds rows without reading them all) and Chapter 55 (a hold that expires, and a checkout in steps). You will meet: room-night row, availability bitmap, overbooking. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 57.1 The problem
+### 57.1 The problem: Sell each room-night once, search thousands of rooms fast and decide how far to overbook
 
 Family-run guesthouses near the national parks have a few rooms each and little time for paperwork. A booking site lists them; visitors search a park area for rooms free on their dates and book one to four nights. In the dry season the most popular weeks sell out within seconds of opening, many visitors search at once, and some who book never arrive.
 
 The site must never sell one room-night twice, must not leave nights held by bookings that failed halfway, must answer searches over thousands of rooms quickly, and must decide whether to accept a few more bookings than rooms.
 
-### 57.2 Learning goals
+### 57.2 Learning goals: Stop double booking, book nights together, search with bitmaps and set overbooking
 
 By the end of this chapter you will be able to:
 
@@ -1884,21 +1884,23 @@ By the end of this chapter you will be able to:
 - find every possible stay in a room's year with shifts and ORs;
 - choose how far to overbook from no-show rates and costs.
 
-### 57.3 Core ideas
+### 57.3 Core ideas: A row for each room-night, a bitmap for search and a measured overbooking
 
-**One row per room-night.** Store availability as rows keyed by (room, night) with a unique constraint. A second insert for the same room-night fails instead of silently overwriting.
+**Room-night row.** One row for one room on one night, keyed by (room, night) with a unique constraint. Store availability as these rows. A second insert for the same room-night fails instead of silently overwriting.
 
-**All nights or none.** A three-night booking inserts three rows. If the third clashes, the first two must be undone; inserting them in one transaction does that automatically. Inserting them one at a time leaves orphan nights that block other guests.
+*All nights or none.* A three-night booking inserts three rows. If the third clashes, the first two must be undone; inserting them in one transaction does that automatically. Inserting them one at a time leaves orphan nights that block other guests.
 
 *Diagram: Take all of a booking's nights at once, or none (two bookings for one room · night by night against one transaction)*
 
-**Availability bitmaps.** For search, keep one bit per room per night (1 = taken). A stay is free when the room's bitmap AND a mask of the stay's nights is zero. A year for 12,000 rooms fits in about half a megabyte.
+**Availability bitmap.** One bit per room per night (1 = taken), kept for search. For search, keep one bit per room per night (1 = taken). A stay is free when the room's bitmap AND a mask of the stay's nights is zero. A year for 12,000 rooms fits in about half a megabyte.
 
-**Overbooking.** If a tenth of guests never arrive, a full house leaves rooms empty. Accepting a few more bookings fills them, at the risk of turning away a guest who arrives to no room.
+**Overbooking.** Accepting more bookings than there are rooms, because some guests never arrive. If a tenth of guests never arrive, a full house leaves rooms empty. Accepting a few more bookings fills them, at the risk of turning away a guest who arrives to no room.
 
-### 57.4 Worked example
+### 57.4 Worked example: One AND shows that a room is free on nights 3 to 5 and taken on night 6
 
-A room's bitmap for nights 0 to 7, night 0 on the right; nights 1, 2 and 6 are taken.
+A room's bitmap for nights 0 to 7, night 0 on the right; nights 1, 2 and 6 are taken. Table 57.1 tests two stays.
+
+**Table 57.1.** One AND tells whether a stay's nights are free
 
 |  | Night 7 … 0 | Result |
 | --- | --- | --- |
@@ -1910,25 +1912,25 @@ A room's bitmap for nights 0 to 7, night 0 on the right; nights 1, 2 and 6 are t
 
 The mask for k nights from night f is ((1 << k) − 1) << f; one AND answers for the whole stay.
 
-### 57.5 Trade-offs in practice
+### 57.5 Trade-offs in practice: Rows or bitmaps, holding or refusing, how much to overbook and one site or many
 
-- **Rows or bitmaps.** Rows with a unique key are the truth; bitmaps are a fast copy for search, rebuilt from booking events and re-checked at booking time.
-- **Holding or refusing.** A hold during payment avoids losing the room but blocks it; refusing a clashing request and retrying another room is simpler.
-- **Overbooking.** Fewer empty rooms against angry guests; set it from the measured no-show rate.
-- **One site or many.** Guesthouses list on several sites; without a shared calendar, two sites can sell the same night.
+- *Rows or bitmaps.* Rows with a unique key are the truth; bitmaps are a fast copy for search, rebuilt from booking events and re-checked at booking time.
+- *Holding or refusing.* A hold during payment avoids losing the room but blocks it; refusing a clashing request and retrying another room is simpler.
+- *Overbooking.* Fewer empty rooms against angry guests; set it from the measured no-show rate.
+- *One site or many.* Guesthouses list on several sites; without a shared calendar, two sites can sell the same night.
 
-### 57.6 Common mistakes
+### 57.6 Common mistakes: Four ways a booking site sells a night twice or leaves one stranded
 
-- **Checking availability, then inserting.** The gap sells nights twice.
-- **Inserting nights one by one.** A clash leaves orphans.
-- **Searching the booking table for every query.** Thousands of rooms times every booking.
-- **Overbooking by a fixed number.** The right number depends on the no-show rate and the costs.
+- *Checking availability, then inserting.* The gap sells nights twice.
+- *Inserting nights one by one.* A clash leaves orphans.
+- *Searching the booking table for every query.* Thousands of rooms times every booking.
+- *Overbooking by a fixed number.* The right number depends on the no-show rate and the costs.
 
-### 57.7 The lab: book, search and overbook
+### 57.7 The lab: Book, search and overbook
 
-**Goal.** Take 1,000 booking requests for 10 rooms within one second three ways; search 1,800 rooms for a 3-night stay by booking lists and by bitmaps; compute empty rooms and turned-away guests for 20, 22 and 24 bookings on 20 rooms.
+*Goal.* Take 1,000 booking requests for 10 rooms within one second three ways; search 1,800 rooms for a 3-night stay by booking lists and by bitmaps; compute empty rooms and turned-away guests for 20, 22 and 24 bookings on 20 rooms.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch57_guesthouse_booking/booking_lab.py` in the companion repository. In Part A each request reads availability and writes 5 ms later. Part B's rooms are about 60% booked over a year. Part C's figures are exact expectations. Random choices use a fixed seed.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch57_guesthouse_booking/booking_lab.py` in the companion repository. In Part A each request reads availability and writes 5 ms later. Part B's rooms are about 60% booked over a year. Part C's figures are exact expectations. Random choices use a fixed seed.
 
 The two searches:
 
@@ -1956,13 +1958,15 @@ def search(lists, bitmaps, first, k, room_ids, method):
     return free, work
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch57_guesthouse_booking.booking_lab`.
 2. Compare doubles, orphans and bookings in Part A; free rooms and comparisons in Part B; empty rooms and turned-away guests in Part C.
 3. Triple the requests and double the no-shows: `--requests 3000 --no-show 0.2`.
 
-**Results to expect.**
+*Results to expect.* Table 57.2 gives the results (from the lab, default seed).
+
+**Table 57.2.** Lab results: book, search and overbook
 
 | Run | Result |
 | --- | --- |
@@ -1976,50 +1980,89 @@ def search(lists, bitmaps, first, k, room_ids, method):
 
 Only the transaction is both safe and clean; bitmaps answer the search with 60 times fewer comparisons; and two extra bookings on 20 rooms cut empty rooms by two-thirds at the cost of turning away fewer than one guest in two nights.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can trace how an orphan night is left behind.
 - [ ] I can work the bitmap example by hand.
 - [ ] I can say why 24 bookings is too many at 10% no-shows.
 
-### 57.8 Exercises and review questions
+### 57.8 Exercises and review questions: Recall the mechanisms, test stays against a bitmap, extend the lab
 
-**Recall**
+The answers are in `solutions/ch57_guesthouse_booking/ANSWERS.md`.
+
+*Recall*
 
 1. How does a unique key prevent double booking?
 2. Why must a multi-night booking be one transaction?
 3. How does a bitmap answer "is this room free for these nights?"
 
-**Extend the lab**
+*Apply*
 
-4. When a transaction is refused, read again and try another free room. How many more bookings are made?
-5. Find every night a 3-night stay could start in each of 1,800 rooms by shifting and ORing bitmaps. How many steps, against checking night by night?
-6. An empty room costs 60 and a turned-away guest 150. How many bookings should 20 rooms accept at 10% and at 20% no-shows?
+4. A room's bitmap for nights 0 to 7 is 0010 0101 (nights 0, 2 and 5 are taken). Using the mask ((1 << k) − 1) << f, test a stay of nights 3 to 4, a stay of nights 1 to 3 and a stay of nights 5 to 6. Which are free, and which night blocks each of the others?
 
-**Interview question**
+*Extend the lab*
 
-7. "Design a booking site for small guesthouses near national parks that never double-books a room."
+5. When a transaction is refused, read again and try another free room. How many more bookings are made?
+6. Find every night a 3-night stay could start in each of 1,800 rooms by shifting and ORing bitmaps. How many steps, against checking night by night?
+7. An empty room costs 60 and a turned-away guest 150. How many bookings should 20 rooms accept at 10% and at 20% no-shows?
 
-### 57.9 Summary and further reading
+*Interview question*
+
+8. "Design a booking site for small guesthouses near national parks that never double-books a room."
+
+### 57.9 Design record: A decision record for the booking site
+
+The artefact here is a decision record (template in Appendix A). Table 57.3 fills one from the lab results and the answer-key extensions.
+
+**Table 57.3.** Decision record for the booking site
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Double booking | A unique key on (room, night), with no check-then-insert | Check-then-insert sold 90 room-nights twice; the key sells none (from the lab) | Never; the key stays |
+| Booking | All of a booking's nights in one transaction; on a refusal, read again and try another room | 123 bookings with no doubles and no orphans, against 116 bookings and 17 orphan room-nights one night at a time; retrying another room makes 127 (from the lab and the answer-key extensions) | Bookings span more than one database |
+| Search | A bitmap per room, rebuilt from booking events and re-checked against the rows at booking time | 1,800 comparisons against 107,345 for 1,800 rooms, and 535 KB for 12,000 rooms (from the lab) | The bitmap drifts from the rows, or rooms outgrow memory |
+| Overbooking | 21 bookings on 20 rooms at 10% no-shows; 23 at 20% | With an empty room at 60 and a turned-away guest at 150, the average cost is 89 at 21 bookings against 120 at 20, and 134 at 23 against 240 at 20 (from the answer-key extensions) | The measured no-show rate or either cost changes |
+
+Now do the same for your own system.
+
+### 57.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Keep the booking rows as the truth and treat every bitmap as a copy that can be rebuilt (Chapter 22). Give a guest in the middle of paying a hold that expires, and release it when it does (Chapter 55). Guesthouses list on several sites, so share one calendar, or the same night is sold on two. Measure the no-show rate for each guesthouse and each season, and set overbooking from it. Plan what happens to a guest who arrives to no room: a nearby room at the site's cost, and an apology.
+
+*Review checklist.*
+
+- Is there a unique key on (room, night)?
+- Does a booking take all its nights in one transaction?
+- Is a bitmap only a copy, re-checked against the rows at booking time?
+- Is overbooking set from the measured no-show rate and the two costs?
+- Is there a plan for a guest who arrives to no room?
+
+*Failure stories.* The lab's own check-then-insert sold 90 room-nights twice in one second, and inserting night by night left 17 orphan room-nights holding rooms for bookings that never completed (from the lab, default seed). Source: the lab, not an outside incident.
+
+*Further reading.* Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, Chapter 7 (transactions and atomicity). Chapter 55 covers holds that expire and checkout sagas.
+
+### 57.11 Summary: A unique key, one transaction and a bitmap sell each night once
 
 - Key availability by (room, night) and take a booking's nights in one transaction.
 - Search with bitmaps; book against the rows.
 - Overbook from measured no-shows and the costs of each kind of mistake.
 
-Further reading: Jim Gray and Andreas Reuter, *Transaction Processing: Concepts and Techniques*, Morgan Kaufmann, 1992 (atomic transactions). Chapter 55 covers holds that expire and checkout sagas.
+Further reading: Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, Chapter 7 (transactions and atomicity). Chapter 55 covers holds that expire and checkout sagas.
 
 ## Chapter 58: A coding-practice judge for university courses
 
-*Needs: Chapters 26 and 37. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 26 (a queue carries work to background workers) and Chapter 37 (a rate limit caps what one client may send). You will meet: verdict, resource limit, fair-share queue. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 58.1 The problem
+### 58.1 The problem: Judge untrusted student code safely and keep the queue fair before a deadline
 
 A computer science department wants students to practise programming between lectures. Lecturers post small problems with hidden tests; students submit programs and get a verdict within seconds. The night before an assignment is due, hundreds of students submit at once, and a few resubmit again and again.
 
 Every submission is code written by someone else, run on the department's machines. Some loop forever, some eat all the memory, some print without end, and the occasional clever one goes looking for the expected answers. The judge must give a fair verdict to all of them and keep the queue moving.
 
-### 58.2 Learning goals
+### 58.2 Learning goals: Name verdicts, limit a program, hide the tests and share the queue fairly
 
 By the end of this chapter you will be able to:
 
@@ -2029,21 +2072,23 @@ By the end of this chapter you will be able to:
 - explain why process limits are not a full sandbox;
 - protect a queue from one heavy user with fair share and rate limits.
 
-### 58.3 Core ideas
+### 58.3 Core ideas: Verdicts, resource limits, tests kept outside and a fair share of the queue
 
-**Verdicts.** Accepted: every test's output matches. Wrong Answer: some output differs. Time Limit Exceeded: the program ran too long. Runtime Error: it crashed, or a limit stopped it. Many judges add Memory Limit and Output Limit Exceeded.
+**Verdict.** The result a judge returns for a submission. Accepted: every test's output matches. Wrong Answer: some output differs. Time Limit Exceeded: the program ran too long. Runtime Error: it crashed, or a limit stopped it. Many judges add Memory Limit and Output Limit Exceeded.
 
-**Limits.** The operating system can cap a process's CPU time, address space and file size before it starts (`setrlimit` on Unix). The judge also enforces a wall-clock timeout, because a program blocked on input uses no CPU.
+**Resource limit.** A cap on a program's CPU time, memory or output, set by the operating system before the program starts. The operating system can cap a process's CPU time, address space and file size before it starts (`setrlimit` on Unix). The judge also enforces a wall-clock timeout, because a program blocked on input uses no CPU.
 
-**Nothing worth reading.** The program runs in an empty folder and receives its input on standard input; the expected outputs stay with the judge, which compares outside. Process limits do not stop a program from opening other files or the network; production judges run each program in a throwaway container or virtual machine with no network and a read-only file system.
+*Nothing worth reading.* The program runs in an empty folder and receives its input on standard input; the expected outputs stay with the judge, which compares outside. Process limits do not stop a program from opening other files or the network; production judges run each program in a throwaway container or virtual machine with no network and a read-only file system.
 
 *Diagram: The program sees its input and nothing else; the judge compares outside (a judge worker · tests kept outside, the program inside a sandbox with limits)*
 
-**Fair share.** Taking runs first come, first served lets one student's many resubmissions delay everyone else. Taking the next run from the student with the fewest runs waiting, and limiting each student to a run a minute, keeps the queue fair.
+**Fair-share queue.** Taking the next run from the student with the fewest runs waiting, instead of the oldest run. Taking runs first come, first served lets one student's many resubmissions delay everyone else. Taking the next run from the student with the fewest runs waiting, and limiting each student to a run a minute, keeps the queue fair.
 
-### 58.4 Worked example
+### 58.4 Worked example: The last quarter-hour before a deadline needs about 5.1 workers
 
-How many workers does the last quarter-hour before the deadline need? 300 students submit 3 runs each, at times before the deadline that are exponential with a mean of 15 minutes; one student adds 200 runs; each run takes 6 s.
+How many workers does the last quarter-hour before the deadline need? 300 students submit 3 runs each, at times before the deadline that are exponential with a mean of 15 minutes; one student adds 200 runs; each run takes 6 s. Table 58.1 gives the figures.
+
+**Table 58.1.** Workers needed for the last quarter-hour before a deadline
 
 | Quantity | Value |
 | --- | --- |
@@ -2054,25 +2099,25 @@ How many workers does the last quarter-hour before the deadline need? 300 studen
 
 With 4 workers the queue grows for the whole quarter-hour; with 6 it does not (exercise 5).
 
-### 58.5 Trade-offs in practice
+### 58.5 Trade-offs in practice: Limits or isolation, strict or generous time, stopping early and fair share
 
-- **Process limits or full isolation.** Limits are cheap and stop accidents; only a container or virtual machine stops deliberate mischief.
-- **Strict or generous time limits.** Strict limits separate fast from slow algorithms but punish slow machines; set them from the reference solution, measured on the judge.
-- **Stop at the first failure.** Faster, and tells the student less about later tests.
-- **Fair share or first come.** Fair share protects most students; a heavy user waits longer.
+- *Process limits or full isolation.* Limits are cheap and stop accidents; only a container or virtual machine stops deliberate mischief.
+- *Strict or generous time limits.* Strict limits separate fast from slow algorithms but punish slow machines; set them from the reference solution, measured on the judge.
+- *Stop at the first failure.* Faster, and tells the student less about later tests.
+- *Fair share or first come.* Fair share protects most students; a heavy user waits longer.
 
-### 58.6 Common mistakes
+### 58.6 Common mistakes: Four ways a judge lets a program cheat, hang or crowd out others
 
-- **Writing expected outputs where the program can read them.** It prints them back.
-- **Only a wall-clock timeout.** Memory and output are not limited.
-- **Trusting process limits as a sandbox.** The program can still read files and reach the network.
-- **One queue, first come, first served.** One student's resubmissions delay a whole class.
+- *Writing expected outputs where the program can read them.** It prints them back.
+- *Only a wall-clock timeout.* Memory and output are not limited.
+- *Trusting process limits as a sandbox.* The program can still read files and reach the network.
+- *One queue, first come, first served.* One student's resubmissions delay a whole class.
 
-### 58.7 The lab: judge seven programs and a deadline queue
+### 58.7 The lab: Judge seven programs and a deadline queue
 
-**Goal.** Run seven submissions for one problem under a naive judge and a careful one and compare verdicts; simulate the hour before a deadline with first-come and fair-share queues.
+*Goal.* Run seven submissions for one problem under a naive judge and a careful one and compare verdicts; simulate the hour before a deadline with first-come and fair-share queues.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch58_coding_judge/judge_lab.py` in the companion repository. Part A really runs each program in a new process; its limits need Linux (the memory and output rows can differ on macOS, and Windows has no `resource` module). Part B is a simulation with a fixed seed.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch58_coding_judge/judge_lab.py` in the companion repository. Part A really runs each program in a new process; its limits need Linux (the memory and output rows can differ on macOS, and Windows has no `resource` module). Part B is a simulation with a fixed seed.
 
 The careful judge's limits, set in the child process before the program starts:
 
@@ -2087,13 +2132,15 @@ def limits(cpu_s, mem_mb, out_bytes):
     return apply
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch58_coding_judge.judge_lab`.
 2. Compare the two judges' verdicts on each submission; compare waiting times in the two queues.
 3. Double the workers and the heavy resubmitter: `--workers 8 --spammer-runs 500`.
 
-**Results to expect.**
+*Results to expect.* Table 58.2 gives the results (from the lab, default seed; Part A on Linux).
+
+**Table 58.2.** Lab results: judge seven programs and a deadline queue
 
 | Run | Result |
 | --- | --- |
@@ -2110,32 +2157,73 @@ def limits(cpu_s, mem_mb, out_bytes):
 
 The naive judge gave Accepted to a program that solved nothing, and a misleading verdict to the memory hog and the output flood; only the lab's own safety cap stopped the flood at all. Fair share cuts the typical wait eightfold when workers are short; more workers fix the rest.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My verdicts match the table (on Linux).
 - [ ] I can say how the cheating program got Accepted.
 - [ ] I can say why the careful judge still needs a wall-clock timeout.
 - [ ] I can explain why the worst wait grows slightly with fair share.
 
-### 58.8 Exercises and review questions
+### 58.8 Exercises and review questions: Recall the verdicts, size the workers, extend the lab
 
-**Recall**
+The answers are in `solutions/ch58_coding_judge/ANSWERS.md`.
+
+*Recall*
 
 1. Name four verdicts and what causes each.
 2. Why is a student's program untrusted code, and what must a judge limit?
 3. What does fair share change in the queue?
 
-**Extend the lab**
+*Apply*
 
-4. Run all five tests without stopping at the first failure for the program that skips negatives and for one that reads only the first 10 numbers. How many tests does each pass?
-5. Try 4, 6 and 8 workers with both queues. When does the queue stop mattering?
-6. Limit each student to one run a minute. How long do other students wait?
+4. Table 58.1 needs about 4,613 worker-seconds in the last 15 minutes. How many worker-seconds can 4 workers give in 900 s, how much work is left over, and how long do the 4 workers take to clear it? Do 6 workers keep up?
 
-**Interview question**
+*Extend the lab*
 
-7. "Design an online judge for university programming courses that runs untrusted student code safely and gives verdicts within seconds."
+5. Run all five tests without stopping at the first failure for the program that skips negatives and for one that reads only the first 10 numbers. How many tests does each pass?
+6. Try 4, 6 and 8 workers with both queues. When does the queue stop mattering?
+7. Limit each student to one run a minute. How long do other students wait?
 
-### 58.9 Summary and further reading
+*Interview question*
+
+8. "Design an online judge for university programming courses that runs untrusted student code safely and gives verdicts within seconds."
+
+### 58.9 Design record: A decision record for the judge
+
+The artefact here is a decision record (template in Appendix A). Table 58.3 fills one from the lab results and the answer-key extensions.
+
+**Table 58.3.** Decision record for the coding judge
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Limits | CPU time, memory and output limits set before the program starts, plus a wall-clock timeout | The memory hog gets Runtime Error and the output flood gets Output Limit Exceeded from the careful judge, against Wrong Answer and Runtime Error from the naive one (from the lab) | A language needs more memory than the limit allows |
+| Tests | Expected outputs stay with the judge and are compared outside the program | The naive judge gave Accepted to the program that read the answers; the careful judge gave it Runtime Error (from the lab) | Never; the tests stay outside |
+| Isolation | A throwaway container or virtual machine with no network and a read-only file system | Process limits stop accidents only, because a program can still read files and reach the network (from section 58.3; the lab does not test it) | The judge runs code from outside the department |
+| Test set | Edge cases and large inputs, not only small ones | A program that reads only the first 10 numbers passes 3 of 5 tests and fails only the two large ones (from the answer-key extensions) | A lecturer adds a problem |
+| Queue | Fair share per student, a run a minute for each, and more workers before known deadlines | With 4 workers the median wait falls from 24 s to 3 s with fair share; a run a minute leaves 15 of 200 resubmissions, with a median wait of 1 s and a worst of 89 s; 6 workers clear the queue (from the lab and the answer-key extensions) | Deadlines cluster, or the worst wait grows |
+
+Now do the same for your own system.
+
+### 58.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Run each submission in a fresh sandbox and throw it away afterwards, so one program leaves nothing for the next. Limit processes and open files as well as time, memory and output, because a program can start many children. Set time limits from the lecturer's reference solution measured on the judge itself, with a margin. Keep hidden tests only in the judge service, and rotate them when a problem is reused. Scale workers up before known deadlines (Chapter 26), and rate-limit each student (Chapter 37). Store every verdict with the limits it ran under, so a student's appeal can be checked.
+
+*Review checklist.*
+
+- Are CPU time, memory, output and wall-clock time all limited?
+- Does the program run with no network and nothing worth reading?
+- Do the expected outputs stay outside the sandbox?
+- Does the queue take runs fairly per student, with a rate limit?
+- Do the hidden tests include edge cases and large inputs?
+- Are workers added before a known deadline?
+
+*Failure stories.* The lab's own naive judge gave Accepted to a program that solved nothing and only read the expected answers from its own folder (from the lab, default seed; Part A on Linux). Source: the lab, not an outside incident.
+
+*Further reading.* Szymon Wasik, Maciej Antczak, Jan Badura, Artur Laskowski and Tomasz Sternal, "A Survey on Online Judge Systems and Their Applications", ACM Computing Surveys 51(1), 2018. Chapter 26 covers the queue and Chapter 37 the rate limit.
+
+### 58.11 Summary: Limits, tests kept outside and a fair queue give each student a fair verdict
 
 - Limit time, memory and output; enforce a wall-clock timeout as well.
 - Give the program its input and nothing else; compare outside.

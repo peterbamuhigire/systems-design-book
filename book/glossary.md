@@ -28,6 +28,8 @@
 
 **Availability.** In the CAP theorem, every request sent to a working node gets a non-error response (Chapter 3).
 
+**Availability bitmap.** One bit per room per night, 1 for taken, so that one AND with a mask of a stay's nights shows whether the room is free (Chapter 57).
+
 **Average.** The sum of the values divided by how many there are; a few extremes can pull it far from a typical value (Chapter F10).
 
 **B-tree index.** A sorted second structure, a shallow tree of pages, that maps each value of a column to where its row lives, so a lookup reads one page per level (Chapter 12).
@@ -211,6 +213,8 @@
 **Failure domain.** A set of parts that one event can take down together, such as an enclosure, power feed, rack or purchase batch (Chapter 20).
 
 **Failure isolation.** The measures (timeouts, breakers, bulkheads, fallbacks) that keep one service's trouble from spreading (Chapter 30).
+
+**Fair-share queue.** A queue that takes the next run from the student with the fewest runs waiting, so that one student's resubmissions do not delay everyone else (Chapter 58).
 
 **Fallback.** A reduced answer a caller gives when an optional service fails, so the request still succeeds (Chapter 30).
 
@@ -440,6 +444,8 @@
 
 **Outbox.** A table written in the same database transaction as the data it describes; a relay reads it and publishes each message at least once (Chapter 44).
 
+**Overbooking.** Accepting more bookings than there are rooms, because some guests never arrive; the right number follows the no-show rate and the cost of each mistake (Chapter 57).
+
 **PACELC.** An extension of CAP: if there is a Partition, choose Availability or Consistency; Else, choose Latency or Consistency (Chapter 3).
 
 **Partition.** One ordered slice of a log, held on one broker and replicated; a key decides which partition an event goes to (Chapter 34).
@@ -538,11 +544,15 @@
 
 **Requirement.** A statement of what a system must do or be (Chapter F2).
 
+**Resource limit.** A cap on a program's CPU time, memory or output, set by the operating system before the program starts (Chapter 58).
+
 **Resumable upload.** An upload sent in chunks that the server counts, so that after a drop the client sends only what is missing (Chapter 49).
 
 **Retention.** How long a log keeps its events, which sets how far back a consumer can replay (Chapter 34).
 
 **Reverse proxy.** A proxy that acts for servers: one address in front of a site that receives every request and passes it to the servers behind (Chapter 23).
+
+**Room-night row.** One row for one room on one night, with a unique key on the pair, so that a second booking of the same night fails (Chapter 57).
 
 **Round robin.** A balancing rule that sends requests to servers in turn; counts are even but it ignores how busy each server is (Chapter 16).
 
@@ -691,6 +701,8 @@
 **Value.** One piece of data, such as the number 2500 or the text "maize" (Chapter F7).
 
 **Variable.** A name that points at a value, so that the value can be used again (Chapter F7).
+
+**Verdict.** The result a judge returns for a submission, such as Accepted, Wrong Answer, Time Limit Exceeded or Runtime Error (Chapter 58).
 
 **Vertical scaling.** Adding capacity by moving to a bigger machine with more cores, memory and disk; simple, but limited by the biggest machine on sale and a single point of failure (Chapter 13).
 

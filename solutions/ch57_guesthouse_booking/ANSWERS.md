@@ -11,12 +11,16 @@
 2. All of a booking's nights must be taken together or not at all; otherwise a clash on a later night leaves the earlier nights held by a booking that does not exist.
 3. One bit per room per night; a stay is free when the room's bitmap AND a mask of the stay's nights is zero, one operation per room.
 
+## Apply
+
+4. Stay of nights 3 to 4: mask (3 << 3) = 0001 1000; room 0010 0101 AND mask = 0000 0000, so it is free. Stay of nights 1 to 3: mask (7 << 1) = 0000 1110; AND = 0000 0100, so night 2 blocks it. Stay of nights 5 to 6: mask (3 << 5) = 0110 0000; AND = 0010 0000, so night 5 blocks it.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch57_guesthouse_booking.extensions`: when a transaction is refused, reading again and trying another free room raises bookings from 123 to 127, still with no doubles or orphans.
-5. Measured: shifting each room's bitmap by 0, 1 and 2 nights and ORing the results marks every night a 3-night stay cannot start; 5,400 shift-and-OR steps find all 103,810 possible 3-night stays across 1,800 rooms, against 1,960,200 night checks done one by one.
-6. Measured, with an empty room costing 60 and a turned-away guest 150: at 10% no-shows, accepting 20 to 25 bookings costs 120, 89, 104, 167, 266 and 385 on average, cheapest at 21; at 20% no-shows, 240, 194, 156, 134, 135 and 165, cheapest at 23. The right amount of overbooking follows the measured no-show rate and the two costs.
+5. Measured with `python -m solutions.ch57_guesthouse_booking.extensions`: when a transaction is refused, reading again and trying another free room raises bookings from 123 to 127, still with no doubles or orphans.
+6. Measured: shifting each room's bitmap by 0, 1 and 2 nights and ORing the results marks every night a 3-night stay cannot start; 5,400 shift-and-OR steps find all 103,810 possible 3-night stays across 1,800 rooms, against 1,960,200 night checks done one by one.
+7. Measured, with an empty room costing 60 and a turned-away guest 150: at 10% no-shows, accepting 20 to 25 bookings costs 120, 89, 104, 167, 266 and 385 on average, cheapest at 21; at 20% no-shows, 240, 194, 156, 134, 135 and 165, cheapest at 23. The right amount of overbooking follows the measured no-show rate and the two costs.
 
 ## Interview question
 
-7. Guesthouses manage rooms and rates; availability is held as one row per (room, night) with a unique key, and a booking inserts all its rows in one transaction, with a hold that expires if payment does not complete (Chapter 55). A search index per park area holds bitmaps per room, updated from booking events, so searches never touch the booking database; results are re-checked at booking time. Payments go through mobile money or cards with idempotency keys; confirmations go by SMS and email. Guesthouses with poor internet can confirm bookings from a phone, and a calendar sync with other sites prevents double booking across channels.
+8. Guesthouses manage rooms and rates; availability is held as one row per (room, night) with a unique key, and a booking inserts all its rows in one transaction, with a hold that expires if payment does not complete (Chapter 55). A search index per park area holds bitmaps per room, updated from booking events, so searches never touch the booking database; results are re-checked at booking time. Payments go through mobile money or cards with idempotency keys; confirmations go by SMS and email. Guesthouses with poor internet can confirm bookings from a phone, and a calendar sync with other sites prevents double booking across channels.

@@ -11,12 +11,16 @@
 2. A student's program is untrusted code: it can loop forever, eat memory, flood output, read or write files, or reach the network. The judge must limit time, memory and output, and give it nothing worth reading.
 3. Taking the next run from the student with the fewest runs waiting, so one student's resubmissions do not delay everyone else.
 
+## Apply
+
+4. Four workers give 4 x 900 = 3,600 worker-seconds in the quarter-hour, against about 4,613 needed, so about 1,013 worker-seconds are left over; the 4 workers clear that in about 1,013 / 4 = 253 s (a little over 4 minutes) after the deadline. Six workers give 6 x 900 = 5,400, which is more than 4,613, so they keep up.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch58_coding_judge.extensions`: the program that skips negatives passes 1 of 5 tests; a program that reads only the first 10 numbers passes 3 of 5 and fails only the two large tests. Hidden tests must include edge cases and large inputs.
-5. Measured: with 4, 6 and 8 workers, first come gives a median wait of 24, 0 and 0 s (worst 286, 22, 5 s); fair share gives 3, 0 and 0 s (worst 299, 9, 4 s). Two more workers clear the deadline queue; fair share protects other students when the judge is short of workers.
-6. Measured: limiting each student to one run a minute turns the 200 resubmissions into 15; other students then wait 1 s at the median and 89 s at worst, close to a class with no heavy resubmitter (1 s and 77 s).
+5. Measured with `python -m solutions.ch58_coding_judge.extensions`: the program that skips negatives passes 1 of 5 tests; a program that reads only the first 10 numbers passes 3 of 5 and fails only the two large tests. Hidden tests must include edge cases and large inputs.
+6. Measured: with 4, 6 and 8 workers, first come gives a median wait of 24, 0 and 0 s (worst 286, 22, 5 s); fair share gives 3, 0 and 0 s (worst 299, 9, 4 s). Two more workers clear the deadline queue; fair share protects other students when the judge is short of workers.
+7. Measured: limiting each student to one run a minute turns the 200 resubmissions into 15; other students then wait 1 s at the median and 89 s at worst, close to a class with no heavy resubmitter (1 s and 77 s).
 
 ## Interview question
 
-7. Students submit through a web app; submissions are stored and queued per course with fair share and a per-student rate limit (Chapter 37). Judge workers pull jobs and run each program in a fresh, disposable sandbox (a container or microVM with no network, a read-only file system, CPU, memory, process and output limits) with tests streamed in by the judge and outputs compared outside the sandbox. Verdicts and run times are stored and pushed to the student (Chapter 24). Workers scale up before known deadlines; hidden tests live only in the judge service, and lecturers' reference solutions set the time limits.
+8. Students submit through a web app; submissions are stored and queued per course with fair share and a per-student rate limit (Chapter 37). Judge workers pull jobs and run each program in a fresh, disposable sandbox (a container or microVM with no network, a read-only file system, CPU, memory, process and output limits) with tests streamed in by the judge and outputs compared outside the sandbox. Verdicts and run times are stored and pushed to the student (Chapter 24). Workers scale up before known deadlines; hidden tests live only in the judge service, and lecturers' reference solutions set the time limits.

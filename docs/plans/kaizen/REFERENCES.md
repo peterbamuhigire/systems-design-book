@@ -257,3 +257,5 @@ stated. It never cites a book for a fact or a figure.
 | Ch 54 | Cormode and Muthukrishnan (2005); Manning, Raghavan and Schütze (2008) | The Count-Min Sketch and its error bound; inverted indexes and tokenisation; the failure story is the lab's own |
 | Ch 55 | Garcia-Molina and Salem (1987) | Sagas as steps with compensations; the failure story is the lab's own |
 | Ch 56 | Nygren, Sitaraman and Sun (2010) | Mapping users to servers; the failure story is the lab's own (recalled, not re-fetched) |
+| Ch 57 | Kleppmann (2017) | Transactions and atomicity; the failure story is the lab's own (recalled, not re-fetched) |
+| Ch 58 | Wasik and others (2018) | A survey of online judge systems; the failure story is the lab's own (recalled, not re-fetched) |
