@@ -1674,8 +1674,61 @@
           "evidence_oracle": "docs/plans/kaizen/phase-status/K08-04.md checklist per chapter; REVIEW-QUEUE.md entry"
         }
       ],
-      "state": "pending",
-      "evidence": []
+      "state": "complete",
+      "evidence": [
+        {
+          "criterion_id": "AC-K08-04-1",
+          "path": "docs/plans/kaizen/evidence/K08-04/part0-run.log",
+          "tested_revision": "5ff01a716eb74d41d76c102c81174201ab7303d4",
+          "sha256": "3d6aaa09b49e1231b9a353b06f2bba381a18136867aed1b91df600e7d9f0b9f7",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_prose.py",
+            "--gate",
+            "--chapter",
+            "F9-F10"
+          ],
+          "result": "PASS"
+        },
+        {
+          "criterion_id": "AC-K08-04-2",
+          "path": "docs/plans/kaizen/evidence/K08-04/part0-run.log",
+          "tested_revision": "5ff01a716eb74d41d76c102c81174201ab7303d4",
+          "sha256": "3d6aaa09b49e1231b9a353b06f2bba381a18136867aed1b91df600e7d9f0b9f7",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_terms.py",
+            "--chapter",
+            "F9-F10"
+          ],
+          "result": "PASS"
+        },
+        {
+          "criterion_id": "AC-K08-04-3",
+          "path": "docs/plans/kaizen/evidence/K08-04/part0-run.log",
+          "tested_revision": "5ff01a716eb74d41d76c102c81174201ab7303d4",
+          "sha256": "3d6aaa09b49e1231b9a353b06f2bba381a18136867aed1b91df600e7d9f0b9f7",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_figures.py",
+            "--register-only",
+            "--chapter",
+            "F9-F10"
+          ],
+          "result": "PASS"
+        },
+        {
+          "criterion_id": "AC-K08-04-4",
+          "path": "docs/plans/kaizen/phase-status/K08-04.md",
+          "tested_revision": "5ff01a716eb74d41d76c102c81174201ab7303d4",
+          "sha256": "896910b859b3220a0a80dd84c589a86340acda55f105a15ec9dfd5817c247aa2",
+          "command": "oracle: K08-04.md checklist per chapter; REVIEW-QUEUE.md entry",
+          "result": "PASS"
+        }
+      ]
     },
     {
       "id": "H-P09",
