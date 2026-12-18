@@ -2730,8 +2730,32 @@
           "cwd": "."
         }
       ],
-      "state": "pending",
-      "evidence": []
+      "state": "complete",
+      "evidence": [
+        {
+          "criterion_id": "AC-K15-01-1",
+          "path": "docs/plans/kaizen/evidence/K15-01/specs-run.log",
+          "tested_revision": "0d8cd34ea26656b93ff38494bd4587a7190e4f18",
+          "sha256": "45ff0cee5a0d3a8de8d80a559bbeb50db110f9b7e149df20ca1b7ed34e8b1bca",
+          "command": "oracle: fourteen spec files; legal and product claims carry a source and as-of date; REVIEW-QUEUE.md entry",
+          "result": "PASS"
+        },
+        {
+          "criterion_id": "AC-K15-01-2",
+          "path": "docs/plans/kaizen/evidence/K15-01/specs-run.log",
+          "tested_revision": "0d8cd34ea26656b93ff38494bd4587a7190e4f18",
+          "sha256": "45ff0cee5a0d3a8de8d80a559bbeb50db110f9b7e149df20ca1b7ed34e8b1bca",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_figures.py",
+            "--register-only",
+            "--chapter",
+            "77-90"
+          ],
+          "result": "PASS"
+        }
+      ]
     },
     {
       "id": "K15-02",

@@ -1,0 +1,17 @@
+AC-K15-01-1 oracle: heading check over docs/plans/kaizen/specs/part8/ch77.md to part9/ch90.md
+14 spec files
+part8/ch77.md: all 10 headings
+part8/ch78.md: all 10 headings
+part8/ch79.md: all 10 headings
+part8/ch80.md: all 10 headings
+part8/ch81.md: all 10 headings
+part8/ch82.md: all 10 headings
+part8/ch83.md: all 10 headings
+part8/ch84.md: all 10 headings
+part8/ch85.md: all 10 headings
+part8/ch86.md: all 10 headings
+part8/ch87.md: all 10 headings
+part9/ch88.md: all 10 headings
+part9/ch89.md: all 10 headings
+part9/ch90.md: all 10 headings
+check_figures: 0 finding(s), 0 gating
