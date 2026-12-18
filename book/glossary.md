@@ -120,6 +120,8 @@
 
 **Change impact.** The set of design items and tests to revisit when a need or requirement changes, found by following the traceability links from the changed item (Chapter 78).
 
+**Change management.** Telling the people a change touches, agreeing when it happens and keeping a way back, so that a change is a plan and not a surprise (Chapter 83).
+
 **Check-then-act.** A fault in which a program checks a fact, then acts on it after the fact has changed; a lock or a conditional write makes the two steps one (Chapter 31).
 
 **Choreography.** A way to run a saga in which each service reacts to the others' events and nothing coordinates (Chapter 27).
@@ -402,6 +404,8 @@
 
 **Image variant.** A stored copy of a photo at one size (thumbnail, feed or large), so that a client can fetch the smallest that fills its screen (Chapter 51).
 
+**Incident commander.** The one person who runs an incident, deciding what is tried next and who tells the users; the commander does not fix the fault (Chapter 83).
+
 **In-sync replica set.** The leader plus the followers that are no further behind than a lag limit; a follower that falls behind leaves the set and rejoins when it catches up (Chapter 63).
 
 **Independent events.** Events that do not affect each other, so the chance that all happen is the product of their chances (Chapter F10).
@@ -602,6 +606,8 @@
 
 **Port.** A number that picks one program on a machine, as a flat number picks one home in a building (Chapter F4).
 
+**Post-incident review.** A written account made after recovery of what happened, in time order, and what will change, each change with an owner; it describes the system, not a guilty person (Chapter 83).
+
 **Posting.** One balanced group of entries written to a ledger at one time under a key; it is added and never changed (Chapter 81).
 
 **Posting list.** The list of posts that contain one word; an inverted index maps each word to its posting list and a query intersects the lists (Chapter 54).
@@ -702,6 +708,8 @@
 
 **Revision keyframe.** A full copy of a story kept every few revisions, so that rebuilding any revision applies only the differences since the nearest keyframe (Chapter 59).
 
+**Rollback.** Putting the previous working version back in place of a new one that is failing (Chapter 83).
+
 **Rollup.** A per-window summary (minimum, maximum, sum and count) that replaces old raw points and still draws averages and extremes (Chapter 64).
 
 **Room-night row.** One row for one room on one night, with a unique key on the pair, so that a second booking of the same night fails (Chapter 57).
@@ -713,6 +721,8 @@
 **Row.** One record in a table (Chapter F5).
 
 **Row store.** A layout that keeps all the fields of a row together, so one page read returns the whole record; suits OLTP (Chapter 12).
+
+**Runbook.** A written list of steps, in order, for one known kind of failure, short enough to follow when tired (Chapter 83).
 
 **Runs log.** An append-only file in which every training run adds a record of its input hashes, its model hash and its results (Chapter 71).
 
@@ -730,6 +740,8 @@
 
 **Schema.** The set of rules about what a record may hold; relational databases check it on write, and document stores usually leave it to the application (Chapter 17).
 
+**Schema migration.** A change to the shape of a database made while the system runs, done in small steps so that old and new code both work at each step (Chapter 83).
+
 **Seed.** The starting number that fixes a random series, so that a run can be repeated exactly (Chapter F8).
 
 **Selective forwarding unit (SFU).** A server that receives one stream from each phone and forwards copies, so each uplink stays at one stream and the server never decodes (Chapter 65).
@@ -743,6 +755,8 @@
 **Server-sent events.** One HTTP response kept open to stream text events from the server to the client, in one direction only (Chapter 24).
 
 **Service discovery.** How a caller finds the instances of a service: by looking them up in a registry or by calling a load balancer that does (Chapter 30).
+
+**Service-level objective.** A target for how well a service must work, such as 99.5 per cent of requests succeed each month; what it allows to fail is the error budget (Chapter 83).
 
 **Service registry.** A table of the healthy instances of each service, kept by registration and heartbeats and trimmed by a TTL (Chapter 30).
 

@@ -1,0 +1,17 @@
+K16-03 slice 1 (Chapter 83), 18 Dec 2026
+$ python -B tools/check_prose.py --gate --chapter 83
+chapter 83 (book/part8.md, GATED): 0 finding(s)
+totals: none
+$ python -B tools/check_terms.py --chapter 83
+chapter 83 (book/part8.md, GATED): 2 finding(s)
+   book/part8.md:1195: early: term 'runbook' is used in chapter F6 before this chapter defines it
+   book/part8.md:1201: early: term 'rollback' is used in chapter F5 before this chapter defines it
+totals: {'early': 2}
+$ python -B tools/check_figures.py --register-only --chapter 83
+check_figures: 0 finding(s), 0 gating
+$ python -B tools/check_figures.py --chapter 83
+check_figures: 0 finding(s), 0 gating
+$ python -B -m pytest -q tests/test_part8_81_84.py tests/test_book_structure.py
+79 passed
+$ python -B tools/kaizen_verify.py
+kaizen_verify: PASS (exit 0)

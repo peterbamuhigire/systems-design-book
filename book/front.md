@@ -150,6 +150,7 @@ One example system, mobile-money fraud detection, runs through all eleven chapte
 | 80 | Personal data and the law | Inventory, consent, minimisation, retention, erasure, regional laws | Run a retention and erasure job and prove what remains |
 | 81 | Money that adds up | Postings, reversals, idempotency, reconciliation, rounding, document numbers | Post, reverse and reconcile a savings group's month |
 | 82 | Many customers, one system | Tenants, tenant context, cache keys, isolation tests, per-tenant limits, tenancy models | Leak one school's data to another, then prove the fix |
+| 83 | Running a live system | Objectives, error budgets, alerts, runbooks, incidents, rollback, migrations | Run a simulated incident with a runbook and write the review |
 
 ## How every chapter is built
 

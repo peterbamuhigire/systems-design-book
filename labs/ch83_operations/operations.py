@@ -103,11 +103,23 @@ def migration_safe(steps):
 
 
 if __name__ == "__main__":
-    print("error budget (99.5% over 30 days):", error_budget_minutes(SLO, DAYS), "minutes")
-    r = simulate_incident()
+    import argparse
+
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--slo", type=float, default=SLO, help="objective as a percentage of good minutes")
+    ap.add_argument("--days", type=int, default=DAYS, help="days in the budget window")
+    ap.add_argument("--skip", type=int, default=0, help="runbook step (1 to 5) left out of the simulation; 0 skips none")
+    ap.add_argument("--minutes", type=int, default=130, help="minutes to simulate")
+    ap.add_argument("--seed", type=int, default=7, help="seed for the random error rates")
+    args = ap.parse_args()
+    steps = [s for n, s in enumerate(RUNBOOK, 1) if n != args.skip]
+    print(f"error budget ({args.slo}% over {args.days} days):", error_budget_minutes(args.slo, args.days), "minutes")
+    r = simulate_incident(steps, args.minutes, args.seed)
+    r["budget"] = error_budget_minutes(args.slo, args.days)
+    r["budget_used"] = budget_used(r["bad_minutes"], r["budget"])
     print(f"fault at minute {r['fault_minute']}; alert at minute {r['alert_minute']}; restored at minute {r['restored_minute']}")
     print(f"bad minutes: {r['bad_minutes']}; budget used: {r['budget_used']:.0%}")
-    for m in range(20, 121, 20):
+    for m in range(20, args.minutes, 20):
         print(f"minute {m:3d}: budget used {budget_used(r['series'][m - 1], r['budget']):.0%}")
     skipped = follow_runbook(RUNBOOK[:2] + RUNBOOK[3:])
     print("runbook in order restores:", follow_runbook(RUNBOOK)["restored"], "| one step skipped restores:", skipped["restored"])

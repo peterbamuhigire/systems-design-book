@@ -119,3 +119,4 @@ Status of every chapter's lab, solutions and tests. Done means all three exist a
 | 80 | Personal data and the law | Draft |
 | 81 | Money that adds up | Draft |
 | 82 | Many customers, one system | Draft |
+| 83 | Running a live system | Draft |
