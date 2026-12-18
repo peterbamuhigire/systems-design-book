@@ -1,0 +1,5 @@
+$ python -B figures/part1/make_ch11.py   (run twice; same sha256 both times)
+check_figures: 0 finding(s), 0 gating
+check_private: 0 hit(s)
+tests/kaizen/test_lists.py tests/kaizen/test_figures.py: 21 passed
+Peaks per second in figure 11.2 equal Table 11.2: 80, 320, 240, 246, 80.

@@ -2533,7 +2533,11 @@ The word *independently* carries the weight. Replicas that share a power supply,
 
 *Diagram: A breaker fails fast while open and lets one probe test recovery (circuit breaker states and transitions, as in the lab)*
 
-The thresholds shown are the lab's: trip when over half of at least 20 calls in the last second failed, stay open for 2 seconds, then send one probe.
+The breaker is drawn in Figure 11.1. The thresholds shown are the lab's: trip when over half of at least 20 calls in the last second failed, stay open for 2 seconds, then send one probe.
+
+![State diagram with three states. Closed lets calls through; when over half of at least 20 calls in the last second fail, it trips to open. Open fails every call at once for 2 seconds, then moves to half-open. Half-open lets exactly one probe call through; if the probe succeeds the breaker closes, and if it fails the breaker opens again.](../figures/part1/figure_11_1.svg)
+
+**Figure 11.1.** A breaker fails fast while open and lets one probe test recovery. Source: section 11.3.
 
 ### 11.4 Worked example: A third replica adds almost nothing once a shared failure dominates
 
@@ -2662,7 +2666,11 @@ The server's capacity is 100 a second and new traffic is 80 a second, 4,800 requ
 | 2 | 99.96% | 99.46% |
 | 3 | 99.9995% | 99.50% |
 
-Immediate retries quadrupled the load and saved only 6 requests, because all three retries fell inside the 3-second outage. Backoff saved more by retrying after the outage ended, but its delayed retries landed on a server already busy with new traffic, pushing load above capacity and delaying full recovery to 4 to 5 seconds. Jitter saved a further 30 requests. The breaker sent only 42 calls to the failing database instead of 240 to 912, and recovered in 2 seconds, at the cost of the most lost requests: users got fast errors. No single policy wins every column. Production systems combine them: jittered backoff with a retry budget, behind a breaker.
+Immediate retries quadrupled the load and saved only 6 requests, because all three retries fell inside the 3-second outage. Backoff saved more by retrying after the outage ended, but its delayed retries landed on a server already busy with new traffic, pushing load above capacity and delaying full recovery to 4 to 5 seconds. Jitter saved a further 30 requests. The breaker sent only 42 calls to the failing database instead of 240 to 912, and recovered in 2 seconds, at the cost of the most lost requests: users got fast errors. No single policy wins every column. Production systems combine them: jittered backoff with a retry budget, behind a breaker. Figure 11.2 plots the load each policy puts on the database through the outage.
+
+![Line chart of calls reaching the database each second from 8 s to 20 s, with the outage from 10 s to 13 s and the capacity of 100 a second. No retry peaks at 80; Immediate retry peaks at 320; Backoff peaks at 240; Backoff with jitter peaks at 246; Circuit breaker peaks at 80. Immediate retries spike at four times the new traffic; the circuit breaker keeps the load at or below the new traffic.](../figures/part1/figure_11_2.svg)
+
+**Figure 11.2.** Load on the database each second through the outage, for five retry policies. Source: lab ch11_fault_tolerance, `python -m labs.ch11_fault_tolerance.retry_lab`.
 
 *Check your work.*
 
