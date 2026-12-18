@@ -114,3 +114,4 @@ Status of every chapter's lab, solutions and tests. Done means all three exist a
 | 75 | Monitoring and retraining | Done |
 | 76 | Serving at scale | Done |
 | 77 | Requirements and quality scenarios | Draft |
+| 78 | Decisions, design documents and traceability | Draft |

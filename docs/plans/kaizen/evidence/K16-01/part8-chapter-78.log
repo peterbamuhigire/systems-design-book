@@ -1,0 +1,26 @@
+K16-01 slice 2 (Chapter 78), 18 Dec 2026
+$ python -B tools/check_prose.py --gate --chapter 77-78
+chapter 77 (book/part8.md, GATED): 0 finding(s)
+chapter 78 (book/part8.md, GATED): 0 finding(s)
+totals: none
+$ python -B tools/check_terms.py --chapter 77-78
+chapter 77 (book/part8.md, GATED): 1 finding(s)
+   book/part8.md:53: early: term 'assumption' is used in chapter F2 before this chapter defines it
+chapter 78 (book/part8.md, GATED): 2 finding(s)
+   book/part8.md:233: early: term 'design document' is used in chapter 34 before this chapter defines it
+   book/part8.md:241: early: term 'orphan' is used in chapter 57 before this chapter defines it
+totals: {'early': 3}
+$ python -B tools/check_figures.py --chapter 78
+check_figures: 0 finding(s), 0 gating
+$ python -B tools/check_figures.py --register-only --chapter 77-79
+check_figures: 0 finding(s), 0 gating
+$ python -B tools/check_book.py book/part8.md
+== book/part8.md
+  code blocks: 0 exact, 0 abridged, 0 differ
+  lab commands: 4 of 4 accept the options shown
+  options quoted in the text: 6 of 6 accepted by their chapter's lab
+$ python -B tools/check_private.py
+check_private: 0 hit(s)
+$ pytest tests/test_book_structure.py tests/test_part8_77_80.py tests/kaizen/test_lists.py
+.....................................................                    [100%]
+53 passed in 23.34s

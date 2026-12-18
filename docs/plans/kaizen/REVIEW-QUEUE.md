@@ -49,3 +49,5 @@
 | 18 Dec 2026 | K14-02 | Chapter 76 of `book/part7.md` retrofitted to the template, completing Chapters 72-76; it gains a design record table (76.3), an Apply exercise with answer, practitioner notes with a review checklist and 3 glossary terms (Offered load, Micro-batching, Quantization). Chosen: the lab's own failure as the failure story; the Harchol-Balter book is cited without its American-spelled title. Owner may confirm or reverse. | Follows the K14-02 pattern and the template; numbers come from the lab and answer key. | Revert the K14-02 commits; re-run the three gates with `--chapter 72-76`. |
 
 - 18 Dec 2026, K16-01 (part): Chapter 77 lab gained `--users`, `--seed`, `--planned` options (defaults unchanged) so the structure test accepts it; provisional, owner may reverse.
+
+- 18 Dec 2026, K16-01 (part): Chapter 78 on the template (Tables 78.1-78.4, 6 glossary terms). Lab `decisions.py` gained `--delta`, `--cost-weight`, an orphans line and record fields owner, revisit_when and a do-nothing option; Tables 78.2 and 78.3 numbered in reading order. Provisional, owner may reverse.

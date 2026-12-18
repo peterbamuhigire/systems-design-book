@@ -9,12 +9,22 @@ WEIGHTS = {"cost": 0.3, "risk": 0.5, "skills": 0.2}
 
 RECORD = {
     "title": "Use a managed queue for SMS reminders",
-    "status": "proposed",
+    "status": "provisional",
+    "owner": "Clinic IT lead",
+    "revisit_when": "Monthly volume passes 40000 messages",
     "context": "Reminders must survive a restart of the booking service.",
-    "options": ["managed queue", "own broker", "database table"],
+    "options": ["managed queue", "own broker", "database table", "do nothing"],
     "decision": "managed queue",
     "assumptions": ["Monthly volume stays under 50000 messages"],
     "consequences": ["A monthly bill; one more service to watch"],
+}
+
+
+PLANTED_TRACE = {
+    "needs": ["N1", "N2"],
+    "requirements": {"R1": "N1", "R2": "N2", "R3": "N2"},
+    "design": {"D1": "R1", "D2": "R9", "D3": None},
+    "tests": {"T1": "R1", "T2": "R2", "T3": "R7"},
 }
 
 
@@ -51,14 +61,23 @@ def sensitivity(options, weights, delta=0.1):
 
 
 def record_problems(record):
-    return [f for f in ("title", "status", "context", "options", "decision", "assumptions", "consequences")
+    return [f for f in ("title", "status", "owner", "revisit_when", "context", "options", "decision",
+                       "assumptions", "consequences")
             if not record.get(f)]
 
 
 if __name__ == "__main__":
-    for name, s in score(OPTIONS, WEIGHTS):
+    import argparse
+
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--delta", type=float, default=0.1, help="size of each weight move in the sensitivity test")
+    ap.add_argument("--cost-weight", type=float, default=WEIGHTS["cost"], help="weight given to cost")
+    args = ap.parse_args()
+    weights = dict(WEIGHTS, cost=args.cost_weight)
+    for name, s in score(OPTIONS, weights):
         print(f"{name}: {s}")
-    print("sensitivity:", sensitivity(OPTIONS, WEIGHTS) or "winner is stable")
+    print("sensitivity:", sensitivity(OPTIONS, weights, args.delta) or "winner is stable")
     print("close call:", sensitivity({"A": {"cost": 3, "risk": 4}, "B": {"cost": 4, "risk": 3}},
-                                     {"cost": 0.5, "risk": 0.5}))
+                                     {"cost": 0.5, "risk": 0.5}, args.delta))
+    print("orphans:", find_orphans(PLANTED_TRACE))
     print("record problems:", record_problems(RECORD) or "none")

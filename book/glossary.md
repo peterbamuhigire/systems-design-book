@@ -106,6 +106,8 @@
 
 **Cart hold.** A claim on one item while its buyer pays, ended by payment or a timer, so that abandoned carts return stock to sale (Chapter 55).
 
+**Change impact.** The set of design items and tests to revisit when a need or requirement changes, found by following the traceability links from the changed item (Chapter 78).
+
 **Check-then-act.** A fault in which a program checks a fact, then acts on it after the fact has changed; a lock or a conditional write makes the two steps one (Chapter 31).
 
 **Choreography.** A way to run a saga in which each service reacts to the others' events and nothing coordinates (Chapter 27).
@@ -193,6 +195,8 @@
 **Delta-of-delta timestamp.** A timestamp stored as the change in the gap since the previous one; regular readings make that zero, which costs one bit (Chapter 64).
 
 **Denormalisation.** Copying data into the places that read it so that a read needs no join; every copy must then be updated when the fact changes (Chapter 17).
+
+**Design document.** A short document, ideally one page, that says what will be built, why, which assumptions it rests on and what it will not do (Chapter 78).
 
 **Dictionary.** A set of key and value pairs that you look up by key (Chapter F7).
 
@@ -494,6 +498,8 @@
 
 **Non-functional requirement.** A statement of how well the system must do its work or within what limits, such as speed, availability or security; this book also calls it a quality requirement (Chapter 77).
 
+**Non-goal.** Something a design deliberately does not try to do, written down so that nobody expects it (Chapter 78).
+
 **Normalisation.** Storing each fact once, in one place, and linking to it by key, so a change is written once (Chapter 17).
 
 **NoSQL.** A name for several families of data stores that relax parts of the relational model: document, key-value, wide-column and graph (Chapter 17).
@@ -521,6 +527,8 @@
 **Orchestration.** A way to run a saga in which one coordinator tells each service what to do next and records the saga's state (Chapter 27).
 
 **Origin shield.** A regional cache in front of the origin that answers the misses several edge caches share, so the origin sees each popular item about once (Chapter 40).
+
+**Orphan.** An item with a missing link in a traceability table: a requirement with no test, a test with no requirement or a design item with no need (Chapter 78).
 
 **Outbox.** A table written in the same database transaction as the data it describes; a relay reads it and publishes each message at least once (Chapter 44).
 
@@ -581,6 +589,8 @@
 **Processor.** The part of a computer that carries out instructions (Chapter F3).
 
 **Promotion check.** An automatic test, such as calibration on matured labels or a gain larger than chance, that a challenger must pass before it enters the registry (Chapter 71).
+
+**Provisional decision.** A choice the team acts on while knowing it may change, because a named fact is not yet known (Chapter 78).
 
 **Provisioned instance.** An instance you pay to keep warm at all times, which removes cold starts for that many requests at once (Chapter 29).
 
@@ -797,6 +807,8 @@
 **Token rotation.** Returning a new refresh token with each refresh and retiring the old one, so that a retired token presented again shows that a copy exists and every token descended from it can be revoked (Chapter 43).
 
 **Tombstone.** A deleted character kept as a marker, because later edits from other replicas may still refer to it (Chapter 60).
+
+**Traceability.** The ability to follow each need to its requirement, design item and test, and back again (Chapter 78).
 
 **Traceback.** The report of the calls that led to a fault, with the fault named on the last line; read it from the bottom up (Chapter F7).
 
