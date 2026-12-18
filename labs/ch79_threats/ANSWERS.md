@@ -8,3 +8,14 @@
 | oversized_request (100 times the limit) | succeeds | blocked | refuse bodies over 1024 bytes |
 
 Each fixed hole leaves one audit event with the event name and outcome, and never a mark. Legitimate reads still work on both builds.
+
+## Exercises (Chapter 79, section 79.8)
+
+1. Authentication proves who is asking. Authorisation decides what that actor may do to a given record.
+2. The log would become a second copy of the marks, readable by anyone who can read the log.
+3. It acts on text it reads. Text from a user can carry instructions, so the agent needs a limited token and logged calls like any other actor.
+4. From the token, which the service issued, not from a field the caller can edit.
+5. The thief can read any student at the teacher's own school, because the token allows that. The thief can also replay a code or send an oversized body, since those need only a valid token. The school check stops reads at other schools, the used-code check stops a replay and the size limit stops the large upload.
+6. The fixed build reports `succeeds` for the oversized attack and logs no event, because 102,400 bytes is below the 200,000 limit. A limit must be set from the largest body the service needs, not chosen large to be safe.
+7. Add the attack name to the list and `run_attack`, expecting the weak build to return nothing and the fixed build to log an audit event with the name of the new attack. Answer the same refusal as for a record the caller may not read, so that the reply does not reveal which students exist.
+8. Ask what the agent must change and why; refuse standing write access; give a narrow, short-lived token for one named action, require a person to approve it, log every call and add the case to the threat register.

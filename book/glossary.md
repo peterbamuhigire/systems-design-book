@@ -4,6 +4,8 @@
 
 **A/A test.** An experiment that gives both arms the same model, so that any significant difference is a false alarm; about 5% of such tests should show one (Chapter 73).
 
+**Abuse case.** A use case written from the attacker's side: an actor, an asset and the wrong thing the actor does, tested like any other case (Chapter 79).
+
 **Acceptance criterion.** A check that the customer agrees will show a requirement is met, such as a test that reports a result at or under the planned value (Chapter 77).
 
 **Access token.** A short-lived signed document of claims (who, until when) that any server can check without a database lookup (Chapter 43).
@@ -13,6 +15,8 @@
 **ACID.** The four guarantees of a transaction: atomicity, consistency, isolation and durability (Chapter 4).
 
 **ACID consistency.** A transaction moves the database from one valid state to another, with declared rules such as constraints kept true; not the same as consistency in the CAP theorem (Chapter 4).
+
+**Actor.** Anyone or anything that acts on a system, such as a user, a service, a scheduled job, an agent or an attacker, named by what it may do (Chapter 79).
 
 **Adaptive bitrate.** Streaming video as a ladder of renditions cut into short segments listed in a manifest, with the player choosing the rendition for each segment from its measured throughput and buffer (Chapter 49).
 
@@ -26,6 +30,8 @@
 
 **API gateway.** One front door for many services' APIs: it identifies, authenticates and rate-limits each request and routes it to the right service (Chapter 25).
 
+**Asset.** Something worth protecting, such as a mark, a code or a log, that has an owner who can say what its loss costs (Chapter 79).
+
 **Assumption.** Something a requirement or design takes as true without having checked it, written down so that it can be found and tested later (Chapter 77).
 
 **Asynchronous replication.** The leader acknowledges a write once it has written it itself; fast, but anything not yet shipped is lost if the leader dies (Chapter 19).
@@ -35,6 +41,12 @@
 **Atomic increment.** Adding one to a count and returning the new value as a single indivisible step, so no other change can slip in between (Chapter 37).
 
 **Atomicity.** All of a transaction happens, or none of it; a crash halfway leaves no trace (Chapter 4).
+
+**Audit event.** A record that a check ran, with the event name, the actor and the outcome, and never the protected data (Chapter 79).
+
+**Authentication.** Proving who an actor is, usually with a token the system issued earlier; it does not say what the actor may do (Chapter 79).
+
+**Authorisation.** Deciding what an authenticated actor may do to a given asset (Chapter 79).
 
 **Autoscaling.** Measuring load on a schedule and adding or removing machines to match it; a reactive autoscaler lags a spike by its measuring interval and the boot time (Chapter 13).
 
@@ -790,6 +802,8 @@
 
 **Thread pool.** A fixed number of threads that serve that many requests at once and queue the rest, which bounds memory (Chapter 28).
 
+**Threat register.** A table of actors, what each can do and the limit on each, kept up to date and reviewed when the design changes (Chapter 79).
+
 **Throughput.** How many requests a system completes per second (Chapter 2).
 
 **Thundering herd.** Many requests for the same missing or expired entry reaching the origin at once (Chapter 23).
@@ -819,6 +833,8 @@
 **Trending word.** A word that is common enough to matter and much commoner than its usual rate, such as more than twice its average over the last 24 hours (Chapter 54).
 
 **Trie.** A tree with one letter per edge, in which every name that starts with a prefix sits below one node, so a prefix is found in one step per letter (Chapter 38).
+
+**Trust boundary.** A line around the parts of a system that trust each other; whatever crosses it is untrusted until checked (Chapter 79).
 
 **TTL.** Time to live: how long a cached entry may be used after it was fetched, which bounds how stale it can be (Chapter 14).
 

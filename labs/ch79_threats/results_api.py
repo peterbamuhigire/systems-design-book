@@ -4,6 +4,7 @@ MARKS = {"S1": {"school": "A", "mark": 71}, "S2": {"school": "A", "mark": 55}, "
 TOKENS = {"parent-s1": {"role": "parent", "student": "S1", "school": "A"},
           "teacher-a": {"role": "teacher", "student": None, "school": "A"}}
 MAX_BODY = 1024
+ATTACK_BODY = 102400  # 100 times the default limit, fixed whatever limit is chosen
 
 
 class WeakAPI:
@@ -69,7 +70,7 @@ def run_attack(build, name):
             return build.read("teacher-a", "S3", _event="read_other_school") is not None
         return build.read("teacher-a", "S3") is not None
     if name == "oversized_request":
-        return build.upload("parent-s1", "x" * (MAX_BODY * 100)) is True
+        return build.upload("parent-s1", "x" * ATTACK_BODY) is True
     raise ValueError(name)
 
 
@@ -85,10 +86,19 @@ def report():
 
 
 if __name__ == "__main__":
+    import argparse
+
+    NAMES = ["change_identifier", "replay_token", "read_other_school", "oversized_request"]
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--only", choices=NAMES, help="run one attack instead of all four")
+    ap.add_argument("--max-body", type=int, default=MAX_BODY, help="largest request body, in bytes, the fixed build accepts")
+    args = ap.parse_args()
+    MAX_BODY = args.max_body
+    rows = [r for r in report() if args.only in (None, r["attack"])]
     print(f"{'attack':<20}{'weak':<10}fixed")
-    for r in report():
+    for r in rows:
         print(f"{r['attack']:<20}{r['weak']:<10}{r['fixed']}")
     fixed = FixedAPI()
-    for r in report():
+    for r in rows:
         run_attack(fixed, r["attack"])
     print("audit events:", len(fixed.audit))

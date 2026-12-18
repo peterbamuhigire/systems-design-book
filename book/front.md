@@ -146,6 +146,7 @@ One example system, mobile-money fraud detection, runs through all eleven chapte
 | 76 | Serving at scale | Capacity planning, micro-batching, 8-bit quantization | Size the service and count decisions quantization changes |
 | 77 | Requirements and quality scenarios | Stakeholders, fit criteria, quality scenarios, assumptions | Test a clinic's requirements against a simulated load |
 | 78 | Decisions, design documents and traceability | Decision records, weighted options, traceability and orphans | Weigh options and find the orphans in a planted trace |
+| 79 | Threats and trust boundaries | Trust boundaries, authorisation, abuse cases, audit events | Attack a weak results API and prove each fix |
 
 ## How every chapter is built
 
