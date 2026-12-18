@@ -1585,7 +1585,11 @@ That is about 23 rounds for 10,000 nodes. Cassandra and Consul use gossip for me
 
 *Diagram: With R + W > N, every read set shares a replica with every write set (N = 3, W = 2, R = 2 · one example of the overlap)*
 
-This is one pair of sets. Try any other two replicas for the write and any two for the read: they always share one, and that replica returns the latest acknowledged version.
+The overlap is drawn in Figure 7.1. This is one pair of sets. Try any other two replicas for the write and any two for the read: they always share one, and that replica returns the latest acknowledged version.
+
+![Three replicas A, B and C. The write set is A and B. The read set is B and C. Replica B is in both, so the read returns the latest acknowledged version even though C is behind.](../figures/part1/figure_7_1.svg)
+
+**Figure 7.1.** With R + W > N, every read set shares a replica with every write set. Source: section 7.3.
 
 ### 7.4 Worked example: With three replicas only the settings above R + W = 3 are guaranteed fresh
 
@@ -1681,6 +1685,16 @@ def gossip_rounds(n, seed):
 | 10,000 | 23.1 | 22.5 |
 
 With writes every 10 ms and 50 ms of lag, reading one replica after a one-replica write is stale more than half the time. Every overlapping setting removes stale reads entirely; they differ only in who pays the latency. The gossip rounds track the formula closely and grow by only about 5 rounds for each tenfold increase in cluster size.
+
+The stale-read rates are plotted in Figure 7.2 and the gossip rounds in Figure 7.3.
+
+![Stale reads for six settings of R and W. Reading one replica after a one-replica write is stale 55.41 percent of the time; R=1 W=2 gives 18.05 percent and R=2 W=1 gives 23.63 percent; the three settings with R plus W above 3 give 0.00 percent.](../figures/part1/figure_7_2.svg)
+
+**Figure 7.2.** Stale reads for six settings of R and W with three replicas. Source: lab ch07_consistency, `python -m labs.ch07_consistency.consistency_lab`.
+
+![Mean rounds for push gossip to reach every node, over 20 runs: 6.5 for 10 nodes, 12.8 for 100, 18.0 for 1,000 and 23.1 for 10,000, just above the curve log2 N plus ln N. Each tenfold increase adds about five rounds.](../figures/part1/figure_7_3.svg)
+
+**Figure 7.3.** Gossip rounds against cluster size on a log axis. Source: lab ch07_consistency, `python -m labs.ch07_consistency.consistency_lab`.
 
 *Check your work.*
 
