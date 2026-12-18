@@ -956,7 +956,7 @@ By the end of this chapter you will be able to:
 
 ### 52.4 Worked example: Five halvings of longitude and latitude give the bits 11000 and the character s
 
-Table 52.1 builds the first character of the geohash of a job at latitude 0.31, longitude 32.58.
+The steps in Table 52.1 build the first character of the geohash of a job at latitude 0.31, longitude 32.58.
 
 **Table 52.1.** Building a geohash one bit at a time
 
