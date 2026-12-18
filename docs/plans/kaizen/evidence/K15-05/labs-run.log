@@ -1,0 +1,10 @@
+# K15-05 evidence (repository-relative)
+$ python -B -m pytest -q tests/test_part9_88_90.py
+..................................                                       [100%]
+34 passed
+$ python -B tools/check_repro.py ch88 ch89 ch90
+ch88: labs.ch88_sagas.sagas reproducible (34 lines)
+ch89: labs.ch89_search.search reproducible (10 lines)
+ch90: labs.ch90_language_model.assistant reproducible (12 lines)
+check_repro: PASS
+exit 0

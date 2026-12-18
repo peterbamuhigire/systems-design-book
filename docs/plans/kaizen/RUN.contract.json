@@ -51,7 +51,7 @@
           "criterion_id": "AC-K01-01-3",
           "path": "docs/plans/kaizen/REVIEW-QUEUE.md",
           "tested_revision": "24cb1bc6a56c4a1d51839853c77ae2c30fbe39f6",
-          "sha256": "96f927d2458bd78bc40a79dd1b42f48801a6ba9f24d8959bff25fa82f0adb568",
+          "sha256": "bf7efe86681d484a3ff84730cd63527ac85dfc3b37792224441593ac60fe6b32",
           "command": "python -B tools/baseline_measure.py",
           "result": "PASS"
         }
@@ -3053,8 +3053,39 @@
           "cwd": "."
         }
       ],
-      "state": "pending",
-      "evidence": []
+      "state": "complete",
+      "evidence": [
+        {
+          "criterion_id": "AC-K15-05-1",
+          "path": "docs/plans/kaizen/evidence/K15-05/labs-run.log",
+          "tested_revision": "f7a09d04e450c0f7b9ec349fc44f3a9f548c5560",
+          "sha256": "3be1f9724749e3f56575dbc8e5adad4912524b9d1150119dba0fe1e3cfb21130",
+          "command": [
+            "python",
+            "-B",
+            "-m",
+            "pytest",
+            "-q",
+            "tests/test_part9_88_90.py"
+          ],
+          "result": "PASS"
+        },
+        {
+          "criterion_id": "AC-K15-05-2",
+          "path": "docs/plans/kaizen/evidence/K15-05/labs-run.log",
+          "tested_revision": "f7a09d04e450c0f7b9ec349fc44f3a9f548c5560",
+          "sha256": "3be1f9724749e3f56575dbc8e5adad4912524b9d1150119dba0fe1e3cfb21130",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_repro.py",
+            "ch88",
+            "ch89",
+            "ch90"
+          ],
+          "result": "PASS"
+        }
+      ]
     },
     {
       "id": "K16-01",
