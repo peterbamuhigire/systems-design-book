@@ -1888,7 +1888,7 @@
           "evidence_oracle": "docs/plans/kaizen/phase-status/K11-01.md checklist per chapter; REVIEW-QUEUE.md entry"
         }
       ],
-      "state": "done",
+      "state": "complete",
       "evidence": [
         {
           "criterion_id": "AC-K11-01-1",
