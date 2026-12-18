@@ -2569,8 +2569,63 @@
           "evidence_oracle": "docs/plans/kaizen/phase-status/K12-01.md checklist per chapter; REVIEW-QUEUE.md entry"
         }
       ],
-      "state": "pending",
-      "evidence": []
+      "state": "complete",
+      "evidence": [
+        {
+          "criterion_id": "AC-K12-01-1",
+          "path": "docs/plans/kaizen/evidence/K12-01/part3-run.log",
+          "tested_revision": "d7d8e244398d9a12d2add01b5ff1559358560850",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_prose.py",
+            "--gate",
+            "--chapter",
+            "27-30"
+          ],
+          "result": "PASS",
+          "sha256": "b357ef732e41f979dd42b992e337ec9bf5fd2d5dca7184a552b458036f02643c"
+        },
+        {
+          "criterion_id": "AC-K12-01-2",
+          "path": "docs/plans/kaizen/evidence/K12-01/part3-run.log",
+          "tested_revision": "d7d8e244398d9a12d2add01b5ff1559358560850",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_terms.py",
+            "--chapter",
+            "27-30"
+          ],
+          "result": "PASS",
+          "sha256": "b357ef732e41f979dd42b992e337ec9bf5fd2d5dca7184a552b458036f02643c"
+        },
+        {
+          "criterion_id": "AC-K12-01-3",
+          "path": "docs/plans/kaizen/evidence/K12-01/part3-run.log",
+          "tested_revision": "d7d8e244398d9a12d2add01b5ff1559358560850",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_figures.py",
+            "--register-only",
+            "--chapter",
+            "27-30"
+          ],
+          "result": "PASS",
+          "sha256": "b357ef732e41f979dd42b992e337ec9bf5fd2d5dca7184a552b458036f02643c"
+        },
+        {
+          "criterion_id": "AC-K12-01-4",
+          "path": "docs/plans/kaizen/phase-status/K12-01.md",
+          "tested_revision": "d7d8e244398d9a12d2add01b5ff1559358560850",
+          "command": [
+            "oracle"
+          ],
+          "result": "PASS",
+          "sha256": "773b4f3e1f3bedd24ea93ee0e6428842c53b77ff7a67de192035bae61ad71889"
+        }
+      ]
     },
     {
       "id": "K12-02",

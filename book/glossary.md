@@ -54,17 +54,23 @@
 
 **Capacity.** The highest throughput a system can sustain (Chapter 2).
 
+**Choreography.** A way to run a saga in which each service reacts to the others' events and nothing coordinates (Chapter 27).
+
 **Class.** A blueprint that bundles data with the functions that work on it (Chapter F8).
 
 **Client and server.** A client asks for something; a server waits for asks and answers them (Chapter F4).
 
 **Coherence.** The cost of workers agreeing with each other, such as cache lines bouncing or replicas confirming writes; it can make throughput fall as workers are added (Chapter 1).
 
+**Cold start.** The wait of a request that finds no idle instance while the platform starts one (Chapter 29).
+
 **Column.** One named kind of fact that every row of a table holds (Chapter F5).
 
 **Column store.** A layout that keeps each column together, so a report reads only the columns it needs; suits OLAP (Chapter 12).
 
 **Commit.** One saved point in a repository's history, with a message that says what changed (Chapter F6).
+
+**Compensating step.** A step that undoes the effect of an earlier saga step by adding a new fact, such as a refund after a charge (Chapter 27).
 
 **Component.** One part of a system that you can name and point at (Chapter F1).
 
@@ -126,6 +132,12 @@
 
 **Estimate.** A rough answer worked out quickly, to the right size of number, before you build or measure (Chapter F10).
 
+**Event.** A record of a fact that happened, named in the past tense and never changed, such as a payment being captured (Chapter 27).
+
+**Event log.** The append-only record of every event, in order; read models are derived from it (Chapter 27).
+
+**Event loop.** One thread that switches between many waiting requests, using little memory for each (Chapter 28).
+
 **Event time.** When something happened, as opposed to when the system saw it (Chapter 10).
 
 **Eventual consistency.** If writes stop, all replicas eventually hold the same value; until then reads may return old values (Chapter 7).
@@ -143,6 +155,10 @@
 **Failure.** The moment a component stops doing what its interface promises (Chapter F1).
 
 **Failure domain.** A set of parts that one event can take down together, such as an enclosure, power feed, rack or purchase batch (Chapter 20).
+
+**Failure isolation.** The measures (timeouts, breakers, bulkheads, fallbacks) that keep one service's trouble from spreading (Chapter 30).
+
+**Fallback.** A reduced answer a caller gives when an optional service fails, so the request still succeeds (Chapter 30).
 
 **Feedback loop.** A chain in which a system's output comes back to change its input; it steadies the system when it shrinks a gap and makes it run away when it widens one (Chapter F1).
 
@@ -167,6 +183,8 @@
 **Full table scan.** Answering a query by reading every row of a table; its cost grows with the size of the table (Chapter 12).
 
 **Function.** A named block of code that takes inputs and gives back a result (Chapter F7).
+
+**Function as a service.** A platform that runs your function in instances it creates and destroys as requests come, and bills per request and running time (Chapter 29).
 
 **Gateway aggregation.** Calling several services in parallel through the gateway and returning one combined response, which waits for the slowest call, not the sum (Chapter 25).
 
@@ -270,6 +288,8 @@
 
 **Method.** The first word of an HTTP request, such as GET or POST, which says what the client wants done (Chapter F4).
 
+**Microservice.** A small service that one team deploys on its own, scales separately and gives its own data store (Chapter 30).
+
 **Minor unit.** The smallest whole piece of a currency; the book stores money as whole numbers of minor units (Chapter F5).
 
 **Module.** A file of Python code that you can load with `import` (Chapter F8).
@@ -294,11 +314,15 @@
 
 **Option.** A word added to a command, such as --seed 2, that changes what a program does; --help lists them (Chapter F9).
 
+**Orchestration.** A way to run a saga in which one coordinator tells each service what to do next and records the saga's state (Chapter 27).
+
 **PACELC.** An extension of CAP: if there is a Partition, choose Availability or Consistency; Else, choose Latency or Consistency (Chapter 3).
 
 **Partition tolerance.** The system keeps operating when the network drops or delays messages between its nodes (Chapter 3).
 
 **Path.** The written address of a file or folder (Chapter F6).
+
+**Peer to peer.** A system in which every machine is both client and server, so each new machine adds upload capacity (Chapter 28).
 
 **Percentile.** The value that a stated share of observations beat; p99 is the latency that 99% of requests beat (Chapter 2).
 
@@ -320,6 +344,8 @@
 
 **Processor.** The part of a computer that carries out instructions (Chapter F3).
 
+**Provisioned instance.** An instance you pay to keep warm at all times, which removes cold starts for that many requests at once (Chapter 29).
+
 **Python interpreter.** The program that reads Python code and runs it (Chapter F6).
 
 **Quality attribute.** A property of a system as a whole, such as speed, safety or ease of change (Chapter F2).
@@ -338,6 +364,8 @@
 
 **Rate limiting.** Capping how many requests a client may make in a span of time (Chapter 5).
 
+**Read model.** A table that answers questions, derived from the event log and rebuildable from it (Chapter 27).
+
 **Read replica.** A copy of a database that serves reads and applies every write the primary takes, so it divides reads and never writes (Chapter 18).
 
 **Read-your-writes.** A routing rule that sends a user's reads to the primary for a short window after that user writes, so they see their own change (Chapter 18).
@@ -345,6 +373,8 @@
 **Redundancy.** Keeping spare copies of a part so that one failure does not stop the system; it helps only when the copies fail independently (Chapter 11).
 
 **Relational model.** A way of storing data in tables with a fixed set of columns, linking rows by keys and joining tables to read related data (Chapter 17).
+
+**Replay.** Applying the event log from the start, or from a snapshot, to rebuild a read model (Chapter 27).
 
 **Replication.** Keeping copies of the same data on several machines, so that losing one machine does not lose the data and reads can be spread (Chapter 19).
 
@@ -366,6 +396,8 @@
 
 **Row store.** A layout that keeps all the fields of a row together, so one page read returns the whole record; suits OLTP (Chapter 12).
 
+**Saga.** A business action across services split into local steps, each with a compensating step run in reverse order if a later step fails (Chapter 27).
+
 **Scalability.** How a system's throughput changes as you add resources such as threads, cores or servers (Chapter 1).
 
 **Scan pollution.** Harm done when a one-off pass over many rarely used items pushes the popular entries out of a cache (Chapter 14).
@@ -384,6 +416,10 @@
 
 **Server-sent events.** One HTTP response kept open to stream text events from the server to the client, in one direction only (Chapter 24).
 
+**Service discovery.** How a caller finds the instances of a service: by looking them up in a registry or by calling a load balancer that does (Chapter 30).
+
+**Service registry.** A table of the healthy instances of each service, kept by registration and heartbeats and trimmed by a TTL (Chapter 30).
+
 **Session guarantees.** Promises between strong and eventual consistency, such as read-your-writes and monotonic reads, given to one user (Chapter 7).
 
 **Session windows.** Windows made of a burst of activity per user, closed after a gap of inactivity (Chapter 10).
@@ -399,6 +435,8 @@
 **Sliding window counter.** A limiter that keeps two counters, the current and previous windows, and estimates the count in the sliding window from them (Chapter 5).
 
 **Sliding windows.** Windows of fixed length that overlap, such as the last 60 seconds updated every 10 (Chapter 10).
+
+**Snapshot.** A saved copy of a read model's state, so a restart replays only the events after it (Chapter 27).
 
 **Split brain.** Two nodes both believe they are the leader and both accept writes, so the ledgers diverge (Chapter 19).
 
@@ -436,9 +474,15 @@
 
 **Thread.** One stream of work inside a running program; threads share the program's memory (Chapter F3).
 
+**Thread pool.** A fixed number of threads that serve that many requests at once and queue the rest, which bounds memory (Chapter 28).
+
 **Throughput.** How many requests a system completes per second (Chapter 2).
 
 **Thundering herd.** Many requests for the same missing or expired entry reaching the origin at once (Chapter 23).
+
+**Tier.** One layer of a system with its own servers, such as the web, application or database tier (Chapter 28).
+
+**Tit-for-tat.** A sharing rule in which a peer uploads first to the peers that upload to it (Chapter 28).
 
 **TLS.** The protocol that scrambles bytes on the wire so only the two ends can read them, and proves who the server is (Chapter F4).
 
@@ -471,6 +515,8 @@
 **Virtual node.** One of many points on a hash ring given to a single server, so that its many small arcs average out and load is close to even (Chapter 15).
 
 **Visibility timeout.** How long a received queue message stays hidden from other workers; if it is not deleted by then it becomes visible again (Chapter 26).
+
+**Warm instance.** An idle instance a platform keeps for a while after its last request, so the next request skips the cold start (Chapter 29).
 
 **WebSocket.** A protocol that turns one HTTP connection into a two-way channel after an upgrade handshake (Chapter 24).
 

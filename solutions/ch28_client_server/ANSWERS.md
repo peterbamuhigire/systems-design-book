@@ -16,12 +16,16 @@ Part A's figures were measured on the build machine (2 cores); yours will differ
 2. The server time is N × F / U; peer to peer is bounded below by the largest of F / U (the server must send every piece once), F / d (each laptop must download the whole file), and N × F / (U + N × u) (all the uploading in the system).
 3. Peer to peer is harder to secure, to control and to observe; peers come and go; a peer may upload nothing; and content cannot be withdrawn once it has spread.
 
+## Apply
+
+4. By Little's Law the requests in progress are 250 x 0.08 = 20, so the server needs at least 20 threads, plus headroom. The common wrong answer is 250 / 0.08 = 3,125, which divides where the law multiplies: more waiting needs more threads, not fewer.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch28_client_server.extensions` on the build machine: with 20 ms of CPU per request, a thread per request gives 43 requests/s and a process per request 68/s. Processes run on both cores at once; threads cannot (process-per-request uses `fork`, which Windows lacks).
-5. Measured on the build machine (times vary by machine): pools of 8, 16 and 32 threads give 156, 309 and 585 requests/s against Little's Law limits of 160, 320 and 640. To serve 300 requests a second with 50 ms waits, you need at least 15 threads, plus headroom.
-6. Measured: if half the laptops upload nothing, distribution takes 8.9 minutes (best possible 8.9), against 4.9 when everyone shares: the time follows the total upload capacity. Tit-for-tat schemes reward peers that upload.
+5. Measured with `python -m solutions.ch28_client_server.extensions` on the build machine: with 20 ms of CPU per request, a thread per request gives 43 requests/s and a process per request 68/s. Processes run on both cores at once; threads cannot (process-per-request uses `fork`, which Windows lacks).
+6. Measured on the build machine (times vary by machine): pools of 8, 16 and 32 threads give 156, 309 and 585 requests/s against Little's Law limits of 160, 320 and 640. To serve 300 requests a second with 50 ms waits, you need at least 15 threads, plus headroom.
+7. Measured: if half the laptops upload nothing, distribution takes 8.9 minutes (best possible 8.9), against 4.9 when everyone shares: the time follows the total upload capacity. Tit-for-tat schemes reward peers that upload.
 
 ## Interview question
 
-7. Serve the catalogue and search from a small server using an event loop or a bounded thread pool sized from rate × wait, with a cache in front of popular pages; render previews in a separate process pool so CPU work does not block I/O. For large content packs at the start of term, let laptops in the same classroom share pieces with each other, seeded once from the server over the school's thin link, with a checksum on every piece. Keep the server as the source of truth for who may read what; peer sharing only moves bytes.
+8. Serve the catalogue and search from a small server using an event loop or a bounded thread pool sized from rate × wait, with a cache in front of popular pages; render previews in a separate process pool so CPU work does not block I/O. For large content packs at the start of term, let laptops in the same classroom share pieces with each other, seeded once from the server over the school's thin link, with a checksum on every piece. Keep the server as the source of truth for who may read what; peer sharing only moves bytes.

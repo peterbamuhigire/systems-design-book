@@ -13,12 +13,16 @@
 2. Failure isolation keeps one service's failure from spreading: timeouts, retries on another instance, circuit breakers (Chapter 11), bulkheads (Chapter 25), and fallbacks for optional data.
 3. Every network call can fail or be slow, data is split across services (no joins, no shared transactions), and operations multiply: deployment, monitoring and tracing (Chapter 8) for each service.
 
+## Apply
+
+4. Availability multiplies: 0.999 x 0.999 x 0.999 x 0.999 x 0.999 = 0.999^5 = 99.50%. The common wrong answer is 99.9%, which treats the chain as no weaker than one service; five services at 99.9% lose about half a point.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch30_microservices.extensions`: TTL 15 s and cache 30 s gives 151 failed calls over 30.0 s; cache 5 s, 78 over 15.4 s; TTL 6 s and cache 5 s, 27 over 5.2 s; TTL 6 s with no cache, 12 over 2.2 s. Detection time plus cache time sets how long callers hit a dead instance.
-5. Measured: eight required services each up 99.5% give 96.07%; each up 99.9%, 99.20%. Making every service more reliable helps, but so does removing services from the synchronous path.
-6. Measured, with 5% of heartbeats lost: a TTL of 6 s (just over one heartbeat) wrongly drops a healthy instance 129 times in an hour (556 s in all), against 7 times at 11 s and once at 16 s. A real crash then costs 27, 52 and 78 failed calls. Set the TTL to two or three heartbeat intervals and retry fast failures on another instance.
+5. Measured with `python -m solutions.ch30_microservices.extensions`: TTL 15 s and cache 30 s gives 151 failed calls over 30.0 s; cache 5 s, 78 over 15.4 s; TTL 6 s and cache 5 s, 27 over 5.2 s; TTL 6 s with no cache, 12 over 2.2 s. Detection time plus cache time sets how long callers hit a dead instance.
+6. Measured: eight required services each up 99.5% give 96.07%; each up 99.9%, 99.20%. Making every service more reliable helps, but so does removing services from the synchronous path.
+7. Measured, with 5% of heartbeats lost: a TTL of 6 s (just over one heartbeat) wrongly drops a healthy instance 129 times in an hour (556 s in all), against 7 times at 11 s and once at 16 s. A real crash then costs 27, 52 and 78 failed calls. Set the TTL to two or three heartbeat intervals and retry fast failures on another instance.
 
 ## Interview question
 
-7. Split the advisory platform by what changes and scales independently: farmer profiles, weather, soil data, market prices, the advice engine, SMS delivery. Instances register with a registry and send heartbeats; callers cache the list briefly and retry a failed call on another instance. The advice request needs only the profile and weather synchronously; market prices and pest images are optional, behind short timeouts with cached fallbacks, and the SMS goes out through a queue (Chapter 26). Each service owns its data; changes others need are published as events (Chapter 27). Trace requests across services and watch each dependency's error rate. Start with fewer, larger services, and split only when a team or a load needs it.
+8. Split the advisory platform by what changes and scales independently: farmer profiles, weather, soil data, market prices, the advice engine, SMS delivery. Instances register with a registry and send heartbeats; callers cache the list briefly and retry a failed call on another instance. The advice request needs only the profile and weather synchronously; market prices and pest images are optional, behind short timeouts with cached fallbacks, and the SMS goes out through a queue (Chapter 26). Each service owns its data; changes others need are published as events (Chapter 27). Trace requests across services and watch each dependency's error rate. Start with fewer, larger services, and split only when a team or a load needs it.

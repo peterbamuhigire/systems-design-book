@@ -14,12 +14,16 @@
 2. With orchestration, one coordinator tells each service what to do next; with choreography, each service reacts to the others' events. Orchestration keeps the flow in one place; choreography couples services less but spreads the flow across them.
 3. The log is the record of what happened. Read models are derived from it, so a wrong or new read model can be rebuilt by replaying the log from the start (or from a snapshot).
 
+## Apply
+
+4. Delivered orders are 1,000 - 40 - 60 - 50 = 850, so the wallet should hold 850 x 5,000 = 4,250,000 shillings. Refunds were made for the orders charged and then failed: 60 + 50 = 110. The common wrong answer is 960 x 5,000 = 4,800,000, which counts every charged order and forgets that the 110 refunds are later facts that take money back out.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch27_event_driven.extensions`: if each refund call fails 10% of the time, a saga that gives up after one try refunds 122 of the 132 orders it owes; retrying until success refunds all 132, in 145 calls. Retrying is safe only because the refund is keyed by the order ID, so a refund that succeeded but was not acknowledged is not paid twice.
-5. Measured: if the bus delays 2% of events by up to 10 places, a status read model where the last event wins shows the wrong status for 14 orders (an old "OrderPlaced" arriving after "Delivered"). Ignoring any event older than the last one applied for that order brings it to 0.
-6. Measured: with a snapshot every 1,000 events, a restart replays only the last 154 of 4,154 events and reaches exactly the same state as a full replay.
+5. Measured with `python -m solutions.ch27_event_driven.extensions`: if each refund call fails 10% of the time, a saga that gives up after one try refunds 122 of the 132 orders it owes; retrying until success refunds all 132, in 145 calls. Retrying is safe only because the refund is keyed by the order ID, so a refund that succeeded but was not acknowledged is not paid twice.
+6. Measured: if the bus delays 2% of events by up to 10 places, a status read model where the last event wins shows the wrong status for 14 orders (an old "OrderPlaced" arriving after "Delivered"). Ignoring any event older than the last one applied for that order brings it to 0.
+7. Measured: with a snapshot every 1,000 events, a restart replays only the last 154 of 4,154 events and reaches exactly the same state as a full replay.
 
 ## Interview question
 
-7. Model the delivery as an orchestrated saga: charge the wallet, assign a rider, deliver, each step recording an event in an append-only log, and each with a compensation (refund, release the rider, return the parcel). Make every step and compensation idempotent by order ID, because the bus delivers at least once; retry compensations until they succeed, and alert on sagas stuck in one state too long. Build the rider-availability view, wallet balances and customer order status as read models fed from the log, deduplicated by event ID and ordered per order by a version number; rebuild any of them by replay after a bug. Keep the log long enough to replay, with periodic snapshots so restarts are fast.
+8. Model the delivery as an orchestrated saga: charge the wallet, assign a rider, deliver, each step recording an event in an append-only log, and each with a compensation (refund, release the rider, return the parcel). Make every step and compensation idempotent by order ID, because the bus delivers at least once; retry compensations until they succeed, and alert on sagas stuck in one state too long. Build the rider-availability view, wallet balances and customer order status as read models fed from the log, deduplicated by event ID and ordered per order by a version number; rebuild any of them by replay after a bug. Keep the log long enough to replay, with periodic snapshots so restarts are fast.

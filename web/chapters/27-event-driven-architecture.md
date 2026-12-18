@@ -9,37 +9,45 @@ lab_minutes: 60
 updated: 2026-12-18
 ---
 
-*Needs: Chapters [4](ch:4), [6](ch:6) and [26](ch:26). Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: [Chapter 4](ch:4) (a log keeps changes in order and can be replayed), [Chapter 6](ch:6) (a repeated request must be safe) and [Chapter 26](ch:26) (a queue delivers at least once). You will meet: event, event log, read model, saga, compensating step, orchestration, choreography, replay, snapshot. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-## 27.1 The problem
+## 27.1 The problem: A parcel is paid for and no rider is free
 
 A parcel-delivery service sends parcels across town on boda-bodas. Each order touches three services: the wallet service charges the sender, the dispatch service finds a free rider, and the rider app reports the delivery. Each service has its own database. There is no transaction that spans all three.
 
-So what happens when the wallet is charged and no rider is free? Or a rider is assigned and the parcel cannot be delivered? The sender must get their money back and the rider must be freed, even if a message is lost or arrives twice. And when a report is wrong, someone must be able to work out what really happened.
+So what happens when the wallet is charged and no rider is free? Or a rider is assigned and the parcel cannot be delivered? The sender must get their money back and the rider must be freed, even if a message is lost or arrives twice. And when a report is wrong, someone must be able to work out what really happened. The question for this chapter: how do services that share no transaction still end every order in a state that balances?
 
-## 27.2 Learning goals
+## 27.2 Learning goals: Keep many services consistent with events and compensations
 
 By the end of this chapter you will be able to:
 
-- describe events, event logs and read models, and how they differ from requests and tables;
-- design a saga with a compensating step for each step;
-- choose between orchestration and choreography;
-- keep read models correct under at-least-once delivery and reordering;
-- rebuild read models by replaying the log, with snapshots.
+- define events, event logs and read models, and say how they differ from requests and tables;
+- write a saga with a compensating step for each step;
+- compare orchestration and choreography;
+- find the wrong total in a read model that applies events twice or out of order;
+- rebuild a read model by replaying the log, with snapshots.
 
-## 27.3 Core ideas
+## 27.3 Core ideas: A log of facts and local steps replaces one shared transaction
 
-**Events.** An event records a fact that happened: "PaymentCaptured for order 42, 7,000 shillings". It is named in the past tense and never changed. Services publish events; others react to them. The publisher does not wait for, or know, who listens.
+**Event.** An event records a fact that happened: "PaymentCaptured for order 42, 7,000 shillings". It is named in the past tense and never changed. Services publish events; others react to them. The publisher does not wait for, or know, who listens.
 
-**The event log** keeps every event, in order, append-only. It is the record of what happened. Tables that answer questions (a wallet's balance, a rider's status) are **read models** derived from the log, and can be rebuilt from it.
+**Event log.** The event log keeps every event, in order, append-only. It is the record of what happened.
 
-**Sagas.** A business action that spans services is split into local steps, each a transaction in its own service. Each step has a **compensating step** that undoes its effect: a refund undoes a charge, a release undoes an assignment. If step 3 fails, steps 2 and 1 are compensated in reverse order. Compensation is not rollback: the charge happened and the refund is a new fact, both in the log.
+**Read model.** A read model is a table that answers questions (a wallet's balance, a rider's status). It is derived from the log and can be rebuilt from it.
 
-**Orchestration or choreography.** An orchestrator (here, the delivery service) tells each service what to do next and records the saga's state; the flow lives in one place. With choreography each service reacts to the others' events; nothing coordinates, which couples services less and makes the flow harder to see.
+**Saga.** A saga splits a business action that spans services into local steps, each a transaction in its own service. If a later step fails, the saga runs the compensating steps for the earlier ones, in reverse order.
 
-**At least once, and out of order.** Buses redeliver ([Chapter 26](ch:26)), so read models must ignore events they have already applied, usually by event ID. Events about one thing can arrive out of order; a version number per entity lets a read model ignore stale ones.
+**Compensating step.** A compensating step undoes the effect of an earlier step: a refund undoes a charge, a release undoes an assignment. Compensation is not rollback: the charge happened and the refund is a new fact, both in the log.
 
-**Replay and snapshots.** Replaying the whole log rebuilds any read model, including one with a fixed bug or a new one. Snapshots of a read model's state let a restart replay only the events since the snapshot.
+**Orchestration.** An orchestrator (here, the delivery service) tells each service what to do next and records the saga's state; the flow lives in one place.
+
+**Choreography.** With choreography each service reacts to the others' events and nothing coordinates. That couples services less and makes the flow harder to see.
+
+*At least once, and out of order.* Buses redeliver ([Chapter 26](ch:26)), so read models must ignore events they have already applied, usually by event ID. Events about one thing can arrive out of order; a version number per entity lets a read model ignore stale ones.
+
+**Replay.** Replaying the whole log rebuilds any read model, including one with a fixed bug or a new one.
+
+**Snapshot.** A snapshot is a saved copy of a read model's state, so a restart replays only the events since the snapshot.
 
 ![Three saga steps in a row, charge wallet, assign rider and deliver, end with 834 of 1,000 orders delivered; a failed rider assignment triggers a refund, and a failed delivery releases the rider and then refunds. Every step and compensation is written to one append-only event log of 4,154 events, from which the read models are built and rebuilt.](../images/ch27-saga-compensation.png)
 
@@ -47,9 +55,11 @@ By the end of this chapter you will be able to:
 
 No order ends half done: a failed step triggers the compensations for every step before it, and the log holds both the steps and their reversals.
 
-## 27.4 Worked example
+## 27.4 Worked example: 1,000 orders must leave 5,838,000 shillings in the wallet
 
-Of 1,000 orders, 34 fail at payment and need nothing undone. 966 are charged. Of those, 104 find no rider and are refunded; 862 get a rider, 28 of those deliveries fail, and those riders are released and the senders refunded. 834 are delivered. So the wallet service should hold 834 × 7,000 = 5,838,000 shillings, and any read model that disagrees is wrong.
+Of 1,000 orders, 34 fail at payment and need nothing undone. 966 are charged. Of those, 104 find no rider and are refunded; 862 get a rider, 28 of those deliveries fail, and those riders are released and the senders refunded. 834 are delivered. So the wallet service should hold 834 × 7,000 = 5,838,000 shillings, and any read model that disagrees is wrong. Table 27.1 compares three ways to build the read models.
+
+**Table 27.1.** Wallet total and wrong riders by read-model method
 
 | Read model | Duplicate deliveries | Wallet total | Riders with a wrong count |
 | --- | --- | --- | --- |
@@ -57,25 +67,25 @@ Of 1,000 orders, 34 fail at payment and need nothing undone. 966 are charged. Of
 | Not deduplicated | 34 | 5,866,000 (28,000 too much) | 10 |
 | Rebuilt by replaying the log | 0 | 5,838,000 | 0 |
 
-## 27.5 Trade-offs in practice
+## 27.5 Trade-offs: Loose coupling costs visibility, and compensations are business choices
 
-- **Loose coupling against visibility.** Events let services change independently, but a flow spread across services is hard to follow; trace sagas end to end ([Chapter 8](ch:8)).
-- **Eventual consistency.** Read models lag the log; a user may see "assigning rider" for a moment after the rider is assigned.
-- **Compensations are business decisions.** A refund may carry a fee; a parcel already picked up must be returned, not "un-picked".
-- **The log grows.** Keep it as long as you may need to replay, and snapshot read models to bound restart time.
+- *Loose coupling against visibility.* Events let services change independently, but a flow spread across services is hard to follow; trace sagas end to end ([Chapter 8](ch:8)).
+- *Eventual consistency.* Read models lag the log; a user may see "assigning rider" for a moment after the rider is assigned.
+- *Compensations are business decisions.* A refund may carry a fee; a parcel already picked up must be returned, not "un-picked".
+- *The log grows.* Keep it as long as you may need to replay, and snapshot read models to bound restart time.
 
-## 27.6 Common mistakes
+## 27.6 Common mistakes: Four ways a saga leaves the books wrong
 
-- **Applying events without deduplication.** Every redelivery changes the balance again.
-- **Last-event-wins on reordered events.** An old event overwrites a newer state.
-- **Compensations that are not retried.** A refund that failed once is a sender who was never paid back.
-- **Treating the read model as the truth.** It is a view; the log is the record.
+- *Applying events without deduplication.* Every redelivery changes the balance again. Fix: skip event IDs already applied.
+- *Last-event-wins on reordered events.* An old event overwrites a newer state. Fix: keep a version per order and ignore older events.
+- *Compensations that are not retried.* A refund that failed once is a sender who was never paid back. Fix: retry until it succeeds, keyed by the order.
+- *Treating the read model as the truth.* It is a view; the log is the record. Fix: rebuild it by replay when in doubt.
 
-## 27.7 The lab: run the parcel saga, then break and rebuild its read models
+## 27.7 The lab: Run the parcel saga, then break and rebuild its read models
 
-**Goal.** Run 1,000 parcel orders through a three-step saga with compensations, deliver the resulting events to two read models at least once, check the books with and without deduplication, and rebuild the read models by replaying the log.
+*Goal.* Run 1,000 parcel orders through a three-step saga with compensations, deliver the resulting events to two read models at least once, check the books with and without deduplication, and rebuild the read models by replaying the log.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch27_event_driven/parcel_saga_lab.py` in the companion repository. Every random choice uses a fixed seed.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch27_event_driven/parcel_saga_lab.py` in the companion repository. Every random choice uses a fixed seed.
 
 The saga records each step as an event, and each failure is followed by the compensations for the steps before it:
 
@@ -112,7 +122,7 @@ The read model skips any event it has already applied:
             self.wallet -= e["amount"]
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch27_event_driven.parcel_saga_lab`.
 2. Record the event counts. Check that every refund has a cause and every failed delivery a rider release.
@@ -121,7 +131,9 @@ The read model skips any event it has already applied:
 5. Make the bus worse: `--duplicate-rate 0.05 --no-dedupe`, then the same rate with deduplication on.
 6. Make riders scarce: `--rider-availability 0.6`. Do the books still balance?
 
-**Results to expect.**
+*Results to expect.* Table 27.2 gives the results (from the lab, seed 1 and its fixed seeds).
+
+**Table 27.2.** Lab results: dedupe, duplicate rate and rider availability
 
 | Run | Result |
 | --- | --- |
@@ -132,32 +144,74 @@ The read model skips any event it has already applied:
 
 The saga never leaves money taken without a delivery, and the log never lies. What goes wrong goes wrong in the read models, and replaying the log puts it right.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can trace the 132 refunds to their causes.
 - [ ] I can explain why replay is correct when the live read model was not.
 - [ ] I can say which events need deduplication and which would be harmless twice.
 
-## 27.8 Exercises and review questions
+## 27.8 Exercises: Recall the saga, price a failed order, extend the lab
 
-**Recall**
+The answers are in `solutions/ch27_event_driven/ANSWERS.md`.
+
+*Recall*
 
 1. What is a saga, and what is a compensating step?
 2. Compare orchestration and choreography.
 3. What is the relationship between the event log and the read models?
 
-**Extend the lab**
+*Apply*
 
-4. Make each refund call fail 10% of the time. How many senders are refunded if the saga gives up after one try, and if it retries? Why is retrying safe?
-5. Let the bus delay 2% of events by up to 10 places. How many orders show the wrong status with last-event-wins, and with a version check?
-6. Snapshot the read models every 1,000 events. How many events does a restart replay, and is the state the same as a full replay?
+4. Of 1,000 orders, 40 fail at payment, 60 find no rider and 50 fail at delivery. Each parcel costs 5,000 shillings. How much should the wallet hold, and how many refunds were made?
 
-**Interview question**
+*Extend the lab*
 
-7. "Design the order flow for a parcel-delivery service whose payments, dispatch and tracking are separate services. Nobody may pay for a delivery that did not happen, and support staff must be able to explain any order's history."
+5. Make each refund call fail 10% of the time. How many senders are refunded if the saga gives up after one try, and if it retries? Why is retrying safe?
+6. Let the bus delay 2% of events by up to 10 places. How many orders show the wrong status with last-event-wins, and with a version check?
+7. Snapshot the read models every 1,000 events. How many events does a restart replay, and is the state the same as a full replay?
 
-## 27.9 Summary and further reading
+*Interview question*
+
+8. "Design the order flow for a parcel-delivery service whose payments, dispatch and tracking are separate services. Nobody may pay for a delivery that did not happen, and support staff must be able to explain any order's history."
+
+## 27.9 Design record: A saga step record for the parcel flow
+
+The artefact here is a failure-mode table (template in Appendix A). Table 27.3 fills one from the lab results and the answer-key extensions.
+
+**Table 27.3.** Saga step and read-model record for the parcel service
+
+| Step or view | Failure and response | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Charge the wallet | Later step fails: refund, retried until it succeeds and keyed by order | 132 refunds in the lab; a single try refunds 122 of 132 (from `solutions/ch27_event_driven/extensions.py`) | Refunds carry a fee |
+| Assign a rider | Delivery fails: release the rider | 28 releases for 28 failed deliveries (from the lab) | Riders can refuse a job |
+| Wallet read model | Redelivery: skip event IDs already applied | Wallet 5,838,000; without it 5,866,000, wrong by 28,000 (from the lab) | Event IDs are not unique |
+| Order status view | Reordering: ignore older versions per order | Wrong status for 14 orders with last-event-wins, 0 with versions (from the extensions) | Events cross regions |
+| Restart | Replay from a snapshot every 1,000 events | 154 of 4,154 events replayed, same state (from the extensions) | The log grows fast |
+
+Now do the same for your own system.
+
+## 27.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* A saga has no isolation: another request can read the state between two steps, so show such states honestly ("assigning rider") and keep money movements in one place. Give every saga an identifier, log every step with it, and alert on sagas stuck in one state too long. Put a retention period on the log and keep the snapshots with it.
+
+*Review checklist.*
+
+- Does every step that has an effect have a compensating step?
+- Are compensations retried, and idempotent by order ID?
+- Does every read model skip events it has already applied?
+- Is there a version per entity to ignore stale events?
+- Can each read model be rebuilt by replay, and has that been tried?
+- Are sagas stuck in one state found by an alert?
+- Is the log kept as long as a replay may be needed?
+
+*Failure stories.* Chris Richardson's account of the saga pattern points out that sagas lack the isolation of a database transaction, so concurrent requests can see or act on half-finished work, and recommends countermeasures such as semantic locks and version checks. Source: Richardson, *Microservices Patterns*, Manning, 2018, the chapter on transactions with sagas, recalled and not re-fetched in this run (December 2026).
+
+*Further reading.* Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, the chapters on derived data and stream processing.
+
+## 27.11 Summary: Events record facts, and compensations undo steps by adding new facts
 
 - Events record facts; the log keeps them in order; read models are derived and can be rebuilt.
 - A saga replaces a distributed transaction with local steps and compensations, run in reverse on failure.
