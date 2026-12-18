@@ -2890,8 +2890,40 @@
           "cwd": "."
         }
       ],
-      "state": "pending",
-      "evidence": []
+      "state": "complete",
+      "evidence": [
+        {
+          "criterion_id": "AC-K15-03-1",
+          "path": "docs/plans/kaizen/evidence/K15-03/labs-run.log",
+          "tested_revision": "27000e7124a463de964d3fb06c0ae36f4b8d9a8b",
+          "sha256": "65967c8c104c2516a0d18e2581d50307e0f3c759eb0581bb36e9b641fd388223",
+          "command": [
+            "python",
+            "-B",
+            "-m",
+            "pytest",
+            "-q",
+            "tests/test_part8_81_84.py"
+          ],
+          "result": "PASS"
+        },
+        {
+          "criterion_id": "AC-K15-03-2",
+          "path": "docs/plans/kaizen/evidence/K15-03/labs-run.log",
+          "tested_revision": "27000e7124a463de964d3fb06c0ae36f4b8d9a8b",
+          "sha256": "65967c8c104c2516a0d18e2581d50307e0f3c759eb0581bb36e9b641fd388223",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_repro.py",
+            "ch81",
+            "ch82",
+            "ch83",
+            "ch84"
+          ],
+          "result": "PASS"
+        }
+      ]
     },
     {
       "id": "K15-04",

@@ -1,0 +1,12 @@
+# K15-03 acceptance run (18 Dec 2026)
+$ python -B -m pytest -q tests/test_part8_81_84.py
+........................................................................ [ 98%]
+.                                                                        [100%]
+73 passed in Ns
+$ python -B tools/check_repro.py ch81 ch82 ch83 ch84
+ch81: labs.ch81_money.money reproducible (5 lines)
+ch82: labs.ch82_tenancy.tenancy reproducible (5 lines)
+ch83: labs.ch83_operations.operations reproducible (11 lines)
+ch84: labs.ch84_testing_design.testing_design reproducible (7 lines)
+check_repro: PASS
+exit 0
