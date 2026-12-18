@@ -86,3 +86,4 @@ number,part,slug,title
 85,8,85-reviewing-a-design-before-code-exists,Reviewing a design before code exists
 86,8,86-interfaces-people-can-use,Interfaces people can use
 87,8,87-understanding-and-changing-an-existing-system,Understanding and changing an existing system
+88,9,88-long-running-workflows-and-sagas,Long-running workflows and sagas

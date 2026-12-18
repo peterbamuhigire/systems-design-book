@@ -183,12 +183,35 @@ def choose_style(steps, teams):
     return "choreography" if steps <= 3 and teams >= 3 else "orchestration"
 
 
-if __name__ == "__main__":
+def _main(argv=None):
+    import argparse
+    ap = argparse.ArgumentParser(description="Loan-disbursement saga with failure injection.")
+    ap.add_argument("--step", choices=STEPS, help="inject one failure at this step")
+    ap.add_argument("--mode", choices=MODES, default="before", help="when the failure strikes (default before)")
+    ap.add_argument("--permanent", action="store_true", help="the failure repeats on every attempt")
+    ap.add_argument("--retries", type=int, default=2, help="retries after the first attempt (default 2)")
+    ap.add_argument("--amount", type=int, default=AMOUNT, help="loan in minor units (default 500000)")
+    ap.add_argument("--steps", type=int, help="with --teams, ask which style fits")
+    ap.add_argument("--teams", type=int, help="with --steps, ask which style fits")
+    a = ap.parse_args(argv)
+    if a.step:
+        case = (a.step, a.mode, None if a.permanent else 1)
+        w = World()
+        r = run_saga(w, "L1", a.amount, [case], a.retries)
+        pr = check_consistent(w, r, a.amount)
+        print("status:", r.status, "| attempts at", a.step + ":", r.attempts[a.step],
+              "| compensated:", ",".join(r.compensated) or "-")
+        print("shown to the user:", " > ".join(r.history))
+        print("accounts:", w.accounts, "| problems:", ", ".join(pr) or "none")
+        return
+    if a.steps is not None or a.teams is not None:
+        print(f"style for {a.steps} steps, {a.teams} teams:", choose_style(a.steps or 0, a.teams or 0))
+        return
     cases = all_cases()
     bad = 0
     print("step | mode | times | status | attempts | compensated | problems")
     for c in cases:
-        w, r = run_case(c)
+        w, r = run_case(c, a.retries)
         pr = check_consistent(w, r, AMOUNT)
         bad += bool(pr)
         print(f"{c[0]} | {c[1]} | {c[2] or 'always'} | {r.status} | {r.attempts[c[0]]} | {','.join(r.compensated) or '-'} | {', '.join(pr) or 'none'}")
@@ -197,3 +220,7 @@ if __name__ == "__main__":
     print("choreography:", c["accounts"], "| places that know the flow:", c["places_that_know_the_flow"],
           "| orchestration:", ORCHESTRATOR_KNOWS)
     print("style for 5 steps, 1 team:", choose_style(5, 1), "| for 3 steps, 5 teams:", choose_style(3, 5))
+
+
+if __name__ == "__main__":
+    _main()

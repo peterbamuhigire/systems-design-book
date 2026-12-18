@@ -14,3 +14,16 @@ Run `python -B -m labs.ch88_sagas.sagas`.
 | Choreography against orchestration | same final accounts; 5 places know the flow against 1; rule: choreography only for 3 steps or fewer across 3 or more teams |
 
 Why compensation includes the failing step: a timeout or an "after" failure may have done the work. An undo that does nothing when there is nothing to undo is safe; a missing undo loses money.
+
+## Exercise answers (Chapter 88)
+
+1. An unknown outcome is what the caller knows after a timeout: the work may or may not have been done. It is not a failure, because treating it as one can repeat the effect. Ask again with the same step key.
+2. A deleted entry leaves no history, and a second undo may remove something it should not. A reversing entry keeps the history and is safe to add once per key.
+3. A step key stops a retry from repeating the effect, so the money is sent once.
+4. The undos for record, send and reserve run, in that order, including record, the step that failed. The pool returns to 1,000,000.
+5. The money is already out and the loan is paid, so cancelling would be false. The status is "Loan paid out, notice will follow".
+6. Choreography fits three steps across five teams. At six steps and one team, orchestration fits.
+7. "Loan cancelled, money returned".
+8. One attempt, because there are no retries; the flow cancels and the reserve is undone.
+9. Orchestration.
+10. Treat it as an unknown outcome. Ask the provider with the same key, record the answer, and undo only if the provider refuses.

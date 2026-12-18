@@ -1,0 +1,13 @@
+$ python -B tools/check_prose.py --gate --chapter 88
+chapter 88 (book/part9.md, GATED): 0 finding(s)
+totals: none
+$ python -B tools/check_terms.py --chapter 88
+chapter 88 (book/part9.md, GATED): 2 finding(s)
+   book/part9.md:33: early: term 'unknown outcome' is used in chapter 19 before this chapter defines it
+   book/part9.md:35: early: term 'attempt limit' is used in chapter 43 before this chapter defines it
+totals: {'early': 2}
+$ python -B tools/check_figures.py --register-only --chapter 88
+check_figures: 0 finding(s), 0 gating
+$ python -B -m pytest tests/test_part9_88_90.py tests/test_web_export.py -q
+36 passed in 17.08s
+(early term findings are report-only; slice gate failed only on web/README.md staleness, fixed by re-running tools/export_web.py)

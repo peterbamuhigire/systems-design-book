@@ -124,3 +124,4 @@ Status of every chapter's lab, solutions and tests. Done means all three exist a
 | 85 | Reviewing a design before code exists | Draft |
 | 86 | Interfaces people can use | Draft |
 | 87 | Understanding and changing an existing system | Draft |
+| 88 | Long-running workflows and sagas | Draft |

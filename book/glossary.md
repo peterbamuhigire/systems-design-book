@@ -42,6 +42,8 @@
 
 **Atomicity.** All of a transaction happens, or none of it; a crash halfway leaves no trace (Chapter 4).
 
+**Attempt limit.** The number of tries a step gets before the flow gives up and undoes what it did (Chapter 88).
+
 **Audit event.** A record that a check ran, with the event name, the actor and the outcome, and never the protected data (Chapter 79).
 
 **Authentication.** Proving who an actor is, usually with a token the system issued earlier; it does not say what the actor may do (Chapter 79).
@@ -502,6 +504,8 @@
 
 **Long polling.** The client asks and the server holds the request open until something changes, then answers, and the client asks again at once (Chapter 24).
 
+**Long-running workflow.** A business flow of several steps that takes longer than one request, so that a failure, a restart or a wait can stop it half way (Chapter 88).
+
 **Loop.** A block of code that runs again and again, once for each item or while a test stays true (Chapter F7).
 
 **Lost update.** Two nodes read the same value and both write back a change, so one of the changes disappears (Chapter 37).
@@ -736,6 +740,8 @@
 
 **Reverse proxy.** A proxy that acts for servers: one address in front of a site that receives every request and passes it to the servers behind (Chapter 23).
 
+**Reversing entry.** A new record that cancels an earlier one, such as a posting of equal size in the opposite direction, so that the history stays and the undo is visible (Chapter 88).
+
 **Review card.** A fixed list of questions asked of every design, each answered yes, no or unknown (Chapter 85).
 
 **Revision keyframe.** A full copy of a story kept every few revisions, so that rebuilding any revision applies only the differences since the nearest keyframe (Chapter 59).
@@ -846,6 +852,8 @@
 
 **Step count.** The number of key presses or entries a user makes to reach a goal (Chapter 86).
 
+**Step key.** A value that names one effect of one flow, checked before the step acts, so that doing the step twice changes nothing (Chapter 88).
+
 **Sticky routing.** Sending a user's or key's requests to the same server each time, for example by hashing, at the cost of uneven load (Chapter 16).
 
 **Storage tiers.** A fast, dearer hot tier for songs that are played often and a cheap, slower cold tier that charges per read for the rest (Chapter 50).
@@ -946,6 +954,8 @@
 
 **Universal Scalability Law.** A formula for throughput as workers grow, with one term for contention and one for coherence; it predicts the peak (Chapter 1).
 
+**Unknown outcome.** What a caller knows after a timeout: the work may have been done, may not, or may be half done, so it is neither failed nor done (Chapter 88).
+
 **USSD.** Unstructured Supplementary Service Data: a short text menu opened over the mobile network by dialling a code, with no app or data plan (Chapter 86).
 
 **UTF-8.** The common way to turn text into bytes; plain English letters take one byte and accented letters two or more (Chapter F3).
@@ -965,6 +975,8 @@
 **Virtual node.** One of many points on a hash ring given to a single server, so that its many small arcs average out and load is close to even (Chapter 15).
 
 **Visibility timeout.** How long a received queue message stays hidden from other workers; if it is not deleted by then it becomes visible again (Chapter 26).
+
+**Visible status.** A line the user can read at any moment that says what is happening and is true, including pending and cancelled states (Chapter 88).
 
 **Volume test.** A test that raises the amount of stored data, with users held steady, to see what slows or breaks as data grows (Chapter 84).
 
