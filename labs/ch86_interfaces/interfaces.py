@@ -134,13 +134,31 @@ def compare(before_menu, after_menu, users):
 
 
 if __name__ == "__main__":
-    print("dead ends before:", dead_ends(ORIGINAL_MENU) or "none", "| after:", dead_ends(REDESIGNED_MENU) or "none")
-    print("one clean session before:", run_session(ORIGINAL_MENU, SCRIPT_OK))
-    print("bad amount before:", run_session(ORIGINAL_MENU, SCRIPT_BAD_AMOUNT))
-    b, a = compare(ORIGINAL_MENU, REDESIGNED_MENU, USERS)
-    print("six users before:", b)
-    print("six users after: ", a)
-    print("screens over the limit:", [n for n, sc in REDESIGNED_MENU.items() if screen_problems(sc["text"])] or "none")
-    print("SMS parts for a 161 character message:", sms_parts("a" * 161))
-    for t in ("", "12a", "100"):
-        print("message for", repr(t), "->", validate_amount(t))
+    import argparse
+
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--screen", default=None, help="screen text to check against the USSD character limit")
+    ap.add_argument("--sms", default=None, help="message text to count SMS parts for")
+    ap.add_argument("--amount", default=None, help="an amount typed by a user, to validate")
+    ap.add_argument("--message", default=None, help="an error message, to check that it says what to do next")
+    args = ap.parse_args()
+    custom = [a for a in (args.screen, args.sms, args.amount, args.message) if a is not None]
+    if args.screen is not None:
+        print("screen from --screen:", screen_problems(args.screen) or "fits")
+    if args.sms is not None:
+        print("SMS parts from --sms:", sms_parts(args.sms))
+    if args.amount is not None:
+        print("amount from --amount:", validate_amount(args.amount) or "accepted")
+    if args.message is not None:
+        print("message from --message:", message_problems(args.message) or "names the next action")
+    if not custom:
+        print("dead ends before:", dead_ends(ORIGINAL_MENU) or "none", "| after:", dead_ends(REDESIGNED_MENU) or "none")
+        print("one clean session before:", run_session(ORIGINAL_MENU, SCRIPT_OK))
+        print("bad amount before:", run_session(ORIGINAL_MENU, SCRIPT_BAD_AMOUNT))
+        b, a = compare(ORIGINAL_MENU, REDESIGNED_MENU, USERS)
+        print("six users before:", b)
+        print("six users after: ", a)
+        print("screens over the limit:", [n for n, sc in REDESIGNED_MENU.items() if screen_problems(sc["text"])] or "none")
+        print("SMS parts for a 161 character message:", sms_parts("a" * 161))
+        for t in ("", "12a", "100"):
+            print("message for", repr(t), "->", validate_amount(t))

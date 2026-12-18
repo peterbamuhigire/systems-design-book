@@ -153,6 +153,7 @@ One example system, mobile-money fraud detection, runs through all eleven chapte
 | 83 | Running a live system | Objectives, error budgets, alerts, runbooks, incidents, rollback, migrations | Run a simulated incident with a runbook and write the review |
 | 84 | Testing a design | Risk-based tests, test layers, independent expected values, load and failure tests, test plans and reports | Write a test plan for an earlier lab and catch a planted bug the original tests miss |
 | 85 | Reviewing a design before code exists | Review cards, walkthrough roles, provisional and firm decisions, planted gaps, technical-debt registers | Review a one-page design with a card and find the gaps planted in it |
+| 86 | Interfaces people can use | USSD and SMS limits, navigation maps, dead ends, validation, error messages, step counts | Measure steps and errors for the same users before and after a menu redesign |
 
 ## How every chapter is built
 

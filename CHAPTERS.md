@@ -122,3 +122,4 @@ Status of every chapter's lab, solutions and tests. Done means all three exist a
 | 83 | Running a live system | Draft |
 | 84 | Testing a design | Draft |
 | 85 | Reviewing a design before code exists | Draft |
+| 86 | Interfaces people can use | Draft |

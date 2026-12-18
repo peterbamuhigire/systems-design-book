@@ -252,6 +252,8 @@
 
 **Error budget.** The share of checks that a service level objective allows to miss; when it runs low, reliability work comes before new features (Chapter 74).
 
+**Error message.** The text shown when validation fails; a good one says what happened and what to do next (Chapter 86).
+
 **Escape-first rendering.** Turning every <, >, & and quote in a writer's text into characters the browser shows instead of runs, before the renderer adds any markup of its own (Chapter 59).
 
 **Essential complexity.** Difficulty that belongs to the problem itself and cannot be designed away (Chapter F2).
@@ -424,6 +426,8 @@
 
 **Input and output.** An input crosses a system's boundary inward; an output crosses it outward (Chapter F1).
 
+**Input validation.** A check, made before the system acts, that what the user typed is acceptable (Chapter 86).
+
 **Interface.** The agreed way for one component to ask another for something (Chapter F1).
 
 **Invalidation.** Deleting or updating a cached entry when its source changes, so the cache does not serve the old value (Chapter 14).
@@ -492,6 +496,8 @@
 
 **Lost update.** Two nodes read the same value and both write back a change, so one of the changes disappears (Chapter 37).
 
+**Low literacy.** A reading ability that makes long words and sentences hard; it shapes a design towards short words, examples and numbered choices (Chapter 86).
+
 **LRU.** Least recently used: an eviction policy that removes the entry unused for the longest time (Chapter 14).
 
 **Machine number.** The number that tells apart the machines making time-based IDs; it must be handed out by one authority so that no two share it (Chapter 46).
@@ -537,6 +543,8 @@
 **Mutual match.** A pairing that needs a yes from both sides, recorded once under a key that can exist only once, so that none is lost and none is doubled (Chapter 52).
 
 **Nagle's algorithm.** A TCP rule that holds small pieces of data until the last one is acknowledged; on a kept-open connection it can add delay, so servers set TCP_NODELAY (Chapter 39).
+
+**Navigation map.** A drawing of every screen of a menu and every move between screens, which shows the steps to a goal and the dead ends (Chapter 86).
 
 **Net balance.** What a member paid minus what they owe over a season; the balances of a group always sum to zero (Chapter 32).
 
@@ -798,6 +806,8 @@
 
 **Sliding windows.** Windows of fixed length that overlap, such as the last 60 seconds updated every 10 (Chapter 10).
 
+**SMS.** Short Message Service: a text message over the mobile network, cut into parts when it is longer than one part holds (Chapter 86).
+
 **Snapshot.** A saved copy of a read model's state, so a restart replays only the events after it (Chapter 27).
 
 **Spill placement.** Keeping each room on one gateway until it is full, then continuing on the next, so that room messages touch few gateways (Chapter 65).
@@ -819,6 +829,8 @@
 **Status code.** The three-digit number at the top of a reply; the first digit tells whether to read, fix the request or wait (Chapter F4).
 
 **Steering.** The choice, when a viewer presses play, of the server that will stream the film, one that has it and has room (Chapter 56).
+
+**Step count.** The number of key presses or entries a user makes to reach a goal (Chapter 86).
 
 **Sticky routing.** Sending a user's or key's requests to the same server each time, for example by hashing, at the cost of uneven load (Chapter 16).
 
@@ -919,6 +931,8 @@
 **Type.** The kind of a value, which decides what you may do with it (Chapter F7).
 
 **Universal Scalability Law.** A formula for throughput as workers grow, with one term for contention and one for coherence; it predicts the peak (Chapter 1).
+
+**USSD.** Unstructured Supplementary Service Data: a short text menu opened over the mobile network by dialling a code, with no app or data plan (Chapter 86).
 
 **UTF-8.** The common way to turn text into bytes; plain English letters take one byte and accented letters two or more (Chapter F3).
 
