@@ -206,3 +206,199 @@ The entries are choices for this example, not rules.
 - Undo by adding reversing entries, in reverse order, including the failing step.
 - Set an attempt limit and say what happens when it runs out.
 - Keep the status true at every moment and record what was not known.
+
+## Chapter 89: Search and retrieval
+
+*Needs: Chapter 22 (an index trades space for speed), Chapter 38 (a trie answers prefix questions) and Chapter F10 (arithmetic and estimates). You will meet: ranking, stop word, recall at k, precision at k, vector search, hybrid search. Time: about 2 hours to read, 1 hour for the lab.*
+
+### 89.1 The problem: The pharmacist types the name and the product is not found
+
+A pharmacy keeps a catalogue of 2,000 products. A pharmacist types "paracetamol 500" and expects "Paracetamol tablets 500 mg" at the top. A slow search reads all 2,000 names for every query. A bare search that matches letters shows 290 products and leaves the right one among them. Another pharmacist makes a typo, "paracetmol", and the search shows nothing, so the pharmacist thinks the product is out of stock. The question this chapter answers is: how do you find what a person meant, fast, and how do you measure that you did?
+
+### 89.2 Learning goals: Index, rank, measure and choose a search method
+
+By the end of this chapter you will be able to:
+
+- build an inverted index and answer a keyword query from it;
+- rank results with a simple score and say why one result is first;
+- answer a prefix query for a search box;
+- explain meaning-based search in plain words and build a toy one;
+- measure recall at k and the work done, and choose between keyword, vector and hybrid search.
+
+### 89.3 Core ideas: Look the word up instead of reading every page
+
+Think of the index at the back of a book. To find "paracetamol" you do not read every page. You look the word up and get a list of pages. An inverted index does the same for a catalogue: it maps each word to the products that hold it. Chapter 22 introduced this index and Chapter 54 used it for posts. Figure 89.1 shows it for three products.
+
+*Diagram: An inverted index built from three product names, with each word pointing to the products that hold it (diagram · how does a search avoid reading every product?)*
+
+A query is cut into words. For each word the index gives a list, and the lists are merged. The cost depends on the lists read and not on the 2,000 products.
+
+Before the index is built, the text is cut into words and made lower case.
+
+**Stop word.** A common word, such as "the" or "of", that is dropped because it appears in almost every name and tells the search nothing.
+
+**Ranking.** Putting the matching products in order, best first, by a score. The lab's score for one product adds up, for each query word, the number of times the word appears in the product times a weight for how rare the word is, and divides by the square root of the product's length in words. A rare word counts for more, and a short name beats a long one that has the same words. The score can be taken apart, so you can say why a result is first.
+
+**Recall at k.** The share of the wanted products that appear in the top k results. If each query has one wanted product, recall at 5 is the share of queries where that product is in the top five.
+
+**Precision at k.** The share of the top k results that are wanted. With one wanted product per query and k of 5, precision cannot be above 0.20, so this chapter reports recall and reads precision as a check against showing everything.
+
+Keyword search fails when the words differ from the index, as in a typo or a synonym.
+
+**Vector search.** Turning each text into a list of numbers and returning the products whose numbers are nearest to the query's. Texts that look alike, or mean alike, land close together. The lab's toy turns each word into counts of three-letter pieces, which handles spelling but not meaning. A real model also handles synonyms, and this lab does not claim that.
+
+**Hybrid search.** Running both methods and merging the two lists, so that a product high in either list rises.
+
+The three methods are set out in Table 89.1.
+
+**Table 89.1.** Keyword, vector and hybrid search compared
+
+| Point | Keyword | Vector | Hybrid |
+| --- | --- | --- | --- |
+| Finds | Products that contain the query's words | Products near the query in the number space | Products high in either list |
+| Handles a typo | No | Yes, for the toy trigram vectors | Yes |
+| Explains a result | Yes, by the score parts | Hardly | Partly |
+| Work for a query | Postings of the query words | Compare with every product | Both |
+| Extra to keep | The index | The vectors | Both and the merge rule |
+
+### 89.4 Worked example: Why this product is first
+
+The catalogue holds 2,000 names built from 20 medicines, 5 forms and 10 strengths, and then a second set with "pack of 30" added. The query "paracetamol 500" has two words. The word "paracetamol" is in 100 products and "500" is in 200. The rarer word has the larger weight, 3.045 against 2.398. For "Paracetamol tablets 500 mg" the name has four words, so the length divisor is 2. The score is (3.045 + 2.398) / 2, which is 2.721. Table 89.2 shows the results by score.
+
+**Table 89.2.** Ranked results for "paracetamol 500"
+
+| Position | Product | Score | Why |
+| --- | --- | --- | --- |
+| 1 to 3 | Paracetamol tablets, capsules and syrup, 500 mg | 2.721 each | Both words and a short name |
+| After the 500 mg names | Paracetamol tablets 500 mg pack of 30 | 2.222 | Both words, but a longer name |
+| Next | Paracetamol tablets 50 mg | 1.522 | Only "paracetamol" |
+| Then | Ibuprofen tablets 500 mg | 1.199 | Only "500" |
+
+The first three tie, so the lab breaks the tie by the lower product number, and the order is the same on every run. The search returns 290 products in all. The pharmacist reads the first few and does not meet the rest, so the order matters more than the count.
+
+For a search box the trie of Chapter 38 answers a prefix. In the lab the prefix "para" gives the single index term "paracetamol", and the prefix "ib" gives "ibuprofen".
+
+### 89.5 Trade-offs in practice: Each method wins on some queries
+
+- *Keyword or vector.* Keyword search is exact and explainable and misses typos. Vector search forgives typos and is harder to explain.
+- *Recall or time.* Reading more lists or comparing more products finds more and costs more. Set the target recall first and then choose the cheapest method that meets it.
+- *Hybrid.* It keeps the best recall of the two and costs the work of both and a merge rule to maintain.
+- *Stop words.* Dropping them shrinks the index and fails a query made only of stop words.
+- *Keeping the index fresh.* A new product must reach the index. A late update hides it and an early one shows a product that is not ready.
+
+### 89.6 Common mistakes: Five ways a search finds the wrong thing
+
+- *Scanning every record.* It works at 2,000 products and fails at 20 million. Build the index before the scale arrives.
+- *Judging search by looking at one query.* Measure recall on a labelled set of queries, including typos.
+- *Ranking by count alone.* A common word then outranks a rare, useful one.
+- *Hiding a tie rule.* Without one, the order of equal scores can change between runs and the same query gives two answers.
+- *Calling a trigram toy a meaning model.* The lab's vectors handle spelling only. Say so.
+
+### 89.7 The lab: Compare keyword, vector and hybrid search on typo queries
+
+*Goal.* Build the index, rank a query, answer a prefix, and measure recall at 5 and work for three methods on 12 labelled queries, six clean and six with a typo.
+
+*Setup.* Python 3.11 or later, standard library only. The lab is `labs/ch89_search/search.py`; run it from the repository root with `python -m labs.ch89_search.search`. It makes no network call and prints the same output on every run, because timings are not printed unless asked.
+
+*Options.* `--query "paracetamol 500"` runs one query, with `--method keyword`, `vector` or `hybrid` and `--k 3` for how many results. `--explain` shows each word's part of the top score. `--prefix para` lists index terms that start with a prefix. `--timing` prints the median seconds for the index and for a full scan, which vary from run to run.
+
+*Steps.*
+
+1. Run the command above and read the recall and work lines.
+2. Run it with `--query "paracetamol 500" --explain` and read the two parts of the score.
+3. Run it with `--query paracetmol --method keyword` and then with `--method vector`.
+4. Run it with `--query "paracetmol 500" --method hybrid --k 3`.
+5. Run it with `--prefix ib` and then with `--timing`.
+
+*Results to expect (from the lab).*
+
+```text
+2000 products, 40 distinct terms
+method | recall at 5 | work units (postings read or comparisons)
+keyword | 0.92 | 6700
+vector | 1.00 | 24000
+hybrid | 1.00 | both
+typo query 'paracetmol': keyword finds 0 | vector top: Paracetamol syrup 250 mg
+```
+
+The three methods are set side by side in Table 89.3.
+
+**Table 89.3.** Recall at 5 and work for 12 labelled queries
+
+| Method | Recall at 5 | Work | Misses |
+| --- | --- | --- | --- |
+| Keyword | 0.92 | 6,700 postings read | "cetirizin drops 5" |
+| Vector | 1.00 | 24,000 comparisons | None |
+| Hybrid | 1.00 | Both lists and a merge | None |
+
+Keyword search missed one query of 12, because the misspelling "cetirizin" is not in the index and the word "5" alone is too common to put the product in the top five. Vector search found all 12 for a cost of 2,000 comparisons for each query. Keyword search read 6,700 postings for the same queries, about a quarter of the work. On the author's machine one query took about four times longer by full scan than by index; the lab's test only needs the index to be faster. The typo "paracetmol" alone shows the limit: keyword finds nothing, and the vector search returns a Paracetamol product that is not the right strength. The lab shows the method on a toy catalogue and does not show how a real model or a real catalogue behaves.
+
+### 89.8 Exercises and review questions: Recall the terms, score a query, run the lab
+
+The answers are in `labs/ch89_search/ANSWERS.md`.
+
+*Recall*
+
+1. What does an inverted index store?
+2. What is a stop word, and why is it dropped?
+3. What is the difference between recall at k and precision at k?
+
+*Apply*
+
+4. A word is in 100 of 2,000 products and another in 200. Which counts for more in the score, and why?
+5. Two products have the same score. How does the lab decide which is first, and why does it matter?
+6. A search returns 290 products. Why is the order more important than the count?
+
+*Extend the lab*
+
+7. Run `python -m labs.ch89_search.search --query "paracetamol 500" --explain`. What are the two parts of the score?
+8. Run it with `--query paracetmol --method keyword`. How many products come back?
+9. Run it with `--prefix ib`. Which term is listed?
+
+*Interview question*
+
+10. "Our search finds nothing when users make a typo. What do you change, and how do you know it worked?"
+
+### 89.9 Design record: A search record for a catalogue you search
+
+The artefact here is a search record: what is indexed, how a query is cut into words, how results are scored and ordered, the methods used, the recall target with the query set that measures it, and what is not known (template in Appendix A). Table 89.4 fills one for the pharmacy catalogue.
+
+**Table 89.4.** Search record for the pharmacy catalogue
+
+| Part | Entry | Check |
+| --- | --- | --- |
+| Indexed | 2,000 product names, 40 distinct terms | Lab first line |
+| Cutting rule | Lower case, letters and digits, nine stop words dropped | Lab tokeniser |
+| Score and ties | Count times rarity over square root of length; ties by lower product number | Table 89.2 |
+| Methods | Keyword first, hybrid for typos | Recall table in 89.7 |
+| Recall target | At least 0.90 at 5 on a labelled set that includes typos | Lab: keyword 0.92, hybrid 1.00 |
+| Not known | Real queries, real synonyms, real catalogue growth | Listed, not hidden |
+
+The entries are choices for this example, not rules.
+
+### 89.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* A real catalogue changes all day, so the index is updated as products change and is rebuilt from scratch now and then. A real search engine adds spelling correction, synonyms, filters, and a per-field weight for name against description. Real meaning-based search uses a trained model to make the vectors and a special index to find near neighbours without comparing every product. Query sets for measuring recall should come from real searches, with the right answers marked by the people who know the catalogue. Slow queries and queries that return nothing should be logged and read.
+
+*Review checklist.*
+
+- Is the recall target written down and measured on queries that include typos?
+- Is the tie rule fixed, so that one query gives one order?
+- Does a new or changed product reach the index, and how late?
+- Can you say why a result is first?
+- Is the search tested on an empty query and a query of stop words only?
+- Is the vector method described honestly for what it handles?
+
+*Failure stories.* In the lab, keyword search finds nothing for a typo, and a pharmacist reads that as no stock (from the lab; the lab, not an outside incident).
+
+*Further reading.* Taulli and colleagues on retrieval and meaning-based search, and Rawat and Pathak on embeddings and retrieval in plain words, treated as ideas only.
+
+### 89.11 Summary: Index first, rank with a score you can explain, measure recall
+
+- Look words up in an inverted index and do not read every record.
+- Rank with a score you can take apart, and fix the tie rule.
+- Keyword search misses typos; vector search forgives them and is harder to explain.
+- Hybrid search keeps the better recall at the cost of both methods' work.
+- Measure recall at k on labelled queries, typos included, and write the target down.

@@ -416,6 +416,8 @@
 
 **Hybrid feed.** A feed that pushes posts from accounts with fewer followers than a threshold and pulls the rest when the feed is opened (Chapter 47).
 
+**Hybrid search.** Running keyword and vector search and merging the two lists, so that a result high in either list rises (Chapter 89).
+
 **Idempotency.** The property that doing an operation twice has the same effect as doing it once (Chapter 6).
 
 **Idempotency key.** A unique value the client sends with a request so the server can recognise a retry and return the stored response without repeating the side effect (Chapter 6).
@@ -652,6 +654,8 @@
 
 **PR-AUC.** The area under the precision-recall curve, or average precision; a random score's PR-AUC equals the fraud rate (Chapter 67).
 
+**Precision at k.** The share of the top k results that are wanted (Chapter 89).
+
 **Predictive fill.** A nightly copy of the films a region is expected to watch onto its servers, chosen from yesterday's regional views and scheduled releases (Chapter 56).
 
 **Prefetch.** Fetching what is likely to be needed next before it is asked for, to hide the start-up delay (Chapter 50).
@@ -692,6 +696,8 @@
 
 **Range placement.** Giving each shard a range of key values, or mapping groups to shards by a directory, which keeps related rows together but can make one shard hot (Chapter 21).
 
+**Ranking.** Putting matching results in order, best first, by a score that can be taken apart to say why one result is first (Chapter 89).
+
 **Rate.** An amount per unit of time, such as 50 requests per second (Chapter F10).
 
 **Rate limiting.** Capping how many requests a client may make in a span of time (Chapter 5).
@@ -705,6 +711,8 @@
 **Read-your-writes.** A routing rule that sends a user's reads to the primary for a short window after that user writes, so they see their own change (Chapter 18).
 
 **Rebalance.** A consumer group's reassignment of partitions when a member joins or dies (Chapter 34).
+
+**Recall at k.** The share of the wanted results that appear in the top k results (Chapter 89).
 
 **Reconciliation.** Matching a ledger line by line against an outside record, such as a statement, and listing each line that is missing or differs (Chapter 81).
 
@@ -856,6 +864,8 @@
 
 **Sticky routing.** Sending a user's or key's requests to the same server each time, for example by hashing, at the cost of uneven load (Chapter 16).
 
+**Stop word.** A common word, such as "the" or "of", that is dropped before indexing because it tells the search nothing (Chapter 89).
+
 **Storage tiers.** A fast, dearer hot tier for songs that are played often and a cheap, slower cold tier that charges per read for the rest (Chapter 50).
 
 **Strategy pattern.** Putting the rule that will change behind an interface, so a new rule is a new class and its callers do not change (Chapter 31).
@@ -965,6 +975,8 @@
 **Value.** One piece of data, such as the number 2500 or the text "maize" (Chapter F7).
 
 **Variable.** A name that points at a value, so that the value can be used again (Chapter F7).
+
+**Vector search.** Turning each text into a list of numbers and returning the texts whose numbers are nearest to the query's (Chapter 89).
 
 **Verdict.** The result a judge returns for a submission, such as Accepted, Wrong Answer, Time Limit Exceeded or Runtime Error (Chapter 58).
 

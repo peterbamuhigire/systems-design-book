@@ -1,0 +1,18 @@
+$ python -B tools/check_prose.py --gate --chapter 89
+chapter 89 (book/part9.md, GATED): 0 finding(s)
+totals: none
+$ python -B tools/check_terms.py --chapter 89
+chapter 89 (book/part9.md, GATED): 1 finding(s)
+   book/part9.md:240: early: term 'ranking' is used in chapter 47 before this chapter defines it
+totals: {'early': 1}
+$ python -B tools/check_figures.py --register-only --chapter 89
+check_figures: 0 finding(s), 0 gating
+$ python -B tools/check_figures.py --chapter 89
+check_figures: 0 finding(s), 0 gating
+$ python -B tools/check_repro.py ch89
+check_repro: PASS
+$ python -B -m pytest tests/test_part9_88_90.py tests/test_web_export.py tests/test_book_structure.py -q
+42 passed
+$ python -B tools/kaizen_verify.py
+kaizen_verify: PASS
+(early term findings are report-only; the web export was refreshed with tools/export_web.py --chapters 1,6,27 after the slice gate flagged README staleness earlier in the run)

@@ -183,14 +183,52 @@ def median_timings(repeats=7):
     return {k: statistics.median(v) for k, v in runs.items()}
 
 
+def _show(method, query, k):
+    fn = {"keyword": keyword_search, "vector": vector_search, "hybrid": hybrid_search}[method]
+    print(f"{method} search for '{query}', top {k}:")
+    for rank, d in enumerate(fn(query, k), 1):
+        extra = f": score {_INDEX.score(query, d):.3f}" if method == "keyword" else ""
+        print(f"  {rank}. {CATALOGUE[d]}{extra}")
+
+
+def main(argv=None):
+    import argparse
+    ap = argparse.ArgumentParser(description="Chapter 89 lab: keyword, vector and hybrid search over 2,000 products.")
+    ap.add_argument("--query", help="run one query and print the top results")
+    ap.add_argument("--method", choices=("keyword", "vector", "hybrid"), default="keyword")
+    ap.add_argument("--k", type=int, default=5, help="how many results to print (with --query)")
+    ap.add_argument("--explain", action="store_true", help="with --query: show each term's part of the top score")
+    ap.add_argument("--prefix", help="list index terms that start with this prefix")
+    ap.add_argument("--timing", action="store_true", help="print median seconds for the index and a full scan (varies by run)")
+    a = ap.parse_args(argv)
+    if a.query is None and a.prefix is None and not a.timing:
+        print(f"{len(CATALOGUE)} products, {len(_INDEX.post)} distinct terms")
+        for i in _INDEX.search("paracetamol 500", 3):
+            print(f"  {CATALOGUE[i]}: score {_INDEX.score('paracetamol 500', i):.3f}")
+        print("terms starting 'para':", Trie(_INDEX.post).with_prefix("para"))
+        r = evaluate()
+        print("method | recall at 5 | work units (postings read or comparisons)")
+        for m in ("keyword", "vector", "hybrid"):
+            print(f"{m} | {r[m]['recall']:.2f} | {r[m].get('work', 'both')}")
+        print("typo query 'paracetmol': keyword finds", len(_INDEX.search("paracetmol")),
+              "| vector top:", CATALOGUE[vector_search("paracetmol", 1)[0]])
+        return
+    if a.prefix is not None:
+        print(f"terms starting '{a.prefix}':", Trie(_INDEX.post).with_prefix(a.prefix))
+    if a.query is not None:
+        _show(a.method, a.query, a.k)
+        if a.explain:
+            top = _INDEX.search(a.query, 1)
+            if top:
+                print("top keyword result", CATALOGUE[top[0]], "- parts of the score:")
+                for t, part in _INDEX.explain(a.query, top[0]):
+                    print(f"  {t}: {part:.3f}")
+            else:
+                print("keyword search finds nothing, so there is no score to explain")
+    if a.timing:
+        t = median_timings()
+        print(f"median seconds: index {t['index']:.6f} | full scan {t['scan']:.6f}")
+
+
 if __name__ == "__main__":
-    print(f"{len(CATALOGUE)} products, {len(_INDEX.post)} distinct terms")
-    for i in _INDEX.search("paracetamol 500", 3):
-        print(f"  {CATALOGUE[i]}: score {_INDEX.score('paracetamol 500', i):.3f}")
-    print("terms starting 'para':", Trie(_INDEX.post).with_prefix("para"))
-    r = evaluate()
-    print("method | recall at 5 | work units (postings read or comparisons)")
-    for m in ("keyword", "vector", "hybrid"):
-        print(f"{m} | {r[m]['recall']:.2f} | {r[m].get('work', 'both')}")
-    print("typo query 'paracetmol': keyword finds", len(_INDEX.search("paracetmol")),
-          "| vector top:", CATALOGUE[vector_search("paracetmol", 1)[0]])
+    main()

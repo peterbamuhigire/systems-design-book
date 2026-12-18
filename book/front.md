@@ -156,6 +156,7 @@ One example system, mobile-money fraud detection, runs through all eleven chapte
 | 86 | Interfaces people can use | USSD and SMS limits, navigation maps, dead ends, validation, error messages, step counts | Measure steps and errors for the same users before and after a menu redesign |
 | 87 | Understanding and changing an existing system | Coupling maps, hidden dependencies, characterisation tests, staged migration, polling, change capture, outbox, parallel run | Move a shared table behind an interface in three stages and prove no recorded behaviour changed |
 | 88 | Long-running workflows and sagas | Step keys, unknown outcomes, attempt limits, reversing entries, visible status, orchestration against choreography | Inject a failure at every step of a loan flow and prove every run ends consistent |
+| 89 | Search and retrieval | Inverted index, ranking, stop words, prefix search, vector and hybrid search, recall at k | Compare keyword, vector and hybrid search on typo queries over 2,000 products |
 
 ## How every chapter is built
 
