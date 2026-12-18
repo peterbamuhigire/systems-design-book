@@ -1094,7 +1094,11 @@ where f is how far we are into the current window (0 to 1). It assumes the previ
 
 *Diagram: A token bucket allows bursts up to its capacity, then the refill rate (token bucket · refill, take, allow or reject)*
 
-The bucket's capacity B sets the largest burst; the refill rate sets the long-run limit. Every other algorithm in this chapter answers the same question, "allow this request?", with different memory.
+The token bucket is drawn in Figure 5.1. The bucket's capacity B sets the largest burst; the refill rate sets the long-run limit. Every other algorithm in this chapter answers the same question, "allow this request?", with different memory.
+
+![A bucket holding up to B tokens is refilled at L over W tokens a second. A request that finds a token takes one and is allowed. A request that finds the bucket empty is rejected with HTTP 429.](../figures/part1/figure_5_1.svg)
+
+**Figure 5.1.** Token bucket with refill, take, allow and reject. Source: section 5.3.
 
 ### 5.4 Worked example: Only the fixed window lets twenty requests through in a tenth of a second
 
@@ -1214,6 +1218,16 @@ The measuring function slides a 1-second span across the accepted requests and r
 | Leaky bucket | 51 | 11 | 10 (as seen by the backend) |
 
 Every algorithm accepts all 40 steady requests. They differ only on the burst. The fixed window doubles the limit; the sliding log holds it exactly; the other three allow one extra request because of refill or overlap weighting, while the leaky bucket delivers it later so that the backend never sees more than 10 in a second.
+
+The worst 1-second spans are set against the limit in Figure 5.2, and the token bucket's count through the burst is plotted in Figure 5.3.
+
+![Through the boundary burst the fixed window accepts 20 requests in one second, twice the limit of 10. The sliding log accepts 10, the sliding window counter and the token bucket 11, and the leaky bucket delivers 10 a second to the backend.](../figures/part1/figure_5_2.svg)
+
+**Figure 5.2.** Most requests accepted in any 1-second span by each algorithm, with the limit of 10. Source: lab ch05_rate_limiting, `python -m labs.ch05_rate_limiting.rate_limit_lab`.
+
+![The bucket starts full with 10 tokens. The first ten requests at 0.95 seconds take one token each and empty it. By 1.05 seconds the refill has restored about one token: request 11 finds just under one and is refused, request 12 takes the token, and requests 13 to 20 are refused.](../figures/part1/figure_5_3.svg)
+
+**Figure 5.3.** Tokens left in the bucket after each burst request. Source: lab ch05_rate_limiting, `python -m labs.ch05_rate_limiting.rate_limit_lab`.
 
 *Check your work.*
 

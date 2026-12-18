@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 305" width="520" height="305" role="img">
+<title>Tokens left in the bucket after each burst request, from the lab</title>
+<desc>The bucket starts full with 10 tokens. The first ten requests at 0.95 seconds take one token each and empty it. By 1.05 seconds the refill has restored about one token: request 11 finds just under one and is refused, request 12 takes the token, and requests 13 to 20 are refused.</desc>
+<rect width="520" height="305" fill="#FFFFFF"/>
+<line x1="70" y1="250.0" x2="460" y2="250.0" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="64.0" y="254.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">0</text>
+<line x1="70" y1="204.0" x2="460" y2="204.0" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="64.0" y="208.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">2</text>
+<line x1="70" y1="158.0" x2="460" y2="158.0" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="64.0" y="162.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">4</text>
+<line x1="70" y1="112.0" x2="460" y2="112.0" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="64.0" y="116.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">6</text>
+<line x1="70" y1="66.0" x2="460" y2="66.0" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="64.0" y="70.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">8</text>
+<line x1="70" y1="20.0" x2="460" y2="20.0" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="64.0" y="24.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">10</text>
+<line x1="70" y1="250" x2="460" y2="250" stroke="#6B6B6B" stroke-width="0.75"/>
+<line x1="70" y1="250" x2="70" y2="20" stroke="#6B6B6B" stroke-width="0.75"/>
+<text x="265.0" y="284.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif"></text>
+<text x="14.0" y="135.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif" transform="rotate(-90 14 135.0)">Tokens left after the request</text>
+<polyline points="88.6,43.0 107.1,65.8 125.7,88.5 144.3,111.3 162.9,134.1 181.4,156.9 200.0,179.6 218.6,202.4 237.1,225.2 255.7,247.9 274.3,227.0 292.9,249.8 311.4,249.5 330.0,249.3 348.6,249.1 367.1,248.9 385.7,248.6 404.3,248.4 422.9,248.2 441.4,247.9" fill="none" stroke="#0F3A66" stroke-width="1.5"/>
+<circle cx="88.6" cy="43.0" r="3.5" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.5"/>
+<circle cx="107.1" cy="65.8" r="3.5" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.5"/>
+<circle cx="125.7" cy="88.5" r="3.5" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.5"/>
+<circle cx="144.3" cy="111.3" r="3.5" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.5"/>
+<circle cx="162.9" cy="134.1" r="3.5" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.5"/>
+<circle cx="181.4" cy="156.9" r="3.5" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.5"/>
+<circle cx="200.0" cy="179.6" r="3.5" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.5"/>
+<circle cx="218.6" cy="202.4" r="3.5" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.5"/>
+<circle cx="237.1" cy="225.2" r="3.5" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.5"/>
+<circle cx="255.7" cy="247.9" r="3.5" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.5"/>
+<line x1="270.8" y1="223.5" x2="277.8" y2="230.5" stroke="#C25A00" stroke-width="1.5"/>
+<line x1="270.8" y1="230.5" x2="277.8" y2="223.5" stroke="#C25A00" stroke-width="1.5"/>
+<circle cx="292.9" cy="249.8" r="3.5" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.5"/>
+<line x1="307.9" y1="246.0" x2="314.9" y2="253.0" stroke="#C25A00" stroke-width="1.5"/>
+<line x1="307.9" y1="253.0" x2="314.9" y2="246.0" stroke="#C25A00" stroke-width="1.5"/>
+<line x1="326.5" y1="245.8" x2="333.5" y2="252.8" stroke="#C25A00" stroke-width="1.5"/>
+<line x1="326.5" y1="252.8" x2="333.5" y2="245.8" stroke="#C25A00" stroke-width="1.5"/>
+<line x1="345.1" y1="245.6" x2="352.1" y2="252.6" stroke="#C25A00" stroke-width="1.5"/>
+<line x1="345.1" y1="252.6" x2="352.1" y2="245.6" stroke="#C25A00" stroke-width="1.5"/>
+<line x1="363.6" y1="245.4" x2="370.6" y2="252.4" stroke="#C25A00" stroke-width="1.5"/>
+<line x1="363.6" y1="252.4" x2="370.6" y2="245.4" stroke="#C25A00" stroke-width="1.5"/>
+<line x1="382.2" y1="245.1" x2="389.2" y2="252.1" stroke="#C25A00" stroke-width="1.5"/>
+<line x1="382.2" y1="252.1" x2="389.2" y2="245.1" stroke="#C25A00" stroke-width="1.5"/>
+<line x1="400.8" y1="244.9" x2="407.8" y2="251.9" stroke="#C25A00" stroke-width="1.5"/>
+<line x1="400.8" y1="251.9" x2="407.8" y2="244.9" stroke="#C25A00" stroke-width="1.5"/>
+<line x1="419.4" y1="244.7" x2="426.4" y2="251.7" stroke="#C25A00" stroke-width="1.5"/>
+<line x1="419.4" y1="251.7" x2="426.4" y2="244.7" stroke="#C25A00" stroke-width="1.5"/>
+<line x1="437.9" y1="244.4" x2="444.9" y2="251.4" stroke="#C25A00" stroke-width="1.5"/>
+<line x1="437.9" y1="251.4" x2="444.9" y2="244.4" stroke="#C25A00" stroke-width="1.5"/>
+<text x="172.1" y="268.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Requests 1-10 at 0.95 s</text>
+<text x="357.9" y="268.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Requests 11-20 at 1.05 s</text>
+<text x="265.0" y="290.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Burst request</text>
+<text x="280.0" y="43.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Circles: accepted. Crosses: refused.</text>
+<text x="280.0" y="66.0" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">Refill restores about one token by 1.05 s;</text>
+<text x="280.0" y="89.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">request 12 takes it; 11 and 13-20 miss it.</text>
+</svg>
