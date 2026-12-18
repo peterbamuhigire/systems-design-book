@@ -2082,7 +2082,11 @@ If μ is barely above λ, draining takes a very long time: the same 1/(1 − ρ)
 
 *Diagram: A queue keeps bookings succeeding while the SMS provider is down (the same outage, with and without a queue)*
 
-The queue moves the failure from the passenger to the backlog: nothing is lost, and the cost is delay.
+The same outage is drawn twice in Figure 9.1: once with the booking calling the SMS provider directly, once with a queue between them. The queue moves the failure from the passenger to the backlog: nothing is lost, and the cost is delay.
+
+![Two lanes for the same outage. Without a queue the booking calls the SMS provider and the 600 bookings made during the outage fail. With a queue the booking always succeeds and the SMS messages wait, up to 600, until the provider is back.](../figures/part1/figure_9_1.svg)
+
+**Figure 9.1.** A queue keeps bookings succeeding while the SMS provider is down. Source: section 9.3.
 
 ### 9.4 Worked example: A queue turns 600 lost bookings into 600 late tickets
 
@@ -2172,7 +2176,11 @@ for t in range(DURATION):
 | Worst SMS delay | n/a | 300 s | 300 s |
 | Back to normal after the outage | immediately | 199 s | 98 s |
 
-The synchronous design lost a third of the evening's bookings. The unbounded queue lost nothing and recovered in 199 s, matching 600 / (5 − 2) = 200 s. The 300-message queue recovered faster because it had less to drain, but it dropped 302 tickets: the 300 that did not fit during the outage, and 2 more in the first second after it, because that second's bookings arrived before the worker began draining.
+The synchronous design lost a third of the evening's bookings. The unbounded queue lost nothing and recovered in 199 s, matching 600 / (5 − 2) = 200 s. The 300-message queue recovered faster because it had less to drain, but it dropped 302 tickets: the 300 that did not fit during the outage, and 2 more in the first second after it, because that second's bookings arrived before the worker began draining. Figure 9.2 plots the queue depth second by second for both queues.
+
+![Queue depth over 900 seconds. The unbounded queue climbs to 600 at the end of the outage and empties 199 seconds later. The queue bounded at 300 stops at 300, drops 302 messages and is back to normal 98 seconds after the outage.](../figures/part1/figure_9_2.svg)
+
+**Figure 9.2.** Queue depth through the outage. Source: lab ch09_sync_vs_async, `python -m labs.ch09_sync_vs_async.outage_lab`.
 
 *Check your work.*
 

@@ -1,0 +1,7 @@
+$ python -B figures/part1/make_ch09.py   (run twice; same sha256 both times)
+check_figures: 0 finding(s), 0 gating
+chapter 9 (book/part1.md, GATED): 0 finding(s)
+totals: none
+check_private: 0 hit(s)
+.............................                                            [100%]
+29 passed in 69.09s (0:01:09)
