@@ -43,7 +43,7 @@
           "criterion_id": "AC-K01-01-2",
           "path": "docs/plans/kaizen/baseline/figure-audit.csv",
           "tested_revision": "24cb1bc6a56c4a1d51839853c77ae2c30fbe39f6",
-          "sha256": "09af03a3081affa584bbf063c4f7d2dd0af44c71180053507b41a42cc24d5926",
+          "sha256": "23443b69535bef412ed0c0bf6c0c8550e2d19cd2ee0070c5de668e3f734a7456",
           "command": "python -B tools/baseline_measure.py",
           "result": "PASS"
         },
@@ -288,7 +288,7 @@
           "criterion_id": "AC-K02-02-1",
           "path": "docs/plans/kaizen/phase-status/K02-02.md",
           "tested_revision": "6af4c705a312142d3953623e4b30d64178f3e2f8",
-          "sha256": "57df8b69c4af442a98371dade7f93e8639ee30d4264781261ab658b271c7537b",
+          "sha256": "f1c3b54f88e03bc89980fd3b055378e8023c4f7601b9e5c9231ce4f7077ecb2d",
           "command": [
             "python",
             "-B",
@@ -303,7 +303,7 @@
           "criterion_id": "AC-K02-02-2",
           "path": "docs/plans/kaizen/phase-status/K02-02.md",
           "tested_revision": "6af4c705a312142d3953623e4b30d64178f3e2f8",
-          "sha256": "57df8b69c4af442a98371dade7f93e8639ee30d4264781261ab658b271c7537b",
+          "sha256": "f1c3b54f88e03bc89980fd3b055378e8023c4f7601b9e5c9231ce4f7077ecb2d",
           "command": [
             "python",
             "-B",
@@ -545,7 +545,7 @@
           "criterion_id": "AC-K03-01-1",
           "path": "docs/plans/kaizen/evidence/K03-01/typeset-run.log",
           "tested_revision": "3b9cf58cf09a9e36fa080d4ef429f5160ef34b4a",
-          "sha256": "bb1e6fd6b6994fcace347c41aead9a31a70cbdf130cc008b1d8ab74a468f6169",
+          "sha256": "6b40c2ac4e076a23f70ea0f1b7b6c9be1d84f1217939c4cbb613ae68020bb61e",
           "command": [
             "python",
             "-B",
@@ -559,7 +559,7 @@
           "criterion_id": "AC-K03-01-3",
           "path": "docs/plans/kaizen/evidence/K03-01/typeset-run.log",
           "tested_revision": "3b9cf58cf09a9e36fa080d4ef429f5160ef34b4a",
-          "sha256": "bb1e6fd6b6994fcace347c41aead9a31a70cbdf130cc008b1d8ab74a468f6169",
+          "sha256": "6b40c2ac4e076a23f70ea0f1b7b6c9be1d84f1217939c4cbb613ae68020bb61e",
           "command": [
             "python",
             "-B",
@@ -639,7 +639,7 @@
           "criterion_id": "AC-K03-02-1",
           "path": "docs/plans/kaizen/evidence/K03-02/extract-run.log",
           "tested_revision": "b968aa5468f1229ab8ebf030b1dbf1234b50d055",
-          "sha256": "a1c73f44c9c1f9cc8967da4e9c76b1544cb2293361f5dd19d31880897deef822",
+          "sha256": "1e3072b9d615a1498db3489c86739006e77fbacf6574f8333c64bca6e76d1319",
           "command": [
             "python",
             "-B",
@@ -654,7 +654,7 @@
           "criterion_id": "AC-K03-02-2",
           "path": "docs/plans/kaizen/evidence/K03-02/extract-run.log",
           "tested_revision": "b968aa5468f1229ab8ebf030b1dbf1234b50d055",
-          "sha256": "a1c73f44c9c1f9cc8967da4e9c76b1544cb2293361f5dd19d31880897deef822",
+          "sha256": "1e3072b9d615a1498db3489c86739006e77fbacf6574f8333c64bca6e76d1319",
           "command": [
             "python",
             "-B",
@@ -669,7 +669,7 @@
           "criterion_id": "AC-K03-02-3",
           "path": "docs/plans/kaizen/evidence/K03-02/extract-run.log",
           "tested_revision": "b968aa5468f1229ab8ebf030b1dbf1234b50d055",
-          "sha256": "a1c73f44c9c1f9cc8967da4e9c76b1544cb2293361f5dd19d31880897deef822",
+          "sha256": "1e3072b9d615a1498db3489c86739006e77fbacf6574f8333c64bca6e76d1319",
           "command": [
             "python",
             "-B",
@@ -775,7 +775,7 @@
           "criterion_id": "AC-K04-01-2",
           "path": "figures/STYLE.md",
           "tested_revision": "b071213f395ed5149bb30df01b373dc470d01502",
-          "sha256": "2ffcdbce1eeb38343e762f95d727d0c42e1548323460372fa4ddda3e90250e3a",
+          "sha256": "47928d7e61eed34d075ebf557fa3231c9a9b879f9fd4fea061212b04a7b27cdb",
           "command": "oracle: figures/STYLE.md; REVIEW-QUEUE.md entry",
           "result": "PASS"
         },
@@ -783,7 +783,7 @@
           "criterion_id": "AC-K04-01-1",
           "path": "figures/register.csv",
           "tested_revision": "f8eacb2cbf5a3da99d8e46c1ae55d8253a4f5319",
-          "sha256": "b71d9609be9bdc53242c50a81e2eeedf4c6d4f17b2367beb31ecdb0d2bfe6078",
+          "sha256": "b56fed683e2a681bd98d6d3b9ee4ff5f112abc758db5cfe72e303bce98b8d0a8",
           "command": [
             "python",
             "-B",
@@ -846,7 +846,7 @@
           "criterion_id": "AC-K05-01-2",
           "path": "docs/plans/kaizen/evidence/K05-01/template-run.log",
           "tested_revision": "8ddd85e420ad4e241f9f624ea83b8a841922594e",
-          "sha256": "4d8a5755457a57a4ae9da744ffce54e82d1e37052a2f2a33c671a75e423c3852",
+          "sha256": "ede5eb4232bf22e853aac5fcbd5b6d6f3eb893f57b0db8c5937907a227c1e332",
           "command": [
             "python",
             "-B",
@@ -934,7 +934,7 @@
           "criterion_id": "AC-K05-02-1",
           "path": "docs/plans/kaizen/evidence/K05-02/chapter2-run.log",
           "tested_revision": "d1f26cf89000039f8fe47b7d5f6c712d4336037f",
-          "sha256": "170fba9ad3e80756669229d0ba588450031b3866686ad8f7a0e26b9be35d9f07",
+          "sha256": "c03d767a8611e6ec75fecf4f4033f976bd4364e4a916b8922f837715e163ac63",
           "command": [
             "python",
             "-B",
@@ -949,7 +949,7 @@
           "criterion_id": "AC-K05-02-2",
           "path": "docs/plans/kaizen/evidence/K05-02/chapter2-run.log",
           "tested_revision": "d1f26cf89000039f8fe47b7d5f6c712d4336037f",
-          "sha256": "170fba9ad3e80756669229d0ba588450031b3866686ad8f7a0e26b9be35d9f07",
+          "sha256": "c03d767a8611e6ec75fecf4f4033f976bd4364e4a916b8922f837715e163ac63",
           "command": [
             "python",
             "-B",
@@ -963,7 +963,7 @@
           "criterion_id": "AC-K05-02-3",
           "path": "docs/plans/kaizen/evidence/K05-02/chapter2-run.log",
           "tested_revision": "d1f26cf89000039f8fe47b7d5f6c712d4336037f",
-          "sha256": "170fba9ad3e80756669229d0ba588450031b3866686ad8f7a0e26b9be35d9f07",
+          "sha256": "c03d767a8611e6ec75fecf4f4033f976bd4364e4a916b8922f837715e163ac63",
           "command": [
             "python",
             "-B",
