@@ -11,12 +11,16 @@
 2. The file is sent in numbered chunks; the server records which chunks it holds, so after a drop the client asks and sends only the missing ones.
 3. The lecture is encoded at several bitrates and cut into short segments listed in a manifest; the player picks the rendition for each segment from measured throughput and how much is buffered.
 
+## Apply
+
+4. Starting again: 150 x (e^(300/150) - 1) = 150 x (7.389 - 1) = about 958 MB. Resuming in 5 MB chunks: each chunk costs 150 x (e^(5/150) - 1) = about 5.08 MB, and there are 60 chunks, so about 305 MB. Resuming sends about three times less, and the gap widens exponentially as the file grows.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch49_lecture_video.extensions`: 1, 2, 3, 4 and 8 workers publish after 74, 42, 31, 29 and 29 minutes. Beyond 4 workers nothing improves: the critical path of 29 minutes is the floor. To go faster, shorten the path itself, for example by cutting the 720p transcode into segments transcoded in parallel.
-5. Measured, counting 50 KB of overhead per request: 1 MB chunks send 604 MB in about 605 requests (634 MB with overhead); 5 MB, 619 MB in about 124 (625 MB); 25 MB, 689 MB in about 28 (690 MB); 100 MB, 962 MB in about 10 (963 MB). Small chunks waste overhead, large ones waste resends; on this connection 5 MB is the sweet spot.
-6. Measured: moving up only after 1, 3 and 6 good segments in a row gives 75, 60 and 39 quality changes, at an average of 1.09, 1.06 and 1.01 Mbit/s, with no stalls in any case. Waiting a little before moving up cuts the distracting jumps for a small loss in average quality.
+5. Measured with `python -m solutions.ch49_lecture_video.extensions`: 1, 2, 3, 4 and 8 workers publish after 74, 42, 31, 29 and 29 minutes. Beyond 4 workers nothing improves: the critical path of 29 minutes is the floor. To go faster, shorten the path itself, for example by cutting the 720p transcode into segments transcoded in parallel.
+6. Measured, counting 50 KB of overhead per request: 1 MB chunks send 604 MB in about 605 requests (634 MB with overhead); 5 MB, 619 MB in about 124 (625 MB); 25 MB, 689 MB in about 28 (690 MB); 100 MB, 962 MB in about 10 (963 MB). Small chunks waste overhead, large ones waste resends; on this connection 5 MB is the sweet spot.
+7. Measured: moving up only after 1, 3 and 6 good segments in a row gives 75, 60 and 39 quality changes, at an average of 1.09, 1.06 and 1.01 Mbit/s, with no stalls in any case. Waiting a little before moving up cuts the distracting jumps for a small loss in average quality.
 
 ## Interview question
 
-7. The lecturer's browser asks for an upload session and sends the file in resumable chunks straight to object storage. When the last chunk lands, an event starts a processing graph run by a queue of workers: check, extract audio, transcode to a ladder of renditions in segments, captions from speech, thumbnails, package into a manifest, publish. Each task is idempotent and retried; the run's state is stored so a crashed worker's task is picked up by another. Students fetch the manifest and segments through a CDN (Chapter 40); the player adapts bitrate to the connection, and the app lets students download a low rendition on campus Wi-Fi to watch offline. Watch progress is written in batches.
+8. The lecturer's browser asks for an upload session and sends the file in resumable chunks straight to object storage. When the last chunk lands, an event starts a processing graph run by a queue of workers: check, extract audio, transcode to a ladder of renditions in segments, captions from speech, thumbnails, package into a manifest, publish. Each task is idempotent and retried; the run's state is stored so a crashed worker's task is picked up by another. Students fetch the manifest and segments through a CDN (Chapter 40); the player adapts bitrate to the connection, and the app lets students download a low rendition on campus Wi-Fi to watch offline. Watch progress is written in batches.

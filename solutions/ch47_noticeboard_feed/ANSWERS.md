@@ -13,12 +13,16 @@
 2. Push for ordinary accounts and pull for accounts with very many followers; merge both at read time.
 3. One post by a popular account becomes as many writes as it has followers, all at once.
 
+## Apply
+
+4. Under push each post is one write for each follower. The neighbour causes 2 posts x 30 followers = 60 writes a day. The district office causes 10 posts x 49,696 followers = 496,960 writes a day, about 8,283 times as many. The common wrong answer counts posts and forgets to multiply by followers.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch47_noticeboard_feed.extensions`: pulling accounts with at least 2,000, 5,000, 10,000, 20,000 and 40,000 followers costs 3,895,632, 3,801,038, 4,393,473, 5,087,698 and 5,769,658 operations a day, merging up to 24, 20, 17, 9 and 4 accounts per open. The lowest total is near 5,000 followers; a slightly higher threshold keeps merges smaller for little extra work.
-5. Measured: of all-push's 6,198,233 feed writes a day, 3,715,898 (60%) go to residents who open the app less than once a week. Push only to active residents, and build an inactive resident's feed by pulling when they return.
-6. Measured: 30 days of pushed notices make 185,946,993 feed entries; capping each feed at its newest 200 notices keeps 10,000,000.
+5. Measured with `python -m solutions.ch47_noticeboard_feed.extensions`: pulling accounts with at least 2,000, 5,000, 10,000, 20,000 and 40,000 followers costs 3,895,632, 3,801,038, 4,393,473, 5,087,698 and 5,769,658 operations a day, merging up to 24, 20, 17, 9 and 4 accounts per open. The lowest total is near 5,000 followers; a slightly higher threshold keeps merges smaller for little extra work.
+6. Measured: of all-push's 6,198,233 feed writes a day, 3,715,898 (60%) go to residents who open the app less than once a week. Push only to active residents, and build an inactive resident's feed by pulling when they return.
+7. Measured: 30 days of pushed notices make 185,946,993 feed entries; capping each feed at its newest 200 notices keeps 10,000,000.
 
 ## Interview question
 
-7. Store notices by author; keep a feed (a capped list of notice ids) per active resident. When an ordinary account posts, a fan-out worker appends the id to its followers' feeds through a queue; accounts above a follower threshold (a few thousand, tuned from measurements) are not pushed. Opening the app reads the resident's feed and merges the newest notices of the popular accounts they follow, newest first, with a cursor for paging. Rebuild a returning inactive resident's feed by pulling. Cache popular accounts' recent notices; send urgent district notices by SMS as well.
+8. Store notices by author; keep a feed (a capped list of notice ids) per active resident. When an ordinary account posts, a fan-out worker appends the id to its followers' feeds through a queue; accounts above a follower threshold (a few thousand, tuned from measurements) are not pushed. Opening the app reads the resident's feed and merges the newest notices of the popular accounts they follow, newest first, with a cursor for paging. Rebuild a returning inactive resident's feed by pulling. Cache popular accounts' recent notices; send urgent district notices by SMS as well.

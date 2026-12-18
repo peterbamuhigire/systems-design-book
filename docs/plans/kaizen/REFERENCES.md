@@ -232,3 +232,11 @@ stated. It never cites a book for a fact or a figure.
 | Ch 44 | Kleppmann, "How to do distributed locking" (2016); Dean and Barroso, "The Tail at Scale" (2013); Richardson, *Microservices Patterns* (2018) | A paused lease holder and fencing tokens; hedged requests; the transactional outbox |
 | Ch 45 | Karger and others (1997); Mirrokni, Thorup and Zadimoghaddam (2018) | The ring and bounded loads; the failure story is the lab's own |
 | Ch 46 | Twitter Engineering, "Announcing Snowflake" (2010); RFC 9562 | Time-based IDs and refusing on a clock step; UUID version 7 |
+
+### Sources cited in Part 6 practitioner notes, Chapters 47 to 49 (K13-03 part 1, recalled December 2026, not re-fetched)
+
+| Chapter | Source | Used for |
+| --- | --- | --- |
+| Ch 47 | Silberstein and others, "Feeding Frenzy" (2010); Kleppmann (2017) chapter 1 | Push, pull and the hybrid feed; the failure story is the lab's own |
+| Ch 48 | Lamport (1978); RFC 9293 | Ordering of events; sequence numbers, acknowledgements and retransmission; the failure story is the lab's own |
+| Ch 49 | RFC 8216; the tus protocol; Huang and others (2014) | Renditions, segments and playlists; resumable uploads; buffer-based rate adaptation; the failure story is the lab's own |

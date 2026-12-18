@@ -1,0 +1,14 @@
+$ python -B tools/check_prose.py --gate --chapter 47-49
+chapter 47 (book/part6.md, GATED): 0 finding(s)
+chapter 48 (book/part6.md, GATED): 0 finding(s)
+chapter 49 (book/part6.md, GATED): 0 finding(s)
+totals: none
+exit 0
+$ python -B tools/check_terms.py --chapter 47-49
+chapter 48 (book/part6.md, GATED): 1 finding(s)
+   book/part6.md:209: early: term 'deduplication' is used in chapter 26 before this chapter defines it
+totals: {'early': 1}
+exit 0
+$ python -B tools/check_figures.py --register-only --chapter 47-49
+check_figures: 0 finding(s), 0 gating
+exit 0

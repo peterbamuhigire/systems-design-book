@@ -4,15 +4,15 @@ Chapters 47 to 65 design the kind of products people use every day: feeds, chat,
 
 ## Chapter 47: A district community noticeboard feed
 
-*Needs: Chapters 14, 26 and 45. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 14 (a cache keeps work close to the reader), Chapter 26 (a queue carries work to background workers) and Chapter 45 (one busy key can overload one server). You will meet: fan-out on write, fan-out on read, hybrid feed. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 47.1 The problem
+### 47.1 The problem: Each resident's feed must be built when a notice is posted or when the app is opened
 
 A district's noticeboard app lets residents follow the accounts they care about: neighbours, their church or mosque, the market association, the district office, the local radio station. Opening the app shows the newest notices from everyone they follow. A neighbour has a few dozen followers; the district office has almost everyone.
 
 The core decision is when to build each resident's feed: when a notice is posted, or when the feed is opened. Each answer is cheap for one kind of account and ruinous for the other.
 
-### 47.2 Learning goals
+### 47.2 Learning goals: Cost both designs, choose a threshold and avoid wasted work
 
 By the end of this chapter you will be able to:
 
@@ -22,23 +22,25 @@ By the end of this chapter you will be able to:
 - see how the read-to-write ratio moves the best threshold;
 - avoid wasting work on inactive users.
 
-### 47.3 Core ideas
+### 47.3 Core ideas: Push is cheap for ordinary accounts and pull is cheap for popular ones
 
-**Push (fan-out on write).** When an account posts, copy the notice's id into every follower's feed. Opening the app is one read. But a post by the district office is 50,000 writes, all at once.
+**Fan-out on write.** When an account posts, copy the notice's id into every follower's feed (push). Opening the app is one read. But a post by the district office is 50,000 writes, all at once.
 
-**Pull (fan-out on read).** Store notices by author only. Opening the app reads the newest notices of every account the resident follows and merges them. Posting is free; every open is as many reads as accounts followed.
+**Fan-out on read.** Store notices by author only (pull). Opening the app reads the newest notices of every account the resident follows and merges them. Posting is free; every open is as many reads as accounts followed.
 
-**Hybrid.** Push for accounts with fewer followers than a threshold, pull for the rest. A resident's feed holds pushed notices; opening it adds the few popular accounts they follow. The threshold is chosen by measuring total work and the size of the merge.
+**Hybrid feed.** Push for accounts with fewer followers than a threshold, pull for the rest. A resident's feed holds pushed notices; opening it adds the few popular accounts they follow. The threshold is chosen by measuring total work and the size of the merge.
 
-**Skew.** Follower counts follow a power law: a handful of accounts have most of the followers. That skew is why neither pure design works well.
+*Skew.* Follower counts follow a power law: a handful of accounts have most of the followers. That skew is why neither pure design works well.
 
 *Diagram: Push ordinary accounts into feeds; pull popular ones when a feed opens (the hybrid feed · push for most accounts, pull for the few with many followers)*
 
 The district office's notice is stored once; residents pick it up when they open the app.
 
-### 47.4 Worked example
+### 47.4 Worked example: One district-office notice costs 49,696 writes by push and none by pull
 
-One notice from the district office, with 49,696 followers:
+One notice from the district office, with 49,696 followers, costs what Table 47.1 shows.
+
+**Table 47.1.** Push against pull for one notice from the largest account
 
 | Design | Writes | Reads | Delay for the last follower |
 | --- | --- | --- | --- |
@@ -47,25 +49,25 @@ One notice from the district office, with 49,696 followers:
 
 A neighbour's notice to 30 followers costs 30 writes by push, which is cheaper than making every one of 30 followers read that neighbour's list at each open.
 
-### 47.5 Trade-offs in practice
+### 47.5 Trade-offs in practice: The read-to-write ratio, the threshold, freshness and storage each have a price
 
-- **Read-to-write ratio.** The more often people open the app, the more push pays.
-- **Threshold.** Lower thresholds pull more accounts and make merges bigger; higher ones make popular posts expensive.
-- **Freshness.** Push delivers within the fan-out time; pull is always current.
-- **Storage.** Pushed feeds store a copy of each id per follower; cap them.
+- *Read-to-write ratio.* The more often people open the app, the more push pays.
+- *Threshold.* Lower thresholds pull more accounts and make merges bigger; higher ones make popular posts expensive.
+- *Freshness.* Push delivers within the fan-out time; pull is always current.
+- *Storage.* Pushed feeds store a copy of each id per follower; cap them.
 
-### 47.6 Common mistakes
+### 47.6 Common mistakes: Four ways a feed wastes work
 
-- **Pushing celebrities.** One post blocks the fan-out queue.
-- **Pulling for everyone.** Every open becomes dozens of reads.
-- **Pushing to inactive users.** Most of the writes are never read.
-- **Uncapped feeds.** Storage grows with every post, for ever.
+- *Pushing celebrities.* One post blocks the fan-out queue.
+- *Pulling for everyone.* Every open becomes dozens of reads.
+- *Pushing to inactive users.* Most of the writes are never read.
+- *Uncapped feeds.* Storage grows with every post, for ever.
 
-### 47.7 The lab: push, pull and the threshold between
+### 47.7 The lab: push, pull and the threshold between: Compare push, pull and hybrids at several thresholds
 
-**Goal.** Build a follow graph of 50,000 residents, and measure the daily work of push, pull and hybrids at several thresholds.
+*Goal.* Build a follow graph of 50,000 residents, and measure the daily work of push, pull and hybrids at several thresholds.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch47_noticeboard_feed/feed_lab.py` in the companion repository. Residents follow 30 accounts chosen by a power law with a fixed seed; the 50 most-followed accounts post 10 notices a day, others 0.3.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch47_noticeboard_feed/feed_lab.py` in the companion repository. Residents follow 30 accounts chosen by a power law with a fixed seed; the 50 most-followed accounts post 10 notices a day, others 0.3.
 
 The cost of a threshold:
 
@@ -81,7 +83,7 @@ def costs(following, followers, threshold, opens_per_day=5):
     return writes, reads, max(per_open)
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch47_noticeboard_feed.feed_lab`.
 2. In Part A, look at how followers are spread.
@@ -89,7 +91,9 @@ def costs(following, followers, threshold, opens_per_day=5):
 4. Make residents open the app four times as often: `--opens 20`.
 5. In Part C, work out the delay of a pushed post from the most popular account.
 
-**Results to expect.**
+*Results to expect.* Table 47.2 gives the results (from the lab, default seeds).
+
+**Table 47.2.** Lab results: push, pull and the threshold between
 
 | Run | Result |
 | --- | --- |
@@ -103,32 +107,74 @@ def costs(following, followers, threshold, opens_per_day=5):
 
 The hybrid does about a third less work than either pure design at five opens a day.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can say which accounts make push expensive and which residents make pull expensive.
 - [ ] I can explain why more opens favour push.
 - [ ] I can describe what a resident's app does at open in the hybrid.
 
-### 47.8 Exercises and review questions
+### 47.8 Exercises and review questions: Recall the designs, cost a day of posts, extend the lab
 
-**Recall**
+The answers are in `solutions/ch47_noticeboard_feed/ANSWERS.md`.
+
+*Recall*
 
 1. What are fan-out on write and fan-out on read, and what does each cost?
 2. How does a hybrid feed work?
 3. Why does follower skew matter?
 
-**Extend the lab**
+*Apply*
 
-4. Try thresholds of 2,000, 5,000, 10,000, 20,000 and 40,000 followers. Where is total work lowest?
-5. If 60% of residents open the app less than once a week, how many of all-push's writes go to them?
-6. How many feed entries does a month of pushing store, and how many if each feed keeps only its newest 200?
+4. A neighbour has 30 followers and posts twice a day; the district office has 49,696 followers and posts 10 times a day. How many feed writes a day does each cause under push, and how many times more does the district office cause?
 
-**Interview question**
+*Extend the lab*
 
-7. "Design the feed for a district noticeboard app where the district office has every resident as a follower."
+5. Try thresholds of 2,000, 5,000, 10,000, 20,000 and 40,000 followers. Where is total work lowest?
+6. If 60% of residents open the app less than once a week, how many of all-push's writes go to them?
+7. How many feed entries does a month of pushing store, and how many if each feed keeps only its newest 200?
 
-### 47.9 Summary and further reading
+*Interview question*
+
+8. "Design the feed for a district noticeboard app where the district office has every resident as a follower."
+
+### 47.9 Design record: A decision record for the noticeboard feed
+
+The artefact here is a decision record (template in Appendix A). Table 47.3 fills one from the lab results and the answer-key extensions.
+
+**Table 47.3.** Decision record for the noticeboard feed
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Design | A hybrid feed: push ordinary accounts, pull popular ones | 4,393,473 operations a day against 6,448,233 for all push and 7,749,895 for all pull, at five opens a day (from the lab, default seed) | Few accounts are popular, so the follow graph is no longer skewed |
+| Threshold | Pull accounts with 5,000 or more followers | 3,801,038 operations a day, the lowest of five thresholds tried, with up to 20 accounts merged at an open; 10,000 gives 4,393,473 and up to 17 (from `solutions/ch47_noticeboard_feed/extensions.py`) | Residents open the app far more often: at 20 opens a day, pull at 10,000 costs 11,307,753 against 7,198,233 for all push |
+| Inactive residents | Do not push to them; build their feed when they return | 3,715,898 of the 6,198,233 daily feed writes (60%) go to residents who open the app less than once a week (from the answer-key extensions) | Returning residents wait too long for a first feed |
+| Feed size | Keep only the newest 200 notices in each feed | 30 days of pushing make 185,946,993 feed entries; the cap keeps 10,000,000 (from the answer-key extensions) | Residents scroll back further than 200 notices |
+| Popular accounts | Never push them | Pushing one notice from the largest account takes 49,696 writes and about 5 s for the last follower at 10,000 writes a second (from the lab) | A queue that fans out faster makes the delay acceptable |
+
+Now do the same for your own system.
+
+### 47.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Keep each active resident's feed as a capped list of notice ids in a fast store (Chapter 14), and fan out through a queue (Chapter 26) so that a post is accepted at once and delivered within seconds. Make each append safe to repeat, because queue workers retry. Handle follows, unfollows and deleted notices: removing a notice from 50,000 feeds is another fan-out. An account that crosses the threshold changes from push to pull, so leave a gap between the two thresholds to stop it flipping. Ranking, muting and notifications are further steps on top of the feed.
+
+*Review checklist.*
+
+- Is the threshold set from measured costs, and reviewed when opens a day change?
+- Is a popular account's post stored once and read at open?
+- Does fan-out run through a queue with safe retries?
+- Are inactive residents skipped and their feeds rebuilt on return?
+- Is every feed capped?
+- Can a deleted notice be removed from feeds?
+- Is a delay for the last follower measured and accepted?
+
+*Failure stories.* The lab's own first design pushed every post: the largest account's one notice took 49,696 writes and about 5 s to reach its last follower, and 60% of all feed writes went to residents who hardly ever open the app (from the lab and the extensions, default seed). Source: the lab, not an outside incident.
+
+*Further reading.* Adam Silberstein et al., "Feeding Frenzy: Selectively Materializing Users' Event Feeds", SIGMOD, 2010. Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, chapter 1 (the home-timeline example).
+
+### 47.11 Summary: Push is cheap to read, pull is cheap to write, and a measured threshold between them does the least work
 
 - Push makes reads cheap and popular posts expensive; pull does the opposite.
 - A hybrid pushes ordinary accounts and pulls popular ones; measure to set the threshold.
@@ -138,15 +184,15 @@ Further reading: Adam Silberstein et al., "Feeding Frenzy: Selectively Materiali
 
 ## Chapter 48: Group chat for market traders' associations
 
-*Needs: Chapters 9, 24 and 44. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 9 (a message can be sent now and acknowledged later), Chapter 24 (a WebSocket keeps a live connection) and Chapter 44 (an outbox keeps a message until it is sent). You will meet: deduplication, head-of-line blocking, group sequence. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 48.1 The problem
+### 48.1 The problem: Every member must see every message once, in the same order, over a network that guarantees none of that
 
 A market traders' association uses group chat to share prices, warn of inspections and organise deliveries. Members write from cheap phones on patchy mobile data in the market: messages are lost, some arrive twice, later ones overtake earlier ones, and a phone can lose signal for minutes. A price sent twice, missing, or shown in a different order on different phones causes real confusion.
 
 The chat must show every message exactly once, in the same order for every member, over a network that guarantees none of that.
 
-### 48.2 Learning goals
+### 48.2 Learning goals: Resend safely, restore order, give a group one order and choose a timeout
 
 By the end of this chapter you will be able to:
 
@@ -156,23 +202,27 @@ By the end of this chapter you will be able to:
 - choose a resend timeout;
 - handle a phone that goes offline.
 
-### 48.3 Core ideas
+### 48.3 Core ideas: Resends, ids and a group sequence together give exactly-once display in one order
 
-**At least once.** The phone keeps each message in an outbox and resends it until the server acknowledges. Nothing is lost, but a resend after a lost acknowledgement delivers the message twice.
+*At least once.* The phone keeps each message in an outbox and resends it until the server acknowledges. Nothing is lost, but a resend after a lost acknowledgement delivers the message twice.
 
-**Exactly once, for the app.** Each message carries an id chosen by the phone. The server stores each id once and the receiving app ignores ids it has shown. Together with resends, each message appears once.
+**Deduplication.** Each message carries an id chosen by the phone. The server stores each id once and the receiving app ignores ids it has shown. Together with resends, each message appears once: the app shows it *exactly once*, built from at-least-once delivery.
 
-**Order.** Messages from one sender carry a sequence number; a receiver shows them in that order, holding a message that arrives early until the gap before it is filled. One missing message delays everything behind it (head-of-line blocking).
+*Order.* Messages from one sender carry a sequence number; a receiver shows them in that order, holding a message that arrives early until the gap before it is filled.
 
-**One order for the group.** Two members writing at once reach each phone in a different order. The server gives every message the group's next number as it stores it; every app sorts by that number, so all members see the same conversation.
+**Head-of-line blocking.** One missing message delays everything behind it, because later messages wait in the reorder buffer for the gap to be filled.
+
+**Group sequence.** Two members writing at once reach each phone in a different order. The server gives every message the group's next number as it stores it; every app sorts by that number, so all members see the same conversation.
 
 *Diagram: Resend until acknowledged, drop repeats, and let the server number the group (exactly once, in order · outbox, deduplication and a group sequence)*
 
 The phone guarantees delivery, the server guarantees one copy and one order, and the apps show that order.
 
-### 48.4 Worked example
+### 48.4 Worked example: With 10% loss each way a message needs about 1.23 transmissions
 
-With 10% of transmissions lost in each direction, how many resends does a message need on average?
+With 10% of transmissions lost in each direction, how many transmissions does a message need on average? Table 48.1 works it out.
+
+**Table 48.1.** Chance of delivery on a lossy link
 
 | Event | Chance |
 | --- | --- |
@@ -182,25 +232,25 @@ With 10% of transmissions lost in each direction, how many resends does a messag
 
 The lab measures 1,273, a little more because some acknowledgements arrive after the resend timer has fired.
 
-### 48.5 Trade-offs in practice
+### 48.5 Trade-offs in practice: Order, the resend timeout and who numbers the messages each have a price
 
-- **Order against latency.** Holding messages until gaps fill delays everything behind a loss.
-- **Resend timeout.** Short wastes data on poor networks; long makes lost messages late.
-- **Who orders.** A server sequence is simple and gives one order; it needs every message to pass through one place per group.
-- **Ids on the phone.** Client-generated ids let the server deduplicate resends; they must be unique per phone.
+- *Order against latency.* Holding messages until gaps fill delays everything behind a loss.
+- *Resend timeout.* Short wastes data on poor networks; long makes lost messages late.
+- *Who orders.* A server sequence is simple and gives one order; it needs every message to pass through one place per group.
+- *Ids on the phone.* Client-generated ids let the server deduplicate resends; they must be unique per phone.
 
-### 48.6 Common mistakes
+### 48.6 Common mistakes: Four ways a chat shows the wrong conversation
 
-- **Ordering by the sender's clock.** Phones' clocks disagree.
-- **Retries without ids.** Every resend is a duplicate.
-- **Resending at full speed while offline.** Data and battery drain for nothing.
-- **Showing messages as they arrive.** Each member sees a different conversation.
+- *Ordering by the sender's clock.* Phones' clocks disagree.
+- *Retries without ids.* Every resend is a duplicate.
+- *Resending at full speed while offline.* Data and battery drain for nothing.
+- *Showing messages as they arrive.* Each member sees a different conversation.
 
-### 48.7 The lab: a lossy link and a busy group
+### 48.7 The lab: a lossy link and a busy group: Send over a lossy link and let five members write at once
 
-**Goal.** Send 1,000 messages from one phone over a lossy link three ways and count what the app shows; then have five members write at once with and without a server sequence.
+*Goal.* Send 1,000 messages from one phone over a lossy link three ways and count what the app shows; then have five members write at once with and without a server sequence.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch48_trader_chat/chat_lab.py` in the companion repository. Transmissions take 50 to 900 ms; losses and duplicates are random with a fixed seed.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch48_trader_chat/chat_lab.py` in the companion repository. Transmissions take 50 to 900 ms; losses and duplicates are random with a fixed seed.
 
 The receiver with sequence numbers:
 
@@ -218,14 +268,16 @@ The receiver with sequence numbers:
                     next_expected += 1
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch48_trader_chat.chat_lab`.
 2. In Part A, compare missing, repeated and out-of-order messages for the three ways of sending.
 3. Make the network much worse: `--loss 0.3 --dup 0.1`.
 4. In Part B, compare what members see with and without a server sequence.
 
-**Results to expect.**
+*Results to expect.* Table 48.2 gives the results (from the lab, default seeds).
+
+**Table 48.2.** Lab results: a lossy link and a busy group
 
 | Run | Result |
 | --- | --- |
@@ -237,32 +289,74 @@ The receiver with sequence numbers:
 
 Resends remove losses and add duplicates; ids and sequence numbers remove both, at the cost of waiting for gaps.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can say where the 172 duplicates come from.
 - [ ] I can explain why the sequenced p50 is higher.
 - [ ] I can say why members disagree without a server sequence.
 
-### 48.8 Exercises and review questions
+### 48.8 Exercises and review questions: Recall the guarantees, count resends, extend the lab
 
-**Recall**
+The answers are in `solutions/ch48_trader_chat/ANSWERS.md`.
+
+*Recall*
 
 1. How do resends and ids together give exactly-once display?
 2. What is head-of-line blocking, and when does it happen?
 3. How does a server-assigned sequence give every member the same order?
 
-**Extend the lab**
+*Apply*
 
-4. With sequence numbers, how many messages wait behind a missing one at most?
-5. Resend after 500, 1,500 and 5,000 ms. How many transmissions do 1,000 messages take, and what is the p99 delay?
-6. Take the phone offline from 60 s to 180 s. Is anything lost or out of order? How many transmissions does it make?
+4. With 20% of transmissions lost in each direction, how many transmissions does one message need on average, and how many do 1,000 messages need?
 
-**Interview question**
+*Extend the lab*
 
-7. "Design group chat for traders on unreliable mobile networks so that every member sees every message once, in the same order."
+5. With sequence numbers, how many messages wait behind a missing one at most?
+6. Resend after 500, 1,500 and 5,000 ms. How many transmissions do 1,000 messages take, and what is the p99 delay?
+7. Take the phone offline from 60 s to 180 s. Is anything lost or out of order? How many transmissions does it make?
 
-### 48.9 Summary and further reading
+*Interview question*
+
+8. "Design group chat for traders on unreliable mobile networks so that every member sees every message once, in the same order."
+
+### 48.9 Design record: A decision record for the traders' chat
+
+The artefact here is a decision record (template in Appendix A). Table 48.3 fills one from the lab results and the answer-key extensions.
+
+**Table 48.3.** Decision record for the traders' chat
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Delivery | The phone keeps each message in an outbox and resends until acknowledged | 0 messages missing against 99 when each is sent once; the price is 172 repeats (from the lab, default seed) | Losing a message is acceptable, for example a typing signal |
+| Repeats | Ids chosen by the phone; the server and the app drop repeats | 0 shown twice against 172 with resends alone (from the lab) | A phone cannot keep ids unique, for example after a reinstall |
+| Order for the group | The server gives every message the group's next number | Ordered by arrival, 4 of 4 members saw a different order; with a server sequence, 0 (from the lab) | The group must work with no server, for example peer to peer |
+| Resend timeout | 1,500 ms | 500, 1,500 and 5,000 ms took 2,561, 1,273 and 1,222 transmissions for 1,000 messages, with p99 delay 1,628, 3,385 and 14,595 ms (from `solutions/ch48_trader_chat/extensions.py`) | The network gets much faster or slower than the lab link |
+| Phone with no signal | Stop resending at full speed; back off and resume on reconnect | A phone offline from 60 s to 180 s sent 25,928 transmissions and its p99 delay reached 120,336 ms (from the answer-key extensions) | Never; every phone goes offline sometimes |
+
+Now do the same for your own system.
+
+### 48.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Number each group's messages in the same database transaction that stores them (Chapter 37 shows an atomic increment), and keep the per-phone message id as a unique key, so that a resend finds the stored copy. A phone that reconnects asks for every message after the last sequence number it holds, rather than waiting for pushes. Back off resends with a growing, randomised wait. Push notifications wake a closed app; they are a hint, not the delivery. Read receipts, edits and deletions are further events in the same sequence, and end-to-end encryption changes what the server can store and search.
+
+*Review checklist.*
+
+- Does every message carry an id chosen by the phone?
+- Is the id a unique key on the server?
+- Does the server give each message the group's next number when it stores it?
+- Does a reconnecting phone ask for messages after its last number?
+- Do resends back off, and stop when nothing is getting through?
+- Is the delay behind a missing message measured and accepted?
+- Are clocks never used to order messages?
+
+*Failure stories.* The lab's own resend-only design removed every missing message but showed 172 messages twice and 454 out of order, and with a dead link of two minutes the phone made 25,928 transmissions (from the lab and the extensions, default seed). Source: the lab, not an outside incident.
+
+*Further reading.* Leslie Lamport, "Time, Clocks, and the Ordering of Events in a Distributed System", Communications of the ACM 21(7), 1978. RFC 9293, *Transmission Control Protocol*, 2022 (sequence numbers, acknowledgements and retransmission).
+
+### 48.11 Summary: Resends, ids and a group sequence give exactly-once display in one order, at the price of waiting for gaps
 
 - Exactly once = at least once + deduplication by id.
 - Sequence numbers restore order and cause head-of-line blocking.
@@ -273,15 +367,15 @@ Further reading: Leslie Lamport, "Time, Clocks, and the Ordering of Events in a 
 
 ## Chapter 49: A lecture-video platform for universities
 
-*Needs: Chapters 26, 40 and 44. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 26 (a queue feeds workers), Chapter 40 (a delivery network serves video segments near the viewer) and Chapter 44 (a retried task must be safe to repeat). You will meet: task graph, resumable upload, adaptive bitrate. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 49.1 The problem
+### 49.1 The problem: A lecture must be uploaded over a poor link, processed quickly and played at a quality the viewer's connection can hold
 
 A group of public universities wants one platform for recorded lectures. Lecturers upload an hour of video from campus, often over a connection that drops. Before students can watch, each lecture must be checked, transcoded into several qualities, captioned and packaged. Students then watch on campus Wi-Fi, in a hostel, or on a phone with mobile data that rises and falls by the minute.
 
 Three things go wrong in a naive design: processing runs one step after another and takes over an hour; a dropped upload starts again from zero; and a lecture played at one fixed quality either stalls on a phone or looks poor on Wi-Fi.
 
-### 49.2 Learning goals
+### 49.2 Learning goals: Find the critical path, resume an upload, adapt the quality and steady the jumps
 
 By the end of this chapter you will be able to:
 
@@ -291,19 +385,21 @@ By the end of this chapter you will be able to:
 - compare fixed quality with adaptive bitrate by stalls and average quality;
 - reduce quality jumps without causing stalls.
 
-### 49.3 Core ideas
+### 49.3 Core ideas: A task graph, resumable chunks and adaptive bitrate answer the three failures
 
-**Processing as a graph.** Each task names the tasks it needs first. A scheduler runs every task whose inputs are ready on any free worker, so the four transcodes, the thumbnails and the captions run side by side. The longest chain of dependent tasks, the *critical path*, is the shortest time the whole graph can take, however many workers there are.
+**Task graph.** Each task names the tasks it needs first. A scheduler runs every task whose inputs are ready on any free worker, so the four transcodes, the thumbnails and the captions run side by side. The longest chain of dependent tasks, the *critical path*, is the shortest time the whole graph can take, however many workers there are.
 
 *Diagram: The critical path sets the floor: 29 minutes, however many workers (lecture processing graph · 10 tasks, critical path 29 minutes)*
 
-**Resumable uploads.** The client asks the server for an upload session, then sends the file in chunks. The server records how much it holds. After a drop, the client asks for the offset and sends only what is missing, so a drop costs one chunk, not the whole file.
+**Resumable upload.** The client asks the server for an upload session, then sends the file in chunks. The server records how much it holds. After a drop, the client asks for the offset and sends only what is missing, so a drop costs one chunk, not the whole file.
 
 **Adaptive bitrate.** The lecture is encoded as a ladder of renditions (here 240p at 0.4 Mbit/s up to 720p at 2.8 Mbit/s), each cut into short segments listed in a manifest. The player fetches one segment at a time and picks the rendition for each from the throughput it measured and how much video it has buffered.
 
-### 49.4 Worked example
+### 49.4 Worked example: Resuming sends about 610 MB for a 600 MB file; starting again sends about 8,040 MB
 
-The connection drops on average every 150 MB, at random. How much must be sent to upload 600 MB?
+The connection drops on average every 150 MB, at random. How much must be sent to upload 600 MB? Table 49.1 works it out.
+
+**Table 49.1.** Expected data sent for a 600 MB upload on a dropping link
 
 | Approach | Expected data sent |
 | --- | --- |
@@ -313,25 +409,25 @@ The connection drops on average every 150 MB, at random. How much must be sent t
 
 Starting again grows exponentially with file size: one 600 MB upload must survive four average gaps between drops in a row. The lab's seeded run is unlucky and sends 17,051 MB; the resumable runs land close to the formula (619 and 764 MB).
 
-### 49.5 Trade-offs in practice
+### 49.5 Trade-offs in practice: Chunk size, the rendition ladder, segment length and the upward rule each have a price
 
-- **Chunk size.** Small chunks waste little on a drop but pay a request's overhead each; large chunks lose more per drop.
-- **Rendition ladder.** More renditions fit more connections but cost transcoding time and storage.
-- **Segment length.** Short segments let the player adapt quickly; long ones compress better and need fewer requests.
-- **Adapting fast or smoothly.** Moving up at the first good segment raises quality but makes the picture jump; waiting for several good segments before moving up (hysteresis) is calmer.
+- *Chunk size.* Small chunks waste little on a drop but pay a request's overhead each; large chunks lose more per drop.
+- *Rendition ladder.* More renditions fit more connections but cost transcoding time and storage.
+- *Segment length.* Short segments let the player adapt quickly; long ones compress better and need fewer requests.
+- *Adapting fast or smoothly.* Moving up at the first good segment raises quality but makes the picture jump; waiting for several good segments before moving up (hysteresis) is calmer.
 
-### 49.6 Common mistakes
+### 49.6 Common mistakes: Four ways a lecture platform stalls, restarts or repeats work
 
-- **Running processing as one script.** Independent tasks wait for each other, and one failure repeats everything.
-- **Uploading in a single request.** On a poor connection a large file may never finish.
-- **Choosing quality from screen size alone.** A large phone on weak data still stalls at 720p.
-- **Non-idempotent tasks.** A retried transcode must overwrite its output, not add a second copy.
+- *Running processing as one script.* Independent tasks wait for each other, and one failure repeats everything.
+- *Uploading in a single request.* On a poor connection a large file may never finish.
+- *Choosing quality from screen size alone.* A large phone on weak data still stalls at 720p.
+- *Non-idempotent tasks.* A retried transcode must overwrite its output, not add a second copy.
 
-### 49.7 The lab: process, upload and play a lecture
+### 49.7 The lab: process, upload and play a lecture: Process, upload and play a lecture
 
-**Goal.** Schedule a lecture's processing graph on several workers; upload 600 MB over a dropping connection with and without resumable chunks; play a 29-minute lecture over a changing mobile connection at fixed qualities and with adaptive bitrate.
+*Goal.* Schedule a lecture's processing graph on several workers; upload 600 MB over a dropping connection with and without resumable chunks; play a 29-minute lecture over a changing mobile connection at fixed qualities and with adaptive bitrate.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch49_lecture_video/video_lab.py` in the companion repository. Task times are fixed; drops and the bandwidth trace are random with a fixed seed.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch49_lecture_video/video_lab.py` in the companion repository. Task times are fixed; drops and the bandwidth trace are random with a fixed seed.
 
 The scheduler starts the longest ready task whenever a worker is free:
 
@@ -355,13 +451,15 @@ def schedule(workers):
     return done_at["publish"]
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch49_lecture_video.video_lab`.
 2. Compare processing time with the critical path; compare data sent by the two uploads; compare stalls and average quality for the four players.
 3. Use fewer workers and bigger chunks: `--workers 2 --chunk-mb 50`.
 
-**Results to expect.**
+*Results to expect.* Table 49.2 gives the results (from the lab, default seeds).
+
+**Table 49.2.** Lab results: process, upload and play a lecture
 
 | Run | Result |
 | --- | --- |
@@ -377,32 +475,74 @@ def schedule(workers):
 
 The graph cuts processing from 74 to 29 minutes, resuming cuts the upload from 17,051 MB to 619 MB, and adaptive bitrate gives more than twice the quality of 240p without a single stall.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can name the four tasks on the critical path.
 - [ ] I can explain why starting again sends so much more than 600 MB.
 - [ ] I can say why adaptive bitrate stalls less than fixed 480p yet averages less.
 
-### 49.8 Exercises and review questions
+### 49.8 Exercises and review questions: Recall the three mechanisms, size an upload, extend the lab
 
-**Recall**
+The answers are in `solutions/ch49_lecture_video/ANSWERS.md`.
+
+*Recall*
 
 1. How does a processing graph decide which tasks can run at the same time?
 2. How does a resumable upload continue after the connection drops?
 3. What do renditions, segments and a manifest each do in adaptive bitrate streaming?
 
-**Extend the lab**
+*Apply*
 
-4. Run the graph with 1, 2, 3, 4 and 8 workers. When do extra workers stop helping, and why?
-5. Upload with 1, 5, 25 and 100 MB chunks, counting 50 KB of overhead per request. Which size sends least in total?
-6. Make the player move up a quality only after 1, 3 and 6 good segments in a row. How do quality changes, stalls and average quality move?
+4. A lecturer uploads 300 MB over a connection that drops on average every 150 MB. How much data is sent on average if the client starts again after each drop, and how much if it resumes in 5 MB chunks?
 
-**Interview question**
+*Extend the lab*
 
-7. "Design a lecture-video platform for universities: lecturers upload from campus, students watch on Wi-Fi and on mobile data."
+5. Run the graph with 1, 2, 3, 4 and 8 workers. When do extra workers stop helping, and why?
+6. Upload with 1, 5, 25 and 100 MB chunks, counting 50 KB of overhead per request. Which size sends least in total?
+7. Make the player move up a quality only after 1, 3 and 6 good segments in a row. How do quality changes, stalls and average quality move?
 
-### 49.9 Summary and further reading
+*Interview question*
+
+8. "Design a lecture-video platform for universities: lecturers upload from campus, students watch on Wi-Fi and on mobile data."
+
+### 49.9 Design record: A decision record for the lecture platform
+
+The artefact here is a decision record (template in Appendix A). Table 49.3 fills one from the lab results and the answer-key extensions.
+
+**Table 49.3.** Decision record for the lecture platform
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Processing | A task graph run by workers from a queue | 29 minutes with 4 workers against 74 minutes one task after another; 29 is the critical path (from the lab, default seed) | Tasks become so short that scheduling costs more than it saves |
+| Workers | 4 | 1, 2, 3, 4 and 8 workers published after 74, 42, 31, 29 and 29 minutes; more than 4 does not help (from `solutions/ch49_lecture_video/extensions.py`) | A change shortens the critical path |
+| Upload | A resumable upload in 5 MB chunks | 619 MB sent for a 600 MB file against 17,051 MB when starting again; with 50 KB overhead a request, 5 MB sends 625 MB and 1 MB sends 634 MB (from the lab and the answer-key extensions) | Connections drop much more or much less often |
+| Playback | Adaptive bitrate over a ladder of renditions | No stalls at 1.09 Mbit/s on average; fixed 480p stalled 30 s and fixed 720p stalled 1,246 s (from the lab) | Every viewer is on a steady campus connection |
+| Moving up a quality | Wait for 3 good segments in a row | 1, 3 and 6 good segments gave 75, 60 and 39 quality changes at 1.09, 1.06 and 1.01 Mbit/s, with no stalls (from the answer-key extensions) | Viewers complain of low quality more than of jumps |
+
+Now do the same for your own system.
+
+### 49.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Send uploads straight from the lecturer's browser to object storage with a resumable protocol such as tus, and start processing from the completion event rather than from a poll. Run each task so that a retry overwrites its own output (Chapter 44), and scale transcode workers on the depth of the queue (Chapter 26). Set the ladder from the content: a lecture of slides needs far fewer bits than sport, and a phone on mobile data needs a low rung that still reads. Serve the segments from a delivery network (Chapter 40). Captions, access rules, retention and deleting a recording are part of the product, not extras.
+
+*Review checklist.*
+
+- Does the task graph name every dependency, and is its critical path known?
+- Is each task safe to retry?
+- Does an upload resume from the server's offset?
+- Is the chunk size chosen from the drop rate and request overhead?
+- Does the ladder include a rung the weakest connection can hold?
+- Does the player wait for several good segments before moving up?
+- Are segments served from a cache near the viewer?
+
+*Failure stories.* The lab's own first upload started again after every drop: for a 600 MB file it sent 17,051 MB in the seeded run, and fixed 720p playback stalled for 1,246 s (from the lab, default seed). Source: the lab, not an outside incident.
+
+*Further reading.* R. Pantos and W. May, RFC 8216, *HTTP Live Streaming*, 2017 (renditions, segments and playlists). The tus resumable upload protocol, tus.io (offsets and resuming). Te-Yuan Huang, Ramesh Johari, Nick McKeown, Matthew Trunnell and Mark Watson, "A Buffer-Based Approach to Rate Adaptation: Evidence from a Large Video Streaming Service", SIGCOMM 2014.
+
+### 49.11 Summary: A task graph, resumable chunks and adaptive bitrate each remove one failure, and each has a price to measure
 
 - Model processing as a graph; the critical path is its floor.
 - Resumable uploads turn a drop into the cost of one chunk.

@@ -8,6 +8,8 @@
 
 **ACID consistency.** A transaction moves the database from one valid state to another, with declared rules such as constraints kept true; not the same as consistency in the CAP theorem (Chapter 4).
 
+**Adaptive bitrate.** Streaming video as a ladder of renditions cut into short segments listed in a manifest, with the player choosing the rendition for each segment from its measured throughput and buffer (Chapter 49).
+
 **Anti-entropy.** A background repair in which replicas compare their data and copy what differs (Chapter 41).
 
 **AP systems.** Systems that answer on every side of a partition and reconcile later, which can lose or duplicate writes (Chapter 3).
@@ -152,6 +154,8 @@
 
 **Decision record.** A short note of what was chosen, what else was considered, why, and what would reverse it (Chapter F2).
 
+**Deduplication.** Dropping a message whose id has already been seen, so that a resend is shown once (Chapter 48).
+
 **Denormalisation.** Copying data into the places that read it so that a read needs no join; every copy must then be updated when the fact changes (Chapter 17).
 
 **Dictionary.** A set of key and value pairs that you look up by key (Chapter F7).
@@ -208,6 +212,10 @@
 
 **Fan-out.** Turning one event into many messages, one for each recipient who should get it (Chapter 36).
 
+**Fan-out on read.** Building each reader's feed when the app is opened, by reading the newest posts of every account they follow and merging them (Chapter 47).
+
+**Fan-out on write.** Copying each new post into every follower's feed when it is posted, so that opening the app is one read (Chapter 47).
+
 **Feedback loop.** A chain in which a system's output comes back to change its input; it steadies the system when it shrinks a gap and makes it run away when it widens one (Chapter F1).
 
 **FEN.** The standard one-line text form of a chess position: board, side to move, castling rights and en passant square (Chapter 33).
@@ -250,6 +258,8 @@
 
 **Greedy settlement.** Settling balances by repeatedly letting the biggest debtor pay the biggest creditor; n members need at most n - 1 transfers (Chapter 32).
 
+**Group sequence.** A number the server gives each message of a group, in the order it stores them, so that every member sorts the conversation the same way (Chapter 48).
+
 **Hash function.** A function that turns a key into a large number that looks random and is always the same for the same key (Chapter 15).
 
 **Hash index.** An index that finds an exact match in one step but cannot serve ranges (Chapter 22).
@@ -259,6 +269,8 @@
 **Hash table.** A structure that turns a key into a slot number and goes straight to the slot, so lookup does not scan; Python's dictionary and set are hash tables (Chapter F8).
 
 **Head-based sampling.** Deciding at the first span, before anything is known about the request, whether to keep its trace (Chapter 8).
+
+**Head-of-line blocking.** One missing message holding back every later message that is waiting to be shown in order (Chapter 48).
 
 **Header.** One line of extra information in a request or reply, written as a name, a colon and a value (Chapter F4).
 
@@ -283,6 +295,8 @@
 **Hot key.** A key that carries a large share of the traffic, so one partition stays busy however many partitions there are (Chapter 34).
 
 **HTTP.** The rules for a web request and its reply: plain text with a start line, headers, a blank line and a body (Chapter F4).
+
+**Hybrid feed.** A feed that pushes posts from accounts with fewer followers than a threshold and pulls the rest when the feed is opened (Chapter 47).
 
 **Idempotency.** The property that doing an operation twice has the same effect as doing it once (Chapter 6).
 
@@ -500,6 +514,8 @@
 
 **Requirement.** A statement of what a system must do or be (Chapter F2).
 
+**Resumable upload.** An upload sent in chunks that the server counts, so that after a drop the client sends only what is missing (Chapter 49).
+
 **Retention.** How long a log keeps its events, which sets how far back a consumer can replay (Chapter 34).
 
 **Reverse proxy.** A proxy that acts for servers: one address in front of a site that receives every request and passes it to the servers behind (Chapter 23).
@@ -587,6 +603,8 @@
 **Tail-based sampling.** Buffering each trace until it completes and then deciding which to keep, so that every error and slow trace is kept (Chapter 8).
 
 **Target.** A number that says how good a quality must be, with a measure that says how it will be checked (Chapter F2).
+
+**Task graph.** A set of tasks in which each names the tasks it needs first; any task whose inputs are ready may run on a free worker, and the longest chain sets the shortest total time (Chapter 49).
 
 **TCP.** The protocol that opens a connection and makes sure every byte arrives in order (Chapter F4).
 
