@@ -87,7 +87,15 @@ def main(argv=None):
                      "--out", str(ROOT / "build" / "master")],
                     [sys.executable, "-B", str(ROOT / "tools" / "extract.py"), "--master", str(master),
                      "--part", a.part, "--out", a.pdf, "--meta", a.meta]):
-            if subprocess.run(cmd, cwd=ROOT).returncode:
+            # A native crash inside PyMuPDF (heap corruption, exit code not 0, 1 or 2)
+            # is retried up to three times. Output is deterministic and every page is
+            # compared below, so a retry cannot hide a wrong extract.
+            for attempt in range(3):
+                code = subprocess.run(cmd, cwd=ROOT).returncode
+                if code in (0, 1, 2):
+                    break
+                print(f"check_extracts: build step crashed (exit {code}), retrying")
+            if code:
                 print("check_extracts: a build step failed")
                 return 1
     if not master.exists():

@@ -51,7 +51,7 @@
           "criterion_id": "AC-K01-01-3",
           "path": "docs/plans/kaizen/REVIEW-QUEUE.md",
           "tested_revision": "24cb1bc6a56c4a1d51839853c77ae2c30fbe39f6",
-          "sha256": "4f6b20f927ff5298b6b8d932a6a3a3fec68c7c67a8c7485ed983ff451f3e4170",
+          "sha256": "eae92c981c74120870f02c52feb11343a7213904ad935a492b1dcfb244787758",
           "command": "python -B tools/baseline_measure.py",
           "result": "PASS"
         }

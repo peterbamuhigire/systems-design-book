@@ -257,6 +257,9 @@ def extract(master_path, kind, label, out, meta_rows):
     name_part = f"part{label}" if kind == "part" else f"ch{label.lower()}"
     fname = f"systems-design-by-doing-{name_part}-{slug(title)}.pdf"
     heading = f"Part {label}: {title}" if kind == "part" else f"Chapter {label}: {title}"
+    # Close the first handle before select(): two open handles on one file made
+    # PyMuPDF 1.27 corrupt its heap in select() on Windows (crash 0xc0000374).
+    master.close()
     doc = fitz.open(master_path)
     doc.select(list(range(first, last + 1)))
     prune_tags(doc)
