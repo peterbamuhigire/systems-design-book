@@ -665,7 +665,16 @@
         }
       ],
       "state": "pending",
-      "evidence": []
+      "evidence": [
+        {
+          "criterion_id": "AC-K04-01-2",
+          "path": "figures/STYLE.md",
+          "tested_revision": "b071213f395ed5149bb30df01b373dc470d01502",
+          "sha256": "2ffcdbce1eeb38343e762f95d727d0c42e1548323460372fa4ddda3e90250e3a",
+          "command": "oracle: figures/STYLE.md; REVIEW-QUEUE.md entry",
+          "result": "PASS"
+        }
+      ]
     },
     {
       "id": "K05-01",
