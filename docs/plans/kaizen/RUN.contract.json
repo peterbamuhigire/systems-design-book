@@ -525,19 +525,48 @@
           "cwd": "."
         }
       ],
-      "state": "pending",
+      "state": "complete",
       "evidence": [
         {
           "criterion_id": "AC-K03-01-2",
           "path": "docs/plans/kaizen/phase-status/K03-01.md",
-          "tested_revision": "b4765bf981c051b74fd6f800c7ca109cf84e9aa4",
-          "sha256": "df29d7cc28e097fe07d8a7f9a52e0235c181a7054885fe34040d5b05640d858d",
+          "tested_revision": "3b9cf58cf09a9e36fa080d4ef429f5160ef34b4a",
+          "sha256": "ab5ed46d52f2993e6e883497bef0b77afbea55e5dffb3db3cad134f6f394099c",
           "command": [
             "typst",
             "fonts",
             "--font-path",
             "typeset/fonts",
             "--ignore-system-fonts"
+          ],
+          "result": "PASS"
+        },
+        {
+          "criterion_id": "AC-K03-01-1",
+          "path": "docs/plans/kaizen/evidence/K03-01/typeset-run.log",
+          "tested_revision": "3b9cf58cf09a9e36fa080d4ef429f5160ef34b4a",
+          "sha256": "bb1e6fd6b6994fcace347c41aead9a31a70cbdf130cc008b1d8ab74a468f6169",
+          "command": [
+            "python",
+            "-B",
+            "tools/typeset.py",
+            "--part",
+            "1"
+          ],
+          "result": "PASS"
+        },
+        {
+          "criterion_id": "AC-K03-01-3",
+          "path": "docs/plans/kaizen/evidence/K03-01/typeset-run.log",
+          "tested_revision": "3b9cf58cf09a9e36fa080d4ef429f5160ef34b4a",
+          "sha256": "bb1e6fd6b6994fcace347c41aead9a31a70cbdf130cc008b1d8ab74a468f6169",
+          "command": [
+            "python",
+            "-B",
+            "-m",
+            "pytest",
+            "-q",
+            "tests/kaizen/test_typeset.py"
           ],
           "result": "PASS"
         }
