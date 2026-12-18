@@ -421,7 +421,7 @@ and in `REFERENCES.md` for its chapters.
 
 ## Durable handoff
 
-- **Current phase and task IDs.** P01; K01-01 done (17 Dec 2026); K02-01 done (18 Dec 2026, `phase-status/K02-01.md`); K02-02 done (18 Dec 2026, `phase-status/K02-02.md`); K02-03 done (18 Dec 2026, `phase-status/K02-03.md`); K02-04 done (18 Dec 2026, `phase-status/K02-04.md`); K02-05 done (18 Dec 2026, `phase-status/K02-05.md`); K04-01 partial (18 Dec 2026, `phase-status/K04-01.md`): `figures/STYLE.md` done, register rows outstanding; K01-02 partial (18 Dec 2026): fixes and `tools/run_suite.py` committed, `--repeat 3` proof outstanding (see `phase-status/K01-02.md`).
+- **Current phase and task IDs.** P01; K01-01 done (17 Dec 2026); K02-01 done (18 Dec 2026, `phase-status/K02-01.md`); K02-02 done (18 Dec 2026, `phase-status/K02-02.md`); K02-03 done (18 Dec 2026, `phase-status/K02-03.md`); K02-04 done (18 Dec 2026, `phase-status/K02-04.md`); K02-05 done (18 Dec 2026, `phase-status/K02-05.md`); K04-01 partial (18 Dec 2026, `phase-status/K04-01.md`): `figures/STYLE.md` done; `figures/register.csv` has Chapters 1-6 (32 planned rows, check passes); Chapters 7-76 and formula rows outstanding; K01-02 partial (18 Dec 2026): fixes and `tools/run_suite.py` committed, `--repeat 3` proof outstanding (see `phase-status/K01-02.md`).
 - **Completed outcomes.** K01-01: baseline `phase-status/K01-01.md`, `baseline/figure-audit.csv`, `REVIEW-QUEUE.md` (D9 proposal), `tools/baseline_measure.py`. Earlier, planning only: `PLAN.md`, `CHARTER.md`, `STUDY.md`,
   `FIGURES.md`, `BACK-MATTER.md`, `REFERENCES.md`, this file and its contract;
   slice gate and privacy check added (`tools/kaizen_verify.py`,
