@@ -11,12 +11,16 @@
 2. Every overcount comes from other words sharing a counter; taking the minimum over several rows removes most of it, and a count can never be too low.
 3. Compare a word's count now with its usual count; a word is trending when it is both common enough to matter and much commoner than usual.
 
+## Apply
+
+4. Road adds 4 to counter 0 of row 1 (7 becomes 11) and to counter 4 of row 2 (3 becomes 7). Water is now min(11, 9) = 9, against a true 7; pipe is min(5, 7) = 5, against a true 3; road is min(11, 7) = 7, against a true 4. All three are too high, because each shares a counter with another word, and none is too low.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch54_city_alerts.extensions`: 4 × 500 counters overcount common words by 4.58% and rare ones by 228.9 (14,718%); 4 × 2,000, by 0.98% and 38.5; 4 × 8,000, by 0.11% and 5.0 (319%); 1 × 8,000, by 0.17% and 35.2. Width cuts error for everyone; depth helps most when the width is right.
-5. Measured: requiring at least 30 mentions this hour and at least twice the usual rate, hour 40 trends "flood" alone and quiet hour 30 trends nothing. Both a floor and a ratio are needed.
-6. Measured: "burst pipe" finds 169 posts reading 6,878 postings; "water road", two common words, finds 4,275 reading 31,807; "flood bridge" finds 5 reading 1,607. The index holds 279,529 postings for 33,621 words. Common words make long lists; real engines skip through sorted lists or drop very common words.
+5. Measured with `python -m solutions.ch54_city_alerts.extensions`: 4 × 500 counters overcount common words by 4.58% and rare ones by 228.9 (14,718%); 4 × 2,000, by 0.98% and 38.5; 4 × 8,000, by 0.11% and 5.0 (319%); 1 × 8,000, by 0.17% and 35.2. Width cuts error for everyone; depth helps most when the width is right.
+6. Measured: requiring at least 30 mentions this hour and at least twice the usual rate, hour 40 trends "flood" alone and quiet hour 30 trends nothing. Both a floor and a ratio are needed.
+7. Measured: "burst pipe" finds 169 posts reading 6,878 postings; "water road", two common words, finds 4,275 reading 31,807; "flood bridge" finds 5 reading 1,607. The index holds 279,529 postings for 33,621 words. Common words make long lists; real engines skip through sorted lists or drop very common words.
 
 ## Interview question
 
-7. Posts arrive through an API and an SMS short code, are stored with location and category, and published to a stream (Chapter 26). An indexer builds an inverted index with normalised tokens in English and local languages, partitioned by time so old partitions are read-only; search intersects posting lists and ranks by recency and distance. A stream job counts words per area per hour in Count-Min Sketches and flags words both frequent and well above their usual rate; trends go to city staff and to an alerts feed (Chapter 36). Duplicates of the same incident are grouped by place and words, and moderation hides abuse and personal data.
+8. Posts arrive through an API and an SMS short code, are stored with location and category, and published to a stream (Chapter 26). An indexer builds an inverted index with normalised tokens in English and local languages, partitioned by time so old partitions are read-only; search intersects posting lists and ranks by recency and distance. A stream job counts words per area per hour in Count-Min Sketches and flags words both frequent and well above their usual rate; trends go to city staff and to an alerts feed (Chapter 36). Duplicates of the same incident are grouped by place and words, and moderation hides abuse and personal data.

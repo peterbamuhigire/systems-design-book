@@ -80,6 +80,8 @@
 
 **Capacity.** The highest throughput a system can sustain (Chapter 2).
 
+**Cart hold.** A claim on one item while its buyer pays, ended by payment or a timer, so that abandoned carts return stock to sale (Chapter 55).
+
 **Check-then-act.** A fault in which a program checks a fact, then acts on it after the fact has changed; a lock or a conditional write makes the two steps one (Chapter 31).
 
 **Choreography.** A way to run a saga in which each service reacts to the others' events and nothing coordinates (Chapter 27).
@@ -133,6 +135,8 @@
 **Coordinated omission.** A load-testing error: the tester waits for each reply before sending the next request, so it sends fewer requests exactly when the server is slow and under-reports latency (Chapter 2).
 
 **Core.** One unit inside a processor that follows one stream of instructions at a time (Chapter F3).
+
+**Count-Min Sketch.** A fixed grid of counters in which each word adds 1 to one counter per row and its count is the smallest of its counters, so it can be too high, never too low (Chapter 54).
 
 **Covering index.** An index that holds every column a query needs, so the database never visits the table (Chapter 22).
 
@@ -258,6 +262,8 @@
 
 **Graph store.** A database that keeps nodes and edges for queries that follow relationships many steps deep (Chapter 17).
 
+**Gravity formula.** A ranking score that divides a question's votes by a power of its age, so that old questions fall and the front page stays fresh (Chapter 53).
+
 **Greedy settlement.** Settling balances by repeatedly letting the biggest debtor pay the biggest creditor; n members need at most n - 1 transfers (Chapter 32).
 
 **Group sequence.** A number the server gives each message of a group, in the order it stores them, so that every member sorts the conversation the same way (Chapter 48).
@@ -382,6 +388,8 @@
 
 **Majority quorum.** A rule that an operation succeeds only if more than half the nodes take part, so two sides of a partition cannot both accept writes (Chapter 3).
 
+**Materialised path.** Each comment stores its chain of ancestors as text, with ids padded to one width, so that sorting by it returns a thread in display order in one query (Chapter 53).
+
 **Median.** The middle value when the values are put in order; a few extreme values do not move it (Chapter F10).
 
 **Memory.** Fast, small storage for the data the processor is working on now; it forgets when the power goes off (Chapter F3).
@@ -457,6 +465,8 @@
 **Popularity skew.** Uneven popularity, in which a few items receive most of the requests; it lets a small cache answer a large share of lookups (Chapter 14).
 
 **Port.** A number that picks one program on a machine, as a flat number picks one home in a building (Chapter F4).
+
+**Posting list.** The list of posts that contain one word; an inverted index maps each word to its posting list and a query intersects the lists (Chapter 54).
 
 **Power.** A number multiplied by itself a stated number of times; two to the power 10 is 1,024 (Chapter F10).
 
@@ -656,6 +666,8 @@
 
 **Transaction.** A group of changes that the database treats as one: all happen or none does (Chapters F5 and 4).
 
+**Trending word.** A word that is common enough to matter and much commoner than its usual rate, such as more than twice its average over the last 24 hours (Chapter 54).
+
 **Trie.** A tree with one letter per edge, in which every name that starts with a prefix sits below one node, so a prefix is found in one step per letter (Chapter 38).
 
 **TTL.** Time to live: how long a cached entry may be used after it was fetched, which bounds how stale it can be (Chapter 14).
@@ -689,6 +701,8 @@
 **WebSocket frame.** The unit of data on a WebSocket: a header of 2 to 14 bytes and a payload (Chapter 24).
 
 **Wide-column store.** A database that keeps rows with many sparse columns, partitioned by key, built for very high write rates (Chapter 17).
+
+**Wilson lower bound.** The lower end of a confidence interval for the share of helpful votes, so that an answer with few votes scores low until it has earned confidence (Chapter 53).
 
 **Write-ahead log.** A log in which the database records each change and forces it to disk before changing its data pages, so it can replay committed changes after a crash (Chapter 4).
 

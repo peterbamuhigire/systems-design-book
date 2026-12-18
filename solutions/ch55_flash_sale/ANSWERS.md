@@ -11,12 +11,16 @@
 2. A bag held for an abandoned cart cannot be sold; an expiring hold returns it to sale. The hold must outlast a normal payment.
 3. A saga is a sequence of local steps, each with a compensating step; when a step fails, the compensations of the completed steps run in reverse order.
 
+## Apply
+
+4. Read-then-write: all four buyers read 3 and each writes 3 − 1 = 2, so 4 bags are promised for 3 and the stock shows 2. Conditional update: A takes 3 to 2, B takes 2 to 1, C takes 1 to 0 and D is refused, so 3 bags are promised and the stock shows 0.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch55_flash_sale.extensions`: 20,000 buyers in one second with 0.1 ms between read and write still promise 1,523 bags; with 1 ms, 10,545. Even 600 buyers spread over a minute, with 5 ms, promise 531. Any gap between read and write oversells; only an atomic update is safe.
-5. Measured: holds of 5, 8, 10, 15 and 30 minutes sell 489, 500, 500, 499 and 454 bags, refusing 492, 0, 0, 0 and 0 late payments. The hold must cover the slowest payment (8 minutes here); much longer keeps abandoned bags off sale.
-6. Measured, 2,000 checkouts for 500 bags: reserving first and then charging sells 500 with no refunds (buyers are told "sold out" before paying); charging first sells 500 and needs 1,300 refunds. Put the step most likely to fail, and cheapest to undo, first.
+5. Measured with `python -m solutions.ch55_flash_sale.extensions`: 20,000 buyers in one second with 0.1 ms between read and write still promise 1,523 bags; with 1 ms, 10,545. Even 600 buyers spread over a minute, with 5 ms, promise 531. Any gap between read and write oversells; only an atomic update is safe.
+6. Measured: holds of 5, 8, 10, 15 and 30 minutes sell 489, 500, 500, 499 and 454 bags, refusing 492, 0, 0, 0 and 0 late payments. The hold must cover the slowest payment (8 minutes here); much longer keeps abandoned bags off sale.
+7. Measured, 2,000 checkouts for 500 bags: reserving first and then charging sells 500 with no refunds (buyers are told "sold out" before paying); charging first sells 500 and needs 1,300 refunds. Put the step most likely to fail, and cheapest to undo, first.
 
 ## Interview question
 
-7. Before the sale, the bag's stock is loaded into a store that supports atomic conditional decrements, split into a few buckets if one key is too hot (Chapter 51). Arriving buyers pass a waiting room and rate limiter (Chapter 37) so only as many as there are bags (plus a margin) reach checkout. Checkout is a saga run by an orchestrator: reserve with a 10-minute hold, charge mobile money with an idempotency key, book delivery; each step has a compensation, and the saga's state is stored so a crash resumes it. Expired holds return bags to stock; static pages and images come from a CDN, and the order confirmation goes out through a queue.
+8. Before the sale, the bag's stock is loaded into a store that supports atomic conditional decrements, split into a few buckets if one key is too hot (Chapter 51). Arriving buyers pass a waiting room and rate limiter (Chapter 37) so only as many as there are bags (plus a margin) reach checkout. Checkout is a saga run by an orchestrator: reserve with a 10-minute hold, charge mobile money with an idempotency key, book delivery; each step has a compensation, and the saga's state is stored so a crash resumes it. Expired holds return bags to stock; static pages and images come from a CDN, and the order confirmation goes out through a queue.

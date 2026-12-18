@@ -248,3 +248,11 @@ stated. It never cites a book for a fact or a figure.
 | Ch 50 | Sarwar and others (2001); Linden, Smith and York (2003) | Item-to-item collaborative filtering; the failure story is the lab's own |
 | Ch 51 | Instagram Engineering, "Sharding & IDs at Instagram" (2011) | Time, logical shard and sequence in one id; the failure story is the lab's own |
 | Ch 52 | Niemeyer, geohash.org (2008); Morton (1966) | The geohash and its base-32 alphabet; the interleaved bits behind it; the failure story is the lab's own |
+
+### Sources cited in Part 6 practitioner notes, Chapters 53 to 55 (K13-04 part 1, recalled December 2026, not re-fetched)
+
+| Chapter | Source | Used for |
+| --- | --- | --- |
+| Ch 53 | Wilson (1927); Miller (2009) | The Wilson interval; why a lower bound ranks better than a helpful share; the failure story is the lab's own |
+| Ch 54 | Cormode and Muthukrishnan (2005); Manning, Raghavan and Schütze (2008) | The Count-Min Sketch and its error bound; inverted indexes and tokenisation; the failure story is the lab's own |
+| Ch 55 | Garcia-Molina and Salem (1987) | Sagas as steps with compensations; the failure story is the lab's own |

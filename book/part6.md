@@ -1109,15 +1109,15 @@ Further reading: Gustavo Niemeyer, geohash.org, 2008 (the geohash and its base-3
 
 ## Chapter 53: A question-and-answer forum for farmers
 
-*Needs: Chapters 22 and 42. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 22 (an index turns a search into a lookup) and Chapter 42 (a cached answer can be a little old). You will meet: Wilson lower bound, gravity formula, materialised path. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 53.1 The problem
+### 53.1 The problem: Rank answers and questions so that merit, not luck, comes first, and read a long thread cheaply
 
 A forum lets farmers ask questions (why are the maize leaves yellow, which bean seed suits a short rainy season, where to sell tomatoes this week) and get answers from other farmers and from agricultural extension officers. Readers vote answers helpful or not, and comment under answers.
 
 Three ranking and storage problems decide whether the forum is useful: which answer to show first when some have hundreds of votes and some only one; which questions to put on the front page so that it is not frozen with last month's favourites; and how to read a long comment thread without hundreds of database queries.
 
-### 53.2 Learning goals
+### 53.2 Learning goals: Rank by confidence, decay with age and store a comment tree as paths
 
 By the end of this chapter you will be able to:
 
@@ -1127,21 +1127,31 @@ By the end of this chapter you will be able to:
 - store comment trees as materialised paths and read them in one query;
 - name the cost of each choice.
 
-### 53.3 Core ideas
+### 53.3 Core ideas: A lower bound on the helpful share, a gravity formula and a padded path
 
-**Ranking answers.** Net votes (helpful minus not) favours answers that happen to be seen most. The helpful share (helpful divided by all votes) puts an answer with one helpful vote above one with 95 of 100. The Wilson lower bound asks how low the true helpful share could plausibly be, given the votes so far: few votes give a wide interval and a low bound, so an answer must earn its place.
+*Ranking answers.* Net votes (helpful minus not) favours answers that happen to be seen most. The helpful share (helpful divided by all votes) puts an answer with one helpful vote above one with 95 of 100.
 
-**Ranking the front page.** Total votes keep old questions on top forever. A gravity formula divides votes by a power of the question's age, so a question must keep earning votes to stay on top.
+**Wilson lower bound.** The lower end of a confidence interval for the share of helpful votes: it asks how low the true share could plausibly be, given the votes so far. Few votes give a wide interval and a low bound, so an answer must earn its place.
 
-**Comment trees.** Storing only each comment's parent means one query per level, or per comment, to rebuild a thread. A materialised path stores each comment's chain of ancestors as text; sorting by it returns the thread in display order with one query, provided every id is padded to the same width.
+*Ranking the front page.* Total votes keep old questions on top forever.
+
+**Gravity formula.** A score that divides a question's votes by a power of its age, so a question must keep earning votes to stay on top.
+
+*Comment trees.* Storing only each comment's parent means one query per level, or per comment, to rebuild a thread.
+
+**Materialised path.** Each comment stores its chain of ancestors as text; sorting by it returns the thread in display order with one query, provided every id is padded to the same width.
 
 *Diagram: Sort by padded path and the thread comes back in display order (a five-comment thread and its materialised paths, padded and unpadded)*
 
-### 53.4 Worked example
+### 53.4 Worked example: One helpful vote in one scores 0.21 and 95 in 100 scores 0.89, so the better-tested answer ranks first
 
-Wilson lower bound, with z = 1.96 for 95% confidence:
+The Wilson lower bound, with z = 1.96 for 95% confidence, is:
 
 (p + z²/2n − z √(p(1 − p)/n + z²/4n²)) / (1 + z²/n)
+
+Table 53.1 applies it to two answers.
+
+**Table 53.1.** Ranking answers by the Wilson lower bound
 
 | Answer | Votes | Helpful share p | Wilson lower bound |
 | --- | --- | --- | --- |
@@ -1150,25 +1160,25 @@ Wilson lower bound, with z = 1.96 for 95% confidence:
 
 One helpful vote says little: the true share could be as low as 21%. B's hundred votes pin it near 89% or more, so B ranks first.
 
-### 53.5 Trade-offs in practice
+### 53.5 Trade-offs in practice: Caution or exposure, gravity, paths or parents and exact or cached ranks
 
-- **Caution or exposure.** Wilson buries new answers with no votes; a prior (start every answer at 2 helpful and 2 not) gives them a middle place.
-- **Gravity.** Strong gravity keeps the page fresh; weak gravity keeps good questions longer. Questions about planting matter for weeks.
-- **Paths or parents.** Paths make reading a thread cheap and moving a comment expensive; parent ids make moves cheap and reads expensive.
-- **Exact or cached ranks.** Recomputing on every vote is exact; recomputing every minute is cheaper and rarely noticed.
+- *Caution or exposure.* Wilson buries new answers with no votes; a prior (start every answer at 2 helpful and 2 not) gives them a middle place.
+- *Gravity.* Strong gravity keeps the page fresh; weak gravity keeps good questions longer. Questions about planting matter for weeks.
+- *Paths or parents.* Paths make reading a thread cheap and moving a comment expensive; parent ids make moves cheap and reads expensive.
+- *Exact or cached ranks.* Recomputing on every vote is exact; recomputing every minute is cheaper and rarely noticed.
 
-### 53.6 Common mistakes
+### 53.6 Common mistakes: Four ways a forum ranks the wrong answer or reads a thread slowly
 
-- **Sorting by average rating.** One lucky vote beats a hundred good ones.
-- **Ranking the front page by total votes.** Last month's questions never leave.
-- **Querying for each comment's replies.** A thread of 200 comments takes 201 queries.
-- **Unpadded paths.** "10" sorts before "2".
+- *Sorting by average rating.* One lucky vote beats a hundred good ones.
+- *Ranking the front page by total votes.* Last month's questions never leave.
+- *Querying for each comment's replies.* A thread of 200 comments takes 201 queries.
+- *Unpadded paths.* "10" sorts before "2".
 
-### 53.7 The lab: rank answers and questions, read a thread
+### 53.7 The lab: Rank answers and questions, read a thread
 
-**Goal.** Rank 8 answers on each of 1,000 questions by net votes, helpful share and Wilson bound and check how often the truly best answer comes first; rank the front page by total votes and by gravity; read a 200-comment thread by parent id and by materialised path.
+*Goal.* Rank 8 answers on each of 1,000 questions by net votes, helpful share and Wilson bound and check how often the truly best answer comes first; rank the front page by total votes and by gravity; read a 200-comment thread by parent id and by materialised path.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch53_farmers_forum/forum_lab.py` in the companion repository. Each answer has a true helpfulness; how many votes it gets depends on when it was posted, not on how good it is. Random choices use a fixed seed.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch53_farmers_forum/forum_lab.py` in the companion repository. Each answer has a true helpfulness; how many votes it gets depends on when it was posted, not on how good it is. Random choices use a fixed seed.
 
 The ranking scores:
 
@@ -1190,13 +1200,15 @@ def score(up, down, method):
     return wilson(up, n)
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch53_farmers_forum.forum_lab`.
 2. Compare how often each answer ranking puts the best answer first; compare the age of the front page; compare queries and order for the thread.
 3. Use fewer questions and paths too narrow for the ids: `--questions 300 --path-width 2`.
 
-**Results to expect.**
+*Results to expect.* Table 53.2 gives the results (from the lab, default seeds).
+
+**Table 53.2.** Lab results: rank answers and questions, read a thread
 
 | Run | Result |
 | --- | --- |
@@ -1211,32 +1223,72 @@ def score(up, down, method):
 
 Wilson puts the best answer first more often than either naive score; gravity keeps the front page about five times fresher; and a padded path reads the whole thread in one query.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can compute a Wilson bound for 1 of 1 by hand.
 - [ ] I can explain why ratio puts the best answer first more often than net, yet its top answers are less helpful on average.
 - [ ] I can say how wide the padding must be for a thread.
 
-### 53.8 Exercises and review questions
+### 53.8 Exercises and review questions: Recall the mechanisms, compute a bound, extend the lab
 
-**Recall**
+The answers are in `solutions/ch53_farmers_forum/ANSWERS.md`.
+
+*Recall*
 
 1. What does the Wilson lower bound measure, and why does it help with few votes?
 2. How does a gravity formula keep the front page fresh?
 3. What is a materialised path, and what must be true of its ids?
 
-**Extend the lab**
+*Apply*
 
-4. Rank answers by a Bayesian average with a prior of 2 helpful and 2 unhelpful votes. How does it compare with Wilson, and what happens to answers with no votes?
-5. Try gravity 1.2, 1.8 and 2.5. How old is the front page?
-6. How deep is the deepest comment, how long is its path, and how many rows change if the largest subtree is moved?
+4. An answer has 8 helpful votes out of 10. Using the method of Table 53.1, find its Wilson lower bound and say whether it ranks above the answer with 95 of 100.
 
-**Interview question**
+*Extend the lab*
 
-7. "Design a question-and-answer forum for farmers, with voting, ranked answers and threaded comments."
+5. Rank answers by a Bayesian average with a prior of 2 helpful and 2 unhelpful votes. How does it compare with Wilson, and what happens to answers with no votes?
+6. Try gravity 1.2, 1.8 and 2.5. How old is the front page?
+7. How deep is the deepest comment, how long is its path, and how many rows change if the largest subtree is moved?
 
-### 53.9 Summary and further reading
+*Interview question*
+
+8. "Design a question-and-answer forum for farmers, with voting, ranked answers and threaded comments."
+
+### 53.9 Design record: A decision record for the forum
+
+The artefact here is a decision record (template in Appendix A). Table 53.3 fills one from the lab results and the answer-key extensions.
+
+**Table 53.3.** Decision record for the forum
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Answer ranking | Bayesian average with a prior of 2 helpful and 2 unhelpful votes | Best answer first for 47.4% of questions, against 44.3% for the Wilson bound, 37.9% for the helpful share and 35.1% for net votes; the prior also gives the 508 of 8,000 answers with no votes a middle place (from the lab and `solutions/ch53_farmers_forum/extensions.py`) | Votes can be bought or coordinated, which needs a spam check before any score |
+| Front page | Gravity formula with gravity 1.8, cached for a minute | Median age of the top 10 is 4.6 hours, against 25.3 hours by total votes; gravity 1.2 gives 5.8 hours and 2.5 gives 2.9 (from the lab and the answer-key extensions) | Questions follow the season, so test a slower fall in planting weeks |
+| Comment thread | Materialised path, each id padded to 6 digits | One query and no comment out of place, against 201 queries by parent id; unpadded ids put 199 of 200 out of place; moving the largest subtree rewrites 53 rows (from the lab and the answer-key extensions) | Moving comments becomes common, or a thread outgrows 6 digits |
+| Recomputing ranks | Recompute when votes change, show a cached order for a minute | A minute's delay is rarely noticed and saves a sort on every vote | A vote must show at once for the voter |
+
+Now do the same for your own system.
+
+### 53.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Record each vote once per user and answer under a unique key, and count with sharded or batched counters (Chapter 51). Keep the path in an indexed text column and pad ids to a width that leaves room to grow. Rank per crop and region, so a maize question in one district does not compete with a coffee question in another, and cache each front page for a minute (Chapter 42). Votes attract abuse: limit votes per person per hour, discount new accounts and queue suspicious bursts for review. Show a badge on extension officers' answers, and give farmers without smartphones a way to ask by SMS or voice.
+
+*Review checklist.*
+
+- Is the score cautious about answers with few votes, by a bound or a prior?
+- Does the front page lose votes with age?
+- Are comment paths padded to a width that outlasts the largest thread?
+- Is each user's vote recorded once under a unique key?
+- Are ranks cached for a short time, not recomputed on every request?
+- Can a moderator hide spam and harmful advice?
+
+*Failure stories.* The lab's own naive ranking used the helpful share and put the best answer first for only 37.9% of questions, because an answer with one lucky vote beat one with 95 of 100 (from the lab, default seed). Source: the lab, not an outside incident.
+
+*Further reading.* Edwin B. Wilson, "Probable Inference, the Law of Succession, and Statistical Inference", Journal of the American Statistical Association 22(158), 1927 (the interval). Evan Miller, "How Not To Sort By Average Rating", evanmiller.org, 2009 (why the lower bound ranks better).
+
+### 53.11 Summary: A confidence bound, an age penalty and a padded path each remove one ranking or reading failure
 
 - Rank by how confident you can be, not by the raw share: Wilson bound or a prior.
 - Let age pull questions down so the front page moves.
@@ -1246,15 +1298,15 @@ Further reading: Edwin B. Wilson, "Probable Inference, the Law of Succession, an
 
 ## Chapter 54: A city alerts and public-complaints board
 
-*Needs: Chapters 22 and 26. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 22 (an index turns a search into a lookup) and Chapter 26 (a stream carries events to a counting job). You will meet: posting list, Count-Min Sketch, trending word. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 54.1 The problem
+### 54.1 The problem: Search tens of thousands of posts a day, count words in fixed space and tell a flood from the background
 
 A city council runs a public board where residents report problems in a sentence or two: a burst pipe on a named road, rubbish not collected for a week, a transformer that sparks, a drain blocked before the rains. Staff search the reports, residents add to them, and the council wants to see at once when something new is happening across the city, such as flooding after a storm.
 
 With tens of thousands of posts a day, the board needs three things: search that does not read every post, word counts that fit in memory however many distinct words people type, and a way to tell a sudden flood of reports from the everyday background of water, roads and power.
 
-### 54.2 Learning goals
+### 54.2 Learning goals: Build an index, size a sketch and separate trending words from common ones
 
 By the end of this chapter you will be able to:
 
@@ -1264,19 +1316,23 @@ By the end of this chapter you will be able to:
 - separate trending words from common ones;
 - size a sketch for the words you care about.
 
-### 54.3 Core ideas
+### 54.3 Core ideas: A posting list for each word, a grid of counters and a rate against the usual
 
-**Inverted index.** For each word, keep the list of posts that contain it (its posting list). A query reads only its words' lists and intersects them, starting with the shortest. Words must be normalised the same way when indexing and when searching: lower case, punctuation removed.
+*Inverted index.* For each word, keep the list of posts that contain it. A query reads only its words' lists and intersects them, starting with the shortest. Words must be normalised the same way when indexing and when searching: lower case, punctuation removed.
+
+**Posting list.** The list of posts that contain one word; an inverted index is a map from each word to its posting list.
 
 **Count-Min Sketch.** A fixed grid of counters, d rows of w. Each row has its own hash function; a word adds 1 to one counter in each row. A word's count is the smallest of its d counters. Other words sharing a counter can only add to it, so the estimate is never too low; the minimum over rows removes most of the excess. Errors are small next to a common word's count and huge next to a rare word's.
 
-**Trending.** A word that is always common (water, road) is not news. A word is trending when it is common enough to matter and much commoner than its usual rate, for example more than twice its average over the last 24 hours.
+**Trending word.** A word that is common enough to matter and much commoner than its usual rate, for example more than twice its average over the last 24 hours. A word that is always common (water, road) is not news.
 
 *Diagram: A count is the smallest of its counters: it can be too high, never too low (a 2 × 5 Count-Min Sketch after three words · the worked example)*
 
-### 54.4 Worked example
+### 54.4 Worked example: Flood shares both its counters, so a 2 × 5 sketch reads 5 for a word seen twice
 
-A sketch of 2 rows by 5 counters. Suppose the hashes put water in counters 0 and 2, flood in 3 and 2, and pipe in 3 and 4. After water 7 times, flood 2 times and pipe 3 times:
+Take a sketch of 2 rows by 5 counters. Suppose the hashes put water in counters 0 and 2, flood in 3 and 2, and pipe in 3 and 4. Table 54.1 shows the estimates after water 7 times, flood 2 times and pipe 3 times.
+
+**Table 54.1.** Count-Min Sketch estimates for three words
 
 | Word | Row 1 counter | Row 2 counter | Estimate | True |
 | --- | --- | --- | --- | --- |
@@ -1286,25 +1342,25 @@ A sketch of 2 rows by 5 counters. Suppose the hashes put water in counters 0 and
 
 Flood shares both its counters, so its estimate is too high; pipe shares one but has the other to itself; water's smaller counter is its own. Wider rows mean fewer collisions; more rows mean more chances that one counter is unshared.
 
-### 54.5 Trade-offs in practice
+### 54.5 Trade-offs in practice: Exact or sketched counts, width and depth, floor and ratio and index freshness
 
-- **Exact or sketched counts.** Exact counts grow with every new word; a sketch is fixed in size and wrong by a bounded amount.
-- **Width and depth.** Width sets the size of the error; depth sets how likely the error is to be that small.
-- **Floor and ratio.** A low floor catches trends early and also catches noise; a high floor misses small local incidents.
-- **Index freshness.** Adding posts to the index at once costs writes; batching makes new posts searchable a little later.
+- *Exact or sketched counts.* Exact counts grow with every new word; a sketch is fixed in size and wrong by a bounded amount.
+- *Width and depth.* Width sets the size of the error; depth sets how likely the error is to be that small.
+- *Floor and ratio.* A low floor catches trends early and also catches noise; a high floor misses small local incidents.
+- *Index freshness.* Adding posts to the index at once costs writes; batching makes new posts searchable a little later.
 
-### 54.6 Common mistakes
+### 54.6 Common mistakes: Four ways a board misses posts or calls a common word news
 
-- **Indexing words as typed.** "Pipe." and "pipe" become different words.
-- **Trusting a sketch for rare words.** Their counts are mostly other words' collisions.
-- **Calling the most frequent words trends.** They are frequent every hour.
-- **Ratio without a floor.** A word seen once, after zero, is infinitely up.
+- *Indexing words as typed.* "Pipe." and "pipe" become different words.
+- *Trusting a sketch for rare words.* Their counts are mostly other words' collisions.
+- *Calling the most frequent words trends.* They are frequent every hour.
+- *Ratio without a floor.* A word seen once, after zero, is infinitely up.
 
-### 54.7 The lab: search, count and spot a trend
+### 54.7 The lab: Search, count and spot a trend
 
-**Goal.** Search 48,000 posts by scanning and with an inverted index; count their words exactly and with a Count-Min Sketch; find what is trending in hour 40, when a storm floods part of the city, and in a quiet hour.
+*Goal.* Search 48,000 posts by scanning and with an inverted index; count their words exactly and with a Count-Min Sketch; find what is trending in hour 40, when a storm floods part of the city, and in a quiet hour.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch54_city_alerts/alerts_lab.py` in the companion repository. Words follow Zipf's law over a vocabulary of 50,000; people type some words with capitals and punctuation. In hour 40, 15% of posts mention flood, normally a rare word. Random choices use a fixed seed.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch54_city_alerts/alerts_lab.py` in the companion repository. Words follow Zipf's law over a vocabulary of 50,000; people type some words with capitals and punctuation. In hour 40, 15% of posts mention flood, normally a rare word. Random choices use a fixed seed.
 
 The sketch:
 
@@ -1328,13 +1384,15 @@ class CountMin:
         return min(self.rows[r][c] for r, c in enumerate(self._cols(word)))
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch54_city_alerts.alerts_lab`.
 2. Compare the three searches; compare the sketch's error on common and rare words; compare the two ways of ranking trends in hours 40 and 30.
 3. Shrink the sketch: `--width 500 --depth 4`.
 
-**Results to expect.**
+*Results to expect.* Table 54.2 gives the results (from the lab, default seeds).
+
+**Table 54.2.** Lab results: search, count and spot a trend
 
 | Run | Result |
 | --- | --- |
@@ -1348,34 +1406,74 @@ class CountMin:
 | Part C, hour 30 against the last 24 hours | w90, w28, w25 |
 | `--width 500 --depth 4` | common words +4.58%; rare words +14,718% |
 
-The index reads a seventh of what a scan reads and finds the same posts; the sketch counts common words to within 1% in a quarter of the space; and ranking against the usual rate surfaces the flood, along with noise that a floor removes (exercise 5).
+The index reads a seventh of what a scan reads and finds the same posts; the sketch counts common words to within 1% in a quarter of the space; and ranking against the usual rate surfaces the flood, along with noise that a floor removes (exercise 6).
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can say why the index without lower-casing finds fewer posts.
 - [ ] I can explain why rare words are overcounted so badly.
 - [ ] I can say why water is not trending.
 
-### 54.8 Exercises and review questions
+### 54.8 Exercises and review questions: Recall the mechanisms, update a sketch, extend the lab
 
-**Recall**
+The answers are in `solutions/ch54_city_alerts/ANSWERS.md`.
+
+*Recall*
 
 1. How does an inverted index answer a two-word query?
 2. Why is a Count-Min Sketch estimate never too low?
 3. What makes a word trending rather than just common?
 
-**Extend the lab**
+*Apply*
 
-4. Try sketches of 4 × 500, 4 × 2,000, 4 × 8,000 and 1 × 8,000. How do the errors move?
-5. Require at least 30 mentions this hour and at least twice the usual rate. What trends in hours 40 and 30?
-6. Compare the postings read for "burst pipe", "water road" and "flood bridge". How big is the whole index?
+4. In the sketch of Table 54.1, add the word road 4 times, with road in counter 0 of row 1 and counter 4 of row 2. Give the new estimates for water, pipe and road, and say which are too high.
 
-**Interview question**
+*Extend the lab*
 
-7. "Design a city board where residents report problems, staff search the reports, and the council sees emerging incidents as they happen."
+5. Try sketches of 4 × 500, 4 × 2,000, 4 × 8,000 and 1 × 8,000. How do the errors move?
+6. Require at least 30 mentions this hour and at least twice the usual rate. What trends in hours 40 and 30?
+7. Compare the postings read for "burst pipe", "water road" and "flood bridge". How big is the whole index?
 
-### 54.9 Summary and further reading
+*Interview question*
+
+8. "Design a city board where residents report problems, staff search the reports, and the council sees emerging incidents as they happen."
+
+### 54.9 Design record: A decision record for the alerts board
+
+The artefact here is a decision record (template in Appendix A). Table 54.3 fills one from the lab results and the answer-key extensions.
+
+**Table 54.3.** Decision record for the alerts board
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Search | An inverted index over lower-cased words with punctuation removed | "Burst pipe" finds 169 posts by reading 6,878 postings, against 48,000 posts by a scan; without normalising it finds only 76 (from the lab) | Spelling variants and local languages need stemming or a language-aware tokeniser |
+| Word counts | A Count-Min Sketch of 4 rows by 2,000 counters for heavy hitters; exact counts for any word the council names | 8,000 counters against 33,621 exact entries; common words are 0.98% high and rare words 2,474% high; 4 × 8,000 cuts the common-word error to 0.11% (from the lab and `solutions/ch54_city_alerts/extensions.py`) | A rare word must be counted, or memory allows a wider sketch |
+| Trend rule | At least 30 mentions this hour and at least twice the usual rate | Hour 40 trends flood alone and quiet hour 30 trends nothing; ranking by ratio alone shows two rare words as noise (from the answer-key extensions) | Small wards need a lower floor |
+| Index freshness | Index each post as it arrives; partition by time | Common words make long lists, such as 31,807 postings for "water road", so a recent partition is read first (from the answer-key extensions) | Write load makes batching necessary |
+
+Now do the same for your own system.
+
+### 54.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* A search engine stores its posting lists sorted and compressed and skips through them, so a common word costs little; use one before building your own (Chapter 22). Normalise in one function that both the indexer and the query call, and test it with capitals, accents and punctuation. Keep one sketch per area and hour, add them to combine areas, and discard old ones. Compare each word with its own history for the same hour of the day, since use of water and power changes through the day. Group repeated reports of one incident by place and words, and hide personal data in posts before they are shown. Staff need a way to mark a trend as handled so that it does not alert again.
+
+*Review checklist.*
+
+- Do indexing and searching use the same normalisation?
+- Is the sketch sized for the heavy hitters, with exact counts for words that must be right?
+- Does a trend need both a floor and a ratio?
+- Is the usual rate taken from the same hour of the day?
+- Are old sketches and index partitions retired?
+- Can staff mark a trend as handled?
+
+*Failure stories.* The lab's own index without normalising kept words as typed: a search for "burst pipe" found 76 of the 169 posts, because "Burst" and "pipe." were different words from "burst" and "pipe" (from the lab, default seed). Source: the lab, not an outside incident.
+
+*Further reading.* Graham Cormode and S. Muthukrishnan, "An Improved Data Stream Summary: The Count-Min Sketch and its Applications", Journal of Algorithms 55(1), 2005 (the sketch and its error bound). Christopher Manning, Prabhakar Raghavan and Hinrich Schütze, *Introduction to Information Retrieval*, Cambridge University Press, 2008 (inverted indexes and tokenisation).
+
+### 54.11 Summary: A normalised index, a fixed-size sketch and a floor with a ratio each remove one failure
 
 - Normalise, then index: a query reads posting lists, not posts.
 - A Count-Min Sketch counts heavy hitters in fixed space; never trust it for rare items.
@@ -1385,15 +1483,15 @@ Further reading: Graham Cormode and S. Muthukrishnan, "An Improved Data Stream S
 
 ## Chapter 55: An online shop's back-to-school flash sale
 
-*Needs: Chapters 37, 44 and 51. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 37 (a rate limiter protects a hot path), Chapter 44 (a retried action must be safe to repeat) and Chapter 51 (one hot row can be split into several). You will meet: cart hold. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 55.1 The problem
+### 55.1 The problem: Sell 500 bags to thousands of buyers in one second without overselling, locking or charging twice
 
 The week before term starts, an online shop announces 500 school bags at half price from 08:00. Thousands of parents open the app at 07:59 and press Buy in the same second. The shop must not promise more bags than it has, must not lock bags away in carts that parents abandon, and must not charge a parent's mobile-money wallet for a bag that will never arrive, or charge it twice.
 
 Inventory under contention, holds that expire and a checkout that spans three systems (stock, payment, delivery) are the heart of any flash sale.
 
-### 55.2 Learning goals
+### 55.2 Learning goals: Decrement stock atomically, expire holds and run checkout as a saga
 
 By the end of this chapter you will be able to:
 
@@ -1403,21 +1501,23 @@ By the end of this chapter you will be able to:
 - make payment retries safe with an idempotency key;
 - order a saga's steps to minimise compensation.
 
-### 55.3 Core ideas
+### 55.3 Core ideas: An atomic conditional update, a hold that expires and a saga with undo steps
 
-**Lost updates.** A buyer's request reads the stock, decides there is a bag and writes back one less. If another request read the same stock in between, one write overwrites the other and two buyers get one bag. The check and the decrement must be one atomic step: `UPDATE stock SET n = n - 1 WHERE item = ? AND n > 0`, then see whether a row changed.
+*Lost updates.* A buyer's request reads the stock, decides there is a bag and writes back one less. If another request read the same stock in between, one write overwrites the other and two buyers get one bag. The check and the decrement must be one atomic step: `UPDATE stock SET n = n - 1 WHERE item = ? AND n > 0`, then see whether a row changed.
 
-**Holds that expire.** Putting a bag in a cart holds it so that the buyer can pay. A hold that never ends locks bags in abandoned carts; one that ends before a normal payment completes refuses paying customers.
+**Cart hold.** A claim on one item while its buyer pays, ended by payment or a timer. A hold that never ends locks bags in abandoned carts; one that ends before a normal payment completes refuses paying customers.
 
-**Sagas.** Checkout spans stock, the mobile-money provider and the delivery service; no single transaction covers them. A saga runs the steps one at a time and gives each a compensating step. When a step fails, the compensations of the steps already done run in reverse order.
+*Sagas.* Checkout spans stock, the mobile-money provider and the delivery service; no single transaction covers them. A saga runs the steps one at a time and gives each a compensating step. When a step fails, the compensations of the steps already done run in reverse order.
 
 *Diagram: Each checkout step has an undo; a failure runs the undos backwards (checkout saga · three steps and their compensations)*
 
-**Idempotent retries.** A payment request can time out after the money has moved. Retrying with the same idempotency key lets the provider recognise the retry and not charge again (Chapter 44).
+*Idempotent retries.* A payment request can time out after the money has moved. Retrying with the same idempotency key lets the provider recognise the retry and not charge again (Chapter 44).
 
-### 55.4 Worked example
+### 55.4 Worked example: Read-then-write promises three bags where two are left; the conditional update promises two
 
-Two bags left; three buyers A, B and C read the stock 1 ms apart and write 5 ms after reading.
+Two bags are left; three buyers A, B and C read the stock 1 ms apart and write 5 ms after reading. Table 55.1 follows both methods.
+
+**Table 55.1.** Read-then-write promises three bags; the conditional update promises two
 
 | Time (ms) | Read-then-write | Conditional update |
 | --- | --- | --- |
@@ -1429,25 +1529,25 @@ Two bags left; three buyers A, B and C read the stock 1 ms apart and write 5 ms 
 
 Read-then-write promised three bags and still shows one left. The conditional update checks the stock as it is at the moment of writing.
 
-### 55.5 Trade-offs in practice
+### 55.5 Trade-offs in practice: Atomic update or lock, hold length, orchestrated or choreographed saga and step order
 
-- **Atomic update or lock.** A conditional update is short; a lock held during payment would serialise every buyer.
-- **Hold length.** Long enough for the slowest normal payment; any longer keeps abandoned bags off sale.
-- **Orchestrated or choreographed saga.** One orchestrator that calls each step is easy to follow and to resume; services reacting to each other's events have no centre but are harder to trace.
-- **Step order.** Put the step most likely to fail and cheapest to undo first.
+- *Atomic update or lock.* A conditional update is short; a lock held during payment would serialise every buyer.
+- *Hold length.* Long enough for the slowest normal payment; any longer keeps abandoned bags off sale.
+- *Orchestrated or choreographed saga.* One orchestrator that calls each step is easy to follow and to resume; services reacting to each other's events have no centre but are harder to trace.
+- *Step order.* Put the step most likely to fail and cheapest to undo first.
 
-### 55.6 Common mistakes
+### 55.6 Common mistakes: Four ways a flash sale oversells, strands stock or charges twice
 
-- **Checking stock in the app, then writing.** The gap between them oversells.
-- **Holds without expiry.** The sale ends with bags in abandoned carts.
-- **Charging before reserving.** Every buyer after the last bag needs a refund.
-- **Retrying payments without a key.** A lost reply becomes a double charge.
+- *Checking stock in the app, then writing.* The gap between them oversells.
+- *Holds without expiry.* The sale ends with bags in abandoned carts.
+- *Charging before reserving.* Every buyer after the last bag needs a refund.
+- *Retrying payments without a key.* A lost reply becomes a double charge.
 
-### 55.7 The lab: sell 500 bags safely
+### 55.7 The lab: Sell 500 bags safely
 
-**Goal.** Sell 500 bags to 20,000 buyers in the first second with read-then-write and with a conditional update; hold bags in carts with no expiry and with expiring holds; run 10,000 checkouts with and without a saga and with and without idempotent retries.
+*Goal.* Sell 500 bags to 20,000 buyers in the first second with read-then-write and with a conditional update; hold bags in carts with no expiry and with expiring holds; run 10,000 checkouts with and without a saga and with and without idempotent retries.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch55_flash_sale/sale_lab.py` in the companion repository. Part A replays reads and writes in time order; in Part B 30% of carts are abandoned and payers take 2 to 8 minutes; in Part C 10% of payments are refused, 2% time out after charging and 3% of orders find no delivery slot. Random choices use a fixed seed.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch55_flash_sale/sale_lab.py` in the companion repository. Part A replays reads and writes in time order; in Part B 30% of carts are abandoned and payers take 2 to 8 minutes; in Part C 10% of payments are refused, 2% time out after charging and 3% of orders find no delivery slot. Random choices use a fixed seed.
 
 The stock in Part A:
 
@@ -1479,13 +1579,15 @@ def sell(stock=500, buyers=20_000, window_ms=1000, work_ms=5, method="read-then-
     return sold, n
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch55_flash_sale.sale_lab`.
 2. Compare bags promised in Part A; bags sold, buyers turned away and late payments in Part B; bad end states in Part C.
 3. Fewer buyers and a shorter hold: `--buyers 1000 --hold-min 5`.
 
-**Results to expect.**
+*Results to expect.* Table 55.2 gives the results (from the lab, default seeds).
+
+**Table 55.2.** Lab results: sell 500 bags, hold carts and undo failed checkouts
 
 | Run | Result |
 | --- | --- |
@@ -1501,32 +1603,73 @@ def sell(stock=500, buyers=20_000, window_ms=1000, work_ms=5, method="read-then-
 
 Every read-then-write buyer was promised a bag; the conditional update promised exactly 500. A hold must outlast payment but not much longer. The saga leaves nothing stuck, and only the idempotency key stops double charges.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can trace the worked example for read-then-write.
 - [ ] I can say why holds that never end sell fewer bags.
 - [ ] I can say which bad state the saga fixes and which the key fixes.
 
-### 55.8 Exercises and review questions
+### 55.8 Exercises and review questions: Recall the mechanisms, trace a sale, extend the lab
 
-**Recall**
+The answers are in `solutions/ch55_flash_sale/ANSWERS.md`.
+
+*Recall*
 
 1. What is a lost update, and what one statement prevents it for stock?
 2. Why must a cart hold expire, and how long should it last?
 3. What is a saga, and what happens when its third step fails?
 
-**Extend the lab**
+*Apply*
 
-4. How small a gap between read and write still oversells? Try 0.1 ms and 1 ms with 20,000 buyers, and 5 ms with 600 buyers over a minute.
-5. Try holds of 5, 8, 10, 15 and 30 minutes. Which sells most?
-6. With 2,000 checkouts for 500 bags, compare reserving then charging with charging then reserving. How many refunds does each need?
+4. Redo Table 55.1 for three bags left and four buyers A, B, C and D who all read before any of them writes. How many bags does each method promise, and what does the stock show?
 
-**Interview question**
+*Extend the lab*
 
-7. "Design the checkout for a flash sale of 500 discounted items to tens of thousands of buyers paying by mobile money."
+5. How small a gap between read and write still oversells? Try 0.1 ms and 1 ms with 20,000 buyers, and 5 ms with 600 buyers over a minute.
+6. Try holds of 5, 8, 10, 15 and 30 minutes. Which sells most?
+7. With 2,000 checkouts for 500 bags, compare reserving then charging with charging then reserving. How many refunds does each need?
 
-### 55.9 Summary and further reading
+*Interview question*
+
+8. "Design the checkout for a flash sale of 500 discounted items to tens of thousands of buyers paying by mobile money."
+
+### 55.9 Design record: A decision record for the flash sale
+
+The artefact here is a decision record (template in Appendix A). Table 55.3 fills one from the lab results and the answer-key extensions.
+
+**Table 55.3.** Decision record for the flash sale
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Stock | One atomic conditional update, `n = n - 1 WHERE n > 0` | Promises exactly 500 bags; read-then-write promises 20,000 and shows 301, and a gap of 0.1 ms still promises 1,523 (from the lab and `solutions/ch55_flash_sale/extensions.py`) | One row becomes too hot; split the stock into buckets (Chapter 51) |
+| Cart hold | 10 minutes | Sells all 500 with 0 late payments; 5 minutes sells 489 and refuses 492, 30 minutes sells 454 because abandoned bags stay off sale (from the lab and the answer-key extensions) | Payments take longer than 8 minutes, or most carts are abandoned |
+| Checkout | A saga run by an orchestrator: reserve, charge, book delivery, each with an undo | Leaves 0 stuck bags and 0 charged without an order, against 1,229 and 244 without compensation (from the lab) | A step moves to a provider that cannot be undone |
+| Step order | Reserve before charging | 0 refunds, against 1,300 when charging first (from the answer-key extensions) | Reserving becomes the slower or costlier step |
+| Payment retry | The order id as the idempotency key | 0 charged twice, against 226 with a plain retry (from the lab) | The provider offers no idempotency key |
+
+Now do the same for your own system.
+
+### 55.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Open the sale behind a waiting room and a rate limiter, so that only as many buyers reach checkout as there are bags plus a margin (Chapter 37). Store the saga's state after every step, so that a crash resumes it, and run a sweeper that returns expired holds to stock. Make every step safe to repeat (Chapter 44), and send the confirmation through a queue after the order is saved. Serve the product page and images from a cache or CDN so that the database sees only the Buy requests. Test with the mobile-money provider's sandbox, including timeouts after the charge, and reconcile the provider's statement against your orders each day.
+
+*Review checklist.*
+
+- Is the stock decremented by one atomic conditional update?
+- Does every cart hold expire, and does it outlast the slowest normal payment?
+- Does every saga step have a compensating step, and is the saga's state stored?
+- Does the step most likely to fail and cheapest to undo come first?
+- Does every payment retry carry the same idempotency key?
+- Is the daily statement reconciled against orders?
+
+*Failure stories.* The lab's own read-then-write counter read the stock and wrote it back 5 ms later: with 20,000 buyers in the first second it promised a bag to all 20,000 and showed 301 left (from the lab, default seed). Source: the lab, not an outside incident.
+
+*Further reading.* Hector Garcia-Molina and Kenneth Salem, "Sagas", SIGMOD 1987 (long-lived transactions as steps with compensations). Chapter 44 covers idempotency keys and the outbox pattern.
+
+### 55.11 Summary: An atomic update, an expiring hold and a saga with an idempotency key each remove one failure
 
 - Decrement stock with one atomic conditional update.
 - Hold items for as long as payment takes, then release them.
