@@ -16,9 +16,20 @@ that make many requests almost always meet the slow ones (1 − 0.99²⁰ ≈ 18
 10S: it **doubles**. From 0.9 to 0.95 it goes from 10S to 20S: it **doubles
 again**, for only five more points of utilisation.
 
+## Apply
+
+**4.** Solve 4.6 × S / (1 − ρ) ≤ 200 with S = 20 ms: 1 − ρ ≥ 92 / 200 = 0.46,
+so **ρ ≤ 0.54**. The server handles 1 / 0.020 = 50 requests a second at full
+load, so it should carry at most 0.54 × 50 = **27 requests a second**.
+
+The common wrong answer is 50, the full capacity. It treats the throughput
+limit as the safe load, but at ρ = 1 the queue grows without bound and p99 is
+far above 200 ms. Another wrong answer is to keep the 10 ms example's 54
+requests a second: that server was twice as fast, so its rate does not carry over.
+
 ## Extend the lab
 
-**4. One queue, several servers.** At total utilisation 0.9 (seed 1):
+**5. One queue, several servers.** At total utilisation 0.9 (seed 1):
 
 | Servers | p99 (ms) |
 | --- | --- |
@@ -30,7 +41,7 @@ Pooling servers behind one queue halves p99 with each doubling. A request
 waits only when *every* server is busy, which is far rarer than one server
 being busy. This is why one shared queue beats one queue per server.
 
-**5. Load shedding at 50 waiting requests.**
+**6. Load shedding at 50 waiting requests.**
 
 | Offered load ρ | Rejected | p99 of accepted (ms) |
 | --- | --- | --- |
@@ -46,7 +57,7 @@ request eventually times out. With shedding, the queue can never hold more
 than 50 waiting requests, so waiting is capped near 50 × 10 ms = 500 ms. The
 system keeps serving about 100 requests a second and rejects only the excess.
 
-**6. Fan-out to 20 servers at ρ = 0.7.**
+**7. Fan-out to 20 servers at ρ = 0.7.**
 
 | | p50 (ms) | p99 (ms) |
 | --- | --- | --- |
@@ -57,9 +68,9 @@ The user's median is almost four times one server's median and close to one
 server's p95 (about 100 ms in theory). Fixes: hedged requests (Chapter 44), lower utilisation on
 leaf servers, and returning partial results after a deadline.
 
-## Interview question
+## Interview question (exercise 8)
 
-**7.** A strong answer covers four points:
+**8.** A strong answer covers four points:
 
 1. **Diagnosis.** 85% CPU is near the knee of the curve. If the salary-day rush took
    utilisation from about 0.5 to 0.85, M/M/1 predicts p99 rising by

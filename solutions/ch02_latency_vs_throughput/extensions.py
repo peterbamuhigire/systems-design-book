@@ -1,4 +1,4 @@
-"""Chapter 2 answer key: code for exercises 4, 5 and 6.
+"""Chapter 2 answer key: code for exercises 5, 6 and 7.
 
 Run with:  python -m solutions.ch02_latency_vs_throughput.extensions
 """
@@ -15,7 +15,7 @@ def p99_ms(latencies):
     return percentile(sorted(latencies), 99) * 1000
 
 
-# Exercise 4: one shared queue, several servers ---------------------------------
+# Exercise 5: one shared queue, several servers ---------------------------------
 def simulate_shared_queue(arrival_rate, service_rate, servers, n=200_000, seed=1):
     """FIFO queue feeding `servers` identical servers. Returns latencies (s)."""
     rng = random.Random(seed)
@@ -32,7 +32,7 @@ def simulate_shared_queue(arrival_rate, service_rate, servers, n=200_000, seed=1
     return latencies
 
 
-# Exercise 5: load shedding ----------------------------------------------------
+# Exercise 6: load shedding ----------------------------------------------------
 def simulate_with_shedding(arrival_rate, service_rate, max_queue=50, n=200_000, seed=1):
     """Single server; reject arrivals that find `max_queue` requests waiting.
     Returns (latencies of accepted requests, rejection rate)."""
@@ -57,7 +57,7 @@ def simulate_with_shedding(arrival_rate, service_rate, max_queue=50, n=200_000, 
     return latencies, rejected / n
 
 
-# Exercise 6: fan-out ------------------------------------------------------------
+# Exercise 7: fan-out ------------------------------------------------------------
 def simulate_fanout(arrival_rate, service_rate, fanout, n=50_000, seed=1):
     """Every user request goes to `fanout` servers and waits for the slowest.
     All servers see the same arrivals; service times are independent.
@@ -80,20 +80,20 @@ def simulate_fanout(arrival_rate, service_rate, fanout, n=50_000, seed=1):
 
 
 if __name__ == "__main__":
-    print("Exercise 4: one queue, k servers, total utilisation 0.9")
+    print("Exercise 5: one queue, k servers, total utilisation 0.9")
     arr, dep, _ = simulate(90, SERVICE_RATE)
     print(f"  k=1  p99 = {p99_ms([d - a for a, d in zip(arr, dep)]):7.1f} ms")
     for k in (2, 4):
         lat = simulate_shared_queue(0.9 * k * SERVICE_RATE, SERVICE_RATE, k)
         print(f"  k={k}  p99 = {p99_ms(lat):7.1f} ms")
 
-    print("\nExercise 5: shed load when 50 requests are waiting")
+    print("\nExercise 6: shed load when 50 requests are waiting")
     print(f"  {'rho':>5} {'rejected':>9} {'p99 ms':>8}")
     for rho in (0.8, 0.9, 0.95, 1.0, 1.1, 1.2):
         lat, rej = simulate_with_shedding(rho * SERVICE_RATE, SERVICE_RATE)
         print(f"  {rho:>5} {rej:>9.2%} {p99_ms(lat):>8.1f}")
 
-    print("\nExercise 6: fan-out to 20 servers at utilisation 0.7")
+    print("\nExercise 7: fan-out to 20 servers at utilisation 0.7")
     single, user = simulate_fanout(70, SERVICE_RATE, 20)
     s, u = sorted(single), sorted(user)
     print(f"  single server p50 = {percentile(s, 50)*1000:6.1f} ms, p99 = {percentile(s, 99)*1000:6.1f} ms")

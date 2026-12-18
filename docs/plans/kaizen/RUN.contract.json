@@ -928,8 +928,60 @@
           "evidence_oracle": "K05-02.md defect table; changes to FIGURES.md listed"
         }
       ],
-      "state": "pending",
-      "evidence": []
+      "state": "complete",
+      "evidence": [
+        {
+          "criterion_id": "AC-K05-02-1",
+          "path": "docs/plans/kaizen/evidence/K05-02/chapter2-run.log",
+          "tested_revision": "d1f26cf89000039f8fe47b7d5f6c712d4336037f",
+          "sha256": "170fba9ad3e80756669229d0ba588450031b3866686ad8f7a0e26b9be35d9f07",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_prose.py",
+            "--gate",
+            "--chapter",
+            "2"
+          ],
+          "result": "PASS"
+        },
+        {
+          "criterion_id": "AC-K05-02-2",
+          "path": "docs/plans/kaizen/evidence/K05-02/chapter2-run.log",
+          "tested_revision": "d1f26cf89000039f8fe47b7d5f6c712d4336037f",
+          "sha256": "170fba9ad3e80756669229d0ba588450031b3866686ad8f7a0e26b9be35d9f07",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_terms.py",
+            "--chapter",
+            "2"
+          ],
+          "result": "PASS"
+        },
+        {
+          "criterion_id": "AC-K05-02-3",
+          "path": "docs/plans/kaizen/evidence/K05-02/chapter2-run.log",
+          "tested_revision": "d1f26cf89000039f8fe47b7d5f6c712d4336037f",
+          "sha256": "170fba9ad3e80756669229d0ba588450031b3866686ad8f7a0e26b9be35d9f07",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_figures.py",
+            "--chapter",
+            "2"
+          ],
+          "result": "PASS"
+        },
+        {
+          "criterion_id": "AC-K05-02-4",
+          "path": "docs/plans/kaizen/phase-status/K05-02.md",
+          "tested_revision": "d1f26cf89000039f8fe47b7d5f6c712d4336037f",
+          "sha256": "0cda63a45a69b6fcb5f77fc3fe7c13f2302b1f1f49de9e2be6332593e7efda3f",
+          "command": "oracle: K05-02.md defect table; changes to FIGURES.md listed",
+          "result": "PASS"
+        }
+      ]
     },
     {
       "id": "K06-01",
