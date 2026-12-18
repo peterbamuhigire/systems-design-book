@@ -222,6 +222,8 @@
 
 **Exception.** An object that Python raises when something goes wrong at run time; it stops the program unless the code catches it (Chapter F7).
 
+**Expected-cost threshold.** The score cut-off with the lowest total of fraud missed and friction cost for honest transactions flagged, found by trying every cut-off on held-out data (Chapter 67).
+
 **Exponential backoff.** Waiting before each retry and doubling the wait each time, so that a struggling dependency gets room to recover (Chapter 11).
 
 **Fail open.** Admitting every request while a guard, such as a limiter's store, is down; failing closed refuses every request instead (Chapter 37).
@@ -262,6 +264,8 @@
 
 **Flow.** The movement of a message, a sum of money or a file between two components (Chapter F1).
 
+**Focal loss.** A training loss that multiplies each example's log loss by the chance of being wrong raised to a power, so easy, confident examples count for little (Chapter 67).
+
 **Folder.** A place on the disk that holds files and other folders (Chapter F6).
 
 **Follower.** A node that applies the leader's log in order, so it holds a prefix of that log (Chapter 19).
@@ -269,6 +273,8 @@
 **Foreign key.** A column that holds the primary key of a row in another table (Chapter F5).
 
 **Forward proxy.** A proxy that acts for clients, such as a campus proxy that every browser goes through on the way out (Chapter 23).
+
+**Friction cost.** The price an honest customer or agent pays when a transaction is held for a check, delayed or blocked (Chapter 66).
 
 **Full table scan.** Answering a query by reading every row of a table; its cost grows with the size of the table (Chapter 12).
 
@@ -373,6 +379,8 @@
 **Keep-alive.** Reusing one TCP connection for many requests instead of opening a new one each time (Chapter 39).
 
 **Key-value database.** A database that maps a key to an opaque value and can only look up by key (Chapter 17).
+
+**Label delay.** The time between a fraud and its report, which is when it can first be labelled; recent transactions are not yet labelled (Chapter 66).
 
 **Largest-remainder method.** Splitting an amount by weight: give each member the whole part of their share, then hand the leftover units to the largest fractional remainders (Chapter 32).
 
@@ -513,6 +521,8 @@
 **Power.** A number multiplied by itself a stated number of times; two to the power 10 is 1,024 (Chapter F10).
 
 **Power of two choices.** A balancing rule that picks two servers at random and sends the request to the less busy one; it needs only two counts per decision (Chapter 16).
+
+**PR-AUC.** The area under the precision-recall curve, or average precision; a random score's PR-AUC equals the fraud rate (Chapter 67).
 
 **Predictive fill.** A nightly copy of the films a region is expected to watch onto its servers, chosen from yesterday's regional views and scheduled releases (Chapter 56).
 

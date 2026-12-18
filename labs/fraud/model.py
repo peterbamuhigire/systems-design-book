@@ -96,7 +96,7 @@ def pr_auc(y, s):
     that threshold adds. Equal scores share one threshold, so the result does
     not depend on how ties happen to be ordered."""
     order = sorted(range(len(s)), key=lambda i: -s[i])
-    hits, total, ap, k = 0, sum(y), 0.0, 0
+    hits, positives, ap, k = 0, sum(y), 0.0, 0
     while k < len(order):
         j = k
         while j < len(order) and s[order[j]] == s[order[k]]:
@@ -105,7 +105,7 @@ def pr_auc(y, s):
         hits += new
         ap += new * hits / j
         k = j
-    return ap / total if total else 0.0
+    return ap / positives if positives else 0.0
 
 
 def roc_auc(y, s):
@@ -134,7 +134,7 @@ def at_threshold(y, s, threshold):
     return tp, fp, fn
 
 
-def best_cost(y, s, amounts, friction=500.0, recover=1.0):
+def best_cost(y, s, amounts, friction=500, recover=1):
     """Expected cost at the cheapest threshold: missed fraud costs its amount;
     a flagged honest transaction costs `friction` (a call, a delay, an angry
     customer). Returns (cost, threshold, caught, flagged honest)."""

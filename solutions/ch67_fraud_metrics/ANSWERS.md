@@ -11,12 +11,16 @@
 2. ROC-AUC compares frauds with all honest transactions, most of them easy; PR-AUC measures precision among the transactions the model actually flags, which is what investigators and customers feel.
 3. Pick the threshold that minimises expected cost: missed fraud amount plus a friction cost for each honest transaction flagged, measured on held-out data.
 
+## Apply
+
+4. Honest transactions flagged: 400 − 90 = 310. Friction: 310 × 500 = 155,000. Total cost: 600,000 + 155,000 = 755,000.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch67_fraud_metrics.extensions`: weighting each fraud 1, 10, 50 and 200 times gives PR-AUC 0.561, 0.592, 0.506 and 0.325 and best cost 234,800, 286,300, 233,000 and 341,800. Moderate weighting can help ranking a little; heavy weighting hurts it, and with 103 test frauds, small differences are noise (Chapter 73).
-5. Measured: focal loss with gamma 0, 1, 2 and 5 gives PR-AUC 0.487, 0.520, 0.536 and 0.525. Down-weighting easy examples helps up to a point.
-6. Measured: with friction 100, 500 and 2,000 per honest transaction flagged, the best threshold is 0.014, 0.030 and 0.030, catching 102, 97 and 97 frauds and flagging 514, 280 and 280 honest transactions, at costs of 60,400, 234,800 and 654,800. Cheap friction justifies flagging more.
+5. Measured with `python -m solutions.ch67_fraud_metrics.extensions`: weighting each fraud 1, 10, 50 and 200 times gives PR-AUC 0.561, 0.592, 0.506 and 0.325 and best cost 234,800, 286,300, 233,000 and 341,800. Moderate weighting can help ranking a little; heavy weighting hurts it, and with 103 test frauds, small differences are noise (Chapter 73).
+6. Measured: focal loss with gamma 0, 1, 2 and 5 gives PR-AUC 0.487, 0.520, 0.536 and 0.525. Down-weighting easy examples helps up to a point.
+7. Measured: with friction 100, 500 and 2,000 per honest transaction flagged, the best threshold is 0.014, 0.030 and 0.030, catching 102, 97 and 97 frauds and flagging 514, 280 and 280 honest transactions, at costs of 60,400, 234,800 and 654,800. Cheap friction justifies flagging more.
 
 ## Interview question
 
-7. Use precision and recall at the operating threshold, PR-AUC to compare models' ranking, and expected cost (fraud lost plus friction by action) to choose thresholds, reported per fraud type and with confidence intervals. Train with log loss, perhaps mildly weighted or focal; calibrate scores (Chapter 70) so thresholds mean probabilities; and re-tune thresholds when costs or fraud rates change rather than retraining.
+8. Use precision and recall at the operating threshold, PR-AUC to compare models' ranking, and expected cost (fraud lost plus friction by action) to choose thresholds, reported per fraud type and with confidence intervals. Train with log loss, perhaps mildly weighted or focal; calibrate scores (Chapter 70) so thresholds mean probabilities; and re-tune thresholds when costs or fraud rates change rather than retraining.

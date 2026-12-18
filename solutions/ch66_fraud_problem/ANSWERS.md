@@ -11,12 +11,16 @@
 2. A missed fraud costs its amount (and trust); a wrongly held honest transaction costs friction: a call, a delay, a customer who stops using the service. The two costs set where to act.
 3. Fraud is confirmed only when it is reported, days or weeks later; scams especially. Labels for recent transactions are incomplete.
 
+## Apply
+
+4. The cost is 25,000,000 + 2,000 × 300 = 25,000,000 + 600,000 = 25,600,000. That beats allowing everything (31,344,500) by 5,744,500, so the policy pays.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch66_fraud_problem.extensions`: verifying every new recipient pays only if a check costs under 311 shillings per honest customer.
-5. Measured: warning and delaying transfers to new recipients over three times the sender's usual amount (assuming half of scam victims stop and a fifth of takeovers are stopped) leaves fraud losses of 22,097,720, bothers 4,088 honest customers and costs 22,915,320 in all at 200 each, cheaper than any policy in the lab. Scams need an action aimed at the victim, not at an impostor.
-6. Measured: of the 22 takeover and 37 scam transactions in the 7 days before day 30, 15 and 7 were reported by day 30; of the 43 and 73 in the 14 days before, 36 and 32. A model trained on day 30 sees most recent scams labelled as honest.
+5. Measured with `python -m solutions.ch66_fraud_problem.extensions`: verifying every new recipient pays only if a check costs under 311 shillings per honest customer.
+6. Measured: warning and delaying transfers to new recipients over three times the sender's usual amount (assuming half of scam victims stop and a fifth of takeovers are stopped) leaves fraud losses of 22,097,720, bothers 4,088 honest customers and costs 22,915,320 in all at 200 each, cheaper than any policy in the lab. Scams need an action aimed at the victim, not at an impostor.
+7. Measured: of the 22 takeover and 37 scam transactions in the 7 days before day 30, 15 and 7 were reported by day 30; of the 43 and 73 in the 14 days before, 36 and 32. A model trained on day 30 sees most recent scams labelled as honest.
 
 ## Interview question
 
-7. Start from the decision: at payment time, within about 200 ms, choose allow, step-up check, warn and delay, or block, for each transfer, cash-out and payment. Define the costs of a missed fraud (its amount, plus reputational loss) and of a false alarm (friction, by action), the fraud types and how each is detected and reported, the label delay, and the success measures: fraud loss per million shillings moved, share of honest customers bothered, and decision latency. Then build data and labels (Chapter 68), a baseline (Chapter 70) and a model, and roll out behind a fallback (Chapter 74).
+8. Start from the decision: at payment time, within about 200 ms, choose allow, step-up check, warn and delay, or block, for each transfer, cash-out and payment. Define the costs of a missed fraud (its amount, plus reputational loss) and of a false alarm (friction, by action), the fraud types and how each is detected and reported, the label delay, and the success measures: fraud loss per million shillings moved, share of honest customers bothered, and decision latency. Then build data and labels (Chapter 68), a baseline (Chapter 70) and a model, and roll out behind a fallback (Chapter 74).

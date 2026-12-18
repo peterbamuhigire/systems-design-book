@@ -266,3 +266,5 @@ stated. It never cites a book for a fact or a figure.
 | Ch 63 | Apache Kafka documentation (Replication); Kreps, Narkhede and Rao (2011) | In-sync replicas, acks and unclean leader election; the failure story is the lab's own (recalled, not re-fetched) |
 | Ch 64 | Pelkonen and others (2015); Beyer and others (2016) | Timestamp and value compression; alerting on symptoms; the failure story is the lab's own (recalled, not re-fetched) |
 | Ch 65 | Westerlund and Wenger (2015), RFC 7667 | Mixers and selective forwarding topologies; the failure story is the lab's own (recalled, not re-fetched) |
+| Ch 66 | Sculley and others (2015) | Hidden technical debt in ML systems; the failure story is the lab's own (recalled, not re-fetched) |
+| Ch 67 | Saito and Rehmsmeier (2015); Elkan (2001) | Precision-recall against ROC on imbalanced data; cost-sensitive thresholds; the failure story is the lab's own (recalled, not re-fetched) |

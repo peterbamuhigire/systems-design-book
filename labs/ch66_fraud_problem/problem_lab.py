@@ -27,13 +27,13 @@ def describe():
 STOPS = {"verify": {"takeover": 0.9, "scam": 0.3}, "block": {"takeover": 1.0, "scam": 1.0}}
 
 
-def policy(name, friction=500.0, block_cost=3000.0, block_over=200_000):
+def policy(name, friction=500, block_cost=3000, block_over=200_000):
     """Apply a policy to every transaction. 'verify' holds a transaction for a
     check (each honest one costs `friction`); 'block' refuses it (each honest
     one costs `block_cost`: a lost payment and an angry customer).
     Returns (fraud lost, honest transactions bothered, total cost)."""
     txns, _, rows = data.load()
-    lost = bothered = cost = 0.0
+    lost = bothered = cost = 0
     for x, r in zip(txns, rows):
         action = None
         if name == "block-large" and x.amount > block_over:

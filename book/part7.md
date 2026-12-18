@@ -6,15 +6,15 @@ All the labs share `labs/fraud` in the companion repository. `data.py` builds 60
 
 ## Chapter 66: Defining the fraud problem
 
-*Needs: Chapters 1 and 44. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapters 1 and 44. You will meet: friction cost, label delay. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 66.1 The problem
+### 66.1 The problem: Decide in 200 ms whether a transfer is fraud, and learn the truth days later
 
 A mobile-money service moves millions of shillings a day between customers, merchants and agents. Two kinds of fraud cost it and its customers: account takeover, where a criminal swaps the victim's SIM card and empties the wallet within hours, and scams, where a victim is talked into sending money to a criminal's account. The service wants a system that stops fraud without making honest customers wait or call in.
 
 Before anyone trains a model, the problem has to be pinned down: what decision is made, when, with which actions, what each mistake costs, and how the truth becomes known.
 
-### 66.2 Learning goals
+### 66.2 Learning goals: State the problem as a decision, price its mistakes and plan for late labels
 
 By the end of this chapter you will be able to:
 
@@ -24,21 +24,27 @@ By the end of this chapter you will be able to:
 - describe how labels arrive, and how late;
 - choose success measures before choosing a model.
 
-### 66.3 Core ideas
+### 66.3 Core ideas: The decision, its costs, who is checked and when labels arrive
 
-**The decision.** For every transfer, cash-out and payment, before the money moves and within about 200 ms of the payment's time budget, choose an action: allow, hold for a check (a call or a PIN prompt), warn and delay, or block.
+*The decision.* For every transfer, cash-out and payment, before the money moves and within about 200 ms of the payment's time budget, choose an action: allow, hold for a check (a call or a PIN prompt), warn and delay, or block.
 
 *Diagram: Decide before the money moves; learn when the reports arrive (the fraud decision · four actions and the delayed labels)*
 
-**Costs.** A missed fraud costs its amount. A wrongly held honest transaction costs friction: an agent's time, a delayed payment, a customer who stops trusting the service. A block that is wrong costs more. Policies are compared by total cost, not by how much fraud they catch.
+*Costs.* A missed fraud costs its amount. A block that is wrong costs more than a check. Policies are compared by total cost, not by how much fraud they catch.
 
-**Who is checked.** A check stops a takeover because the real owner answers the call. It does not stop a scam, because the victim is the one paying and will confirm. Scams need an action aimed at the victim: a warning and a short delay.
+**Friction cost.** The price an honest customer or agent pays when a transaction is held: an agent's time, a delayed payment, a customer who stops trusting the service.
 
-**Labels.** Fraud is known only when it is reported, takeovers within a few days, scams often after a week or two. Recent transactions are not yet labelled, which every later chapter must respect.
+*Who is checked.* A check stops a takeover because the real owner answers the call. It does not stop a scam, because the victim is the one paying and will confirm. Scams need an action aimed at the victim: a warning and a short delay.
 
-### 66.4 Worked example
+*Labels.* Fraud is known only when it is reported, takeovers within a few days, scams often after a week or two. Recent transactions are not yet labelled, which every later chapter must respect.
 
-The policy "check when the SIM was swapped in the last 24 hours or the device is new":
+**Label delay.** The time between a fraud and its report, which is when the transaction can first be labelled as fraud: about two days for takeovers and eight for scams in the lab.
+
+### 66.4 Worked example: A SIM-swap check saves about 7.2 million of 31.3 million
+
+Here is the policy "check when the SIM was swapped in the last 24 hours or the device is new", priced in Table 66.1.
+
+**Table 66.1.** Cost of the SIM-swap or new-device policy
 
 | Item | Value |
 | --- | --- |
@@ -49,36 +55,36 @@ The policy "check when the SIM was swapped in the last 24 hours or the device is
 
 It saves about 7.2 million against doing nothing, almost all of it from takeovers.
 
-### 66.5 Trade-offs in practice
+### 66.5 Trade-offs in practice: Fraud caught, friction, action strength and label delay
 
-- **Catching fraud or bothering customers.** Every action has a price on both sides.
-- **Soft or hard actions.** A warning costs little and stops some scams; a block stops everything and costs the most when wrong.
-- **Speed or information.** More data improves the decision but must arrive within the payment's time budget.
-- **Waiting for labels.** Training on recent data catches new tricks but includes unreported fraud labelled as honest.
+- *Catching fraud or bothering customers.* Every action has a price on both sides.
+- *Soft or hard actions.* A warning costs little and stops some scams; a block stops everything and costs the most when wrong.
+- *Speed or information.* More data improves the decision but must arrive within the payment's time budget.
+- *Waiting for labels.* Training on recent data catches new tricks but includes unreported fraud labelled as honest.
 
-### 66.6 Common mistakes
+### 66.6 Common mistakes: Four ways to frame a fraud problem badly
 
-- **Starting with the model.** Without actions and costs there is no way to choose a threshold.
-- **Counting fraud caught, not cost.** A policy can catch more and cost more.
-- **One action for every fraud.** Checks do nothing against scams.
-- **Ignoring report delay.** Recent fraud looks honest.
+- *Starting with the model.* Without actions and costs there is no way to choose a threshold.
+- *Counting fraud caught, not cost.* A policy can catch more and cost more.
+- *One action for every fraud.* Checks do nothing against scams.
+- *Ignoring report delay.* Recent fraud looks honest.
 
-### 66.7 The lab: describe the network and price four policies
+### 66.7 The lab: Describe the network and price four policies
 
-**Goal.** Count transactions, frauds, losses and report delays in 60 days of a synthetic network; price four simple policies.
+*Goal.* Count transactions, frauds, losses and report delays in 60 days of a synthetic network; price four simple policies.
 
-**Setup.** Python 3.11 or later, standard library only. The lab is `labs/ch66_fraud_problem/problem_lab.py`; the network comes from `labs/fraud/data.py`. A check stops 90% of takeovers and 30% of scams; a block stops all fraud. A check costs 500 per honest customer, a block 3,000.
+*Setup.* Python 3.11 or later, standard library only. The lab is `labs/ch66_fraud_problem/problem_lab.py`; the network comes from `labs/fraud/data.py`. A check stops 90% of takeovers and 30% of scams; a block stops all fraud. A check costs 500 per honest customer, a block 3,000.
 
 The policies:
 
 ```python
-def policy(name, friction=500.0, block_cost=3000.0, block_over=200_000):
+def policy(name, friction=500, block_cost=3000, block_over=200_000):
     """Apply a policy to every transaction. 'verify' holds a transaction for a
     check (each honest one costs `friction`); 'block' refuses it (each honest
     one costs `block_cost`: a lost payment and an angry customer).
     Returns (fraud lost, honest transactions bothered, total cost)."""
     txns, _, rows = data.load()
-    lost = bothered = cost = 0.0
+    lost = bothered = cost = 0
     for x, r in zip(txns, rows):
         action = None
         if name == "block-large" and x.amount > block_over:
@@ -96,13 +102,15 @@ def policy(name, friction=500.0, block_cost=3000.0, block_over=200_000):
     return lost, int(bothered), lost + cost
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch66_fraud_problem.problem_lab`.
 2. Note the fraud share and report delays; compare fraud lost, honest customers bothered and total cost for the four policies.
 3. Make checks cheaper and the block threshold lower: `--friction 200 --block-over 100000`.
 
-**Results to expect.**
+*Results to expect.* Table 66.2 gives the results (from the lab, default seed).
+
+**Table 66.2.** Lab results: four policies priced
 
 | Run | Result |
 | --- | --- |
@@ -117,32 +125,73 @@ def policy(name, friction=500.0, block_cost=3000.0, block_over=200_000):
 
 The policy that stops the most fraud costs the most; the cheapest one leaves scams, the larger loss, almost untouched.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can say why checking new recipients costs more than doing nothing at 500 a check.
 - [ ] I can say why checks stop takeovers but not scams.
 - [ ] I can say what the report delays mean for training.
 
-### 66.8 Exercises and review questions
+### 66.8 Exercises and review questions: Recall the framing, price a policy, extend the lab
 
-**Recall**
+The answers are in `solutions/ch66_fraud_problem/ANSWERS.md`.
+
+*Recall*
 
 1. What decision does the fraud system make, and when?
 2. What does each kind of mistake cost?
 3. How and when do labels arrive?
 
-**Extend the lab**
+*Apply*
 
-4. Below what cost per check does checking every new recipient pay?
-5. Warn and delay transfers to new recipients over three times the sender's usual amount, assuming half of scam victims stop. What does it cost?
-6. Of the frauds in the 7 and 14 days before day 30, how many had been reported by day 30?
+4. A policy checks 2,000 honest transactions at 300 each and leaves 25,000,000 of fraud lost. What is its total cost, and does it beat allowing everything (31,344,500)?
 
-**Interview question**
+*Extend the lab*
 
-7. "Frame a fraud-detection system for a mobile-money service before choosing any model."
+5. Below what cost per check does checking every new recipient pay?
+6. Warn and delay transfers to new recipients over three times the sender's usual amount, assuming half of scam victims stop. What does it cost?
+7. Of the frauds in the 7 and 14 days before day 30, how many had been reported by day 30?
 
-### 66.9 Summary and further reading
+*Interview question*
+
+8. "Frame a fraud-detection system for a mobile-money service before choosing any model."
+
+### 66.9 Design record: A decision record for the fraud problem
+
+The artefact here is a decision record (template in Appendix A). Table 66.3 fills one from the lab results and the answer-key extensions.
+
+**Table 66.3.** Decision record for the fraud problem
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Action against takeovers | Check when the SIM was swapped in the last 24 hours or the device is new | 1,413 honest transactions checked, total cost 24,172,400 against 31,344,500 for allowing everything (from the lab) | Criminals stop needing a SIM swap |
+| Action against scams | Warn and delay transfers to new recipients over three times the sender's usual amount | Total cost 22,915,320 at 200 a check, cheaper than any lab policy (from the answer-key extensions) | The share of scams in losses changes |
+| Check price | Check every new recipient only below 311 shillings a check | At 500 a check it bothers 37,036 honest customers and costs 38,327,830 (from the lab and the answer-key extensions) | The true cost of a check is measured |
+| Success measure | Total cost, not fraud caught | Blocking over 200,000 stops 7.6 million of fraud and still costs 27,980,100 (from the lab) | Costs or actions change |
+| Labels | Treat recent transactions as unlabelled until their reports arrive | Of 37 scam transactions in the 7 days before day 30, 7 had been reported by day 30 (from the answer-key extensions) | The report delay shortens |
+
+Now do the same for your own system.
+
+### 66.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* A real service has more actions than four: step-up checks by SMS, a call from an agent, a limit on the daily total, a hold for review by an analyst. Each has its own price and its own delay. Fraud rules and models are reviewed by risk and compliance staff, and a regulator may ask why a customer's payment was blocked, so record the reason for every action. Keep a rule-based policy running beside any model so that the service still works when the model is down (Chapter 74). Label delay never ends: chargebacks, customer complaints and agent reports keep arriving for weeks.
+
+*Review checklist.*
+
+- Is the decision stated: when, how fast and with which actions?
+- Does each mistake have a price, including friction?
+- Is each type of fraud matched to an action that can stop it?
+- Is the label delay measured for each type?
+- Are success measures set before any model is chosen?
+- Is the reason for each action recorded?
+
+*Failure stories.* The lab's policy that checks every new recipient stops the most fraud and still costs 38,327,830 against 31,344,500 for doing nothing (from the lab, default seed). Source: the lab, not an outside incident.
+
+*Further reading.* D. Sculley and others, "Hidden Technical Debt in Machine Learning Systems", NeurIPS 2015. Chapter 44 covers the stages of an ML system and Chapter 74 covers fallbacks.
+
+### 66.11 Summary: Frame the problem as a decision with actions and costs, compare by cost and wait for labels
 
 - State the problem as a decision with a time budget, actions and costs.
 - Compare policies by total cost; match the action to the fraud.
@@ -152,15 +201,15 @@ Further reading: Chip Huyen, *Designing Machine Learning Systems*, O'Reilly, 202
 
 ## Chapter 67: Metrics and loss functions
 
-*Needs: Chapter 66. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 66. You will meet: PR-AUC, focal loss, expected-cost threshold. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 67.1 The problem
+### 67.1 The problem: A model that is 99.85% accurate may still be worth nothing
 
 The fraud team has a first model and a report that says it is 99.85% accurate with a ROC-AUC of 0.998. Both numbers are true, and neither says whether the model is worth deploying. Fraud is about two transactions in a thousand: almost any model is accurate, and almost any model ranks an average fraud above an average honest payment.
 
 This chapter chooses metrics that reflect the decision from Chapter 66, a loss to train with, and a threshold that minimises cost.
 
-### 67.2 Learning goals
+### 67.2 Learning goals: Choose metrics, a loss and a threshold that reflect the cost of fraud
 
 By the end of this chapter you will be able to:
 
@@ -170,21 +219,29 @@ By the end of this chapter you will be able to:
 - choose a threshold by expected cost;
 - see how the right threshold moves when costs change.
 
-### 67.3 Core ideas
+### 67.3 Core ideas: Precision, recall, PR-AUC, three losses and a threshold chosen by cost
 
-**Precision and recall.** Of the transactions the model flags, precision is the share that are fraud; of the frauds, recall is the share flagged. PR-AUC (average precision) summarises precision across all recalls; a random score's PR-AUC equals the fraud rate.
+*Precision and recall.* Of the transactions the model flags, precision is the share that are fraud; of the frauds, recall is the share flagged. A random score's precision equals the fraud rate.
 
-**Why ROC-AUC flatters.** ROC-AUC is the chance a random fraud outscores a random honest transaction. With 50,000 easy honest transactions, a model can score 0.998 while half of what it flags at a useful threshold is honest.
+**PR-AUC.** The area under the precision-recall curve, also called average precision: precision at each threshold, weighted by the frauds that threshold adds, so a random score's PR-AUC equals the fraud rate.
 
-**Losses.** Log loss trains well-calibrated probabilities. Weighting frauds more makes the model care about them but pushes every score up. Focal loss shrinks the loss on easy, confident examples so training concentrates on hard ones.
+*Why ROC-AUC flatters.* ROC-AUC is the chance a random fraud outscores a random honest transaction. With 50,000 easy honest transactions, a model can score 0.998 while half of what it flags at a useful threshold is honest.
+
+*Losses.* Log loss trains well-calibrated probabilities. Weighting frauds more makes the model care about them but pushes every score up. Focal loss shrinks the loss on easy, confident examples so training concentrates on hard ones.
+
+**Focal loss.** A training loss that multiplies each example's log loss by the chance of being wrong raised to a power gamma, so easy, confident examples count for little.
 
 *Diagram: Accuracy hides the cost; choose the threshold by cost (three ways to act on the test days · accuracy against cost)*
 
-**Threshold by cost.** Sort the test transactions by score; for each possible cut-off, add the fraud missed below it and the friction for honest transactions above it; pick the cheapest. The default 0.5 is almost never right for rare events.
+*Threshold by cost.* The default 0.5 is almost never right for rare events.
 
-### 67.4 Worked example
+**Expected-cost threshold.** The score cut-off with the lowest total of fraud missed below it and friction cost for the honest transactions above it, found by sorting the test transactions by score and trying every cut-off.
 
-The plain model on the test days, at two thresholds, with friction 500 per honest transaction flagged:
+### 67.4 Worked example: A threshold of 0.03 costs 237,800 where 0.5 costs 4,997,800
+
+The plain model on the test days is priced at two thresholds in Table 67.1, with friction 500 per honest transaction flagged.
+
+**Table 67.1.** The plain model at two thresholds
 
 | Threshold | Frauds caught | Fraud missed | Honest flagged × 500 | Total cost |
 | --- | --- | --- | --- | --- |
@@ -193,25 +250,25 @@ The plain model on the test days, at two thresholds, with friction 500 per hones
 
 Flagging 273 more honest transactions costs 136,500 and saves 4.9 million of fraud.
 
-### 67.5 Trade-offs in practice
+### 67.5 Trade-offs in practice: One number or several, weighting, calibration and moving thresholds
 
-- **One number or several.** PR-AUC compares models; expected cost at a threshold decides deployment; per-type recall shows who is protected.
-- **Weighting.** Mild weighting can help; heavy weighting hurts ranking and calibration.
-- **Calibrated scores.** Plain log loss gives probabilities a threshold can mean something for; weighted losses need recalibrating (Chapter 70).
-- **Fixed or moving thresholds.** Costs and fraud rates change; re-tune the threshold before retraining.
+- *One number or several.* PR-AUC compares models; expected cost at a threshold decides deployment; per-type recall shows who is protected.
+- *Weighting.* Mild weighting can help; heavy weighting hurts ranking and calibration.
+- *Calibrated scores.* Plain log loss gives probabilities a threshold can mean something for; weighted losses need recalibrating (Chapter 70).
+- *Fixed or moving thresholds.* Costs and fraud rates change; re-tune the threshold before retraining.
 
-### 67.6 Common mistakes
+### 67.6 Common mistakes: Four ways to flatter a fraud model
 
-- **Reporting accuracy.** It measures the honest majority.
-- **Trusting ROC-AUC alone.** It hides false alarms among many easy negatives.
-- **Thresholding at 0.5.** It catches a third of the fraud here.
-- **Comparing models on 100 frauds without error bars.** Small differences are noise (Chapter 73).
+- *Reporting accuracy.* It measures the honest majority.
+- *Trusting ROC-AUC alone.* It hides false alarms among many easy negatives.
+- *Thresholding at 0.5.* It catches a third of the fraud here.
+- *Comparing models on 100 frauds without error bars.* Small differences are noise (Chapter 73).
 
-### 67.7 The lab: metrics, losses and a threshold
+### 67.7 The lab: Metrics, losses and a threshold
 
-**Goal.** Train on days 0 to 29 and test on days 30 to 44; compare accuracy, ROC-AUC and PR-AUC; train with three losses; find the cheapest threshold.
+*Goal.* Train on days 0 to 29 and test on days 30 to 44; compare accuracy, ROC-AUC and PR-AUC; train with three losses; find the cheapest threshold.
 
-**Setup.** Python 3.11 or later, standard library only. The lab is `labs/ch67_fraud_metrics/metrics_lab.py`; the model and metrics are in `labs/fraud/model.py`. Logistic regression is trained by stochastic gradient descent with a fixed seed.
+*Setup.* Python 3.11 or later, standard library only. The lab is `labs/ch67_fraud_metrics/metrics_lab.py`; the model and metrics are in `labs/fraud/model.py`. Logistic regression is trained by stochastic gradient descent with a fixed seed.
 
 PR-AUC and the cheapest threshold. Equal scores share one threshold, and the lab ranks by the model's linear score, because the probabilities of very likely frauds round to exactly 1.0 and would lose their order:
 
@@ -221,7 +278,7 @@ def pr_auc(y, s):
     that threshold adds. Equal scores share one threshold, so the result does
     not depend on how ties happen to be ordered."""
     order = sorted(range(len(s)), key=lambda i: -s[i])
-    hits, total, ap, k = 0, sum(y), 0.0, 0
+    hits, positives, ap, k = 0, sum(y), 0.0, 0
     while k < len(order):
         j = k
         while j < len(order) and s[order[j]] == s[order[k]]:
@@ -230,11 +287,11 @@ def pr_auc(y, s):
         hits += new
         ap += new * hits / j
         k = j
-    return ap / total if total else 0.0
+    return ap / positives if positives else 0.0
 ```
 
 ```python
-def best_cost(y, s, amounts, friction=500.0, recover=1.0):
+def best_cost(y, s, amounts, friction=500, recover=1):
     """Expected cost at the cheapest threshold: missed fraud costs its amount;
     a flagged honest transaction costs `friction` (a call, a delay, an angry
     customer). Returns (cost, threshold, caught, flagged honest)."""
@@ -254,13 +311,15 @@ def best_cost(y, s, amounts, friction=500.0, recover=1.0):
     return best
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch67_fraud_metrics.metrics_lab`.
 2. Compare the accuracies and the two AUCs; compare the three losses; find the cheapest of the six thresholds.
 3. Make false alarms dearer and weight frauds less: `--friction 2000 --pos-weight 10`.
 
-**Results to expect.**
+*Results to expect.* Table 67.2 gives the results (from the lab, default seed).
+
+**Table 67.2.** Lab results: metrics, losses and thresholds
 
 | Run | Result |
 | --- | --- |
@@ -275,32 +334,73 @@ def best_cost(y, s, amounts, friction=500.0, recover=1.0):
 
 Accuracy cannot tell the model from doing nothing; PR-AUC shows it is useful but far from perfect; the losses rank about equally and differ mostly in where their best threshold lies, which is why the threshold must be chosen by cost.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can say what a PR-AUC of 0.561 means here.
 - [ ] I can redo the worked example's costs.
 - [ ] I can say why the weighted model's best threshold is higher.
 
-### 67.8 Exercises and review questions
+### 67.8 Exercises and review questions: Recall the metrics, compute a cost, extend the lab
 
-**Recall**
+The answers are in `solutions/ch67_fraud_metrics/ANSWERS.md`.
+
+*Recall*
 
 1. Why is accuracy useless for fraud?
 2. What does PR-AUC measure that ROC-AUC hides?
 3. How do you choose a threshold?
 
-**Extend the lab**
+*Apply*
 
-4. Weight frauds 1, 10, 50 and 200 times. How do PR-AUC and best cost change?
-5. Train focal loss with gamma 0, 1, 2 and 5. Which ranks best?
-6. Find the best threshold when a false alarm costs 100, 500 and 2,000.
+4. At some threshold a model flags 400 transactions and catches 90 of the 103 frauds; the 13 it misses are worth 600,000 in all. With friction 500 per honest transaction flagged, what is the total cost?
 
-**Interview question**
+*Extend the lab*
 
-7. "Which metrics and loss would you use for a fraud model where fraud is 0.2% of transactions, and how would you set its threshold?"
+5. Weight frauds 1, 10, 50 and 200 times. How do PR-AUC and best cost change?
+6. Train focal loss with gamma 0, 1, 2 and 5. Which ranks best?
+7. Find the best threshold when a false alarm costs 100, 500 and 2,000.
 
-### 67.9 Summary and further reading
+*Interview question*
+
+8. "Which metrics and loss would you use for a fraud model where fraud is 0.2% of transactions, and how would you set its threshold?"
+
+### 67.9 Design record: A decision record for the fraud metrics
+
+The artefact here is a decision record (template in Appendix A). Table 67.3 fills one from the lab results and the answer-key extensions.
+
+**Table 67.3.** Decision record for the fraud metrics
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Headline metric | PR-AUC with expected cost, never accuracy | Allowing everything is 99.81% accurate and the model 99.85%; ROC-AUC 0.9981; PR-AUC 0.561 against 0.0019 for a random score (from the lab) | The fraud rate changes a great deal |
+| Loss | Plain log loss | PR-AUC 0.561 and best cost 234,800, against 0.506 and 233,000 weighted by 50 and 0.536 and 261,300 with focal loss (from the lab); weights of 1, 10, 50 and 200 give PR-AUC 0.561, 0.592, 0.506 and 0.325 (from the answer-key extensions) | A model's scores are recalibrated (Chapter 70) |
+| Threshold | The expected-cost threshold, 0.03 | Cost 237,800 against 4,997,800 at 0.5 (from the lab) | Costs or fraud rates change |
+| Friction price | Re-tune the threshold when it changes | At 100, 500 and 2,000 the best threshold is 0.014, 0.030 and 0.030 and the cost 60,400, 234,800 and 654,800 (from the answer-key extensions) | The measured cost of a check changes |
+| Comparison | Report intervals, not single numbers | Only 103 test frauds, so small differences are noise (Chapter 73) | More frauds are labelled |
+
+Now do the same for your own system.
+
+### 67.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Report metrics by fraud type and by customer group as well as overall, because a model can serve takeovers well and scams badly. Fix the test period and the threshold rule before comparing models, or the comparison rewards luck. Show risk staff the cost curve, not just one number, so that they can see what moving the threshold buys. Friction is a measured or agreed price, not a guess: record who set it and when. Keep the loss simple and spend effort on the data and the threshold, which move the cost far more.
+
+*Review checklist.*
+
+- Are precision, recall and PR-AUC reported, and accuracy left out?
+- Is the threshold chosen by expected cost on held-out data?
+- Is each metric reported by fraud type?
+- Is the friction price written down, with its owner?
+- If frauds are weighted, are the scores recalibrated?
+- Do comparisons carry error bars?
+
+*Failure stories.* At a 0.5 threshold the lab's model catches 32 of 103 frauds and costs 4,997,800, against 237,800 at 0.03 (from the lab, default seed). Source: the lab, not an outside incident.
+
+*Further reading.* Takaya Saito and Marc Rehmsmeier, "The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets", PLOS ONE 10(3), 2015. Chapter 66 sets the costs and Chapter 73 covers uncertainty.
+
+### 67.11 Summary: Judge by precision, recall and cost, train with log loss and set the threshold by expected cost
 
 - Report precision, recall and PR-AUC, by fraud type; never accuracy.
 - Train with log loss, perhaps mildly weighted or focal; calibrate if you weight.

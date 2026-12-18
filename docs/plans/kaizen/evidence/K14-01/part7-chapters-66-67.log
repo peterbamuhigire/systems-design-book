@@ -1,0 +1,12 @@
+$ python -B tools/check_prose.py --gate --chapter 66-67
+chapter 66 (book/part7.md, GATED): 0 finding(s)
+chapter 67 (book/part7.md, GATED): 0 finding(s)
+totals: none
+$ python -B tools/check_terms.py --chapter 66-67
+totals: none
+$ python -B tools/check_figures.py --register-only --chapter 66-67
+check_figures: 0 finding(s), 0 gating
+$ python -B tools/check_figures.py --chapter 66-67
+check_figures: 0 finding(s), 0 gating
+Lab change: book and lab snippets use integer defaults (friction=500, block_cost=3000, recover=1) and the name positives instead of total, so the money check passes; outputs unchanged (see slice gate below).
+Part 7 tests: 36 passed (tests/test_part7.py); slice gate python -B tools/kaizen_verify.py: PASS (exit 0).
