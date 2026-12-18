@@ -113,3 +113,4 @@ Status of every chapter's lab, solutions and tests. Done means all three exist a
 | 74 | Integration: latency, fallbacks and safe rollout | Done |
 | 75 | Monitoring and retraining | Done |
 | 76 | Serving at scale | Done |
+| 77 | Requirements and quality scenarios | Draft |

@@ -4,6 +4,8 @@
 
 **A/A test.** An experiment that gives both arms the same model, so that any significant difference is a false alarm; about 5% of such tests should show one (Chapter 73).
 
+**Acceptance criterion.** A check that the customer agrees will show a requirement is met, such as a test that reports a result at or under the planned value (Chapter 77).
+
 **Access token.** A short-lived signed document of claims (who, until when) that any server can check without a database lookup (Chapter 43).
 
 **Accidental complexity.** Difficulty that comes from the way we chose to build, not from the problem itself (Chapter F2).
@@ -23,6 +25,8 @@
 **AP systems.** Systems that answer on every side of a partition and reconcile later, which can lose or duplicate writes (Chapter 3).
 
 **API gateway.** One front door for many services' APIs: it identifies, authenticates and rate-limits each request and routes it to the right service (Chapter 25).
+
+**Assumption.** Something a requirement or design takes as true without having checked it, written down so that it can be found and tested later (Chapter 77).
 
 **Asynchronous replication.** The leader acknowledges a write once it has written it itself; fast, but anything not yet shipped is lost if the leader dies (Chapter 19).
 
@@ -272,6 +276,8 @@
 
 **First fit.** Giving each arrival the nearest free bay that fits, which lets small vehicles fill the large bays (Chapter 31).
 
+**Fit criterion.** The measurable part of a quality requirement: a measure, a percentile, a unit and the least, planned and best values (Chapter 77).
+
 **Fixed window counter.** A limiter that counts requests in each whole window and rejects once the count reaches the limit; it can let twice the limit through at a window boundary (Chapter 5).
 
 **Fleet sizing.** Choosing the number of machines for a peak load from the capacity of one machine, a target utilisation and one spare (Chapter 13).
@@ -295,6 +301,8 @@
 **Function.** A named block of code that takes inputs and gives back a result (Chapter F7).
 
 **Function as a service.** A platform that runs your function in instances it creates and destroys as requests come, and bills per request and running time (Chapter 29).
+
+**Functional requirement.** A statement of something the system must do, such as booking an appointment (Chapter 77).
 
 **Gateway aggregation.** Calling several services in parallel through the gateway and returning one combined response, which waits for the slowest call, not the sum (Chapter 25).
 
@@ -484,6 +492,8 @@
 
 **Net balance.** What a member paid minus what they owe over a season; the balances of a group always sum to zero (Chapter 32).
 
+**Non-functional requirement.** A statement of how well the system must do its work or within what limits, such as speed, availability or security; this book also calls it a quality requirement (Chapter 77).
+
 **Normalisation.** Storing each fact once, in one place, and linking to it by key, so a change is written once (Chapter 17).
 
 **NoSQL.** A name for several families of data stores that relax parts of the relational model: document, key-value, wide-column and graph (Chapter 17).
@@ -579,6 +589,8 @@
 **Python interpreter.** The program that reads Python code and runs it (Chapter F6).
 
 **Quality attribute.** A property of a system as a whole, such as speed, safety or ease of change (Chapter F2).
+
+**Quality scenario.** One concrete situation that tests a quality requirement: who does what, under which conditions, and what response is measured (Chapter 77).
 
 **Quantization.** Storing a model's weights, and perhaps its inputs, as small integers with a scale, so the model is smaller and faster but every value is rounded and values outside the chosen range are clipped (Chapter 76).
 

@@ -1,0 +1,19 @@
+K16-01 slice 1 (Part 8 overview, Chapter 77), 18 Dec 2026
+$ python -B tools/check_prose.py --gate --chapter 77
+chapter 77 (book/part8.md, GATED): 0 finding(s)
+totals: none
+$ python -B tools/check_terms.py --chapter 77
+totals: none
+$ python -B tools/check_figures.py --chapter 77
+check_figures: 0 finding(s), 0 gating
+$ python -B tools/check_figures.py --register-only --chapter 77-79
+check_figures: 0 finding(s), 0 gating
+$ python -B tools/check_book.py book/part8.md
+== book/part8.md
+  code blocks: 0 exact, 0 abridged, 0 differ
+  lab commands: 2 of 2 accept the options shown
+  options quoted in the text: 3 of 3 accepted by their chapter's lab
+$ python -B tools/check_private.py
+check_private: 0 hit(s)
+$ pytest tests/test_book_structure.py tests/test_part8_77_80.py
+47 passed in 2.38s

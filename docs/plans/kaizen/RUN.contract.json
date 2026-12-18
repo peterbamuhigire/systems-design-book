@@ -4163,7 +4163,9 @@
         }
       ],
       "state": "pending",
-      "evidence": []
+      "evidence": [
+        "docs/plans/kaizen/evidence/K16-01/part8-chapter-77.log"
+      ]
     },
     {
       "id": "K16-02",

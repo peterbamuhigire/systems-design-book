@@ -144,6 +144,7 @@ One example system, mobile-money fraud detection, runs through all eleven chapte
 | 74 | Integration: latency, fallbacks and safe rollout | Tail latency, fallbacks, canary and shadow, SLOs | Choose a fallback and catch a faulty version in shadow |
 | 75 | Monitoring and retraining | PSI drift, delayed labels, retraining policies | Watch a model through a change in fraud tactics |
 | 76 | Serving at scale | Capacity planning, micro-batching, 8-bit quantization | Size the service and count decisions quantization changes |
+| 77 | Requirements and quality scenarios | Stakeholders, fit criteria, quality scenarios, assumptions | Test a clinic's requirements against a simulated load |
 
 ## How every chapter is built
 

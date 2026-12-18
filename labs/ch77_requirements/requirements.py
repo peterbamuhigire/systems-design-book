@@ -77,8 +77,15 @@ def verdict(measured, planned):
 
 
 if __name__ == "__main__":
+    import argparse
+
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--users", type=int, default=GOOD_SYSTEM["users"], help="simultaneous users in both systems")
+    ap.add_argument("--seed", type=int, default=GOOD_SYSTEM["seed"], help="random seed")
+    ap.add_argument("--planned", type=int, default=800, help="planned 95th percentile in ms")
+    args = ap.parse_args()
     rows = parse_table(CLINIC_TABLE)
     print("requirement problems:", problems(rows) or "none")
     for name, system in (("good", GOOD_SYSTEM), ("bad", BAD_SYSTEM)):
-        p95 = simulate_p95(system)
-        print(f"{name} system: p95 {p95} ms against planned 800 ms -> {verdict(p95, 800)}")
+        p95 = simulate_p95(dict(system, users=args.users, seed=args.seed))
+        print(f"{name} system: p95 {p95} ms against planned {args.planned} ms -> {verdict(p95, args.planned)}")
