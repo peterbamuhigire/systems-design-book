@@ -200,3 +200,11 @@ stated. It never cites a book for a fact or a figure.
 | Ch 32 | US General Accounting Office, report IMTEC-92-26 (1992); Fowler, *Patterns of Enterprise Application Architecture* (2002) | A rounding error that grows with time; the Money pattern |
 | Ch 33 | Chess Programming Wiki, "Perft" and "Perft Results"; FIDE, *Laws of Chess* (2023) | Published counts as a test oracle; the rules of the moves |
 | Ch 34 | KIP-429, Apache Kafka (2019); Kleppmann (2017); Kreps (2013) | Cooperative rebalancing; stream processing; the log abstraction |
+
+### Sources cited in Part 5 practitioner notes, Chapters 35 to 37 (K13-01, recalled December 2026, not re-fetched)
+
+| Chapter | Source | Used for |
+| --- | --- | --- |
+| Ch 35 | Georgiev and Shmatikov, "Gone in Six Characters: Short URLs Considered Harmful for Cloud Services" (2016); Archive Team URLTeam project | Short codes that can be scanned; links that die with the service |
+| Ch 36 | Beyer and others, *Site Reliability Engineering* (2016), chapter 22; Brooker, "Exponential Backoff And Jitter" (2015); Nygard (2018) | Retries that multiply load; backoff with jitter; circuit breakers |
+| Ch 37 | Redis documentation, INCR rate-limiter pattern; Stripe engineering blog (2017) | A counter that never expires after a failed call; rate limiters at scale |

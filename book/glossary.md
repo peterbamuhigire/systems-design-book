@@ -14,6 +14,8 @@
 
 **At-least-once delivery.** A queue promise that every message is delivered one or more times: never lost, sometimes repeated (Chapter 26).
 
+**Atomic increment.** Adding one to a count and returning the new value as a single indivisible step, so no other change can slip in between (Chapter 37).
+
 **Atomicity.** All of a transaction happens, or none of it; a crash halfway leaves no trace (Chapter 4).
 
 **Autoscaling.** Measuring load on a schedule and adding or removing machines to match it; a reactive autoscaler lags a spike by its measuring interval and the boot time (Chapter 13).
@@ -26,11 +28,15 @@
 
 **Backup.** A separate, older, ideally immutable copy of data, which survives deletion, corruption and ransomware that redundancy copies to every replica (Chapter 20).
 
+**Base62.** A way to write a number with 62 symbols (0-9, A-Z, a-z), so that five characters hold about 916 million different codes (Chapter 35).
+
 **Batch processing.** Running a job over a bounded set of data that has already been collected, to produce a result once (Chapter 10).
 
 **Best fit.** Giving each arrival the smallest free bay that fits, so large bays stay free for large vehicles (Chapter 31).
 
 **Big-O.** A short way to say how the cost of a job grows with the size of its input, such as O(1), O(n) or O(n squared) (Chapter F8).
+
+**Birthday estimate.** The rule that n codes drawn at random from N possible codes give about n²/2N colliding pairs, so collisions begin long before the space is full (Chapter 35).
 
 **Bit and byte.** A bit is one binary digit, 0 or 1; a byte is eight bits and holds 256 values (Chapter F3).
 
@@ -59,6 +65,8 @@
 **Check-then-act.** A fault in which a program checks a fact, then acts on it after the fact has changed; a lock or a conditional write makes the two steps one (Chapter 31).
 
 **Choreography.** A way to run a saga in which each service reacts to the others' events and nothing coordinates (Chapter 27).
+
+**Circuit breaker.** A guard that stops calls to a failing provider after a run of failures, sends them elsewhere for a while, then tries the provider again (Chapter 36).
 
 **Class.** A blueprint that bundles data with the functions that work on it (Chapter F8).
 
@@ -156,6 +164,8 @@
 
 **Exponential backoff.** Waiting before each retry and doubling the wait each time, so that a struggling dependency gets room to recover (Chapter 11).
 
+**Fail open.** Admitting every request while a guard, such as a limiter's store, is down; failing closed refuses every request instead (Chapter 37).
+
 **Failover.** Promoting a follower to leader when the leader dies; choose the follower with the longest log (Chapter 19).
 
 **Failure.** The moment a component stops doing what its interface promises (Chapter F1).
@@ -165,6 +175,8 @@
 **Failure isolation.** The measures (timeouts, breakers, bulkheads, fallbacks) that keep one service's trouble from spreading (Chapter 30).
 
 **Fallback.** A reduced answer a caller gives when an optional service fails, so the request still succeeds (Chapter 30).
+
+**Fan-out.** Turning one event into many messages, one for each recipient who should get it (Chapter 36).
 
 **Feedback loop.** A chain in which a system's output comes back to change its input; it steadies the system when it shrinks a gap and makes it run away when it widens one (Chapter F1).
 
@@ -226,6 +238,8 @@
 
 **Hit ratio.** The share of lookups a cache answers without going to the source; average latency is the hit share times the cache time plus the miss share times the source time (Chapter 14).
 
+**Home node.** The one node that counts for a given key, because the router sends all of that key's requests to it (Chapter 37).
+
 **Horizontal scaling.** Adding capacity by running more machines behind a load balancer; grows in small steps and works best with stateless servers (Chapter 13).
 
 **Hot key.** A key that carries a large share of the traffic, so one partition stays busy however many partitions there are (Chapter 34).
@@ -268,6 +282,8 @@
 
 **Latency.** The time one request takes, from arrival until its response leaves; service time plus waiting time (Chapters F3 and 2).
 
+**Lazy expiry.** Deleting an expired item only when someone asks for it, which leaves items nobody asks for in the store for ever (Chapter 35).
+
 **Leader.** The one node in a replicated group that accepts writes and ships its log, in order, to the followers (Chapter 19).
 
 **Leaderless replication.** The client writes to several nodes and reads from several, using quorums, and trades conflicts for availability (Chapter 19).
@@ -295,6 +311,8 @@
 **Long polling.** The client asks and the server holds the request open until something changes, then answers, and the client asks again at once (Chapter 24).
 
 **Loop.** A block of code that runs again and again, once for each item or while a test stays true (Chapter F7).
+
+**Lost update.** Two nodes read the same value and both write back a change, so one of the changes disappears (Chapter 37).
 
 **LRU.** Least recently used: an eviction policy that removes the entry unused for the longest time (Chapter 14).
 
@@ -369,6 +387,8 @@
 **Power of two choices.** A balancing rule that picks two servers at random and sends the request to the less busy one; it needs only two counts per decision (Chapter 16).
 
 **Primary key.** A column whose value is different in every row, so that it names one row (Chapter F5).
+
+**Priority queue.** A queue that serves the most urgent waiting message first instead of the oldest (Chapter 36).
 
 **Probability.** A number from 0 to 1 that says how likely something is (Chapter F10).
 
@@ -482,6 +502,8 @@
 
 **Stale-if-error.** A Cache-Control extension that lets a cache serve an expired copy while the origin is failing (Chapter 23).
 
+**Starvation.** Low-priority work that never runs because higher-priority work never stops arriving (Chapter 36).
+
 **Status code.** The three-digit number at the top of a reply; the first digit tells whether to read, fix the request or wait (Chapter F4).
 
 **Sticky routing.** Sending a user's or key's requests to the same server each time, for example by hashing, at the cost of uneven load (Chapter 16).
@@ -491,6 +513,8 @@
 **Stream processing.** Running continuously over an unbounded flow of events and updating results as they arrive (Chapter 10).
 
 **Strong consistency.** Once a write is acknowledged, every later read sees it, as if there were one copy; also called linearisability (Chapter 7).
+
+**Sweep.** A periodic scan that deletes every expired item, whether or not anyone asks for it (Chapter 35).
 
 **Synchronous replication.** The leader acknowledges a write only when every follower confirms it; nothing acknowledged is lost, but one unreachable follower stops all writes (Chapter 19).
 

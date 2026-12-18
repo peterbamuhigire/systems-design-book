@@ -1,18 +1,18 @@
 # Part 5: High-level design, foundations
 
-Chapters 35 to 46 design whole services, one problem at a time: making identifiers, limiting traffic, finding things fast, spreading load, storing data across machines, caching under pressure, signing people in, and the patterns that keep money correct when machines fail. Each chapter starts from a requirement, chooses a design, and runs a lab that shows where the obvious design breaks.
+Chapters 35 to 46 design whole services, one problem at a time: making identifiers, limiting traffic, finding things fast, spreading load, storing data across machines, caching under pressure, signing people in, and the patterns that keep money correct when machines fail. Each chapter starts from a requirement, chooses a design, and runs a lab that shows where the obvious design breaks. The chapters stand alone, so read them in the order that suits you; Chapters 36 and 37 are the most closely tied to the earlier parts on queues and limiters, and Chapter 45 explains the hashing that Chapter 37 mentions.
 
 ## Chapter 35: A short-link and note-sharing service for SMS campaigns
 
-*Needs: Chapters 5 and 14. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 5 (a limiter slows anyone who tries many guesses) and Chapter 14 (a cache keeps the hot items and evicts the rest). You will meet: Base62, birthday estimate, lazy expiry, sweep. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 35.1 The problem
+### 35.1 The problem: A web address can use up most of one SMS
 
 An SMS carries 160 characters. A health campaign, a savings group or a school that wants to send a link to a form or a note cannot spend 90 of them on a web address. A short-link service turns a long link into a code of a few characters, sends readers on to the long link when they tap the code, and forgets the link when the campaign ends.
 
 The design questions are: how to make codes that are short, unique and hard to guess; how to answer millions of taps quickly when a few links get most of them; and how to clear out links nobody will open again.
 
-### 35.2 Learning goals
+### 35.2 Learning goals: Size a code, predict collisions and clear out old links
 
 By the end of this chapter you will be able to:
 
@@ -22,56 +22,63 @@ By the end of this chapter you will be able to:
 - size a cache from how concentrated reads are;
 - choose between lazy expiry and a sweep.
 
-### 35.3 Core ideas
+### 35.3 Core ideas: Short codes collide early, bunched reads reward a cache and old links need a sweep
 
-**Requirements first.** Creating links is rare: a campaign makes a few thousand. Opening them is common, and bunched: most taps come in the hours after an SMS goes out. So the service is read-heavy, the read path must be fast and always available, and a write can take a few milliseconds more.
+*Requirements first.* Creating links is rare: a campaign makes a few thousand. Opening them is common, and bunched: most taps come in the hours after an SMS goes out. So the service is read-heavy, the read path must be fast and always available, and a write can take a few milliseconds more.
 
-**Codes.** Base62 uses the digits and both cases of the alphabet: 62 symbols. Five characters give 62⁵ ≈ 916 million codes, seven give 3.5 trillion. There are three ways to make a code: count (Base62 of a counter, never collides), draw at random, or take part of a hash of the long link (the same link always gets the same code).
+**Base62.** Base62 writes a number with 62 symbols: the digits and both cases of the alphabet. Five characters give 62⁵ ≈ 916 million codes, seven give 3.5 trillion. *Three ways to make a code.* Count (Base62 of a counter, which never collides), draw at random, or take part of a hash of the long link (the same link always gets the same code).
 
-**The birthday estimate.** Drawing n codes at random from N possible codes gives about n²/2N pairs that collide: 200,000 codes of five characters already give about 22. A collision without a check silently replaces someone's link. Check each new code and draw again, or use a counter.
+**Birthday estimate.** The birthday estimate says that drawing n codes at random from N possible codes gives about n²/2N pairs that collide: 200,000 codes of five characters already give about 22. A collision without a check silently replaces someone's link. Check each new code and draw again, or use a counter.
 
-**Guessable codes.** Counter codes are consecutive, so anyone holding one can walk to the next thousand. If links lead to private notes, scramble the counter (a keyed permutation of it) or use random codes long enough that guessing is hopeless, and limit how fast anyone can try (Chapter 5).
+*Guessable codes.* Counter codes are consecutive, so anyone holding one can walk to the next thousand. If links lead to private notes, scramble the counter (a keyed permutation of it) or use random codes long enough that guessing is hopeless, and limit how fast anyone can try (Chapter 5).
 
-**Read path.** Taps follow popularity: a few links take most of them. A cache in front of the store (Chapter 14) that holds the hot links answers most taps without touching the database. Redirect with HTTP 302 if you want to count every tap; a 301 lets browsers skip the service next time.
+*Read path.* Taps follow popularity: a few links take most of them. A cache in front of the store (Chapter 14) that holds the hot links answers most taps without touching the database. Redirect with HTTP 302 if you want to count every tap; a 301 lets browsers skip the service next time.
 
-**Expiry.** Each link has a time to live. Lazy expiry deletes a link when someone opens it after it expired; but old campaign links are rarely opened, so most are never deleted. A periodic sweep removes them.
+*Expiry.* Each link has a time to live (TTL, Chapter 14).
+
+**Lazy expiry.** Lazy expiry deletes a link only when someone opens it after it has expired. Old campaign links are rarely opened, so most are never deleted.
+
+**Sweep.** A sweep is a periodic scan that deletes every expired link, whether or not anyone opens it.
 
 *Diagram: A code is made once and read many times, so a small cache takes most reads (the short-link service · a write path and a read path)*
 
 The write path runs once per link; the read path runs once per tap, and the cache keeps most taps away from the store.
 
-### 35.4 Worked example
+### 35.4 Worked example: Ten million links need a five-character counter or an eight-character random code
 
-A national campaign service expects 10 million links a year, kept for a year.
+A national campaign service expects 10 million links a year, kept for a year. The sizes are worked out in Table 35.1.
+
+**Table 35.1.** Sizing the short-link service: code length, storage and peak taps
 
 | Question | Working | Answer |
 | --- | --- | --- |
 | Counter code length | 62⁴ = 14.8 million covers a year; 62⁵ = 916 million covers decades | 5 characters |
 | Random code length for under 1 expected collision | n²/2N < 1 with n = 10 million: 62⁷ gives 14, 62⁸ gives 0.23 | 8 characters, or 7 with a check |
-| Storage | 10 million × about 300 bytes | about 3 GB |
-| Peak taps | 2 million SMS sent in an hour, 10% tapped in the first 10 minutes | about 330 taps a second |
+| Storage | 10 million × about 300 bytes (assumption) | about 3 GB |
+| Peak taps | 2 million SMS sent in an hour, 10% tapped in the first 10 minutes (assumption) | about 330 taps a second |
 
 At 330 taps a second, one database could cope, but a cache costs little and protects the store from the next, bigger campaign.
 
-### 35.5 Trade-offs in practice
+### 35.5 Trade-offs: Short and coordinated against long and independent
 
-- **Counter against random codes.** Counters are short and never collide, but need one source of numbers (hand out blocks of numbers to each server) and are guessable unless scrambled. Random codes need no coordination but must be longer or checked.
-- **Hash codes.** The same long link gets the same code, which saves storage when many people shorten the same link, but two campaigns can no longer track their taps separately.
-- **301 against 302.** A permanent redirect is cached by browsers and saves load; a temporary one lets you count taps and change the target.
-- **Lazy expiry against a sweep.** Lazy expiry costs nothing extra on reads; a sweep costs a scan but frees the storage.
+- *Counter against random codes.* Counters are short and never collide, but need one source of numbers (hand out blocks of numbers to each server) and are guessable unless scrambled. Random codes need no coordination but must be longer or checked.
+- *Hash codes.* The same long link gets the same code, which saves storage when many people shorten the same link, but two campaigns can no longer track their taps separately.
+- *301 against 302.* A permanent redirect is cached by browsers and saves load; a temporary one lets you count taps and change the target.
+- *Lazy expiry against a sweep.* Lazy expiry costs nothing extra on reads; a sweep costs a scan but frees the storage.
 
-### 35.6 Common mistakes
 
-- **Random codes with no uniqueness check.** Collisions start long before the space is full.
-- **Taking the leading characters of a big number written in Base62.** Leading digits are uneven, so codes collide more than the estimate says; take the number modulo 62^length instead. The lab's first version made exactly this mistake.
-- **Consecutive codes for private notes.** Anyone can enumerate them.
-- **Relying only on lazy expiry.** Links nobody opens stay forever.
+### 35.6 Common mistakes: Four ways a short-link service loses, leaks or hoards links
 
-### 35.7 The lab: codes, a cache and expiry
+- *Random codes with no uniqueness check.* Collisions start long before the space is full. Fix: check each new code and draw again.
+- *Taking the leading characters of a big number written in Base62.* Leading digits are uneven, so codes collide more than the estimate says (the lab's first version made exactly this mistake). Fix: take the number modulo 62 to the power of the length.
+- *Consecutive codes for private notes.* Anyone can enumerate them. Fix: scramble the counter or use long random codes.
+- *Relying only on lazy expiry.* Links nobody opens stay forever. Fix: add a sweep.
 
-**Goal.** Make 200,000 codes three ways and count collisions; serve 500,000 skewed taps through an LRU cache of three sizes; and run 90 days of campaigns with lazy expiry and with a daily sweep.
+### 35.7 The lab: Make codes three ways, cache the taps and expire old links
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch35_short_links/short_link_lab.py` in the companion repository. Every random choice uses a fixed seed.
+*Goal.* Make 200,000 codes three ways and count collisions; serve 500,000 skewed taps through an LRU cache of three sizes; and run 90 days of campaigns with lazy expiry and with a daily sweep.
+
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch35_short_links/short_link_lab.py` in the companion repository. Every random choice uses a fixed seed.
 
 Base62 and random codes with an optional check:
 
@@ -108,7 +115,7 @@ def random_codes(n, length, rng, retry):
     return codes, collisions
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch35_short_links.short_link_lab`.
 2. In Part A, compare the collisions of the four ways to make a code with the birthday estimate.
@@ -117,7 +124,9 @@ def random_codes(n, length, rng, retry):
 5. In Part B, record the hit ratio of each cache size; then make taps less concentrated: `--skew 0.7`.
 6. In Part C, compare the links stored after 90 days with lazy expiry and with a daily sweep.
 
-**Results to expect.**
+*Results to expect.* Table 35.2 gives the results (from the lab, default seeds).
+
+**Table 35.2.** Lab results: collisions, cache hit ratio and expiry
 
 | Run | Result |
 | --- | --- |
@@ -130,32 +139,77 @@ def random_codes(n, length, rng, retry):
 
 Collisions follow the birthday estimate, a cache's value follows how concentrated taps are, and lazy expiry alone keeps two dead links for every live one.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can work out a code length for a number of links.
 - [ ] I can say why a 1% cache answers nearly half the taps in one run and a tenth in the other.
 - [ ] I can explain why lazy expiry leaves old links behind.
 
-### 35.8 Exercises and review questions
+### 35.8 Exercises: Recall the pieces, size a code, extend the lab
 
-**Recall**
+The answers are in `solutions/ch35_short_links/ANSWERS.md`.
+
+*Recall*
 
 1. What is Base62, and how many codes do five characters give?
 2. What is the birthday estimate, and what does it say about random codes?
 3. How do links expire, and why is lazy expiry not enough?
 
-**Extend the lab**
+*Apply*
 
-4. How many characters do random codes need for under one expected collision with 1 million, 10 million and 100 million links? How many retries does a check need for 1 million 6-character codes?
-5. Guess 1,000,000 random 5-character codes against 200,000 live ones, and walk forward 10,000 codes from one known counter code. How many live links does each find?
-6. A new link takes 30% of all taps from halfway through Part B's stream. Compare an LRU cache of 1% with an LFU cache (keep the links opened most often).
+4. A campaign expects 50 million links. How many characters do random codes need for under one expected collision, and how many characters does a counter need?
 
-**Interview question**
+*Extend the lab*
 
-7. "Design a link shortener for SMS campaigns that handles a national campaign's taps, keeps private notes private, and cleans up after itself."
+5. How many characters do random codes need for under one expected collision with 1 million, 10 million and 100 million links? How many retries does a check need for 1 million 6-character codes?
+6. Guess 1,000,000 random 5-character codes against 200,000 live ones, and walk forward 10,000 codes from one known counter code. How many live links does each find?
+7. A new link takes 30% of all taps from halfway through Part B's stream. Compare an LRU cache of 1% with an LFU cache (keep the links opened most often).
 
-### 35.9 Summary and further reading
+*Interview question*
+
+8. "Design a link shortener for SMS campaigns that handles a national campaign's taps, keeps private notes private, and cleans up after itself."
+
+### 35.9 Design record: A decision record for the short-link service
+
+The artefact here is a decision record (template in Appendix A). Table 35.3 fills one from the lab results and the answer-key extensions.
+
+**Table 35.3.** Decision record for the short-link service
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Code | Random, with a uniqueness check | At 5 characters, 20 collisions unchecked (estimate 21.8), 0 links lost when checked, at the cost of 20 retries (from the lab, default seeds) | Codes must be guessable, or one source of numbers is cheap |
+| Length | 8 characters for 10 million links | 62⁸ gives 0.23 expected collisions at 10 million links; 7 characters give 14 (from the worked example) | The link count passes 100 million (9 characters) |
+| Private notes | Random codes, rate-limited | 1,000,000 guesses found 212 of 200,000 live links; walking a counter found 10,000 of 10,000 (from `solutions/ch35_short_links/extensions.py`) | Notes need real access control, not only an unguessable code |
+| Cache | LRU holding 5% of links | Hit ratio 64.3% at 5% and 79.5% at 20%; only 24.3% at 5% when taps are less concentrated (from the lab) | Taps spread out (`--skew 0.7` gives 24.3%) |
+| Eviction | Combine LRU and LFU | With a new link taking 30% of taps, LRU 55.3% against LFU 65.2% (from the extensions) | Popularity shifts faster than a steady favourite list |
+| Redirect | 302 | Counts every tap and lets a link change target; the cost is a request for every tap | Counting stops mattering, so 301 saves load |
+| Expiry | Daily sweep as well as lazy | 60,000 links stored after 90 days, against 179,651 with lazy expiry alone, 119,651 of them dead (from the lab) | Storage is free and records must be kept |
+
+Now do the same for your own system.
+
+### 35.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* A short link outlives its campaign: people keep old SMS messages, so decide what a dead code shows (a page that says the link has expired, not an error). Keep the mapping from code to link in a store that is backed up, since losing it breaks every link ever sent. Block links to known bad addresses, because attackers use shorteners to hide where a link leads. Count taps in a separate, asynchronous path so that a slow counter never slows a redirect.
+
+*Review checklist.*
+
+- Is every random code checked against the codes already issued?
+- Is the code long enough for the link count, using the birthday estimate?
+- Can anyone walk from one code to the next?
+- Is the cache sized from measured concentration of taps, not guessed?
+- Does the redirect status match whether you count taps?
+- Does a sweep run, and does it have a time limit and a rate limit?
+- Does an expired code show a clear page?
+- Is the code-to-link store backed up and restorable?
+
+*Failure stories.* In 2016 Martin Georgiev and Vitaly Shmatikov showed that the short links that two large cloud services used for shared files and maps were short enough to be guessed by scanning, and that scans found private documents. Source: Georgiev and Shmatikov, "Gone in Six Characters: Short URLs Considered Harmful for Cloud Services", 2016, recalled and not re-fetched in this run (December 2026); no numbers are taken from it. The Archive Team's URLTeam project exists because shortening services close and every link that used them stops working (the project's own description, recalled, December 2026).
+
+*Further reading.* Georgiev and Shmatikov (2016) above. Alex Xu, *System Design Interview: An Insider's Guide*, 2020, the chapter on a URL shortener.
+
+### 35.11 Summary: Read-heavy, birthday-sized and swept
 
 - Read-heavy: optimise the read path, cache hot links.
 - Size codes with the birthday estimate; check random codes; never expose a plain counter.
@@ -165,15 +219,15 @@ Further reading: Alex Xu, *System Design Interview: An Insider's Guide*, 2020, t
 
 ## Chapter 36: A weather and market-price alert system for farmers
 
-*Needs: Chapters 9, 11 and 26. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 9 (a queue lets a fast sender and a slow receiver work at their own speeds), Chapter 11 (a failure can be retried or routed around) and Chapter 26 (a queue holds messages until a worker takes them). You will meet: fan-out, priority queue, circuit breaker, starvation. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 36.1 The problem
+### 36.1 The problem: A storm warning must overtake 100,000 prices, survive an outage and respect STOP
 
 Farmers subscribe by SMS to the alerts they want: rain and storm warnings for their district, and the day's prices for their crops at nearby markets. Every morning the system sends prices to 100,000 farmers. Some mornings the weather service issues a storm warning that must reach a district within minutes, while the prices are still going out. SMS providers accept a limited number of messages a second, fail some of them, and sometimes go down altogether.
 
 The design has to decide what is sent first, what happens when sending fails, and how a farmer's "STOP" is honoured.
 
-### 36.2 Learning goals
+### 36.2 Learning goals: Order, retry, fail over and check at send time
 
 By the end of this chapter you will be able to:
 
@@ -183,25 +237,31 @@ By the end of this chapter you will be able to:
 - fail over between providers with a circuit breaker, and price the trade-off;
 - check preferences at send time, not only at queue time.
 
-### 36.3 Core ideas
+### 36.3 Core ideas: Separate the parts, put warnings first and check preferences late
 
-**Three parts.** Subscriptions record who wants what (district, crops, language, opt-outs). Fan-out turns one event, "storm warning for Kasese", into one message per matching farmer. Senders drain a queue at the rate the providers accept. Keeping them apart lets each scale and fail on its own (Chapters 9 and 26).
+*Three parts.* Subscriptions record who wants what (district, crops, language, opt-outs). Fan-out (below) turns an event into messages. Senders drain a queue at the rate the providers accept. Keeping them apart lets each scale and fail on its own (Chapters 9 and 26).
 
-**Priority.** A queue in arrival order serves 100,000 prices before a warning that arrived a minute later. A priority queue serves warnings first and prices when no warning waits. Bulk messages are delayed a little; urgent ones are not delayed by bulk.
+**Fan-out.** Fan-out turns one event, "storm warning for Kasese", into one message per matching farmer.
 
-**Retries and backoff.** Some sends fail for a moment and succeed if tried again. Retrying immediately during an outage uses up every attempt in seconds; waiting longer each time (30, 60, 120 seconds, with a cap on attempts) spreads attempts across the outage (Chapter 11).
+**Priority queue.** A priority queue serves the most urgent waiting message first. A queue in arrival order serves 100,000 prices before a warning that arrived a minute later; a priority queue serves warnings first and prices when no warning waits. Bulk messages are delayed a little; urgent ones are not delayed by bulk.
 
-**Failover.** A second provider costs more per message but keeps messages moving when the first is down. A circuit breaker decides when to switch: after a run of failures it sends traffic to the backup for a while, then tries the main provider again.
+*Retries and backoff.* Some sends fail for a moment and succeed if tried again. Retrying immediately during an outage uses up every attempt in seconds; waiting longer each time (30, 60, 120 seconds, with a cap on attempts) spreads attempts across the outage (Chapter 11).
 
-**Late checks.** A message can wait minutes in the queue. A farmer who replies STOP in that time must not receive it, so opt-outs are checked when the message is sent, as well as when it is queued.
+*Failover.* A second provider costs more per message but keeps messages moving when the first is down.
+
+**Circuit breaker.** A circuit breaker decides when to switch: after a run of failures it sends traffic to the backup for a while, then tries the main provider again.
+
+*Late checks.* A message can wait minutes in the queue. A farmer who replies STOP in that time must not receive it, so opt-outs are checked when the message is sent, as well as when it is queued.
 
 *Diagram: Warnings jump the queue; a breaker moves sending to the backup (the alert pipeline · fan-out, a priority queue, a sender with failover)*
 
 Each part has one job; the breaker on the sender decides which provider gets the traffic.
 
-### 36.4 Worked example
+### 36.4 Worked example: One queue sends the last warning after 19 minutes, a priority queue after 3
 
-Providers take 100 messages a second in total. At 09:00 the prices for 100,000 farmers are queued; at 09:01 a storm warning for 20,000 farmers arrives.
+Providers take 100 messages a second in total (assumption). At 09:00 the prices for 100,000 farmers are queued; at 09:01 a storm warning for 20,000 farmers arrives. The waits are in Table 36.1.
+
+**Table 36.1.** Time to send the last warning: one queue against a priority queue
 
 | Queue | Messages ahead of the last warning | Time to send them |
 | --- | --- | --- |
@@ -210,25 +270,25 @@ Providers take 100 messages a second in total. At 09:00 the prices for 100,000 f
 
 The lab measures 1,134 s and 193 s for the 95th percentile, close to this arithmetic. Priority costs the prices about three minutes.
 
-### 36.5 Trade-offs in practice
+### 36.5 Trade-offs: Faster warnings cost more and can starve bulk messages
 
-- **Speed against cost.** The backup provider is dearer; failing over sooner and to a bigger backup delivers warnings faster and costs more.
-- **Breaker threshold.** A low threshold reacts quickly to an outage and also trips on an ordinary bad day, moving traffic to the dearer provider when retries would have done.
-- **Starvation.** Under constant urgent traffic, bulk messages never go; reserve a share of capacity for them, or raise their priority as they age.
-- **At least once.** A retry after a lost acknowledgement can send a message twice; an idempotency key per message lets providers and the sender drop duplicates.
+- *Speed against cost.* The backup provider is dearer; failing over sooner and to a bigger backup delivers warnings faster and costs more.
+- *Breaker threshold.* A low threshold reacts quickly to an outage and also trips on an ordinary bad day, moving traffic to the dearer provider when retries would have done.
+- **Starvation.** Starvation is bulk messages that never go because urgent traffic never stops; reserve a share of capacity for them, or raise their priority as they age.
+- *At least once.* A retry after a lost acknowledgement can send a message twice; an idempotency key per message lets providers and the sender drop duplicates.
 
-### 36.6 Common mistakes
+### 36.6 Common mistakes: Four ways an alert system delays, loses or oversends
 
-- **One queue for everything.** Urgent messages wait behind bulk ones.
-- **Retries without backoff or a cap.** They are used up in seconds or pile up forever.
-- **Measuring only delivered messages.** During an outage, the median delay of messages that arrived looks excellent because the rest were lost; count losses too.
-- **Checking opt-outs only when queueing.**
+- *One queue for everything.* Urgent messages wait behind bulk ones. Fix: a priority queue.
+- *Retries without backoff or a cap.* They are used up in seconds or pile up forever. Fix: back off and cap the attempts.
+- *Measuring only delivered messages.* During an outage, the median delay of messages that arrived looks excellent because the rest were lost. Fix: count losses too.
+- *Checking opt-outs only when queueing.* A farmer who replies STOP while a message waits still receives it. Fix: check again when the message is sent.
 
-### 36.7 The lab: a storm warning on price morning
+### 36.7 The lab: Send a storm warning through price morning and a provider outage
 
-**Goal.** Send 100,000 price messages and 20,000 storm warnings through providers that take 100 messages a second; compare one queue with a priority queue; take the main provider down for 15 minutes and compare no retry, retry with backoff, and retry with failover; then check opt-outs at queue time and at send time.
+*Goal.* Send 100,000 price messages and 20,000 storm warnings through providers that take 100 messages a second; compare one queue with a priority queue; take the main provider down for 15 minutes and compare no retry, retry with backoff, and retry with failover; then check opt-outs at queue time and at send time.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch36_farm_alerts/alert_lab.py` in the companion repository. The simulation steps one second at a time with a fixed seed. Providers charge for delivered messages: 20 UGX on the main provider, 35 on the backup.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch36_farm_alerts/alert_lab.py` in the companion repository. The simulation steps one second at a time with a fixed seed. Providers charge for delivered messages: 20 UGX on the main provider, 35 on the backup (assumptions).
 
 The sender's loop, with the opt-out check at send time and the breaker:
 
@@ -257,7 +317,7 @@ The sender's loop, with the opt-out check at send time and the breaker:
                     out["warning_lost" if kind == WARNING else "price_lost"] += 1
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch36_farm_alerts.alert_lab`.
 2. In Part A, compare the warning delays with one queue and with a priority queue. What do the prices lose?
@@ -266,7 +326,9 @@ The sender's loop, with the opt-out check at send time and the breaker:
 5. Try a shorter outage, `--outage-min 5`, and a bigger backup, `--backup-per-s 100`.
 6. In Part C, count the farmers who receive a price message after replying STOP.
 
-**Results to expect.**
+*Results to expect.* Table 36.2 gives the results (from the lab, default seeds).
+
+**Table 36.2.** Lab results: priority, retry and failover
 
 | Run | Result |
 | --- | --- |
@@ -281,32 +343,76 @@ The sender's loop, with the opt-out check at send time and the breaker:
 
 Priority cuts the warning delay tenfold; failover turns a 20-minute delay into 5 minutes for about 0.66M UGX more on an outage morning.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can work out the queue delay from the message counts and the sending rate.
 - [ ] I can explain why the cheapest run in Part B is the worst one.
 - [ ] I can say where the opt-out check must go and why.
 
-### 36.8 Exercises and review questions
+### 36.8 Exercises: Recall the pieces, work a queue delay, extend the lab
 
-**Recall**
+The answers are in `solutions/ch36_farm_alerts/ANSWERS.md`.
+
+*Recall*
 
 1. Why does a priority queue help, and what can it do to bulk messages?
 2. What are retries with backoff and failover for, and how do they differ?
 3. When must preferences such as opt-outs be checked?
 
-**Extend the lab**
+*Apply*
 
-4. On a day with no outage, open the breaker after 3, 5 and 20 failures in a row, with the main provider failing 2% or 30% of messages. How often does it trip, and what does the day cost?
-5. Retry after 1 second instead of backing off, during the 15-minute outage without failover. How many warnings are lost?
-6. How big must the backup be (25, 50, 75 or 100 messages a second) to keep warnings p95 under 5 minutes during the outage, and at what cost?
+4. The providers take 100 messages a second. 30,000 prices are queued and none has been sent when a storm warning for 6,000 farmers arrives. When is the last warning sent with one queue, and with a priority queue? When is the last price sent in each case?
 
-**Interview question**
+*Extend the lab*
 
-7. "Design an SMS alert system for farmers that sends daily prices and urgent weather warnings, survives a provider outage, and respects opt-outs."
+5. On a day with no outage, open the breaker after 3, 5 and 20 failures in a row, with the main provider failing 2% or 30% of messages. How often does it trip, and what does the day cost?
+6. Retry after 1 second instead of backing off, during the 15-minute outage without failover. How many warnings are lost?
+7. How big must the backup be (25, 50, 75 or 100 messages a second) to keep warnings p95 under 5 minutes during the outage, and at what cost?
 
-### 36.9 Summary and further reading
+*Interview question*
+
+8. "Design an SMS alert system for farmers that sends daily prices and urgent weather warnings, survives a provider outage, and respects opt-outs."
+
+### 36.9 Design record: A failure-mode record for the alert system
+
+The artefact here is a failure-mode table (template in Appendix A). Table 36.3 fills one from the lab results and the answer-key extensions.
+
+**Table 36.3.** Failure-mode record for the alert system
+
+| Failure | Handling | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Prices delay a storm warning | Priority queue | Warnings p95 falls from 1,134 s to 193 s; prices p95 rises from 969 s to 1,173 s (from the lab, default seeds) | Prices carry a deadline of their own |
+| Main provider down for 15 minutes | Retry with backoff and failover | 0 lost; warnings p50 146 s, p95 332 s; 3.04M UGX against 2.38M with backoff alone, which loses 271 warnings (from the lab) | A second outage in a month |
+| Retries used up too soon | Back off from 30 s, double each time, five attempts | Retrying after 1 s loses 14,129 warnings in the outage; backoff loses 271 (from `solutions/ch36_farm_alerts/extensions.py`) | Providers publish a retry policy |
+| Backup too slow | Backup of 75 messages a second | Warnings p95 242 s against 604 s at 25 a second; 3.36M UGX against 2.72M (from the extensions) | The cost of a late warning changes |
+| Breaker trips on a bad day | Open after 20 failures in a row | Never trips at a 2% failure rate; after 3 failures it trips 84 times at 30% and raises the day's bill to 4.13M UGX (from the extensions) | The main provider's failure rate changes |
+| Message sent after STOP | Check opt-outs at send time | 488 messages sent after STOP when checked only at queue time, 0 when checked at send time (from the lab) | Never; keep both checks |
+
+Now do the same for your own system.
+
+### 36.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Providers send delivery receipts: store the receipt, because "accepted" does not mean "delivered". Give every message an idempotency key so a retry cannot send it twice. Record each message's state (queued, sent, delivered, failed) and alert on the warning delay end to end, not on queue length. Ask each provider for its rate limit and retry advice in writing, and check the rules on opt-out and sending hours in every country you send to (assumption: the rules differ by country and change).
+
+*Review checklist.*
+
+- Do warnings and bulk messages use separate priorities?
+- Is a share of capacity kept for bulk messages, so they cannot starve?
+- Do retries back off, and is the number of attempts capped?
+- Is there a second provider, and does a breaker switch to it?
+- Is the breaker threshold tested against an ordinary bad day?
+- Are opt-outs checked at send time?
+- Does every message have an idempotency key?
+- Do the measures count lost messages, not only delays?
+
+*Failure stories.* Retries that every client sends at the same moment can turn a short fault into a long one: the Google SRE book, in its chapter on cascading failures, describes retries multiplying the load on a service that is already struggling, and advises capped, randomised retries. Source: Beyer and others, *Site Reliability Engineering*, O'Reilly, 2016, chapter 22, recalled and not re-fetched in this run (December 2026); no numbers are taken from it.
+
+*Further reading.* Marc Brooker, "Exponential Backoff And Jitter", AWS Architecture Blog, 2015. Michael T. Nygard, *Release It!*, second edition, 2018, on circuit breakers and timeouts.
+
+### 36.11 Summary: Warnings first, backoff and failover, late checks
 
 - Separate subscriptions, fan-out and sending.
 - Put urgent messages in front with a priority queue.
@@ -317,15 +423,15 @@ Further reading: Michael T. Nygard, *Release It!*, second edition, Pragmatic Boo
 
 ## Chapter 37: A per-subscriber rate limiter for a USSD gateway
 
-*Needs: Chapters 4 and 5. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 4 (a lock or a transaction makes a read and a write one step) and Chapter 5 (a limiter counts requests per key in a window). You will meet: lost update, atomic increment, home node, fail open. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 37.1 The problem
+### 37.1 The problem: Four gateway nodes must agree on one count without slowing every session
 
 A USSD gateway connects phones dialling a short code (balance checks, mobile-money menus, voting) to the services behind it. Scripts on a few phones can open sessions in a tight loop and starve everyone else, so the gateway allows each phone number 10 sessions a minute. The gateway runs on four nodes, and a request can land on any of them.
 
 Chapter 5 built rate limiters on one machine. Here the count must hold across machines: how do four nodes agree on a number that each of them changes, without a network round trip slowing every session?
 
-### 37.2 Learning goals
+### 37.2 Learning goals: Count safely, count the round trips and remove the coordination
 
 By the end of this chapter you will be able to:
 
@@ -335,25 +441,31 @@ By the end of this chapter you will be able to:
 - remove coordination by routing each key to one node, and say what a node failure then costs;
 - choose between a fixed and a sliding window.
 
-### 37.3 Core ideas
+### 37.3 Core ideas: A shared count needs one indivisible step, and a home node needs none
 
-**Lost updates.** If a node reads the count (9), compares it with the limit, and writes 10, another node can read 9 in between and also write 10: two sessions, one count. The read and the write must be one indivisible step: an atomic increment that returns the new value (INCR in an in-memory store), a compare-and-set, or a lock (Chapter 4).
+**Lost update.** A lost update happens when two nodes read the same count and both write back, so one change disappears. If a node reads the count (9), compares it with the limit, and writes 10, another node can read 9 in between and also write 10: two sessions, one count. The read and the write must be one indivisible step (Chapter 4).
 
-**The price of sharing.** A shared store means one round trip per session. At a few thousand sessions a second that is manageable, but it adds latency to every session and makes the store a dependency: if it is down, the gateway must decide whether to admit everyone (fail open) or no one (fail closed).
+**Atomic increment.** An atomic increment adds one to a count and returns the new value as one indivisible step (INCR in an in-memory store). A compare-and-set or a lock does the same job.
 
-**Local batches.** A node can take several tokens at once from the store and spend them locally. That saves round trips when one key is busy (a partner application), but for a person with a limit of 10 whose sessions land on different nodes, tokens sit unused on one node while another refuses.
+*The price of sharing.* A shared store means one round trip per session. At a few thousand sessions a second that is manageable, but it adds latency to every session and makes the store a dependency: if it is down, the gateway must decide whether to admit everyone or no one.
 
-**A home node.** If the gateway sends every request from a number to the same node (number modulo the node count, or consistent hashing, Chapter 45), that node can count alone: no round trips, no sharing, exact. The cost appears when a node fails and its numbers move to a node that knows nothing of their counts.
+**Fail open.** A gateway that fails open admits every session while its limiter's store is down; one that fails closed refuses every session.
 
-**Windows.** A counter that resets each minute admits a burst just before the minute and another just after. A sliding window (the last 60 seconds) or a token bucket smooths the edge.
+*Local batches.* A node can take several tokens at once from the store and spend them locally. That saves round trips when one key is busy (a partner application), but for a person with a limit of 10 whose sessions land on different nodes, tokens sit unused on one node while another refuses.
+
+**Home node.** A home node is the one node that counts for a given phone number. If the gateway sends every request from a number to the same node (number modulo the node count, or consistent hashing, Chapter 45), that node can count alone: no round trips, no sharing, exact. The cost appears when a node fails and its numbers move to a node that knows nothing of their counts.
+
+*Windows.* A counter that resets each minute admits a burst just before the minute and another just after. A sliding window (the last 60 seconds) or a token bucket smooths the edge.
 
 *Diagram: A shared count needs an atomic step per request; a home node needs none (two ways to count per subscriber across four gateway nodes)*
 
 On the left every request crosses the network to one counter; on the right the router does the work once, by choosing the node.
 
-### 37.4 Worked example
+### 37.4 Worked example: 1,200 sessions a second cost 1,200 store calls, or none with a home node
 
-The gateway handles 1,200 sessions a second at peak. A round trip to the shared store takes 1 ms inside the data centre.
+The gateway handles 1,200 sessions a second at peak. A round trip to the shared store takes 1 ms inside the data centre (both are assumptions). The three designs are compared in Table 37.1.
+
+**Table 37.1.** Three ways to count per subscriber: store, batches and home node
 
 | Design | Store calls a second | Added delay per session | When the store is down |
 | --- | --- | --- | --- |
@@ -363,25 +475,25 @@ The gateway handles 1,200 sessions a second at peak. A round trip to the shared 
 
 The delay is small either way; the real differences are what breaks and what is wrongly refused.
 
-### 37.5 Trade-offs in practice
+### 37.5 Trade-offs: Exactness, round trips and what breaks when something fails
 
-- **Exactness against dependence.** A shared store is exact while it is up; a home node is exact while nodes stay up.
-- **Batches.** Good for busy keys, wasteful for quiet ones.
-- **Fail open or closed.** For a gateway, failing open for a short time usually hurts less than refusing every session.
-- **Window shape.** Fixed windows are cheapest to store; sliding windows and buckets treat edges fairly.
+- *Exactness against dependence.* A shared store is exact while it is up; a home node is exact while nodes stay up.
+- *Batches.* Good for busy keys, wasteful for quiet ones.
+- *Fail open or closed.* For a gateway, failing open for a short time usually hurts less than refusing every session.
+- *Window shape.* Fixed windows are cheapest to store; sliding windows and buckets treat edges fairly.
 
-### 37.6 Common mistakes
+### 37.6 Common mistakes: Four ways a shared limiter lets bursts through or refuses honest people
 
-- **Read, compare, write.** Lost updates let bursts through.
-- **Dividing the limit by the number of nodes.** Uneven routing refuses people under their limit.
-- **Forgetting expiry.** Counters for numbers that went quiet must expire, or the store fills.
-- **Testing with one node.** The race needs several nodes and real concurrency.
+- *Read, compare, write.* Lost updates let bursts through. Fix: one atomic increment.
+- *Dividing the limit by the number of nodes.* Uneven routing refuses people under their limit. Fix: count centrally or route each number to one node.
+- *Forgetting expiry.* Counters for numbers that went quiet fill the store. Fix: give every counter a time to live.
+- *Testing with one node.* The race needs several nodes and real concurrency. Fix: test with several threads, as the lab does.
 
-### 37.7 The lab: one subscriber at once, then a minute of traffic
+### 37.7 The lab: Race one subscriber, then count a minute of traffic five ways
 
-**Goal.** Send 80 requests from one number at once through 8 nodes and count the sessions admitted with read-then-write and with an atomic increment; then run a minute of traffic from 10,000 subscribers over 4 nodes through five designs.
+*Goal.* Send 80 requests from one number at once through 8 nodes and count the sessions admitted with read-then-write and with an atomic increment; then run a minute of traffic from 10,000 subscribers over 4 nodes through five designs.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch37_ussd_rate_limiter/limiter_lab.py` in the companion repository. Part A uses real threads; Part B is a simulation with a fixed seed that counts round trips instead of timing them.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch37_ussd_rate_limiter/limiter_lab.py` in the companion repository. Part A uses real threads; Part B is a simulation with a fixed seed that counts round trips instead of timing them.
 
 The tempting version and the atomic one:
 
@@ -401,7 +513,7 @@ def allow_atomic(store, key):
     return store.incr_by(key) <= LIMIT
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch37_ussd_rate_limiter.limiter_lab`.
 2. In Part A, compare the sessions admitted by the two versions.
@@ -410,7 +522,9 @@ def allow_atomic(store, key):
 5. Compare the home-node design with the shared store.
 6. Try two gateway nodes: `--nodes 2`.
 
-**Results to expect.**
+*Results to expect.* Table 37.2 gives the results (from the lab, default seeds).
+
+**Table 37.2.** Lab results: atomic counting and four counting designs
 
 | Run | Result |
 | --- | --- |
@@ -424,32 +538,77 @@ def allow_atomic(store, key):
 
 No design admits anyone over the limit in Part B; they differ in round trips and in how many honest sessions they refuse.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can explain the 80 sessions in Part A step by step.
 - [ ] I can say why batches save so few round trips here.
 - [ ] I can describe what happens to home-node counts when a node fails.
 
-### 37.8 Exercises and review questions
+### 37.8 Exercises: Recall the pieces, split a limit, extend the lab
 
-**Recall**
+The answers are in `solutions/ch37_ussd_rate_limiter/ANSWERS.md`.
+
+*Recall*
 
 1. Why does read-then-write fail, and what fixes it?
 2. What does a shared counter cost per request, and what do batches trade for it?
 3. How does routing each number to one node remove the need for a shared store?
 
-**Extend the lab**
+*Apply*
 
-4. With home nodes, node 0 fails halfway through the minute and its numbers move to node 1. How many sessions are admitted over the limit, for how many subscribers?
-5. A script sends 10 requests at 0:59 and 10 at 1:01. How many does a fixed one-minute window admit, and a sliding 60-second window?
-6. A partner application sends 5,000 requests a minute with a limit of 6,000 over 4 nodes. Count round trips with batches of 1, 10 and 100.
+4. A gateway has 4 nodes and gives each node 2 sessions a minute per subscriber (so the limit of 10 becomes 2 a node). One subscriber makes 8 sessions in a minute, which land on nodes 1, 1, 1, 2, 2, 3, 4 and 4. How many sessions are refused? How many would a home node refuse?
 
-**Interview question**
+*Extend the lab*
 
-7. "Design a per-number rate limit for a USSD gateway running on several nodes. What happens when the counter store is down, and when a node dies?"
+5. With home nodes, node 0 fails halfway through the minute and its numbers move to node 1. How many sessions are admitted over the limit, for how many subscribers?
+6. A script sends 10 requests at 0:59 and 10 at 1:01. How many does a fixed one-minute window admit, and a sliding 60-second window?
+7. A partner application sends 5,000 requests a minute with a limit of 6,000 over 4 nodes. Count round trips with batches of 1, 10 and 100.
 
-### 37.9 Summary and further reading
+*Interview question*
+
+8. "Design a per-number rate limit for a USSD gateway running on several nodes. What happens when the counter store is down, and when a node dies?"
+
+### 37.9 Design record: A decision record for the gateway limiter
+
+The artefact here is a decision record (template in Appendix A). Table 37.3 fills one from the lab results and the answer-key extensions.
+
+**Table 37.3.** Decision record for the gateway limiter
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Shared count | One atomic increment | Eight racing nodes admit 80 sessions with read-then-write and 10 with an atomic increment; with two nodes, 20 against 10 (from the lab) | Never; keep the atomic step |
+| Where to count | A home node per phone number | 0 round trips, 36,329 admitted, 0 refused under the limit, against 39,332 round trips for a store on every request (from the lab) | Nodes fail often enough to matter |
+| Node failure | Accept the risk, and alarm | When one node fails halfway through the minute, 104 subscribers get 377 sessions over the limit (from `solutions/ch37_ussd_rate_limiter/extensions.py`) | Extra sessions cost money, so copy the counts |
+| Token batches | Only for busy partner keys | A partner at 5,000 requests a minute needs 5,000 round trips one by one, 502 with batches of 10 and 53 with 100; for subscribers, batches of 5 refuse 10,287 under the limit (from the extensions and the lab) | A subscriber's limit rises far above one node's share |
+| Per-node limits | Rejected | 7,504 sessions refused under the limit (from the lab) | Never for small limits |
+| Window | Sliding, not fixed | A fixed minute admits 20 sessions in two seconds across a boundary; a sliding window admits 10 (from the extensions) | A token bucket is easier to run |
+| Store down | Fail open for a short time, with an alarm | A choice, not a measurement: refusing every session costs more than admitting a few extra | The gateway guards something costly per session |
+
+Now do the same for your own system.
+
+### 37.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Set the expiry in the same atomic step as the increment, so a counter can never outlive its window. Hash phone numbers before they become keys, so that a leaked store does not leak numbers. Return a clear USSD message when a session is refused, and measure refusals per subscriber, because a rising count of refusals under the limit means the design is wrong, not that users are abusing it. Keep node clocks synchronised, since windows depend on them.
+
+*Review checklist.*
+
+- Is every shared count changed by one atomic step?
+- Does every counter expire?
+- Is it decided what happens when the store is down, and is there an alarm?
+- Is each key routed to one node, or counted centrally?
+- Is it known what a node failure does to the counts?
+- Is the window sliding, or is the boundary burst accepted on purpose?
+- Are batches used only for busy keys?
+- Is there a test that races several nodes at once?
+
+*Failure stories.* The Redis documentation for INCR describes a simple limiter that increments a counter and then sets its expiry, and warns that if the client fails between the two calls the counter never expires and the key stays blocked; it gives a way to make the two steps one. Source: Redis documentation, INCR, pattern "rate limiter", recalled and not re-fetched in this run (December 2026); no numbers are taken from it.
+
+*Further reading.* Stripe, "Scaling your API with rate limiters", Stripe engineering blog, 2017. The Redis documentation for INCR (redis.io).
+
+### 37.11 Summary: Count atomically, route by key and prefer sliding windows
 
 - A shared count needs an atomic update.
 - Every shared check is a round trip; batches help busy keys and strand tokens for quiet ones.
