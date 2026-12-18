@@ -10,3 +10,4 @@ __pycache__/
 # Kept off GitHub: cover drafts and print files, licensed stock images
 /book-covers/
 /images/
+build/

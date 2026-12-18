@@ -1,0 +1,11 @@
+K03-01 evidence, base revision 1465f9d77aa2eec3a7028c4a97d8b0e5112b0c7f plus the K03-01 slice commit
+== python -B tools/typeset.py --part 1
+typeset: built part1.pdf
+exit 0
+pages 82 | bookmarks 111 | title Systems Design by Doing: Part 1, Core concepts
+fonts ['JetBrainsMono-Regular', 'LibertinusSerif-Bold-Identity-H', 'LibertinusSerif-Regular-Identity-H', 'NewCMMath-Book-Identity-H', 'PublicSans-Bold', 'PublicSans-Regular', 'Spectral-Bold', 'Spectral-Italic', 'Spectral-Regular']
+== python -B -m pytest -q tests/kaizen/test_typeset.py
+..........                                                               [100%]
+10 passed in 2.47s
+== python -B tools/typeset.py --book
+typeset: built book.pdf

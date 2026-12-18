@@ -1,0 +1,422 @@
+"""typeset: Markdown to Typst to PDF for the book (K03-01, D10).
+
+Usage:
+  python -B tools/typeset.py --part N          build one part      -> build/pdf/partN.pdf
+  python -B tools/typeset.py --chapter ID      build one chapter   -> build/pdf/chapter-ID.pdf
+  python -B tools/typeset.py --book            build every part    -> build/pdf/book.pdf
+  python -B tools/typeset.py --all             book, every part and every chapter
+Options: --typ-only (write the .typ source, skip Typst), --out DIR (default build).
+
+Pages are 6 x 9 in. Fonts come from typeset/fonts only (the build ignores system
+fonts), so the output does not depend on the machine. The source is plain
+Markdown as in book/partN.md: headings, paragraphs, lists, tables, fenced code,
+```latex``` display formulas (a small LaTeX subset is converted to Typst maths)
+and figures written as ![alt text](path.svg). Tables and figures are numbered
+per chapter ("Table 1.2"); the full lists of figures and tables belong to K03-03.
+Needs the `typst` command.
+"""
+import argparse
+import os
+import csv
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+BOOK = ROOT / "book"
+FONTS = ROOT / "typeset" / "fonts"
+META = ROOT / "tools" / "pdf_meta.csv"
+CHAPTER = re.compile(r"^## Chapter (F\d+|\d+): (.*)$")
+PART = re.compile(r"^# Part (\d+): (.*)$")
+TITLE = "Systems Design by Doing"
+AUTHOR = "Peter Bamuhigire"
+
+GREEK = {"alpha", "beta", "gamma", "delta", "epsilon", "theta", "lambda", "mu", "pi", "rho", "sigma",
+         "tau", "phi", "omega", "kappa", "Delta", "Sigma", "Omega"}
+MATH_WORDS = {"times": "times", "dots": "dots.h", "cdots": "dots.h", "implies": "==>", "approx": "approx",
+              "cdot": "dot", "ln": "ln", "log": "log", "max": "max", "min": "min", "le": "<=", "ge": ">=",
+              "leq": "<=", "geq": ">=", "ne": "!=", "neq": "!=", "infty": "infinity", "to": "->",
+              "sum": "sum", "prod": "product", "qquad": "wide", "quad": "quad", "pm": "plus.minus", "lceil": "ceil.l",
+              "rceil": "ceil.r", "lfloor": "floor.l", "rfloor": "floor.r"}
+
+
+# ---------------------------------------------------------------- maths
+def _group(s, i):
+    """Return (content, index after the closing brace) for s[i] == '{'."""
+    depth, j = 0, i
+    while j < len(s):
+        depth += {"{": 1, "}": -1}.get(s[j], 0)
+        j += 1
+        if depth == 0:
+            return s[i + 1:j - 1], j
+    raise ValueError("unbalanced braces in formula: " + s)
+
+
+def latex_to_typst(s):
+    """Convert the small LaTeX subset used in the book's formulas to Typst maths."""
+    out, i = [], 0
+    while i < len(s):
+        c = s[i]
+        if c == "\\":
+            m = re.match(r"\\([A-Za-z]+|.)", s[i:])
+            name = m.group(1)
+            i += len(m.group(0))
+            if name == "frac" or name == "sqrt" or name == "text":
+                while i < len(s) and s[i] == " ":
+                    i += 1
+                a, i = _group(s, i)
+                if name == "text":
+                    out.append('"' + a.replace("\\", "\\\\").replace('"', '\\"') + '"')
+                elif name == "sqrt":
+                    out.append(f"sqrt({latex_to_typst(a)})")
+                else:
+                    b, i = _group(s, i)
+                    out.append(f"frac({latex_to_typst(a)}, {latex_to_typst(b)})")
+            elif name == "bar":
+                while i < len(s) and s[i] == " ":
+                    i += 1
+                a, i = _group(s, i)
+                out.append(f"overline({latex_to_typst(a)})")
+            elif name in GREEK:
+                out.append(name)
+            elif name in MATH_WORDS:
+                out.append(MATH_WORDS[name])
+            elif name in ("left", "right", "!", ";", ":"):
+                pass
+            elif name == ",":
+                out.append("thin")
+            elif name in "{}%&#_":
+                out.append(name)
+            else:
+                raise ValueError(f"unsupported LaTeX command \\{name} in formula: {s}")
+        elif c == "{":
+            a, i = _group(s, i)
+            out.append("(" + latex_to_typst(a) + ")")
+        elif c in "_^":
+            out.append(c)
+            i += 1
+        elif c.isspace():
+            i += 1
+        elif c.isalpha():
+            out.append(c)
+            i += 1
+        else:
+            out.append(c)
+            i += 1
+    text = " ".join(out)
+    return re.sub(r"\s*([_^])\s*", r"\1", text)
+
+
+# ---------------------------------------------------------------- inline text
+SPECIAL = re.compile(r"([\\#$@<>\[\]~*_`])")
+INLINE = re.compile(r"`([^`]+)`|\*\*(.+?)\*\*|\*([^*\s][^*]*?)\*|\[([^\]]+)\]\(([^)\s]+)\)|\\(.)")
+
+
+def esc(text):
+    return SPECIAL.sub(r"\\\1", text)
+
+
+def typ_string(text):
+    return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def inline(text):
+    """Convert Markdown inline syntax to Typst markup."""
+    out, pos = [], 0
+    for m in INLINE.finditer(text):
+        out.append(esc(text[pos:m.start()]))
+        code, bold, ital, ltxt, lurl, lit = m.groups()
+        if code is not None:
+            out.append(f"#raw({typ_string(code)})")
+        elif bold is not None:
+            out.append(f"#strong[{inline(bold)}]")
+        elif ital is not None:
+            out.append(f"#emph[{inline(ital)}]")
+        elif ltxt is not None:
+            out.append(f"#link({typ_string(lurl)})[{inline(ltxt)}]")
+        else:
+            out.append(esc(lit))
+        pos = m.end()
+    out.append(esc(text[pos:]))
+    s = "".join(out)
+    return re.sub(r"^(\s*)([-+/=]|\d+\.)(?=\s)", lambda m: m.group(1) + "\\" + m.group(2), s)
+
+
+# ---------------------------------------------------------------- blocks
+class Converter:
+    def __init__(self, root=ROOT):
+        self.root = root
+        self.chapter = ""
+        self.section = ""
+        self.tables = 0
+        self.figures = 0
+
+    def reset_chapter(self, label):
+        self.chapter, self.tables, self.figures, self.section = label, 0, 0, ""
+
+    def table(self, rows):
+        self.tables += 1
+        cells = [[c.strip() for c in r.strip().strip("|").split("|")] for r in rows]
+        head, body = cells[0], [r for r in cells[2:]]
+        n = len(head)
+        align = "left"
+        num = f"{self.chapter}.{self.tables}"
+        lines = [f"#figure(kind: table, supplement: [Table], numbering: _ => {typ_string(num)},",
+                 f"  caption: [{inline(self.section or 'Table')}],",
+                 "  table(", f"    columns: {n}, align: {align}, stroke: (x, y) => if y == 0 {{ (bottom: 0.7pt) }} else {{ (bottom: 0.25pt + luma(200)) }},",
+                 "    table.header(" + ", ".join(f"[*{inline(c)}*]" for c in head) + "),"]
+        for r in body:
+            r = (r + [""] * n)[:n]
+            lines.append("    " + ", ".join(f"[{inline(c)}]" for c in r) + ",")
+        lines.append("  ))")
+        return "\n".join(lines)
+
+    def figure(self, alt, path):
+        self.figures += 1
+        num = f"{self.chapter}.{self.figures}"
+        src = (BOOK / path).resolve() if not pathlib.Path(path).is_absolute() else pathlib.Path(path)
+        rel = "@@ROOT@@/" + src.relative_to(self.root).as_posix() if src.is_relative_to(self.root) else src.as_posix()
+        return (f"#figure(numbering: _ => {typ_string(num)}, caption: [{inline(alt)}],\n"
+                f"  image({typ_string(rel)}, width: 100%, alt: {typ_string(alt)}))")
+
+    def convert(self, md):
+        """Markdown text to Typst body markup."""
+        lines = md.splitlines()
+        out, i, para = [], 0, []
+
+        def flush():
+            if para:
+                out.append(inline(" ".join(s.strip() for s in para)))
+                para.clear()
+            return None
+
+        while i < len(lines):
+            line = lines[i]
+            if line.startswith("```"):
+                flush()
+                lang = line[3:].strip()
+                j = i + 1
+                while j < len(lines) and not lines[j].startswith("```"):
+                    j += 1
+                body = lines[i + 1:j]
+                if lang == "latex":
+                    out.append("$ " + latex_to_typst(" ".join(body)) + " $")
+                else:
+                    fence = "`" * max(3, 1 + max((len(m) for b in body for m in re.findall(r"`+", b)), default=0))
+                    out.append(f"{fence}{lang}\n" + "\n".join(body) + f"\n{fence}")
+                i = j + 1
+                continue
+            m = PART.match(line)
+            if m:
+                flush()
+                i += 1
+                continue
+            m = CHAPTER.match(line)
+            if m:
+                flush()
+                self.reset_chapter(m.group(1))
+                out.append(f"#pagebreak(weak: true)\n= Chapter {m.group(1)}: {inline(m.group(2))}")
+                i += 1
+                continue
+            m = re.match(r"^(#{3,5}) (.*)$", line)
+            if m:
+                flush()
+                self.section = m.group(2)
+                out.append("=" * (len(m.group(1)) - 1) + " " + inline(m.group(2)))
+                i += 1
+                continue
+            if line.startswith("|") and i + 1 < len(lines) and re.match(r"^\|[\s:|-]+\|$", lines[i + 1].strip()):
+                flush()
+                j = i
+                while j < len(lines) and lines[j].startswith("|"):
+                    j += 1
+                out.append(self.table(lines[i:j]))
+                i = j
+                continue
+            m = re.match(r"^!\[([^\]]*)\]\(([^)\s]+)\)\s*$", line)
+            if m:
+                flush()
+                out.append(self.figure(m.group(1), m.group(2)))
+                i += 1
+                continue
+            m = re.match(r"^(\s*)([-*]|\d+\.) (.*)$", line)
+            if m:
+                flush()
+                marker = "-" if m.group(2) in "-*" else "+"
+                indent = " " * (len(m.group(1)) // 2 * 2)
+                body = [m.group(3)]
+                j = i + 1
+                while j < len(lines) and lines[j].strip() and re.match(r"^\s+\S", lines[j]) and not re.match(r"^\s*([-*]|\d+\.) ", lines[j]):
+                    body.append(lines[j].strip())
+                    j += 1
+                text = inline(" ".join(body))
+                text = re.sub(r"^([-+])(?=\s)", r"\\\1", text) if False else text
+                out.append(f"{indent}{marker} {text}")
+                i = j
+                continue
+            if line.startswith(">"):
+                flush()
+                j = i
+                quote = []
+                while j < len(lines) and lines[j].startswith(">"):
+                    quote.append(lines[j][1:].strip())
+                    j += 1
+                out.append("#quote(block: true)[" + inline(" ".join(quote)) + "]")
+                i = j
+                continue
+            if not line.strip():
+                flush()
+                i += 1
+                continue
+            para.append(line)
+            i += 1
+        flush()
+        # list items must stay on consecutive lines; everything else is a block
+        text, prev_list = [], False
+        for blk in out:
+            is_list = bool(re.match(r"^\s*[-+] ", blk)) and "\n" not in blk
+            text.append(blk if (is_list and prev_list) else ("\n" + blk if text else blk))
+            prev_list = is_list
+        return "\n".join(text)
+
+
+def preamble(title, short):
+    return f'''#set document(title: {typ_string(title)}, author: {typ_string(AUTHOR)},
+  keywords: ("systems design", "software architecture", "distributed systems"))
+#set page(width: 6in, height: 9in, margin: (inside: 0.9in, outside: 0.7in, top: 0.9in, bottom: 0.9in),
+  header: context {{
+    let page-no = counter(page).get().first()
+    if page-no > 1 {{
+      let heads = query(selector(heading.where(level: 1)).before(here()))
+      let name = if heads.len() > 0 {{ heads.last().body }} else {{ [{inline(short)}] }}
+      set text(font: "Public Sans", size: 7.5pt, fill: luma(90))
+      if calc.even(page-no) {{ [#page-no #h(1fr) {inline(short)} ] }} else {{ [#name #h(1fr) #page-no] }}
+    }}
+  }})
+#set text(font: "Spectral", size: 10pt, lang: "en", region: "gb")
+#set par(justify: true, leading: 0.62em, spacing: 0.9em)
+#show raw: set text(font: "JetBrains Mono", size: 7.5pt)
+#show raw.where(block: true): it => block(width: 100%, fill: luma(245), inset: 6pt, radius: 2pt, it)
+#show heading: set text(font: "Spectral", weight: "bold")
+#show heading.where(level: 1): it => {{ pagebreak(weak: true); v(1.2in); set text(size: 22pt); it; v(0.4in) }}
+#show heading.where(level: 2): it => {{ set text(size: 13pt); v(0.15in); it; v(0.08in) }}
+#show heading.where(level: 3): set text(size: 11pt)
+#show figure.caption: set text(font: "Public Sans", size: 8pt)
+#show figure.where(kind: table): set block(breakable: true)
+#show table: set text(font: "Public Sans", size: 8pt)
+#show link: set text(fill: rgb("#1A1A1A"))
+'''
+
+
+def split_parts():
+    """Return {part number: (title, intro Markdown, [(label, chapter Markdown)])}."""
+    parts = {}
+    for f in sorted(BOOK.glob("part[0-9]*.md")):
+        text = f.read_text(encoding="utf-8")
+        m = PART.match(text.splitlines()[0])
+        if not m:
+            continue
+        n = int(m.group(1))
+        chunks = re.split(r"(?m)^(?=## Chapter )", text)
+        intro, chs = chunks[0], []
+        for ch in chunks[1:]:
+            cm = CHAPTER.match(ch.splitlines()[0])
+            if cm:
+                chs.append((cm.group(1), ch))
+        parts[n] = (m.group(2), intro, chs)
+    return parts
+
+
+def part_source(n, parts):
+    title, intro, chs = parts[n]
+    conv = Converter()
+    body = [preamble(f"{TITLE}: Part {n}, {title}", f"Part {n}")]
+    body.append(f"= Part {n}: {inline(title)}\n")
+    body.append(conv.convert("\n".join(intro.splitlines()[1:])))
+    for _, ch in chs:
+        body.append(conv.convert(ch))
+    return "\n\n".join(body) + "\n"
+
+
+def chapter_source(label, parts):
+    for n, (title, intro, chs) in parts.items():
+        for lab, ch in chs:
+            if lab == label:
+                conv = Converter()
+                return preamble(f"{TITLE}: Chapter {label}", f"Chapter {label}") + conv.convert(ch) + "\n"
+    raise SystemExit(f"typeset: chapter {label} not found")
+
+
+def book_source(parts):
+    conv = Converter()
+    body = [preamble(TITLE, TITLE)]
+    for n in sorted(parts):
+        title, intro, chs = parts[n]
+        body.append(f"= Part {n}: {inline(title)}\n")
+        body.append(conv.convert("\n".join(intro.splitlines()[1:])))
+        for _, ch in chs:
+            body.append(conv.convert(ch))
+    return "\n\n".join(body) + "\n"
+
+
+def compile_typst(typ, pdf):
+    root = pathlib.Path(os.path.commonpath([ROOT, typ.resolve()]))
+    cmd = ["typst", "compile", "--root", str(root), "--font-path", str(FONTS), "--ignore-system-fonts",
+           str(typ), str(pdf)]
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8")
+    if r.returncode:
+        sys.stderr.write(r.stderr.replace(str(ROOT), "."))
+        raise SystemExit(f"typeset: typst failed for {typ.name}")
+
+
+def build(name, source, out, typ_only):
+    typ = out / "typ" / f"{name}.typ"
+    typ.parent.mkdir(parents=True, exist_ok=True)
+    back = pathlib.PurePosixPath(os.path.relpath(ROOT, typ.parent).replace("\\", "/"))
+    source = source.replace("@@ROOT@@", str(back))
+    typ.write_text(source, encoding="utf-8", newline="\n")
+    if typ_only:
+        print(f"typeset: wrote {typ.relative_to(out.parent) if typ.is_relative_to(out.parent) else typ.name}")
+        return typ
+    if not shutil.which("typst"):
+        raise SystemExit("typeset: the typst command is not installed")
+    pdf = out / "pdf" / f"{name}.pdf"
+    pdf.parent.mkdir(parents=True, exist_ok=True)
+    compile_typst(typ, pdf)
+    print(f"typeset: built {pdf.name}")
+    return pdf
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    g = ap.add_mutually_exclusive_group(required=True)
+    g.add_argument("--part", type=int, help="part number")
+    g.add_argument("--chapter", help="chapter label, for example 1 or F2")
+    g.add_argument("--book", action="store_true", help="every part in one PDF")
+    g.add_argument("--all", action="store_true", help="book, every part and every chapter")
+    ap.add_argument("--typ-only", action="store_true", help="write the Typst source and stop")
+    ap.add_argument("--out", default=str(ROOT / "build"), help="output folder (default build)")
+    a = ap.parse_args(argv)
+    out = pathlib.Path(a.out)
+    parts = split_parts()
+    if a.part is not None:
+        if a.part not in parts:
+            raise SystemExit(f"typeset: part {a.part} not found")
+        build(f"part{a.part}", part_source(a.part, parts), out, a.typ_only)
+    elif a.chapter:
+        build(f"chapter-{a.chapter}", chapter_source(a.chapter, parts), out, a.typ_only)
+    elif a.book:
+        build("book", book_source(parts), out, a.typ_only)
+    else:
+        build("book", book_source(parts), out, a.typ_only)
+        for n in sorted(parts):
+            build(f"part{n}", part_source(n, parts), out, a.typ_only)
+            for lab, _ in parts[n][2]:
+                build(f"chapter-{lab}", chapter_source(lab, parts), out, a.typ_only)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
