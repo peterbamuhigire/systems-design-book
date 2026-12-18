@@ -1183,8 +1183,41 @@
           "cwd": "."
         }
       ],
-      "state": "pending",
-      "evidence": []
+      "state": "complete",
+      "evidence": [
+        {
+          "criterion_id": "AC-K07-02-1",
+          "path": "docs/plans/kaizen/evidence/K07-02/labs-run.log",
+          "tested_revision": "5ad5f0a3d5006748efb678691310e0f323ae18cc",
+          "sha256": "fb43a41dcc295b3c072a103c3b1bd448a438d33547989b8c1611a40e554094c8",
+          "command": [
+            "python",
+            "-B",
+            "-m",
+            "pytest",
+            "-q",
+            "tests/test_part0_f06_f10.py"
+          ],
+          "result": "PASS"
+        },
+        {
+          "criterion_id": "AC-K07-02-2",
+          "path": "docs/plans/kaizen/evidence/K07-02/labs-run.log",
+          "tested_revision": "5ad5f0a3d5006748efb678691310e0f323ae18cc",
+          "sha256": "fb43a41dcc295b3c072a103c3b1bd448a438d33547989b8c1611a40e554094c8",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_repro.py",
+            "f06",
+            "f07",
+            "f08",
+            "f09",
+            "f10"
+          ],
+          "result": "PASS"
+        }
+      ]
     },
     {
       "id": "K08-01",

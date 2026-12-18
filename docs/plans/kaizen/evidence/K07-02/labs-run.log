@@ -1,0 +1,12 @@
+# K07-02 acceptance run (18 Dec 2026)
+$ python -B -m pytest -q tests/test_part0_f06_f10.py
+......................................                                   [100%]
+38 passed in Ns
+$ python -B tools/check_repro.py f06 f07 f08 f09 f10
+f06: labs.f06_workshop.check reproducible (12 lines)
+f07: labs.f07_python_first.planted reproducible (10 lines)
+f07: labs.f07_python_first.prices reproducible (3 lines)
+f08: labs.f08_python_labs.sim reproducible (3 lines)
+f09: labs.f09_running_labs.record reproducible (13 lines)
+f10: labs.f10_maths.stats reproducible (5 lines)
+check_repro: PASS
