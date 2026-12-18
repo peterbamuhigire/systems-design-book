@@ -4551,8 +4551,53 @@
      "evidence_oracle": "docs/plans/kaizen/phase-status/K16-04.md checklist per chapter; REVIEW-QUEUE.md entry"
     }
    ],
-   "state": "pending",
-   "evidence": []
+   "state": "complete",
+   "evidence": [
+    {
+     "criterion_id": "AC-K16-04-1",
+     "tested_revision": "e73fc0a6c0f98184ac4c8104499cc3c8c7513df4",
+     "result": "PASS",
+     "path": "docs/plans/kaizen/evidence/K16-04/part8-chapter-87.log",
+     "command": [
+      "python",
+      "-B",
+      "tools/check_prose.py",
+      "--gate",
+      "--chapter",
+      "86-87"
+     ],
+     "sha256": "046c6fe3d1139c6c8a8dcdf6e302b08e08d45f58ee12908158434d4eecf5a4f0"
+    },
+    {
+     "criterion_id": "AC-K16-04-2",
+     "tested_revision": "e73fc0a6c0f98184ac4c8104499cc3c8c7513df4",
+     "result": "PASS",
+     "path": "docs/plans/kaizen/evidence/K16-04/part8-chapter-87.log",
+     "command": [
+      "python",
+      "-B",
+      "tools/check_terms.py",
+      "--chapter",
+      "86-87"
+     ],
+     "sha256": "046c6fe3d1139c6c8a8dcdf6e302b08e08d45f58ee12908158434d4eecf5a4f0"
+    },
+    {
+     "criterion_id": "AC-K16-04-3",
+     "tested_revision": "e73fc0a6c0f98184ac4c8104499cc3c8c7513df4",
+     "result": "PASS",
+     "path": "docs/plans/kaizen/evidence/K16-04/part8-chapter-87.log",
+     "command": [
+      "python",
+      "-B",
+      "tools/check_figures.py",
+      "--register-only",
+      "--chapter",
+      "86-87"
+     ],
+     "sha256": "046c6fe3d1139c6c8a8dcdf6e302b08e08d45f58ee12908158434d4eecf5a4f0"
+    }
+   ]
   },
   {
    "id": "K16-05",

@@ -154,6 +154,7 @@ One example system, mobile-money fraud detection, runs through all eleven chapte
 | 84 | Testing a design | Risk-based tests, test layers, independent expected values, load and failure tests, test plans and reports | Write a test plan for an earlier lab and catch a planted bug the original tests miss |
 | 85 | Reviewing a design before code exists | Review cards, walkthrough roles, provisional and firm decisions, planted gaps, technical-debt registers | Review a one-page design with a card and find the gaps planted in it |
 | 86 | Interfaces people can use | USSD and SMS limits, navigation maps, dead ends, validation, error messages, step counts | Measure steps and errors for the same users before and after a menu redesign |
+| 87 | Understanding and changing an existing system | Coupling maps, hidden dependencies, characterisation tests, staged migration, polling, change capture, outbox, parallel run | Move a shared table behind an interface in three stages and prove no recorded behaviour changed |
 
 ## How every chapter is built
 

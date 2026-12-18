@@ -11,3 +11,16 @@ Run `python -B -m labs.ch87_legacy_change.legacy_change`.
 | Outbox | row and event saved together or not at all; 5 events delivered once each despite two failed sends and duplicate deliveries |
 | Polling vs change capture | polling sees only the latest version of a row changed twice; capture sees both |
 | Strategy | can run both: parallel run; small and low risk: big bang; large: phased; small and high risk: pilot |
+
+## Chapter 87 exercises (template form)
+
+1. A read or write the code makes and the documents do not mention. Compare what each program declares with what its code touches; the lab finds `fees_report` reading `results`.
+2. A check that records what the system does now. Its expected values are worked out by hand from the data, so they do not depend on the code being changed.
+3. Polling, change data capture and an outbox.
+4. Add it to the coupling map, move it onto the interface with the others, and check the recorded behaviours before and after.
+5. Polling sees only the latest version, `[('a', 2)]`. Change capture sees both, `[('a', 1), ('a', 2)]`.
+6. Big bang: it is small and low risk.
+7. `stage 1: 5 of 5 recorded behaviours kept; direct readers of the table: ['fees_report']`.
+8. `outbox from --events: {'delivered': [1, 2, 3], 'pending': 0}`.
+9. `polling sees: [('a', 3)] | change capture sees: [('a', 1), ('a', 2), ('a', 3)]`.
+10. Trace what reads it from the code, and log access for a full business cycle; compare with the documents; record today's behaviour as checks; put an interface in front; move one reader at a time with the checks passing at each stage; keep the old store until the new one has run for a period.

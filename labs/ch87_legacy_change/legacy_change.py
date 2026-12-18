@@ -175,12 +175,38 @@ def choose_strategy(can_run_both, risk, users):
 
 
 if __name__ == "__main__":
-    for t, m in coupling_map(PROGRAMS).items():
-        print(f"{t}: read by {', '.join(m['readers'])}; written by {', '.join(m['writers'])}")
-    print("hidden dependencies:", hidden_dependencies(PROGRAMS))
-    print("stage | passed | direct readers of the table")
-    for r in stage_results():
-        print(f"{r['stage']} | {r['passed']}/{r['total']} | {r['direct_readers']}")
-    print("outbox with two failed sends and duplicate deliveries:", simulate_outbox(5, {1, 3}, True))
-    print("polling sees:", poll_changes([("a", 1), ("a", 2)]), "| change capture sees:", cdc_changes([("a", 1), ("a", 2)]))
-    print("strategy for a school of 30 users, high risk, cannot run both:", choose_strategy(False, "high", 30))
+    import argparse
+
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--stage", type=int, choices=(0, 1, 2), default=None, help="run the five recorded behaviours at one stage")
+    ap.add_argument("--events", type=int, default=None, help="outbox: number of events to send")
+    ap.add_argument("--fail", default="1,3", help="outbox: ids whose first send fails, comma separated (default 1,3)")
+    ap.add_argument("--no-duplicates", action="store_true", help="outbox: the network does not repeat deliveries")
+    ap.add_argument("--changes", default=None, help="one key changed this many times between polls, e.g. 2")
+    ap.add_argument("--both", choices=("yes", "no"), default=None, help="strategy: can the old and new systems run together?")
+    ap.add_argument("--risk", choices=("low", "high"), default="high", help="strategy: risk of the change")
+    ap.add_argument("--users", type=int, default=30, help="strategy: number of users")
+    args = ap.parse_args()
+    custom = args.stage is not None or args.events is not None or args.changes is not None or args.both is not None
+    if args.stage is not None:
+        got = characterise(staged_system(args.stage))
+        print(f"stage {args.stage}:", sum(got[k] == v for k, v in GOLDEN.items()), "of", len(GOLDEN),
+              "recorded behaviours kept; direct readers of the table:", direct_table_readers(staged_system(args.stage)))
+    if args.events is not None:
+        fails = {int(x) for x in args.fail.split(",") if x.strip()}
+        print("outbox from --events:", simulate_outbox(args.events, fails, not args.no_duplicates))
+    if args.changes is not None:
+        ch = [("a", v) for v in range(1, int(args.changes) + 1)]
+        print("polling sees:", poll_changes(ch), "| change capture sees:", cdc_changes(ch))
+    if args.both is not None:
+        print("strategy from --both, --risk, --users:", choose_strategy(args.both == "yes", args.risk, args.users))
+    if not custom:
+        for t, m in coupling_map(PROGRAMS).items():
+            print(f"{t}: read by {', '.join(m['readers'])}; written by {', '.join(m['writers'])}")
+        print("hidden dependencies:", hidden_dependencies(PROGRAMS))
+        print("stage | passed | direct readers of the table")
+        for r in stage_results():
+            print(f"{r['stage']} | {r['passed']}/{r['total']} | {r['direct_readers']}")
+        print("outbox with two failed sends and duplicate deliveries:", simulate_outbox(5, {1, 3}, True))
+        print("polling sees:", poll_changes([("a", 1), ("a", 2)]), "| change capture sees:", cdc_changes([("a", 1), ("a", 2)]))
+        print("strategy for a school of 30 users, high risk, cannot run both:", choose_strategy(False, "high", 30))

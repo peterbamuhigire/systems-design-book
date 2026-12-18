@@ -118,9 +118,13 @@
 
 **Cart hold.** A claim on one item while its buyer pays, ended by payment or a timer, so that abandoned carts return stock to sale (Chapter 55).
 
+**Change data capture.** Reading the log in which a database records each change, so that every change is seen, including both of two changes made to one row between polls (Chapter 87).
+
 **Change impact.** The set of design items and tests to revisit when a need or requirement changes, found by following the traceability links from the changed item (Chapter 78).
 
 **Change management.** Telling the people a change touches, agreeing when it happens and keeping a way back, so that a change is a plan and not a surprise (Chapter 83).
+
+**Characterisation test.** A check that records what a system does now, right or wrong, with expected values worked out from the data, so that a change that alters the behaviour shows up (Chapter 87).
 
 **Check-then-act.** A fault in which a program checks a fact, then acts on it after the fact has changed; a lock or a conditional write makes the two steps one (Chapter 31).
 
@@ -185,6 +189,8 @@
 **Core.** One unit inside a processor that follows one stream of instructions at a time (Chapter F3).
 
 **Count-Min Sketch.** A fixed grid of counters in which each word adds 1 to one counter per row and its count is the smallest of its counters, so it can be too high, never too low (Chapter 54).
+
+**Coupling map.** A drawing of which programs read and write which shared data, built from what the code does and compared with what the documents say (Chapter 87).
 
 **Covering index.** An index that holds every column a query needs, so the database never visits the table (Chapter 22).
 
@@ -388,6 +394,8 @@
 
 **Hexadecimal.** Numbers written in base 16 with the digits 0 to 9 and a to f; two digits stand for one byte (Chapter F3).
 
+**Hidden dependency.** A read or write that the code makes and the documents do not mention, found by comparing the declared use of data with the actual use (Chapter 87).
+
 **Hinted handoff.** A repair in which another node accepts a write meant for a replica that is down, keeps it with a note, and hands it over when the replica returns (Chapter 41).
 
 **Hit ratio.** The share of lookups a cache answers without going to the source; average latency is the hit share times the cache time plus the miss share times the source time (Chapter 14).
@@ -473,6 +481,8 @@
 **Least connections.** A balancing rule that sends each request to the server with the fewest requests in progress, which adapts to a slow server (Chapter 16).
 
 **Ledger invariant.** The rule that after every posting, reversal and retry the debits and credits of the ledger are equal, as are those of each posting (Chapter 81).
+
+**Legacy system.** A system in use that matters, but that its current team did not build and does not fully understand (Chapter 87).
 
 **LFU.** Least frequently used: an eviction policy that removes the entry used the fewest times (Chapter 14).
 
@@ -591,6 +601,8 @@
 **PACELC.** An extension of CAP: if there is a Partition, choose Availability or Consistency; Else, choose Latency or Consistency (Chapter 3).
 
 **Paired comparison.** Scoring two models on the same resample, so that they share the luck of the test set and the interval on their difference is narrower (Chapter 73).
+
+**Parallel run.** Running the old and new systems together on the same input and comparing their answers before anyone relies on the new one (Chapter 87).
 
 **Partition.** One ordered slice of a log, held on one broker and replicated; a key decides which partition an event goes to (Chapter 34).
 
@@ -815,6 +827,8 @@
 **Split brain.** Two nodes both believe they are the leader and both accept writes, so the ledgers diverge (Chapter 19).
 
 **SQL.** The Structured Query Language, which nearly every database speaks (Chapter F5).
+
+**Staged migration.** A move made in small steps, each leaving the system working and able to be undone, with the recorded behaviour checked at every stage (Chapter 87).
 
 **Stakeholder.** Anybody affected by a system or able to affect it (Chapter F2).
 
