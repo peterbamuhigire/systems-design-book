@@ -852,6 +852,8 @@ The group now shares the 1,500 shilling fee over three members. The shares must 
 
 **Rounding rule.** A stated, written rule for the part that does not divide evenly. This one says: give every share the whole part, and give each leftover shilling to the first shares in order. A second rule in the lab halves a number to the nearest whole, and sends a tie to the even neighbour: 1 divided by 2 is 0, 3 divided by 2 is 2, 5 divided by 2 is 2 and 7 divided by 2 is 4. Without a stated rule, two parts of a system round differently and the books drift.
 
+**Document number.** The number printed on an invoice, receipt or similar document, taken from one counter for its type that never resets and leaves no gap. A voided number stays on record and is never reused. Issue it inside the same transaction that saves the document.
+
 ### 81.5 Trade-offs in practice: Strictness costs a little and saves the audit
 
 - *Reverse or edit.* Editing is shorter to code and leaves no trail. A reversal costs one more row and keeps every state the books have been in.
