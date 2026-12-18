@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 290" width="460" height="290" role="img">
+<title>Speed-up against workers compared with linear speed-up</title>
+<desc>Speed-up grows more slowly than the straight line of ideal speed-up, flattens near 9 times at about 32 workers and then declines, while the ideal line keeps rising to 64.</desc>
+<rect width="460" height="290" fill="#FFFFFF"/>
+<line x1="60" y1="250.0" x2="440" y2="250.0" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="54.0" y="254.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">0</text>
+<line x1="60" y1="192.5" x2="440" y2="192.5" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="54.0" y="196.5" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">16</text>
+<line x1="60" y1="135.0" x2="440" y2="135.0" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="54.0" y="139.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">32</text>
+<line x1="60" y1="77.5" x2="440" y2="77.5" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="54.0" y="81.5" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">48</text>
+<line x1="60" y1="20.0" x2="440" y2="20.0" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="54.0" y="24.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">64</text>
+<line x1="60" y1="250" x2="440" y2="250" stroke="#6B6B6B" stroke-width="0.75"/>
+<line x1="60" y1="250" x2="60" y2="20" stroke="#6B6B6B" stroke-width="0.75"/>
+<text x="65.9" y="266.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">1</text>
+<text x="107.5" y="266.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">8</text>
+<text x="155.0" y="266.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">16</text>
+<text x="202.5" y="266.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">24</text>
+<text x="250.0" y="266.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">32</text>
+<text x="345.0" y="266.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">48</text>
+<text x="440.0" y="266.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">64</text>
+<text x="250.0" y="284.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Workers (N)</text>
+<text x="14.0" y="135.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif" transform="rotate(-90 14 135.0)">Speed-up over one worker</text>
+<line x1="65.9" y1="246.4" x2="440.0" y2="20.0" stroke="#6B6B6B" stroke-width="1.5" stroke-dasharray="6 3"/>
+<polyline points="65.9,246.4 71.9,243.2 77.8,240.3 83.8,237.6 89.7,235.3 95.6,233.2 101.6,231.3 107.5,229.6 113.4,228.0 119.4,226.7 125.3,225.5 131.2,224.4 137.2,223.4 143.1,222.5 149.1,221.7 155.0,221.1 160.9,220.4 166.9,219.9 172.8,219.4 178.8,219.0 184.7,218.7 190.6,218.4 196.6,218.1 202.5,217.9 208.4,217.7 214.4,217.5 220.3,217.4 226.2,217.3 232.2,217.3 238.1,217.2 244.1,217.2 250.0,217.2 255.9,217.2 261.9,217.2 267.8,217.3 273.8,217.3 279.7,217.4 285.6,217.5 291.6,217.5 297.5,217.6 303.4,217.7 309.4,217.9 315.3,218.0 321.2,218.1 327.2,218.2 333.1,218.4 339.1,218.5 345.0,218.6 350.9,218.8 356.9,218.9 362.8,219.1 368.8,219.2 374.7,219.4 380.6,219.6 386.6,219.7 392.5,219.9 398.4,220.0 404.4,220.2 410.3,220.4 416.2,220.5 422.2,220.7 428.1,220.9 434.1,221.0 440.0,221.2" fill="none" stroke="#0F3A66" stroke-width="1.5"/>
+<rect x="62.9" y="243.4" width="6" height="6" fill="#FFFFFF" stroke="#C25A00" stroke-width="1.5"/>
+<rect x="68.9" y="240.1" width="6" height="6" fill="#FFFFFF" stroke="#C25A00" stroke-width="1.5"/>
+<rect x="80.8" y="234.6" width="6" height="6" fill="#FFFFFF" stroke="#C25A00" stroke-width="1.5"/>
+<rect x="104.5" y="226.6" width="6" height="6" fill="#FFFFFF" stroke="#C25A00" stroke-width="1.5"/>
+<rect x="152.0" y="218.5" width="6" height="6" fill="#FFFFFF" stroke="#C25A00" stroke-width="1.5"/>
+<rect x="199.5" y="215.1" width="6" height="6" fill="#FFFFFF" stroke="#C25A00" stroke-width="1.5"/>
+<rect x="247.0" y="213.6" width="6" height="6" fill="#FFFFFF" stroke="#C25A00" stroke-width="1.5"/>
+<rect x="342.0" y="215.8" width="6" height="6" fill="#FFFFFF" stroke="#C25A00" stroke-width="1.5"/>
+<rect x="437.0" y="218.2" width="6" height="6" fill="#FFFFFF" stroke="#C25A00" stroke-width="1.5"/>
+<text x="297.5" y="92.2" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Linear speed-up (ideal)</text>
+<text x="297.5" y="203.6" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">Fitted speed-up</text>
+<text x="321.2" y="235.6" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Measured (squares)</text>
+</svg>

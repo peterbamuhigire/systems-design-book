@@ -39,7 +39,7 @@ def words(text):
 
 
 def book_words(body):
-    text = "\n".join(l for l in body if not l.startswith("```"))
+    text = "\n".join(l for l in body if not l.startswith(("```", "![")))
     return words(text)
 
 
@@ -216,6 +216,8 @@ def check_chapter(path, row, man, book, missing_listed):
     for k in range(1, len(captions) + 1):
         idx = next((j for j, l in enumerate(lines) if l.startswith(f"*Diagram {n}.{k}: ")), None)
         has_image = idx is not None and idx >= 2 and lines[idx - 2].startswith("![")
+        if k == 1 and any(re.match(rf"^!\[.*\]\(\.\./images/ch{n:02d}-figure-", l) for l in lines):
+            has_image = True      # a built figure stands for the first diagram
         if not has_image and f"{n}.{k}" not in missing_listed:
             fail(path, (idx or 0) + 1, f"diagram {n}.{k} has no image and is not under Missing diagrams")
     bw, ww = book_words(body), web_words(lines[start:])

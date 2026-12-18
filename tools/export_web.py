@@ -212,6 +212,9 @@ def wrap_comment(indent, comment):
     return [f"{indent}# {w}" for w in textwrap.wrap(text, width)] or [f"{indent}#"]
 
 
+FIGURE_RE = re.compile(r"^!\[([^\]]*)\]\(\.\./figures/(part\w+)/figure_(\d+)_(\d+)\.svg\)\s*$")
+
+
 def convert(number, row, part, body, info, image, total):
     """Return the chapter page as a string, and the list of missing diagrams."""
     needs_line = body[0]
@@ -220,6 +223,7 @@ def convert(number, row, part, body, info, image, total):
     out, missing, linked = [], [], set()
     fence = None
     diagrams = 0
+    has_figures = any(FIGURE_RE.match(l) for l in body)
     for raw in body:
         line = clean_text(raw) if fence != "python" else raw.replace("\t", "    ").rstrip()
         if fence:
@@ -249,15 +253,19 @@ def convert(number, row, part, body, info, image, total):
             linked = set()
             out.append("#" * (len(h.group(1)) - 1) + " " + h.group(2))
             continue
+        fig = FIGURE_RE.match(line)
+        if fig:                                       # a built figure: the site keeps a copy in images/
+            out.append(f"![{fig.group(1)}](../images/ch{number:02d}-figure-{fig.group(3)}-{fig.group(4)}.svg)")
+            continue
         d = DIAGRAM_RE.match(line)
         if d:
             diagrams += 1
             title, sub = d.group(1), d.group(2)
             caption = f"*Diagram {number}.{diagrams}: {title}" + (f" ({sub})" if sub else "") + ".*"
-            if image and diagrams == 1:
+            if image and diagrams == 1 and not has_figures:
                 out.append(f"![{info['diagram_alt']}](../images/{image})")
                 out.append("")
-            else:
+            elif not (diagrams == 1 and has_figures):
                 missing.append(f"{number}.{diagrams} {title}")
             out.append(caption)
             continue
@@ -393,7 +401,13 @@ def main(argv=None):
         if title != man[n]["title"]:
             raise SystemExit(f"chapter {n}: book title {title!r} differs from the manifest")
         image = None
-        if n in images:
+        figs = [FIGURE_RE.match(l) for l in body]
+        for m in filter(None, figs):                  # copy each built figure beside the chapter images
+            name = f"ch{n:02d}-figure-{m.group(3)}-{m.group(4)}.svg"
+            src = ROOT / "figures" / m.group(2) / f"figure_{m.group(3)}_{m.group(4)}.svg"
+            (out / "images" / name).write_bytes(src.read_bytes())
+            written_img.add(name)
+        if n in images and not any(figs):
             image = f"ch{n:02d}-{info[n]['diagram_name']}.png"
             (out / "images" / image).write_bytes(images[n])
             written_img.add(image)
@@ -418,7 +432,7 @@ def main(argv=None):
         for p in (out / "chapters").glob("*.md"):
             if p.name not in written_md:
                 p.unlink()
-        for p in (out / "images").glob("ch*.png"):
+        for p in [*(out / "images").glob("ch*.png"), *(out / "images").glob("ch*.svg")]:
             if p.name not in written_img:
                 p.unlink()
     with open(ROOT / "tools" / "web_manifest.csv", encoding="utf-8") as f:

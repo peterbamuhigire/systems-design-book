@@ -56,6 +56,12 @@ Ordinary least squares finds σ and κ from as few as five points.
 
 *Diagram: Throughput is set by the weakest tier (three-tier system · where the bottleneck ends up)*
 
+The three tiers of the results portal are drawn in Figure 1.1.
+
+![Web, app and database tiers in a row joined by arrows; the web tier handles 3,200 requests per second and the app tier 2,700, but the single database handles 2,500 and is marked as the bottleneck.](../figures/part1/figure_1_1.svg)
+
+**Figure 1.1.** The three tiers of the results portal, with the database as the bottleneck. Source: section 1.3 and Part B of the lab, target 3,000 req/s.
+
 Every request passes through all three tiers, so the slowest tier sets the throughput. Web and app tiers scale out; the primary database does not.
 
 ### 1.4 Worked example: Throughput peaks near 31 workers and then falls
@@ -149,7 +155,7 @@ def scale_out(tiers, target_rps):
 5. Allow three database instances, as if all traffic were reads served by replicas: add `--db-instances 3`. Where does the bottleneck go now?
 6. Fit using only the first four load-test points: add `--fit-points 1,2,4,8`. How far off is the predicted peak? This is why you test past the load you plan to run at.
 
-*Results to expect.* Table 1.2 is what the lab prints.
+*Results to expect.* Table 1.2 is what the lab prints. Figure 1.2 plots it and Figure 1.3 shows the same fit as speed-up.
 
 **Table 1.2.** Lab results: measured and fitted throughput (from the lab, default seed)
 
@@ -166,6 +172,14 @@ def scale_out(tiers, target_rps):
 | 64 | 7,984 | 7,978 |
 
 The fit gives σ = 0.0507 and κ = 0.00094, close to the true 0.05 and 0.001, and a peak at 31.8 workers and 9,086 req/s. In Part B the bottleneck alternates between app and web as each is scaled: app reaches 2,700 req/s with 9 instances and web 3,200 with 4. Then the database, at 2,500 req/s, becomes the bottleneck and the run stops: "stuck: db cannot scale out". The 3,000 req/s target is out of reach without changing the database tier.
+
+![A curve of throughput against workers rises steeply, peaks near 32 workers at about 9,086 requests per second and then declines, with measured points close to the fitted curve.](../figures/part1/figure_1_2.svg)
+
+**Figure 1.2.** Throughput of one machine against workers, measured and fitted. Source: lab ch01_scalability, `python -m labs.ch01_scalability.usl_lab`, default seed 7.
+
+![Speed-up grows more slowly than the straight line of ideal speed-up, flattens near nine times at about 32 workers and then falls, while the ideal line keeps rising to 64.](../figures/part1/figure_1_3.svg)
+
+**Figure 1.3.** Speed-up against workers compared with ideal linear speed-up. Source: lab ch01_scalability, `python -m labs.ch01_scalability.usl_lab`, default seed 7.
 
 *Check your work.*
 
