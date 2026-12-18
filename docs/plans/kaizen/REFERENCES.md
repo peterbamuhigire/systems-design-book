@@ -173,3 +173,12 @@ stated. It never cites a book for a fact or a figure.
 | Ch 20 | Patterson, Gibson and Katz, SIGMOD 1988; Huang et al., "Erasure Coding in Windows Azure Storage", USENIX ATC 2012; Schroeder and Gibson, "Disk Failures in the Real World", FAST 2007; Backblaze drive statistics | Parity and erasure coding; real failure rates and clustering |
 | Ch 21 | Adya et al., "Slicer", OSDI 2016; Kleppmann (2017), partitioning | Auto-sharding; skewed keys and hot spots |
 | Ch 22 | Bayer and McCreight, Acta Informatica 1972; Comer, ACM Computing Surveys 1979; Winand, *SQL Performance Explained* (2012) | B-trees; causes of an ignored index |
+
+### Sources cited in Part 2 practitioner notes, Chapters 23 to 26 (K11-05, recalled December 2026, not re-fetched)
+
+| Chapter | Source | Used for |
+| --- | --- | --- |
+| Ch 23 | Gil, "Web Cache Deception Attack", 2017; RFC 9110, RFC 9111, RFC 5861 | A shared cache storing a private page; Vary, caching rules and stale copies |
+| Ch 24 | RFC 6455 (section 7.2.3, reconnecting); RFC 8441; Grigorik, *High Performance Browser Networking* (2013) | Reconnect delay after a mass drop; WebSocket over HTTP/2; polling against push |
+| Ch 25 | Nygard, *Release It!* (second edition, 2018); Newman, *Building Microservices* (second edition, 2021); Richardson, *Microservices Patterns* (2018) | Bulkheads and timeouts; the gateway pattern |
+| Ch 26 | Amazon Simple Queue Service Developer Guide (standard queues, dead-letter queues); Hohpe and Woolf (2003); Richardson (2018) | At-least-once delivery and dead letters; idempotent consumers |

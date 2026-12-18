@@ -15,12 +15,16 @@
 2. At-least-once: a message may be processed more than once (a crash after the work but before the delete, or a slow worker), but it is not lost. Exactly-once effects come from an idempotent consumer.
 3. A poison message fails every time it is processed. Without a limit it is retried forever, using workers and hiding real failures; a maximum receive count moves it to a dead-letter queue, where someone can inspect it.
 
+## Apply
+
+4. The backlog drains in about N x S / W = 1,200 x 6 / 8 = 900 seconds, or 15 minutes. The common wrong answer is 1,200 / 8 = 150 seconds, which forgets that each job takes 6 seconds.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch26_message_queues.extensions`: with a 30 s visibility timeout, heartbeats that keep a job hidden while its worker is alive bring duplicates from 12 to 0, and the last reminder goes out at 15.6 minutes instead of 17.7. A crashed worker's job still reappears 30 s after its heartbeats stop.
-5. Measured: 19 workers send every reminder within 10 minutes (10.0 min); 18 do not.
-6. Measured with 10% of jobs crashing: a 30 s visibility timeout finishes at 19.3 minutes with 13 duplicates; a 300 s timeout has no duplicates but finishes at 25.9 minutes, because each crashed job waits 5 minutes before anyone retries it. Heartbeats with a short timeout give both.
+5. Measured with `python -m solutions.ch26_message_queues.extensions`: with a 30 s visibility timeout, heartbeats that keep a job hidden while its worker is alive bring duplicates from 12 to 0, and the last reminder goes out at 15.6 minutes instead of 17.7. A crashed worker's job still reappears 30 s after its heartbeats stop.
+6. Measured: 19 workers send every reminder within 10 minutes (10.0 min); 18 do not.
+7. Measured with 10% of jobs crashing: a 30 s visibility timeout finishes at 19.3 minutes with 13 duplicates; a 300 s timeout has no duplicates but finishes at 25.9 minutes, because each crashed job waits 5 minutes before anyone retries it. Heartbeats with a short timeout give both.
 
 ## Interview question
 
-7. Producers put one job per appointment on a queue, with the appointment ID as the message's deduplication key. A pool of workers receives jobs, keeps each hidden with heartbeats while sending, records "sent" for the appointment in a table before deleting the message, and skips appointments already recorded, so redelivery never sends two SMS. A job that fails five times goes to a dead-letter queue with an alert; after the number is fixed, it is redriven. Size the workers from jobs per hour times the time per job, with headroom for the morning batch, and autoscale on queue depth and the age of the oldest message. Reminders whose appointment has passed are dropped rather than sent late.
+8. Producers put one job per appointment on a queue, with the appointment ID as the message's deduplication key. A pool of workers receives jobs, keeps each hidden with heartbeats while sending, records "sent" for the appointment in a table before deleting the message, and skips appointments already recorded, so redelivery never sends two SMS. A job that fails five times goes to a dead-letter queue with an alert; after the number is fixed, it is redriven. Size the workers from jobs per hour times the time per job, with headroom for the morning batch, and autoscale on queue depth and the age of the oldest message. Reminders whose appointment has passed are dropped rather than sent late.

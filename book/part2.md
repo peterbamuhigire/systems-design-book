@@ -2250,15 +2250,15 @@ Further reading: Rudolf Bayer and Edward McCreight, the 1972 paper in *Acta Info
 
 ## Chapter 23: Proxy servers
 
-*Needs: Chapters 14 and 16. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 14 (a cache saves repeated work, and the hit ratio measures it) and Chapter 16 (a load balancer spreads requests over servers). You will meet: reverse proxy, forward proxy, Cache-Control, cache key, thundering herd, request coalescing, stale-if-error. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 23.1 The problem
+### 23.1 The problem: Results day must not hand one student another's marks
 
 On results day a university publishes its examination results online. Tens of thousands of students open the site within minutes of the release: their own results, their faculty's pass list, the same logo and pages over and over. The site's one application server falls over every year.
 
 A reverse proxy in front of the site can answer the repeated public pages itself, and pass only what must be computed to the server. But it must never hand one student's results to another, and it must not let ten thousand simultaneous misses through at the moment a page expires.
 
-### 23.2 Learning goals
+### 23.2 Learning goals: Decide what a shared cache may keep and protect the origin
 
 By the end of this chapter you will be able to:
 
@@ -2268,27 +2268,33 @@ By the end of this chapter you will be able to:
 - use request coalescing against a thundering herd, and stale-if-error against an origin outage;
 - measure what a caching proxy takes off its origin.
 
-### 23.3 Core ideas
+### 23.3 Core ideas: A proxy may keep only what the origin marks public, keyed by everything the answer depends on
 
-**Forward and reverse.** A forward proxy acts for clients: a campus proxy that every student's browser goes through on the way out. A reverse proxy acts for servers: one address in front of the site, receiving every request and passing it to the servers behind.
+**Forward proxy.** A forward proxy acts for clients: a campus proxy that every student's browser goes through on the way out.
 
-**What a reverse proxy does.** It terminates TLS, balances load across servers (Chapter 16), caches, compresses, limits request rates (Chapter 5), filters bad requests, and hides the servers' addresses. It also tells the servers who the client was: X-Forwarded-For (or the standard Forwarded header) carries the client's address, which the server would otherwise not see.
+**Reverse proxy.** A reverse proxy acts for servers: one address in front of the site, receiving every request and passing it to the servers behind.
 
-**HTTP caching.** The origin says what may be cached with the Cache-Control header. `public, max-age=60`: any cache may keep it for 60 seconds. `private`: only the user's own browser may keep it. `no-store`: nobody keeps it. A shared cache that ignores these is a privacy bug, not an optimisation.
+*What a reverse proxy does.* It terminates TLS, balances load across servers (Chapter 16), caches, compresses, limits request rates (Chapter 5), filters bad requests, and hides the servers' addresses. It also tells the servers who the client was: X-Forwarded-For (or the standard Forwarded header) carries the client's address, which the server would otherwise not see.
 
-**The cache key.** A proxy usually keys its cache by URL. If the response depends on something else, such as a cookie, the origin must say so (`Vary: Cookie`) or mark it private; otherwise the first student's page is served to everyone who asks for the same URL.
+**Cache-Control.** The origin says what may be cached with the Cache-Control header. `public, max-age=60`: any cache may keep it for 60 seconds. `private`: only the user's own browser may keep it. `no-store`: nobody keeps it. A shared cache that ignores these is a privacy bug, not an optimisation.
 
-**Thundering herd and coalescing.** When a popular entry is missing or expires, every request that arrives before it is refilled goes to the origin. Coalescing lets one request through per key and makes the rest wait for its answer.
+**Cache key.** A proxy usually keys its cache by URL. If the response depends on something else, such as a cookie, the origin must say so (`Vary: Cookie`) or mark it private; otherwise the first student's page is served to everyone who asks for the same URL.
 
-**Serving stale.** If the origin fails, a slightly old pass list is better than an error page. `stale-if-error` lets a cache serve an expired copy while the origin is down; `stale-while-revalidate` serves the old copy while refreshing it in the background.
+**Thundering herd.** When a popular entry is missing or expires, every request that arrives before it is refilled goes to the origin.
+
+**Request coalescing.** Coalescing lets one request through per key and makes the rest wait for its answer.
+
+**Stale-if-error.** If the origin fails, a slightly old pass list is better than an error page. The `stale-if-error` extension lets a cache serve an expired copy while the origin is down; `stale-while-revalidate` serves the old copy while refreshing it in the background.
 
 *Diagram: The proxy answers public pages itself and passes private ones through (600 requests through a caching reverse proxy · the lab's Part A)*
 
 Of 600 requests, 373 reach the origin: every results page, 48 pass-list refreshes and one logo. The rest never leave the proxy.
 
-### 23.4 Worked example
+### 23.4 Worked example: At most 60 pass-list refreshes reach the origin, however many students ask
 
-Twelve faculties' pass lists, each cached for 60 seconds, over five minutes of requests: at most 12 × 5 = 60 refreshes reach the origin however many students ask, and the lab measures 48 because the less popular lists are not requested every minute. Without the cache, all 246 pass-list requests would. The results pages cannot be cached at a shared proxy at all; they must be made cheap at the origin instead (Chapter 14).
+Twelve faculties' pass lists, each cached for 60 seconds, over five minutes of requests: at most 12 × 5 = 60 refreshes reach the origin however many students ask, and the lab measures 48 because the less popular lists are not requested every minute. Without the cache, all 246 pass-list requests would. The results pages cannot be cached at a shared proxy at all; they must be made cheap at the origin instead (Chapter 14). Table 23.1 shows what reached the origin for each kind of page.
+
+**Table 23.1.** How many requests of each page reach the origin through a caching proxy
 
 | Page | Cache-Control | Reached the origin, of requests |
 | --- | --- | --- |
@@ -2296,25 +2302,25 @@ Twelve faculties' pass lists, each cached for 60 seconds, over five minutes of r
 | /pass-list/... | public, max-age=60 | 48 of 246 |
 | /logo.png | public, max-age=86400 | 1 of 30 |
 
-### 23.5 Trade-offs in practice
+### 23.5 Trade-offs: Each minute of caching buys relief for the origin and costs freshness
 
-- **Freshness against origin load.** A longer max-age saves more requests and shows older pages; pick it per page from how often it changes.
-- **Coalescing adds waiting.** Requests behind a slow origin fetch wait for it; bound the wait and fall back to a stale copy.
-- **One proxy or many.** Several proxies each fill their own cache; route each URL to one proxy, or add a shared cache tier.
-- **The proxy is now on every request.** Run at least two, and watch them as closely as the servers.
+- *Freshness against origin load.* A longer max-age saves more requests and shows older pages; pick it per page from how often it changes.
+- *Coalescing adds waiting.* Requests behind a slow origin fetch wait for it; bound the wait and fall back to a stale copy.
+- *One proxy or many.* Several proxies each fill their own cache; route each URL to one proxy, or add a shared cache tier.
+- *The proxy is now on every request.* Run at least two, and watch them as closely as the servers.
 
-### 23.6 Common mistakes
+### 23.6 Common mistakes: Four ways a proxy leaks pages or floods its origin
 
-- **Caching personalised pages by URL.** Students see each other's results.
-- **Overriding the origin's Cache-Control at the proxy.** The origin knows what is private; the proxy does not.
-- **No coalescing on a hot, expiring page.** Every expiry sends a burst to the origin.
-- **Trusting X-Forwarded-For from anyone.** Clients can send it too; trust it only when your own proxy set it.
+- *Caching personalised pages by URL.* Students see each other's results.
+- *Overriding the origin's Cache-Control at the proxy.* The origin knows what is private; the proxy does not.
+- *No coalescing on a hot, expiring page.* Every expiry sends a burst to the origin.
+- *Trusting X-Forwarded-For from anyone.* Clients can send it too; trust it only when your own proxy set it.
 
-### 23.7 The lab: put a caching proxy in front of the results site
+### 23.7 The lab: Put a caching proxy in front of the results site
 
-**Goal.** Run a small origin and a caching reverse proxy on your machine, replay a morning of requests and count what reaches the origin; break the proxy by ignoring Cache-Control and count leaked results; send 16 simultaneous requests for a cold page with and without coalescing.
+*Goal.* Run a small origin and a caching reverse proxy on your machine, replay a morning of requests and count what reaches the origin; break the proxy by ignoring Cache-Control and count leaked results; send 16 simultaneous requests for a cold page with and without coalescing.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch23_proxy/results_proxy_lab.py` in the companion repository. Both servers listen on free ports on 127.0.0.1 and stop when the lab ends. Part A uses a simulated clock, so the counts are the same on every run; Part B's times vary.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch23_proxy/results_proxy_lab.py` in the companion repository. Both servers listen on free ports on 127.0.0.1 and stop when the lab ends. Part A uses a simulated clock, so the counts are the same on every run; Part B's times vary.
 
 The proxy caches only what Cache-Control allows:
 
@@ -2349,7 +2355,7 @@ On a miss, coalescing takes a lock per URL, so one request goes to the origin an
                 return
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch23_proxy.results_proxy_lab`.
 2. In Part A, record how many of each page's requests reached the origin, and what the origin saw in X-Forwarded-For.
@@ -2358,7 +2364,9 @@ On a miss, coalescing takes a lock per URL, so one request goes to the origin an
 5. Spread the same requests over 20 minutes: `--step 2`. How many pass-list requests reach the origin now?
 6. In Part B, how many of 16 simultaneous requests for a cold pass list reach the origin, with and without coalescing?
 
-**Results to expect.**
+*Results to expect.* Table 23.2 gives the results (from the lab; Part B's times vary).
+
+**Table 23.2.** Lab results: cache rules ignored, cache step and request coalescing
 
 | Run | Result |
 | --- | --- |
@@ -2369,32 +2377,74 @@ On a miss, coalescing takes a lock per URL, so one request goes to the origin an
 
 The proxy removes most of the repeated public load and none of the private load. Overriding the origin's caching rules turns a saving into a leak of 318 students' results, and coalescing turns a burst of 16 identical misses into one.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My counts match the table.
 - [ ] I can explain the 318 from how the cache key was chosen.
 - [ ] I can say why spreading the requests out sent more pass-list requests to the origin.
 - [ ] I can explain what the other 15 requests did while coalescing was on.
 
-### 23.8 Exercises and review questions
+### 23.8 Exercises: Recall the rules, size a cache, extend the lab
 
-**Recall**
+The answers are in `solutions/ch23_proxy/ANSWERS.md`.
+
+*Recall*
 
 1. What is the difference between a forward and a reverse proxy?
 2. List five things a reverse proxy does besides caching.
 3. What is a thundering herd, and how does coalescing stop it?
 
-**Extend the lab**
+*Apply*
 
-4. Keep ignoring Cache-Control, but key the cache by URL and cookie, as `Vary: Cookie` asks. Does anyone see the wrong results, and how many results requests still reach the origin?
-5. Put three proxies behind round robin, each with its own cache. How many pass-list requests reach the origin now?
-6. Warm the cache, stop the origin, and move the clock past every pass list's max-age. How many pass lists does the plain proxy serve, and how many does one that serves stale copies on error?
+4. The proxy keeps each of the 12 pass lists for 120 seconds, and students ask for every list all the time over 10 minutes. At most how many refreshes reach the origin?
 
-**Interview question**
+*Extend the lab*
 
-7. "A university releases examination results at noon to 40,000 students. Design what sits in front of the results application so the release does not take it down, and so no student can see another's results."
+5. Keep ignoring Cache-Control, but key the cache by URL and cookie, as `Vary: Cookie` asks. Does anyone see the wrong results, and how many results requests still reach the origin?
+6. Put three proxies behind round robin, each with its own cache. How many pass-list requests reach the origin now?
+7. Warm the cache, stop the origin, and move the clock past every pass list's max-age. How many pass lists does the plain proxy serve, and how many does one that serves stale copies on error?
 
-### 23.9 Summary and further reading
+*Interview question*
+
+8. "A university releases examination results at noon to 40,000 students. Design what sits in front of the results application so the release does not take it down, and so no student can see another's results."
+
+### 23.9 Design record: A cache rule record for the results site
+
+The artefact here is a decision record (template in Appendix A). Table 23.3 fills one from the lab results.
+
+**Table 23.3.** Cache rule record for the results site
+
+| Page | Rule | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| /my-results | private, no-store | 324 of 324 requests reach the origin; 0 leaked (from the lab, Part A) | The origin needs help at release time |
+| /pass-list/... | public, max-age=60, coalesced, stale on error | 48 of 246 requests reach the origin; 16 cold requests become 1 (from the lab) | Lists change more often than once a minute |
+| /logo.png | public, max-age=86400 | 1 of 30 requests reach the origin | The logo changes |
+| Proxy override of the origin's rules | Not allowed | 318 students shown another's results when it was (from the lab) | Never without a key that includes the user |
+| Number of proxies | Two, with a shared tier or URL routing | Three separate caches sent 99 pass-list requests to the origin against 48 for one (from `solutions/ch23_proxy/extensions.py`) | The hit ratio falls after a scale-out |
+
+Now do the same for your own system.
+
+### 23.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Real proxies add cache purge on publish, per-route timeouts, health checks that remove a failing origin, and logs that record whether each answer was a hit. Content delivery networks put the same shared cache in many cities. Browsers and proxies each follow their own rules for default caching when headers are missing, so send explicit headers on every response.
+
+*Review checklist.*
+
+- Does every response carry an explicit Cache-Control header?
+- Are personalised pages marked private or no-store?
+- Does the cache key include everything the response depends on?
+- Are hot, expiring pages coalesced?
+- Does the proxy serve stale copies when the origin fails, within a stated limit?
+- Does the origin trust X-Forwarded-For only from its own proxy?
+- Is the hit ratio on the dashboards?
+
+*Failure stories.* Web cache deception is a published attack in which a private page is requested under a URL that looks static, such as an account page with a style-sheet ending, so that a cache stores it and a stranger can fetch it. Source: Omer Gil, "Web Cache Deception Attack", 2017, recalled and not re-fetched in this run (December 2026).
+
+*Further reading.* RFC 9110 on HTTP semantics, for the Vary header and the forwarding headers.
+
+### 23.11 Summary: A proxy keeps what the origin marks public and nothing else
 
 - A reverse proxy is one front door: TLS, balancing, caching, rate limits, and the client's address passed on.
 - Cache what the origin marks public, for as long as it says; never cache private pages in a shared cache.
@@ -2405,15 +2455,15 @@ Further reading: Roy Fielding, Mark Nottingham and Julian Reschke (eds.), RFC 91
 
 ## Chapter 24: WebSockets
 
-*Needs: Chapters 2 and 16. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 2 (latency and throughput are measured, and a percentile describes the slow end) and Chapter 16 (a load balancer decides which server takes a connection). You will meet: short polling, long polling, server-sent events, WebSocket, WebSocket frame, heartbeat. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 24.1 The problem
+### 24.1 The problem: A buyer who sees the price two seconds late bids against a price that is gone
 
 A coffee exchange runs its weekly auction online. Lots of graded coffee come up one after another, and 500 buyers from exporters and roasters watch the price of each lot move as bids arrive, a hundred or so changes in ten minutes. A buyer who sees a price two seconds late bids against a price that is already gone.
 
 The web was built for the browser to ask and the server to answer. Asking every two seconds is slow and wasteful; asking and waiting is better; a connection the server can write to whenever a price changes is what the problem needs. This chapter builds that connection by hand, then measures all three.
 
-### 24.2 Learning goals
+### 24.2 Learning goals: Choose a way to push updates and measure what it costs
 
 By the end of this chapter you will be able to:
 
@@ -2423,27 +2473,31 @@ By the end of this chapter you will be able to:
 - handle the problems long-lived connections bring: slow clients, reconnects, heartbeats;
 - plan the servers for many open connections.
 
-### 24.3 Core ideas
+### 24.3 Core ideas: Push replaces repeated asking, and moves the cost to open connections
 
 **Short polling.** The client asks every few seconds. Simple and stateless, but a change waits on average half a polling interval, and most requests return nothing new.
 
 **Long polling.** The client asks, and the server holds the request open until something changes (or a timeout passes), answers, and the client asks again at once. Updates arrive within one network trip, but each still costs a full HTTP request and response.
 
-**Server-sent events (SSE)** keep one HTTP response open and stream text events down it. One direction only, server to client, and simple.
+**Server-sent events.** Server-sent events (SSE) keep one HTTP response open and stream text events down it. One direction only, server to client, and simple.
 
-**WebSockets** turn one HTTP connection into a two-way channel. The client sends a GET with `Upgrade: websocket` and a random `Sec-WebSocket-Key`; the server answers `101 Switching Protocols` with `Sec-WebSocket-Accept`, the base64 SHA-1 of the key joined to a fixed GUID, which proves it understood the request. After that, both sides send frames on the same TCP connection.
+**WebSocket.** A WebSocket turns one HTTP connection into a two-way channel. The client sends a GET with `Upgrade: websocket` and a random `Sec-WebSocket-Key`; the server answers `101 Switching Protocols` with `Sec-WebSocket-Accept`, the base64 SHA-1 of the key joined to a fixed GUID, which proves it understood the request. After that, both sides send frames on the same TCP connection.
 
-**Frames.** The first byte holds the FIN bit and an opcode (1 text, 2 binary, 8 close, 9 ping, 10 pong); the second holds a mask bit and the length, extended to 2 or 8 more bytes for longer payloads. A short server message costs 2 bytes of header. Clients must mask their frames with a random 4-byte key; servers must not.
+**WebSocket frame.** A frame is one message on the connection. The first byte holds the FIN bit and an opcode (1 text, 2 binary, 8 close, 9 ping, 10 pong); the second holds a mask bit and the length, extended to 2 or 8 more bytes for longer payloads. A short server message costs 2 bytes of header. Clients must mask their frames with a random 4-byte key; servers must not.
 
-**The cost of connections.** Every open connection holds a socket and memory on a server, and a load balancer must keep it on that server. A client that stops reading fills its buffers, and a careless server blocks on it. Connections drop and must be resumed, and dead ones must be found with ping and pong.
+*The cost of connections.* Every open connection holds a socket and memory on a server, and a load balancer must keep it on that server. A client that stops reading fills its buffers, and a careless server blocks on it. Connections drop and must be resumed.
+
+**Heartbeat.** A heartbeat is a ping sent on a quiet connection at fixed intervals. If the pong does not come back in time, the server closes the connection and frees its memory, instead of waiting hours for the operating system to notice.
 
 *Diagram: One HTTP upgrade, then the server pushes every price down the same connection (WebSocket handshake, then server pushes · the lab's Part A)*
 
 After one round trip of HTTP, each price costs a 30-byte frame and arrives as soon as the server writes it.
 
-### 24.4 Worked example
+### 24.4 Worked example: Five hundred buyers need 150,000 polls or 500 handshakes
 
-Five hundred buyers, a 10-minute auction, 104 price changes. Short polling every 2 seconds: 500 × 300 = 150,000 requests, of which only a small fraction carry a new price, and each price is seen on average 1 second late. A WebSocket: 500 handshakes, then 104 × 500 = 52,000 frames of about 42 bytes, and each price arrives within one network trip.
+Five hundred buyers, a 10-minute auction, 104 price changes. Short polling every 2 seconds: 500 × 300 = 150,000 requests, of which only a small fraction carry a new price, and each price is seen on average 1 second late. A WebSocket: 500 handshakes, then 104 × 500 = 52,000 frames of about 42 bytes, and each price arrives within one network trip. Table 24.1 sets the three methods side by side.
+
+**Table 24.1.** Short polling, long polling and WebSocket for 500 buyers: requests, megabytes and delay
 
 | Method | HTTP requests | Megabytes | Price seen after, p50 / p99 |
 | --- | --- | --- | --- |
@@ -2451,25 +2505,25 @@ Five hundred buyers, a 10-minute auction, 104 price changes. Short polling every
 | Long polling | 53,000 | 33.88 | 0.04 s / 0.06 s |
 | WebSocket | 500 | 2.48 | 0.04 s / 0.06 s |
 
-### 24.5 Trade-offs in practice
+### 24.5 Trade-offs: Polling is simple, push is fast, and connections change how you scale
 
-- **Poll when updates are rare or delay does not matter.** A dashboard refreshed every minute needs nothing more.
-- **SSE when only the server talks.** It is plain HTTP, passes most proxies, and reconnects by itself.
-- **WebSockets when both sides talk often**, or when latency matters, as in an auction.
-- **Connections change how you scale.** Plan for connections per server, sticky routing, draining connections before a deploy, and a reconnect storm when a server restarts.
+- *Poll when updates are rare or delay does not matter.* A dashboard refreshed every minute needs nothing more.
+- *SSE when only the server talks.* It is plain HTTP, passes most proxies, and reconnects by itself.
+- *WebSockets when both sides talk often*, or when latency matters, as in an auction.
+- *Connections change how you scale.* Plan for connections per server, sticky routing, draining connections before a deploy, and a reconnect storm when a server restarts.
 
-### 24.6 Common mistakes
+### 24.6 Common mistakes: Four ways a live connection fails its users
 
-- **Writing to every client in one loop.** One slow client blocks everyone; give each a queue.
-- **No resume.** A phone that drops for 20 seconds misses every price in between; send sequence numbers.
-- **No heartbeat.** Dead connections stay open until the operating system notices, sometimes hours later.
-- **Trusting the connection for authorisation forever.** Check tokens at connect time and when they expire.
+- *Writing to every client in one loop.* One slow client blocks everyone; give each a queue.
+- *No resume.* A phone that drops for 20 seconds misses every price in between; send sequence numbers.
+- *No heartbeat.* Dead connections stay open until the operating system notices, sometimes hours later.
+- *Trusting the connection for authorisation forever.* Check tokens at connect time and when they expire.
 
-### 24.7 The lab: build the handshake and frames, then compare three ways to deliver prices
+### 24.7 The lab: Build the handshake and frames, then compare three ways to deliver prices
 
-**Goal.** Implement the WebSocket handshake and frame format from RFC 6455 with plain sockets, check them against the RFC's examples, push prices to five real clients on your machine, then simulate a 10-minute auction for 500 buyers by short polling, long polling and WebSocket.
+*Goal.* Implement the WebSocket handshake and frame format from RFC 6455 with plain sockets, check them against the RFC's examples, push prices to five real clients on your machine, then simulate a 10-minute auction for 500 buyers by short polling, long polling and WebSocket.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch24_websockets/auction_ws_lab.py` in the companion repository. Part A opens a server on a free port on 127.0.0.1 and closes it at the end. Part B is a simulation with fixed seeds; it assumes 600 bytes of HTTP headers per request and response together.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch24_websockets/auction_ws_lab.py` in the companion repository. Part A opens a server on a free port on 127.0.0.1 and closes it at the end. Part B is a simulation with fixed seeds; it assumes 600 bytes of HTTP headers per request and response together.
 
 The accept key is one line of the RFC turned into code:
 
@@ -2500,7 +2554,7 @@ def encode_frame(payload, opcode=0x1, mask=False):
     return head + payload
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch24_websockets.auction_ws_lab`.
 2. In Part A, compare the accept key with the RFC's value, and read the "Hello" frame byte by byte: what do 0x81 and 0x05 mean?
@@ -2509,7 +2563,9 @@ def encode_frame(payload, opcode=0x1, mask=False):
 5. Poll four times as often: `--poll-every 0.5`. What does it cost to bring short polling's delay down?
 6. Ten times the buyers: `--buyers 5000`. Which costs grow, and with what?
 
-**Results to expect.**
+*Results to expect.* Table 24.2 gives the results (from the lab; Part A is a live run on your machine, Part B a simulation with fixed seeds).
+
+**Table 24.2.** Lab results: handshake key, frame size and the three delivery methods
 
 | Run | Result |
 | --- | --- |
@@ -2521,32 +2577,74 @@ def encode_frame(payload, opcode=0x1, mask=False):
 
 Push delivers every price within one network trip at a small fraction of polling's traffic. Polling can only buy lower delay with more requests, most of which find nothing new.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My Part A output matches the RFC's values and my Part B numbers match the table.
 - [ ] I can work out the accept key's steps by hand: join, SHA-1, base64.
 - [ ] I can decode the first two bytes of any short frame.
 - [ ] I can say why long polling still makes 53,000 requests.
 
-### 24.8 Exercises and review questions
+### 24.8 Exercises: Recall the handshake, count the cost, extend the lab
 
-**Recall**
+The answers are in `solutions/ch24_websockets/ANSWERS.md`.
+
+*Recall*
 
 1. Describe the WebSocket opening handshake.
 2. Why must clients mask their frames?
 3. What does keeping connections open cost the server side?
 
-**Extend the lab**
+*Apply*
 
-4. Connect one client that never reads, and keep broadcasting 1 KB updates. How many go out before the server's send blocks, and what happens to the other buyers then?
-5. Every buyer's connection drops for 20 seconds every 2 minutes. How many updates are missed if a reconnect starts fresh? If the client resumes from its last sequence number and the server keeps the last 2 or 10 updates?
-6. Scale the simulation to 50,000 buyers. How many requests a second and how much bandwidth does each method need?
+4. An auction lasts 5 minutes for 2,000 buyers, with 60 price changes. Short polling asks every 5 seconds. How many requests does it make, and how many frames does a WebSocket send? Then compare the bytes, taking 600 bytes of headers per poll and about 42 bytes per frame.
 
-**Interview question**
+*Extend the lab*
 
-7. "Design live prices for an online coffee auction with 50,000 buyers watching and a few hundred bidding. Bids must be fair, and every buyer must see each price within a second."
+5. Connect one client that never reads, and keep broadcasting 1 KB updates. How many go out before the server's send blocks, and what happens to the other buyers then?
+6. Every buyer's connection drops for 20 seconds every 2 minutes. How many updates are missed if a reconnect starts fresh? If the client resumes from its last sequence number and the server keeps the last 2 or 10 updates?
+7. Scale the simulation to 50,000 buyers. How many requests a second and how much bandwidth does each method need?
 
-### 24.9 Summary and further reading
+*Interview question*
+
+8. "Design live prices for an online coffee auction with 50,000 buyers watching and a few hundred bidding. Bids must be fair, and every buyer must see each price within a second."
+
+### 24.9 Design record: A delivery method record for the auction
+
+The artefact here is a decision record (template in Appendix A). Table 24.3 fills one from the lab results.
+
+**Table 24.3.** Delivery method record for the coffee auction
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Price updates | WebSocket | 500 requests and 2.48 MB against 150,000 and 92.08 MB for polling every 2 s (from the lab, Part B) | The buyers' networks block WebSockets |
+| Fallback | Long polling | 53,000 requests, 0.04 s median delay (from the lab) | Fewer than 1 buyer in 100 needs it |
+| Slow clients | A bounded queue per buyer; disconnect when it fills | One client that never read stalled the broadcast after 2,854 updates (from `solutions/ch24_websockets/extensions.py`) | Queue limits drop honest buyers |
+| Reconnect | Resume from the last sequence number, 10 updates kept | 0.5% of updates missed against 16.6% for a fresh start (from the extensions) | Drops last longer than the buffer |
+| Dead connections | Heartbeat, with a reconnect delay that varies at random | Not measured in the lab (assumption) | Restarts cause a reconnect storm |
+
+Now do the same for your own system.
+
+### 24.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Production WebSocket servers use a tested library rather than hand-built frames, and sit behind a load balancer that allows long-lived connections and idle timeouts longer than the heartbeat. Plan connections per server, draining before a deploy, and authentication that is checked again when a token expires. Compressed messages, message size limits and per-client rate limits are common additions.
+
+*Review checklist.*
+
+- Is the choice between polling, SSE and WebSocket made from update rate and delay needs?
+- Does each client have its own bounded send queue?
+- Can a client resume from a sequence number?
+- Is there a heartbeat, and a limit on idle time?
+- Does a reconnect wait a random time, with a growing limit?
+- Is the token checked at connect time and again on expiry?
+- Is the number of open connections per server measured?
+
+*Failure stories.* A restart that drops every connection makes every client reconnect at once. RFC 6455 section 7.2.3 tells clients to wait a random delay before reconnecting and to back off if the attempt fails, for exactly this reason. Source: Ian Fette and Alexey Melnikov, RFC 6455, 2011, recalled and not re-fetched in this run (December 2026).
+
+*Further reading.* RFC 8441 on bootstrapping WebSockets with HTTP/2, and the HTML Standard's section on server-sent events.
+
+### 24.11 Summary: Push delivers each update in one network trip, at the price of open connections
 
 - Polling trades delay for requests; long polling removes the delay but not the requests; WebSockets remove both after one handshake.
 - The handshake is an HTTP upgrade proved by a hashed key; after it, frames carry 2 to 14 bytes of header.
@@ -2557,15 +2655,15 @@ Further reading: Ian Fette and Alexey Melnikov, RFC 6455, "The WebSocket Protoco
 
 ## Chapter 25: API gateway
 
-*Needs: Chapters 5, 11 and 23. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 5 (a rate limiter protects a service from one caller), Chapter 11 (timeouts and isolation limit a failure) and Chapter 23 (a reverse proxy is one front door). You will meet: API gateway, gateway aggregation, bulkhead. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 25.1 The problem
+### 25.1 The problem: Every service checking keys and limits its own way fails in its own way
 
 A government offers its services online: business registration, land searches, building permits. Each is run by a different agency with its own system. Banks, law firms and other agencies' systems call them all day, and the citizen portal shows a dashboard that pulls from all three.
 
 If every caller talks to every service directly, every service must check keys, limit abusive callers, log requests and survive the others' bad days, and each does it slightly differently. One misbehaving client in a retry loop can flood a registry. One slow registry can hang the portal. An API gateway puts one door in front of all of them.
 
-### 25.2 Learning goals
+### 25.2 Learning goals: Build one door for many services and keep one slow service from hurting the rest
 
 By the end of this chapter you will be able to:
 
@@ -2575,54 +2673,56 @@ By the end of this chapter you will be able to:
 - protect routes from each other with bulkheads sized by Little's Law;
 - recognise the gateway's own risks: single point of failure, shared state, logic creep.
 
-### 25.3 Core ideas
+### 25.3 Core ideas: A gateway does the shared work once, and each route gets its own limit
 
-**What a gateway does.** It is a reverse proxy (Chapter 23) that knows about APIs: it terminates TLS, gives each request an ID that every service logs, authenticates the caller once, limits each caller's rate (Chapter 5), routes by path or version, and records metrics. Services behind it trust the gateway's word about who is calling.
+**API gateway.** An API gateway is a reverse proxy (Chapter 23) that knows about APIs: it terminates TLS, gives each request an ID that every service logs, authenticates the caller once, limits each caller's rate (Chapter 5), routes by path or version, and records metrics. Services behind it trust the gateway's word about who is calling.
 
-**Authentication at the door.** Callers present an API key or a signed token. The gateway checks the signature with a key only it and the issuer hold; services receive the caller's identity in a header the gateway sets and clients cannot.
+*Authentication at the door.* Callers present an API key or a signed token. The gateway checks the signature with a key only it and the issuer hold; services receive the caller's identity in a header the gateway sets and clients cannot.
 
-**Aggregation.** A page that needs three services can call them through the gateway in parallel: the wait is the slowest call, not the sum. Each call needs a timeout, and the response must say which parts are missing.
+**Gateway aggregation.** A page that needs three services can call them through the gateway in parallel: the wait is the slowest call, not the sum. Each call needs a timeout, and the response must say which parts are missing.
 
-**Bulkheads.** A gateway has a limited number of workers or connections. If one back end slows down, requests to it hold workers longer, and soon nothing is left for the healthy routes. Give each route its own limit, sized as its request rate times its normal latency (Little's Law, Chapter 2) plus headroom.
+**Bulkhead.** A gateway has a limited number of workers or connections. If one back end slows down, requests to it hold workers longer, and soon nothing is left for the healthy routes. Give each route its own limit. A route that receives 50 requests a second and normally answers in 0.15 seconds keeps 50 x 0.15 = 7.5 workers busy, so a limit of 12 leaves headroom. In symbols, L = lambda x W, where L is the workers in use, lambda is the request rate and W is the time each request takes (Little's Law, Chapter 2); add headroom to L.
 
-**Keep it thin.** Business rules belong in the services. A gateway full of special cases becomes a shared monolith every team must change.
+*Keep it thin.* Business rules belong in the services. A gateway full of special cases becomes a shared monolith every team must change.
 
-**Its own risks.** Every request passes through it, so run several instances in more than one zone. State it keeps in memory, such as rate-limit counters, splits across instances; keep it in a shared store.
+*Its own risks.* Every request passes through it, so run several instances in more than one zone. State it keeps in memory, such as rate-limit counters, splits across instances; keep it in a shared store.
 
 *Diagram: One door: every request is identified, checked, limited and routed (the gateway's pipeline · the lab's Part A counts)*
 
 A third of the morning's requests never reach a service: forged or missing keys, a client in a retry loop, and paths that do not exist.
 
-### 25.4 Worked example
+### 25.4 Worked example: A slow land registry takes down every route unless each route has a limit
 
 The citizen dashboard needs business registration (median 80 ms), land search (150 ms) and permits (100 ms). Called one after another, the dashboard takes their sum: 355 ms at p50 and 835 ms at p99. In parallel it takes the slowest: 174 ms and 603 ms.
 
-Now land search slows to 5 seconds. At 50 requests a second, it would need 50 × 5 = 250 workers. With one shared pool of 60, it takes them all, and three quarters of the requests to every route are rejected. With at most 20 workers per route, business registration and permits lose nothing.
+Now land search slows to 5 seconds. At 50 requests a second, it would need 50 × 5 = 250 workers. With one shared pool of 60, it takes them all, and three quarters of the requests to every route are rejected. With at most 20 workers per route, business registration and permits lose nothing. Table 25.1 shows the rejected share for each setting.
+
+**Table 25.1.** Rejected requests with one shared pool of 60 and with at most 20 per route
 
 | Setting | Business registration rejected | Land search rejected | Permits rejected |
 | --- | --- | --- | --- |
 | One shared pool of 60 | 77.9% | 76.3% | 74.1% |
 | At most 20 per route | 0.0% | 92.1% | 0.0% |
 
-### 25.5 Trade-offs in practice
+### 25.5 Trade-offs: The gateway centralises control and becomes a thing that can fail
 
-- **One gateway or one per client type.** A gateway per front end (backend for frontend) lets each app get the shapes it needs, at the cost of more gateways to run.
-- **Tight timeouts against complete answers.** A timeout below a service's p99 cuts off normal responses; set each from its own service.
-- **Bulkheads cost capacity.** A route limit too small rejects healthy traffic; size it from rate times latency.
-- **Central control against a bottleneck.** The gateway is where policy is enforced and where an outage stops everything.
+- *One gateway or one per client type.* A gateway per front end (backend for frontend) lets each app get the shapes it needs, at the cost of more gateways to run.
+- *Tight timeouts against complete answers.* A timeout below a service's p99 cuts off normal responses; set each from its own service.
+- *Bulkheads cost capacity.* A route limit too small rejects healthy traffic; size it from rate times latency.
+- *Central control against a bottleneck.* The gateway is where policy is enforced and where an outage stops everything.
 
-### 25.6 Common mistakes
+### 25.6 Common mistakes: Four ways a gateway becomes the outage
 
-- **One pool for all routes.** One slow back end takes the whole gateway down.
-- **Rate limits in each instance's memory.** Two instances double every client's limit.
-- **Rotating keys with no overlap.** Every client that has not updated is locked out at once.
-- **Business logic in the gateway.** It grows into the hardest system to change.
+- *One pool for all routes.* One slow back end takes the whole gateway down.
+- *Rate limits in each instance's memory.* Two instances double every client's limit.
+- *Rotating keys with no overlap.* Every client that has not updated is locked out at once.
+- *Business logic in the gateway.* It grows into the hardest system to change.
 
-### 25.7 The lab: a gateway for e-services
+### 25.7 The lab: A gateway for e-services
 
-**Goal.** Send a morning's requests through a gateway pipeline and count what each step stops; build the citizen dashboard sequentially and in parallel, with and without timeouts; slow one back end and compare a shared worker pool with a bulkhead per route.
+*Goal.* Send a morning's requests through a gateway pipeline and count what each step stops; build the citizen dashboard sequentially and in parallel, with and without timeouts; slow one back end and compare a shared worker pool with a bulkhead per route.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch25_api_gateway/eservices_gateway_lab.py` in the companion repository. Keys are signed with HMAC-SHA-256 using a lab secret; Parts B and C are simulations with fixed seeds.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch25_api_gateway/eservices_gateway_lab.py` in the companion repository. Keys are signed with HMAC-SHA-256 using a lab secret; Parts B and C are simulations with fixed seeds.
 
 The pipeline is four steps, each able to stop the request:
 
@@ -2661,7 +2761,7 @@ In Part C a request is rejected when the gateway has no free worker, or when its
                 continue
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch25_api_gateway.eservices_gateway_lab`.
 2. In Part A, record how many requests each step stopped and how many reached each service.
@@ -2671,7 +2771,9 @@ In Part C a request is rejected when the gateway has no free worker, or when its
 6. In Part C, compare the shared pool with the per-route limit. Then give land search more room: `--route-limit 40`.
 7. Make land search only a little slow: `--slow-ms 500`. Why does the bulkhead of 20 now reject land search requests that the shared pool accepts?
 
-**Results to expect.**
+*Results to expect.* Table 25.2 gives the results (from the lab; Parts B and C use fixed seeds).
+
+**Table 25.2.** Lab results: status codes, sequential and parallel calls, timeouts and route limits
 
 | Run | Result |
 | --- | --- |
@@ -2685,32 +2787,75 @@ In Part C a request is rejected when the gateway has no free worker, or when its
 
 The gateway stops a third of the traffic before any service sees it, parallel calls halve the dashboard's wait, and a bulkhead turns one slow registry from an outage of everything into an outage of one route, provided each bulkhead is sized for its route's normal load.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can explain the 2,706 from the client's rate and the limit.
 - [ ] I can say why a 300 ms timeout leaves 13.81% of dashboards incomplete.
 - [ ] I can size a bulkhead from rate and latency.
 
-### 25.8 Exercises and review questions
+### 25.8 Exercises: Recall the duties, size a bulkhead, extend the lab
 
-**Recall**
+The answers are in `solutions/ch25_api_gateway/ANSWERS.md`.
+
+*Recall*
 
 1. List six things an API gateway does.
 2. What is a bulkhead, and what does it protect?
 3. What are the gateway's own risks, and how do you reduce them?
 
-**Extend the lab**
+*Apply*
 
-4. Instead of one timeout, set each service's timeout at its own p99. What are the dashboard's p99 and incomplete share now?
-5. Rotate the signing key at t = 300 s while clients pick up the new key over the next 5 minutes. How many requests are rejected if the gateway accepts only the new key from the switch, and if it accepts both for a while?
-6. Run client-07's retry loop through two gateway instances behind round robin, each with its own buckets. How many requests get through?
+4. A route receives 40 requests a second and normally answers in 0.25 seconds. How many workers does its bulkhead need, and what limit would you set with half again as much headroom?
 
-**Interview question**
+*Extend the lab*
 
-7. "Design the gateway in front of a country's e-services, used by banks, law firms, agencies and a citizen portal. One registry is often slow. What does the gateway do, how does it keep one service from hurting the others, and how does it avoid becoming the outage itself?"
+5. Instead of one timeout, set each service's timeout at its own p99. What are the dashboard's p99 and incomplete share now?
+6. Rotate the signing key at t = 300 s while clients pick up the new key over the next 5 minutes. How many requests are rejected if the gateway accepts only the new key from the switch, and if it accepts both for a while?
+7. Run client-07's retry loop through two gateway instances behind round robin, each with its own buckets. How many requests get through?
 
-### 25.9 Summary and further reading
+*Interview question*
+
+8. "Design the gateway in front of a country's e-services, used by banks, law firms, agencies and a citizen portal. One registry is often slow. What does the gateway do, how does it keep one service from hurting the others, and how does it avoid becoming the outage itself?"
+
+### 25.9 Design record: A route policy record for the e-services gateway
+
+The artefact here is a decision record (template in Appendix A). Table 25.3 fills one from the lab results.
+
+**Table 25.3.** Route policy record for the e-services gateway
+
+| Decision | Setting | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Isolation | A bulkhead of 20 workers on each route | Business registration and permits lose 0.0% when land search takes 5 s (from the lab, Part C) | A route's rate times latency passes its limit |
+| Land search limit | Sized from rate times latency, with headroom | 50 requests a second at 0.5 s need 25 workers, and a limit of 20 rejected 26.5% (from the lab) | Land search latency changes |
+| Dashboard calls | In parallel, one timeout per service at its own p99 | Median 174 ms against 355 ms in sequence; 3.03% incomplete against 13.81% at 300 ms for all (from the extensions) | A service's p99 moves |
+| Rate limits | Counters in a shared store | Two instances with their own buckets let 618 requests through against 309 (from the extensions) | The store becomes the bottleneck |
+| Key rotation | Accept old and new keys for an overlap | 812 of 4,000 requests rejected without an overlap, none with one (from the extensions) | Clients cannot update inside the overlap |
+
+Now do the same for your own system.
+
+### 25.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Real gateways add API versioning, request and response transformation, quotas per plan, developer portals, mutual TLS between gateway and services, and canary routing. Most teams adopt a product rather than write one; the lab shows what to ask of it. Keep gateway configuration in version control and review changes as code.
+
+*Review checklist.*
+
+- Does every request get an ID that every service logs?
+- Is each caller authenticated once, with the identity passed in a header clients cannot set?
+- Is each route's limit sized from its rate times its latency?
+- Is every downstream call given a timeout set from that service's p99?
+- Are rate-limit counters shared between instances?
+- Do key rotations overlap?
+- Are there at least two gateway instances in more than one zone?
+- Is business logic kept out of the gateway?
+
+*Failure stories.* Nygard's book describes outages in which one slow integration point used up the shared threads of a larger system, which is the pattern that bulkheads and timeouts exist to stop. Source: Michael Nygard, *Release It!*, second edition, 2018, recalled and not re-fetched in this run (December 2026).
+
+*Further reading.* Chris Richardson, *Microservices Patterns*, Manning, 2018, on the API gateway pattern.
+
+### 25.11 Summary: One door does the shared work once, and each route keeps its own limit
 
 - A gateway is one door: request IDs, authentication, rate limits, routing and metrics, done once.
 - Aggregate in parallel, with a timeout per service set from that service's p99.
@@ -2721,15 +2866,15 @@ Further reading: Sam Newman, *Building Microservices*, second edition, O'Reilly,
 
 ## Chapter 26: Message queues
 
-*Needs: Chapters 6, 9 and 11. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 6 (a repeated request must be safe), Chapter 9 (a queue lets work wait for a slow or failed consumer) and Chapter 11 (a failure must be contained). You will meet: visibility timeout, at-least-once delivery, idempotent consumer, poison message, dead-letter queue. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 26.1 The problem
+### 26.1 The problem: A reminder sent three times costs the clinics their patients' trust
 
 A network of clinics sends an SMS reminder the morning of every appointment. At 06:00 the scheduler puts 2,000 jobs on a queue, one per appointment, and a pool of workers sends them. Patients who forget appointments cost the clinics a slot each; patients who get the same reminder three times stop trusting the messages.
 
 Chapter 9 used a queue to survive an outage. This chapter opens the queue itself: how a job is handed to one worker, what happens when that worker crashes or is slow, why every job may arrive more than once, and what to do with a job that can never succeed.
 
-### 26.2 Learning goals
+### 26.2 Learning goals: Tune a queue so no job is lost and none is done twice
 
 By the end of this chapter you will be able to:
 
@@ -2739,29 +2884,35 @@ By the end of this chapter you will be able to:
 - use a maximum receive count and a dead-letter queue for poison messages;
 - size a worker pool from the backlog and the time per job.
 
-### 26.3 Core ideas
+### 26.3 Core ideas: A received message is hidden, not removed, so delivery is at least once
 
-**Receive, hide, delete.** A worker receives a message; the queue does not remove it but hides it from other workers for the visibility timeout. When the worker has done the work, it deletes the message. If it crashes, or is still working when the timeout passes, the message becomes visible again and another worker receives it. Nothing is lost, and nothing guarantees it is done only once: delivery is at least once.
+*Receive, hide, delete.* A worker receives a message; the queue does not remove it but hides it from other workers for a while. When the worker has done the work, it deletes the message. If it crashes, or is still working when the time passes, the message becomes visible again and another worker receives it. Nothing is lost, and nothing guarantees it is done only once.
 
-**The visibility timeout** must be longer than the slowest normal job, or slow jobs are handed out twice while still running. It must also be short enough that a crashed worker's job is retried soon. One fixed value cannot do both well; a heartbeat that extends the timeout while the worker is alive can.
+**At-least-once delivery.** The queue never loses a message, but may hand it out more than once. Most queues work this way.
 
-**Idempotent consumers.** Because a message can arrive more than once, the work must be safe to repeat. Record the job's key (here the appointment) as done in the same step as the work, and skip keys already recorded (Chapter 6).
+**Visibility timeout.** The visibility timeout is how long a received message stays hidden. It must be longer than the slowest normal job, or slow jobs are handed out twice while still running. It must also be short enough that a crashed worker's job is retried soon. One fixed value cannot do both well; a heartbeat that extends the timeout while the worker is alive can.
 
-**Poison messages and dead-letter queues.** A job that always fails, such as an invalid phone number, would be received forever. Count receives; after a maximum, move the message to a dead-letter queue, alert someone, and fix and redrive it.
+**Idempotent consumer.** Because a message can arrive more than once, the work must be safe to repeat. An idempotent consumer records the job's key (here the appointment) as done in the same step as the work, and skips keys already recorded (Chapter 6).
 
-**Ordering.** Most queues hand out visible messages in roughly arrival order, not exactly. When order matters, use a queue that keeps order within a group key (for example per patient), at the cost of throughput within each group.
+**Poison message.** A job that always fails, such as an invalid phone number, would be received forever.
 
-**Sizing.** With jobs that take S seconds on average and W workers, the pool finishes about W / S jobs a second (Little's Law, Chapter 2). A backlog of N jobs drains in about N × S / W.
+**Dead-letter queue.** A dead-letter queue is a side queue for messages received too many times. Count receives; after a maximum, move the message there, alert someone, and fix and redrive it.
+
+*Ordering.* Most queues hand out visible messages in roughly arrival order, not exactly. When order matters, use a queue that keeps order within a group key (for example per patient), at the cost of throughput within each group.
+
+*Sizing.* With jobs that take 4.1 seconds on average and 10 workers, the pool finishes about 10 / 4.1 = 2.4 jobs a second. In symbols, the rate is W / S, where W is the number of workers and S is the seconds per job (Little's Law, Chapter 2); a backlog of N jobs drains in about N x S / W.
 
 *Diagram: A received job is hidden, not removed: no delete in time and it comes back (one reminder job's life on the queue · the lab's defaults)*
 
 The arrow back to "visible" is what makes queues reliable and what makes duplicates possible. Deduplication in the worker and a limit on receives deal with what it lets through.
 
-### 26.4 Worked example
+### 26.4 Worked example: A 30-second timeout sends twelve reminders twice
 
 Most reminders take about 2 seconds to send, but 3% take 40 to 90 seconds when the SMS gateway is slow: about 4.1 seconds a job on average. Ten workers finish about 10 / 4.1 = 2.4 jobs a second, so 2,000 jobs take about 14 minutes before crashes and retries; the lab measures 17.7.
 
-With a 30-second visibility timeout, every slow job outlives its timeout and becomes visible again while its first worker is still sending:
+With a 30-second visibility timeout, every slow job outlives its timeout and becomes visible again while its first worker is still sending. Table 26.1 shows duplicates and finishing time for four settings.
+
+**Table 26.1.** Duplicate SMS and last reminder time by visibility timeout
 
 | Visibility timeout | Duplicate SMS (10 workers) | Last reminder sent |
 | --- | --- | --- |
@@ -2770,25 +2921,25 @@ With a 30-second visibility timeout, every slow job outlives its timeout and bec
 | 120 s | 0 | 16.4 min |
 | 30 s, deduplicated | 0 | 17.7 min |
 
-### 26.5 Trade-offs in practice
+### 26.5 Trade-offs: Fast retries duplicate slow jobs, and strict order costs throughput
 
-- **Short against long visibility timeouts.** Short ones retry crashed jobs fast and duplicate slow ones; long ones do the opposite. Heartbeats give both.
-- **At-least-once and idempotent, or exactly-once.** Few systems offer exactly-once delivery, and those that do limit it to their own boundary; the SMS gateway is outside it. Make the effect idempotent.
-- **Strict order costs throughput.** Order within a group key, not across the whole queue.
-- **More workers drain faster** but raise the load on the SMS gateway and the database; size from the deadline.
+- *Short against long visibility timeouts.* Short ones retry crashed jobs fast and duplicate slow ones; long ones do the opposite. Heartbeats give both.
+- *At-least-once and idempotent, or exactly-once.* Few systems offer exactly-once delivery, and those that do limit it to their own boundary; the SMS gateway is outside it. Make the effect idempotent.
+- *Strict order costs throughput.* Order within a group key, not across the whole queue.
+- *More workers drain faster* but raise the load on the SMS gateway and the database; size from the deadline.
 
-### 26.6 Common mistakes
+### 26.6 Common mistakes: Four ways a queue loses or repeats work
 
-- **A visibility timeout shorter than the slowest normal job.** Every slow job is done twice.
-- **Deleting before the work is done.** A crash then loses the job.
-- **No maximum receive count.** One poison message cycles forever.
-- **Recording "done" after acknowledging.** The window for a duplicate stays open.
+- *A visibility timeout shorter than the slowest normal job.* Every slow job is done twice.
+- *Deleting before the work is done.* A crash then loses the job.
+- *No maximum receive count.* One poison message cycles forever.
+- *Recording "done" after acknowledging.* The window for a duplicate stays open.
 
-### 26.7 The lab: send the morning's reminders through a queue
+### 26.7 The lab: Send the morning's reminders through a queue
 
-**Goal.** Simulate the 06:00 batch with a queue that hides received jobs for a visibility timeout, workers that sometimes crash or run slow, and a few jobs that always fail; measure drain time, duplicates and dead letters as you change workers, the timeout, deduplication and the receive limit.
+*Goal.* Simulate the 06:00 batch with a queue that hides received jobs for a visibility timeout, workers that sometimes crash or run slow, and a few jobs that always fail; measure drain time, duplicates and dead letters as you change workers, the timeout, deduplication and the receive limit.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch26_message_queues/reminder_queue_lab.py` in the companion repository. It is an event simulation with fixed seeds: 1% of jobs crash their worker, 3% are slow, 0.5% have a bad number.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch26_message_queues/reminder_queue_lab.py` in the companion repository. It is an event simulation with fixed seeds: 1% of jobs crash their worker, 3% are slow, 0.5% have a bad number.
 
 Each time a worker is free it receives any visible job, hides it, and either sends it, crashes, or fails on a bad number:
 
@@ -2818,7 +2969,7 @@ Each time a worker is free it receives any visible job, hides it, and either sen
         heapq.heappush(free, (done, w))
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch26_message_queues.reminder_queue_lab`.
 2. In Part A, record when the last reminder goes out for 1, 2, 5, 10 and 20 workers. Does doubling the workers halve the time?
@@ -2828,7 +2979,9 @@ Each time a worker is free it receives any visible job, hides it, and either sen
 6. Remove the dead-letter queue: `--max-receives 0`. What happens to the bad jobs and to the queue?
 7. Try `--workers 20 --visibility-timeout 120` and read Part C.
 
-**Results to expect.**
+*Results to expect.* Table 26.2 gives the results (from the lab; an event simulation with fixed seeds).
+
+**Table 26.2.** Lab results: workers, visibility timeout, deduplication and receive limit
 
 | Run | Result |
 | --- | --- |
@@ -2840,32 +2993,74 @@ Each time a worker is free it receives any visible job, hides it, and either sen
 
 Every good reminder goes out in every run: the queue loses nothing. What changes is how long it takes, how many patients hear twice, and whether a handful of bad numbers can keep the queue busy for ever.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can explain each duplicate as a slow job that outlived its timeout.
 - [ ] I can say why deduplication leaves the receive count unchanged.
 - [ ] I can estimate the drain time for 30 workers before running it.
 
-### 26.8 Exercises and review questions
+### 26.8 Exercises: Recall the guarantees, size a pool, extend the lab
 
-**Recall**
+The answers are in `solutions/ch26_message_queues/ANSWERS.md`.
+
+*Recall*
 
 1. What does the visibility timeout do, and what happens when it expires?
 2. What does at-least-once delivery promise, and what does it not?
 3. What is a poison message, and what does a dead-letter queue do with it?
 
-**Extend the lab**
+*Apply*
 
-4. Turn on heartbeats (`run(heartbeat=True)`) with a 30-second timeout. What happens to duplicates and to the drain time?
-5. How many workers does it take to send every reminder within 10 minutes?
-6. Make 10% of jobs crash their worker. Compare a 30-second and a 300-second visibility timeout.
+4. A backlog holds 1,200 jobs, each taking 6 seconds, and 8 workers share them. About how long does the backlog take to drain?
 
-**Interview question**
+*Extend the lab*
 
-7. "Design the appointment-reminder system for a clinic network: 2,000 SMS every morning, some appointments booked the same day, an SMS gateway that is sometimes slow, and no patient should get the same reminder twice."
+5. Turn on heartbeats (`run(heartbeat=True)`) with a 30-second timeout. What happens to duplicates and to the drain time?
+6. How many workers does it take to send every reminder within 10 minutes?
+7. Make 10% of jobs crash their worker. Compare a 30-second and a 300-second visibility timeout.
 
-### 26.9 Summary and further reading
+*Interview question*
+
+8. "Design the appointment-reminder system for a clinic network: 2,000 SMS every morning, some appointments booked the same day, an SMS gateway that is sometimes slow, and no patient should get the same reminder twice."
+
+### 26.9 Design record: A queue settings record for the reminder system
+
+The artefact here is a decision record (template in Appendix A). Table 26.3 fills one from the lab results.
+
+**Table 26.3.** Queue settings record for the reminder system
+
+| Setting | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Workers | 20 for the morning batch | Last reminder at 9.9 min against 17.7 with 10 workers (from the lab, Part A) | The SMS gateway slows under the load |
+| Visibility timeout | Heartbeats with a 30 s timeout | Duplicates fall from 12 to 0 and the batch finishes at 15.6 min (from `solutions/ch26_message_queues/extensions.py`) | Heartbeats fail while a worker lives |
+| Consumer | Idempotent, keyed by appointment | 0 duplicates at every timeout, receives unchanged (from the lab) | The key is not unique |
+| Receive limit | A dead-letter queue after a set number of receives | 6 bad numbers set aside; without a limit, 4,018 receives and a queue that never empties (from the lab) | Dead letters pile up unread |
+| Late jobs | Drop reminders whose appointment has passed | Not measured in the lab (assumption) | Patients need late notices |
+
+Now do the same for your own system.
+
+### 26.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Hosted queues set their own limits on message size, retention and visibility timeout, and some offer deduplication windows and ordered queues at lower throughput. Watch queue depth, the age of the oldest message and the dead-letter count, and alert on each. Redriving dead letters should be a rehearsed step, with a limit on how fast it runs.
+
+*Review checklist.*
+
+- Is the visibility timeout longer than the slowest normal job, or extended by heartbeats?
+- Is every consumer idempotent, with the key recorded in the same step as the work?
+- Is the job deleted only after the work is done?
+- Is there a maximum receive count and a dead-letter queue with an alert?
+- Are queue depth and the age of the oldest message monitored?
+- Is the worker pool sized from backlog and time per job?
+- Are late jobs dropped when their time has passed?
+
+*Failure stories.* Amazon's queue documentation states that standard queues deliver each message at least once and that occasionally more than one copy arrives, and recommends dead-letter queues for messages that cannot be processed. Source: Amazon Simple Queue Service Developer Guide, sections on standard queues and dead-letter queues, recalled and not re-fetched in this run (December 2026).
+
+*Further reading.* Chris Richardson, *Microservices Patterns*, Manning, 2018, on messaging and idempotent consumers.
+
+### 26.11 Summary: A queue loses nothing, so every consumer must survive repeats
 
 - A received message is hidden, not removed; without a delete in time it comes back. Delivery is at least once.
 - Set the visibility timeout above the slowest normal job, or use heartbeats.

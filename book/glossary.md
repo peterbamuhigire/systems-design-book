@@ -8,7 +8,11 @@
 
 **AP systems.** Systems that answer on every side of a partition and reconcile later, which can lose or duplicate writes (Chapter 3).
 
+**API gateway.** One front door for many services' APIs: it identifies, authenticates and rate-limits each request and routes it to the right service (Chapter 25).
+
 **Asynchronous replication.** The leader acknowledges a write once it has written it itself; fast, but anything not yet shipped is lost if the leader dies (Chapter 19).
+
+**At-least-once delivery.** A queue promise that every message is delivered one or more times: never lost, sometimes repeated (Chapter 26).
 
 **Atomicity.** All of a transaction happens, or none of it; a crash halfway leaves no trace (Chapter 4).
 
@@ -34,11 +38,17 @@
 
 **Boundary.** The line that separates a system from its environment; inside it are the parts you design and answer for (Chapter F1).
 
+**Bulkhead.** A separate limit of workers or connections for each route or dependency, so one slow back end cannot use up what the others need (Chapter 25).
+
 **Cache.** A small, fast store that keeps a copy of recently used data so the next request for it is quick (Chapter F3).
+
+**Cache key.** The values a cache uses to decide whether two requests are the same; if the answer depends on anything outside the key, one user can be served another's page (Chapter 23).
 
 **Cache partitioning.** Spreading keys across several cache servers so that every client can tell, without asking anyone, which server holds a key (Chapter 15).
 
 **Cache-aside.** A caching pattern in which the application reads the cache first and, on a miss, reads the database and stores the result in the cache (Chapter 14).
+
+**Cache-Control.** The HTTP header with which an origin says whether a response may be cached, by whom and for how long (Chapter 23).
 
 **CAP theorem.** During a network partition, a distributed system must give up either consistency or availability (Chapter 3).
 
@@ -91,6 +101,8 @@
 **Database page.** The fixed-size block, typically 4 to 16 KB, in which a database stores rows on disk; disk and memory move whole pages, so query cost is roughly pages touched (Chapter 12).
 
 **Database table.** A set of records of one kind, laid out as rows and columns (Chapter F5).
+
+**Dead-letter queue.** A side queue that receives a message after too many failed receives, so that a person can inspect it and the main queue keeps moving (Chapter 26).
 
 **Decision record.** A short note of what was chosen, what else was considered, why, and what would reverse it (Chapter F2).
 
@@ -150,9 +162,13 @@
 
 **Foreign key.** A column that holds the primary key of a row in another table (Chapter F5).
 
+**Forward proxy.** A proxy that acts for clients, such as a campus proxy that every browser goes through on the way out (Chapter 23).
+
 **Full table scan.** Answering a query by reading every row of a table; its cost grows with the size of the table (Chapter 12).
 
 **Function.** A named block of code that takes inputs and gives back a result (Chapter F7).
+
+**Gateway aggregation.** Calling several services in parallel through the gateway and returning one combined response, which waits for the slowest call, not the sum (Chapter 25).
 
 **Git.** A program that records the history of a folder of files (Chapter F6).
 
@@ -174,6 +190,8 @@
 
 **Heap.** A structure that always gives the smallest item first and keeps that order cheaply as items come and go (Chapter F8).
 
+**Heartbeat.** A small message sent at fixed intervals on a quiet connection, so that a dead peer is found and its resources freed (Chapter 24).
+
 **Hexadecimal.** Numbers written in base 16 with the digits 0 to 9 and a to f; two digits stand for one byte (Chapter F3).
 
 **Hit ratio.** The share of lookups a cache answers without going to the source; average latency is the hit share times the cache time plus the miss share times the source time (Chapter 14).
@@ -185,6 +203,8 @@
 **Idempotency.** The property that doing an operation twice has the same effect as doing it once (Chapter 6).
 
 **Idempotency key.** A unique value the client sends with a request so the server can recognise a retry and return the stored response without repeating the side effect (Chapter 6).
+
+**Idempotent consumer.** A queue worker that records each job's key as done in the same step as the work and skips keys already recorded, so a repeated delivery does no repeated work (Chapter 26).
 
 **Independent events.** Events that do not affect each other, so the chance that all happen is the product of their chances (Chapter F10).
 
@@ -236,6 +256,8 @@
 
 **Logarithm.** The number of times you multiply, or halve, to reach a value; the logarithm base 2 of 1,024 is 10 (Chapter F10).
 
+**Long polling.** The client asks and the server holds the request open until something changes, then answers, and the client asks again at once (Chapter 24).
+
 **Loop.** A block of code that runs again and again, once for each item or while a test stays true (Chapter F7).
 
 **LRU.** Least recently used: an eviction policy that removes the entry unused for the longest time (Chapter 14).
@@ -281,6 +303,8 @@
 **Percentile.** The value that a stated share of observations beat; p99 is the latency that 99% of requests beat (Chapter 2).
 
 **Performance.** How fast a system serves one unit of load (Chapter 1).
+
+**Poison message.** A message that fails every time it is processed, such as a job with an invalid phone number (Chapter 26).
 
 **Popularity skew.** Uneven popularity, in which a few items receive most of the requests; it lets a small cache answer a large share of lookups (Chapter 14).
 
@@ -330,7 +354,11 @@
 
 **Reproducible.** Giving the same answer when another person runs the same command on the same code (Chapter F9).
 
+**Request coalescing.** Letting one request per key go to the origin on a cache miss while the others wait for its answer (Chapter 23).
+
 **Requirement.** A statement of what a system must do or be (Chapter F2).
+
+**Reverse proxy.** A proxy that acts for servers: one address in front of a site that receives every request and passes it to the servers behind (Chapter 23).
 
 **Round robin.** A balancing rule that sends requests to servers in turn; counts are even but it ignores how busy each server is (Chapter 16).
 
@@ -354,6 +382,8 @@
 
 **Semi-synchronous replication.** The leader acknowledges a write once at least one follower confirms it; nothing acknowledged is lost if failover picks the longest log, and one dead follower does not stop writes (Chapter 19).
 
+**Server-sent events.** One HTTP response kept open to stream text events from the server to the client, in one direction only (Chapter 24).
+
 **Session guarantees.** Promises between strong and eventual consistency, such as read-your-writes and monotonic reads, given to one user (Chapter 7).
 
 **Session windows.** Windows made of a burst of activity per user, closed after a gap of inactivity (Chapter 10).
@@ -361,6 +391,8 @@
 **Shard key.** The column whose value decides which shard owns a row; a query that names it goes to one shard (Chapter 21).
 
 **Sharding.** Splitting the rows of a table across several independent databases, called shards, so that writes are divided as well as reads (Chapter 21).
+
+**Short polling.** The client asks the server for news every few seconds, whether or not anything has changed (Chapter 24).
 
 **Sliding log.** A limiter that keeps the timestamp of every accepted request and counts those inside the last window; exact, but memory grows with the limit (Chapter 5).
 
@@ -373,6 +405,8 @@
 **SQL.** The Structured Query Language, which nearly every database speaks (Chapter F5).
 
 **Stakeholder.** Anybody affected by a system or able to affect it (Chapter F2).
+
+**Stale-if-error.** A Cache-Control extension that lets a cache serve an expired copy while the origin is failing (Chapter 23).
 
 **Status code.** The three-digit number at the top of a reply; the first digit tells whether to read, fix the request or wait (Chapter F4).
 
@@ -404,6 +438,8 @@
 
 **Throughput.** How many requests a system completes per second (Chapter 2).
 
+**Thundering herd.** Many requests for the same missing or expired entry reaching the origin at once (Chapter 23).
+
 **TLS.** The protocol that scrambles bytes on the wire so only the two ends can read them, and proves who the server is (Chapter F4).
 
 **Token bucket.** A limiter with a bucket of tokens that refills at a steady rate; each request takes one token, and a full bucket allows a burst (Chapter 5).
@@ -433,6 +469,12 @@
 **Virtual environment.** A private folder of tools for one project, so that its packages do not mix with another project's (Chapter F6).
 
 **Virtual node.** One of many points on a hash ring given to a single server, so that its many small arcs average out and load is close to even (Chapter 15).
+
+**Visibility timeout.** How long a received queue message stays hidden from other workers; if it is not deleted by then it becomes visible again (Chapter 26).
+
+**WebSocket.** A protocol that turns one HTTP connection into a two-way channel after an upgrade handshake (Chapter 24).
+
+**WebSocket frame.** The unit of data on a WebSocket: a header of 2 to 14 bytes and a payload (Chapter 24).
 
 **Wide-column store.** A database that keeps rows with many sparse columns, partitioned by key, built for very high write rates (Chapter 17).
 
