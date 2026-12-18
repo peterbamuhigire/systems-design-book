@@ -1149,7 +1149,7 @@ The Wilson lower bound, with z = 1.96 for 95% confidence, is:
 
 (p + z²/2n − z √(p(1 − p)/n + z²/4n²)) / (1 + z²/n)
 
-Table 53.1 applies it to two answers.
+The table below applies it to two answers (see Table 53.1).
 
 **Table 53.1.** Ranking answers by the Wilson lower bound
 
