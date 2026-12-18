@@ -8,6 +8,8 @@
 
 **Bit and byte.** A bit is one binary digit, 0 or 1; a byte is eight bits and holds 256 values (Chapter F3).
 
+**Bottleneck.** The tier or part that limits the throughput of the whole system (Chapter 1).
+
 **Boundary.** The line that separates a system from its environment; inside it are the parts you design and answer for (Chapter F1).
 
 **Cache.** A small, fast store that keeps a copy of recently used data so the next request for it is quick (Chapter F3).
@@ -18,6 +20,8 @@
 
 **Client and server.** A client asks for something; a server waits for asks and answers them (Chapter F4).
 
+**Coherence.** The cost of workers agreeing with each other, such as cache lines bouncing or replicas confirming writes; it can make throughput fall as workers are added (Chapter 1).
+
 **Column.** One named kind of fact that every row of a table holds (Chapter F5).
 
 **Commit.** One saved point in a repository's history, with a message that says what changed (Chapter F6).
@@ -25,6 +29,8 @@
 **Component.** One part of a system that you can name and point at (Chapter F1).
 
 **Comprehension.** A one-line way to build a list or dictionary from another sequence (Chapter F8).
+
+**Contention.** Waiting caused by work that must happen one request at a time, such as taking a lock; it caps throughput (Chapter 1).
 
 **Context manager.** A `with` block that sets something up and always tidies it up at the end, even after a fault (Chapter F8).
 
@@ -120,6 +126,8 @@
 
 **Percentile.** The value that a stated share of observations beat; p99 is the latency that 99% of requests beat (Chapter 2).
 
+**Performance.** How fast a system serves one unit of load (Chapter 1).
+
 **Port.** A number that picks one program on a machine, as a flat number picks one home in a building (Chapter F4).
 
 **Power.** A number multiplied by itself a stated number of times; two to the power 10 is 1,024 (Chapter F10).
@@ -149,6 +157,8 @@
 **Requirement.** A statement of what a system must do or be (Chapter F2).
 
 **Row.** One record in a table (Chapter F5).
+
+**Scalability.** How a system's throughput changes as you add resources such as threads, cores or servers (Chapter 1).
 
 **Seed.** The starting number that fixes a random series, so that a run can be repeated exactly (Chapter F8).
 
@@ -183,6 +193,8 @@
 **Transaction.** A group of changes that the database treats as one: all happen or none does (Chapters F5 and 4).
 
 **Type.** The kind of a value, which decides what you may do with it (Chapter F7).
+
+**Universal Scalability Law.** A formula for throughput as workers grow, with one term for contention and one for coherence; it predicts the peak (Chapter 1).
 
 **UTF-8.** The common way to turn text into bytes; plain English letters take one byte and accented letters two or more (Chapter F3).
 

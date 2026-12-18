@@ -1,4 +1,4 @@
-"""Chapter 1 answer key, exercises 4 to 6. Run: python -m solutions.ch01_scalability.extensions"""
+"""Chapter 1 answer key, exercises 5 to 7. Run: python -m solutions.ch01_scalability.extensions"""
 import copy
 import itertools
 

@@ -4,15 +4,15 @@ Chapters 1 to 11 build the vocabulary of performance, consistency and failure th
 
 ## Chapter 1: Scalability
 
-*Needs: nothing. Time: about 2 hours to read, 1 hour for the lab.*
+*Needs: nothing (Part 0 helps if a word below is new). You will meet: performance, scalability, contention, coherence, the Universal Scalability Law, bottleneck. Time: about 2 hours to read, 1 hour for the lab.*
 
-### 1.1 The problem
+### 1.1 The problem: Adding workers made a busy system slower
 
-A national exam-results portal runs on one machine with 8 worker threads and serves 5,600 requests a second. On results day, traffic will triple, so the team asks for 32 threads. With 32 threads, throughput rises to about 9,000, not 22,000. A colleague suggests 64 threads. Throughput falls to 8,000.
+A national exam-results portal runs on one machine with 8 worker threads and serves 5,600 requests a second (its throughput; Chapter 2 defines the word). On results day, traffic will triple, so the team asks for 32 threads. With 32 threads, throughput rises to about 9,000, not 22,000. A colleague suggests 64 threads. Throughput falls to 8,000.
 
 Adding resources made the system slower. This chapter explains why, and gives you a formula that predicts the turning point from a handful of measurements.
 
-### 1.2 Learning goals
+### 1.2 Learning goals: Fit the law, find the peak and find the bottleneck
 
 By the end of this chapter you will be able to:
 
@@ -22,7 +22,7 @@ By the end of this chapter you will be able to:
 - find the bottleneck in a multi-tier system and predict where it moves next;
 - recognise the tier that cannot be scaled out, and name the patterns that fix it.
 
-### 1.3 Core ideas
+### 1.3 Core ideas: Contention and coherence cap scaling, and the weakest tier sets the pace
 
 **Performance** is how fast the system serves one unit of load. **Scalability** is how throughput changes as you add resources: threads, cores, servers. A system scales *linearly* if twice the resources give twice the throughput. Almost nothing does, for two reasons.
 
@@ -30,7 +30,7 @@ By the end of this chapter you will be able to:
 
 **Coherence (κ, kappa).** Workers must agree with each other: cache lines bounce between cores, nodes exchange state, replicas confirm writes. Every pair of workers may need to talk, and the number of pairs grows as N(N − 1). Coherence does more than cap throughput: it makes throughput *fall* once N is large enough.
 
-**The Universal Scalability Law.** Neil Gunther combined both effects. With N workers and λ (lambda) the throughput of one worker:
+**Universal Scalability Law.** Neil Gunther combined both effects. With N workers and λ (lambda) the throughput of one worker:
 
 ```latex
 X(N) = \frac{\lambda N}{1 + \sigma (N - 1) + \kappa N (N - 1)}
@@ -42,7 +42,7 @@ With σ = κ = 0 the system scales linearly. With κ = 0 it is Amdahl's Law. Wit
 N^{*} = \sqrt{\frac{1 - \sigma}{\kappa}}
 ```
 
-**Fitting the law.** You do not guess σ and κ; you measure them. Run a load test at several values of N and record throughput. Divide each result by the one-worker throughput to get the relative capacity C(N). Rearranged, the law becomes a straight-line problem with two unknowns:
+*Fitting the law.* You do not guess σ and κ; you measure them. Run a load test at several values of N and record throughput. Divide each result by the one-worker throughput to get the relative capacity C(N). Rearranged, the law becomes a straight-line problem with two unknowns:
 
 ```latex
 \frac{N}{C(N)} - 1 = \sigma (N - 1) + \kappa N (N - 1)
@@ -50,15 +50,17 @@ N^{*} = \sqrt{\frac{1 - \sigma}{\kappa}}
 
 Ordinary least squares finds σ and κ from as few as five points.
 
-**Bottlenecks in tiers.** A real system is a chain: load balancer, web servers, application servers, database. Its throughput is the throughput of its weakest tier. Scaling any other tier does nothing. When you scale the bottleneck, the bottleneck moves to the next weakest tier. Eventually it lands on a tier that cannot be scaled out simply, usually the primary database, which accepts every write.
+**Bottleneck.** The tier that limits the whole system's throughput. A real system is a chain: load balancer, web servers, application servers, database. Its throughput is the throughput of its weakest tier. Scaling any other tier does nothing. When you scale the bottleneck, the bottleneck moves to the next weakest tier. Eventually it lands on a tier that cannot be scaled out simply, usually the primary database, which accepts every write.
 
 *Diagram: Throughput is set by the weakest tier (three-tier system · where the bottleneck ends up)*
 
 Every request passes through all three tiers, so the slowest tier sets the throughput. Web and app tiers scale out; the primary database does not.
 
-### 1.4 Worked example
+### 1.4 Worked example: Throughput peaks near 31 workers and then falls
 
-Take λ = 1,000 req/s, σ = 0.05 and κ = 0.001.
+Take λ = 1,000 req/s, σ = 0.05 and κ = 0.001. Table 1.1 gives the throughput at four worker counts and shows the fall after the peak.
+
+**Table 1.1.** Throughput of one machine at four worker counts (σ = 0.05, κ = 0.001)
 
 | Workers N | Denominator 1 + σ(N−1) + κN(N−1) | Throughput (req/s) |
 | --- | --- | --- |
@@ -69,27 +71,27 @@ Take λ = 1,000 req/s, σ = 0.05 and κ = 0.001.
 
 The peak is at N\* = √(0.95 / 0.001) = 30.8 workers. Going from 32 to 64 workers costs 1,200 req/s. Under Amdahl's Law alone (κ = 0), throughput would approach 1,000 / 0.05 = 20,000 req/s and never fall. Coherence is what turns the curve down.
 
-**What σ and κ tell you to fix.** A large σ says "remove serial work": split a global lock, shard a counter, batch log writes. A large κ says "stop workers from talking": partition data so each worker owns its own keys, cut cross-node consensus. The fix is different for each, which is why measuring both matters.
+*What σ and κ tell you to fix.* A large σ says "remove serial work": split a global lock, shard a counter, batch log writes. A large κ says "stop workers from talking": partition data so each worker owns its own keys, cut cross-node consensus. The fix is different for each, which is why measuring both matters.
 
-### 1.5 Trade-offs in practice
+### 1.5 Trade-offs: Scaling up is simple until it hits a ceiling, and scaling out needs partitions
 
-- **Scale up or scale out.** A bigger machine (scale up) avoids coherence between machines but hits a price and size ceiling. More machines (scale out) need the work to be partitionable. Chapter 13 models the cost of each.
-- **Partitioning removes coherence.** If each worker owns a disjoint slice of the data, workers rarely need to agree, and κ falls towards zero. This is why sharding (Chapter 21) and consistent hashing (Chapter 45) matter.
-- **Stateless tiers are easy.** Web and application servers that keep no state between requests scale out almost linearly behind a load balancer. State (the database) is where scaling gets hard.
-- **Measure before you buy.** A load test at 5 to 10 levels of N takes an afternoon. It tells you whether the next server will help or hurt.
+- *Scale up or scale out.* A bigger machine (scale up) avoids coherence between machines but hits a price and size ceiling. More machines (scale out) need the work to be partitionable. Chapter 13 models the cost of each.
+- *Partitioning removes coherence.* If each worker owns a disjoint slice of the data, workers rarely need to agree, and κ falls towards zero. This is why sharding (Chapter 21) and consistent hashing (Chapter 45) matter.
+- *Stateless tiers are easy.* Web and application servers that keep no state between requests scale out almost linearly behind a load balancer. State (the database) is where scaling gets hard.
+- *Measure before you buy.* A load test at 5 to 10 levels of N takes an afternoon. It tells you whether the next server will help or hurt.
 
-### 1.6 Common mistakes
+### 1.6 Common mistakes: Four ways to misread a scaling curve
 
-- **Extrapolating from two points.** Throughput doubling from 1 to 2 workers says nothing about 32. Fit the curve.
-- **Scaling the wrong tier.** Adding web servers when the application tier is saturated wastes money. Find the bottleneck first.
-- **Ignoring the stateful tier.** Plans that say "add servers as traffic grows" forget that every write still lands on one primary database.
-- **Confusing latency with throughput.** A system can scale in throughput while latency rises (Chapter 2). Check both.
+- *Extrapolating from two points.* Throughput doubling from 1 to 2 workers says nothing about 32. Fit the curve.
+- *Scaling the wrong tier.* Adding web servers when the application tier is saturated wastes money. Find the bottleneck first.
+- *Ignoring the stateful tier.* Plans that say "add servers as traffic grows" forget that every write still lands on one primary database.
+- *Confusing latency with throughput.* A system can scale in throughput while latency rises (Chapter 2). Check both.
 
-### 1.7 The lab: fit the Universal Scalability Law, then move the bottleneck
+### 1.7 The lab: Fit the law, then move the bottleneck
 
-**Goal.** Fit the USL to the results portal's load-test measurements, find the peak, then scale the portal's three tiers one instance at a time and watch the bottleneck move.
+*Goal.* Fit the USL to the results portal's load-test measurements, find the peak, then scale the portal's three tiers one instance at a time and watch the bottleneck move.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch01_scalability/usl_lab.py` in the companion repository. Part A uses a stand-in for a load test: throughput from a known USL plus 2% random noise, so you can check whether your fit recovers the true σ = 0.05 and κ = 0.001.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch01_scalability/usl_lab.py` in the companion repository. Part A uses a stand-in for a load test: throughput from a known USL plus 2% random noise, so you can check whether your fit recovers the true σ = 0.05 and κ = 0.001.
 
 The heart of the fit:
 
@@ -136,7 +138,7 @@ def scale_out(tiers, target_rps):
         t["instances"] += 1
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch01_scalability.usl_lab`.
 2. Compare the fitted σ and κ with the true values. Compare the measured and fitted columns.
@@ -145,7 +147,9 @@ def scale_out(tiers, target_rps):
 5. Allow three database instances, as if all traffic were reads served by replicas: add `--db-instances 3`. Where does the bottleneck go now?
 6. Fit using only the first four load-test points: add `--fit-points 1,2,4,8`. How far off is the predicted peak? This is why you test past the load you plan to run at.
 
-**Results to expect.**
+*Results to expect.* Table 1.2 is what the lab prints.
+
+**Table 1.2.** Lab results: measured and fitted throughput (from the lab, default seed)
 
 | Workers | Measured (req/s) | Fitted (req/s) |
 | --- | --- | --- |
@@ -161,32 +165,75 @@ def scale_out(tiers, target_rps):
 
 The fit gives σ = 0.0507 and κ = 0.00094, close to the true 0.05 and 0.001, and a peak at 31.8 workers and 9,086 req/s. In Part B the bottleneck alternates between app and web as each is scaled: app reaches 2,700 req/s with 9 instances and web 3,200 with 4. Then the database, at 2,500 req/s, becomes the bottleneck and the run stops: "stuck: db cannot scale out". The 3,000 req/s target is out of reach without changing the database tier.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My fitted σ is within 0.01 of 0.05 and κ within 0.0002 of 0.001.
 - [ ] I can explain why throughput at 64 workers is lower than at 32.
 - [ ] Part B ends with the database as the bottleneck.
 - [ ] I can name two ways to raise the database tier's capacity (see Chapter 18).
 
-### 1.8 Exercises and review questions
+### 1.8 Exercises: Recall the ideas, apply the law, extend the lab
 
-**Recall**
+*Recall*
 
 1. A system has σ = 0.1 and κ = 0. What is the most throughput it can reach, as a multiple of one worker?
 2. What does a large κ tell you about how the workers interact?
 3. Why does scaling a non-bottleneck tier give no extra throughput?
 
-**Extend the lab**
+*Apply*
 
-4. Set κ = 0 in `load_test`, refit, and plot both curves. At what N does the difference exceed 20%?
-5. Add a cache tier in front of the database that absorbs 80% of reads. Model it by multiplying the database's effective capacity by 5. How many app instances can you now add?
-6. Add cost: web $50, app $120, database $900 a month per instance. What is the cheapest way to reach 2,400 req/s?
+4. A load test gives λ = 500 requests a second, σ = 0.04 and κ = 0.0004. At how many workers does throughput peak, and what is the peak?
 
-**Interview question**
+*Extend*
 
-7. "Our results portal handled 10,000 req/s on 20 servers. We added 20 more and now handle 11,000. What would you investigate, and what would you change?"
+5. Set κ = 0 in `load_test`, refit, and plot both curves. At what N does the difference exceed 20%?
+6. Add a cache tier in front of the database that absorbs 80% of reads. Model it by multiplying the database's effective capacity by 5. How many app instances can you now add?
+7. Add cost: web $50, app $120, database $900 a month per instance. What is the cheapest way to reach 2,400 req/s?
 
-### 1.9 Summary and further reading
+*Interview question*
+
+8. "Our results portal handled 10,000 req/s on 20 servers. We added 20 more and now handle 11,000. What would you investigate, and what would you change?"
+
+The answers are in `solutions/ch01_scalability/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
+
+### 1.9 Design record: A capacity estimate for one machine
+
+The artefact is a **capacity estimate** (template in Appendix A). Table 1.3 records the estimate for the results portal, from the fit in 1.7 and the traffic in 1.1.
+
+**Table 1.3.** Capacity estimate for the results portal's web machine
+
+| Item | Value | Basis |
+| --- | --- | --- |
+| Fitted σ and κ | 0.0507 and 0.00094 | from the lab, default seed |
+| Throughput of one worker | 995 requests a second | from the lab |
+| Peak | 9,086 requests a second at 31.8 workers | N* = √((1 − σ) / κ) |
+| Results-day traffic | 16,800 requests a second | assumption: three times 5,600 |
+| Machines needed | 2 at the least | 16,800 / 9,086 = 1.85, if the work can be split between machines |
+| Worker limit per machine | 24 | below the peak, 8,893 requests a second in the fit |
+| Limit outside this model | the database | Part B of the lab: 2,500 requests a second, one primary |
+
+Now do the same for your own system.
+
+### 1.10 Notes for practitioners: Load tests, thread pools and the one primary database
+
+Skippable on a first reading.
+
+*Production realities.* More threads are not free: each one holds memory and adds switching. Connection pools to the database add coherence cost as servers are added, because every server opens its own pool. Load tests must run past the planned load, or the fit cannot see the peak.
+
+*Review checklist.*
+
+- Was the load test run at five or more worker counts, including some past the expected peak?
+- Were σ and κ fitted, not guessed?
+- Is the weakest tier named, with its measured limit?
+- Is the next bottleneck after that one named too?
+- Does the plan say how the stateful tier grows?
+- Is the worker count capped below the fitted peak?
+
+*Failure stories.* No sourced failure story is cited here yet (NOT_ASSESSED). A team that doubled its servers and gained 10% is a teaching case, set as exercise 8. Chapter 2 cites sourced cases on tail latency.
+
+*Further reading.* Gunther and Amdahl, as in 1.11, and Chapter 13 on scaling policies.
+
+### 1.11 Summary: Fit the curve, cap the workers below the peak and watch the next bottleneck
 
 - Scalability is how throughput grows with resources; linear scaling is rare.
 - Contention (σ) caps throughput; coherence (κ) makes it fall past N\* = √((1 − σ)/κ).

@@ -14,12 +14,16 @@
 2. Workers spend a lot of time exchanging or reconciling shared state (cache lines, locks, replicated data), and the cost grows with the number of pairs.
 3. Throughput is the minimum over tiers. Raising a tier that is not the minimum does not change the minimum.
 
+## Apply
+
+4. At N* = √((1 − 0.04) / 0.0004) = √2,400 = 49 workers; the peak is 500 × 49 / (1 + 0.04 × 48 + 0.0004 × 49 × 48) = 6,346 requests a second. The common wrong answer is 500 / 0.04 = 12,500, which is the Amdahl limit with κ ignored; with κ above zero throughput peaks and then falls, so the Amdahl figure is never reached.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch01_scalability.extensions`, which fits both load tests: the κ = 0 test fits κ = -0.00003 (zero within noise) and the lab's test κ = 0.00094. The USL curve falls 4.2% below the Amdahl curve at N = 8, 12.2% at 16 and **20.4% at N = 24**, the first N past 20%, and 49.3% at 64.
-5. Measured: with the database's capacity multiplied by 5 (12,500 req/s), app instances stay the limit up to 41 (12,300 req/s); the 42nd (12,600) makes the database the bottleneck again, and scale-out stops there.
-6. Measured by trying every combination: 8 app instances (2,400), 3 web (2,400) and 1 database (2,500), **$2,010 a month**.
+5. Measured with `python -m solutions.ch01_scalability.extensions`, which fits both load tests: the κ = 0 test fits κ = -0.00003 (zero within noise) and the lab's test κ = 0.00094. The USL curve falls 4.2% below the Amdahl curve at N = 8, 12.2% at 16 and **20.4% at N = 24**, the first N past 20%, and 49.3% at 64.
+6. Measured: with the database's capacity multiplied by 5 (12,500 req/s), app instances stay the limit up to 41 (12,300 req/s); the 42nd (12,600) makes the database the bottleneck again, and scale-out stops there.
+7. Measured by trying every combination: 8 app instances (2,400), 3 web (2,400) and 1 database (2,500), **$2,010 a month**.
 
 ## Interview question
 
-7. Ten percent more throughput from double the servers means the system is near or past its USL peak. Investigate: (a) a shared bottleneck that did not scale (the database, a lock, a cache), with throughput per tier and saturation metrics; (b) coherence costs that grow with server count (cluster membership chatter, cache invalidation fan-out, connection counts to the database: 40 servers x pool size). Run a load test at several server counts and fit the USL. Fixes: remove the shared bottleneck (replicas, cache, sharding), cut cross-server coordination, and cap connection pools.
+8. Ten percent more throughput from double the servers means the system is near or past its USL peak. Investigate: (a) a shared bottleneck that did not scale (the database, a lock, a cache), with throughput per tier and saturation metrics; (b) coherence costs that grow with server count (cluster membership chatter, cache invalidation fan-out, connection counts to the database: 40 servers x pool size). Run a load test at several server counts and fit the USL. Fixes: remove the shared bottleneck (replicas, cache, sharding), cut cross-server coordination, and cap connection pools.
