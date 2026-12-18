@@ -190,6 +190,8 @@
 
 **Core.** One unit inside a processor that follows one stream of instructions at a time (Chapter F3).
 
+**Cost per task.** What one finished piece of work costs: the model calls it makes, times the tokens in and out of each call, times the price per token, counted in whole minor units with the price dated as an assumption (Chapter 90).
+
 **Count-Min Sketch.** A fixed grid of counters in which each word adds 1 to one counter per row and its count is the smallest of its counters, so it can be too high, never too low (Chapter 54).
 
 **Coupling map.** A drawing of which programs read and write which shared data, built from what the code does and compared with what the documents say (Chapter 87).
@@ -470,6 +472,8 @@
 
 **Largest-remainder method.** Splitting an amount by weight: give each member the whole part of their share, then hand the leftover units to the largest fractional remainders (Chapter 32).
 
+**Language model.** A program that has learned from a very large body of text to continue a given text with the words most likely to follow; it writes fluent text, does not look facts up and can give a different answer on another run (Chapter 90).
+
 **Last writer wins.** A conflict rule that keeps the write with the latest timestamp and silently discards the others (Chapter 3).
 
 **Latency.** The time one request takes, from arrival until its response leaves; service time plus waiting time (Chapters F3 and 2).
@@ -670,6 +674,8 @@
 
 **Promotion check.** An automatic test, such as calibration on matured labels or a gain larger than chance, that a challenger must pass before it enters the registry (Chapter 71).
 
+**Prompt injection.** Text inside data that is worded as an instruction to a model, such as a product description that says to ignore the rules; the defence is the design, with limited rights and text treated as data, and not a phrase filter (Chapter 90).
+
 **Provisional decision.** A choice the team acts on while knowing it may change, because a named fact is not yet known (Chapter 78).
 
 **Provisioned instance.** An instance you pay to keep warm at all times, which removes cold starts for that many requests at once (Chapter 29).
@@ -836,6 +842,8 @@
 
 **Snapshot.** A saved copy of a read model's state, so a restart replays only the events after it (Chapter 27).
 
+**Spend cap.** The most money one run of an assistant may use before it is stopped, set by a number and not by the model (Chapter 90).
+
 **Spill placement.** Keeping each room on one gateway until it is full, then continuing on the next, so that room messages touch few gateways (Chapter 65).
 
 **Split brain.** Two nodes both believe they are the leader and both accept writes, so the ledgers diverge (Chapter 19).
@@ -857,6 +865,8 @@
 **Status code.** The three-digit number at the top of a reply; the first digit tells whether to read, fix the request or wait (Chapter F4).
 
 **Steering.** The choice, when a viewer presses play, of the server that will stream the film, one that has it and has room (Chapter 56).
+
+**Step cap.** The most model calls one run may make before it is stopped, so that a loop ends at a number you set (Chapter 90).
 
 **Step count.** The number of key presses or entries a user makes to reach a goal (Chapter 86).
 

@@ -126,3 +126,4 @@ Status of every chapter's lab, solutions and tests. Done means all three exist a
 | 87 | Understanding and changing an existing system | Draft |
 | 88 | Long-running workflows and sagas | Draft |
 | 89 | Search and retrieval | Draft |
+| 90 | Systems that use a language model | Draft |

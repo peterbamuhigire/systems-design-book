@@ -157,6 +157,7 @@ One example system, mobile-money fraud detection, runs through all eleven chapte
 | 87 | Understanding and changing an existing system | Coupling maps, hidden dependencies, characterisation tests, staged migration, polling, change capture, outbox, parallel run | Move a shared table behind an interface in three stages and prove no recorded behaviour changed |
 | 88 | Long-running workflows and sagas | Step keys, unknown outcomes, attempt limits, reversing entries, visible status, orchestration against choreography | Inject a failure at every step of a loan flow and prove every run ends consistent |
 | 89 | Search and retrieval | Inverted index, ranking, stop words, prefix search, vector and hybrid search, recall at k | Compare keyword, vector and hybrid search on typo queries over 2,000 products |
+| 90 | Systems that use a language model | When not to use a model, retrieval, prompt injection, cost per task, step and spend caps, golden set | Stop a runaway with two caps, catch an injected line and score ten questions with no model call |
 
 ## How every chapter is built
 

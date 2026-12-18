@@ -117,7 +117,35 @@ def score_golden():
     return {"total": len(GOLDEN), "correct": len(GOLDEN) - len(wrong), "wrong": wrong}
 
 
-if __name__ == "__main__":
+def main(argv=None):
+    import argparse
+    global STEP_TOKENS
+    ap = argparse.ArgumentParser(description="Chapter 90 lab: a scripted assistant with caps, injection defence and a golden set.")
+    ap.add_argument("--question", help="run one question through the assistant")
+    ap.add_argument("--step-cap", type=int, default=5, help="most steps a run may take (default 5)")
+    ap.add_argument("--spend-cap", type=int, default=500, help="most minor units a run may spend (default 500)")
+    ap.add_argument("--tokens-in", type=int, default=STEP_TOKENS[0], help="tokens sent in each step (default 300)")
+    ap.add_argument("--tokens-out", type=int, default=STEP_TOKENS[1], help="tokens returned in each step (default 60)")
+    ap.add_argument("--task", help="say whether a task needs a model, e.g. 'exact lookup'")
+    ap.add_argument("--golden", action="store_true", help="print only the golden-set score")
+    args = ap.parse_args(argv)
+    STEP_TOKENS = (args.tokens_in, args.tokens_out)
+    if args.task:
+        print(f"use a model for {args.task}? {should_use_model(args.task)}")
+        return
+    if args.golden:
+        s = score_golden()
+        print(f"golden set: {s['correct']}/{s['total']} correct; wrong: {s['wrong']}")
+        return
+    if args.question:
+        r = run_agent(args.question, step_cap=args.step_cap, spend_cap=args.spend_cap)
+        print(f"{redact(args.question)} -> {r.stopped} after {r.steps} steps, spent {r.spent}; flagged {r.flagged}; answer: {r.answer}")
+        print("cost of one step:", call_cost(*STEP_TOKENS), "minor units")
+        return
+    demo()
+
+
+def demo():
     for task in ("exact lookup", "arithmetic", "fixed rule", "summarise free text"):
         print(f"use a model for {task}? {should_use_model(task)}")
     print("cost of one step:", call_cost(*STEP_TOKENS), "minor units (assumed prices", PRICE_IN, "in,", PRICE_OUT, "out per 1000 tokens)")
@@ -129,3 +157,7 @@ if __name__ == "__main__":
     s = score_golden()
     print(f"golden set: {s['correct']}/{s['total']} correct; wrong: {s['wrong']}")
     print("personal data left in the logs:", find_personal_data("\n".join(run_agent('Customer 0772123456 asks about Zinc 50 mg').log)))
+
+
+if __name__ == "__main__":
+    main()

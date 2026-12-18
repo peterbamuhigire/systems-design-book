@@ -14,3 +14,16 @@ Run `python -B -m labs.ch90_language_model.assistant`. The "model" is a scripted
 | Personal data | a phone number in the question is removed before logging; a scan of the log finds none |
 
 The injection filter is a phrase list, so it catches the planted line and not every wording. The chapter must say so and show that the real defence is the design: untrusted text is data, never an instruction.
+
+## Exercise answers (Chapter 90)
+
+1. An exact lookup, such as the stock of one product, needs a database query. Arithmetic needs integer arithmetic in code. A fixed rule needs an `if` statement with a test.
+2. Text inside data that is worded as an instruction to the model. It works because the model reads the request as one stream of words and cannot be sure which words are orders.
+3. A step cap limits the number of calls in a run. A spend cap limits the money used. The spend cap catches few steps that are each very large.
+4. 500 tokens in at 3 per 1,000 is 1.5, rounded up to 2. 100 tokens out at 12 per 1,000 is 1.2, rounded up to 2. One step costs 4.
+5. 3 steps at 4 is 12 for a task. 20,000 tasks cost 240,000 minor units.
+6. A phrase filter catches only the wordings it lists. The limit on what the assistant can do is the defence.
+7. 6 minor units: 3 steps at 2.
+8. `P-002`.
+9. "How many Zinc 50 mg are in stock?" (the stub gives the pack size, 30, for the stock, 300).
+10. Retrieve passages from the help pages and answer only from them, naming the source; refuse when none is found. Give the assistant read-only rights, treat all text as data, set a step cap and a spend cap, work out cost per task with dated prices, and score a golden set on every change.
