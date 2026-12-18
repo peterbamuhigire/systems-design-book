@@ -1244,53 +1244,49 @@ Further reading: E. F. Codd, "A Relational Model of Data for Large Shared Data B
 
 ## Chapter 18: Database scaling
 
-*Needs: Chapters 2, 12 and 14. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 2 (a server queues work when it is busy), Chapter 12 (an index turns a scan into a lookup) and Chapter 14 (a cache answers repeat reads). You will meet: connection pool, read replica, read-your-writes. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 18.1 The problem
+### 18.1 The problem: Term starts, and one database cannot answer everyone
 
 A school-fees platform lets parents check what they owe and pay by mobile money. For most of the term it is quiet. On the first days of term, parents in every district check balances and pay at once: 2,400 balance checks and 300 payments a second at the peak, against one database that can serve 1,500 queries a second.
 
-The obvious fix is more database machines. Writes, though, cannot simply be spread: every machine that answers balance questions must know about every payment. This chapter is about what each scaling technique buys, what it costs, and the bug that read replicas bring with them.
+The obvious fix is more database machines. Writes, though, cannot simply be spread: every machine that answers balance questions must know about every payment. This chapter answers one question: what does each scaling technique buy, what does it cost, and what bug do read replicas bring with them?
 
-### 18.2 Learning goals
+### 18.2 Learning goals: Size a replica tier and say what lag does to a reader
 
 By the end of this chapter you will be able to:
 
 - list the ways to scale a database and say which load each one relieves;
-- size a tier of read replicas, counting the writes every replica must apply;
+- compute the number of read replicas a peak needs, counting the writes every replica must apply;
 - explain replication lag and the stale reads it causes;
 - apply read-your-writes routing and measure what it costs the primary;
 - recognise a write-heavy load that replicas cannot fix.
 
-### 18.3 Core ideas
+### 18.3 Core ideas: Replicas divide the reads and never the writes
 
-**Do less work first.** Before adding machines, remove work: an index that turns a scan into a lookup (Chapter 12), a cache in front of hot reads (Chapter 14), a query that fetches only the columns it needs. These are cheap and often enough.
+*Do less work first.* Before adding machines, remove work: an index that turns a scan into a lookup (Chapter 12), a cache in front of hot reads (Chapter 14), a query that fetches only the columns it needs. These are cheap and often enough.
 
-**Vertical scaling** moves the database to a bigger machine. It needs no change to the application and keeps one copy of the data, which is why it comes first. It stops at the largest machine you can buy, and that machine is a single point of failure.
+*Vertical scaling* (Chapter 13) moves the database to a bigger machine. It needs no change to the application and keeps one copy of the data, which is why it comes first. It stops at the largest machine you can buy, and that machine is a single point of failure.
 
-**Connection pooling.** Each database connection costs memory and a process or thread on the server. Thousands of application workers each holding a connection can exhaust the server before any query runs. A pool keeps a bounded number of connections open and lends them to workers in turn.
+**Connection pool.** Each database connection costs memory and a process or thread on the server. Thousands of application workers each holding a connection can exhaust the server before any query runs. A connection pool keeps a bounded number of connections open and lends them to workers in turn.
 
-**Read replicas.** The primary takes every write and ships a log of changes to one or more replicas, which serve reads. Every replica must apply every write, so its load is its share of the reads plus all of the writes:
+**Read replica.** The primary takes every write and ships a log of changes to one or more replicas, which serve reads (Chapter 19 covers the log). A read replica is a copy of the database that serves reads and applies every write. Its load is therefore its share of the reads plus all of the writes. With 2,400 reads a second, 300 writes a second and 3 replicas, each replica carries 2,400 / 3 + 300 = 1,100 queries a second. In symbols, replica load = R / n + W, so the number of replicas needed is n >= R / (C_r - W), where R is the read rate, W the write rate, n the number of replicas and C_r one replica's capacity. As W approaches C_r, the number of replicas needed grows without limit: replicas divide reads, never writes.
 
-```latex
-\text{replica load} = \frac{R}{n} + W \qquad\qquad n \ge \frac{R}{C_r - W}
-```
+*Replication lag* (Chapter 7) is the time between a write committing on the primary and appearing on a replica. It is usually under a second and grows under load. A parent who pays and then checks their balance on a replica may see the old balance and pay again.
 
-where R is the read rate, W the write rate, n the number of replicas and C\_r one replica's capacity. As W approaches C\_r, the number of replicas needed grows without limit: replicas divide reads, never writes.
+**Read-your-writes.** Read-your-writes routing sends a user's reads to the primary for a short window after that user writes, so they always see their own change. It costs primary capacity, and it works only when the router can tell that the reader is the writer.
 
-**Replication lag** is the time between a write committing on the primary and appearing on a replica. It is usually under a second and grows under load. A parent who pays and then checks their balance on a replica may see the old balance and pay again.
-
-**Read-your-writes** routing sends a user's reads to the primary for a short window after that user writes, so they always see their own change. It costs primary capacity, and it works only when the router can tell that the reader is the writer.
-
-**Splitting the data.** When writes outgrow one primary, the data itself must be divided: by function (payments in one database, school records in another) or by key (Chapter 21, sharding).
+*Splitting the data.* When writes outgrow one primary, the data itself must be divided: by function (payments in one database, school records in another) or by key (Chapter 21, sharding).
 
 *Diagram: Every replica applies every write, so replicas divide only the reads (database tier with three read replicas · term-start peak)*
 
 With three replicas each carries 1,100 queries a second, under its 1,200 capacity. With two, each would carry 1,500: the 300 applied writes push them over, though the reads alone would just fit.
 
-### 18.4 Worked example
+### 18.4 Worked example: Three replicas fit the peak, and 1,300 writes break every count
 
-R = 2,400 reads/s, W = 300 writes/s, C\_r = 1,200/s. The formula gives n ≥ 2,400 / (1,200 − 300) = 2.67, so three replicas; add a fourth as a spare and for headroom.
+R = 2,400 reads a second, W = 300 writes a second, C_r = 1,200 a second. The formula gives n >= 2,400 / (1,200 - 300) = 2.67, so three replicas; add a fourth as a spare and for headroom. Table 18.1 shows the load at each count.
+
+**Table 18.1.** Replica count against load on the primary and on each replica
 
 | Replicas | Primary load | Each replica's load | Replica mean response (M/M/1) |
 | --- | --- | --- | --- |
@@ -1299,27 +1295,27 @@ R = 2,400 reads/s, W = 300 writes/s, C\_r = 1,200/s. The formula gives n ≥ 2,4
 | 3 | 300/s | 1,100/s | 10.0 ms |
 | 4 | 300/s | 900/s | 3.3 ms |
 
-Now suppose payments rise to 1,300/s. Every replica applies 1,300 writes a second, more than its capacity, before serving one read. No number of replicas helps; the writes must be split.
+Now suppose payments rise to 1,300 a second. Every replica applies 1,300 writes a second, more than its capacity, before it serves one read. No number of replicas helps; the writes must be split.
 
-### 18.5 Trade-offs in practice
+### 18.5 Trade-offs: Replicas buy read capacity and a standby, and cost freshness
 
-- **Vertical first, replicas second.** A bigger machine is simplest. Replicas add capacity for reads and a standby for failover, at the price of lag.
-- **Replicas are eventually consistent.** Decide, page by page, which reads may be a second old (a school's fee schedule) and which may not (a parent's balance just after paying).
-- **Caching and replicas solve the same problem.** A cache is cheaper per read but staler and needs invalidation; replicas are fresher and keep full query power.
-- **Writes need a different tool.** Batching, queueing (Chapter 9) and sharding (Chapter 21) reduce or divide writes; replicas do not.
+- *Vertical first, replicas second.* A bigger machine is simplest. Replicas add capacity for reads and a standby for failover, at the price of lag.
+- *Replicas are eventually consistent.* Decide, page by page, which reads may be a second old (a school's fee schedule) and which may not (a parent's balance just after paying).
+- *Caching and replicas solve the same problem.* A cache is cheaper per read but staler and needs invalidation; replicas are fresher and keep full query power.
+- *Writes need a different tool.* Batching, queueing (Chapter 9) and sharding (Chapter 21) reduce or divide writes; replicas do not.
 
-### 18.6 Common mistakes
+### 18.6 Common mistakes: Four ways a replica tier fails at the peak
 
-- **Sizing replicas on reads alone.** Every replica applies every write; leave room for it.
-- **Reading your own write from a replica.** The user sees the old value and acts on it, here by paying twice.
-- **No limit on connections.** Autoscaled application servers open more connections than the database can hold; pool them.
-- **Ignoring lag until an incident.** Monitor it, and take a replica out of rotation when it falls too far behind.
+- *Sizing replicas on reads alone.* Symptom: two replicas that "just fit" the reads fall over. Fix: add the write rate to every replica's load.
+- *Reading your own write from a replica.* Symptom: the parent sees the old balance and pays twice. Fix: route a writer's reads to the primary for a window.
+- *No limit on connections.* Symptom: autoscaled application servers open more connections than the database can hold. Fix: pool them.
+- *Ignoring lag until an incident.* Symptom: users report old data and nobody knows how old. Fix: monitor lag, and take a replica out of rotation when it falls too far behind.
 
-### 18.7 The lab: size a replica tier, then catch a stale balance
+### 18.7 The lab: Size a replica tier, then catch a stale balance
 
-**Goal.** Size a read-replica tier for the term-start peak, see why replicas cannot absorb a write-heavy load, then measure how often parents see an old balance after paying and what read-your-writes routing costs.
+*Goal.* Size a read-replica tier for the term-start peak, see why replicas cannot absorb a write-heavy load, then measure how often parents see an old balance after paying and what read-your-writes routing costs.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch18_database_scaling/fees_db_lab.py` in the companion repository. Part A uses the M/M/1 formula from Chapter 2 for mean response time; Part B simulates 20,000 parents paying and then checking their balance.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch18_database_scaling/fees_db_lab.py` in the companion repository. Part A uses the M/M/1 formula from Chapter 2 for mean response time; Part B simulates 20,000 parents paying and then checking their balance.
 
 The load on each machine follows the formula in 18.3:
 
@@ -1344,7 +1340,7 @@ Part B draws a replication lag and a think time for each parent. A read is stale
             stale += 1
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch18_database_scaling.fees_db_lab`.
 2. In Part A, read the primary's load with no replicas. Is it overloaded?
@@ -1354,7 +1350,9 @@ Part B draws a replication lag and a think time for each parent. A read is stale
 6. Some parents pay on one phone and check on another: add `--other-device-share 0.3`. Why does read-your-writes no longer protect them?
 7. Make the replicas slower to catch up: add `--mean-lag-s 3`. What happens to both stale shares?
 
-**Results to expect.**
+*Results to expect.* Table 18.2 gives the results (from the lab, seed 1).
+
+**Table 18.2.** Lab results: replica sizing and stale balances
 
 | Part | Result |
 | --- | --- |
@@ -1368,35 +1366,77 @@ Part B draws a replication lag and a think time for each parent. A read is stale
 
 Replicas fix the read peak with three machines, but only because writes are a small share; at 1,300 writes a second they cannot. Replicas also add a bug that did not exist with one database, and read-your-writes removes it for 244 extra primary reads a second, as long as the router can see who wrote.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can explain why two replicas are overloaded when the reads alone would fit.
 - [ ] I can say why `--write-rate 1300` defeats any number of replicas.
 - [ ] I can explain the 6.8% left over with a second phone.
 
-### 18.8 Exercises and review questions
+### 18.8 Exercises: Recall the limits, size a tier, extend the lab
 
-**Recall**
+The answers are in `solutions/ch18_database_scaling/ANSWERS.md`.
+
+*Recall*
 
 1. Why do read replicas not increase write capacity?
 2. What is replication lag, and what does a parent see because of it?
 3. Name five ways to scale a database, cheapest first.
 
-**Extend the lab**
+*Apply*
 
-4. Put a cache (Chapter 14) in front of balance checks that answers 60% of them. How many replicas does the peak need now, and what must read-your-writes also bypass?
-5. Keep reads at 2,400 a second and raise writes: 300, 600, 900, 1,100, 1,200. How many replicas does each need, and at what mean response time?
-6. Shorten the read-your-writes window to 1 second. What share of parents now see a stale balance, and how much primary load do you save?
+4. A clinic platform peaks at 1,800 reads and 200 writes a second. One replica serves 1,000 queries a second. How many replicas does the peak need, and what does each carry?
 
-**Interview question**
+*Extend the lab*
 
-7. "Design the database tier for a school-fees platform whose load rises tenfold in the first three days of each term. Reads outnumber writes eight to one. What do you do first, how do you size it, and what do you watch?"
+5. Put a cache (Chapter 14) in front of balance checks that answers 60% of them. How many replicas does the peak need now, and what must read-your-writes also bypass?
+6. Keep reads at 2,400 a second and raise writes: 300, 600, 900, 1,100, 1,200. How many replicas does each need, and at what mean response time?
+7. Shorten the read-your-writes window to 1 second. What share of parents now see a stale balance, and how much primary load do you save?
 
-### 18.9 Summary and further reading
+*Interview question*
+
+8. "Design the database tier for a school-fees platform whose load rises tenfold in the first three days of each term. Reads outnumber writes eight to one. What do you do first, how do you size it, and what do you watch?"
+
+### 18.9 Design record: A scaling decision record for the school-fees platform
+
+The artefact here is a decision record (template in Appendix A). Table 18.3 fills one from the lab results.
+
+**Table 18.3.** Scaling decision record for the school-fees platform
+
+| Decision | Choice | Reason | Revisit when |
+| --- | --- | --- | --- |
+| First step | Indexes and a cache for fee schedules | Cheapest; removes reads before machines are added | Hit rate falls below what the peak needs |
+| Read tier | 4 replicas (3 needed, 1 spare) | n = 2,400 / (1,200 - 300) = 2.67 (from the lab) | Writes pass 600 a second: 5 replicas needed |
+| Connections | Pool with a fixed ceiling | App servers autoscale; the database cannot | The ceiling is reached at the peak |
+| Balance after payment | Read from the primary for 5 s | 22.4% saw an old balance without it (from the lab, seed 1) | Primary load passes its capacity |
+| Lag alert | Page above 5 s; remove replica from rotation | Window must outlast the lag, or 1.9% still see stale data (from the lab, `--mean-lag-s 3`) | Lag trends upward |
+| Writes above about 1,000 a second | Queue payments, then shard by school (Chapter 21) | Replicas apply every write (from the lab) | Writes near a replica's capacity (assumption: 1,200 a second) |
+
+Now do the same for your own system.
+
+### 18.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Managed database services create replicas with a click and report lag as a metric; read the metric before trusting a replica for any page. Replica lag is rarely constant: a long report or a bulk import on the primary can raise it for minutes. Pool sizes need care too: the total across all application servers, not the size per server, must stay under the database's limit.
+
+*Review checklist.*
+
+- Is the peak read rate and write rate known, with the date it was measured?
+- Does the replica count include the writes each replica applies?
+- Is replication lag monitored, with an alert and a limit for removing a replica?
+- Does each page say whether it may read from a replica?
+- Is there a read-your-writes rule, and does it cover a second device?
+- Is the plan for writes above one machine written down?
+
+*Failure stories.* Terry and colleagues named the guarantees (read-your-writes among them) that a reader loses when a store is replicated, and Kleppmann's book describes the stale-balance style of anomaly in the same terms. Sources were recalled from the named works and not re-fetched in this run (December 2026).
+
+*Further reading.* Douglas Terry et al., "Session Guarantees for Weakly Consistent Replicated Data", Parallel and Distributed Information Systems (PDIS), 1994. Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, the chapter on replication.
+
+### 18.11 Summary: Remove work, then scale up, then replicate reads
 
 - Remove work first (indexes, caching), then scale up, then add replicas.
-- Every replica applies every write: size replicas as R / (C\_r − W), and expect replicas to fail as writes approach a replica's capacity.
+- Every replica applies every write: size replicas as R / (C_r - W), and expect replicas to fail as writes approach a replica's capacity.
 - Replication lag makes replicas eventually consistent; route a user's reads to the primary just after they write.
 - When writes outgrow one primary, split the data (Chapter 21).
 
@@ -1404,15 +1444,15 @@ Further reading: Douglas Terry et al., "Session Guarantees for Weakly Consistent
 
 ## Chapter 19: Data replication
 
-*Needs: Chapters 3, 4 and 18. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 3 (a system that stays up may serve old data), Chapter 4 (a committed transaction must survive a crash) and Chapter 18 (a replica applies the primary's log). You will meet: replication, leader, follower, asynchronous replication, synchronous replication, semi-synchronous replication, failover, split brain, fencing, multi-leader replication, leaderless replication. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 19.1 The problem
+### 19.1 The problem: A receipt was printed, and the branch server burned
 
 A savings and credit cooperative takes deposits and withdrawals at its branches. Each branch runs its own database so tellers keep working when the line to head office drops. The ledger must survive the loss of the branch server: a member who was handed a receipt must find that deposit in the books tomorrow.
 
 So the branch copies its ledger to head office and to a second site. The question is when to tell the teller "done": as soon as the branch has written the deposit, or only once a copy exists somewhere else. The first is fast and can lose money that a member was told is safe. The second is slow and can stop the branch.
 
-### 19.2 Learning goals
+### 19.2 Learning goals: Count what each acknowledgement mode can lose
 
 By the end of this chapter you will be able to:
 
@@ -1422,31 +1462,43 @@ By the end of this chapter you will be able to:
 - name multi-leader and leaderless replication and the conflicts they bring;
 - measure acknowledged-but-lost transactions in a crash.
 
-### 19.3 Core ideas
+### 19.3 Core ideas: The later the acknowledgement, the less a crash can lose
 
-**Leader and followers.** One node, the leader, accepts writes. It appends each change to a log and ships the log, in order, to followers, which apply it. Because entries arrive in order, each follower holds a prefix of the leader's log: everything up to some point, nothing after.
+**Replication.** Replication keeps copies of the same data on several machines, so that losing one machine does not lose the data and reads can be spread.
 
-**When to acknowledge.**
+**Leader.** One node, the leader, accepts writes. It appends each change to a log and ships the log, in order, to the followers.
 
-- *Asynchronous*: acknowledge once the leader has written the entry. Fast; anything not yet shipped is lost if the leader dies.
-- *Synchronous*: acknowledge once every follower confirms. Nothing acknowledged is lost, but every write waits for the slowest follower, and if one follower is unreachable, writes stop.
-- *Semi-synchronous*: acknowledge once at least one follower confirms. Nothing acknowledged is lost provided failover picks the right follower, and one slow or dead follower does not stop writes.
+**Follower.** A follower applies the log in order. Because entries arrive in order, each follower holds a prefix of the leader's log: everything up to some point, nothing after.
+
+The leader must tell the client when a write is done. There are three ways:
+
+**Asynchronous replication.** The leader acknowledges once it has written the entry. It is fast; anything not yet shipped is lost if the leader dies.
+
+**Synchronous replication.** The leader acknowledges once every follower confirms. Nothing acknowledged is lost, but every write waits for the slowest follower, and if one follower is unreachable, writes stop.
+
+**Semi-synchronous replication.** The leader acknowledges once at least one follower confirms. Nothing acknowledged is lost provided failover picks the right follower, and one slow or dead follower does not stop writes.
 
 **Failover.** When the leader dies, a follower is promoted. Choose the one with the longest log: since every follower holds a prefix, the longest prefix contains every entry any follower has, including every semi-synchronously acknowledged one. Clients must then be pointed at the new leader.
 
-**Split brain.** If the old leader was only cut off, not dead, it may come back still believing it leads, and two ledgers diverge. Fencing prevents this: each leader gets a rising term number, and storage or clients refuse writes carrying an old term. Consensus protocols such as Raft (see further reading) make election and fencing rigorous.
+**Split brain.** If the old leader was only cut off, not dead, it may come back still believing it leads, and two ledgers diverge. That is split brain.
 
-**Other topologies.** *Multi-leader* replication lets each site accept writes and exchange them, which suits branches that must work offline but creates conflicts: two branches change the same account. *Leaderless* replication writes to several nodes and reads from several, using quorums (Chapter 7). Both trade conflicts for availability.
+**Fencing.** Fencing prevents split brain: each leader gets a rising term number, and storage or clients refuse writes carrying an old term. Consensus protocols such as Raft (see further reading) make election and fencing rigorous.
 
-**Catch-up.** A follower that was down resumes from the last log position it applied. The leader must keep the log at least that long, or the follower needs a full copy.
+**Multi-leader replication.** Each site accepts writes and exchanges them with the others. It suits branches that must work offline but creates conflicts: two branches change the same account.
+
+**Leaderless replication.** The client writes to several nodes and reads from several, using quorums (Chapter 7). Both this and multi-leader replication trade conflicts for availability.
+
+*Catch-up.* A follower that was down resumes from the last log position it applied. The leader must keep the log at least that long, or the follower needs a full copy.
 
 *Diagram: The later the acknowledgement, the less a crash can lose (a branch leader and two followers · where each mode acknowledges)*
 
 Each mode moves the acknowledgement further right. The further right, the more copies exist when the teller hears "done", and the longer the teller waits.
 
-### 19.4 Worked example
+### 19.4 Worked example: About eight deposits are in flight, and async loses them
 
-At 50 deposits a second, an entry takes about 0.15 seconds on average to reach head office once queueing on the link is counted. So under async roughly 50 × 0.15 ≈ 8 deposits are in flight at any moment: written at the branch, acknowledged to tellers, not yet at a follower. A crash loses about that many. The lab measures 11; the exact count depends on the moment of the crash (exercise 6 finds 9 to 12).
+At 50 deposits a second, an entry takes about 0.15 seconds on average to reach head office once queueing on the link is counted. So under async roughly 50 x 0.15 = 8 deposits are in flight at any moment: written at the branch, acknowledged to tellers, not yet at a follower. A crash loses about that many. The lab measures 11; the exact count depends on the moment of the crash (exercise 7 finds 9 to 12). Table 19.1 shows the three modes.
+
+**Table 19.1.** Acknowledgement time and loss by replication mode
 
 | Mode | Ack p50 | Ack p99 | Acknowledged, then lost in the crash | If the second site is down |
 | --- | --- | --- | --- | --- |
@@ -1454,25 +1506,25 @@ At 50 deposits a second, an entry takes about 0.15 seconds on average to reach h
 | Semi-sync | 266.5 ms | 454.7 ms | 0 | keeps going, 0 lost |
 | Sync | 561.1 ms | 963.3 ms | 0 | stops: no deposit acknowledged |
 
-### 19.5 Trade-offs in practice
+### 19.5 Trade-offs: Durability costs a round trip, and failover is the risky moment
 
-- **Durability costs a round trip.** Semi-sync adds one round trip to the nearest follower to every write; sync adds one to the slowest.
-- **Sync needs more followers, not fewer.** Waiting for all of two followers makes either one able to stop the branch. Wait for a majority of three instead.
-- **Place the semi-sync follower close.** A nearby site keeps the added latency small; ship to distant sites asynchronously.
-- **Failover is the risky moment.** Automatic failover recovers fast but can promote the wrong node or cause split brain; manual failover is slow but deliberate. Either way, fence the old leader.
+- *Durability costs a round trip.* Semi-sync adds one round trip to the nearest follower to every write; sync adds one to the slowest.
+- *Sync needs more followers, not fewer.* Waiting for all of two followers makes either one able to stop the branch. Wait for a majority of three instead.
+- *Place the semi-sync follower close.* A nearby site keeps the added latency small; ship to distant sites asynchronously.
+- *Failover is the risky moment.* Automatic failover recovers fast but can promote the wrong node or cause split brain; manual failover is slow but deliberate. Either way, fence the old leader.
 
-### 19.6 Common mistakes
+### 19.6 Common mistakes: Four ways replication loses a member's deposit
 
-- **Calling async replication a backup.** It copies mistakes within a second and loses the newest writes in a crash.
-- **Promoting whichever follower answers first.** Promote the one with the longest log, or lose acknowledged entries.
-- **Synchronous replication to every follower.** One slow link stalls every write.
-- **No fencing.** An old leader that returns writes into a ledger that has moved on.
+- *Calling async replication a backup.* Symptom: a deleted record vanishes from every copy within a second. Fix: keep separate, older copies as well (Chapter 20).
+- *Promoting whichever follower answers first.* Symptom: acknowledged deposits missing after failover. Fix: promote the one with the longest log.
+- *Synchronous replication to every follower.* Symptom: one slow link stalls every write. Fix: semi-sync, or a majority of three.
+- *No fencing.* Symptom: an old leader that returns writes into a ledger that has moved on. Fix: term numbers that storage checks.
 
-### 19.7 The lab: crash a branch leader under three acknowledgement modes
+### 19.7 The lab: Crash a branch leader under three acknowledgement modes
 
-**Goal.** Replicate a branch ledger to two followers, crash the leader after 30 seconds, promote the most up-to-date follower, and count acknowledged deposits that are gone, under async, semi-sync and sync. Then take a follower down and see which modes keep the branch open.
+*Goal.* Replicate a branch ledger to two followers, crash the leader after 30 seconds, promote the most up-to-date follower, and count acknowledged deposits that are gone, under async, semi-sync and sync. Then take a follower down and see which modes keep the branch open.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch19_data_replication/sacco_log_lab.py` in the companion repository. Network delays are a fixed floor plus random jitter, and each link delivers entries in order.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch19_data_replication/sacco_log_lab.py` in the companion repository. Network delays are a fixed floor plus random jitter, and each link delivers entries in order.
 
 For each deposit, the leader commits, ships the entry to each reachable follower, and acknowledges according to the mode:
 
@@ -1506,7 +1558,7 @@ At the crash, the follower holding the longest prefix is promoted, and any ackno
     lost = [e for e in acked if e[0] >= kept]
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch19_data_replication.sacco_log_lab`.
 2. Record each mode's acknowledgement p50 and p99, and how many acknowledged deposits are lost.
@@ -1515,7 +1567,9 @@ At the crash, the follower holding the longest prefix is promoted, and any ackno
 5. Take head office down instead: `--down "head office"`. What happens to semi-sync's latency, and to async's loss?
 6. Quadruple the load: `--rate 200`. How does async's loss change?
 
-**Results to expect.**
+*Results to expect.* Table 19.2 gives the results (from the lab, seed 1).
+
+**Table 19.2.** Lab results: crash and outage runs for the three modes
 
 | Run | Async lost | Semi-sync ack p50 | Sync |
 | --- | --- | --- | --- |
@@ -1526,32 +1580,74 @@ At the crash, the follower holding the longest prefix is promoted, and any ackno
 
 Async is the fastest and the only mode that loses money a member was told is safe. Sync loses nothing and closes the branch when one link fails. Semi-sync keeps both properties, at the price of a round trip to the nearest follower.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can explain why the longest-log follower holds every semi-sync acknowledged deposit.
 - [ ] I can say what the teller's application does with a deposit whose outcome is unknown.
 - [ ] I can explain why sync with one follower down acknowledges nothing.
 
-### 19.8 Exercises and review questions
+### 19.8 Exercises: Recall the modes, count the loss, extend the lab
 
-**Recall**
+The answers are in `solutions/ch19_data_replication/ANSWERS.md`.
+
+*Recall*
 
 1. What is the difference between asynchronous and synchronous acknowledgement, in latency and in what a crash loses?
 2. Why does failover promote the follower with the longest log?
 3. What is split brain, and how does fencing prevent it?
 
-**Extend the lab**
+*Apply*
 
-4. Run async at 25, 50, 100 and 200 deposits a second. How does the loss grow, and what does it depend on?
-5. Use the `promote` argument of `run()` to promote each follower in turn, under async and semi-sync. What does choosing the wrong follower cost?
-6. Crash the leader at 10, 30 and 50 seconds. Does a longer run lose more?
+4. A branch takes 80 deposits a second and an entry takes 0.15 seconds to reach the follower. About how many acknowledged deposits does an async crash put at risk? What if the link slows to 0.5 seconds?
 
-**Interview question**
+*Extend the lab*
 
-7. "A savings cooperative has 40 branches on unreliable links. Members must never lose an acknowledged deposit, and tellers must keep working when head office is unreachable. Design the replication."
+5. Run async at 25, 50, 100 and 200 deposits a second. How does the loss grow, and what does it depend on?
+6. Use the `promote` argument of `run()` to promote each follower in turn, under async and semi-sync. What does choosing the wrong follower cost?
+7. Crash the leader at 10, 30 and 50 seconds. Does a longer run lose more?
 
-### 19.9 Summary and further reading
+*Interview question*
+
+8. "A savings cooperative has 40 branches on unreliable links. Members must never lose an acknowledged deposit, and tellers must keep working when head office is unreachable. Design the replication."
+
+### 19.9 Design record: A replication decision record for a branch ledger
+
+The artefact here is a decision record (template in Appendix A). Table 19.3 fills one from the lab results.
+
+**Table 19.3.** Replication decision record for a branch ledger
+
+| Decision | Choice | Reason | Revisit when |
+| --- | --- | --- | --- |
+| Acknowledgement to the second site | Semi-synchronous | 0 acknowledged deposits lost at 266.5 ms p50 (from the lab, seed 1) | Deposits per second pass what that latency allows (assumption) |
+| Head office | Asynchronous | Reporting copy; its outage must not close the branch | Head office becomes the legal ledger of record |
+| Second site down | Fall back to async with provisional receipts | Sync acknowledged nothing in that run (from the lab) | The business refuses provisional receipts |
+| Failover choice | Longest log, behind a fencing term | A shorter log lost acknowledged deposits (from the lab) | Failover is automated |
+| Unknown outcome | Retry with the same idempotency key | A deposit waiting at the crash may or may not exist | Keys are not stored for long enough |
+| Reconciliation | Daily, branch against head office | Async copies lag by about 0.15 s (assumption) | Branch count or volume doubles |
+
+Now do the same for your own system.
+
+### 19.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Databases name the modes differently, and a setting called "synchronous" often waits for one follower, not all. Read what your version does. Failover tools must be tested by failing the leader on purpose, not only by reading their settings. A replica is also not a backup: it copies mistakes at once.
+
+*Review checklist.*
+
+- Is the acknowledgement mode written down for every follower?
+- Do we know how many acknowledged writes a leader crash can lose?
+- Does failover promote the follower with the longest log?
+- Is the old leader fenced, so that it cannot write when it returns?
+- Do clients retry with an idempotency key?
+- Was a failover rehearsed in the last quarter?
+
+*Failure stories.* GitHub published an analysis of its October 2018 outage: a brief network partition between two sites led an automated failover to promote a database cluster that lacked some writes the first site had accepted, and reconciling the two took about a day. Source: GitHub's post-incident analysis of 21 October 2018, recalled and not re-fetched in this run (December 2026).
+
+*Further reading.* Diego Ongaro and John Ousterhout, "In Search of an Understandable Consensus Algorithm", USENIX ATC, 2014 (Raft). Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, the chapter on replication.
+
+### 19.11 Summary: Promote the longest log and fence the old leader
 
 - A leader ships an ordered log; each follower holds a prefix of it.
 - Async acknowledges fast and loses what was in flight; sync loses nothing and stops when a follower does; semi-sync loses nothing acknowledged and survives one follower failing.
@@ -1562,15 +1658,15 @@ Further reading: Diego Ongaro and John Ousterhout, "In Search of an Understandab
 
 ## Chapter 20: Data redundancy
 
-*Needs: Chapters 11 and 19. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 11 (a part that fails must not stop the system) and Chapter 19 (a replica is a copy that follows a log). You will meet: backup, XOR parity, erasure coding, failure domain. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 20.1 The problem
+### 20.1 The problem: Disks fail every month, and no patient's history may go
 
 A regional referral hospital keeps its patient records, scans and laboratory results on 1,800 disks. Disks fail: a few dozen a year at this size. Each failure must cost nothing but a replacement disk; no patient's history may be lost.
 
-The simplest protection is to keep three copies of everything, which triples the storage bill. Parity and erasure codes keep the data safe with far less extra storage, but they change how long repairs take and how many failures at once the hospital can survive. This chapter compares them with numbers: storage overhead against the expected years between data-loss events.
+The simplest protection is to keep three copies of everything, which triples the storage bill. Parity and erasure codes keep the data safe with far less extra storage, but they change how long repairs take and how many failures at once the hospital can survive. This chapter answers one question: how do the schemes compare in storage overhead against the expected years between data-loss events?
 
-### 20.2 Learning goals
+### 20.2 Learning goals: Price each scheme in storage and in years between losses
 
 By the end of this chapter you will be able to:
 
@@ -1580,61 +1676,63 @@ By the end of this chapter you will be able to:
 - check an estimate against a simulation, and say when it stops being valid;
 - separate redundancy from backup.
 
-### 20.3 Core ideas
+### 20.3 Core ideas: Spare copies survive hardware, and only backups survive mistakes
 
-**Redundancy** stores extra information so that losing a part loses nothing. It protects against failed hardware. It does not protect against deletion, corruption or ransomware: those are copied faithfully to every copy. That is backup's job: separate, older, ideally immutable copies.
+*Redundancy* (Chapter 11) stores extra information so that losing a part loses nothing. It protects against failed hardware.
 
-**Replication** keeps full copies on different disks. Three copies survive any two failures and cost 200% extra storage. A repair copies one disk's worth of data from a surviving copy.
+**Backup.** A backup is a separate, older, ideally immutable copy of the data. Redundancy does not protect against deletion, corruption or ransomware: those are copied faithfully to every copy. Backup does.
 
-**XOR parity.** Split the data into k blocks and store one more: their bytewise XOR. Since x ⊕ x = 0, XOR of all the surviving blocks gives back any one missing block, data or parity. 4+1 parity costs 25% extra and survives one failure. RAID 5 works this way.
+*Replication.* Keeping full copies on different disks. Three copies survive any two failures and cost 200% extra storage. A repair copies one disk's worth of data from a surviving copy.
 
-**Erasure coding** generalises parity: k data blocks plus m coded blocks, any k of which rebuild the rest (Reed-Solomon codes do this). 6+3 survives any three failures for 50% extra. The cost moves to repairs: rebuilding one block reads k others, across the network.
+**XOR parity.** Split the data into k blocks and store one more: their bytewise XOR. Since x XOR x = 0, the XOR of all the surviving blocks gives back any one missing block, data or parity. 4+1 parity costs 25% extra and survives one failure. RAID 5 works this way.
 
-**Failure domains.** The blocks of one group must sit on disks that fail independently: different enclosures, power feeds, racks, ideally different purchase batches. Otherwise one event takes several blocks at once.
+**Erasure coding.** Erasure coding generalises parity: k data blocks plus m coded blocks, any k of which rebuild the rest (Reed-Solomon codes do this). 6+3 survives any three failures for 50% extra. The cost moves to repairs: rebuilding one block reads k others, across the network.
 
-**How often is data lost?** With n disks per group, each failing at rate λ, and repair time r, data is lost when more than m disks of a group fail within overlapping repairs. When λr is small:
+**Failure domain.** A failure domain is a set of parts that one event can take down together: an enclosure, a power feed, a rack, a purchase batch. The blocks of one group must sit in different failure domains. Otherwise one event takes several blocks at once.
 
-```latex
-\text{loss rate per group} \approx n\lambda \prod_{j=1}^{m} \frac{(n-j)\,\lambda r}{j}
-```
+*How often is data lost?* Data is lost when more disks of a group fail within overlapping repairs than the scheme survives. For 4+1 parity (n = 5 disks, m = 1) with a 2% yearly failure rate and a 24-hour repair, the chance that a second disk fails during one repair is about 4 x 0.02 x 24 / 8,760 = 0.00022, so a group loses data about 5 x 0.02 x 0.00022 = 0.000022 times a year. In general, when the product of failure rate and repair time is small:
 
-The rate grows with the repair time to the power m: halve the repair time and 4+1 parity loses data half as often, 6+3 erasure coding eight times less often.
+loss rate per group = n x lambda x the product, for j from 1 to m, of ((n - j) x lambda x r / j)
+
+where n is the disks in a group, m the failures the scheme survives, lambda the failure rate of one disk and r the repair time. The rate grows with the repair time to the power m: halve the repair time and 4+1 parity loses data half as often, 6+3 erasure coding eight times less often.
 
 *Diagram: One parity block rebuilds any one lost disk, and only one (4+1 XOR parity · rebuilding one failed disk)*
 
 The rebuild reads the four surviving blocks and XORs them. Until it finishes, the group has no protection left.
 
-### 20.4 Worked example
+### 20.4 Worked example: A 4+1 scheme loses data once in 127 years
 
-1,800 disks, each failing with probability 2% a year, replaced and rebuilt within 24 hours:
+1,800 disks, each failing with probability 2% a year (an assumption; check your own fleet), replaced and rebuilt within 24 hours. Table 20.1 gives the three schemes.
+
+**Table 20.1.** Redundancy schemes compared on cost, survival and data-loss rate
 
 | Scheme | Extra storage | Survives | Expected data-loss events per year, whole hospital | One every |
 | --- | --- | --- | --- | --- |
-| 3 copies | 200% | 2 disks | 1.08 × 10⁻⁷ | 9.25 million years |
-| 4+1 parity | 25% | 1 disk | 7.89 × 10⁻³ | 127 years |
-| 6+3 erasure | 50% | 3 disks | 3.32 × 10⁻¹⁰ | 3 billion years |
+| 3 copies | 200% | 2 disks | 1.08 x 10^-7 | 9.25 million years |
+| 4+1 parity | 25% | 1 disk | 7.89 x 10^-3 | 127 years |
+| 6+3 erasure | 50% | 3 disks | 3.32 x 10^-10 | 3 billion years |
 
 If repairs take a week instead of a day, 4+1 parity loses data about once every 18 years. These figures assume independent failures; the lab shows what happens when they are not.
 
-### 20.5 Trade-offs in practice
+### 20.5 Trade-offs: Erasure coding saves storage and costs repair traffic
 
-- **Storage against repair traffic.** Erasure coding saves storage but reads k blocks to rebuild one, which loads the network and lengthens repairs.
-- **Copies for hot data, codes for cold.** Recent records read often can stay as copies for fast reads; older records can be erasure-coded.
-- **Repair time is a design parameter.** Spare disks on site, automatic rebuilds and enough network bandwidth shorten it, and durability improves as a power of it.
-- **Scrub.** Read every block on a schedule. A silent read error found during a rebuild is a second failure.
+- *Storage against repair traffic.* Erasure coding saves storage but reads k blocks to rebuild one, which loads the network and lengthens repairs.
+- *Copies for hot data, codes for cold.* Recent records read often can stay as copies for fast reads; older records can be erasure-coded.
+- *Repair time is a design parameter.* Spare disks on site, automatic rebuilds and enough network bandwidth shorten it, and durability improves as a power of it.
+- *Scrub.* Read every block on a schedule. A silent read error found during a rebuild is a second failure.
 
-### 20.6 Common mistakes
+### 20.6 Common mistakes: Four ways redundancy gives false comfort
 
-- **Treating redundancy as backup.** A deleted record is deleted on every copy.
-- **Putting a whole group in one enclosure.** One power failure takes every block.
-- **Quoting durability without its assumptions.** The formula assumes independent failures and a stated repair time.
-- **Slow manual repairs.** A week-long rebuild makes 4+1 parity seven times riskier than a one-day rebuild.
+- *Treating redundancy as backup.* Symptom: a deleted record is deleted on every copy. Fix: add immutable backups.
+- *Putting a whole group in one enclosure.* Symptom: one power failure takes every block. Fix: spread each group over failure domains.
+- *Quoting durability without its assumptions.* Symptom: "eleven nines" with no failure rate or repair time. Fix: state both, and say failures are assumed independent.
+- *Slow manual repairs.* Symptom: a week-long rebuild makes 4+1 parity seven times riskier than a one-day rebuild. Fix: spares on site and automatic rebuilds.
 
-### 20.7 The lab: rebuild a lost disk, then price durability
+### 20.7 The lab: Rebuild a lost disk, then price durability
 
-**Goal.** Store patient records across four data disks and one parity disk, delete a disk and rebuild it byte for byte, fail at deleting two, then compare three schemes' storage overhead and data-loss rates, checking the formula against a simulation.
+*Goal.* Store patient records across four data disks and one parity disk, delete a disk and rebuild it byte for byte, fail at deleting two, then compare three schemes' storage overhead and data-loss rates, checking the formula against a simulation.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch20_data_redundancy/records_parity_lab.py` in the companion repository. Part A writes the "disks" as folders in a temporary directory and deletes them afterwards. The records are synthetic: patient numbers, wards, ages and visit counts, no names.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch20_data_redundancy/records_parity_lab.py` in the companion repository. Part A writes the "disks" as folders in a temporary directory and deletes them afterwards. The records are synthetic: patient numbers, wards, ages and visit counts, no names.
 
 Parity is the bytewise XOR of the data blocks:
 
@@ -1670,7 +1768,7 @@ def loss_rate_formula(n, m, afr, repair_hours):
 
 At a 2% failure rate the losses are far too rare to see in a simulation, so the lab simulates at deliberately high rates, where losses are frequent, and compares the result with the formula.
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch20_data_redundancy.records_parity_lab`.
 2. In Part A, confirm that disk 2 is rebuilt and the records read back identical to the original.
@@ -1680,7 +1778,9 @@ At a 2% failure rate the losses are far too rare to see in a simulation, so the 
 6. Make repairs take a week: add `--repair-hours 168`. How often does 4+1 parity lose data now?
 7. Read the formula check. How close are formula and simulation at 300%, 100% and 30% failure rates, and what does the trend tell you about 2%?
 
-**Results to expect.**
+*Results to expect.* Table 20.2 gives the results (from the lab, seed 1).
+
+**Table 20.2.** Lab results: rebuild runs and loss-rate simulation
 
 | Run | Result |
 | --- | --- |
@@ -1693,32 +1793,74 @@ At a 2% failure rate the losses are far too rare to see in a simulation, so the 
 
 One XOR equation recovers exactly one unknown. The formula overstates losses when failures are frequent, because it ignores time disks spend already broken, and converges on the simulation as failures become rarer, so at 2% it can be trusted as long as failures are independent.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can rebuild a block by hand from four others with XOR.
 - [ ] I can explain why halving the repair time helps 6+3 more than 4+1.
 - [ ] I can say what the formula assumes and when it stops holding.
 
-### 20.8 Exercises and review questions
+### 20.8 Exercises: Recall the schemes, price a store, extend the lab
 
-**Recall**
+The answers are in `solutions/ch20_data_redundancy/ANSWERS.md`.
+
+*Recall*
 
 1. Why can XOR parity rebuild any one lost block but not two?
 2. What is the extra storage of three copies, 4+1 parity and 6+3 erasure coding?
 3. Why does a shorter repair time improve the stronger schemes most?
 
-**Extend the lab**
+*Apply*
 
-4. Halve the repair time from 24 to 12 hours. By what factor does each scheme's loss rate fall?
-5. How much data must be read to rebuild one failed 8 TB disk under each scheme, and from how many disks?
-6. Break the independence assumption: in a simulation of 4+1 parity at 30% AFR and 72-hour repairs, make the surviving disks fail ten times faster while a rebuild runs (same purchase batch, rebuild stress). How far off is the formula now?
+4. A clinic holds 10 TB of records. How much raw disk does it need under three copies, 4+1 parity and 6+3 erasure coding, and how many disk failures does each survive?
 
-**Interview question**
+*Extend the lab*
 
-7. "A hospital stores 2 PB of patient records, scans and laboratory results. Design the storage so that no disk failure loses data, at a reasonable cost, and say how you would recover from ransomware."
+5. Halve the repair time from 24 to 12 hours. By what factor does each scheme's loss rate fall?
+6. How much data must be read to rebuild one failed 8 TB disk under each scheme, and from how many disks?
+7. Break the independence assumption: in a simulation of 4+1 parity at 30% AFR and 72-hour repairs, make the surviving disks fail ten times faster while a rebuild runs (same purchase batch, rebuild stress). How far off is the formula now?
 
-### 20.9 Summary and further reading
+*Interview question*
+
+8. "A hospital stores 2 PB of patient records, scans and laboratory results. Design the storage so that no disk failure loses data, at a reasonable cost, and say how you would recover from ransomware."
+
+### 20.9 Design record: A durability decision record for hospital records
+
+The artefact here is a decision record (template in Appendix A). Table 20.3 fills one from the lab results.
+
+**Table 20.3.** Durability decision record for hospital records
+
+| Decision | Choice | Reason | Revisit when |
+| --- | --- | --- | --- |
+| Recent records (hot) | 3 copies | Fast reads; 200% extra is small for a small set (assumption) | The hot set grows past a few percent of the data |
+| Older records and scans (cold) | 6+3 erasure coding | 50% extra, survives 3 failures (from the lab) | Repair traffic strains the network |
+| Failure domains | Each group across 9 enclosures or racks | The formula assumes independent failures (from the lab) | A group shares a batch, power feed or rack |
+| Repair target | Rebuild within 24 hours, spares on site | A week-long repair made 4+1 parity lose data every 18 years (from the lab) | Failure rate rises above 2% a year (assumption) |
+| Scrub | Read every block monthly | A silent error found during a rebuild is a second failure | Scrub finds errors more than once a quarter |
+| Ransomware and deletion | Daily immutable backup to a second site, restore tested each quarter | Redundancy copies the mistake to every disk | A restore test fails |
+
+Now do the same for your own system.
+
+### 20.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Published failure rates differ from the datasheet's: Backblaze publishes yearly and quarterly drive statistics by model, so use the model you own, not a single number. Many RAID controllers rebuild slowly under load, which stretches the repair window that the formula raises to a power. Rebuild reads every surviving disk, and that stress can bring on the next failure.
+
+*Review checklist.*
+
+- Is the disk failure rate taken from a source for this model, with an as-of date?
+- Is the repair time measured, not assumed?
+- Does each group sit in separate failure domains?
+- Are backups immutable and kept apart from the redundant copies?
+- Was a restore from backup tested this quarter?
+- Does a scrub run, and does someone read its result?
+
+*Failure stories.* Schroeder and Gibson studied replacement logs from large disk populations and found real replacement rates well above datasheet figures, and failures that clustered in time. Both findings weaken the independence assumption. Source: Bianca Schroeder and Garth Gibson, "Disk Failures in the Real World", FAST 2007, recalled and not re-fetched in this run (December 2026).
+
+*Further reading.* David Patterson, Garth Gibson and Randy Katz, "A Case for Redundant Arrays of Inexpensive Disks (RAID)", SIGMOD, 1988. Cheng Huang et al., "Erasure Coding in Windows Azure Storage", USENIX ATC, 2012.
+
+### 20.11 Summary: Redundancy is not backup, and repair time is a power law
 
 - Redundancy survives hardware failure; backup survives deletion and corruption. You need both.
 - Three copies cost 200% extra; 4+1 parity 25% and survives one failure; 6+3 erasure coding 50% and survives three.
@@ -1729,15 +1871,15 @@ Further reading: David Patterson, Garth Gibson and Randy Katz, "A Case for Redun
 
 ## Chapter 21: Database sharding
 
-*Needs: Chapters 15 and 18. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 15 (a hash ring places keys on nodes) and Chapter 18 (replicas divide reads, never writes). You will meet: sharding, shard key, hash placement, range placement, scatter-gather, compound key. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 21.1 The problem
+### 21.1 The problem: Two districts hold half the members, and an outbreak hits one
 
 A national health-insurance scheme pays clinics for treating its members. Every visit becomes a claim: written once, checked, paid, and read whenever the member or the clinic asks. The claims database has outgrown one machine, and Chapter 18 showed why replicas will not save it: the load is writes.
 
-So the data must be split across several databases, each owning part of it. The scheme's analysts want to split by district, because their reports are by district. Its engineers want to split by member number. Members are not spread evenly, two districts hold almost half of them, and outbreaks strike one district at a time. Which split survives that?
+So the data must be split across several databases, each owning part of it. The scheme's analysts want to split by district, because their reports are by district. Its engineers want to split by member number. Members are not spread evenly, two districts hold almost half of them, and outbreaks strike one district at a time. The question is which split survives that.
 
-### 21.2 Learning goals
+### 21.2 Learning goals: Measure the balance of a placement under a surge
 
 By the end of this chapter you will be able to:
 
@@ -1747,52 +1889,56 @@ By the end of this chapter you will be able to:
 - recognise hot shards, scatter-gather queries and cross-shard transactions;
 - measure the balance of a placement under normal load and under a local surge.
 
-### 21.3 Core ideas
+### 21.3 Core ideas: The shard key decides balance, and balance decides survival
 
-**Sharding** (horizontal partitioning) splits the rows of a table across several independent databases, called shards. Each shard holds a subset and takes the reads and writes for it, so writes are divided, which replicas cannot do. Each shard is usually replicated too (Chapter 19).
+**Sharding.** Sharding (horizontal partitioning) splits the rows of a table across several independent databases, called shards. Each shard holds a subset and takes the reads and writes for it, so writes are divided, which replicas cannot do. Each shard is usually replicated too (Chapter 19).
 
-**The shard key** decides which shard owns a row. Every query that names the key goes to one shard. A query that does not name it must ask every shard and combine the answers: a scatter-gather.
+**Shard key.** The shard key decides which shard owns a row. Every query that names the key goes to one shard.
 
-**Hash placement** sends a row to hash(key) mod N (or to a point on a ring, Chapter 15). Keys spread evenly whatever their values, and a surge on some keys spreads with them. Range queries and group queries on anything but the key scatter.
+**Scatter-gather.** A query that does not name the shard key must ask every shard and combine the answers. That is a scatter-gather.
 
-**Range and directory placement** give each shard a range of key values, or a lookup table maps groups to shards. Ranges keep related rows together, so a range or group query reads one shard. But balance depends on the data: if one range holds more rows or more traffic, its shard is hot.
+**Hash placement.** Hash placement sends a row to hash(key) mod N (or to a point on a ring, Chapter 15). Keys spread evenly whatever their values, and a surge on some keys spreads with them. Range queries and group queries on anything but the key scatter.
 
-**Compound keys** combine both: the first part (district) picks a group of shards, the second (a hash of the member) spreads rows within it.
+**Range placement.** Range placement (or directory placement) gives each shard a range of key values, or a lookup table maps groups to shards. Ranges keep related rows together, so a range or group query reads one shard. But balance depends on the data: if one range holds more rows or more traffic, its shard is hot.
 
-**The costs.** Joins and unique constraints stop at the shard boundary. A transaction touching two shards needs a distributed protocol or an idempotent workflow (Chapter 6). Moving data when shards are added must be planned (Chapter 15). Many systems therefore create many small logical shards and move them between machines, instead of rehashing.
+**Compound key.** A compound key combines both: the first part (district) picks a group of shards, the second (a hash of the member) spreads rows within it.
+
+*The costs.* Joins and unique constraints stop at the shard boundary. A transaction touching two shards needs a distributed protocol or an idempotent workflow (Chapter 6). Moving data when shards are added must be planned (Chapter 15). Many systems therefore create many small logical shards and move them between machines, instead of rehashing.
 
 *Diagram: Hashing spreads members evenly; whole districts pile onto one shard (200,000 members on 8 shards · two placements)*
 
 Dealing districts to shards two at a time gives every shard the same number of districts and very different amounts of data. Hashing ignores districts and divides the members evenly, at the price of reading every shard for a district report.
 
-### 21.4 Worked example
+### 21.4 Worked example: Kampala and Wakiso on one shard carry 3.6 times a fair share
 
-Kampala holds 25% of members and Wakiso 20%. Dealt in order, they share shard 0: 45% of members on a shard whose fair share is 12.5%, 3.6 times the average. Even a careful placement that gives Kampala a shard of its own cannot do better than 25 / 12.5 = 2.0, because no shard can hold less than one whole district.
+Kampala holds 25% of members and Wakiso 20%. Dealt in order, they share shard 0: 45% of members on a shard whose fair share is 12.5%, 3.6 times the average. Even a careful placement that gives Kampala a shard of its own cannot do better than 25 / 12.5 = 2.0, because no shard can hold less than one whole district. Table 21.1 compares the two placements.
+
+**Table 21.1.** Hash and district placement compared on balance and queries
 
 | Placement | Busiest shard / average, members | During a 10x outbreak in Kampala | District report | One member's history |
 | --- | --- | --- | --- | --- |
 | Hash of member | 1.01 | 1.01 | 8 shards | 1 shard |
 | By district | 3.59 | 6.66 | 1 shard | 1 shard, after a directory lookup |
 
-### 21.5 Trade-offs in practice
+### 21.5 Trade-offs: Hash for balance, ranges for locality, and shard late
 
-- **Pick the key the requests carry.** Claims are written and read per member; the member number is in almost every request.
-- **Hash for balance, ranges for locality.** Hash placement survives skew and surges; ranges make range queries cheap and hot spots likely.
-- **Serve cross-shard reports elsewhere.** Feed a reporting store from the shards (Chapter 10) instead of scatter-gathering on the live database.
-- **Shard late.** Sharding takes away joins, constraints and simple transactions. Exhaust indexes, caching, replicas and a bigger machine first.
+- *Pick the key the requests carry.* Claims are written and read per member; the member number is in almost every request.
+- *Hash for balance, ranges for locality.* Hash placement survives skew and surges; ranges make range queries cheap and hot spots likely.
+- *Serve cross-shard reports elsewhere.* Feed a reporting store from the shards (Chapter 10) instead of scatter-gathering on the live database.
+- *Shard late.* Sharding takes away joins, constraints and simple transactions. Exhaust indexes, caching, replicas and a bigger machine first.
 
-### 21.6 Common mistakes
+### 21.6 Common mistakes: Four ways a shard key goes wrong
 
-- **Sharding by a field with a few big values.** District, country or customer type: the biggest value becomes a hot shard.
-- **A key the queries do not carry.** Every request becomes a scatter-gather.
-- **Balancing by count of groups, not by load.** Eight shards with two districts each is not eight equal shards.
-- **Hash mod N with no plan for N + 1.** Adding a shard moves most rows (Chapter 15).
+- *Sharding by a field with a few big values.* Symptom: one shard runs hot while seven idle (district, country or customer type). Fix: hash a field with many values.
+- *A key the queries do not carry.* Symptom: every request becomes a scatter-gather. Fix: choose the key that nearly every request names.
+- *Balancing by count of groups, not by load.* Symptom: eight shards with two districts each are not eight equal shards. Fix: measure rows and requests per shard.
+- *Hash mod N with no plan for N + 1.* Symptom: adding a shard moves most rows (Chapter 15). Fix: many logical shards, or a ring.
 
-### 21.7 The lab: shard claims by member and by district
+### 21.7 The lab: Shard claims by member and by district
 
-**Goal.** Place 200,000 members on 8 shards by a hash of the member number and by district, then measure how evenly members and a day's claims spread, what an outbreak in one district does, and how many shards a district report and a member's history read.
+*Goal.* Place 200,000 members on 8 shards by a hash of the member number and by district, then measure how evenly members and a day's claims spread, what an outbreak in one district does, and how many shards a district report and a member's history read.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch21_sharding/claims_shard_lab.py` in the companion repository. Districts are real place names with invented member shares.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch21_sharding/claims_shard_lab.py` in the companion repository. Districts are real place names with invented member shares.
 
 The two placements:
 
@@ -1811,7 +1957,7 @@ def district_map(shards=SHARDS):
 
 Balance is reported as the busiest shard's load divided by the average shard's: 1.00 is perfectly even, 2.00 means one shard does twice its share.
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch21_sharding.claims_shard_lab`.
 2. Compare the members column for the two placements. Which districts sit on the busiest district shard, and what share of members is that?
@@ -1820,7 +1966,9 @@ Balance is reported as the busiest shard's load divided by the average shard's: 
 5. Read the last two columns. Which placement makes a district report cheap, and what does district placement need before it can find one member's history?
 6. Use fewer, larger shards: `--shards 4`. Does the skew go away?
 
-**Results to expect.**
+*Results to expect.* Table 21.2 gives the results (from the lab, seed 1).
+
+**Table 21.2.** Lab results: placement balance across four runs
 
 | Run | Hash: members / normal / outbreak | District: members / normal / outbreak |
 | --- | --- | --- |
@@ -1831,32 +1979,74 @@ Balance is reported as the busiest shard's load divided by the average shard's: 
 
 Hashing stays within a few percent of even whatever happens. District placement is uneven from the start and gets worse exactly when an outbreak lands on a big district, the moment the scheme most needs its claims system.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can explain the 3.59 from the member shares of two districts.
 - [ ] I can say why the Gulu outbreak lowers district placement's ratio.
 - [ ] I can explain why hashing makes the district report read every shard.
 
-### 21.8 Exercises and review questions
+### 21.8 Exercises: Recall the placements, bound the skew, extend the lab
 
-**Recall**
+The answers are in `solutions/ch21_sharding/ANSWERS.md`.
+
+*Recall*
 
 1. Compare hash and range placement: what each keeps together, and what each makes expensive.
 2. What makes a good shard key?
 3. Name four things that become harder once data is sharded.
 
-**Extend the lab**
+*Apply*
 
-4. Place districts by load instead: largest district first, each onto the shard with the fewest members so far. How even is it now, and what is the best any whole-district placement can do?
-5. Use a compound key: district first, then a hash of the member within it, giving Kampala and Wakiso two shards each. Measure members and the Gulu outbreak.
-6. Model a scatter-gather: each shard answers in a lognormal time with a median of 20 ms. Compare the p50 and p99 of a query that touches 1, 8 and 16 shards.
+4. A district holds 30% of 100,000 members, and the data is on 4 shards. What is the best busiest-shard-to-average ratio any placement that keeps the district whole can reach? What does hashing the member give?
 
-**Interview question**
+*Extend the lab*
 
-7. "A national health-insurance scheme stores 50 million claims a year from 5,000 clinics. Analysts report by district; members and clinics look up individual claims. Choose a shard key and placement, and say how district reports and outbreaks are handled."
+5. Place districts by load instead: largest district first, each onto the shard with the fewest members so far. How even is it now, and what is the best any whole-district placement can do?
+6. Use a compound key: district first, then a hash of the member within it, giving Kampala and Wakiso two shards each. Measure members and the Gulu outbreak.
+7. Model a scatter-gather: each shard answers in a lognormal time with a median of 20 ms. Compare the p50 and p99 of a query that touches 1, 8 and 16 shards.
 
-### 21.9 Summary and further reading
+*Interview question*
+
+8. "A national health-insurance scheme stores 50 million claims a year from 5,000 clinics. Analysts report by district; members and clinics look up individual claims. Choose a shard key and placement, and say how district reports and outbreaks are handled."
+
+### 21.9 Design record: A shard-key decision record for the claims database
+
+The artefact here is a decision record (template in Appendix A). Table 21.3 fills one from the lab results.
+
+**Table 21.3.** Shard-key decision record for the claims database
+
+| Decision | Choice | Reason | Revisit when |
+| --- | --- | --- | --- |
+| Shard key | Hash of the member number | Busiest shard 1.01 to 1.04 times the average in every run (from the lab, seed 1) | Most requests stop carrying the member number |
+| Number of shards | 256 logical shards on 8 machines | Moving a logical shard rebalances without rehashing (Chapter 15) | Machines pass 64 logical shards each (assumption) |
+| District reports | Reporting store fed by a change stream | Hashing makes each report read all 8 shards (from the lab) | Reports must be live to the second |
+| Reference data (clinics, tariffs) | Copied to every shard | Joins stop at the shard boundary | A copy cannot be kept current |
+| Cross-shard writes | Idempotent, resumable workflow | A claim's writes stay on its member's shard where possible | A new feature needs atomic two-shard updates |
+| Monitoring | Load per shard, not the total | District placement reached 6.66 times average in an outbreak (from the lab) | Any shard passes 1.5 times average (assumption) |
+
+Now do the same for your own system.
+
+### 21.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Many databases offer built-in sharding or partitioning, with tools to split and move a shard; check how much downtime a split needs and whether the key can be changed later. Changing a shard key after launch usually means copying all the data, so pick it slowly. Test with the real, skewed data, not a uniform sample.
+
+*Review checklist.*
+
+- Is the shard key in nearly every request?
+- Has the key been tested against the real distribution of values, including the biggest?
+- Is load per shard measured, with an alert on skew?
+- Is there a plan for adding a shard that does not rehash everything?
+- Are cross-shard reports served from a separate store?
+- Is every cross-shard write idempotent and resumable?
+
+*Failure stories.* Kleppmann describes skewed workloads: a celebrity account on a social service sends a flood of writes to the one shard that holds that key, even when the keys are hashed, and the application must spread such a key by hand. Source: Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, the chapter on partitioning, recalled and not re-fetched in this run (December 2026).
+
+*Further reading.* Atul Adya et al., "Slicer: Auto-Sharding for Datacenter Applications", OSDI, 2016. Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, the chapter on partitioning.
+
+### 21.11 Summary: Choose the key the requests carry, and hash it
 
 - Sharding divides writes by giving each shard part of the data; replicas do not.
 - The shard key should be in nearly every request and should spread both data and surges.
@@ -1867,15 +2057,15 @@ Further reading: Atul Adya et al., "Slicer: Auto-Sharding for Datacenter Applica
 
 ## Chapter 22: Database indexing
 
-*Needs: Chapter 12. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 12 (an index turns a scan into a search). You will meet: composite index, covering index, hash index, inverted index. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 22.1 The problem
+### 22.1 The problem: A roadside check must find one plate among a million
 
 A national vehicle register holds a million number plates. Traffic officers at roadside checks look up a plate and expect the owner, make and insurance status in under a second, over a slow mobile connection. Licensing offices search for every plate in a series. Analysts count tractors by district.
 
-Chapter 12 showed that an index turns a scan into a search. This chapter opens the index up: how a B-tree finds one plate among a million in a handful of reads, which queries it cannot help however it is built, and what every index costs on each new registration.
+Chapter 12 showed that an index turns a scan into a search. This chapter opens the index up and answers three questions: how does a B-tree find one plate among a million in a handful of reads, which queries can it not help however it is built, and what does every index cost on each new registration?
 
-### 22.2 Learning goals
+### 22.2 Learning goals: Predict which queries an index serves and which it defeats
 
 By the end of this chapter you will be able to:
 
@@ -1885,37 +2075,35 @@ By the end of this chapter you will be able to:
 - recognise queries that defeat an index, and fix them with an expression index or a reordered composite;
 - measure the write cost of each extra index.
 
-### 22.3 Core ideas
+### 22.3 Core ideas: A tree of sorted pages serves only the queries that match its order
 
-**A B-tree** keeps keys sorted in nodes that each hold many keys; a database node is one page, a few kilobytes, holding hundreds of keys. Leaves hold the keys (and row pointers); inner nodes hold the first key of each child. A lookup starts at the root, picks the child whose range contains the key, and repeats down to a leaf. Inserts split full nodes, so the tree stays balanced: every leaf is at the same depth.
+*B-tree.* A B-tree (the B-tree index of Chapter 12) keeps keys sorted in nodes that each hold many keys; a database node is one page, a few kilobytes, holding hundreds of keys. Leaves hold the keys (and row pointers); inner nodes hold the first key of each child. A lookup starts at the root, picks the child whose range contains the key, and repeats down to a leaf. Inserts split full nodes, so the tree stays balanced: every leaf is at the same depth.
 
-**Height.** With b keys per node and N keys, the height is about
+*Height.* Each level divides the search by the keys per node. With 64 keys per node and 1,000,000 plates, the height is about 4, since 64 x 64 x 64 x 64 is over 16 million. In symbols, h = ceil(log_b N), where N is the number of keys and b the keys per node. So a million plates need 10 levels at b = 4 but only 3 or 4 at the hundreds of keys a page holds. Upper levels are read so often that they stay in memory; a lookup usually costs one or two disk reads.
 
-```latex
-h = \lceil \log_b N \rceil
-```
+*Ranges.* Because leaves are sorted and linked, a range (all plates from UAB to UAC) costs one descent plus a walk along the leaves that hold the answers.
 
-so a million plates need 10 levels at b = 4 but only 3 or 4 at the hundreds of keys a page holds. Upper levels are read so often that they stay in memory; a lookup usually costs one or two disk reads.
+**Composite index.** A composite index sorts by the first column, then the second within it, like a phone book sorted by surname then first name. It serves conditions on the leading columns: (district, make) answers district = 'Gulu' AND make = 'tractor', and district alone, but not make alone.
 
-**Ranges.** Because leaves are sorted and linked, a range (all plates from UAB to UAC) costs one descent plus a walk along the leaves that hold the answers.
+**Covering index.** A covering index contains every column a query needs, so the database never visits the table.
 
-**Composite indexes** sort by the first column, then the second within it, like a phone book sorted by surname then first name. They serve conditions on the leading columns: (district, make) answers district = 'Gulu' AND make = 'tractor', and district alone, but not make alone.
+*What defeats an index.* A leading wildcard (LIKE '%123C'): the tree is sorted by the start of the key. A function on the column (lower(plate)): the tree holds plates, not their lowercase forms. A condition on a non-leading column. A condition that matches most rows, where a scan is cheaper.
 
-**Covering indexes** contain every column a query needs, so the database never visits the table.
+**Hash index.** A hash index answers exact matches in one step but no ranges.
 
-**What defeats an index.** A leading wildcard (LIKE '%123C'): the tree is sorted by the start of the key. A function on the column (lower(plate)): the tree holds plates, not their lowercase forms. A condition on a non-leading column. A condition that matches most rows, where a scan is cheaper.
+**Inverted index.** An inverted index maps words to rows for text search.
 
-**Hash indexes** answer exact matches in one step but no ranges; **inverted indexes** map words to rows for text search.
-
-**The cost.** Every insert, delete, and update of an indexed column changes each index, and each index takes memory and disk.
+*The cost.* Every insert, delete, and update of an indexed column changes each index, and each index takes memory and disk.
 
 *Diagram: A lookup reads one node per level: 4 reads among a million plates (B-tree over 1,000,000 plates, 64 keys per node · one lookup's path)*
 
 At 64 keys per node, four levels cover a million plates: 1 root, 4 inner nodes, 245 more, then 15,625 leaves. A lookup touches one node on each.
 
-### 22.4 Worked example
+### 22.4 Worked example: Four reads find a plate, and a scan would read 15,625 nodes
 
-N = 1,000,000 plates. At b = 64, log₆₄ 10⁶ = 6 / log₁₀ 64 = 6 / 1.81 = 3.3, so the height is 4. At b = 256 it is 6 / 2.41 = 2.5, so 3. A scan of the leaves would read 15,625 nodes at b = 64; the lookup reads 4.
+N = 1,000,000 plates. At b = 64, log base 64 of 10^6 = 6 / log10(64) = 6 / 1.81 = 3.3, so the height is 4. At b = 256 it is 6 / 2.41 = 2.5, so 3. A scan of the leaves would read 15,625 nodes at b = 64; the lookup reads 4. Table 22.1 shows which queries each index serves.
+
+**Table 22.1.** Which queries an index on plate and an index on (district, make) can serve
 
 | Query | Index on plate | Index on (district, make) |
 | --- | --- | --- |
@@ -1926,25 +2114,25 @@ N = 1,000,000 plates. At b = 64, log₆₄ 10⁶ = 6 / log₁₀ 64 = 6 / 1.81 =
 | district = 'Gulu' AND make = 'tractor' | (not used) | search |
 | make = 'tractor' | (not used) | scan |
 
-### 22.5 Trade-offs in practice
+### 22.5 Trade-offs: Each index speeds some reads and slows every write
 
-- **Index for the queries you run.** Each index speeds some reads and slows every write; check each one with the query plan.
-- **Order composite columns by use.** Put first the column that queries filter on alone, or by equality.
-- **Normalise instead of indexing a function.** Store plates in one case and spacing, and compare directly.
-- **Covering indexes trade space for reads.** Worth it for hot queries, not for every query.
+- *Index for the queries you run.* Each index speeds some reads and slows every write; check each one with the query plan.
+- *Order composite columns by use.* Put first the column that queries filter on alone, or by equality.
+- *Normalise instead of indexing a function.* Store plates in one case and spacing, and compare directly.
+- *Covering indexes trade space for reads.* Worth it for hot queries, not for every query.
 
-### 22.6 Common mistakes
+### 22.6 Common mistakes: Four ways an index is built and never used
 
-- **Indexing every column.** Registrations slow down, and most indexes are never used.
-- **Wrapping the column in a function.** `WHERE lower(plate) = ?` ignores the plate index.
-- **Wrong column order in a composite.** (district, make) cannot answer make alone.
-- **Trusting intuition over the plan.** Read the plan before and after adding an index.
+- *Indexing every column.* Symptom: registrations slow down, and most indexes are never used. Fix: keep the indexes the plans use.
+- *Wrapping the column in a function.* Symptom: `WHERE lower(plate) = ?` ignores the plate index. Fix: store the plate in one form, or index the expression.
+- *Wrong column order in a composite.* Symptom: (district, make) cannot answer make alone. Fix: order the columns by how queries filter.
+- *Trusting intuition over the plan.* Symptom: an index that "should" help does nothing. Fix: read the plan before and after adding it.
 
-### 22.7 The lab: build a B-tree, then read query plans
+### 22.7 The lab: Build a B-tree, then read query plans
 
-**Goal.** Bulk-load a B-tree over one million plates at several node sizes and count the nodes each lookup reads; ask SQLite how it runs six queries on a vehicle register; time inserts with zero to three extra indexes.
+*Goal.* Bulk-load a B-tree over one million plates at several node sizes and count the nodes each lookup reads; ask SQLite how it runs six queries on a vehicle register; time inserts with zero to three extra indexes.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch22_indexing/plates_index_lab.py` in the companion repository. The plates are synthetic, in a made-up format: U, two letters, a space, three digits, one letter. Part A takes about five seconds; Part C's times depend on your machine.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch22_indexing/plates_index_lab.py` in the companion repository. The plates are synthetic, in a made-up format: U, two letters, a space, three digits, one letter. Part A takes about five seconds; Part C's times depend on your machine.
 
 The tree is built from sorted keys, one level at a time, and a lookup descends one node per level:
 
@@ -1961,7 +2149,7 @@ The tree is built from sorted keys, one level at a time, and a lookup descends o
             idx = idx * self.order + max(pos, 0)
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch22_indexing.plates_index_lab`.
 2. In Part A, record the height and the nodes read per lookup at 4, 16, 64 and 256 keys per node. How many leaves would a scan read?
@@ -1970,7 +2158,9 @@ The tree is built from sorted keys, one level at a time, and a lookup descends o
 5. Compare "district and make" with "make only". Why does SQLite scan for the second, though it uses the index to do it?
 6. In Part C, how much slower are inserts with each extra index?
 
-**Results to expect.**
+*Results to expect.* Table 22.2 gives the results (from the lab, seed 1; Part C times depend on the machine).
+
+**Table 22.2.** Lab results: tree height, query plans and write cost of indexes
 
 | Part | Result |
 | --- | --- |
@@ -1983,39 +2173,80 @@ The tree is built from sorted keys, one level at a time, and a lookup descends o
 
 The tree's height grows with the logarithm of the data, so a million plates cost a handful of reads. But an index only helps queries that match how it is sorted, and every index taxes every write.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My Part A numbers match the table; my Part C times rise with each index.
 - [ ] I can compute the height for a billion keys at 500 keys per node.
 - [ ] I can say why a leading wildcard forces a scan.
 - [ ] I can explain why (district, make) cannot answer make alone.
 
-### 22.8 Exercises and review questions
+### 22.8 Exercises: Recall the limits, compute a height, extend the lab
 
-**Recall**
+The answers are in `solutions/ch22_indexing/ANSWERS.md`.
+
+*Recall*
 
 1. Why does a B-tree lookup read so few nodes, and how many does it read?
 2. Name four kinds of condition that an ordinary B-tree index cannot serve.
 3. What does each index cost on writes?
 
-**Extend the lab**
+*Apply*
 
-4. Add an index on lower(plate) and read the plan for the lower(plate) query again.
-5. Replace the (district, make) index with (make, district). Read the plans for both count queries.
-6. Write a range read for your B-tree: descend to the first leaf, then walk leaves. How many nodes does "plates starting UAB" read at 64 keys per node?
+4. A register holds 20 million keys and a node holds 100 keys. How many levels does the B-tree have, and how many nodes does one lookup read?
 
-**Interview question**
+*Extend the lab*
 
-7. "Traffic officers look up plates at roadside checks; licensing offices search plates by series; analysts count vehicles by district and type. Design the indexes for the vehicle register, and say what you would not index."
+5. Add an index on lower(plate) and read the plan for the lower(plate) query again.
+6. Replace the (district, make) index with (make, district). Read the plans for both count queries.
+7. Write a range read for your B-tree: descend to the first leaf, then walk leaves. How many nodes does "plates starting UAB" read at 64 keys per node?
 
-### 22.9 Summary and further reading
+*Interview question*
+
+8. "Traffic officers look up plates at roadside checks; licensing offices search plates by series; analysts count vehicles by district and type. Design the indexes for the vehicle register, and say what you would not index."
+
+### 22.9 Design record: An index decision record for the vehicle register
+
+The artefact here is a decision record (template in Appendix A). Table 22.3 fills one from the lab results.
+
+**Table 22.3.** Index decision record for the vehicle register
+
+| Index | Serves | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Unique on plate, stored in one form | Roadside lookup, series search by prefix | 4 reads in a million at 64 keys a node (from the lab) | A pattern needs the plate's suffix |
+| (district, make) | Counts by district and make | Each extra index added 0.1 to 0.2 s to a build that took 0.25 s with the plate index alone (from the lab, Part C; machine-dependent) | Reports run rarely enough to compute on demand |
+| Plate in one case and spacing | Avoids lower(plate) scans | lower(plate) forced a scan (from the lab) | Plates arrive in many formats |
+| Not indexed: owner name, colour | Rare queries | Each index slows every registration (from the lab) | A query on them runs often enough to repay the cost |
+| Plan check | Before and after each new index | An index that is not used only costs | A plan changes after a data growth step |
+
+Now do the same for your own system.
+
+### 22.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Real engines add many kinds of index (partial, expression, full-text, geospatial) and show plans with different words; learn the plan output of the database you run. Indexes bloat as rows change and sometimes need rebuilding. On a large table, creating an index can lock writes unless the engine builds it online, so check before running it in production.
+
+*Review checklist.*
+
+- Is every index justified by a query that uses it?
+- Was each index checked with the plan before and after?
+- Do composite indexes lead with the column that queries filter on?
+- Are columns compared directly, without functions wrapped around them?
+- Is the write cost of the indexes on the busiest table known?
+- Is there a list of indexes no plan has used in a quarter?
+
+*Failure stories.* Winand's guide to SQL indexing names the same causes of an ignored index that this chapter does: a function on the column, a leading wildcard, and a composite whose first column the query does not constrain. Source: Markus Winand, *SQL Performance Explained*, 2012, and its companion site, recalled and not re-fetched in this run (December 2026).
+
+*Further reading.* Rudolf Bayer and Edward McCreight, the 1972 paper in *Acta Informatica* that introduced the B-tree. Douglas Comer, "The Ubiquitous B-Tree", *ACM Computing Surveys*, 1979.
+
+### 22.11 Summary: A B-tree is shallow, and an index serves only its own order
 
 - A B-tree reads one node per level; its height is log base (keys per node) of N, so three or four reads for millions of rows.
 - Indexes serve exact matches, prefixes and ranges on the leading columns, in the order the index is sorted.
 - Leading wildcards, functions on the column and non-leading columns defeat an index; read the plan.
 - Every index slows every write: keep the ones the plans use.
 
-Further reading: Rudolf Bayer and Edward McCreight, "Organization and Maintenance of Large Ordered Indexes", *Acta Informatica*, 1972. Douglas Comer, "The Ubiquitous B-Tree", *ACM Computing Surveys*, 1979.
+Further reading: Rudolf Bayer and Edward McCreight, the 1972 paper in *Acta Informatica* that introduced the B-tree. Douglas Comer, "The Ubiquitous B-Tree", *ACM Computing Surveys*, 1979.
 
 ## Chapter 23: Proxy servers
 

@@ -14,12 +14,16 @@
 2. A key the application can name for nearly every query (here the member number), with many distinct values and no single value much hotter than the rest.
 3. Cross-shard queries (scatter-gather), cross-shard transactions, hot shards, resharding as data grows, and losing database-level joins and unique constraints across shards.
 
+## Apply
+
+4. A district holding 30% on one shard of four, whose fair share is 25%, gives 30 / 25 = 1.2 at best, because the shard cannot hold less than the whole district. Hashing the member gives close to 1.0 (the lab measured 1.01 for 8 shards). The common wrong answer is 1.0 for any placement, because four shards "are equal": equal shard count is not equal load.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch21_sharding.extensions`: placing the largest district first on the emptiest shard gives a members spread of 2.01 (from 3.59) and 2.98 during the Gulu outbreak. Kampala alone holds 25% of members, twice an average shard's share, so no whole-district placement can do better than 2.0.
-5. Measured: shard by district first, then by a hash of the member within it, giving Kampala and Wakiso two shards each: members 1.21, but 3.20 during the Gulu outbreak, because Gulu still sits on one shard. Any placement that keeps a district whole puts that district's surge on one shard; only hashing within the district spreads it.
-6. Measured, with each shard answering in a lognormal time (median 20 ms): a query touching 1 shard has p50 20.1 ms and p99 64.6 ms; 8 shards, 40.2 and 91.4 ms; 16 shards, 47.5 and 101.7 ms. A scatter-gather waits for its slowest shard, so its median moves towards the single-shard tail.
+5. Measured with `python -m solutions.ch21_sharding.extensions`: placing the largest district first on the emptiest shard gives a members spread of 2.01 (from 3.59) and 2.98 during the Gulu outbreak. Kampala alone holds 25% of members, twice an average shard's share, so no whole-district placement can do better than 2.0.
+6. Measured: shard by district first, then by a hash of the member within it, giving Kampala and Wakiso two shards each: members 1.21, but 3.20 during the Gulu outbreak, because Gulu still sits on one shard. Any placement that keeps a district whole puts that district's surge on one shard; only hashing within the district spreads it.
+7. Measured, with each shard answering in a lognormal time (median 20 ms): a query touching 1 shard has p50 20.1 ms and p99 64.6 ms; 8 shards, 40.2 and 91.4 ms; 16 shards, 47.5 and 101.7 ms. A scatter-gather waits for its slowest shard, so its median moves towards the single-shard tail.
 
 ## Interview question
 
-7. Shard claims by a hash of the member number: claims are written and read per member, the key is in every request, and hashing keeps both data and outbreaks spread. Use many logical shards (say 256) mapped to fewer machines, so moving a logical shard rebalances without rehashing (Chapter 15). District reports become scatter-gather queries; serve them from a separate reporting store fed by a change stream (Chapter 10), not from the shards. Keep reference data (clinics, tariffs) replicated to every shard. Avoid cross-shard transactions by keeping each claim's writes on its member's shard; where two shards must change together, use an idempotent, resumable workflow (Chapter 6). Watch per-shard load, not just the total.
+8. Shard claims by a hash of the member number: claims are written and read per member, the key is in every request, and hashing keeps both data and outbreaks spread. Use many logical shards (say 256) mapped to fewer machines, so moving a logical shard rebalances without rehashing (Chapter 15). District reports become scatter-gather queries; serve them from a separate reporting store fed by a change stream (Chapter 10), not from the shards. Keep reference data (clinics, tariffs) replicated to every shard. Avoid cross-shard transactions by keeping each claim's writes on its member's shard; where two shards must change together, use an idempotent, resumable workflow (Chapter 6). Watch per-shard load, not just the total.

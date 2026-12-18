@@ -15,12 +15,16 @@
 2. The delay between a write committing on the primary and appearing on a replica. A parent pays and the balance page, served by a replica, still shows the debt.
 3. Vertical scaling (a bigger machine), read replicas, a cache in front of reads, connection pooling, and splitting the data (partitioning and sharding). Also: removing work with better indexes (Chapter 22).
 
+## Apply
+
+4. Replicas needed: n >= 1,800 / (1,000 - 200) = 2.25, so 3 replicas; each carries 1,800 / 3 + 200 = 800 queries a second. The common wrong answer is 1,800 / 1,000, which gives 2: two replicas would each carry 900 reads plus the 200 writes every replica applies, 1,100 a second, over their capacity.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch18_database_scaling.extensions`: a cache answering 60% of balance checks leaves 960 reads/s for the database. Two replicas then carry 780/s each (mean 2.4 ms), one fewer than without the cache. The cached balances are stale too, so the read-your-writes rule must also bypass the cache.
-5. Measured: at 300 writes/s, 3 replicas; 600, 5 replicas (8.3 ms); 900, 9 replicas (30.0 ms); 1,100, 25 replicas, at a mean of 250 ms; 1,190, more than 100; at 1,200 writes/s, a replica's whole capacity, no number is enough. Long before that, replicas stop being a sensible answer.
-6. Measured: a 1 s window leaves 4.9% of parents seeing a stale balance and sends 28.2% of post-payment reads to the primary; a 5 s window gives 0.0% and 81.3%. Size the window from the replication lag you observe, not a guess.
+5. Measured with `python -m solutions.ch18_database_scaling.extensions`: a cache answering 60% of balance checks leaves 960 reads/s for the database. Two replicas then carry 780/s each (mean 2.4 ms), one fewer than without the cache. The cached balances are stale too, so the read-your-writes rule must also bypass the cache.
+6. Measured: at 300 writes/s, 3 replicas; 600, 5 replicas (8.3 ms); 900, 9 replicas (30.0 ms); 1,100, 25 replicas, at a mean of 250 ms; 1,190, more than 100; at 1,200 writes/s, a replica's whole capacity, no number is enough. Long before that, replicas stop being a sensible answer.
+7. Measured: a 1 s window leaves 4.9% of parents seeing a stale balance and sends 28.2% of post-payment reads to the primary; a 5 s window gives 0.0% and 81.3%. Size the window from the replication lag you observe, not a guess.
 
 ## Interview question
 
-7. Measure the read/write mix and its peak first (here 8:1 at term start). Put a connection pool between the application and the database so thousands of app workers share a bounded number of connections. Serve balance checks from read replicas sized with n = reads / (replica capacity minus write rate), plus one spare, and cache school and fee-structure data that rarely changes. Route a parent's reads to the primary for a few seconds after they pay (read-your-writes), and show "payment received, updating" rather than an old balance. Monitor replication lag and take a replica out of rotation when it falls behind. Because replicas do nothing for writes, plan the step after that: queue payment confirmations (Chapter 9) and, if writes keep growing, shard by school (Chapter 21).
+8. Measure the read/write mix and its peak first (here 8:1 at term start). Put a connection pool between the application and the database so thousands of app workers share a bounded number of connections. Serve balance checks from read replicas sized with n = reads / (replica capacity minus write rate), plus one spare, and cache school and fee-structure data that rarely changes. Route a parent's reads to the primary for a few seconds after they pay (read-your-writes), and show "payment received, updating" rather than an old balance. Monitor replication lag and take a replica out of rotation when it falls behind. Because replicas do nothing for writes, plan the step after that: queue payment confirmations (Chapter 9) and, if writes keep growing, shard by school (Chapter 21).

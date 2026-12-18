@@ -163,3 +163,13 @@ stated. It never cites a book for a fact or a figure.
 | Ch 16 | Mitzenmacher, "The Power of Two Choices in Randomized Load Balancing", IEEE TPDS 2001; Beyer et al. (2016) | Power of two choices |
 | Ch 17 | Codd, CACM 1970; Kleppmann, *Designing Data-Intensive Applications* (2017), data models | Relational and document models, atomicity of multi-document writes |
 | Ch 12 to 17 | No sourced incident stories beyond the papers named (NOT_ASSESSED); the failures shown come from the labs | |
+
+### Sources cited in Part 2 practitioner notes, Chapters 18 to 22 (K11-04, recalled December 2026, not re-fetched)
+
+| Chapter | Source | Used for |
+| --- | --- | --- |
+| Ch 18 | Terry et al., "Session Guarantees for Weakly Consistent Replicated Data", PDIS 1994; Kleppmann (2017), replication | Read-your-writes, replication lag anomalies |
+| Ch 19 | Ongaro and Ousterhout, Raft, USENIX ATC 2014; GitHub post-incident analysis of 21 October 2018; Kleppmann (2017), replication | Failover and fencing; unreplicated writes lost to an automated failover |
+| Ch 20 | Patterson, Gibson and Katz, SIGMOD 1988; Huang et al., "Erasure Coding in Windows Azure Storage", USENIX ATC 2012; Schroeder and Gibson, "Disk Failures in the Real World", FAST 2007; Backblaze drive statistics | Parity and erasure coding; real failure rates and clustering |
+| Ch 21 | Adya et al., "Slicer", OSDI 2016; Kleppmann (2017), partitioning | Auto-sharding; skewed keys and hot spots |
+| Ch 22 | Bayer and McCreight, Acta Informatica 1972; Comer, ACM Computing Surveys 1979; Winand, *SQL Performance Explained* (2012) | B-trees; causes of an ignored index |

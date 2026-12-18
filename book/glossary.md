@@ -8,6 +8,8 @@
 
 **AP systems.** Systems that answer on every side of a partition and reconcile later, which can lose or duplicate writes (Chapter 3).
 
+**Asynchronous replication.** The leader acknowledges a write once it has written it itself; fast, but anything not yet shipped is lost if the leader dies (Chapter 19).
+
 **Atomicity.** All of a transaction happens, or none of it; a crash halfway leaves no trace (Chapter 4).
 
 **Autoscaling.** Measuring load on a schedule and adding or removing machines to match it; a reactive autoscaler lags a spike by its measuring interval and the boot time (Chapter 13).
@@ -17,6 +19,8 @@
 **Average.** The sum of the values divided by how many there are; a few extremes can pull it far from a typical value (Chapter F10).
 
 **B-tree index.** A sorted second structure, a shallow tree of pages, that maps each value of a column to where its row lives, so a lookup reads one page per level (Chapter 12).
+
+**Backup.** A separate, older, ideally immutable copy of data, which survives deletion, corruption and ransomware that redundancy copies to every replica (Chapter 20).
 
 **Batch processing.** Running a job over a bounded set of data that has already been collected, to produce a result once (Chapter 10).
 
@@ -54,7 +58,13 @@
 
 **Component.** One part of a system that you can name and point at (Chapter F1).
 
+**Composite index.** An index on several columns, sorted by the first and then the second within it, which serves conditions on the leading columns only (Chapter 22).
+
+**Compound key.** A shard key whose first part picks a group of shards and whose second part, such as a hash of the member, spreads rows within the group (Chapter 21).
+
 **Comprehension.** A one-line way to build a list or dictionary from another sequence (Chapter F8).
+
+**Connection pool.** A bounded set of open database connections that application workers borrow in turn, so that thousands of workers do not exhaust the server (Chapter 18).
 
 **Consistency.** In the CAP theorem, linearisability: every read returns the most recent acknowledged write, as if there were one copy of the data (Chapter 3).
 
@@ -69,6 +79,8 @@
 **Coordinated omission.** A load-testing error: the tester waits for each reply before sending the next request, so it sends fewer requests exactly when the server is slow and under-reports latency (Chapter 2).
 
 **Core.** One unit inside a processor that follows one stream of instructions at a time (Chapter F3).
+
+**Covering index.** An index that holds every column a query needs, so the database never visits the table (Chapter 22).
 
 **CP systems.** Systems that refuse requests they cannot make consistent, usually by using a majority quorum (Chapter 3).
 
@@ -96,6 +108,8 @@
 
 **Durability.** Once the database says a change is committed, it survives a crash or a power cut (Chapter 4).
 
+**Erasure coding.** Storing k data blocks plus m coded blocks, any k of which rebuild the rest; 6+3 survives three failures for 50% extra storage (Chapter 20).
+
 **Essential complexity.** Difficulty that belongs to the problem itself and cannot be designed away (Chapter F2).
 
 **Estimate.** A rough answer worked out quickly, to the right size of number, before you build or measure (Chapter F10).
@@ -112,9 +126,15 @@
 
 **Exponential backoff.** Waiting before each retry and doubling the wait each time, so that a struggling dependency gets room to recover (Chapter 11).
 
+**Failover.** Promoting a follower to leader when the leader dies; choose the follower with the longest log (Chapter 19).
+
 **Failure.** The moment a component stops doing what its interface promises (Chapter F1).
 
+**Failure domain.** A set of parts that one event can take down together, such as an enclosure, power feed, rack or purchase batch (Chapter 20).
+
 **Feedback loop.** A chain in which a system's output comes back to change its input; it steadies the system when it shrinks a gap and makes it run away when it widens one (Chapter F1).
+
+**Fencing.** Giving each leader a rising term number that storage or clients check, so writes from an old leader are refused (Chapter 19).
 
 **FIFO eviction.** First in, first out: an eviction policy that removes the oldest entry, however often it is used (Chapter 14).
 
@@ -125,6 +145,8 @@
 **Flow.** The movement of a message, a sum of money or a file between two components (Chapter F1).
 
 **Folder.** A place on the disk that holds files and other folders (Chapter F6).
+
+**Follower.** A node that applies the leader's log in order, so it holds a prefix of that log (Chapter 19).
 
 **Foreign key.** A column that holds the primary key of a row in another table (Chapter F5).
 
@@ -139,6 +161,10 @@
 **Graph store.** A database that keeps nodes and edges for queries that follow relationships many steps deep (Chapter 17).
 
 **Hash function.** A function that turns a key into a large number that looks random and is always the same for the same key (Chapter 15).
+
+**Hash index.** An index that finds an exact match in one step but cannot serve ranges (Chapter 22).
+
+**Hash placement.** Sending a row to the shard given by a hash of its key, which spreads rows evenly but scatters group and range queries (Chapter 21).
 
 **Hash table.** A structure that turns a key into a slot number and goes straight to the slot, so lookup does not scan; Python's dictionary and set are hash tables (Chapter F8).
 
@@ -168,6 +194,8 @@
 
 **Invalidation.** Deleting or updating a cached entry when its source changes, so the cache does not serve the old value (Chapter 14).
 
+**Inverted index.** An index that maps each word to the rows that contain it, used for text search (Chapter 22).
+
 **IP address.** The number that names one machine on a network; 127.0.0.1 always means this machine (Chapter F4).
 
 **Isolation.** Concurrent transactions do not see each other's partial work (Chapter 4).
@@ -183,6 +211,10 @@
 **Last writer wins.** A conflict rule that keeps the write with the latest timestamp and silently discards the others (Chapter 3).
 
 **Latency.** The time one request takes, from arrival until its response leaves; service time plus waiting time (Chapters F3 and 2).
+
+**Leader.** The one node in a replicated group that accepts writes and ships its log, in order, to the followers (Chapter 19).
+
+**Leaderless replication.** The client writes to several nodes and reads from several, using quorums, and trades conflicts for availability (Chapter 19).
 
 **Leaky bucket.** A limiter that queues requests and releases them at a constant rate, which smooths bursts at the cost of delay (Chapter 5).
 
@@ -221,6 +253,8 @@
 **Module.** A file of Python code that you can load with `import` (Chapter F8).
 
 **Modulo hashing.** Choosing the server as the hash of the key modulo the number of servers; it spreads evenly but moves N out of N + 1 keys when a server is added (Chapter 15).
+
+**Multi-leader replication.** Several sites each accept writes and exchange them; it suits offline branches but creates conflicts when two sites change the same record (Chapter 19).
 
 **Normalisation.** Storing each fact once, in one place, and linking to it by key, so a change is written once (Chapter 17).
 
@@ -274,13 +308,21 @@
 
 **Race condition.** A fault in which the result depends on which thread runs first; a lost update is one kind (Chapter F3).
 
+**Range placement.** Giving each shard a range of key values, or mapping groups to shards by a directory, which keeps related rows together but can make one shard hot (Chapter 21).
+
 **Rate.** An amount per unit of time, such as 50 requests per second (Chapter F10).
 
 **Rate limiting.** Capping how many requests a client may make in a span of time (Chapter 5).
 
+**Read replica.** A copy of a database that serves reads and applies every write the primary takes, so it divides reads and never writes (Chapter 18).
+
+**Read-your-writes.** A routing rule that sends a user's reads to the primary for a short window after that user writes, so they see their own change (Chapter 18).
+
 **Redundancy.** Keeping spare copies of a part so that one failure does not stop the system; it helps only when the copies fail independently (Chapter 11).
 
 **Relational model.** A way of storing data in tables with a fixed set of columns, linking rows by keys and joining tables to read related data (Chapter 17).
+
+**Replication.** Keeping copies of the same data on several machines, so that losing one machine does not lose the data and reads can be spread (Chapter 19).
 
 **Replication lag.** The time a write takes to reach every replica; a read that lands on a lagging replica is stale (Chapter 7).
 
@@ -300,6 +342,8 @@
 
 **Scan pollution.** Harm done when a one-off pass over many rarely used items pushes the popular entries out of a cache (Chapter 14).
 
+**Scatter-gather.** A query that does not name the shard key, so it must ask every shard and combine the answers (Chapter 21).
+
 **Scheduled scaling.** Adding capacity at a set time before a known event, such as salary day, so the fleet is ready before the load arrives (Chapter 13).
 
 **Schema.** The set of rules about what a record may hold; relational databases check it on write, and document stores usually leave it to the application (Chapter 17).
@@ -308,15 +352,23 @@
 
 **Selectivity.** The fraction of rows a query picks out; an index helps most when the fraction is small (Chapter 12).
 
+**Semi-synchronous replication.** The leader acknowledges a write once at least one follower confirms it; nothing acknowledged is lost if failover picks the longest log, and one dead follower does not stop writes (Chapter 19).
+
 **Session guarantees.** Promises between strong and eventual consistency, such as read-your-writes and monotonic reads, given to one user (Chapter 7).
 
 **Session windows.** Windows made of a burst of activity per user, closed after a gap of inactivity (Chapter 10).
+
+**Shard key.** The column whose value decides which shard owns a row; a query that names it goes to one shard (Chapter 21).
+
+**Sharding.** Splitting the rows of a table across several independent databases, called shards, so that writes are divided as well as reads (Chapter 21).
 
 **Sliding log.** A limiter that keeps the timestamp of every accepted request and counts those inside the last window; exact, but memory grows with the limit (Chapter 5).
 
 **Sliding window counter.** A limiter that keeps two counters, the current and previous windows, and estimates the count in the sliding window from them (Chapter 5).
 
 **Sliding windows.** Windows of fixed length that overlap, such as the last 60 seconds updated every 10 (Chapter 10).
+
+**Split brain.** Two nodes both believe they are the leader and both accept writes, so the ledgers diverge (Chapter 19).
 
 **SQL.** The Structured Query Language, which nearly every database speaks (Chapter F5).
 
@@ -329,6 +381,8 @@
 **Stream processing.** Running continuously over an unbounded flow of events and updating results as they arrive (Chapter 10).
 
 **Strong consistency.** Once a write is acknowledged, every later read sees it, as if there were one copy; also called linearisability (Chapter 7).
+
+**Synchronous replication.** The leader acknowledges a write only when every follower confirms it; nothing acknowledged is lost, but one unreachable follower stops all writes (Chapter 19).
 
 **System.** A set of parts that work together to do something no part does alone (Chapter F1).
 
@@ -385,3 +439,5 @@
 **Write-ahead log.** A log in which the database records each change and forces it to disk before changing its data pages, so it can replay committed changes after a crash (Chapter 4).
 
 **Write-through.** A caching pattern in which writes go through the cache to the database, so the cache is updated with them (Chapter 14).
+
+**XOR parity.** One extra block holding the bytewise XOR of the data blocks, which rebuilds any one lost block but not two (Chapter 20).

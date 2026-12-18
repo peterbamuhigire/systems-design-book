@@ -14,12 +14,16 @@
 2. Each follower holds a prefix of the log, because entries are shipped in order. The longest prefix holds every entry any follower has, so promoting it loses the least, and with semi-sync it holds every acknowledged entry.
 3. Split brain: two nodes both believe they are leader and both accept writes, so the ledgers diverge. Fencing (a term number or token the storage checks) makes the old leader's writes fail once a new one is promoted.
 
+## Apply
+
+4. Deposits in flight: about 80 x 0.15 = 12 at risk under async; at 0.5 seconds, about 80 x 0.5 = 40. The loss is the rate times the delay, so it grows with a slower link. The common wrong answer is that nothing is at risk because the leader wrote every deposit: the leader's write is the only copy until the follower has it.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch19_data_replication.extensions`: async loses 4, 11, 19 and 53 acknowledged transactions at 25, 50, 100 and 200 tx/s. Loss is roughly the rate times the replication lag: what was in flight when the leader died.
-5. Measured: promoting the most up-to-date follower (head office) loses 11 under async and 0 under semi-sync; promoting the second site instead loses 15 and 1. Semi-sync's guarantee holds only if failover picks the follower with the longest log.
-6. Measured: crashing at 10, 30 and 50 s loses 12, 11 and 9. Loss does not grow with how long the branch ran: it depends on the transactions in flight at the moment of the crash.
+5. Measured with `python -m solutions.ch19_data_replication.extensions`: async loses 4, 11, 19 and 53 acknowledged transactions at 25, 50, 100 and 200 tx/s. Loss is roughly the rate times the replication lag: what was in flight when the leader died.
+6. Measured: promoting the most up-to-date follower (head office) loses 11 under async and 0 under semi-sync; promoting the second site instead loses 15 and 1. Semi-sync's guarantee holds only if failover picks the follower with the longest log.
+7. Measured: crashing at 10, 30 and 50 s loses 12, 11 and 9. Loss does not grow with how long the branch ran: it depends on the transactions in flight at the moment of the crash.
 
 ## Interview question
 
-7. Each branch runs a local leader so tellers keep working when the link to head office is down. Replicate semi-synchronously to the nearest second site so an acknowledged deposit survives the loss of the branch server, and asynchronously to head office for reporting. If the second site is unreachable, fall back to async and tell tellers that receipts are provisional, or cap withdrawal amounts until it returns: that is a business decision, so offer it as an option. Failover promotes the replica with the longest log, behind a fencing token so the old leader cannot write after it returns. Every transaction carries an idempotency key and a branch sequence number, so retries and catch-up after an outage never double-post. Reconcile branch and head-office ledgers daily.
+8. Each branch runs a local leader so tellers keep working when the link to head office is down. Replicate semi-synchronously to the nearest second site so an acknowledged deposit survives the loss of the branch server, and asynchronously to head office for reporting. If the second site is unreachable, fall back to async and tell tellers that receipts are provisional, or cap withdrawal amounts until it returns: that is a business decision, so offer it as an option. Failover promotes the replica with the longest log, behind a fencing token so the old leader cannot write after it returns. Every transaction carries an idempotency key and a branch sequence number, so retries and catch-up after an outage never double-post. Reconcile branch and head-office ledgers daily.

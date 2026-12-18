@@ -14,12 +14,16 @@
 2. Leading wildcards (`LIKE '%123C'`), functions or calculations on the indexed column, conditions on a column that is not the index's first, and low-selectivity conditions where reading most rows is cheaper anyway.
 3. Every insert, update of an indexed column and delete must also change each index, and each index takes storage and memory.
 
+## Apply
+
+4. Height = ceil(log base 100 of 20,000,000) = ceil(7.30 / 2) = ceil(3.65) = 4 levels, so a lookup reads 4 nodes. The common wrong answer is to give 3.65 or round it down to 3: a tree cannot have part of a level, and the fourth level must be read.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch22_indexing.extensions`: after `CREATE INDEX idx_lower_plate ON vehicles(lower(plate))` the query becomes `SEARCH vehicles USING INDEX idx_lower_plate (<expr>=?)`. Better still, store plates in one case and compare directly.
-5. Measured: with the index on (make, district) instead, both queries are searches: (make=? AND district=?) and (make=?). Put first the column that queries filter on alone; one index can then serve both queries.
-6. Measured: 1,495 plates start with UAB. With 64 keys per node the tree reads 27 nodes: 4 to reach the first leaf, then 23 more leaves read in order. A range read costs the height plus the matching keys divided by the node size.
+5. Measured with `python -m solutions.ch22_indexing.extensions`: after `CREATE INDEX idx_lower_plate ON vehicles(lower(plate))` the query becomes `SEARCH vehicles USING INDEX idx_lower_plate (<expr>=?)`. Better still, store plates in one case and compare directly.
+6. Measured: with the index on (make, district) instead, both queries are searches: (make=? AND district=?) and (make=?). Put first the column that queries filter on alone; one index can then serve both queries.
+7. Measured: 1,495 plates start with UAB. With 64 keys per node the tree reads 27 nodes: 4 to reach the first leaf, then 23 more leaves read in order. A range read costs the height plus the matching keys divided by the node size.
 
 ## Interview question
 
-7. The plate lookup is an exact match on a unique key: a unique B-tree index on the plate, stored in one normalised form (upper case, one space), so every lookup is a few page reads. For "plates starting UAB" searches the same index serves prefix ranges. Searches by suffix or digits only are rare; serve them from a reversed-plate index or a search service rather than scanning. Add (district, make) or (make, district) only if those reports run often enough to repay the write cost, and check every new index with the query plan before and after. On writes, every extra index slows registration, so drop indexes no plan uses.
+8. The plate lookup is an exact match on a unique key: a unique B-tree index on the plate, stored in one normalised form (upper case, one space), so every lookup is a few page reads. For "plates starting UAB" searches the same index serves prefix ranges. Searches by suffix or digits only are rare; serve them from a reversed-plate index or a search service rather than scanning. Add (district, make) or (make, district) only if those reports run often enough to repay the write cost, and check every new index with the query plan before and after. On writes, every extra index slows registration, so drop indexes no plan uses.

@@ -15,12 +15,16 @@
 2. 3 copies: 200% extra; 4+1 parity: 25%; 6+3 erasure: 50%.
 3. Data is lost when more disks fail during one repair window than the scheme survives. The loss rate grows with the repair time to the power of the number of failures tolerated, so faster repairs help the stronger schemes most.
 
+## Apply
+
+4. Raw disk: three copies need 10 + 200% of 10 = 30 TB and survive 2 failures; 4+1 parity needs 10 x 5 / 4 = 12.5 TB and survives 1; 6+3 erasure coding needs 10 x 9 / 6 = 15 TB and survives 3. The common wrong answer reads "200% extra" as 200% in total and gives 20 TB for three copies; extra storage is added to the original.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch20_data_redundancy.extensions`: halving repairs from 24 to 12 h cuts the loss rate 4x for 3 copies, 2x for 4+1 parity and 8x for 6+3 erasure.
-5. Rebuilding one failed 8 TB disk reads 8 TB from 1 disk for 3 copies, 32 TB from 4 disks for 4+1 parity and 48 TB from 6 disks for 6+3 erasure. Erasure coding saves storage but costs network and disk time on every repair, which lengthens the repair window.
-6. Measured: for 4+1 parity at 30% AFR and 72 h repairs, the formula gives 0.0148 loss events per group-year and the independent simulation 0.0150. If survivors fail 10 times faster during a rebuild (same batch, rebuild stress), the simulation gives 0.1391, 9.4 times the formula. Correlated failures break the independence assumption; spread each group across batches, enclosures and racks.
+5. Measured with `python -m solutions.ch20_data_redundancy.extensions`: halving repairs from 24 to 12 h cuts the loss rate 4x for 3 copies, 2x for 4+1 parity and 8x for 6+3 erasure.
+6. Rebuilding one failed 8 TB disk reads 8 TB from 1 disk for 3 copies, 32 TB from 4 disks for 4+1 parity and 48 TB from 6 disks for 6+3 erasure. Erasure coding saves storage but costs network and disk time on every repair, which lengthens the repair window.
+7. Measured: for 4+1 parity at 30% AFR and 72 h repairs, the formula gives 0.0148 loss events per group-year and the independent simulation 0.0150. If survivors fail 10 times faster during a rebuild (same batch, rebuild stress), the simulation gives 0.1391, 9.4 times the formula. Correlated failures break the independence assumption; spread each group across batches, enclosures and racks.
 
 ## Interview question
 
-7. Separate the two jobs: redundancy keeps the service running through disk failures; backups recover from deletion, corruption and ransomware, which redundancy copies faithfully. For the records store, use erasure coding such as 6+3 across at least nine failure domains (disks in different enclosures or racks), which beats three copies on durability at a quarter of the extra storage, and keep a small, hot set (recent admissions) as three copies for fast reads. Keep repair time short with automatic rebuilds and spare capacity, and run a scrubber that reads every block regularly so silent errors are found while redundancy remains. Take daily immutable backups to a second site, encrypt everything (patient data), and test a restore every quarter. Report durability as the formula's estimate with its assumptions stated, not as a guarantee.
+8. Separate the two jobs: redundancy keeps the service running through disk failures; backups recover from deletion, corruption and ransomware, which redundancy copies faithfully. For the records store, use erasure coding such as 6+3 across at least nine failure domains (disks in different enclosures or racks), which beats three copies on durability at a quarter of the extra storage, and keep a small, hot set (recent admissions) as three copies for fast reads. Keep repair time short with automatic rebuilds and spare capacity, and run a scrubber that reads every block regularly so silent errors are found while redundancy remains. Take daily immutable backups to a second site, encrypt everything (patient data), and test a restore every quarter. Report durability as the formula's estimate with its assumptions stated, not as a guarantee.
