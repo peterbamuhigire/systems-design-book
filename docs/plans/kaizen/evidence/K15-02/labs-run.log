@@ -1,0 +1,11 @@
+# K15-02 acceptance run (18 Dec 2026)
+$ python -B -m pytest -q tests/test_part8_77_80.py
+.........................................                                [100%]
+41 passed in Ns
+$ python -B tools/check_repro.py ch77 ch78 ch79 ch80
+ch77: labs.ch77_requirements.requirements reproducible (3 lines)
+ch78: labs.ch78_decisions.decisions reproducible (6 lines)
+ch79: labs.ch79_threats.results_api reproducible (6 lines)
+ch80: labs.ch80_personal_data.retention reproducible (7 lines)
+check_repro: PASS
+exit 0
