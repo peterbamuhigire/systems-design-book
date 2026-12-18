@@ -37,7 +37,9 @@ def test_numbers_match_between_book_part_and_chapter(parts):
     assert ch3 and part1 and ch3 == [n for n in book if n.startswith("3.")]
     numbered = [n for n in book if not n.startswith("F")]   # Part 0 (F1-F10) comes first in the book
     assert numbered[:len(part1)] == part1
-    assert len(book) == len(set(book))
+    # a figure and a table may share a number string (Figure 1.1, Table 1.1); each kind is unique
+    kinded = re.findall(r'#figure\((kind: table, supplement: \[Table\], )?numbering: _ => "([^"]+)"', T.book_source(parts))
+    assert len(kinded) == len(book) and len(kinded) == len(set(kinded))
 
 
 def test_glossary_only_in_the_whole_book(parts, tmp_path, monkeypatch):
