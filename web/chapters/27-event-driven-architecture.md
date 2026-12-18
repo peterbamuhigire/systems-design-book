@@ -6,7 +6,7 @@ part: 3
 needs: [4, 6, 26]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-16
+updated: 2026-12-18
 ---
 
 *Needs: Chapters [4](ch:4), [6](ch:6) and [26](ch:26). Time: about 1.5 hours to read, 1 hour for the lab.*

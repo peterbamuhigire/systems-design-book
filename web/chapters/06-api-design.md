@@ -6,7 +6,7 @@ part: 1
 needs: [4]
 read_minutes: 120
 lab_minutes: 90
-updated: 2026-12-16
+updated: 2026-12-18
 ---
 
 *Needs: [Chapter 4](ch:4) (atomicity). You should know what an HTTP request and response look like. Time: about 2 hours to read, 1.5 hours for the lab.*
