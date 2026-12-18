@@ -191,3 +191,12 @@ stated. It never cites a book for a fact or a figure.
 | Ch 28 | Kegel, "The C10K problem"; Cohen, "Incentives Build Robustness in BitTorrent" (2003); Kurose and Ross, *Computer Networking* | Thread-per-connection limits; tit-for-tat; peer-to-peer distribution |
 | Ch 29 | Jonas et al., "A Berkeley View on Serverless Computing" (2019); Shahrad et al., "Serverless in the Wild", USENIX ATC 2020 | Drawbacks of the model; rarely invoked functions and cold starts |
 | Ch 30 | Netflix Eureka documentation (self-preservation); Newman (2021); Richardson (2018); Fowler and Lewis (2014) | A registry that stops evicting on mass missed heartbeats; the distributed monolith |
+
+### Sources cited in Part 4 practitioner notes, Chapters 31 to 34 (K12-02, recalled December 2026, not re-fetched)
+
+| Chapter | Source | Used for |
+| --- | --- | --- |
+| Ch 31 | Leveson and Turner, "An Investigation of the Therac-25 Accidents", *IEEE Computer* (1993); Goetz and others, *Java Concurrency in Practice* (2006) | A race that tests with one thread miss; check-then-act |
+| Ch 32 | US General Accounting Office, report IMTEC-92-26 (1992); Fowler, *Patterns of Enterprise Application Architecture* (2002) | A rounding error that grows with time; the Money pattern |
+| Ch 33 | Chess Programming Wiki, "Perft" and "Perft Results"; FIDE, *Laws of Chess* (2023) | Published counts as a test oracle; the rules of the moves |
+| Ch 34 | KIP-429, Apache Kafka (2019); Kleppmann (2017); Kreps (2013) | Cooperative rebalancing; stream processing; the log abstraction |

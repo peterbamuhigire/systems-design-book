@@ -28,6 +28,8 @@
 
 **Batch processing.** Running a job over a bounded set of data that has already been collected, to produce a result once (Chapter 10).
 
+**Best fit.** Giving each arrival the smallest free bay that fits, so large bays stay free for large vehicles (Chapter 31).
+
 **Big-O.** A short way to say how the cost of a job grows with the size of its input, such as O(1), O(n) or O(n squared) (Chapter F8).
 
 **Bit and byte.** A bit is one binary digit, 0 or 1; a byte is eight bits and holds 256 values (Chapter F3).
@@ -53,6 +55,8 @@
 **CAP theorem.** During a network partition, a distributed system must give up either consistency or availability (Chapter 3).
 
 **Capacity.** The highest throughput a system can sustain (Chapter 2).
+
+**Check-then-act.** A fault in which a program checks a fact, then acts on it after the fact has changed; a lock or a conditional write makes the two steps one (Chapter 31).
 
 **Choreography.** A way to run a saga in which each service reacts to the others' events and nothing coordinates (Chapter 27).
 
@@ -85,6 +89,8 @@
 **Consistency.** In the CAP theorem, linearisability: every read returns the most recent acknowledged write, as if there were one copy of the data (Chapter 3).
 
 **Consistent hashing.** Placing nodes and keys on a ring of hash values so that a key belongs to the first node clockwise from it; adding a node moves only the keys in its arc (Chapter 15).
+
+**Consumer group.** A set of consumers that share the partitions of a log, each partition read by exactly one member; different groups read the same log independently (Chapter 34).
 
 **Contention.** Waiting caused by work that must happen one request at a time, such as taking a lock; it caps throughput (Chapter 1).
 
@@ -162,9 +168,13 @@
 
 **Feedback loop.** A chain in which a system's output comes back to change its input; it steadies the system when it shrinks a gap and makes it run away when it widens one (Chapter F1).
 
+**FEN.** The standard one-line text form of a chess position: board, side to move, castling rights and en passant square (Chapter 33).
+
 **Fencing.** Giving each leader a rising term number that storage or clients check, so writes from an old leader are refused (Chapter 19).
 
 **FIFO eviction.** First in, first out: an eviction policy that removes the oldest entry, however often it is used (Chapter 14).
+
+**First fit.** Giving each arrival the nearest free bay that fits, which lets small vehicles fill the large bays (Chapter 31).
 
 **Fixed window counter.** A limiter that counts requests in each whole window and rejects once the count reaches the limit; it can let twice the limit through at a window boundary (Chapter 5).
 
@@ -194,6 +204,8 @@
 
 **Graph store.** A database that keeps nodes and edges for queries that follow relationships many steps deep (Chapter 17).
 
+**Greedy settlement.** Settling balances by repeatedly letting the biggest debtor pay the biggest creditor; n members need at most n - 1 transfers (Chapter 32).
+
 **Hash function.** A function that turns a key into a large number that looks random and is always the same for the same key (Chapter 15).
 
 **Hash index.** An index that finds an exact match in one step but cannot serve ranges (Chapter 22).
@@ -216,6 +228,8 @@
 
 **Horizontal scaling.** Adding capacity by running more machines behind a load balancer; grows in small steps and works best with stateless servers (Chapter 13).
 
+**Hot key.** A key that carries a large share of the traffic, so one partition stays busy however many partitions there are (Chapter 34).
+
 **HTTP.** The rules for a web request and its reply: plain text with a start line, headers, a blank line and a body (Chapter F4).
 
 **Idempotency.** The property that doing an operation twice has the same effect as doing it once (Chapter 6).
@@ -232,6 +246,8 @@
 
 **Invalidation.** Deleting or updating a cached entry when its source changes, so the cache does not serve the old value (Chapter 14).
 
+**Invariant.** A fact that must be true after every change, such as shares summing to the amount or balances summing to zero (Chapter 32).
+
 **Inverted index.** An index that maps each word to the rows that contain it, used for text search (Chapter 22).
 
 **IP address.** The number that names one machine on a network; 127.0.0.1 always means this machine (Chapter F4).
@@ -245,6 +261,8 @@
 **JSON.** A text format that writes named values inside curly braces; most web services send data this way (Chapter F4).
 
 **Key-value database.** A database that maps a key to an opaque value and can only look up by key (Chapter 17).
+
+**Largest-remainder method.** Splitting an amount by weight: give each member the whole part of their share, then hand the leftover units to the largest fractional remainders (Chapter 32).
 
 **Last writer wins.** A conflict rule that keeps the write with the latest timestamp and silently discards the others (Chapter 3).
 
@@ -298,11 +316,15 @@
 
 **Multi-leader replication.** Several sites each accept writes and exchange them; it suits offline branches but creates conflicts when two sites change the same record (Chapter 19).
 
+**Net balance.** What a member paid minus what they owe over a season; the balances of a group always sum to zero (Chapter 32).
+
 **Normalisation.** Storing each fact once, in one place, and linking to it by key, so a change is written once (Chapter 17).
 
 **NoSQL.** A name for several families of data stores that relax parts of the relational model: document, key-value, wide-column and graph (Chapter 17).
 
 **NOT ASSESSED.** The words written in a record for a check that was not run, so that nothing is claimed about it (Chapter F9).
+
+**Offset.** An event's position in its partition; a consumer commits the offset it has processed up to (Chapter 34).
 
 **Offset pagination.** Paging by position, such as items 21 to 30, which repeats or skips items when rows are inserted or deleted between pages (Chapter 6).
 
@@ -318,7 +340,11 @@
 
 **PACELC.** An extension of CAP: if there is a Partition, choose Availability or Consistency; Else, choose Latency or Consistency (Chapter 3).
 
+**Partition.** One ordered slice of a log, held on one broker and replicated; a key decides which partition an event goes to (Chapter 34).
+
 **Partition tolerance.** The system keeps operating when the network drops or delays messages between its nodes (Chapter 3).
+
+**Partitioned log.** An append-only list of events split into partitions, which many consumers can read and read again (Chapter 34).
 
 **Path.** The written address of a file or folder (Chapter F6).
 
@@ -327,6 +353,10 @@
 **Percentile.** The value that a stated share of observations beat; p99 is the latency that 99% of requests beat (Chapter 2).
 
 **Performance.** How fast a system serves one unit of load (Chapter 1).
+
+**Perft.** The number of legal move sequences of a given length from a chess position, used with published counts to test a move generator (Chapter 33).
+
+**Perft divide.** Splitting a perft count by first move, to compare with a trusted program and find the move under which a bug lives (Chapter 33).
 
 **Poison message.** A message that fails every time it is processed, such as a job with an invalid phone number (Chapter 26).
 
@@ -345,6 +375,8 @@
 **Processor.** The part of a computer that carries out instructions (Chapter F3).
 
 **Provisioned instance.** An instance you pay to keep warm at all times, which removes cold starts for that many requests at once (Chapter 29).
+
+**Pseudo-legal move.** A move the piece's own rules allow, ignoring whether it leaves the mover's king attacked (Chapter 33).
 
 **Python interpreter.** The program that reads Python code and runs it (Chapter F6).
 
@@ -370,6 +402,8 @@
 
 **Read-your-writes.** A routing rule that sends a user's reads to the primary for a short window after that user writes, so they see their own change (Chapter 18).
 
+**Rebalance.** A consumer group's reassignment of partitions when a member joins or dies (Chapter 34).
+
 **Redundancy.** Keeping spare copies of a part so that one failure does not stop the system; it helps only when the copies fail independently (Chapter 11).
 
 **Relational model.** A way of storing data in tables with a fixed set of columns, linking rows by keys and joining tables to read related data (Chapter 17).
@@ -387,6 +421,8 @@
 **Request coalescing.** Letting one request per key go to the origin on a cache miss while the others wait for its answer (Chapter 23).
 
 **Requirement.** A statement of what a system must do or be (Chapter F2).
+
+**Retention.** How long a log keeps its events, which sets how far back a consumer can replay (Chapter 34).
 
 **Reverse proxy.** A proxy that acts for servers: one address in front of a site that receives every request and passes it to the servers behind (Chapter 23).
 
@@ -449,6 +485,8 @@
 **Status code.** The three-digit number at the top of a reply; the first digit tells whether to read, fix the request or wait (Chapter F4).
 
 **Sticky routing.** Sending a user's or key's requests to the same server each time, for example by hashing, at the cost of uneven load (Chapter 16).
+
+**Strategy pattern.** Putting the rule that will change behind an interface, so a new rule is a new class and its callers do not change (Chapter 31).
 
 **Stream processing.** Running continuously over an unbounded flow of events and updating results as they arrive (Chapter 10).
 

@@ -14,12 +14,16 @@
 2. Net each member's balance (paid minus owed). Transfers then only need to move money from negative balances to positive ones, at most n - 1 of them.
 3. Because a set of members whose balances sum to zero can settle among themselves; the fewest transfers is n minus the most such disjoint groups, which is an NP-hard search in general. Greedy does not look for those groups.
 
+## Apply
+
+4. The first split gives 334, 333 and 333. The second, with the extras starting at member 1, gives 333, 334 and 333. The totals are 667, 667 and 666, which sum to 2,000. The common wrong answer is 666.67 each; whole shillings cannot be split further, and that answer also hides who paid the extra shilling.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch32_savings_splitter.extensions`: if the extra shillings always go to the first members of each split, over the season the first member pays 258 extra shillings and the last 0; rotating where the extras start spreads them from 106 to 138.
-5. Measured: 10,000 split 3:2:2 by the largest-remainder method is 4,286, 2,857 and 2,857. Over 10,000 random weighted splits, rounding each share misses the total 4,318 times; largest remainder never does.
-6. Measured on random groups: with 8 and 10 members greedy matched the fewest transfers (6 and 9); with 12 members it needed 10 against 9, and with 14, 11 against 10. The exact search took under a hundredth of a second for 14 members here, but it grows exponentially with the group: fine for a savings group, not for a whole market.
+5. Measured with `python -m solutions.ch32_savings_splitter.extensions`: if the extra shillings always go to the first members of each split, over the season the first member pays 258 extra shillings and the last 0; rotating where the extras start spreads them from 106 to 138.
+6. Measured: 10,000 split 3:2:2 by the largest-remainder method is 4,286, 2,857 and 2,857. Over 10,000 random weighted splits, rounding each share misses the total 4,318 times; largest remainder never does.
+7. Measured on random groups: with 8 and 10 members greedy matched the fewest transfers (6 and 9); with 12 members it needed 10 against 9, and with 14, 11 against 10. The exact search took under a hundredth of a second for 14 members here, but it grows exponentially with the group: fine for a savings group, not for a whole market.
 
 ## Interview question
 
-7. Store every amount as an integer number of shillings. Record each contribution and expense as an immutable entry (who paid, how much, who shares it, the split rule), and compute each share with a remainder rule that adds up exactly and rotates who pays the extra shilling. Derive balances from the entries, never store them by hand. Settle with the greedy rule, or with an exact search for small groups, and show members the few transfers to make. Keep an audit trail so the treasurer can explain any balance, and check after every change that balances sum to zero.
+8. Store every amount as an integer number of shillings. Record each contribution and expense as an immutable entry (who paid, how much, who shares it, the split rule), and compute each share with a remainder rule that adds up exactly and rotates who pays the extra shilling. Derive balances from the entries, never store them by hand. Settle with the greedy rule, or with an exact search for small groups, and show members the few transfers to make. Keep an audit trail so the treasurer can explain any balance, and check after every change that balances sum to zero.

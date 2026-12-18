@@ -14,12 +14,16 @@
 2. All of a key's events go to one partition, so their order is kept; events with different keys in different partitions have no order between them.
 3. Each partition is read by exactly one member of a consumer group, so the group divides the work; different groups read the same log independently, each with its own offsets.
 
+## Apply
+
+4. The hot key makes 30% of 30,000 = 9,000 events. The other 21,000 spread evenly over 5 partitions, 4,200 each, so the hot partition holds 9,000 + 4,200 = 13,200. The average is 30,000 / 5 = 6,000, so the hot partition holds 2.2 times the average. The common wrong answer is 9,000, which forgets that the hot key's partition also receives its share of the other keys.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch34_distributed_log.extensions`: applying an event only if its account sequence number is above the last one applied turns the 100 repeats and 63 order breaks into 0 and 0, with none missing. At-least-once delivery plus an idempotent consumer gives exactly-once effects.
-5. Measured: keying the super agent's transactions by till (8 tills) spreads them, and the largest partition falls to 1.22 times the average (from 2.01). Order is kept per till; anything that needs the agent's overall order must merge the tills' streams.
-6. Measured with 12 partitions and 6 consumers: when one member dies, recomputing the range assignment moves 3 to 8 partitions depending on which member died, while a sticky assignment moves only the dead member's 2. Every moved partition pauses and re-reads from its last commit.
+5. Measured with `python -m solutions.ch34_distributed_log.extensions`: applying an event only if its account sequence number is above the last one applied turns the 100 repeats and 63 order breaks into 0 and 0, with none missing. At-least-once delivery plus an idempotent consumer gives exactly-once effects.
+6. Measured: keying the super agent's transactions by till (8 tills) spreads them, and the largest partition falls to 1.22 times the average (from 2.01). Order is kept per till; anything that needs the agent's overall order must merge the tills' streams.
+7. Measured with 12 partitions and 6 consumers: when one member dies, recomputing the range assignment moves 3 to 8 partitions depending on which member died, while a sticky assignment moves only the dead member's 2. Every moved partition pauses and re-reads from its last commit.
 
 ## Interview question
 
-7. Write every transaction event to a partitioned, replicated log keyed by account, so each account's events stay in order. Choose enough partitions for the peak consumer parallelism you expect, since a group cannot use more consumers than partitions, and split known hot keys (super agents) by till or sub-account. Replicate each partition to three brokers and acknowledge a write once a majority has it (Chapter 19). Consumers commit offsets after processing and apply events idempotently by account sequence number. Use sticky rebalancing, keep the log long enough to replay a day, and watch per-partition lag.
+8. Write every transaction event to a partitioned, replicated log keyed by account, so each account's events stay in order. Choose enough partitions for the peak consumer parallelism you expect, since a group cannot use more consumers than partitions, and split known hot keys (super agents) by till or sub-account. Replicate each partition to three brokers and acknowledge a write once a majority has it (Chapter 19). Consumers commit offsets after processing and apply events idempotently by account sequence number. Use sticky rebalancing, keep the log long enough to replay a day, and watch per-partition lag.

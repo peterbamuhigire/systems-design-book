@@ -13,12 +13,16 @@
 2. First fit scans every bay, O(n) per vehicle; best fit keeps a min-heap of free bay numbers per size and pops one, O(log n), and visits at most one heap per size.
 3. Choosing a bay and marking it taken must happen as one step. Otherwise two threads can both see the same bay free (a check-then-act race).
 
+## Apply
+
+4. Best fit gives the first 30 boda-bodas the 30 small bays. The 31st gets a medium bay, bay 6, the nearest medium bay, because a medium bay fits and no small bay is free. Afterwards 6 large, 19 medium and 0 small bays are free. The common wrong answer is that the 31st is turned away because boda-bodas belong in small bays; best fit takes the smallest bay that fits, not only the bay of its own size.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch31_taxi_park.extensions`: first fit that keeps the last 2 free large bays for buses turns away 5 buses but 42 minibuses, worse than plain first fit's 22, because boda-bodas still fill the medium bays first. A rule bolted onto the wrong strategy moves the problem; best fit removes it.
-5. Measured: in a park of 5,000 small bays filling with 2,000 boda-bodas, first fit examines 1,000 bays per choice on average; a heap pop takes at most about 27 comparisons.
-6. Measured: with a lock per bay, taken only if it is free without waiting, 24 vehicles take 24 bays and no bay is given twice. Attendants passed over 276 bays that were taken or held by someone else. Finer locks let attendants work in parallel; the price is the retry loop, and taking locks in a fixed order if anyone ever needs two.
+5. Measured with `python -m solutions.ch31_taxi_park.extensions`: first fit that keeps the last 2 free large bays for buses turns away 5 buses but 42 minibuses, worse than plain first fit's 22, because boda-bodas still fill the medium bays first. A rule bolted onto the wrong strategy moves the problem; best fit removes it.
+6. Measured: in a park of 5,000 small bays filling with 2,000 boda-bodas, first fit examines 1,000 bays per choice on average; a heap pop takes at most about 27 comparisons.
+7. Measured: with a lock per bay, taken only if it is free without waiting, 24 vehicles take 24 bays and no bay is given twice. Attendants passed over 276 bays that were taken or held by someone else. Finer locks let attendants work in parallel; the price is the retry loop, and taking locks in a fixed order if anyone ever needs two.
 
 ## Interview question
 
-7. Model `Bay` (number, size, current vehicle), `Vehicle` (plate, type, size), `Ticket` (vehicle, bay, entry time) and `Park`, which owns the bays and delegates the choice of bay to an `AssignmentStrategy` (best fit by default; reserved bays, nearest-to-exit and others as alternatives). Keep one min-heap of free bays per size so assignment is O(log n). Make `arrive` and `leave` atomic, with a lock around choosing and taking a bay, or a compare-and-set on the bay; keep a ticket per vehicle so a lost ticket can be found by plate. Charge from the ticket's entry time. Unit-test each strategy on crafted sequences, and run a concurrency test with many threads that checks no bay is ever given twice.
+8. Model `Bay` (number, size, current vehicle), `Vehicle` (plate, type, size), `Ticket` (vehicle, bay, entry time) and `Park`, which owns the bays and delegates the choice of bay to an `AssignmentStrategy` (best fit by default; reserved bays, nearest-to-exit and others as alternatives). Keep one min-heap of free bays per size so assignment is O(log n). Make `arrive` and `leave` atomic, with a lock around choosing and taking a bay, or a compare-and-set on the bay; keep a ticket per vehicle so a lost ticket can be found by plate. Charge from the ticket's entry time. Unit-test each strategy on crafted sequences, and run a concurrency test with many threads that checks no bay is ever given twice.
