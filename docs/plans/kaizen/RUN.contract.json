@@ -633,8 +633,65 @@
           "cwd": "."
         }
       ],
-      "state": "pending",
-      "evidence": []
+      "state": "complete",
+      "evidence": [
+        {
+          "criterion_id": "AC-K03-02-1",
+          "path": "docs/plans/kaizen/evidence/K03-02/extract-run.log",
+          "tested_revision": "b968aa5468f1229ab8ebf030b1dbf1234b50d055",
+          "sha256": "a1c73f44c9c1f9cc8967da4e9c76b1544cb2293361f5dd19d31880897deef822",
+          "command": [
+            "python",
+            "-B",
+            "-m",
+            "pytest",
+            "-q",
+            "tests/kaizen/test_extract.py"
+          ],
+          "result": "PASS"
+        },
+        {
+          "criterion_id": "AC-K03-02-2",
+          "path": "docs/plans/kaizen/evidence/K03-02/extract-run.log",
+          "tested_revision": "b968aa5468f1229ab8ebf030b1dbf1234b50d055",
+          "sha256": "a1c73f44c9c1f9cc8967da4e9c76b1544cb2293361f5dd19d31880897deef822",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_extracts.py",
+            "--build",
+            "--part",
+            "1"
+          ],
+          "result": "PASS"
+        },
+        {
+          "criterion_id": "AC-K03-02-3",
+          "path": "docs/plans/kaizen/evidence/K03-02/extract-run.log",
+          "tested_revision": "b968aa5468f1229ab8ebf030b1dbf1234b50d055",
+          "sha256": "a1c73f44c9c1f9cc8967da4e9c76b1544cb2293361f5dd19d31880897deef822",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_pdf.py",
+            "--draft",
+            "build/pdf"
+          ],
+          "result": "PASS"
+        },
+        {
+          "criterion_id": "AC-K03-02-1",
+          "path": "docs/plans/kaizen/phase-status/K03-02.md",
+          "tested_revision": "b968aa5468f1229ab8ebf030b1dbf1234b50d055",
+          "sha256": "3f5dd7a1fdb778606963dc82f425c63fedea3d900ab739755d47aedf0b1840fd",
+          "command": [
+            "python",
+            "-B",
+            "tools/kaizen_verify.py"
+          ],
+          "result": "PASS"
+        }
+      ]
     },
     {
       "id": "K03-03",

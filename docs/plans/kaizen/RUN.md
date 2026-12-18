@@ -326,7 +326,7 @@ and in `REFERENCES.md` for its chapters.
 | K02-04 | P02: Figure register and checker: numbering (D20), citations, charts rebuilt by hash, table arithmetic, word list; options --register-only, --chapter RANGE, --checked, --kind KIND, --signed, --draft; extend tools/audit_numbers.py | K02-01 | AC-K02-04-1 | complete |
 | K02-05 | P02: PDF metadata and structure checker with --draft (accepts illustration placeholders) | K02-01 | AC-K02-05-1 | complete |
 | K03-01 | P03: Typst pipeline (typeset.py --part N, --chapter ID, --book, --all) and typefaces on Part 1 | K02-04, K02-05 | AC-K03-01-1, AC-K03-01-2, AC-K03-01-3 | complete |
-| K03-02 | P03: Part and chapter extracts with cover and back page; method chosen; metadata written | K03-01 | AC-K03-02-1, AC-K03-02-2, AC-K03-02-3 | pending |
+| K03-02 | P03: Part and chapter extracts with cover and back page; method chosen; metadata written | K03-01 | AC-K03-02-1, AC-K03-02-2, AC-K03-02-3 | complete |
 | K03-03 | P03: Numbered figures and tables; lists of figures and tables in the whole book's front matter and glossary as Appendix B, whole book only (D20, D21) | K03-02, K02-03 | AC-K03-03-1 | pending |
 | K04-01 | P04: Figure register and style guide for Chapters 1-76 (F and 77-90 rows come with their specs) | K02-04 | AC-K04-01-1, AC-K04-01-2 | pending |
 | K05-01 | P05: Chapter template written down; structure test switched to accept it | K03-03, K04-01 | AC-K05-01-1, AC-K05-01-2 | pending |

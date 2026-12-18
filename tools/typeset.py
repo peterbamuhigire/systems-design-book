@@ -1,11 +1,11 @@
 """typeset: Markdown to Typst to PDF for the book (K03-01, D10).
 
 Usage:
-  python -B tools/typeset.py --part N          build one part      -> build/pdf/partN.pdf
-  python -B tools/typeset.py --chapter ID      build one chapter   -> build/pdf/chapter-ID.pdf
-  python -B tools/typeset.py --book            build every part    -> build/pdf/book.pdf
+  python -B tools/typeset.py --part N          build one part      -> build/master/pdf/partN.pdf
+  python -B tools/typeset.py --chapter ID      build one chapter   -> build/master/pdf/chapter-ID.pdf
+  python -B tools/typeset.py --book            build every part    -> build/master/pdf/book.pdf
   python -B tools/typeset.py --all             book, every part and every chapter
-Options: --typ-only (write the .typ source, skip Typst), --out DIR (default build).
+Options: --typ-only (write the .typ source, skip Typst), --out DIR (default build/master; build/pdf holds only the finished extracts).
 
 Pages are 6 x 9 in. Fonts come from typeset/fonts only (the build ignores system
 fonts), so the output does not depend on the machine. The source is plain
@@ -397,7 +397,7 @@ def main(argv=None):
     g.add_argument("--book", action="store_true", help="every part in one PDF")
     g.add_argument("--all", action="store_true", help="book, every part and every chapter")
     ap.add_argument("--typ-only", action="store_true", help="write the Typst source and stop")
-    ap.add_argument("--out", default=str(ROOT / "build"), help="output folder (default build)")
+    ap.add_argument("--out", default=str(ROOT / "build" / "master"), help="output folder (default build/master)")
     a = ap.parse_args(argv)
     out = pathlib.Path(a.out)
     parts = split_parts()
