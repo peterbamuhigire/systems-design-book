@@ -605,7 +605,11 @@ By the end of this chapter you will be able to:
 
 *Diagram: A partition forces a choice: refuse the minority, or let the sides diverge (3-node cluster split 1 | 2 · CP and AP behaviour)*
 
-The same partition, two designs. CP gives up availability on the minority side; AP gives up consistency on both sides and loses writes when it heals.
+The same partition, two designs, is drawn in Figure 3.1. CP gives up availability on the minority side; AP gives up consistency on both sides and loses writes when it heals.
+
+![Node A on the left is cut off from nodes B and C by a dashed line. Under CP the single node refuses requests while the pair carries on. Under AP both sides accept writes and diverge, and when the partition heals last writer wins and one side's writes are lost.](../figures/part1/figure_3_1.svg)
+
+**Figure 3.1.** A partition forces a choice in a three-node cluster split one against two. Source: section 3.4.
 
 ### 3.4 Worked example: A three-node cluster split one against two refuses or diverges
 
@@ -703,7 +707,11 @@ The traffic has three phases of 100 rounds. In each round, a client writes via A
 | Stale reads | 0 | 200 |
 | Acknowledged writes lost at heal | 0 | 100 |
 
-CP refused every request that reached A during the partition: 100 writes and 100 reads. It never returned stale data and never lost a write. AP answered everything, but during the partition each side read only its own writes, giving 200 stale reads. When the partition healed, last-writer-wins kept C's newer value and discarded all 100 writes that A had acknowledged while cut off.
+CP refused every request that reached A during the partition: 100 writes and 100 reads. It never returned stale data and never lost a write. AP answered everything, but during the partition each side read only its own writes, giving 200 stale reads. When the partition healed, last-writer-wins kept C's newer value and discarded all 100 writes that A had acknowledged while cut off. Figure 3.2 plots the accepted and refused writes.
+
+![Two pairs of bars. The CP cluster accepted 500 writes and refused 100; the AP cluster accepted 600 writes and refused none.](../figures/part1/figure_3_2.svg)
+
+**Figure 3.2.** Writes accepted and refused by the CP and AP clusters through the partition. Source: lab ch03_cap_theorem, `python -m labs.ch03_cap_theorem.cap_lab`, default partition.
 
 *Check your work.*
 
