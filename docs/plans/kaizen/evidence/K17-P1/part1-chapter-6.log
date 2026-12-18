@@ -1,0 +1,10 @@
+$ python -B figures/part1/make_ch06.py   (run twice; same sha256 both times)
+$ python -B tools/export_web.py --chapters 1,6,27   (Chapter 6 now uses the built SVG; stale PNG web/images/ch06-idempotency-key.png removed)
+$ python -B tools/check_figures.py --chapter 1-11
+check_figures: 0 finding(s), 0 gating
+$ python -B tools/check_prose.py --gate --chapter 6
+chapter 6 (book/part1.md, GATED): 0 finding(s)
+$ python -B tools/check_private.py
+check_private: 0 hit(s)
+$ python -B -m pytest -q tests/test_web_export.py tests/test_book_structure.py tests/kaizen/test_figures.py tests/kaizen/test_lists.py
+29 passed

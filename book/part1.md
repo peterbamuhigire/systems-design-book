@@ -1367,7 +1367,11 @@ The trouble is that a client cannot tell "the request never arrived" from "the r
 
 *Diagram: An idempotency key turns a retry into a replay, not a second debit (POST with an idempotency key · three outcomes)*
 
-Only a new key reaches the charge, and the charge and the stored key commit together, so a crash cannot leave one without the other.
+The three outcomes are drawn in Figure 6.1. Only a new key reaches the charge, and the charge and the stored key commit together, so a crash cannot leave one without the other.
+
+![Three requests to POST /payments. A new key is charged once and stored, with status 201. The same key with the same body returns the stored reply and does not charge again. The same key with a different body is rejected with status 422 and does not charge.](../figures/part1/figure_6_1.svg)
+
+**Figure 6.1.** POST with an idempotency key showing three outcomes. Source: section 6.3.
 
 ### 6.4 Worked example: Offset paging shows three payments twice and cursor paging shows none
 
