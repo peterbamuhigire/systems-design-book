@@ -57,7 +57,7 @@ $$
 
 Ordinary least squares finds σ and κ from as few as five points.
 
-**Bottleneck.** The tier that limits the whole system's throughput. A real system is a chain: load balancer, web servers, application servers, database. Its throughput is the throughput of its weakest tier. Scaling any other tier does nothing. When you scale the bottleneck, the bottleneck moves to the next weakest tier. Eventually it lands on a tier that cannot be scaled out simply, usually the primary database, which accepts every write.
+**Bottleneck.** The tier that limits the whole system's throughput. A real system is a chain: balancer ([Chapter 16](ch:16)), web servers, application servers, database. Its throughput is the throughput of its weakest tier. Scaling any other tier does nothing. When you scale the bottleneck, the bottleneck moves to the next weakest tier. Eventually it lands on a tier that cannot be scaled out simply, usually the primary database, which accepts every write.
 
 ![Three boxes joined by arrows: a web tier handling 800 requests per second per instance and an app tier handling 300 per instance, both able to add instances, then a highlighted primary database handling 2,500 requests per second in total that cannot scale out. A note underneath says that scaling the bottleneck moves it from app to web and back until the database is the limit.](../images/ch01-weakest-tier.png)
 
@@ -85,8 +85,8 @@ The peak is at N\* = √(0.95 / 0.001) = 30.8 workers. Going from 32 to 64 worke
 ## 1.5 Trade-offs: Scaling up is simple until it hits a ceiling, and scaling out needs partitions
 
 - *Scale up or scale out.* A bigger machine (scale up) avoids coherence between machines but hits a price and size ceiling. More machines (scale out) need the work to be partitionable. [Chapter 13](ch:13) models the cost of each.
-- *Partitioning removes coherence.* If each worker owns a disjoint slice of the data, workers rarely need to agree, and κ falls towards zero. This is why sharding ([Chapter 21](ch:21)) and consistent hashing ([Chapter 45](ch:45)) matter.
-- *Stateless tiers are easy.* Web and application servers that keep no state between requests scale out almost linearly behind a load balancer. State (the database) is where scaling gets hard.
+- *Partitioning removes coherence.* If each worker owns a disjoint slice of the data, workers rarely need to agree, and κ falls towards zero. This is why sharding ([Chapter 21](ch:21)) and stable key placement ([Chapter 15](ch:15)) matter.
+- *Stateless tiers are easy.* Web and application servers that keep no state between requests scale out almost linearly behind a balancer ([Chapter 16](ch:16)). State (the database) is where scaling gets hard.
 - *Measure before you buy.* A load test at 5 to 10 levels of N takes an afternoon. It tells you whether the next server will help or hurt.
 
 ## 1.6 Common mistakes: Four ways to misread a scaling curve

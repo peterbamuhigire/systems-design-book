@@ -86,10 +86,10 @@ def report_rows(rows):
 
 
 def report_columns(cols):
-    totals = [0.0] * len(DISTRICTS)
+    area_sums = [0.0] * len(DISTRICTS)
     for d, a in zip(cols["district"], cols["area_ha"]):   # only two columns read
-        totals[d] += a
-    return {DISTRICTS[i]: t for i, t in enumerate(totals)}
+        area_sums[d] += a
+    return {DISTRICTS[i]: t for i, t in enumerate(area_sums)}
 
 
 def part_b(rows):

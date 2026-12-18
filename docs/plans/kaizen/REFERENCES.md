@@ -151,3 +151,15 @@ stated. It never cites a book for a fact or a figure.
 | Ch 10 | Akidau et al., "The Dataflow Model", VLDB 2015; Akidau, Chernyak and Lax, *Streaming Systems* (2018); Kreps, "Questioning the Lambda Architecture" (2014) | Watermarks, allowed lateness, Lambda and Kappa |
 | Ch 11 | Brooker, "Timeouts, retries and backoff with jitter", Amazon Builders' Library; Beyer et al., *Site Reliability Engineering* (2016), cascading failures; Nygard, *Release It!* (2nd ed., 2018) | Jitter, retry budgets, circuit breakers |
 | Ch 8 to 11 | No sourced incident stories (NOT_ASSESSED); the failures shown come from the labs | |
+
+### Sources cited in Part 2 practitioner notes, Chapters 12 to 17 (K11-03, recalled December 2026, not re-fetched)
+
+| Chapter | Source | Used for |
+| --- | --- | --- |
+| Ch 12 | Selinger et al., "Access Path Selection in a Relational Database Management System", SIGMOD 1979; Abadi, Madden and Hachem, "Column-Stores vs. Row-Stores", SIGMOD 2008; SQLite EXPLAIN QUERY PLAN documentation | Cost-based planner and statistics; row and column layouts |
+| Ch 13 | Barroso, Hölzle and Ranganathan, *The Datacenter as a Computer* (3rd ed., 2018); Beyer et al., *Site Reliability Engineering* (2016), load balancing and overload | Fleet sizing, overload cascades |
+| Ch 14 | Bélády, IBM Systems Journal 1966; Nishtala et al., "Scaling Memcache at Facebook", NSDI 2013 | OPT, leases against expiry stampedes |
+| Ch 15 | Karger et al., STOC 1997; DeCandia et al., Dynamo, SOSP 2007; Thaler and Ravishankar, 1998 | Consistent hashing, uneven load from random points |
+| Ch 16 | Mitzenmacher, "The Power of Two Choices in Randomized Load Balancing", IEEE TPDS 2001; Beyer et al. (2016) | Power of two choices |
+| Ch 17 | Codd, CACM 1970; Kleppmann, *Designing Data-Intensive Applications* (2017), data models | Relational and document models, atomicity of multi-document writes |
+| Ch 12 to 17 | No sourced incident stories beyond the papers named (NOT_ASSESSED); the failures shown come from the labs | |

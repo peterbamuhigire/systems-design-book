@@ -10,9 +10,13 @@
 
 **Atomicity.** All of a transaction happens, or none of it; a crash halfway leaves no trace (Chapter 4).
 
+**Autoscaling.** Measuring load on a schedule and adding or removing machines to match it; a reactive autoscaler lags a spike by its measuring interval and the boot time (Chapter 13).
+
 **Availability.** In the CAP theorem, every request sent to a working node gets a non-error response (Chapter 3).
 
 **Average.** The sum of the values divided by how many there are; a few extremes can pull it far from a typical value (Chapter F10).
+
+**B-tree index.** A sorted second structure, a shallow tree of pages, that maps each value of a column to where its row lives, so a lookup reads one page per level (Chapter 12).
 
 **Batch processing.** Running a job over a bounded set of data that has already been collected, to produce a result once (Chapter 10).
 
@@ -20,11 +24,17 @@
 
 **Bit and byte.** A bit is one binary digit, 0 or 1; a byte is eight bits and holds 256 values (Chapter F3).
 
+**Blast radius.** The share of capacity or users affected when one component fails; one machine is 100%, one of n identical machines is 1/n (Chapter 13).
+
 **Bottleneck.** The tier or part that limits the throughput of the whole system (Chapter 1).
 
 **Boundary.** The line that separates a system from its environment; inside it are the parts you design and answer for (Chapter F1).
 
 **Cache.** A small, fast store that keeps a copy of recently used data so the next request for it is quick (Chapter F3).
+
+**Cache partitioning.** Spreading keys across several cache servers so that every client can tell, without asking anyone, which server holds a key (Chapter 15).
+
+**Cache-aside.** A caching pattern in which the application reads the cache first and, on a miss, reads the database and stores the result in the cache (Chapter 14).
 
 **CAP theorem.** During a network partition, a distributed system must give up either consistency or availability (Chapter 3).
 
@@ -38,6 +48,8 @@
 
 **Column.** One named kind of fact that every row of a table holds (Chapter F5).
 
+**Column store.** A layout that keeps each column together, so a report reads only the columns it needs; suits OLAP (Chapter 12).
+
 **Commit.** One saved point in a repository's history, with a message that says what changed (Chapter F6).
 
 **Component.** One part of a system that you can name and point at (Chapter F1).
@@ -45,6 +57,8 @@
 **Comprehension.** A one-line way to build a list or dictionary from another sequence (Chapter F8).
 
 **Consistency.** In the CAP theorem, linearisability: every read returns the most recent acknowledged write, as if there were one copy of the data (Chapter 3).
+
+**Consistent hashing.** Placing nodes and keys on a ring of hash values so that a key belongs to the first node clockwise from it; adding a node moves only the keys in its arc (Chapter 15).
 
 **Contention.** Waiting caused by work that must happen one request at a time, such as taking a lock; it caps throughput (Chapter 1).
 
@@ -62,15 +76,23 @@
 
 **Cursor pagination.** Paging by the last key seen, such as ids below 16, so that inserts cannot shift a page (Chapter 6).
 
+**Database page.** The fixed-size block, typically 4 to 16 KB, in which a database stores rows on disk; disk and memory move whole pages, so query cost is roughly pages touched (Chapter 12).
+
 **Database table.** A set of records of one kind, laid out as rows and columns (Chapter F5).
 
 **Decision record.** A short note of what was chosen, what else was considered, why, and what would reverse it (Chapter F2).
 
+**Denormalisation.** Copying data into the places that read it so that a read needs no join; every copy must then be updated when the fact changes (Chapter 17).
+
 **Dictionary.** A set of key and value pairs that you look up by key (Chapter F7).
+
+**Dictionary encoding.** Storing a column of repeated values as small codes that point into a short table of the distinct values (Chapter 12).
 
 **Disk.** Storage that keeps data without power; large and slow compared with memory (Chapter F3).
 
 **DNS.** The Domain Name System, which turns a name into an IP address (Chapter F4).
+
+**Document store.** A database that keeps self-contained documents, often JSON with nested data, so that a page can be read in one lookup (Chapter 17).
 
 **Durability.** Once the database says a change is committed, it survives a crash or a power cut (Chapter 4).
 
@@ -82,6 +104,8 @@
 
 **Eventual consistency.** If writes stop, all replicas eventually hold the same value; until then reads may return old values (Chapter 7).
 
+**Eviction policy.** The rule a full cache uses to choose which entry to remove when a new one arrives (Chapter 14).
+
 **Evidence record.** A short note of the command that was run, the result that came out and the revision of the code, with any check not run marked NOT ASSESSED (Chapter F9).
 
 **Exception.** An object that Python raises when something goes wrong at run time; it stops the program unless the code catches it (Chapter F7).
@@ -92,7 +116,11 @@
 
 **Feedback loop.** A chain in which a system's output comes back to change its input; it steadies the system when it shrinks a gap and makes it run away when it widens one (Chapter F1).
 
+**FIFO eviction.** First in, first out: an eviction policy that removes the oldest entry, however often it is used (Chapter 14).
+
 **Fixed window counter.** A limiter that counts requests in each whole window and rejects once the count reaches the limit; it can let twice the limit through at a window boundary (Chapter 5).
+
+**Fleet sizing.** Choosing the number of machines for a peak load from the capacity of one machine, a target utilisation and one spare (Chapter 13).
 
 **Flow.** The movement of a message, a sum of money or a file between two components (Chapter F1).
 
@@ -100,11 +128,17 @@
 
 **Foreign key.** A column that holds the primary key of a row in another table (Chapter F5).
 
+**Full table scan.** Answering a query by reading every row of a table; its cost grows with the size of the table (Chapter 12).
+
 **Function.** A named block of code that takes inputs and gives back a result (Chapter F7).
 
 **Git.** A program that records the history of a folder of files (Chapter F6).
 
 **Gossip.** A way for nodes to spread an update with no coordinator: each round, every node that knows it tells one random node (Chapter 7).
+
+**Graph store.** A database that keeps nodes and edges for queries that follow relationships many steps deep (Chapter 17).
+
+**Hash function.** A function that turns a key into a large number that looks random and is always the same for the same key (Chapter 15).
 
 **Hash table.** A structure that turns a key into a slot number and goes straight to the slot, so lookup does not scan; Python's dictionary and set are hash tables (Chapter F8).
 
@@ -115,6 +149,10 @@
 **Heap.** A structure that always gives the smallest item first and keeps that order cheaply as items come and go (Chapter F8).
 
 **Hexadecimal.** Numbers written in base 16 with the digits 0 to 9 and a to f; two digits stand for one byte (Chapter F3).
+
+**Hit ratio.** The share of lookups a cache answers without going to the source; average latency is the hit share times the cache time plus the miss share times the source time (Chapter 14).
+
+**Horizontal scaling.** Adding capacity by running more machines behind a load balancer; grows in small steps and works best with stateless servers (Chapter 13).
 
 **HTTP.** The rules for a web request and its reply: plain text with a start line, headers, a blank line and a body (Chapter F4).
 
@@ -128,6 +166,8 @@
 
 **Interface.** The agreed way for one component to ask another for something (Chapter F1).
 
+**Invalidation.** Deleting or updating a cached entry when its source changes, so the cache does not serve the old value (Chapter 14).
+
 **IP address.** The number that names one machine on a network; 127.0.0.1 always means this machine (Chapter F4).
 
 **Isolation.** Concurrent transactions do not see each other's partial work (Chapter 4).
@@ -138,17 +178,25 @@
 
 **JSON.** A text format that writes named values inside curly braces; most web services send data this way (Chapter F4).
 
+**Key-value database.** A database that maps a key to an opaque value and can only look up by key (Chapter 17).
+
 **Last writer wins.** A conflict rule that keeps the write with the latest timestamp and silently discards the others (Chapter 3).
 
 **Latency.** The time one request takes, from arrival until its response leaves; service time plus waiting time (Chapters F3 and 2).
 
 **Leaky bucket.** A limiter that queues requests and releases them at a constant rate, which smooths bursts at the cost of delay (Chapter 5).
 
+**Least connections.** A balancing rule that sends each request to the server with the fewest requests in progress, which adapts to a slow server (Chapter 16).
+
+**LFU.** Least frequently used: an eviction policy that removes the entry used the fewest times (Chapter 14).
+
 **Lifecycle.** The stages software passes through from idea to retirement, each ending in a gate (Chapter F2).
 
 **List.** An ordered set of values in square brackets, read by position from zero (Chapter F7).
 
 **Little's Law.** In a stable system, the average number of requests inside it equals the arrival rate times the average time each spends inside: L = λW (Chapter 2).
+
+**Load balancer.** A service that accepts requests and forwards each to a server in a pool, so that clients see one address and the pool can grow, shrink and lose members (Chapter 16).
 
 **Load shedding.** Rejecting some requests early, when a queue is too long for them to meet their deadline, to protect the requests that can still succeed (Chapter 2).
 
@@ -157,6 +205,8 @@
 **Logarithm.** The number of times you multiply, or halve, to reach a value; the logarithm base 2 of 1,024 is 10 (Chapter F10).
 
 **Loop.** A block of code that runs again and again, once for each item or while a test stays true (Chapter F7).
+
+**LRU.** Least recently used: an eviction policy that removes the entry unused for the longest time (Chapter 14).
 
 **Majority quorum.** A rule that an operation succeeds only if more than half the nodes take part, so two sides of a partition cannot both accept writes (Chapter 3).
 
@@ -170,9 +220,21 @@
 
 **Module.** A file of Python code that you can load with `import` (Chapter F8).
 
+**Modulo hashing.** Choosing the server as the hash of the key modulo the number of servers; it spreads evenly but moves N out of N + 1 keys when a server is added (Chapter 15).
+
+**Normalisation.** Storing each fact once, in one place, and linking to it by key, so a change is written once (Chapter 17).
+
+**NoSQL.** A name for several families of data stores that relax parts of the relational model: document, key-value, wide-column and graph (Chapter 17).
+
 **NOT ASSESSED.** The words written in a record for a check that was not run, so that nothing is claimed about it (Chapter F9).
 
 **Offset pagination.** Paging by position, such as items 21 to 30, which repeats or skips items when rows are inserted or deleted between pages (Chapter 6).
+
+**OLAP.** Online analytical processing: reading many rows but few columns, less often, such as monthly reports and dashboards (Chapter 12).
+
+**OLTP.** Online transaction processing: reading and writing a few rows at a time, many times a second, such as payments and bookings (Chapter 12).
+
+**OPT.** Belady's optimal policy: evict the entry whose next use is furthest away; no real cache can see the future, but OPT gives the best hit ratio any policy could reach (Chapter 14).
 
 **Option.** A word added to a command, such as --seed 2, that changes what a program does; --help lists them (Chapter F9).
 
@@ -186,9 +248,13 @@
 
 **Performance.** How fast a system serves one unit of load (Chapter 1).
 
+**Popularity skew.** Uneven popularity, in which a few items receive most of the requests; it lets a small cache answer a large share of lookups (Chapter 14).
+
 **Port.** A number that picks one program on a machine, as a flat number picks one home in a building (Chapter F4).
 
 **Power.** A number multiplied by itself a stated number of times; two to the power 10 is 1,024 (Chapter F10).
+
+**Power of two choices.** A balancing rule that picks two servers at random and sends the request to the less busy one; it needs only two counts per decision (Chapter 16).
 
 **Primary key.** A column whose value is different in every row, so that it names one row (Chapter F5).
 
@@ -202,6 +268,8 @@
 
 **Query.** One question put to a database in SQL (Chapter F5).
 
+**Query planner.** The part of a database that chooses how to answer a query, picking the plan it estimates to be cheapest from its indexes and statistics (Chapter 12).
+
 **Queue.** A line in which the first to arrive is the first to be served (Chapter F8).
 
 **Race condition.** A fault in which the result depends on which thread runs first; a lost update is one kind (Chapter F3).
@@ -212,6 +280,8 @@
 
 **Redundancy.** Keeping spare copies of a part so that one failure does not stop the system; it helps only when the copies fail independently (Chapter 11).
 
+**Relational model.** A way of storing data in tables with a fixed set of columns, linking rows by keys and joining tables to read related data (Chapter 17).
+
 **Replication lag.** The time a write takes to reach every replica; a read that lands on a lagging replica is stale (Chapter 7).
 
 **Repository.** A folder that Git tracks, together with its history (Chapter F6).
@@ -220,11 +290,23 @@
 
 **Requirement.** A statement of what a system must do or be (Chapter F2).
 
+**Round robin.** A balancing rule that sends requests to servers in turn; counts are even but it ignores how busy each server is (Chapter 16).
+
 **Row.** One record in a table (Chapter F5).
+
+**Row store.** A layout that keeps all the fields of a row together, so one page read returns the whole record; suits OLTP (Chapter 12).
 
 **Scalability.** How a system's throughput changes as you add resources such as threads, cores or servers (Chapter 1).
 
+**Scan pollution.** Harm done when a one-off pass over many rarely used items pushes the popular entries out of a cache (Chapter 14).
+
+**Scheduled scaling.** Adding capacity at a set time before a known event, such as salary day, so the fleet is ready before the load arrives (Chapter 13).
+
+**Schema.** The set of rules about what a record may hold; relational databases check it on write, and document stores usually leave it to the application (Chapter 17).
+
 **Seed.** The starting number that fixes a random series, so that a run can be repeated exactly (Chapter F8).
+
+**Selectivity.** The fraction of rows a query picks out; an index helps most when the fraction is small (Chapter 12).
 
 **Session guarantees.** Promises between strong and eventual consistency, such as read-your-writes and monotonic reads, given to one user (Chapter 7).
 
@@ -241,6 +323,8 @@
 **Stakeholder.** Anybody affected by a system or able to affect it (Chapter F2).
 
 **Status code.** The three-digit number at the top of a reply; the first digit tells whether to read, fix the request or wait (Chapter F4).
+
+**Sticky routing.** Sending a user's or key's requests to the same server each time, for example by hashing, at the cost of uneven load (Chapter 16).
 
 **Stream processing.** Running continuously over an unbounded flow of events and updating results as they arrive (Chapter 10).
 
@@ -274,6 +358,8 @@
 
 **Transaction.** A group of changes that the database treats as one: all happen or none does (Chapters F5 and 4).
 
+**TTL.** Time to live: how long a cached entry may be used after it was fetched, which bounds how stale it can be (Chapter 14).
+
 **Tumbling windows.** Fixed, non-overlapping windows, such as every 10 seconds (Chapter 10).
 
 **Type.** The kind of a value, which decides what you may do with it (Chapter F7).
@@ -288,6 +374,14 @@
 
 **Variable.** A name that points at a value, so that the value can be used again (Chapter F7).
 
+**Vertical scaling.** Adding capacity by moving to a bigger machine with more cores, memory and disk; simple, but limited by the biggest machine on sale and a single point of failure (Chapter 13).
+
 **Virtual environment.** A private folder of tools for one project, so that its packages do not mix with another project's (Chapter F6).
 
+**Virtual node.** One of many points on a hash ring given to a single server, so that its many small arcs average out and load is close to even (Chapter 15).
+
+**Wide-column store.** A database that keeps rows with many sparse columns, partitioned by key, built for very high write rates (Chapter 17).
+
 **Write-ahead log.** A log in which the database records each change and forces it to disk before changing its data pages, so it can replay committed changes after a crash (Chapter 4).
+
+**Write-through.** A caching pattern in which writes go through the cache to the database, so the cache is updated with them (Chapter 14).

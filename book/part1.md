@@ -52,7 +52,7 @@ N^{*} = \sqrt{\frac{1 - \sigma}{\kappa}}
 
 Ordinary least squares finds σ and κ from as few as five points.
 
-**Bottleneck.** The tier that limits the whole system's throughput. A real system is a chain: load balancer, web servers, application servers, database. Its throughput is the throughput of its weakest tier. Scaling any other tier does nothing. When you scale the bottleneck, the bottleneck moves to the next weakest tier. Eventually it lands on a tier that cannot be scaled out simply, usually the primary database, which accepts every write.
+**Bottleneck.** The tier that limits the whole system's throughput. A real system is a chain: balancer (Chapter 16), web servers, application servers, database. Its throughput is the throughput of its weakest tier. Scaling any other tier does nothing. When you scale the bottleneck, the bottleneck moves to the next weakest tier. Eventually it lands on a tier that cannot be scaled out simply, usually the primary database, which accepts every write.
 
 *Diagram: Throughput is set by the weakest tier (three-tier system · where the bottleneck ends up)*
 
@@ -78,8 +78,8 @@ The peak is at N\* = √(0.95 / 0.001) = 30.8 workers. Going from 32 to 64 worke
 ### 1.5 Trade-offs: Scaling up is simple until it hits a ceiling, and scaling out needs partitions
 
 - *Scale up or scale out.* A bigger machine (scale up) avoids coherence between machines but hits a price and size ceiling. More machines (scale out) need the work to be partitionable. Chapter 13 models the cost of each.
-- *Partitioning removes coherence.* If each worker owns a disjoint slice of the data, workers rarely need to agree, and κ falls towards zero. This is why sharding (Chapter 21) and consistent hashing (Chapter 45) matter.
-- *Stateless tiers are easy.* Web and application servers that keep no state between requests scale out almost linearly behind a load balancer. State (the database) is where scaling gets hard.
+- *Partitioning removes coherence.* If each worker owns a disjoint slice of the data, workers rarely need to agree, and κ falls towards zero. This is why sharding (Chapter 21) and stable key placement (Chapter 15) matter.
+- *Stateless tiers are easy.* Web and application servers that keep no state between requests scale out almost linearly behind a balancer (Chapter 16). State (the database) is where scaling gets hard.
 - *Measure before you buy.* A load test at 5 to 10 levels of N takes an afternoon. It tells you whether the next server will help or hurt.
 
 ### 1.6 Common mistakes: Four ways to misread a scaling curve
@@ -1087,7 +1087,7 @@ The five algorithms compare on memory, accuracy, bursts and delay as Table 5.2 s
 
 ### 5.6 Common mistakes: Four ways a limiter lets traffic through or blocks the wrong clients
 
-- *Per-server limits behind a load balancer.* Ten servers each allowing 10/s allow 100/s in total.
+- *Per-server limits behind a balancer.* Ten servers each allowing 10/s allow 100/s in total.
 - *Read-then-increment races.* Two servers read the count 9 from Redis and both allow. Use an atomic increment or a Lua script (the lost update from Chapter 4 again).
 - *Rejecting with 500 or 503.* Clients treat these as server faults and retry immediately. Send 429 with Retry-After.
 - *Limiting by IP only.* Many users share one IP behind a corporate proxy or mobile carrier. Limit by API key or account where you can.
@@ -1548,7 +1548,7 @@ With exponential delays of mean 50 ms, the expected wait for the fastest of 3 re
 
 ### 7.6 Common mistakes: Four ways to misjudge stale reads
 
-- *Reading from replicas behind a load balancer without thinking.* Two requests from one user can hit replicas at different lags and see time go backwards.
+- *Reading from replicas behind a balancer without thinking.* Two requests from one user can hit replicas at different lags and see time go backwards.
 - *W = N for safety.* One slow or dead replica then blocks every write.
 - *Treating R + W > N as linearisability.* It prevents stale reads in the simple case, not every anomaly.
 - *Measuring lag only on average.* The tail of replication lag (p99) decides how many users see stale data.

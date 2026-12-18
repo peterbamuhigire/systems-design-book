@@ -14,12 +14,16 @@
 2. LRU treats a one-off lookup as the most recent use, so it keeps it and evicts something popular. LFU gives it a count of 1, so it is the first to go.
 3. Invalidate (delete) the entry when the source changes, or write through the cache so it is updated with every write.
 
+## Apply
+
+4. At 70%: 0.7 x 1 + 0.3 x 30 = 9.7 ms. At 85%: 0.85 x 1 + 0.15 x 30 = 5.35 ms. The extra 15 points remove 4.35 ms, a drop of 45%. The common wrong answer is to average the two times (15.5 ms) or to ignore the miss share; the misses set the average, so a small gain in hit ratio moves it a lot.
+
 ## Extend the lab
 
-4. Measured with `python -m solutions.ch14_caching.extensions`: invalidation on every fare change plus a 1-day TTL gives a hit ratio of 71.9% (against 72.1% without invalidation) and 0.00% stale answers (against 35.09%). The 0.2-point loss is the invalidated entries being re-read.
-5. Measured: before the shift LRU hits 51.2% and LFU 63.6%. In the five windows after the shift LRU reads 51, 51, 49, 51, 50%: recency adapts at once. LFU falls to 32% and climbs back slowly (43, 46, 50, 53%), ending at 55.6%, because old favourites keep high counts and hold their places. Ageing the counts (halving them periodically) shortens that recovery.
-6. Measured: a segmented LRU (a probation area; entries need a second hit to reach the protected area) scores 54.9% in Part B against plain LRU's 46.1%, and 59.7% against 50.6% without the scan. One-off report lookups stay in probation and never push out the regulars. This is the idea behind SLRU and 2Q.
+5. Measured with `python -m solutions.ch14_caching.extensions`: invalidation on every fare change plus a 1-day TTL gives a hit ratio of 71.9% (against 72.1% without invalidation) and 0.00% stale answers (against 35.09%). The 0.2-point loss is the invalidated entries being re-read.
+6. Measured: before the shift LRU hits 51.2% and LFU 63.6%. In the five windows after the shift LRU reads 51, 51, 49, 51, 50%: recency adapts at once. LFU falls to 32% and climbs back slowly (43, 46, 50, 53%), ending at 55.6%, because old favourites keep high counts and hold their places. Ageing the counts (halving them periodically) shortens that recovery.
+7. Measured: a segmented LRU (a probation area; entries need a second hit to reach the protected area) scores 54.9% in Part B against plain LRU's 46.1%, and 59.7% against 50.6% without the scan. One-off report lookups stay in probation and never push out the regulars. This is the idea behind SLRU and 2Q.
 
 ## Interview question
 
-7. Cache-aside in front of the fares table, keyed by route. Size: enough entries for the popular set; measure the hit-ratio curve and stop where it flattens (here 100 to 200 routes give 50 to 78%). Policy: LFU or an LRU with scan resistance, since popularity is stable. Freshness: invalidate the entry whenever a fare changes, plus a short TTL (5 to 10 minutes) as a safety net; re-check the price from the database at the payment step. Watch the hit ratio and the database's CPU after launch.
+8. Cache-aside in front of the fares table, keyed by route. Size: enough entries for the popular set; measure the hit-ratio curve and stop where it flattens (here 100 to 200 routes give 50 to 78%). Policy: LFU or an LRU with scan resistance, since popularity is stable. Freshness: invalidate the entry whenever a fare changes, plus a short TTL (5 to 10 minutes) as a safety net; re-check the price from the database at the payment step. Watch the hit ratio and the database's CPU after launch.

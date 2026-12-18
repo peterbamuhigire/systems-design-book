@@ -14,12 +14,16 @@
 2. Each node owns one arc, and random arcs differ greatly in length; the node with the longest arc gets the most keys.
 3. If two clients compute different owners for the same key, one writes to a node the other never reads: misses and stale data.
 
+## Apply
+
+4. Modulo moves N / (N + 1) = 7/8 = 87.5% of keys; the ideal is 1/8 = 12.5%. Of 2,000,000 keys, modulo moves 1,750,000 and the ideal moves 250,000. The common wrong answer is 1/8 for modulo as well, which is the ideal share and not what modulo does.
+
 ## Extend the lab
 
-4. Giving cache-0 200 points and the others 100 gave it 36.2% of keys, against 33.3% expected (200 of 600 points). Weights shift load roughly in proportion to points.
-5. Measured with `python -m solutions.ch15_distributed_caching.hot_keys`: with 1% of SIMs making half the lookups, the busiest node (cache-4) owns 22.5% of keys and receives 22.1% of lookups. With 100 virtual nodes, 1% of 100,000 keys is still 1,000 hot keys, and they spread as evenly as the rest. Hot keys overload one node only when a handful of keys dominate: with only 10 hot keys taking half the traffic, the busiest node (cache-0) owns 21.6% of keys but receives 30.7% of lookups. Key count and request load are different things; for a truly hot key, replicate it or cache it locally.
-6. Rendezvous hashing (each key goes to the node with the highest hash of node and key) moved 19.9% of keys when the fifth node was added, almost exactly the ideal, with a spread of 1.03. Its cost: each lookup computes one hash per node, which is fine for tens of nodes.
+5. Giving cache-0 200 points and the others 100 gave it 36.2% of keys, against 33.3% expected (200 of 600 points). Weights shift load roughly in proportion to points.
+6. Measured with `python -m solutions.ch15_distributed_caching.hot_keys`: with 1% of SIMs making half the lookups, the busiest node (cache-4) owns 22.5% of keys and receives 22.1% of lookups. With 100 virtual nodes, 1% of 100,000 keys is still 1,000 hot keys, and they spread as evenly as the rest. Hot keys overload one node only when a handful of keys dominate: with only 10 hot keys taking half the traffic, the busiest node (cache-0) owns 21.6% of keys but receives 30.7% of lookups. Key count and request load are different things; for a truly hot key, replicate it or cache it locally.
+7. Rendezvous hashing (each key goes to the node with the highest hash of node and key) moved 19.9% of keys when the fifth node was added, almost exactly the ideal, with a spread of 1.03. Its cost: each lookup computes one hash per node, which is fine for tens of nodes.
 
 ## Interview question
 
-7. A ring with 100 to 200 virtual nodes per server, using a stable hash every client shares. When a node fails, its keys spread across all 11 survivors (thanks to the virtual nodes), so each takes about 1/11 more load and the database sees misses only for the failed node's twelfth of the keys. Protect the database with request coalescing or a rate limit on misses (Chapter 42), and alert on the miss rate.
+8. A ring with 100 to 200 virtual nodes per server, using a stable hash every client shares. When a node fails, its keys spread across all 11 survivors (thanks to the virtual nodes), so each takes about 1/11 more load and the database sees misses only for the failed node's twelfth of the keys. Protect the database with request coalescing or a rate limit on misses (Chapter 42), and alert on the miss rate.

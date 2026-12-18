@@ -4,27 +4,27 @@ Chapters 12 to 26 take the vocabulary of Part 1 and apply it to the parts every 
 
 ## Chapter 12: Databases
 
-*Needs: Chapters 2 and 4. Time: about 2 hours to read, 1 hour for the lab.*
+*Needs: Chapter 2 (latency is service time plus waiting) and Chapter 4 (a transaction is all or nothing). You will meet: database page, full table scan, B-tree index, query planner, selectivity, OLTP, OLAP, row store, column store, dictionary encoding. Time: about 2 hours to read, 1 hour for the lab.*
 
-### 12.1 The problem
+### 12.1 The problem: One table serves a lookup and a report badly
 
 A district land registry keeps 200,000 parcel records. Banks check a parcel's owner before every land-backed loan: one record at a time, hundreds of times an hour. At the end of each month, the planning office asks for the total registered area in each district: every record, but only two of its six fields.
 
 The same table serves both jobs badly. Each loan check reads the whole table to find one parcel, and the monthly report reads every field of every record when it needs only two. This chapter explains how a database finds data, and why one storage layout cannot be best for both kinds of question.
 
-### 12.2 Learning goals
+### 12.2 Learning goals: Read a plan, cost a query and pick a layout
 
 By the end of this chapter you will be able to:
 
 - explain how a storage engine keeps rows on disk in pages, and what a B-tree index adds;
 - read a query plan and tell a full scan from an index search;
-- estimate the cost of a lookup and a scan in pages or bytes read;
-- explain the difference between transactional (OLTP) and analytical (OLAP) workloads;
+- compute the cost of a lookup and a scan in pages or bytes read;
+- compare transactional (OLTP) and analytical (OLAP) workloads;
 - compare row and column layouts for the same question, and choose between them.
 
-### 12.3 Core ideas
+### 12.3 Core ideas: Cost is pages touched, so layout and indexes decide it
 
-**Pages.** A database stores a table in fixed-size pages, typically 4 to 16 KB, each holding many rows. Disk and memory move whole pages, so the cost of a query is roughly the number of pages it touches.
+**Database page.** A database stores a table in fixed-size pages, typically 4 to 16 KB, each holding many rows. Disk and memory move whole pages, so the cost of a query is roughly the number of pages it touches.
 
 **Full table scan.** Without help, finding the row with parcel number P0166703 means reading every page and checking every row. The cost grows with the size of the table.
 
@@ -36,21 +36,29 @@ By the end of this chapter you will be able to:
 
 where N is the number of rows and f the fan-out. Chapter 22 builds a B-tree and times it.
 
-**The query planner.** You write what you want (SQL); the planner decides how to get it. It considers available indexes and its statistics about the data, and picks the plan it estimates to be cheapest. `EXPLAIN QUERY PLAN` (SQLite) or `EXPLAIN` (PostgreSQL, MySQL) shows the plan. The words to look for: SCAN reads everything; SEARCH ... USING INDEX jumps to the rows it needs.
+**Query planner.** You write what you want (SQL); the planner decides how to get it. It considers available indexes and its statistics about the data, and picks the plan it estimates to be cheapest. `EXPLAIN QUERY PLAN` (SQLite) or `EXPLAIN` (PostgreSQL, MySQL) shows the plan. The words to look for: SCAN reads everything; SEARCH ... USING INDEX jumps to the rows it needs.
 
 **Selectivity.** An index helps when a query selects a small fraction of rows. Looking up one parcel among 200,000 is highly selective. "All parcels in Kampala", about one row in twelve, may be faster as a scan, because following the index for 17,000 scattered rows costs more page reads than reading the table straight through.
 
-**Two kinds of workload.** Transactional work (OLTP) reads and writes a few rows at a time, many times a second: loan checks, payments, bookings. Analytical work (OLAP) reads many rows but few columns, less often: monthly reports, dashboards.
+**OLTP.** Online transaction processing (OLTP) reads and writes a few rows at a time, many times a second: loan checks, payments, bookings.
 
-**Row and column layouts.** A row store keeps all of a row's fields together. It is ideal for OLTP: one page read gives you the whole record. A column store keeps each column together, in its own file or block. A report that needs two columns of six reads a third of the data or less, and columns of similar values compress well: twelve district names can be stored as one-byte codes (dictionary encoding). Updating one row in a column store means touching every column file, which is slow.
+**OLAP.** Online analytical processing (OLAP) reads many rows but few columns, less often: monthly reports, dashboards.
+
+**Row store.** A row store keeps all of a row's fields together. It is ideal for OLTP: one page read gives you the whole record.
+
+**Column store.** A column store keeps each column together, in its own file or block. A report that needs two columns of six reads a third of the data or less. Updating one row in a column store means touching every column file, which is slow.
+
+**Dictionary encoding.** Columns of similar values compress well: twelve district names can be stored as one-byte codes that point into a small table of names.
 
 *Diagram: A district report needs two of six columns; a column store reads only those (the same records in two layouts · what the district report reads)*
 
 The report needs district and area. In a row store those fields sit between four others in every record, so the whole record is read; in a column store they are read on their own, and districts shrink to one-byte codes.
 
-### 12.4 Worked example
+### 12.4 Worked example: An index cuts the lookup to four pages, and two columns cut the report fivefold
 
-The registry has N = 200,000 parcels, and each row takes about 48 bytes (parcel number 8, district 12, owner 8, area 8, value 8, year 4).
+The registry has N = 200,000 parcels, and each row takes about 48 bytes (parcel number 8, district 12, owner 8, area 8, value 8, year 4). Table 12.1 shows what each question reads.
+
+**Table 12.1.** Query plans and bytes read for the parcel register
 
 | Question | Plan | What it reads |
 | --- | --- | --- |
@@ -61,25 +69,25 @@ The registry has N = 200,000 parcels, and each row takes about 48 bytes (parcel 
 
 The index turns a full scan into four page reads. The column layout cuts the report's reading by a factor of 9.6 / 1.8 = 5.3. Neither helps the other's question: an index does nothing for a report that needs every row, and a column store makes single-row updates slower.
 
-### 12.5 Trade-offs in practice
+### 12.5 Trade-offs: Every index and layout speeds one question and slows another
 
-- **Indexes are not free.** Each index adds a write to every insert and update, and takes space. Index the columns your frequent queries filter or join on, not every column.
-- **Separate the workloads.** Many systems run OLTP on a row store and copy data to a column store (a data warehouse) for reports, so a monthly report cannot slow down loan checks. Chapter 19 covers the copying.
-- **Know your access patterns first.** The right indexes and layout follow from the questions the system must answer, how often, and how fast.
-- **Trust, then verify the planner.** Planners use statistics that can go stale after big data changes. When a query is slow, read its plan before adding hardware.
+- *Indexes are not free.* Each index adds a write to every insert and update, and takes space. Index the columns your frequent queries filter or join on, not every column.
+- *Separate the workloads.* Many systems run OLTP on a row store and copy data to a column store (a data warehouse) for reports, so a monthly report cannot slow down loan checks. Chapter 19 covers the copying.
+- *Know your access patterns first.* The right indexes and layout follow from the questions the system must answer, how often, and how fast.
+- *Trust, then verify the planner.* Planners use statistics that can go stale after big data changes. When a query is slow, read its plan before adding hardware.
 
-### 12.6 Common mistakes
+### 12.6 Common mistakes: Four ways to guess at database speed
 
-- **Never reading the plan.** A missing index looks exactly like a slow server until you run EXPLAIN.
-- **Indexing a low-selectivity column alone.** An index on a yes/no column rarely helps.
-- **Running reports on the transactional database at peak time.** One large scan can push hot pages out of memory and slow every small query.
-- **Choosing a column store for a workload of single-row updates.** Writes become many times slower.
+- *Never reading the plan.* A missing index looks exactly like a slow server until you run EXPLAIN.
+- *Indexing a low-selectivity column alone.* An index on a yes/no column rarely helps.
+- *Running reports on the transactional database at peak time.* One large scan can push hot pages out of memory and slow every small query.
+- *Choosing a column store for a workload of single-row updates.* Writes become many times slower.
 
-### 12.7 The lab: read query plans, and race row and column storage
+### 12.7 The lab: Read query plans, and race row and column storage
 
-**Goal.** Load 200,000 land parcels into SQLite, read the plan and time of a parcel lookup before and after adding an index, then answer the district report from a row layout and a column layout and compare the bytes each reads.
+*Goal.* Load 200,000 land parcels into SQLite, read the plan and time of a parcel lookup before and after adding an index, then answer the district report from a row layout and a column layout and compare the bytes each reads.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch12_databases/registry_lab.py` in the companion repository. The parcels are generated with a fixed seed, so every run creates the same registry.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch12_databases/registry_lab.py` in the companion repository. The parcels are generated with a fixed seed, so every run creates the same registry.
 
 Part A asks SQLite for its plan, times the lookup, then adds an index and asks again:
 
@@ -98,28 +106,32 @@ Part B keeps two columns as typed arrays, with districts dictionary-encoded as o
 
 ```python
 def report_columns(cols):
-    totals = [0.0] * len(DISTRICTS)
+    area_sums = [0.0] * len(DISTRICTS)
     for d, a in zip(cols["district"], cols["area_ha"]):   # only two columns read
-        totals[d] += a
-    return {DISTRICTS[i]: t for i, t in enumerate(totals)}
+        area_sums[d] += a
+    return {DISTRICTS[i]: t for i, t in enumerate(area_sums)}
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch12_databases.registry_lab`.
 2. Read the two plans in Part A. Which word tells you the first query reads the whole table?
 3. Compare the lookup times. How many times faster is the indexed lookup on your machine?
 4. Read the district report's plan. Why can the parcel-number index not help it?
 5. In Part B, check the bytes read by each layout against the worked example, and confirm that both layouts give the same totals.
-6. Grow the registry tenfold: add `--parcels 2000000`. How do the scan time, the indexed lookup time and the bytes read change? (This takes about 15 seconds.)
+6. Predict, then check: grow the registry tenfold with `--parcels 2000000`. How do the scan time, the indexed lookup time and the bytes read change? (This takes about 15 seconds.)
 
-**Results to expect.** Plans and byte counts are exact; times depend on your machine, so yours will differ from these.
+*Results to expect.* Plans and byte counts are exact; times depend on your machine, so yours will differ from these. Table 12.2 and Table 12.3 give the results (from the lab, fixed seed).
+
+**Table 12.2.** Lab results: query plans and time per query
 
 | Part A | Plan | Time per query |
 | --- | --- | --- |
 | Lookup, no index | SCAN parcels | about 8.5 ms |
 | Lookup, with index | SEARCH parcels USING INDEX idx\_parcel\_no (parcel\_no=?) | about 0.006 ms |
 | District report | SCAN parcels / USE TEMP B-TREE FOR GROUP BY | about 66 ms |
+
+**Table 12.3.** Lab results: row store against column store
 
 | Part B | Bytes read | Time on the test machine |
 | --- | --- | --- |
@@ -128,32 +140,73 @@ def report_columns(cols):
 
 The index made the lookup over a thousand times faster by replacing a scan of 200,000 rows with a few page reads. The report still scans, because it needs every row. Reading two columns instead of six cut the bytes by 5.3 times.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My plans say SCAN before the index and SEARCH ... USING INDEX after it.
 - [ ] My indexed lookup is at least 100 times faster than the scan.
 - [ ] My byte counts match the table exactly, and both layouts give the same totals.
 - [ ] I can explain why the report's plan is still a scan.
 
-### 12.8 Exercises and review questions
+### 12.8 Exercises: Recall the costs, size a registry, extend the lab
 
-**Recall**
+The answers are in `solutions/ch12_databases/ANSWERS.md`.
+
+*Recall*
 
 1. A B-tree has a fan-out of 100. How many levels does it need for 50 million keys?
 2. Why might an index on `district` not be used for "all parcels in Kampala"?
 3. Give one OLTP and one OLAP question about a mobile-money platform.
 
-**Extend the lab**
+*Apply*
 
-4. Add an index on `district` and read the plan for `SELECT COUNT(*) FROM parcels WHERE district = 'Gulu'`. Then time it with and without the index.
-5. Create a covering index on `(district, area_ha)` and read the district report's plan again. What changed, and why?
-6. Measure how much slower 10,000 inserts become with zero, one and three indexes on the table.
+4. A registry holds 1,000,000 parcels of 48 bytes, with a B-tree of fan-out 100. How many pages does an indexed lookup read, and how many megabytes does a full scan read?
 
-**Interview question**
+*Extend the lab*
 
-7. "A national land registry must answer title checks for banks within 50 ms and produce district statistics for the planning ministry every night. Design the storage."
+5. Add an index on `district` and read the plan for `SELECT COUNT(*) FROM parcels WHERE district = 'Gulu'`. Then time it with and without the index.
+6. Create a covering index on `(district, area_ha)` and read the district report's plan again. What changed, and why?
+7. Measure how much slower 10,000 inserts become with zero, one and three indexes on the table.
 
-### 12.9 Summary and further reading
+*Interview question*
+
+8. "A national land registry must answer title checks for banks within 50 ms and produce district statistics for the planning ministry every night. Design the storage."
+
+### 12.9 Design record: A storage decision record for the land registry
+
+The artefact here is a decision record (template in Appendix A). Table 12.4 fills one from the lab results and the worked example.
+
+**Table 12.4.** Storage decision record for the land registry
+
+| Question | Choice | Reason | Revisit when |
+| --- | --- | --- | --- |
+| Title check by parcel number | Row store with a B-tree index on `parcel_no` | From the lab: about 0.006 ms against 8.5 ms for a scan | Lookups pass the 50 ms target (assumption) |
+| District statistics | Nightly copy to a column store | Reads 1.8 MB, not 9.6 MB, per report (worked example) | The ministry needs figures fresher than one day (assumption) |
+| Index on `district` | Not on its own | Kampala is about one row in twelve; a scan can win | A covering index answers the common report |
+| Number of indexes | One per frequent filter | Each extra index slows every insert (lab exercise 7) | Insert time passes its budget |
+| Plan check | Read EXPLAIN before adding hardware | A missing index looks like a slow server | Table size grows tenfold |
+
+Now do the same for your own system.
+
+### 12.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Real planners keep statistics that go stale after a bulk load, so run the database's statistics command after large changes. Most production databases keep a buffer cache of hot pages, so the second run of a query is often faster than the first. Time queries cold and warm.
+
+*Review checklist.*
+
+- Does every frequent query have a plan you have read?
+- Is each index justified by a query that uses it?
+- Are reports kept off the transactional database at peak time?
+- Do you know the selectivity of each filtered column?
+- Is there a measured write cost for each index?
+- Are table statistics refreshed after bulk loads?
+
+*Failure stories.* The 1979 System R paper by Selinger and colleagues describes the cost-based planner that later databases copied, including its dependence on statistics. Sources were recalled from the named documents and not re-fetched in this run (December 2026).
+
+*Further reading.* Patricia Selinger et al., "Access Path Selection in a Relational Database Management System", SIGMOD, 1979. Daniel Abadi, Samuel Madden and Nabil Hachem, "Column-Stores vs. Row-Stores: How Different Are They Really?", SIGMOD, 2008. The SQLite documentation on EXPLAIN QUERY PLAN.
+
+### 12.11 Summary: Read the plan, then choose the layout for the question
 
 - Databases read and write whole pages; query cost is roughly pages touched.
 - A B-tree index turns a scan into a few page reads for selective lookups.
@@ -161,38 +214,38 @@ The index made the lookup over a thousand times faster by replacing a scan of 20
 - OLTP wants rows together; OLAP wants columns together.
 - Indexes and layouts are chosen from the access patterns, and each has a write cost.
 
-Further reading: Patricia Selinger et al., "Access Path Selection in a Relational Database Management System", SIGMOD, 1979. Daniel Abadi, Samuel Madden and Nabil Hachem, "Column-Stores vs. Row-Stores: How Different Are They Really?", SIGMOD, 2008. The SQLite documentation on EXPLAIN QUERY PLAN.
+Further reading: Patricia Selinger et al., "Access Path Selection in a Relational Database Management System", SIGMOD, 1979. Daniel Abadi, Samuel Madden and Nabil Hachem, "Column-Stores vs. Row-Stores: How Different Are They Really?", SIGMOD, 2008.
 
 ## Chapter 13: Horizontal vs vertical scaling
 
-*Needs: Chapters 1 and 2. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 1 (capacity and bottlenecks) and Chapter 2 (latency rises steeply near full utilisation). You will meet: vertical scaling, horizontal scaling, blast radius, fleet sizing, autoscaling, scheduled scaling. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 13.1 The problem
+### 13.1 The problem: Salary day doubles the load in one minute
 
 A mobile-money platform handles about 300 transactions a second at night and 1,500 through a normal afternoon. On salary day, at 17:00, employers' payroll runs land in millions of wallets at once, and load doubles to 3,000 a second within a minute.
 
 The team has three options. Buy one machine big enough for 17:00 and let it idle the rest of the day. Run a fleet of small machines sized for the peak. Or run a fleet that grows and shrinks with the load. Each costs a different amount, survives failures differently, and copes differently with a sudden spike. This chapter measures all three.
 
-### 13.2 Learning goals
+### 13.2 Learning goals: Size a fleet, compute blast radius and compare three designs
 
 By the end of this chapter you will be able to:
 
 - define vertical and horizontal scaling and name the limits of each;
 - explain why larger machines usually cost more per unit of capacity;
-- define blast radius and compute it for a fleet;
-- size a fleet for a peak with a utilisation target and N + 1 spare capacity;
+- compute the blast radius of a fleet;
+- compute the size of a fleet for a peak with a utilisation target and one spare machine;
 - explain how a reactive autoscaler works and why boot time matters;
 - compare cost, overload and failure impact for the three designs.
 
-### 13.3 Core ideas
+### 13.3 Core ideas: Fleets are sized for the peak, and autoscalers lag by the boot time
 
-**Vertical scaling (scale up)** means a bigger machine: more cores, memory and disk. It needs no change to the software, and it avoids the coordination costs of Chapter 1. Its limits: the biggest machine on sale, a price that rises faster than capacity near the top of the range, and a single machine whose failure takes everything down.
+**Vertical scaling.** Also called scaling up, it means a bigger machine: more cores, memory and disk. It needs no change to the software, and it avoids the coordination costs of Chapter 1. Its limits: the biggest machine on sale, a price that rises faster than capacity near the top of the range, and a single machine whose failure takes everything down.
 
-**Horizontal scaling (scale out)** means more machines behind a load balancer (Chapter 16). Capacity grows in small steps and the failure of one machine removes only a slice. It works best when servers are stateless: any server can handle any request because the state lives in a shared database or cache.
+**Horizontal scaling.** Also called scaling out, it means more machines behind a balancer that shares requests among them (Chapter 16). Capacity grows in small steps and the failure of one machine removes only a slice. It works best when servers are stateless: any server can handle any request because the state lives in a shared database or cache.
 
 **Blast radius** is the share of capacity or users affected when one component fails. One machine: 100%. A fleet of n identical machines: 1/n.
 
-**Sizing a fleet.** Chapter 2 showed that latency rises steeply as utilisation approaches 100%, so fleets are sized to run below a target utilisation u at peak. With peak load L, per-machine capacity c and one spare (N + 1):
+**Fleet sizing.** Chapter 2 showed that latency rises steeply as utilisation approaches 100%, so fleets are sized to run below a target utilisation u at peak. With peak load L, per-machine capacity c and one spare (N + 1):
 
 ```latex
 n = \left\lceil \frac{L}{c \, u} \right\rceil + 1
@@ -200,15 +253,15 @@ n = \left\lceil \frac{L}{c \, u} \right\rceil + 1
 
 **Autoscaling.** A reactive autoscaler measures load every few minutes, computes the machines it needs with the same formula, and asks for more or releases some. Three delays stand between a spike and new capacity: the measurement interval, the decision, and the time a new machine takes to boot and pass health checks (often 2 to 10 minutes). During those minutes, the existing machines carry the spike alone.
 
-**Predictable spikes need scheduled scaling.** Salary day at 17:00 is on the calendar. Adding machines at 16:45 avoids the gap that reactive scaling cannot.
+**Scheduled scaling.** Predictable spikes need it. Salary day at 17:00 is on the calendar, and adding machines at 16:45 avoids the gap that reactive scaling cannot.
 
 *Diagram: A reactive autoscaler lags a step change by the boot time (reactive autoscaling loop, with the lab's settings)*
 
 Each pass round the loop takes at least the measurement interval, and new capacity arrives only after the boot step. A load that doubles faster than that is carried by the machines already running.
 
-### 13.4 Worked example
+### 13.4 Worked example: Seventeen small machines cost 408 units, and one big one costs 576
 
-Peak L = 3,000 tx/s, small machines of c = 250 tx/s, target utilisation u = 0.75:
+Words first: the fleet is the peak load divided by the load one machine may carry, rounded up, plus one spare. Peak L = 3,000 tx/s, small machines of c = 250 tx/s, target utilisation u = 0.75. Here n is the fleet size, L the peak load, c the capacity of one machine and u the target utilisation:
 
 ```latex
 n = \left\lceil \frac{3000}{250 \times 0.75} \right\rceil + 1 = \lceil 16 \rceil + 1 = 17
@@ -216,26 +269,26 @@ n = \left\lceil \frac{3000}{250 \times 0.75} \right\rceil + 1 = \lceil 16 \rceil
 
 The lab's illustrative prices are 1 unit per small machine per hour, 10 for a machine eight times larger (2,000 tx/s) and 24 for one sixteen times larger (4,000 tx/s). Running 17 small machines all day costs 17 × 24 = 408 units; the 16× machine costs 24 × 24 = 576 units, and its failure stops every transaction. The 8× machine is cheaper, at 240 units, but is overloaded from 17:00 for as long as load stays above 2,000 tx/s.
 
-### 13.5 Trade-offs in practice
+### 13.5 Trade-offs: Scale up while it is simple, scale out when the ceiling nears
 
-- **Scale up first, while it is cheap.** For small systems, one bigger database server is simpler than sharding (Chapter 21). Plan the move to horizontal before you reach the top of the price curve.
-- **Keep the stateless tiers horizontal.** Web and API servers scale out easily; put session state in a shared store.
-- **Autoscale for daily curves, schedule for known events.** Reactive scaling saves money on smooth daily curves; scheduled scaling covers salary days, school-fee deadlines and exam-results days.
-- **Make machines boot fast.** Pre-built images and small start-up work shorten the overload window more than any tuning of thresholds.
-- **Scale in slowly.** Removing machines too eagerly causes flapping: the fleet shrinks, load rises, the fleet grows again.
+- *Scale up first, while it is cheap.* For small systems, one bigger database server is simpler than sharding (Chapter 21). Plan the move to horizontal before you reach the top of the price curve.
+- *Keep the stateless tiers horizontal.* Web and API servers scale out easily; put session state in a shared store.
+- *Autoscale for daily curves, schedule for known events.* Reactive scaling saves money on smooth daily curves; scheduled scaling covers salary days, school-fee deadlines and exam-results days.
+- *Make machines boot fast.* Pre-built images and small start-up work shorten the overload window more than any tuning of thresholds.
+- *Scale in slowly.* Removing machines too eagerly causes flapping: the fleet shrinks, load rises, the fleet grows again.
 
-### 13.6 Common mistakes
+### 13.6 Common mistakes: Four ways to size a fleet wrongly
 
-- **Sizing for average load.** Average load says nothing about the salary-day peak.
-- **Forgetting the spare.** A fleet sized exactly for peak is overloaded the moment one machine fails.
-- **Counting on autoscaling for a step change.** Load can double faster than a machine can boot.
-- **Scaling out a stateful tier as if it were stateless.** Adding database servers needs replication or sharding, not just more machines.
+- *Sizing for average load.* Average load says nothing about the salary-day peak.
+- *Forgetting the spare.* A fleet sized exactly for peak is overloaded the moment one machine fails.
+- *Counting on autoscaling for a step change.* Load can double faster than a machine can boot.
+- *Scaling out a stateful tier as if it were stateless.* Adding database servers needs replication or sharding, not just more machines.
 
-### 13.7 The lab: model cost, blast radius and autoscaling
+### 13.7 The lab: Model cost, blast radius and autoscaling
 
-**Goal.** Simulate salary day minute by minute and compare one big machine, a fixed fleet and an autoscaling fleet on cost, minutes overloaded and the share of capacity one failure removes.
+*Goal.* Simulate salary day minute by minute and compare one big machine, a fixed fleet and an autoscaling fleet on cost, minutes overloaded and the share of capacity one failure removes.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch13_scaling/salary_day_lab.py` in the companion repository. Load follows an hourly profile, rising from 300 tx/s at night to 1,500 through the afternoon, then jumping to 3,000 at 17:00 and falling back through the evening. Prices are illustrative units, not any provider's price list.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch13_scaling/salary_day_lab.py` in the companion repository. Load follows an hourly profile, rising from 300 tx/s at night to 1,500 through the afternoon, then jumping to 3,000 at 17:00 and falling back through the evening. Prices are illustrative units, not any provider's price list.
 
 The autoscaler decides every 5 minutes, and new machines start serving `boot_min` minutes after they are requested:
 
@@ -257,16 +310,18 @@ for m in range(1440):
     machine_minutes += running + sum(c for _, c in pending)   # booting machines cost too
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch13_scaling.salary_day_lab`.
 2. Check the fixed fleet's 17 machines and its cost against the worked example.
 3. Explain why the autoscaling fleet is overloaded for exactly 10 minutes, and when.
 4. Make machines boot faster: add `--boot-min 2`, then `--boot-min 5`. How do the overloaded minutes change?
 5. Lower the autoscaler's target: add `--target-util 0.6`. Does running cooler at 16:59 prevent the overload? What does it cost?
-6. Add scheduled scaling to the code: at 16:45, request enough machines for 3,000 tx/s. Rerun and compare cost and overload.
+6. Predict, on paper: if the autoscaler requested enough machines for 3,000 tx/s at 16:45, what would happen to the overload and the cost? (Exercise 5 builds it.)
 
-**Results to expect.**
+*Results to expect.* Table 13.1 gives the results (from the lab, default settings).
+
+**Table 13.1.** Lab results: cost, overload and blast radius of four designs
 
 | Design | Cost (units) | Overloaded | One failure removes |
 | --- | --- | --- | --- |
@@ -277,32 +332,78 @@ for m in range(1440):
 
 The autoscaling fleet's worst utilisation is 133%: from 17:00 to 17:09, nine machines sized for 1,500 tx/s carry 3,000 while eight more boot. With `--boot-min 2` the overload lasts 2 minutes, and with `--boot-min 5` it lasts 5. With `--target-util 0.6` it still lasts 10 minutes and costs 235 units, because a cooler fleet sized for 1,500 tx/s is still far too small for 3,000.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My table matches.
 - [ ] I can say why the 8× machine is overloaded for 180 minutes (load is above 2,000 tx/s from 17:00 until 20:00).
 - [ ] I can explain why a lower target utilisation does not fix a step change.
-- [ ] My scheduled-scaling change in step 6 removes the overload for a small extra cost.
+- [ ] My step 6 prediction says scheduled scaling removes the overload for a small extra cost.
 
-### 13.8 Exercises and review questions
+### 13.8 Exercises: Recall the formula, size a fleet, extend the lab
 
-**Recall**
+The answers are in `solutions/ch13_scaling/ANSWERS.md`.
+
+*Recall*
 
 1. A fleet of 25 machines loses one. What is the blast radius?
 2. Peak load is 8,000 requests a second, each machine handles 400, and the target utilisation is 70%. How many machines do you need, with one spare?
 3. Name two delays between a spike and new capacity in a reactive autoscaler.
 
-**Extend the lab**
+*Apply*
 
-4. Make a random machine fail at 17:30 in the fixed fleet and in the autoscaling fleet. What happens to utilisation in each?
-5. Add a cooldown: the autoscaler may not scale in within 15 minutes of scaling out. Does it reduce the number of scaling actions?
-6. Model the database: it is one machine with a capacity of 2,500 tx/s, whatever the size of the fleet. What does that do to the fleet's usefulness at 17:00?
+4. A ticketing site peaks at 5,000 requests a second. Each machine handles 250, the target utilisation is 80% and one spare is wanted. How many machines? How many if the target is 60%?
 
-**Interview question**
+*Extend the lab*
 
-7. "A school-fees payment platform sees ten times normal traffic in the first three days of each term. Design its capacity plan, including what happens if a machine fails on the first morning."
+5. Add scheduled scaling to the lab: at 16:45, request enough machines for 3,000 tx/s. Rerun and compare cost and overload.
+6. Make a random machine fail at 17:30 in the fixed fleet and in the autoscaling fleet. What happens to utilisation in each?
+7. Add a cooldown: the autoscaler may not scale in within 15 minutes of scaling out. Does it reduce the number of scaling actions?
+8. Model the database: it is one machine with a capacity of 2,500 tx/s, whatever the size of the fleet. What does that do to the fleet's usefulness at 17:00?
 
-### 13.9 Summary and further reading
+*Interview question*
+
+9. "A school-fees payment platform sees ten times normal traffic in the first three days of each term. Design its capacity plan, including what happens if a machine fails on the first morning."
+
+### 13.9 Design record: A capacity estimate for salary day
+
+The artefact here is a capacity estimate (template in Appendix A). Table 13.2 fills one from the worked example and the lab.
+
+**Table 13.2.** Capacity estimate for the salary-day platform
+
+| Item | Value | Source |
+| --- | --- | --- |
+| Peak load | 3,000 tx/s at 17:00 | Lab profile (assumption) |
+| Machine capacity | 250 tx/s | Lab setting (assumption) |
+| Target utilisation | 0.75 | Chapter 2 rule of thumb |
+| Fleet size with one spare | 17 machines | Worked example |
+| Blast radius of one failure | 1/17, about 6% | From the lab, default settings |
+| Cost per day | 408 units fixed; 194 with autoscaling | From the lab, default settings |
+| Overload risk | 10 minutes at 17:00 if autoscaling reacts | From the lab, boot time 10 minutes |
+| Decision | Scheduled scaling at 16:45, reactive scaling for the rest of the day | Steps 4 to 6 |
+
+Now do the same for your own system.
+
+### 13.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Cloud autoscaling groups add a cooldown and a warm-up period, and a machine that has booted may still be refused traffic until its health check passes. Quotas on the number of machines in a region can stop a scale-out that the formula asks for. The database, not the web tier, is usually the first limit.
+
+*Review checklist.*
+
+- Is the fleet sized for the peak, not the average?
+- Is there at least one spare machine?
+- Do you know the boot time to a passing health check?
+- Are known events scheduled ahead of time?
+- Are the servers stateless?
+- Is the database able to carry the scaled-out tier?
+- Is the account quota above the largest fleet you may need?
+
+*Failure stories.* The Site Reliability Engineering book describes overload cascades in which a failed machine's load lands on the rest and tips them over, which is why a spare and load shedding matter. Sources were recalled from the named documents and not re-fetched in this run (December 2026).
+
+*Further reading.* Luiz André Barroso, Urs Hölzle and Parthasarathy Ranganathan, *The Datacenter as a Computer*, third edition, 2018. Betsy Beyer et al. (eds.), *Site Reliability Engineering*, O'Reilly, 2016, the chapters on load balancing and handling overload.
+
+### 13.11 Summary: Size for the peak, keep a spare and schedule what you can predict
 
 - Vertical scaling is simple but has a ceiling, a rising price and a 100% blast radius.
 - Horizontal scaling needs stateless servers and gives small failure slices.
@@ -310,32 +411,32 @@ The autoscaling fleet's worst utilisation is 133%: from 17:00 to 17:09, nine mac
 - Reactive autoscaling saves money but lags step changes by the boot time; schedule known events.
 - The stateful tier usually becomes the next bottleneck.
 
-Further reading: Luiz André Barroso, Urs Hölzle and Parthasarathy Ranganathan, *The Datacenter as a Computer*, third edition, 2018. Betsy Beyer et al. (eds.), *Site Reliability Engineering*, O'Reilly, 2016, the chapters on load balancing and handling overload.
+Further reading: Luiz André Barroso, Urs Hölzle and Parthasarathy Ranganathan, *The Datacenter as a Computer*, third edition, 2018. Betsy Beyer et al. (eds.), *Site Reliability Engineering*, O'Reilly, 2016.
 
 ## Chapter 14: Caching
 
-*Needs: Chapters 2 and 12. Time: about 2 hours to read, 1 hour for the lab.*
+*Needs: Chapter 2 (latency is service time plus waiting) and Chapter 12 (a database reads pages from disk). You will meet: hit ratio, popularity skew, eviction policy, LRU, LFU, FIFO eviction, OPT, scan pollution, TTL, invalidation, write-through, cache-aside. Time: about 2 hours to read, 1 hour for the lab.*
 
-### 14.1 The problem
+### 14.1 The problem: Every fare search pays for a 20 ms database read
 
 A bus-booking app shows the fare for every search: Kampala to Gulu, Mbarara to Kabale, and 2,000 other routes. Each fare lookup goes to the database and takes about 20 ms. Searches are far from even: a few dozen routes get most of them, and many routes are searched once a week.
 
 Keeping recent fares in memory would answer most searches in about a millisecond. But memory is limited, so the cache must decide which fares to keep, and fares change, so it must decide how long to trust what it holds. This chapter measures both decisions.
 
-### 14.2 Learning goals
+### 14.2 Learning goals: Compute average latency, compare policies and choose a TTL
 
 By the end of this chapter you will be able to:
 
 - compute average latency from a hit ratio;
 - explain why skewed popularity makes small caches effective;
-- implement and compare LRU, LFU, FIFO and random eviction against the best possible policy;
+- compare LRU, LFU, FIFO and random eviction against the best possible policy;
 - explain why a one-off scan hurts LRU;
 - choose a time-to-live (TTL) by measuring hit ratio against stale answers;
 - describe the cache-aside pattern and the main ways to keep a cache fresh.
 
-### 14.3 Core ideas
+### 14.3 Core ideas: Misses set the latency, and popularity decides which entries to keep
 
-**Hit ratio and latency.** If a fraction h of lookups are hits taking t₁ and the rest go to the database taking t₂:
+**Hit ratio.** The hit ratio is the share of lookups the cache answers. Words first: the average latency is the hit share times the cache time, plus the miss share times the database time. With a 50% hit ratio, a 1 ms cache and a 20 ms database, it is 0.5 × 1 + 0.5 × 20 = 10.5 ms. In symbols, h is the hit ratio, t₁ the cache time and t₂ the database time:
 
 ```latex
 \bar{t} = h \, t_1 + (1 - h) \, t_2
@@ -343,21 +444,21 @@ By the end of this chapter you will be able to:
 
 Because t₂ is usually 10 to 100 times t₁, average latency is set almost entirely by the misses: raising the hit ratio from 50% to 63% matters far more than making the cache faster.
 
-**Skew.** Real popularity is skewed. In a Zipf distribution, the k-th most popular item is requested in proportion to 1/k. With 2,000 routes, the top 100 receive about 63% of all searches, so a cache holding 5% of routes can answer well over half the lookups.
+**Popularity skew.** Real popularity is skewed. In a Zipf distribution, the k-th most popular item is requested in proportion to 1/k. With 2,000 routes, the top 100 receive about 63% of all searches, so a cache holding 5% of routes can answer well over half the lookups.
 
-**Eviction policies.** When the cache is full, a new entry pushes an old one out.
+**Eviction policy.** When the cache is full, a new entry pushes an old one out, and the eviction policy decides which.
 
-- **LRU (least recently used)** evicts the entry unused for longest. Cheap and good for recency-driven traffic.
-- **LFU (least frequently used)** evicts the entry used least often. Good when popularity is stable, slow to adapt when it changes.
-- **FIFO** evicts the oldest entry, however often it is used.
-- **Random** evicts any entry. Surprisingly close to FIFO and LRU on many workloads, and free to implement.
-- **OPT (Belady's algorithm)** evicts the entry whose next use is furthest in the future. No real cache can see the future, but simulating OPT tells you the best hit ratio any policy could reach.
+- **LRU** (least recently used) evicts the entry unused for longest. Cheap and good for recency-driven traffic.
+- **LFU** (least frequently used) evicts the entry used least often. Good when popularity is stable, slow to adapt when it changes.
+- **FIFO eviction** (first in, first out) evicts the oldest entry, however often it is used.
+- *Random* eviction removes any entry. Surprisingly close to FIFO and LRU on many workloads, and free to implement.
+- **OPT** (Belady's algorithm) evicts the entry whose next use is furthest in the future. No real cache can see the future, but simulating OPT tells you the best hit ratio any policy could reach.
 
-**Scans.** A report that reads 1,000 rarely used routes once each pushes 1,000 entries through an LRU cache and evicts the popular ones. LFU resists, because one-off entries never build up a count. Production caches often combine both ideas.
+**Scan pollution.** A report that reads 1,000 rarely used routes once each pushes 1,000 entries through an LRU cache and evicts the popular ones. LFU resists, because one-off entries never build up a count. Production caches often combine both ideas.
 
-**Freshness.** A cache holds copies, and copies go stale when the source changes. Three ways to bound staleness:
+*Freshness.* A cache holds copies, and copies go stale when the source changes. Three ways to bound staleness:
 
-- **TTL:** each entry expires a fixed time after it was fetched. Simple; staleness is at most the TTL.
+- **TTL** (time to live): each entry expires a fixed time after it was fetched. Simple; staleness is at most the TTL.
 - **Invalidation:** when a fare changes, the writer deletes or updates the cached entry. Fresh, but every writer must remember to do it.
 - **Write-through:** writes go through the cache to the database, so the cache is updated with them.
 
@@ -367,9 +468,11 @@ Because t₂ is usually 10 to 100 times t₁, average latency is set almost enti
 
 The eviction policy decides which entry makes room in the last box; the TTL decides when the diamond answers no even though the fare is in the cache.
 
-### 14.4 Worked example
+### 14.4 Worked example: Moving from LRU to LFU cuts average latency from 10.4 to 8.0 ms
 
-Cache lookups take 1 ms and database lookups 20 ms.
+Cache lookups take 1 ms and database lookups 20 ms. Table 14.1 turns each policy's hit ratio into an average latency.
+
+**Table 14.1.** Hit ratio and average latency by policy
 
 | Policy (100 entries) | Hit ratio | Average latency |
 | --- | --- | --- |
@@ -381,25 +484,25 @@ Cache lookups take 1 ms and database lookups 20 ms.
 
 The hit ratios are the lab's. Moving from LRU to LFU cuts average latency by about a quarter without adding memory, and the database receives 25% fewer queries (from 49.4% of searches to 36.8%).
 
-### 14.5 Trade-offs in practice
+### 14.5 Trade-offs: Cache size, freshness and complexity pull against each other
 
-- **Size the cache from the hit-ratio curve.** Doubling the cache helps a lot while hits are rising steeply, and little once the popular set fits.
-- **Pick the TTL from how stale an answer may be.** For a fare, a few minutes of staleness may be acceptable if the booking step re-checks the price; for a wallet balance, no cached answer is acceptable.
-- **Invalidate where you can, use a TTL anyway.** Invalidation keeps data fresh; a TTL is a safety net for the invalidation you forgot.
-- **Protect the database from the cache's failure.** If the cache empties (a restart), every lookup misses at once. Chapter 42 covers stampedes.
+- *Size the cache from the hit-ratio curve.* Doubling the cache helps a lot while hits are rising steeply, and little once the popular set fits.
+- *Pick the TTL from how stale an answer may be.* For a fare, a few minutes of staleness may be acceptable if the booking step re-checks the price; for a wallet balance, no cached answer is acceptable.
+- *Invalidate where you can, use a TTL anyway.* Invalidation keeps data fresh; a TTL is a safety net for the invalidation you forgot.
+- *Protect the database from the cache's failure.* If the cache empties (a restart), every lookup misses at once. Chapter 42 covers stampedes.
 
-### 14.6 Common mistakes
+### 14.6 Common mistakes: Four ways a cache costs more than it saves
 
-- **Caching without measuring the hit ratio.** A cache with a 5% hit ratio adds a network hop and saves almost nothing.
-- **Very long TTLs on data that changes.** The lab shows stale answers rising from 0.4% to 35% as the TTL goes from 5 minutes to a day.
-- **Letting batch jobs share the cache with users.** A nightly scan can evict the entries users need in the morning.
-- **Caching errors or empty results without a short TTL.** One failed lookup can be served for hours.
+- *Caching without measuring the hit ratio.* A cache with a 5% hit ratio adds a network hop and saves almost nothing.
+- *Very long TTLs on data that changes.* The lab shows stale answers rising from 0.4% to 35% as the TTL goes from 5 minutes to a day.
+- *Letting batch jobs share the cache with users.* A nightly scan can evict the entries users need in the morning.
+- *Caching errors or empty results without a short TTL.* One failed lookup can be served for hours.
 
-### 14.7 The lab: compare LRU, LFU, FIFO and random, and tune TTLs
+### 14.7 The lab: Compare LRU, LFU, FIFO and random, and tune TTLs
 
-**Goal.** Replay 200,000 fare searches over 2,000 routes with skewed popularity through five eviction policies, repeat with a nightly report mixed in, then measure hit ratio and stale answers for TTLs from 1 minute to a day while fares change.
+*Goal.* Replay 200,000 fare searches over 2,000 routes with skewed popularity through five eviction policies, repeat with a nightly report mixed in, then measure hit ratio and stale answers for TTLs from 1 minute to a day while fares change.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch14_caching/fare_cache_lab.py` in the companion repository. Searches follow a Zipf distribution with a fixed seed. Each route's fare changes at random, on average every 6 hours.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch14_caching/fare_cache_lab.py` in the companion repository. Searches follow a Zipf distribution with a fixed seed. Each route's fare changes at random, on average every 6 hours.
 
 LRU and FIFO differ by one line: LRU moves an entry to the back of the queue when it is used.
 
@@ -433,7 +536,7 @@ if fetched is not None and now - fetched < ttl_s:
     continue
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch14_caching.fare_cache_lab`.
 2. Rank the policies in Part A, and compute each one's average latency with the formula in 14.3.
@@ -442,7 +545,9 @@ if fetched is not None and now - fetched < ttl_s:
 5. Make popularity less skewed: add `--zipf 0.6`. What happens to every hit ratio, and why?
 6. In Part C, choose a TTL for fares if at most 1% of answers may be stale. What hit ratio does it give?
 
-**Results to expect.**
+*Results to expect.* Table 14.2 and Table 14.3 give the results (from the lab, fixed seed).
+
+**Table 14.2.** Lab results: hit ratio by policy
 
 | Policy (100 entries) | Part A: searches only | Part B: with nightly reports |
 | --- | --- | --- |
@@ -451,6 +556,8 @@ if fetched is not None and now - fetched < ttl_s:
 | FIFO | 45.3% | 41.3% |
 | Random | 45.2% | 41.1% |
 | OPT (the limit) | 69.4% | 64.2% |
+
+**Table 14.3.** Lab results: hit ratio and stale answers by TTL
 
 | TTL | Hit ratio | Stale answers |
 | --- | --- | --- |
@@ -462,32 +569,74 @@ if fetched is not None and now - fetched < ttl_s:
 
 LFU comes within about 6 points of the best possible policy, because popularity in this workload is stable. Random is as good as FIFO. In Part B all policies lose ground, because the reports add 19,000 one-off lookups that rarely hit and push popular fares out. In Part C, the hit ratio stops improving after about 30 minutes while stale answers keep climbing: beyond that point, a longer TTL only makes the cache wrong more often.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My hit ratios match both tables.
 - [ ] I computed average latencies matching the worked example.
 - [ ] I can explain why OPT is a limit and not a policy you can deploy.
 - [ ] I chose a TTL in step 6 and can justify it with two numbers.
 
-### 14.8 Exercises and review questions
+### 14.8 Exercises: Recall the formula, compute latencies, extend the lab
 
-**Recall**
+The answers are in `solutions/ch14_caching/ANSWERS.md`.
+
+*Recall*
 
 1. Cache hits take 2 ms, database reads 40 ms, and the hit ratio is 80%. What is the average latency?
 2. Why does a one-off scan hurt LRU more than LFU?
 3. Name two ways to keep cached data fresh other than a TTL.
 
-**Extend the lab**
+*Apply*
 
-4. Implement invalidation in Part C: when a fare changes, delete its cache entry. Measure the hit ratio and the stale answers with a 1-day TTL.
-5. Change popularity halfway through the run: shuffle which routes are popular after 100,000 searches. How quickly does each policy recover?
-6. Implement a simple scan-resistant policy: new entries enter a small probation area and move to the main cache only on their second hit. Compare it with LRU on Part B.
+4. A cache hit takes 1 ms and a database read 30 ms. Compute the average latency at a 70% hit ratio and at 85%. How much latency do the extra 15 points remove?
 
-**Interview question**
+*Extend the lab*
 
-7. "Our bus-booking app's database is at 90% CPU, mostly from fare lookups. Design a cache in front of it. How big, which eviction policy, what TTL, and what happens when a fare changes?"
+5. Implement invalidation in Part C: when a fare changes, delete its cache entry. Measure the hit ratio and the stale answers with a 1-day TTL.
+6. Change popularity halfway through the run: shuffle which routes are popular after 100,000 searches. How quickly does each policy recover?
+7. Implement a simple scan-resistant policy: new entries enter a small probation area and move to the main cache only on their second hit. Compare it with LRU on Part B.
 
-### 14.9 Summary and further reading
+*Interview question*
+
+8. "Our bus-booking app's database is at 90% CPU, mostly from fare lookups. Design a cache in front of it. How big, which eviction policy, what TTL, and what happens when a fare changes?"
+
+### 14.9 Design record: A cache decision record for the fare search
+
+The artefact here is a decision record (template in Appendix A). Table 14.4 fills one from the lab results.
+
+**Table 14.4.** Cache decision record for the fare search
+
+| Choice | Setting | Reason | Revisit when |
+| --- | --- | --- | --- |
+| Cache size | 100 entries of 2,000 routes (5%) | From the lab: LFU answers 63.2% of searches | The hit ratio falls below 50% |
+| Eviction policy | LFU, with reports kept out of the cache | Popularity is stable (from the lab: 63.2% against 50.6% for LRU) | Popular routes change with the season |
+| TTL | 5 minutes | From the lab: 60.9% hits and 0.39% stale answers | The business accepts more than 1% stale |
+| Freshness | TTL plus invalidation on a fare change | The TTL catches a missed invalidation | A writer is added that bypasses the invalidation |
+| Booking step | Re-reads the fare from the database | A stale quote must never be charged (assumption) | Never relax this |
+| Cache restart | Warm the 100 most popular routes first | An empty cache sends every search to the database | Restart takes longer than a minute |
+
+Now do the same for your own system.
+
+### 14.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Real caches such as Redis and Memcached evict approximately, by sampling a few entries, not by keeping an exact order. They also keep per-entry overhead, so a "100 MB" cache holds less than 100 MB of data. Watch the hit ratio, the eviction rate and the memory used on a dashboard.
+
+*Review checklist.*
+
+- Is the hit ratio measured in production?
+- Is each TTL chosen from the staleness the business accepts?
+- Is invalidation done by every writer, with a TTL as backup?
+- Are batch jobs kept away from the user cache?
+- Are errors and empty results cached for a short time only?
+- Can the database survive an empty cache?
+
+*Failure stories.* The Facebook memcache paper (Nishtala et al., 2013) describes how a popular key that expires makes many clients hit the database together, and how leases reduce it. Sources were recalled from the named documents and not re-fetched in this run (December 2026).
+
+*Further reading.* László Bélády, "A study of replacement algorithms for a virtual-storage computer", *IBM Systems Journal*, 1966. Rajesh Nishtala et al., "Scaling Memcache at Facebook", NSDI, 2013.
+
+### 14.11 Summary: Raise the hit ratio, then bound the staleness
 
 - Average latency is set by the misses; raise the hit ratio before making the cache faster.
 - Skewed popularity lets a small cache answer a large share of lookups.
@@ -499,29 +648,31 @@ Further reading: László Bélády, "A study of replacement algorithms for a vir
 
 ## Chapter 15: Distributed caching
 
-*Needs: Chapter 14. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 14 (a cache keeps hot data in memory and its hit ratio sets latency). You will meet: cache partitioning, hash function, modulo hashing, consistent hashing, virtual node. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 15.1 The problem
+### 15.1 The problem: Adding one cache server moves four keys in five
 
 Every time a SIM card is used to open a mobile-money wallet, the operator checks its registration record. The records are cached across four cache servers, and each server holds a quarter of them. To decide which server holds a SIM's record, the code takes a hash of the SIM number and divides by four: the remainder picks the server.
 
 Traffic grows, so the team adds a fifth cache server one evening. Within seconds, the registration database is flooded: almost every lookup misses. The new server did not take a fifth of the keys; four-fifths of all keys moved. This chapter shows why, and how consistent hashing moves only the keys it has to.
 
-### 15.2 Learning goals
+### 15.2 Learning goals: Compute moved keys and choose the points per node
 
 By the end of this chapter you will be able to:
 
 - explain how keys are assigned to cache nodes by hashing;
-- calculate the share of keys that move when a node is added under modulo hashing;
+- compute the share of keys that move when a node is added under modulo hashing;
 - explain how a hash ring assigns keys and why adding a node moves only its share;
 - explain why virtual nodes are needed for an even spread;
 - measure moved keys and load spread for both schemes.
 
-### 15.3 Core ideas
+### 15.3 Core ideas: A ring moves only the new node's share of keys
 
-**Partitioning a cache.** When one cache server is too small, keys are spread across several. Every client must agree, without asking anyone, which server holds a key. A hash function turns the key into a large number that looks random and is always the same for the same key.
+**Cache partitioning.** When one cache server is too small, keys are spread across several. Every client must agree, without asking anyone, which server holds a key.
 
-**Modulo hashing.** Server = hash(key) mod N. It spreads keys evenly and is trivial to compute. The trouble is changing N: when N becomes N + 1, a key stays put only if hash mod N equals hash mod (N + 1), which happens for about 1 key in N + 1. So:
+**Hash function.** A hash function turns the key into a large number that looks random and is always the same for the same key.
+
+**Modulo hashing.** Server = hash(key) mod N. It spreads keys evenly and is trivial to compute. The trouble is changing N: when N becomes N + 1, a key stays put only if hash mod N equals hash mod (N + 1), which happens for about 1 key in N + 1. Words first: the moved share is N out of N + 1, but the new node's fair share is only one out of N + 1. With N = 4, that is 4/5 = 80% against 1/5 = 20%. In symbols, N is the number of nodes before the change:
 
 ```latex
 \text{moved share (modulo)} \approx \frac{N}{N + 1} \qquad \text{moved share (ideal)} = \frac{1}{N + 1}
@@ -531,17 +682,19 @@ Going from 4 to 5 servers moves about 80% of keys when only 20% had to move: the
 
 **Consistent hashing.** Place the nodes on a ring of hash values by hashing their names. A key belongs to the first node clockwise from the key's own hash. Adding a node inserts one point on the ring; it takes over only the keys between its point and the previous node's, and every other key stays where it was. Removing a node hands its keys to the next node clockwise.
 
-**Virtual nodes.** With one point per node, the arcs between points are uneven: one node may own twice the average share, and a new node takes whatever arc it happens to land in. Giving each node many points (virtual nodes, often 100 to 200) averages out the arcs: each node owns many small arcs scattered round the ring, so load is close to even, and a new node takes a small slice from every other node.
+**Virtual node.** With one point per node, the arcs between points are uneven: one node may own twice the average share, and a new node takes whatever arc it happens to land in. Giving each node many points (virtual nodes, often 100 to 200) averages out the arcs: each node owns many small arcs scattered round the ring, so load is close to even, and a new node takes a small slice from every other node.
 
-**Uses.** Distributed caches, the key-value stores of Chapter 41, load balancers that keep a user on the same server (Chapter 16), and sharded databases (Chapter 21) all use this idea. Chapter 45 adds weights and bounded load.
+*Uses.* Distributed caches, the key-value stores of Chapter 41, balancers that keep a user on the same server (Chapter 16), and sharded databases (Chapter 21) all use this idea. Chapter 45 adds weights and bounded load.
 
 *Diagram: On a ring, a new node takes only the keys just before it (four cache nodes on a ring, one added · one point per node)*
 
 With one point per node, the new node takes whatever arc it lands in. Virtual nodes give each node many small arcs, so the arc taken is close to the fair share.
 
-### 15.4 Worked example
+### 15.4 Worked example: Modulo moves 80% of keys and a 100-point ring moves about 22%
 
-Four cache nodes, one added.
+Four cache nodes, one added. Table 15.1 compares the schemes.
+
+**Table 15.1.** Keys that move when a fifth node joins four
 
 | Scheme | Keys that move | Why |
 | --- | --- | --- |
@@ -552,25 +705,25 @@ Four cache nodes, one added.
 
 With 10 nodes the gap widens: modulo moves about 10/11 = 91% of keys, the ideal is 1/11 = 9%.
 
-### 15.5 Trade-offs in practice
+### 15.5 Trade-offs: Stable placement costs memory and a lookup
 
-- **Modulo is fine for a fixed number of nodes.** If the cluster never changes size, its perfect spread and simplicity win.
-- **Use a ring when nodes come and go.** Autoscaling (Chapter 13) and failures both change the node count.
-- **More virtual nodes cost memory and lookup time.** The ring has N × V points; a lookup is a binary search, so even 100,000 points are cheap.
-- **Moving keys still costs misses.** Even 20% moved is a burst of misses for the database; add nodes at quiet times, or warm the new node first.
+- *Modulo is fine for a fixed number of nodes.* If the cluster never changes size, its perfect spread and simplicity win.
+- *Use a ring when nodes come and go.* Autoscaling (Chapter 13) and failures both change the node count.
+- *More virtual nodes cost memory and lookup time.* The ring has N × V points; a lookup is a binary search, so even 100,000 points are cheap.
+- *Moving keys still costs misses.* Even 20% moved is a burst of misses for the database; add nodes at quiet times, or warm the new node first.
 
-### 15.6 Common mistakes
+### 15.6 Common mistakes: Four ways to place keys badly
 
-- **Using the language's built-in hash.** Python's `hash()` of a string changes between runs; every client must compute the same hash. Use a stable one, such as MD5 or xxHash, truncated.
-- **One point per node.** Load can be twice the average on one node.
-- **Hashing on a value that changes.** Hash the stable key (the SIM number), not a mutable field.
-- **Forgetting that a removed node's keys all move to one neighbour** when there are no virtual nodes, which can overload it.
+- *Using the language's built-in hash.* Python's `hash()` of a string changes between runs; every client must compute the same hash. Use a stable one, such as MD5 or xxHash, truncated.
+- *One point per node.* Load can be twice the average on one node.
+- *Hashing on a value that changes.* Hash the stable key (the SIM number), not a mutable field.
+- *Forgetting that a removed node's keys all move to one neighbour* when there are no virtual nodes, which can overload it.
 
-### 15.7 The lab: add a node with modulo hashing, then with a ring
+### 15.7 The lab: Add a node with modulo hashing, then with a ring
 
-**Goal.** Place 100,000 SIM registration keys on four cache nodes, add a fifth, and count the keys that move under modulo hashing and under a ring with 1 and 100 points per node. Then measure how evenly each scheme spreads the load.
+*Goal.* Place 100,000 SIM registration keys on four cache nodes, add a fifth, and count the keys that move under modulo hashing and under a ring with 1 and 100 points per node. Then measure how evenly each scheme spreads the load.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch15_distributed_caching/sim_cache_lab.py` in the companion repository. Keys are hashed with the first 8 bytes of MD5, so every run and every machine gets the same placement.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch15_distributed_caching/sim_cache_lab.py` in the companion repository. Keys are hashed with the first 8 bytes of MD5, so every run and every machine gets the same placement.
 
 The ring keeps its points sorted and finds a key's owner with a binary search:
 
@@ -587,7 +740,7 @@ class Ring:
         return self.points[i][1]
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch15_distributed_caching.sim_cache_lab`.
 2. Check the modulo result against the formula in 15.3.
@@ -596,7 +749,9 @@ class Ring:
 5. Start from ten nodes: add `--nodes 10`. How do the moved shares compare with the ideal 9.1% now?
 6. Remove a node instead of adding one: `--remove cache-2` takes cache-2 out of the five-node ring. Under the ring with one point per node, where do the removed node's keys go? And with 100 points per node?
 
-**Results to expect.**
+*Results to expect.* Table 15.2 and Table 15.3 give the results (from the lab, fixed hash).
+
+**Table 15.2.** Lab results: keys moved when a fifth node is added
 
 | Adding a fifth node to four | Keys moved |
 | --- | --- |
@@ -604,6 +759,8 @@ class Ring:
 | Ring, 1 point per node | 38.9% |
 | Ring, 100 points per node | 22.5% |
 | Ideal | 20.0% |
+
+**Table 15.3.** Lab results: load on the busiest node by number of ring points
 
 | Five nodes | Largest node's load ÷ average |
 | --- | --- |
@@ -617,32 +774,75 @@ Modulo hashing spreads load perfectly and moves four-fifths of the keys when a n
 
 With `--remove cache-2`, the ring with one point per node moves 16.6% of keys, all of them to cache-4; with 100 points per node it moves 18.1%, spread over the four remaining nodes (25%, 25%, 20% and 30%).
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My moved shares match the table.
 - [ ] I can derive the modulo figure from N / (N + 1).
 - [ ] I found the number of points per node that keeps load within 15% of average.
 - [ ] In step 6, I saw all of the removed node's keys go to its clockwise neighbour.
 
-### 15.8 Exercises and review questions
+### 15.8 Exercises: Recall the shares, size a change, extend the lab
 
-**Recall**
+The answers are in `solutions/ch15_distributed_caching/ANSWERS.md`.
+
+*Recall*
 
 1. With modulo hashing, what share of keys moves when going from 9 nodes to 10?
 2. Why does a ring with one point per node spread load unevenly?
 3. Why must every client use the same hash function and the same list of nodes?
 
-**Extend the lab**
+*Apply*
 
-4. Give one node twice the points of the others. What share of keys does it hold? (Chapter 45 calls this weighting.)
-5. Make keys skewed: 1% of SIMs make half of all lookups. Measure the busiest node's share of lookups, not keys, with 100 points per node.
-6. Implement rendezvous (highest random weight) hashing: each key goes to the node with the highest hash(node, key). Measure moved keys and spread.
+4. A cluster of 7 cache nodes gets an eighth. What share of keys moves under modulo hashing, and what is the ideal share? How many keys move if the cluster holds 2,000,000 keys?
 
-**Interview question**
+*Extend the lab*
 
-7. "A cache cluster for SIM registrations has 12 nodes and must survive one node failing at peak time without overloading the database. How do you assign keys, and what happens to the failed node's keys?"
+5. Give one node twice the points of the others. What share of keys does it hold? (Chapter 45 calls this weighting.)
+6. Make keys skewed: 1% of SIMs make half of all lookups. Measure the busiest node's share of lookups, not keys, with 100 points per node.
+7. Implement rendezvous (highest random weight) hashing: each key goes to the node with the highest hash(node, key). Measure moved keys and spread.
 
-### 15.9 Summary and further reading
+*Interview question*
+
+8. "A cache cluster for SIM registrations has 12 nodes and must survive one node failing at peak time without overloading the database. How do you assign keys, and what happens to the failed node's keys?"
+
+### 15.9 Design record: A key-placement decision record for the SIM registry cache
+
+The artefact here is a decision record (template in Appendix A). Table 15.4 fills one from the lab results.
+
+**Table 15.4.** Key-placement decision record for the SIM registry cache
+
+| Choice | Setting | Reason | Revisit when |
+| --- | --- | --- | --- |
+| Placement scheme | Consistent hashing ring | Modulo moved 80.2% of keys on adding a node (from the lab) | The node count never changes |
+| Points per node | 100 | Busiest node at 1.13 times the average and 22.5% of keys moved (from the lab) | Spread passes 1.15 times the average |
+| Hash function | MD5 truncated to 8 bytes, the same in every client | A built-in hash differs between runs | A faster stable hash is needed |
+| Key hashed | The SIM number | It never changes | The key format changes |
+| Adding a node | At a quiet hour, after warming the new node | About 20% of keys will miss once | The database cannot take the misses |
+| Node failure | Its keys spread over the others (100 points: 18.1% moved) | No single neighbour is overloaded (from the lab) | A hot key overloads one node |
+
+Now do the same for your own system.
+
+### 15.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Memcached clients such as ketama use a ring of about 100 to 200 points per server. Redis Cluster divides the keys into 16,384 fixed slots and moves whole slots between nodes, which is a close cousin of the ring. Both keep the list of nodes in the client or in a shared configuration, and a client with an old list sends keys to the wrong node.
+
+*Review checklist.*
+
+- Does every client use the same stable hash?
+- Does every client see the same node list?
+- Is the node count expected to change?
+- Are there at least 100 points per node?
+- Is the busiest node's load measured against the average?
+- Is a node added at a quiet time?
+- Is a hot key spread or protected?
+
+*Failure stories.* The Dynamo paper (DeCandia et al., 2007) records that its first scheme, random points on the ring, gave uneven load and slow data transfer, and that it later moved to fixed-size partitions. Sources were recalled from the named documents and not re-fetched in this run (December 2026).
+
+*Further reading.* David Karger et al., "Consistent Hashing and Random Trees: Distributed Caching Protocols for Relieving Hot Spots on the World Wide Web", STOC, 1997. Giuseppe DeCandia et al., "Dynamo: Amazon's highly available key-value store", SOSP, 2007.
+
+### 15.11 Summary: Use a ring with many points, and add nodes quietly
 
 - Modulo hashing spreads evenly but moves N/(N + 1) of keys when a node is added.
 - Consistent hashing moves only the new node's share, about 1/(N + 1).
@@ -654,38 +854,38 @@ Further reading: David Karger et al., "Consistent Hashing and Random Trees: Dist
 
 ## Chapter 16: Load balancing
 
-*Needs: Chapters 2 and 13. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 2 (queues grow without limit as load reaches full capacity) and Chapter 13 (a fleet of machines shares the load). You will meet: load balancer, round robin, least connections, power of two choices, sticky routing. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 16.1 The problem
+### 16.1 The problem: A fair balancer sends a failing server its full share
 
 Banks, SIM-card shops and mobile-money agents verify national ID numbers against a fleet of ten servers. A load balancer in front hands each check to a server, in turn. One morning a disk starts failing on one server, and it slows to half speed. Its dashboard still shows it as healthy. Within an hour, one check in ten takes over a minute, and agents queue customers out of the door.
 
 The balancer was fair: every server got the same number of requests. That was the problem. This chapter compares four ways of choosing a server and shows which ones notice that a server is struggling.
 
-### 16.2 Learning goals
+### 16.2 Learning goals: Compute a slow server's load and compare four algorithms at p99
 
 By the end of this chapter you will be able to:
 
 - explain what a load balancer does and where it sits;
 - describe round robin, random, least connections and power of two choices;
 - explain why balancing by count fails when servers differ in speed;
-- explain why sampling two servers is almost as good as checking all of them;
+- compute a slow server's utilisation under round robin;
 - compare p50 and p99 latency for the four algorithms with a slow server in the fleet.
 
-### 16.3 Core ideas
+### 16.3 Core ideas: Balance by work in progress, not by count
 
-**What a load balancer does.** It accepts connections or requests and forwards each one to a server in a pool, so that clients see one address and the pool can grow, shrink and lose members. Layer 4 balancers forward TCP connections; layer 7 balancers read HTTP and can route by path or header (Chapter 25). Health checks remove dead servers; Chapter 39 builds one.
+**Load balancer.** A load balancer accepts connections or requests and forwards each one to a server in a pool, so that clients see one address and the pool can grow, shrink and lose members. Layer 4 balancers forward TCP connections; layer 7 balancers read HTTP and can route by path or header (Chapter 25). Health checks remove dead servers; Chapter 39 builds one.
 
-**Four ways to pick a server.**
+*Four ways to pick a server.*
 
-- **Round robin:** servers in turn. Even counts, no knowledge of how busy each server is.
-- **Random:** any server. Even on average, with random bunching.
-- **Least connections (least outstanding requests):** the server with the fewest requests in progress. Adapts to slow servers, because a slow server holds on to its requests longer, so its count rises and it gets fewer new ones. It needs an up-to-date count for every server, which is hard when there are many balancers.
-- **Power of two choices:** pick two servers at random and send the request to the less busy one. It needs only two counts per decision, and it works well with many independent balancers.
+- **Round robin** sends requests to servers in turn. Even counts, no knowledge of how busy each server is.
+- *Random* sends each request to any server. Even on average, with random bunching.
+- **Least connections** (least outstanding requests) sends the request to the server with the fewest in progress. It adapts to slow servers, because a slow server holds on to its requests longer, so its count rises and it gets fewer new ones. It needs an up-to-date count for every server, which is hard when there are many balancers.
+- **Power of two choices** picks two servers at random and sends the request to the less busy one. It needs only two counts per decision, and it works well with many independent balancers.
 
-**Why counts are not enough.** Round robin sends each server 1/n of the requests. If one server runs at half speed, it receives the same share as the others with half the capacity. At 80% total load, a healthy server runs at 76/100 of capacity, but the slow one at 76/50: more than 100%. Its queue grows without limit, and every request sent to it waits behind all the earlier ones. That is Chapter 2's 1/(1 − ρ) with ρ > 1.
+*Why counts are not enough.* Round robin sends each server 1/n of the requests. If one server runs at half speed, it receives the same share as the others with half the capacity. At 80% total load, a healthy server runs at 76/100 of capacity, but the slow one at 76/50: more than 100%. Its queue grows without limit, and every request sent to it waits behind all the earlier ones. That is Chapter 2's 1/(1 − ρ) with ρ > 1.
 
-**The power of two choices.** Picking the less busy of two random servers sounds like a small improvement on random. It is a large one: in theory, the longest queue drops from about log n / log log n to about log log n. In practice, a slow server is quickly avoided, because whenever it is one of the two sampled, its long queue loses the comparison.
+*Why two samples are enough.* Picking the less busy of two random servers sounds like a small improvement on random. It is a large one: in theory, the longest queue drops from about log n / log log n to about log log n. In practice, a slow server is quickly avoided, because whenever it is one of the two sampled, its long queue loses the comparison.
 
 **Sticky routing.** Some requests must go to the same server each time (a session held in memory, a cache partition). Hashing the user or key to a server (Chapter 15) gives stickiness, at the cost of uneven load.
 
@@ -693,9 +893,11 @@ By the end of this chapter you will be able to:
 
 Least connections compares all ten counts on every request; power of two compares two. Both read the same signal, requests in progress, which is what round robin ignores.
 
-### 16.4 Worked example
+### 16.4 Worked example: Round robin sends a half-speed server 152% of its capacity
 
-Ten servers handle 100 checks a second each at full speed; one runs at half speed. Total capacity: 9 × 100 + 50 = 950 checks a second. At 80% load, 760 checks a second arrive.
+Ten servers: nine handle 100 checks a second each at full speed; one runs at half speed. Total capacity: 9 × 100 + 50 = 950 checks a second. At 80% load, 760 checks a second arrive. Table 16.1 shows what the slow server receives.
+
+**Table 16.1.** Checks sent to the slow server by algorithm
 
 | Algorithm | Checks/s sent to the slow server | Its utilisation |
 | --- | --- | --- |
@@ -704,26 +906,26 @@ Ten servers handle 100 checks a second each at full speed; one runs at half spee
 
 With round robin, 10% of all checks land on a server that can never catch up. Their wait grows for as long as the overload lasts, so the fleet's p99 is set by how long the morning has been running, not by the servers.
 
-### 16.5 Trade-offs in practice
+### 16.5 Trade-offs: The more a balancer knows, the better it chooses and the more it must track
 
-- **Least connections when one balancer sees everything.** It is the best of the four, but needs exact counts.
-- **Power of two with many balancers.** Each balancer keeps its own counts; sampling two copes with counts that are a little out of date.
-- **Round robin only for identical servers and identical requests.** Any difference in speed or request size breaks it.
-- **Weight by capacity when servers differ by design.** A server with twice the cores gets twice the weight, but weights do not fix a server that slows down unexpectedly.
-- **Combine with health checks and outlier detection.** Remove servers whose error rate or latency is far above their peers'.
+- *Least connections when one balancer sees everything.* It is the best of the four, but needs exact counts.
+- *Power of two with many balancers.* Each balancer keeps its own counts; sampling two copes with counts that are a little out of date.
+- *Round robin only for identical servers and identical requests.* Any difference in speed or request size breaks it.
+- *Weight by capacity when servers differ by design.* A server with twice the cores gets twice the weight, but weights do not fix a server that slows down unexpectedly.
+- *Combine with health checks and outlier detection.* Remove servers whose error rate or latency is far above their peers'.
 
-### 16.6 Common mistakes
+### 16.6 Common mistakes: Four ways a balancer hides a slow server
 
-- **Trusting "healthy" health checks.** A server that answers the health check can still be slow.
-- **Round robin across servers of different sizes.** The smallest server sets the fleet's tail latency.
-- **Counting connections when requests vary.** One connection may carry a heavy report, another a tiny check; count outstanding requests where you can.
-- **Watching the average.** The p50 can look fine while the p99 is minutes long.
+- *Trusting "healthy" health checks.* A server that answers the health check can still be slow.
+- *Round robin across servers of different sizes.* The smallest server sets the fleet's tail latency.
+- *Counting connections when requests vary.* One connection may carry a heavy report, another a tiny check; count outstanding requests where you can.
+- *Watching the average.* The p50 can look fine while the p99 is minutes long.
 
-### 16.7 The lab: compare four algorithms at p99
+### 16.7 The lab: Compare four algorithms at p99
 
-**Goal.** Send 200,000 ID checks to ten servers, one of them at half speed, at 80% of total capacity, and compare the p50 and p99 latency of round robin, random, least connections and power of two choices.
+*Goal.* Send 200,000 ID checks to ten servers, one of them at half speed, at 80% of total capacity, and compare the p50 and p99 latency of round robin, random, least connections and power of two choices.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch16_load_balancing/id_verify_lab.py` in the companion repository. Checks arrive at random (Poisson) and take 10 ms on average on a healthy server, 20 ms on the slow one. Each server works through its own queue in order.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch16_load_balancing/id_verify_lab.py` in the companion repository. Checks arrive at random (Poisson) and take 10 ms on average on a healthy server, 20 ms on the slow one. Each server works through its own queue in order.
 
 The four choices differ only in how they pick `s`:
 
@@ -739,16 +941,18 @@ elif algorithm == "power of two":
     s = a if len(in_flight[a]) <= len(in_flight[b]) else b
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch16_load_balancing.id_verify_lab`.
 2. Explain why round robin's p50 looks reasonable while its p99 is about two minutes.
 3. Make all servers healthy: add `--slow 0`. Which algorithms are still far apart, and why is random worse than round robin?
 4. Lower the load: add `--load 0.5`. Does round robin recover? Compute the slow server's utilisation to explain.
 5. Raise the load with healthy servers: add `--slow 0 --load 0.95`. How do the gaps between algorithms change?
-6. Make the counts stale: change least connections to use counts from 50 ms ago. How much of its advantage does it keep?
+6. Predict, on paper: if least connections used counts that were 50 ms old, how much of its advantage would it keep? (Exercise 6 measures it.)
 
-**Results to expect.**
+*Results to expect.* Table 16.2 gives the results (from the lab, default seed).
+
+**Table 16.2.** Lab results: p50 and p99 latency by algorithm
 
 | Algorithm | p50 (ms) | p99 (ms) |
 | --- | --- | --- |
@@ -759,51 +963,94 @@ elif algorithm == "power of two":
 
 With one slow server, round robin and random push 152% of its capacity at it, and the 1% of checks with the worst luck wait about two minutes, growing for as long as the run lasts. Least connections and power of two notice the slow server's growing queue and send it less. With `--slow 0`, round robin's p99 is 133.9 ms, random's 236.5 ms, least connections' 58.9 ms and power of two's 81.0 ms. At `--load 0.5` with the slow server, round robin's p99 is still 720.5 ms, because the slow server runs at 47.5/50 = 95% of its capacity.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My table matches.
 - [ ] I computed the slow server's utilisation under round robin at 80% and 50% load.
 - [ ] I can explain why power of two is nearly as good as least connections with far less information.
-- [ ] My stale-count experiment in step 6 shows how much least connections depends on fresh counts.
+- [ ] My step 6 prediction says how much least connections depends on fresh counts.
 
-### 16.8 Exercises and review questions
+### 16.8 Exercises: Recall the rule, compute a load, extend the lab
 
-**Recall**
+The answers are in `solutions/ch16_load_balancing/ANSWERS.md`.
+
+*Recall*
 
 1. Eight servers handle 200 requests a second each; one slows to 100. At 70% of total capacity, what is its utilisation under round robin?
 2. Why does least connections send fewer requests to a slow server?
 3. When would you choose power of two choices over least connections?
 
-**Extend the lab**
+*Apply*
 
-4. Add weighted round robin with the slow server at weight 0.5. Compare it with least connections when the slow server unexpectedly recovers to full speed halfway through.
-5. Run three independent balancers, each seeing only its own in-flight counts. Compare least connections and power of two.
-6. Add outlier ejection: remove a server from rotation for 30 seconds when its recent mean latency is more than three times the fleet median, ejecting at most one server at a time. How close does round robin with ejection get to least connections?
+4. Four servers: three handle 100 checks a second and one handles 50. At 60% of total capacity, what does round robin send the slow server, and what is its utilisation?
 
-**Interview question**
+*Extend the lab*
 
-7. "Our ID verification API runs behind four load balancers in front of 40 servers. Occasionally one server becomes slow and our p99 jumps. Design the balancing and the health checking."
+5. Add weighted round robin with the slow server at weight 0.5. Compare it with least connections when the slow server unexpectedly recovers to full speed halfway through.
+6. Make the counts stale: change least connections to use counts from 50 ms ago. How much of its advantage does it keep? Then run three independent balancers, each seeing only its own in-flight counts, and compare least connections and power of two.
+7. Add outlier ejection: remove a server from rotation for 30 seconds when its recent mean latency is more than three times the fleet median, ejecting at most one server at a time. How close does round robin with ejection get to least connections?
 
-### 16.9 Summary and further reading
+*Interview question*
+
+8. "Our ID verification API runs behind four load balancers in front of 40 servers. Occasionally one server becomes slow and our p99 jumps. Design the balancing and the health checking."
+
+### 16.9 Design record: A balancing decision record for the ID-check fleet
+
+The artefact here is a decision record (template in Appendix A). Table 16.3 fills one from the lab results.
+
+**Table 16.3.** Balancing decision record for the ID-check fleet
+
+| Choice | Setting | Reason | Revisit when |
+| --- | --- | --- | --- |
+| Algorithm | Power of two choices | Four balancers cannot share exact counts; p99 99.9 ms against 122,843.9 ms for round robin (from the lab) | One balancer sees all traffic: use least connections |
+| Signal | Requests in progress, not connections | One connection may carry a heavy report | Requests become uniform |
+| Health check | A real ID lookup, not a ping | A slow disk answers a ping | The lookup is too costly to run every second (assumption) |
+| Outlier ejection | Remove a server for 30 seconds at three times the fleet median latency | A slow server must leave rotation even if it is "healthy" | Ejection removes more than one server at a time |
+| Alert | p99 latency per server | The p50 hid a two-minute p99 (from the lab) | Never relax this |
+| Weights | Equal | The servers are the same size | Mixed sizes are bought |
+
+Now do the same for your own system.
+
+### 16.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Managed balancers from cloud providers offer round robin and least outstanding requests, and some offer weighted choices; check which one is the default. Envoy and similar proxies offer power of two choices as "least request". Connection reuse (keep-alive) means that a balancer decides once per connection, not once per request, unless it works at layer 7.
+
+*Review checklist.*
+
+- Which algorithm is in use, and is it the default or a choice?
+- Do health checks exercise the real work?
+- Is p99 latency watched per server?
+- Is a slow server ejected automatically?
+- Are connections or requests counted?
+- Do several balancers share counts, or sample independently?
+- Is a server's weight right after a hardware change?
+
+*Failure stories.* Mitzenmacher's survey (2001) records that two random choices cut the longest queue from about log n / log log n to about log log n, which is why the method appears in proxies. Sources were recalled from the named documents and not re-fetched in this run (December 2026).
+
+*Further reading.* Michael Mitzenmacher, "The Power of Two Choices in Randomized Load Balancing", *IEEE Transactions on Parallel and Distributed Systems*, 2001. Betsy Beyer et al. (eds.), *Site Reliability Engineering*, O'Reilly, 2016, the chapters on load balancing in the datacenter.
+
+### 16.11 Summary: Balance by work in progress and watch p99
 
 - Balancing by count ignores speed; a slow server under round robin can be overloaded while the rest are idle.
 - Least connections adapts to slow servers but needs fresh counts for every server.
 - Power of two choices gets most of that benefit from two samples.
 - Watch p99, and pair balancing with health checks and outlier ejection.
 
-Further reading: Michael Mitzenmacher, "The Power of Two Choices in Randomized Load Balancing", *IEEE Transactions on Parallel and Distributed Systems*, 2001. Betsy Beyer et al. (eds.), *Site Reliability Engineering*, O'Reilly, 2016, the chapters on load balancing in the datacenter.
+Further reading: Michael Mitzenmacher, "The Power of Two Choices in Randomized Load Balancing", *IEEE Transactions on Parallel and Distributed Systems*, 2001. Betsy Beyer et al. (eds.), *Site Reliability Engineering*, O'Reilly, 2016.
 
 ## Chapter 17: SQL vs NoSQL
 
-*Needs: Chapters 4 and 12. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 4 (a transaction is all or nothing) and Chapter 12 (the access pattern decides the layout). You will meet: relational model, normalisation, NoSQL, document store, key-value database, wide-column store, graph store, denormalisation, schema. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-### 17.1 The problem
+### 17.1 The problem: A cooperative changes its name and the two designs part ways
 
 A produce marketplace lets farmers list maize, beans, coffee and matooke for buyers. Each farmer belongs to a cooperative, and each listing page shows the crop, the farmer and the cooperative's name and district. There are 40 cooperatives, 2,000 farmers and 8,000 listings.
 
 The team argues about storage. One side wants tables joined on every page view. The other wants each listing stored as one document with everything the page needs, so a page is a single read. Both are right about the listing page. Then a cooperative changes its name, and the two designs stop looking alike.
 
-### 17.2 Learning goals
+### 17.2 Learning goals: Count reads and writes in each model and choose from the access pattern
 
 By the end of this chapter you will be able to:
 
@@ -811,32 +1058,36 @@ By the end of this chapter you will be able to:
 - describe document, key-value, wide-column and graph stores, and what each is good at;
 - explain denormalisation, and the update and consistency costs it creates;
 - choose a model from access patterns, not from fashion;
-- measure the work a page view and a rename take in each model, and what a crash does to each.
+- compute the work a page view and a rename take in each model, and say what a crash does to each.
 
-### 17.3 Core ideas
+### 17.3 Core ideas: Store a fact once and join, or copy it and pay on every change
 
-**The relational model** stores data in tables with a fixed set of columns and links rows by keys. Normalisation means storing each fact once: a cooperative's name lives in one row of `coops`, and listings refer to it by id. Reads that need related data join tables. Writes change one place. Transactions (Chapter 4) cover many rows and tables.
+**Relational model.** The relational model stores data in tables with a fixed set of columns and links rows by keys. Reads that need related data join tables. Transactions (Chapter 4) cover many rows and tables.
 
-**NoSQL** names several families that relax parts of that model:
+**Normalisation.** Normalisation means storing each fact once: a cooperative's name lives in one row of `coops`, and listings refer to it by id. Writes change one place.
 
-- **Document stores** keep self-contained documents (JSON), often with nested data. A listing document can embed its farmer and cooperative.
-- **Key-value stores** map a key to an opaque value. Fastest and simplest; you can only look up by key (Chapter 41).
-- **Wide-column stores** keep rows with many, sparse columns, partitioned by key, built for very high write rates.
-- **Graph stores** keep nodes and edges for queries that follow relationships many steps deep.
+**NoSQL.** NoSQL names several families that relax parts of that model:
 
-**Denormalisation** copies data into the places that read it, so a read needs no join. The price is paid on writes: every copy must be updated when the fact changes, and if the update stops halfway, the copies disagree. Many document stores give transactions only within one document, so updating 200 documents is 200 separate writes.
+- **Document store:** keeps self-contained documents (JSON), often with nested data. A listing document can embed its farmer and cooperative.
+- **Key-value database:** maps a key to an opaque value. Fastest and simplest; you can only look up by key (Chapter 41).
+- **Wide-column store:** keeps rows with many, sparse columns, partitioned by key, built for very high write rates.
+- **Graph store:** keeps nodes and edges for queries that follow relationships many steps deep.
 
-**Schema.** Relational databases check a schema on write. Document stores usually accept any document, which makes change easy and pushes validation into the application: the schema still exists, in your code.
+**Denormalisation.** Denormalisation copies data into the places that read it, so a read needs no join. The price is paid on writes: every copy must be updated when the fact changes, and if the update stops halfway, the copies disagree. Many document stores give transactions only within one document, so updating 200 documents is 200 separate writes.
 
-**Choosing.** Start from the access patterns (Chapter 12). Data read together as one unit, rarely shared and rarely changed in many places, suits documents. Data shared by many records, changed in one place, or queried in many different ways suits tables. Many systems use both.
+**Schema.** A schema is the set of rules about what a record may hold. Relational databases check a schema on write. Document stores usually accept any document, which makes change easy and pushes validation into the application: the schema still exists, in your code.
+
+*Choosing.* Start from the access patterns (Chapter 12). Data read together as one unit, rarely shared and rarely changed in many places, suits documents. Data shared by many records, changed in one place, or queried in many different ways suits tables. Many systems use both.
 
 *Diagram: Store the cooperative's name once, or in all 200 of its listings (Cooperative 07 in both models)*
 
 Both models answer a listing page correctly. They differ in where the cooperative's name lives, and so in what a rename costs.
 
-### 17.4 Worked example
+### 17.4 Worked example: A rename is one write in tables and 200 writes in documents
 
-Cooperative 07 has 50 farmers with 4 listings each: 200 listings.
+Cooperative 07 has 50 farmers with 4 listings each: 200 listings. Table 17.1 compares four operations.
+
+**Table 17.1.** Relational and document models compared on four operations
 
 | Operation | Relational (normalised) | Document (listing embeds its cooperative) |
 | --- | --- | --- |
@@ -847,25 +1098,25 @@ Cooperative 07 has 50 farmers with 4 listings each: 200 listings.
 
 The join costs a little on every page view. Denormalisation costs on every change to shared data, and it can leave the data inconsistent.
 
-### 17.5 Trade-offs in practice
+### 17.5 Trade-offs: Embedding speeds reads and multiplies writes
 
-- **Embed what belongs to one parent and changes with it.** A listing's photos and price history belong in the listing document.
-- **Reference what is shared.** A cooperative is shared by 200 listings; store its id and look the name up, or accept a rename job.
-- **If you denormalise, make the update job safe.** It must be resumable (skip documents already updated) and idempotent, and readers must tolerate a mix while it runs.
-- **Relational databases scale further than their reputation.** With indexes, replicas and caching (Chapters 14 and 18), a relational database handles most products. Choose NoSQL for a specific need: very high write rates, flexible schemas, or key-value speed.
+- *Embed what belongs to one parent and changes with it.* A listing's photos and price history belong in the listing document.
+- *Reference what is shared.* A cooperative is shared by 200 listings; store its id and look the name up, or accept a rename job.
+- *If you denormalise, make the update job safe.* It must be resumable (skip documents already updated) and idempotent, and readers must tolerate a mix while it runs.
+- *Relational databases scale further than their reputation.* With indexes, replicas and caching (Chapters 14 and 18), a relational database handles most products. Choose NoSQL for a specific need: very high write rates, flexible schemas, or key-value speed.
 
-### 17.6 Common mistakes
+### 17.6 Common mistakes: Four ways to pick a store too early
 
-- **Choosing a store before listing the queries.** The model follows the access patterns.
-- **Embedding shared, changeable data without a rename plan.** Names, prices and addresses change.
-- **Assuming multi-document updates are atomic.** In many document stores they are not; check before relying on it.
-- **Joining in application code across many round trips.** If every page needs five lookups, either join in the database or embed.
+- *Choosing a store before listing the queries.* The model follows the access patterns.
+- *Embedding shared, changeable data without a rename plan.* Names, prices and addresses change.
+- *Assuming multi-document updates are atomic.* In many document stores they are not; check before relying on it.
+- *Joining in application code across many round trips.* If every page needs five lookups, either join in the database or embed.
 
-### 17.7 The lab: compare a join with a document, then rename a cooperative in both
+### 17.7 The lab: Compare a join with a document, then rename a cooperative in both
 
-**Goal.** Load the same marketplace into a relational schema and a document schema, compare a listing page in each, rename a cooperative in each, then crash the document rename halfway and count the listings showing each name.
+*Goal.* Load the same marketplace into a relational schema and a document schema, compare a listing page in each, rename a cooperative in each, then crash the document rename halfway and count the listings showing each name.
 
-**Setup.** Python 3.11 or later, standard library only. The full file is `labs/ch17_sql_vs_nosql/marketplace_lab.py` in the companion repository. Both models live in SQLite: the document model stores each listing as a JSON text column and uses SQLite's JSON functions, which behave like a simple document store.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch17_sql_vs_nosql/marketplace_lab.py` in the companion repository. Both models live in SQLite: the document model stores each listing as a JSON text column and uses SQLite's JSON functions, which behave like a simple document store.
 
 The relational listing page joins three tables:
 
@@ -892,16 +1143,18 @@ def rename_docs(db, coop_id, new_name, crash_after=None):
     return done, len(ids)
 ```
 
-**Steps.**
+*Steps.*
 
 1. Run `python -m labs.ch17_sql_vs_nosql.marketplace_lab`.
 2. In Part A, confirm that both models return the same listing page, and count the reads each needs.
 3. In Part B, compare the work of the rename: rows updated against documents rewritten.
 4. In Part C, explain what a buyer browsing Cooperative 07's listings sees after the crash. Then crash later: add `--crash-after 150`.
-5. Make the document rename resumable: change it to skip documents that already show the new name, rerun it after the crash, and confirm every listing shows one name.
-6. Add the query "total kg of maize offered per district" to both models. How many documents must the document model read?
+5. Predict, on paper: how would you make the document rename resumable, so that rerunning it after the crash leaves every listing with one name? (Exercise 5 builds it.)
+6. Predict: for the query "total kg of maize offered per district", how many documents must the document model read? (Exercise 6 builds it.)
 
-**Results to expect.**
+*Results to expect.* Table 17.2 gives the results (from the lab, default settings).
+
+**Table 17.2.** Lab results: read, rename and crash in each model
 
 | Part | Relational | Document |
 | --- | --- | --- |
@@ -911,39 +1164,83 @@ def rename_docs(db, coop_id, new_name, crash_after=None):
 
 Both models answer the listing page identically, and the document model does it in one read. The rename shows the cost of that convenience: 200 writes instead of 1, and after a crash, one cooperative appears under two names on the same marketplace.
 
-**Check your work.**
+*Check your work.*
 
 - [ ] My counts match the table.
 - [ ] I can explain why the relational rename cannot leave a mix of names.
 - [ ] With `--crash-after 150` I saw 50 old names and 150 new.
-- [ ] My resumable rename in step 5 finishes with every listing showing the new name.
+- [ ] My step 5 prediction skips documents that already show the new name.
 
-### 17.8 Exercises and review questions
+### 17.8 Exercises: Recall the families, count the writes, extend the lab
 
-**Recall**
+The answers are in `solutions/ch17_sql_vs_nosql/ANSWERS.md`.
+
+*Recall*
 
 1. What does normalisation mean, and what does it cost on reads?
 2. Name the four NoSQL families and one good use for each.
 3. Why is a denormalised rename risky in a store without multi-document transactions?
 
-**Extend the lab**
+*Apply*
 
-4. Store a reference instead: listings keep only the cooperative's id, and the page makes a second lookup for the name. Count reads per page and writes per rename.
-5. Add a "price history" of 20 entries to each listing. Which model makes "show a listing with its history" simpler?
-6. Time 10,000 listing-page reads in each model. Is the join's cost noticeable at this size?
+4. Cooperative 12 has 30 farmers with 5 listings each. How many writes does a rename take in the relational model and in the document model? If the document rename crashes after 60 documents, how many listings show each name?
 
-**Interview question**
+*Extend the lab*
 
-7. "Design the data model for a produce marketplace where buyers browse listings, farmers update prices daily, and cooperatives occasionally rename or merge. Which data do you embed, which do you reference, and why?"
+5. Make the document rename resumable: change it to skip documents that already show the new name, rerun it after the crash, and confirm every listing shows one name.
+6. Add the query "total kg of maize offered per district" to both models. How many documents must the document model read?
+7. Store a reference instead: listings keep only the cooperative's id, and the page makes a second lookup for the name. Count reads per page and writes per rename.
+8. Add a "price history" of 20 entries to each listing. Which model makes "show a listing with its history" simpler?
+9. Time 10,000 listing-page reads in each model. Is the join's cost noticeable at this size?
 
-### 17.9 Summary and further reading
+*Interview question*
+
+10. "Design the data model for a produce marketplace where buyers browse listings, farmers update prices daily, and cooperatives occasionally rename or merge. Which data do you embed, which do you reference, and why?"
+
+### 17.9 Design record: A data-model decision record for the produce marketplace
+
+The artefact here is a decision record (template in Appendix A). Table 17.3 fills one from the lab results.
+
+**Table 17.3.** Data-model decision record for the produce marketplace
+
+| Data | Choice | Reason | Revisit when |
+| --- | --- | --- | --- |
+| Listing, with photos and price history | Embedded in one document | Read together, owned by one listing | Listings are shared between sellers |
+| Cooperative name and district | Referenced by id | Shared by 200 listings; a rename is 1 write, not 200 (from the lab) | A page must be served without the extra lookup |
+| Farmer details | Referenced by id | Shared by the farmer's listings | The farmer count passes what one lookup can serve (assumption) |
+| Totals per district | Relational query, or a summary kept up to date | The document model reads all 8,000 documents (from the lab) | Reports run at peak time |
+| Rename job | Resumable and safe to repeat | A crash after 80 documents left two names (from the lab) | The store gains multi-document transactions |
+| Store | One relational database | Indexes, replicas and caching carry a marketplace of this size (assumption) | Write rates pass one server |
+
+Now do the same for your own system.
+
+### 17.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Many document stores now offer multi-document transactions, often with limits on size and a cost in speed, so check the version you run. Relational databases also store JSON columns, so the choice is no longer all or nothing. Schema changes in a large relational table need a migration plan; schema changes in a document store need code that reads old and new shapes.
+
+*Review checklist.*
+
+- Are the queries listed before the store is chosen?
+- Is each shared fact stored once, or is its copy count known?
+- Is there a safe, repeatable job for changing a copied fact?
+- Does the team know whether a multi-document update is atomic in this store?
+- Is the schema, in code or in the database, written down?
+- Is a reporting question answerable without reading every document?
+
+*Failure stories.* Kleppmann's book describes data models where copied data fell out of step because writes to several documents were not atomic, and recommends choosing from the shape of the relationships in the data. Sources were recalled from the named documents and not re-fetched in this run (December 2026).
+
+*Further reading.* E. F. Codd, "A Relational Model of Data for Large Shared Data Banks", *Communications of the ACM*, 1970. Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, the chapter on data models and query languages.
+
+### 17.11 Summary: Choose the model from the access patterns, and plan for the rename
 
 - Normalised tables store each fact once: cheap writes, joins on read.
 - Documents embed related data: one read per page, many writes per shared change.
 - Without multi-document transactions, a crashed update leaves copies disagreeing.
 - Choose the model from the access patterns; many systems use both.
 
-Further reading: E. F. Codd, "A Relational Model of Data for Large Shared Data Banks", *Communications of the ACM*, 1970. Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, the chapter on data models and query languages.
+Further reading: E. F. Codd, "A Relational Model of Data for Large Shared Data Banks", *Communications of the ACM*, 1970. Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017.
 
 ## Chapter 18: Database scaling
 
