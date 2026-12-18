@@ -228,7 +228,11 @@
 
 **DNS.** The Domain Name System, which turns a name into an IP address (Chapter F4).
 
+**Document number.** The number printed on an invoice, receipt or similar document, taken from one counter for its type that never resets and leaves no gap; a voided number stays on record (Chapter 81).
+
 **Document store.** A database that keeps self-contained documents, often JSON with nested data, so that a page can be read in one lookup (Chapter 17).
+
+**Double-entry.** Recording every movement of money twice, as an amount taken from one account and the same amount put into another, so the two sides always match (Chapter 81).
 
 **Durability.** Once the database says a change is committed, it survives a crash or a power cut (Chapter 4).
 
@@ -450,6 +454,8 @@
 
 **Least connections.** A balancing rule that sends each request to the server with the fewest requests in progress, which adapts to a slow server (Chapter 16).
 
+**Ledger invariant.** The rule that after every posting, reversal and retry the debits and credits of the ledger are equal, as are those of each posting (Chapter 81).
+
 **LFU.** Least frequently used: an eviction policy that removes the entry used the fewest times (Chapter 14).
 
 **Lifecycle.** The stages software passes through from idea to retirement, each ending in a gate (Chapter F2).
@@ -594,6 +600,8 @@
 
 **Port.** A number that picks one program on a machine, as a flat number picks one home in a building (Chapter F4).
 
+**Posting.** One balanced group of entries written to a ledger at one time under a key; it is added and never changed (Chapter 81).
+
 **Posting list.** The list of posts that contain one word; an inverted index maps each word to its posting list and a query intersects the lists (Chapter 54).
 
 **Power.** A number multiplied by itself a stated number of times; two to the power 10 is 1,024 (Chapter F10).
@@ -656,6 +664,8 @@
 
 **Rebalance.** A consumer group's reassignment of partitions when a member joins or dies (Chapter 34).
 
+**Reconciliation.** Matching a ledger line by line against an outside record, such as a statement, and listing each line that is missing or differs (Chapter 81).
+
 **Redundancy.** Keeping spare copies of a part so that one failure does not stop the system; it helps only when the copies fail independently (Chapter 11).
 
 **Refresh token.** A longer-lived token that is exchanged for new access tokens (Chapter 43).
@@ -684,6 +694,8 @@
 
 **Retention.** How long a kind of record is kept, with the reason and the action at the end: erase, anonymise or archive (Chapter 80).
 
+**Reversal.** A new posting with the opposite entries of an earlier one, so that the two cancel and the trail stays (Chapter 81).
+
 **Reverse proxy.** A proxy that acts for servers: one address in front of a site that receives every request and passes it to the servers behind (Chapter 23).
 
 **Revision keyframe.** A full copy of a story kept every few revisions, so that rebuilding any revision applies only the differences since the nearest keyframe (Chapter 59).
@@ -693,6 +705,8 @@
 **Room-night row.** One row for one room on one night, with a unique key on the pair, so that a second booking of the same night fails (Chapter 57).
 
 **Round robin.** A balancing rule that sends requests to servers in turn; counts are even but it ignores how busy each server is (Chapter 16).
+
+**Rounding rule.** A stated rule for the part that does not divide evenly, such as giving leftover shillings to the first shares or sending ties to the even neighbour (Chapter 81).
 
 **Row.** One record in a table (Chapter F5).
 

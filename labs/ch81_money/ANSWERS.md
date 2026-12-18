@@ -12,3 +12,15 @@ Run `python -B -m labs.ch81_money.money`.
 | Ties (half to even) | 1/2 = 0, 3/2 = 2, 5/2 = 2, 7/2 = 4 |
 
 A retry with the same idempotency key returns the first posting and adds none. Document numbers run 1, 2, 3 per type; a void stays in the record and leaves no gap.
+
+## Exercises (Chapter 81 as written)
+
+1. Money only moves from one place to another, so what leaves one account arrives in another. If a posting did not sum to zero, money would appear or vanish.
+2. A reversal adds a new posting with opposite entries and a pointer to the original, so the trail stays. An edit changes or removes the old line and hides what was there.
+3. It returns the first posting stored under that key and adds nothing.
+4. Debit cash 30,000 and credit contributions 30,000. Cash is debited because it received the money.
+5. The posting was never made (check the posting log for its key), or it was made under a different reference (match by amount and date). Also check whether the statement line is a fee the group did not know about.
+6. Seven postings, the same as without the option. The key `m-03` is already stored, so the ledger returns the first posting.
+7. It prints `no mismatch`, because the planted line `m-07` is no longer in the statement.
+8. 1,000 divided by 7 is 142 remainder 6, so the first six shares are 143 and the last is 142: 143, 143, 143, 143, 143, 143, 142. They add to 1,000.
+9. Send the same idempotency key with each try so the server stores one posting. Afterwards, search the ledger for postings with the same key or the same customer, amount and time, and reconcile against the provider's statement.

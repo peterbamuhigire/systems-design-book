@@ -148,6 +148,7 @@ One example system, mobile-money fraud detection, runs through all eleven chapte
 | 78 | Decisions, design documents and traceability | Decision records, weighted options, traceability and orphans | Weigh options and find the orphans in a planted trace |
 | 79 | Threats and trust boundaries | Trust boundaries, authorisation, abuse cases, audit events | Attack a weak results API and prove each fix |
 | 80 | Personal data and the law | Inventory, consent, minimisation, retention, erasure, regional laws | Run a retention and erasure job and prove what remains |
+| 81 | Money that adds up | Postings, reversals, idempotency, reconciliation, rounding, document numbers | Post, reverse and reconcile a savings group's month |
 
 ## How every chapter is built
 

@@ -130,10 +130,24 @@ def divide_round(n, d):
 
 
 if __name__ == "__main__":
+    import argparse
+
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--total", type=int, default=1000, help="shillings to split")
+    ap.add_argument("--ways", type=int, default=3, help="number of shares")
+    ap.add_argument("--clean", action="store_true", help="drop the planted statement line m-07")
+    ap.add_argument("--retry", action="store_true", help="retry posting m-03 with the same key")
+    args = ap.parse_args()
     led = savings_month()
+    if args.retry:
+        led.post("m-03", [("loans", 200000), ("cash", -200000)])
+    statement = {k: v for k, v in STATEMENT.items() if not (args.clean and k == PLANTED_REF)}
     print("postings:", len(led.postings), "| invariant holds:", led.invariant_holds())
     print("cash balance:", led.balance("cash"))
-    for d in reconcile(led, STATEMENT, "cash"):
+    diffs = reconcile(led, statement, "cash")
+    for d in diffs:
         print("mismatch:", d["ref"], d["kind"], "ledger", d["ledger"], "statement", d["statement"])
-    print("split 1000 three ways:", split(1000, 3))
+    if not diffs:
+        print("no mismatch")
+    print(f"split {args.total} {args.ways} ways:", split(args.total, args.ways))
     print("ties to even:", [divide_round(n, 2) for n in (1, 3, 5, 7)])

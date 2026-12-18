@@ -1,0 +1,19 @@
+K16-02 slice 2 (Chapter 81), 18 Dec 2026
+$ python -B tools/check_prose.py --gate --chapter 81
+chapter 81 (book/part8.md, GATED): 0 finding(s)
+$ python -B tools/check_terms.py --chapter 81
+chapter 81 (book/part8.md, GATED): 2 finding(s), both report-only 'early' (posting used in chapter 47, reconciliation in chapter 19)
+$ python -B tools/check_figures.py --chapter 81
+check_figures: 0 finding(s), 0 gating
+$ python -B tools/check_figures.py --register-only --chapter 80-82
+check_figures: 0 finding(s), 0 gating
+$ python -B tools/check_book.py book/part8.md
+  lab commands: 10 of 10 accept the options shown
+  options quoted in the text: 21 of 21 accepted by their chapter's lab
+$ python -B tools/check_private.py
+check_private: 0 hit(s)
+$ python -B -m pytest -q tests/test_book_structure.py tests/test_part8_81_84.py tests/kaizen/test_lists.py
+85 passed
+$ python -B tools/check_repro.py ch81
+ch81: labs.ch81_money.money reproducible (5 lines)
+check_repro: PASS
