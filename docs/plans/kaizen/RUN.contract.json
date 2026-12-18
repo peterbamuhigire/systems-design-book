@@ -783,7 +783,7 @@
           "criterion_id": "AC-K04-01-1",
           "path": "figures/register.csv",
           "tested_revision": "f8eacb2cbf5a3da99d8e46c1ae55d8253a4f5319",
-          "sha256": "b56fed683e2a681bd98d6d3b9ee4ff5f112abc758db5cfe72e303bce98b8d0a8",
+          "sha256": "d1679b7d31be0d7f212bd20a79799c603f55e3954f0c99c1ef34efb93bd40b62",
           "command": [
             "python",
             "-B",
