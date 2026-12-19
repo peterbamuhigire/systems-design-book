@@ -28,6 +28,10 @@ A **stakeholder** is a person or group who pays for, uses, runs, maintains or is
 
 *Diagram: Each stakeholder wants something different, and the payer is not always the user (diagram · find who to ask)*
 
+![The clinic appointment service in the middle with six stakeholders around it. The payer, the clinic owner, wants low cost. The user, the nurse, wants a fast screen. The patient wants the reminder to arrive. The operator wants few night calls. The maintainer wants easy changes. The regulator wants health records protected. The payer is marked because the payer is not always the user.](../figures/part8/figure_77_1.svg)
+
+**Figure 77.1.** Each stakeholder wants something different, and the payer is not always the user. Source: section 77.3.
+
 
 Requirements come from three kinds of fieldwork. An *interview* asks people what they need; it finds the wishes people can say aloud. *Observation* watches people work; it finds what they do and never mention, such as the nurse who writes the booking on paper first because the screen is slow. *Document analysis* reads the forms, rules and reports already in use; it finds the fields and rules that must carry over. Use all three, because each finds what the others miss.
 
@@ -123,13 +127,17 @@ bad system: p95 581304 ms against planned 800 ms -> FAIL
 
 The good system passes with 306 ms to spare. The bad system's single slow worker takes 400 ms per booking while a booking arrives every 250 ms on average, so the queue grows without limit and the 95th percentile climbs far past the requirement. Figure 77.2 is drawn from the same run, as a chart of the two 95th percentiles against the planned value.
 
+![Two bars on a logarithmic axis. The good system has a 95th percentile of 494 ms, under the planned 800 ms. The planted bad system has 581,304 ms, far over it. A dashed line marks the planned value.](../figures/part8/figure_77_2.svg)
+
+**Figure 77.2.** The service meets the planned value at 40 users and fails it at the planted load. Source: section 77.7.
+
 ### 77.8 Exercises and review questions: Recall the families, test a statement, extend the lab
 
 The answers are in `labs/ch77_requirements/ANSWERS.md`.
 
 *Recall*
 
-1. Name the five kinds of stakeholder in Figure 77.1 and say what each wants.
+1. Name the six kinds of stakeholder in Figure 77.1 and say what each wants.
 2. What three parts of a quality requirement make it a fit criterion?
 3. Why is a percentile a better measure of response time than an average?
 
@@ -238,11 +246,15 @@ Options are compared with weights. Give each criterion a weight, score each opti
 
 **Traceability.** The ability to follow each need to the requirement that states it, the design item that meets it and the test that checks it, and to follow the chain back again. It is kept as a table with one row per link.
 
-**Orphan.** An item with a missing link: a requirement with no test, a test with no requirement, or a design item with no need. A requirement with no test cannot be shown to be met. A test with no requirement checks something nobody asked for. A design item with no need is cost with no purpose.
+**Orphan.** An item with a missing link: a requirement with no test, a test with no requirement, or a design item with no need. A requirement with no test cannot be shown to be met. A test with no requirement checks something nobody asked for. A design item with no need is cost with no purpose. A trace with all three kinds of orphan is drawn in Figure 78.1.
 
 **Change impact.** The set of design items and tests that must be revisited when a need or requirement changes, found by following the traceability links from the changed item.
 
 *Diagram: Traceability runs from need to requirement to design and test, and the gaps are the orphans (diagram · find where the chain breaks)*
+
+![Four columns: needs N1 and N2, requirements R1 to R3, design items D1 to D3 and tests T1 to T3. R1 traces to N1, R2 and R3 to N2. D1 meets R1 and T1 checks R1. T2 checks R2. The orphans are marked: R3 has no test, T3 points to a requirement R7 that does not exist, D2 points to a missing R9 and D3 points to nothing.](../figures/part8/figure_78_1.svg)
+
+**Figure 78.1.** An orphan is a gap: a need with no test or a test with no need. Source: section 78.7.
 
 Last, choose the diagram by the question. Table 78.2 lists the common ones. A diagram that does not answer a question the reader has is decoration.
 
@@ -412,6 +424,10 @@ Think of a school gate. A guard decides who may enter, a second check decides wh
 **Trust boundary.** A line around the parts of a system that trust each other. Anything that crosses the line is untrusted until it has been checked. The line is drawn where control changes hands: at the network edge, between two companies' services, or between your code and a program you did not write. Figure 79.1 draws it for the results service.
 
 *Diagram: Everything that crosses the trust boundary is checked before it is believed (diagram · where must we check what comes in)*
+
+![Three actors outside the boundary, a parent, a teacher and an attacker holding one valid token, send requests to the service's front door. A check of the token and the identifier stands at the boundary. Behind it are three assets: the marks, the one-time code and the upload endpoint. Every request is untrusted until the check has passed, and refusals are logged.](../figures/part8/figure_79_1.svg)
+
+**Figure 79.1.** Anything that crosses the boundary is untrusted until checked. Source: section 79.3.
 
 **Actor.** Anyone or anything that acts on the system: a parent, a teacher, an office clerk, another service, a scheduled job, an attacker. An actor is named by what it is allowed to do, not by who it is.
 
@@ -656,6 +672,10 @@ One record's path through these steps, from collection to erasure, is drawn in F
 
 *Diagram: A record is collected, used, kept for a stated period and then erased, or kept only as far as a rule requires (diagram · when does a record stop being ours to keep)*
 
+![Four steps in a row: collect, use, keep for a stated period, then decide on an erasure request or the end of the period. The decision splits two ways. The visit row is erased and the log keeps its identifier and the reason but not the name. The invoice is kept for seven years for tax with the name removed, and the log says kept: legal retention.](../figures/part8/figure_80_1.svg)
+
+**Figure 80.1.** Data has a life: collected, used, kept, then erased or archived with a reason. Source: section 80.4.
+
 The same life applies to a copy. A copy in an export or a backup follows the same retention rule, and the steward must know it exists.
 
 ### 80.5 Trade-offs in practice: Keep enough to serve, and no more
@@ -825,6 +845,10 @@ Money is an integer in minor units. In this book that means whole shillings, nev
 A posting call can be sent twice: a phone loses signal, the client retries and the server cannot tell. An idempotency key (Chapter 6) lets it tell. The caller sends the same key with each try; the ledger stores the first posting under that key and, on a repeat, returns it and adds nothing. Figure 81.1 shows a reversal and a retry side by side on the same posting.
 
 *Diagram: A reversal adds a new opposite posting that points to the original, and a retry with the same key adds no posting (diagram · how do we undo a posting, or retry safely?)*
+
+![Left: posting m-01 debits cash 50,000 and credits contributions 50,000. A reversal r-01 adds the opposite entries and points to m-01; the original stays. Right: the first try with key K1 is stored as m-01. A second try with the same key returns m-01 and adds nothing.](../figures/part8/figure_81_1.svg)
+
+**Figure 81.1.** A reversal adds a new entry and a retry with the same key adds nothing. Source: section 81.3.
 
 **Reconciliation.** Matching the ledger line by line against an outside record, such as a mobile-money statement, and listing every line that is missing from one side or differs in amount. The ledger and the statement are two witnesses to the same facts. A line one holds and the other lacks is a question to answer, not an error to bury.
 
@@ -1010,6 +1034,10 @@ The path of the tenant context through four reads is drawn in Figure 82.1.
 
 *Diagram: The tenant context is set at sign-in and carried to the query, the cache, the background job and the export (diagram · where can the tenant be lost?)*
 
+![Sign-in sets the tenant context. It is carried to four reads: the query filter, the cache key, the background job payload and the export scope. A path that arrives without the tenant context fails and does not guess.](../figures/part8/figure_82_1.svg)
+
+**Figure 82.1.** The tenant identifier must travel with every request or the boundary leaks. Source: section 82.3.
+
 A cache is the place the context is most often lost, because a cache key is only a string. A key such as `pupil_list` describes the list but not whose it is. The key must carry the tenant, as in `school_a:pupil_list`. A background job and an export lose it for a different reason: they run later, outside the request, so the tenant has to be handed to them with the work.
 
 **Tenancy model.** The way a shared system keeps the data of its tenants apart. Table 82.1 sets out the three this chapter uses.
@@ -1191,6 +1219,10 @@ Think of a hospital ward round. There is a standard checklist, one named lead, a
 An alert should fire on a symptom a user feels, such as the error rate, and not on a cause such as high CPU. Many causes never hurt a user, and a new cause will not be on the list. The roles and the order of a response are drawn in Figure 83.1.
 
 *Diagram: The incident commander names a communicator and a fixer, the fixer follows the runbook, and a review follows the recovery (diagram · who does what during an incident?)*
+
+![Five steps in order: an alert fires on a symptom users feel, an incident commander is named, the roles are split between a communicator and a fixer, the fixer follows the runbook and rolls back if needed, and a blameless review follows recovery. Below are the three roles: commander, communicator and fixer.](../figures/part8/figure_83_1.svg)
+
+**Figure 83.1.** A named lead, a communicator and a fixer stop everyone fixing and nobody talking. Source: section 83.3.
 
 **Runbook.** A written list of steps for one known kind of failure, in the order to do them, short enough to follow when tired. Each step says what to check or do, so that the person on call does not have to think of it under pressure.
 
@@ -1397,6 +1429,10 @@ The scores are judgements made for this example, not measurements.
 **Test layer.** One of the three levels at which a test can run: a unit test checks one function alone, an integration test checks that two parts work together, and an end-to-end test drives the whole system as a user would. Each layer is drawn in Figure 84.1.
 
 *Diagram: Unit tests are fast and see one function, integration tests see the joins between parts, and end-to-end tests are slow and see the whole system (diagram · which layer would have caught this bug?)*
+
+![Three stacked bars of different width. The widest, at the top, is the end-to-end test: it sees the whole system and is slow. The middle bar is the integration test: it sees two parts together. The narrowest, at the bottom, is the unit test: it sees one function alone and runs in milliseconds. A boundary fault in the discount is caught by a unit test, a mismatch between services by an integration test and a slow checkout by an end-to-end test.](../figures/part8/figure_84_1.svg)
+
+**Figure 84.1.** Low layers are fast and narrow; high layers are slow and wide. Source: section 84.3.
 
 A boundary fault in one function is cheapest to catch in a unit test. A mismatch between two services needs an integration test, because neither service shows it alone. A slow checkout needs an end-to-end test, because the delay may sit anywhere on the path. Tests also come from the design itself: each step of a use-case flow gives a case, and each precondition and postcondition of a contract gives a check, as in Chapter 6.
 
@@ -1605,6 +1641,10 @@ The lab checks the first five rows by script. The other five need a person.
 
 *Diagram: Four roles keep a review on the design: the author presents, the reader asks, the scribe records and the chair keeps time (diagram · who does what in a walkthrough?)*
 
+![Four roles in order: the author presents the design step by step, the reader asks questions using the ten-question card, the scribe records every gap and does not fix it, and the chair keeps time and keeps the session on the design. The output is a review record with each gap, its owner and a date.](../figures/part8/figure_85_1.svg)
+
+**Figure 85.1.** Four named roles keep a review on the design and off the author. Source: section 85.3.
+
 The author explains and does not defend. The reader works through the card and asks the questions. The scribe writes every gap down, so that nothing depends on memory. The chair keeps to the time and stops an argument that has left the design. If one person holds two roles, the review gets weaker: an author who is also the scribe records only the gaps that feel fair.
 
 **Firm decision.** A choice the team has settled and will not reopen without a new fact. It is the other half of the provisional decision of Chapter 78. A decision stays provisional until the named fact is known, and then it becomes firm or is replaced. A review asks which decisions are still provisional and what would settle them.
@@ -1800,6 +1840,10 @@ The figures are the commonly cited limits. They were not re-checked against the 
 
 *Diagram: A navigation map shows that the original menu needs eleven steps and ends in a dead end, while the redesign needs five (diagram · how many steps to send money, and where do users get lost?)*
 
+![Two lists of screens in the order a user meets them. The original menu has 13 screens and needs 11 steps to send money. Its bad_amount screen is a dead end: the user can go neither forward nor back. The redesigned menu has 6 screens and needs 5 steps, and a bad amount returns to the amount screen with a message.](../figures/part8/figure_86_1.svg)
+
+**Figure 86.1.** A map shows dead ends and long paths at a glance. Source: section 86.3.
+
 A dead end is a screen that is not final and offers no way forward or back. The map makes it visible at once, and a script can find it.
 
 **Input validation.** A check that what the user typed is acceptable, made before the system acts on it. Validation protects the system, and a good one also helps the user, by naming what is wrong.
@@ -1982,6 +2026,10 @@ Think of moving the pipes in an old house. You do not know where every pipe runs
 **Coupling map.** A drawing of which programs read and write which shared data, built from what the code does. The documents say what was meant. The code says what happens. The map is built from the code. Figure 87.1 draws the school's map.
 
 *Diagram: A coupling map shows four programs and two tables, with the planted read of the results table by the fees report marked (diagram · who depends on this table?)*
+
+![Four programs on the left, two tables on the right. marks_entry writes the results table. report_cards and transcripts read it. fees_report reads the fees table and, though its documents do not say so, also reads the results table; that read is marked as a hidden dependency.](../figures/part8/figure_87_1.svg)
+
+**Figure 87.1.** Shared data is the strongest coupling and the hardest to see. Source: section 87.3.
 
 **Hidden dependency.** A read or write that the code makes and the documents do not mention. In the lab it is the fees report reading `results`. A hidden dependency is found by comparing what the documents declare with what the code touches, and the lab does exactly that.
 

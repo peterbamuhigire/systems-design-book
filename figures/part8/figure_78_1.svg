@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 360" width="560" height="360" role="img">
+<title>Traceability from need to requirement, design and test, with orphans marked</title>
+<desc>Four columns: needs N1 and N2, requirements R1 to R3, design items D1 to D3 and tests T1 to T3. R1 traces to N1, R2 and R3 to N2. D1 meets R1 and T1 checks R1. T2 checks R2. The orphans are marked: R3 has no test, T3 points to a requirement R7 that does not exist, D2 points to a missing R9 and D3 points to nothing.</desc>
+<rect width="560" height="360" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Planted trace: links from need to requirement to design and test</text>
+<text x="70.0" y="44.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">Need</text>
+<rect x="20" y="56" width="100" height="30" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="70.0" y="76.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">N1</text>
+<rect x="20" y="100" width="100" height="30" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="70.0" y="120.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">N2</text>
+<text x="240.0" y="44.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">Requirement</text>
+<rect x="190" y="56" width="100" height="30" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="240.0" y="76.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">R1</text>
+<rect x="190" y="100" width="100" height="30" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="240.0" y="120.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">R2</text>
+<rect x="190" y="144" width="100" height="30" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="240.0" y="164.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">R3 (orphan)</text>
+<text x="450.0" y="44.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">Design</text>
+<rect x="400" y="56" width="100" height="30" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="450.0" y="76.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">D1</text>
+<rect x="400" y="100" width="100" height="30" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="450.0" y="120.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">D2 (orphan)</text>
+<rect x="400" y="144" width="100" height="30" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="450.0" y="164.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">D3 (orphan)</text>
+<text x="450.0" y="204.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">Test</text>
+<rect x="400" y="216" width="100" height="30" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="450.0" y="236.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">T1</text>
+<rect x="400" y="260" width="100" height="30" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="450.0" y="280.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">T2</text>
+<rect x="400" y="304" width="100" height="30" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="450.0" y="324.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">T3 (orphan)</text>
+<line x1="120" y1="71" x2="190" y2="71" stroke="#1A1A1A" stroke-width="1.5"/>
+<line x1="120" y1="115" x2="190" y2="115" stroke="#1A1A1A" stroke-width="1.5"/>
+<line x1="120" y1="115" x2="190" y2="159" stroke="#1A1A1A" stroke-width="1.5"/>
+<line x1="290" y1="71" x2="400" y2="71" stroke="#1A1A1A" stroke-width="1.5"/>
+<line x1="290" y1="71" x2="400" y2="231" stroke="#6B6B6B" stroke-width="1.2"/>
+<line x1="290" y1="115" x2="400" y2="275" stroke="#6B6B6B" stroke-width="1.2"/>
+<text x="20.0" y="206.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">Orphans (orange): R3 has no test; T3 points to R7,</text>
+<text x="20.0" y="222.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">which does not exist; D2 points to R9, which does not</text>
+<text x="20.0" y="238.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">exist, and D3 points to nothing.</text>
+</svg>

@@ -5369,8 +5369,23 @@
           "cwd": "."
         }
       ],
-      "state": "pending",
-      "evidence": []
+      "state": "complete",
+      "evidence": [
+        {
+          "criterion_id": "AC-K17-P8-1",
+          "tested_revision": "f118f88a8c4a41fbac41523bbe925ef2bfe6ed27",
+          "result": "PASS",
+          "path": "docs/plans/kaizen/evidence/K17-P8/part8-figures.log",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_figures.py",
+            "--chapter",
+            "77-87"
+          ],
+          "sha256": "79d3858830668620fad96232d5beb4162f9fb439cfde08dfaf2e4dcc963591ac"
+        }
+      ]
     },
     {
       "id": "K18-P8",

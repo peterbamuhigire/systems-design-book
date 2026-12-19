@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 270" width="580" height="270" role="img">
+<title>Trust boundary around a school-results service</title>
+<desc>Three actors outside the boundary, a parent, a teacher and an attacker holding one valid token, send requests to the service's front door. A check of the token and the identifier stands at the boundary. Behind it are three assets: the marks, the one-time code and the upload endpoint. Every request is untrusted until the check has passed, and refusals are logged.</desc>
+<rect width="580" height="270" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">The results service: everything that crosses the boundary is checked first</text>
+<rect x="170" y="36" width="300" height="200" fill="none" stroke="#C25A00" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="180.0" y="54.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">Trust boundary: the service's front door</text>
+<rect x="20" y="70" width="120" height="42" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="80.0" y="95.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Parent</text>
+<rect x="20" y="124" width="120" height="42" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="80.0" y="149.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Teacher</text>
+<rect x="20" y="178" width="120" height="42" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="80.0" y="196.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Attacker with</text>
+<text x="80.0" y="210.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">one valid token</text>
+<rect x="200" y="110" width="120" height="50" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="260.0" y="132.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Check token and</text>
+<text x="260.0" y="146.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">identifier</text>
+<rect x="350" y="70" width="100" height="40" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
+<text x="400.0" y="94.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Marks</text>
+<rect x="350" y="120" width="100" height="40" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
+<text x="400.0" y="144.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">One-time code</text>
+<rect x="350" y="170" width="100" height="40" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
+<text x="400.0" y="194.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Upload endpoint</text>
+<line x1="140" y1="91" x2="192" y2="135" stroke="#C25A00" stroke-width="1.5"/>
+<line x1="140" y1="145" x2="192" y2="135" stroke="#C25A00" stroke-width="1.5"/>
+<line x1="140" y1="199" x2="192" y2="135" stroke="#C25A00" stroke-width="1.5"/>
+<polygon points="200,135 192,131 192,139" fill="#1A1A1A"/>
+<line x1="320" y1="135" x2="338" y2="135" stroke="#0F3A66" stroke-width="1.5"/>
+<polygon points="346,135 338,131 338,139" fill="#1A1A1A"/>
+<text x="20.0" y="256.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Token and identifier come from the caller, so both are untrusted. Refusals go to the audit log.</text>
+</svg>
