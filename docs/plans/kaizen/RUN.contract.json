@@ -6258,8 +6258,8 @@
         {
           "criterion_id": "AC-H-P25-1",
           "path": "docs/plans/kaizen/phase-status/H-P25.md",
-          "tested_revision": "fca018889b5231c4fec33b466463b417da6d882b",
-          "sha256": "2f607a0ac3dac86fa2f85e9429cee623aff96e10288fd458663164ce0367a988",
+          "tested_revision": "5a6b1d9357dd7fef26fa21ffa7a0f62462d4e618",
+          "sha256": "72e80241260b8d4047eb6bcdba5834a9f5b39e1fe09c44eee23e270a0d6cf5bf",
           "command": "owner decision recorded in conversation, 19 Dec 2026",
           "result": "PASS"
         }
