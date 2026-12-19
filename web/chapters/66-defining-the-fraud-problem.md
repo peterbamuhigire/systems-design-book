@@ -1,0 +1,209 @@
+---
+title: "Defining the fraud problem"
+description: "State the problem as a decision, price its mistakes and plan for late labels. A worked example, plain explanations and a lab to run yourself."
+chapter: 66
+part: 7
+needs: [1, 44]
+read_minutes: 90
+lab_minutes: 60
+updated: 2026-12-19
+---
+
+*Needs: Chapters [1](ch:1) and [44](ch:44). You will meet: friction cost, label delay. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+## 66.1 The problem: Decide in 200 ms whether a transfer is fraud, and learn the truth days later
+
+A mobile-money service moves millions of shillings a day between customers, merchants and agents. Two kinds of fraud cost it and its customers: account takeover, where a criminal swaps the victim's SIM card and empties the wallet within hours, and scams, where a victim is talked into sending money to a criminal's account. The service wants a system that stops fraud without making honest customers wait or call in.
+
+Before anyone trains a model, the problem has to be pinned down: what decision is made, when, with which actions, what each mistake costs, and how the truth becomes known.
+
+## 66.2 Learning goals: State the problem as a decision, price its mistakes and plan for late labels
+
+By the end of this chapter you will be able to:
+
+- state an ML problem as a decision, with a time budget and a set of actions;
+- put a cost on each kind of mistake and compare policies by total cost;
+- explain why some fraud cannot be stopped by checking the customer;
+- describe how labels arrive, and how late;
+- choose success measures before choosing a model.
+
+## 66.3 Core ideas: The decision, its costs, who is checked and when labels arrive
+
+*The decision.* For every transfer, cash-out and payment, before the money moves and within about 200 ms of the payment's time budget, choose an action: allow, hold for a check (a call or a PIN prompt), warn and delay, or block.
+
+This is drawn in Figure 66.1.
+
+*Diagram 66.1: Decide before the money moves; learn when the reports arrive (the fraud decision · four actions and the delayed labels).*
+
+![A time line. On day 0 a transfer arrives and the service chooses one of four actions within about 200 milliseconds: allow, hold for a check, warn and delay, or block. Takeovers are reported on average 2.0 days later and scams 8.2 days later, so the most recent transactions have no label yet.](../images/ch66-figure-66-1.svg)
+
+**Figure 66.1.** The fraud decision has four actions and the labels arrive 2 to 8 days later. Source: section 66.3.
+
+*Costs.* A missed fraud costs its amount. A block that is wrong costs more than a check. Policies are compared by total cost, not by how much fraud they catch.
+
+**Friction cost.** The price an honest customer or agent pays when a transaction is held: an agent's time, a delayed payment, a customer who stops trusting the service.
+
+*Who is checked.* A check stops a takeover because the real owner answers the call. It does not stop a scam, because the victim is the one paying and will confirm. Scams need an action aimed at the victim: a warning and a short delay.
+
+*Labels.* Fraud is known only when it is reported, takeovers within a few days, scams often after a week or two. Recent transactions are not yet labelled, which every later chapter must respect.
+
+**Label delay.** The time between a fraud and its report, which is when the transaction can first be labelled as fraud: about two days for takeovers and eight for scams in the lab.
+
+## 66.4 Worked example: A SIM-swap check saves about 7.2 million of 31.3 million
+
+Here is the policy "check when the SIM was swapped in the last 24 hours or the device is new", priced in Table 66.1.
+
+**Table 66.1.** Cost of the SIM-swap or new-device policy
+
+| Item | Value |
+| --- | --- |
+| Fraud lost | 23,465,900 shillings (of 31,344,500 with no policy) |
+| Honest transactions checked | 1,413 |
+| Friction at 500 each | 706,500 |
+| Total cost | 23,465,900 + 706,500 = 24,172,400 |
+
+It saves about 7.2 million against doing nothing, almost all of it from takeovers.
+
+## 66.5 Trade-offs in practice: Fraud caught, friction, action strength and label delay
+
+- *Catching fraud or bothering customers.* Every action has a price on both sides.
+- *Soft or hard actions.* A warning costs little and stops some scams; a block stops everything and costs the most when wrong.
+- *Speed or information.* More data improves the decision but must arrive within the payment's time budget.
+- *Waiting for labels.* Training on recent data catches new tricks but includes unreported fraud labelled as honest.
+
+## 66.6 Common mistakes: Four ways to frame a fraud problem badly
+
+- *Starting with the model.* Without actions and costs there is no way to choose a threshold.
+- *Counting fraud caught, not cost.* A policy can catch more and cost more.
+- *One action for every fraud.* Checks do nothing against scams.
+- *Ignoring report delay.* Recent fraud looks honest.
+
+## 66.7 The lab: Describe the network and price four policies
+
+*Goal.* Count transactions, frauds, losses and report delays in 60 days of a synthetic network; price four simple policies.
+
+*Setup.* Python 3.11 or later, standard library only. The lab is `labs/ch66_fraud_problem/problem_lab.py`; the network comes from `labs/fraud/data.py`. A check stops 90% of takeovers and 30% of scams; a block stops all fraud. A check costs 500 per honest customer, a block 3,000.
+
+The policies:
+
+```python
+def policy(name, friction=500, block_cost=3000, block_over=200_000):
+    """Apply a policy to every transaction. 'verify' holds a transaction for a
+    check (each honest one costs `friction`); 'block' refuses it (each honest
+    one costs `block_cost`: a lost payment and an angry customer).
+    Returns (fraud lost, honest transactions bothered, total cost)."""
+    txns, _, rows = data.load()
+    lost = bothered = cost = 0
+    for x, r in zip(txns, rows):
+        action = None
+        if name == "block-large" and x.amount > block_over:
+            action = "block"
+        elif name == "verify-new-recipient" and r["new_recipient"]:
+            action = "verify"
+        elif name == "verify-swap-or-device" and (r["swap_24h"] or r["new_device"]):
+            action = "verify"
+        if x.fraud:
+            stopped = STOPS[action][x.fraud_kind] if action else 0.0
+            lost += x.amount * (1 - stopped)
+        elif action:
+            bothered += 1
+            cost += friction if action == "verify" else block_cost
+    return lost, int(bothered), lost + cost
+```
+
+*Steps.*
+
+1. Run `python -m labs.ch66_fraud_problem.problem_lab`.
+2. Note the fraud share and report delays; compare fraud lost, honest customers bothered and total cost for the four policies.
+3. Make checks cheaper and the block threshold lower: `--friction 200 --block-over 100000`.
+
+*Results to expect.* Table 66.2 gives the results (from the lab, default seed).
+
+**Table 66.2.** Lab results: four policies priced
+
+| Run | Result |
+| --- | --- |
+| Part A, the network | 214,932 transactions; 489 frauds (0.23%) |
+| Part A, takeovers | 204 transactions, 9,056,800 shillings; reported after 2.0 days |
+| Part A, scams | 285 transactions, 22,287,700 shillings; reported after 8.2 days |
+| Part B, allow all | total cost 31,344,500 |
+| Part B, block over 200,000 | 1,398 honest refused; total 27,980,100 |
+| Part B, check new recipients | 37,036 honest checked; total 38,327,830 |
+| Part B, check SIM swap or new device | 1,413 honest checked; total 24,172,400 |
+| `--friction 200 --block-over 100000` | block: 6,960 refused, 35,863,300; new recipients: 27,217,030; swap or device: 23,748,500 |
+
+The policy that stops the most fraud costs the most; the cheapest one leaves scams, the larger loss, almost untouched.
+
+*Check your work.*
+
+- [ ] My numbers match the table.
+- [ ] I can say why checking new recipients costs more than doing nothing at 500 a check.
+- [ ] I can say why checks stop takeovers but not scams.
+- [ ] I can say what the report delays mean for training.
+
+## 66.8 Exercises and review questions: Recall the framing, price a policy, extend the lab
+
+The answers are in `solutions/ch66_fraud_problem/ANSWERS.md`.
+
+*Recall*
+
+1. What decision does the fraud system make, and when?
+2. What does each kind of mistake cost?
+3. How and when do labels arrive?
+
+*Apply*
+
+4. A policy checks 2,000 honest transactions at 300 each and leaves 25,000,000 of fraud lost. What is its total cost, and does it beat allowing everything (31,344,500)?
+
+*Extend the lab*
+
+5. Below what cost per check does checking every new recipient pay?
+6. Warn and delay transfers to new recipients over three times the sender's usual amount, assuming half of scam victims stop. What does it cost?
+7. Of the frauds in the 7 and 14 days before day 30, how many had been reported by day 30?
+
+*Interview question*
+
+8. "Frame a fraud-detection system for a mobile-money service before choosing any model."
+
+## 66.9 Design record: A decision record for the fraud problem
+
+The artefact here is a decision record (template in Appendix A). Table 66.3 fills one from the lab results and the answer-key extensions.
+
+**Table 66.3.** Decision record for the fraud problem
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Action against takeovers | Check when the SIM was swapped in the last 24 hours or the device is new | 1,413 honest transactions checked, total cost 24,172,400 against 31,344,500 for allowing everything (from the lab) | Criminals stop needing a SIM swap |
+| Action against scams | Warn and delay transfers to new recipients over three times the sender's usual amount | Total cost 22,915,320 at 200 a check, cheaper than any lab policy (from the answer-key extensions) | The share of scams in losses changes |
+| Check price | Check every new recipient only below 311 shillings a check | At 500 a check it bothers 37,036 honest customers and costs 38,327,830 (from the lab and the answer-key extensions) | The true cost of a check is measured |
+| Success measure | Total cost, not fraud caught | Blocking over 200,000 stops 7.6 million of fraud and still costs 27,980,100 (from the lab) | Costs or actions change |
+| Labels | Treat recent transactions as unlabelled until their reports arrive | Of 37 scam transactions in the 7 days before day 30, 7 had been reported by day 30 (from the answer-key extensions) | The report delay shortens |
+
+Now do the same for your own system.
+
+## 66.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* A real service has more actions than four: step-up checks by SMS, a call from an agent, a limit on the daily total, a hold for review by an analyst. Each has its own price and its own delay. Fraud rules and models are reviewed by risk and compliance staff, and a regulator may ask why a customer's payment was blocked, so record the reason for every action. Keep a rule-based policy running beside any model so that the service still works when the model is down ([Chapter 74](ch:74)). Label delay never ends: chargebacks, customer complaints and agent reports keep arriving for weeks.
+
+*Review checklist.*
+
+- Is the decision stated: when, how fast and with which actions?
+- Does each mistake have a price, including friction?
+- Is each type of fraud matched to an action that can stop it?
+- Is the label delay measured for each type?
+- Are success measures set before any model is chosen?
+- Is the reason for each action recorded?
+
+*Failure stories.* The lab's policy that checks every new recipient stops the most fraud and still costs 38,327,830 against 31,344,500 for doing nothing (from the lab, default seed). Source: the lab, not an outside incident.
+
+*Further reading.* D. Sculley and others, "Hidden Technical Debt in Machine Learning Systems", NeurIPS 2015. [Chapter 44](ch:44) covers the stages of an ML system and Chapter 74 covers fallbacks.
+
+## 66.11 Summary: Frame the problem as a decision with actions and costs, compare by cost and wait for labels
+
+- State the problem as a decision with a time budget, actions and costs.
+- Compare policies by total cost; match the action to the fraud.
+- Know when labels arrive before you train on them.
+
+Further reading: Chip Huyen, *Designing Machine Learning Systems*, O'Reilly, 2022, chapter 2 (framing ML problems). D. Sculley and others, "Hidden Technical Debt in Machine Learning Systems", NeurIPS 2015.

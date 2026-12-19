@@ -54,7 +54,9 @@ def similarity(train):
             for b in songs:
                 if a != b:
                     co[a][b] += 1
-    return {a: {b: n / math.sqrt(count[a] * count[b]) for b, n in nbrs.items()} for a, nbrs in co.items()}, count
+    sim = {a: {b: n / math.sqrt(count[a] * count[b]) for b, n in nbrs.items()}
+           for a, nbrs in co.items()}
+    return sim, count
 
 
 def recommend(heard, sim, count, k=10, method="similar"):

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 200" width="560" height="200" role="img">
+<title>How long a dead instance keeps receiving calls</title>
+<desc>A timeline from 0 to 45 seconds after a crash. The registry keeps the instance for its TTL of 15 seconds, then callers keep a cached list for 30 seconds, so calls go to the dead instance for 30 seconds. In the lab, 151 of 3,600 calls fail; with a retry on the next instance none fail.</desc>
+<rect width="560" height="200" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">A dead instance keeps getting calls until the registry notices and callers refresh</text>
+<line x1="40" y1="100" x2="520" y2="100" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="40.0" y1="96" x2="40.0" y2="104" stroke="#1A1A1A" stroke-width="1"/>
+<text x="40.0" y="118.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">0 s</text>
+<line x1="200.0" y1="96" x2="200.0" y2="104" stroke="#1A1A1A" stroke-width="1"/>
+<text x="200.0" y="118.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">15 s</text>
+<line x1="360.0" y1="96" x2="360.0" y2="104" stroke="#1A1A1A" stroke-width="1"/>
+<text x="360.0" y="118.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">30 s</text>
+<line x1="520.0" y1="96" x2="520.0" y2="104" stroke="#1A1A1A" stroke-width="1"/>
+<text x="520.0" y="118.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">45 s</text>
+<rect x="40.0" y="60" width="160.0" height="30" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="120.0" y="80.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">registry TTL 15 s</text>
+<rect x="200.0" y="60" width="160.0" height="30" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="280.0" y="80.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">callers' cache not yet refreshed</text>
+<text x="40.0" y="50.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">instance crashes</text>
+<text x="360.0" y="50.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">callers refresh at 30 s</text>
+<text x="370.7" y="80.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">after refresh</text>
+<text x="20.0" y="150.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Default: 3,600 calls, 151 to the dead instance, 151 failed over 30.0 s.</text>
+<text x="20.0" y="168.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">With a retry on the next instance: 0 failed calls. TTL 6 s and cache 5 s: 27 failed over 5.2 s.</text>
+<text x="20.0" y="186.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Detection speed costs false alarms: with 5% lost heartbeats a 6 s TTL drops a healthy instance 129 times an hour.</text>
+</svg>

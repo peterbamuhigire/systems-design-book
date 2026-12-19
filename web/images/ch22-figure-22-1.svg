@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 330" width="600" height="330" role="img">
+<title>B-tree over 1,000,000 plates, 64 keys per node: one lookup's path</title>
+<desc>A B-tree with 64 keys per node has four levels over one million plates: one root node, 4 inner nodes, 245 more inner nodes and 15,625 leaf nodes. A lookup follows one path and reads one node on each level, so 4 reads. A scan of the leaves would read all 15,625 nodes.</desc>
+<rect width="600" height="330" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">A lookup reads one node per level: 4 reads among a million plates</text>
+<rect x="230" y="40" width="120" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="290.0" y="57.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Level 1: root</text>
+<text x="290.0" y="71.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">1 node</text>
+<line x1="300" y1="80" x2="300" y2="94" stroke="#C25A00" stroke-width="1.5"/>
+<polygon points="300,102 296,94 304,94" fill="#C25A00"/>
+<rect x="190" y="102" width="200" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="290.0" y="119.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Level 2: inner</text>
+<text x="290.0" y="133.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">4 nodes</text>
+<line x1="300" y1="142" x2="300" y2="156" stroke="#C25A00" stroke-width="1.5"/>
+<polygon points="300,164 296,156 304,156" fill="#C25A00"/>
+<rect x="150" y="164" width="280" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="290.0" y="181.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Level 3: inner</text>
+<text x="290.0" y="195.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">245 nodes</text>
+<line x1="300" y1="204" x2="300" y2="218" stroke="#C25A00" stroke-width="1.5"/>
+<polygon points="300,226 296,218 304,218" fill="#C25A00"/>
+<rect x="110" y="226" width="360" height="40" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="290.0" y="243.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Level 4: leaves</text>
+<text x="290.0" y="257.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">15,625 nodes</text>
+<text x="20.0" y="296.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">The lookup follows one path: one node read on each level.</text>
+<text x="20.0" y="314.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">A scan of the leaves would read all 15,625 nodes; the lookup reads 4.</text>
+</svg>

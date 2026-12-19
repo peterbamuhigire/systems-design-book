@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 296" width="660" height="296" role="img">
+<title>Calls reaching the database each second through the outage, for five retry policies</title>
+<desc>Line chart of calls reaching the database each second from 8 s to 20 s, with the outage from 10 s to 13 s and the capacity of 100 a second. No retry peaks at 80; Immediate retry peaks at 320; Backoff peaks at 240; Backoff with jitter peaks at 246; Circuit breaker peaks at 80. Immediate retries spike at four times the new traffic; the circuit breaker keeps the load at or below the new traffic.</desc>
+<rect width="660" height="296" fill="#FFFFFF"/>
+<line x1="60" y1="250.0" x2="440" y2="250.0" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="54.0" y="254.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">0</text>
+<line x1="60" y1="187.1" x2="440" y2="187.1" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="54.0" y="191.1" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">100</text>
+<line x1="60" y1="124.3" x2="440" y2="124.3" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="54.0" y="128.3" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">200</text>
+<line x1="60" y1="61.4" x2="440" y2="61.4" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="54.0" y="65.4" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">300</text>
+<line x1="60" y1="250" x2="440" y2="250" stroke="#6B6B6B" stroke-width="0.75"/>
+<line x1="60" y1="250" x2="60" y2="30" stroke="#6B6B6B" stroke-width="0.75"/>
+<text x="250.0" y="284.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif"></text>
+<text x="14.0" y="140.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif" transform="rotate(-90 14 140.0)">Calls reaching the database a second</text>
+<text x="60.0" y="266.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">8 s</text>
+<text x="123.3" y="266.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">10 s</text>
+<text x="186.7" y="266.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">12 s</text>
+<text x="250.0" y="266.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">14 s</text>
+<text x="313.3" y="266.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">16 s</text>
+<text x="376.7" y="266.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">18 s</text>
+<text x="440.0" y="266.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">20 s</text>
+<text x="250.0" y="284.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">time since the run began (outage from 10 s to 13 s)</text>
+<rect x="123.3" y="30" width="95.0" height="220" fill="#F8DDC2" opacity="0.5"/>
+<text x="170.8" y="44.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">outage</text>
+<line x1="60" y1="187.1" x2="440" y2="187.1" stroke="#1A1A1A" stroke-width="1" stroke-dasharray="6 3"/>
+<text x="442.0" y="191.1" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">capacity 100</text>
+<polyline points="75.8,199.7 107.5,199.7 139.2,199.7 170.8,199.7 202.5,199.7 234.2,199.7 265.8,199.7 297.5,199.7 329.2,199.7 360.8,199.7 392.5,199.7 424.2,199.7" fill="none" stroke="#6B6B6B" stroke-width="1.75"/>
+<polyline points="75.8,199.7 107.5,199.7 139.2,79.0 170.8,48.9 202.5,48.9 234.2,173.3 265.8,199.7 297.5,199.7 329.2,199.7 360.8,199.7 392.5,199.7 424.2,199.7" fill="none" stroke="#C25A00" stroke-width="1.75"/>
+<polyline points="75.8,199.7 107.5,199.7 139.2,174.6 170.8,124.3 202.5,99.1 234.2,99.1 265.8,124.3 297.5,155.7 329.2,174.6 360.8,199.7 392.5,199.7 424.2,199.7" fill="none" stroke="#1A1A1A" stroke-width="1.75" stroke-dasharray="6 3"/>
+<polyline points="75.8,199.7 107.5,199.7 139.2,166.4 170.8,126.8 202.5,95.4 234.2,106.1 265.8,139.4 297.5,157.0 329.2,175.8 360.8,189.7 392.5,195.3 424.2,199.7" fill="none" stroke="#0F3A66" stroke-width="1.75" stroke-dasharray="2 2"/>
+<polyline points="75.8,199.7 107.5,199.7 139.2,224.2 170.8,250.0 202.5,249.4 234.2,250.0 265.8,219.8 297.5,199.7 329.2,199.7 360.8,199.7 392.5,199.7 424.2,199.7" fill="none" stroke="#0F3A66" stroke-width="1.75"/>
+<line x1="456" y1="70" x2="480" y2="70" stroke="#6B6B6B" stroke-width="1.75"/>
+<text x="484.0" y="74.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">No retry (80)</text>
+<line x1="456" y1="88" x2="480" y2="88" stroke="#C25A00" stroke-width="1.75"/>
+<text x="484.0" y="92.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Immediate retry (320)</text>
+<line x1="456" y1="106" x2="480" y2="106" stroke="#1A1A1A" stroke-width="1.75" stroke-dasharray="6 3"/>
+<text x="484.0" y="110.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Backoff (240)</text>
+<line x1="456" y1="124" x2="480" y2="124" stroke="#0F3A66" stroke-width="1.75" stroke-dasharray="2 2"/>
+<text x="484.0" y="128.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Backoff with jitter (246)</text>
+<line x1="456" y1="142" x2="480" y2="142" stroke="#0F3A66" stroke-width="1.75"/>
+<text x="484.0" y="146.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Circuit breaker (80)</text>
+</svg>

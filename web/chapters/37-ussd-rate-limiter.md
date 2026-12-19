@@ -1,0 +1,209 @@
+---
+title: "A per-subscriber rate limiter for a USSD gateway"
+description: "Count safely, count the round trips and remove the coordination, in a chapter with a worked example, plain explanations and a lab you run yourself."
+chapter: 37
+part: 5
+needs: [4, 5]
+read_minutes: 90
+lab_minutes: 60
+updated: 2026-12-19
+---
+
+*Needs: [Chapter 4](ch:4) (a lock or a transaction makes a read and a write one step) and [Chapter 5](ch:5) (a limiter counts requests per key in a window). You will meet: lost update, atomic increment, home node, fail open. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+## 37.1 The problem: Four gateway nodes must agree on one count without slowing every session
+
+A USSD gateway connects phones dialling a short code (balance checks, mobile-money menus, voting) to the services behind it. Scripts on a few phones can open sessions in a tight loop and starve everyone else, so the gateway allows each phone number 10 sessions a minute. The gateway runs on four nodes, and a request can land on any of them.
+
+[Chapter 5](ch:5) built rate limiters on one machine. Here the count must hold across machines: how do four nodes agree on a number that each of them changes, without a network round trip slowing every session?
+
+## 37.2 Learning goals: Count safely, count the round trips and remove the coordination
+
+By the end of this chapter you will be able to:
+
+- show how read-then-write loses updates on a shared counter, and fix it with an atomic increment;
+- count the round trips a shared limiter costs;
+- weigh local token batches against stranded tokens;
+- remove coordination by routing each key to one node, and say what a node failure then costs;
+- choose between a fixed and a sliding window.
+
+## 37.3 Core ideas: A shared count needs one indivisible step, and a home node needs none
+
+**Lost update.** A lost update happens when two nodes read the same count and both write back, so one change disappears. If a node reads the count (9), compares it with the limit, and writes 10, another node can read 9 in between and also write 10: two sessions, one count. The read and the write must be one indivisible step ([Chapter 4](ch:4)).
+
+**Atomic increment.** An atomic increment adds one to a count and returns the new value as one indivisible step (INCR in an in-memory store). A compare-and-set or a lock does the same job.
+
+*The price of sharing.* A shared store means one round trip per session. At a few thousand sessions a second that is manageable, but it adds latency to every session and makes the store a dependency: if it is down, the gateway must decide whether to admit everyone or no one.
+
+**Fail open.** A gateway that fails open admits every session while its limiter's store is down; one that fails closed refuses every session.
+
+*Local batches.* A node can take several tokens at once from the store and spend them locally. That saves round trips when one key is busy (a partner application), but for a person with a limit of 10 whose sessions land on different nodes, tokens sit unused on one node while another refuses.
+
+**Home node.** A home node is the one node that counts for a given phone number. If the gateway sends every request from a number to the same node (number modulo the node count, or consistent hashing, [Chapter 45](ch:45)), that node can count alone: no round trips, no sharing, exact. The cost appears when a node fails and its numbers move to a node that knows nothing of their counts.
+
+*Windows.* A counter that resets each minute admits a burst just before the minute and another just after. A sliding window (the last 60 seconds) or a token bucket smooths the edge.
+
+This is drawn in Figure 37.1.
+
+*Diagram 37.1: A shared count needs an atomic step per request; a home node needs none (two ways to count per subscriber across four gateway nodes).*
+
+![Top: four gateway nodes all call one store that counts in an atomic step; the lab needs 39,332 round trips, and a read-then-write count admits 80 where the atomic count admits 10. Bottom: each subscriber number is counted on one home node, with no round trips, 36,329 admitted and none refused under the limit. Counting alone on each node refuses 7,504 sessions that were under the limit.](../images/ch37-figure-37-1.svg)
+
+**Figure 37.1.** A shared count needs an atomic step per request, while a home node per number needs none. Source: section 37.3.
+
+On the left every request crosses the network to one counter; on the right the router does the work once, by choosing the node.
+
+## 37.4 Worked example: 1,200 sessions a second cost 1,200 store calls, or none with a home node
+
+The gateway handles 1,200 sessions a second at peak. A round trip to the shared store takes 1 ms inside the data centre (both are assumptions). The three designs are compared in Table 37.1.
+
+**Table 37.1.** Three ways to count per subscriber: store, batches and home node
+
+| Design | Store calls a second | Added delay per session | When the store is down |
+| --- | --- | --- | --- |
+| Shared store, every request | 1,200 | 1 ms | fail open or closed |
+| Batches of 5 | fewer, but few people make 5 sessions on one node | 1 ms on most sessions | tokens already held keep working |
+| Home node | 0 | 0 | no store to fail; a failed node loses its counts |
+
+The delay is small either way; the real differences are what breaks and what is wrongly refused.
+
+## 37.5 Trade-offs: Exactness, round trips and what breaks when something fails
+
+- *Exactness against dependence.* A shared store is exact while it is up; a home node is exact while nodes stay up.
+- *Batches.* Good for busy keys, wasteful for quiet ones.
+- *Fail open or closed.* For a gateway, failing open for a short time usually hurts less than refusing every session.
+- *Window shape.* Fixed windows are cheapest to store; sliding windows and buckets treat edges fairly.
+
+## 37.6 Common mistakes: Four ways a shared limiter lets bursts through or refuses honest people
+
+- *Read, compare, write.* Lost updates let bursts through. Fix: one atomic increment.
+- *Dividing the limit by the number of nodes.* Uneven routing refuses people under their limit. Fix: count centrally or route each number to one node.
+- *Forgetting expiry.* Counters for numbers that went quiet fill the store. Fix: give every counter a time to live.
+- *Testing with one node.* The race needs several nodes and real concurrency. Fix: test with several threads, as the lab does.
+
+## 37.7 The lab: Race one subscriber, then count a minute of traffic five ways
+
+*Goal.* Send 80 requests from one number at once through 8 nodes and count the sessions admitted with read-then-write and with an atomic increment; then run a minute of traffic from 10,000 subscribers over 4 nodes through five designs.
+
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch37_ussd_rate_limiter/limiter_lab.py` in the companion repository. Part A uses real threads; Part B is a simulation with a fixed seed that counts round trips instead of timing them.
+
+The tempting version and the atomic one:
+
+```python
+def allow_read_then_write(store, key, gap):
+    """The tempting version: read, compare, write back. Two requests can both
+    read 9 and both write 10."""
+    n = store.get(key)
+    if n >= LIMIT:
+        return False
+    time.sleep(gap)  # the network round trip between read and write
+    store.set(key, n + 1)
+    return True
+
+def allow_atomic(store, key):
+    return store.incr_by(key) <= LIMIT
+```
+
+*Steps.*
+
+1. Run `python -m labs.ch37_ussd_rate_limiter.limiter_lab`.
+2. In Part A, compare the sessions admitted by the two versions.
+3. Try two nodes: `--threads 2`.
+4. In Part B, compare round trips and wrong refusals for the store on every request, batches of 2 and 5, and per-node limits.
+5. Compare the home-node design with the shared store.
+6. Try two gateway nodes: `--nodes 2`.
+
+*Results to expect.* Table 37.2 gives the results (from the lab, default seeds).
+
+**Table 37.2.** Lab results: atomic counting and four counting designs
+
+| Run | Result |
+| --- | --- |
+| Part A | read-then-write: 80 admitted; atomic: 10 |
+| `--threads 2` | read-then-write: 20 admitted; atomic: 10 |
+| Part B, store on every request | 39,332 round trips; 36,329 admitted; 0 refused under the limit |
+| Part B, batches of 2 / 5 | 28,425 / 27,252 round trips; 1,445 / 10,287 refused under the limit |
+| Part B, each node alone (2 each) | 0 round trips; 7,504 refused under the limit |
+| Part B, home node per number | 0 round trips; 36,329 admitted; 0 refused under the limit |
+| `--nodes 2` | batches of 2 / 5 refuse 501 / 1,195; per-node limits 1,251; home node 0 |
+
+No design admits anyone over the limit in Part B; they differ in round trips and in how many honest sessions they refuse.
+
+*Check your work.*
+
+- [ ] My numbers match the table.
+- [ ] I can explain the 80 sessions in Part A step by step.
+- [ ] I can say why batches save so few round trips here.
+- [ ] I can describe what happens to home-node counts when a node fails.
+
+## 37.8 Exercises: Recall the pieces, split a limit, extend the lab
+
+The answers are in `solutions/ch37_ussd_rate_limiter/ANSWERS.md`.
+
+*Recall*
+
+1. Why does read-then-write fail, and what fixes it?
+2. What does a shared counter cost per request, and what do batches trade for it?
+3. How does routing each number to one node remove the need for a shared store?
+
+*Apply*
+
+4. A gateway has 4 nodes and gives each node 2 sessions a minute per subscriber (so the limit of 10 becomes 2 a node). One subscriber makes 8 sessions in a minute, which land on nodes 1, 1, 1, 2, 2, 3, 4 and 4. How many sessions are refused? How many would a home node refuse?
+
+*Extend the lab*
+
+5. With home nodes, node 0 fails halfway through the minute and its numbers move to node 1. How many sessions are admitted over the limit, for how many subscribers?
+6. A script sends 10 requests at 0:59 and 10 at 1:01. How many does a fixed one-minute window admit, and a sliding 60-second window?
+7. A partner application sends 5,000 requests a minute with a limit of 6,000 over 4 nodes. Count round trips with batches of 1, 10 and 100.
+
+*Interview question*
+
+8. "Design a per-number rate limit for a USSD gateway running on several nodes. What happens when the counter store is down, and when a node dies?"
+
+## 37.9 Design record: A decision record for the gateway limiter
+
+The artefact here is a decision record (template in Appendix A). Table 37.3 fills one from the lab results and the answer-key extensions.
+
+**Table 37.3.** Decision record for the gateway limiter
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Shared count | One atomic increment | Eight racing nodes admit 80 sessions with read-then-write and 10 with an atomic increment; with two nodes, 20 against 10 (from the lab) | Never; keep the atomic step |
+| Where to count | A home node per phone number | 0 round trips, 36,329 admitted, 0 refused under the limit, against 39,332 round trips for a store on every request (from the lab) | Nodes fail often enough to matter |
+| Node failure | Accept the risk, and alarm | When one node fails halfway through the minute, 104 subscribers get 377 sessions over the limit (from `solutions/ch37_ussd_rate_limiter/extensions.py`) | Extra sessions cost money, so copy the counts |
+| Token batches | Only for busy partner keys | A partner at 5,000 requests a minute needs 5,000 round trips one by one, 502 with batches of 10 and 53 with 100; for subscribers, batches of 5 refuse 10,287 under the limit (from the extensions and the lab) | A subscriber's limit rises far above one node's share |
+| Per-node limits | Rejected | 7,504 sessions refused under the limit (from the lab) | Never for small limits |
+| Window | Sliding, not fixed | A fixed minute admits 20 sessions in two seconds across a boundary; a sliding window admits 10 (from the extensions) | A token bucket is easier to run |
+| Store down | Fail open for a short time, with an alarm | A choice, not a measurement: refusing every session costs more than admitting a few extra | The gateway guards something costly per session |
+
+Now do the same for your own system.
+
+## 37.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Set the expiry in the same atomic step as the increment, so a counter can never outlive its window. Hash phone numbers before they become keys, so that a leaked store does not leak numbers. Return a clear USSD message when a session is refused, and measure refusals per subscriber, because a rising count of refusals under the limit means the design is wrong, not that users are abusing it. Keep node clocks synchronised, since windows depend on them.
+
+*Review checklist.*
+
+- Is every shared count changed by one atomic step?
+- Does every counter expire?
+- Is it decided what happens when the store is down, and is there an alarm?
+- Is each key routed to one node, or counted centrally?
+- Is it known what a node failure does to the counts?
+- Is the window sliding, or is the boundary burst accepted on purpose?
+- Are batches used only for busy keys?
+- Is there a test that races several nodes at once?
+
+*Failure stories.* The Redis documentation for INCR describes a simple limiter that increments a counter and then sets its expiry, and warns that if the client fails between the two calls the counter never expires and the key stays blocked; it gives a way to make the two steps one. Source: Redis documentation, INCR, pattern "rate limiter", recalled and not re-fetched in this run (December 2026); no numbers are taken from it.
+
+*Further reading.* Stripe, "Scaling your API with rate limiters", Stripe engineering blog, 2017. The Redis documentation for INCR (redis.io).
+
+## 37.11 Summary: Count atomically, route by key and prefer sliding windows
+
+- A shared count needs an atomic update.
+- Every shared check is a round trip; batches help busy keys and strand tokens for quiet ones.
+- Routing each key to one node removes coordination, until a node fails.
+- Prefer sliding windows or buckets to fixed windows.
+
+Further reading: the Redis documentation for INCR, including its rate-limiter patterns (redis.io). Stripe, "Scaling your API with rate limiters", Stripe engineering blog, 2017.

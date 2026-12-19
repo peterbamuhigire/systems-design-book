@@ -28,7 +28,8 @@ def modulo(keys, servers):
 class Ring:
     def __init__(self, weights, vnodes=100):
         """weights: server name -> relative capacity; a server gets vnodes x weight points."""
-        self.points = sorted((h(f"{s}#{i}"), s) for s, w in weights.items() for i in range(int(vnodes * w)))
+        self.points = sorted((h(f"{s}#{i}"), s)
+                             for s, w in weights.items() for i in range(int(vnodes * w)))
         self.hashes = [p for p, _ in self.points]
 
     def owner(self, key):

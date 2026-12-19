@@ -1,0 +1,218 @@
+---
+title: "Serverless architecture"
+description: "Judge when on-demand code beats servers, and what it costs in waits, in a chapter with a worked example, plain explanations and a lab you run yourself."
+chapter: 29
+part: 3
+needs: [2, 13]
+read_minutes: 90
+lab_minutes: 60
+updated: 2026-12-19
+---
+
+*Needs: [Chapter 2](ch:2) (a percentile shows what the slowest requests wait) and [Chapter 13](ch:13) (scaling out adds machines as load grows). You will meet: function as a service, cold start, warm instance, provisioned instance. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+## 29.1 The problem: A member dialling at 3 a.m. waits almost a second
+
+A savings and loans cooperative lets members check balances and request loans by dialling a USSD code. The menu service is small, but its traffic is uneven: almost nothing at night, a morning rush, an evening rush, and sudden bursts when an SMS promotion tells every member to dial in at noon. Two always-on servers sit idle most of the day.
+
+A serverless platform runs the code only when a request comes, and bills per request. That looks ideal, until a member dialling at 3 a.m. waits almost a second for the platform to start an instance. This chapter measures that wait and finds the point where always-on servers become cheaper. The question: when is paying per request the better deal, and who pays the cold-start wait?
+
+## 29.2 Learning goals: Judge when on-demand code beats servers, and what it costs in waits
+
+By the end of this chapter you will be able to:
+
+- define how a function-as-a-service platform runs, scales and bills code;
+- find what makes cold starts more or less frequent;
+- simulate a day of traffic and measure cold starts by hour;
+- compare a serverless bill with always-on servers and find the break-even;
+- compare mitigations: keeping instances warm, provisioned instances and shorter start-up.
+
+## 29.3 Core ideas: The platform starts code on demand, so quiet hours and bursts pay in waiting
+
+**Function as a service.** In a function-as-a-service platform you give the platform a function; it runs it in instances it creates and destroys as requests come and go, often one request per instance at a time. You do not manage servers, and you pay per request and per second of running time, not for idle time.
+
+**Cold start.** A cold start is the wait of a request that finds no idle instance while the platform starts one: it loads the runtime and your code and runs your start-up (opening connections, reading configuration). That can take from a fraction of a second to several seconds.
+
+**Warm instance.** A warm instance is an idle instance the platform keeps for a while after its last request, so the next request skips the cold start. Idle instances are reclaimed after that time.
+
+*When cold starts happen.* When traffic is so sparse that instances are reclaimed between requests (nights), and when traffic rises faster than warm instances free up (bursts). Steady traffic keeps instances warm.
+
+*The bill.* Serverless cost grows in proportion to traffic: at the lab's prices, 667,351 requests cost \$0.29, so ten times the traffic costs about \$2.93. Always-on servers cost the same whether busy or idle, and come in whole machines, with at least two for redundancy. At low and spiky traffic serverless is cheaper; past some steady rate, servers are.
+
+**Provisioned instance.** A provisioned instance is an instance you pay to keep warm at all times, which removes cold starts for that many requests at once and brings back the cost of idle capacity.
+
+*Limits.* Execution time limits, no reliable local state between requests, concurrency limits, and harder local testing. Session state (a USSD session spans several requests) must live in an external store.
+
+This is drawn in Figure 29.1.
+
+*Diagram 29.1: A request waits for a cold start only when no warm instance is idle (how a serverless platform answers one request · the lab's day).*
+
+![A request arrives. If a warm instance is idle it runs at once, with a median of 60 milliseconds. If none is idle the platform starts an instance, which adds a cold start of 800 milliseconds. In the lab's day there are 57 cold starts in 667,351 requests; seven of the 18 night requests wait 860 milliseconds.](../images/ch29-figure-29-1.svg)
+
+**Figure 29.1.** A request waits for a cold start only when no warm instance is idle. Source: section 29.3.
+
+The same rule makes daytime fast and night-time slow: a warm instance is waiting only if requests come often enough to keep one.
+
+## 29.4 Worked example: A whole day has 57 cold starts, and 7 of them fall at night
+
+The lab's day has 667,351 requests and only 57 cold starts, 0.009%, so the p99 is still 60 ms. But at night there are 18 requests, and 7 of them (39%) wait 860 ms instead of 60.
+
+At the lab's prices (assumptions, not a provider's list), the day costs \$0.29 serverless against \$2.40 for two always-on servers. The serverless bill grows with traffic and the servers' bill in steps of one machine, as Table 29.1 shows.
+
+**Table 29.1.** Daily cost of serverless against always-on servers as traffic grows
+
+| Traffic | Serverless, \$/day | Always-on servers | Servers, \$/day |
+| --- | --- | --- | --- |
+| x1 | 0.29 | 2 | 2.40 |
+| x10 | 2.93 | 3 | 3.60 |
+| x30 | 8.79 | 6 | 7.20 |
+| x100 | 29.31 | 18 | 21.60 |
+
+Serverless first costs more at 16.5 times today's traffic.
+
+## 29.5 Trade-offs: Paying per use buys cheap quiet hours and sells off the first request
+
+- *Pay per use against pay for capacity.* Serverless wins for low, spiky or unpredictable traffic; servers for high, steady traffic.
+- *Cold starts against cost.* Keeping instances warm or provisioned removes cold starts and brings back the cost of idle capacity.
+- *Start-up time is yours to shrink.* Small packages, lazy initialisation and reused connections shorten every cold start.
+- *Lock-in.* Function code is portable; triggers, permissions and the surrounding services often are not.
+
+## 29.6 Common mistakes: Four ways serverless disappoints
+
+- *Judging cold starts by the p99 of the whole day.* Fix: look at the quiet hours and the bursts, where they concentrate.
+- *Heavy start-up code.* Every cold start pays for it. Fix: shrink the package and open connections lazily.
+- *Keeping session state in the instance.* The next request may land in another instance. Fix: keep session state in an external store.
+- *Moving to serverless without a bill forecast.* At high steady traffic it costs more. Fix: compute the break-even first.
+
+## 29.7 The lab: Run a day of USSD traffic on a serverless platform
+
+*Goal.* Simulate a day of USSD menu requests on a platform that starts instances on demand and reclaims idle ones; measure cold starts by hour, add a noon burst, and compare the day's bill with always-on servers as traffic grows.
+
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch29_serverless/ussd_serverless_lab.py` in the companion repository. Traffic follows an hourly profile with random arrivals and a fixed seed. Prices are lab assumptions of a realistic order, not any provider's price list.
+
+For each request, the platform reclaims instances idle too long, then reuses the most recently used idle instance or starts a new one:
+
+```python
+        # reclaim the long-idle ones
+        idle = [(f, i) for f, i in idle if t - f <= keep_warm_s]
+        h = int(t // 3600)
+        req_by_hour[h] += 1
+        if idle:
+            idle.sort()
+            _, iid = idle.pop()  # most recently used
+            d = SERVICE_S
+        else:
+            iid, next_id = next_id, next_id + 1
+            d = COLD_S + SERVICE_S
+            cold += 1
+            cold_by_hour[h] += 1
+        lat.append(d)
+        billed += d
+        heapq.heappush(busy, (t + d, iid))
+```
+
+*Steps.*
+
+1. Run `python -m labs.ch29_serverless.ussd_serverless_lab`.
+2. Record the day's cold starts and the p50 and p99. Why is the p99 still 60 ms?
+3. Compare the hour after noon with the night. Who suffers cold starts?
+4. Add the promotion: `--burst 200`. Where do the extra cold starts come from?
+5. Reclaim idle instances after 1 minute: `--keep-warm-min 1`.
+6. In Part B, find where serverless stops being cheaper.
+7. Make start-up slow: `--cold-ms 3000`. What changes, and what does not?
+
+*Results to expect.* Table 29.2 gives the results (from the lab, seed 1).
+
+**Table 29.2.** Lab results: cold starts and cost for a day of USSD traffic
+
+| Run | Result |
+| --- | --- |
+| Default | 667,351 requests; 57 cold starts (0.009%); p50 and p99 60 ms; 12:00 to 13:00: 3 cold; night: 18 requests, 39% cold |
+| `--burst 200` | 181 cold starts, 127 of them between 12:00 and 13:00 |
+| `--keep-warm-min 1` | 563 cold starts; 25 at noon; every night request cold |
+| Part B | \$0.29 against \$2.40 today; serverless dearer from 16.5 times today's traffic |
+| `--cold-ms 3000` | 58 cold starts, each now 3 seconds |
+
+The cost of both options as traffic grows is drawn in Figure 29.2.
+
+![A chart of dollars per day against traffic as a multiple of today's, from 0 to 30 times. The serverless cost is a straight line rising from \$0.29 at today's traffic to \$8.79 at 30 times. The always-on servers cost is a step line, \$2.40 for two servers today, \$3.60 at 10 times and \$7.20 at 30 times. The serverless line crosses above the step line at 16.5 times today's traffic.](../images/ch29-figure-29-2.svg)
+
+**Figure 29.2.** The serverless line crosses the servers' step line at 16.5 times today's traffic. Source: section 29.7.
+
+Cold starts are rare by count and concentrated by time: they fall on the night's few users and on everyone in a burst. And serverless is several times cheaper for this service until its traffic grows more than tenfold.
+
+*Check your work.*
+
+- [ ] My numbers match the table.
+- [ ] I can explain why the day's p99 hides the cold starts.
+- [ ] I can say why a burst causes cold starts even in the busiest hour.
+- [ ] I can compute the cost of one more always-on server per day.
+
+## 29.8 Exercises: Recall the platform, average a night, extend the lab
+
+The answers are in `solutions/ch29_serverless/ANSWERS.md`.
+
+*Recall*
+
+1. What is a cold start, and when does it happen?
+2. How does a serverless bill differ from a server bill?
+3. Name three limits of serverless platforms.
+
+*Apply*
+
+4. In one night hour, 6 requests arrive: 3 are cold starts at 860 ms and 3 are warm at 60 ms. What is the mean latency, and what would a reader who quotes the warm 60 ms miss?
+
+*Extend the lab*
+
+5. Keep 5 and then 20 instances always warm (provisioned). How many cold starts does the noon burst cause now?
+6. With the noon burst, compare cold starts of 200 ms, 800 ms and 3,000 ms. Why do slower start-ups cause more cold starts?
+7. Compare the cost per 1,000 requests of serverless and two always-on servers at today's traffic.
+
+*Interview question*
+
+8. "A cooperative's USSD menu has little traffic at night, rushes in the morning and evening, and bursts when promotions go out. Choose between serverless and always-on servers, and say how you would keep the menu responsive."
+
+## 29.9 Design record: A hosting decision record for the USSD menu
+
+The artefact here is a decision record (template in Appendix A). Table 29.3 fills one from the lab results and the answer-key extensions. The prices are the lab's assumptions, not a provider's list.
+
+**Table 29.3.** Hosting decision record for the USSD menu service
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Hosting | Serverless for now | \$0.29 a day against \$2.40 for two servers (from the lab, Part B; prices are assumptions) | Traffic passes 16.5 times today's |
+| Idle time before reclaim | Keep the platform default | 57 cold starts a day; with 1 minute, 563 (from the lab) | Night users complain |
+| Noon promotions | Provision 5 instances before a promotion | Cold starts on a noon burst fall from 181 to 125; 20 instances give 12 (from `solutions/ch29_serverless/extensions.py`) | The idle cost of provisioned instances grows |
+| Start-up time | Keep it near 200 ms | Cold starts at noon: 31 at 200 ms, 127 at 800 ms, 397 at 3,000 ms (from the extensions) | The code gains heavy start-up work |
+| Session state | An external store, not the instance | Not measured in the lab (assumption) | A session spans many requests |
+
+Now do the same for your own system.
+
+## 29.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Providers set their own limits on running time, memory, package size and concurrent instances, and change them; read the current figures from the provider's documentation before you design. Measure cold starts from real logs, by hour, since a cold start's cost depends on the runtime and the start-up code. Also budget for the services around the functions (gateways, queues, logs), which often cost more than the functions.
+
+*Review checklist.*
+
+- Is the p99 measured by hour, not only for the whole day?
+- Does the start-up code open connections lazily and load only what it needs?
+- Is session state held outside the instance?
+- Is there a forecast of the bill at ten times today's traffic?
+- Do you know the provider's time, memory and concurrency limits?
+- Is the break-even point against always-on servers written down?
+- Is a plan in place for promotions and other known bursts?
+
+*Failure stories.* The Berkeley view of serverless computing lists cold starts, limits on running time and state, and the cost of steady heavy work as the main drawbacks of the model. Source: Jonas and others, "Cloud Programming Simplified: A Berkeley View on Serverless Computing", UC Berkeley technical report, 2019. Shahrad and others studied the invocation patterns of a large provider and found that many functions are called rarely, which is why cold-start policy matters. Source: "Serverless in the Wild", USENIX ATC, 2020. Both recalled and not re-fetched in this run (December 2026).
+
+*Further reading.* The provider documentation for the platform you use, on execution limits and provisioned concurrency.
+
+## 29.11 Summary: Cold starts fall on quiet hours and bursts, and the bill has a break-even
+
+- Serverless runs code on demand, scales by starting instances, and bills per use.
+- Cold starts fall on sparse traffic and on bursts; the day's p99 hides them.
+- Provisioned instances and short start-up reduce cold starts; both have costs.
+- Serverless is cheaper for low, spiky traffic; always-on servers win past a steady rate you can compute.
+
+Further reading: Eric Jonas et al., "Cloud Programming Simplified: A Berkeley View on Serverless Computing", UC Berkeley technical report, 2019. Mohammad Shahrad et al., "Serverless in the Wild: Characterizing and Optimizing the Serverless Workload at a Large Cloud Provider", USENIX ATC, 2020.

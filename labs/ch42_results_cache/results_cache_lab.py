@@ -32,7 +32,8 @@ def stampede(mode, rps=500, seconds=120, ttl=30, rebuild_s=2.0, beta=1.0, seed=4
         if done_at is not None and now >= done_at:
             expires, done_at = done_at + ttl, None        # the rebuilt copy goes into the cache
         if now < expires:
-            if mode == "early" and done_at is None and now + beta * rebuild_s * -math.log(1 - rng.random()) >= expires:
+            if (mode == "early" and done_at is None
+                    and now + beta * rebuild_s * -math.log(1 - rng.random()) >= expires):
                 rebuilds += 1                             # refresh in the background; nobody waits
                 done_at = now + rebuild_s
             continue

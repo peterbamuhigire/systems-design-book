@@ -1,0 +1,223 @@
+---
+title: "Metrics and loss functions"
+description: "Choose metrics, a loss and a threshold that reflect the cost of fraud, in a chapter with a worked example, plain explanations and a lab you run yourself."
+chapter: 67
+part: 7
+needs: [66]
+read_minutes: 90
+lab_minutes: 60
+updated: 2026-12-19
+---
+
+*Needs: [Chapter 66](ch:66). You will meet: PR-AUC, focal loss, expected-cost threshold. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+## 67.1 The problem: A model that is 99.85% accurate may still be worth nothing
+
+The fraud team has a first model and a report that says it is 99.85% accurate with a ROC-AUC of 0.998. Both numbers are true, and neither says whether the model is worth deploying. Fraud is about two transactions in a thousand: almost any model is accurate, and almost any model ranks an average fraud above an average honest payment.
+
+This chapter chooses metrics that reflect the decision from [Chapter 66](ch:66), a loss to train with, and a threshold that minimises cost.
+
+## 67.2 Learning goals: Choose metrics, a loss and a threshold that reflect the cost of fraud
+
+By the end of this chapter you will be able to:
+
+- explain why accuracy and ROC-AUC flatter models of rare events;
+- read precision, recall and PR-AUC;
+- compare log loss, class-weighted loss and focal loss;
+- choose a threshold by expected cost;
+- see how the right threshold moves when costs change.
+
+## 67.3 Core ideas: Precision, recall, PR-AUC, three losses and a threshold chosen by cost
+
+*Precision and recall.* Of the transactions the model flags, precision is the share that are fraud; of the frauds, recall is the share flagged. A random score's precision equals the fraud rate.
+
+**PR-AUC.** The area under the precision-recall curve, also called average precision: precision at each threshold, weighted by the frauds that threshold adds, so a random score's PR-AUC equals the fraud rate.
+
+*Why ROC-AUC flatters.* ROC-AUC is the chance a random fraud outscores a random honest transaction. With 50,000 easy honest transactions, a model can score 0.998 while half of what it flags at a useful threshold is honest.
+
+*Losses.* Log loss trains well-calibrated probabilities. Weighting frauds more makes the model care about them but pushes every score up. Focal loss shrinks the loss on easy, confident examples so training concentrates on hard ones.
+
+**Focal loss.** A training loss that multiplies each example's log loss by the chance of being wrong raised to a power gamma, so easy, confident examples count for little.
+
+This is drawn in Figure 67.1.
+
+*Diagram 67.1: Accuracy hides the cost; choose the threshold by cost (three ways to act on the test days · accuracy against cost).*
+
+![Six horizontal bars on a logarithmic axis give the total cost of the same model at thresholds 0.01, 0.03, 0.1, 0.3, 0.5 and 0.9: 354,000, 237,800, 1,424,100, 3,713,700, 4,997,800 and 6,173,000 shillings. The lowest, at 0.03, is marked. Accuracy is 99.81 percent for allowing everything and 99.85 percent for the model at 0.5.](../images/ch67-figure-67-1.svg)
+
+**Figure 67.1.** Three ways to act on the test days and total cost against threshold. Source: section 67.3.
+
+*Threshold by cost.* The default 0.5 is almost never right for rare events.
+
+**Expected-cost threshold.** The score cut-off with the lowest total of fraud missed below it and friction cost for the honest transactions above it, found by sorting the test transactions by score and trying every cut-off.
+
+## 67.4 Worked example: A threshold of 0.03 costs 237,800 where 0.5 costs 4,997,800
+
+The plain model on the test days is priced at two thresholds in Table 67.1, with friction 500 per honest transaction flagged.
+
+**Table 67.1.** The plain model at two thresholds
+
+| Threshold | Frauds caught | Fraud missed | Honest flagged × 500 | Total cost |
+| --- | --- | --- | --- | --- |
+| 0.5 | 32 of 103 | 4,991,300 | 13 × 500 = 6,500 | 4,997,800 |
+| 0.03 | 97 of 103 | 94,800 | 286 × 500 = 143,000 | 237,800 |
+
+Flagging 273 more honest transactions costs 136,500 and saves 4.9 million of fraud.
+
+## 67.5 Trade-offs in practice: One number or several, weighting, calibration and moving thresholds
+
+- *One number or several.* PR-AUC compares models; expected cost at a threshold decides deployment; per-type recall shows who is protected.
+- *Weighting.* Mild weighting can help; heavy weighting hurts ranking and calibration.
+- *Calibrated scores.* Plain log loss gives probabilities a threshold can mean something for; weighted losses need recalibrating ([Chapter 70](ch:70)).
+- *Fixed or moving thresholds.* Costs and fraud rates change; re-tune the threshold before retraining.
+
+## 67.6 Common mistakes: Four ways to flatter a fraud model
+
+- *Reporting accuracy.* It measures the honest majority.
+- *Trusting ROC-AUC alone.* It hides false alarms among many easy negatives.
+- *Thresholding at 0.5.* It catches a third of the fraud here.
+- *Comparing models on 100 frauds without error bars.* Small differences are noise ([Chapter 73](ch:73)).
+
+## 67.7 The lab: Metrics, losses and a threshold
+
+*Goal.* Train on days 0 to 29 and test on days 30 to 44; compare accuracy, ROC-AUC and PR-AUC; train with three losses; find the cheapest threshold.
+
+*Setup.* Python 3.11 or later, standard library only. The lab is `labs/ch67_fraud_metrics/metrics_lab.py`; the model and metrics are in `labs/fraud/model.py`. Logistic regression is trained by stochastic gradient descent with a fixed seed.
+
+PR-AUC and the cheapest threshold. Equal scores share one threshold, and the lab ranks by the model's linear score, because the probabilities of very likely frauds round to exactly 1.0 and would lose their order:
+
+```python
+def pr_auc(y, s):
+    """Average precision: precision at each threshold, weighted by the frauds
+    that threshold adds. Equal scores share one threshold, so the result does
+    not depend on how ties happen to be ordered."""
+    order = sorted(range(len(s)), key=lambda i: -s[i])
+    hits, positives, ap, k = 0, sum(y), 0.0, 0
+    while k < len(order):
+        j = k
+        while j < len(order) and s[order[j]] == s[order[k]]:
+            j += 1
+        new = sum(y[i] for i in order[k:j])
+        hits += new
+        ap += new * hits / j
+        k = j
+    return ap / positives if positives else 0.0
+```
+
+```python
+def best_cost(y, s, amounts, friction=500, recover=1):
+    """Expected cost at the cheapest threshold: missed fraud costs its amount;
+    a flagged honest transaction costs `friction` (a call, a delay, an angry
+    customer). Returns (cost, threshold, caught, flagged honest)."""
+    order = sorted(range(len(s)), key=lambda i: -s[i])
+    missed = sum(a for t, a in zip(y, amounts) if t)
+    best = (missed, 1.0, 0, 0)
+    caught = fp = 0
+    for k, i in enumerate(order):
+        if y[i]:
+            missed -= amounts[i] * recover
+            caught += 1
+        else:
+            fp += 1
+        cost = missed + fp * friction
+        if cost < best[0] and (k + 1 == len(order) or s[order[k + 1]] != s[i]):
+            best = (cost, s[i], caught, fp)
+    return best
+```
+
+*Steps.*
+
+1. Run `python -m labs.ch67_fraud_metrics.metrics_lab`.
+2. Compare the accuracies and the two AUCs; compare the three losses; find the cheapest of the six thresholds.
+3. Make false alarms dearer and weight frauds less: `--friction 2000 --pos-weight 10`.
+
+*Results to expect.* Table 67.2 gives the results (from the lab, default seed).
+
+**Table 67.2.** Lab results: metrics, losses and thresholds
+
+| Run | Result |
+| --- | --- |
+| Part A, allow everything | accuracy 99.81% |
+| Part A, model at 0.5 | accuracy 99.85% |
+| Part A, model | ROC-AUC 0.9981; PR-AUC 0.561; random PR-AUC 0.0019 |
+| Part B, log loss | PR-AUC 0.561; best cost 234,800 at 0.030 |
+| Part B, weighted loss (50) | PR-AUC 0.506; best cost 233,000 at 0.099 |
+| Part B, focal loss | PR-AUC 0.536; best cost 261,300 at 0.147 |
+| Part C, thresholds 0.01 / 0.03 / 0.1 / 0.3 / 0.5 / 0.9 | cost 354,000 / 237,800 / 1,424,100 / 3,713,700 / 4,997,800 / 6,173,000 |
+| `--friction 2000 --pos-weight 10` | log: 654,800 at 0.030; weighted (10): PR-AUC 0.592, 672,900 at 0.237; focal 760,800 |
+
+Accuracy cannot tell the model from doing nothing; PR-AUC shows it is useful but far from perfect; the losses rank about equally and differ mostly in where their best threshold lies, which is why the threshold must be chosen by cost.
+
+*Check your work.*
+
+- [ ] My numbers match the table.
+- [ ] I can say what a PR-AUC of 0.561 means here.
+- [ ] I can redo the worked example's costs.
+- [ ] I can say why the weighted model's best threshold is higher.
+
+## 67.8 Exercises and review questions: Recall the metrics, compute a cost, extend the lab
+
+The answers are in `solutions/ch67_fraud_metrics/ANSWERS.md`.
+
+*Recall*
+
+1. Why is accuracy useless for fraud?
+2. What does PR-AUC measure that ROC-AUC hides?
+3. How do you choose a threshold?
+
+*Apply*
+
+4. At some threshold a model flags 400 transactions and catches 90 of the 103 frauds; the 13 it misses are worth 600,000 in all. With friction 500 per honest transaction flagged, what is the total cost?
+
+*Extend the lab*
+
+5. Weight frauds 1, 10, 50 and 200 times. How do PR-AUC and best cost change?
+6. Train focal loss with gamma 0, 1, 2 and 5. Which ranks best?
+7. Find the best threshold when a false alarm costs 100, 500 and 2,000.
+
+*Interview question*
+
+8. "Which metrics and loss would you use for a fraud model where fraud is 0.2% of transactions, and how would you set its threshold?"
+
+## 67.9 Design record: A decision record for the fraud metrics
+
+The artefact here is a decision record (template in Appendix A). Table 67.3 fills one from the lab results and the answer-key extensions.
+
+**Table 67.3.** Decision record for the fraud metrics
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Headline metric | PR-AUC with expected cost, never accuracy | Allowing everything is 99.81% accurate and the model 99.85%; ROC-AUC 0.9981; PR-AUC 0.561 against 0.0019 for a random score (from the lab) | The fraud rate changes a great deal |
+| Loss | Plain log loss | PR-AUC 0.561 and best cost 234,800, against 0.506 and 233,000 weighted by 50 and 0.536 and 261,300 with focal loss (from the lab); weights of 1, 10, 50 and 200 give PR-AUC 0.561, 0.592, 0.506 and 0.325 (from the answer-key extensions) | A model's scores are recalibrated ([Chapter 70](ch:70)) |
+| Threshold | The expected-cost threshold, 0.03 | Cost 237,800 against 4,997,800 at 0.5 (from the lab) | Costs or fraud rates change |
+| Friction price | Re-tune the threshold when it changes | At 100, 500 and 2,000 the best threshold is 0.014, 0.030 and 0.030 and the cost 60,400, 234,800 and 654,800 (from the answer-key extensions) | The measured cost of a check changes |
+| Comparison | Report intervals, not single numbers | Only 103 test frauds, so small differences are noise ([Chapter 73](ch:73)) | More frauds are labelled |
+
+Now do the same for your own system.
+
+## 67.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Report metrics by fraud type and by customer group as well as overall, because a model can serve takeovers well and scams badly. Fix the test period and the threshold rule before comparing models, or the comparison rewards luck. Show risk staff the cost curve, not just one number, so that they can see what moving the threshold buys. Friction is a measured or agreed price, not a guess: record who set it and when. Keep the loss simple and spend effort on the data and the threshold, which move the cost far more.
+
+*Review checklist.*
+
+- Are precision, recall and PR-AUC reported, and accuracy left out?
+- Is the threshold chosen by expected cost on held-out data?
+- Is each metric reported by fraud type?
+- Is the friction price written down, with its owner?
+- If frauds are weighted, are the scores recalibrated?
+- Do comparisons carry error bars?
+
+*Failure stories.* At a 0.5 threshold the lab's model catches 32 of 103 frauds and costs 4,997,800, against 237,800 at 0.03 (from the lab, default seed). Source: the lab, not an outside incident.
+
+*Further reading.* Takaya Saito and Marc Rehmsmeier, "The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets", PLOS ONE 10(3), 2015. [Chapter 66](ch:66) sets the costs and [Chapter 73](ch:73) covers uncertainty.
+
+## 67.11 Summary: Judge by precision, recall and cost, train with log loss and set the threshold by expected cost
+
+- Report precision, recall and PR-AUC, by fraud type; never accuracy.
+- Train with log loss, perhaps mildly weighted or focal; calibrate if you weight.
+- Choose the threshold by expected cost, and move it when costs change.
+
+Further reading: Takaya Saito and Marc Rehmsmeier, "The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets", PLOS ONE 10(3), 2015. Tsung-Yi Lin and others, "Focal Loss for Dense Object Detection", ICCV 2017. Charles Elkan, "The Foundations of Cost-Sensitive Learning", IJCAI 2001.

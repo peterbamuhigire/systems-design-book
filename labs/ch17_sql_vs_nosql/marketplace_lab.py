@@ -88,7 +88,8 @@ def rename_docs(db, coop_id, new_name, crash_after=None):
     for i in ids:
         if crash_after is not None and done == crash_after:
             break
-        db.execute("UPDATE docs SET body = json_set(body, '$.coop.name', ?) WHERE id = ?", (new_name, i))
+        db.execute("UPDATE docs SET body = json_set(body, '$.coop.name', ?) WHERE id = ?",
+                   (new_name, i))
         db.commit()                                    # each document saved on its own
         done += 1
     return done, len(ids)

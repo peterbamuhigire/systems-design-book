@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 178" width="600" height="178" role="img">
+<title>Distance calculations by search method</title>
+<desc>Three horizontal bars on a logarithmic axis: measuring every worker takes 4,000,000 calculations, the job's cell with its neighbours 824,698 and the cell alone 111,109. The cell with neighbours is marked as the safe choice.</desc>
+<rect width="600" height="178" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Distance calculations by search method (log scale)</text>
+<text x="142.0" y="60.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">measure every worker</text>
+<rect x="150" y="44" width="286.2265990460759" height="22" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="442.2" y="60.0" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">4,000,000</text>
+<text x="142.0" y="90.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">cell + 8 neighbours</text>
+<rect x="150" y="74" width="210.79244354781326" height="22" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="366.8" y="90.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">824,698</text>
+<text x="142.0" y="120.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">job's cell alone</text>
+<rect x="150" y="104" width="115.03241627758405" height="22" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="271.0" y="120.0" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">111,109</text>
+<line x1="150" y1="40" x2="150" y2="134" stroke="#1A1A1A" stroke-width="1"/>
+<text x="20.0" y="164.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">The cell alone is cheapest but misses 52,346 workers; the neighbours cost 7 times more and miss none.</text>
+</svg>

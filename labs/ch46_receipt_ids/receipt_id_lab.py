@@ -55,7 +55,8 @@ class Generator:
         else:
             self.seq = 0
         self.last_ms = now
-        return ((now - EPOCH_MS) << (MACHINE_BITS + SEQ_BITS)) | (self.machine << SEQ_BITS) | self.seq
+        return (((now - EPOCH_MS) << (MACHINE_BITS + SEQ_BITS))
+                | (self.machine << SEQ_BITS) | self.seq)
 
 
 def threads_run(locked, threads=4, per_thread=20_000):

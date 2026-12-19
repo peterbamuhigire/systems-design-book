@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 250" width="520" height="250" role="img">
+<title>Walk-forward PR-AUC by test week over 60 days</title>
+<desc>Six bars give PR-AUC for test weeks starting on days 21, 28, 35, 42, 49 and 56: 0.296, 0.632, 0.461, 0.495, 0.281 and 0.186. Each week is tested by a model trained only on earlier days. The last weeks, below 0.3, are marked.</desc>
+<rect width="520" height="250" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">PR-AUC of each test week, model refit on all earlier days</text>
+<rect x="70" y="130.8" width="40" height="59.2" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="90.0" y="125.8" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">0.296</text>
+<text x="90.0" y="206.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">day 21</text>
+<rect x="134" y="63.59999999999998" width="40" height="126.40000000000002" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="154.0" y="58.6" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">0.632</text>
+<text x="154.0" y="206.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">day 28</text>
+<rect x="198" y="97.79999999999998" width="40" height="92.20000000000002" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="218.0" y="92.8" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">0.461</text>
+<text x="218.0" y="206.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">day 35</text>
+<rect x="262" y="91.0" width="40" height="99.0" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="282.0" y="86.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">0.495</text>
+<text x="282.0" y="206.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">day 42</text>
+<rect x="326" y="133.79999999999998" width="40" height="56.20000000000001" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="346.0" y="128.8" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">0.281</text>
+<text x="346.0" y="206.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">day 49</text>
+<rect x="390" y="152.8" width="40" height="37.2" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="410.0" y="147.8" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">0.186</text>
+<text x="410.0" y="206.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">day 56</text>
+<line x1="62" y1="190" x2="454" y2="190" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="62" y1="40" x2="62" y2="190" stroke="#1A1A1A" stroke-width="1"/>
+<text x="14.0" y="32.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">PR-AUC</text>
+<text x="20.0" y="228.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Each bar is a model trained only on days before its test week. One split would have hidden the fall.</text>
+</svg>

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 310" width="540" height="310" role="img">
+<title>Hit ratio and stale answers as the TTL grows</title>
+<desc>A line chart against five time-to-live values from 1 minute to 1 day. The hit ratio rises from 41.9 percent at 1 minute to 71.0 at 30 minutes and then flattens at 72.0 and 72.1. Stale answers rise from 0.05 percent through 0.39, 2.19 and 7.16 to 35.09 percent at 1 day, so beyond about 30 minutes a longer TTL only makes the cache wrong more often.</desc>
+<rect width="540" height="310" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">The hit ratio flattens near 72% while stale answers keep climbing</text>
+<line x1="60" y1="250" x2="500" y2="250" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="60" y1="250" x2="60" y2="54" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="56" y1="250.0" x2="60" y2="250.0" stroke="#1A1A1A" stroke-width="1"/>
+<text x="52.0" y="254.0" font-size="11" text-anchor="end" fill="#6B6B6B" font-family="sans-serif">0</text>
+<line x1="56" y1="202.5" x2="60" y2="202.5" stroke="#1A1A1A" stroke-width="1"/>
+<text x="52.0" y="206.5" font-size="11" text-anchor="end" fill="#6B6B6B" font-family="sans-serif">20</text>
+<line x1="56" y1="155.0" x2="60" y2="155.0" stroke="#1A1A1A" stroke-width="1"/>
+<text x="52.0" y="159.0" font-size="11" text-anchor="end" fill="#6B6B6B" font-family="sans-serif">40</text>
+<line x1="56" y1="107.5" x2="60" y2="107.5" stroke="#1A1A1A" stroke-width="1"/>
+<text x="52.0" y="111.5" font-size="11" text-anchor="end" fill="#6B6B6B" font-family="sans-serif">60</text>
+<line x1="56" y1="60.0" x2="60" y2="60.0" stroke="#1A1A1A" stroke-width="1"/>
+<text x="52.0" y="64.0" font-size="11" text-anchor="end" fill="#6B6B6B" font-family="sans-serif">80</text>
+<text x="20.0" y="48.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">percent</text>
+<line x1="100.0" y1="250" x2="100.0" y2="254" stroke="#1A1A1A" stroke-width="1"/>
+<text x="100.0" y="268.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">1 min</text>
+<line x1="190.0" y1="250" x2="190.0" y2="254" stroke="#1A1A1A" stroke-width="1"/>
+<text x="190.0" y="268.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">5 min</text>
+<line x1="280.0" y1="250" x2="280.0" y2="254" stroke="#1A1A1A" stroke-width="1"/>
+<text x="280.0" y="268.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">30 min</text>
+<line x1="370.0" y1="250" x2="370.0" y2="254" stroke="#1A1A1A" stroke-width="1"/>
+<text x="370.0" y="268.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">2 hours</text>
+<line x1="460.0" y1="250" x2="460.0" y2="254" stroke="#1A1A1A" stroke-width="1"/>
+<text x="460.0" y="268.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">1 day</text>
+<text x="280.0" y="286.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">time to live (TTL)</text>
+<polyline points="100.0,150.5 190.0,105.4 280.0,81.4 370.0,79.0 460.0,78.8" fill="none" stroke="#0F3A66" stroke-width="2"/>
+<polyline points="100.0,249.9 190.0,249.1 280.0,244.8 370.0,233.0 460.0,166.7" fill="none" stroke="#C25A00" stroke-width="2" stroke-dasharray="6 3"/>
+<circle cx="100.0" cy="150.5" r="3" fill="#0F3A66"/><circle cx="100.0" cy="249.9" r="3" fill="#C25A00"/>
+<circle cx="190.0" cy="105.4" r="3" fill="#0F3A66"/><circle cx="190.0" cy="249.1" r="3" fill="#C25A00"/>
+<circle cx="280.0" cy="81.4" r="3" fill="#0F3A66"/><circle cx="280.0" cy="244.8" r="3" fill="#C25A00"/>
+<circle cx="370.0" cy="79.0" r="3" fill="#0F3A66"/><circle cx="370.0" cy="233.0" r="3" fill="#C25A00"/>
+<circle cx="460.0" cy="78.8" r="3" fill="#0F3A66"/><circle cx="460.0" cy="166.7" r="3" fill="#C25A00"/>
+<text x="190.0" y="95.4" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">hit ratio</text>
+<text x="280.0" y="232.8" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">stale answers</text>
+<text x="460.0" y="156.7" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">35.09%</text>
+<text x="460.0" y="70.8" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">72.1%</text>
+</svg>

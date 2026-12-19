@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 288" width="580" height="288" role="img">
+<title>4+1 XOR parity: rebuilding one failed disk</title>
+<desc>Four data disks and one parity disk. Data 3 has failed. The rebuild reads the four survivors, Data 1, Data 2, Data 4 and Parity, combines them with XOR and writes back an exact copy of Data 3. A second failure at the same time cannot be rebuilt. The scheme costs 25 percent extra storage.</desc>
+<rect width="580" height="288" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">4+1 XOR parity: one lost disk is the XOR of the four that survive</text>
+<rect x="20" y="40" width="100" height="44" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="70.0" y="66.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Data 1</text>
+<line x1="70" y1="84" x2="70" y2="112" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="70,120 66,112 74,112" fill="#1A1A1A"/>
+<rect x="130" y="40" width="100" height="44" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="180.0" y="66.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Data 2</text>
+<line x1="180" y1="84" x2="180" y2="112" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="180,120 176,112 184,112" fill="#1A1A1A"/>
+<rect x="240" y="40" width="100" height="44" rx="2" fill="white" stroke="#1A1A1A" stroke-width="1"/>
+<text x="290.0" y="58.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">Data 3</text>
+<text x="290.0" y="74.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">FAILED</text>
+<rect x="350" y="40" width="100" height="44" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="400.0" y="66.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Data 4</text>
+<line x1="400" y1="84" x2="400" y2="112" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="400,120 396,112 404,112" fill="#1A1A1A"/>
+<rect x="460" y="40" width="100" height="44" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="510.0" y="66.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Parity</text>
+<line x1="510" y1="84" x2="510" y2="112" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="510,120 506,112 514,112" fill="#1A1A1A"/>
+<rect x="20" y="122" width="540" height="36" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
+<text x="290.0" y="144.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Data 1 XOR Data 2 XOR Data 4 XOR Parity</text>
+<rect x="190" y="190" width="120" height="40" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="250.0" y="207.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Rebuilt Data 3</text>
+<text x="250.0" y="221.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">exact copy</text>
+<line x1="250" y1="158" x2="250" y2="182" stroke="#C25A00" stroke-width="1.5"/>
+<polygon points="250,190 246,182 254,182" fill="#C25A00"/>
+<text x="20.0" y="254.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">A second failure leaves two unknowns and one equation: nothing can be rebuilt.</text>
+<text x="20.0" y="272.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">4+1 costs 25% extra storage.</text>
+</svg>

@@ -156,6 +156,11 @@ def link_chapters(text, me, linked, total):
     return CHAPTER_REF_RE.sub(sub, text)
 
 
+def escape_dollars(text):
+    """Escape each dollar sign not already escaped."""
+    return re.sub(r"(?<!\\)\$", r"\\$", text)
+
+
 def prose(line, me, linked, total):
     """Escape dollar signs and link chapters outside inline code and links."""
     out = []
@@ -163,7 +168,7 @@ def prose(line, me, linked, total):
         if is_code:
             out.append(piece)
             continue
-        piece = re.sub(r"(?<!\\)\$", r"\\$", piece)
+        piece = escape_dollars(piece)
         # leave existing Markdown links alone
         parts = re.split(r"(\[[^\]]*\]\([^)]*\))", piece)
         out.append("".join(p if p.startswith("[") and "](" in p
@@ -255,7 +260,7 @@ def convert(number, row, part, body, info, image, total):
             continue
         fig = FIGURE_RE.match(line)
         if fig:                                       # a built figure: the site keeps a copy in images/
-            out.append(f"![{fig.group(1)}](../images/ch{number:02d}-figure-{fig.group(3)}-{fig.group(4)}.svg)")
+            out.append(f"![{escape_dollars(fig.group(1))}](../images/ch{number:02d}-figure-{fig.group(3)}-{fig.group(4)}.svg)")
             continue
         d = DIAGRAM_RE.match(line)
         if d:

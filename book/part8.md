@@ -326,9 +326,16 @@ The choice is a close call. The decision record says so, marks the status provis
 managed queue: 4.2
 database table: 4.0
 own broker: 2.0
-sensitivity: [{'weight': 'cost', 'change': 0.1, 'flips_to': 'database table'}, {'weight': 'risk', 'change': -0.1, 'flips_to': 'database table'}]
-close call: [{'weight': 'cost', 'change': 0.1, 'flips_to': 'B'}, {'weight': 'risk', 'change': -0.1, 'flips_to': 'B'}]
-orphans: {'requirements_without_test': ['R3'], 'tests_without_requirement': ['T3'], 'design_without_need': ['D2', 'D3']}
+sensitivity:
+  [{'weight': 'cost', 'change': 0.1, 'flips_to': 'database table'},
+   {'weight': 'risk', 'change': -0.1, 'flips_to': 'database table'}]
+close call:
+  [{'weight': 'cost', 'change': 0.1, 'flips_to': 'B'},
+   {'weight': 'risk', 'change': -0.1, 'flips_to': 'B'}]
+orphans:
+  {'requirements_without_test': ['R3'],
+   'tests_without_requirement': ['T3'],
+   'design_without_need': ['D2', 'D3']}
 record problems: none
 ```
 

@@ -508,7 +508,8 @@ def complaint_7d(leaky, seed=68):
     txns, _, _ = data.load()
     complaints = {}
     for x in txns:
-        when = x.reported_at if x.fraud else (x.t + rng.uniform(1, 168) if rng.random() < 0.01 else None)
+        when = (x.reported_at if x.fraud
+                else (x.t + rng.uniform(1, 168) if rng.random() < 0.01 else None))
         if when is not None:
             complaints.setdefault(x.sender, []).append(when)
     out = []
@@ -704,10 +705,12 @@ def estimates(seed=69):
     rng.shuffle(shuffled)
     cut = int(len(shuffled) * 0.7)
     random_est = fit_score(sorted(shuffled[:cut]), sorted(shuffled[cut:]), rows, y)
-    held = set(rng.sample(sorted({txns[i].sender for i in known}), k=len({txns[i].sender for i in known}) * 3 // 10))
+    senders = sorted({txns[i].sender for i in known})
+    held = set(rng.sample(senders, k=len(senders) * 3 // 10))
     by_customer = fit_score([i for i in known if txns[i].sender not in held],
                             [i for i in known if txns[i].sender in held], rows, y)
-    by_time = fit_score([i for i in known if txns[i].day < 30], [i for i in known if txns[i].day >= 30], rows, y)
+    by_time = fit_score([i for i in known if txns[i].day < 30],
+                        [i for i in known if txns[i].day >= 30], rows, y)
     truth = fit_score(known, future, rows, y)
     return random_est, by_customer, by_time, truth
 ```
@@ -1908,7 +1911,8 @@ def part_b(window=5, lag=3):
         known = [(x, p) for x, p in frauds if x.reported_at <= (w0 + window + lag) * 24]
         tk = [(x, p) for x, p in frauds if x.fraud_kind == "takeover"]
         out.append((w0, len(known), sum(p >= THRESHOLD for _, p in known), len(frauds),
-                    sum(p >= THRESHOLD for _, p in frauds), len(tk), sum(p >= THRESHOLD for _, p in tk)))
+                    sum(p >= THRESHOLD for _, p in frauds), len(tk),
+                    sum(p >= THRESHOLD for _, p in tk)))
     return out
 ```
 
@@ -2086,7 +2090,8 @@ Two cores are enough on paper but slow at the tail; batching makes them comforta
 The serving simulation:
 
 ```python
-def simulate(rate, cores, batch=1, wait_ms=0.0, per_call_ms=1.5, per_item_ms=0.1, seconds=30, seed=76):
+def simulate(rate, cores, batch=1, wait_ms=0.0, per_call_ms=1.5, per_item_ms=0.1,
+             seconds=30, seed=76):
     """Poisson arrivals at `rate` per second to `cores` workers sharing one
     queue. A free worker takes up to `batch` waiting requests; if fewer are
     waiting it holds the oldest for at most `wait_ms` for more to arrive.

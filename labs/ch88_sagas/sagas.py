@@ -217,7 +217,8 @@ def _main(argv=None):
         print(f"{c[0]} | {c[1]} | {c[2] or 'always'} | {r.status} | {r.attempts[c[0]]} | {','.join(r.compensated) or '-'} | {', '.join(pr) or 'none'}")
     print(f"{len(cases)} injected failures, {bad} inconsistent end states")
     c = choreography_happy_path(AMOUNT)
-    print("choreography:", c["accounts"], "| places that know the flow:", c["places_that_know_the_flow"],
+    print("choreography:", c["accounts"])
+    print("places that know the flow:", c["places_that_know_the_flow"],
           "| orchestration:", ORCHESTRATOR_KNOWS)
     print("style for 5 steps, 1 team:", choose_style(5, 1), "| for 3 steps, 5 teams:", choose_style(3, 5))
 

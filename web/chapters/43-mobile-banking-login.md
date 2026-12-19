@@ -1,0 +1,222 @@
+---
+title: "Login for a mobile-banking app"
+description: "Store PINs well, check tokens, rotate refresh tokens and test one-time codes. A worked example, plain explanations and a lab to run yourself."
+chapter: 43
+part: 5
+needs: [5, 6]
+read_minutes: 90
+lab_minutes: 60
+updated: 2026-12-19
+---
+
+*Needs: [Chapter 5](ch:5) (hashing and signatures) and [Chapter 6](ch:6) (sessions and identity). You will meet: salt, access token, refresh token, token rotation, one-time code. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+## 43.1 The problem: Make a stolen database, phone, token or guessed PIN worth as little as possible
+
+A bank's app lets customers check balances, pay school fees and send money. They sign in with their phone number and a 4-digit PIN, on phones that are shared, lost and sometimes infected. The bank must make a stolen database, a stolen phone, a stolen token and a guessed PIN each worth as little as possible to a thief, without making the app tiresome to use.
+
+This chapter designs the sign-in: how PINs are stored, what the app holds after signing in, how sessions are renewed and ended, and when to ask for more proof.
+
+## 43.2 Learning goals: Store PINs well, check tokens, rotate refresh tokens and test one-time codes
+
+By the end of this chapter you will be able to:
+
+- store PINs and passwords with a salted, slow hash, and say what that does and does not protect;
+- show why attempt limits matter more than hashing for short PINs;
+- issue and check signed tokens, and reject forged ones;
+- rotate refresh tokens with reuse detection, and say what it does not cover;
+- implement time-based one-time codes and check them against the published test values.
+
+## 43.3 Core ideas: Each layer limits what a thief gains from defeating another
+
+*Storing PINs.* Never store the PIN. Store a hash made with a salt and a deliberately slow function (scrypt, bcrypt or Argon2). The slowness makes each guess expensive. But a 4-digit PIN has only 10,000 values: whoever holds the hashes can try them all. Short PINs are protected by the server: a small number of attempts before the account locks, refusing the most common PINs, and binding the account to the device.
+
+**Salt.** A salt is random bytes, different for each customer, stored beside the hash and mixed into it. It stops one guess from testing every customer at once.
+
+**Access token.** After sign-in the server issues an access token: a small document of claims (who, until when) with a signature made with a key only the server holds. Any server can check it without a database lookup. The server must choose the algorithm itself (never trust the token's "alg" field) and check expiry. Access tokens live minutes, so a stolen one is soon useless.
+
+**Refresh token.** A longer-lived refresh token gets new access tokens.
+
+**Token rotation.** With rotation, each refresh returns a new refresh token and retires the old one; if a retired token is ever presented again, two parties hold copies, and the bank revokes every token descended from it.
+
+**One-time code.** For large transfers and new payees, ask for a code from an authenticator app: HMAC of a shared secret and the current 30-second step, cut to 6 digits (TOTP, RFC 6238). Accept a step either side for clock drift, and limit attempts.
+
+This is drawn in Figure 43.1.
+
+*Diagram 43.1: Each layer limits what a stolen PIN, token or phone is worth (signing in to the banking app · PIN, tokens, refresh and one-time codes).*
+
+![Four layers in order: a PIN stored with scrypt and a salt, which takes about 40 days to crack for all customers; a signed access token that lives minutes; a refresh token that rotates, where rotation with reuse detection cuts the exposure from 42,600 minutes to 15; and a one-time code for large transfers. Plain SHA-256 falls in under a second.](../images/ch43-figure-43-1.svg)
+
+**Figure 43.1.** Each layer limits what a stolen PIN, token or phone is worth. Source: section 43.3.
+
+No single layer is enough; each one limits what a thief gains from defeating another.
+
+## 43.4 Worked example: Slow hashing turns seconds into weeks, but the attempt limit does the real work
+
+What a stolen PIN database is worth for each way of storing it is set out in Table 43.1.
+
+**Table 43.1.** Work to recover PINs from a stolen database by storage method
+
+| Storage | Work to recover one customer's PIN | For 10,000 customers |
+| --- | --- | --- |
+| Plain SHA-256, no salt | one table of 10,000 hashes covers everyone | under a second |
+| SHA-256 with salt | 10,000 hashes of about 1 µs | about 100 seconds |
+| scrypt, N = 16,384, with salt | 10,000 hashes of about 35 ms | about 6 minutes each, 40 days in all |
+
+Slow hashing turns seconds into weeks, which matters for passwords; for 4-digit PINs it only buys time, which is why the attempt limit, enforced by the server, is the real protection.
+
+## 43.5 Trade-offs: Hash cost, lock-outs, token lifetimes and stateless checks
+
+- *Hash cost.* Slower hashes protect stolen data and cost the bank CPU at every sign-in.
+- *Lock-outs.* Few attempts stop guessing and let an attacker lock customers out on purpose; restore access through a second channel.
+- *Token lifetimes.* Short access tokens limit a theft and cost refreshes; long refresh tokens are convenient and widen the window when rotation cannot help.
+- *Stateless tokens.* Signed tokens need no lookup but cannot be revoked before they expire; keep them short, or keep a revocation list.
+
+## 43.6 Common mistakes: Four ways a sign-in lets a thief keep access
+
+- *Unsalted or fast hashes.* One table cracks everyone.
+- *Trusting the token header's algorithm.* "alg: none" tokens have been accepted by real libraries.
+- *Refresh tokens that never rotate.* A copy works for a month.
+- *Thinking rotation ends every theft.* If the customer stops using the app, nobody reuses the token, and nothing is detected; customers need "sign out everywhere".
+
+## 43.7 The lab: Hash PINs, check tokens, follow a stolen refresh token and test one-time codes
+
+*Goal.* Compare unsalted, salted fast and slow PIN hashes and attempt limits for 10,000 customers; sign and check access tokens, including forged ones; follow a stolen refresh token with and without rotation; and check one-time codes against RFC 6238.
+
+*Setup.* Python 3.11 or later, standard library only (hashlib.scrypt, hmac). The full file is `labs/ch43_bank_login/login_lab.py` in the companion repository. Hash timings in Part A vary by machine; everything else is deterministic.
+
+Checking a token: the server fixes the algorithm, compares signatures in constant time, and checks expiry:
+
+```python
+def verify(token, key, now):
+    """Returns the claims, or raises ValueError with the reason."""
+    try:
+        head, body, mac = token.split(".")
+    except ValueError:
+        raise ValueError("malformed")
+    if json.loads(unb64(head)).get("alg") != "HS256":
+        raise ValueError("algorithm not allowed")      # never trust the token to choose
+    good = hmac.new(key, f"{head}.{body}".encode(), hashlib.sha256).digest()
+    if not hmac.compare_digest(good, unb64(mac)):
+        raise ValueError("bad signature")
+    claims = json.loads(unb64(body))
+    if now >= claims["exp"]:
+        raise ValueError("expired")
+    return claims
+```
+
+A one-time code is an HMAC of the time step, cut to digits:
+
+```python
+def hotp(secret, counter, digits=6):
+    mac = hmac.new(secret, struct.pack(">Q", counter), hashlib.sha1).digest()
+    offset = mac[-1] & 0x0F
+    code = (int.from_bytes(mac[offset:offset + 4], "big") & 0x7FFFFFFF) % 10 ** digits
+    return f"{code:0{digits}d}"
+
+def totp(secret, unix_time, step=30, digits=6):
+    return hotp(secret, int(unix_time // step), digits)
+```
+
+*Steps.*
+
+1. Run `python -m labs.ch43_bank_login.login_lab`.
+2. In Part A, compare the shared hashes and the guessing times; try a cheaper scrypt: `--scrypt-n 1024`.
+3. Compare the online attack with 3 attempts.
+4. In Part B, see which tokens are accepted and why the others are rejected.
+5. In Part C, compare how long the thief keeps access with and without rotation.
+6. In Part D, check the test values; then accept no clock drift: `--window 0`.
+
+*Results to expect.* Table 43.2 gives the results (from the lab, default seeds).
+
+**Table 43.2.** Lab results: hashing, tokens, rotation and one-time codes
+
+| Run | Result |
+| --- | --- |
+| Part A, unsalted | 280 customers share the most common hash ('0000') |
+| Part A, guessing (times vary) | SHA-256 about 1 µs a guess; scrypt N = 16,384 about 35 ms, about 6 min per customer, about 40 days for all |
+| Part A, online, 3 attempts | 0.03% by random guessing; 8.1% trying the three most common PINs |
+| Part B | issued token accepted; changed payload, "alg: none" and expired tokens rejected |
+| Part C | no rotation: 42,600 minutes; rotation with reuse detection: 15 minutes |
+| Part D | 6 of 6 RFC 6238 values; drift 20 s and 45 s accepted, 100 s rejected |
+| `--window 0` | only the 20 s drift accepted |
+
+The hash protects a stolen database for days, not for ever; the attempt limit, short tokens and rotation are what limit a thief day to day.
+
+*Check your work.*
+
+- [ ] My counts match the table, and my times are of the same order.
+- [ ] I can say why a salt helps even though it is stored next to the hash.
+- [ ] I can explain each rejected token.
+- [ ] I can say when rotation does not detect a stolen token.
+
+## 43.8 Exercises: Recall the pieces, cost a theft, extend the lab
+
+The answers are in `solutions/ch43_bank_login/ANSWERS.md`.
+
+*Recall*
+
+1. How should PINs be stored, and what protects a 4-digit PIN when the hashes are stolen?
+2. What does a signed access token contain, and what must the server check?
+3. How does refresh-token rotation detect theft?
+
+*Apply*
+
+4. A thief holds the stored PIN hashes of 5,000 customers. How long does it take to recover every PIN on one machine if the hashes are plain SHA-256 with no salt (about 1 µs a guess), salted SHA-256 (the same speed), and salted scrypt (about 35 ms a guess)?
+
+*Extend the lab*
+
+5. With 3, 5 and 10 attempts before lock-out, what share of accounts do the most common PINs open? And if the 20 most common PINs are refused at sign-up?
+6. How long does the thief keep access if the customer refreshes every 5, 15 or 60 minutes, or stops using the app?
+7. What is the chance of guessing a 6-digit code in a day with 5 or 100 guesses per 30 seconds, if three codes are accepted?
+
+*Interview question*
+
+8. "Design sign-in for a mobile-banking app used on shared and often-lost phones. How do you limit what a thief gains from a stolen database, phone, token or guessed PIN?"
+
+## 43.9 Design record: A decision record for the banking sign-in
+
+The artefact here is a decision record (template in Appendix A). Table 43.3 fills one from the lab results and the answer-key extensions.
+
+**Table 43.3.** Decision record for the banking sign-in
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| PIN storage | Salted scrypt (N = 16,384) | About 35 ms a guess, so about 40 days to recover 10,000 PINs; unsalted, 280 customers shared one hash (from the lab; times vary by machine) | Guess hardware gets much faster, or sign-in CPU cost becomes a limit |
+| Attempts | Three, then a cooling-off lock | Random guessing opens 0.03% of accounts; the three most common PINs open 8.1% with 3 attempts, 13.3% with 5 and 25.3% with 10 (from the lab and `solutions/ch43_bank_login/extensions.py`) | Lock-outs are used against customers on purpose |
+| Weak PINs | Refuse the 20 most common | The same attacks open 0.2%, 0.3% and 0.5% (from the extensions) | Customers cannot remember a PIN that is not common |
+| Access token | Signed, minutes of life, algorithm fixed by the server | A changed payload, "alg: none" and an expired token were all rejected (from the lab) | A token must be revoked before it expires |
+| Refresh token | Rotating, with reuse detection | A thief kept access for 42,600 minutes without rotation and 15 with it, when the customer kept using the app (from the lab) | Customers use the app rarely, so reuse is rarely seen |
+| Large transfers | One-time code, one step either side | All 6 RFC 6238 test values matched; with three codes accepted, 5 guesses every 30 seconds for a day hit 4.2% and 100 hit 57.9% (from the lab and the extensions) | Attempts for each account cannot be limited |
+
+Now do the same for your own system.
+
+## 43.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Bind the app to the phone with a key kept in the phone's secure store, and tie both tokens to it. Check the registered number against SIM-swap records before trusting an SMS. Log every sign-in, alert on new devices, and let customers sign out other devices. Keep the signing keys in a hardware module or a managed key store, and rotate them on a schedule. Rate-limit sign-in by account and by address, since an attacker spreads guesses across both.
+
+*Review checklist.*
+
+- Are PINs and passwords stored as salted, slow hashes?
+- Is there a server-side attempt limit, with a way back in through a second channel?
+- Are the most common PINs refused?
+- Does the server fix the token algorithm and check expiry?
+- Do refresh tokens rotate, with reuse detection?
+- Can a customer sign out everywhere?
+- Are one-time codes limited in attempts and in window?
+- Is the app bound to the device?
+
+*Failure stories.* In 2015 Tim McLean reported that several widely used libraries for signed tokens accepted a token whose header said "alg: none", so a forger could write any claims without a key. Source: Tim McLean, "Critical vulnerabilities in JSON Web Token libraries", 2015, recalled and not re-fetched in this run (December 2026); no numbers are taken from it.
+
+*Further reading.* RFC 6238, *TOTP: Time-Based One-Time Password Algorithm*, 2011. RFC 7519, *JSON Web Token (JWT)*, 2015. OWASP, *Password Storage Cheat Sheet* (cheatsheetseries.owasp.org).
+
+## 43.11 Summary: Slow-hash the PIN, limit attempts, keep tokens short and rotate refresh tokens
+
+- Salt and slow-hash every PIN and password; protect short PINs with attempt limits and device binding.
+- Short, signed access tokens; the server fixes the algorithm and checks expiry.
+- Rotate refresh tokens with reuse detection, and let customers revoke every session.
+- One-time codes for risky actions, with a narrow window and attempt limits.
+
+Further reading: RFC 6238, *TOTP: Time-Based One-Time Password Algorithm*, 2011. RFC 7519, *JSON Web Token (JWT)*, 2015. OWASP, *Password Storage Cheat Sheet* (cheatsheetseries.owasp.org).

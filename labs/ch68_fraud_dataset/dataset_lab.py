@@ -23,7 +23,8 @@ def complaint_7d(leaky, seed=68):
     txns, _, _ = data.load()
     complaints = {}
     for x in txns:
-        when = x.reported_at if x.fraud else (x.t + rng.uniform(1, 168) if rng.random() < 0.01 else None)
+        when = (x.reported_at if x.fraud
+                else (x.t + rng.uniform(1, 168) if rng.random() < 0.01 else None))
         if when is not None:
             complaints.setdefault(x.sender, []).append(when)
     out = []

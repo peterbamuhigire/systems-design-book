@@ -1,0 +1,262 @@
+---
+title: "Distributed tracing"
+description: "Read a trace, find the critical path and choose a sampling rule, in a chapter with a worked example, plain explanations and a lab you run yourself."
+chapter: 8
+part: 1
+needs: [2]
+read_minutes: 90
+lab_minutes: 60
+updated: 2026-12-19
+---
+
+*Needs: [Chapter 2](ch:2) (latency is service time plus waiting). You will meet: trace, span, context propagation, waterfall, total time, self time, critical path, sampling, head-based sampling, tail-based sampling. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+## 8.1 The problem: Every team's dashboard is green and the purchase still takes 412 ms
+
+Buying a prepaid electricity token with mobile money takes 412 ms, and the target is 250 ms. Five teams own the five services a purchase touches: login, the meter lookup, the tariff, payment and fraud checks. Each team's dashboard shows its own service as fast. Each team suspects another.
+
+Logs do not settle it: each service logs its own work, with its own clock, and nothing ties one request's log lines together across services. Distributed tracing does. It records the path of one request through every service, with timings, so that you can see where the 412 ms went.
+
+## 8.2 Learning goals: Read a trace, find the critical path and choose a sampling rule
+
+By the end of this chapter you will be able to:
+
+- explain traces, spans, parent-child links and context propagation;
+- read a trace waterfall and tell sequential work from parallel work;
+- find the critical path of a request and the span that dominates it;
+- compute a span's self time and explain why total time misleads;
+- compare head-based and tail-based sampling and choose between them.
+
+## 8.3 Core ideas: Spans joined by context show where the time went, and the critical path sets the latency
+
+*Traces and spans.* A **trace** is the record of one request. It is made of **spans**: one span per unit of work (an HTTP handler, a database query, a call to another service), each with a name, a start time, an end time and a parent. The spans form a tree whose root is the first service the request reached.
+
+**Context propagation** carries the trace through every call. When service A calls service B, it passes the trace id and its own span id in a header. The W3C standard header is `traceparent`. B creates its spans as children of A's span. If any service in the chain drops the header, the trace breaks into pieces. OpenTelemetry is the common open-source toolkit that does this for most languages and frameworks.
+
+Drawing each span as a bar on a shared time axis, indented under its parent, gives a **waterfall**. Bars that overlap ran in parallel; bars that follow each other ran in sequence.
+
+A span's **total time** includes its children. Its **self time** is the part not covered by any child: the work the span did itself, or time it spent waiting on something that was not traced. A gateway span with a total of 412 ms may have a self time of only 15 ms.
+
+**Critical path.** A parent finishes only after the children it waits for. To find them, walk back from the parent's end: take the child that finished last, then the child that finished last *before that one started*, and so on. Children that overlap a chosen child ran alongside it and are skipped. Repeat inside every chosen child. The spans you collect are the **critical path**: the spans that set the request's latency. Speeding up a span *off* the critical path does not make the request faster; speeding up one *on* it does. The rule assumes each parent waits on its children; a parent's own work between and after them shows up as its self time.
+
+Tracing every request is expensive at scale: storage, network and CPU. Systems keep only some traces, which is called **sampling**.
+
+- **Head-based sampling** decides at the first span, before anything is known about the request: "keep 1% of traces". It is cheap and simple, and it throws away most of the rare, interesting traces: errors and slow requests.
+- **Tail-based sampling** buffers each trace until it completes, then decides: keep every error, every trace slower than a threshold, and a small random share of the rest. It keeps what you need for debugging but needs a collector that holds whole traces in memory for a few seconds.
+
+*Diagram 8.1: Only auth is off the critical path: the other spans ran one after another (token-purchase trace as a tree · critical path highlighted).*
+
+The same spans as the table in 8.4 are drawn as a tree in Figure 8.1. The meter lookup, the tariff quote and payment ran one after another, and inside payment, the fraud score then the mobile-money debit; auth ran alongside the meter lookup and finished first, so it is the only span the request did not wait for.
+
+![Ten spans under the gateway. Every span is on the critical path except auth.verify_token, which overlapped meter.lookup and finished first.](../images/ch08-figure-8-1.svg)
+
+**Figure 8.1.** Token-purchase trace as a tree with the critical path highlighted. Source: section 8.3.
+
+## 8.4 Worked example: The mobile-money debit holds 58% of a 412 ms purchase
+
+The token-purchase trace in the lab is in Table 8.1.
+
+**Table 8.1.** Spans of the token-purchase trace with start, end and parent
+
+| Span | Start (ms) | End (ms) | Total (ms) | Parent |
+| --- | --- | --- | --- | --- |
+| gateway POST /tokens | 0 | 412 | 412 | none |
+| auth.verify\_token | 3 | 21 | 18 | gateway |
+| meter.lookup | 4 | 58 | 54 | gateway |
+| tariff.quote | 60 | 118 | 58 | gateway |
+| payment.collect | 121 | 405 | 284 | gateway |
+| fraud.score | 124 | 160 | 36 | payment |
+| mobile\_money.debit | 163 | 401 | 238 | payment |
+
+Auth and the meter lookup ran in parallel (they overlap). The tariff quote waited for both; payment waited for the tariff. Walk back from the gateway's end: payment finished last; the tariff quote finished before payment started; the meter lookup finished before the tariff started; auth is skipped, because it overlapped the meter lookup. Inside payment, the mobile-money debit finished last and the fraud score finished before it started. So the critical path is the meter lookup, then the tariff, then payment (fraud score, then mobile-money debit), with auth the only span off it. The debit's self time is 238 ms, 58% of the request. Making auth twice as fast would save nothing: it ran alongside the meter lookup, which took longer.
+
+## 8.5 Trade-offs: Sampling saves storage and can throw away the traces you need
+
+- *Sampling rate vs cost.* At 10,000 requests a second with 20 spans each, tracing everything means 200,000 spans a second to store. Tail sampling keeps cost close to a 1-2% head sample while keeping all errors.
+- *Tail sampling needs whole traces in one place.* All spans of a trace must reach the same collector, which needs routing by trace id and enough memory to buffer recent traces.
+- *Instrumentation depth.* Auto-instrumentation covers HTTP, gRPC and database clients. Business steps ("apply promotions") need manual spans, or they show up only as unexplained self time.
+- *Traces, metrics and logs work together.* Metrics tell you *that* p99 rose; traces tell you *where*; logs tell you *why*. Link them by trace id.
+
+## 8.6 Common mistakes: Four ways to read a trace wrongly
+
+- *Optimising the biggest span instead of the critical path.* A big span that runs in parallel with a bigger one is free.
+- *Reading total time as self time.* The gateway is not slow because its span is 412 ms long.
+- *Dropping context at an async boundary.* Messages on a queue ([Chapter 9](ch:9)) need the trace context in their headers, or the trace stops at the producer.
+- *Head sampling at 1% and expecting to debug rare errors.* At 0.5% errors and 1% sampling, you keep one error trace in about every 20,000 requests.
+
+## 8.7 The lab: Build a waterfall, find the bottleneck, compare sampling
+
+*Goal.* Build a trace from spans, draw it as a text waterfall, compute self times and the critical path, then sample 10,000 synthetic traces three ways and count the errors and slow requests each keeps.
+
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch08_distributed_tracing/tracing_lab.py` in the companion repository.
+
+Self time merges the children's intervals (they may overlap) and subtracts the covered time:
+
+```python
+def self_time(self):
+    intervals = sorted((c.start, c.end) for c in self.children)
+    covered, cur_s, cur_e = 0.0, None, None
+    for s, e in intervals:
+        if cur_e is None or s > cur_e:
+            if cur_e is not None:
+                covered += cur_e - cur_s
+            cur_s, cur_e = s, e
+        else:
+            cur_e = max(cur_e, e)
+    if cur_e is not None:
+        covered += cur_e - cur_s
+    return self.duration - covered
+```
+
+The critical path walks back from each span's end, as described in 8.3:
+
+```python
+def critical_path(span):
+    chosen, cursor = [], span.end
+    for c in sorted(span.children, key=lambda c: c.end, reverse=True):
+        if c.end <= cursor:
+            chosen.append(c)
+            cursor = c.start
+    path = [span]
+    for c in reversed(chosen):
+        path += critical_path(c)
+    return path
+```
+
+The two samplers. Head-based decides before the outcome is known; tail-based decides after:
+
+```python
+def head_sample(traces, rate, seed=9):
+    rng = random.Random(seed)
+    return [t for t in traces if rng.random() < rate]
+
+def tail_sample(traces, slow_ms, base_rate, seed=9):
+    rng = random.Random(seed)
+    return [t for t in traces
+            if t["error"] or t["latency"] > slow_ms or rng.random() < base_rate]
+```
+
+*Steps.*
+
+1. Run `python -m labs.ch08_distributed_tracing.tracing_lab`.
+2. In the waterfall, identify which spans ran in parallel and which in sequence.
+3. Check the critical path and self times against the worked example.
+4. On paper, move `mobile_money.debit` so that it ends at 300 ms and `payment.collect` at 304 ms. Is the debit still the bottleneck? What is the new request latency?
+5. Suppose `meter.lookup` ran from 20 to 100 ms instead. What happens to the tariff quote's start time in a real system, and how much longer would the whole request take?
+6. In Part C, find the head-based rate that keeps at least 50 of the 57 errors: try `--head-rate 0.5`, then higher. How many traces does it keep in total, compared with tail sampling?
+
+*Results to expect.* The waterfall, drawn in Figure 8.2, shows auth and the meter lookup overlapping at the start, then the tariff quote, then payment, which covers most of the request. Table 8.2 lists the critical path.
+
+![Spans on a shared time axis from 0 to 412 ms. Auth and the meter lookup overlap at the start, then the tariff quote, then payment, whose mobile-money debit runs 238 ms, 58 percent of the request.](../images/ch08-figure-8-2.svg)
+
+**Figure 8.2.** Waterfall of the token-purchase trace. Source: lab ch08_distributed_tracing, `python -m labs.ch08_distributed_tracing.tracing_lab`.
+
+**Table 8.2.** Lab results: critical path with total and self time
+
+| Span on the critical path | Total (ms) | Self (ms) |
+| --- | --- | --- |
+| gateway POST /tokens | 412 | 15 |
+| meter.lookup | 54 | 6 |
+| redis GET meter:42 | 3 | 3 |
+| postgres SELECT meter | 45 | 45 |
+| tariff.quote | 58 | 12 |
+| subsidy.lookup | 46 | 46 |
+| payment.collect | 284 | 10 |
+| fraud.score | 36 | 36 |
+| mobile\_money.debit | 238 | 238 |
+
+The self times add up to 411 ms; the remaining 1 ms is the moment when auth had started and the meter lookup had not.
+
+Bottleneck: mobile\_money.debit, 238 of 412 ms (58%).
+
+There are 10,000 traces, 57 of them errors; 99 are slower than the p99 of 538 ms. Table 8.3 shows what each strategy keeps.
+
+**Table 8.3.** Lab results: traces, errors and slow requests kept by sampling strategy
+
+| Sampling strategy | Traces kept | Errors kept (of 57) | Slow kept (of 99) |
+| --- | --- | --- | --- |
+| Head-based 1% | 119 | 0 | 2 |
+| Head-based 10% | 1,080 | 2 | 8 |
+| Tail: errors + slow + 1% | 232 | 57 | 99 |
+
+The 1% head sample kept 119 traces and not one error. Tail sampling stored only twice as many traces and kept every error and every slow request. The same counts are plotted in Figure 8.3.
+
+![Of 10,000 traces with 57 errors and 99 slower than p99. Head 1% keeps 119 traces, 0 errors and 2 slow. Head 10% keeps 1,080 traces, 2 errors and 8 slow. Tail: errors + slow + 1% keeps 232 traces, 57 errors and 99 slow.](../images/ch08-figure-8-3.svg)
+
+**Figure 8.3.** Errors and slow requests kept by sampling strategy. Source: lab ch08_distributed_tracing, `python -m labs.ch08_distributed_tracing.tracing_lab`.
+
+*Check your work.*
+
+- [ ] My critical path has nine spans and leaves out only auth.verify\_token.
+- [ ] I can explain why the gateway's self time is 15 ms (the gaps between its children).
+- [ ] In step 4, I found the new latency and whether the bottleneck moved.
+- [ ] I can explain why head sampling misses errors even at 10%.
+
+## 8.8 Exercises: Recall the terms, compute a critical path, extend the lab
+
+The answers are in `solutions/ch08_distributed_tracing/ANSWERS.md`.
+
+*Recall*
+
+1. What does a service need to pass to the next service so that its spans join the same trace?
+2. A span has a total of 300 ms and two children of 100 ms each that ran in parallel. What is its self time?
+3. Name one cost of tail-based sampling that head-based sampling does not have.
+
+*Apply*
+
+4. A span `checkout` runs from 0 to 500 ms. Its children are A (10 to 210 ms), B (10 to 110 ms) and C (220 to 480 ms). Find the critical path and the self time of `checkout`. Would making B twice as fast shorten the request?
+
+*Extend the lab*
+
+5. Write a function that, given a trace, prints the top three spans by self time on the critical path. Test it on a trace where the slowest span is *not* on the critical path.
+6. Generate traces as JSON in the OpenTelemetry format (trace id, span id, parent span id, start and end in nanoseconds) and rebuild the tree from a flat list of spans.
+7. Add a "slow-endpoint" rule to tail sampling: keep 100% of traces for an endpoint whose p99 exceeds its SLO. Measure how many extra traces it keeps.
+
+*Interview question*
+
+8. "Our p99 token-purchase latency doubled after a release, but no service's own p99 changed much. How would you find the cause using traces?"
+
+## 8.9 Design record: A tracing decision record for the token-purchase service
+
+The artefact here is a decision record (template in Appendix A). Table 8.4 fills one from the lab results and the worked example, so that the next engineer can see why each choice was made.
+
+**Table 8.4.** Tracing decision record for the token-purchase service
+
+| Decision | Choice | Reason | Revisit when |
+| --- | --- | --- | --- |
+| Context header | `traceparent` on every call and every queue message | A dropped header breaks the trace | A service cannot forward headers |
+| Spans | Auto-instrumentation plus manual spans for the tariff and the subsidy | Untraced work shows only as self time | Unexplained self time passes 10% (assumption) |
+| Sampling | Tail-based: every error, every trace over the p99 (538 ms), 1% of the rest | From the lab, it kept all 57 errors in 232 traces; a 1% head sample kept none | The collector runs out of memory |
+| Collector routing | By trace id | A tail sampler needs the whole trace in one place | The trace rate outgrows one collector |
+| First look at a slow trace | Self time along the critical path | From the lab, the debit holds 238 of 412 ms | The debit is fixed and the next span leads |
+
+Now do the same for your own system.
+
+## 8.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* The W3C Trace Context recommendation defines the `traceparent` header, and OpenTelemetry carries it through most languages. A tail sampler in the OpenTelemetry Collector holds spans in memory until a trace completes, so all spans of one trace must reach the same collector instance. Dapper, Google's tracer, kept its cost low by sampling a small share of requests.
+
+*Review checklist.*
+
+- Does every service forward `traceparent`, including through queues?
+- Are the business steps spans, not only the HTTP and database calls?
+- Does the sampler keep every error and every slow trace?
+- Is trace routing by trace id when tail sampling is on?
+- Can you jump from a trace to its logs by trace id?
+- Do you read self time on the critical path before you optimise?
+
+*Failure stories.* No outside incident is cited for this chapter; the failure shown, a 1% head sample that kept none of 57 errors, comes from the lab (from the lab, seed 1). Outside incident sources: NOT_ASSESSED. Sources were recalled from the named documents and not re-fetched in this run (December 2026).
+
+*Further reading.* Benjamin Sigelman et al., "Dapper, a large-scale distributed systems tracing infrastructure", Google technical report, 2010. The W3C Trace Context recommendation. The OpenTelemetry documentation on sampling.
+
+## 8.11 Summary: Read the critical path by self time and keep the traces that matter
+
+- A trace is a tree of spans joined by context passed between services.
+- Self time, not total time, shows where work happens.
+- The critical path, found by walking back from the end through the children each span waited for, is what sets latency.
+- Head-based sampling is cheap and misses rare events; tail-based sampling keeps errors and slow traces.
+- Link traces with metrics and logs by trace id.
+
+Further reading: Benjamin Sigelman et al., "Dapper, a large-scale distributed systems tracing infrastructure", Google technical report, 2010. The W3C Trace Context recommendation. The OpenTelemetry documentation on sampling.

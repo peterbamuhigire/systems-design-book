@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 196" width="640" height="196" role="img">
+<title>How a serverless platform answers one request</title>
+<desc>A request arrives. If a warm instance is idle it runs at once, with a median of 60 milliseconds. If none is idle the platform starts an instance, which adds a cold start of 800 milliseconds. In the lab's day there are 57 cold starts in 667,351 requests; seven of the 18 night requests wait 860 milliseconds.</desc>
+<rect width="640" height="196" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">A request waits for a cold start only when no warm instance is idle</text>
+<rect x="20" y="70" width="100" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="70.0" y="87.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Request</text>
+<text x="70.0" y="101.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">arrives</text>
+<line x1="120" y1="90" x2="152" y2="90" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="160,90 152,86 152,94" fill="#1A1A1A"/>
+<rect x="162" y="62" width="130" height="56" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
+<text x="227.0" y="87.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Is a warm instance</text>
+<text x="227.0" y="101.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">idle?</text>
+<line x1="292" y1="78" x2="332" y2="78" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="340,78 332,74 332,82" fill="#1A1A1A"/>
+<text x="316.0" y="72.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">yes</text>
+<rect x="342" y="50" width="200" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="442.0" y="67.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Run now</text>
+<text x="442.0" y="81.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">p50 60 ms</text>
+<line x1="292" y1="104" x2="332" y2="104" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="340,104 332,100 332,108" fill="#1A1A1A"/>
+<text x="316.0" y="118.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">no</text>
+<rect x="342" y="96" width="200" height="40" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="442.0" y="113.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Platform starts an instance</text>
+<text x="442.0" y="127.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">cold start +800 ms</text>
+<text x="20.0" y="164.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Day: 667,351 requests, 57 cold starts (0.009%); noon burst of 200: 181. Night: 7 of 18 requests wait 860 ms.</text>
+<text x="20.0" y="182.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Idle instances are reclaimed after the keep-warm time, so quiet hours and bursts pay in waiting.</text>
+</svg>

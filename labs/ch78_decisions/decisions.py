@@ -66,6 +66,13 @@ def record_problems(record):
             if not record.get(f)]
 
 
+def show(label, value):
+    """Print a label and a value, wrapping the value so no line passes 90 characters."""
+    import pprint
+    text = pprint.pformat(value, width=86, sort_dicts=False)
+    print(f"{label}:" + ("\n  " + text.replace("\n", "\n  ") if "\n" in text else " " + text))
+
+
 if __name__ == "__main__":
     import argparse
 
@@ -76,8 +83,8 @@ if __name__ == "__main__":
     weights = dict(WEIGHTS, cost=args.cost_weight)
     for name, s in score(OPTIONS, weights):
         print(f"{name}: {s}")
-    print("sensitivity:", sensitivity(OPTIONS, weights, args.delta) or "winner is stable")
-    print("close call:", sensitivity({"A": {"cost": 3, "risk": 4}, "B": {"cost": 4, "risk": 3}},
-                                     {"cost": 0.5, "risk": 0.5}, args.delta))
-    print("orphans:", find_orphans(PLANTED_TRACE))
+    show("sensitivity", sensitivity(OPTIONS, weights, args.delta) or "winner is stable")
+    show("close call", sensitivity({"A": {"cost": 3, "risk": 4}, "B": {"cost": 4, "risk": 3}},
+                                   {"cost": 0.5, "risk": 0.5}, args.delta))
+    show("orphans", find_orphans(PLANTED_TRACE))
     print("record problems:", record_problems(RECORD) or "none")

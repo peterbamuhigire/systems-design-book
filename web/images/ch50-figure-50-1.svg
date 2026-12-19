@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 216" width="590" height="216" role="img">
+<title>Phone, two storage tiers and a nightly similarity job</title>
+<desc>A phone plays songs and prefetches the first 15 seconds of the likely next song. Songs sit in a hot tier that is fast and dear or a cold tier that is cheap with a per-read charge. A nightly job computes similar songs from plays and reserves a slot for new songs. Suggestions reach a 78.1 percent hit rate against 46.5 percent for the most popular.</desc>
+<rect width="590" height="216" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Music service: plays feed a nightly similarity job; two tiers hold the songs</text>
+<rect x="20" y="70" width="90" height="50" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="65.0" y="85.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Phone</text>
+<text x="65.0" y="99.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">plays, prefetches</text>
+<text x="65.0" y="113.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">first 15 s</text>
+<line x1="110" y1="85" x2="182" y2="85" stroke="#0F3A66" stroke-width="1.5"/>
+<polygon points="190,85 182,81 182,89" fill="#1A1A1A"/>
+<line x1="190" y1="108" x2="118" y2="108" stroke="#6B6B6B" stroke-width="1.5"/>
+<polygon points="110,108 118,104 118,112" fill="#6B6B6B"/>
+<rect x="192" y="40" width="150" height="46" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="267.0" y="60.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Hot tier</text>
+<text x="267.0" y="74.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">dear to store, fast</text>
+<rect x="192" y="104" width="150" height="46" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="267.0" y="124.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Cold tier</text>
+<text x="267.0" y="138.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">cheap to store, per-read charge</text>
+<line x1="267" y1="86" x2="267" y2="104" stroke="#6B6B6B" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="275.0" y="99.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">move by reads</text>
+<rect x="400" y="70" width="170" height="56" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
+<text x="485.0" y="88.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Nightly job</text>
+<text x="485.0" y="102.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">similar songs from plays</text>
+<text x="485.0" y="116.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">+ a slot for new songs</text>
+<line x1="400" y1="98" x2="352" y2="98" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="344,98 352,94 352,102" fill="#1A1A1A"/>
+<text x="20.0" y="186.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Similar-song suggestions: 78.1% hit rate against 46.5% for the most popular.</text>
+<text x="20.0" y="202.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Prefetching the first 15 s wastes 454 MB instead of 7,258 MB.</text>
+</svg>

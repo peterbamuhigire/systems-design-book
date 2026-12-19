@@ -123,7 +123,8 @@ The undo runs for the step that failed as well as for the steps before it. A tim
 
 ```text
 30 injected failures, 0 inconsistent end states
-choreography: {'pool': 500000, 'reserved': 0, 'outbound': 500000} | places that know the flow: 5 | orchestration: 1
+choreography: {'pool': 500000, 'reserved': 0, 'outbound': 500000}
+places that know the flow: 5 | orchestration: 1
 style for 5 steps, 1 team: orchestration | for 3 steps, 5 teams: choreography
 status: cancelled | attempts at send: 3 | compensated: send,reserve
 accounts: {'pool': 1000000, 'reserved': 0, 'outbound': 0} | problems: none

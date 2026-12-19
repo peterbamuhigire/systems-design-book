@@ -1,0 +1,197 @@
+---
+title: "Group chat for market traders' associations"
+description: "Resend safely, restore order, give a group one order and choose a timeout. A worked example, plain explanations and a lab to run yourself."
+chapter: 48
+part: 6
+needs: [9, 24, 44]
+read_minutes: 90
+lab_minutes: 60
+updated: 2026-12-19
+---
+
+*Needs: [Chapter 9](ch:9) (a message can be sent now and acknowledged later), [Chapter 24](ch:24) (a WebSocket keeps a live connection) and [Chapter 44](ch:44) (an outbox keeps a message until it is sent). You will meet: deduplication, head-of-line blocking, group sequence. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+## 48.1 The problem: Every member must see every message once, in the same order, over a network that guarantees none of that
+
+A market traders' association uses group chat to share prices, warn of inspections and organise deliveries. Members write from cheap phones on patchy mobile data in the market: messages are lost, some arrive twice, later ones overtake earlier ones, and a phone can lose signal for minutes. A price sent twice, missing, or shown in a different order on different phones causes real confusion.
+
+The chat must show every message exactly once, in the same order for every member, over a network that guarantees none of that.
+
+## 48.2 Learning goals: Resend safely, restore order, give a group one order and choose a timeout
+
+By the end of this chapter you will be able to:
+
+- explain why "exactly once" is built from "at least once" plus deduplication;
+- use sequence numbers to restore order, and measure head-of-line blocking;
+- give a whole group one order with a server-assigned sequence;
+- choose a resend timeout;
+- handle a phone that goes offline.
+
+## 48.3 Core ideas: Resends, ids and a group sequence together give exactly-once display in one order
+
+*At least once.* The phone keeps each message in an outbox and resends it until the server acknowledges. Nothing is lost, but a resend after a lost acknowledgement delivers the message twice.
+
+**Deduplication.** Each message carries an id chosen by the phone. The server stores each id once and the receiving app ignores ids it has shown. Together with resends, each message appears once: the app shows it *exactly once*, built from at-least-once delivery.
+
+*Order.* Messages from one sender carry a sequence number; a receiver shows them in that order, holding a message that arrives early until the gap before it is filled.
+
+**Head-of-line blocking.** One missing message delays everything behind it, because later messages wait in the reorder buffer for the gap to be filled.
+
+**Group sequence.** Two members writing at once reach each phone in a different order. The server gives every message the group's next number as it stores it; every app sorts by that number, so all members see the same conversation.
+
+This is drawn in Figure 48.1.
+
+*Diagram 48.1: Resend until acknowledged, drop repeats, and let the server number the group (exactly once, in order · outbox, deduplication and a group sequence).*
+
+![A phone keeps each message in an outbox and resends it with its id until the server acknowledges it. The server stores each id once and gives the group the next number. Every app sorts by that number and ignores repeats. With 10 percent loss each way 1,000 messages need about 1,230 transmissions.](../images/ch48-figure-48-1.svg)
+
+**Figure 48.1.** Resend until acknowledged, drop repeats, and let the server number the group. Source: section 48.3.
+
+The phone guarantees delivery, the server guarantees one copy and one order, and the apps show that order.
+
+## 48.4 Worked example: With 10% loss each way a message needs about 1.23 transmissions
+
+With 10% of transmissions lost in each direction, how many transmissions does a message need on average? Table 48.1 works it out.
+
+**Table 48.1.** Chance of delivery on a lossy link
+
+| Event | Chance |
+| --- | --- |
+| Message and its acknowledgement both get through | 0.9 × 0.9 = 0.81 |
+| Attempts needed, on average | 1 / 0.81 ≈ 1.23 |
+| For 1,000 messages | about 1,230 transmissions |
+
+The lab measures 1,273, a little more because some acknowledgements arrive after the resend timer has fired.
+
+## 48.5 Trade-offs in practice: Order, the resend timeout and who numbers the messages each have a price
+
+- *Order against latency.* Holding messages until gaps fill delays everything behind a loss.
+- *Resend timeout.* Short wastes data on poor networks; long makes lost messages late.
+- *Who orders.* A server sequence is simple and gives one order; it needs every message to pass through one place per group.
+- *Ids on the phone.* Client-generated ids let the server deduplicate resends; they must be unique per phone.
+
+## 48.6 Common mistakes: Four ways a chat shows the wrong conversation
+
+- *Ordering by the sender's clock.* Phones' clocks disagree.
+- *Retries without ids.* Every resend is a duplicate.
+- *Resending at full speed while offline.* Data and battery drain for nothing.
+- *Showing messages as they arrive.* Each member sees a different conversation.
+
+## 48.7 The lab: a lossy link and a busy group: Send over a lossy link and let five members write at once
+
+*Goal.* Send 1,000 messages from one phone over a lossy link three ways and count what the app shows; then have five members write at once with and without a server sequence.
+
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch48_trader_chat/chat_lab.py` in the companion repository. Transmissions take 50 to 900 ms; losses and duplicates are random with a fixed seed.
+
+The receiver with sequence numbers:
+
+```python
+            if mode == "sequenced":
+                if s in seen:
+                    continue  # a repeat: drop it
+                seen.add(s)
+                held[s] = t
+                max_held = max(max_held, len(held))
+                while next_expected in held:                          # release in order
+                    shown.append(next_expected)
+                    delays.append(t - sent_at[next_expected])
+                    del held[next_expected]
+                    next_expected += 1
+```
+
+*Steps.*
+
+1. Run `python -m labs.ch48_trader_chat.chat_lab`.
+2. In Part A, compare missing, repeated and out-of-order messages for the three ways of sending.
+3. Make the network much worse: `--loss 0.3 --dup 0.1`.
+4. In Part B, compare what members see with and without a server sequence.
+
+*Results to expect.* Table 48.2 gives the results (from the lab, default seeds).
+
+**Table 48.2.** Lab results: a lossy link and a busy group
+
+| Run | Result |
+| --- | --- |
+| Part A, send once | 99 missing, 15 twice, 252 out of order; p99 889 ms |
+| Part A, resend until acknowledged | 0 missing, 172 twice, 454 out of order; p99 3,799 ms |
+| Part A, + sequence numbers | 0 missing, 0 twice, 0 out of order; p50 906 ms, p99 3,385 ms |
+| `--loss 0.3 --dup 0.1` | 288 missing; resending: 536 twice; sequenced: 0, 0, 0 at p99 7,789 ms |
+| Part B | by arrival: 4 of 4 members see a different order; server sequence: 0 |
+
+Resends remove losses and add duplicates; ids and sequence numbers remove both, at the cost of waiting for gaps.
+
+*Check your work.*
+
+- [ ] My numbers match the table.
+- [ ] I can say where the 172 duplicates come from.
+- [ ] I can explain why the sequenced p50 is higher.
+- [ ] I can say why members disagree without a server sequence.
+
+## 48.8 Exercises and review questions: Recall the guarantees, count resends, extend the lab
+
+The answers are in `solutions/ch48_trader_chat/ANSWERS.md`.
+
+*Recall*
+
+1. How do resends and ids together give exactly-once display?
+2. What is head-of-line blocking, and when does it happen?
+3. How does a server-assigned sequence give every member the same order?
+
+*Apply*
+
+4. With 20% of transmissions lost in each direction, how many transmissions does one message need on average, and how many do 1,000 messages need?
+
+*Extend the lab*
+
+5. With sequence numbers, how many messages wait behind a missing one at most?
+6. Resend after 500, 1,500 and 5,000 ms. How many transmissions do 1,000 messages take, and what is the p99 delay?
+7. Take the phone offline from 60 s to 180 s. Is anything lost or out of order? How many transmissions does it make?
+
+*Interview question*
+
+8. "Design group chat for traders on unreliable mobile networks so that every member sees every message once, in the same order."
+
+## 48.9 Design record: A decision record for the traders' chat
+
+The artefact here is a decision record (template in Appendix A). Table 48.3 fills one from the lab results and the answer-key extensions.
+
+**Table 48.3.** Decision record for the traders' chat
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Delivery | The phone keeps each message in an outbox and resends until acknowledged | 0 messages missing against 99 when each is sent once; the price is 172 repeats (from the lab, default seed) | Losing a message is acceptable, for example a typing signal |
+| Repeats | Ids chosen by the phone; the server and the app drop repeats | 0 shown twice against 172 with resends alone (from the lab) | A phone cannot keep ids unique, for example after a reinstall |
+| Order for the group | The server gives every message the group's next number | Ordered by arrival, 4 of 4 members saw a different order; with a server sequence, 0 (from the lab) | The group must work with no server, for example peer to peer |
+| Resend timeout | 1,500 ms | 500, 1,500 and 5,000 ms took 2,561, 1,273 and 1,222 transmissions for 1,000 messages, with p99 delay 1,628, 3,385 and 14,595 ms (from `solutions/ch48_trader_chat/extensions.py`) | The network gets much faster or slower than the lab link |
+| Phone with no signal | Stop resending at full speed; back off and resume on reconnect | A phone offline from 60 s to 180 s sent 25,928 transmissions and its p99 delay reached 120,336 ms (from the answer-key extensions) | Never; every phone goes offline sometimes |
+
+Now do the same for your own system.
+
+## 48.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Number each group's messages in the same database transaction that stores them ([Chapter 37](ch:37) shows an atomic increment), and keep the per-phone message id as a unique key, so that a resend finds the stored copy. A phone that reconnects asks for every message after the last sequence number it holds, rather than waiting for pushes. Back off resends with a growing, randomised wait. Push notifications wake a closed app; they are a hint, not the delivery. Read receipts, edits and deletions are further events in the same sequence, and end-to-end encryption changes what the server can store and search.
+
+*Review checklist.*
+
+- Does every message carry an id chosen by the phone?
+- Is the id a unique key on the server?
+- Does the server give each message the group's next number when it stores it?
+- Does a reconnecting phone ask for messages after its last number?
+- Do resends back off, and stop when nothing is getting through?
+- Is the delay behind a missing message measured and accepted?
+- Are clocks never used to order messages?
+
+*Failure stories.* The lab's own resend-only design removed every missing message but showed 172 messages twice and 454 out of order, and with a dead link of two minutes the phone made 25,928 transmissions (from the lab and the extensions, default seed). Source: the lab, not an outside incident.
+
+*Further reading.* Leslie Lamport, "Time, Clocks, and the Ordering of Events in a Distributed System", Communications of the ACM 21(7), 1978. RFC 9293, *Transmission Control Protocol*, 2022 (sequence numbers, acknowledgements and retransmission).
+
+## 48.11 Summary: Resends, ids and a group sequence give exactly-once display in one order, at the price of waiting for gaps
+
+- Exactly once = at least once + deduplication by id.
+- Sequence numbers restore order and cause head-of-line blocking.
+- One place numbers the group's messages so everyone agrees.
+- Back off resends when nothing is getting through.
+
+Further reading: Leslie Lamport, "Time, Clocks, and the Ordering of Events in a Distributed System", Communications of the ACM 21(7), 1978. RFC 9293, *Transmission Control Protocol*, 2022 (sequence numbers, acknowledgements and retransmission).

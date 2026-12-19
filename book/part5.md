@@ -1493,7 +1493,8 @@ What a request does to the summary page, for each mode:
         if done_at is not None and now >= done_at:
             expires, done_at = done_at + ttl, None        # the rebuilt copy goes into the cache
         if now < expires:
-            if mode == "early" and done_at is None and now + beta * rebuild_s * -math.log(1 - rng.random()) >= expires:
+            if (mode == "early" and done_at is None
+                    and now + beta * rebuild_s * -math.log(1 - rng.random()) >= expires):
                 rebuilds += 1                             # refresh in the background; nobody waits
                 done_at = now + rebuild_s
             continue
@@ -2096,7 +2097,8 @@ The ring and the lookup:
 class Ring:
     def __init__(self, weights, vnodes=100):
         """weights: server name -> relative capacity; a server gets vnodes x weight points."""
-        self.points = sorted((h(f"{s}#{i}"), s) for s, w in weights.items() for i in range(int(vnodes * w)))
+        self.points = sorted((h(f"{s}#{i}"), s)
+                             for s, w in weights.items() for i in range(int(vnodes * w)))
         self.hashes = [p for p, _ in self.points]
 
     def owner(self, key):
@@ -2300,7 +2302,8 @@ The generator's core:
         else:
             self.seq = 0
         self.last_ms = now
-        return ((now - EPOCH_MS) << (MACHINE_BITS + SEQ_BITS)) | (self.machine << SEQ_BITS) | self.seq
+        return (((now - EPOCH_MS) << (MACHINE_BITS + SEQ_BITS))
+                | (self.machine << SEQ_BITS) | self.seq)
 ```
 
 *Steps.*

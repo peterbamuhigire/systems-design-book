@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 274" width="580" height="274" role="img">
+<title>Stakeholder map for a clinic appointment service</title>
+<desc>The clinic appointment service in the middle with six stakeholders around it. The payer, the clinic owner, wants low cost. The user, the nurse, wants a fast screen. The patient wants the reminder to arrive. The operator wants few night calls. The maintainer wants easy changes. The regulator wants health records protected. The payer is marked because the payer is not always the user.</desc>
+<rect width="580" height="274" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Six kinds of stakeholder around one clinic appointment service</text>
+<line x1="100" y1="63" x2="280" y2="130" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="290" y1="57" x2="280" y2="130" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="480" y1="63" x2="280" y2="130" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="100" y1="193" x2="280" y2="130" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="290" y1="213" x2="280" y2="130" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="480" y1="193" x2="280" y2="130" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="210" y="100" width="140" height="60" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
+<text x="280.0" y="127.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Clinic appointment</text>
+<text x="280.0" y="141.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">service</text>
+<rect x="20" y="40" width="160" height="46" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="100.0" y="60.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Payer: the owner</text>
+<text x="100.0" y="74.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">wants low cost</text>
+<rect x="210" y="34" width="160" height="46" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="290.0" y="54.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">User: the nurse</text>
+<text x="290.0" y="68.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">wants a fast screen</text>
+<rect x="400" y="40" width="160" height="46" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="480.0" y="60.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Patient</text>
+<text x="480.0" y="74.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">wants the reminder to arrive</text>
+<rect x="20" y="170" width="160" height="46" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="100.0" y="190.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Operator</text>
+<text x="100.0" y="204.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">wants few night calls</text>
+<rect x="210" y="190" width="160" height="46" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="290.0" y="210.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Maintainer</text>
+<text x="290.0" y="224.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">wants easy changes</text>
+<rect x="400" y="170" width="160" height="46" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="480.0" y="190.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Regulator</text>
+<text x="480.0" y="204.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">wants health records protected</text>
+<text x="20.0" y="262.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">The payer (orange) is not always the user. Ask each kind before you write a requirement.</text>
+</svg>

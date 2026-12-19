@@ -23,7 +23,8 @@ def peak_rate(customers=30_000_000):
     return busiest, busiest * customers / NETWORK_CUSTOMERS / 3600
 
 
-def simulate(rate, cores, batch=1, wait_ms=0.0, per_call_ms=1.5, per_item_ms=0.1, seconds=30, seed=76):
+def simulate(rate, cores, batch=1, wait_ms=0.0, per_call_ms=1.5, per_item_ms=0.1,
+             seconds=30, seed=76):
     """Poisson arrivals at `rate` per second to `cores` workers sharing one
     queue. A free worker takes up to `batch` waiting requests; if fewer are
     waiting it holds the oldest for at most `wait_ms` for more to arrive.

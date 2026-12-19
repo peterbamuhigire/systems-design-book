@@ -1,0 +1,193 @@
+---
+title: "Consistent hashing for prepaid-electricity token servers"
+description: "Place keys on a ring, even the load and bound the busiest server, in a chapter with a worked example, plain explanations and a lab you run yourself."
+chapter: 45
+part: 5
+needs: [15, 21, 41]
+read_minutes: 90
+lab_minutes: 60
+updated: 2026-12-19
+---
+
+*Needs: [Chapter 15](ch:15) (a cache keeps hot items near the reader), [Chapter 21](ch:21) (sharding splits data across machines by a key) and [Chapter 41](ch:41) (replicas sit on a hash ring). You will meet: consistent-hash ring, bounded loads. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+## 45.1 The problem: Adding or losing a token server must move as few meters as possible
+
+Customers top up prepaid electricity meters by mobile money and receive a 20-digit token to type into the meter. Each meter's state (credit, tariff band, the last token number issued) lives on one of eight token servers; each purchase must go to the server that holds its meter. The utility will add servers as customers grow, and servers will fail, and in both cases as few meters as possible should change server, because each move means copying state and risking a duplicate token.
+
+## 45.2 Learning goals: Place keys on a ring, even the load and bound the busiest server
+
+By the end of this chapter you will be able to:
+
+- show why hash mod N moves most keys when N changes;
+- place keys and servers on a consistent-hash ring;
+- even out load with virtual nodes, and weight servers by capacity;
+- bound any server's load and say what that costs;
+- describe what happens to a failed server's keys.
+
+## 45.3 Core ideas: A ring moves one arc where mod N moves almost everything
+
+*Mod N.* Taking a key's hash modulo the number of servers spreads keys evenly, but when N changes from 8 to 9, a key keeps its server only if its hash gives the same remainder for both: about one key in nine. Nearly everything moves.
+
+**Consistent-hash ring.** Hash servers and keys onto the same circle; a key belongs to the first server clockwise from it. A new server takes over only the arc between itself and the server before it; a removed server's arc passes to the next one. Only about 1/N of the keys move ([Chapter 41](ch:41) used the same ring for replicas).
+
+*Virtual nodes.* With one point per server, arcs differ wildly in length, and one server can own twice its share. Placing each server at many points gives each many small arcs, which average out. A failed server's arcs are then scattered, so its keys spread over all the survivors instead of landing on one neighbour. A server twice as big gets twice as many points.
+
+**Bounded loads.** Even a good ring can leave one server busy, from uneven arcs or busy keys. With bounded loads, no server takes more than c times the average; a key whose owner is full goes clockwise to the next server with room. A small c evens the load and moves more requests off their home server.
+
+This is drawn in Figure 45.1.
+
+*Diagram 45.1: Adding a ninth server: mod N moves almost everything, a ring moves one arc (adding a server · mod N against a ring).*
+
+![Bars for the share of meters that move when a ninth server joins: hash mod N moves 88.9 percent, an ideal ring 11.1 percent and a ring with 100 virtual nodes 10.3 percent measured. The busiest server holds 2.15, 1.47, 1.09 and 1.04 times its share with 1, 10, 100 and 1,000 virtual nodes.](../images/ch45-figure-45-1.svg)
+
+**Figure 45.1.** Mod N moves almost every meter when a server joins; a ring moves only one arc. Source: section 45.3.
+
+On the left every remainder changes; on the right the new server takes one arc, and the rest of the ring is untouched.
+
+## 45.4 Worked example: A ring moves about a tenth of the meters where mod N moves nearly nine tenths
+
+With 100,000 meters on 8 servers, adding a ninth moves the meters shown in Table 45.1.
+
+**Table 45.1.** Meters that move when a ninth server joins
+
+| Scheme | Meters that move | Why |
+| --- | --- | --- |
+| Hash mod N | about 8/9 ≈ 88.9% | a key stays only if hash mod 8 = hash mod 9 |
+| Ring, ideal | 1/9 ≈ 11.1% | the new server's fair share, taken from the others |
+| Ring, 100 virtual nodes | 10.3% (measured) | close to the ideal; the new server's arcs are a little short |
+
+At 2 KB of state per meter, mod N copies 178 MB; the ring copies about 21 MB.
+
+## 45.5 Trade-offs: Evenness, bounded loads and ring changes each have a price
+
+- *Points against evenness.* More virtual nodes even the load and make the ring larger for every client to hold and update.
+- *Bounded loads.* Even load, but some requests go to a server that does not hold the meter's state and must fetch it.
+- *Ring changes.* Clients must agree on the ring; push changes from one place, versioned.
+- *Other schemes.* Rendezvous (highest random weight) hashing and jump consistent hashing need no ring at all, with other trade-offs.
+
+## 45.6 Common mistakes: Four ways a ring still moves the wrong data
+
+- *Hash mod N for state that is expensive to move.* The fix is a ring, so that growth moves about 1/N of the state.
+- *One point per server.* Uneven, and a failure doubles one neighbour's load.
+- *Forgetting capacity.* Equal shares for unequal servers.
+- *Moving keys before their state is copied.* A new server answers before it has the meter's last token number.
+
+## 45.7 The lab: Add a server, even the load, weight two servers and bound the busiest
+
+*Goal.* Add a ninth server under mod N and under a ring; measure evenness with 1 to 1,000 virtual nodes; weight two servers double; and cap the busiest server with bounded loads.
+
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch45_token_hashing/hashing_lab.py` in the companion repository. Meter numbers are hashed with MD5; purchases are random with a fixed seed.
+
+The ring and the lookup:
+
+```python
+class Ring:
+    def __init__(self, weights, vnodes=100):
+        """weights: server name -> relative capacity; a server gets vnodes x weight points."""
+        self.points = sorted((h(f"{s}#{i}"), s)
+                             for s, w in weights.items() for i in range(int(vnodes * w)))
+        self.hashes = [p for p, _ in self.points]
+
+    def owner(self, key):
+        i = bisect.bisect(self.hashes, h(key)) % len(self.points)
+        return self.points[i][1]
+```
+
+*Steps.*
+
+1. Run `python -m labs.ch45_token_hashing.hashing_lab`.
+2. In Part A, compare the meters that move; try fewer virtual nodes: `--vnodes 10`.
+3. In Part B, compare the busiest server's share as virtual nodes increase.
+4. In Part C, check that the double-capacity servers get about twice as many meters.
+5. In Part D, compare the busiest server with and without bounded loads; try a tighter bound: `--bound 1.1`.
+
+*Results to expect.* Table 45.2 gives the results (from the lab, default seeds).
+
+**Table 45.2.** Lab results: adding, evening out, weighting and bounding
+
+| Run | Result |
+| --- | --- |
+| Part A | mod N: 88.9% move; ring with 100 virtual nodes: 10.3% |
+| `--vnodes 10` | ring: 13.0% move |
+| Part B | busiest server 2.15, 1.47, 1.09, 1.04 × its share with 1, 10, 100, 1,000 virtual nodes |
+| Part C | s0 18,146 and s1 20,121 meters; others 9,181 to 10,892; worst 1.09 × weighted share |
+| Part D | owner only: busiest 1.46 × average; bounded at 1.25: 1.25 ×, 2.6% of requests elsewhere |
+| `--bound 1.1` | 1.10 ×, 5.3% elsewhere |
+
+The ring makes growth cheap; virtual nodes make it even; bounded loads clip what is left.
+
+*Check your work.*
+
+- [ ] My numbers match the table.
+- [ ] I can work out why mod N moves about 8/9 of keys.
+- [ ] I can explain why more virtual nodes even out the load.
+- [ ] I can say what a request sent to a non-owner costs.
+
+## 45.8 Exercises: Recall the ring, count moved meters, extend the lab
+
+The answers are in `solutions/ch45_token_hashing/ANSWERS.md`.
+
+*Recall*
+
+1. Why does mod N move most keys when N changes, and how does a ring avoid it?
+2. What do virtual nodes do for evenness and for failures?
+3. What is consistent hashing with bounded loads?
+
+*Apply*
+
+4. A utility has 12 token servers and 60,000 meters, and adds a 13th. How many meters move under hash mod N, and how many in an ideal ring?
+
+*Extend the lab*
+
+5. Remove server s3 from a ring with 1 and with 100 virtual nodes. How many servers receive its meters, and how loaded is the busiest afterwards?
+6. Compare 10, 50, 100, 200 and 500 virtual nodes: points on the ring and the busiest server's share.
+7. On the small ring, try bounds c of 1.05, 1.1, 1.25, 1.5 and 2. How busy is the busiest server, and how many requests go elsewhere?
+
+*Interview question*
+
+8. "Design how prepaid-meter records are spread over token servers so that servers can be added and can fail without reissuing or losing tokens."
+
+## 45.9 Design record: A decision record for the token-server ring
+
+The artefact here is a decision record (template in Appendix A). Table 45.3 fills one from the lab results and the answer-key extensions.
+
+**Table 45.3.** Decision record for the token-server ring
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Placement | A consistent-hash ring, not hash mod N | Adding a ninth server moved 10.3% of the meters with a ring and 88.9% with mod N (from the lab, default seed) | Servers rarely change and the state is cheap to move |
+| Virtual nodes | 100 for each unit of capacity | The busiest server held 1.09 times its share, against 2.15 with one point; the ring holds 800 points for 8 servers (from the lab) | Clients cannot hold or update a ring that size |
+| Capacity | Weight by points | Two double-capacity servers held 18,146 and 20,121 meters against 9,181 to 10,892 for the others, at most 1.09 times the weighted share (from the lab) | Capacities change often |
+| A failed server | Spread its meters over the survivors | With 100 virtual nodes the busiest survivor held 1.11 times its share; with one point, 1.89 times (from `solutions/ch45_token_hashing/extensions.py`) | Failures arrive together, for example a whole rack |
+| Busy meters | Bounded loads at c = 1.25 | The busiest server held 1.25 times the average and 2.6% of requests went elsewhere; at c = 1.1, 5.3% (from the lab) | Fetching a meter's state from another server costs more than the imbalance |
+
+Now do the same for your own system.
+
+## 45.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Version the ring and publish each change from one place, so that every client routes with the same ring. Copy a meter's state to its new owner before the ring change takes effect, and keep the old owner answering until the copy is checked. Place each meter's replicas on the next distinct servers, in different racks where you can. A ring does not fix a single very busy meter, so keep that meter's token numbers serialised on its owner. Rendezvous and jump hashing are alternatives when the server list is small and changes slowly.
+
+*Review checklist.*
+
+- Is the ring built from a version that every client can read?
+- Is a server's state copied before it takes traffic?
+- Does each server hold enough virtual nodes for the evenness you need?
+- Are weights set from real capacity?
+- Do replicas sit on distinct servers and racks?
+- Is there a bound or a cache for hot meters?
+- Are token numbers for one meter issued by one server at a time?
+
+*Failure stories.* The lab's own first design gave each server one point on the ring: the busiest server held 2.15 times its share, and when s3 failed all of its meters went to one neighbour, which then held 1.89 times its share (from the lab and the extensions, default seed). Source: the lab, not an outside incident.
+
+*Further reading.* David Karger and others, "Consistent Hashing and Random Trees", STOC, 1997. Vahab Mirrokni, Mikkel Thorup and Morteza Zadimoghaddam, "Consistent Hashing with Bounded Loads", SODA, 2018.
+
+## 45.11 Summary: A ring moves about 1/N of the keys, virtual nodes even the load and bounds clip the rest
+
+- Mod N moves almost every key; a ring moves about 1/N.
+- Virtual nodes even the load and spread a failed server's keys; weights are more points.
+- Bounded loads cap the busiest server at the cost of some requests leaving home.
+
+Further reading: David Karger et al., "Consistent Hashing and Random Trees", STOC, 1997. Vahab Mirrokni, Mikkel Thorup and Morteza Zadimoghaddam, "Consistent Hashing with Bounded Loads", SODA, 2018.

@@ -56,7 +56,8 @@ def run(mode, rate=50.0, duration=60.0, crash_at=30.0, down=(), seed=19, promote
 
     acked = [e for e in log if e[3] is not None and e[3] <= crash_at]
     # Promote the follower holding the longest prefix of the log at the crash.
-    held = {f: sum(1 for e in log if f in e[2] and e[2][f] <= crash_at) for f in names if f not in down}
+    held = {f: sum(1 for e in log if f in e[2] and e[2][f] <= crash_at)
+            for f in names if f not in down}
     promoted = promote or (max(held, key=held.get) if held else None)
     kept = held.get(promoted, 0)
     lost = [e for e in acked if e[0] >= kept]

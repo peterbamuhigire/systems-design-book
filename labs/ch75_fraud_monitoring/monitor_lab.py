@@ -85,7 +85,8 @@ def part_b(window=5, lag=3):
         known = [(x, p) for x, p in frauds if x.reported_at <= (w0 + window + lag) * 24]
         tk = [(x, p) for x, p in frauds if x.fraud_kind == "takeover"]
         out.append((w0, len(known), sum(p >= THRESHOLD for _, p in known), len(frauds),
-                    sum(p >= THRESHOLD for _, p in frauds), len(tk), sum(p >= THRESHOLD for _, p in tk)))
+                    sum(p >= THRESHOLD for _, p in frauds), len(tk),
+                    sum(p >= THRESHOLD for _, p in tk)))
     return out
 
 

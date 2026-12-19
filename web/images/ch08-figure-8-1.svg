@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 368" width="520" height="368" role="img">
+<title>The token-purchase trace as a tree with the critical path highlighted</title>
+<desc>Ten spans under the gateway. Every span is on the critical path except auth.verify_token, which overlapped meter.lookup and finished first.</desc>
+<rect width="520" height="368" fill="#FFFFFF"/>
+<text x="20.0" y="24.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Token-purchase trace as a tree: orange spans are on the critical path</text>
+<rect x="20" y="40" width="210" height="22" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="28.0" y="55.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">gateway POST /tokens</text>
+<text x="238.0" y="55.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">412 ms</text>
+<rect x="60" y="70" width="210" height="22" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="68.0" y="85.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">auth.verify_token</text>
+<text x="278.0" y="85.0" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">18 ms</text>
+<line x1="32" y1="62" x2="32" y2="81" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="32" y1="81" x2="60" y2="81" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="60" y="100" width="210" height="22" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="68.0" y="115.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">meter.lookup</text>
+<text x="278.0" y="115.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">54 ms</text>
+<line x1="32" y1="62" x2="32" y2="111" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="32" y1="111" x2="60" y2="111" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="100" y="130" width="210" height="22" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="108.0" y="145.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">redis GET meter:42</text>
+<text x="318.0" y="145.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">3 ms</text>
+<line x1="72" y1="122" x2="72" y2="141" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="72" y1="141" x2="100" y2="141" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="100" y="160" width="210" height="22" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="108.0" y="175.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">postgres SELECT meter</text>
+<text x="318.0" y="175.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">45 ms</text>
+<line x1="72" y1="122" x2="72" y2="171" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="72" y1="171" x2="100" y2="171" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="60" y="190" width="210" height="22" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="68.0" y="205.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">tariff.quote</text>
+<text x="278.0" y="205.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">58 ms</text>
+<line x1="32" y1="62" x2="32" y2="201" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="32" y1="201" x2="60" y2="201" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="100" y="220" width="210" height="22" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="108.0" y="235.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">subsidy.lookup</text>
+<text x="318.0" y="235.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">46 ms</text>
+<line x1="72" y1="212" x2="72" y2="231" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="72" y1="231" x2="100" y2="231" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="60" y="250" width="210" height="22" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="68.0" y="265.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">payment.collect</text>
+<text x="278.0" y="265.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">284 ms</text>
+<line x1="32" y1="62" x2="32" y2="261" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="32" y1="261" x2="60" y2="261" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="100" y="280" width="210" height="22" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="108.0" y="295.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">fraud.score</text>
+<text x="318.0" y="295.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">36 ms</text>
+<line x1="72" y1="272" x2="72" y2="291" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="72" y1="291" x2="100" y2="291" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="100" y="310" width="210" height="22" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="108.0" y="325.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">mobile_money.debit</text>
+<text x="318.0" y="325.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">238 ms</text>
+<line x1="72" y1="272" x2="72" y2="321" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="72" y1="321" x2="100" y2="321" stroke="#6B6B6B" stroke-width="1"/>
+<text x="20.0" y="358.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Only auth.verify_token is off the path: it ran alongside meter.lookup, which finished later.</text>
+</svg>

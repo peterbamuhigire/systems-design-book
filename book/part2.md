@@ -1189,7 +1189,8 @@ def rename_docs(db, coop_id, new_name, crash_after=None):
     for i in ids:
         if crash_after is not None and done == crash_after:
             break
-        db.execute("UPDATE docs SET body = json_set(body, '$.coop.name', ?) WHERE id = ?", (new_name, i))
+        db.execute("UPDATE docs SET body = json_set(body, '$.coop.name', ?) WHERE id = ?",
+                   (new_name, i))
         db.commit()                                    # each document saved on its own
         done += 1
     return done, len(ids)
@@ -1616,7 +1617,8 @@ At the crash, the follower holding the longest prefix is promoted, and any ackno
 ```python
     acked = [e for e in log if e[3] is not None and e[3] <= crash_at]
     # Promote the follower holding the longest prefix of the log at the crash.
-    held = {f: sum(1 for e in log if f in e[2] and e[2][f] <= crash_at) for f in names if f not in down}
+    held = {f: sum(1 for e in log if f in e[2] and e[2][f] <= crash_at)
+            for f in names if f not in down}
     promoted = promote or (max(held, key=held.get) if held else None)
     kept = held.get(promoted, 0)
     lost = [e for e in acked if e[0] >= kept]

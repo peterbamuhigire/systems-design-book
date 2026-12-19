@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 260" width="590" height="260" role="img">
+<title>Four failures in a money network and the pattern for each</title>
+<desc>Four rows of failure, pattern and result. Write then publish, with a crash, is fixed by an outbox: 109 never announced become 0, at the cost of 107 announced twice. A stale lease holder is fixed by a fencing token: a period settled twice falls from 1 to 0. Overload is fixed by a bounded queue: the longest wait falls from 13 seconds to 1. A stalled lookup is fixed by a hedged request: p99 falls from 509.2 to 39.2 milliseconds with 2.1 percent extra load.</desc>
+<rect width="590" height="260" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Four failures in a money network, and the pattern for each</text>
+<rect x="20" y="34" width="190" height="38" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="115.0" y="57.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Update, then announce, and crash</text>
+<line x1="210" y1="53" x2="220" y2="53" stroke="#0F3A66" stroke-width="1.5"/>
+<polygon points="228,53 220,49 220,57" fill="#1A1A1A"/>
+<rect x="230" y="34" width="120" height="38" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="290.0" y="57.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Outbox</text>
+<line x1="350" y1="53" x2="360" y2="53" stroke="#C25A00" stroke-width="1.5"/>
+<polygon points="368,53 360,49 360,57" fill="#1A1A1A"/>
+<rect x="370" y="34" width="200" height="38" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
+<text x="470.0" y="57.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">109 never announced become 0</text>
+<rect x="20" y="84" width="190" height="38" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="115.0" y="107.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">A stale lease holder settles</text>
+<line x1="210" y1="103" x2="220" y2="103" stroke="#0F3A66" stroke-width="1.5"/>
+<polygon points="228,103 220,99 220,107" fill="#1A1A1A"/>
+<rect x="230" y="84" width="120" height="38" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="290.0" y="107.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Fencing token</text>
+<line x1="350" y1="103" x2="360" y2="103" stroke="#C25A00" stroke-width="1.5"/>
+<polygon points="368,103 360,99 360,107" fill="#1A1A1A"/>
+<rect x="370" y="84" width="200" height="38" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
+<text x="470.0" y="107.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">periods settled twice: 1 to 0</text>
+<rect x="20" y="134" width="190" height="38" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="115.0" y="157.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Overload fills the queue</text>
+<line x1="210" y1="153" x2="220" y2="153" stroke="#0F3A66" stroke-width="1.5"/>
+<polygon points="228,153 220,149 220,157" fill="#1A1A1A"/>
+<rect x="230" y="134" width="120" height="38" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="290.0" y="157.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Bounded queue</text>
+<line x1="350" y1="153" x2="360" y2="153" stroke="#C25A00" stroke-width="1.5"/>
+<polygon points="368,153 360,149 360,157" fill="#1A1A1A"/>
+<rect x="370" y="134" width="200" height="38" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
+<text x="470.0" y="157.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">longest wait 13 s to 1 s</text>
+<rect x="20" y="184" width="190" height="38" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="115.0" y="207.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">A stalled lookup in the tail</text>
+<line x1="210" y1="203" x2="220" y2="203" stroke="#0F3A66" stroke-width="1.5"/>
+<polygon points="228,203 220,199 220,207" fill="#1A1A1A"/>
+<rect x="230" y="184" width="120" height="38" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="290.0" y="207.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Hedged request</text>
+<line x1="350" y1="203" x2="360" y2="203" stroke="#C25A00" stroke-width="1.5"/>
+<polygon points="368,203 360,199 360,207" fill="#1A1A1A"/>
+<rect x="370" y="184" width="200" height="38" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
+<text x="470.0" y="207.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">p99 509.2 ms to 39.2 ms</text>
+<text x="20.0" y="246.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Outbox trade: 107 messages are announced twice, so receivers must ignore repeats. Hedging adds 2.1% extra load.</text>
+</svg>

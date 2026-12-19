@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 300" width="460" height="300" role="img">
+<title>Writes accepted and refused by CP and AP clusters through a partition, from the lab</title>
+<desc>Two pairs of bars. The CP cluster accepted 500 writes and refused 100; the AP cluster accepted 600 writes and refused none.</desc>
+<rect width="460" height="300" fill="#FFFFFF"/>
+<line x1="70" y1="250.0" x2="440" y2="250.0" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="64.0" y="254.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">0</text>
+<line x1="70" y1="217.1" x2="440" y2="217.1" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="64.0" y="221.1" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">100</text>
+<line x1="70" y1="184.3" x2="440" y2="184.3" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="64.0" y="188.3" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">200</text>
+<line x1="70" y1="151.4" x2="440" y2="151.4" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="64.0" y="155.4" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">300</text>
+<line x1="70" y1="118.6" x2="440" y2="118.6" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="64.0" y="122.6" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">400</text>
+<line x1="70" y1="85.7" x2="440" y2="85.7" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="64.0" y="89.7" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">500</text>
+<line x1="70" y1="52.9" x2="440" y2="52.9" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="64.0" y="56.9" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">600</text>
+<line x1="70" y1="20.0" x2="440" y2="20.0" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="64.0" y="24.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">700</text>
+<line x1="70" y1="250" x2="440" y2="250" stroke="#6B6B6B" stroke-width="0.75"/>
+<line x1="70" y1="250" x2="70" y2="20" stroke="#6B6B6B" stroke-width="0.75"/>
+<text x="255.0" y="284.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif"></text>
+<text x="14.0" y="135.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif" transform="rotate(-90 14 135.0)">Writes (count)</text>
+<rect x="108.5" y="85.7" width="50" height="164.3" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="133.5" y="79.7" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">500</text>
+<rect x="166.5" y="217.1" width="50" height="32.9" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="191.5" y="211.1" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">100</text>
+<text x="162.5" y="268.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">CP cluster</text>
+<rect x="293.5" y="52.9" width="50" height="197.1" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="318.5" y="46.9" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">600</text>
+<rect x="351.5" y="250.0" width="50" height="0.0" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="376.5" y="244.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">0</text>
+<text x="347.5" y="268.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">AP cluster</text>
+<text x="133.5" y="105.7" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">accepted</text>
+<text x="191.5" y="244.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">refused</text>
+</svg>

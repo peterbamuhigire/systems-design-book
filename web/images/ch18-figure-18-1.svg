@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 256" width="600" height="256" role="img">
+<title>Database tier with three read replicas at the term-start peak</title>
+<desc>One primary takes 300 writes a second and sends its log to three read replicas. The 2,400 reads a second are shared, 800 to each replica, but every replica also applies all 300 writes, so each carries 1,100 queries a second against a capacity of 1,200. With two replicas each would carry 1,500 and be overloaded.</desc>
+<rect width="600" height="256" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Every replica applies every write, so replicas divide only the reads</text>
+<rect x="190" y="40" width="220" height="48" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="300.0" y="61.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Primary</text>
+<text x="300.0" y="75.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">300 writes a second</text>
+<rect x="20" y="140" width="170" height="56" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="105.0" y="158.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Replica 1</text>
+<text x="105.0" y="172.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">800 reads + 300 writes</text>
+<text x="105.0" y="186.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">= 1,100 a second</text>
+<line x1="300" y1="88" x2="105" y2="140" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="210" y="140" width="170" height="56" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="295.0" y="158.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Replica 2</text>
+<text x="295.0" y="172.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">800 reads + 300 writes</text>
+<text x="295.0" y="186.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">= 1,100 a second</text>
+<line x1="300" y1="88" x2="295" y2="140" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="400" y="140" width="170" height="56" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="485.0" y="158.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Replica 3</text>
+<text x="485.0" y="172.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">800 reads + 300 writes</text>
+<text x="485.0" y="186.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">= 1,100 a second</text>
+<line x1="300" y1="88" x2="485" y2="140" stroke="#6B6B6B" stroke-width="1"/>
+<text x="20.0" y="118.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">The primary ships its log of writes to every replica.</text>
+<text x="20.0" y="222.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">2,400 reads / 3 replicas = 800 each, under the capacity of 1,200.</text>
+<text x="20.0" y="240.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">With two replicas each carries 1,500 a second: overloaded.</text>
+</svg>

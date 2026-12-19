@@ -1,0 +1,229 @@
+---
+title: "Data replication"
+description: "Count what each acknowledgement mode can lose, in a chapter with a worked example, plain explanations and a lab you run yourself."
+chapter: 19
+part: 2
+needs: [3, 4, 18]
+read_minutes: 90
+lab_minutes: 60
+updated: 2026-12-19
+---
+
+*Needs: [Chapter 3](ch:3) (a system that stays up may serve old data), [Chapter 4](ch:4) (a committed transaction must survive a crash) and [Chapter 18](ch:18) (a replica applies the primary's log). You will meet: replication, leader, follower, asynchronous replication, synchronous replication, semi-synchronous replication, failover, split brain, fencing, multi-leader replication, leaderless replication. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+## 19.1 The problem: A receipt was printed, and the branch server burned
+
+A savings and credit cooperative takes deposits and withdrawals at its branches. Each branch runs its own database so tellers keep working when the line to head office drops. The ledger must survive the loss of the branch server: a member who was handed a receipt must find that deposit in the books tomorrow.
+
+So the branch copies its ledger to head office and to a second site. The question is when to tell the teller "done": as soon as the branch has written the deposit, or only once a copy exists somewhere else. The first is fast and can lose money that a member was told is safe. The second is slow and can stop the branch.
+
+## 19.2 Learning goals: Count what each acknowledgement mode can lose
+
+By the end of this chapter you will be able to:
+
+- describe leader-follower replication through an ordered log;
+- compare asynchronous, semi-synchronous and synchronous acknowledgement in latency, durability and availability;
+- explain failover, why it promotes the most up-to-date follower, and what split brain is;
+- name multi-leader and leaderless replication and the conflicts they bring;
+- measure acknowledged-but-lost transactions in a crash.
+
+## 19.3 Core ideas: The later the acknowledgement, the less a crash can lose
+
+**Replication.** Replication keeps copies of the same data on several machines, so that losing one machine does not lose the data and reads can be spread.
+
+**Leader.** One node, the leader, accepts writes. It appends each change to a log and ships the log, in order, to the followers.
+
+**Follower.** A follower applies the log in order. Because entries arrive in order, each follower holds a prefix of the leader's log: everything up to some point, nothing after.
+
+The leader must tell the client when a write is done. There are three ways:
+
+**Asynchronous replication.** The leader acknowledges once it has written the entry. It is fast; anything not yet shipped is lost if the leader dies.
+
+**Synchronous replication.** The leader acknowledges once every follower confirms. Nothing acknowledged is lost, but every write waits for the slowest follower, and if one follower is unreachable, writes stop.
+
+**Semi-synchronous replication.** The leader acknowledges once at least one follower confirms. Nothing acknowledged is lost provided failover picks the right follower, and one slow or dead follower does not stop writes.
+
+**Failover.** When the leader dies, a follower is promoted. Choose the one with the longest log: since every follower holds a prefix, the longest prefix contains every entry any follower has, including every semi-synchronously acknowledged one. Clients must then be pointed at the new leader.
+
+**Split brain.** If the old leader was only cut off, not dead, it may come back still believing it leads, and two ledgers diverge. That is split brain.
+
+**Fencing.** Fencing prevents split brain: each leader gets a rising term number, and storage or clients refuse writes carrying an old term. Consensus protocols such as Raft (see further reading) make election and fencing rigorous.
+
+**Multi-leader replication.** Each site accepts writes and exchanges them with the others. It suits branches that must work offline but creates conflicts: two branches change the same account.
+
+**Leaderless replication.** The client writes to several nodes and reads from several, using quorums ([Chapter 7](ch:7)). Both this and multi-leader replication trade conflicts for availability.
+
+*Catch-up.* A follower that was down resumes from the last log position it applied. The leader must keep the log at least that long, or the follower needs a full copy.
+
+This is drawn in Figure 19.1.
+
+*Diagram 19.1: The later the acknowledgement, the less a crash can lose (a branch leader and two followers · where each mode acknowledges).*
+
+![The write reaches the leader, then the first follower, then the second follower. Async tells the teller done as soon as the leader has written, in 2.0 milliseconds, and the crash loses 11 acknowledged deposits. Semi-sync waits for the first follower, 266.5 milliseconds, and loses none. Sync waits for both, 561.1 milliseconds, loses none, and stops if the second site is down.](../images/ch19-figure-19-1.svg)
+
+**Figure 19.1.** A branch leader and two followers: where each mode acknowledges. Source: section 19.3.
+
+Each mode moves the acknowledgement further right. The further right, the more copies exist when the teller hears "done", and the longer the teller waits.
+
+## 19.4 Worked example: About eight deposits are in flight, and async loses them
+
+At 50 deposits a second, an entry takes about 0.15 seconds on average to reach head office once queueing on the link is counted. So under async roughly 50 x 0.15 = 8 deposits are in flight at any moment: written at the branch, acknowledged to tellers, not yet at a follower. A crash loses about that many. The lab measures 11; the exact count depends on the moment of the crash (exercise 7 finds 9 to 12). Table 19.1 shows the three modes.
+
+**Table 19.1.** Acknowledgement time and loss by replication mode
+
+| Mode | Ack p50 | Ack p99 | Acknowledged, then lost in the crash | If the second site is down |
+| --- | --- | --- | --- | --- |
+| Async | 2.0 ms | 2.0 ms | 11 | keeps going, 12 lost |
+| Semi-sync | 266.5 ms | 454.7 ms | 0 | keeps going, 0 lost |
+| Sync | 561.1 ms | 963.3 ms | 0 | stops: no deposit acknowledged |
+
+## 19.5 Trade-offs: Durability costs a round trip, and failover is the risky moment
+
+- *Durability costs a round trip.* Semi-sync adds one round trip to the nearest follower to every write; sync adds one to the slowest.
+- *Sync needs more followers, not fewer.* Waiting for all of two followers makes either one able to stop the branch. Wait for a majority of three instead.
+- *Place the semi-sync follower close.* A nearby site keeps the added latency small; ship to distant sites asynchronously.
+- *Failover is the risky moment.* Automatic failover recovers fast but can promote the wrong node or cause split brain; manual failover is slow but deliberate. Either way, fence the old leader.
+
+## 19.6 Common mistakes: Four ways replication loses a member's deposit
+
+- *Calling async replication a backup.* Symptom: a deleted record vanishes from every copy within a second. Fix: keep separate, older copies as well ([Chapter 20](ch:20)).
+- *Promoting whichever follower answers first.* Symptom: acknowledged deposits missing after failover. Fix: promote the one with the longest log.
+- *Synchronous replication to every follower.* Symptom: one slow link stalls every write. Fix: semi-sync, or a majority of three.
+- *No fencing.* Symptom: an old leader that returns writes into a ledger that has moved on. Fix: term numbers that storage checks.
+
+## 19.7 The lab: Crash a branch leader under three acknowledgement modes
+
+*Goal.* Replicate a branch ledger to two followers, crash the leader after 30 seconds, promote the most up-to-date follower, and count acknowledged deposits that are gone, under async, semi-sync and sync. Then take a follower down and see which modes keep the branch open.
+
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch19_data_replication/sacco_log_lab.py` in the companion repository. Network delays are a fixed floor plus random jitter, and each link delivers entries in order.
+
+For each deposit, the leader commits, ships the entry to each reachable follower, and acknowledges according to the mode:
+
+```python
+        commit = t + LOCAL_COMMIT
+        arrivals = {}
+        for f in names:
+            if f in down:
+                continue
+            a = max(last_arrival[f], commit + delay(f)) + FOLLOWER_WRITE
+            last_arrival[f] = a
+            arrivals[f] = a
+        acks = sorted(a + delay(f) for f, a in arrivals.items())  # reply travels back
+        need = {"async": 0, "semi-sync": 1, "sync": len(names)}[mode]
+        if need == 0:
+            ack = commit
+        elif len(acks) >= need:
+            ack = acks[need - 1]
+        else:
+            ack = None                           # cannot be acknowledged: teller waits
+```
+
+At the crash, the follower holding the longest prefix is promoted, and any acknowledged entry beyond that prefix is lost:
+
+```python
+    acked = [e for e in log if e[3] is not None and e[3] <= crash_at]
+    # Promote the follower holding the longest prefix of the log at the crash.
+    held = {f: sum(1 for e in log if f in e[2] and e[2][f] <= crash_at)
+            for f in names if f not in down}
+    promoted = promote or (max(held, key=held.get) if held else None)
+    kept = held.get(promoted, 0)
+    lost = [e for e in acked if e[0] >= kept]
+```
+
+*Steps.*
+
+1. Run `python -m labs.ch19_data_replication.sacco_log_lab`.
+2. Record each mode's acknowledgement p50 and p99, and how many acknowledged deposits are lost.
+3. Semi-sync and sync show deposits still "waiting" at the crash. What should the teller's application do about them?
+4. Take the second site down: add `--down "second site"`. Which modes keep taking deposits, and which lose any?
+5. Take head office down instead: `--down "head office"`. What happens to semi-sync's latency, and to async's loss?
+6. Quadruple the load: `--rate 200`. How does async's loss change?
+
+*Results to expect.* Table 19.2 gives the results (from the lab, seed 1).
+
+**Table 19.2.** Lab results: crash and outage runs for the three modes
+
+| Run | Async lost | Semi-sync ack p50 | Sync |
+| --- | --- | --- | --- |
+| Default | 11 | 266.5 ms, 0 lost | p50 561.1 ms, 0 lost |
+| `--down "second site"` | 12 | 267.5 ms, 0 lost | 0 deposits acknowledged |
+| `--down "head office"` | 21 | 549.6 ms, 0 lost | 0 deposits acknowledged |
+| `--rate 200` | 53 | 323.0 ms, 0 lost | p50 690.4 ms, 0 lost |
+
+Async is the fastest and the only mode that loses money a member was told is safe. Sync loses nothing and closes the branch when one link fails. Semi-sync keeps both properties, at the price of a round trip to the nearest follower.
+
+*Check your work.*
+
+- [ ] My numbers match the table.
+- [ ] I can explain why the longest-log follower holds every semi-sync acknowledged deposit.
+- [ ] I can say what the teller's application does with a deposit whose outcome is unknown.
+- [ ] I can explain why sync with one follower down acknowledges nothing.
+
+## 19.8 Exercises: Recall the modes, count the loss, extend the lab
+
+The answers are in `solutions/ch19_data_replication/ANSWERS.md`.
+
+*Recall*
+
+1. What is the difference between asynchronous and synchronous acknowledgement, in latency and in what a crash loses?
+2. Why does failover promote the follower with the longest log?
+3. What is split brain, and how does fencing prevent it?
+
+*Apply*
+
+4. A branch takes 80 deposits a second and an entry takes 0.15 seconds to reach the follower. About how many acknowledged deposits does an async crash put at risk? What if the link slows to 0.5 seconds?
+
+*Extend the lab*
+
+5. Run async at 25, 50, 100 and 200 deposits a second. How does the loss grow, and what does it depend on?
+6. Use the `promote` argument of `run()` to promote each follower in turn, under async and semi-sync. What does choosing the wrong follower cost?
+7. Crash the leader at 10, 30 and 50 seconds. Does a longer run lose more?
+
+*Interview question*
+
+8. "A savings cooperative has 40 branches on unreliable links. Members must never lose an acknowledged deposit, and tellers must keep working when head office is unreachable. Design the replication."
+
+## 19.9 Design record: A replication decision record for a branch ledger
+
+The artefact here is a decision record (template in Appendix A). Table 19.3 fills one from the lab results.
+
+**Table 19.3.** Replication decision record for a branch ledger
+
+| Decision | Choice | Reason | Revisit when |
+| --- | --- | --- | --- |
+| Acknowledgement to the second site | Semi-synchronous | 0 acknowledged deposits lost at 266.5 ms p50 (from the lab, seed 1) | Deposits per second pass what that latency allows (assumption) |
+| Head office | Asynchronous | Reporting copy; its outage must not close the branch | Head office becomes the legal ledger of record |
+| Second site down | Fall back to async with provisional receipts | Sync acknowledged nothing in that run (from the lab) | The business refuses provisional receipts |
+| Failover choice | Longest log, behind a fencing term | A shorter log lost acknowledged deposits (from the lab) | Failover is automated |
+| Unknown outcome | Retry with the same idempotency key | A deposit waiting at the crash may or may not exist | Keys are not stored for long enough |
+| Reconciliation | Daily, branch against head office | Async copies lag by about 0.15 s (assumption) | Branch count or volume doubles |
+
+Now do the same for your own system.
+
+## 19.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Databases name the modes differently, and a setting called "synchronous" often waits for one follower, not all. Read what your version does. Failover tools must be tested by failing the leader on purpose, not only by reading their settings. A replica is also not a backup: it copies mistakes at once.
+
+*Review checklist.*
+
+- Is the acknowledgement mode written down for every follower?
+- Do we know how many acknowledged writes a leader crash can lose?
+- Does failover promote the follower with the longest log?
+- Is the old leader fenced, so that it cannot write when it returns?
+- Do clients retry with an idempotency key?
+- Was a failover rehearsed in the last quarter?
+
+*Failure stories.* GitHub published an analysis of its October 2018 outage: a brief network partition between two sites led an automated failover to promote a database cluster that lacked some writes the first site had accepted, and reconciling the two took about a day. Source: GitHub's post-incident analysis of 21 October 2018, recalled and not re-fetched in this run (December 2026).
+
+*Further reading.* Diego Ongaro and John Ousterhout, "In Search of an Understandable Consensus Algorithm", USENIX ATC, 2014 (Raft). Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, the chapter on replication.
+
+## 19.11 Summary: Promote the longest log and fence the old leader
+
+- A leader ships an ordered log; each follower holds a prefix of it.
+- Async acknowledges fast and loses what was in flight; sync loses nothing and stops when a follower does; semi-sync loses nothing acknowledged and survives one follower failing.
+- Promote the follower with the longest log, and fence the old leader.
+- Multi-leader and leaderless replication buy availability with conflicts.
+
+Further reading: Diego Ongaro and John Ousterhout, "In Search of an Understandable Consensus Algorithm", USENIX ATC, 2014 (Raft). Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, the chapter on replication.

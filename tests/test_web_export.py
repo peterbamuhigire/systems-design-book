@@ -9,8 +9,8 @@ import sys
 import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-# Pilot: only these chapters are exported. Set to None for the full 76-chapter export.
-SCOPE = "1,6,27"
+# Full export of every chapter in the manifest (K23-D); the pilot was "1,6,27".
+SCOPE = None
 SCOPE_ARGS = ["--chapters", SCOPE] if SCOPE else []
 
 

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 238" width="640" height="238" role="img">
+<title>The move validator: generate, filter, count</title>
+<desc>A position goes to a generator that makes pseudo-legal moves. A filter plays each move and rejects it if the mover's own king is attacked. Perft counts the legal move sequences at depth d, and the count is compared with published values such as 20, 400 and 8,902 from the starting position. Removing the promotion rule changes the count for position 4 from 264 to 228.</desc>
+<rect width="640" height="238" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Generate every move the piece allows, filter by king safety, then count against published values</text>
+<rect x="20" y="60" width="130" height="60" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="85.0" y="80.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Position</text>
+<text x="85.0" y="94.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">board, side to move,</text>
+<text x="85.0" y="108.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">castling, en passant</text>
+<line x1="150" y1="90" x2="182" y2="90" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="190,90 182,86 182,94" fill="#1A1A1A"/>
+<rect x="192" y="60" width="130" height="60" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
+<text x="257.0" y="87.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Generate</text>
+<text x="257.0" y="101.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">pseudo-legal moves</text>
+<line x1="322" y1="90" x2="354" y2="90" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="362,90 354,86 354,94" fill="#1A1A1A"/>
+<rect x="364" y="60" width="130" height="60" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="429.0" y="80.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Filter</text>
+<text x="429.0" y="94.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">play the move; reject</text>
+<text x="429.0" y="108.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">if own king attacked</text>
+<line x1="494" y1="90" x2="516" y2="90" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="524,90 516,86 516,94" fill="#1A1A1A"/>
+<rect x="526" y="60" width="90" height="60" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="571.0" y="87.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Perft</text>
+<text x="571.0" y="101.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">count at depth d</text>
+<line x1="571" y1="120" x2="571" y2="148" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="571,156 567,148 575,148" fill="#1A1A1A"/>
+<rect x="456" y="158" width="160" height="44" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
+<text x="536.0" y="177.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Compare with published</text>
+<text x="536.0" y="191.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">counts: 20, 400, 8,902 ...</text>
+<text x="20.0" y="224.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">One filter catches pins and checks. A missing rule changes a count: without promotion, position 4 gives 228 not 264.</text>
+</svg>

@@ -30,10 +30,12 @@ def estimates(seed=69):
     rng.shuffle(shuffled)
     cut = int(len(shuffled) * 0.7)
     random_est = fit_score(sorted(shuffled[:cut]), sorted(shuffled[cut:]), rows, y)
-    held = set(rng.sample(sorted({txns[i].sender for i in known}), k=len({txns[i].sender for i in known}) * 3 // 10))
+    senders = sorted({txns[i].sender for i in known})
+    held = set(rng.sample(senders, k=len(senders) * 3 // 10))
     by_customer = fit_score([i for i in known if txns[i].sender not in held],
                             [i for i in known if txns[i].sender in held], rows, y)
-    by_time = fit_score([i for i in known if txns[i].day < 30], [i for i in known if txns[i].day >= 30], rows, y)
+    by_time = fit_score([i for i in known if txns[i].day < 30],
+                        [i for i in known if txns[i].day >= 30], rows, y)
     truth = fit_score(known, future, rows, y)
     return random_est, by_customer, by_time, truth
 

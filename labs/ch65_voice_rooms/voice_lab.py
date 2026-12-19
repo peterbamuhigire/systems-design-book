@@ -26,7 +26,8 @@ def place(members, gateways=50, capacity=5000, policy="by-user"):
     gateway load, gateways touched by one message to the biggest room, average
     gateways touched per room message, weighting rooms by size)."""
     if policy == "by-room-spill" and len(members) > gateways * capacity:
-        raise SystemExit(f"{len(members):,} listeners do not fit on {gateways} gateways of {capacity:,}")
+        raise SystemExit(f"{len(members):,} listeners do not fit on "
+                         f"{gateways} gateways of {capacity:,}")
     load = Counter()
     where = {}                                         # room -> Counter of gateways
     if policy == "by-room-spill":

@@ -1,0 +1,219 @@
+---
+title: "Serving at scale"
+description: "Size a service, batch its calls and shrink its model with care, in a chapter with a worked example, plain explanations and a lab you run yourself."
+chapter: 76
+part: 7
+needs: [66, 67, 68, 69, 70, 71, 72, 73, 74, 75]
+read_minutes: 60
+lab_minutes: 60
+updated: 2026-12-19
+---
+
+*Needs: Chapters [66](ch:66) to [75](ch:75). You will meet: offered load, micro-batching, quantization. Time: about 1 hour to read, 1 hour for the lab.*
+
+## 76.1 The problem: A service that is fine at the average can be slow at the peak
+
+The lab network has 3,240 customers; the real service has millions, and its busiest hour sets the bill. The team must decide how many machines the fraud check needs, whether to score requests one at a time or in batches, and whether a smaller, 8-bit version of the model is safe to run. Each choice trades cost against latency or accuracy, and each can be measured before it reaches customers.
+
+## 76.2 Learning goals: Size a service, batch its calls and shrink its model with care
+
+By the end of this chapter you will be able to:
+
+- size a service from its peak request rate and the work per request;
+- explain why latency rises steeply as load nears capacity;
+- use micro-batching to share fixed per-call work, and cap the wait it adds;
+- quantize a model to 8-bit integers and count the decisions that change;
+- choose quantization ranges that keep rare, strong signals.
+
+## 76.3 Core ideas: Capacity from the peak, micro-batching, quantization and rare signals
+
+*Capacity from the peak.* Requests per second at the busiest time, times the work per request, divided by what one core can do, gives the share of the cores kept busy. Near 100% the queue grows quickly and the tail latency explodes; above it, without limit. Plan for the peak with headroom, plus a spare for a failed machine.
+
+**Offered load.** The work that arrives in a period divided by the work the cores can do in it; near 100% the queue grows quickly, and above it the queue grows without limit.
+
+**Micro-batching.** Scoring several waiting requests in one call, with a cap on how long the first one waits, so that they share the fixed cost of the call. Much of a call's cost is fixed: parsing, fetching features, setting up the model. Parsing, fetching features and setting up the model are paid once per call, not once per request. A request may wait for company, so batching needs a cap on the wait.
+
+This is drawn in Figure 76.1.
+
+*Diagram 76.1: Batch to share fixed work; quantize without clipping the evidence (Batch to share fixed work; quantize without clipping the evidence (2 cores at the busiest hour; 8-bit model on days 30 to 44)).*
+
+![Five requests arrive and wait in a batch for up to 2 milliseconds or until 8 have arrived. The batch makes one model call, whose fixed cost is shared, and five scores are returned. On two cores the load falls from 82.9 percent to 30.5 percent and the 99th-percentile latency is 4.1 milliseconds.](../images/ch76-figure-76-1.svg)
+
+**Figure 76.1.** Waiting up to a short window lets requests share the fixed cost of one model call. Source: section 76.3.
+
+**Quantization.** Storing weights, and perhaps inputs, as 8-bit integers with a scale makes a model four times smaller than 32-bit floats and lets it use faster integer arithmetic. Each value is rounded, and values outside the chosen range are clipped; what matters is how many decisions change at the operating threshold.
+
+*Ranges and rare signals.* A range that covers 99% of values sounds safe, but in fraud the 1% beyond it holds the evidence: a SIM swap or a new device is rare by nature.
+
+## 76.4 Worked example: Two cores are enough on paper and comfortable only with batching
+
+The busiest hour of the lab network has 404 checks. Scaled to 30 million customers that is 404 × 30,000,000 / 3,240 / 3,600, about 1,039 checks a second. Each call costs 1.5 ms of fixed work plus 0.1 ms per request. Table 76.1 gives the result:
+
+**Table 76.1.** Offered load and p99 latency by core count and batching
+
+| Plan | Offered load | p99 latency |
+| --- | --- | --- |
+| 2 cores, one request a call | 82.9% | 11.2 ms |
+| 3 cores, one request a call | 55.3% | 3.5 ms |
+| 4 cores, one request a call | 41.4% | 2.5 ms |
+| 2 cores, up to 8 a call within 2 ms | 30.5% | 4.1 ms |
+
+Two cores are enough on paper but slow at the tail; batching makes them comfortable.
+
+## 76.5 Trade-offs in practice: Headroom, batch size, smaller models, scale up or out
+
+- *Headroom against cost.* Spare capacity absorbs peaks and failures; it costs money every hour it is idle.
+- *Batch size and wait.* Bigger batches save more work at high traffic; the wait cap bounds what a request pays at low traffic.
+- *Smaller models.* Quantization saves memory and time; it must be checked at the threshold, on recent traffic, in shadow ([Chapter 74](ch:74)).
+- *Scale up or out.* Bigger machines are simple; more machines add resilience and need load balancing.
+
+## 76.6 Common mistakes: Five ways to size or shrink a service wrongly
+
+- *Sizing from the average.* The busiest hour, salary days and holidays decide.
+- *Reading utilisation without latency.* At 80% the tail can already be several times the service time.
+- *Batching without a wait cap.* At quiet times requests wait for company that never comes.
+- *Judging quantization by average error.* Count changed decisions at the threshold.
+- *Percentile ranges for rare flags.* They clip exactly the values that mark fraud.
+
+## 76.7 The lab: Size the service, batch the calls, shrink the model
+
+*Goal.* Size the fraud check for a national service, compare plain and batched serving, and measure what 8-bit quantization does to decisions.
+
+*Setup.* Python 3.11 or later, standard library only. The lab is `labs/ch76_fraud_serving/serving_lab.py`. Requests arrive at random (Poisson) at the peak rate for 30 simulated seconds and share one queue in front of the cores. The cost per call (1.5 ms fixed, 0.1 ms per request) is an assumption, not a measurement. Part C quantizes the [Chapter 67](ch:67) model and scores days 30 to 44 at its threshold, 0.030.
+
+The serving simulation:
+
+```python
+def simulate(rate, cores, batch=1, wait_ms=0.0, per_call_ms=1.5, per_item_ms=0.1,
+             seconds=30, seed=76):
+    """Poisson arrivals at `rate` per second to `cores` workers sharing one
+    queue. A free worker takes up to `batch` waiting requests; if fewer are
+    waiting it holds the oldest for at most `wait_ms` for more to arrive.
+    A call costs `per_call_ms` plus `per_item_ms` per request.
+    Returns latencies in ms (queueing + batching + service) and the offered
+    load: work divided by what the cores can do while requests arrive. Above
+    100% the queue grows without limit."""
+    rng = random.Random(seed)
+    arrivals, t = [], 0.0
+    while t < seconds * 1000:
+        t += rng.expovariate(rate / 1000)
+        arrivals.append(t)
+    free = [0.0] * cores                    # time each worker becomes free (a heap)
+    heapq.heapify(free)
+    lat, busy, i, n = [], 0.0, 0, len(arrivals)
+    while i < n:
+        ready = max(heapq.heappop(free), arrivals[i])
+        # start when the batch is full or the oldest request has waited wait_ms, never
+        # before ready
+        full = arrivals[i + batch - 1] if i + batch - 1 < n else float("inf")
+        start = max(ready, min(full, arrivals[i] + wait_ms)) if batch > 1 else ready
+        j = i + 1
+        while j < n and j - i < batch and arrivals[j] <= start:
+            j += 1
+        service = per_call_ms + per_item_ms * (j - i)
+        done = start + service
+        busy += service
+        lat.extend(done - a for a in arrivals[i:j])
+        heapq.heappush(free, done)
+        i = j
+    return lat, busy / (cores * arrivals[-1])
+```
+
+*Steps.*
+
+1. Run `python -m labs.ch76_fraud_serving.serving_lab`.
+2. Part A: read the peak rate, and the offered load and p99 latency for 2 to 8 cores.
+3. Part B: compare one request a call with batches, and with a long wait.
+4. Part C: count the decisions each 8-bit version changes, and their cost.
+5. Double the customers and use percentile ranges: `--customers 60000000 --input-range p99`.
+
+*Results to expect.* Table 76.2 gives the results (from the lab, default seed).
+
+**Table 76.2.** Lab results: capacity, batching and an 8-bit model
+
+| Run | Result |
+| --- | --- |
+| Part A | 1,039 checks a second; 2 / 3 / 4 / 6 / 8 cores: load 82.9% / 55.3% / 41.4% / 27.6% / 20.7%; p99 11.2 / 3.5 / 2.5 / 1.6 / 1.6 ms |
+| Part B, 2 cores | one a call: p99 11.2 ms; up to 8 or 32 within 2 ms: load 30.5%, p99 4.1 ms; up to 32 within 10 ms: load 12.0%, mean 8.2 ms, p99 13.1 ms |
+| Part C, 8-bit weights | 10 decisions changed; 96 caught, 289 honest flagged; cost 273,900 (float 234,800) |
+| Part C, 8-bit weights and inputs, largest-value ranges | 13 changed; 97 caught, 293 honest flagged; cost 241,300 |
+| `--customers 60000000 --input-range p99` | 2,078 a second; 2 and 3 cores overloaded (load 165.9%, 110.6%); 4 cores 83.0%, p99 5.9 ms; batching on 2 cores 41.2%, 4.2 ms; 99th-percentile ranges change 85 decisions, cost 817,600 |
+
+Latency stays near the service time until the load is high, then climbs fast; batching cuts the work per request by more than half. An 8-bit model with ranges that cover every training value changes about a dozen of 54,246 decisions; ranges cut at the 99th percentile change 85 and more than triple the cost.
+
+The same run is charted in Figure 76.2.
+
+![Five bars give offered load for 2, 3, 4, 6 and 8 cores: 82.9, 55.3, 41.4, 27.6 and 20.7 percent. The bars under 50 percent, from four cores up, are marked.](../images/ch76-figure-76-2.svg)
+
+**Figure 76.2.** Load falls from 82.9% on 2 cores to 41.4% on 4 and 20.7% on 8. Source: section 76.7.
+
+*Check your work.*
+
+- [ ] My numbers match the table.
+- [ ] I can say why 2 cores have a p99 of 11.2 ms although the service time is 1.6 ms.
+- [ ] I can say why a 10 ms batching wait raised latency.
+- [ ] I can say which features the 99th-percentile ranges clipped, and why that matters.
+
+## 76.8 Exercises and review questions: Recall the ideas, size a service, extend the lab
+
+The answers are in `solutions/ch76_fraud_serving/ANSWERS.md`.
+
+*Recall*
+
+1. How do you work out how many cores a service needs?
+2. What does micro-batching save, and what does it cost?
+3. What does quantization change in a model, and how should you check it?
+
+*Apply*
+
+4. At 1,039 checks a second, 2 cores carry an offered load of 82.9%. What load would 5 cores carry, and what does that tell you about the 6-core and 8-core rows of Table 76.2?
+
+*Extend the lab*
+
+5. Find the fewest cores that keep the p99 at or below 5 ms at 1, 2 and 3 times the busiest hour, with and without batches of 8 within 2 ms.
+6. Give the 8-bit model with 99th-percentile ranges its own threshold. Does that recover the cost?
+7. With 99th-percentile ranges, count for each feature how many frauds have it clipped.
+
+*Interview question*
+
+8. "The fraud service must handle five times today's traffic next year at the same latency. How do you plan it?"
+
+## 76.9 Design record: A decision record for serving at scale
+
+The artefact here is a decision record (template in Appendix A). Table 76.3 fills one from the lab results and the answer-key extensions.
+
+**Table 76.3.** Decision record for serving at scale
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Capacity | Size for the busiest hour with headroom: 3 cores, one request a call | 2 cores carried 82.9% load with p99 11.2 ms; 3 cores 55.3% and 3.5 ms (from the lab) | Traffic grows; at 60,000,000 customers (2,078 checks a second) 2 and 3 cores were overloaded and 4 cores reached 83.0% (from the lab) |
+| Batching | Up to 8 requests within a 2 ms wait | On 2 cores the load fell to 30.5% and the p99 to 4.1 ms; a 10 ms wait raised the p99 to 13.1 ms (from the lab) | Quiet-hour latency matters more than cost |
+| Quantization | 8-bit weights and inputs with largest-value ranges, switched on only after a shadow check at the threshold | 13 of 54,246 decisions changed; cost 241,300 against 234,800 for the float model (from the lab) | A feature is added or the threshold moves |
+| Ranges | Cover every training value, never a percentile | 99th-percentile ranges changed 85 decisions and cost 817,600; swap\_24h was clipped for 34 of 103 frauds (from the lab and the answer-key extensions) | Training data holds values beyond today's largest |
+
+Now do the same for your own system.
+
+## 76.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Real traffic is bursty, not smooth: salary days, holidays and retries after an outage arrive together, and a retry storm can lift the load above 100% within seconds. Autoscaling reacts in minutes, so keep headroom for the burst and scale on queue length and latency, not on processor use alone. The cost per call in the lab is an assumption; measure it on the real hardware, with real feature fetches, before sizing anything. Record the quantization check, the ranges chosen and the decisions changed in the runs log, and promote the smaller model only through the promotion check ([Chapter 71](ch:71)) and a shadow run ([Chapter 74](ch:74)).
+
+*Review checklist.*
+
+- Is the service sized from the busiest hour, with headroom and a spare machine?
+- Is the p99 latency measured at that load, not only the average?
+- Does batching have a cap on the wait, and is the quiet-hour latency checked?
+- Is the cost per call measured, not assumed?
+- Are quantization ranges set to cover rare, strong values?
+- Are decisions changed at the threshold counted on recent traffic, in shadow, before switching?
+
+*Failure stories.* In the lab, 2 cores ran at 82.9% offered load and the p99 latency was 11.2 ms although the service time is 1.6 ms; and quantizing with 99th-percentile ranges clipped swap\_24h for 34 of 103 frauds and more than tripled the cost (from the lab, default seed). Source: the lab, not an outside incident.
+
+*Further reading.* Mor Harchol-Balter, the 2013 Cambridge University Press book on queueing theory applied to computer systems. Benoit Jacob and others, "Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference", CVPR 2018.
+
+## 76.11 Summary: Size from the peak, batch with a cap and quantize without clipping the evidence
+
+- Size from the peak with headroom and redundancy, and check the tail latency at that load.
+- Batch to share fixed work, with a cap on the wait.
+- Quantize with ranges that keep rare signals, and count changed decisions at the threshold before switching.

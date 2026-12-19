@@ -1,0 +1,212 @@
+---
+title: "A route planner for motorcycle-taxi deliveries"
+description: "Count tiles, find the fastest route with Dijkstra and A, and decide when to reroute. A worked example, plain explanations and a lab to run yourself."
+chapter: 62
+part: 6
+needs: [4, 52]
+read_minutes: 90
+lab_minutes: 60
+updated: 2026-12-19
+---
+
+*Needs: [Chapter 4](ch:4) (graphs and indexes) and [Chapter 52](ch:52) (matching riders to jobs). You will meet: map tile, Dijkstra's algorithm, A\* search, admissible estimate. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+## 62.1 The problem: Show a city map on little data, find the fastest route and change it when a road jams
+
+A delivery service uses motorcycle taxis to carry parcels across a city: documents to offices, medicine to homes, spare parts to garages. Riders use cheap phones with little data. The app must show a map without downloading the whole city every day, find the fastest route through streets whose speeds range from a fast main road to a crowded market lane, and change the route when a road ahead jams.
+
+The chapter covers the three pieces under every routing app: map tiles, shortest paths on a road graph, and rerouting.
+
+## 62.2 Learning goals: Count tiles, find the fastest route with Dijkstra and A\*, and decide when to reroute
+
+By the end of this chapter you will be able to:
+
+- compute which map tiles cover an area at a zoom level, and what they cost;
+- find the fastest route with Dijkstra's algorithm;
+- speed it up with A\* and an admissible estimate;
+- show what an overestimating estimate does;
+- decide when rerouting is worth it.
+
+## 62.3 Core ideas: Tiles, Dijkstra's algorithm, A\* and rerouting
+
+**Map tile.** One square of the world map. The world map is cut into square tiles: 1 at zoom 0, 4 at zoom 1, 4^z at zoom z. A tile's x comes from longitude, its y from latitude through the Web Mercator projection. A phone fetches only the tiles on screen, and can keep a city's tiles for offline use.
+
+**Dijkstra's algorithm.** Treat junctions as nodes and street segments as edges weighted by travel time. Repeatedly take the junction with the smallest time from the start and relax its neighbours; when the goal comes off the queue, its time is the fastest.
+
+**A\* search.** Dijkstra's algorithm with the queue ordered by time so far plus an estimate of the time left, so that the search heads towards the goal and explores far fewer junctions.
+
+**Admissible estimate.** An estimate of the time left that never exceeds the true time, such as the straight-line distance driven at the fastest possible speed. With one, A\* still finds the fastest route. If the estimate can exceed the true time, A\* may stop with a slower route.
+
+This is drawn in Figure 62.1.
+
+*Diagram 62.1: A good estimate explores less and still finds the fastest route (what Dijkstra and A\* explore · with an honest and an overestimating heuristic).*
+
+![Three bars give junctions explored: Dijkstra 1,624, A-star with an honest 40 kilometres an hour estimate 727, and A-star with a 20 kilometres an hour overestimate 161. The overestimate sends 74 trips the slow way; the honest estimate loses nothing.](../images/ch62-figure-62-1.svg)
+
+**Figure 62.1.** What Dijkstra and A* explore, with an honest and an overestimating heuristic: a good estimate narrows the search without missing the fastest route. Source: section 62.3.
+
+*Rerouting.* Live speeds change: a lorry blocks a lane, a market day fills a street. When the road ahead slows, search again from where the rider is, and suggest the new route if it saves enough to be worth turning.
+
+## 62.4 Worked example: A point at latitude 0.3136 falls in tile 19349, 16355 at zoom 15
+
+Find the tile at zoom 15 for a point at latitude 0.3136, longitude 32.5811 (n = 2^15 = 32,768 tiles across). Table 62.1 follows each step.
+
+**Table 62.1.** From a coordinate to a map tile at zoom 15
+
+| Step | Value |
+| --- | --- |
+| x = (longitude + 180) / 360 × n | 212.5811 / 360 × 32,768 = 19,349.6 → 19349 |
+| y = (1 − asinh(tan(latitude)) / π) / 2 × n | (1 − 0.00547 / π) / 2 × 32,768 = 16,355.5 → 16355 |
+| Tile | zoom 15, x 19349, y 16355 |
+
+Near the equator a zoom-15 tile is about 1.2 km across, so a 28 km by 33 km city needs 644 of them.
+
+## 62.5 Trade-offs in practice: Zoom levels, estimate strength, live speeds and the reroute threshold
+
+- *Zoom levels offline.* Each zoom costs four times the last; keep high zoom only where riders need detail.
+- *Estimate strength.* A higher admissible estimate explores less; a too-high one returns slower routes.
+- *Live speeds.* Fresh speeds make better routes but need location reports from many riders and a graph that updates.
+- *Reroute threshold.* Rerouting for tiny gains makes riders distrust the app; for big ones it saves real time.
+
+## 62.6 Common mistakes: Four ways a route planner sends riders the slow way or wastes their data
+
+- *Shortest distance instead of fastest time.* A short market lane can be the slowest way.
+- *An estimate at an average speed.* It overestimates on fast roads and misses the best route.
+- *Downloading every zoom.* An offline map at zoom 17 is 200 MB.
+- *Rerouting from the start of the trip.* Search from where the rider is now.
+
+## 62.7 The lab: Count tiles, route 100 trips and jam a road
+
+*Goal.* Count the tiles a city needs; route 100 trips on a 60 × 60 street grid with Dijkstra, A\* with an honest estimate and A\* with an overestimate; jam a road half way along each trip and compare riding on with rerouting.
+
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch62_boda_routes/route_lab.py` in the companion repository. Junctions are 200 m apart; every tenth street is a 40 km/h main road; others run at 12 to 25 km/h; 10% of segments are missing. Random choices use a fixed seed.
+
+The search, Dijkstra or A\*:
+
+```python
+def route(edges, start, goal, assumed_kmh=None, spacing_m=200):
+    """Dijkstra when assumed_kmh is None; otherwise A* with the straight-line
+    distance driven at assumed_kmh as the estimate of time left.
+    Returns (minutes, path, junctions taken off the queue)."""
+    def h(n):
+        if assumed_kmh is None:
+            return 0.0
+        d = math.dist(n, goal) * spacing_m / 1000
+        return d / assumed_kmh * 60
+    best = {start: 0.0}
+    prev, done, explored = {}, set(), 0
+    queue = [(h(start), 0.0, start)]
+    while queue:
+        _, g, n = heapq.heappop(queue)
+        if n in done:
+            continue
+        done.add(n)
+        explored += 1
+        if n == goal:
+            path = [n]
+            while path[-1] != start:
+                path.append(prev[path[-1]])
+            return g, path[::-1], explored
+        for m, w in edges.get(n, []):
+            ng = g + w
+            if ng < best.get(m, float("inf")):
+                best[m], prev[m] = ng, n
+                heapq.heappush(queue, (ng + h(m), ng, m))
+    return float("inf"), [], explored
+```
+
+*Steps.*
+
+1. Run `python -m labs.ch62_boda_routes.route_lab`.
+2. Note the tile count; compare junctions explored and routes missed by the three searches; compare riding on with rerouting.
+3. One zoom closer and a milder jam: `--zoom 16 --jam-factor 3`.
+
+*Results to expect.* Table 62.2 gives the results (from the lab, default seed).
+
+**Table 62.2.** Lab results: tiles, searches and a jam
+
+| Run | Result |
+| --- | --- |
+| Part A, zoom 15 | 644 tiles, about 13 MB; centre point in tile (19349, 16355) |
+| Part B, Dijkstra | 1,624 junctions explored per trip; always fastest |
+| Part B, A\* at 40 km/h | 727 junctions per trip; always fastest |
+| Part B, A\* at 20 km/h | 161 junctions per trip; 74 trips slower, 73.6 minutes lost in all |
+| Part C, ride on through the jam | 19.5 minutes a trip |
+| Part C, reroute | 18.1 minutes a trip; helped on 94 trips |
+| `--zoom 16 --jam-factor 3` | 2,530 tiles, about 49 MB; ride on 17.6, reroute 17.4 minutes; helped on 27 trips |
+
+The honest estimate halves the work and loses nothing; the overestimate cuts the work tenfold but sends riders the slow way on three trips in four. A bad jam is worth rerouting around; a mild one barely is.
+
+*Check your work.*
+
+- [ ] My numbers match the table.
+- [ ] I can compute a tile's x by hand.
+- [ ] I can say why 40 km/h is the right speed for the estimate.
+- [ ] I can say why rerouting helps less for a milder jam.
+
+## 62.8 Exercises and review questions: Recall tiles and search, work out a tile, extend the lab
+
+The answers are in `solutions/ch62_boda_routes/ANSWERS.md`.
+
+*Recall*
+
+1. How are map tiles numbered, and how does the count grow with zoom?
+2. How does A\* differ from Dijkstra?
+3. What makes an A\* estimate admissible?
+
+*Apply*
+
+4. At zoom 14, how many tiles lie across the world, and which tile x holds longitude 32.5811?
+
+*Extend the lab*
+
+5. How many tiles, and how many MB, does the city need at zooms 13 to 17?
+6. Run A\* assuming 30, 40 and 60 km/h. How much does each explore, and does any miss the fastest route?
+7. Jam the road 1.5, 2, 4, 8 and 16 times slower. When does rerouting pay?
+
+*Interview question*
+
+8. "Design a routing app for motorcycle-taxi riders on cheap phones with little data."
+
+## 62.9 Design record: A decision record for the route planner
+
+The artefact here is a decision record (template in Appendix A). Table 62.3 fills one from the lab results and the answer-key extensions.
+
+**Table 62.3.** Decision record for the route planner
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Offline map | Tiles at zoom 15, with zoom 16 only for busy areas | Zoom 15 needs 644 tiles, about 13 MB; zoom 16 needs 2,530, about 49 MB; zoom 17 needs 10,120, about 198 MB (from the answer-key extensions) | Phones get more storage or data gets cheaper |
+| Search | A\* with an estimate at 40 km/h, the fastest road | 727 junctions explored per trip against 1,624 for Dijkstra, and always the fastest route (from the lab) | Roads faster than 40 km/h join the graph |
+| Estimate | Never above the fastest speed on the map | An estimate at 20 km/h explores 161 junctions but sends 74 of 100 trips the slow way, 73.6 minutes lost in all; 30 km/h still misses on 29 trips (from the lab and the answer-key extensions) | The speed limits in the graph change |
+| Rerouting | Search again from the rider's position when the delay ahead is large | A jam 8 times slower costs 19.5 minutes riding on and 18.1 rerouting, which helped on 94 trips; a jam 3 times slower saves 0.2 minutes (from the lab) | Riders ignore suggestions, or live speeds become unreliable |
+| Reroute threshold | Suggest only a saving of a minute or two | Jams 1.5 and 2 times slower save nothing; 4 times saves 0.4 minutes (from the answer-key extensions) | Rider feedback says suggestions come too often or too late |
+
+Now do the same for your own system.
+
+## 62.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Ship the offline pack as one file per area and update it only when the map changes. Real road graphs are far larger than the lab's, so long trips use a precomputed index such as contraction hierarchies, and the search runs on the server while the phone keeps a compact graph for when data is missing. Live speeds come from riders' own location reports; keep them anonymous, drop reports from stationary phones and smooth them, or one bad report closes a road. Give the rider the reason for a reroute ("jam ahead, saves 3 minutes") and let them decline it. Batch location pings on poor networks.
+
+*Review checklist.*
+
+- Is the offline map limited to the zooms riders need?
+- Does the estimate never exceed the fastest possible speed on the map?
+- Is the search made from the rider's current position?
+- Is a reroute suggested only when the saving is worth the turn?
+- Are live speeds smoothed and anonymous?
+- Is the reason for a reroute shown to the rider?
+
+*Failure stories.* The lab's overestimating search, with the estimate set to 20 km/h, returned a slower route on 74 of 100 trips and lost 73.6 minutes in all (from the lab, default seed). Source: the lab, not an outside incident.
+
+*Further reading.* Peter Hart, Nils Nilsson and Bertram Raphael, "A Formal Basis for the Heuristic Determination of Minimum Cost Paths", IEEE Transactions on Systems Science and Cybernetics 4(2), 1968. [Chapter 52](ch:52) covers matching riders to jobs.
+
+## 62.11 Summary: Cheap tiles, an honest estimate and a sensible threshold get riders there fastest
+
+- Map tiles are cheap per screen and expensive per zoom: choose offline zooms carefully.
+- Dijkstra finds the fastest route; A\* with an estimate that never overestimates finds it with less work.
+- Reroute from where the rider is, when the saving is worth it.
+
+Further reading: Peter Hart, Nils Nilsson and Bertram Raphael, "A Formal Basis for the Heuristic Determination of Minimum Cost Paths", IEEE Transactions on Systems Science and Cybernetics 4(2), 1968. Edsger Dijkstra, "A Note on Two Problems in Connexion with Graphs", Numerische Mathematik 1, 1959.

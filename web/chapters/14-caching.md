@@ -1,0 +1,257 @@
+---
+title: "Caching"
+description: "Compute average latency, compare policies and choose a TTL, in a chapter with a worked example, plain explanations and a lab you run yourself."
+chapter: 14
+part: 2
+needs: [2, 12]
+read_minutes: 120
+lab_minutes: 60
+updated: 2026-12-19
+---
+
+*Needs: [Chapter 2](ch:2) (latency is service time plus waiting) and [Chapter 12](ch:12) (a database reads pages from disk). You will meet: hit ratio, popularity skew, eviction policy, LRU, LFU, FIFO eviction, OPT, scan pollution, TTL, invalidation, write-through, cache-aside. Time: about 2 hours to read, 1 hour for the lab.*
+
+## 14.1 The problem: Every fare search pays for a 20 ms database read
+
+A bus-booking app shows the fare for every search: Kampala to Gulu, Mbarara to Kabale, and 2,000 other routes. Each fare lookup goes to the database and takes about 20 ms. Searches are far from even: a few dozen routes get most of them, and many routes are searched once a week.
+
+Keeping recent fares in memory would answer most searches in about a millisecond. But memory is limited, so the cache must decide which fares to keep, and fares change, so it must decide how long to trust what it holds. This chapter measures both decisions.
+
+## 14.2 Learning goals: Compute average latency, compare policies and choose a TTL
+
+By the end of this chapter you will be able to:
+
+- compute average latency from a hit ratio;
+- explain why skewed popularity makes small caches effective;
+- compare LRU, LFU, FIFO and random eviction against the best possible policy;
+- explain why a one-off scan hurts LRU;
+- choose a time-to-live (TTL) by measuring hit ratio against stale answers;
+- describe the cache-aside pattern and the main ways to keep a cache fresh.
+
+## 14.3 Core ideas: Misses set the latency, and popularity decides which entries to keep
+
+**Hit ratio.** The hit ratio is the share of lookups the cache answers. Words first: the average latency is the hit share times the cache time, plus the miss share times the database time. With a 50% hit ratio, a 1 ms cache and a 20 ms database, it is 0.5 × 1 + 0.5 × 20 = 10.5 ms. In symbols, h is the hit ratio, t₁ the cache time and t₂ the database time:
+
+$$
+\bar{t} = h \, t_1 + (1 - h) \, t_2
+$$
+
+Because t₂ is usually 10 to 100 times t₁, average latency is set almost entirely by the misses: raising the hit ratio from 50% to 63% matters far more than making the cache faster.
+
+**Popularity skew.** Real popularity is skewed. In a Zipf distribution, the k-th most popular item is requested in proportion to 1/k. With 2,000 routes, the top 100 receive about 63% of all searches, so a cache holding 5% of routes can answer well over half the lookups.
+
+**Eviction policy.** When the cache is full, a new entry pushes an old one out, and the eviction policy decides which.
+
+- **LRU** (least recently used) evicts the entry unused for longest. Cheap and good for recency-driven traffic.
+- **LFU** (least frequently used) evicts the entry used least often. Good when popularity is stable, slow to adapt when it changes.
+- **FIFO eviction** (first in, first out) evicts the oldest entry, however often it is used.
+- *Random* eviction removes any entry. Surprisingly close to FIFO and LRU on many workloads, and free to implement.
+- **OPT** (Belady's algorithm) evicts the entry whose next use is furthest in the future. No real cache can see the future, but simulating OPT tells you the best hit ratio any policy could reach.
+
+**Scan pollution.** A report that reads 1,000 rarely used routes once each pushes 1,000 entries through an LRU cache and evicts the popular ones. LFU resists, because one-off entries never build up a count. Production caches often combine both ideas.
+
+*Freshness.* A cache holds copies, and copies go stale when the source changes. Three ways to bound staleness:
+
+- **TTL** (time to live): each entry expires a fixed time after it was fetched. Simple; staleness is at most the TTL.
+- **Invalidation:** when a fare changes, the writer deletes or updates the cached entry. Fresh, but every writer must remember to do it.
+- **Write-through:** writes go through the cache to the database, so the cache is updated with them.
+
+**Cache-aside** is the most common pattern: on a lookup, read the cache; on a miss, read the database and store the result in the cache with a TTL.
+
+This is drawn in Figure 14.1.
+
+*Diagram 14.1: Cache-aside: a miss reads the database and refills the cache (cache-aside lookup for one fare).*
+
+![A request for one fare first asks the cache. On a hit the cached fare is returned in about 1 millisecond. On a miss the application reads the database, which takes about 20 milliseconds, and stores the fare in the cache with a time to live.](../images/ch14-figure-14-1.svg)
+
+**Figure 14.1.** Cache-aside lookup for one fare. Source: section 14.3.
+
+The eviction policy decides which entry makes room in the last box; the TTL decides when the diamond answers no even though the fare is in the cache.
+
+## 14.4 Worked example: Moving from LRU to LFU cuts average latency from 10.4 to 8.0 ms
+
+Cache lookups take 1 ms and database lookups 20 ms. Table 14.1 turns each policy's hit ratio into an average latency.
+
+**Table 14.1.** Hit ratio and average latency by policy
+
+| Policy (100 entries) | Hit ratio | Average latency |
+| --- | --- | --- |
+| No cache | 0% | 20.0 ms |
+| FIFO | 45.3% | 0.453 × 1 + 0.547 × 20 = 11.4 ms |
+| LRU | 50.6% | 0.506 × 1 + 0.494 × 20 = 10.4 ms |
+| LFU | 63.2% | 0.632 × 1 + 0.368 × 20 = 8.0 ms |
+| OPT (the limit) | 69.4% | 0.694 × 1 + 0.306 × 20 = 6.8 ms |
+
+The hit ratios are the lab's. Moving from LRU to LFU cuts average latency by about a quarter without adding memory, and the database receives 25% fewer queries (from 49.4% of searches to 36.8%).
+
+## 14.5 Trade-offs: Cache size, freshness and complexity pull against each other
+
+- *Size the cache from the hit-ratio curve.* Doubling the cache helps a lot while hits are rising steeply, and little once the popular set fits.
+- *Pick the TTL from how stale an answer may be.* For a fare, a few minutes of staleness may be acceptable if the booking step re-checks the price; for a wallet balance, no cached answer is acceptable.
+- *Invalidate where you can, use a TTL anyway.* Invalidation keeps data fresh; a TTL is a safety net for the invalidation you forgot.
+- *Protect the database from the cache's failure.* If the cache empties (a restart), every lookup misses at once. [Chapter 42](ch:42) covers stampedes.
+
+## 14.6 Common mistakes: Four ways a cache costs more than it saves
+
+- *Caching without measuring the hit ratio.* A cache with a 5% hit ratio adds a network hop and saves almost nothing.
+- *Very long TTLs on data that changes.* The lab shows stale answers rising from 0.4% to 35% as the TTL goes from 5 minutes to a day.
+- *Letting batch jobs share the cache with users.* A nightly scan can evict the entries users need in the morning.
+- *Caching errors or empty results without a short TTL.* One failed lookup can be served for hours.
+
+## 14.7 The lab: Compare LRU, LFU, FIFO and random, and tune TTLs
+
+*Goal.* Replay 200,000 fare searches over 2,000 routes with skewed popularity through five eviction policies, repeat with a nightly report mixed in, then measure hit ratio and stale answers for TTLs from 1 minute to a day while fares change.
+
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch14_caching/fare_cache_lab.py` in the companion repository. Searches follow a Zipf distribution with a fixed seed. Each route's fare changes at random, on average every 6 hours.
+
+LRU and FIFO differ by one line: LRU moves an entry to the back of the queue when it is used.
+
+```python
+for k in lookups:
+    counts[k] += 1
+    if k in cache:
+        hits += 1
+        if policy == "LRU":
+            cache.move_to_end(k)
+        continue
+    if len(cache) >= capacity:
+        if policy in ("LRU", "FIFO"):
+            cache.popitem(last=False)     # LRU: least recent; FIFO: oldest insert
+        elif policy == "LFU":
+            del cache[min(cache, key=counts.__getitem__)]
+        else:                             # Random
+            del cache[rng.choice(list(cache))]
+    cache[k] = True
+```
+
+In Part C, a hit is stale if the route's fare changed after the entry was fetched:
+
+```python
+if fetched is not None and now - fetched < ttl_s:
+    hits += 1
+    cache.move_to_end(k)
+    ch = changes[k]
+    if bisect.bisect_right(ch, now) > bisect.bisect_right(ch, fetched):
+        stale += 1
+    continue
+```
+
+*Steps.*
+
+1. Run `python -m labs.ch14_caching.fare_cache_lab`.
+2. Rank the policies in Part A, and compute each one's average latency with the formula in 14.3.
+3. Compare Part A with Part B. Which policy loses the most to the nightly report, and why?
+4. Double the cache: add `--capacity 200`. How much does each policy gain? Is it worth doubling the memory?
+5. Make popularity less skewed: add `--zipf 0.6`. What happens to every hit ratio, and why?
+6. In Part C, choose a TTL for fares if at most 1% of answers may be stale. What hit ratio does it give?
+
+*Results to expect.* Table 14.2 and Table 14.3 give the results (from the lab, fixed seed).
+
+**Table 14.2.** Lab results: hit ratio by policy
+
+| Policy (100 entries) | Part A: searches only | Part B: with nightly reports |
+| --- | --- | --- |
+| LRU | 50.6% | 46.1% |
+| LFU | 63.2% | 58.1% |
+| FIFO | 45.3% | 41.3% |
+| Random | 45.2% | 41.1% |
+| OPT (the limit) | 69.4% | 64.2% |
+
+**Table 14.3.** Lab results: hit ratio and stale answers by TTL
+
+| TTL | Hit ratio | Stale answers |
+| --- | --- | --- |
+| 1 min | 41.9% | 0.05% |
+| 5 min | 60.9% | 0.39% |
+| 30 min | 71.0% | 2.19% |
+| 2 hours | 72.0% | 7.16% |
+| 1 day | 72.1% | 35.09% |
+
+The hit ratios are plotted in Figure 14.2 and the TTL results in Figure 14.3.
+
+![A grouped bar chart of hit ratio for five policies, in percent, searches only and then with nightly reports. LRU 50.6 and 46.1, LFU 63.2 and 58.1, FIFO 45.3 and 41.3, Random 45.2 and 41.1, and the OPT limit 69.4 and 64.2. Every policy loses four to five points when the reports run, and LFU is highest among the real policies.](../images/ch14-figure-14-2.svg)
+
+**Figure 14.2.** Hit ratio by cache policy with and without nightly reports. Source: section 14.7.
+
+![A line chart against five time-to-live values from 1 minute to 1 day. The hit ratio rises from 41.9 percent at 1 minute to 71.0 at 30 minutes and then flattens at 72.0 and 72.1. Stale answers rise from 0.05 percent through 0.39, 2.19 and 7.16 to 35.09 percent at 1 day, so beyond about 30 minutes a longer TTL only makes the cache wrong more often.](../images/ch14-figure-14-3.svg)
+
+**Figure 14.3.** Hit ratio and stale answers as the TTL grows. Source: section 14.7.
+
+LFU comes within about 6 points of the best possible policy, because popularity in this workload is stable. Random is as good as FIFO. In Part B all policies lose ground, because the reports add 19,000 one-off lookups that rarely hit and push popular fares out. In Part C, the hit ratio stops improving after about 30 minutes while stale answers keep climbing: beyond that point, a longer TTL only makes the cache wrong more often.
+
+*Check your work.*
+
+- [ ] My hit ratios match both tables.
+- [ ] I computed average latencies matching the worked example.
+- [ ] I can explain why OPT is a limit and not a policy you can deploy.
+- [ ] I chose a TTL in step 6 and can justify it with two numbers.
+
+## 14.8 Exercises: Recall the formula, compute latencies, extend the lab
+
+The answers are in `solutions/ch14_caching/ANSWERS.md`.
+
+*Recall*
+
+1. Cache hits take 2 ms, database reads 40 ms, and the hit ratio is 80%. What is the average latency?
+2. Why does a one-off scan hurt LRU more than LFU?
+3. Name two ways to keep cached data fresh other than a TTL.
+
+*Apply*
+
+4. A cache hit takes 1 ms and a database read 30 ms. Compute the average latency at a 70% hit ratio and at 85%. How much latency do the extra 15 points remove?
+
+*Extend the lab*
+
+5. Implement invalidation in Part C: when a fare changes, delete its cache entry. Measure the hit ratio and the stale answers with a 1-day TTL.
+6. Change popularity halfway through the run: shuffle which routes are popular after 100,000 searches. How quickly does each policy recover?
+7. Implement a simple scan-resistant policy: new entries enter a small probation area and move to the main cache only on their second hit. Compare it with LRU on Part B.
+
+*Interview question*
+
+8. "Our bus-booking app's database is at 90% CPU, mostly from fare lookups. Design a cache in front of it. How big, which eviction policy, what TTL, and what happens when a fare changes?"
+
+## 14.9 Design record: A cache decision record for the fare search
+
+The artefact here is a decision record (template in Appendix A). Table 14.4 fills one from the lab results.
+
+**Table 14.4.** Cache decision record for the fare search
+
+| Choice | Setting | Reason | Revisit when |
+| --- | --- | --- | --- |
+| Cache size | 100 entries of 2,000 routes (5%) | From the lab: LFU answers 63.2% of searches | The hit ratio falls below 50% |
+| Eviction policy | LFU, with reports kept out of the cache | Popularity is stable (from the lab: 63.2% against 50.6% for LRU) | Popular routes change with the season |
+| TTL | 5 minutes | From the lab: 60.9% hits and 0.39% stale answers | The business accepts more than 1% stale |
+| Freshness | TTL plus invalidation on a fare change | The TTL catches a missed invalidation | A writer is added that bypasses the invalidation |
+| Booking step | Re-reads the fare from the database | A stale quote must never be charged (assumption) | Never relax this |
+| Cache restart | Warm the 100 most popular routes first | An empty cache sends every search to the database | Restart takes longer than a minute |
+
+Now do the same for your own system.
+
+## 14.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Real caches such as Redis and Memcached evict approximately, by sampling a few entries, not by keeping an exact order. They also keep per-entry overhead, so a "100 MB" cache holds less than 100 MB of data. Watch the hit ratio, the eviction rate and the memory used on a dashboard.
+
+*Review checklist.*
+
+- Is the hit ratio measured in production?
+- Is each TTL chosen from the staleness the business accepts?
+- Is invalidation done by every writer, with a TTL as backup?
+- Are batch jobs kept away from the user cache?
+- Are errors and empty results cached for a short time only?
+- Can the database survive an empty cache?
+
+*Failure stories.* The Facebook memcache paper (Nishtala et al., 2013) describes how a popular key that expires makes many clients hit the database together, and how leases reduce it. Sources were recalled from the named documents and not re-fetched in this run (December 2026).
+
+*Further reading.* László Bélády, "A study of replacement algorithms for a virtual-storage computer", *IBM Systems Journal*, 1966. Rajesh Nishtala et al., "Scaling Memcache at Facebook", NSDI, 2013.
+
+## 14.11 Summary: Raise the hit ratio, then bound the staleness
+
+- Average latency is set by the misses; raise the hit ratio before making the cache faster.
+- Skewed popularity lets a small cache answer a large share of lookups.
+- OPT shows the best possible hit ratio; LFU came closest here, and LRU is the usual default.
+- One-off scans flush LRU caches; keep batch traffic away from user caches.
+- Choose a TTL from the stale answers you can accept; past a point, longer TTLs only add staleness.
+
+Further reading: László Bélády, "A study of replacement algorithms for a virtual-storage computer", *IBM Systems Journal*, 1966. Rajesh Nishtala et al., "Scaling Memcache at Facebook", NSDI, 2013.

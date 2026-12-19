@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 370" width="560" height="370" role="img">
+<title>Navigation map of the original and redesigned send-money menu</title>
+<desc>Two lists of screens in the order a user meets them. The original menu has 13 screens and needs 11 steps to send money. Its bad_amount screen is a dead end: the user can go neither forward nor back. The redesigned menu has 6 screens and needs 5 steps, and a bad amount returns to the amount screen with a message.</desc>
+<rect width="560" height="370" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Navigation map: send money</text>
+<text x="100.0" y="44.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">Original menu</text>
+<rect x="40" y="52" width="120" height="18" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="100.0" y="65.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">start</text>
+<line x1="100" y1="70" x2="100" y2="74" stroke="#1A1A1A" stroke-width="1.2"/>
+<rect x="40" y="74" width="120" height="18" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="100.0" y="87.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">type</text>
+<line x1="100" y1="92" x2="100" y2="96" stroke="#1A1A1A" stroke-width="1.2"/>
+<rect x="40" y="96" width="120" height="18" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="100.0" y="109.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">network</text>
+<line x1="100" y1="114" x2="100" y2="118" stroke="#1A1A1A" stroke-width="1.2"/>
+<rect x="40" y="118" width="120" height="18" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="100.0" y="131.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">phone</text>
+<line x1="100" y1="136" x2="100" y2="140" stroke="#1A1A1A" stroke-width="1.2"/>
+<rect x="40" y="140" width="120" height="18" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="100.0" y="153.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">confirm_phone</text>
+<line x1="100" y1="158" x2="100" y2="162" stroke="#1A1A1A" stroke-width="1.2"/>
+<rect x="40" y="162" width="120" height="18" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="100.0" y="175.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">amount</text>
+<line x1="100" y1="180" x2="100" y2="184" stroke="#1A1A1A" stroke-width="1.2"/>
+<rect x="40" y="184" width="120" height="18" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="100.0" y="197.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">bad_amount (dead end)</text>
+<line x1="100" y1="202" x2="100" y2="206" stroke="#1A1A1A" stroke-width="1.2"/>
+<rect x="40" y="206" width="120" height="18" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="100.0" y="219.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">confirm_amount</text>
+<line x1="100" y1="224" x2="100" y2="228" stroke="#1A1A1A" stroke-width="1.2"/>
+<rect x="40" y="228" width="120" height="18" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="100.0" y="241.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">pin</text>
+<line x1="100" y1="246" x2="100" y2="250" stroke="#1A1A1A" stroke-width="1.2"/>
+<rect x="40" y="250" width="120" height="18" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="100.0" y="263.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">fee</text>
+<line x1="100" y1="268" x2="100" y2="272" stroke="#1A1A1A" stroke-width="1.2"/>
+<rect x="40" y="272" width="120" height="18" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="100.0" y="285.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">reason</text>
+<line x1="100" y1="290" x2="100" y2="294" stroke="#1A1A1A" stroke-width="1.2"/>
+<rect x="40" y="294" width="120" height="18" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="100.0" y="307.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">receipt</text>
+<line x1="100" y1="312" x2="100" y2="316" stroke="#1A1A1A" stroke-width="1.2"/>
+<rect x="40" y="316" width="120" height="18" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="100.0" y="329.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">sent</text>
+<text x="420.0" y="44.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">Redesigned menu</text>
+<rect x="360" y="52" width="120" height="18" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="420.0" y="65.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">start</text>
+<line x1="420" y1="70" x2="420" y2="74" stroke="#1A1A1A" stroke-width="1.2"/>
+<rect x="360" y="74" width="120" height="18" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="420.0" y="87.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">phone</text>
+<line x1="420" y1="92" x2="420" y2="96" stroke="#1A1A1A" stroke-width="1.2"/>
+<rect x="360" y="96" width="120" height="18" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="420.0" y="109.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">amount</text>
+<line x1="420" y1="114" x2="420" y2="118" stroke="#1A1A1A" stroke-width="1.2"/>
+<rect x="360" y="118" width="120" height="18" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="420.0" y="131.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">confirm</text>
+<line x1="420" y1="136" x2="420" y2="140" stroke="#1A1A1A" stroke-width="1.2"/>
+<rect x="360" y="140" width="120" height="18" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="420.0" y="153.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">pin</text>
+<line x1="420" y1="158" x2="420" y2="162" stroke="#1A1A1A" stroke-width="1.2"/>
+<rect x="360" y="162" width="120" height="18" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="420.0" y="175.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">sent</text>
+<text x="20.0" y="354.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">11 steps to send money; a bad amount is a dead end</text>
+<text x="420.0" y="196.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">5 steps; a bad amount asks again</text>
+</svg>

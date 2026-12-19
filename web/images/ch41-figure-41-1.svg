@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 246" width="590" height="246" role="img">
+<title>Hash ring of six nodes with three replicas per record</title>
+<desc>Six nodes n0 to n5 sit on a ring. A record that hashes to n2 is stored on n2, n3 and n4, the next three nodes clockwise. A write succeeds with two acknowledgements and a read asks two replicas, so one of them has the write. With W=2 and R=2 the lab shows 0 stale reads, against 422 with W=1 and R=1. Hinted handoff cuts out-of-date records on a returning node from 4,018 to 0.</desc>
+<rect width="590" height="246" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Registration store: a record lives on the next three nodes clockwise</text>
+<circle cx="150" cy="120" r="78" fill="none" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="130.0" y="29.0" width="40" height="26" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="150.0" y="46.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">n0</text>
+<rect x="197.54998149518622" y="68.0" width="40" height="26" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="217.5" y="85.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">n1</text>
+<rect x="197.54998149518622" y="146.0" width="40" height="26" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="217.5" y="163.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">n2</text>
+<rect x="130.0" y="185.0" width="40" height="26" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="150.0" y="202.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">n3</text>
+<rect x="62.4500185048138" y="146.00000000000003" width="40" height="26" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="82.5" y="163.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">n4</text>
+<rect x="62.450018504813784" y="68.0" width="40" height="26" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="82.5" y="85.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">n5</text>
+<text x="150.0" y="116.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">record hashes</text>
+<text x="150.0" y="132.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">to n2</text>
+<text x="300.0" y="70.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Write goes to n2, n3 and n4;</text>
+<text x="300.0" y="86.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">W = 2 acknowledgements succeed.</text>
+<text x="300.0" y="112.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Read asks two of them (R = 2);</text>
+<text x="300.0" y="128.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">R + W &gt; 3, so one has the write.</text>
+<text x="300.0" y="160.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">W=2 R=2: 0 stale reads;</text>
+<text x="300.0" y="176.0" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">W=1 R=1: 422 stale reads.</text>
+<text x="20.0" y="232.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Hinted handoff cuts out-of-date records on a returning node from 4,018 to 0.</text>
+</svg>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 290" width="540" height="290" role="img">
+<title>Most requests accepted in any one second by each algorithm, from the lab</title>
+<desc>Through the boundary burst the fixed window accepts 20 requests in one second, twice the limit of 10. The sliding log accepts 10, the sliding window counter and the token bucket 11, and the leaky bucket delivers 10 a second to the backend.</desc>
+<rect width="540" height="290" fill="#FFFFFF"/>
+<line x1="70" y1="250.0" x2="460" y2="250.0" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="64.0" y="254.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">0</text>
+<line x1="70" y1="204.0" x2="460" y2="204.0" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="64.0" y="208.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">5</text>
+<line x1="70" y1="158.0" x2="460" y2="158.0" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="64.0" y="162.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">10</text>
+<line x1="70" y1="112.0" x2="460" y2="112.0" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="64.0" y="116.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">15</text>
+<line x1="70" y1="66.0" x2="460" y2="66.0" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="64.0" y="70.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">20</text>
+<line x1="70" y1="20.0" x2="460" y2="20.0" stroke="#6B6B6B" stroke-width="0.25"/>
+<text x="64.0" y="24.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">25</text>
+<line x1="70" y1="250" x2="460" y2="250" stroke="#6B6B6B" stroke-width="0.75"/>
+<line x1="70" y1="250" x2="70" y2="20" stroke="#6B6B6B" stroke-width="0.75"/>
+<text x="265.0" y="284.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif"></text>
+<text x="14.0" y="135.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif" transform="rotate(-90 14 135.0)">Most requests in any 1-second span</text>
+<rect x="78.0" y="66.0" width="62.0" height="184.0" fill="#F8DDC2" stroke="#C25A00" stroke-width="1.5"/>
+<text x="109.0" y="60.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">20</text>
+<text x="109.0" y="266.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Fixed window</text>
+<rect x="156.0" y="158.0" width="62.0" height="92.0" fill="#CFE2F3" stroke="#0F3A66" stroke-width="1.5"/>
+<text x="187.0" y="152.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">10</text>
+<text x="187.0" y="266.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Sliding log</text>
+<rect x="234.0" y="148.8" width="62.0" height="101.2" fill="#F8DDC2" stroke="#C25A00" stroke-width="1.5"/>
+<text x="265.0" y="142.8" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">11</text>
+<text x="265.0" y="266.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Sliding counter</text>
+<rect x="312.0" y="148.8" width="62.0" height="101.2" fill="#F8DDC2" stroke="#C25A00" stroke-width="1.5"/>
+<text x="343.0" y="142.8" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">11</text>
+<text x="343.0" y="266.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Token bucket</text>
+<rect x="390.0" y="158.0" width="62.0" height="92.0" fill="#CFE2F3" stroke="#0F3A66" stroke-width="1.5"/>
+<text x="421.0" y="152.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">10</text>
+<text x="421.0" y="266.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Leaky bucket</text>
+<line x1="70" y1="158.0" x2="460" y2="158.0" stroke="#1A1A1A" stroke-width="1" stroke-dasharray="6 3"/>
+<text x="462.0" y="162.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Limit 10</text>
+</svg>

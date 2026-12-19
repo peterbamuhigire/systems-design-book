@@ -1,0 +1,208 @@
+---
+title: "A receipt-number generator for tax e-receipts"
+description: "Pack an ID, lock the generator, survive a clock step and know its limits. A worked example, plain explanations and a lab to run yourself."
+chapter: 46
+part: 5
+needs: [4, 37]
+read_minutes: 90
+lab_minutes: 60
+updated: 2026-12-19
+---
+
+*Needs: [Chapter 4](ch:4) (a transaction makes a read and a write one step) and [Chapter 37](ch:37) (an atomic increment stops two callers taking one number). You will meet: time-based ID, machine number, clock step. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+## 46.1 The problem: Every receipt needs a unique number, even on a till that is offline for hours
+
+Registered businesses issue electronic receipts that the tax authority can verify. Every receipt needs a number that no other receipt anywhere has, issued by thousands of tills at once, including tills that are offline for hours. Asking a central server for each number would make every sale wait on the network and stop sales when the network is down.
+
+The design makes numbers locally, on each till, from parts that guarantee uniqueness: when, where, and which one in that moment.
+
+## 46.2 Learning goals: Pack an ID, lock the generator, survive a clock step and know its limits
+
+By the end of this chapter you will be able to:
+
+- pack time, machine and sequence into a 64-bit ID, and work out what each field allows;
+- make the generator safe for several threads;
+- handle a clock that steps backwards;
+- say how well such IDs sort by time across machines with different clocks;
+- say when a regulator's rules need something else (gapless numbering).
+
+## 46.3 Core ideas: Time, till and sequence together give each receipt a number no other till can make
+
+**Time-based ID.** An ID made of three parts: milliseconds since a chosen epoch (41 bits), the machine's number (10 bits) and a sequence within the millisecond (12 bits) fit in a signed 64-bit integer. Two IDs can only be equal if the same machine issued both in the same millisecond with the same sequence, which the generator prevents. Because time comes first, IDs sort roughly by when they were issued.
+
+**Machine number.** The guarantee holds only if no two machines share a number. Numbers must be handed out by one authority (leased at start-up, or tied to the till's registration), never typed by hand.
+
+*Threads.* Reading the sequence and storing the next value must happen as one step; otherwise two threads take the same number. A lock around the generator does it.
+
+**Clock step.** Time synchronisation sometimes sets a clock back. A generator that does not notice reuses milliseconds it has already used, and the sequence restarts at zero: duplicates. It must wait until the clock passes the last millisecond used (or refuse to issue until then), and remember that millisecond across restarts. When a till uses all 4,096 numbers in one millisecond, it waits for the next.
+
+This is drawn in Figure 46.1.
+
+*Diagram 46.1: A receipt ID packs time, till and sequence into 64 bits, made on the till (a 64-bit receipt ID · time, till, sequence).*
+
+![A 64-bit number split into a sign bit, 41 bits of time in milliseconds since an epoch, 10 bits for the till and 12 bits for the sequence. This split lasts about 69.7 years, allows 1,024 tills and 4,096 IDs per millisecond per till. Without a lock 58,208 of 80,000 IDs were duplicates in one run; with a lock none were.](../images/ch46-figure-46-1.svg)
+
+**Figure 46.1.** A receipt ID packs time, till and sequence into 64 bits so a till can make it alone. Source: section 46.3.
+
+Uniqueness comes from the till number and the sequence; the clock rules stop the same millisecond being used twice.
+
+## 46.4 Worked example: A 41/10/12 split lasts 69.7 years, but 50,000 tills need more machine bits
+
+The bit budget and two other splits are set out in Table 46.1, with what each allows and trades away.
+
+**Table 46.1.** Three ways to split 64 bits into time, machine and sequence
+
+| Split (time / machine / sequence) | Lasts | Tills | IDs per ms per till |
+| --- | --- | --- | --- |
+| 41 / 10 / 12 | 2⁴¹ ms ≈ 69.7 years | 1,024 | 4,096 |
+| 41 / 13 / 9 | 69.7 years | 8,192 | 512 |
+| 39 / 14 / 10 | 2³⁹ ms ≈ 17.4 years | 16,384 | 1,024 |
+
+A national system with 50,000 tills does not fit 10 or even 14 machine bits; it gives a number to each receipt server rather than each till, or uses a wider ID.
+
+## 46.5 Trade-offs: Local generation is fast and offline-safe, but only roughly ordered
+
+- *Local against central.* Local generation needs no network; a central counter gives gapless, strictly ordered numbers and is a bottleneck and a single point of failure.
+- *Roughly sorted.* IDs sort by time only to within the clocks' disagreement; use the ID for identity, a recorded time for ordering.
+- *Gapless numbering.* Some tax rules require each business's receipts numbered without gaps; that needs a per-till counter, reserved in blocks, with voids recorded.
+- *Guessability.* Time-based IDs reveal when and roughly how many receipts were issued.
+
+## 46.6 Common mistakes: Four ways a generator quietly repeats or misorders numbers
+
+- *No lock.* Duplicates appear only under load.
+- *Ignoring clock steps.* A synchronisation correction duplicates IDs.
+- *Machine numbers typed into configuration.* Two tills with the same number duplicate everything.
+- *Assuming IDs give exact order across tills.* The fix is a recorded time for ordering.
+
+## 46.7 The lab: Make IDs from four threads, step the clock back and sort receipts from 20 tills
+
+*Goal.* Make 80,000 IDs from four threads with and without a lock; step the clock back during 60,000 IDs and compare ignoring, refusing and waiting; and sort receipts from 20 tills whose clocks disagree.
+
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch46_receipt_ids/receipt_id_lab.py` in the companion repository. Part A uses real threads, so its duplicate count varies from run to run; Parts B and C use a simulated clock and a fixed seed.
+
+The generator's core:
+
+```python
+    def _next(self):
+        now = self.clock()
+        if now < self.last_ms:                          # the clock went backwards
+            if self.on_rollback == "wait":
+                started = now
+                while now < self.last_ms:  # wait until the clock catches up
+                    now = self.clock()
+                self.waited_ms += now - started
+            elif self.on_rollback == "refuse":
+                raise RuntimeError("clock moved backwards")
+            # "ignore": carry on with the earlier time
+        if now == self.last_ms:
+            seq = self.seq + 1
+            if not self.lock:
+                time.sleep(0)  # another thread may run here (Part A)
+            if seq > MAX_SEQ:  # 4,096 IDs already used this millisecond:
+                now, seq = now + 1, 0  # use the next one; the next call waits for it
+            self.seq = seq
+        else:
+            self.seq = 0
+        self.last_ms = now
+        return (((now - EPOCH_MS) << (MACHINE_BITS + SEQ_BITS))
+                | (self.machine << SEQ_BITS) | self.seq)
+```
+
+*Steps.*
+
+1. Run `python -m labs.ch46_receipt_ids.receipt_id_lab`.
+2. In Part A, compare the duplicates with and without a lock; try `--threads 2`.
+3. In Part B, compare the three ways to react to the clock step; try a bigger step: `--back-ms 50`.
+4. In Part C, see how far receipts sort out of their true order as the tills' clocks disagree more.
+5. Check that an ID decodes back to its time, till and sequence.
+
+*Results to expect.* Table 46.2 gives the results (from the lab; Part A varies from run to run).
+
+**Table 46.2.** Lab results: threads, a clock step and sorting
+
+| Run | Result |
+| --- | --- |
+| Part A | without a lock: tens of thousands of duplicates (58,208 of 80,000 in one run; varies); with a lock: 0 |
+| Part B, 5 ms step | ignore: 15 duplicates, 1 ID smaller than the one before; refuse: 12 refused; wait: 0 duplicates, 4 ms waited |
+| `--back-ms 50` | ignore: 150 duplicates; refuse: 147 refused; wait: 49 ms waited |
+| Part C | clocks exact: 16.9% out of order by at most 1 ms; ±20 ms: 79.1%, up to 39 ms; ±500 ms: 93.7%, up to 943 ms |
+| Decode | time 123,456 ms, machine 7, sequence 0 |
+
+The lock and the clock rules make IDs unique; nothing makes them sort better than the clocks agree.
+
+*Check your work.*
+
+- [ ] My Part B and C numbers match; my Part A shows duplicates without the lock and none with it.
+- [ ] I can say where the 15 duplicates in Part B come from.
+- [ ] I can work out a bit budget for a given number of tills.
+- [ ] I can explain why the worst ordering error is about twice the clock error.
+
+## 46.8 Exercises: Recall the parts, size a bit budget, extend the lab
+
+The answers are in `solutions/ch46_receipt_ids/ANSWERS.md`.
+
+*Recall*
+
+1. What are the three parts of the ID, and what guarantees uniqueness?
+2. Why does the generator need a lock?
+3. What must happen when the clock moves backwards?
+
+*Apply*
+
+4. A national system has 6,000 receipt servers, and each must be able to make 2,000 IDs in a millisecond. How many machine bits and sequence bits does it need? How many time bits remain in 63 usable bits, and how many years do they last?
+
+*Extend the lab*
+
+5. Work out how long 41 bits of milliseconds last, and how many tills and IDs per millisecond 10 and 12 bits allow.
+6. Give two tills the same machine number. How many duplicates do 100,000 IDs contain?
+7. Ask for 40,000 IDs at 10,000 a millisecond. Are they unique, over how many milliseconds, and how long does the generator wait?
+
+*Interview question*
+
+8. "Design receipt numbering for a national e-receipt system with tens of thousands of tills, some offline for hours. Numbers must be unique and verifiable."
+
+## 46.9 Design record: A decision record for the receipt-ID generator
+
+The artefact here is a decision record (template in Appendix A). Table 46.3 fills one from the lab results and the answer-key extensions.
+
+**Table 46.3.** Decision record for the receipt-ID generator
+
+| Decision | Choice | Cost and evidence | Revisit when |
+| --- | --- | --- | --- |
+| Layout | 41 time, 10 machine and 12 sequence bits | Lasts 69.7 years for 1,024 generators at 4,096 IDs a millisecond each (computed) | More than 1,024 generators, which needs the other splits in Table 46.1 |
+| Machine numbers | Leased from one authority, checked at start-up | Two tills with the same number produced 50,000 duplicates among 100,000 IDs (from `solutions/ch46_receipt_ids/extensions.py`) | A till cannot reach the registry; lease numbers in advance |
+| Threads | One lock around the read and the update | 58,208 of 80,000 IDs repeated without it and none with it (from the lab; the count varies) | The lock limits a till's rate |
+| Clock steps | Wait until the clock passes the last millisecond used | A 5 ms step: ignoring gave 15 duplicates, refusing refused 12, waiting gave 0 and cost 4 ms (from the lab) | Waits get long enough to refuse instead |
+| Ordering | Use a recorded time, not the ID | With clocks within 20 ms, 79.1% of receipts sorted out of order, by up to 39 ms (from the lab) | Clocks are held to a millisecond |
+| Gapless numbers | A counter for each till, reserved in blocks, with voids recorded | Not measured here; depends on the tax authority's rules (assumption) | The regulator requires numbers without gaps |
+
+Now do the same for your own system.
+
+## 46.10 Notes for practitioners: What production adds to this chapter
+
+*Skippable on a first reading.*
+
+*Production realities.* Lease each machine number with an expiry, and store the last millisecond used on disk so a restart cannot reuse it. Watch for clock steps in the time service's logs and alarm on any step larger than a few milliseconds. Refuse to start if the clock is behind the stored time. If a 64-bit ID is not required, UUID version 7 gives a time-ordered ID with random bits instead of a machine number. Print the ID with a check digit so that a typing error is caught, and remember that time-based IDs reveal when and how often a business sells.
+
+*Review checklist.*
+
+- Does one authority hand out machine numbers?
+- Is the generator's read and update one step?
+- Does it wait or refuse when the clock moves back?
+- Is the last time used stored across restarts?
+- Is the bit budget enough for the number of generators and the peak rate?
+- Does anything depend on the ID being in exact time order?
+- If the law needs gapless numbers, is there a counter for each till with voids recorded?
+
+*Failure stories.* Twitter's Snowflake, announced in 2010 to make IDs without a central counter, refuses to issue IDs when it sees the clock move backwards. Source: Twitter Engineering, "Announcing Snowflake", 2010, recalled and not re-fetched in this run (December 2026); no numbers are taken from it.
+
+*Further reading.* Twitter Engineering, "Announcing Snowflake", 2010. RFC 9562, *Universally Unique IDentifiers (UUIDs)*, 2024.
+
+## 46.11 Summary: Unique machine numbers, a lock and clock rules make IDs unique; order needs a recorded time
+
+- Time, machine and sequence give unique, roughly ordered IDs without coordination.
+- Unique machine numbers, a lock, and waiting on clock steps are what make them unique.
+- Use a recorded time, not the ID, for exact ordering; use counters where gapless numbers are required.
+
+Further reading: Twitter Engineering, "Announcing Snowflake", 2010. RFC 9562, *Universally Unique IDentifiers (UUIDs)*, 2024, on UUID version 7 (time-ordered).

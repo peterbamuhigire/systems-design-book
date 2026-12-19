@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" width="480" height="240" role="img">
+<title>Three-node cluster split into one node and two nodes</title>
+<desc>Node A on the left is cut off from nodes B and C by a dashed line. Under CP the single node refuses requests while the pair carries on. Under AP both sides accept writes and diverge, and when the partition heals last writer wins and one side's writes are lost.</desc>
+<rect width="480" height="240" fill="#FFFFFF"/>
+<text x="20.0" y="28.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">The same partition, two designs</text>
+<rect x="40" y="60" width="50" height="40" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="65.0" y="85.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">A</text>
+<rect x="240" y="60" width="50" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="265.0" y="85.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">B</text>
+<rect x="340" y="60" width="50" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="365.0" y="85.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">C</text>
+<line x1="150" y1="50" x2="150" y2="150" stroke="#6B6B6B" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="150.0" y="44.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">Cut link</text>
+<text x="65.0" y="130.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Minority side</text>
+<text x="65.0" y="144.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">(1 of 3 nodes)</text>
+<text x="315.0" y="130.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Majority side (2 of 3 nodes)</text>
+<text x="20.0" y="176.0" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">CP: A refuses writes and reads; B and C carry on.</text>
+<text x="20.0" y="196.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">AP: A and C both accept writes; they diverge.</text>
+<text x="20.0" y="216.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">On heal, last writer wins and the other side's writes are lost.</text>
+</svg>

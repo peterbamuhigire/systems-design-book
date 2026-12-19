@@ -659,7 +659,9 @@ def similarity(train):
             for b in songs:
                 if a != b:
                     co[a][b] += 1
-    return {a: {b: n / math.sqrt(count[a] * count[b]) for b, n in nbrs.items()} for a, nbrs in co.items()}, count
+    sim = {a: {b: n / math.sqrt(count[a] * count[b]) for b, n in nbrs.items()}
+           for a, nbrs in co.items()}
+    return sim, count
 
 
 def recommend(heard, sim, count, k=10, method="similar"):
@@ -1250,7 +1252,8 @@ def wilson(up, n, z=1.96):
     if n == 0:
         return 0.0
     p = up / n
-    return (p + z * z / (2 * n) - z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))) / (1 + z * z / n)
+    spread = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+    return (p + z * z / (2 * n) - spread) / (1 + z * z / n)
 
 
 def score(up, down, method):
@@ -3599,7 +3602,8 @@ def place(members, gateways=50, capacity=5000, policy="by-user"):
     gateway load, gateways touched by one message to the biggest room, average
     gateways touched per room message, weighting rooms by size)."""
     if policy == "by-room-spill" and len(members) > gateways * capacity:
-        raise SystemExit(f"{len(members):,} listeners do not fit on {gateways} gateways of {capacity:,}")
+        raise SystemExit(f"{len(members):,} listeners do not fit on "
+                         f"{gateways} gateways of {capacity:,}")
     load = Counter()
     where = {}                                         # room -> Counter of gateways
     if policy == "by-room-spill":

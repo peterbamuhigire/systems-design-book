@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 276" width="540" height="276" role="img">
+<title>Daily cost of serverless and always-on servers by traffic</title>
+<desc>A chart of dollars per day against traffic as a multiple of today's, from 0 to 30 times. The serverless cost is a straight line rising from $0.29 at today's traffic to $8.79 at 30 times. The always-on servers cost is a step line, $2.40 for two servers today, $3.60 at 10 times and $7.20 at 30 times. The serverless line crosses above the step line at 16.5 times today's traffic.</desc>
+<rect width="540" height="276" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">The serverless line crosses the servers' step line at 16.5 times today's traffic</text>
+<line x1="60" y1="230" x2="500" y2="230" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="60" y1="230" x2="60" y2="34" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="56" y1="230.0" x2="60" y2="230.0" stroke="#1A1A1A" stroke-width="1"/>
+<text x="52.0" y="234.0" font-size="11" text-anchor="end" fill="#6B6B6B" font-family="sans-serif">0</text>
+<line x1="56" y1="166.66666666666666" x2="60" y2="166.66666666666666" stroke="#1A1A1A" stroke-width="1"/>
+<text x="52.0" y="170.7" font-size="11" text-anchor="end" fill="#6B6B6B" font-family="sans-serif">3</text>
+<line x1="56" y1="103.33333333333333" x2="60" y2="103.33333333333333" stroke="#1A1A1A" stroke-width="1"/>
+<text x="52.0" y="107.3" font-size="11" text-anchor="end" fill="#6B6B6B" font-family="sans-serif">6</text>
+<line x1="56" y1="40.0" x2="60" y2="40.0" stroke="#1A1A1A" stroke-width="1"/>
+<text x="52.0" y="44.0" font-size="11" text-anchor="end" fill="#6B6B6B" font-family="sans-serif">9</text>
+<line x1="60.0" y1="230" x2="60.0" y2="234" stroke="#1A1A1A" stroke-width="1"/>
+<text x="60.0" y="248.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">x0</text>
+<line x1="206.66666666666666" y1="230" x2="206.66666666666666" y2="234" stroke="#1A1A1A" stroke-width="1"/>
+<text x="206.7" y="248.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">x10</text>
+<line x1="353.3333333333333" y1="230" x2="353.3333333333333" y2="234" stroke="#1A1A1A" stroke-width="1"/>
+<text x="353.3" y="248.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">x20</text>
+<line x1="500.0" y1="230" x2="500.0" y2="234" stroke="#1A1A1A" stroke-width="1"/>
+<text x="500.0" y="248.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">x30</text>
+<text x="20.0" y="28.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">$ per day</text>
+<text x="280.0" y="266.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">traffic as a multiple of today's</text>
+<polyline points="67.3,179.3 67.3,179.3 74.7,179.3 82.0,179.3 89.3,179.3 96.7,179.3 104.0,179.3 111.3,179.3 118.7,179.3 126.0,179.3 133.3,179.3 140.7,179.3 148.0,179.3 155.3,179.3 155.3,154.0 162.7,154.0 170.0,154.0 177.3,154.0 184.7,154.0 192.0,154.0 199.3,154.0 206.7,154.0 214.0,154.0 221.3,154.0 228.7,154.0 236.0,154.0 243.3,154.0 243.3,128.7 250.7,128.7 258.0,128.7 265.3,128.7 272.7,128.7 280.0,128.7 287.3,128.7 294.7,128.7 302.0,128.7 309.3,128.7 316.7,128.7 324.0,128.7 331.3,128.7 331.3,103.3 338.7,103.3 346.0,103.3 353.3,103.3 360.7,103.3 368.0,103.3 375.3,103.3 382.7,103.3 390.0,103.3 397.3,103.3 404.7,103.3 412.0,103.3 419.3,103.3 419.3,78.0 426.7,78.0 434.0,78.0 441.3,78.0 448.7,78.0 456.0,78.0 463.3,78.0 470.7,78.0 478.0,78.0 485.3,78.0 492.7,78.0 500.0,78.0" fill="none" stroke="#C25A00" stroke-width="2"/>
+<polyline points="60.0,230.0 500.0,44.3" fill="none" stroke="#0F3A66" stroke-width="2"/>
+<text x="496.0" y="36.3" font-size="11" text-anchor="end" fill="#0F3A66" font-family="sans-serif">serverless</text>
+<text x="496.0" y="94.0" font-size="11" text-anchor="end" fill="#C25A00" font-family="sans-serif">always-on servers</text>
+<circle cx="302.0" cy="127.9" r="4" fill="none" stroke="#1A1A1A" stroke-width="1.5"/>
+<text x="294.0" y="115.9" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">x16.5: serverless costs more</text>
+</svg>

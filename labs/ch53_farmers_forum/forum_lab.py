@@ -14,7 +14,8 @@ def wilson(up, n, z=1.96):
     if n == 0:
         return 0.0
     p = up / n
-    return (p + z * z / (2 * n) - z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))) / (1 + z * z / n)
+    spread = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+    return (p + z * z / (2 * n) - spread) / (1 + z * z / n)
 
 
 def score(up, down, method):
