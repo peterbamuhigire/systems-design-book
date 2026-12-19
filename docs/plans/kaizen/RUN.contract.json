@@ -5077,8 +5077,23 @@
           "cwd": "."
         }
       ],
-      "state": "pending",
-      "evidence": []
+      "state": "complete",
+      "evidence": [
+        {
+          "criterion_id": "AC-K17-P4-1",
+          "tested_revision": "a54339c4c0b5c0f573bcc9692802725ec5c32ae4",
+          "result": "PASS",
+          "path": "docs/plans/kaizen/evidence/K17-P4/part4-figures.log",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_figures.py",
+            "--chapter",
+            "31-34"
+          ],
+          "sha256": "79d3858830668620fad96232d5beb4162f9fb439cfde08dfaf2e4dcc963591ac"
+        }
+      ]
     },
     {
       "id": "K18-P4",

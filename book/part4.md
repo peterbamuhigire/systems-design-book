@@ -36,7 +36,14 @@ By the end of this chapter you will be able to:
 
 **Check-then-act.** A check-then-act race happens when a program checks a fact, then acts on it, and the fact changes in between. Assigning a bay is two steps: find a free bay, then mark it taken. If two attendants find the same free bay before either marks it, both send a vehicle there. A lock around both steps, or a conditional write that only succeeds if the bay is still free (Chapter 4), makes them one step. Races like this show up rarely, so tests pass and the bug ships.
 
+This is drawn in Figure 31.1.
+
 *Diagram: The park asks a strategy for a bay, and chooses and takes it under one lock (the taxi park's classes · one lock, one interface, two strategies)*
+
+![An arrival goes to the Park. Inside one lock the Park chooses a bay and takes it from the Bays, which hold number, size and vehicle. The Park asks a Strategy interface with two methods, choose and released, and two classes share it: first fit, which costs order n, and best fit, which costs order log n.](../figures/part4/figure_31_1.svg)
+
+**Figure 31.1.** The choice and the taking of a bay happen under one lock, behind one interface that two strategies share. Source: section 31.3.
+
 
 ### 31.4 Worked example: Under first fit six early arrivals use every bus bay
 
@@ -256,7 +263,14 @@ By the end of this chapter you will be able to:
 
 **Invariant.** An invariant is a fact that must be true after every change. Shares sum to the amount; balances sum to zero; transfers bring every balance to zero. Tests that check these over thousands of random splits catch more than a few examples chosen by hand.
 
+This is drawn in Figure 32.1.
+
 *Diagram: Netting the season into balances turns 2,137 transfers into 7 (from expenses to transfers · 500 expenses, 8 balances, 7 transfers)*
+
+![Three boxes joined by arrows. Five hundred expenses, split in whole shillings, give 8 balances, one per member, which sum to zero. Seven transfers bring every balance to zero. Settling share by share would need 2,137 transfers; greedy settlement on the balances needs 7 and the fewest possible is also 7.](../figures/part4/figure_32_1.svg)
+
+**Figure 32.1.** Netting reduces many expense shares to one balance per member, and a few transfers settle the balances. Source: section 32.3.
+
 
 ### 32.4 Worked example: Greedy settles five members in 4 transfers, and 3 are enough
 
@@ -458,7 +472,14 @@ By the end of this chapter you will be able to:
 
 **Perft divide.** Perft divide splits a count by first move. When a count is wrong, compare the split with a trusted program, then go down one level under the move that differs, until the wrong move is found.
 
+This is drawn in Figure 33.1.
+
 *Diagram: One filter catches pins and checks, and counting catches a missing rule (the move validator · generate, filter, count)*
+
+![A position goes to a generator that makes pseudo-legal moves. A filter plays each move and rejects it if the mover's own king is attacked. Perft counts the legal move sequences at depth d, and the count is compared with published values such as 20, 400 and 8,902 from the starting position. Removing the promotion rule changes the count for position 4 from 264 to 228.](../figures/part4/figure_33_1.svg)
+
+**Figure 33.1.** One filter on generated moves catches pins and checks, and counting against published values catches a missing rule. Source: section 33.3.
+
 
 ### 33.4 Worked example: The count of 400 is 20 times 20, and 8,902 has to be counted
 
@@ -641,7 +662,14 @@ By the end of this chapter you will be able to:
 
 *When to commit decides what a crash costs.* Committing after processing means a crash between the two repeats the batch: at-least-once. Committing before processing means a crash between the two skips the batch: at-most-once. Payments need at-least-once delivery plus an idempotent consumer, for example one that applies an event only if its per-account sequence number is higher than the last one it applied. That gives exactly-once effects.
 
+This is drawn in Figure 34.1.
+
 *Diagram: One account, one partition: the super agent doubles one partition's load (the transaction log · 6 partitions keyed by account, a group of 3 consumers)*
+
+![Six bars give the events in partitions 0 to 5: 2,961, 2,606, 6,688, 2,825, 2,557 and 2,363. Partition 2 holds the super agent's account and is marked; it is 2.01 times the average. Three consumers each read two partitions: c1 reads partitions 0 and 1, c2 reads 2 and 3 and carries the most, and c3 reads 4 and 5.](../figures/part4/figure_34_1.svg)
+
+**Figure 34.1.** All of one account's events land in one partition, so one consumer works hardest and its crash causes a repeat. Source: section 34.3.
+
 
 c2 owns the hot partition, so it does the most work; if c2 dies after processing a batch but before committing it, a survivor reads that batch again.
 

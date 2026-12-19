@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 234" width="540" height="234" role="img">
+<title>Events per partition in a log keyed by account with three consumers</title>
+<desc>Six bars give the events in partitions 0 to 5: 2,961, 2,606, 6,688, 2,825, 2,557 and 2,363. Partition 2 holds the super agent's account and is marked; it is 2.01 times the average. Three consumers each read two partitions: c1 reads partitions 0 and 1, c2 reads 2 and 3 and carries the most, and c3 reads 4 and 5.</desc>
+<rect width="540" height="234" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">One account, one partition: the super agent's partition holds 2.01 times the average</text>
+<rect x="60" y="107.7" width="44" height="42.3" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="82.0" y="102.7" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">2,961</text>
+<text x="82.0" y="166.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">p0</text>
+<rect x="130" y="112.77142857142857" width="44" height="37.22857142857143" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="152.0" y="107.8" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">2,606</text>
+<text x="152.0" y="166.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">p1</text>
+<rect x="200" y="54.457142857142856" width="44" height="95.54285714285714" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="222.0" y="49.5" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">6,688</text>
+<text x="222.0" y="166.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">p2</text>
+<rect x="270" y="109.64285714285714" width="44" height="40.357142857142854" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="292.0" y="104.6" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">2,825</text>
+<text x="292.0" y="166.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">p3</text>
+<rect x="340" y="113.47142857142856" width="44" height="36.52857142857143" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="362.0" y="108.5" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">2,557</text>
+<text x="362.0" y="166.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">p4</text>
+<rect x="410" y="116.24285714285713" width="44" height="33.75714285714286" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="432.0" y="111.2" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">2,363</text>
+<text x="432.0" y="166.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">p5</text>
+<line x1="52" y1="150" x2="480" y2="150" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="52" y1="40" x2="52" y2="150" stroke="#1A1A1A" stroke-width="1"/>
+<text x="14.0" y="46.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">events per partition</text>
+<line x1="60" y1="178" x2="174" y2="178" stroke="#0F3A66" stroke-width="2"/>
+<text x="117.0" y="196.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">c1</text>
+<line x1="200" y1="178" x2="314" y2="178" stroke="#C25A00" stroke-width="2"/>
+<text x="257.0" y="196.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">c2</text>
+<line x1="340" y1="178" x2="454" y2="178" stroke="#0F3A66" stroke-width="2"/>
+<text x="397.0" y="196.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">c3</text>
+<text x="20.0" y="220.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">c2 does the most work; if it dies before committing a batch, a survivor repeats it.</text>
+</svg>
