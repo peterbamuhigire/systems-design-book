@@ -6032,8 +6032,32 @@
           "evidence_oracle": "K20-01.md checklist; REVIEW-QUEUE.md entry"
         }
       ],
-      "state": "pending",
-      "evidence": []
+      "state": "complete",
+      "evidence": [
+        {
+          "criterion_id": "AC-K20-01-1",
+          "tested_revision": "f2ccf64679b23ae06fc5018352c5407dcde8bc32",
+          "result": "PASS",
+          "path": "docs/plans/kaizen/evidence/K20-01/prose-gate.log",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_prose.py",
+            "--gate",
+            "book/front.md",
+            "book/back.md"
+          ],
+          "sha256": "b2b280ccad4e484b8b1667602eba7b45d45c1d444bcb56b68f5caa850626403c"
+        },
+        {
+          "criterion_id": "AC-K20-01-2",
+          "tested_revision": "f2ccf64679b23ae06fc5018352c5407dcde8bc32",
+          "result": "PASS",
+          "path": "docs/plans/kaizen/phase-status/K20-01.md",
+          "command": "Oracle: K20-01.md checklist; REVIEW-QUEUE.md entry",
+          "sha256": "26263e84d89cde4a78a223e4ae2cdd248e080e252e113068866d26d043bf5b30"
+        }
+      ]
     },
     {
       "id": "K23-D",

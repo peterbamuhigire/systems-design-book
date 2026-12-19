@@ -2,10 +2,10 @@
 
 <p align="center"><img src="book/cover.png" alt="Book cover reading Systems Design by Doing by Peter Bamuhigire: a white blueprint drawing of a long-horned Ankole cow on navy, with a server stack and database diagram drawn on its body and orange data paths running up its horns to two databases" width="320"></p>
 
-**A free lab textbook on system design. Seventy-six chapters, and each one ends with a lab you run on your own laptop.**
+**A free lab textbook on system design. One hundred chapters, and each one ends with a lab you run on your own laptop.**
 
 Website: [systemsdesignbook.com](https://systemsdesignbook.com) ·
-Download: [the complete book as a PDF](book/Systems%20Design%20by%20Doing%20-%20complete%20book.pdf) (416 pages, with the cover) ·
+Read: the book's PDFs (the whole book, each part and each chapter) are published as release assets of this repository, not stored in it ·
 Licence: [free to read, share and adapt](#licence)
 
 This book teaches system design by building systems and measuring them. You don't just read
@@ -31,6 +31,7 @@ the terms it uses.
 
 | Part | Chapters | Topic |
 |---|---|---|
+| 0 | F1 to F10 | Foundations for beginners: systems, computers, the internet, databases, Python and maths |
 | 1 | 1 to 11 | Core concepts: performance, consistency and failure |
 | 2 | 12 to 26 | Building blocks: databases, caches, load balancers, queues, gateways |
 | 3 | 27 to 30 | Architectural patterns |
@@ -38,14 +39,17 @@ the terms it uses.
 | 5 | 35 to 46 | High-level design: the classic interview systems |
 | 6 | 47 to 65 | High-level design: everyday products and services |
 | 7 | 66 to 76 | Capstone: a mobile-money fraud-detection ML system, from problem to production |
+| 8 | 77 to 87 | Professional practice: requirements, decisions, threats, data, money, running and testing |
+| 9 | 88 to 90 | Further designs: workflows, search and systems that use a language model |
 
-[`CHAPTERS.md`](CHAPTERS.md) lists all 76 chapters. You can read the book in
-[one PDF](book/Systems%20Design%20by%20Doing%20-%20complete%20book.pdf) or
-[one Markdown file](Systems%20Design%20by%20Doing%20-%20complete%20book.md), or one
-part at a time from [`book/pdf/`](book/pdf/).
+[`CHAPTERS.md`](CHAPTERS.md) lists the chapters. The book's source is Markdown in
+[`book/`](book/): [`front.md`](book/front.md) (copyright, preface, the *Start here*
+check, reading paths and contents), `part0.md` to `part9.md`, `appendices.md`,
+`glossary.md` and [`back.md`](book/back.md). The PDFs are built from these files
+with `tools/typeset.py` and are published as release assets, not committed.
 
 This repository also holds the full code of every lab, an answer key for every
-exercise and tests that check your results against the book's. All seven parts
+exercise and tests that check your results against the book's. All ten parts
 are drafted; the book is still being revised towards its first edition.
 
 ## Quick start
@@ -66,14 +70,13 @@ the standard library (pytest runs the tests). The suite passes on all three vers
 
 ```
 book/                  the textbook
-  Systems Design by Doing - complete book.pdf   all seven parts in one PDF, with the cover (416 pages)
-  pdf/                 the same, one PDF per part, plus the front matter and the review log
-  front.md, part1.md … part7.md, review-log.md  Markdown exports, used by the checks
+  front.md, part0.md … part9.md, appendices.md, glossary.md, back.md, review-log.md
+                       the book's Markdown source, used by the checks and the PDF build
 labs/<chapter>/        full lab code for the chapter; start here
 solutions/<chapter>/   ANSWERS.md and code for every exercise
 tests/                 tests per chapter or part; mirror "Check your work"
 tools/                 check_book.py and audit_numbers.py: check the book against the code
-CHAPTERS.md            all 76 chapters and their status
+CHAPTERS.md            every chapter and its status
 ```
 
 The Markdown files in `book/` are the book's source; the book is a draft under
@@ -101,7 +104,7 @@ wall-clock timings, and the labs that race real threads, which vary by run.
 
 The book is free, and it will stay free.
 
-- **The book** (`book/` and the top-level PDF) is under
+- **The book** (`book/` and the PDFs built from it) is under
   [CC BY 4.0](LICENSE-BOOK.txt). You may read it, print it, share it, adapt it
   and use it in any setting, commercial ones such as paid training included.
   You must acknowledge the author, cite *Systems Design by Doing* and link to

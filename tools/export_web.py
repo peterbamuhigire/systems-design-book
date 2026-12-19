@@ -293,6 +293,8 @@ def convert(number, row, part, body, info, image, total):
 
 def diagram_images():
     """Return {chapter: png_bytes} for the diagram drawn in each chapter of the PDF."""
+    if not PDF.exists():                                  # legacy PDF retired in K20-01; built figures carry the diagrams
+        return {}
     import fitz                                          # PyMuPDF
     doc = fitz.open(PDF)
     chapter, found = 0, {}

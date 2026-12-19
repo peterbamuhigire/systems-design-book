@@ -1,36 +1,129 @@
-# Systems Design by Doing: A Lab Textbook
+# Systems Design by Doing
 
-Dec 1, 2026 · @Pierre
+**A lab textbook on designing the systems East Africa runs on**
 
-This tab holds the preface, the contents and the pattern every chapter follows. Each part of the book has its own tab. All seven parts are written; start with Part 1: Core concepts.
+Peter Bamuhigire
+
+## Copyright and how this book was made
+
+© 2026 Peter Bamuhigire. *Systems Design by Doing* is licensed under the Creative Commons Attribution 4.0 International licence (CC BY 4.0). You are free to use, share, adapt and distribute it, commercial use included, provided you acknowledge the author and cite the book. The lab code is under the MIT licence.
+
+**Suggested citation.** Bamuhigire, P. (2026). *Systems Design by Doing*. systemsdesignbook.com.
+
+**About how this book was made.** Peter Bamuhigire is the author of this book. He planned it, wrote and directed its content, and reviewed and approved every chapter, lab and figure. He is responsible for any errors. AI tools were used under his direction for typesetting, arranging content and producing some of the images. The images made this way are credited as such. AI tools are not authors of this book.
+
+**Contact.** peter@techguypeter.com · systemsdesignbook.com
 
 ## Preface
 
-This book teaches system design by building and measuring. Each of its 76 chapters ends with a lab, and the chapter before the lab teaches everything you need to carry it out alone.
+This book teaches systems design by building and measuring. It has 100 chapters, and each one ends with a lab that you run on your own computer. The chapter before the lab teaches everything you need to carry it out alone.
 
-**Who it is for.** University students meeting distributed systems for the first time, working engineers preparing for design interviews, and self-taught developers who want to understand why large systems are built the way they are. You need to be able to read and write basic Python. You do not need prior experience with databases, networking or cloud platforms; each chapter introduces the terms it uses.
+**Why it exists.** The systems that East Africans use every day are mobile money, savings groups, boda-boda rides, school fees, clinics and markets. They deserve designers who understand them from the inside. This book aims to teach people to build and reason about such systems, not only to use imported ones. Skill comes from doing, so every chapter asks you to run something, measure it and explain what you saw.
 
-**How the book is organised.** Seven parts move from single ideas to whole products:
+**Who it is for.** The book has two kinds of reader, and it is written for both.
 
+- *The beginner.* You can use a computer and you are willing to work. You may never have written a program. Part 0 starts from the first idea, what a system is, and teaches the Python, the terminal, the database and the maths that the later chapters use. A school leaver can start at page 1 and finish alone.
+- *The working developer.* You already build software, or you are preparing for a design review or an interview. You can open almost any chapter in Parts 1 to 9 and find depth worth your time. Each chapter names the earlier chapters it needs, so you can skip what you know.
+
+Neither reader is talked down to. A new word is defined where it first appears, and the glossary in the complete book (Appendix B) lists every term with the chapter that defines it.
+
+**How the book is organised.** Ten parts move from first ideas to whole products and professional practice:
+
+0. **Foundations** (Chapters F1 to F10): what a system is, and the computer, internet, database, Python and maths you need.
 1. **Core concepts** (Chapters 1 to 11): the vocabulary of performance, consistency and failure.
 2. **Building blocks** (Chapters 12 to 26): databases, caches, load balancers, queues and gateways.
 3. **Architectural patterns** (Chapters 27 to 30): how the blocks are arranged.
 4. **Low-level design** (Chapters 31 to 34): object design and correctness inside one program.
 5. **High-level design: foundations** (Chapters 35 to 46): the classic interview systems.
 6. **High-level design: products** (Chapters 47 to 65): everyday products and services, each built around one hard problem.
-7. **Capstone: designing an ML system** (Chapters 66 to 76): one worked case study, mobile-money fraud detection, taken from problem statement to production monitoring.
+7. **Capstone: designing an ML system** (Chapters 66 to 76): one worked case study, mobile-money fraud detection, from problem statement to production monitoring.
+8. **Professional practice** (Chapters 77 to 87): requirements, decisions, threats, personal data, money, many customers, running live, testing, review, interfaces and change.
+9. **Further designs** (Chapters 88 to 90): long-running workflows, search, and systems that use a language model.
 
-**The products.** Every lab is set in an everyday East African product or service: mobile money, savings groups (SACCOs), boda-boda rides, school fees, clinics, markets and exam results. No lab copies or names a real company's product; each describes the system to design. Real tools that the labs use, such as SQLite, keep their names.
+**The products.** Every lab is set in an everyday East African product or service: mobile money, savings groups (SACCOs), boda-boda rides, school fees, clinics, markets and exam results. No lab copies or names a real company's product. Each describes the system to design. Real tools that the labs use, such as SQLite, keep their names.
 
-**How to read it.** Parts 1 and 2 are the foundation, so read them in order. After that, chapters can be read in any order; each one names the earlier chapters it depends on. Do the lab before moving on. A chapter you have only read is a chapter you will forget; a lab you have run gives you numbers you can quote in an interview or a design review.
+**What the labs need.** Python 3.11 or later, a terminal and a laptop. Every lab uses only the Python standard library. One exercise (Chapter 2) suggests plotting, with `matplotlib` or a spreadsheet. No lab needs a cloud account or a network. Distributed systems are simulated with threads, processes or local sockets so that you can see every moving part.
 
-**What the labs need.** Python 3.11 or later, a terminal and a laptop. Every lab uses only the standard library; one exercise (Chapter 2) suggests plotting, with `matplotlib` or a spreadsheet. No lab needs a cloud account. Distributed systems are simulated with threads, processes or local sockets so that you can see every moving part.
+**The companion repository.** *systems-design-book* (github.com/peterbamuhigire/systems-design-book) holds the full code of every lab, an answer key for every exercise and tests that confirm your results match the book's. Every simulation uses fixed random seeds, so your numbers should match the book's exactly. The exceptions are wall-clock timings and thread races. The book marks them where they appear, because they vary by machine and run.
 
-**The companion repository.** *systems-design-book* (github.com/peterbamuhigire/systems-design-book) holds the full code of every lab, an answer key for every exercise, and tests that confirm your results match the book's. Every simulation uses fixed random seeds, so your numbers should match the book's exactly. The exceptions are wall-clock timings and thread races, which the book marks where they appear: those vary by machine and run. The tests pass on Python 3.11, 3.12 and 3.13.
+## Start here
+
+Take this check before you choose a path. It takes ten minutes. Answer from memory, with no looking up. The answers follow the questions.
+
+1. In Python, `prices = {"maize": 3200}` is followed by `prices["maize"] * 2`. What value does the second line give?
+2. What is the difference between a list and a dictionary?
+3. A web server answers with the status code 404. What does that tell you?
+4. What does the query `SELECT name FROM members WHERE balance > 0` return?
+5. What is the median of 3, 9, 4, 7 and 5?
+6. A server handles 50 requests each second, and each request takes 0.2 seconds. On average, how many requests are being served at any moment?
+7. Which command lists the files in the folder you are in? Give the one for your system.
+8. Why do the labs store money as whole numbers, such as 5,000 shillings, and not as 5000.0?
+
+**Answers.** (1) 6400. (2) A list keeps items in order and you find one by its position; a dictionary keeps pairs and you find a value by its key. (3) The server could not find what you asked for. (4) The names of the members whose balance is above zero. (5) 5: sorted, the numbers are 3, 4, 5, 7, 9, and 5 is in the middle. (6) 10, because 50 times 0.2 is 10 (Little's Law). (7) `ls` on macOS and Linux, `dir` on Windows. (8) Fractions of a unit cannot always be stored exactly as decimals, so the sums drift. Whole numbers in the smallest unit add up exactly.
+
+**What your answers say.** Each question points to the chapter that teaches it.
+
+| If you missed | Read first |
+| --- | --- |
+| Question 7 | Chapter F6 |
+| Questions 1 or 2 | Chapters F7 and F8 |
+| Question 3 | Chapter F4 |
+| Questions 4 or 8 | Chapter F5 |
+| Questions 5 or 6 | Chapter F10 |
+
+- **Four or more misses, or any miss on question 7:** start at Chapter F1 and read Part 0 in order.
+- **One to three misses:** read only the Part 0 chapters in the table, then go to Chapter 1.
+- **No misses:** go straight to Chapter 1. Come back to a Part 0 chapter if a word or a sum there is new to you.
+
+## Three reading paths
+
+Pick the path that matches why you are reading. You can change paths at any time.
+
+**Path 1: from the beginning.** For readers who are new to programming or to how software is built.
+
+1. Read Part 0 in order, Chapters F1 to F10, and run every lab.
+2. Read Parts 1 and 2 in order. They are the foundation of the rest.
+3. Then read any chapter in Parts 3 to 7. Each names the chapters it needs.
+4. Finish with Part 8, which turns what you learned into professional habits.
+
+**Path 2: the working developer.** For readers who build software already.
+
+1. Pass the *Start here* check, then skip Part 0.
+2. Read Parts 1 and 2, or skim them and return when a term is new.
+3. Choose the designs that match your work from Parts 5 and 6, and read Parts 3 and 4 beside them.
+4. Read Part 8 for requirements, decisions, security, personal data, money and running a live system.
+5. Read Part 9 when your product needs workflows, search or a language model.
+
+**Path 3: a design review or an interview.** For readers who have a deadline.
+
+1. Read Chapters 1 to 11 for the vocabulary of performance, consistency and failure.
+2. Pick four designs from Parts 5 and 6 that resemble the systems you will be asked about. Read each chapter's problem, core ideas, trade-offs and common mistakes, then run its lab.
+3. Read Chapters 77 and 78, so that you can state requirements and justify a decision.
+4. Use the design record at the end of each chapter and the templates in Appendix A to practise a one-page design.
+
+Whichever path you take, do the lab before you move on. A chapter you have only read is a chapter you will forget. A lab you have run gives you numbers that you can quote in a design review.
+
 
 ## Table of contents
 
-Each row names the chapter, the idea it teaches, and the lab you will be able to run at its end.
+Each row names the chapter, the idea it teaches and the lab you can run at its end. The complete book adds a list of figures, a list of tables and the glossary (Appendix B); the appendices follow the last chapter.
+
+### Part 0: Foundations
+
+For readers who are new to computers, programming or the way software is built. Chapters F1 to F10 teach what every later chapter takes for granted.
+
+| Ch | Title | What the chapter teaches | The lab at the end |
+| --- | --- | --- | --- |
+| F1 | What a system is | Parts, boundaries, inputs and outputs, flows, feedback, failure | Trace a mobile-money transfer through a toy simulation and break one part |
+| F2 | How systems get built | The lifecycle, stakeholders, testable requirements, quality as a number, decision records | Turn a school-fees problem into five testable requirements and one decision record |
+| F3 | How a computer does work | Processor, memory, disk, network, bits and bytes, units, threads, a race and a lock | Time memory, disk and network on your own laptop; make two threads race, then fix it with a lock |
+| F4 | How the internet carries a request | Client and server, addresses, DNS, TCP, TLS, HTTP methods and status codes, JSON | Run a local web server and client; read a raw HTTP exchange; provoke 404, 429 and 503 |
+| F5 | Data and databases | Tables, keys, SQL in SQLite, transactions, money as whole numbers | Build a savings-group database and answer questions in SQL |
+| F6 | Your computer as a workshop | The terminal, folders and paths, Python, Git, virtual environments | Clone the repository, create the environment and run the check script |
+| F7 | Python 1: first programs | Values, lists, dictionaries, `if`, loops, functions, reading an error | Small programs over a market-price list; fix five planted errors |
+| F8 | Python 2: the Python the labs use | Comprehensions, modules, classes, seeds, `argparse`, queues, heaps, how cost grows with size | Write a small queue simulation in the labs' style, with options and a seed |
+| F9 | Running and reading the labs | Options, `pytest`, fixed seeds, what varies by machine, evidence records | Run Chapter 1's lab and its tests end to end; write its evidence record |
+| F10 | The maths in this book | Percentages, averages, percentiles, logarithms, probability, Little's Law, estimation | Compute p50 and p99 by hand and in Python; estimate a service's capacity, then check it by simulation |
 
 ### Part 1: Core concepts
 
@@ -144,6 +237,13 @@ One example system, mobile-money fraud detection, runs through all eleven chapte
 | 74 | Integration: latency, fallbacks and safe rollout | Tail latency, fallbacks, canary and shadow, SLOs | Choose a fallback and catch a faulty version in shadow |
 | 75 | Monitoring and retraining | PSI drift, delayed labels, retraining policies | Watch a model through a change in fraud tactics |
 | 76 | Serving at scale | Capacity planning, micro-batching, 8-bit quantization | Size the service and count decisions quantization changes |
+
+### Part 8: Professional practice: the method behind the design
+
+The habits that make a design something other people can trust: requirements, decisions, threats, personal data, money, many customers, running live, testing, review, interfaces and change.
+
+| Ch | Title | What the chapter teaches | The lab at the end |
+| --- | --- | --- | --- |
 | 77 | Requirements and quality scenarios | Stakeholders, fit criteria, quality scenarios, assumptions | Test a clinic's requirements against a simulated load |
 | 78 | Decisions, design documents and traceability | Decision records, weighted options, traceability and orphans | Weigh options and find the orphans in a planted trace |
 | 79 | Threats and trust boundaries | Trust boundaries, authorisation, abuse cases, audit events | Attack a weak results API and prove each fix |
@@ -155,26 +255,39 @@ One example system, mobile-money fraud detection, runs through all eleven chapte
 | 85 | Reviewing a design before code exists | Review cards, walkthrough roles, provisional and firm decisions, planted gaps, technical-debt registers | Review a one-page design with a card and find the gaps planted in it |
 | 86 | Interfaces people can use | USSD and SMS limits, navigation maps, dead ends, validation, error messages, step counts | Measure steps and errors for the same users before and after a menu redesign |
 | 87 | Understanding and changing an existing system | Coupling maps, hidden dependencies, characterisation tests, staged migration, polling, change capture, outbox, parallel run | Move a shared table behind an interface in three stages and prove no recorded behaviour changed |
+
+### Part 9: Further designs: systems today's builders are asked for
+
+Three systems that the earlier parts touch only at the edges: a business flow with many steps, search, and a product that uses a language model.
+
+| Ch | Title | What the chapter teaches | The lab at the end |
+| --- | --- | --- | --- |
 | 88 | Long-running workflows and sagas | Step keys, unknown outcomes, attempt limits, reversing entries, visible status, orchestration against choreography | Inject a failure at every step of a loan flow and prove every run ends consistent |
 | 89 | Search and retrieval | Inverted index, ranking, stop words, prefix search, vector and hybrid search, recall at k | Compare keyword, vector and hybrid search on typo queries over 2,000 products |
 | 90 | Systems that use a language model | When not to use a model, retrieval, prompt injection, cost per task, step and spend caps, golden set | Stop a runaway with two caps, catch an injected line and score ten questions with no model call |
 
 ## How every chapter is built
 
-Every chapter has the same nine parts, in the same order, so you always know where you are. The first six parts teach. The lab tests whether the teaching worked. The last two parts make it stick.
+Every chapter, in every part, has the same shape, so you always know where you are. The first six sections teach. The lab tests whether the teaching worked. The rest make the result useful in real work.
 
-1. **The problem.** A concrete situation that the chapter's idea solves, told in a few paragraphs. You should feel the problem before you meet the solution.
-2. **Learning goals.** Four to six things you will be able to do by the end of the chapter, written as verbs: compute, explain, choose, build, measure.
-3. **Core ideas.** The concepts, defined in plain words first and then precisely, with one diagram of the chapter's central mechanism. Formulas appear only when you will use them in the lab.
-4. **Worked example.** One calculation or design worked through step by step with real numbers, so you can check your own working against it.
-5. **Trade-offs in practice.** When to choose each option, what it costs, and how real systems decide.
-6. **Common mistakes.** The errors that beginners and interview candidates make most often, and how to spot them.
-7. **The lab.** Goal, setup, the code that does the teaching, numbered steps, the results you should expect, and a checklist that tells you whether you got it right. The full runnable file is in the companion repository; run it with the command in step 1. A step that changes a number uses a command-line option (add `--help` to see them all), so you never edit code just to run an experiment; steps that ask you to change the code do so on purpose.
-8. **Exercises and review questions.** Short questions to check recall, longer ones that extend the lab, and one interview-style design question. Answers are in the repository, in the chapter's `ANSWERS.md`.
-9. **Summary and further reading.** The chapter in five lines, plus two or three primary sources.
+Each chapter opens with one line that says what it *needs* (only earlier chapters, each with a short recap), the new terms you will meet and how long it takes. Then come eleven sections, numbered with the chapter's label, for example 2.1 to 2.11:
 
-Dependencies between chapters are stated at the top of each chapter, for example "Needs: Chapter 2".
+1. **The problem.** A concrete story with numbers that goes wrong, ending in the one question the chapter answers. You should feel the problem before you meet the solution.
+2. **Learning goals.** What you will be able to do by the end, each goal written as a verb you can check: compute, explain, choose, build, measure.
+3. **Core ideas.** The concepts, defined in plain words first and then precisely, with the diagram of the chapter's central mechanism. Formulas come with a worked number before the symbols.
+4. **Worked example.** One calculation or design done by hand, with every number shown, so you can check your own working. The lab reproduces its result.
+5. **Trade-offs.** What each option gains, what it costs and when to choose it.
+6. **Common mistakes.** The errors that beginners and interview candidates make most often, each with its symptom and its fix.
+7. **The lab.** The goal, the setup, the numbered steps and the results to expect. The full runnable file is in the companion repository. A step that changes a number uses a command-line option (add `--help` to see them all), so you never edit code to run an experiment.
+8. **Exercises.** Three grades: recall, apply and extend. Answers are in the repository, in the chapter's answer file. Each one also names the common wrong answer and why it is wrong.
+9. **Design record.** The document you write from the lab's result, such as a decision record or a capacity estimate, with a filled example. Then you do the same for your own system. The templates are in Appendix A.
+10. **Notes for practitioners.** Marked *skippable on a first reading*. It covers production realities, a review checklist and sourced failure stories.
+11. **Summary.** The chapter in five lines at most, then further reading.
 
-## Status and next steps
+Figures and tables are numbered by chapter, for example Figure 2.1 and Table 2.3. Where a number was not measured, the text says *assumption* beside it. Where a claim depends on law, prices or products, it names its source and an as-of date, because those change and the book does not.
 
-Part 1 (Chapters 1 to 11) is written and has been through three review cycles; the review and what changed are in Review log. The companion repository holds every written chapter's lab, its answer key, and 330 passing tests, including a check that the code and options printed in the book match the repository. Part 2 (Chapters 12 to 26) is written, with every lab, test and answer in the repository; Chapters 12 to 23 have had two review cycles, and Chapters 24 to 26 were written to the standards those cycles set. Parts 3 to 7 (Chapters 27 to 76) are written to the same standards, each part in its own tab, and went through improvement cycle 6 together after Part 7 was finished. Part 7, the capstone, follows one fraud-detection system from the cost of each error to serving at national scale.
+## The appendices
+
+The appendices follow the last chapter in the complete book. Appendix A holds the templates for the design records. Appendix B is the glossary. Appendix C lists the symbols and formulas, and Appendix D the numbers worth knowing. Appendix E suggests further reading, Appendix F is the register of sources, and Appendix G explains the vocabulary of the diagrams.
+
+Begin with the *Start here* check, then choose your path.
