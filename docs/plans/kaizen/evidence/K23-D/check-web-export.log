@@ -1,0 +1,4 @@
+command: python -B tools/check_web_export.py   (repository root)
+tested_revision: 076027b10c2dc13140c4fe1ef5fa7ab7e2e0c7be
+result: exit 0
+files: 90 chapters checked of 90 expected, images: 116 on disk, 116 referenced, failures: 0

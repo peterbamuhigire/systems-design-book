@@ -1,0 +1,4 @@
+command: python -B tools/export_web.py   (repository root)
+tested_revision: 076027b10c2dc13140c4fe1ef5fa7ab7e2e0c7be
+result: exit 0
+wrote 90 chapters and 116 images to .\web
