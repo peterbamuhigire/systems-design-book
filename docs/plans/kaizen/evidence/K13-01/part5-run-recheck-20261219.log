@@ -1,0 +1,10 @@
+# Recheck of AC-K13-01-1 at 509afa9f2c49f7bbc9c2b2ddb2df6f61d44725c5 (19 Dec 2026): the earlier sha256 matched no committed version of part5-run.log
+$ python -B tools/check_prose.py --gate --chapter 35-40
+chapter 35 (book/part5.md, GATED): 0 finding(s)
+chapter 36 (book/part5.md, GATED): 0 finding(s)
+chapter 37 (book/part5.md, GATED): 0 finding(s)
+chapter 38 (book/part5.md, GATED): 0 finding(s)
+chapter 39 (book/part5.md, GATED): 0 finding(s)
+chapter 40 (book/part5.md, GATED): 0 finding(s)
+totals: none
+exit 0

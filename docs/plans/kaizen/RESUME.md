@@ -31,6 +31,11 @@ Plan: `docs/plans/kaizen/PLAN.md` (phases in section 10). Charter:
   `auto-agents/`. Runner plan: `RUN.md`; contract: `RUN.contract.json`
   (generated together; 75 tasks). Slice gate: `tools/kaizen_verify.py`.
 
+- 19 Dec 2026, owner request: second reading round (textbook craft and
+  technical books, each read twice) turned into `SUPER-KAIZEN.md` (SK-01 to
+  SK-48) and phase P25 in `RUN.md`: K25-01 to K25-09 and the owner step
+  H-P25, all before the practitioner review (H-P21) and the final edit.
+
 ## Next task
 
 The JAD run executes `RUN.md` in dependency order, starting at K01-01. Its

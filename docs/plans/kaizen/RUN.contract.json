@@ -2854,8 +2854,8 @@
       "evidence": [
         {
           "criterion_id": "AC-K13-01-1",
-          "path": "docs/plans/kaizen/evidence/K13-01/part5-run.log",
-          "tested_revision": "e7d3aed3ce9c63585ddbf98dc31b9a54359805e7",
+          "path": "docs/plans/kaizen/evidence/K13-01/part5-run-recheck-20261219.log",
+          "tested_revision": "509afa9f2c49f7bbc9c2b2ddb2df6f61d44725c5",
           "command": [
             "python",
             "-B",
@@ -2865,7 +2865,7 @@
             "35-40"
           ],
           "result": "PASS",
-          "sha256": "c8f21451e3a69c4cea8561c9bd04d01252ce9524f3eebe950eb6df566ed5cf53"
+          "sha256": "0421a0c49e7c714d4308c6ddbf69c9c9b69ce753daff8ecd50cc8108364161c5"
         },
         {
           "criterion_id": "AC-K13-01-2",
@@ -2879,7 +2879,7 @@
             "35-40"
           ],
           "result": "PASS",
-          "sha256": "c8f21451e3a69c4cea8561c9bd04d01252ce9524f3eebe950eb6df566ed5cf53"
+          "sha256": "514032ab7571c8a231ff13141c52a9cbbc915a745cdeb9a1a19a67a98bf44de5"
         },
         {
           "criterion_id": "AC-K13-01-3",
@@ -2894,7 +2894,7 @@
             "35-40"
           ],
           "result": "PASS",
-          "sha256": "c8f21451e3a69c4cea8561c9bd04d01252ce9524f3eebe950eb6df566ed5cf53"
+          "sha256": "514032ab7571c8a231ff13141c52a9cbbc915a745cdeb9a1a19a67a98bf44de5"
         },
         {
           "criterion_id": "AC-K13-01-4",
@@ -2999,7 +2999,7 @@
             "41-46"
           ],
           "result": "PASS",
-          "sha256": "f97f7e926869682d4e2bd5e64f07fb992450f9d40349888b72e0c08f938575c7"
+          "sha256": "82e6139b984e02d3cb8438be8f22e3e76321b33957e84ec52dcd535cd517a6e1"
         },
         {
           "criterion_id": "AC-K13-02-2",
@@ -3013,7 +3013,7 @@
             "41-46"
           ],
           "result": "PASS",
-          "sha256": "f97f7e926869682d4e2bd5e64f07fb992450f9d40349888b72e0c08f938575c7"
+          "sha256": "82e6139b984e02d3cb8438be8f22e3e76321b33957e84ec52dcd535cd517a6e1"
         },
         {
           "criterion_id": "AC-K13-02-3",
@@ -3028,7 +3028,7 @@
             "41-46"
           ],
           "result": "PASS",
-          "sha256": "f97f7e926869682d4e2bd5e64f07fb992450f9d40349888b72e0c08f938575c7"
+          "sha256": "82e6139b984e02d3cb8438be8f22e3e76321b33957e84ec52dcd535cd517a6e1"
         },
         {
           "criterion_id": "AC-K13-02-4",
@@ -3133,7 +3133,7 @@
             "47-52"
           ],
           "result": "PASS",
-          "sha256": "a6c970c9747097a2c0875932260d6d7fd9db0ae5ec3fdea9c45444fbfe9cbf33"
+          "sha256": "da021d88f7cd6934c09199de6309a9ee40d16c25a8178299918277c8d731254c"
         },
         {
           "criterion_id": "AC-K13-03-2",
@@ -3147,7 +3147,7 @@
             "47-52"
           ],
           "result": "PASS",
-          "sha256": "a6c970c9747097a2c0875932260d6d7fd9db0ae5ec3fdea9c45444fbfe9cbf33"
+          "sha256": "da021d88f7cd6934c09199de6309a9ee40d16c25a8178299918277c8d731254c"
         },
         {
           "criterion_id": "AC-K13-03-3",
@@ -3162,7 +3162,7 @@
             "47-52"
           ],
           "result": "PASS",
-          "sha256": "a6c970c9747097a2c0875932260d6d7fd9db0ae5ec3fdea9c45444fbfe9cbf33"
+          "sha256": "da021d88f7cd6934c09199de6309a9ee40d16c25a8178299918277c8d731254c"
         },
         {
           "criterion_id": "AC-K13-03-4",
@@ -3267,7 +3267,7 @@
             "53-58"
           ],
           "result": "PASS",
-          "sha256": "e2a0d95e0b77edf47a5854c576caccb26a7e5b8fa07cf9564a43587bb7d540e6"
+          "sha256": "176f60424dbc7fc6b12fad96be54471f6b64a23b75a1360c20193802963662ae"
         },
         {
           "criterion_id": "AC-K13-04-2",
@@ -3281,7 +3281,7 @@
             "53-58"
           ],
           "result": "PASS",
-          "sha256": "e2a0d95e0b77edf47a5854c576caccb26a7e5b8fa07cf9564a43587bb7d540e6"
+          "sha256": "176f60424dbc7fc6b12fad96be54471f6b64a23b75a1360c20193802963662ae"
         },
         {
           "criterion_id": "AC-K13-04-3",
@@ -3296,7 +3296,7 @@
             "53-58"
           ],
           "result": "PASS",
-          "sha256": "e2a0d95e0b77edf47a5854c576caccb26a7e5b8fa07cf9564a43587bb7d540e6"
+          "sha256": "176f60424dbc7fc6b12fad96be54471f6b64a23b75a1360c20193802963662ae"
         },
         {
           "criterion_id": "AC-K13-04-4",
@@ -3402,7 +3402,7 @@
             "59-65"
           ],
           "result": "PASS",
-          "sha256": "c807dadafe225545621661fdceb44d2d41a0052d08410d20f3a140b210039025"
+          "sha256": "698191d000f4bacedd813e243203a7e0134293755a4feffa842326347b279389"
         },
         {
           "criterion_id": "AC-K13-05-2",
@@ -3416,7 +3416,7 @@
             "59-65"
           ],
           "result": "PASS",
-          "sha256": "c807dadafe225545621661fdceb44d2d41a0052d08410d20f3a140b210039025"
+          "sha256": "698191d000f4bacedd813e243203a7e0134293755a4feffa842326347b279389"
         },
         {
           "criterion_id": "AC-K13-05-3",
@@ -3431,7 +3431,7 @@
             "59-65"
           ],
           "result": "PASS",
-          "sha256": "c807dadafe225545621661fdceb44d2d41a0052d08410d20f3a140b210039025"
+          "sha256": "698191d000f4bacedd813e243203a7e0134293755a4feffa842326347b279389"
         },
         {
           "criterion_id": "AC-K13-05-4",
@@ -3537,7 +3537,7 @@
             "66-71"
           ],
           "result": "PASS",
-          "sha256": "1429e5d0947c96a44bff9f39ee9979493f00b4171fb54511de9855ca3a5b9161"
+          "sha256": "4cfcbc4fe8fce008af0c852a624a09acd99824272eab97308b02701a5267b1b9"
         },
         {
           "criterion_id": "AC-K14-01-2",
@@ -3551,7 +3551,7 @@
             "66-71"
           ],
           "result": "PASS",
-          "sha256": "1429e5d0947c96a44bff9f39ee9979493f00b4171fb54511de9855ca3a5b9161"
+          "sha256": "4cfcbc4fe8fce008af0c852a624a09acd99824272eab97308b02701a5267b1b9"
         },
         {
           "criterion_id": "AC-K14-01-3",
@@ -3566,7 +3566,7 @@
             "66-71"
           ],
           "result": "PASS",
-          "sha256": "1429e5d0947c96a44bff9f39ee9979493f00b4171fb54511de9855ca3a5b9161"
+          "sha256": "4cfcbc4fe8fce008af0c852a624a09acd99824272eab97308b02701a5267b1b9"
         },
         {
           "criterion_id": "AC-K14-01-4",
@@ -3671,7 +3671,7 @@
             "72-76"
           ],
           "result": "PASS",
-          "sha256": "949d06e38cbeaf5ccefb5d9af065a15a583611dba71e2f9d126bdf926c707e68"
+          "sha256": "5ed633cdcdeede33fa9ecca66f02f4aa94da41ec2ecb0b136e30bcf58c9b2088"
         },
         {
           "criterion_id": "AC-K14-02-2",
@@ -3685,7 +3685,7 @@
             "72-76"
           ],
           "result": "PASS",
-          "sha256": "949d06e38cbeaf5ccefb5d9af065a15a583611dba71e2f9d126bdf926c707e68"
+          "sha256": "5ed633cdcdeede33fa9ecca66f02f4aa94da41ec2ecb0b136e30bcf58c9b2088"
         },
         {
           "criterion_id": "AC-K14-02-3",
@@ -3700,7 +3700,7 @@
             "72-76"
           ],
           "result": "PASS",
-          "sha256": "949d06e38cbeaf5ccefb5d9af065a15a583611dba71e2f9d126bdf926c707e68"
+          "sha256": "5ed633cdcdeede33fa9ecca66f02f4aa94da41ec2ecb0b136e30bcf58c9b2088"
         },
         {
           "criterion_id": "AC-K14-02-4",
@@ -4322,7 +4322,7 @@
             "--chapter",
             "80-82"
           ],
-          "sha256": "e96fd2375ba9e62437d74416c758870a225261e3d7a63b4892b7ac3ec5e8815e"
+          "sha256": "f539f61c0fe21426fba1d07feecccbd3807946a2e1fd9d677df4cbf1e3be60a2"
         },
         {
           "criterion_id": "AC-K16-02-2",
@@ -4336,7 +4336,7 @@
             "--chapter",
             "80-82"
           ],
-          "sha256": "e96fd2375ba9e62437d74416c758870a225261e3d7a63b4892b7ac3ec5e8815e"
+          "sha256": "f539f61c0fe21426fba1d07feecccbd3807946a2e1fd9d677df4cbf1e3be60a2"
         },
         {
           "criterion_id": "AC-K16-02-3",
@@ -4351,7 +4351,7 @@
             "--chapter",
             "80-82"
           ],
-          "sha256": "e96fd2375ba9e62437d74416c758870a225261e3d7a63b4892b7ac3ec5e8815e"
+          "sha256": "f539f61c0fe21426fba1d07feecccbd3807946a2e1fd9d677df4cbf1e3be60a2"
         },
         {
           "criterion_id": "AC-K16-02-4",
@@ -4452,7 +4452,7 @@
             "--chapter",
             "83-85"
           ],
-          "sha256": "942b7057a8a616beaadf041e2950c8f3f0078b45a6e36747bbed631a5a6837e8"
+          "sha256": "3e1b3465451d74d7a64065756d2faefd2f7c03bde1993ac2a7d68e120983fdda"
         },
         {
           "criterion_id": "AC-K16-03-2",
@@ -4466,7 +4466,7 @@
             "--chapter",
             "83-85"
           ],
-          "sha256": "942b7057a8a616beaadf041e2950c8f3f0078b45a6e36747bbed631a5a6837e8"
+          "sha256": "3e1b3465451d74d7a64065756d2faefd2f7c03bde1993ac2a7d68e120983fdda"
         },
         {
           "criterion_id": "AC-K16-03-3",
@@ -4481,7 +4481,7 @@
             "--chapter",
             "83-85"
           ],
-          "sha256": "942b7057a8a616beaadf041e2950c8f3f0078b45a6e36747bbed631a5a6837e8"
+          "sha256": "3e1b3465451d74d7a64065756d2faefd2f7c03bde1993ac2a7d68e120983fdda"
         },
         {
           "criterion_id": "AC-K16-03-4",
@@ -4710,7 +4710,7 @@
             "--chapter",
             "88-90"
           ],
-          "sha256": "76d82029b1f94d7f7ffca8b25d1348a04f4f56376a28314f935fe7fd846f4508"
+          "sha256": "3de7dd18335eae70fe872e8b56c4daba0deafe70849914b8facaf4469bddfead"
         },
         {
           "criterion_id": "AC-K16-05-2",
@@ -4724,7 +4724,7 @@
             "--chapter",
             "88-90"
           ],
-          "sha256": "76d82029b1f94d7f7ffca8b25d1348a04f4f56376a28314f935fe7fd846f4508"
+          "sha256": "3de7dd18335eae70fe872e8b56c4daba0deafe70849914b8facaf4469bddfead"
         },
         {
           "criterion_id": "AC-K16-05-3",
@@ -4739,7 +4739,7 @@
             "--chapter",
             "88-90"
           ],
-          "sha256": "76d82029b1f94d7f7ffca8b25d1348a04f4f56376a28314f935fe7fd846f4508"
+          "sha256": "3de7dd18335eae70fe872e8b56c4daba0deafe70849914b8facaf4469bddfead"
         },
         {
           "criterion_id": "AC-K16-05-4",
@@ -5852,7 +5852,7 @@
           "criterion_id": "AC-K18-P9-1",
           "path": "docs/plans/kaizen/evidence/K18-P9/part9-check.log",
           "tested_revision": "dc6d2580025ed53184674074f358f820ae1e1aa0",
-          "sha256": "30b46675264dd999347b0c1d2b40d0ab27cfd0d17a7ed6681f615cce0829ae2d",
+          "sha256": "cb1569d091127ce59f5a1f9763d8457594913ce3759ed7e956c3181131e5a9ff",
           "command": [
             "python",
             "-B",
@@ -6062,7 +6062,7 @@
             "book/front.md",
             "book/back.md"
           ],
-          "sha256": "b2b280ccad4e484b8b1667602eba7b45d45c1d444bcb56b68f5caa850626403c"
+          "sha256": "525f2565c06f3637f9e3c022456512701be2832c2e2add8379389f81f0c3686d"
         },
         {
           "criterion_id": "AC-K20-01-2",
@@ -6192,7 +6192,7 @@
             "tools/check_extracts.py",
             "build/pdf"
           ],
-          "sha256": "e6ebea104a12cff1d265d6462b0a81a96ba969899dbc0ece30b607e84af88c51"
+          "sha256": "f705e4dc66d63dbba987d3def92da4ae8f24c2aa2122fe386be462f3ebf95b4f"
         },
         {
           "criterion_id": "AC-K23-D-3",
@@ -6206,7 +6206,7 @@
             "--draft",
             "build/pdf"
           ],
-          "sha256": "329ad1cf61d9914fa6c201f0b6b94603d0e6cd1d5553562c08c613dcd1444611"
+          "sha256": "ab771bec8d4a0b6f2150a74cbf4dc9d30a2f7f4bb041f83f9643f5ecb1e8bc3b"
         },
         {
           "criterion_id": "AC-K23-D-4",
@@ -6235,10 +6235,438 @@
       ]
     },
     {
-      "id": "H-P21",
-      "title": "HUMAN: practitioner review of sample chapters across all parts",
+      "id": "H-P25",
+      "title": "HUMAN: owner decides the super-kaizen questions (house contract term, teaching section or pack, cost-estimation home, lawful copy of the BA book, takeaways, open style points)",
       "depends_on": [
         "K23-D"
+      ],
+      "scope": [
+        "docs/plans/kaizen/phase-status/H-P25.md"
+      ],
+      "class": "docs",
+      "size": "M",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-H-P25-1",
+          "description": "Owner decisions recorded",
+          "evidence_oracle": "owner-signed H-P25.md"
+        }
+      ],
+      "state": "blocked",
+      "evidence": []
+    },
+    {
+      "id": "K25-01",
+      "title": "Craft checks (`tools/check_craft.py`: template, goals, readability report, growth) and check extensions, in report mode; review form",
+      "depends_on": [
+        "K23-D"
+      ],
+      "scope": [
+        "tools/check_craft.py",
+        "tools/kaizen_verify.py",
+        "tools/check_terms.py",
+        "tools/check_figures.py",
+        "tests/kaizen/",
+        "docs/plans/kaizen/review/",
+        "docs/plans/kaizen/phase-status/K25-01.md"
+      ],
+      "class": "docs",
+      "size": "M",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K25-01-1",
+          "description": "Craft checker runs in report mode",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_craft.py",
+              "--report",
+              "book"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K25-01-2",
+          "description": "Slice gate",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/kaizen_verify.py"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K25-02",
+      "title": "Front and back matter: teaching note and course table, scope and omissions, plain-English promise, report route, interests statement, attribution example, skim path",
+      "depends_on": [
+        "K25-01",
+        "H-P25"
+      ],
+      "scope": [
+        "book/front.md",
+        "book/back.md",
+        "docs/plans/kaizen/phase-status/K25-02.md"
+      ],
+      "class": "docs",
+      "size": "M",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K25-02-1",
+          "description": "Front and back sections present",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_craft.py",
+              "--front"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K25-02-2",
+          "description": "Privacy check",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_private.py"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K25-03",
+      "title": "Part openers with chapter maps and ordering principle; part closers with a mixed exercise; Appendix G purpose table",
+      "depends_on": [
+        "K25-01"
+      ],
+      "scope": [
+        "book/",
+        "docs/plans/kaizen/phase-status/K25-03.md"
+      ],
+      "class": "docs",
+      "size": "M",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K25-03-1",
+          "description": "Ten openers and ten closers well formed",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_craft.py",
+              "--parts"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K25-03-2",
+          "description": "Figures",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K25-04",
+      "title": "Every chapter: one question in the problem answered in the summary; lab variation and limits notes; dated time-sensitive facts; numbered worked steps with a transfer task; \"choose this when\" in trade-offs",
+      "depends_on": [
+        "K25-01"
+      ],
+      "scope": [
+        "book/",
+        "docs/plans/kaizen/phase-status/K25-04.md"
+      ],
+      "class": "docs",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K25-04-1",
+          "description": "Template craft rules, 100 of 100 chapters",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_craft.py",
+              "--template"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K25-04-2",
+          "description": "Prose gate",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_prose.py",
+              "--gate",
+              "book"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K25-05",
+      "title": "Diagnose and write-your-own exercises; goal-to-section, lab and exercise traceability with verb levels; takeaways if decided",
+      "depends_on": [
+        "K25-04",
+        "H-P25"
+      ],
+      "scope": [
+        "book/",
+        "docs/plans/kaizen/phase-status/K25-05.md"
+      ],
+      "class": "docs",
+      "size": "M",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K25-05-1",
+          "description": "No untraced learning goal",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_craft.py",
+              "--goals"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K25-05-2",
+          "description": "Structure tests",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "-m",
+              "pytest",
+              "tests/test_book_structure.py"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K25-06",
+      "title": "Content, Parts 0 to 3 (Ch F5, F10, 1, 2, 5, 6, 7, 8, 9, 11, 18, 19, 21, 25, 29, 30) and Appendix D",
+      "depends_on": [
+        "K25-01",
+        "H-P25"
+      ],
+      "scope": [
+        "book/",
+        "docs/plans/kaizen/phase-status/K25-06.md"
+      ],
+      "class": "docs",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K25-06-1",
+          "description": "Numbers recomputed",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/audit_numbers.py"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K25-06-2",
+          "description": "Terms",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_terms.py"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K25-07",
+      "title": "Content, Parts 5 to 9 (Ch 37, 41, 43, 61, 64, 68, 77, 78, 79, 81, 82, 83, 84, 85, 86, 87, 88)",
+      "depends_on": [
+        "K25-06"
+      ],
+      "scope": [
+        "book/",
+        "docs/plans/kaizen/phase-status/K25-07.md"
+      ],
+      "class": "docs",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K25-07-1",
+          "description": "Terms",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_terms.py"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K25-07-2",
+          "description": "Slice gate",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/kaizen_verify.py"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K25-08",
+      "title": "Glossary fixed terms and abbreviations, figure captions and axes, readability report, Appendix A style sheet; revision, rights and edition records",
+      "depends_on": [
+        "K25-05",
+        "K25-07"
+      ],
+      "scope": [
+        "book/",
+        "docs/plans/kaizen/phase-status/K25-08.md"
+      ],
+      "class": "docs",
+      "size": "M",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K25-08-1",
+          "description": "Readability report written",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_craft.py",
+              "--readability",
+              "book"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K25-08-2",
+          "description": "Signed figures",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_figures.py",
+              "--signed"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K25-09",
+      "title": "Close: craft checks move from report to gate; counts recomputed; growth within 5% or agreed",
+      "depends_on": [
+        "K25-02",
+        "K25-03",
+        "K25-08"
+      ],
+      "scope": [
+        "tools/kaizen_verify.py",
+        "docs/plans/kaizen/RESUME.md",
+        "docs/plans/kaizen/phase-status/K25-09.md"
+      ],
+      "class": "docs",
+      "size": "M",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K25-09-1",
+          "description": "Growth check",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_craft.py",
+              "--growth"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K25-09-2",
+          "description": "Full gate",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/kaizen_verify.py",
+              "--full"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "H-P21",
+      "title": "HUMAN: practitioner review of sample chapters across all parts (review form, three readers including one second-language reader, independent lab run)",
+      "depends_on": [
+        "K25-09"
       ],
       "scope": [
         "docs/plans/kaizen/phase-status/H-P21.md"
@@ -6262,7 +6690,9 @@
       "depends_on": [
         "H-P21",
         "H-P09",
-        "H-SIGNOFF"
+        "H-SIGNOFF",
+        "K25-09",
+        "H-P25"
       ],
       "scope": [
         "book/",

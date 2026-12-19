@@ -1,4 +1,4 @@
-STATUS: BLOCKED - awaiting H-P09, H-ILLUS, H-SIGNOFF, H-P21 (owner); K01-02 complete (19 Dec 2026)
+STATUS: IN PROGRESS - P25 super kaizen added 19 Dec 2026 (K25-01, K25-03, K25-04 ready); owner gates H-P09, H-ILLUS, H-SIGNOFF, H-P21, H-P25 pending
 # Kaizen run plan: Systems Design by Doing
 
 This is the runner's plan for the kaizen in `PLAN.md`. `PLAN.md` holds the
@@ -270,6 +270,25 @@ test suite).
 | AC-K23-D-3 | All 111 PDFs pass the metadata and structure checker (placeholders allowed) | `python -B tools/check_pdf.py --draft build/pdf` (root) | PASS (evidence/K23-D) |
 | AC-K23-D-4 | Web export built | `python -B tools/export_web.py` (root) | pending |
 | AC-K23-D-5 | Web export checked | `python -B tools/check_web_export.py` (root) | pending |
+| AC-H-P25-1 | Owner decisions recorded | Oracle: owner-signed H-P25.md | blocked (human) |
+| AC-K25-01-1 | Craft checker runs in report mode | `python -B tools/check_craft.py --report book` (root) | pending |
+| AC-K25-01-2 | Slice gate | `python -B tools/kaizen_verify.py` (root) | pending |
+| AC-K25-02-1 | Front and back sections present | `python -B tools/check_craft.py --front` (root) | pending |
+| AC-K25-02-2 | Privacy check | `python -B tools/check_private.py` (root) | pending |
+| AC-K25-03-1 | Ten openers and ten closers well formed | `python -B tools/check_craft.py --parts` (root) | pending |
+| AC-K25-03-2 | Figures | `python -B tools/check_figures.py` (root) | pending |
+| AC-K25-04-1 | Template craft rules, 100 of 100 chapters | `python -B tools/check_craft.py --template` (root) | pending |
+| AC-K25-04-2 | Prose gate | `python -B tools/check_prose.py --gate book` (root) | pending |
+| AC-K25-05-1 | No untraced learning goal | `python -B tools/check_craft.py --goals` (root) | pending |
+| AC-K25-05-2 | Structure tests | `python -B -m pytest tests/test_book_structure.py` (root) | pending |
+| AC-K25-06-1 | Numbers recomputed | `python -B tools/audit_numbers.py` (root) | pending |
+| AC-K25-06-2 | Terms | `python -B tools/check_terms.py` (root) | pending |
+| AC-K25-07-1 | Terms | `python -B tools/check_terms.py` (root) | pending |
+| AC-K25-07-2 | Slice gate | `python -B tools/kaizen_verify.py` (root) | pending |
+| AC-K25-08-1 | Readability report written | `python -B tools/check_craft.py --readability book` (root) | pending |
+| AC-K25-08-2 | Signed figures | `python -B tools/check_figures.py --signed` (root) | pending |
+| AC-K25-09-1 | Growth check | `python -B tools/check_craft.py --growth` (root) | pending |
+| AC-K25-09-2 | Full gate | `python -B tools/kaizen_verify.py --full` (root) | pending |
 | AC-H-P21-1 | Findings fixed or answered | Oracle: owner-signed H-P21.md | blocked (human) |
 | AC-K22-01-1 | Whole-book prose gate | `python -B tools/check_prose.py --gate book` (root) | pending |
 | AC-K22-01-2 | Whole-book terms | `python -B tools/check_terms.py` (root) | pending |
@@ -313,6 +332,7 @@ independent work.
 | Date | Change proposed | Reason | Tasks affected | Owner decision |
 |---|---|---|---|---|
 | 17 Dec 2026 | Owner approvals become provisional reviews; five human steps block | Unattended run (D23) | all with an approval step | taken under delegated authority |
+| 19 Dec 2026 | Add phase P25 (super kaizen, `SUPER-KAIZEN.md`): K25-01 to K25-09 and H-P25 run after K23-D; H-P21 now depends on K25-09; K22-01 also depends on K25-09 and H-P25 | Owner request: apply the second reading round (textbook craft and technical books) to content and craft before the final edit | K25-01..K25-09, H-P25, H-P21, K22-01 | owner-requested; decisions in H-P25 pending |
 
 ## Ordered work
 
@@ -396,8 +416,18 @@ and in `REFERENCES.md` for its chapters.
 | K19-01 | P19: Appendices A (templates with filled examples), E (further reading), F (sources register) | K14-02, K16-05 | AC-K19-01-1, AC-K19-01-2 | pending |
 | K20-01 | P20: Front and back matter; retire the legacy combined Markdown and PDFs (book/pdf/, the complete-book files) | K19-01, K10-01 | AC-K20-01-1, AC-K20-01-2 | complete |
 | K23-D | P23: Draft build 0.9.x: whole book, 10 part and 100 chapter PDFs and the web export; decide where PDFs are published (release assets, not commits) | K20-01, K18-P0, K18-P1, K18-P2, K18-P3, K18-P4, K18-P5, K18-P6, K18-P7, K18-P8, K18-P9 | AC-K23-D-1, AC-K23-D-2, AC-K23-D-3, AC-K23-D-4, AC-K23-D-5 | pending |
-| H-P21 | P21: HUMAN: practitioner review of sample chapters across all parts | K23-D | AC-H-P21-1 | blocked |
-| K22-01 | P22: Final edit: whole-book audits, recompute every count and figure | H-P21, H-P09, H-SIGNOFF | AC-K22-01-1, AC-K22-01-2, AC-K22-01-3, AC-K22-01-4 | pending |
+| H-P25 | P25: HUMAN: owner decides the super-kaizen questions (house contract term, teaching section or pack, cost-estimation home, lawful copy of the BA book, takeaways, open style points) | K23-D | AC-H-P25-1 | blocked |
+| K25-01 | P25: Craft checks (`tools/check_craft.py`: template, goals, readability report, growth) and check extensions, in report mode; review form | K23-D | AC-K25-01-1, AC-K25-01-2 | pending |
+| K25-02 | P25: Front and back matter: teaching note and course table, scope and omissions, plain-English promise, report route, interests statement, attribution example, skim path | K25-01, H-P25 | AC-K25-02-1, AC-K25-02-2 | pending |
+| K25-03 | P25: Part openers with chapter maps and ordering principle; part closers with a mixed exercise; Appendix G purpose table | K25-01 | AC-K25-03-1, AC-K25-03-2 | pending |
+| K25-04 | P25: Every chapter: one question in the problem answered in the summary; lab variation and limits notes; dated time-sensitive facts; numbered worked steps with a transfer task; "choose this when" in trade-offs | K25-01 | AC-K25-04-1, AC-K25-04-2 | pending |
+| K25-05 | P25: Diagnose and write-your-own exercises; goal-to-section, lab and exercise traceability with verb levels; takeaways if decided | K25-04, H-P25 | AC-K25-05-1, AC-K25-05-2 | pending |
+| K25-06 | P25: Content, Parts 0 to 3 (Ch F5, F10, 1, 2, 5, 6, 7, 8, 9, 11, 18, 19, 21, 25, 29, 30) and Appendix D | K25-01, H-P25 | AC-K25-06-1, AC-K25-06-2 | pending |
+| K25-07 | P25: Content, Parts 5 to 9 (Ch 37, 41, 43, 61, 64, 68, 77, 78, 79, 81, 82, 83, 84, 85, 86, 87, 88) | K25-06 | AC-K25-07-1, AC-K25-07-2 | pending |
+| K25-08 | P25: Glossary fixed terms and abbreviations, figure captions and axes, readability report, Appendix A style sheet; revision, rights and edition records | K25-05, K25-07 | AC-K25-08-1, AC-K25-08-2 | pending |
+| K25-09 | P25: Close: craft checks move from report to gate; counts recomputed; growth within 5% or agreed | K25-02, K25-03, K25-08 | AC-K25-09-1, AC-K25-09-2 | pending |
+| H-P21 | P21: HUMAN: practitioner review of sample chapters across all parts (review form, three readers including one second-language reader, independent lab run) | K25-09 | AC-H-P21-1 | blocked |
+| K22-01 | P22: Final edit: whole-book audits, recompute every count and figure | H-P21, H-P09, H-SIGNOFF, K25-09, H-P25 | AC-K22-01-1, AC-K22-01-2, AC-K22-01-3, AC-K22-01-4 | pending |
 | K23-01 | P23: Production build of the first edition | K22-01 | AC-K23-01-1, AC-K23-01-2, AC-K23-01-3, AC-K23-01-4, AC-K23-01-5 | pending |
 | H-P24 | P24: HUMAN: owner approves and publishes the first edition (1.0.0) | K23-01 | AC-H-P24-1 | blocked |
 
@@ -447,6 +477,8 @@ and in `REFERENCES.md` for its chapters.
 - **Notes folder.** Found at the notes folder beside the main checkout, not at `../` from the autorun worktree.
 - **External effects.** Pushes to `origin main`; reconcile by reading the
   remote.
+- **Evidence repair (19 Dec 2026, owner session).** Fourteen evidence logs (K13-01 to K14-02, K16-02, K16-03, K16-05, K18-P9, K20-01, K23-D extracts and check-pdf) had sha256 values that matched no committed version (hashed before the log was finished). Their digests were recomputed from the committed files after `kaizen_verify.py --full` passed at 509afa9 (702 passed, 1 skipped); K13-01 also has a fresh recheck log. No criterion, scope or result changed.
+- **P25 super kaizen (added 19 Dec 2026, owner request).** Plan: `SUPER-KAIZEN.md` (items SK-01 to SK-48). K25-01, K25-03 and K25-04 are ready; K25-02, K25-05 and K25-06 also need H-P25. Group B items follow the source-error trap list in `SUPER-KAIZEN.md` section 3; private notes are read only for the chapter in hand. Growth cap: cut before adding (SK-47).
 - **Expected end state of this run.** After K23-D (the 0.9.x draft build)
   and every independent task, nothing runnable remains: set the first line to
   `STATUS: BLOCKED - awaiting H-P09, H-ILLUS, H-SIGNOFF, H-P21 (owner)` and
