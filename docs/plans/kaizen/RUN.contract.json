@@ -6151,7 +6151,7 @@
           "cwd": "."
         }
       ],
-      "state": "pending",
+      "state": "complete",
       "evidence": [
         {
           "criterion_id": "AC-K23-D-1",
@@ -6168,7 +6168,7 @@
         },
         {
           "criterion_id": "AC-K23-D-2",
-          "tested_revision": "dfa733aaf32fe5ce3151e965598379012883d1c3",
+          "tested_revision": "3ab3121a2c6cd76c4f284b6158fdb8246881e9b8",
           "result": "PASS",
           "path": "docs/plans/kaizen/evidence/K23-D/extracts.log",
           "command": [
@@ -6177,11 +6177,11 @@
             "tools/check_extracts.py",
             "build/pdf"
           ],
-          "sha256": "7920fdf14f4eed3a2e576553ce8aa1d03402ddabde8d66a40fdd897a924ff41f"
+          "sha256": "e6ebea104a12cff1d265d6462b0a81a96ba969899dbc0ece30b607e84af88c51"
         },
         {
           "criterion_id": "AC-K23-D-3",
-          "tested_revision": "dfa733aaf32fe5ce3151e965598379012883d1c3",
+          "tested_revision": "3ab3121a2c6cd76c4f284b6158fdb8246881e9b8",
           "result": "PASS",
           "path": "docs/plans/kaizen/evidence/K23-D/check-pdf.log",
           "command": [
@@ -6191,7 +6191,7 @@
             "--draft",
             "build/pdf"
           ],
-          "sha256": "f18e1605dc222c64c4a6f220e88c80b2b8eac6cca837e88c9078e23f80ca42ea"
+          "sha256": "329ad1cf61d9914fa6c201f0b6b94603d0e6cd1d5553562c08c613dcd1444611"
         },
         {
           "criterion_id": "AC-K23-D-4",

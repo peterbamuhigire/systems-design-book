@@ -7,3 +7,6 @@ first check_extracts run: 110 extracts, 4 findings (ch3, ch33, part1, part4: a c
   save(clean=True) rewrote the number strings of the content stream). Fix: tools/extract.py saves with clean=False so page
   content is copied unchanged. Re-extracted those files.
 final: check_extracts: 110 extracts, 0 findings
+
+rerun after the code-line wraps (revision 3ab3121): re-extracted Parts 9, 8, 2, 6, 5, 7 and --book (1036 pages) from the master built after the wraps.
+final: check_extracts: 110 extracts, 0 findings
