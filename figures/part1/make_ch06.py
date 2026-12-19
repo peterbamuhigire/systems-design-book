@@ -15,11 +15,11 @@ from make_ch02 import line  # noqa: E402
 
 OUT = HERE
 ROWS = [
-    ("1. First use of the key", "POST, key K, amount 5000", "Key K is new", "201 Created",
+    ("1. First use of the key", "POST, key K, 50000", "Key K is new", "201 Created",
      "Debit once, store K with the reply", PBLUE, BLUE, None),
-    ("2. Retry, same key, same body", "POST, key K, amount 5000", "Key K is stored", "201 Created",
+    ("2. Retry, same key, same body", "POST, key K, 50000", "Key K is stored", "201 Created",
      "Replay the stored reply; no second debit", PBLUE, BLUE, "5 3"),
-    ("3. Same key, changed body", "POST, key K, amount 9000", "Key K is stored, body differs", "422 Unprocessable",
+    ("3. Same key, changed body", "POST, key K, 90000", "Key K is stored, body differs", "422 Unprocessable",
      "Reject; no debit (a client bug)", PORANGE, ORANGE, "5 3"),
 ]
 

@@ -5,7 +5,7 @@
 <text x="20.0" y="24.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">POST /payments with an Idempotency-Key header: three outcomes</text>
 <text x="20.0" y="52.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">1. First use of the key</text>
 <rect x="20" y="60" width="150" height="36" rx="2" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
-<text x="95.0" y="82.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">POST, key K, amount 5000</text>
+<text x="95.0" y="82.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">POST, key K, 50000</text>
 <line x1="170" y1="78" x2="200" y2="78" stroke="#1A1A1A" stroke-width="1.5"/>
 <polygon points="200,78 192,74 192,82" fill="#1A1A1A"/>
 <rect x="204" y="60" width="150" height="36" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
@@ -16,7 +16,7 @@
 <text x="390.0" y="90.0" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">Debit once, store K with the reply</text>
 <text x="20.0" y="134.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">2. Retry, same key, same body</text>
 <rect x="20" y="142" width="150" height="36" rx="2" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
-<text x="95.0" y="164.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">POST, key K, amount 5000</text>
+<text x="95.0" y="164.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">POST, key K, 50000</text>
 <line x1="170" y1="160" x2="200" y2="160" stroke="#1A1A1A" stroke-width="1.5"/>
 <polygon points="200,160 192,156 192,164" fill="#1A1A1A"/>
 <rect x="204" y="142" width="150" height="36" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
@@ -27,7 +27,7 @@
 <text x="390.0" y="172.0" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">Replay the stored reply; no second debit</text>
 <text x="20.0" y="216.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">3. Same key, changed body</text>
 <rect x="20" y="224" width="150" height="36" rx="2" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
-<text x="95.0" y="246.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">POST, key K, amount 9000</text>
+<text x="95.0" y="246.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">POST, key K, 90000</text>
 <line x1="170" y1="242" x2="200" y2="242" stroke="#1A1A1A" stroke-width="1.5"/>
 <polygon points="200,242 192,238 192,246" fill="#1A1A1A"/>
 <rect x="204" y="224" width="150" height="36" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>

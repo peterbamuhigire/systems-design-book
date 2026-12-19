@@ -74,7 +74,7 @@ Take λ = 1,000 req/s, σ = 0.05 and κ = 0.001. Table 1.1 gives the throughput 
 | --- | --- | --- |
 | 1 | 1.000 | 1,000 |
 | 8 | 1.406 | 5,690 |
-| 32 | 3.542 | 9,035 |
+| 32 | 3.542 | 9,034 |
 | 64 | 8.182 | 7,822 |
 
 The peak is at N\* = √(0.95 / 0.001) = 30.8 workers. Going from 32 to 64 workers costs 1,200 req/s. Under Amdahl's Law alone (κ = 0), throughput would approach 1,000 / 0.05 = 20,000 req/s and never fall. Coherence is what turns the curve down.
