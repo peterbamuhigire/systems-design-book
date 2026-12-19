@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" width="640" height="240" role="img">
+<title>The p99 latency of four load balancing algorithms</title>
+<desc>A horizontal bar chart on a logarithmic axis of the p99 latency in milliseconds with one half-speed server among ten. Round robin 122,843.9 and random 123,447.5 are about two minutes; least connections 72.4 and power of two 99.9 are under a tenth of a second, three orders of magnitude lower.</desc>
+<rect width="640" height="240" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">The p99 differs by three orders of magnitude (log scale)</text>
+<line x1="150.0" y1="36" x2="150.0" y2="184" stroke="#D9D9D9" stroke-width="1"/>
+<text x="150.0" y="200.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">1</text>
+<line x1="205.0" y1="36" x2="205.0" y2="184" stroke="#D9D9D9" stroke-width="1"/>
+<text x="205.0" y="200.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">10</text>
+<line x1="260.0" y1="36" x2="260.0" y2="184" stroke="#D9D9D9" stroke-width="1"/>
+<text x="260.0" y="200.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">100</text>
+<line x1="315.0" y1="36" x2="315.0" y2="184" stroke="#D9D9D9" stroke-width="1"/>
+<text x="315.0" y="200.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">1,000</text>
+<line x1="370.0" y1="36" x2="370.0" y2="184" stroke="#D9D9D9" stroke-width="1"/>
+<text x="370.0" y="200.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">10,000</text>
+<line x1="425.0" y1="36" x2="425.0" y2="184" stroke="#D9D9D9" stroke-width="1"/>
+<text x="425.0" y="200.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">100,000</text>
+<line x1="480.0" y1="36" x2="480.0" y2="184" stroke="#D9D9D9" stroke-width="1"/>
+<text x="480.0" y="200.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">1,000,000</text>
+<text x="315.0" y="218.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">p99 latency, ms</text>
+<text x="142.0" y="60.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">Round robin</text>
+<rect x="150" y="46" width="279.9" height="22" fill="#C25A00"/>
+<text x="435.9" y="61.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">122,843.9</text>
+<text x="142.0" y="96.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">Random</text>
+<rect x="150" y="82" width="280.0" height="22" fill="#C25A00"/>
+<text x="436.0" y="97.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">123,447.5</text>
+<text x="142.0" y="132.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">Least connections</text>
+<rect x="150" y="118" width="102.3" height="22" fill="#0F3A66"/>
+<text x="258.3" y="133.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">72.4</text>
+<text x="142.0" y="168.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">Power of two</text>
+<rect x="150" y="154" width="110.0" height="22" fill="#0F3A66"/>
+<text x="266.0" y="169.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">99.9</text>
+</svg>

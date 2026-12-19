@@ -1,4 +1,4 @@
-"""Build the Part 2 figures built so far (12.1, 13.1, 14.1, 14.2, 14.3) as SVG, standard library only.
+"""Build the Part 2 figures built so far (12.1 to 17.1 so far) as SVG, standard library only.
 
 Run from the repository root: python figures/part2/make_part2.py
 The numbers are the lab results printed in sections 12.4, 12.7, 13.7, 14.4 and 14.7 of book/part2.md
@@ -124,7 +124,89 @@ def fig_14_3():
                "Stale answers rise from 0.05 percent through 0.39, 2.19 and 7.16 to 35.09 percent at 1 day, so beyond about 30 minutes a longer TTL only makes the cache wrong more often.", b)
 
 
-FIGS = [("12_1", fig_12_1), ("13_1", fig_13_1), ("14_1", fig_14_1), ("14_2", fig_14_2), ("14_3", fig_14_3)]
+def fig_15_1():
+    import math
+    cx, cy, r = 150, 130, 85
+    pos = lambda deg: (cx + r * math.cos(math.radians(deg - 90)), cy + r * math.sin(math.radians(deg - 90)))
+    b = text(20, 20, "On a ring, a new node takes only the keys just before it", 11)
+    b += f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{GREY}" stroke-width="2"/>\n'
+    # arc taken by the new node E: from node A (0 deg) clockwise to E (30 deg) is E's; E sits between A and B
+    a0, a1 = pos(0), pos(40)
+    b += f'<path d="M {a0[0]:.1f} {a0[1]:.1f} A {r} {r} 0 0 1 {a1[0]:.1f} {a1[1]:.1f}" fill="none" stroke="{ORANGE}" stroke-width="6"/>\n'
+    for name, deg, new_ in (("A", 0, False), ("B", 90, False), ("C", 180, False), ("D", 270, False), ("E", 40, True)):
+        x, y = pos(deg)
+        b += f'<circle cx="{x:.1f}" cy="{y:.1f}" r="13" fill="{PORANGE if new_ else PBLUE}" stroke="{ORANGE if new_ else BLUE}" stroke-width="2"/>\n'
+        b += text(x, y + 4, name, 11, "middle", INK)
+    b += text(cx, cy + 4, "hash ring", 11, "middle", GREY)
+    b += text(300, 70, "Nodes A to D sit at points on the ring.", 11, "start", INK)
+    b += text(300, 94, "A key belongs to the first node clockwise.", 11, "start", INK)
+    b += text(300, 128, "Node E joins just after A (orange arc).", 11, "start", ORANGE)
+    b += text(300, 148, "Only keys on that arc move, from B to E.", 11, "start", ORANGE)
+    b += text(300, 182, "Every other key stays where it was.", 11, "start", GREY)
+    b += text(300, 210, "Modulo hashing would move about 80% of keys;", 11, "start", GREY)
+    b += text(300, 228, "the ring moves 22.5% with 100 points per node.", 11, "start", GREY)
+    return svg(560, 245, "Four cache nodes on a ring and a fifth added",
+               "A ring of hash values with four cache nodes, A, B, C and D, at quarter points. A key belongs to the first node clockwise from its hash. "
+               "A fifth node, E, is inserted just after A; it takes over only the keys on the short arc before it, which belonged to B, and every other key stays put.", b)
+
+
+def fig_16_1():
+    b = text(20, 20, "Power of two choices: sample two servers, send to the less busy one", 11)
+    b += node(20, 60, 100, 44, ["Request", "arrives"], PBLUE, BLUE) + arrow(120, 82, 160)
+    b += node(162, 60, 130, 44, ["Pick two servers", "at random"], LIGHT, INK) + arrow(292, 82, 332)
+    b += node(334, 30, 110, 44, ["Server 3", "queue: 2"], PBLUE, BLUE)
+    b += node(334, 90, 110, 44, ["Server 7", "queue: 9"], PORANGE, ORANGE)
+    b += arrow(444, 52, 524) + text(484, 44, "less busy", 11, "middle", BLUE)
+    b += node(526, 30, 90, 44, ["Send the", "request here"], PBLUE, BLUE)
+    b += text(20, 166, "Only two counts are read per decision. A slow server has a long queue, so it keeps losing the comparison.", 11, "start", GREY)
+    return svg(640, 182, "Power of two choices, one decision",
+               "A request arrives, two of the ten servers are picked at random, here server 3 with 2 requests in progress and server 7 with 9, and the request goes to the less busy one, server 3. "
+               "Only two counts are read for each decision, and a slow server with a long queue keeps losing the comparison.", b)
+
+
+def fig_16_2():
+    names = ["Round robin", "Random", "Least connections", "Power of two"]
+    p99 = [122843.9, 123447.5, 72.4, 99.9]
+    import math
+    x0, y0, w = 150, 40, 330
+    X = lambda v: x0 + w * math.log10(v) / 6
+    b = text(20, 20, "The p99 differs by three orders of magnitude (log scale)", 11)
+    for e in range(0, 7):
+        xx = X(10 ** e)
+        b += line(xx, y0 - 4, xx, y0 + 4 * 36, 1, LIGHT) + text(xx, y0 + 4 * 36 + 16, f"{10 ** e:,}", 11, "middle", GREY)
+    b += text(x0 + w / 2, y0 + 4 * 36 + 34, "p99 latency, ms", 11, "middle", GREY)
+    for i, (n, v) in enumerate(zip(names, p99)):
+        y = y0 + i * 36
+        col = ORANGE if v > 1000 else BLUE
+        b += text(x0 - 8, y + 20, n, 11, "end", INK)
+        b += f'<rect x="{x0}" y="{y + 6}" width="{X(v) - x0:.1f}" height="22" fill="{col}"/>\n'
+        b += text(X(v) + 6, y + 21, f"{v:,.1f}", 11, "start", INK)
+    return svg(640, 240, "The p99 latency of four load balancing algorithms",
+               "A horizontal bar chart on a logarithmic axis of the p99 latency in milliseconds with one half-speed server among ten. Round robin 122,843.9 and random 123,447.5 are about two minutes; "
+               "least connections 72.4 and power of two 99.9 are under a tenth of a second, three orders of magnitude lower.", b)
+
+
+def fig_17_1():
+    b = text(20, 20, "Store the cooperative's name once, or inside all 200 of its listings", 11)
+    b += text(20, 46, "Relational: one row, referenced by id", 11, "start", BLUE)
+    b += node(20, 56, 150, 44, ["coops", "07 | Cooperative 07"], PBLUE, BLUE)
+    for i in range(3):
+        b += node(250, 52 + i * 34, 170, 28, [f"listing {i + 1}: coop_id = 07"], LIGHT, INK)
+        b += line(250, 66 + i * 34, 170, 78, 1, GREY)
+    b += text(440, 84, "\u2026 200 listings", 11, "start", GREY)
+    b += text(20, 176, "A rename updates 1 row.", 11, "start", BLUE)
+    b += line(20, 190, 580, 190, 1, GREY)
+    b += text(20, 214, "Document: the name is copied into every listing", 11, "start", ORANGE)
+    for i in range(3):
+        b += node(20 + i * 190, 224, 176, 44, [f"listing {i + 1}", "coop: Cooperative 07"], PORANGE, ORANGE)
+    b += text(20, 290, "\u2026 and 197 more documents.", 11, "start", GREY)
+    b += text(20, 312, "A rename rewrites 200 documents; a crash after 80 leaves 120 with the old name.", 11, "start", ORANGE)
+    return svg(600, 328, "Cooperative 07 in both models",
+               "Top: in the relational model one coops row holds the name and each of the 200 listings refers to it by id, so a rename updates one row. "
+               "Bottom: in the document model every listing document embeds the name, so a rename rewrites 200 documents and a crash after 80 leaves 120 listings with the old name.", b)
+
+
+FIGS = [("12_1", fig_12_1), ("13_1", fig_13_1), ("14_1", fig_14_1), ("14_2", fig_14_2), ("14_3", fig_14_3), ("15_1", fig_15_1), ("16_1", fig_16_1), ("16_2", fig_16_2), ("17_1", fig_17_1)]
 
 
 def main():

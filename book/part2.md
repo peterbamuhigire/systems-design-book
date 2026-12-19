@@ -714,7 +714,13 @@ Going from 4 to 5 servers moves about 80% of keys when only 20% had to move: the
 
 *Uses.* Distributed caches, the key-value stores of Chapter 41, balancers that keep a user on the same server (Chapter 16), and sharded databases (Chapter 21) all use this idea. Chapter 45 adds weights and bounded load.
 
+This is drawn in Figure 15.1.
+
 *Diagram: On a ring, a new node takes only the keys just before it (four cache nodes on a ring, one added · one point per node)*
+
+![A ring of hash values with four cache nodes, A, B, C and D, at quarter points. A key belongs to the first node clockwise from its hash. A fifth node, E, is inserted just after A; it takes over only the keys on the short arc before it, which belonged to B, and every other key stays put.](../figures/part2/figure_15_1.svg)
+
+**Figure 15.1.** Four cache nodes on a ring and a fifth added. Source: section 15.3.
 
 With one point per node, the new node takes whatever arc it lands in. Virtual nodes give each node many small arcs, so the arc taken is close to the fair share.
 
@@ -917,7 +923,13 @@ By the end of this chapter you will be able to:
 
 **Sticky routing.** Some requests must go to the same server each time (a session held in memory, a cache partition). Hashing the user or key to a server (Chapter 15) gives stickiness, at the cost of uneven load.
 
+This is drawn in Figure 16.1.
+
 *Diagram: Power of two choices: sample two servers, send to the less busy one (power of two choices, one decision)*
+
+![A request arrives, two of the ten servers are picked at random, here server 3 with 2 requests in progress and server 7 with 9, and the request goes to the less busy one, server 3. Only two counts are read for each decision, and a slow server with a long queue keeps losing the comparison.](../figures/part2/figure_16_1.svg)
+
+**Figure 16.1.** Power of two choices, one decision. Source: section 16.3.
 
 Least connections compares all ten counts on every request; power of two compares two. Both read the same signal, requests in progress, which is what round robin ignores.
 
@@ -988,6 +1000,12 @@ elif algorithm == "power of two":
 | Random | 32.4 | 123,447.5 |
 | Least connections | 10.1 | 72.4 |
 | Power of two | 17.4 | 99.9 |
+
+The p99 values are plotted in Figure 16.2.
+
+![A horizontal bar chart on a logarithmic axis of the p99 latency in milliseconds with one half-speed server among ten. Round robin 122,843.9 and random 123,447.5 are about two minutes; least connections 72.4 and power of two 99.9 are under a tenth of a second, three orders of magnitude lower.](../figures/part2/figure_16_2.svg)
+
+**Figure 16.2.** The p99 latency of four load balancing algorithms. Source: section 16.7.
 
 With one slow server, round robin and random push 152% of its capacity at it, and the 1% of checks with the worst luck wait about two minutes, growing for as long as the run lasts. Least connections and power of two notice the slow server's growing queue and send it less. With `--slow 0`, round robin's p99 is 133.9 ms, random's 236.5 ms, least connections' 58.9 ms and power of two's 81.0 ms. At `--load 0.5` with the slow server, round robin's p99 is still 720.5 ms, because the slow server runs at 47.5/50 = 95% of its capacity.
 
@@ -1107,7 +1125,13 @@ By the end of this chapter you will be able to:
 
 *Choosing.* Start from the access patterns (Chapter 12). Data read together as one unit, rarely shared and rarely changed in many places, suits documents. Data shared by many records, changed in one place, or queried in many different ways suits tables. Many systems use both.
 
+This is drawn in Figure 17.1.
+
 *Diagram: Store the cooperative's name once, or in all 200 of its listings (Cooperative 07 in both models)*
+
+![Top: in the relational model one coops row holds the name and each of the 200 listings refers to it by id, so a rename updates one row. Bottom: in the document model every listing document embeds the name, so a rename rewrites 200 documents and a crash after 80 leaves 120 listings with the old name.12_113_114_114_214_315_116_116_217_1](../figures/part2/figure_17_1.svg)
+
+**Figure 17.1.** Cooperative 07 in both models. Source: section 17.3.
 
 Both models answer a listing page correctly. They differ in where the cooperative's name lives, and so in what a rename costs.
 
