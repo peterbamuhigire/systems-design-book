@@ -1,6 +1,242 @@
 # Appendices
 
-Appendix A (templates) and Appendices E and F follow in later tasks. Appendix B, the glossary, is kept in `book/glossary.md`. This file holds Appendices C, D and G. Each covers the converted chapters (F1 to F10 and Chapter 2) and grows as more chapters are converted.
+Appendix B, the glossary, is kept in `book/glossary.md`. This file holds Appendices A, C, D, E, F and G. Appendices C, D and G cover the converted chapters (F1 to F10 and Chapter 2) and grow as more chapters are converted.
+
+## Appendix A: Templates
+
+Each template is a table you copy and fill in. Every template comes with one filled example, so you can see the level of detail wanted. The examples use one invented savings group (a SACCO, a member-owned savings and loan society) and its mobile-money service. Money is in whole Uganda shillings (UGX), never in decimals. A number that was not measured says so: it is an assumption. Table A.14 shows which template each design record in the book uses.
+
+### A.1 One-page design document
+
+Use it when a team must agree on a design before building. If it does not fit on one page, the design is not yet clear.
+
+**Table A.1.** One-page design document, filled
+
+| Field | What to write | Example |
+| --- | --- | --- |
+| Problem | Who is hurt, how often, how much | Members wait up to 3 minutes for a transfer receipt; about 40 a day call the office |
+| Goal and non-goals | One goal; what this design will not do | Goal: receipt in under 5 seconds for 99 in 100 transfers. Not now: loan products |
+| Users and load | Who uses it and how many, labelled as assumption or measured | 4,000 members; assumption: 600 transfers on a peak day |
+| Design in one picture | One diagram, named by kind | Container diagram: app, API, ledger, notification worker |
+| Main decisions | Each with a link to its decision record | D1: write the ledger entry before sending the receipt |
+| Risks | The three biggest, with what you will watch | Duplicate transfers on retry; watch the duplicate-key count |
+| Open questions | What you do not yet know, and who will find out | Does the mobile-money provider repeat callbacks? Owner: integration lead |
+| Review | Who reviewed, on what date, with what result | Two reviewers, 12 Jan 2027, three changes made |
+
+### A.2 Requirements and quality-scenario table
+
+Use it to turn a wish into something you can test. A requirement says what the system does. A quality scenario says how well, under what conditions.
+
+**Table A.2.** Requirements and quality scenarios, filled
+
+| ID | Type | Statement | Source | Test | Priority |
+| --- | --- | --- | --- | --- | --- |
+| R1 | Function | A member can transfer UGX 50,000 to another member | Interview with the treasurer | Test T1 | Must |
+| R2 | Function | The member receives a receipt for every transfer | Complaint log | Test T2 | Must |
+| Q1 | Speed | When 600 transfers arrive in one hour, 99 in 100 receipts arrive within 5 seconds | Assumption: peak day | Load run L1 | Must |
+| Q2 | Safety | When the network drops mid-transfer, money moves once or not at all | Audit finding | Failure run F1 | Must |
+| Q3 | Privacy | Staff see a phone number only with a recorded reason | Data-protection checklist, Table A.10 | Review R3 | Should |
+
+For a quality scenario, write the stimulus (what happens), the environment (when) and the measure (how well). Q1 does this: the stimulus is 600 transfers, the environment is one hour, the measure is 5 seconds for 99 in 100.
+
+### A.3 Decision record
+
+Use it whenever you choose between real options. It is short on purpose. The value is the reasons, written down while you remember them.
+
+**Table A.3.** Decision record, filled
+
+| Field | What to write | Example |
+| --- | --- | --- |
+| Title and number | A verb and a noun | D1: Write the ledger entry before sending the receipt |
+| Status and date | Proposed, accepted or replaced | Accepted, 12 Jan 2027 |
+| Context | The forces and the numbers | A receipt sent before the entry is saved can promise money that is not there |
+| Options | At least two, one of them "do nothing" | A: receipt first. B: entry first. C: both in one step. Do nothing: keep A |
+| Decision | One sentence | B: save the entry, then queue the receipt |
+| Reasons | Why, with evidence | B cannot promise money that is missing; lab run shows 0 false receipts in 1,000 failures |
+| Cost and what gets worse | What we now pay | A crash between the two steps leaves a missing receipt, which a retry sends |
+| Revisit when | The change that reopens this | Receipts exceed 5 per second, or the provider adds a one-step call |
+| Owner | One named person | Integration lead |
+
+### A.4 Capacity estimate
+
+Use it before you buy or build, and again when the numbers change. It turns a use into a load, and a load into a machine count, with every step visible.
+
+**Table A.4.** Capacity estimate, filled
+
+| Step | Calculation | Result | Basis |
+| --- | --- | --- | --- |
+| Peak-day transfers | Given | 600 | Assumption |
+| Share in the busiest hour | 40 in 100 | 240 per hour | Assumption: salary day |
+| Requests per second | 240 / 3,600 | about 0.07 | Derived |
+| Work per transfer | 3 database writes of 5 ms | 15 ms | Measured in lab |
+| Busy fraction (utilisation, ρ) | 0.07 × 0.015 | about 0.001 | Derived |
+| Headroom | Target ρ of 0.6 against 0.001 | about 600 times | Derived |
+| Verdict | One machine is enough; the risk is the provider, not capacity | | Judgement |
+
+Write the unit on every number, and say whether it was measured, derived or assumed.
+
+### A.5 Failure-mode table
+
+Use it to list how a design breaks before it does. Each row is one way to fail, with what the user sees and what you do about it.
+
+**Table A.5.** Failure modes, filled
+
+| Part | Failure | Effect on the member | How we detect it | Response | Severity |
+| --- | --- | --- | --- | --- | --- |
+| App to API | Request times out | Member taps again | Duplicate-key count rises | Idempotency key makes the second tap safe | High |
+| Mobile-money callback | Never arrives | Money moved, no receipt | Pending entries older than 10 minutes | Query the provider, then complete or reverse | High |
+| Ledger database | Disk full | No transfer can be saved | Free-space alarm at 80% | Stop accepting transfers; show a clear message | Critical |
+| Notification worker | Stops | Receipts delayed | Queue age above 5 minutes | Restart; receipts send from the queue | Medium |
+
+### A.6 Threat register
+
+Use it to record who might attack or misuse the system, how, and what stops them.
+
+**Table A.6.** Threat register, filled
+
+| ID | Asset | Threat (who, how) | Likelihood | Impact | Control | Owner | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 | Member balances | A member edits the account number in a request to read another account | Medium | High | Check on the server that the account belongs to the signed-in member | API lead | Done |
+| T2 | Sign-in | Someone guesses a PIN | High | High | Lock for 15 minutes after 5 wrong tries | API lead | Done |
+| T3 | Receipts | A staff member copies phone numbers | Low | Medium | Record every lookup with a reason | Operations | Open |
+| T4 | Backups | A lost backup disk | Low | High | Encrypt the disk; keep the key elsewhere | Operations | Open |
+
+Rate likelihood and impact as low, medium or high, and say who decided.
+
+### A.7 Test plan and report
+
+Use it to say what you will test and why, then what happened. Write the plan before the run and the report after it, in the same table.
+
+**Table A.7.** Test plan and report, filled
+
+| Test | Requirement | Method | Pass rule | Result | Date and revision |
+| --- | --- | --- | --- | --- | --- |
+| T1 | R1 | Transfer UGX 50,000 between two test members | Sender down 50,000, receiver up 50,000 | Pass | 14 Jan 2027, a1b2c3d |
+| T2 | R2 | Check a receipt exists for each of 100 transfers | 100 of 100 | Pass | 14 Jan 2027, a1b2c3d |
+| F1 | Q2 | Cut the network at each of 4 steps, 25 times each | 0 of 100 runs leave money moved twice | Pass | 14 Jan 2027, a1b2c3d |
+| L1 | Q1 | 600 transfers in 1 hour, seeded | 99 in 100 under 5 seconds | Not run | NOT_ASSESSED: no load machine yet |
+
+Never mark a test passed without a date and the revision it ran on. Say "not run" when it was not run.
+
+### A.8 Runbook
+
+Use it for the task someone must do at 2 a.m. Write it so a tired person who did not build the system can follow it.
+
+**Table A.8.** Runbook, filled
+
+| Field | Example |
+| --- | --- |
+| Title and owner | Restart the notification worker. Owner: operations |
+| When to use it | Alert "receipt queue older than 5 minutes" |
+| Check first | Run `status` on the worker. If it says running, stop: the delay is elsewhere |
+| Steps | 1. Run `restart worker`. 2. Wait 60 seconds. 3. Check the queue age falls |
+| How you know it worked | Queue age under 1 minute after 5 minutes |
+| If it did not | Call the integration lead; do not restart a third time |
+| What not to do | Never delete the queue; receipts would be lost |
+| Last tested | 20 Jan 2027, by someone who did not write it |
+
+### A.9 Post-incident review
+
+Use it after a failure, within a week. It is about the system, not about blame.
+
+**Table A.9.** Post-incident review, filled
+
+| Field | Example |
+| --- | --- |
+| Summary | On 3 Feb 2027, 212 members received no receipt for 47 minutes |
+| Impact | 212 members; 31 phone calls; no money lost |
+| Timeline | 09:02 worker stops; 09:20 alert fires; 09:49 worker restarted |
+| Causes | The worker ran out of memory (direct). The alert threshold was 20 minutes late (contributing) |
+| What went well | No member was charged twice |
+| What went badly | The alert fired 18 minutes after the stop |
+| Actions | Lower the queue-age alert to 5 minutes (alerts lead, by 10 Feb); add a memory limit and restart (operations, by 17 Feb) |
+| Checked later | Both actions confirmed done on 17 Feb 2027 |
+
+### A.10 Data-protection checklist and retention schedule
+
+Use it for every kind of personal data you keep. Check the law and the regulator's guidance for your country and write the date you checked. Nothing here is legal advice.
+
+**Table A.10.** Data-protection checklist, filled
+
+| Question | Answer for member phone numbers |
+| --- | --- |
+| What do we keep, and why? | The number, to send receipts |
+| Who may see it? | The API and the notification worker; staff with a recorded reason |
+| Where is it stored? | The members table, encrypted disk |
+| How long do we keep it? | While the account is open, plus 12 months |
+| Who is the steward? | The data steward, named in the staff list |
+| How is it erased? | A scheduled job removes it 12 months after closure; the job logs a count |
+| Law and guidance checked | Data-protection law of the country, checked 12 Jan 2027, next check July 2027 |
+
+### A.11 Traceability row
+
+Use it to join a requirement to its design, its code and its test, so a change shows what it touches.
+
+**Table A.11.** Traceability rows, filled
+
+| Requirement | Design decision | Code or lab | Test | Status |
+| --- | --- | --- | --- | --- |
+| R1 Transfer UGX 50,000 | D1 | `transfer.py`, function `post_entry` | T1 | Passing |
+| R2 Receipt for every transfer | D1 | `notify.py`, function `send_receipt` | T2 | Passing |
+| Q2 Money moves once | D2 (idempotency key) | `transfer.py`, function `post_entry` | F1 | Passing |
+
+An empty cell is a finding: a requirement with no test, or a test with no requirement.
+
+### A.12 Definitions of ready and done
+
+Use them to stop half-finished work from starting or being called finished. Agree them with the team and keep them short.
+
+**Table A.12.** Definitions of ready and done, filled
+
+| | Checks |
+| --- | --- |
+| Ready to start | The need is written as a requirement or scenario; its test is named; an owner is named; it fits in one week |
+| Done | Code reviewed by one other person; its test passes and the date and revision are recorded; the decision record and runbook are updated; the traceability row is filled; no new alert without a runbook |
+
+### A.13 Contract and posting record
+
+Use it to fix what a function, an interface or a posting promises. A contract has what goes in, what comes out and what must stay true.
+
+**Table A.13.** Contract record, filled
+
+| Field | Example: posting a transfer |
+| --- | --- |
+| Name | `post_entry(from, to, amount, key)` |
+| Inputs | Two account numbers; amount in whole UGX, above 0; a unique key |
+| Output | The entry number, or a named error |
+| Must stay true | The sum of all balances does not change; the same key never posts twice |
+| Errors | `insufficient_funds`, `unknown_account`, `duplicate_key` (returns the first result) |
+| Does not promise | A receipt; that is sent later |
+| Tests | T1, F1 |
+
+### A.14 Which template each design record uses
+
+Every chapter ends its lab with a design record. Each uses one template, adding the fields shown. F-chapters are the Part 0 chapters.
+
+**Table A.14.** Design records and their templates
+
+| Chapters | Record the chapter builds | Template | Fields to add |
+| --- | --- | --- | --- |
+| F1, 4, 36, 44 | Failure-mode table | A.5 | None |
+| F2, 77 | Requirements table | A.2 | F2 also keeps a decision record, A.3 |
+| F3, F10, 1, 2, 13 | Cost table or capacity estimate | A.4 | F3: the cost of each step; 13: the day's peak |
+| F4, F5, F8 | Retry rule, table design, container choice | A.3 | F4: a row per status code; F5: the tables and keys; F8: the container chosen |
+| F6, 83 | Set-up record, runbook and review | A.8, with A.9 for 83 | F6: the machine and each step you ran |
+| F7, 81 | Function contract, posting contract | A.13 | 81: one row per kind of posting |
+| F9, 33, 84 | Evidence record, test plan | A.7 | F9: seed and command used |
+| 3, 5 to 12, 14 to 32, 34, 35, 37 to 43, 45 to 76 | Decision record for the chapter's system | A.3 | Chapter-specific rows, such as shard key or cache rule |
+| 78 | Traceability table | A.11 | None |
+| 79 | Threat register | A.6 | None |
+| 80 | Retention schedule | A.10 | Steward and erasure rule |
+| 82 | Tenancy decision | A.3 | How tenants are separated |
+| 85 | Review card and walkthrough record | A.3 | Questions asked, findings, who fixes each |
+| 86 | Screen specification | A.3 | Each state of the screen, each message, the measured change |
+| 87 | Migration plan | A.3 | Each stage, the source of record, the rollback, the recorded behaviour |
+| 88 | Workflow record | A.3 | Steps, compensation for each, timeouts |
+| 89 | Search record | A.3 | The index, the ranking rule, recall measured |
+| 90 | Assistant record | A.3 | Step and spend caps, the golden set, privacy of prompts and logs |
+
+The definitions of ready and done (A.12) are not a design record. Use them with every row above.
 
 ## Appendix C: Symbols and formulas
 
@@ -64,6 +300,176 @@ Every number has a basis and a date. The basis says whether it was measured, der
 | Five steps that each succeed 99 times in 100 | about 95 in 100 | Derived: 0.99^5 | Chapter F10 | 18 Dec 2026 |
 
 Recheck rule: a measured or derived number stays valid while its lab output and formula do. An assumed number is rechecked whenever the book names a real machine or service.
+
+## Appendix E: Further reading
+
+Read this when you want more than the book gives. Every title below is a published book or paper. None is a source for a number, a price or a law in this book: those come from the primary sources in Appendix F or from the labs. Tool names and figures in any book date quickly, so check them before you rely on them.
+
+### E.1 For students
+
+Start here after Part 0 and Part 1. Read for the ideas, then test them in a lab.
+
+**Table E.1.** Further reading for students
+
+| Title | Why read it | Warning |
+| --- | --- | --- |
+| Hare, *Computer Science Principles* (5th ed., 2024) | A gentler second explanation of the Part 0 topics: number systems, memory, networks, data | Some worked figures contain errors; recompute them, as this book does |
+| Kleppmann, *Designing Data-Intensive Applications* (2017) | The clearest long account of storage, replication, transactions and streams | Product details date from before 2017; read it for the ideas |
+| Harchol-Balter, *Performance Modeling and Design of Computer Systems* (2013) | Queueing theory for latency near full load, behind Chapters 2 and 76 | Needs comfort with probability; read the early chapters first |
+| Beyer and others, *Site Reliability Engineering* (2016) | Service level objectives, error budgets, alerts and cascading failures | Written for very large systems; scale the advice down |
+
+### E.2 For practitioners
+
+Read these when you design and review real systems. The first three are about judgement. The last three are background, and their tool names and figures date quickly.
+
+**Table E.2.** Further reading for practitioners
+
+| Title | Why read it | Warning |
+| --- | --- | --- |
+| Petre and van der Hoek, *Software Design Decoded: 66 Ways Experts Think* (MIT Press, 2016) | How expert designers weigh alternatives, hold decisions open and test a design against extremes | Cites none of the studies it rests on; for a specific finding, find the authors' own papers |
+| Dennis, Wixom and Tegarden, *Systems Analysis and Design: An Object-Oriented Approach with UML* (6th ed.) | Requirements fieldwork, use cases, consistency between models, testing, conversion and change management | Some figures, tools and arithmetic are dated or wrong |
+| Monson-Haefel (ed.), *97 Things Every Software Architect Should Know* (O'Reilly, 2009) | Short essays on judgement and decision habits, each by a named practitioner | Opinion, with several figures given without a source |
+| Nygard, *Release It!* (2nd ed., Pragmatic Bookshelf, 2018) | Failure stories and the patterns that contain them: timeouts, circuit breakers, bulkheads | Examples lean on one platform |
+| Osmani and Djirdeh, *Product Engineering with AI* | Practices for AI-assisted work: review, evaluation, provenance | Tool names and survey figures date quickly; its view of agents as team members is rejected in Chapter 79 |
+| Rawat and Pathak, *Mastering Large Language Models* (Apress, 2026) | A map of serving ideas and the capped agent loop | Several claims are overstated or unsourced; check each against a primary source |
+| Carter, *A Holistic View of Software and Enterprise Architecture* (2024) | Ideas on source of record and staged migration | No sources and some self-made terms; ideas only |
+
+Two further books are named in the text of Chapters 79, 80, 81, 84, 87, 88, 89 and 90 and are not listed here. They are listed only after the owner confirms a lawfully bought copy is held; see the review queue.
+
+### E.3 How the list was made
+
+Each book was read in full, and its errors were noted. A book is listed only if its ideas help a reader of this book and its faults can be named. The reading notes are private. This appendix holds titles and verdicts, in our own words, and no extracts.
+
+## Appendix F: Sources register
+
+This register lists every source the chapters use for a dated claim, a method or a named idea. It has four parts: the status of each source, the sources by chapter, the books whose ideas a chapter adapts, and the numbers that carry a date. A book is cited only where a chapter adapts a named idea from it. It is never cited for a fact or a figure.
+
+Status words. *Read in full* means the source was read in full in December 2026. *Recalled, not re-fetched* means it was recalled from memory in December 2026 and not fetched again, so the details in it need rechecking before the first edition. Nothing here has been verified against the source this week. The recheck rule is the same for every row: recheck before each edition, and at least once a year.
+
+**Table F.1.** Sources by chapter
+
+| Chapter | Source | Used for | Status |
+| --- | --- | --- | --- |
+| Chapter | Source | Used for | Read in full, Dec 2026 |
+| Ch 3 | DeCandia et al., Dynamo, SOSP 2007; Kleppmann, "A critique of the CAP theorem", arXiv 1509.05393, 2015 | Availability chosen over strict consistency; limits of the CAP labels | Read in full, Dec 2026 |
+| Ch 4 | Bailis et al., "Feral concurrency control", SIGMOD 2015; Berenson et al., SIGMOD 1995 | Application checks racing without transactions; isolation levels | Read in full, Dec 2026 |
+| Ch 5 | Stripe, "Scaling your API with rate limiters" (Tarjan, 2017); Cloudflare rate-limiting blog (2017) | Token-bucket limiters in production | Read in full, Dec 2026 |
+| Ch 6 | Stripe API documentation, idempotent requests; Leach, "Implementing Stripe-like idempotency keys in Postgres" (2017); RFC 9110; RFC 9457 | Idempotency keys, method semantics, problem details | Read in full, Dec 2026 |
+| Chapter | Source | Used for | Recalled, not re-fetched, Dec 2026 |
+| Ch 7 | DeCandia et al., Dynamo, SOSP 2007; Vogels, "Eventually consistent", CACM 2009; Kleppmann, *Designing Data-Intensive Applications* (2017), Chapters 5 and 9 | Sloppy quorums, per-request consistency levels, replication lag | Recalled, not re-fetched, Dec 2026 |
+| Ch 8 | Sigelman et al., Dapper, Google technical report 2010; W3C Trace Context; OpenTelemetry sampling documentation | Context header, sampling, tail-sampler collector routing | Recalled, not re-fetched, Dec 2026 |
+| Ch 9 | Amazon SQS documentation (standard queues, at-least-once delivery); Richardson, "Transactional outbox", microservices.io; Kleppmann (2017), Chapter 11 | At-least-once delivery, outbox pattern | Recalled, not re-fetched, Dec 2026 |
+| Ch 10 | Akidau et al., "The Dataflow Model", VLDB 2015; Akidau, Chernyak and Lax, *Streaming Systems* (2018); Kreps, "Questioning the Lambda Architecture" (2014) | Watermarks, allowed lateness, Lambda and Kappa | Recalled, not re-fetched, Dec 2026 |
+| Ch 11 | Brooker, "Timeouts, retries and backoff with jitter", Amazon Builders' Library; Beyer et al., *Site Reliability Engineering* (2016), cascading failures; Nygard, *Release It!* (2nd ed., 2018) | Jitter, retry budgets, circuit breakers | Recalled, not re-fetched, Dec 2026 |
+| Chapter | Source | Used for | Recalled, not re-fetched, Dec 2026 |
+| Ch 12 | Selinger et al., "Access Path Selection in a Relational Database Management System", SIGMOD 1979; Abadi, Madden and Hachem, "Column-Stores vs. Row-Stores", SIGMOD 2008; SQLite EXPLAIN QUERY PLAN documentation | Cost-based planner and statistics; row and column layouts | Recalled, not re-fetched, Dec 2026 |
+| Ch 13 | Barroso, Hölzle and Ranganathan, *The Datacenter as a Computer* (3rd ed., 2018); Beyer et al., *Site Reliability Engineering* (2016), load balancing and overload | Fleet sizing, overload cascades | Recalled, not re-fetched, Dec 2026 |
+| Ch 14 | Bélády, IBM Systems Journal 1966; Nishtala et al., "Scaling Memcache at Facebook", NSDI 2013 | OPT, leases against expiry stampedes | Recalled, not re-fetched, Dec 2026 |
+| Ch 15 | Karger et al., STOC 1997; DeCandia et al., Dynamo, SOSP 2007; Thaler and Ravishankar, 1998 | Consistent hashing, uneven load from random points | Recalled, not re-fetched, Dec 2026 |
+| Ch 16 | Mitzenmacher, "The Power of Two Choices in Randomized Load Balancing", IEEE TPDS 2001; Beyer et al. (2016) | Power of two choices | Recalled, not re-fetched, Dec 2026 |
+| Ch 17 | Codd, CACM 1970; Kleppmann, *Designing Data-Intensive Applications* (2017), data models | Relational and document models, atomicity of multi-document writes | Recalled, not re-fetched, Dec 2026 |
+| Chapter | Source | Used for | Recalled, not re-fetched, Dec 2026 |
+| Ch 18 | Terry et al., "Session Guarantees for Weakly Consistent Replicated Data", PDIS 1994; Kleppmann (2017), replication | Read-your-writes, replication lag anomalies | Recalled, not re-fetched, Dec 2026 |
+| Ch 19 | Ongaro and Ousterhout, Raft, USENIX ATC 2014; GitHub post-incident analysis of 21 October 2018; Kleppmann (2017), replication | Failover and fencing; unreplicated writes lost to an automated failover | Recalled, not re-fetched, Dec 2026 |
+| Ch 20 | Patterson, Gibson and Katz, SIGMOD 1988; Huang et al., "Erasure Coding in Windows Azure Storage", USENIX ATC 2012; Schroeder and Gibson, "Disk Failures in the Real World", FAST 2007; Backblaze drive statistics | Parity and erasure coding; real failure rates and clustering | Recalled, not re-fetched, Dec 2026 |
+| Ch 21 | Adya et al., "Slicer", OSDI 2016; Kleppmann (2017), partitioning | Auto-sharding; skewed keys and hot spots | Recalled, not re-fetched, Dec 2026 |
+| Ch 22 | Bayer and McCreight, Acta Informatica 1972; Comer, ACM Computing Surveys 1979; Winand, *SQL Performance Explained* (2012) | B-trees; causes of an ignored index | Recalled, not re-fetched, Dec 2026 |
+| Chapter | Source | Used for | Recalled, not re-fetched, Dec 2026 |
+| Ch 23 | Gil, "Web Cache Deception Attack", 2017; RFC 9110, RFC 9111, RFC 5861 | A shared cache storing a private page; Vary, caching rules and stale copies | Recalled, not re-fetched, Dec 2026 |
+| Ch 24 | RFC 6455 (section 7.2.3, reconnecting); RFC 8441; Grigorik, *High Performance Browser Networking* (2013) | Reconnect delay after a mass drop; WebSocket over HTTP/2; polling against push | Recalled, not re-fetched, Dec 2026 |
+| Ch 25 | Nygard, *Release It!* (second edition, 2018); Newman, *Building Microservices* (second edition, 2021); Richardson, *Microservices Patterns* (2018) | Bulkheads and timeouts; the gateway pattern | Recalled, not re-fetched, Dec 2026 |
+| Ch 26 | Amazon Simple Queue Service Developer Guide (standard queues, dead-letter queues); Hohpe and Woolf (2003); Richardson (2018) | At-least-once delivery and dead letters; idempotent consumers | Recalled, not re-fetched, Dec 2026 |
+| Chapter | Source | Used for | Recalled, not re-fetched, Dec 2026 |
+| Ch 27 | Richardson, *Microservices Patterns* (2018), sagas; Kleppmann (2017), derived data and stream processing | A saga's lack of isolation and its countermeasures; read models and replay | Recalled, not re-fetched, Dec 2026 |
+| Ch 28 | Kegel, "The C10K problem"; Cohen, "Incentives Build Robustness in BitTorrent" (2003); Kurose and Ross, *Computer Networking* | Thread-per-connection limits; tit-for-tat; peer-to-peer distribution | Recalled, not re-fetched, Dec 2026 |
+| Ch 29 | Jonas et al., "A Berkeley View on Serverless Computing" (2019); Shahrad et al., "Serverless in the Wild", USENIX ATC 2020 | Drawbacks of the model; rarely invoked functions and cold starts | Recalled, not re-fetched, Dec 2026 |
+| Ch 30 | Netflix Eureka documentation (self-preservation); Newman (2021); Richardson (2018); Fowler and Lewis (2014) | A registry that stops evicting on mass missed heartbeats; the distributed monolith | Recalled, not re-fetched, Dec 2026 |
+| Chapter | Source | Used for | Recalled, not re-fetched, Dec 2026 |
+| Ch 31 | Leveson and Turner, "An Investigation of the Therac-25 Accidents", *IEEE Computer* (1993); Goetz and others, *Java Concurrency in Practice* (2006) | A race that tests with one thread miss; check-then-act | Recalled, not re-fetched, Dec 2026 |
+| Ch 32 | US General Accounting Office, report IMTEC-92-26 (1992); Fowler, *Patterns of Enterprise Application Architecture* (2002) | A rounding error that grows with time; the Money pattern | Recalled, not re-fetched, Dec 2026 |
+| Ch 33 | Chess Programming Wiki, "Perft" and "Perft Results"; FIDE, *Laws of Chess* (2023) | Published counts as a test oracle; the rules of the moves | Recalled, not re-fetched, Dec 2026 |
+| Ch 34 | KIP-429, Apache Kafka (2019); Kleppmann (2017); Kreps (2013) | Cooperative rebalancing; stream processing; the log abstraction | Recalled, not re-fetched, Dec 2026 |
+| Chapter | Source | Used for | Recalled, not re-fetched, Dec 2026 |
+| Ch 35 | Georgiev and Shmatikov, "Gone in Six Characters: Short URLs Considered Harmful for Cloud Services" (2016); Archive Team URLTeam project | Short codes that can be scanned; links that die with the service | Recalled, not re-fetched, Dec 2026 |
+| Ch 36 | Beyer and others, *Site Reliability Engineering* (2016), chapter 22; Brooker, "Exponential Backoff And Jitter" (2015); Nygard (2018) | Retries that multiply load; backoff with jitter; circuit breakers | Recalled, not re-fetched, Dec 2026 |
+| Ch 37 | Redis documentation, INCR rate-limiter pattern; Stripe engineering blog (2017) | A counter that never expires after a failed call; rate limiters at scale | Recalled, not re-fetched, Dec 2026 |
+| Chapter | Source | Used for | Recalled, not re-fetched, Dec 2026 |
+| Ch 38 | Knuth, *The Art of Computer Programming, Volume 3* (1998); Xu, *System Design Interview* (2020) | Tries; autocomplete design; the failure story is the lab's own | Recalled, not re-fetched, Dec 2026 |
+| Ch 39 | Stripe engineering blog, idempotency keys (2017); RFC 9110; RFC 896 | A resent payment charged twice; idempotent methods; Nagle's algorithm | Recalled, not re-fetched, Dec 2026 |
+| Ch 40 | RFC 5861; RFC 9111 | Stale-while-revalidate; HTTP caching | Recalled, not re-fetched, Dec 2026 |
+| Chapter | Source | Used for | Recalled, not re-fetched, Dec 2026 |
+| Ch 41 | DeCandia and others, "Dynamo: Amazon's Highly Available Key-value Store" (2007); Merkle (1987) | Hinted handoff and anti-entropy chosen to keep accepting writes; hash trees | Recalled, not re-fetched, Dec 2026 |
+| Ch 42 | Vattani, Chierichetti and Lowenstein, "Optimal Probabilistic Cache Stampede Prevention" (2015); Bloom (1970) | The stampede and early refresh; the Bloom filter | Recalled, not re-fetched, Dec 2026 |
+| Ch 43 | McLean, "Critical vulnerabilities in JSON Web Token libraries" (2015); RFC 6238; RFC 7519; OWASP Password Storage Cheat Sheet | Tokens accepted with "alg: none"; one-time codes; token format; PIN and password storage | Recalled, not re-fetched, Dec 2026 |
+| Chapter | Source | Used for | Recalled, not re-fetched, Dec 2026 |
+| Ch 44 | Kleppmann, "How to do distributed locking" (2016); Dean and Barroso, "The Tail at Scale" (2013); Richardson, *Microservices Patterns* (2018) | A paused lease holder and fencing tokens; hedged requests; the transactional outbox | Recalled, not re-fetched, Dec 2026 |
+| Ch 45 | Karger and others (1997); Mirrokni, Thorup and Zadimoghaddam (2018) | The ring and bounded loads; the failure story is the lab's own | Recalled, not re-fetched, Dec 2026 |
+| Ch 46 | Twitter Engineering, "Announcing Snowflake" (2010); RFC 9562 | Time-based IDs and refusing on a clock step; UUID version 7 | Recalled, not re-fetched, Dec 2026 |
+| Chapter | Source | Used for | Recalled, not re-fetched, Dec 2026 |
+| Ch 47 | Silberstein and others, "Feeding Frenzy" (2010); Kleppmann (2017) chapter 1 | Push, pull and the hybrid feed; the failure story is the lab's own | Recalled, not re-fetched, Dec 2026 |
+| Ch 48 | Lamport (1978); RFC 9293 | Ordering of events; sequence numbers, acknowledgements and retransmission; the failure story is the lab's own | Recalled, not re-fetched, Dec 2026 |
+| Ch 49 | RFC 8216; the tus protocol; Huang and others (2014) | Renditions, segments and playlists; resumable uploads; buffer-based rate adaptation; the failure story is the lab's own | Recalled, not re-fetched, Dec 2026 |
+| Chapter | Source | Used for | Recalled, not re-fetched, Dec 2026 |
+| Ch 50 | Sarwar and others (2001); Linden, Smith and York (2003) | Item-to-item collaborative filtering; the failure story is the lab's own | Recalled, not re-fetched, Dec 2026 |
+| Ch 51 | Instagram Engineering, "Sharding & IDs at Instagram" (2011) | Time, logical shard and sequence in one id; the failure story is the lab's own | Recalled, not re-fetched, Dec 2026 |
+| Ch 52 | Niemeyer, geohash.org (2008); Morton (1966) | The geohash and its base-32 alphabet; the interleaved bits behind it; the failure story is the lab's own | Recalled, not re-fetched, Dec 2026 |
+| Chapter | Source | Used for | Recalled, not re-fetched, Dec 2026 |
+| Ch 53 | Wilson (1927); Miller (2009) | The Wilson interval; why a lower bound ranks better than a helpful share; the failure story is the lab's own | Recalled, not re-fetched, Dec 2026 |
+| Ch 54 | Cormode and Muthukrishnan (2005); Manning, Raghavan and Schütze (2008) | The Count-Min Sketch and its error bound; inverted indexes and tokenisation; the failure story is the lab's own | Recalled, not re-fetched, Dec 2026 |
+| Ch 55 | Garcia-Molina and Salem (1987) | Sagas as steps with compensations; the failure story is the lab's own | Recalled, not re-fetched, Dec 2026 |
+| Ch 56 | Nygren, Sitaraman and Sun (2010) | Mapping users to servers; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
+| Ch 57 | Kleppmann (2017) | Transactions and atomicity; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
+| Ch 58 | Wasik and others (2018) | A survey of online judge systems; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
+| Ch 59 | OWASP (Cross Site Scripting Prevention Cheat Sheet); Salton and Buckley (1988) | Output encoding and safe sinks; term weighting; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
+| Ch 60 | Ellis and Gibbs (1989); Roh and others (2011) | Operational transformation; the RGA sequence type; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
+| Ch 61 | Muthitacharoen, Chen and Mazières (2001); Xia and others (2016) | A low-bandwidth file system and content-defined chunking; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
+| Ch 62 | Hart, Nilsson and Raphael (1968) | The A* search and admissible estimates; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
+| Ch 63 | Apache Kafka documentation (Replication); Kreps, Narkhede and Rao (2011) | In-sync replicas, acks and unclean leader election; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
+| Ch 64 | Pelkonen and others (2015); Beyer and others (2016) | Timestamp and value compression; alerting on symptoms; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
+| Ch 65 | Westerlund and Wenger (2015), RFC 7667 | Mixers and selective forwarding topologies; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
+| Ch 66 | Sculley and others (2015) | Hidden technical debt in ML systems; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
+| Ch 67 | Saito and Rehmsmeier (2015); Elkan (2001) | Precision-recall against ROC on imbalanced data; cost-sensitive thresholds; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
+| Ch 68 | Kaufman, Rosset and Perlich (2011) | Leakage in data mining; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
+| Ch 69 | Hyndman and Athanasopoulos (2021) | Time series cross-validation; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
+| Ch 70 | Platt (2000); Niculescu-Mizil and Caruana (2005) | Probability calibration; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
+| Ch 71 | Sculley and others (2015); Breck and others (2017) | Hidden technical debt and the ML test score; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
+| Ch 72 | Zinkevich, Rules of Machine Learning; Breck and others (2017) | Training-serving skew and tests on data and features; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
+| Ch 73 | Efron and Tibshirani (1993); Kohavi, Tang and Xu (2020) | The bootstrap and online controlled experiments; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
+| Ch 74 | Beyer and others (2016); Dean and Barroso (2013) | Service level objectives and tail latency; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
+| Ch 75 | Gama and others (2014); Dal Pozzolo and others (2018) | Concept drift and delayed labels in fraud detection; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
+| Ch 76 | Harchol-Balter (2013); Jacob and others (2018) | Queueing theory for latency near full load and integer-only quantization; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
+
+Chapters 1, 2 and 77 to 90 state no dated claim from an outside source. Their sources are the books in Table F.2, which are named for ideas only, and the labs.
+
+**Table F.2.** Books whose ideas a chapter adapts
+
+| Chapter | Book | Idea adapted | Edition | Status |
+| --- | --- | --- | --- | --- |
+| 77, 78, 85 | Petre and van der Hoek, *Software Design Decoded* | Stretch each quality to its extreme; provisional decisions; weighing alternatives | MIT Press, 2016 | Read in full, Dec 2026 |
+| 77, 78, 81, 82, 83, 84, 85, 86 | Dennis, Wixom and Tegarden, *Systems Analysis and Design* | Requirements fieldwork, matrices, design by contract, walkthroughs, conversion and change management, interface design | 6th ed. | Read in full, Dec 2026 |
+| 77, 85 | Monson-Haefel (ed.), *97 Things Every Software Architect Should Know* | Stakeholder habit; design judgement | O'Reilly, 2009 | Read in full, Dec 2026 |
+| 78, 80, 87 | Carter, *A Holistic View of Software and Enterprise Architecture* | Reasons kept beside the system; source of record; staged migration | 2024 | Read in full, Dec 2026 |
+| 79, 84, 90 | Osmani and Djirdeh, *Product Engineering with AI* | Limits on generated code and agents; golden sets; provenance | Edition to confirm | Read in full, Dec 2026 |
+| 79, 80, 81, 83, 89, 90 | Rawat and Pathak, *Mastering Large Language Models* | Layered guardrails; idempotent tool calls; spend ceilings; retrieval; the capped agent loop | Apress, 2026 | Read in full, Dec 2026 |
+| 79, 80, 89, 90 | Taulli, Anderson and de Vries, *Building a Data and AI Platform with PostgreSQL* | Prompt injection; data stewardship; retrieval; guard rails | O'Reilly, 2025 | Read in full; not in Appendix E until the owner confirms a lawfully bought copy |
+| 81, 84, 87, 88 | Bellemare, *Building Event-Driven Microservices* | Compensating postings; schema compatibility; outbox and change capture; sagas | O'Reilly, 2020 | Read in full; not in Appendix E until the owner confirms a lawfully bought copy |
+| 82 | Bezemer and Zaidman; Krebs and others | Multi-tenant isolation; performance isolation between tenants | Year to confirm | Recalled, not re-fetched, Dec 2026 |
+| 83 | Beyer and others, *Site Reliability Engineering* | Service level objectives and error budgets | O'Reilly, 2016 | Recalled, not re-fetched, Dec 2026 |
+| 1, 2 | Gunther; Amdahl; Harchol-Balter | Scaling limits; queues at high load | Years to confirm for Gunther and Amdahl; Harchol-Balter, 2013 | Recalled, not re-fetched, Dec 2026 |
+| F1 to F3, F10 | Hare, *Computer Science Principles*; Petre and van der Hoek | Order of topics; every figure recomputed by us | 5th ed., 2024; 2016 | Read in full, Dec 2026 |
+
+Bellemare and Taulli: Chapters 79 to 81, 84 and 87 to 90 name these two books in their further reading, while the sources study says to credit them only after the owner confirms a lawfully bought copy. This is a provisional review entry. Until the owner decides, they stay out of Appendix E.
+
+**Table F.3.** Dated numbers carried by the book
+
+| Where | What is dated | How it is dated |
+| --- | --- | --- |
+| Appendix D, Table D.1 | Every number to know | Each row has a basis (measured, derived or assumed) and a date |
+| Practitioner notes, Chapters 7 to 90 | Each named source above | As-of date of the reading, shown in Table F.1 |
+| Chapter 80 | Statute and regulator names | Not verified against the current text; check the law and guidance for your country before use (NOT_ASSESSED) |
+| Prices, versions and product limits | Any such figure in a chapter | Stated with its as-of date in that chapter; none is taken from a reference book |
+
+Recheck rule: a number rechecked on a date gets a new date. A source whose details changed gets its chapter text corrected in the same change.
 
 ## Appendix G: Diagram vocabulary
 

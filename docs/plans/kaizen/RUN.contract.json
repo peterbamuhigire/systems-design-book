@@ -5964,8 +5964,31 @@
           "evidence_oracle": "K19-01.md cross-check table"
         }
       ],
-      "state": "pending",
-      "evidence": []
+      "state": "complete",
+      "evidence": [
+        {
+          "criterion_id": "AC-K19-01-1",
+          "tested_revision": "273944e768213326b0b80056855704dc77a6bbab",
+          "result": "PASS",
+          "path": "docs/plans/kaizen/evidence/K19-01/prose-gate.log",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_prose.py",
+            "--gate",
+            "book/appendices.md"
+          ],
+          "sha256": "ba993784c0736da0c6e936838c967cb7905f2a5707f0fd93909a05b2008ec06b"
+        },
+        {
+          "criterion_id": "AC-K19-01-2",
+          "tested_revision": "273944e768213326b0b80056855704dc77a6bbab",
+          "result": "PASS",
+          "path": "docs/plans/kaizen/phase-status/K19-01.md",
+          "command": "Oracle: K19-01.md cross-check table; evidence/K19-01/records.md lists all 100 design records with their template",
+          "sha256": "de3a398a304d49eb2654a79b87fb30cafdae873318ab5f542b2d668d3e2debd7"
+        }
+      ]
     },
     {
       "id": "K20-01",
