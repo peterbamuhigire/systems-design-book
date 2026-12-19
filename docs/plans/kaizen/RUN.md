@@ -1,3 +1,4 @@
+STATUS: BLOCKED - awaiting H-P09, H-ILLUS, H-SIGNOFF, H-P21 (owner); K01-02 needs `run_suite.py --repeat 3` outside the 10-minute foreground limit
 # Kaizen run plan: Systems Design by Doing
 
 This is the runner's plan for the kaizen in `PLAN.md`. `PLAN.md` holds the
@@ -439,7 +440,7 @@ and in `REFERENCES.md` for its chapters.
 - **Repair notes.** Earlier repair entries (attempts 2-4) moved to `archive/handoff-completed-tasks.md`.
 - **Repair (attempt 2, 19 Dec 2026, web export).** `test_web_export_is_current` failed because K17-P3 replaced chapter 27's PNG diagram with SVG Figure 27.1. Re-ran `tools/export_web.py --chapters 1,6,27` and removed the orphaned `web/images/ch27-saga-compensation.png`; `tests/test_web_export.py` passes (2). The 93 'early' term findings are report-only, not a gate. Task IDs and criteria unchanged.
 - **Repair (attempt 2, 18 Dec 2026).** Moved to `archive/handoff-completed-tasks.md`. Repair (19 Dec 2026, attempt 2): `test_web_export_is_current` failed only because exported web chapters 1, 6, 27 carry `updated:` = today; re-ran `tools/export_web.py --chapters 1,6,27`. "early" term findings are report-only, not a gate.
-- **Blockers.** none for runner work. Human tasks H-P09, H-ILLUS, H-SIGNOFF,
+- **Blockers (19 Dec 2026, final slice).** K22-01 and K23-01 depend on H-P21, H-P09, H-SIGNOFF. K01-02 (`--repeat 3`, 35-60 min a pass) cannot run in a 10-minute foreground limit; the supervisor's final gate or a later session records it. No other runner work remains. Next action: owner steps. Earlier note: none for runner work. Human tasks H-P09, H-ILLUS, H-SIGNOFF,
   H-P21, H-P24 wait for the owner.
 - **NOT_ASSESSED.** Rendered-layout judgement; full-suite result and stability (K01-02); truth, claim and consistency checks of the 262 figures (P17/P18); full anti-filler audit.
 - **Notes folder.** Found at the notes folder beside the main checkout, not at `../` from the autorun worktree.
