@@ -1,8 +1,20 @@
 # Part 9: Further designs: systems today's builders are asked for
 
-Parts 1 to 8 teach the building blocks, the worked designs and the habits of professional practice. This part covers three kinds of system that builders are asked for today and that the earlier parts touch only at the edges: a business flow that takes many steps and may stop half way, search that finds what a person meant, and a product that calls a language model.
+Parts 1 to 8 teach the building blocks, the worked designs and the habits of professional practice. This part covers three kinds of system that the earlier parts touch only at the edges.
 
-Each chapter follows the same shape as the rest of the book and ends in a lab you run on your own machine and a design record you fill in for your own system. The labs use only the Python standard library and no network, and the chapter on language models runs without calling any model. The chapters can be read in any order, but each names what it needs from earlier chapters.
+*The problem.* Builders are asked for business flows that take many steps and may stop half way, for search that finds what a person meant, and for products that call a language model.
+
+*The ordering principle.* The chapters can be read in any order, but each names what it needs from earlier chapters. They run from the most exact (steps that must be undone) to the least (text that a model produces).
+
+*The map.*
+
+| Chapters | What they cover |
+| --- | --- |
+| 88 | Long-running workflows and sagas |
+| 89 | Search and retrieval |
+| 90 | Systems that use a language model |
+
+*At the end of this part* you can design each of the three with its limits stated. Each chapter ends in a lab you run on your own machine and a design record for your own system. The labs use only the Python standard library and no network.
 
 ## Chapter 88: Long-running workflows and sagas
 
@@ -619,3 +631,13 @@ The entries are choices for this example, not rules.
 - Treat every outside text as data. A phrase filter is not a defence; limiting rights is.
 - Work out the cost per task in whole minor units with dated prices, and set a step cap and a spend cap.
 - Score a golden set on every change and report the wrong answers.
+
+#### Part 9 closer: Looking back
+
+This part showed that even the newest systems rest on the same few ideas: repeatable steps, honest status and stated limits.
+
+*Mixed exercise.* A loan is paid out, but the step that tells the customer times out and the app says the loan failed. (a) Is the loan paid? (b) What should the system do before it retries? (c) How should a failed later step be undone?
+
+*Answer.* (a) The system cannot tell from the timeout alone; the status must be read from the record (Chapter 88). (b) Check the status first, and make each step safe to repeat with a key so a retry cannot pay twice. (c) Undo by a reversing step, not by deleting the earlier one.
+
+*Next.* The appendices give templates, formulas and sources to carry these designs into your own work.

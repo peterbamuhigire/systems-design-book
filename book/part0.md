@@ -1,10 +1,21 @@
 # Part 0: Foundations
 
-This part is for readers who are new to computers, to programming or to how software is built. It teaches the few ideas that every later chapter takes for granted: what a system is, how systems get built, how a computer does its work, how the internet carries messages, how a database keeps data, how to set up your tools, how to read and run Python, how to run the labs and which sums you need.
+This part is for readers who are new to computers, to programming or to how software is built. If you already work as a developer, skip to Chapter 1 and return when a word or a sum is new.
 
-If you already work as a developer, you may skip Part 0 and start at Chapter 1. Come back to a chapter when a word or a sum in a later chapter is new to you. Each chapter here has the same shape as every other chapter in the book, so you will not need to learn a second way of reading.
+*The problem.* Every later chapter takes a few ideas for granted: what a system is, how a computer does its work, how a message crosses the internet, and how to read a little Python and a little maths.
 
-Read the chapters in order. Each one ends in a lab that you run, and each lab prints the numbers that the chapter quotes. Run the lab before you go on. You learn more from one number that you produced than from ten that you read.
+*The ordering principle.* The chapters run from the idea of a system, to the machine, to the network, to the data, to your tools, to the code, to the sums. Each one needs only the ones before it.
+
+*The map.*
+
+| Chapters | What they cover |
+| --- | --- |
+| F1 to F2 | What a system is and how systems get built |
+| F3 to F5 | How a computer works, how the internet carries a request, how data is kept |
+| F6 to F9 | Your tools, Python, and how to run and read the labs |
+| F10 | The sums you need |
+
+*At the end of this part* you can run a lab, read the numbers it prints and follow every later chapter. Each chapter ends in a lab; run it before you go on. One number you produced teaches more than ten you read.
 
 ## Chapter F1: What a system is
 
@@ -2071,3 +2082,13 @@ Skippable on a first reading.
 - Read the axis of every chart, and ask what a total is counted from.
 
 Further reading: Chapter 2 on latency and throughput, and Chapter 84 on designing tests.
+
+#### Part 0 closer: Looking back
+
+This part gave you the words, the tools and the sums. One system, a payment sent by phone, touched most of them: the phones, the network, a server and a database.
+
+*Mixed exercise.* A payment leaves the sender's phone but the receiver sees it ten minutes late. (a) List the parts of the system on the path (F1). (b) Say which of those parts a slow database (F5) would delay. (c) Say how you would check your answer with a lab (F9).
+
+*Answer.* (a) The sender's phone, the network, the application server, the database and the receiver's phone. (b) The step where the server saves or reads the record, so the delay shows between the server and the receiver, not on the sender's phone. (c) Run the lab, read the timings it prints and compare them with the numbers the chapter quotes.
+
+*Next.* Part 1 uses these words to measure how systems behave under load and failure.

@@ -1,6 +1,22 @@
 # Part 5: High-level design, foundations
 
-Chapters 35 to 46 design whole services, one problem at a time: making identifiers, limiting traffic, finding things fast, spreading load, storing data across machines, caching under pressure, signing people in, and the patterns that keep money correct when machines fail. Each chapter starts from a requirement, chooses a design, and runs a lab that shows where the obvious design breaks. The chapters stand alone, so read them in the order that suits you; Chapters 36 and 37 are the most closely tied to the earlier parts on queues and limiters, and Chapter 45 explains the hashing that Chapter 37 mentions.
+Chapters 35 to 46 design whole services, one problem at a time.
+
+*The problem.* Real services meet the same hard problems again and again: making identifiers, limiting traffic, finding things fast, spreading load, storing data across machines, caching under pressure, signing people in and keeping money correct when machines fail.
+
+*The ordering principle.* The chapters stand alone, so read them in the order that suits you. Each starts from a requirement, chooses a design and runs a lab that shows where the obvious design breaks. Chapters 36 and 37 tie most closely to the earlier parts on queues and limiters, and Chapter 45 explains the hashing that Chapter 37 mentions.
+
+*The map.*
+
+| Chapters | What they cover |
+| --- | --- |
+| 35, 46 | Identifiers: short codes and receipt numbers |
+| 36, 37, 39 | Traffic: alerts, limiting and balancing |
+| 38, 40, 42 | Speed: search, delivery and caching |
+| 41, 45 | Spreading data: key-value stores and consistent hashing |
+| 43, 44 | Trust and money: login and agent-network patterns |
+
+*At the end of this part* you can take a requirement, size the design with arithmetic and show where it breaks.
 
 ## Chapter 35: A short-link and note-sharing service for SMS campaigns
 
@@ -2403,3 +2419,13 @@ Now do the same for your own system.
 - Use a recorded time, not the ID, for exact ordering; use counters where gapless numbers are required.
 
 Further reading: Twitter Engineering, "Announcing Snowflake", 2010. RFC 9562, *Universally Unique IDentifiers (UUIDs)*, 2024, on UUID version 7 (time-ordered).
+
+#### Part 5 closer: Looking back
+
+This part solved one problem per chapter and sized each answer with numbers.
+
+*Mixed exercise.* A short-link service must hold ten million links. Why might it choose a counter for the codes and not random codes, and what does each choice cost?
+
+*Answer.* Random codes collide early, so a random code needs more characters to keep collisions rare; Chapter 35 finds eight characters for random codes against five for a counter. A counter never repeats, but one machine must hand out the numbers, which becomes a point of failure and a limit on speed. The choice depends on which cost the service can accept.
+
+*Next.* Part 6 turns to the products people use every day.

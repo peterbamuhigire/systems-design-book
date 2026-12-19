@@ -147,7 +147,7 @@ def check_parts(paths):
             for lab in ("problem", "ordering", "map", "end"):
                 if lab not in opener.lower():
                     out.append(f"{f.name}: opener lacks '{lab}'")
-            if not re.search(r"(?im)^### .*(closer|part review|looking back)", text):
+            if not re.search(r"(?im)^#{3,4} .*(closer|part review|looking back)", text):
                 out.append(f"{f.name}: no part closer")
     return out
 

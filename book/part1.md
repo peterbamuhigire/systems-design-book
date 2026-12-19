@@ -1,6 +1,21 @@
 # Part 1: Core concepts
 
-Chapters 1 to 11 build the vocabulary of performance, consistency and failure that every later part uses. Read them in order. Each chapter ends with a lab; the full code, tests and answers are in the companion repository.
+Chapters 1 to 11 build the vocabulary of performance, consistency and failure that every later part uses.
+
+*The problem.* A system that works for ten users can fail for ten thousand, and you cannot say how or why without agreed words and a way to measure.
+
+*The ordering principle.* The chapters move from how a system grows (1 to 2), to what it must give up when it is spread across machines (3 to 4 and 7), to how it protects itself (5, 6, 9 and 11), to how you see it working (8 and 10). Read them in order.
+
+*The map.*
+
+| Chapters | What they cover |
+| --- | --- |
+| 1 to 2 | Growth and speed: scalability, latency and throughput |
+| 3, 4, 7 | Agreement: CAP, transactions, strong and eventual consistency |
+| 5, 6, 9, 11 | Protection: rate limits, API design, asynchronous calls, fault tolerance |
+| 8, 10 | Seeing: tracing, batch and stream processing |
+
+*At the end of this part* you can name what limits a system, say which guarantee you are giving up, and measure the result. Each chapter ends with a lab; the full code, tests and answers are in the companion repository.
 
 ## Chapter 1: Scalability
 
@@ -2750,3 +2765,13 @@ Now do the same for your own system.
 - Measure the trade-offs: requests saved, load added and recovery time pull in different directions.
 
 Further reading: Marc Brooker, "Exponential Backoff and Jitter", AWS Architecture Blog, 2015. Michael Nygard, *Release It!*, second edition, Pragmatic Bookshelf, 2018. Nathan Bronson et al., "Metastable Failures in Distributed Systems", HotOS, 2021.
+
+#### Part 1 closer: Looking back
+
+This part named the forces that shape every design: growth, delay, agreement and failure.
+
+*Mixed exercise.* A phone-payment API handles its usual load. During an outage clients retry every failed call at once. (a) Why does the load rise? (b) Name two controls from this part that limit the damage. (c) Which measure would show whether they work?
+
+*Answer.* (a) Each failed call comes back as one or more new calls, so the system receives its normal load plus the retries (Chapters 2 and 11). (b) A rate limit (Chapter 5) and a timeout with waiting between retries (Chapter 11). (c) The latency seen by users and the share of calls that succeed, traced across the services (Chapters 2 and 8).
+
+*Next.* Part 2 turns these ideas into the building blocks: databases, caches, balancers and queues.

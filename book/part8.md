@@ -1,8 +1,21 @@
 # Part 8: Professional practice: the method behind the design
 
-Parts 1 to 7 teach what to build and how to measure it. This part teaches the habits that make a design something other people can trust: asking what is needed before drawing anything, recording why a choice was made, knowing who might misuse a system, handling personal data and money with care, serving many customers from one system, running it live and testing it. The chapters run in the order a project meets these problems, but each names what it needs, so you may read them as you meet them.
+Parts 1 to 7 teach what to build and how to measure it. This part teaches the habits that make a design something other people can trust.
 
-Each chapter ends in a lab you run on your own machine and a design record you fill in for your own system. The labs use only the Python standard library and no network. Where a chapter touches law or prices it gives a source and a date, because those change and the book does not.
+*The problem.* A design can be clever and still be wrong for the people who must use, pay for, defend or run it.
+
+*The ordering principle.* The chapters run in the order a project meets these problems: asking what is needed, recording why, knowing who might misuse the system, handling personal data and money, serving many customers, running it live and testing it. Each names what it needs, so you may read them as you meet them.
+
+*The map.*
+
+| Chapters | What they cover |
+| --- | --- |
+| 77, 78 | Requirements and recorded decisions |
+| 79, 80, 81 | Threats, personal data and money |
+| 82, 83, 84 | Many customers, live running and testing |
+| 85 to 87 | Review, usable interfaces and inherited systems |
+
+*At the end of this part* you can fill in a design record for your own system. Each chapter ends in a lab on your own machine, with the Python standard library and no network. Where a chapter touches law or prices it gives a source and a date.
 
 ## Chapter 77: Requirements and quality scenarios
 
@@ -2217,3 +2230,13 @@ The entries are choices for this example, not rules.
 - Move in stages that can each be tested and undone.
 - Pick polling, capture or an outbox for the data, and name the weakness of the choice.
 - Record what was not known.
+
+#### Part 8 closer: Looking back
+
+This part showed that method is what lets someone else trust your design.
+
+*Mixed exercise.* A clinic owner says, "The booking system must be fast." Rewrite this as a requirement that can be tested, and name one other group who should be asked.
+
+*Answer.* For example: "At least 95% of booking requests return within 2 seconds, with 200 receptionists using the system at once on the clinic's usual connection." It names a measure, a limit, a share, a load and a condition (Chapter 77). Ask also the nurses or patients who use it, and whoever pays and runs it.
+
+*Next.* Part 9 applies these habits to three kinds of system builders are now asked for.

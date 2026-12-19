@@ -1,6 +1,21 @@
 # Part 3: Architectural patterns
 
-Chapters 27 to 30 step back from single components to the shape of a whole system: how its parts talk (events, requests, peers), where its code runs (servers or functions), and how it is split (one service or many). Each chapter's lab puts two shapes side by side and measures what each costs. Read Chapter 27 after Chapter 26, since events ride on queues; Chapters 28 to 30 can follow your interest.
+Chapters 27 to 30 step back from single components to the shape of a whole system.
+
+*The problem.* Blocks alone do not tell you how many separate programs to build, where they run, or how they talk. That choice is made once and is costly to reverse.
+
+*The ordering principle.* The chapters go from how the parts talk (27 and 28), to where the code runs (29), to how it is split (30). Read Chapter 27 after Chapter 26, since events ride on queues; Chapters 28 to 30 can follow your interest.
+
+*The map.*
+
+| Chapters | What they cover |
+| --- | --- |
+| 27 | Events: parts that react to facts |
+| 28 | Client and server: parts that ask and answer |
+| 29 | Serverless: code that runs only when called |
+| 30 | Microservices: one system split into many |
+
+*At the end of this part* you can set two shapes side by side, measure what each costs and choose one. Each lab does exactly that.
 
 ## Chapter 27: Event-driven architecture
 
@@ -848,3 +863,13 @@ Now do the same for your own system.
 - Isolate failures with timeouts, retries elsewhere, breakers, bulkheads and fallbacks.
 
 Further reading: Sam Newman, *Building Microservices*, second edition, O'Reilly, 2021. Martin Fowler and James Lewis, "Microservices", martinfowler.com, 2014.
+
+#### Part 3 closer: Looking back
+
+This part showed that every shape trades simplicity for independence.
+
+*Mixed exercise.* A team of three is building a clinic booking app. Someone proposes twelve microservices. Using Chapter 30, give two reasons to start with fewer and one sign that would justify splitting later.
+
+*Answer.* Each call between services can fail and adds delay, and six services that are each up 99.5% of the time answer only 97.04% of requests together (Chapter 30). Three people also have to run every service. Split when one part needs to scale or change on its own schedule and the cost of its network calls is measured and accepted.
+
+*Next.* Part 4 goes inside one component and designs it in code.

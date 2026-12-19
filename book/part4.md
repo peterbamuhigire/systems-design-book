@@ -1,6 +1,21 @@
 # Part 4: Low-level design
 
-Chapters 31 to 34 go inside one component and design it in code: the classes and interfaces, the data structures that decide what each operation costs, the rules that must hold after every change, and what happens when several threads or machines act at once. Each lab builds the design, then runs a case chosen to break the obvious version. Read Chapter 31 first for classes and races; Chapters 32 to 34 can follow your interest, but Chapter 34 builds on Chapters 19, 21, 26 and 27.
+Chapters 31 to 34 go inside one component and design it in code.
+
+*The problem.* A design that reads well can still break when two things happen at once, or when a rule changes. Code is where those breaks show.
+
+*The ordering principle.* The chapters rise in difficulty: classes and a race (31), data structures and what they cost (32), rules that must hold after every change (33), and many threads or machines acting at once (34). Read Chapter 31 first; Chapter 34 builds on Chapters 19, 21, 26 and 27.
+
+*The map.*
+
+| Chapters | What they cover |
+| --- | --- |
+| 31 | Classes, interfaces and one race |
+| 32 | Data structures and the cost of each operation |
+| 33 | Rules that must hold after every change |
+| 34 | Many machines acting at once: a distributed log |
+
+*At the end of this part* you can build a small design, swap a rule behind an interface and remove a race. Each lab builds the design, then runs a case chosen to break the obvious version.
 
 ## Chapter 31: A taxi park with bays for buses, minibuses and boda-bodas
 
@@ -832,3 +847,13 @@ Now do the same for your own system.
 - Commit after processing and make consumers idempotent: at-least-once delivery with exactly-once effects.
 
 Further reading: Jay Kreps, Neha Narkhede and Jun Rao, "Kafka: a Distributed Messaging System for Log Processing", NetDB workshop, 2011. Jay Kreps, "The Log: What every software engineer should know about real-time data's unifying abstraction", LinkedIn Engineering, 16 December 2013. Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, chapter 11.
+
+#### Part 4 closer: Looking back
+
+This part showed that a clear design still needs a test that tries to break it.
+
+*Mixed exercise.* Two attendants each see one free bay and each send a vehicle to it. (a) Name the fault. (b) Give a fix. (c) How would you let the park change its bay-choosing rule without rewriting the rest?
+
+*Answer.* (a) A race: checking the bay and taking it are two steps, so both attendants pass the check. (b) Make check and take one step, with a lock or one atomic operation (Chapter 31). (c) Put the rule behind an interface and swap the class that implements it.
+
+*Next.* Part 5 designs whole services, one problem at a time.

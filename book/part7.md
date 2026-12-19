@@ -1,8 +1,23 @@
 # Part 7: Capstone: designing an ML system (mobile-money fraud detection)
 
-This part follows one machine-learning system from the problem to production: deciding, while the customer waits, whether a mobile-money transfer is fraud. Each chapter takes one stage (the problem, metrics, data, validation, baselines, the training pipeline, features, measurement, integration, monitoring and serving) and its lab works on the same synthetic network.
+This part follows one machine-learning system from the problem to production: deciding, while the customer waits, whether a mobile-money transfer is fraud.
 
-All the labs share `labs/fraud` in the companion repository. `data.py` builds 60 days of a seeded network of 3,200 customers, 400 agents and 40 mule accounts, with two kinds of fraud (SIM-swap account takeovers and scams) reported days after they happen, and computes each transaction's features from what was known at that moment. `model.py` has logistic regression (plain, class-weighted and focal loss) and the metrics the chapters use. Everything is standard-library Python; most labs finish in seconds and the longest in about a minute and a half.
+*The problem.* Fraud is rare, its truth arrives days late, and a wrong decision costs money either way.
+
+*The ordering principle.* The chapters follow the life of the system: the problem, metrics, data, validation, baselines, the training pipeline, features, measurement, integration, monitoring and serving. Read them in order.
+
+*The map.*
+
+| Chapters | What they cover |
+| --- | --- |
+| 66 to 68 | Define the problem, choose metrics, build the dataset |
+| 69 to 71 | Validate, set baselines, build the training pipeline |
+| 72, 73 | Features and measuring with uncertainty |
+| 74 to 76 | Integrate safely, monitor and retrain, serve at scale |
+
+All the labs share `labs/fraud` in the companion repository: 60 days of a seeded network of 3,200 customers, 400 agents and 40 mule accounts. `data.py` builds it, with SIM-swap takeovers and scams reported days late, and `model.py` has logistic regression and the metrics. It is standard-library Python; most labs finish in seconds and the longest in about a minute and a half.
+
+*At the end of this part* you can take a model from a stated decision to a monitored service.
 
 ## Chapter 66: Defining the fraud problem
 
@@ -2222,3 +2237,13 @@ Now do the same for your own system.
 - Size from the peak with headroom and redundancy, and check the tail latency at that load.
 - Batch to share fixed work, with a cap on the wait.
 - Quantize with ranges that keep rare signals, and count changed decisions at the threshold before switching.
+
+#### Part 7 closer: Looking back
+
+This part followed one system through every stage, and each stage could have failed on its own.
+
+*Mixed exercise.* A fraud model reports 99.9% accuracy, and fraud is a tiny share of transfers. Why is that not enough, and what would you check instead?
+
+*Answer.* A model that never flags fraud is also almost always right, so accuracy hides the failures that matter (Chapter 67). Check the cost of each kind of mistake, how many frauds are caught against how many good customers are stopped, and do so on later data than the model was trained on, since labels arrive days late (Chapters 66 and 69).
+
+*Next.* Part 8 turns from one system to the habits that make any design trustworthy.

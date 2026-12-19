@@ -1,6 +1,21 @@
 # Part 2: Building blocks
 
-Chapters 12 to 26 take the vocabulary of Part 1 and apply it to the parts every system is built from: databases, caches, load balancers, replicas, shards, proxies, gateways and queues. Read Chapters 12 to 14 in order; the rest can follow your interest.
+Chapters 12 to 26 apply the vocabulary of Part 1 to the parts every system is built from.
+
+*The problem.* One database on one machine is simple, and it stops being enough. Each block in this part answers one way that a single machine runs out of room, speed or safety.
+
+*The ordering principle.* The blocks follow the path of a request, from the data store and its layout, to copies of the data, to the layers in front of it, to the queues beside it. Read Chapters 12 to 14 in order; the rest can follow your interest.
+
+*The map.*
+
+| Chapters | What they cover |
+| --- | --- |
+| 12, 17, 22 | Storing and finding data: databases, SQL and NoSQL, indexes |
+| 13, 18 to 21 | Growing data: scaling, replicas, redundancy, shards |
+| 14 to 16 | Speed in front: caches and load balancing |
+| 23 to 26 | Paths and queues: proxies, WebSockets, gateways, message queues |
+
+*At the end of this part* you can choose the block for a stated problem and say what it costs.
 
 ## Chapter 12: Databases
 
@@ -3176,3 +3191,13 @@ Now do the same for your own system.
 - Limit receives and send poison messages to a dead-letter queue; size workers from backlog times time per job.
 
 Further reading: Gregor Hohpe and Bobby Woolf, *Enterprise Integration Patterns*, Addison-Wesley, 2003, the chapters on messaging channels and endpoints. Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, the chapter on stream processing.
+
+#### Part 2 closer: Looking back
+
+This part gave you the blocks and what each one costs.
+
+*Mixed exercise.* A shop's product page is slow, and most requests only read data. Put these in the order you would try them, and say why: shard the database (Chapter 21), add an index (Chapter 22), add replicas (Chapter 19), add a cache (Chapter 14).
+
+*Answer.* Index first: it adds no new machine and is easy to undo. Then a cache, which removes repeated reads. Then replicas, which add machines and the delay before a copy is current. Shards last: they are the hardest to undo and change every query. Measure after each step and stop when the target is met.
+
+*Next.* Part 3 steps back from single blocks to the shape of the whole system.

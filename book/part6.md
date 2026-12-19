@@ -1,6 +1,23 @@
 # Part 6: High-level design, everyday products
 
-Chapters 47 to 65 design the kind of products people use every day: feeds, chat, video and music, marketplaces, maps, editors, file sync, monitoring and live audio. Each chapter takes one product, finds the problem that makes it hard, and builds a lab that measures the choice at the heart of its design. They lean on Parts 2 to 5; the "Needs" line of each chapter says where.
+Chapters 47 to 65 design the products people use every day.
+
+*The problem.* A product looks simple to its user and is hard underneath. Each chapter finds the one problem that makes its product hard and measures the choice at the heart of the design.
+
+*The ordering principle.* The chapters are grouped by the kind of product, not by difficulty. Read the ones that match your work. They lean on Parts 2 to 5; the "Needs" line of each chapter says where.
+
+*The map.*
+
+| Chapters | What they cover |
+| --- | --- |
+| 47, 48, 65 | Feeds, chat and live audio |
+| 49, 50, 56 | Video and music |
+| 51, 52, 55, 57 | Marketplaces, jobs, sales and booking |
+| 53, 54, 59 | Forums, public boards and publishing |
+| 58, 60, 61 | Judging code, shared editing and file sync |
+| 62 to 64 | Routes, settlement queues and monitoring |
+
+*At the end of this part* you can take a product, find its hard problem and measure the design choice with a lab.
 
 ## Chapter 47: A district community noticeboard feed
 
@@ -3722,3 +3739,13 @@ Now do the same for your own system.
 - Size a show by listeners × streams per listener.
 
 Further reading: Magnus Westerlund and Stephan Wenger, RFC 7667, *RTP Topologies*, 2015 (mixers and selective forwarding middleboxes).
+
+#### Part 6 closer: Looking back
+
+This part showed that products differ on the surface and share a few hard choices underneath.
+
+*Mixed exercise.* A feed can be built when a notice is posted (push) or when a resident opens the app (pull). One account has 100,000 followers; another has 20. Which method suits each, and what does a mixed design do?
+
+*Answer.* Push suits the account with 20 followers: few writes, instant reads. Pull suits the account with 100,000, where one post would cause a huge number of writes (Chapter 47). A mixed design pushes for ordinary accounts and pulls for popular ones, with a threshold set by measuring the cost of both.
+
+*Next.* Part 7 follows one machine-learning system from the problem to production.

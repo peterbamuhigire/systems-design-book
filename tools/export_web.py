@@ -72,7 +72,11 @@ def book_chapters():
         starts = list(CHAPTER_RE.finditer(text))
         for i, m in enumerate(starts):
             end = starts[i + 1].start() if i + 1 < len(starts) else len(text)
-            body = text[m.end():end].strip("\n").split("\n")
+            chunk = text[m.end():end]
+            cut = re.search(r"^#### Part \d+ closer", chunk, re.M)   # a part closer ends the part, not its last chapter
+            if cut:
+                chunk = chunk[:cut.start()]
+            body = chunk.strip("\n").split("\n")
             if m.group(1).isdigit():          # F chapters (Part 0) join the export later
                 out[int(m.group(1))] = (part, m.group(2), body)
     return out

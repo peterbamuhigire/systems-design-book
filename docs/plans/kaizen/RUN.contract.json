@@ -6394,7 +6394,10 @@
       ],
       "scope": [
         "book/",
-        "docs/plans/kaizen/phase-status/K25-03.md"
+        "docs/plans/kaizen/phase-status/K25-03.md",
+        "tools/check_craft.py",
+        "tools/export_web.py",
+        "web/"
       ],
       "class": "docs",
       "size": "M",
@@ -6426,8 +6429,34 @@
           "cwd": "."
         }
       ],
-      "state": "pending",
-      "evidence": []
+      "state": "complete",
+      "evidence": [
+        {
+          "criterion_id": "AC-K25-03-1",
+          "tested_revision": "fb139a8342a7a72474623e4ed71d02410ea85e2e",
+          "result": "PASS",
+          "path": "docs/plans/kaizen/evidence/K25-03/parts.log",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_craft.py",
+            "--parts"
+          ],
+          "sha256": "1a4bce37ed813745733658c1a5de3e2237bce376bddee78776201c5339c00b12"
+        },
+        {
+          "criterion_id": "AC-K25-03-2",
+          "tested_revision": "fb139a8342a7a72474623e4ed71d02410ea85e2e",
+          "result": "PASS",
+          "path": "docs/plans/kaizen/evidence/K25-03/figures.log",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_figures.py"
+          ],
+          "sha256": "5e5d030b4774858ba2aaeb490bbfd7131f714bbe8cc7db1c2bb645a7c6d78f30"
+        }
+      ]
     },
     {
       "id": "K25-04",
