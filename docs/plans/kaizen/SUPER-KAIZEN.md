@@ -12,7 +12,15 @@ Every change in this plan lands before K22-01, the final edit.
 The book must be good reading for people who will never use it as a
 course book: practitioners, managers and curious readers who read for
 pleasure and use. Every P25 change is judged against that reader as well as
-the student. In practice:
+the student.
+
+It is not a strictly academic textbook, but it keeps the standards of a good
+technical textbook: correct and checkable facts, numbers worked from the labs
+or dated sources, one term for one idea (glossary), numbered and captioned
+figures and tables, worked examples, exercises with answer keys, clear
+prerequisites and order, honest sources, and an errata route. The standards
+govern accuracy and structure; the general reader governs tone and pace. In
+practice:
 
 - Each chapter reads as a story first: a real problem, the people affected,
   the decision and its consequences. The apparatus serves the story and never
