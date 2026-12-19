@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 276" width="590" height="276" role="img">
+<title>Fixed and content-defined chunks before and after an insert</title>
+<desc>Two rows of chunks after a 100-byte insert in chunk 2. With fixed chunks every chunk from chunk 2 onwards is new, because each shifts by 100 bytes. With content-defined chunks only the chunk that holds the insert is new. The upload is 1,991,908 bytes with fixed chunks and 15,017 bytes with content-defined chunks.</desc>
+<rect width="590" height="276" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">An insert in a 2,000,000-byte file: fixed chunks all change, content-defined chunks change one</text>
+<text x="20.0" y="66.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">Fixed chunks</text>
+<rect x="150" y="54" width="66" height="30" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
+<text x="183.0" y="74.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">kept</text>
+<rect x="220" y="54" width="66" height="30" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="253.0" y="74.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">new</text>
+<rect x="290" y="54" width="66" height="30" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="323.0" y="74.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">new</text>
+<rect x="360" y="54" width="66" height="30" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="393.0" y="74.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">new</text>
+<rect x="430" y="54" width="66" height="30" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="463.0" y="74.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">new</text>
+<rect x="500" y="54" width="66" height="30" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="533.0" y="74.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">new</text>
+<text x="150.0" y="106.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">insert of 100 bytes at offset 10,000 falls in chunk 2</text>
+<text x="20.0" y="166.0" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">Content-defined</text>
+<rect x="150" y="154" width="66" height="30" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
+<text x="183.0" y="174.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">kept</text>
+<rect x="220" y="154" width="66" height="30" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="253.0" y="174.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">new</text>
+<rect x="290" y="154" width="66" height="30" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
+<text x="323.0" y="174.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">kept</text>
+<rect x="360" y="154" width="66" height="30" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
+<text x="393.0" y="174.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">kept</text>
+<rect x="430" y="154" width="66" height="30" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
+<text x="463.0" y="174.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">kept</text>
+<rect x="500" y="154" width="66" height="30" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
+<text x="533.0" y="174.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">kept</text>
+<text x="150.0" y="206.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">insert of 100 bytes at offset 10,000 falls in chunk 2</text>
+<text x="20.0" y="262.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Uploaded: 1,991,908 bytes with fixed chunks; 15,017 bytes with content-defined chunks (lab).</text>
+</svg>

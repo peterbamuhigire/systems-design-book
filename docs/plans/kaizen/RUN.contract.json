@@ -5223,8 +5223,23 @@
           "cwd": "."
         }
       ],
-      "state": "pending",
-      "evidence": []
+      "state": "complete",
+      "evidence": [
+        {
+          "criterion_id": "AC-K17-P6-1",
+          "tested_revision": "64aca2a9c82623856bf35d3ba753720f2732e25e",
+          "result": "PASS",
+          "path": "docs/plans/kaizen/evidence/K17-P6/part6-figures.log",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_figures.py",
+            "--chapter",
+            "47-65"
+          ],
+          "sha256": "79d3858830668620fad96232d5beb4162f9fb439cfde08dfaf2e4dcc963591ac"
+        }
+      ]
     },
     {
       "id": "K18-P6",

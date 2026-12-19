@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 280" width="590" height="280" role="img">
+<title>Nine-cell geohash search around a job</title>
+<desc>A three by three grid of geohash cells with the job in the centre cell and workers in neighbouring cells just across the edge. Searching the job's cell alone costs 111,109 distance calculations and misses 52,346 workers; the cell with its eight neighbours costs 824,698 and misses none of the 126,320 workers.</desc>
+<rect width="590" height="280" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Search the job's cell and its eight neighbours, never the cell alone</text>
+<rect x="40" y="40" width="90" height="70" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="130" y="40" width="90" height="70" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="220" y="40" width="90" height="70" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="40" y="110" width="90" height="70" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="130" y="110" width="90" height="70" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="220" y="110" width="90" height="70" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="40" y="180" width="90" height="70" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="130" y="180" width="90" height="70" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="220" y="180" width="90" height="70" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<circle cx="175" cy="110" r="5" fill="#C25A00"/>
+<text x="185.0" y="106.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">job</text>
+<circle cx="218" cy="132" r="4" fill="#1A1A1A"/>
+<circle cx="236" cy="118" r="4" fill="#1A1A1A"/>
+<circle cx="228" cy="170" r="4" fill="#1A1A1A"/>
+<text x="300.0" y="114.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">workers just across the edge</text>
+<text x="320.0" y="62.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Cell alone: 111,109 calculations,</text>
+<text x="320.0" y="78.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">misses 52,346 workers</text>
+<text x="320.0" y="154.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Cell + 8 neighbours: 824,698,</text>
+<text x="320.0" y="170.0" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">misses none of 126,320</text>
+<text x="20.0" y="266.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Lab results for 200 jobs; the cell side must be at least the search radius.</text>
+</svg>

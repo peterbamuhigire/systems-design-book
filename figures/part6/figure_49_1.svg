@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 304" width="590" height="304" role="img">
+<title>Lecture processing graph with a critical path of 29 minutes</title>
+<desc>A task graph of ten tasks. Check upload takes 1 minute and leads to four transcodes of 24, 14, 9 and 6 minutes, extract audio, and thumbnails. Package takes 3 minutes after the transcodes. Captions take 12 minutes after audio. Publish takes 1 minute at the end. The critical path through the 24-minute transcode is 29 minutes, however many workers.</desc>
+<rect width="590" height="304" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Lecture processing: 10 tasks, minutes per task; critical path 1 + 24 + 3 + 1 = 29</text>
+<rect x="20" y="100" width="90" height="34" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
+<text x="65.0" y="114.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">check upload</text>
+<text x="65.0" y="128.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">1</text>
+<line x1="110" y1="117" x2="150" y2="50" stroke="#C25A00" stroke-width="1.5"/>
+<rect x="150" y="36" width="120" height="30" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="210.0" y="55.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">transcode 720p  24</text>
+<line x1="270" y1="51" x2="310" y2="117" stroke="#C25A00" stroke-width="1.5"/>
+<line x1="110" y1="117" x2="150" y2="90" stroke="#6B6B6B" stroke-width="1.5"/>
+<rect x="150" y="76" width="120" height="30" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="210.0" y="95.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">transcode 480p  14</text>
+<line x1="270" y1="91" x2="310" y2="117" stroke="#6B6B6B" stroke-width="1.5"/>
+<line x1="110" y1="117" x2="150" y2="130" stroke="#6B6B6B" stroke-width="1.5"/>
+<rect x="150" y="116" width="120" height="30" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="210.0" y="135.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">transcode 360p  9</text>
+<line x1="270" y1="131" x2="310" y2="117" stroke="#6B6B6B" stroke-width="1.5"/>
+<line x1="110" y1="117" x2="150" y2="170" stroke="#6B6B6B" stroke-width="1.5"/>
+<rect x="150" y="156" width="120" height="30" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="210.0" y="175.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">transcode 240p  6</text>
+<line x1="270" y1="171" x2="310" y2="117" stroke="#6B6B6B" stroke-width="1.5"/>
+<rect x="310" y="100" width="120" height="34" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="370.0" y="121.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">package  3</text>
+<rect x="150" y="200" width="120" height="30" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="210.0" y="219.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">extract audio  2</text>
+<rect x="310" y="200" width="120" height="30" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="370.0" y="219.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">captions  12</text>
+<line x1="110" y1="124" x2="150" y2="215" stroke="#6B6B6B" stroke-width="1.5"/>
+<line x1="270" y1="215" x2="310" y2="215" stroke="#6B6B6B" stroke-width="1.5"/>
+<rect x="150" y="240" width="120" height="24" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="210.0" y="256.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">thumbnails  2</text>
+<line x1="110" y1="128" x2="150" y2="252" stroke="#6B6B6B" stroke-width="1.5"/>
+<line x1="430" y1="117" x2="470" y2="117" stroke="#C25A00" stroke-width="1.5"/>
+<line x1="430" y1="215" x2="485" y2="130" stroke="#6B6B6B" stroke-width="1.5"/>
+<line x1="270" y1="252" x2="480" y2="134" stroke="#6B6B6B" stroke-width="1.5"/>
+<rect x="470" y="100" width="100" height="34" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="520.0" y="114.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">publish</text>
+<text x="520.0" y="128.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">1</text>
+<text x="20.0" y="290.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">One worker: 74 minutes. Four workers: 29 minutes. More workers cannot go below the critical path.</text>
+</svg>
