@@ -6,7 +6,7 @@ part: 7
 needs: [67, 68, 69]
 read_minutes: 60
 lab_minutes: 60
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 *Needs: Chapters [67](ch:67) to [69](ch:69). You will meet: baseline scorer, calibrated score, Brier score, Platt scaling. Time: about 1 hour to read, 1 hour for the lab.*

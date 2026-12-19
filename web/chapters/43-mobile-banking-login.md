@@ -6,7 +6,7 @@ part: 5
 needs: [5, 6]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 *Needs: [Chapter 5](ch:5) (hashing and signatures) and [Chapter 6](ch:6) (sessions and identity). You will meet: salt, access token, refresh token, token rotation, one-time code. Time: about 1.5 hours to read, 1 hour for the lab.*

@@ -6,7 +6,7 @@ part: 6
 needs: [4, 52]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 *Needs: [Chapter 4](ch:4) (graphs and indexes) and [Chapter 52](ch:52) (matching riders to jobs). You will meet: map tile, Dijkstra's algorithm, A\* search, admissible estimate. Time: about 1.5 hours to read, 1 hour for the lab.*

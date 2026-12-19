@@ -6,7 +6,7 @@ part: 5
 needs: [11, 26, 27]
 read_minutes: 120
 lab_minutes: 60
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 *Needs: [Chapter 11](ch:11) (a failure can be retried or routed around), [Chapter 26](ch:26) (a queue holds messages until a worker takes them) and [Chapter 27](ch:27) (events tell other services that something happened). You will meet: outbox, fencing token, back-pressure, hedged request. Time: about 2 hours to read, 1 hour for the lab.*

@@ -6,7 +6,7 @@ part: 5
 needs: [14, 22]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 *Needs: [Chapter 14](ch:14) (a cache keeps answers close to where they are asked) and [Chapter 22](ch:22) (a count can lose its meaning when it is old). You will meet: trie, decay, half-life, debouncing. Time: about 1.5 hours to read, 1 hour for the lab.*

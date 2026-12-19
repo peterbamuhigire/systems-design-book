@@ -6,7 +6,7 @@ part: 2
 needs: [2, 16]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 *Needs: [Chapter 2](ch:2) (latency and throughput are measured, and a percentile describes the slow end) and [Chapter 16](ch:16) (a load balancer decides which server takes a connection). You will meet: short polling, long polling, server-sent events, WebSocket, WebSocket frame, heartbeat. Time: about 1.5 hours to read, 1 hour for the lab.*

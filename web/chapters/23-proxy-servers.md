@@ -6,7 +6,7 @@ part: 2
 needs: [14, 16]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 *Needs: [Chapter 14](ch:14) (a cache saves repeated work, and the hit ratio measures it) and [Chapter 16](ch:16) (a load balancer spreads requests over servers). You will meet: reverse proxy, forward proxy, Cache-Control, cache key, thundering herd, request coalescing, stale-if-error. Time: about 1.5 hours to read, 1 hour for the lab.*

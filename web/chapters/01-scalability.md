@@ -6,7 +6,7 @@ part: 1
 needs: []
 read_minutes: 120
 lab_minutes: 60
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 *Needs: nothing (Part 0 helps if a word below is new). You will meet: performance, scalability, contention, coherence, the Universal Scalability Law, bottleneck. Time: about 2 hours to read, 1 hour for the lab.*

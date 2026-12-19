@@ -6,7 +6,7 @@ part: 2
 needs: [1, 2]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 *Needs: [Chapter 1](ch:1) (capacity and bottlenecks) and [Chapter 2](ch:2) (latency rises steeply near full utilisation). You will meet: vertical scaling, horizontal scaling, blast radius, fleet sizing, autoscaling, scheduled scaling. Time: about 1.5 hours to read, 1 hour for the lab.*

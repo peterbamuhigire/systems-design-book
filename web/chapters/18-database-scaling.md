@@ -6,7 +6,7 @@ part: 2
 needs: [2, 12, 14]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 *Needs: [Chapter 2](ch:2) (a server queues work when it is busy), [Chapter 12](ch:12) (an index turns a scan into a lookup) and [Chapter 14](ch:14) (a cache answers repeat reads). You will meet: connection pool, read replica, read-your-writes. Time: about 1.5 hours to read, 1 hour for the lab.*

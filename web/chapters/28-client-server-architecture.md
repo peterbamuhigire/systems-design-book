@@ -6,7 +6,7 @@ part: 3
 needs: [2, 16]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 *Needs: [Chapter 2](ch:2) (Little's Law links rate, wait and work in progress) and [Chapter 16](ch:16) (a load balancer spreads requests over servers). You will meet: tier, thread pool, event loop, peer to peer, tit-for-tat. Time: about 1.5 hours to read, 1 hour for the lab.*

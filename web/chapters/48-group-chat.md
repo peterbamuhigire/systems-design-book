@@ -6,7 +6,7 @@ part: 6
 needs: [9, 24, 44]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 *Needs: [Chapter 9](ch:9) (a message can be sent now and acknowledged later), [Chapter 24](ch:24) (a WebSocket keeps a live connection) and [Chapter 44](ch:44) (an outbox keeps a message until it is sent). You will meet: deduplication, head-of-line blocking, group sequence. Time: about 1.5 hours to read, 1 hour for the lab.*

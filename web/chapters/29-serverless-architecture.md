@@ -6,7 +6,7 @@ part: 3
 needs: [2, 13]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 *Needs: [Chapter 2](ch:2) (a percentile shows what the slowest requests wait) and [Chapter 13](ch:13) (scaling out adds machines as load grows). You will meet: function as a service, cold start, warm instance, provisioned instance. Time: about 1.5 hours to read, 1 hour for the lab.*

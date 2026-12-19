@@ -6,7 +6,7 @@ part: 8
 needs: [77, 78]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 *Needs: [Chapter 77](ch:77) (a fit criterion gives a number a test can check), [Chapter 78](ch:78) (a design traces back to the need it serves) and Chapter F9 (a test runs part of the code and checks the answer against a known value). You will meet: risk-based testing, test layer, independent expected value, stress test, volume test, golden set, test plan, test report. Time: about 1.5 hours to read, 1 hour for the lab.*

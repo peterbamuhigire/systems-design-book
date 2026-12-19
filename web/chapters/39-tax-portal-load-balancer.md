@@ -6,7 +6,7 @@ part: 5
 needs: [11, 16, 23]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 *Needs: [Chapter 11](ch:11) (retries can multiply load), [Chapter 16](ch:16) (ways to choose a back end) and [Chapter 23](ch:23) (a request can be resent safely). You will meet: health check, keep-alive, Nagle's algorithm. Time: about 1.5 hours to read, 1 hour for the lab.*

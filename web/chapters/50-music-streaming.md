@@ -6,7 +6,7 @@ part: 6
 needs: [40, 49]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 *Needs: [Chapter 40](ch:40) (a delivery network serves files near the listener) and [Chapter 49](ch:49) (media is cut into segments and the player adapts its quality). You will meet: item-to-item similarity, prefetch, storage tiers. Time: about 1.5 hours to read, 1 hour for the lab.*

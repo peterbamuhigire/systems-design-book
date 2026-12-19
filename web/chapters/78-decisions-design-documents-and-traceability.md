@@ -6,7 +6,7 @@ part: 8
 needs: [77]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 *Needs: [Chapter 77](ch:77) (requirements with identifiers, so that a design can point to each one). You will meet: provisional decision, design document, non-goal, traceability, orphan, change impact. Time: about 1.5 hours to read, 1 hour for the lab.*

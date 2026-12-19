@@ -6,7 +6,7 @@ part: 6
 needs: [37, 44, 51]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 *Needs: [Chapter 37](ch:37) (a rate limiter protects a hot path), [Chapter 44](ch:44) (a retried action must be safe to repeat) and [Chapter 51](ch:51) (one hot row can be split into several). You will meet: cart hold. Time: about 1.5 hours to read, 1 hour for the lab.*

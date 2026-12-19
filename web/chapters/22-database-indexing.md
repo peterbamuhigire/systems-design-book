@@ -6,7 +6,7 @@ part: 2
 needs: [12]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 *Needs: [Chapter 12](ch:12) (an index turns a scan into a search). You will meet: composite index, covering index, hash index, inverted index. Time: about 1.5 hours to read, 1 hour for the lab.*

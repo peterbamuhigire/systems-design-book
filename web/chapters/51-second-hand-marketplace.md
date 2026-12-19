@@ -6,7 +6,7 @@ part: 6
 needs: [45, 46, 50]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 *Needs: [Chapter 45](ch:45) (a ring places keys on nodes), [Chapter 46](ch:46) (an id generator packs time, node and sequence) and [Chapter 50](ch:50) (storage tiers hold what is rarely read). You will meet: shard-aware id, shard map, image variant, hot counter. Time: about 1.5 hours to read, 1 hour for the lab.*

@@ -6,7 +6,7 @@ part: 2
 needs: [15, 18]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 *Needs: [Chapter 15](ch:15) (a hash ring places keys on nodes) and [Chapter 18](ch:18) (replicas divide reads, never writes). You will meet: sharding, shard key, hash placement, range placement, scatter-gather, compound key. Time: about 1.5 hours to read, 1 hour for the lab.*

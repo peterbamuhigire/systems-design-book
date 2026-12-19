@@ -6,7 +6,7 @@ part: 7
 needs: [66, 67, 68, 69, 70, 71, 72, 73, 74]
 read_minutes: 60
 lab_minutes: 60
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 *Needs: Chapters [66](ch:66) to [74](ch:74). You will meet: population stability index, label maturity. Time: about 1 hour to read, 1 hour for the lab.*

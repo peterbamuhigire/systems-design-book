@@ -6,7 +6,7 @@ part: 6
 needs: [40, 51, 54]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 *Needs: [Chapter 40](ch:40) (caching and stale copies), [Chapter 51](ch:51) (user uploads) and [Chapter 54](ch:54) (a ranking built from many small counts). You will meet: revision keyframe, escape-first rendering, TF-IDF, capped applause. Time: about 1.5 hours to read, 1 hour for the lab.*

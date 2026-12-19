@@ -6,7 +6,7 @@ part: 2
 needs: [3, 4, 18]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 *Needs: [Chapter 3](ch:3) (a system that stays up may serve old data), [Chapter 4](ch:4) (a committed transaction must survive a crash) and [Chapter 18](ch:18) (a replica applies the primary's log). You will meet: replication, leader, follower, asynchronous replication, synchronous replication, semi-synchronous replication, failover, split brain, fencing, multi-leader replication, leaderless replication. Time: about 1.5 hours to read, 1 hour for the lab.*

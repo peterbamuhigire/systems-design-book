@@ -6,7 +6,7 @@ part: 1
 needs: [2, 4]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 *Needs: [Chapter 2](ch:2) (latency and throughput limits); [Chapter 4](ch:4) (a read then a write loses updates). You will meet: rate limiting, fixed window counter, sliding log, sliding window counter, token bucket, leaky bucket. Time: about 1.5 hours to read, 1 hour for the lab.*

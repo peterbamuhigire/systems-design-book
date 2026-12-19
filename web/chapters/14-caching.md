@@ -6,7 +6,7 @@ part: 2
 needs: [2, 12]
 read_minutes: 120
 lab_minutes: 60
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 *Needs: [Chapter 2](ch:2) (latency is service time plus waiting) and [Chapter 12](ch:12) (a database reads pages from disk). You will meet: hit ratio, popularity skew, eviction policy, LRU, LFU, FIFO eviction, OPT, scan pollution, TTL, invalidation, write-through, cache-aside. Time: about 2 hours to read, 1 hour for the lab.*

@@ -6,7 +6,7 @@ part: 6
 needs: [22, 44]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 *Needs: [Chapter 22](ch:22) (an index turns a search into a lookup) and [Chapter 44](ch:44) (a retried action must be safe to repeat). You will meet: geohash, mutual match. Time: about 1.5 hours to read, 1 hour for the lab.*

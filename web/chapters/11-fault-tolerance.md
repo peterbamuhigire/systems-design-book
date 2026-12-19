@@ -6,7 +6,7 @@ part: 1
 needs: [2, 9]
 read_minutes: 120
 lab_minutes: 90
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 *Needs: [Chapter 2](ch:2) (load and waiting); [Chapter 9](ch:9) (queues and timeouts). You will meet: fault, failure, exponential backoff, jitter, circuit breaker, redundancy. Time: about 2 hours to read, 1.5 hours for the lab.*

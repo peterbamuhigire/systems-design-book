@@ -6,7 +6,7 @@ part: 6
 needs: [26, 37]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 *Needs: [Chapter 26](ch:26) (a queue carries work to background workers) and [Chapter 37](ch:37) (a rate limit caps what one client may send). You will meet: verdict, resource limit, fair-share queue. Time: about 1.5 hours to read, 1 hour for the lab.*

@@ -6,7 +6,7 @@ part: 2
 needs: [2, 13]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 *Needs: [Chapter 2](ch:2) (queues grow without limit as load reaches full capacity) and [Chapter 13](ch:13) (a fleet of machines shares the load). You will meet: load balancer, round robin, least connections, power of two choices, sticky routing. Time: about 1.5 hours to read, 1 hour for the lab.*

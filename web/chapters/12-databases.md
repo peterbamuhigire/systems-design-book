@@ -6,7 +6,7 @@ part: 2
 needs: [2, 4]
 read_minutes: 120
 lab_minutes: 60
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 *Needs: [Chapter 2](ch:2) (latency is service time plus waiting) and [Chapter 4](ch:4) (a transaction is all or nothing). You will meet: database page, full table scan, B-tree index, query planner, selectivity, OLTP, OLAP, row store, column store, dictionary encoding. Time: about 2 hours to read, 1 hour for the lab.*

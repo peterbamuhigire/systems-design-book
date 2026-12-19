@@ -6,7 +6,7 @@ part: 5
 needs: [9, 11, 26]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 *Needs: [Chapter 9](ch:9) (a queue lets a fast sender and a slow receiver work at their own speeds), [Chapter 11](ch:11) (a failure can be retried or routed around) and [Chapter 26](ch:26) (a queue holds messages until a worker takes them). You will meet: fan-out, priority queue, circuit breaker, starvation. Time: about 1.5 hours to read, 1 hour for the lab.*

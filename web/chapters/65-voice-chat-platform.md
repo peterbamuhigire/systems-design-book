@@ -6,7 +6,7 @@ part: 6
 needs: [24, 45, 48]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 *Needs: [Chapter 24](ch:24) (real-time connections), [Chapter 45](ch:45) (placement) and [Chapter 48](ch:48) (streaming). You will meet: spill placement, selective forwarding unit, mixing server, mesh call. Time: about 1.5 hours to read, 1 hour for the lab.*

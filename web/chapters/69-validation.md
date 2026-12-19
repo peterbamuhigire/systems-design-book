@@ -6,7 +6,7 @@ part: 7
 needs: [67, 68]
 read_minutes: 60
 lab_minutes: 60
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 *Needs: Chapters [67](ch:67) and [68](ch:68). You will meet: walk-forward validation, group split. Time: about 1 hour to read, 1 hour for the lab.*

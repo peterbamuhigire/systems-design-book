@@ -6,7 +6,7 @@ part: 4
 needs: []
 read_minutes: 90
 lab_minutes: 90
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 *Needs: nothing earlier; knowing how the chess pieces move helps. You will meet: FEN, pseudo-legal move, perft, perft divide. Time: about 1.5 hours to read, 1.5 hours for the lab.*

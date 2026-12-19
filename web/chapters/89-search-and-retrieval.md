@@ -6,7 +6,7 @@ part: 9
 needs: [22, 38]
 read_minutes: 120
 lab_minutes: 60
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 *Needs: [Chapter 22](ch:22) (an index trades space for speed), [Chapter 38](ch:38) (a trie answers prefix questions) and Chapter F10 (arithmetic and estimates). You will meet: ranking, stop word, recall at k, precision at k, vector search, hybrid search. Time: about 2 hours to read, 1 hour for the lab.*

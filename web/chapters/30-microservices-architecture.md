@@ -6,7 +6,7 @@ part: 3
 needs: [8, 11, 16, 25]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 *Needs: [Chapter 8](ch:8) (a trace follows one request across services), [Chapter 11](ch:11) (a circuit breaker stops calls to a failing service), [Chapter 16](ch:16) (a load balancer spreads requests over instances) and [Chapter 25](ch:25) (a bulkhead limits what one dependency can use). You will meet: microservice, service registry, service discovery, fallback, failure isolation. Time: about 1.5 hours to read, 1 hour for the lab.*

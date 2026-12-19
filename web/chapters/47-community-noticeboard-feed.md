@@ -6,7 +6,7 @@ part: 6
 needs: [14, 26, 45]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 *Needs: [Chapter 14](ch:14) (a cache keeps work close to the reader), [Chapter 26](ch:26) (a queue carries work to background workers) and [Chapter 45](ch:45) (one busy key can overload one server). You will meet: fan-out on write, fan-out on read, hybrid feed. Time: about 1.5 hours to read, 1 hour for the lab.*

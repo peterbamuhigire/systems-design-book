@@ -6,7 +6,7 @@ part: 6
 needs: [20, 43, 49]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 *Needs: [Chapter 20](ch:20) (partitioning data), [Chapter 43](ch:43) (who may do what) and [Chapter 49](ch:49) (resuming transfers). You will meet: content-defined chunking, chunk hash, inherited permission. Time: about 1.5 hours to read, 1 hour for the lab.*
