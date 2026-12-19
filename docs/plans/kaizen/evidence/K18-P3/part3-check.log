@@ -1,0 +1,5 @@
+Labs 27-30 rerun (python -B -m labs.<lab>) with every flag variant the tables cite (--no-dedupe, --duplicate-rate 0.05 with and without dedupe, --rider-availability 0.6, --skip-load-test --peers 200, --peer-mbps 1, --burst 200, --keep-warm-min 1, --cold-ms 3000, --retry, --ttl 6 --cache 5); solutions/ch27, ch29, ch30 extensions.py rerun. Every figure and table number matches.
+Chapter 28 Part A request rates and the process-per-request 68/s against 43/s are machine-dependent (the text says build machine); fork is unavailable on Windows, so not rerun (NOT_ASSESSED). The half-upload figure 8.9 min was reproduced (8.92).
+Chain products recomputed: 0.995^3=98.51%, ^6=97.04%, ^8=96.07%.
+Word lists (tools/wordlists/prose.txt) over all SVG text of Figures 27.1, 28.1, 29.1, 29.2, 30.1: 0 hits.
+python -B tools/check_figures.py --checked --chapter 27-30 -> 0 finding(s), 0 gating
