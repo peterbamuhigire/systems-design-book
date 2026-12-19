@@ -70,12 +70,20 @@ F = 200 MB = 1,600 megabits. From the server: 40 × 1,600 / 20 = 3,200 s, 53.3 m
 | Thread per request | 972 | (no bound) |
 | Event loop | 991 | (no bound) |
 
+*Steps to check the times.*
+
+1. Convert the pack to megabits: 200 MB × 8 = 1,600.
+2. Server alone: 40 × 1,600 / 20 = 3,200 s.
+3. Peer to peer: take the largest of F / U, F / d and 40 × 1,600 / (20 + 40 × 5).
+
+*Try it with.* The pack is 500 MB and the server's upload is still 20 Mbit/s for 40 laptops. How long does the server alone take, and how does that compare with the peer-to-peer lower bound at 5 Mbit/s a laptop?
+
 ## 28.5 Trade-offs: Bounds protect the server, and peers move bytes but not authority
 
-- *Bound the server.* A pool or a connection limit queues extra work instead of letting it exhaust memory.
-- *Event loops save memory*, but one slow computation blocks every request on that loop.
+- *Bound the server.* A pool or a connection limit queues extra work instead of letting it exhaust memory. Choose this when a burst of requests could otherwise use all the memory.
+- *Event loops save memory*, but one slow computation blocks every request on that loop. Choose this when requests mostly wait on the network or a disk, not on the processor.
 - *Thick or thin clients.* Logic in the client saves round trips and works offline, but every rule in the client must be checked again on the server.
-- *Peer to peer for bulk bytes*, a server for identity, rules and the catalogue.
+- *Peer to peer for bulk bytes*, a server for identity, rules and the catalogue. Choose this when many clients want the same large file at once.
 
 ## 28.6 Common mistakes: Four ways a server is overloaded or underused
 
@@ -139,6 +147,10 @@ def p2p_lower_bound(n, file_mb, server_mbps, peer_mbps, download_mbps):
 | B: `--peer-mbps 1` | server 53.3 min; peer to peer best 17.8, simulated 17.9 |
 
 Concurrency multiplies a server's throughput only for the waiting part of each request. And distributing a big file is limited by total upload capacity: a server's alone, or everyone's.
+
+*When your result differs.* Part A depends on the machine, so compare ratios and order, not exact requests per second: the pool should sit just under Little's Law, and the thread and event-loop models far above it. Part B has a fixed seed, so its times must match Table 28.2. If they differ, check `--peers` and `--peer-mbps`.
+
+*Limits of the lab.* Part A runs client and server on one machine over the loopback address, so there is no network delay or packet loss. Part B assumes peers stay until the end and always have the pieces others need; real swarms lose peers and pieces.
 
 *Check your work.*
 

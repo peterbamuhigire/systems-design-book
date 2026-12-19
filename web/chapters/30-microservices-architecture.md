@@ -67,12 +67,20 @@ The advice request needs farmer profile, weather and soil data (required), and m
 | 3 required + 3 optional with fallbacks | 98.51% |
 | 8 required | 0.995⁸ = 96.07% |
 
+*Steps to check the chain.*
+
+1. Success of one service: 0.995.
+2. Success of a chain: multiply the availabilities, so three give 0.995³ = 98.51%.
+3. With fallbacks, only the required services count.
+
+*Try it with.* A request needs four required services, each up 99.9% of the time. What share of requests succeeds, and how many failed requests is that in 100,000?
+
 Fallbacks for the optional parts recover the 1.5 points that the extra services cost.
 
 ## 30.5 Trade-offs: Independence costs network calls, and fast detection costs false alarms
 
-- *Start with a few services.* Split where teams or load force it; every split adds network calls, deployments and dashboards.
-- *Detection speed against false alarms.* A short TTL finds crashes fast and drops healthy instances on a lost heartbeat.
+- *Start with a few services.* Split where teams or load force it; every split adds network calls, deployments and dashboards. Choose this when one team or one deployment is still enough; split when teams block each other or one part needs to scale alone.
+- *Detection speed against false alarms.* A short TTL finds crashes fast and drops healthy instances on a lost heartbeat. Choose this when failed calls cost more than flapping (a short TTL); choose a longer TTL when the network is unreliable.
 - *Synchronous against asynchronous.* Calls give answers now and couple availability; events and queues decouple it and give answers later.
 - *Shared libraries against duplication.* A shared client library spreads good practice (timeouts, retries) and couples releases.
 
@@ -141,6 +149,10 @@ The caller refreshes its cached list when it is older than the cache time, and c
 
 A crash costs every call made between the crash and the moment callers learn of it, unless they retry elsewhere. And every service added to the synchronous path takes its share off the success rate.
 
+*When your result differs.* Part A uses a fixed seed and Part B is exact arithmetic, so every number must match Table 30.2. If the failures differ, check that `--ttl`, `--cache` and `--retry` are at their defaults for the default run.
+
+*Limits of the lab.* Part A runs on a simulated clock with no real network, so it has no packet loss, slow replies or registry failure. Part B assumes each service fails independently, which shared databases and shared networks break in real systems.
+
 *Check your work.*
 
 - [ ] My numbers match the table.
@@ -193,6 +205,8 @@ Now do the same for your own system.
 *Skippable on a first reading.*
 
 *Production realities.* Put a timeout on every call and make it shorter than the caller's own deadline. Pass one request identifier through every service so a trace can follow it ([Chapter 8](ch:8)). Version every API so teams can release on their own. Watch each dependency's error rate and latency, not only the service's own. Expect the registry itself to fail, and let callers keep using their last known list when it does.
+
+*Last checked.* December 2026. The Eureka behaviour was recalled from project documentation and not re-fetched; check the registry version you run.
 
 *Review checklist.*
 

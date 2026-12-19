@@ -81,12 +81,20 @@ Of 1,000 orders, 34 fail at payment and need nothing undone. 966 are charged. Of
 | Not deduplicated | 34 | 5,866,000 (28,000 too much) | 10 |
 | Rebuilt by replaying the log | 0 | 5,838,000 | 0 |
 
+*Steps to check the table.*
+
+1. Take the 34 payment failures away from 1,000 orders to leave 966 charged.
+2. Take the 104 with no rider to leave 862 with a rider, and the 28 failed deliveries to leave 834.
+3. Multiply 834 by 7,000 shillings to get 5,838,000.
+
+*Try it with.* The platform takes 2,000 orders with the same shares failing at each step. How many are delivered, and what should the wallet hold?
+
 ### 27.5 Trade-offs: Loose coupling costs visibility, and compensations are business choices
 
 - *Loose coupling against visibility.* Events let services change independently, but a flow spread across services is hard to follow; trace sagas end to end (Chapter 8).
-- *Eventual consistency.* Read models lag the log; a user may see "assigning rider" for a moment after the rider is assigned.
+- *Eventual consistency.* Read models lag the log; a user may see "assigning rider" for a moment after the rider is assigned. Choose this when a short delay in a screen costs less than coupling every service to one transaction.
 - *Compensations are business decisions.* A refund may carry a fee; a parcel already picked up must be returned, not "un-picked".
-- *The log grows.* Keep it as long as you may need to replay, and snapshot read models to bound restart time.
+- *The log grows.* Keep it as long as you may need to replay, and snapshot read models to bound restart time. Choose this when you must rebuild or audit a view; skip the log if no one will ever replay it.
 
 ### 27.6 Common mistakes: Four ways a saga leaves the books wrong
 
@@ -158,6 +166,10 @@ The read model skips any event it has already applied:
 
 The saga never leaves money taken without a delivery, and the log never lies. What goes wrong goes wrong in the read models, and replaying the log puts it right.
 
+*When your result differs.* The bus and the riders use fixed seeds, so every count must match Table 27.2 exactly. If the event count differs, check that you did not change `--duplicate-rate` or `--rider-availability` in the default run, and that the file is unchanged.
+
+*Limits of the lab.* The bus is a list in one process. Real brokers add network delay, partial failures between a step and its event, and consumers that crash mid-event, none of which the lab models.
+
 *Check your work.*
 
 - [ ] My numbers match the table.
@@ -210,6 +222,8 @@ Now do the same for your own system.
 *Skippable on a first reading.*
 
 *Production realities.* A saga has no isolation: another request can read the state between two steps, so show such states honestly ("assigning rider") and keep money movements in one place. Give every saga an identifier, log every step with it, and alert on sagas stuck in one state too long. Put a retention period on the log and keep the snapshots with it.
+
+*Last checked.* December 2026. The saga guidance was recalled from the cited book and not re-fetched; check broker and framework features against the version you run.
 
 *Review checklist.*
 
@@ -297,12 +311,20 @@ F = 200 MB = 1,600 megabits. From the server: 40 × 1,600 / 20 = 3,200 s, 53.3 m
 | Thread per request | 972 | (no bound) |
 | Event loop | 991 | (no bound) |
 
+*Steps to check the times.*
+
+1. Convert the pack to megabits: 200 MB × 8 = 1,600.
+2. Server alone: 40 × 1,600 / 20 = 3,200 s.
+3. Peer to peer: take the largest of F / U, F / d and 40 × 1,600 / (20 + 40 × 5).
+
+*Try it with.* The pack is 500 MB and the server's upload is still 20 Mbit/s for 40 laptops. How long does the server alone take, and how does that compare with the peer-to-peer lower bound at 5 Mbit/s a laptop?
+
 ### 28.5 Trade-offs: Bounds protect the server, and peers move bytes but not authority
 
-- *Bound the server.* A pool or a connection limit queues extra work instead of letting it exhaust memory.
-- *Event loops save memory*, but one slow computation blocks every request on that loop.
+- *Bound the server.* A pool or a connection limit queues extra work instead of letting it exhaust memory. Choose this when a burst of requests could otherwise use all the memory.
+- *Event loops save memory*, but one slow computation blocks every request on that loop. Choose this when requests mostly wait on the network or a disk, not on the processor.
 - *Thick or thin clients.* Logic in the client saves round trips and works offline, but every rule in the client must be checked again on the server.
-- *Peer to peer for bulk bytes*, a server for identity, rules and the catalogue.
+- *Peer to peer for bulk bytes*, a server for identity, rules and the catalogue. Choose this when many clients want the same large file at once.
 
 ### 28.6 Common mistakes: Four ways a server is overloaded or underused
 
@@ -367,6 +389,10 @@ def p2p_lower_bound(n, file_mb, server_mbps, peer_mbps, download_mbps):
 | B: `--peer-mbps 1` | server 53.3 min; peer to peer best 17.8, simulated 17.9 |
 
 Concurrency multiplies a server's throughput only for the waiting part of each request. And distributing a big file is limited by total upload capacity: a server's alone, or everyone's.
+
+*When your result differs.* Part A depends on the machine, so compare ratios and order, not exact requests per second: the pool should sit just under Little's Law, and the thread and event-loop models far above it. Part B has a fixed seed, so its times must match Table 28.2. If they differ, check `--peers` and `--peer-mbps`.
+
+*Limits of the lab.* Part A runs client and server on one machine over the loopback address, so there is no network delay or packet loss. Part B assumes peers stay until the end and always have the pieces others need; real swarms lose peers and pieces.
 
 *Check your work.*
 
@@ -507,10 +533,18 @@ At the lab's prices (assumptions, not a provider's list), the day costs $0.29 se
 
 Serverless first costs more at 16.5 times today's traffic.
 
+*Steps to check the bill.*
+
+1. Count the night requests that were cold: 7 of 18 is 39%.
+2. Price the day both ways: $0.29 serverless, 2 servers at $1.20 each is $2.40.
+3. Scale the traffic and find where the serverless line crosses the servers' steps.
+
+*Try it with.* At x30 traffic the lab gives $8.79 serverless and six servers at $7.20. Which is cheaper, by how much a day, and what does one more always-on server add to the servers' bill?
+
 ### 29.5 Trade-offs: Paying per use buys cheap quiet hours and sells off the first request
 
-- *Pay per use against pay for capacity.* Serverless wins for low, spiky or unpredictable traffic; servers for high, steady traffic.
-- *Cold starts against cost.* Keeping instances warm or provisioned removes cold starts and brings back the cost of idle capacity.
+- *Pay per use against pay for capacity.* Serverless wins for low, spiky or unpredictable traffic; servers for high, steady traffic. Choose this when traffic is low, spiky or hard to forecast.
+- *Cold starts against cost.* Keeping instances warm or provisioned removes cold starts and brings back the cost of idle capacity. Choose this when a slow first request costs users more than the idle capacity costs you.
 - *Start-up time is yours to shrink.* Small packages, lazy initialisation and reused connections shorten every cold start.
 - *Lock-in.* Function code is portable; triggers, permissions and the surrounding services often are not.
 
@@ -576,6 +610,10 @@ The cost of both options as traffic grows is drawn in Figure 29.2.
 **Figure 29.2.** The serverless line crosses the servers' step line at 16.5 times today's traffic. Source: section 29.7.
 
 Cold starts are rare by count and concentrated by time: they fall on the night's few users and on everyone in a burst. And serverless is several times cheaper for this service until its traffic grows more than tenfold.
+
+*When your result differs.* The seed and the hourly profile are fixed, so the counts must match Table 29.2 exactly. If the cold starts differ, check that `--burst`, `--keep-warm-min` and `--cold-ms` are at their defaults.
+
+*Limits of the lab.* The platform is a simple model with made-up prices. Real providers reclaim instances by their own rules, charge for memory and duration in their own units, and change both over time, so use the lab to learn the shape of the cost and not to forecast a bill.
 
 *Check your work.*
 
@@ -713,12 +751,20 @@ The advice request needs farmer profile, weather and soil data (required), and m
 | 3 required + 3 optional with fallbacks | 98.51% |
 | 8 required | 0.995⁸ = 96.07% |
 
+*Steps to check the chain.*
+
+1. Success of one service: 0.995.
+2. Success of a chain: multiply the availabilities, so three give 0.995³ = 98.51%.
+3. With fallbacks, only the required services count.
+
+*Try it with.* A request needs four required services, each up 99.9% of the time. What share of requests succeeds, and how many failed requests is that in 100,000?
+
 Fallbacks for the optional parts recover the 1.5 points that the extra services cost.
 
 ### 30.5 Trade-offs: Independence costs network calls, and fast detection costs false alarms
 
-- *Start with a few services.* Split where teams or load force it; every split adds network calls, deployments and dashboards.
-- *Detection speed against false alarms.* A short TTL finds crashes fast and drops healthy instances on a lost heartbeat.
+- *Start with a few services.* Split where teams or load force it; every split adds network calls, deployments and dashboards. Choose this when one team or one deployment is still enough; split when teams block each other or one part needs to scale alone.
+- *Detection speed against false alarms.* A short TTL finds crashes fast and drops healthy instances on a lost heartbeat. Choose this when failed calls cost more than flapping (a short TTL); choose a longer TTL when the network is unreliable.
 - *Synchronous against asynchronous.* Calls give answers now and couple availability; events and queues decouple it and give answers later.
 - *Shared libraries against duplication.* A shared client library spreads good practice (timeouts, retries) and couples releases.
 
@@ -787,6 +833,10 @@ The caller refreshes its cached list when it is older than the cache time, and c
 
 A crash costs every call made between the crash and the moment callers learn of it, unless they retry elsewhere. And every service added to the synchronous path takes its share off the success rate.
 
+*When your result differs.* Part A uses a fixed seed and Part B is exact arithmetic, so every number must match Table 30.2. If the failures differ, check that `--ttl`, `--cache` and `--retry` are at their defaults for the default run.
+
+*Limits of the lab.* Part A runs on a simulated clock with no real network, so it has no packet loss, slow replies or registry failure. Part B assumes each service fails independently, which shared databases and shared networks break in real systems.
+
 *Check your work.*
 
 - [ ] My numbers match the table.
@@ -839,6 +889,8 @@ Now do the same for your own system.
 *Skippable on a first reading.*
 
 *Production realities.* Put a timeout on every call and make it shorter than the caller's own deadline. Pass one request identifier through every service so a trace can follow it (Chapter 8). Version every API so teams can release on their own. Watch each dependency's error rate and latency, not only the service's own. Expect the registry itself to fail, and let callers keep using their last known list when it does.
+
+*Last checked.* December 2026. The Eureka behaviour was recalled from project documentation and not re-fetched; check the registry version you run.
 
 *Review checklist.*
 

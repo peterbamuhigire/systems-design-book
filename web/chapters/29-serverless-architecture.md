@@ -70,10 +70,18 @@ At the lab's prices (assumptions, not a provider's list), the day costs \$0.29 s
 
 Serverless first costs more at 16.5 times today's traffic.
 
+*Steps to check the bill.*
+
+1. Count the night requests that were cold: 7 of 18 is 39%.
+2. Price the day both ways: \$0.29 serverless, 2 servers at \$1.20 each is \$2.40.
+3. Scale the traffic and find where the serverless line crosses the servers' steps.
+
+*Try it with.* At x30 traffic the lab gives \$8.79 serverless and six servers at \$7.20. Which is cheaper, by how much a day, and what does one more always-on server add to the servers' bill?
+
 ## 29.5 Trade-offs: Paying per use buys cheap quiet hours and sells off the first request
 
-- *Pay per use against pay for capacity.* Serverless wins for low, spiky or unpredictable traffic; servers for high, steady traffic.
-- *Cold starts against cost.* Keeping instances warm or provisioned removes cold starts and brings back the cost of idle capacity.
+- *Pay per use against pay for capacity.* Serverless wins for low, spiky or unpredictable traffic; servers for high, steady traffic. Choose this when traffic is low, spiky or hard to forecast.
+- *Cold starts against cost.* Keeping instances warm or provisioned removes cold starts and brings back the cost of idle capacity. Choose this when a slow first request costs users more than the idle capacity costs you.
 - *Start-up time is yours to shrink.* Small packages, lazy initialisation and reused connections shorten every cold start.
 - *Lock-in.* Function code is portable; triggers, permissions and the surrounding services often are not.
 
@@ -140,6 +148,10 @@ The cost of both options as traffic grows is drawn in Figure 29.2.
 **Figure 29.2.** The serverless line crosses the servers' step line at 16.5 times today's traffic. Source: section 29.7.
 
 Cold starts are rare by count and concentrated by time: they fall on the night's few users and on everyone in a burst. And serverless is several times cheaper for this service until its traffic grows more than tenfold.
+
+*When your result differs.* The seed and the hourly profile are fixed, so the counts must match Table 29.2 exactly. If the cold starts differ, check that `--burst`, `--keep-warm-min` and `--cold-ms` are at their defaults.
+
+*Limits of the lab.* The platform is a simple model with made-up prices. Real providers reclaim instances by their own rules, charge for memory and duration in their own units, and change both over time, so use the lab to learn the shape of the cost and not to forecast a bill.
 
 *Check your work.*
 

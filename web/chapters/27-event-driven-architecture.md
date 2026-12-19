@@ -71,12 +71,20 @@ Of 1,000 orders, 34 fail at payment and need nothing undone. 966 are charged. Of
 | Not deduplicated | 34 | 5,866,000 (28,000 too much) | 10 |
 | Rebuilt by replaying the log | 0 | 5,838,000 | 0 |
 
+*Steps to check the table.*
+
+1. Take the 34 payment failures away from 1,000 orders to leave 966 charged.
+2. Take the 104 with no rider to leave 862 with a rider, and the 28 failed deliveries to leave 834.
+3. Multiply 834 by 7,000 shillings to get 5,838,000.
+
+*Try it with.* The platform takes 2,000 orders with the same shares failing at each step. How many are delivered, and what should the wallet hold?
+
 ## 27.5 Trade-offs: Loose coupling costs visibility, and compensations are business choices
 
 - *Loose coupling against visibility.* Events let services change independently, but a flow spread across services is hard to follow; trace sagas end to end ([Chapter 8](ch:8)).
-- *Eventual consistency.* Read models lag the log; a user may see "assigning rider" for a moment after the rider is assigned.
+- *Eventual consistency.* Read models lag the log; a user may see "assigning rider" for a moment after the rider is assigned. Choose this when a short delay in a screen costs less than coupling every service to one transaction.
 - *Compensations are business decisions.* A refund may carry a fee; a parcel already picked up must be returned, not "un-picked".
-- *The log grows.* Keep it as long as you may need to replay, and snapshot read models to bound restart time.
+- *The log grows.* Keep it as long as you may need to replay, and snapshot read models to bound restart time. Choose this when you must rebuild or audit a view; skip the log if no one will ever replay it.
 
 ## 27.6 Common mistakes: Four ways a saga leaves the books wrong
 
@@ -148,6 +156,10 @@ The read model skips any event it has already applied:
 
 The saga never leaves money taken without a delivery, and the log never lies. What goes wrong goes wrong in the read models, and replaying the log puts it right.
 
+*When your result differs.* The bus and the riders use fixed seeds, so every count must match Table 27.2 exactly. If the event count differs, check that you did not change `--duplicate-rate` or `--rider-availability` in the default run, and that the file is unchanged.
+
+*Limits of the lab.* The bus is a list in one process. Real brokers add network delay, partial failures between a step and its event, and consumers that crash mid-event, none of which the lab models.
+
 *Check your work.*
 
 - [ ] My numbers match the table.
@@ -200,6 +212,8 @@ Now do the same for your own system.
 *Skippable on a first reading.*
 
 *Production realities.* A saga has no isolation: another request can read the state between two steps, so show such states honestly ("assigning rider") and keep money movements in one place. Give every saga an identifier, log every step with it, and alert on sagas stuck in one state too long. Put a retention period on the log and keep the snapshots with it.
+
+*Last checked.* December 2026. The saga guidance was recalled from the cited book and not re-fetched; check broker and framework features against the version you run.
 
 *Review checklist.*
 
