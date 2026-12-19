@@ -1,0 +1,4 @@
+python -B tools/check_figures.py --chapter 12-26 --kind diagram --checked -> 0 finding(s), 0 gating
+Part 2 charts: check_figures --kind chart reports an order finding only because the kind filter drops the diagrams; not a figure defect.
+python -B tools/check_figures.py --chapter 12-26 --checked -> remaining findings are only the 47 table rows (checked_on empty).
+Labs 12-26 rerun with default seeds; Figures 14.2, 14.3, 16.2 match lab output exactly.
