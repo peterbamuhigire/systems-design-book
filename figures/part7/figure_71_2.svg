@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 250" width="520" height="250" role="img">
+<title>PR-AUC for seeds 0 to 5</title>
+<desc>Six bars give the PR-AUC of the same model and data under seeds 0 to 5: 0.5579, 0.4960, 0.5297, 0.5150, 0.5337 and 0.4987. Seed 0 is marked. Only the seed changed, and PR-AUC moved by about 0.06.</desc>
+<rect width="520" height="250" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">PR-AUC of one model, seeds 0 to 5, same data</text>
+<rect x="70" y="78.42" width="40" height="111.58" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="90.0" y="73.4" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">0.5579</text>
+<text x="90.0" y="206.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">seed 0</text>
+<rect x="134" y="90.8" width="40" height="99.2" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="154.0" y="85.8" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">0.4960</text>
+<text x="154.0" y="206.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">seed 1</text>
+<rect x="198" y="84.06000000000002" width="40" height="105.93999999999998" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="218.0" y="79.1" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">0.5297</text>
+<text x="218.0" y="206.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">seed 2</text>
+<rect x="262" y="86.99999999999999" width="40" height="103.00000000000001" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="282.0" y="82.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">0.5150</text>
+<text x="282.0" y="206.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">seed 3</text>
+<rect x="326" y="83.26" width="40" height="106.74" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="346.0" y="78.3" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">0.5337</text>
+<text x="346.0" y="206.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">seed 4</text>
+<rect x="390" y="90.25999999999999" width="40" height="99.74000000000001" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="410.0" y="85.3" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">0.4987</text>
+<text x="410.0" y="206.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">seed 5</text>
+<line x1="62" y1="190" x2="454" y2="190" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="62" y1="40" x2="62" y2="190" stroke="#1A1A1A" stroke-width="1"/>
+<text x="14.0" y="32.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">PR-AUC</text>
+<text x="20.0" y="228.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">One seed is one draw: only the seed changed, and PR-AUC moved by 0.06.</text>
+</svg>

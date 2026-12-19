@@ -28,7 +28,14 @@ By the end of this chapter you will be able to:
 
 *The decision.* For every transfer, cash-out and payment, before the money moves and within about 200 ms of the payment's time budget, choose an action: allow, hold for a check (a call or a PIN prompt), warn and delay, or block.
 
+This is drawn in Figure 66.1.
+
 *Diagram: Decide before the money moves; learn when the reports arrive (the fraud decision · four actions and the delayed labels)*
+
+![A time line. On day 0 a transfer arrives and the service chooses one of four actions within about 200 milliseconds: allow, hold for a check, warn and delay, or block. Takeovers are reported on average 2.0 days later and scams 8.2 days later, so the most recent transactions have no label yet.](../figures/part7/figure_66_1.svg)
+
+**Figure 66.1.** The fraud decision has four actions and the labels arrive 2 to 8 days later. Source: section 66.3.
+
 
 *Costs.* A missed fraud costs its amount. A block that is wrong costs more than a check. Policies are compared by total cost, not by how much fraud they catch.
 
@@ -231,7 +238,14 @@ By the end of this chapter you will be able to:
 
 **Focal loss.** A training loss that multiplies each example's log loss by the chance of being wrong raised to a power gamma, so easy, confident examples count for little.
 
+This is drawn in Figure 67.1.
+
 *Diagram: Accuracy hides the cost; choose the threshold by cost (three ways to act on the test days · accuracy against cost)*
+
+![Six horizontal bars on a logarithmic axis give the total cost of the same model at thresholds 0.01, 0.03, 0.1, 0.3, 0.5 and 0.9: 354,000, 237,800, 1,424,100, 3,713,700, 4,997,800 and 6,173,000 shillings. The lowest, at 0.03, is marked. Accuracy is 99.81 percent for allowing everything and 99.85 percent for the model at 0.5.](../figures/part7/figure_67_1.svg)
+
+**Figure 67.1.** Three ways to act on the test days and total cost against threshold. Source: section 67.3.
+
 
 *Threshold by cost.* The default 0.5 is almost never right for rare events.
 
@@ -432,7 +446,14 @@ By the end of this chapter you will be able to:
 
 **Point-in-time feature.** A feature computed for one transaction from only the events timestamped before it. Joining against a table as it is today (an account status, a complaint log, a customer's median over all their history) brings the future into the past.
 
+This is drawn in Figure 68.1.
+
 *Diagram: A feature may only look back from its transaction (point-in-time and leaky windows around one transaction)*
+
+![A day scale from 10 to 30 with one transaction on day 20. The point-in-time window, days 13 to 20, lies before the transaction and is allowed. The leaky window, days 20 to 27, lies after it and is marked. The extract built on day 60 reads 1 because it sees the complaint; production on day 20 reads 0.](../figures/part7/figure_68_1.svg)
+
+**Figure 68.1.** A feature may look back from its transaction but never forward. Source: section 68.3.
+
 
 **Target leakage.** A feature that carries the answer because the fraud itself changed it: a complaint, a frozen account, a refund. Such fields make offline metrics excellent and production poor, and a model that relied on them can do worse than one that never saw them.
 
@@ -622,7 +643,14 @@ By the end of this chapter you will be able to:
 
 **Walk-forward validation.** Repeating the train-then-test step at several dates: train on everything before each date, test on the following week. The series shows how stable the model is and when it starts to fail.
 
+This is drawn in Figure 69.1.
+
 *Diagram: Test the way you will deploy: forward in time, again and again (walk-forward validation over 60 days · PR-AUC per test week)*
+
+![Six bars give PR-AUC for test weeks starting on days 21, 28, 35, 42, 49 and 56: 0.296, 0.632, 0.461, 0.495, 0.281 and 0.186. Each week is tested by a model trained only on earlier days. The last weeks, below 0.3, are marked.](../figures/part7/figure_69_1.svg)
+
+**Figure 69.1.** Test the way you will deploy: forward in time, again and again. Source: section 69.3.
+
 
 **Group split.** A split that keeps every transaction of a customer or mule account on one side. If the same account appears in training and test, the model can score well by remembering it; holding out whole customers tests generalisation to new ones.
 
@@ -807,7 +835,14 @@ By the end of this chapter you will be able to:
 
 **Brier score.** The mean squared gap between each score and its outcome (1 for fraud, 0 for honest); the lower it is, the closer the scores are to the truth.
 
+This is drawn in Figure 70.1.
+
 *Diagram: Weighted scores overstate fraud; Platt scaling makes them mean probabilities (Weighted scores overstate fraud; Platt scaling makes them mean probabilities (reliability by score band and expected frauds, days 38 to 44))*
+
+![A square plot of observed fraud rate against mean score for three score bands. The weighted scores sit below the diagonal: in the top band the mean score is 0.813 and the fraud rate 0.222. After Platt scaling the bands lie near the diagonal, for example mean 0.087 and rate 0.088. The weighted scores sum to 180.1 expected frauds and the Platt scores to 46.7, against 49 that happened.](../figures/part7/figure_70_1.svg)
+
+**Figure 70.1.** A calibrated score matches the fraud rate in each band; a weighted score sits far above it. Source: section 70.3.
+
 
 **Platt scaling.** Training with a weighted loss (Chapter 67) tells the model fraud is 50 times commoner than it is, so its scores are far too high. Platt scaling fits two numbers, a and b, so that sigmoid(a·z + b) matches outcomes on data the model did not train on, where z is the model's linear score. The function is increasing, so the order of transactions, and every ranking metric, stays the same.
 
@@ -1004,7 +1039,14 @@ By the end of this chapter you will be able to:
 
 *Data includes its order.* Stochastic gradient descent visits rows in a shuffled order that starts from the order it is given. A query without an ORDER BY can return the same rows in a different order and give a different model. Hash the rows in the order training sees them.
 
+This is drawn in Figure 71.1.
+
 *Diagram: Record every input; promote only what passes the checks (Record every input; promote only what passes the checks (the lab's runs 9 to 12 and the registry's history))*
+
+![Data, code and seed with its settings are each recorded by hash and feed one training run. The run produces a model whose hash is recorded. The model must pass the checks on PR-AUC and calibration before it is promoted into the registry as a numbered version; a run that fails is logged but not promoted.](../figures/part7/figure_71_1.svg)
+
+**Figure 71.1.** Every input is recorded, and only a model that passes the checks is promoted to the registry. Source: section 71.3.
+
 
 **Runs log.** An append-only file in which every run adds one record: its inputs' hashes, its weights' hash and its validation results.
 
@@ -1100,6 +1142,12 @@ def run(config, runs_path, order="time"):
 | `--margin 0.03 --label-day 38` | 20 frauds labelled; every run rejected on calibration; the registry is empty |
 
 Recording the inputs makes a model reproducible; the registry's checks stop the weighted model, but they also stop the 6-epoch model, which beats version 1 but happened to be badly calibrated with seed 0, and they let in a challenger whose only change is its seed.
+
+The same run is charted in Figure 71.2.
+
+![Six bars give the PR-AUC of the same model and data under seeds 0 to 5: 0.5579, 0.4960, 0.5297, 0.5150, 0.5337 and 0.4987. Seed 0 is marked. Only the seed changed, and PR-AUC moved by about 0.06.](../figures/part7/figure_71_2.svg)
+
+**Figure 71.2.** Seed 0 gives PR-AUC 0.5579 and seeds 1 to 5 give 0.4960 to 0.5337, so one seed is one draw. Source: section 71.7.
 
 *Check your work.*
 
@@ -1198,7 +1246,14 @@ By the end of this chapter you will be able to:
 
 **Training-serving skew.** Any difference between the values a model learned from and the values it is served. Common causes: two code paths (batch SQL and online code), different windows, a different statistic (mean for median), time zones, defaults for missing values, and stale copies of reference data.
 
+This is drawn in Figure 72.1.
+
 *Diagram: The rarest training-serving mismatch costs the most (The rarest training-serving mismatch costs the most (four serving mistakes, days 30 to 44, at the launch threshold))*
+
+![Two paths. The training path takes raw batch history through the training code, feature definition A, to the value the model was trained on. The serving path takes one live transaction through the serving code, feature definition B, to the value the model sees in service. The two values must match; any difference is a training-serving skew.](../figures/part7/figure_72_1.svg)
+
+**Figure 72.1.** Training and serving must compute each feature from the same definition, or the model sees different inputs. Source: section 72.3.
+
 
 *Why ranking metrics miss it.* Skew often shifts many scores a little in the same direction, which barely changes their order, so PR-AUC hardly moves. But the threshold was chosen on clean scores, so the number of alerts and the frauds caught change. And a skew can land exactly on the transactions that matter: new accounts, night transfers, first payments.
 
@@ -1293,6 +1348,12 @@ The serving code, with the switches for the four mistakes:
 | `--skews stale --tolerance 0.02` | no alert: the costliest mistake passes the check |
 
 Skew barely moves PR-AUC, but it changes what the launch threshold catches, and the rarest mismatch costs most. The UTC mistake happens to lower the cost slightly; a mistake can help by luck and still be a mistake.
+
+The same run is charted in Figure 72.2.
+
+![Six bars give total cost by serving mistake: no skew 234,800, UTC for night 219,400, since midnight 280,300, mean instead of the usual 398,900, stale account age 985,300 and all four together 1,141,000 shillings. The two costliest are marked.](../figures/part7/figure_72_2.svg)
+
+**Figure 72.2.** No skew costs 234,800; the stale copy costs 985,300 and all four together 1,141,000. Source: section 72.7.
 
 *Check your work.*
 
@@ -1389,7 +1450,14 @@ By the end of this chapter you will be able to:
 
 **Paired comparison.** Scoring two models on the same resample, so that they share the luck of the test set. Two models scored on the same transactions share most of their luck. Resample once and score both on the same resample; the interval on the difference is much narrower than the two intervals suggest.
 
+This is drawn in Figure 73.1.
+
 *Diagram: Rare fraud means wide intervals, and daily peeking invents winners (Rare fraud means wide intervals, and daily peeking invents winners (bootstrap intervals on days 30 to 44; 200 A/A tests on days 30 to 59))*
+
+![One test set of transactions is resampled with replacement many times and PR-AUC is computed for each resample. The middle 95 percent of the values is the interval. For 3 epochs the PR-AUC is 0.561 with interval 0.468 to 0.644; for 6 epochs it is 0.569 with interval 0.473 to 0.646. The intervals overlap almost completely.](../figures/part7/figure_73_1.svg)
+
+**Figure 73.1.** Resampling the transactions many times gives a spread of PR-AUC values, whose middle 95% is the interval. Source: section 73.3.
+
 
 **Statistical power.** The chance that a test detects an effect of a stated size when it is real. For fraud, the sample size is the number of frauds, not transactions. Detecting a catch rate of 90% against 85% needs about 680 frauds in each arm. At seven frauds a day, that is months, not weeks.
 
@@ -1572,7 +1640,14 @@ By the end of this chapter you will be able to:
 
 *Timeouts and fallbacks.* A payment cannot wait forever: after a timeout it must be allowed, held, or decided another way, such as by rules. Which is best depends on what the late requests are. Here they are first payments to new recipients, whose features are not cached yet, and that is where fraud concentrates.
 
+This is drawn in Figure 74.1.
+
 *Diagram: Plan for the late check, and test new versions in shadow (Plan for the late check, and test new versions in shadow (fallback costs and hours to stop a faulty version, days 30 to 44))*
+
+![A payment arrives and the service asks the model with a timeout of 100 milliseconds. If the answer comes in time, 96.7 percent of checks, the score is used. If it is late, 3.3 percent, a stated rule decides. The four fallbacks cost: wait 234,800, allow 2,236,600, hold 1,078,800 and decide by the rules 597,800.](../figures/part7/figure_74_1.svg)
+
+**Figure 74.1.** The payment waits for the model only up to the timeout, then falls back to a stated rule. Source: section 74.3.
+
 
 *Canary.* A canary gives the new version to a small share of customers and compares the groups; because the groups are different people and alerts are rare, it is slow to see a problem.
 
@@ -1660,6 +1735,12 @@ def shadow(new, z_stop=3.29):
 | `--timeout-ms 300 --canary-share 0.2` | 656 late (1.21%), 5 frauds; rules fallback 346,800; 20% canary 108, 92, 63 h; budget 29% used |
 
 The late checks are the risky ones, so what happens to them matters as much as how many there are. Shadow mode stops the faulty version in half a day; the canary takes days. The reseeded model is caught too: it raises fewer alerts and catches 13 fewer frauds, a real difference. Most of the error budget goes on everyday cache misses, not the incident.
+
+The same run is charted in Figure 74.2.
+
+![Four bars: shadow testing stopped version 2 after 13 hours; a 5 percent canary needed 159, 88 and 63 hours in three runs. The canary bars are marked.](../figures/part7/figure_74_2.svg)
+
+**Figure 74.2.** Shadow stopped version 2 after 13 hours; a 5% canary needed 159 hours. Source: section 74.7.
 
 *Check your work.*
 
@@ -1761,7 +1842,14 @@ By the end of this chapter you will be able to:
 
 **Label maturity.** The share of a period's frauds that have been reported so far; show each recall figure with it and revise the figure as labels arrive.
 
+This is drawn in Figure 75.1.
+
 *Diagram: The drift alarm watched the wrong thing; recall showed the change (The drift alarm watched the wrong thing; recall showed the change (version 1, final recall and largest new\_recipient PSI per 5-day window))*
+
+![Three horizontal bars on a day scale from 0 to 8. Score drift and feature drift are available at once, from day 0. Recall is known only after the labels arrive, three to eight days later. In the lab, score drift stayed quiet while recall known after 3 days fell from 95 percent to 32 percent.](../figures/part7/figure_75_1.svg)
+
+**Figure 75.1.** Score and feature drift are available at once; recall arrives only after labels do. Source: section 75.3.
+
 
 *Retraining.* Retraining on recent data lets the model learn new patterns, but only patterns its features can express and only once examples have been reported. Waiting for labels to mature makes training data complete but old; using fresh labels makes it current but incomplete.
 
@@ -1946,7 +2034,14 @@ By the end of this chapter you will be able to:
 
 **Micro-batching.** Scoring several waiting requests in one call, with a cap on how long the first one waits, so that they share the fixed cost of the call. Much of a call's cost is fixed: parsing, fetching features, setting up the model. Parsing, fetching features and setting up the model are paid once per call, not once per request. A request may wait for company, so batching needs a cap on the wait.
 
+This is drawn in Figure 76.1.
+
 *Diagram: Batch to share fixed work; quantize without clipping the evidence (Batch to share fixed work; quantize without clipping the evidence (2 cores at the busiest hour; 8-bit model on days 30 to 44))*
+
+![Five requests arrive and wait in a batch for up to 2 milliseconds or until 8 have arrived. The batch makes one model call, whose fixed cost is shared, and five scores are returned. On two cores the load falls from 82.9 percent to 30.5 percent and the 99th-percentile latency is 4.1 milliseconds.](../figures/part7/figure_76_1.svg)
+
+**Figure 76.1.** Waiting up to a short window lets requests share the fixed cost of one model call. Source: section 76.3.
+
 
 **Quantization.** Storing weights, and perhaps inputs, as 8-bit integers with a scale makes a model four times smaller than 32-bit floats and lets it use faster integer arithmetic. Each value is rounded, and values outside the chosen range are clipped; what matters is how many decisions change at the operating threshold.
 
@@ -2045,6 +2140,12 @@ def simulate(rate, cores, batch=1, wait_ms=0.0, per_call_ms=1.5, per_item_ms=0.1
 | `--customers 60000000 --input-range p99` | 2,078 a second; 2 and 3 cores overloaded (load 165.9%, 110.6%); 4 cores 83.0%, p99 5.9 ms; batching on 2 cores 41.2%, 4.2 ms; 99th-percentile ranges change 85 decisions, cost 817,600 |
 
 Latency stays near the service time until the load is high, then climbs fast; batching cuts the work per request by more than half. An 8-bit model with ranges that cover every training value changes about a dozen of 54,246 decisions; ranges cut at the 99th percentile change 85 and more than triple the cost.
+
+The same run is charted in Figure 76.2.
+
+![Five bars give offered load for 2, 3, 4, 6 and 8 cores: 82.9, 55.3, 41.4, 27.6 and 20.7 percent. The bars under 50 percent, from four cores up, are marked.](../figures/part7/figure_76_2.svg)
+
+**Figure 76.2.** Load falls from 82.9% on 2 cores to 41.4% on 4 and 20.7% on 8. Source: section 76.7.
 
 *Check your work.*
 

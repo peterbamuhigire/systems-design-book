@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 204" width="580" height="204" role="img">
+<title>Fraud decision at the payment and delayed labels</title>
+<desc>A time line. On day 0 a transfer arrives and the service chooses one of four actions within about 200 milliseconds: allow, hold for a check, warn and delay, or block. Takeovers are reported on average 2.0 days later and scams 8.2 days later, so the most recent transactions have no label yet.</desc>
+<rect width="580" height="204" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">One transaction: the decision is made at once, the label arrives days later</text>
+<line x1="30" y1="120" x2="560" y2="120" stroke="#1A1A1A" stroke-width="2"/>
+<rect x="30" y="56" width="130" height="44" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="95.0" y="75.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Day 0: a transfer</text>
+<text x="95.0" y="89.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">arrives (about 200 ms)</text>
+<line x1="95" y1="100" x2="95" y2="112" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="95,120 91,112 99,112" fill="#1A1A1A"/>
+<rect x="180" y="40" width="90" height="30" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
+<text x="225.0" y="59.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">allow</text>
+<line x1="160" y1="78" x2="225" y2="70" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="276" y="40" width="90" height="30" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
+<text x="321.0" y="59.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">hold for a check</text>
+<line x1="160" y1="78" x2="321" y2="70" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="372" y="40" width="90" height="30" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
+<text x="417.0" y="59.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">warn and delay</text>
+<line x1="160" y1="78" x2="417" y2="70" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="468" y="40" width="90" height="30" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
+<text x="513.0" y="59.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">block</text>
+<line x1="160" y1="78" x2="513" y2="70" stroke="#6B6B6B" stroke-width="1"/>
+<text x="370.0" y="34.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">Choose one action before the money moves</text>
+<circle cx="270" cy="120" r="5" fill="#0F3A66"/>
+<circle cx="520" cy="120" r="5" fill="#C25A00"/>
+<text x="270.0" y="142.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Day 2.0: takeovers</text>
+<text x="270.0" y="156.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">are reported</text>
+<text x="520.0" y="142.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Day 8.2: scams</text>
+<text x="520.0" y="156.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">are reported</text>
+<text x="20.0" y="190.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Until the report arrives the transaction looks honest, so recent days are not yet labelled.</text>
+</svg>

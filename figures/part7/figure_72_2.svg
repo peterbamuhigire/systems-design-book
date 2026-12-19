@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 260" width="600" height="260" role="img">
+<title>Cost at threshold 0.030 by serving mistake</title>
+<desc>Six bars give total cost by serving mistake: no skew 234,800, UTC for night 219,400, since midnight 280,300, mean instead of the usual 398,900, stale account age 985,300 and all four together 1,141,000 shillings. The two costliest are marked.</desc>
+<rect width="600" height="260" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Total cost at threshold 0.030 by serving mistake (shillings)</text>
+<text x="142.0" y="60.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">No skew</text>
+<rect x="150" y="44" width="64.57" height="22" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="220.6" y="60.0" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">234,800</text>
+<text x="142.0" y="90.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">UTC for night</text>
+<rect x="150" y="74" width="60.33500000000001" height="22" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="216.3" y="90.0" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">219,400</text>
+<text x="142.0" y="120.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">Since midnight</text>
+<rect x="150" y="104" width="77.08249999999998" height="22" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="233.1" y="120.0" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">280,300</text>
+<text x="142.0" y="150.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">Mean, not usual</text>
+<rect x="150" y="134" width="109.69749999999999" height="22" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="265.7" y="150.0" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">398,900</text>
+<text x="142.0" y="180.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">Stale account age</text>
+<rect x="150" y="164" width="270.9575" height="22" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="427.0" y="180.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">985,300</text>
+<text x="142.0" y="210.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">All four</text>
+<rect x="150" y="194" width="313.775" height="22" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="469.8" y="210.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">1,141,000</text>
+<line x1="150" y1="40" x2="150" y2="224" stroke="#1A1A1A" stroke-width="1"/>
+<text x="20.0" y="244.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">The stale copy differs on 1.5% of transactions yet costs four times the no-skew cost.</text>
+</svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 268" width="600" height="268" role="img">
+<title>Total cost by threshold for one model</title>
+<desc>Six horizontal bars on a logarithmic axis give the total cost of the same model at thresholds 0.01, 0.03, 0.1, 0.3, 0.5 and 0.9: 354,000, 237,800, 1,424,100, 3,713,700, 4,997,800 and 6,173,000 shillings. The lowest, at 0.03, is marked. Accuracy is 99.81 percent for allowing everything and 99.85 percent for the model at 0.5.</desc>
+<rect width="600" height="268" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Total cost by threshold, same model (log scale, shillings)</text>
+<text x="102.0" y="60.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">threshold 0.01</text>
+<rect x="110" y="44" width="90.58553823425495" height="22" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="206.6" y="60.0" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">354,000</text>
+<text x="102.0" y="90.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">threshold 0.03</text>
+<rect x="110" y="74" width="62.07495529664095" height="22" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="178.1" y="90.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">237,800</text>
+<text x="102.0" y="120.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">threshold 0.1</text>
+<rect x="110" y="104" width="190.33418026227378" height="22" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="306.3" y="120.0" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">1,424,100</text>
+<text x="102.0" y="150.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">threshold 0.3</text>
+<rect x="110" y="134" width="259.0181249134303" height="22" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="375.0" y="150.0" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">3,713,700</text>
+<text x="102.0" y="180.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">threshold 0.5</text>
+<rect x="110" y="164" width="280.2985139974701" height="22" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="396.3" y="180.0" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">4,997,800</text>
+<text x="102.0" y="210.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">threshold 0.9</text>
+<rect x="110" y="194" width="295.4318856995731" height="22" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="411.4" y="210.0" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">6,173,000</text>
+<line x1="110" y1="40" x2="110" y2="224" stroke="#1A1A1A" stroke-width="1"/>
+<text x="20.0" y="254.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Accuracy: allow everything 99.81%, model at 0.5 99.85%. Both look excellent; the cost differs by 20 times.</text>
+</svg>

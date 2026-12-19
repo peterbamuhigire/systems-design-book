@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 246" width="590" height="246" role="img">
+<title>Bootstrap resampling of one test set into an interval</title>
+<desc>One test set of transactions is resampled with replacement many times and PR-AUC is computed for each resample. The middle 95 percent of the values is the interval. For 3 epochs the PR-AUC is 0.561 with interval 0.468 to 0.644; for 6 epochs it is 0.569 with interval 0.473 to 0.646. The intervals overlap almost completely.</desc>
+<rect width="590" height="246" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">One test set, resampled many times, gives a spread of PR-AUC values</text>
+<rect x="20" y="40" width="120" height="44" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="80.0" y="59.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">One test set</text>
+<text x="80.0" y="73.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">of transactions</text>
+<line x1="140" y1="62" x2="182" y2="62" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="190,62 182,58 182,66" fill="#1A1A1A"/>
+<rect x="192" y="40" width="150" height="44" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
+<text x="267.0" y="59.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Resample with</text>
+<text x="267.0" y="73.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">replacement, many times</text>
+<line x1="342" y1="62" x2="384" y2="62" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="392,62 384,58 384,66" fill="#1A1A1A"/>
+<rect x="394" y="40" width="160" height="44" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
+<text x="474.0" y="59.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">PR-AUC of each</text>
+<text x="474.0" y="73.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">resample</text>
+<text x="20.0" y="118.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Middle 95% of the resampled values is the interval</text>
+<line x1="40.0" y1="190" x2="40.0" y2="196" stroke="#1A1A1A" stroke-width="1"/>
+<text x="40.0" y="210.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">0.4</text>
+<line x1="206.66666666666663" y1="190" x2="206.66666666666663" y2="196" stroke="#1A1A1A" stroke-width="1"/>
+<text x="206.7" y="210.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">0.5</text>
+<line x1="373.33333333333326" y1="190" x2="373.33333333333326" y2="196" stroke="#1A1A1A" stroke-width="1"/>
+<text x="373.3" y="210.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">0.6</text>
+<line x1="539.9999999999999" y1="190" x2="539.9999999999999" y2="196" stroke="#1A1A1A" stroke-width="1"/>
+<text x="540.0" y="210.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">0.7</text>
+<line x1="40.0" y1="193" x2="539.9999999999999" y2="193" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="153.33333333333334" y1="140" x2="446.6666666666667" y2="140" stroke="#0F3A66" stroke-width="3"/>
+<circle cx="308.3" cy="140" r="4" fill="#0F3A66"/>
+<text x="147.3" y="144.0" font-size="11" text-anchor="end" fill="#0F3A66" font-family="sans-serif">3 epochs</text>
+<text x="452.7" y="144.0" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">0.468 to 0.644</text>
+<line x1="161.66666666666657" y1="162" x2="450.00000000000006" y2="162" stroke="#C25A00" stroke-width="3"/>
+<circle cx="321.7" cy="162" r="4" fill="#C25A00"/>
+<text x="155.7" y="166.0" font-size="11" text-anchor="end" fill="#C25A00" font-family="sans-serif">6 epochs</text>
+<text x="456.0" y="166.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">0.473 to 0.646</text>
+<text x="20.0" y="232.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">The two intervals overlap almost entirely: the paired difference is +0.007 (-0.047 to +0.053).</text>
+</svg>

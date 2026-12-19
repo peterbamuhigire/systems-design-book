@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 228" width="590" height="228" role="img">
+<title>Batching requests to share the fixed cost of one model call</title>
+<desc>Five requests arrive and wait in a batch for up to 2 milliseconds or until 8 have arrived. The batch makes one model call, whose fixed cost is shared, and five scores are returned. On two cores the load falls from 82.9 percent to 30.5 percent and the 99th-percentile latency is 4.1 milliseconds.</desc>
+<rect width="590" height="228" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Batching: requests wait up to 2 ms and share one model call</text>
+<rect x="20" y="40" width="70" height="24" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="55.0" y="56.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">request 1</text>
+<line x1="90" y1="52" x2="150" y2="112" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="20" y="70" width="70" height="24" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="55.0" y="86.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">request 2</text>
+<line x1="90" y1="82" x2="150" y2="112" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="20" y="100" width="70" height="24" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="55.0" y="116.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">request 3</text>
+<line x1="90" y1="112" x2="150" y2="112" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="20" y="130" width="70" height="24" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="55.0" y="146.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">request 4</text>
+<line x1="90" y1="142" x2="150" y2="112" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="20" y="160" width="70" height="24" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="55.0" y="176.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">request 5</text>
+<line x1="90" y1="172" x2="150" y2="112" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="150" y="36" width="130" height="150" fill="none" stroke="#C25A00" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="215.0" y="54.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">wait up to 2 ms</text>
+<text x="215.0" y="70.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">or 8 requests</text>
+<rect x="165" y="90" width="100" height="44" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
+<text x="215.0" y="109.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">One batch of</text>
+<text x="215.0" y="123.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">up to 8</text>
+<line x1="280" y1="112" x2="322" y2="112" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="330,112 322,108 322,116" fill="#1A1A1A"/>
+<rect x="332" y="86" width="110" height="52" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="387.0" y="109.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">One model call:</text>
+<text x="387.0" y="123.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">fixed cost shared</text>
+<line x1="442" y1="112" x2="472" y2="112" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="480,112 472,108 472,116" fill="#1A1A1A"/>
+<rect x="482" y="90" width="88" height="44" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="526.0" y="109.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Five scores</text>
+<text x="526.0" y="123.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">returned</text>
+<text x="20.0" y="214.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Two cores, one request a call: load 82.9%. With batching: load 30.5%, p99 4.1 ms.</text>
+</svg>
