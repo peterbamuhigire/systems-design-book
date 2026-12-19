@@ -1,12 +1,12 @@
 """Export the book as one Markdown page per chapter for systemsdesignbook.com.
 
 Usage:
-    python tools/export_web.py                    # all 76 chapters into web/
+    python tools/export_web.py                    # all 90 chapters into web/
     python tools/export_web.py --chapters 1,6,27  # only these chapters
     python tools/export_web.py --out DIR --updated 2026-12-16
 
 Inputs (all in the repository):
-    book/part1.md ... book/part7.md        the book's Markdown export
+    book/part0.md ... book/part9.md        the book's Markdown source
     book/Systems Design by Doing - complete book.pdf
                                            source of the diagram images
     tools/web_manifest.csv                 chapter numbers, slugs and titles

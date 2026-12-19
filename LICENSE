@@ -1,11 +1,17 @@
 This repository uses two licences.
 
-1. The book (everything in book/, and the PDF at the top level) is licensed
-   under Creative Commons Attribution 4.0 International (CC BY 4.0). The full
-   text is in LICENSE-BOOK.txt and at https://creativecommons.org/licenses/by/4.0/
+1. The book (everything in book/, figures/ and web/, and the PDFs built from
+   them, which are published as release assets of this repository) is
+   licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
+   The full text is in LICENSE-BOOK.txt and at
+   https://creativecommons.org/licenses/by/4.0/
 
-2. The code (labs/, solutions/, tests/, tools/ and the build files) is
-   licensed under the MIT License, below.
+2. The code (labs/, solutions/, tests/, tools/, auto-agents/ and the build
+   files) is licensed under the MIT License, below.
+
+3. The typefaces in typeset/fonts/ (Spectral, Public Sans and JetBrains Mono)
+   are not covered by either licence above. They are used under the SIL Open
+   Font License 1.1; each font's licence is in typeset/fonts/OFL-*.txt.
 
 ---
 

@@ -1,7 +1,22 @@
 # Chapters
 
-Status of every chapter's lab, solutions and tests. Done means all three exist and the tests pass. Every lab is set in an everyday East African product or service; no lab names a real company's product.
+Status of every chapter's lab, answer key and tests. Done means all three exist and the tests pass. Parts 1 to 7 keep their answer keys in `solutions/<chapter>/ANSWERS.md`; Parts 0, 8 and 9 keep them beside the lab, in `labs/<chapter>/ANSWERS.md`. Every lab is set in an everyday East African product or service; no lab names a real company's product.
 
+
+## Part 0: Foundations for beginners
+
+| Ch | Title | Status |
+| --- | --- | --- |
+| F1 | What a system is | Done |
+| F2 | How systems get built | Done |
+| F3 | How a computer does work | Done |
+| F4 | How the internet carries a request | Done |
+| F5 | Data and databases | Done |
+| F6 | Your computer as a workshop | Done |
+| F7 | Python 1: first programs | Done |
+| F8 | Python 2: the Python the labs use | Done |
+| F9 | Running and reading the labs | Done |
+| F10 | The maths in this book | Done |
 
 ## Part 1: Core concepts
 
@@ -113,17 +128,27 @@ Status of every chapter's lab, solutions and tests. Done means all three exist a
 | 74 | Integration: latency, fallbacks and safe rollout | Done |
 | 75 | Monitoring and retraining | Done |
 | 76 | Serving at scale | Done |
-| 77 | Requirements and quality scenarios | Draft |
-| 78 | Decisions, design documents and traceability | Draft |
-| 79 | Threats and trust boundaries | Draft |
-| 80 | Personal data and the law | Draft |
-| 81 | Money that adds up | Draft |
-| 82 | Many customers, one system | Draft |
-| 83 | Running a live system | Draft |
-| 84 | Testing a design | Draft |
-| 85 | Reviewing a design before code exists | Draft |
-| 86 | Interfaces people can use | Draft |
-| 87 | Understanding and changing an existing system | Draft |
-| 88 | Long-running workflows and sagas | Draft |
-| 89 | Search and retrieval | Draft |
-| 90 | Systems that use a language model | Draft |
+
+## Part 8: Professional practice
+
+| Ch | Title | Status |
+| --- | --- | --- |
+| 77 | Requirements and quality scenarios | Done |
+| 78 | Decisions, design documents and traceability | Done |
+| 79 | Threats and trust boundaries | Done |
+| 80 | Personal data and the law | Done |
+| 81 | Money that adds up | Done |
+| 82 | Many customers, one system | Done |
+| 83 | Running a live system | Done |
+| 84 | Testing a design | Done |
+| 85 | Reviewing a design before code exists | Done |
+| 86 | Interfaces people can use | Done |
+| 87 | Understanding and changing an existing system | Done |
+
+## Part 9: Further designs
+
+| Ch | Title | Status |
+| --- | --- | --- |
+| 88 | Long-running workflows and sagas | Done |
+| 89 | Search and retrieval | Done |
+| 90 | Systems that use a language model | Done |

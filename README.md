@@ -49,8 +49,14 @@ check, reading paths and contents), `part0.md` to `part9.md`, `appendices.md`,
 with `tools/typeset.py` and are published as release assets, not committed.
 
 This repository also holds the full code of every lab, an answer key for every
-exercise and tests that check your results against the book's. All ten parts
-are drafted; the book is still being revised towards its first edition.
+exercise and tests that check your results against the book's.
+
+**Status (19 December 2026): draft 0.9.x.** All 100 chapters, the appendices,
+the glossary and every figure are written and checked, and the full test suite
+passes. The first edition (1.0.0) follows the remaining human reviews: a
+reading test with school leavers, a practitioner review, the illustrations and
+the author's sign-off of every figure. The plan and its progress are in
+[`docs/plans/kaizen/`](docs/plans/kaizen/).
 
 ## Quick start
 
@@ -72,15 +78,35 @@ the standard library (pytest runs the tests). The suite passes on all three vers
 book/                  the textbook
   front.md, part0.md … part9.md, appendices.md, glossary.md, back.md, review-log.md
                        the book's Markdown source, used by the checks and the PDF build
+figures/               every figure's source (SVG) and its register
 labs/<chapter>/        full lab code for the chapter; start here
-solutions/<chapter>/   ANSWERS.md and code for every exercise
+                       (Parts 0, 8 and 9 keep their answer key here, in ANSWERS.md)
+solutions/<chapter>/   ANSWERS.md and code for every exercise in Parts 1 to 7
 tests/                 tests per chapter or part; mirror "Check your work"
-tools/                 check_book.py and audit_numbers.py: check the book against the code
+tools/                 the checks and the build (see below)
+typeset/fonts/         the book's typefaces, with their licences
+web/                   the book exported as one Markdown page per chapter
+docs/plans/kaizen/     the improvement plan and its evidence
 CHAPTERS.md            every chapter and its status
+CHANGELOG.md           what changed in each build
 ```
 
-The Markdown files in `book/` are the book's source; the book is a draft under
-revision (see `docs/plans/kaizen/`).
+The Markdown files in `book/` are the book's source.
+
+## Building the PDFs and the web pages
+
+You need [Typst](https://typst.app) and PyMuPDF (`pip install -r requirements-tools.txt`).
+
+```bash
+python -B tools/build_all.py           # every PDF into build/pdf, the web pages into web/, then the checks
+python -B tools/typeset.py --chapter 6 # one chapter, quickly, into build/master/pdf
+```
+
+`build_all.py` typesets the whole book once, cuts the 10 part PDFs and 100
+chapter PDFs from it so page numbers agree everywhere, and checks that every
+cut page matches the book's page and that every PDF carries its metadata. It
+takes one to two hours. `build/` is not committed; the PDFs are published as
+release assets.
 
 Folder names follow the chapter: `ch02_latency_vs_throughput` is Chapter 2.
 
@@ -98,19 +124,21 @@ wall-clock timings, and the labs that race real threads, which vary by run.
 
 ## Checking the book against the code
 
-`book/` holds Markdown exports of the book's chapter tabs. `python tools/check_book.py book/part*.md` checks that every code excerpt printed in the book matches the repository and that every lab command and every option the text quotes exists in its chapter's lab; `tests/test_book_matches_repo.py` runs the same check with the rest of the suite, and `tests/test_book_structure.py` checks that every chapter has its nine numbered sections, one diagram, prerequisites from earlier chapters only, and a lab that exists and takes options; that chapter titles agree across the book, its contents (`book/front.md`) and `CHAPTERS.md`; and that every command an answer key quotes can be run. After editing the book, export the tabs again (Export, Markdown) into `book/` before running it. `python tools/audit_numbers.py book book/part3.md` reruns each chapter's lab with the options in its results table and lists any number no run printed; `python tools/audit_numbers.py answers 31 32` does the same for the extension answers. Misses are prompts to look: timings vary by machine, and some numbers are worked out in the text.
+`python tools/check_book.py book/part*.md` checks that every code excerpt printed in the book matches the repository and that every lab command and every option the text quotes exists in its chapter's lab; `tests/test_book_matches_repo.py` runs the same check with the rest of the suite, and `tests/test_book_structure.py` checks that every chapter has its nine numbered sections, one diagram, prerequisites from earlier chapters only, and a lab that exists and takes options; that chapter titles agree across the book, its contents (`book/front.md`) and `CHAPTERS.md`; and that every command an answer key quotes can be run. `python tools/audit_numbers.py book book/part3.md` reruns each chapter's lab with the options in its results table and lists any number no run printed; `python tools/audit_numbers.py answers 31 32` does the same for the extension answers. Misses are prompts to look: timings vary by machine, and some numbers are worked out in the text.
 
 ## Licence
 
 The book is free, and it will stay free.
 
-- **The book** (`book/` and the PDFs built from it) is under
+- **The book** (`book/`, `figures/`, `web/` and the PDFs built from them) is under
   [CC BY 4.0](LICENSE-BOOK.txt). You may read it, print it, share it, adapt it
   and use it in any setting, commercial ones such as paid training included.
   You must acknowledge the author, cite *Systems Design by Doing* and link to
   [systemsdesignbook.com](https://systemsdesignbook.com).
-- **The code** (`labs/`, `solutions/`, `tests/`, `tools/`) is under the
+- **The code** (`labs/`, `solutions/`, `tests/`, `tools/`, `auto-agents/`) is under the
   [MIT License](LICENSE). Use it however you like, commercial work included.
+- **The typefaces** in `typeset/fonts/` keep their own licence, the SIL Open Font
+  License 1.1.
 
 Suggested citation: Bamuhigire, P. (2026). *Systems Design by Doing*.
 systemsdesignbook.com.
