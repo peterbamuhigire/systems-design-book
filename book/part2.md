@@ -50,7 +50,13 @@ where N is the number of rows and f the fan-out. Chapter 22 builds a B-tree and 
 
 **Dictionary encoding.** Columns of similar values compress well: twelve district names can be stored as one-byte codes that point into a small table of names.
 
+This is drawn in Figure 12.1.
+
 *Diagram: A district report needs two of six columns; a column store reads only those (the same records in two layouts · what the district report reads)*
+
+![Top: a row store keeps all six fields of each parcel together, so the district report reads every field of all 200,000 rows, about 9.6 megabytes. Bottom: a column store keeps each of the six columns in its own block; the report reads only the district codes and the area column, about 1.8 megabytes, which is 5.3 times fewer bytes.](../figures/part2/figure_12_1.svg)
+
+**Figure 12.1.** The same records in two layouts and what the district report reads. Source: section 12.4.
 
 The report needs district and area. In a row store those fields sit between four others in every record, so the whole record is read; in a column store they are read on their own, and districts shrink to one-byte codes.
 
@@ -255,7 +261,13 @@ n = \left\lceil \frac{L}{c \, u} \right\rceil + 1
 
 **Scheduled scaling.** Predictable spikes need it. Salary day at 17:00 is on the calendar, and adding machines at 16:45 avoids the gap that reactive scaling cannot.
 
+This is drawn in Figure 13.1.
+
 *Diagram: A reactive autoscaler lags a step change by the boot time (reactive autoscaling loop, with the lab's settings)*
+
+![A loop of four steps: measure the load every five minutes, decide the machines needed with the sizing formula, request them, and wait for them to boot. When the load jumps from 1,500 to 3,000 transactions a second at 17:00 the nine running machines carry it alone until the eight new machines boot; the lab shows 10 minutes of overload and a worst utilisation of 133 percent.](../figures/part2/figure_13_1.svg)
+
+**Figure 13.1.** The reactive autoscaling loop and its boot-time lag. Source: section 13.4.
 
 Each pass round the loop takes at least the measurement interval, and new capacity arrives only after the boot step. A load that doubles faster than that is carried by the machines already running.
 
@@ -464,7 +476,13 @@ Because t₂ is usually 10 to 100 times t₁, average latency is set almost enti
 
 **Cache-aside** is the most common pattern: on a lookup, read the cache; on a miss, read the database and store the result in the cache with a TTL.
 
+This is drawn in Figure 14.1.
+
 *Diagram: Cache-aside: a miss reads the database and refills the cache (cache-aside lookup for one fare)*
+
+![A request for one fare first asks the cache. On a hit the cached fare is returned in about 1 millisecond. On a miss the application reads the database, which takes about 20 milliseconds, and stores the fare in the cache with a time to live.](../figures/part2/figure_14_1.svg)
+
+**Figure 14.1.** Cache-aside lookup for one fare. Source: section 14.3.
 
 The eviction policy decides which entry makes room in the last box; the TTL decides when the diamond answers no even though the fare is in the cache.
 
@@ -566,6 +584,16 @@ if fetched is not None and now - fetched < ttl_s:
 | 30 min | 71.0% | 2.19% |
 | 2 hours | 72.0% | 7.16% |
 | 1 day | 72.1% | 35.09% |
+
+The hit ratios are plotted in Figure 14.2 and the TTL results in Figure 14.3.
+
+![A grouped bar chart of hit ratio for five policies, in percent, searches only and then with nightly reports. LRU 50.6 and 46.1, LFU 63.2 and 58.1, FIFO 45.3 and 41.3, Random 45.2 and 41.1, and the OPT limit 69.4 and 64.2. Every policy loses four to five points when the reports run, and LFU is highest among the real policies.](../figures/part2/figure_14_2.svg)
+
+**Figure 14.2.** Hit ratio by cache policy with and without nightly reports. Source: section 14.7.
+
+![A line chart against five time-to-live values from 1 minute to 1 day. The hit ratio rises from 41.9 percent at 1 minute to 71.0 at 30 minutes and then flattens at 72.0 and 72.1. Stale answers rise from 0.05 percent through 0.39, 2.19 and 7.16 to 35.09 percent at 1 day, so beyond about 30 minutes a longer TTL only makes the cache wrong more often.](../figures/part2/figure_14_3.svg)
+
+**Figure 14.3.** Hit ratio and stale answers as the TTL grows. Source: section 14.7.
 
 LFU comes within about 6 points of the best possible policy, because popularity in this workload is stable. Random is as good as FIFO. In Part B all policies lose ground, because the reports add 19,000 one-off lookups that rarely hit and push popular fares out. In Part C, the hit ratio stops improving after about 30 minutes while stale answers keep climbing: beyond that point, a longer TTL only makes the cache wrong more often.
 
