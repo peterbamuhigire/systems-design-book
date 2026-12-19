@@ -1,0 +1,2 @@
+command: python -B tools/check_pdf.py --draft build/pdf   (repository root, about 2 minutes)
+result: check_pdf: 111 PDFs, 0 findings   (run after the clean=False re-extraction)

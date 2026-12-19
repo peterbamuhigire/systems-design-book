@@ -1,0 +1,2 @@
+command: python -B tools/typeset.py --all   (repository root, about 2 minutes 20 seconds)
+result: exit 0; build/master/pdf holds book.pdf (1035 pages), part0.pdf to part9.pdf and 100 chapter PDFs (chapter-F1..F10, chapter-1..90): 111 files.

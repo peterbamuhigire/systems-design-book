@@ -1,0 +1,9 @@
+commands (repository root; each part takes 5 to 10 minutes because the master has 1035 pages):
+  python -B tools/extract.py --master build/master/pdf/book.pdf --part N      (N = 0..9: the part and its chapters)
+  python -B tools/extract.py --master build/master/pdf/book.pdf --book        (new option: whole book plus metadata row)
+  python -B tools/check_extracts.py build/pdf                                 (new positional folder: every extract row against the whole-book master)
+result: 111 PDFs in build/pdf (1 whole book, 10 parts, 100 chapters).
+first check_extracts run: 110 extracts, 4 findings (ch3, ch33, part1, part4: a comma glyph moved by 3e-5 pt because
+  save(clean=True) rewrote the number strings of the content stream). Fix: tools/extract.py saves with clean=False so page
+  content is copied unchanged. Re-extracted those files.
+final: check_extracts: 110 extracts, 0 findings

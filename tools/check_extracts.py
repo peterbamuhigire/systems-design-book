@@ -72,15 +72,42 @@ def rows_for(meta, part, master=None):
     return out
 
 
+def check_all(a):
+    """Compare every extract row of the metadata file with the whole-book master."""
+    master = pathlib.Path(a.master or ROOT / "build" / "master" / "pdf" / "book.pdf")
+    if not master.exists():
+        print(f"check_extracts: master {master.name} not found")
+        return 1
+    found, n = [], 0
+    with open(a.meta, encoding="utf-8", newline="") as f:
+        for r in csv.DictReader(f):
+            m = re.search(r"pages (\d+) to (\d+)$", r["relation"])
+            if not m:
+                continue
+            n += 1
+            path = pathlib.Path(a.pdf_dir) / r["file"]
+            first, last = int(m.group(1)) - 1, int(m.group(2)) - 1
+            found += compare(master, path, first, last, a.dpi) if path.exists() else [f"{r['file']}: not found"]
+    for x in found:
+        print(x)
+    print(f"check_extracts: {n} extracts, {len(found)} findings")
+    return 1 if found or n == 0 else 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--part", required=True, help="part number")
+    ap.add_argument("pdf_dir", nargs="?", help="check every extract in this folder against the whole-book master")
+    ap.add_argument("--part", help="part number")
     ap.add_argument("--build", action="store_true", help="build the master and extract before comparing")
     ap.add_argument("--master")
     ap.add_argument("--pdf", default=str(ROOT / "build" / "pdf"))
     ap.add_argument("--meta", default=str(ROOT / "tools" / "pdf_meta.csv"))
     ap.add_argument("--dpi", type=int, default=72)
     a = ap.parse_args(argv)
+    if a.pdf_dir:
+        return check_all(a)
+    if not a.part:
+        ap.error("give a folder or --part")
     master = pathlib.Path(a.master or ROOT / "build" / "master" / "pdf" / f"part{a.part}.pdf")
     if a.build:
         for cmd in ([sys.executable, "-B", str(ROOT / "tools" / "typeset.py"), "--part", a.part,

@@ -279,10 +279,34 @@ def extract(master_path, kind, label, out, meta_rows):
     write_metadata(doc, row)
     out.mkdir(parents=True, exist_ok=True)
     target = out / fname
-    doc.save(target, garbage=4, deflate=True, clean=True)
+    doc.save(target, garbage=4, deflate=True, clean=False)
     meta_rows[fname] = row
     print(f"extract: wrote {fname} ({doc.page_count} pages, master pages {first + 1} to {last + 1})")
     return target, (first, last)
+
+
+def extract_book(master_path, out, meta_rows):
+    """Write the whole book with its metadata (no cover or back page: the book has its own)."""
+    import fitz
+    doc = fitz.open(master_path)
+    cat = doc.pdf_catalog()
+    doc.xref_set_key(cat, "MarkInfo", "<</Marked true>>")
+    doc.xref_set_key(cat, "Lang", "(en-GB)")
+    fname = "systems-design-by-doing-complete-book.pdf"
+    row = {"file": fname, "title": TITLE, "author": AUTHOR,
+           "subject": ("Systems Design by Doing is a practical guide to systems design for beginners and "
+                       "working engineers: ten chapters of foundations, ninety chapters of design, and a "
+                       "lab for every chapter that runs on your own computer."),
+           "keywords": "systems design; software architecture; distributed systems; labs; practical guide",
+           "language": "en-GB", "rights": RIGHTS, "publisher": SITE,
+           "identifier": f"https://{SITE}/pdf/{fname}", "relation": "",
+           "version": VERSION, "date": DATE, "creator": CREATOR, "producer": PRODUCER,
+           "pages": str(doc.page_count), "license": LICENCE_URL}
+    write_metadata(doc, row)
+    out.mkdir(parents=True, exist_ok=True)
+    doc.save(out / fname, garbage=4, deflate=True, clean=False)
+    meta_rows[fname] = row
+    print(f"extract: wrote {fname} ({doc.page_count} pages, the whole book)")
 
 
 def update_meta(path, rows):
@@ -303,6 +327,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--master", required=True, help="compiled master PDF")
     g = ap.add_mutually_exclusive_group(required=True)
+    g.add_argument("--book", action="store_true", help="write the whole book with its metadata")
     g.add_argument("--part", help="part number: extract the part and every chapter in it")
     g.add_argument("--chapter", help="chapter label, for example 3 or F2")
     ap.add_argument("--out", default=str(ROOT / "build" / "pdf"), help="output folder (default build/pdf)")
@@ -311,7 +336,9 @@ def main(argv=None):
     import fitz
     rows = {}
     out = pathlib.Path(a.out)
-    if a.chapter:
+    if a.book:
+        extract_book(a.master, out, rows)
+    elif a.chapter:
         extract(a.master, "chapter", a.chapter, out, rows)
     else:
         extract(a.master, "part", a.part, out, rows)
