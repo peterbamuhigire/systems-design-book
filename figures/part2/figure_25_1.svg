@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 366" width="580" height="366" role="img">
+<title>The gateway's pipeline and the lab's Part A counts</title>
+<desc>Of 9,000 requests, each is given a request ID. The key check refuses 200 with status 401, the rate limit refuses 2,706 with status 429 and routing refuses 107 with status 404. The remaining 5,987 reach a service and are answered with status 200. About a third of the traffic never reaches a service.</desc>
+<rect width="580" height="366" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">One door: every request is identified, checked, limited and routed</text>
+<rect x="160" y="36" width="260" height="38" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="290.0" y="52.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Request</text>
+<text x="290.0" y="66.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">9,000</text>
+<line x1="290" y1="74" x2="290" y2="78" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="290,86 286,78 294,78" fill="#1A1A1A"/>
+<rect x="160" y="86" width="260" height="38" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="290.0" y="102.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">1. Give an ID</text>
+<text x="290.0" y="116.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">9,000 get one</text>
+<line x1="290" y1="124" x2="290" y2="128" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="290,136 286,128 294,128" fill="#1A1A1A"/>
+<rect x="160" y="136" width="260" height="38" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="290.0" y="152.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">2. Check the key</text>
+<text x="290.0" y="166.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">200 refused: 401</text>
+<line x1="290" y1="174" x2="290" y2="178" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="290,186 286,178 294,178" fill="#1A1A1A"/>
+<rect x="160" y="186" width="260" height="38" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="290.0" y="202.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">3. Apply the limit</text>
+<text x="290.0" y="216.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">2,706 refused: 429</text>
+<line x1="290" y1="224" x2="290" y2="228" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="290,236 286,228 294,228" fill="#1A1A1A"/>
+<rect x="160" y="236" width="260" height="38" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="290.0" y="252.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">4. Route by path</text>
+<text x="290.0" y="266.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">107 refused: 404</text>
+<line x1="290" y1="274" x2="290" y2="278" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="290,286 286,278 294,278" fill="#1A1A1A"/>
+<rect x="160" y="286" width="260" height="38" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="290.0" y="302.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Services</text>
+<text x="290.0" y="316.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">5,987 answered: 200</text>
+<text x="20.0" y="350.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">3,013 of 9,000 requests (about a third) never reach a service.</text>
+</svg>

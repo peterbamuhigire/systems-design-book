@@ -1,4 +1,4 @@
-"""Build the Part 2 figures built so far (12.1 to 21.1 so far) as SVG, standard library only.
+"""Build the Part 2 figures built so far (12.1 to 26.1) as SVG, standard library only.
 
 Run from the repository root: python figures/part2/make_part2.py
 The numbers are the lab results printed in sections 12.4, 12.7, 13.7, 14.4 and 14.7 of book/part2.md
@@ -17,6 +17,11 @@ from make_ch02 import line  # noqa: E402
 from make_part8 import node, down, arrow  # noqa: E402
 
 OUT = HERE
+
+
+def larrow(x1, y, x2, colour=INK):
+    """Arrow pointing left, from x1 to x2 (x2 < x1)."""
+    return line(x1, y, x2 + 8, y, 1.5, colour) + f'<polygon points="{x2},{y} {x2 + 8},{y - 4} {x2 + 8},{y + 4}" fill="{colour}"/>\n'
 
 
 def lbox(x, y, w, h, label, fill):
@@ -279,7 +284,90 @@ def fig_21_1():
                "3.59 times the fair share, and the other seven shards share the remaining 55 percent. In a tenfold outbreak in Kampala the busiest shard reaches 6.66 times the average.", b)
 
 
-FIGS = [("12_1", fig_12_1), ("13_1", fig_13_1), ("14_1", fig_14_1), ("14_2", fig_14_2), ("14_3", fig_14_3), ("15_1", fig_15_1), ("16_1", fig_16_1), ("16_2", fig_16_2), ("17_1", fig_17_1), ("18_1", fig_18_1), ("19_1", fig_19_1), ("20_1", fig_20_1), ("21_1", fig_21_1)]
+def fig_22_1():
+    b = text(20, 20, "A lookup reads one node per level: 4 reads among a million plates", 11)
+    levels = [("Level 1: root", "1 node", 230, 120), ("Level 2: inner", "4 nodes", 190, 200), ("Level 3: inner", "245 nodes", 150, 280), ("Level 4: leaves", "15,625 nodes, 64 plates each", 110, 360)]
+    for i, (name, count, x, w) in enumerate(levels):
+        y = 40 + i * 62
+        b += node(x, y, w, 40, [name, count] if i < 3 else [name, "15,625 nodes"], PORANGE if i == 3 else PBLUE, ORANGE if i == 3 else BLUE)
+        if i < 3:
+            b += down(300, y + 40, y + 62, ORANGE)
+    b += text(20, 296, "The lookup follows one path: one node read on each level.", 11, "start", GREY)
+    b += text(20, 314, "A scan of the leaves would read all 15,625 nodes; the lookup reads 4.", 11, "start", GREY)
+    return svg(600, 330, "B-tree over 1,000,000 plates, 64 keys per node: one lookup's path",
+               "A B-tree with 64 keys per node has four levels over one million plates: one root node, 4 inner nodes, 245 more inner nodes and 15,625 leaf nodes. "
+               "A lookup follows one path and reads one node on each level, so 4 reads. A scan of the leaves would read all 15,625 nodes.", b)
+
+
+def fig_23_1():
+    b = text(20, 20, "The proxy answers public pages itself and passes private ones through", 11)
+    b += node(20, 90, 110, 50, ["Students", "600 requests"], PBLUE, BLUE)
+    b += node(240, 90, 130, 50, ["Caching proxy", "keyed by URL"], LIGHT, INK)
+    b += node(450, 90, 110, 50, ["Origin", "373 reach it"], PORANGE, ORANGE)
+    b += arrow(130, 115, 240)
+    b += arrow(370, 115, 450, ORANGE)
+    b += text(20, 176, "/my-results (private, no-store): 324 requests, 324 reach the origin", 11, "start", ORANGE)
+    b += text(20, 198, "/pass-list (public, max-age=60): 246 requests, 48 reach the origin", 11, "start", BLUE)
+    b += text(20, 220, "/logo.png (public, max-age=86400): 30 requests, 1 reaches the origin", 11, "start", BLUE)
+    b += text(20, 248, "The rest are answered from the proxy's cache and never leave it.", 11, "start", GREY)
+    return svg(580, 264, "600 requests through a caching reverse proxy",
+               "600 requests from students reach a caching reverse proxy in front of the origin. All 324 requests for private result pages, marked private no-store, pass through to the origin. "
+               "Of 246 public pass-list requests, marked max-age 60, 48 reach the origin; of 30 logo requests, 1 does. In total 373 requests reach the origin and the rest are answered from the cache.", b)
+
+
+def fig_24_1():
+    b = text(20, 20, "One HTTP upgrade, then the server pushes every price down the same connection", 11)
+    b += node(40, 36, 120, 34, ["Buyer's browser"], PBLUE, BLUE)
+    b += node(400, 36, 120, 34, ["Auction server"], PORANGE, ORANGE)
+    b += line(100, 70, 100, 250, 1, GREY)
+    b += line(460, 70, 460, 250, 1, GREY)
+    b += arrow(100, 100, 460)
+    b += text(280, 94, "GET with Upgrade: websocket and a random key", 11, "middle")
+    b += larrow(460, 134, 100, ORANGE)
+    b += text(280, 128, "101 Switching Protocols and the accept value", 11, "middle", ORANGE)
+    for i, y in enumerate((178, 206, 234)):
+        b += larrow(460, y, 100, ORANGE)
+        b += text(280, y - 6, "price frame, 30 bytes" if i == 0 else "price frame", 11, "middle", ORANGE)
+    b += text(20, 272, "One round trip of HTTP; every later price arrives as soon as the server writes it.", 11, "start", GREY)
+    return svg(580, 288, "WebSocket handshake, then server pushes",
+               "The buyer's browser sends one HTTP GET asking to upgrade to a WebSocket with a random key. The auction server answers 101 Switching Protocols with the accept value. "
+               "After that the server sends each price as a short frame of about 30 bytes down the same connection, without being asked.", b)
+
+
+def fig_25_1():
+    b = text(20, 20, "One door: every request is identified, checked, limited and routed", 11)
+    steps = [("Request", "9,000", PBLUE, BLUE), ("1. Give an ID", "9,000 get one", PBLUE, BLUE), ("2. Check the key", "200 refused: 401", PORANGE, ORANGE),
+             ("3. Apply the limit", "2,706 refused: 429", PORANGE, ORANGE), ("4. Route by path", "107 refused: 404", PORANGE, ORANGE), ("Services", "5,987 answered: 200", PBLUE, BLUE)]
+    for i, (a, c, f, ink) in enumerate(steps):
+        y = 36 + i * 50
+        b += node(160, y, 260, 38, [a, c], f, ink)
+        if i < len(steps) - 1:
+            b += down(290, y + 38, y + 50)
+    b += text(20, 350, "3,013 of 9,000 requests (about a third) never reach a service.", 11, "start", GREY)
+    return svg(580, 366, "The gateway's pipeline and the lab's Part A counts",
+               "Of 9,000 requests, each is given a request ID. The key check refuses 200 with status 401, the rate limit refuses 2,706 with status 429 and routing refuses 107 with status 404. "
+               "The remaining 5,987 reach a service and are answered with status 200. About a third of the traffic never reaches a service.", b)
+
+
+def fig_26_1():
+    b = text(20, 20, "A received job is hidden, not removed: with no delete in time it comes back", 11)
+    b += node(30, 70, 140, 50, ["Visible", "waiting in the queue"], PBLUE, BLUE)
+    b += node(230, 70, 160, 50, ["Hidden", "30 s visibility timeout"], PORANGE, ORANGE)
+    b += node(450, 70, 110, 50, ["Deleted", "job done"], LIGHT, INK)
+    b += arrow(170, 88, 230)
+    b += text(200, 82, "receive", 11, "middle")
+    b += arrow(390, 88, 450)
+    b += text(420, 82, "delete", 11, "middle")
+    b += line(310, 120, 310, 170, 1.5, ORANGE) + line(310, 170, 100, 170, 1.5, ORANGE) + line(100, 170, 100, 128, 1.5, ORANGE) + f'<polygon points="100,120 96,128 104,128" fill="{ORANGE}"/>\n'
+    b += text(205, 188, "no delete in time: visible again", 11, "middle", ORANGE)
+    b += text(20, 224, "The arrow back is what loses no job and what allows a duplicate.", 11, "start", GREY)
+    b += text(20, 242, "After 5 receives the job moves to the dead-letter queue.", 11, "start", GREY)
+    return svg(580, 258, "One reminder job's life on the queue, with the lab's defaults",
+               "A job starts visible in the queue. A worker receives it and it is hidden for the 30 second visibility timeout. If the worker deletes it in time the job is done. "
+               "If not, the job becomes visible again and another worker may receive it, which is how duplicates arise. After 5 receives the lab moves the job to the dead-letter queue.", b)
+
+
+FIGS = [("12_1", fig_12_1), ("13_1", fig_13_1), ("14_1", fig_14_1), ("14_2", fig_14_2), ("14_3", fig_14_3), ("15_1", fig_15_1), ("16_1", fig_16_1), ("16_2", fig_16_2), ("17_1", fig_17_1), ("18_1", fig_18_1), ("19_1", fig_19_1), ("20_1", fig_20_1), ("21_1", fig_21_1), ("22_1", fig_22_1), ("23_1", fig_23_1), ("24_1", fig_24_1), ("25_1", fig_25_1), ("26_1", fig_26_1)]
 
 
 def main():

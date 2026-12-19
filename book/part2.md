@@ -2171,7 +2171,13 @@ By the end of this chapter you will be able to:
 
 *The cost.* Every insert, delete, and update of an indexed column changes each index, and each index takes memory and disk.
 
+This is drawn in Figure 22.1.
+
 *Diagram: A lookup reads one node per level: 4 reads among a million plates (B-tree over 1,000,000 plates, 64 keys per node · one lookup's path)*
+
+![A B-tree with 64 keys per node has four levels over one million plates: one root node, 4 inner nodes, 245 more inner nodes and 15,625 leaf nodes. A lookup follows one path and reads one node on each level, so 4 reads. A scan of the leaves would read all 15,625 nodes.](../figures/part2/figure_22_1.svg)
+
+**Figure 22.1.** B-tree over 1,000,000 plates, 64 keys per node: one lookup's path. Source: section 22.3.
 
 At 64 keys per node, four levels cover a million plates: 1 root, 4 inner nodes, 245 more, then 15,625 leaves. A lookup touches one node on each.
 
@@ -2362,7 +2368,13 @@ By the end of this chapter you will be able to:
 
 **Stale-if-error.** If the origin fails, a slightly old pass list is better than an error page. The `stale-if-error` extension lets a cache serve an expired copy while the origin is down; `stale-while-revalidate` serves the old copy while refreshing it in the background.
 
+This is drawn in Figure 23.1.
+
 *Diagram: The proxy answers public pages itself and passes private ones through (600 requests through a caching reverse proxy · the lab's Part A)*
+
+![600 requests from students reach a caching reverse proxy in front of the origin. All 324 requests for private result pages, marked private no-store, pass through to the origin. Of 246 public pass-list requests, marked max-age 60, 48 reach the origin; of 30 logo requests, 1 does. In total 373 requests reach the origin and the rest are answered from the cache.](../figures/part2/figure_23_1.svg)
+
+**Figure 23.1.** A caching reverse proxy answers public pages and passes private ones through. Source: section 23.3.
 
 Of 600 requests, 373 reach the origin: every results page, 48 pass-list refreshes and one logo. The rest never leave the proxy.
 
@@ -2565,7 +2577,13 @@ By the end of this chapter you will be able to:
 
 **Heartbeat.** A heartbeat is a ping sent on a quiet connection at fixed intervals. If the pong does not come back in time, the server closes the connection and frees its memory, instead of waiting hours for the operating system to notice.
 
+This is drawn in Figure 24.1.
+
 *Diagram: One HTTP upgrade, then the server pushes every price down the same connection (WebSocket handshake, then server pushes · the lab's Part A)*
+
+![The buyer's browser sends one HTTP GET asking to upgrade to a WebSocket with a random key. The auction server answers 101 Switching Protocols with the accept value. After that the server sends each price as a short frame of about 30 bytes down the same connection, without being asked.](../figures/part2/figure_24_1.svg)
+
+**Figure 24.1.** One HTTP upgrade, then the server pushes every price down the same connection. Source: section 24.3.
 
 After one round trip of HTTP, each price costs a 30-byte frame and arrives as soon as the server writes it.
 
@@ -2763,7 +2781,13 @@ By the end of this chapter you will be able to:
 
 *Its own risks.* Every request passes through it, so run several instances in more than one zone. State it keeps in memory, such as rate-limit counters, splits across instances; keep it in a shared store.
 
+This is drawn in Figure 25.1.
+
 *Diagram: One door: every request is identified, checked, limited and routed (the gateway's pipeline · the lab's Part A counts)*
+
+![Of 9,000 requests, each is given a request ID. The key check refuses 200 with status 401, the rate limit refuses 2,706 with status 429 and routing refuses 107 with status 404. The remaining 5,987 reach a service and are answered with status 200. About a third of the traffic never reaches a service.](../figures/part2/figure_25_1.svg)
+
+**Figure 25.1.** One door: every request is identified, checked, limited and routed. Source: section 25.3.
 
 A third of the morning's requests never reach a service: forged or missing keys, a client in a retry loop, and paths that do not exist.
 
@@ -2978,7 +3002,13 @@ By the end of this chapter you will be able to:
 
 *Sizing.* With jobs that take 4.1 seconds on average and 10 workers, the pool finishes about 10 / 4.1 = 2.4 jobs a second. In symbols, the rate is W / S, where W is the number of workers and S is the seconds per job (Little's Law, Chapter 2); a backlog of N jobs drains in about N x S / W.
 
+This is drawn in Figure 26.1.
+
 *Diagram: A received job is hidden, not removed: no delete in time and it comes back (one reminder job's life on the queue · the lab's defaults)*
+
+![A job starts visible in the queue. A worker receives it and it is hidden for the 30 second visibility timeout. If the worker deletes it in time the job is done. If not, the job becomes visible again and another worker may receive it, which is how duplicates arise. After 5 receives the lab moves the job to the dead-letter queue.](../figures/part2/figure_26_1.svg)
+
+**Figure 26.1.** A received job is hidden, not removed: with no delete in time it comes back. Source: section 26.3.
 
 The arrow back to "visible" is what makes queues reliable and what makes duplicates possible. Deduplication in the worker and a limit on receives deal with what it lets through.
 
