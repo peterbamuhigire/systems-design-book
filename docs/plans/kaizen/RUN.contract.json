@@ -88,8 +88,23 @@
           "cwd": "."
         }
       ],
-      "state": "pending",
-      "evidence": []
+      "state": "complete",
+      "evidence": [
+        {
+          "criterion_id": "AC-K01-02-1",
+          "path": "docs/plans/kaizen/evidence/K01-02/run_suite_repeat3_pass.log",
+          "tested_revision": "b8f26b2ad30cd563ee4be080f8f678a55aeaea7e",
+          "sha256": "a01a375611dd25679fdc68a86af774e27f1bc01ef64fae45a762075df16ae6c3",
+          "command": [
+            "python",
+            "-B",
+            "tools/run_suite.py",
+            "--repeat",
+            "3"
+          ],
+          "result": "PASS"
+        }
+      ]
     },
     {
       "id": "K02-01",

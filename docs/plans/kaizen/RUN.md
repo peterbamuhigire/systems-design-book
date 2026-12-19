@@ -1,4 +1,4 @@
-STATUS: BLOCKED - awaiting H-P09, H-ILLUS, H-SIGNOFF, H-P21 (owner); K01-02 needs `run_suite.py --repeat 3` outside the 10-minute foreground limit
+STATUS: BLOCKED - awaiting H-P09, H-ILLUS, H-SIGNOFF, H-P21 (owner); K01-02 complete (19 Dec 2026)
 # Kaizen run plan: Systems Design by Doing
 
 This is the runner's plan for the kaizen in `PLAN.md`. `PLAN.md` holds the
@@ -93,7 +93,7 @@ test suite).
 | AC-K01-01-1 | K01-01.md records every P01 measure from PLAN.md section 10 with its command, result and tested revision; unrun measures marked NOT_ASSESSED; notes folder found or recorded NOT_ASSESSED | Oracle: docs/plans/kaizen/phase-status/K01-01.md: each measure has command, number and revision | done |
 | AC-K01-01-2 | Error audit of the current diagrams and tables recorded one row each (truth, claim, consistency, spelling) | Oracle: docs/plans/kaizen/baseline/figure-audit.csv has one row per diagram and table with a defect count | done |
 | AC-K01-01-3 | Readability targets proposed for D9 from the measured sentence statistics | Oracle: K01-01.md section 'D9 proposal' with the measured median and share of long sentences; REVIEW-QUEUE.md entry | done |
-| AC-K01-02-1 | The full suite passes three times in a row on Windows (tools/run_suite.py --repeat N stops at the first failure) | `python -B tools/run_suite.py --repeat 3` (root) | pending |
+| AC-K01-02-1 | The full suite passes three times in a row on Windows (tools/run_suite.py --repeat N stops at the first failure) | `python -B tools/run_suite.py --repeat 3` (root) | PASS (`evidence/K01-02/run_suite_repeat3_pass.log`) |
 | AC-K02-01-1 | Tools accept Part 0 (F1-F10), Part 8 and Part 9 labels and book/part0.md, part8.md, part9.md; structure test accepts a chapter in the old nine-section form or the template form, and checks F-chapters | `python -B -m pytest -q tests/kaizen/test_labels.py` (root) | pending |
 | AC-K02-01-2 | check_repro runs the named labs twice with default seeds and fails on any output difference | `python -B -m pytest -q tests/kaizen/test_repro.py` (root) | pending |
 | AC-K02-01-3 | kaizen_ac reruns the commands of every task that became complete since the target branch (or all with --all) and fails if one fails; it joins EXTRA_CHECKS | `python -B -m pytest -q tests/kaizen/test_kaizen_ac.py` (root) | pending |
@@ -326,7 +326,7 @@ and in `REFERENCES.md` for its chapters.
 | Task ID | Phase and outcome | Depends on | Acceptance IDs | State |
 |---|---|---|---|---|
 | K01-01 | P01: Baseline report of the current draft; confirm the private notes folder is reachable | — | AC-K01-01-1, AC-K01-01-2, AC-K01-01-3 | done |
-| K01-02 | P01: Make the full test suite pass reliably; repeat runner | K01-01 | AC-K01-02-1 | pending |
+| K01-02 | P01: Make the full test suite pass reliably; repeat runner | K01-01 | AC-K01-02-1 | complete |
 | K02-01 | P02: Labels F1-F10 (heading '## Chapter F1: Title') and Chapters 77-90 in every tool; structure test accepts both old and template chapters; check_book prints repository-relative paths and also checks front, back, glossary and appendices; check_repro (ids f01, ch77, ...); kaizen_ac reruns declared commands of newly completed tasks; converted-chapters list | K01-01 | AC-K02-01-1, AC-K02-01-2, AC-K02-01-3, AC-K02-01-4 | done |
 | K02-02 | P02: Prose checker with --gate and --chapter RANGE (F1-F3, 1-6, 77-79); headings, sentence length, filler, British spelling, money as float; gates only chapters listed in tools/converted.txt | K02-01 | AC-K02-02-1, AC-K02-02-2 | done |
 | K02-03 | P02: Term and glossary checker with --chapter RANGE; gates converted chapters only | K02-01 | AC-K02-03-1 | complete |
@@ -442,7 +442,8 @@ and in `REFERENCES.md` for its chapters.
 - **Repair (attempt 2, 18 Dec 2026).** Moved to `archive/handoff-completed-tasks.md`. Repair (19 Dec 2026, attempt 2): `test_web_export_is_current` failed only because exported web chapters 1, 6, 27 carry `updated:` = today; re-ran `tools/export_web.py --chapters 1,6,27`. "early" term findings are report-only, not a gate.
 - **Blockers (19 Dec 2026, final slice).** K22-01 and K23-01 depend on H-P21, H-P09, H-SIGNOFF. K01-02 (`--repeat 3`, 35-60 min a pass) cannot run in a 10-minute foreground limit; the supervisor's final gate or a later session records it. No other runner work remains. Next action: owner steps. Earlier note: none for runner work. Human tasks H-P09, H-ILLUS, H-SIGNOFF,
   H-P21, H-P24 wait for the owner.
-- **NOT_ASSESSED.** Rendered-layout judgement; full-suite result and stability (K01-02); truth, claim and consistency checks of the 262 figures (P17/P18); full anti-filler audit.
+- **K01-02 (complete, 19 Dec 2026).** `run_suite.py --repeat 3` passed three full passes in a row at b8f26b2, run by the supervisor outside the 10-minute agent limit (`evidence/K01-02/run_suite_repeat3_pass.log`); longest files: lab options about 1,000 s, test_part7 up to 1,525 s a pass.
+- **NOT_ASSESSED.** Rendered-layout judgement; truth, claim and consistency checks of the 262 figures (P17/P18); full anti-filler audit.
 - **Notes folder.** Found at the notes folder beside the main checkout, not at `../` from the autorun worktree.
 - **External effects.** Pushes to `origin main`; reconcile by reading the
   remote.
