@@ -1,0 +1,6 @@
+Labs f01 to f10 rerun (python -B -m labs.<lab>.<module>) at default seeds, plus labs.ch01_scalability.usl_lab and labs.f08_python_labs.sim with --seed 2 to 7; all exit 0. Every number in Tables F1.1-F10.2 and in the SVG text of Figures F1.1-F10.4 compared with that output or recomputed.
+Recomputed: F3 scaled times 100 s, 1.16 days (1.2), 5.79 days (5.8); F8.2 list moves n(n-1)/2 = 499,500, 1,999,000, 7,998,000, 31,996,000; F10.1 mean (50x80+30x90+15x100+3x800+2x2000)/100 = 146, p99 2000; F10.2 visual ratio 4.5/0.5 = 9, true 1.04; F10.3 groups 81/87, 234/270, 192/263, 55/80 give 93, 87, 73, 69 per 100; totals 273/350 = 78, 289/350 = 83; F10.4 8 x 1000/40 = 200 and simulated 200.
+Finding F1 (low): Table F9.1 gave "mean wait 1.9 minutes" for a different seed; no seed gives it (seed 2 gives 2.08). Fixed in book/part0.md: "mean wait 2.08 minutes (seed 2)".
+Machine-dependent, not reproduced: "0.23 seconds for 40,000 items" in Table F9.1 (an illustration of a machine-dependent number, stated as such).
+python -B tools/check_figures.py --checked --chapter F1-F10
+check_figures: 0 finding(s), 0 gating

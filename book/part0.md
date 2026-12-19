@@ -1689,7 +1689,7 @@ Next, why your numbers can match the book's.
 | Result computed from fixed input | peak at 31.8 workers, 9086 req/s | Yes, exactly |
 | Time a run takes | 0.23 seconds for 40,000 items | No; it depends on your machine |
 | Port or process number | port 8000 | No; it can differ |
-| Result with a different seed | mean wait 1.9 minutes | No; a new seed gives a new series |
+| Result with a different seed | mean wait 2.08 minutes (seed 2) | No; a new seed gives a new series |
 
 When a number should match and does not, you have found something worth a note. When it need not match and does not, you have found nothing.
 
