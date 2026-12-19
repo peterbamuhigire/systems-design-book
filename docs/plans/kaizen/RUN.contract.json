@@ -4771,9 +4771,7 @@
         }
       ],
       "state": "pending",
-      "evidence": [
-        "docs/plans/kaizen/evidence/K17-P0/part0-figures-f1-f3.log (partial: F1-F3)"
-      ]
+      "evidence": []
     },
     {
       "id": "K18-P0",
