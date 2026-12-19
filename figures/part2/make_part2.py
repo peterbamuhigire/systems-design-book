@@ -1,4 +1,4 @@
-"""Build the Part 2 figures built so far (12.1 to 17.1 so far) as SVG, standard library only.
+"""Build the Part 2 figures built so far (12.1 to 21.1 so far) as SVG, standard library only.
 
 Run from the repository root: python figures/part2/make_part2.py
 The numbers are the lab results printed in sections 12.4, 12.7, 13.7, 14.4 and 14.7 of book/part2.md
@@ -206,7 +206,80 @@ def fig_17_1():
                "Bottom: in the document model every listing document embeds the name, so a rename rewrites 200 documents and a crash after 80 leaves 120 listings with the old name.", b)
 
 
-FIGS = [("12_1", fig_12_1), ("13_1", fig_13_1), ("14_1", fig_14_1), ("14_2", fig_14_2), ("14_3", fig_14_3), ("15_1", fig_15_1), ("16_1", fig_16_1), ("16_2", fig_16_2), ("17_1", fig_17_1)]
+def fig_18_1():
+    b = text(20, 20, "Every replica applies every write, so replicas divide only the reads", 11)
+    b += node(190, 40, 220, 48, ["Primary", "300 writes a second"], PORANGE, ORANGE)
+    for i in range(3):
+        x = 20 + i * 190
+        b += node(x, 140, 170, 56, [f"Replica {i + 1}", "800 reads + 300 writes", "= 1,100 a second"], PBLUE, BLUE)
+        b += line(300, 88, x + 85, 140, 1, GREY)
+    b += text(20, 118, "The primary ships its log of writes to every replica.", 11, "start", GREY)
+    b += text(20, 222, "2,400 reads / 3 replicas = 800 each, under the capacity of 1,200.", 11, "start", GREY)
+    b += text(20, 240, "With two replicas each carries 1,500 a second: overloaded.", 11, "start", GREY)
+    return svg(600, 256, "Database tier with three read replicas at the term-start peak",
+               "One primary takes 300 writes a second and sends its log to three read replicas. The 2,400 reads a second are shared, 800 to each replica, "
+               "but every replica also applies all 300 writes, so each carries 1,100 queries a second against a capacity of 1,200. With two replicas each would carry 1,500 and be overloaded.", b)
+
+
+def fig_19_1():
+    b = text(20, 20, "The later the acknowledgement, the less a crash loses and the longer the teller waits", 11)
+    cols = [("Leader writes", 150), ("Follower 1 has it", 300), ("Follower 2 has it", 450)]
+    for name, x in cols:
+        b += node(x - 65, 36, 130, 34, [name], PBLUE, BLUE)
+    modes = [("Async", 0, "ack 2.0 ms; 11 acknowledged deposits lost", ORANGE, PORANGE),
+             ("Semi-sync", 1, "ack 266.5 ms; 0 lost", BLUE, PBLUE),
+             ("Sync", 2, "ack 561.1 ms; 0 lost, stops if site 2 is down", BLUE, PBLUE)]
+    for i, (name, k, note, ink, fill) in enumerate(modes):
+        y = 96 + i * 62
+        b += text(20, y + 22, name, 11, "start", INK)
+        b += line(150, y + 18, 450, y + 18, 1, GREY)
+        x = cols[k][1]
+        b += node(x - 50, y + 4, 100, 28, ["Teller told: done"], fill, ink)
+        b += text(20, y + 46, note, 11, "start", GREY)
+    return svg(600, 290, "A branch leader and two followers: where each mode acknowledges",
+               "The write reaches the leader, then the first follower, then the second follower. Async tells the teller done as soon as the leader has written, in 2.0 milliseconds, "
+               "and the crash loses 11 acknowledged deposits. Semi-sync waits for the first follower, 266.5 milliseconds, and loses none. Sync waits for both, 561.1 milliseconds, loses none, and stops if the second site is down.", b)
+
+
+def fig_20_1():
+    b = text(20, 20, "4+1 XOR parity: one lost disk is the XOR of the four that survive", 11)
+    names = [("Data 1", False), ("Data 2", False), ("Data 3", True), ("Data 4", False), ("Parity", False)]
+    for i, (n, lost) in enumerate(names):
+        x = 20 + i * 110
+        if lost:
+            b += lbox(x, 40, 100, 44, "", "white") + text(x + 50, 58, n, 11, "middle", GREY) + text(x + 50, 74, "FAILED", 11, "middle", ORANGE)
+        else:
+            b += lbox(x, 40, 100, 44, n, PBLUE if n != "Parity" else PORANGE)
+        if not lost:
+            b += down(x + 50, 84, 120)
+    b += node(20, 122, 540, 36, ["Data 1 XOR Data 2 XOR Data 4 XOR Parity"], LIGHT, INK)
+    b += node(190, 190, 120, 40, ["Rebuilt Data 3", "exact copy"], PORANGE, ORANGE)
+    b += down(250, 158, 190, ORANGE)
+    b += text(20, 254, "A second failure leaves two unknowns and one equation: nothing can be rebuilt.", 11, "start", GREY)
+    b += text(20, 272, "4+1 costs 25% extra storage.", 11, "start", GREY)
+    return svg(580, 288, "4+1 XOR parity: rebuilding one failed disk",
+               "Four data disks and one parity disk. Data 3 has failed. The rebuild reads the four survivors, Data 1, Data 2, Data 4 and Parity, "
+               "combines them with XOR and writes back an exact copy of Data 3. A second failure at the same time cannot be rebuilt. The scheme costs 25 percent extra storage.", b)
+
+
+def fig_21_1():
+    b = text(20, 20, "Hashing spreads members evenly; whole districts pile onto one shard", 11)
+    b += text(20, 46, "Hash of member: busiest shard 1.01 times the average", 11, "start", BLUE)
+    for i in range(8):
+        b += lbox(20 + i * 66, 56, 62, 30, f"shard {i}", PBLUE)
+    b += text(20, 106, "Each shard holds about 12.5% of the 200,000 members; a district report reads all 8 shards.", 11, "start", GREY)
+    b += line(20, 122, 560, 122, 1, GREY)
+    b += text(20, 146, "By district: busiest shard 3.59 times the average", 11, "start", ORANGE)
+    b += lbox(20, 156, 240, 30, "shard 0: Kampala + Wakiso, 45%", PORANGE)
+    b += lbox(264, 156, 296, 30, "shards 1 to 7 share the other 55%", LIGHT)
+    b += text(20, 206, "Fair share is 12.5%. A district report reads 1 shard, but a 10x outbreak", 11, "start", GREY)
+    b += text(20, 224, "in Kampala lifts the busiest shard to 6.66 times the average.", 11, "start", GREY)
+    return svg(580, 240, "200,000 members on 8 shards: two placements",
+               "Top: hashing members gives eight shards of about 12.5 percent each, the busiest 1.01 times the average. Bottom: placing whole districts, Kampala and Wakiso share shard 0 with 45 percent of members, "
+               "3.59 times the fair share, and the other seven shards share the remaining 55 percent. In a tenfold outbreak in Kampala the busiest shard reaches 6.66 times the average.", b)
+
+
+FIGS = [("12_1", fig_12_1), ("13_1", fig_13_1), ("14_1", fig_14_1), ("14_2", fig_14_2), ("14_3", fig_14_3), ("15_1", fig_15_1), ("16_1", fig_16_1), ("16_2", fig_16_2), ("17_1", fig_17_1), ("18_1", fig_18_1), ("19_1", fig_19_1), ("20_1", fig_20_1), ("21_1", fig_21_1)]
 
 
 def main():

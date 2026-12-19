@@ -1129,7 +1129,7 @@ This is drawn in Figure 17.1.
 
 *Diagram: Store the cooperative's name once, or in all 200 of its listings (Cooperative 07 in both models)*
 
-![Top: in the relational model one coops row holds the name and each of the 200 listings refers to it by id, so a rename updates one row. Bottom: in the document model every listing document embeds the name, so a rename rewrites 200 documents and a crash after 80 leaves 120 listings with the old name.12_113_114_114_214_315_116_116_217_1](../figures/part2/figure_17_1.svg)
+![Top: in the relational model one coops row holds the name and each of the 200 listings refers to it by id, so a rename updates one row. Bottom: in the document model every listing document embeds the name, so a rename rewrites 200 documents and a crash after 80 leaves 120 listings with the old name.](../figures/part2/figure_17_1.svg)
 
 **Figure 17.1.** Cooperative 07 in both models. Source: section 17.3.
 
@@ -1330,7 +1330,13 @@ By the end of this chapter you will be able to:
 
 *Splitting the data.* When writes outgrow one primary, the data itself must be divided: by function (payments in one database, school records in another) or by key (Chapter 21, sharding).
 
+This is drawn in Figure 18.1.
+
 *Diagram: Every replica applies every write, so replicas divide only the reads (database tier with three read replicas · term-start peak)*
+
+![One primary takes 300 writes a second and sends its log to three read replicas. The 2,400 reads a second are shared, 800 to each replica, but every replica also applies all 300 writes, so each carries 1,100 queries a second against a capacity of 1,200. With two replicas each would carry 1,500 and be overloaded.](../figures/part2/figure_18_1.svg)
+
+**Figure 18.1.** Database tier with three read replicas at the term-start peak. Source: section 18.3.
 
 With three replicas each carries 1,100 queries a second, under its 1,200 capacity. With two, each would carry 1,500: the 300 applied writes push them over, though the reads alone would just fit.
 
@@ -1542,7 +1548,13 @@ The leader must tell the client when a write is done. There are three ways:
 
 *Catch-up.* A follower that was down resumes from the last log position it applied. The leader must keep the log at least that long, or the follower needs a full copy.
 
+This is drawn in Figure 19.1.
+
 *Diagram: The later the acknowledgement, the less a crash can lose (a branch leader and two followers · where each mode acknowledges)*
+
+![The write reaches the leader, then the first follower, then the second follower. Async tells the teller done as soon as the leader has written, in 2.0 milliseconds, and the crash loses 11 acknowledged deposits. Semi-sync waits for the first follower, 266.5 milliseconds, and loses none. Sync waits for both, 561.1 milliseconds, loses none, and stops if the second site is down.](../figures/part2/figure_19_1.svg)
+
+**Figure 19.1.** A branch leader and two followers: where each mode acknowledges. Source: section 19.3.
 
 Each mode moves the acknowledgement further right. The further right, the more copies exist when the teller hears "done", and the longer the teller waits.
 
@@ -1748,7 +1760,13 @@ loss rate per group = n x lambda x the product, for j from 1 to m, of ((n - j) x
 
 where n is the disks in a group, m the failures the scheme survives, lambda the failure rate of one disk and r the repair time. The rate grows with the repair time to the power m: halve the repair time and 4+1 parity loses data half as often, 6+3 erasure coding eight times less often.
 
+This is drawn in Figure 20.1.
+
 *Diagram: One parity block rebuilds any one lost disk, and only one (4+1 XOR parity · rebuilding one failed disk)*
+
+![Four data disks and one parity disk. Data 3 has failed. The rebuild reads the four survivors, Data 1, Data 2, Data 4 and Parity, combines them with XOR and writes back an exact copy of Data 3. A second failure at the same time cannot be rebuilt. The scheme costs 25 percent extra storage.](../figures/part2/figure_20_1.svg)
+
+**Figure 20.1.** 4+1 XOR parity: rebuilding one failed disk. Source: section 20.3.
 
 The rebuild reads the four surviving blocks and XORs them. Until it finishes, the group has no protection left.
 
@@ -1957,7 +1975,13 @@ By the end of this chapter you will be able to:
 
 *The costs.* Joins and unique constraints stop at the shard boundary. A transaction touching two shards needs a distributed protocol or an idempotent workflow (Chapter 6). Moving data when shards are added must be planned (Chapter 15). Many systems therefore create many small logical shards and move them between machines, instead of rehashing.
 
+This is drawn in Figure 21.1.
+
 *Diagram: Hashing spreads members evenly; whole districts pile onto one shard (200,000 members on 8 shards · two placements)*
+
+![Top: hashing members gives eight shards of about 12.5 percent each, the busiest 1.01 times the average. Bottom: placing whole districts, Kampala and Wakiso share shard 0 with 45 percent of members, 3.59 times the fair share, and the other seven shards share the remaining 55 percent. In a tenfold outbreak in Kampala the busiest shard reaches 6.66 times the average.](../figures/part2/figure_21_1.svg)
+
+**Figure 21.1.** 200,000 members on 8 shards: two placements. Source: section 21.3.
 
 Dealing districts to shards two at a time gives every shard the same number of districts and very different amounts of data. Hashing ignores districts and divides the members evenly, at the price of reading every shard for a district report.
 
