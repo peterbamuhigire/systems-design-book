@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 248" width="640" height="248" role="img">
+<title>Estimated and simulated capacity of an eight-worker service</title>
+<desc>A bar chart of two bars of equal height: the estimated capacity of 200 requests per second and the simulated capacity of 200 requests per second. A note gives the tolerance as 5 per cent.</desc>
+<rect width="640" height="248" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Estimate and simulation agree: eight workers at 40 ms serve 200 requests per second</text>
+<line x1="70" y1="190" x2="370" y2="190" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="70" y1="190" x2="70" y2="56" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="66" y1="190.0" x2="70" y2="190.0" stroke="#1A1A1A" stroke-width="1"/>
+<text x="62.0" y="194.0" font-size="11" text-anchor="end" fill="#6B6B6B" font-family="sans-serif">0</text>
+<line x1="66" y1="138.0" x2="70" y2="138.0" stroke="#1A1A1A" stroke-width="1"/>
+<text x="62.0" y="142.0" font-size="11" text-anchor="end" fill="#6B6B6B" font-family="sans-serif">100</text>
+<line x1="66" y1="86.0" x2="70" y2="86.0" stroke="#1A1A1A" stroke-width="1"/>
+<text x="62.0" y="90.0" font-size="11" text-anchor="end" fill="#6B6B6B" font-family="sans-serif">200</text>
+<text x="14.0" y="50.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">requests per second</text>
+<rect x="110" y="86.0" width="80" height="104.0" fill="#CFE2F3" stroke="#0F3A66" stroke-width="1.5"/>
+<text x="150.0" y="81.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">200</text>
+<text x="150.0" y="206.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Estimate</text>
+<rect x="240" y="86.0" width="80" height="104.0" fill="#F8DDC2" stroke="#C25A00" stroke-width="1.5"/>
+<text x="280.0" y="81.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">200</text>
+<text x="280.0" y="206.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Simulated</text>
+<text x="382.0" y="90.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">tolerance 5 per cent</text>
+<text x="20.0" y="234.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">The simulation sends 4,000 requests with service times varying by 20 per cent either way.</text>
+</svg>

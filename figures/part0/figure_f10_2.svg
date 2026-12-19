@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 220" width="620" height="220" role="img">
+<title>A truncated axis against the full axis</title>
+<desc>Two bar charts of the same values, 102 and 98. On the left the axis starts at 97.5, so the bar for 98 looks nine times shorter than the bar for 102. On the right the axis starts at zero and the two bars look almost equal, 1.04 times apart.</desc>
+<rect width="620" height="220" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">The same two bars, 102 and 98: the axis decides how big the gap looks</text>
+<line x1="40" y1="160" x2="260" y2="160" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="40" y1="160" x2="40" y2="56" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="70" y="78.2" width="60" height="81.8" fill="#CFE2F3" stroke="#0F3A66" stroke-width="1.5"/>
+<text x="100.0" y="73.2" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">102</text>
+<rect x="160" y="150.9" width="60" height="9.1" fill="#F8DDC2" stroke="#C25A00" stroke-width="1.5"/>
+<text x="190.0" y="145.9" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">98</text>
+<text x="40.0" y="178.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Axis starts at 97.5</text>
+<text x="34.0" y="164.0" font-size="11" text-anchor="end" fill="#6B6B6B" font-family="sans-serif">97.5</text>
+<line x1="340" y1="160" x2="560" y2="160" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="340" y1="160" x2="340" y2="56" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="370" y="67.3" width="60" height="92.7" fill="#CFE2F3" stroke="#0F3A66" stroke-width="1.5"/>
+<text x="400.0" y="62.3" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">102</text>
+<rect x="460" y="70.9" width="60" height="89.1" fill="#F8DDC2" stroke="#C25A00" stroke-width="1.5"/>
+<text x="490.0" y="65.9" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">98</text>
+<text x="340.0" y="178.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Axis starts at 0</text>
+<text x="334.0" y="164.0" font-size="11" text-anchor="end" fill="#6B6B6B" font-family="sans-serif">0</text>
+<text x="20.0" y="206.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">True ratio 1.04. On the left axis the bars are drawn 9 times apart (4.5 against 0.5 units).</text>
+</svg>

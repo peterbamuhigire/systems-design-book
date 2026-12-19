@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 230" width="640" height="230" role="img">
+<title>Simpson's paradox: two groups and the combined total</title>
+<desc>A grouped bar chart of the share healed per 100 under treatments A and B. In group 1, A heals 93 and B 87. In group 2, A heals 73 and B 69. Added together, A heals 78 and B 83, so B is ahead in the total although A is ahead in each group.</desc>
+<rect width="640" height="230" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">A wins in each group and loses in the total, because the groups differ in size</text>
+<line x1="60" y1="180" x2="520" y2="180" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="60" y1="180" x2="60" y2="56" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="56" y1="180.0" x2="60" y2="180.0" stroke="#1A1A1A" stroke-width="1"/>
+<text x="52.0" y="184.0" font-size="11" text-anchor="end" fill="#6B6B6B" font-family="sans-serif">0</text>
+<line x1="56" y1="120.0" x2="60" y2="120.0" stroke="#1A1A1A" stroke-width="1"/>
+<text x="52.0" y="124.0" font-size="11" text-anchor="end" fill="#6B6B6B" font-family="sans-serif">50</text>
+<line x1="56" y1="60.0" x2="60" y2="60.0" stroke="#1A1A1A" stroke-width="1"/>
+<text x="52.0" y="64.0" font-size="11" text-anchor="end" fill="#6B6B6B" font-family="sans-serif">100</text>
+<text x="14.0" y="50.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">healed per 100</text>
+<rect x="85" y="68.4" width="45" height="111.6" fill="#CFE2F3" stroke="#0F3A66" stroke-width="1.5"/>
+<rect x="135" y="75.6" width="45" height="104.4" fill="#F8DDC2" stroke="#C25A00" stroke-width="1.5"/>
+<text x="107.0" y="63.4" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">93</text>
+<text x="157.0" y="70.6" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">87</text>
+<text x="133.0" y="196.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Group 1</text>
+<rect x="235" y="92.4" width="45" height="87.6" fill="#CFE2F3" stroke="#0F3A66" stroke-width="1.5"/>
+<rect x="285" y="97.2" width="45" height="82.8" fill="#F8DDC2" stroke="#C25A00" stroke-width="1.5"/>
+<text x="257.0" y="87.4" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">73</text>
+<text x="307.0" y="92.2" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">69</text>
+<text x="283.0" y="196.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Group 2</text>
+<rect x="385" y="86.4" width="45" height="93.6" fill="#CFE2F3" stroke="#0F3A66" stroke-width="1.5"/>
+<rect x="435" y="80.4" width="45" height="99.6" fill="#F8DDC2" stroke="#C25A00" stroke-width="1.5"/>
+<text x="407.0" y="81.4" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">78</text>
+<text x="457.0" y="75.4" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">83</text>
+<text x="433.0" y="196.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Added together</text>
+<text x="90.0" y="52.0" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">A (blue)</text>
+<text x="90.0" y="68.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">B (orange)</text>
+<text x="20.0" y="216.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">A is ahead in both groups (93 v 87, 73 v 69). Added together B is ahead (83 v 78): ask what the numbers are counted from.</text>
+</svg>

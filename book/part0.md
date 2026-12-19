@@ -1885,6 +1885,10 @@ Think of a queue at a clinic. The average wait looks fine, while the last patien
 
 *Chart: the 100 response times as a bar chart with the mean at 146 ms and the p99 at 2,000 ms marked (bar chart · shows how far the mean sits from the slow tail)*
 
+![A bar chart of 100 sorted response times: 50 at 80 milliseconds, 30 at 90, 15 at 100, 3 at 800 and 2 at 2,000. A line marks the mean at 146 milliseconds, among the short bars. A second line marks the 99th percentile at 2,000 milliseconds, at the slow tail.](../figures/part0/figure_f10_1.svg)
+
+**Figure F10.1.** Mean and p99 of 100 response times. Source: section F10.3.
+
 **Power.** A power says how many times to multiply a number by itself: two to the power 10, written 2^10, is 1,024. Memory sizes and the number of nodes in a tree grow like this. 
 
 **Logarithm.** The reverse question gives the logarithm: it counts how many times you multiply, or halve. The logarithm base 2 of 1,024 is 10, because you halve 1,024 ten times to reach 1. Searching a sorted list of a million items by halving takes about 20 steps, because 2^20 is just over a million. That is why O(log n) in Chapter F8 is so cheap.
@@ -1913,13 +1917,21 @@ You must also read formulas and charts without being fooled. A formula is a sent
 | sigma (σ) | sigma | Share of work that waits in line | 0.05 |
 | log2 | log base 2 | How many halvings | log2 of 1,024 is 10 |
 
-Two traps catch careful readers. The first is the truncated axis. Two bars of 102 and 98 are 1.04 times apart, but a chart whose axis starts at 97.5 draws them 9 times apart. Figure F10.3 shows the same data on both axes.
+Two traps catch careful readers. The first is the truncated axis. Two bars of 102 and 98 are 1.04 times apart, but a chart whose axis starts at 97.5 draws them 9 times apart. Figure F10.2 shows the same data on both axes.
 
 *Chart: two bar charts of the values 102 and 98, one with the axis starting at 97.5 and one starting at zero (bar chart · shows how a truncated axis makes a small change look large)*
 
-The second is Simpson's paradox: a result can hold in every group and reverse when the groups are added together. Treatment A heals 93 in 100 in the first group against 87 for B, and 73 against 69 in the second. A wins both. Yet added together, A heals 78 in 100 and B heals 83. The groups are not the same size, so the totals tell a different story. Figure F10.4 draws the groups and the total.
+![Two bar charts of the same values, 102 and 98. On the left the axis starts at 97.5, so the bar for 98 looks nine times shorter than the bar for 102. On the right the axis starts at zero and the two bars look almost equal, 1.04 times apart.](../figures/part0/figure_f10_2.svg)
+
+**Figure F10.2.** A truncated axis against the full axis. Source: section F10.3.
+
+The second is Simpson's paradox: a result can hold in every group and reverse when the groups are added together. Treatment A heals 93 in 100 in the first group against 87 for B, and 73 against 69 in the second. A wins both. Yet added together, A heals 78 in 100 and B heals 83. The groups are not the same size, so the totals tell a different story. Figure F10.3 draws the groups and the total.
 
 *Diagram: two groups, each with treatment A ahead of B, and a combined total with B ahead of A (grouped diagram · shows how the whole can disagree with every part)*
+
+![A grouped bar chart of the share healed per 100 under treatments A and B. In group 1, A heals 93 and B 87. In group 2, A heals 73 and B 69. Added together, A heals 78 and B 83, so B is ahead in the total although A is ahead in each group.](../figures/part0/figure_f10_3.svg)
+
+**Figure F10.3.** Simpson's paradox: two groups and the combined total. Source: section F10.3.
 
 The cure for both traps is the same: ask what the numbers are counted from, and look at the full scale.
 
@@ -1978,9 +1990,13 @@ truncated axis: {'true_ratio': 1.04, 'visual_ratio': 9.0}
 Simpson: {'a_better_in_every_group': True, 'a_better_overall': False, 'overall_a': 0.78, 'overall_b': 0.826}
 ```
 
-In Figure F10.2 the estimate and the simulated capacity sit side by side.
+In Figure F10.4 the estimate and the simulated capacity sit side by side.
 
 *Chart: two bars, estimated capacity of 200 requests per second and simulated capacity of 200, with a note that the tolerance is 5 per cent (bar chart · shows how close the estimate came to the simulation)*
+
+![A bar chart of two bars of equal height: the estimated capacity of 200 requests per second and the simulated capacity of 200 requests per second. A note gives the tolerance as 5 per cent.](../figures/part0/figure_f10_4.svg)
+
+**Figure F10.4.** Estimated and simulated capacity of an eight-worker service. Source: section F10.7.
 
 *Check your work.* You have finished the lab when you can answer yes to each:
 

@@ -1,7 +1,7 @@
-"""Build the Part 0 figures F1.1 to F9.1 (F10 follows) as SVG, standard library only.
+"""Build the Part 0 figures F1.1 to F10.4 as SVG, standard library only.
 
 Run from the repository root: python figures/part0/make_part0.py
-Numbers come from the chapter text of book/part0.md (F1.4, F3.3, F3.4, F3.7); Figure F3.2 plots the
+Numbers come from the chapter text of book/part0.md (F1.4, F3.3, F3.4, F3.7, F10.3, F10.4, F10.7); Figure F3.2 plots the
 lab's nominal costs (labs/f03_computer/costs.py), not a measurement on the reader's machine.
 Style follows figures/STYLE.md (greyscale-safe palette, direct labels, SVG title and desc).
 """
@@ -271,10 +271,91 @@ def fig_f9_1():
                "The record also names any check not run.", b)
 
 
+def fig_f10_1():
+    vals = [80] * 50 + [90] * 30 + [100] * 15 + [800] * 3 + [2000] * 2
+    x0, y0, w, h, top = 70, 190, 400, 130, 2000
+    Y = lambda v: y0 - h * v / top  # noqa: E731
+    b = text(20, 20, "The mean sits among the fast requests; the p99 sits at the slow tail", 11)
+    b += line(x0, y0, x0 + w, y0, 1, INK) + line(x0, y0, x0, y0 - h - 4, 1, INK)
+    for v in (0, 1000, 2000):
+        b += line(x0 - 4, Y(v), x0, Y(v), 1, INK) + text(x0 - 8, Y(v) + 4, f"{v:,}", 11, "end", GREY)
+    b += text(14, 50, "ms", 11, "start", GREY)
+    for i, v in enumerate(vals):
+        col, fill = (ORANGE, PORANGE) if v >= 800 else (BLUE, PBLUE)
+        b += f'<rect x="{x0 + i * 4}" y="{Y(v):.1f}" width="3" height="{y0 - Y(v):.1f}" fill="{fill}" stroke="{col}" stroke-width="0.5"/>\n'
+    b += line(x0, Y(146), x0 + w, Y(146), 1.5, INK) + text(x0 + w + 6, Y(146) + 4, "mean 146 ms", 11, "start", INK)
+    b += line(x0, Y(2000), x0 + w, Y(2000), 1.5, ORANGE) + text(x0 + w + 6, Y(2000) + 16, "p99 2,000 ms", 11, "start", ORANGE)
+    b += text(x0, y0 + 16, "100 requests, sorted from fastest to slowest", 11, "start", GREY)
+    b += text(20, 234, "Five requests in 100 took 800 ms or more, yet the mean, 146 ms, looks healthy.", 11, "start", GREY)
+    return svg(640, 248, "Mean and p99 of 100 response times",
+               "A bar chart of 100 sorted response times: 50 at 80 milliseconds, 30 at 90, 15 at 100, 3 at 800 and 2 at 2,000. A line marks the mean at 146 milliseconds, "
+               "among the short bars. A second line marks the 99th percentile at 2,000 milliseconds, at the slow tail.", b)
+
+
+def fig_f10_2():
+    x0, y0, h = 40, 160, 100
+    b = text(20, 20, "The same two bars, 102 and 98: the axis decides how big the gap looks", 11)
+    for k, (lo, ox, label) in enumerate([(97.5, 40, "Axis starts at 97.5"), (0, 340, "Axis starts at 0")]):
+        top = 103 if lo else 110
+        Y = lambda v, lo=lo, top=top: y0 - h * (v - lo) / (top - lo)  # noqa: E731
+        b += line(ox, y0, ox + 220, y0, 1, INK) + line(ox, y0, ox, y0 - h - 4, 1, INK)
+        for i, (v, col, fill) in enumerate([(102, BLUE, PBLUE), (98, ORANGE, PORANGE)]):
+            x = ox + 30 + i * 90
+            b += f'<rect x="{x}" y="{Y(v):.1f}" width="60" height="{y0 - Y(v):.1f}" fill="{fill}" stroke="{col}" stroke-width="1.5"/>\n'
+            b += text(x + 30, Y(v) - 5, str(v), 11, "middle", INK)
+        b += text(ox, y0 + 18, label, 11, "start", GREY) + text(ox - 6, y0 + 4, str(lo if lo else 0), 11, "end", GREY)
+    b += text(20, 206, "True ratio 1.04. On the left axis the bars are drawn 9 times apart (4.5 against 0.5 units).", 11, "start", GREY)
+    return svg(620, 220, "A truncated axis against the full axis",
+               "Two bar charts of the same values, 102 and 98. On the left the axis starts at 97.5, so the bar for 98 looks nine times shorter than the bar for 102. "
+               "On the right the axis starts at zero and the two bars look almost equal, 1.04 times apart.", b)
+
+
+def fig_f10_3():
+    groups = [("Group 1", 93, 87), ("Group 2", 73, 69), ("Added together", 78, 83)]
+    x0, y0, h = 60, 180, 120
+    Y = lambda v: y0 - h * v / 100  # noqa: E731
+    b = text(20, 20, "A wins in each group and loses in the total, because the groups differ in size", 11)
+    b += line(x0, y0, x0 + 460, y0, 1, INK) + line(x0, y0, x0, y0 - h - 4, 1, INK)
+    for v in (0, 50, 100):
+        b += line(x0 - 4, Y(v), x0, Y(v), 1, INK) + text(x0 - 8, Y(v) + 4, str(v), 11, "end", GREY)
+    b += text(14, 50, "healed per 100", 11, "start", GREY)
+    for i, (g, a, c) in enumerate(groups):
+        x = x0 + 25 + i * 150
+        b += f'<rect x="{x}" y="{Y(a):.1f}" width="45" height="{y0 - Y(a):.1f}" fill="{PBLUE}" stroke="{BLUE}" stroke-width="1.5"/>\n'
+        b += f'<rect x="{x + 50}" y="{Y(c):.1f}" width="45" height="{y0 - Y(c):.1f}" fill="{PORANGE}" stroke="{ORANGE}" stroke-width="1.5"/>\n'
+        b += text(x + 22, Y(a) - 5, str(a), 11, "middle", INK) + text(x + 72, Y(c) - 5, str(c), 11, "middle", INK)
+        b += text(x + 48, y0 + 16, g, 11, "middle")
+    b += text(x0 + 30, 52, "A (blue)", 11, "start", BLUE) + text(x0 + 30, 68, "B (orange)", 11, "start", ORANGE)
+    b += text(20, 216, "A is ahead in both groups (93 v 87, 73 v 69). Added together B is ahead (83 v 78): ask what the numbers are counted from.", 11, "start", GREY)
+    return svg(640, 230, "Simpson's paradox: two groups and the combined total",
+               "A grouped bar chart of the share healed per 100 under treatments A and B. In group 1, A heals 93 and B 87. In group 2, A heals 73 and B 69. "
+               "Added together, A heals 78 and B 83, so B is ahead in the total although A is ahead in each group.", b)
+
+
+def fig_f10_4():
+    x0, y0, w, h, top = 70, 190, 300, 130, 250
+    Y = lambda v: y0 - h * v / top  # noqa: E731
+    b = text(20, 20, "Estimate and simulation agree: eight workers at 40 ms serve 200 requests per second", 11)
+    b += line(x0, y0, x0 + w, y0, 1, INK) + line(x0, y0, x0, y0 - h - 4, 1, INK)
+    for v in (0, 100, 200):
+        b += line(x0 - 4, Y(v), x0, Y(v), 1, INK) + text(x0 - 8, Y(v) + 4, str(v), 11, "end", GREY)
+    b += text(14, 50, "requests per second", 11, "start", GREY)
+    for i, (n, col, fill) in enumerate([("Estimate", BLUE, PBLUE), ("Simulated", ORANGE, PORANGE)]):
+        x = x0 + 40 + i * 130
+        b += f'<rect x="{x}" y="{Y(200):.1f}" width="80" height="{y0 - Y(200):.1f}" fill="{fill}" stroke="{col}" stroke-width="1.5"/>\n'
+        b += text(x + 40, Y(200) - 5, "200", 11, "middle", INK) + text(x + 40, y0 + 16, n, 11, "middle")
+    b += text(x0 + w + 12, Y(200) + 4, "tolerance 5 per cent", 11, "start", GREY)
+    b += text(20, 234, "The simulation sends 4,000 requests with service times varying by 20 per cent either way.", 11, "start", GREY)
+    return svg(640, 248, "Estimated and simulated capacity of an eight-worker service",
+               "A bar chart of two bars of equal height: the estimated capacity of 200 requests per second and the simulated capacity of 200 requests per second. "
+               "A note gives the tolerance as 5 per cent.", b)
+
+
 FIGS = {"figure_f1_1": fig_f1_1, "figure_f1_2": fig_f1_2, "figure_f1_3": fig_f1_3, "figure_f2_1": fig_f2_1,
         "figure_f3_1": fig_f3_1, "figure_f3_2": fig_f3_2, "figure_f3_3": fig_f3_3,
         "figure_f4_1": fig_f4_1, "figure_f4_2": fig_f4_2, "figure_f5_1": fig_f5_1, "figure_f5_2": fig_f5_2, "figure_f6_1": fig_f6_1,
-        "figure_f7_1": fig_f7_1, "figure_f8_1": fig_f8_1, "figure_f8_2": fig_f8_2, "figure_f9_1": fig_f9_1}
+        "figure_f7_1": fig_f7_1, "figure_f8_1": fig_f8_1, "figure_f8_2": fig_f8_2, "figure_f9_1": fig_f9_1,
+        "figure_f10_1": fig_f10_1, "figure_f10_2": fig_f10_2, "figure_f10_3": fig_f10_3, "figure_f10_4": fig_f10_4}
 
 
 def main():
