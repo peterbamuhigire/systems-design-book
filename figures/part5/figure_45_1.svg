@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 200" width="590" height="200" role="img">
+<title>Adding a ninth server with mod N and with a ring</title>
+<desc>Bars for the share of meters that move when a ninth server joins: hash mod N moves 88.9 percent, an ideal ring 11.1 percent and a ring with 100 virtual nodes 10.3 percent measured. The busiest server holds 2.15, 1.47, 1.09 and 1.04 times its share with 1, 10, 100 and 1,000 virtual nodes.</desc>
+<rect width="590" height="200" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Adding a ninth server: mod N against a ring</text>
+<text x="20.0" y="46.0" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">Hash mod N</text>
+<rect x="120" y="32" width="337.82" height="20" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="463.8" y="47.0" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">88.9% of meters move</text>
+<text x="20.0" y="82.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">Ring, ideal</text>
+<rect x="120" y="68" width="42.18" height="20" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="168.2" y="83.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">11.1%</text>
+<text x="20.0" y="118.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">Ring, 100 vnodes</text>
+<rect x="120" y="104" width="39.14" height="20" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="165.1" y="119.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">10.3% (measured)</text>
+<text x="20.0" y="154.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Mod N keeps a key only if hash mod 8 = hash mod 9; a ring moves only the new server's arcs.</text>
+<text x="20.0" y="170.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Busiest server: 2.15, 1.47, 1.09, 1.04 times its share with 1, 10, 100, 1,000 virtual nodes.</text>
+<text x="20.0" y="186.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">A bound of 1.25 keeps the busiest at 1.25 times average and sends 2.6% of requests elsewhere.</text>
+</svg>

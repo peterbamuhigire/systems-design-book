@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 206" width="590" height="206" role="img">
+<title>Alert pipeline with priority queue and failover</title>
+<desc>Weather warnings and price updates enter a priority queue that sends warnings first. A sender retries with backoff and uses the main route; when failures trip a breaker it moves sending to the backup route. The last warning goes out after about 1,140 seconds in one queue and about 200 seconds in a priority queue. Retry with failover loses no warnings, against 14,129 with neither.</desc>
+<rect width="590" height="206" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Alert pipeline: warnings jump the queue; a breaker moves sending to the backup</text>
+<rect x="20" y="40" width="110" height="40" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="75.0" y="64.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Weather warnings</text>
+<rect x="20" y="100" width="110" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="75.0" y="124.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Price updates</text>
+<line x1="130" y1="60" x2="182" y2="60" stroke="#C25A00" stroke-width="1.5"/>
+<polygon points="190,60 182,56 182,64" fill="#1A1A1A"/>
+<line x1="130" y1="120" x2="182" y2="120" stroke="#0F3A66" stroke-width="1.5"/>
+<polygon points="190,120 182,116 182,124" fill="#1A1A1A"/>
+<rect x="192" y="52" width="130" height="76" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
+<text x="257.0" y="80.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Priority queue</text>
+<text x="257.0" y="94.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">warnings first,</text>
+<text x="257.0" y="108.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">prices after</text>
+<line x1="322" y1="90" x2="364" y2="90" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="372,90 364,86 364,94" fill="#1A1A1A"/>
+<rect x="374" y="52" width="90" height="76" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="419.0" y="80.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Sender</text>
+<text x="419.0" y="94.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">retry with</text>
+<text x="419.0" y="108.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">backoff</text>
+<line x1="464" y1="76" x2="500" y2="56" stroke="#0F3A66" stroke-width="1.5"/>
+<line x1="464" y1="104" x2="500" y2="124" stroke="#C25A00" stroke-width="1.5" stroke-dasharray="5 3"/>
+<rect x="500" y="36" width="80" height="36" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
+<text x="540.0" y="58.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Main route</text>
+<rect x="500" y="108" width="80" height="36" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="540.0" y="130.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Backup route</text>
+<text x="580.0" y="160.0" font-size="11" text-anchor="end" fill="#C25A00" font-family="sans-serif">breaker opens on failure</text>
+<text x="20.0" y="176.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Last warning sent after about 1,140 s in one queue, about 200 s in a priority queue.</text>
+<text x="20.0" y="192.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Retry and failover lose 0 warnings (14,129 lost with neither); a STOP check at send time stops all 488 late sends.</text>
+</svg>

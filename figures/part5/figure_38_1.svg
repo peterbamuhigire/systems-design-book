@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 226" width="590" height="226" role="img">
+<title>Autocomplete trie with top five at each node</title>
+<desc>A trie with the nodes root, a, ar and art. Each node stores its top five names, so typing three letters costs three steps and the list is read at once. The lab compares 3,000 names scanned, 497 nodes walked below the prefix and 3 nodes with the stored top five. With a 7-day half-life the season's medicines reach the top five 62.1 percent of the time, against 46.4 percent with counts kept for ever.</desc>
+<rect width="590" height="226" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Autocomplete: a trie with the top five names kept at each node</text>
+<rect x="30" y="50" width="90" height="36" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="75.0" y="72.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">root</text>
+<text x="75.0" y="104.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">top 5 stored</text>
+<rect x="150" y="50" width="90" height="36" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="195.0" y="72.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">a</text>
+<text x="195.0" y="104.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">top 5 stored</text>
+<rect x="270" y="50" width="90" height="36" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="315.0" y="72.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">ar</text>
+<text x="315.0" y="104.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">top 5 stored</text>
+<rect x="390" y="50" width="90" height="36" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="435.0" y="72.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">art</text>
+<text x="435.0" y="104.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">top 5 stored</text>
+<line x1="120" y1="68" x2="142" y2="68" stroke="#0F3A66" stroke-width="1.5"/>
+<polygon points="150,68 142,64 142,72" fill="#1A1A1A"/>
+<line x1="240" y1="68" x2="262" y2="68" stroke="#0F3A66" stroke-width="1.5"/>
+<polygon points="270,68 262,64 262,72" fill="#1A1A1A"/>
+<line x1="360" y1="68" x2="382" y2="68" stroke="#0F3A66" stroke-width="1.5"/>
+<polygon points="390,68 382,64 382,72" fill="#1A1A1A"/>
+<text x="195.0" y="42.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">type a</text>
+<text x="315.0" y="42.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">type r</text>
+<text x="435.0" y="42.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">type t</text>
+<line x1="435" y1="108" x2="435" y2="130" stroke="#C25A00" stroke-width="1.5"/>
+<polygon points="435,138 431,130 439,130" fill="#C25A00"/>
+<rect x="360" y="140" width="150" height="30" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="435.0" y="159.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">read the list: 3 nodes</text>
+<text x="20.0" y="196.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Work per lookup: scan 3,000 names; walk the trie below the prefix 497 nodes; stored top 5: 3 nodes.</text>
+<text x="20.0" y="212.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">A 7-day half-life puts the season's medicines in the top 5 62.1% of the time (46.4% with counts kept for ever).</text>
+</svg>

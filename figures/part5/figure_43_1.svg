@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 196" width="590" height="196" role="img">
+<title>Signing in to the banking app</title>
+<desc>Four layers in order: a PIN stored with scrypt and a salt, which takes about 40 days to crack for all customers; a signed access token that lives minutes; a refresh token that rotates, where rotation with reuse detection cuts the exposure from 42,600 minutes to 15; and a one-time code for large transfers. Plain SHA-256 falls in under a second.</desc>
+<rect width="590" height="196" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Signing in to the banking app: each layer limits what a theft is worth</text>
+<text x="80.0" y="46.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">PIN</text>
+<rect x="20" y="54" width="120" height="56" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="80.0" y="79.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">stored as scrypt</text>
+<text x="80.0" y="93.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">with a salt</text>
+<text x="80.0" y="128.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">40 days to crack all</text>
+<line x1="140" y1="82" x2="152" y2="82" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="160,82 152,78 152,86" fill="#1A1A1A"/>
+<text x="222.0" y="46.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Access token</text>
+<rect x="162" y="54" width="120" height="56" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="222.0" y="79.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">signed, minutes</text>
+<text x="222.0" y="93.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">to live</text>
+<text x="222.0" y="128.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">checked by any server</text>
+<line x1="282" y1="82" x2="294" y2="82" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="302,82 294,78 294,86" fill="#1A1A1A"/>
+<text x="364.0" y="46.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Refresh token</text>
+<rect x="304" y="54" width="120" height="56" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="364.0" y="79.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">rotates on use,</text>
+<text x="364.0" y="93.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">reuse revokes</text>
+<text x="364.0" y="128.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">42,600 to 15 minutes</text>
+<line x1="424" y1="82" x2="436" y2="82" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="444,82 436,78 436,86" fill="#1A1A1A"/>
+<text x="506.0" y="46.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">One-time code</text>
+<rect x="446" y="54" width="120" height="56" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="506.0" y="79.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">30-second step,</text>
+<text x="506.0" y="93.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">6 digits</text>
+<text x="506.0" y="128.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">for large transfers</text>
+<text x="20.0" y="166.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Plain SHA-256 falls in under a second; 280 customers share the hash for '0000'.</text>
+<text x="20.0" y="182.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Online, 3 attempts: 0.03% by random guessing, 8.1% trying the three most common PINs.</text>
+</svg>
