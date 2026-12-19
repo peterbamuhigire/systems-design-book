@@ -1,0 +1,3 @@
+Labs 12-26 and all cited flag variants rerun (python -B -m labs.<lab> [flags]); solutions/ch23-26 extensions rerun.
+All table figures match except the Table 24.3 buffer count (machine-dependent, cell reworded in book/part2.md).
+python -B tools/check_figures.py --checked --chapter 12-26 -> 0 finding(s), 0 gating

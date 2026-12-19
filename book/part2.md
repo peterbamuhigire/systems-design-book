@@ -2712,7 +2712,7 @@ The artefact here is a decision record (template in Appendix A). Table 24.3 fill
 | --- | --- | --- | --- |
 | Price updates | WebSocket | 500 requests and 2.48 MB against 150,000 and 92.08 MB for polling every 2 s (from the lab, Part B) | The buyers' networks block WebSockets |
 | Fallback | Long polling | 53,000 requests, 0.04 s median delay (from the lab) | Fewer than 1 buyer in 100 needs it |
-| Slow clients | A bounded queue per buyer; disconnect when it fills | One client that never read stalled the broadcast after 2,854 updates (from `solutions/ch24_websockets/extensions.py`) | Queue limits drop honest buyers |
+| Slow clients | A bounded queue per buyer; disconnect when it fills | One client that never read stalled the broadcast once its socket buffers filled: after 2,854 updates on the author's machine, fewer on others (from `solutions/ch24_websockets/extensions.py`) | Queue limits drop honest buyers |
 | Reconnect | Resume from the last sequence number, 10 updates kept | 0.5% of updates missed against 16.6% for a fresh start (from the extensions) | Drops last longer than the buffer |
 | Dead connections | Heartbeat, with a reconnect delay that varies at random | Not measured in the lab (assumption) | Restarts cause a reconnect storm |
 
