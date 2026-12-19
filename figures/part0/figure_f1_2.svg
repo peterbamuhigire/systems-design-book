@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 570 220" width="570" height="220" role="img">
+<title>A system, its boundary, inputs and outputs</title>
+<desc>A box in the middle holds three components inside a dashed boundary line. An arrow labelled input enters the boundary from the left. An arrow labelled output leaves it on the right. Everything outside the line is the environment.</desc>
+<rect width="570" height="220" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Inside the boundary is ours to design; what crosses it is an input or an output</text>
+<rect x="150" y="40" width="260" height="140" fill="none" stroke="#1A1A1A" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="160.0" y="56.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">boundary</text>
+<rect x="180" y="70" width="90" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="225.0" y="94.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Component A</text>
+<rect x="300" y="70" width="90" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="345.0" y="94.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Component B</text>
+<line x1="270" y1="90" x2="292" y2="90" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="300,90 292,86 292,94" fill="#1A1A1A"/>
+<rect x="240" y="130" width="90" height="36" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="285.0" y="152.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Component C</text>
+<line x1="20" y1="90" x2="172" y2="90" stroke="#C25A00" stroke-width="1.5"/>
+<polygon points="180,90 172,86 172,94" fill="#1A1A1A"/>
+<text x="24.0" y="82.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">input: send 5,000</text>
+<line x1="390" y1="90" x2="542" y2="90" stroke="#C25A00" stroke-width="1.5"/>
+<polygon points="550,90 542,86 542,94" fill="#1A1A1A"/>
+<text x="550.0" y="82.0" font-size="11" text-anchor="end" fill="#C25A00" font-family="sans-serif">output: done or refused</text>
+<text x="20.0" y="206.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Outside the line: people, other systems and weather we do not control (the environment).</text>
+</svg>

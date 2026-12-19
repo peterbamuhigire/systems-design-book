@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 162" width="640" height="162" role="img">
+<title>The five parts of a mobile-money transfer</title>
+<desc>Five boxes in a row joined by four arrows: app, network, mobile-money service, ledger and notification. Each arrow is a hand-off that can fail. A failure before the ledger moves no money; a failure after it moves money and hides the proof.</desc>
+<rect width="640" height="162" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">One transfer passes five parts in order, and each arrow is a place where it can fail</text>
+<rect x="20" y="50" width="96" height="50" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="68.0" y="72.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">App</text>
+<text x="68.0" y="86.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Amina's phone</text>
+<line x1="116" y1="75" x2="136" y2="75" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="144,75 136,71 136,79" fill="#1A1A1A"/>
+<text x="130.0" y="44.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">1</text>
+<rect x="144" y="50" width="96" height="50" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="192.0" y="72.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Network</text>
+<text x="192.0" y="86.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">mobile data</text>
+<line x1="240" y1="75" x2="260" y2="75" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="268,75 260,71 260,79" fill="#1A1A1A"/>
+<text x="254.0" y="44.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">2</text>
+<rect x="268" y="50" width="96" height="50" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="316.0" y="72.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Mobile-money</text>
+<text x="316.0" y="86.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">service</text>
+<line x1="364" y1="75" x2="384" y2="75" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="392,75 384,71 384,79" fill="#1A1A1A"/>
+<text x="378.0" y="44.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">3</text>
+<rect x="392" y="50" width="96" height="50" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="440.0" y="72.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Ledger</text>
+<text x="440.0" y="86.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">the books</text>
+<line x1="488" y1="75" x2="508" y2="75" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="516,75 508,71 508,79" fill="#1A1A1A"/>
+<text x="502.0" y="44.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">4</text>
+<rect x="516" y="50" width="96" height="50" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="564.0" y="72.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Notification</text>
+<text x="564.0" y="86.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">SMS to both</text>
+<text x="20.0" y="130.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Each arrow hides four steps: connect, send, wait, confirm. Any of them can fail on its own.</text>
+<text x="20.0" y="148.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">A failure before the ledger moves no money; a failure after it moves money and hides the proof.</text>
+</svg>

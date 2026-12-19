@@ -1,0 +1,152 @@
+"""Build the Part 0 figures F1.1 to F3.3 as SVG, standard library only.
+
+Run from the repository root: python figures/part0/make_part0.py
+Numbers come from the chapter text of book/part0.md (F1.4, F3.3, F3.4, F3.7); Figure F3.2 plots the
+lab's nominal costs (labs/f03_computer/costs.py), not a measurement on the reader's machine.
+Style follows figures/STYLE.md (greyscale-safe palette, direct labels, SVG title and desc).
+"""
+import pathlib
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+for p in ("figures/part1", "figures/part8"):
+    sys.path.insert(0, str(ROOT / p))
+from make_ch01 import INK, GREY, BLUE, ORANGE, PBLUE, PORANGE, LIGHT, svg, text, box  # noqa: E402
+from make_ch02 import line  # noqa: E402
+from make_part8 import node, down, arrow  # noqa: E402
+
+OUT = HERE
+
+
+def fig_f1_1():
+    names = [("App", "Amina's phone"), ("Network", "mobile data"), ("Mobile-money", "service"), ("Ledger", "the books"), ("Notification", "SMS to both")]
+    b = text(20, 20, "One transfer passes five parts in order, and each arrow is a place where it can fail", 11)
+    x = 20
+    for i, (a, c) in enumerate(names):
+        b += node(x, 50, 96, 50, [a, c], PBLUE if i != 3 else PORANGE, BLUE if i != 3 else ORANGE)
+        if i < 4:
+            b += arrow(x + 96, 75, x + 124)
+            b += text(x + 110, 44, f"{i + 1}", 11, "middle", GREY)
+        x += 124
+    b += text(20, 130, "Each arrow hides four steps: connect, send, wait, confirm. Any of them can fail on its own.", 11, "start", GREY)
+    b += text(20, 148, "A failure before the ledger moves no money; a failure after it moves money and hides the proof.", 11, "start", GREY)
+    return svg(640, 162, "The five parts of a mobile-money transfer",
+               "Five boxes in a row joined by four arrows: app, network, mobile-money service, ledger and notification. "
+               "Each arrow is a hand-off that can fail. A failure before the ledger moves no money; a failure after it moves money and hides the proof.", b)
+
+
+def fig_f1_2():
+    b = text(20, 20, "Inside the boundary is ours to design; what crosses it is an input or an output", 11)
+    b += f'<rect x="150" y="40" width="260" height="140" fill="none" stroke="{INK}" stroke-width="1.5" stroke-dasharray="6 4"/>\n'
+    b += text(160, 56, "boundary", 11, "start", GREY)
+    b += node(180, 70, 90, 40, ["Component A"], PBLUE, BLUE)
+    b += node(300, 70, 90, 40, ["Component B"], PBLUE, BLUE)
+    b += arrow(270, 90, 300)
+    b += node(240, 130, 90, 36, ["Component C"], PBLUE, BLUE)
+    b += down(225, 110, 130) if False else ""
+    b += arrow(20, 90, 180, ORANGE) + text(24, 82, "input: send 5,000", 11, "start", ORANGE)
+    b += arrow(390, 90, 550, ORANGE) + text(550, 82, "output: done or refused", 11, "end", ORANGE)
+    b += text(20, 206, "Outside the line: people, other systems and weather we do not control (the environment).", 11, "start", GREY)
+    return svg(570, 220, "A system, its boundary, inputs and outputs",
+               "A box in the middle holds three components inside a dashed boundary line. An arrow labelled input enters the boundary from the left. "
+               "An arrow labelled output leaves it on the right. Everything outside the line is the environment.", b)
+
+
+def fig_f1_3():
+    b = text(20, 20, "Two loops with the same shape: one steadies, one runs away", 11)
+    b += text(20, 48, "Steadies: room thermostat", 11, "start", BLUE)
+    for i, (t, x) in enumerate([("Room too hot", 20), ("Heater off", 150), ("Room cools", 280), ("Heater on", 410)]):
+        b += node(x, 56, 110, 34, [t], PBLUE, BLUE)
+        if i < 3:
+            b += arrow(x + 110, 73, x + 140)
+    b += text(20, 112, "The gap to the target stays small.", 11, "start", GREY)
+    b += line(20, 126, 540, 126, 1, GREY)
+    b += text(20, 148, "Runs away: retries at a payment service", 11, "start", ORANGE)
+    for i, (t, x) in enumerate([("Service slows", 20), ("Users press Send", 150), ("More requests", 280), ("Slows further", 410)]):
+        b += node(x, 156, 110, 34, [t], PORANGE, ORANGE)
+        if i < 3:
+            b += arrow(x + 110, 173, x + 140, ORANGE)
+    b += text(20, 212, "Each turn of the loop makes the next one worse.", 11, "start", GREY)
+    return svg(560, 226, "A feedback loop that steadies and one that runs away",
+               "Top row, a steadying loop: the room is too hot, the heater goes off, the room cools, the heater comes on, and the gap to the target stays small. "
+               "Bottom row, a runaway loop: the service slows, users press Send again, more requests arrive and the service slows further, so each turn is worse.", b)
+
+
+def fig_f2_1():
+    stages = ["Understand", "Specify", "Design", "Build", "Test", "Release", "Operate"]
+    gives = ["need", "requirements", "design", "code", "tested build", "release", "running service"]
+    b = text(20, 20, "Each stage ends in a deliverable that a gate accepts or sends back", 11)
+    x = 20
+    for i, (s, d) in enumerate(zip(stages, gives)):
+        b += node(x, 50, 84, 40, [s], PBLUE, BLUE)
+        b += down(x + 42, 90, 120, GREY)
+        b += node(x, 120, 84, 40, [d], LIGHT, INK)
+        if i < 6:
+            b += arrow(x + 84, 70, x + 96)
+            b += text(x + 90, 46, "gate", 9, "middle", GREY)
+        x += 96
+    b += text(20, 184, "Top: the stage. Bottom: the deliverable the gate checks before the next stage may start.", 11, "start", GREY)
+    return svg(700, 198, "The lifecycle and its gates",
+               "Seven stages in a row: understand, specify, design, build, test, release and operate. Under each is its deliverable: need, requirements, design, code, "
+               "tested build, release and running service. A gate between stages accepts the deliverable or sends the work back.", b)
+
+
+def fig_f3_1():
+    b = text(20, 20, "The parts of a computer sit at different distances from the processor", 11)
+    cx, cy = 280, 130
+    for r, lab, t in [(60, "Memory", "100 ns"), (95, "Disk", "100,000 ns"), (125, "Network", "500,000 ns")]:
+        b += f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{GREY}" stroke-width="1" stroke-dasharray="4 3"/>\n'
+        b += text(cx + r * 0.72 + 4, cy - r * 0.72, f"{lab} {t}", 11, "start", BLUE if lab != "Network" else ORANGE)
+    b += node(cx - 34, cy - 18, 68, 36, ["Processor"], PORANGE, ORANGE)
+    b += text(20, 276, "Desk story: notepad is the cache, drawer is memory, filing room is disk, the post is the network.", 11, "start", GREY)
+    return svg(600, 290, "Processor, memory, storage and network at growing distances",
+               "The processor sits at the centre. Memory is on the nearest ring at about 100 nanoseconds, disk on the next at about 100,000 nanoseconds "
+               "and the network on the outer ring at about 500,000 nanoseconds.", b)
+
+
+def fig_f3_2():
+    vals = [("Memory", 100), ("Disk", 100_000), ("Network", 500_000)]
+    import math
+    x0, y0, w, h = 70, 200, 420, 150
+    Y = lambda v: y0 - h * math.log10(v) / 6  # noqa: E731
+    b = text(20, 20, "Disk is 1,000 times slower than memory; the network is 5 times slower again (nominal)", 11)
+    b += line(x0, y0, x0 + w, y0, 1, INK) + line(x0, y0, x0, y0 - h - 4, 1, INK)
+    for k in range(0, 7, 2):
+        b += line(x0 - 4, Y(10 ** k), x0, Y(10 ** k), 1, INK) + text(x0 - 8, Y(10 ** k) + 4, f"10^{k}", 11, "end", GREY)
+    b += text(14, 60, "ns, log scale", 11, "start", GREY)
+    for i, (n, v) in enumerate(vals):
+        x = x0 + 40 + i * 130
+        b += f'<rect x="{x}" y="{Y(v):.1f}" width="70" height="{y0 - Y(v):.1f}" fill="{PBLUE if i < 2 else PORANGE}" stroke="{BLUE if i < 2 else ORANGE}" stroke-width="1.5"/>\n'
+        b += text(x + 35, Y(v) - 6, f"{v:,}", 11, "middle", INK) + text(x + 35, y0 + 16, n, 11, "middle")
+    return svg(520, 236, "Nominal access times for memory, disk and network",
+               "A bar chart on a log scale of nominal times in nanoseconds: memory 100, disk 100,000 and network 500,000. Disk is 1,000 times slower than memory "
+               "and the network is 5 times slower than disk. These are the lab's nominal values, not a measurement of the reader's machine.", b)
+
+
+def fig_f3_3():
+    b = text(20, 20, "Two threads read the same 0, each adds one and writes 1, so one update is lost", 11)
+    b += node(20, 50, 90, 40, ["Thread A"], PBLUE, BLUE) + node(20, 130, 90, 40, ["Thread B"], PORANGE, ORANGE)
+    steps = [("A reads 0", 50, 0), ("B reads 0", 130, 1), ("A writes 1", 50, 2), ("B writes 1", 130, 3)]
+    for s, y, i in steps:
+        x = 140 + i * 105
+        b += node(x, y, 95, 40, [s], PBLUE if y == 50 else PORANGE, BLUE if y == 50 else ORANGE)
+    b += text(140, 118, "time runs left to right", 11, "start", GREY)
+    b += node(140, 190, 400, 34, ["Counter reads 1 after two additions; no error is raised"], LIGHT, INK)
+    return svg(560, 240, "Two threads, one counter: a lost update",
+               "Two rows for two threads, time running left to right. Thread A reads 0, thread B reads 0, A writes 1, B writes 1. "
+               "The counter reads 1 after two additions and no error is raised.", b)
+
+
+FIGS = {"figure_f1_1": fig_f1_1, "figure_f1_2": fig_f1_2, "figure_f1_3": fig_f1_3, "figure_f2_1": fig_f2_1,
+        "figure_f3_1": fig_f3_1, "figure_f3_2": fig_f3_2, "figure_f3_3": fig_f3_3}
+
+
+def main():
+    for name, fn in FIGS.items():
+        (OUT / f"{name}.svg").write_text(fn(), encoding="utf-8", newline="\n")
+        print("wrote", f"figures/part0/{name}.svg")
+
+
+if __name__ == "__main__":
+    main()

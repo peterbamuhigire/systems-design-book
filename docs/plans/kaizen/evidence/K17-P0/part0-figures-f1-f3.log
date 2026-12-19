@@ -1,0 +1,6 @@
+check_figures: 0 finding(s), 0 gating
+chapter F2 (book/part0.md, GATED): 0 finding(s)
+chapter F3 (book/part0.md, GATED): 0 finding(s)
+totals: none
+   book/part0.md:417: early: term 'disk' is used in chapter F1 before this chapter defines it
+totals: {'early': 3}

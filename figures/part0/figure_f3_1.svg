@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 290" width="600" height="290" role="img">
+<title>Processor, memory, storage and network at growing distances</title>
+<desc>The processor sits at the centre. Memory is on the nearest ring at about 100 nanoseconds, disk on the next at about 100,000 nanoseconds and the network on the outer ring at about 500,000 nanoseconds.</desc>
+<rect width="600" height="290" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">The parts of a computer sit at different distances from the processor</text>
+<circle cx="280" cy="130" r="60" fill="none" stroke="#6B6B6B" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="327.2" y="86.8" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">Memory 100 ns</text>
+<circle cx="280" cy="130" r="95" fill="none" stroke="#6B6B6B" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="352.4" y="61.6" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">Disk 100,000 ns</text>
+<circle cx="280" cy="130" r="125" fill="none" stroke="#6B6B6B" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="374.0" y="40.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">Network 500,000 ns</text>
+<rect x="246" y="112" width="68" height="36" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="280.0" y="134.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Processor</text>
+<text x="20.0" y="276.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Desk story: notepad is the cache, drawer is memory, filing room is disk, the post is the network.</text>
+</svg>

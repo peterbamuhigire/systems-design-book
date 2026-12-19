@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 226" width="560" height="226" role="img">
+<title>A feedback loop that steadies and one that runs away</title>
+<desc>Top row, a steadying loop: the room is too hot, the heater goes off, the room cools, the heater comes on, and the gap to the target stays small. Bottom row, a runaway loop: the service slows, users press Send again, more requests arrive and the service slows further, so each turn is worse.</desc>
+<rect width="560" height="226" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Two loops with the same shape: one steadies, one runs away</text>
+<text x="20.0" y="48.0" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">Steadies: room thermostat</text>
+<rect x="20" y="56" width="110" height="34" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="75.0" y="77.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Room too hot</text>
+<line x1="130" y1="73" x2="152" y2="73" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="160,73 152,69 152,77" fill="#1A1A1A"/>
+<rect x="150" y="56" width="110" height="34" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="205.0" y="77.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Heater off</text>
+<line x1="260" y1="73" x2="282" y2="73" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="290,73 282,69 282,77" fill="#1A1A1A"/>
+<rect x="280" y="56" width="110" height="34" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="335.0" y="77.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Room cools</text>
+<line x1="390" y1="73" x2="412" y2="73" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="420,73 412,69 412,77" fill="#1A1A1A"/>
+<rect x="410" y="56" width="110" height="34" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="465.0" y="77.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Heater on</text>
+<text x="20.0" y="112.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">The gap to the target stays small.</text>
+<line x1="20" y1="126" x2="540" y2="126" stroke="#6B6B6B" stroke-width="1"/>
+<text x="20.0" y="148.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">Runs away: retries at a payment service</text>
+<rect x="20" y="156" width="110" height="34" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="75.0" y="177.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Service slows</text>
+<line x1="130" y1="173" x2="152" y2="173" stroke="#C25A00" stroke-width="1.5"/>
+<polygon points="160,173 152,169 152,177" fill="#1A1A1A"/>
+<rect x="150" y="156" width="110" height="34" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="205.0" y="177.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Users press Send</text>
+<line x1="260" y1="173" x2="282" y2="173" stroke="#C25A00" stroke-width="1.5"/>
+<polygon points="290,173 282,169 282,177" fill="#1A1A1A"/>
+<rect x="280" y="156" width="110" height="34" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="335.0" y="177.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">More requests</text>
+<line x1="390" y1="173" x2="412" y2="173" stroke="#C25A00" stroke-width="1.5"/>
+<polygon points="420,173 412,169 412,177" fill="#1A1A1A"/>
+<rect x="410" y="156" width="110" height="34" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="465.0" y="177.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Slows further</text>
+<text x="20.0" y="212.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Each turn of the loop makes the next one worse.</text>
+</svg>

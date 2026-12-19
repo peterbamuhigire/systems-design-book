@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 198" width="700" height="198" role="img">
+<title>The lifecycle and its gates</title>
+<desc>Seven stages in a row: understand, specify, design, build, test, release and operate. Under each is its deliverable: need, requirements, design, code, tested build, release and running service. A gate between stages accepts the deliverable or sends the work back.</desc>
+<rect width="700" height="198" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Each stage ends in a deliverable that a gate accepts or sends back</text>
+<rect x="20" y="50" width="84" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="62.0" y="74.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Understand</text>
+<line x1="62" y1="90" x2="62" y2="112" stroke="#6B6B6B" stroke-width="1.5"/>
+<polygon points="62,120 58,112 66,112" fill="#6B6B6B"/>
+<rect x="20" y="120" width="84" height="40" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
+<text x="62.0" y="144.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">need</text>
+<line x1="104" y1="70" x2="108" y2="70" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="116,70 108,66 108,74" fill="#1A1A1A"/>
+<text x="110.0" y="46.0" font-size="9" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">gate</text>
+<rect x="116" y="50" width="84" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="158.0" y="74.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Specify</text>
+<line x1="158" y1="90" x2="158" y2="112" stroke="#6B6B6B" stroke-width="1.5"/>
+<polygon points="158,120 154,112 162,112" fill="#6B6B6B"/>
+<rect x="116" y="120" width="84" height="40" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
+<text x="158.0" y="144.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">requirements</text>
+<line x1="200" y1="70" x2="204" y2="70" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="212,70 204,66 204,74" fill="#1A1A1A"/>
+<text x="206.0" y="46.0" font-size="9" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">gate</text>
+<rect x="212" y="50" width="84" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="254.0" y="74.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Design</text>
+<line x1="254" y1="90" x2="254" y2="112" stroke="#6B6B6B" stroke-width="1.5"/>
+<polygon points="254,120 250,112 258,112" fill="#6B6B6B"/>
+<rect x="212" y="120" width="84" height="40" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
+<text x="254.0" y="144.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">design</text>
+<line x1="296" y1="70" x2="300" y2="70" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="308,70 300,66 300,74" fill="#1A1A1A"/>
+<text x="302.0" y="46.0" font-size="9" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">gate</text>
+<rect x="308" y="50" width="84" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="350.0" y="74.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Build</text>
+<line x1="350" y1="90" x2="350" y2="112" stroke="#6B6B6B" stroke-width="1.5"/>
+<polygon points="350,120 346,112 354,112" fill="#6B6B6B"/>
+<rect x="308" y="120" width="84" height="40" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
+<text x="350.0" y="144.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">code</text>
+<line x1="392" y1="70" x2="396" y2="70" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="404,70 396,66 396,74" fill="#1A1A1A"/>
+<text x="398.0" y="46.0" font-size="9" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">gate</text>
+<rect x="404" y="50" width="84" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="446.0" y="74.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Test</text>
+<line x1="446" y1="90" x2="446" y2="112" stroke="#6B6B6B" stroke-width="1.5"/>
+<polygon points="446,120 442,112 450,112" fill="#6B6B6B"/>
+<rect x="404" y="120" width="84" height="40" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
+<text x="446.0" y="144.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">tested build</text>
+<line x1="488" y1="70" x2="492" y2="70" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="500,70 492,66 492,74" fill="#1A1A1A"/>
+<text x="494.0" y="46.0" font-size="9" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">gate</text>
+<rect x="500" y="50" width="84" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="542.0" y="74.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Release</text>
+<line x1="542" y1="90" x2="542" y2="112" stroke="#6B6B6B" stroke-width="1.5"/>
+<polygon points="542,120 538,112 546,112" fill="#6B6B6B"/>
+<rect x="500" y="120" width="84" height="40" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
+<text x="542.0" y="144.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">release</text>
+<line x1="584" y1="70" x2="588" y2="70" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="596,70 588,66 588,74" fill="#1A1A1A"/>
+<text x="590.0" y="46.0" font-size="9" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">gate</text>
+<rect x="596" y="50" width="84" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="638.0" y="74.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Operate</text>
+<line x1="638" y1="90" x2="638" y2="112" stroke="#6B6B6B" stroke-width="1.5"/>
+<polygon points="638,120 634,112 642,112" fill="#6B6B6B"/>
+<rect x="596" y="120" width="84" height="40" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
+<text x="638.0" y="144.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">running service</text>
+<text x="20.0" y="184.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Top: the stage. Bottom: the deliverable the gate checks before the next stage may start.</text>
+</svg>

@@ -43,10 +43,22 @@ By the end of this chapter you will be able to:
 
 *Diagram: the five parts of a transfer in order, with an arrow for each hand-off (flow diagram · shows the chain Figure F1.1 draws)*
 
+![Five boxes in a row joined by four arrows: app, network, mobile-money service, ledger and notification. Each arrow is a hand-off that can fail. A failure before the ledger moves no money; a failure after it moves money and hides the proof.](../figures/part0/figure_f1_1.svg)
+
+**Figure F1.1.** Mobile-money transfer from phone to ledger. Source: section F1.4.
+
+![A box in the middle holds three components inside a dashed boundary line. An arrow labelled input enters the boundary from the left. An arrow labelled output leaves it on the right. Everything outside the line is the environment.](../figures/part0/figure_f1_2.svg)
+
+**Figure F1.2.** A system, its boundary, inputs and outputs. Source: section F1.3.
+
 **Feedback loop.** A chain in which the output of a system comes back to change its input. There are two kinds, and the difference matters. A loop that shrinks a gap steadies the system. A loop that widens a gap makes it run away. Figure F1.3 shows both with the same shape of drawing. In words:
 
 - A room thermostat steadies. The room gets too hot, the thermostat switches the heater off, the room cools and the thermostat switches it on again. The gap between the room and the target stays small.
 - A queue at a payment service can run away. The service slows down, so users press "Send" again, so the service gets more requests, so it slows down further. Each turn of the loop makes the next one worse.
+
+![Top row, a steadying loop: the room is too hot, the heater goes off, the room cools, the heater comes on, and the gap to the target stays small. Bottom row, a runaway loop: the service slows, users press Send again, more requests arrive and the service slows further, so each turn is worse.](../figures/part0/figure_f1_3.svg)
+
+**Figure F1.3.** A feedback loop that steadies and one that runs away. Source: section F1.3.
 
 **Failure.** The moment a component stops doing what its interface promises. A failure is not the same as a mistake: a disk that wears out and a network cable that someone cuts are failures that nobody made on purpose. Designers expect failures. The skill is to know in advance what each failure looks like from the outside.
 
@@ -215,6 +227,10 @@ By the end of this chapter you will be able to:
 **Lifecycle.** The series of stages that a piece of software passes through from idea to retirement. Figure F2.1 draws a simple one: understand the need, specify it, design, build, test, release, operate. In words: seven boxes in a row, and under each one the deliverable that the stage must produce. Each stage ends at a gate. The gate asks whether the deliverable is good enough, and it either accepts the work or sends it back. A requirements list is the deliverable of the second stage. A tested build is the deliverable of the fifth.
 
 *Diagram: seven lifecycle stages, each ending in a gate that accepts the deliverable or sends it back (flow diagram · shows what must exist before the next stage starts)*
+
+![Seven stages in a row: understand, specify, design, build, test, release and operate. Under each is its deliverable: need, requirements, design, code, tested build, release and running service. A gate between stages accepts the deliverable or sends the work back.](../figures/part0/figure_f2_1.svg)
+
+**Figure F2.1.** The lifecycle and its gates. Source: section F2.3.
 
 **Stakeholder.** Anybody who is affected by the system or who can affect it. The user is one stakeholder. There are others, and Table F2.1 lists the five you will meet most often.
 
@@ -418,6 +434,16 @@ Memory is a thousand times faster than disk in this table, and disk is five time
 
 *Diagram: processor at the centre with memory, disk and network at growing distances (layout diagram · shows which part is nearest to the processor)*
 
+![The processor sits at the centre. Memory is on the nearest ring at about 100 nanoseconds, disk on the next at about 100,000 nanoseconds and the network on the outer ring at about 500,000 nanoseconds.](../figures/part0/figure_f3_1.svg)
+
+**Figure F3.1.** Processor, memory, storage and network. Source: section F3.3.
+
+The three times are drawn on a log scale in Figure F3.2, so the jumps are easy to see.
+
+![A bar chart on a log scale of nominal times in nanoseconds: memory 100, disk 100,000 and network 500,000. Disk is 1,000 times slower than memory and the network is 5 times slower than disk. These are the lab's nominal values, not a measurement of the reader's machine.](../figures/part0/figure_f3_2.svg)
+
+**Figure F3.2.** Access times for memory, disk and network on a log scale (nominal lab values). Source: section F3.7.
+
 **Bit and byte.** A bit is one binary digit, a 0 or a 1. A byte is eight bits. A byte can hold 256 different values, from 0 to 255.
 
 **UTF-8.** The common way to turn text into bytes, because text is stored as numbers. A plain English letter takes one byte. A letter with an accent, such as the é in "café", takes two. A symbol from another script may take three or four. That is why a name with accents is longer in bytes than it looks.
@@ -429,6 +455,10 @@ Units of bytes come in two families. A kilobyte (KB) is 1,000 bytes. A kibibyte 
 **Thread.** One stream of work inside a running program. A program with two threads does two things at the same time, or seems to. Threads share the program's memory, and that is where the trouble starts.
 
 **Race condition.** A fault in which the result depends on which thread runs first. In the till story, two cashiers read the same total, each adds one sale and writes it back. The first write is erased by the second. This is a lost update, and it gives no error. Figure F3.3 shows the interleaving in words: thread A reads 0, thread B reads 0, A writes 1, B writes 1, and the counter reads 1 after two additions.
+
+![Two rows for two threads, time running left to right. Thread A reads 0, thread B reads 0, A writes 1, B writes 1. The counter reads 1 after two additions and no error is raised.](../figures/part0/figure_f3_3.svg)
+
+**Figure F3.3.** Two threads, one counter: a lost update. Source: section F3.4.
 
 **Lock.** A device that lets one thread at a time work on a shared number. A lock fixes the race. Thread A takes the lock, reads, writes and releases it. Thread B waits for the lock and then does the same. The count ends at 2.
 
