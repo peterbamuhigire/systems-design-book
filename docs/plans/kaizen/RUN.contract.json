@@ -6307,7 +6307,7 @@
     },
     {
       "id": "K25-02",
-      "title": "Front and back matter: teaching note and course table, scope and omissions, plain-English promise, report route, interests statement, attribution example, skim path",
+      "title": "Front and back matter: scope and omissions, plain-English promise, report route, interests statement, attribution example, skim path",
       "depends_on": [
         "K25-01",
         "H-P25"

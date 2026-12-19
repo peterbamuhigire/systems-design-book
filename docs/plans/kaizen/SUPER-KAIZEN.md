@@ -71,7 +71,7 @@ made, CC BY 4.0 and a suggested citation, an AI acknowledgement, contact, a
 preface, an 8-question "Start here" check, three reading paths, contents,
 "How every chapter is built" and an appendix guide.
 
-**Missing from the front matter:** a note for lecturers and course lengths, a
+**Missing from the front matter:** a
 scope and omissions statement, a plain-English promise for readers whose
 first language is not English, a statement of competing interests, a way to
 report an error, and a worked example of attribution for people who adapt
@@ -96,7 +96,7 @@ starts in report mode and moves to gating once the book passes it.
 | ID | Target files | Change | Acceptance check | Pri |
 |---|---|---|---|---|
 | SK-01 | `book/part1.md` (Ch 6); the chapter with a 6-line summary | Add the missing "Skippable on a first reading." line; cut the long summary to 5 lines | Script `tools/check_craft.py --template`: 100/100 skippable, 0 summaries over 5 lines | P1 |
-| SK-02 | `book/front.md` | Add "Teaching with this book": a lecturer note of at most 150 words, a course-use table (10, 14 and 20 weeks: study, skim or skip by chapter) and a prerequisite map in text form | Section exists; every chapter ID appears once in the table (script); word count of the note at most 150 | P1 |
+| SK-02 | — | **Dropped by the owner, 19 Dec 2026:** no "Teaching with this book" section and no teacher pack (`phase-status/H-P25.md`) | — | — |
 | SK-03 | `book/front.md` | Add "What this book covers and leaves out": scope, deliberate omissions (for example deep cloud-vendor operations and formal proofs) and where to go instead | Section exists; every omission names one Appendix E entry | P1 |
 | SK-04 | `book/front.md`, `book/back.md` | Add a plain-English promise, a "report something unclear or wrong" route (`peter@techguypeter.com` and the companion repository's issues), a competing-interests statement (the author leads Chwezi Core Systems, which sells consulting) and an attribution example for adapters under CC BY 4.0 | All four present (script greps their headings); `tools/check_private.py` passes | P1 |
 | SK-05 | All part files, section *.1 | Each problem section ends by naming exactly one question, and the summary (*.11) answers it with the same key nouns. The template already asks for "one sentence naming the question"; this makes it checkable | Script: the last paragraph of each *.1 contains one "?", or the template's "The question:" lead-in; at least 2 key nouns shared between *.1 and *.11 in 100/100 | P1 |
@@ -211,25 +211,12 @@ dependencies are:
 - H-P21 depends on K25-09 (it now depends on K23-D).
 - K22-01 depends on H-P21, H-P09, H-SIGNOFF, K25-09 and H-P25.
 
-## 6. Owner decisions needed (H-P25)
+## 6. Owner decisions (H-P25, decided 19 Dec 2026)
 
-1. **House term.** Is "provider-owned contract" the book's term for the
-   contract a service publishes and its clients follow (what the book now
-   calls a "service-based contract")? One term will be used everywhere and
-   entered in the glossary.
-2. **Teaching material.** Choose a short "Teaching with this book" section
-   in the front matter (SK-02, the recommendation), or a separate teacher pack
-   in the companion repository, or both.
-3. **Cost estimation.** Choose where infrastructure cost estimation lives
-   (SK-30). The recommendation: the method in F10, dated unit prices in
-   Appendix D, drills in Chapter 85 and pay-per-request in Chapter 29. Also
-   decide whether TEMPLATE's trade-offs section gains a required "cost" line.
-4. **Business Analyst's Mentor Book.** Will you obtain a lawful copy? Until
-   then it is not cited, and SK-32 rests on standard requirements sources.
-5. **Section takeaways** (SK-06): add them, or keep the summary as the only
-   recap.
-6. **Style points.** These are not decided in CHARTER, TEMPLATE or the D
-   decisions found: the D9 readability targets (still proposed); -ise or
-   -ize; the serial comma; "per cent" or "%" in running text; "data" as
-   singular or plural. If the private writing standards already decide them,
-   this item closes without a question.
+All six questions are decided; the record is `phase-status/H-P25.md`. In
+short: "provider-owned contract" is the house term; no "Teaching with this
+book" section and no teacher pack (SK-02 dropped); cost estimation is placed
+as recommended and TEMPLATE's trade-offs section gains a required cost line;
+the owner holds a lawful copy of the BA mentor book; section takeaways are
+added (SK-06 option a); British English house style with the D9 readability
+targets adopted.
