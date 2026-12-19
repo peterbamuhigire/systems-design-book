@@ -6192,6 +6192,30 @@
             "build/pdf"
           ],
           "sha256": "f18e1605dc222c64c4a6f220e88c80b2b8eac6cca837e88c9078e23f80ca42ea"
+        },
+        {
+          "criterion_id": "AC-K23-D-4",
+          "tested_revision": "076027b10c2dc13140c4fe1ef5fa7ab7e2e0c7be",
+          "result": "PASS",
+          "path": "docs/plans/kaizen/evidence/K23-D/export-web.log",
+          "command": [
+            "python",
+            "-B",
+            "tools/export_web.py"
+          ],
+          "sha256": "c78d81f74d49e1893be9186dd5fef5bd2e1929e5062070b5d01224fd552c8c54"
+        },
+        {
+          "criterion_id": "AC-K23-D-5",
+          "tested_revision": "076027b10c2dc13140c4fe1ef5fa7ab7e2e0c7be",
+          "result": "PASS",
+          "path": "docs/plans/kaizen/evidence/K23-D/check-web-export.log",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_web_export.py"
+          ],
+          "sha256": "4cdb28ea52d9c551dd1e7994c161d5bcd8c9986259d1bc8f5836275aae99a536"
         }
       ]
     },
