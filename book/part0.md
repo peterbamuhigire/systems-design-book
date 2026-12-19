@@ -99,14 +99,16 @@ Now break one part at a time. We switch off the app, then the network, then the 
 
 The result to remember is the last row. A failure before the ledger moves nothing. A failure after the ledger moves the money and hides the proof. This is why a designer makes the receipt a separate step that can be tried again, and why Amina should check her balance before she sends the money a second time.
 
+*Try it with.* Change the amount to 50,000 shillings and add a sixth part, a fraud check, between the service and the ledger. Switch it off. What does Amina see, and did money move? (Answer: the payment is held, no money moved, because the check sits before the ledger.)
+
 ### F1.5 Trade-offs: Where you draw the boundary decides what you can promise
 
 Drawing the boundary tightly gives you less to design and more to depend on. Drawing it widely gives you more control and more to build.
 
-- *Tight boundary (the service only).* You gain: A small system you can test fully. You pay: You rely on phones and networks you do not run. Choose it for: A team that owns one service.
-- *Wide boundary (phone to ledger).* You gain: One owner for the whole experience. You pay: More parts, more failures, more people. Choose it for: A product team that is answerable for the customer.
-- *One large component.* You gain: Few hand-offs, few arrows to fail. You pay: One failure takes everything down. Choose it for: A first version of a small system.
-- *Many small components.* You gain: Each can fail and be fixed alone. You pay: Every arrow is a new place to fail. Choose it for: A system that must keep running while parts change.
+- *Tight boundary (the service only).* You gain: A small system you can test fully. You pay: You rely on phones and networks you do not run. Choose this when the case is: a team that owns one service.
+- *Wide boundary (phone to ledger).* You gain: One owner for the whole experience. You pay: More parts, more failures, more people. Choose this when the case is: a product team that is answerable for the customer.
+- *One large component.* You gain: Few hand-offs, few arrows to fail. You pay: One failure takes everything down. Choose this when the case is: a first version of a small system.
+- *Many small components.* You gain: Each can fail and be fixed alone. You pay: Every arrow is a new place to fail. Choose this when the case is: a system that must keep running while parts change.
 
 ### F1.6 Common mistakes: Four ways to misread a system
 
@@ -139,6 +141,10 @@ mobile_money_service   service_unavailable               ledger change 0
 ledger                 payment_refused_no_money_moved    ledger change 0
 notification           paid_but_no_receipt               ledger change 5000
 ```
+
+*When your result differs.* The five lines should match exactly, because the lab has no randomness and no clock. If a line differs, you most likely edited the file or run an older copy of the repository. Run `git status` and restore the file. A Python older than 3.11 can also fail to start.
+
+*Limits of the lab.* It is a toy chain in one process. It cannot show a real delay, a partly delivered message or two parts that disagree, which only a network and separate programs produce.
 
 *Check your work.* You have finished the lab when you can answer yes to each:
 
@@ -293,12 +299,21 @@ Check the first row. The wish "quick" has no number, so the check finds "no numb
 
 Now the decision: which payment channels to accept. The options are mobile money only, mobile money and cards, and do nothing. Mobile money is cheap and most parents have a phone. Cards reach more parents but add fees and security work. Doing nothing leaves the cash queues and the lost receipts. The team chooses mobile money only, because it meets R1 to R5 at the lowest cost. It will revisit the choice after one term, if more than 10 parents in 100 cannot pay. These numbers are assumptions for the example.
 
+To check a wish yourself, follow these steps.
+
+1. Read the wish and underline the thing it is about.
+2. Ask which verb says what the system does for that thing. If there is none, the check reports `no verb`.
+3. Ask which number says how much, how fast or how many. If there is none, the check reports `no number`.
+4. Write the measure and the target in the same row, as in Table F2.2.
+
+*Try it with.* Take the wish "Reports should load fast". Write a requirement with a verb, a number, a measure and a target, then change the number from 3 seconds to 10 seconds and say who would notice.
+
 ### F2.5 Trade-offs: Precise requirements cost effort and save arguments
 
-- *Write testable requirements first.* You gain: An end to arguments about "done". You pay: Hours of talking with the client. Choose it for: Any work that someone will pay for.
-- *Start building and clarify later.* You gain: Early progress you can show. You pay: Rework when the client sees it. Choose it for: A small experiment you will throw away.
-- *Strict gates at each stage.* You gain: Faults found early, when they are cheap to fix. You pay: Slower stages. Choose it for: Money, health or safety systems.
-- *Light gates.* You gain: Fast delivery. You pay: Faults found late. Choose it for: Prototypes and internal tools.
+- *Write testable requirements first.* You gain: An end to arguments about "done". You pay: Hours of talking with the client. Choose this when the case is: any work that someone will pay for.
+- *Start building and clarify later.* You gain: Early progress you can show. You pay: Rework when the client sees it. Choose this when the case is: a small experiment you will throw away.
+- *Strict gates at each stage.* You gain: Faults found early, when they are cheap to fix. You pay: Slower stages. Choose this when the case is: money, health or safety systems.
+- *Light gates.* You gain: Fast delivery. You pay: Faults found late. Choose this when the case is: prototypes and internal tools.
 
 ### F2.6 Common mistakes: Five ways a brief goes wrong
 
@@ -323,6 +338,10 @@ Now the decision: which payment channels to accept. The options are mobile money
 5. Write your own sixth requirement about a school-fees quality that is not on the list, with a verb and a number, and compare it with the checker's rule.
 
 *Results to expect.* All five requirements print `ok`. The vague wish "Make it nice" is rejected with two problems, `no number` and `no verb`. The decision record lists three options (mobile money only, mobile money and cards, do nothing), names mobile money only as the choice and reports no problems.
+
+*When your result differs.* The five requirements and the rejected wish print the same every time, because the checker has no randomness. If "Make it nice" passes, you probably edited the rule; restore the file. If your own sixth requirement is rejected, read the two problems it reports and add the missing verb or number.
+
+*Limits of the lab.* The checker only tests the shape of a requirement, a verb and a number. It cannot tell whether the number is the right one for the school, which only talking to parents and testing can show.
 
 *Check your work.* You have finished the lab when you can answer yes to each:
 
@@ -487,11 +506,11 @@ The lab forces the bad interleaving with a barrier, so the unsafe run gives 100 
 
 ### F3.5 Trade-offs: Speed and safety pull in opposite directions
 
-- *Keep data in memory.* You gain: Reads in about 100 ns. You pay: Loses data at power cut; costs more per byte. Choose it for: Data you can rebuild, such as a cache.
-- *Keep data on disk.* You gain: Survives power loss; cheap. You pay: About 1,000 times slower than memory. Choose it for: Records you cannot lose.
-- *Read over the network.* You gain: Reaches data on other machines. You pay: Longest wait; can fail. Choose it for: Data that must be shared.
-- *One thread, no lock.* You gain: No lost updates; simple. You pay: One core does all the work. Choose it for: Small programs.
-- *Many threads with a lock.* You gain: Uses all cores. You pay: Waiting, deadlock risk. Choose it for: Programs with heavy work that can be split.
+- *Keep data in memory.* You gain: Reads in about 100 ns. You pay: Loses data at power cut; costs more per byte. Choose this when the case is: data you can rebuild, such as a cache.
+- *Keep data on disk.* You gain: Survives power loss; cheap. You pay: About 1,000 times slower than memory. Choose this when the case is: records you cannot lose.
+- *Read over the network.* You gain: Reaches data on other machines. You pay: Longest wait; can fail. Choose this when the case is: data that must be shared.
+- *One thread, no lock.* You gain: No lost updates; simple. You pay: One core does all the work. Choose this when the case is: small programs.
+- *Many threads with a lock.* You gain: Uses all cores. You pay: Waiting, deadlock risk. Choose this when the case is: programs with heavy work that can be split.
 
 ### F3.6 Common mistakes: Five ways to misjudge a computer
 
@@ -694,11 +713,11 @@ Now ask for a student who does not exist. The server answers `404 Not Found`. Th
 
 ### F4.5 Trade-offs: Every extra step buys safety and costs time
 
-- *Use a name (DNS).* You gain: People can remember the address, and the owner can move the server. You pay: One extra lookup before the first request. Choose it for: Every public service.
-- *Use a secure connection (TLS).* You gain: No one in between can read or change the bytes. You pay: One or two extra round trips on a new connection. Choose it for: Anything with a login, a name or money in it, which is nearly everything.
-- *Open a new connection for each request.* You gain: Simple code. You pay: The connection and handshake cost repeat every time. Choose it for: Rare requests.
-- *Keep a connection open and reuse it.* You gain: The set-up cost is paid once. You pay: The server holds memory for each open connection. Choose it for: Many requests close together.
-- *Retry at once on a failure.* You gain: A short blip is hidden from the user. You pay: A struggling server gets more load and may fall over. Choose it for: Nothing; wait first.
+- *Use a name (DNS).* You gain: People can remember the address, and the owner can move the server. You pay: One extra lookup before the first request. Choose this when the case is: every public service.
+- *Use a secure connection (TLS).* You gain: No one in between can read or change the bytes. You pay: One or two extra round trips on a new connection. Choose this when the case is: anything with a login, a name or money in it, which is nearly everything.
+- *Open a new connection for each request.* You gain: Simple code. You pay: The connection and handshake cost repeat every time. Choose this when the case is: rare requests.
+- *Keep a connection open and reuse it.* You gain: The set-up cost is paid once. You pay: The server holds memory for each open connection. Choose this when the case is: many requests close together.
+- *Retry at once on a failure.* You gain: A short blip is hidden from the user. You pay: A struggling server gets more load and may fall over. Choose this when the case is: nothing; wait first.
 
 ### F4.6 Common mistakes: Four ways to misread a reply
 
@@ -894,11 +913,11 @@ Now the transfers. The lab tries two that must fail. The first moves more than a
 
 ### F5.5 Trade-offs: A database buys correct answers and costs a little effort
 
-- *Store data in a database.* You gain: Exact answers to new questions, and safe changes. You pay: You must plan tables and learn SQL. Choose it for: Data that people will ask many questions about.
-- *Store data in a spreadsheet or a file.* You gain: Nothing to set up. You pay: Two people editing at once can overwrite each other, and a crash can lose the file. Choose it for: Small, single-user lists.
-- *Split data into many linked tables.* You gain: Each fact is written once, so it cannot disagree with itself. You pay: Queries need joins. Choose it for: Data with a clear owner for each fact.
-- *Keep everything in one wide table.* You gain: No joins. You pay: The same fact repeats on many rows and drifts apart. Choose it for: A quick report that you will throw away.
-- *Use a transaction for every multi-step change.* You gain: No half-finished work. You pay: A little time to hold the change open. Choose it for: Any change of more than one row that must stay in step, especially money.
+- *Store data in a database.* You gain: Exact answers to new questions, and safe changes. You pay: You must plan tables and learn SQL. Choose this when the case is: data that people will ask many questions about.
+- *Store data in a spreadsheet or a file.* You gain: Nothing to set up. You pay: Two people editing at once can overwrite each other, and a crash can lose the file. Choose this when the case is: small, single-user lists.
+- *Split data into many linked tables.* You gain: Each fact is written once, so it cannot disagree with itself. You pay: Queries need joins. Choose this when the case is: data with a clear owner for each fact.
+- *Keep everything in one wide table.* You gain: No joins. You pay: The same fact repeats on many rows and drifts apart. Choose this when the case is: a quick report that you will throw away.
+- *Use a transaction for every multi-step change.* You gain: No half-finished work. You pay: A little time to hold the change open. Choose this when the case is: any change of more than one row that must stay in step, especially money.
 
 ### F5.6 Common mistakes: Five ways to damage your data
 
@@ -1076,11 +1095,11 @@ The order matters. If you are in the wrong folder, the check script cannot find 
 
 ### F6.5 Trade-offs: A tidy set-up costs time now and saves it later
 
-- *Use a virtual environment for each project.* You gain: Projects cannot break each other. You pay: One extra command and one folder. Choose it for: Every project.
-- *Install packages system-wide.* You gain: Nothing to activate. You pay: Two projects that need different versions of one package clash. Choose it for: Nothing that you plan to keep.
-- *Use Git for every project.* You gain: You can undo a change and see who changed what. You pay: A few commands to learn. Choose it for: Every project, even a solo one.
-- *Copy a folder as a backup.* You gain: No new tool. You pay: Many copies with no clear order, and no record of what changed. Choose it for: A one-off task only.
-- *Type commands in a terminal.* You gain: The same steps on every machine and in every book. You pay: The first week feels slow. Choose it for: All labs in this book.
+- *Use a virtual environment for each project.* You gain: Projects cannot break each other. You pay: One extra command and one folder. Choose this when the case is: every project.
+- *Install packages system-wide.* You gain: Nothing to activate. You pay: Two projects that need different versions of one package clash. Choose this when the case is: nothing that you plan to keep.
+- *Use Git for every project.* You gain: You can undo a change and see who changed what. You pay: A few commands to learn. Choose this when the case is: every project, even a solo one.
+- *Copy a folder as a backup.* You gain: No new tool. You pay: Many copies with no clear order, and no record of what changed. Choose this when the case is: a one-off task only.
+- *Type commands in a terminal.* You gain: The same steps on every machine and in every book. You pay: The first week feels slow. Choose this when the case is: all labs in this book.
 
 ### F6.6 Common mistakes: Five set-up faults and their fixes
 
@@ -1328,11 +1347,11 @@ Start at the bottom. `IndexError: list index out of range` says a position does 
 
 ### F7.5 Trade-offs: A list is simple and a dictionary is quick to search
 
-- *A list of pairs.* You gain: Order is kept and a pair is easy to print. You pay: To find one good you must scan the whole list. Choose it for: A short list, or when order matters most.
-- *A dictionary.* You gain: A lookup by name, without a scan. You pay: Python keeps keys in the order you added them, but you cannot reach an item by position. Choose it for: Anything you look up by name.
-- *`try` and `except`.* You gain: The program goes on after an expected fault. You pay: A wide `except` hides real mistakes. Choose it for: One named fault that you know how to handle.
-- *Testing first with `if`.* You gain: The reader sees the rule in the code. You pay: A test for each case that can fail. Choose it for: A fault that is common and easy to test for.
-- *A function.* You gain: One routine in one place, with a name. You pay: A little set-up. Choose it for: Any job that you do twice.
+- *A list of pairs.* You gain: Order is kept and a pair is easy to print. You pay: To find one good you must scan the whole list. Choose this when the case is: a short list, or when order matters most.
+- *A dictionary.* You gain: A lookup by name, without a scan. You pay: Python keeps keys in the order you added them, but you cannot reach an item by position. Choose this when the case is: anything you look up by name.
+- *`try` and `except`.* You gain: The program goes on after an expected fault. You pay: A wide `except` hides real mistakes. Choose this when the case is: one named fault that you know how to handle.
+- *Testing first with `if`.* You gain: The reader sees the rule in the code. You pay: A test for each case that can fail. Choose this when the case is: a fault that is common and easy to test for.
+- *A function.* You gain: One routine in one place, with a name. You pay: A little set-up. Choose this when the case is: any job that you do twice.
 
 ### F7.6 Common mistakes: Five ways a first program goes wrong
 
@@ -1541,11 +1560,11 @@ Take one till, open for 60 minutes. Twenty-five customers arrive at random minut
 
 ### F8.5 Trade-offs: A fast container can cost clarity or memory
 
-- *A deque for a queue.* You gain: Taking from the front stays cheap as the line grows. You pay: Reading from the middle is slow, and the type is one more thing to import. Choose it for: Any first-come, first-served line.
-- *A list for a queue.* You gain: Nothing to import. You pay: Each removal from the front moves every other item. Choose it for: A queue that stays short, such as a dozen items.
-- *A set for membership tests.* You gain: A test costs the same however large the set. You pay: No order, and each item must be hashable, which means it has a fixed value. Choose it for: Has this id been seen?
-- *A heap for priority.* You gain: The most urgent item comes first, whenever it arrived. You pay: Only the front is ordered, not the whole line. Choose it for: A priority lane or a schedule.
-- *A comprehension.* You gain: A short form that reads well when it is simple. You pay: A long one is harder to read than a loop. Choose it for: One test and one expression.
+- *A deque for a queue.* You gain: Taking from the front stays cheap as the line grows. You pay: Reading from the middle is slow, and the type is one more thing to import. Choose this when the case is: any first-come, first-served line.
+- *A list for a queue.* You gain: Nothing to import. You pay: Each removal from the front moves every other item. Choose this when the case is: a queue that stays short, such as a dozen items.
+- *A set for membership tests.* You gain: A test costs the same however large the set. You pay: No order, and each item must be hashable, which means it has a fixed value. Choose this when the case is: has this id been seen?
+- *A heap for priority.* You gain: The most urgent item comes first, whenever it arrived. You pay: Only the front is ordered, not the whole line. Choose this when the case is: a priority lane or a schedule.
+- *A comprehension.* You gain: A short form that reads well when it is simple. You pay: A long one is harder to read than a loop. Choose this when the case is: one test and one expression.
 
 ### F8.6 Common mistakes: Five habits that cause wrong or slow programs
 
@@ -1744,10 +1763,10 @@ Notice what the record leaves out. It does not say "it worked", and it does not 
 
 ### F9.5 Trade-offs: A fuller record costs minutes and saves arguments
 
-- *A three-line record.* You gain: It takes a minute and anyone can read it. You pay: It leaves out the machine and the options. Choose it for: A lab you run once to learn.
-- *A record with the machine and the options.* You gain: Someone with different numbers can see why. You pay: More to write, and more that can go out of date. Choose it for: A result that others will rely on.
-- *A saved log of the whole run.* You gain: Nothing is missing. You pay: Long to read, and it may hold paths or names that you do not want to share. Choose it for: A check that failed and that you need to examine.
-- *A fixed seed.* You gain: Your numbers match the book's. You pay: One seed shows one run, so it can hide a result that depends on chance. Choose it for: Learning and testing; then try a second seed to see the spread.
+- *A three-line record.* You gain: It takes a minute and anyone can read it. You pay: It leaves out the machine and the options. Choose this when the case is: a lab you run once to learn.
+- *A record with the machine and the options.* You gain: Someone with different numbers can see why. You pay: More to write, and more that can go out of date. Choose this when the case is: a result that others will rely on.
+- *A saved log of the whole run.* You gain: Nothing is missing. You pay: Long to read, and it may hold paths or names that you do not want to share. Choose this when the case is: a check that failed and that you need to examine.
+- *A fixed seed.* You gain: Your numbers match the book's. You pay: One seed shows one run, so it can hide a result that depends on chance. Choose this when the case is: learning and testing; then try a second seed to see the spread.
 
 ### F9.6 Common mistakes: Five ways a record goes wrong
 
@@ -1962,11 +1981,11 @@ Step 7 is the kind of check that saves a design: it tells you that a pool of 8 i
 
 ### F10.5 Trade-offs: A simple number is easy to read and easy to misuse
 
-- *The average.* You gain: Easy to compute and to explain. You pay: A few extremes hide or distort it. Choose it for: Data with no long tail, or totals such as cost per day.
-- *The median.* You gain: A typical value that outliers cannot move. You pay: It says nothing about the worst cases. Choose it for: What a typical user sees.
-- *A high percentile.* You gain: It shows the slow tail that users feel. You pay: It needs many values to be steady, and it is noisier than the median. Choose it for: Promises about response time.
-- *A quick estimate.* You gain: An answer in minutes, before any code. You pay: It ignores variation and waiting. Choose it for: Ruling designs in or out.
-- *A simulation.* You gain: It includes chance and waiting. You pay: It takes code and care, and it is only as good as its model. Choose it for: Checking an estimate that matters.
+- *The average.* You gain: Easy to compute and to explain. You pay: A few extremes hide or distort it. Choose this when the case is: data with no long tail, or totals such as cost per day.
+- *The median.* You gain: A typical value that outliers cannot move. You pay: It says nothing about the worst cases. Choose this when the case is: what a typical user sees.
+- *A high percentile.* You gain: It shows the slow tail that users feel. You pay: It needs many values to be steady, and it is noisier than the median. Choose this when the case is: promises about response time.
+- *A quick estimate.* You gain: An answer in minutes, before any code. You pay: It ignores variation and waiting. Choose this when the case is: ruling designs in or out.
+- *A simulation.* You gain: It includes chance and waiting. You pay: It takes code and care, and it is only as good as its model. Choose this when the case is: checking an estimate that matters.
 
 ### F10.6 Common mistakes: Five ways the numbers fool you
 
@@ -2078,8 +2097,7 @@ Skippable on a first reading.
 - A logarithm counts the halvings, so halving a million items takes about 20 steps.
 - The chance that independent events all happen is the product of their chances.
 - Little's Law links the number in a system to the arrival rate and the time each stays.
-- A quick estimate is worth having, and a seeded simulation checks it.
-- Read the axis of every chart, and ask what a total is counted from.
+- A quick estimate is worth having, and a seeded simulation checks it; read the axis of every chart and ask what a total is counted from.
 
 Further reading: Chapter 2 on latency and throughput, and Chapter 84 on designing tests.
 

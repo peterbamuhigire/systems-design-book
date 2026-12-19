@@ -465,7 +465,7 @@ and in `REFERENCES.md` for its chapters.
 - **Notes folder.** Found at the notes folder beside the main checkout, not at `../` from the autorun worktree.
 - **External effects.** Pushes to `origin main`; reconcile by reading the
   remote.
-- **P25 super kaizen (added 19 Dec 2026, owner request).** Plan: `SUPER-KAIZEN.md` (items SK-01 to SK-48). K25-04 is ready; K25-03 is done (next action: K25-04, refine `check_craft.py` rules where they flag correct text); K25-02, K25-05 and K25-06 also need H-P25. Group B items follow the source-error trap list in `SUPER-KAIZEN.md` section 3; private notes are read only for the chapter in hand. Growth cap: cut before adding (SK-47).
+- **P25 super kaizen (added 19 Dec 2026, owner request).** Plan: `SUPER-KAIZEN.md` (items SK-01 to SK-48). K25-04 is IN PROGRESS (partial, not done): Part 0 trade-offs (*.5, 47 lines) now use 'Choose this when'; F1/F2 worked examples and labs, F10 summary done (`evidence/K25-04/`; template findings 474 to 457 on part0.md, then 26 left in Part 0: *.7 differs/limits, *.4 steps, *.10 dates in F3-F10). Next action: finish Part 0, then Parts 1 to 9 (all five rules; Parts 1 to 9 trade-offs lack 'Choose this when' entirely). K25-03 is done; K25-02, K25-05 and K25-06 also need H-P25. Group B items follow the source-error trap list in `SUPER-KAIZEN.md` section 3; private notes are read only for the chapter in hand. Growth cap: cut before adding (SK-47).
 - **Expected end state of this run.** After K23-D (the 0.9.x draft build)
   and every independent task, nothing runnable remains: set the first line to
   `STATUS: BLOCKED - awaiting H-P09, H-ILLUS, H-SIGNOFF, H-P21 (owner)` and

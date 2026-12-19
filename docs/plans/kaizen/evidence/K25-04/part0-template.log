@@ -1,0 +1,28 @@
+== template: 26 findings
+  Ch F3: *.7 lacks 'When your result differs'
+  Ch F3: *.7 lacks a note on the lab's limits
+  Ch F3: *.4 lacks numbered steps or a 'Try it with' line
+  Ch F4: *.7 lacks 'When your result differs'
+  Ch F4: *.7 lacks a note on the lab's limits
+  Ch F4: *.4 lacks numbered steps or a 'Try it with' line
+  Ch F5: *.7 lacks 'When your result differs'
+  Ch F5: *.7 lacks a note on the lab's limits
+  Ch F5: *.4 lacks numbered steps or a 'Try it with' line
+  Ch F6: *.7 lacks 'When your result differs'
+  Ch F6: *.7 lacks a note on the lab's limits
+  Ch F6: *.10 has time-sensitive facts without 'last checked'
+  Ch F6: *.4 lacks numbered steps or a 'Try it with' line
+  Ch F7: *.7 lacks 'When your result differs'
+  Ch F7: *.7 lacks a note on the lab's limits
+  Ch F7: *.4 lacks numbered steps or a 'Try it with' line
+  Ch F8: *.7 lacks 'When your result differs'
+  Ch F8: *.7 lacks a note on the lab's limits
+  Ch F8: *.4 lacks numbered steps or a 'Try it with' line
+  Ch F9: *.7 lacks 'When your result differs'
+  Ch F9: *.7 lacks a note on the lab's limits
+  Ch F9: *.10 has time-sensitive facts without 'last checked'
+  Ch F9: *.4 lacks numbered steps or a 'Try it with' line
+  Ch F10: *.7 lacks 'When your result differs'
+  Ch F10: *.7 lacks a note on the lab's limits
+  Ch F10: *.4 lacks numbered steps or a 'Try it with' line
+check_craft: REPORT - 26 findings
