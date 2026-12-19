@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 A platform helps community reporters (teachers, health workers, youth groups) publish local news: a road finally repaired, a clinic's new opening hours, a school's exam results. Writers draft in the browser and edit their stories many times; editors compare versions before publishing; readers clap for stories they value and get suggestions for related ones.
 
-The platform must keep every revision without storing the whole story each time, must turn writers' text into web pages without letting anyone plant code in readers' browsers, must suggest stories that are actually related, and must stop one enthusiastic reader from deciding what is popular.
+The platform must keep every revision without storing the whole story each time, must turn writers' text into web pages without letting anyone plant code in readers' browsers, must suggest stories that are actually related, and must stop one enthusiastic reader from deciding what is popular. The question: how does the platform store history cheaply, show writers' text safely and suggest stories that are truly related?
 
 ## 59.2 Learning goals: Store differences, escape first, weigh rare words and cap applause
 
@@ -59,12 +59,20 @@ The inverse document frequency of three words in the lab's 2,000 stories (idf = 
 
 A story that says "the" ten times and "water7" once still gets almost all its weight from "water7": counting shared words would match it with every story that says "the".
 
+*Steps to check the table.*
+
+1. For "the", 2,000 ÷ 1,993 ≈ 1.004, and ln 1.004 ≈ 0.00.
+2. For "council", 2,000 ÷ 1,273 ≈ 1.571, and ln 1.571 ≈ 0.45.
+3. For water7, 2,000 ÷ 127 ≈ 15.75, and ln 15.75 ≈ 2.76, so one water7 outweighs six "council"s.
+
+*Try it with.* A word appears in 20 of the 2,000 stories. Work out its idf and say whether it weighs more or less than water7.
+
 ## 59.5 Trade-offs in practice: Keyframe interval, markup language, TF-IDF or embeddings, claps or readers
 
 - *Keyframe interval.* More full copies cost storage; fewer make old revisions slower to rebuild.
 - *Markup language.* A small markup (bold, links, headings) is easy to render safely; accepting HTML means writing or trusting a sanitiser.
-- *TF-IDF or embeddings.* TF-IDF is cheap and explainable; learned embeddings also match synonyms and other languages.
-- *Claps or readers.* Claps show depth of feeling; readers resist manipulation.
+- *TF-IDF or embeddings.* TF-IDF is cheap and explainable; learned embeddings also match synonyms and other languages. Choose this when stories share their words and you must explain why one is suggested (TF-IDF); choose embeddings when stories use several languages or many synonyms and you can run a model.
+- *Claps or readers.* Claps show depth of feeling; readers resist manipulation. Choose this when one reader could sway the ranking (count readers, or cap claps for each reader); choose raw claps when you trust the audience and want to show strength of feeling.
 
 ## 59.6 Common mistakes: Four ways a publishing platform lets in code, bloats history or crowns the wrong story
 
@@ -117,6 +125,10 @@ def render_safe(text):
 | `--keyframe-every 25 --queries 50` | 65,035 bytes, 24 differences; 43.6% and 78.0% on topic |
 
 Differences store the history in an eighth of the space; escaping first stops all five attacks while keeping legitimate formatting; and TF-IDF finds related stories far more reliably than counting shared words.
+
+*When your result differs.* The revisions, texts and stories use a fixed seed, so Table 59.2 must match exactly. If it differs, check that you left `--keyframe-every` and `--queries` at their defaults; only the last row changes them.
+
+*Limits of the lab.* The stories are made-up words in 60% everyday words, with one topic each, and the attacks are six fixed texts. The lab has no real writers, no images or links to check, no other languages and no reader trying to game the claps.
 
 *Check your work.*
 

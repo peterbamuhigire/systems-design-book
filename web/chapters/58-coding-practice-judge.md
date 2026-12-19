@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 A computer science department wants students to practise programming between lectures. Lecturers post small problems with hidden tests; students submit programs and get a verdict within seconds. The night before an assignment is due, hundreds of students submit at once, and a few resubmit again and again.
 
-Every submission is code written by someone else, run on the department's machines. Some loop forever, some eat all the memory, some print without end, and the occasional clever one goes looking for the expected answers. The judge must give a fair verdict to all of them and keep the queue moving.
+Every submission is code written by someone else, run on the department's machines. Some loop forever, some eat all the memory, some print without end, and the occasional clever one goes looking for the expected answers. The judge must give a fair verdict to all of them and keep the queue moving. The question: how does the judge run untrusted code safely, and how does it keep the queue fair near a deadline?
 
 ## 58.2 Learning goals: Name verdicts, limit a program, hide the tests and share the queue fairly
 
@@ -60,12 +60,20 @@ How many workers does the last quarter-hour before the deadline need? 300 studen
 
 With 4 workers the queue grows for the whole quarter-hour; with 6 it does not (exercise 5).
 
+*Steps to check the table.*
+
+1. A run's time before the deadline is exponential with mean 15 minutes, so the share in the last 15 minutes is 1 − e^(−1) = 0.632.
+2. The regular runs are 300 × 3 × 0.632 ≈ 569; adding the 200 extra gives about 769.
+3. At 6 s each that is 769 × 6 ≈ 4,613 worker-seconds, and a worker gives 900 s in 15 minutes, so 4,613 ÷ 900 ≈ 5.1 workers.
+
+*Try it with.* Suppose each run takes 4 s instead. How many workers does the last quarter-hour need?
+
 ## 58.5 Trade-offs in practice: Limits or isolation, strict or generous time, stopping early and fair share
 
-- *Process limits or full isolation.* Limits are cheap and stop accidents; only a container or virtual machine stops deliberate mischief.
+- *Process limits or full isolation.* Limits are cheap and stop accidents; only a container or virtual machine stops deliberate mischief. Choose this when the submitters are your own students and the machine holds nothing private (limits); choose a container or virtual machine when anyone outside the course can submit.
 - *Strict or generous time limits.* Strict limits separate fast from slow algorithms but punish slow machines; set them from the reference solution, measured on the judge.
 - *Stop at the first failure.* Faster, and tells the student less about later tests.
-- *Fair share or first come.* Fair share protects most students; a heavy user waits longer.
+- *Fair share or first come.* Fair share protects most students; a heavy user waits longer. Choose this when a few users can send many runs at once (fair share); choose first come when load is light and every user sends about the same.
 
 ## 58.6 Common mistakes: Four ways a judge lets a program cheat, hang or crowd out others
 
@@ -117,6 +125,8 @@ def limits(cpu_s, mem_mb, out_bytes):
 | `--workers 8 --spammer-runs 500` | median 0 s; worst 21 s first come, 5 s fair share |
 
 The naive judge gave Accepted to a program that solved nothing, and a misleading verdict to the memory hog and the output flood; only the lab's own safety cap stopped the flood at all. Fair share cuts the typical wait eightfold when workers are short; more workers fix the rest.
+
+*When your result differs.* The queue part uses a fixed seed, so Part B and the last row must match exactly. Part A really runs the seven programs with operating-system limits, so on Windows, where the lab cannot set those limits, the memory and output rows can differ.
 
 *Check your work.*
 

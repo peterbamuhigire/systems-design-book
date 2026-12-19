@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 A district's five-year development plan is written by officers from health, education, works and planning, in the district headquarters and in sub-county offices with patchy internet. They edit the same document at the same time, and some work offline for an afternoon and sync when the connection returns.
 
-The editor must show every officer the same document once all edits have arrived, without locking sections, without losing anyone's work, and without a central server deciding every keystroke for officers who are offline.
+The editor must show every officer the same document once all edits have arrived, without locking sections, without losing anyone's work, and without a central server deciding every keystroke for officers who are offline. The question: how do copies that edit at the same time, some offline, end with the same text?
 
 ## 60.2 Learning goals: Transform edits, order characters by id and decide when tombstones go
 
@@ -59,11 +59,19 @@ The text is PLAN. Officer 1 inserts X at position 1; at the same moment officer 
 
 Applied as sent, the copies end PXLN and PXLA; transformed, both PXLA.
 
+*Steps to check the table.*
+
+1. Officer 1 inserts X at 1, so PLAN becomes PXLAN; officer 2 deletes position 3 (the N), so PLAN becomes PLA.
+2. Sent as it stands, "delete at 3" on PXLAN removes A, giving PXLN, while the insert on PLA gives PXLA, so the copies differ.
+3. The insert came first and moved the N from 3 to 4, so the delete is transformed to position 4 and PXLAN becomes PXLA. Officer 2's copy needs no change, so both read PXLA.
+
+*Try it with.* Start again from PLAN. Officer 1 inserts X at position 2 and officer 2 deletes position 1 (the L). Which position does each officer's edit take when it reaches the other copy, and what do both copies read?
+
 ## 60.5 Trade-offs in practice: OT or CRDT, tombstones, granularity and intent
 
-- *OT or CRDT.* OT keeps operations small and suits a central server; a CRDT merges anywhere, offline included, at the cost of ids and tombstones.
+- *OT or CRDT.* OT keeps operations small and suits a central server; a CRDT merges anywhere, offline included, at the cost of ids and tombstones. Choose this when a server orders every edit (OT); choose a CRDT when officers work offline and sync peer to peer.
 - *Tombstones.* They make merging safe and grow without bound; removing them needs every replica to have seen the delete.
-- *Granularity.* Character-level edits merge precisely; paragraph-level edits are cheaper and conflict more.
+- *Granularity.* Character-level edits merge precisely; paragraph-level edits are cheaper and conflict more. Choose this when officers edit the same paragraph (characters); choose paragraphs when they mostly edit different ones and storage is tight.
 - *Intent.* Both methods converge, but convergence is not always what both officers meant; comments and highlighted changes help people notice.
 
 ## 60.6 Common mistakes: Four ways a shared editor loses work or never agrees
@@ -125,6 +133,10 @@ def transform(a, b):
 | `--pairs 300 --replicas 5` | 250 of 300 differ as sent, 0 transformed; 5 replicas agree; 2,031 visible, 1,479 tombstones |
 
 Almost every concurrent pair needs transforming, and a CRDT without a deterministic rule for ties never converges. With the rule, any number of replicas agree, carrying tombstones nearly as numerous as the text.
+
+*When your result differs.* The edits use a fixed seed, so Table 60.2 must match exactly. If it differs, check that you left `--pairs` and `--replicas` at their defaults; only the last row changes them.
+
+*Limits of the lab.* The edits are single characters made up at random, and each replica receives the others' edits interleaved in its own order. The lab has no network, no real offline gaps, no rich text and no undo.
 
 *Check your work.*
 
@@ -190,6 +202,8 @@ Now do the same for your own system.
 *Failure stories.* The lab's own first design placed each new character straight after its neighbour, and the three replicas disagreed after all 200 rounds (from the lab, default seed). Source: the lab, not an outside incident.
 
 *Further reading.* C. A. Ellis and S. J. Gibbs, "Concurrency Control in Groupware Systems", SIGMOD 1989. Hyun-Gul Roh, Myeongjae Jeon, Jin-Soo Kim and Joonwon Lee, "Replicated Abstract Data Types: Building Blocks for Collaborative Applications", Journal of Parallel and Distributed Computing 71(3), 2011. [Chapter 19](ch:19) covers conflicts between replicas.
+
+*Last checked.* December 2026. The cited papers were recalled and not re-fetched; check the edition before quoting a page.
 
 ## 60.11 Summary: Transformed edits, ids for ties and careful tombstones keep every officer's copy the same
 

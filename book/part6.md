@@ -2099,7 +2099,7 @@ Further reading: Erik Nygren, Ramesh Sitaraman and Jennifer Sun, "The Akamai Net
 
 Family-run guesthouses near the national parks have a few rooms each and little time for paperwork. A booking site lists them; visitors search a park area for rooms free on their dates and book one to four nights. In the dry season the most popular weeks sell out within seconds of opening, many visitors search at once, and some who book never arrive.
 
-The site must never sell one room-night twice, must not leave nights held by bookings that failed halfway, must answer searches over thousands of rooms quickly, and must decide whether to accept a few more bookings than rooms.
+The site must never sell one room-night twice, must not leave nights held by bookings that failed halfway, must answer searches over thousands of rooms quickly, and must decide whether to accept a few more bookings than rooms. The question: how does the site sell each night once, find free rooms fast and choose how many extra bookings to accept?
 
 ### 57.2 Learning goals: Stop double booking, book nights together, search with bitmaps and set overbooking
 
@@ -2147,11 +2147,19 @@ A room's bitmap for nights 0 to 7, night 0 on the right; nights 1, 2 and 6 are t
 
 The mask for k nights from night f is ((1 << k) − 1) << f; one AND answers for the whole stay.
 
+*Steps to check the table.*
+
+1. For nights 3 to 5, k = 3 and f = 3, so the mask is (8 − 1) << 3 = 7 << 3 = 0011 1000.
+2. The room is 0100 0110, and ANDing it with 0011 1000 leaves 0000 0000, so the stay is free.
+3. For nights 5 to 7, the mask is 7 << 5 = 1110 0000, and the AND leaves 0100 0000, so night 6 is taken.
+
+*Try it with.* Use the same room (0100 0110) and a stay of nights 2 and 3. Write the mask, do the AND and say which night, if any, clashes.
+
 ### 57.5 Trade-offs in practice: Rows or bitmaps, holding or refusing, how much to overbook and one site or many
 
 - *Rows or bitmaps.* Rows with a unique key are the truth; bitmaps are a fast copy for search, rebuilt from booking events and re-checked at booking time.
-- *Holding or refusing.* A hold during payment avoids losing the room but blocks it; refusing a clashing request and retrying another room is simpler.
-- *Overbooking.* Fewer empty rooms against angry guests; set it from the measured no-show rate.
+- *Holding or refusing.* A hold during payment avoids losing the room but blocks it; refusing a clashing request and retrying another room is simpler. Choose this when payment is slow and rooms are scarce (a hold that expires); choose refusing when payment is quick or rooms are plentiful.
+- *Overbooking.* Fewer empty rooms against angry guests; set it from the measured no-show rate. Choose this when the site has a measured no-show rate and a plan for the guest turned away; choose to book exactly to capacity when no-shows are rare or a turned-away guest is costly.
 - *One site or many.* Guesthouses list on several sites; without a shared calendar, two sites can sell the same night.
 
 ### 57.6 Common mistakes: Four ways a booking site sells a night twice or leaves one stranded
@@ -2214,6 +2222,10 @@ def search(lists, bitmaps, first, k, room_ids, method):
 | `--requests 3000 --no-show 0.2` | 247 sold twice; 49 orphans; 134 clean bookings; 24 bookings: 1.22 empty, 0.42 turned away |
 
 Only the transaction is both safe and clean; bitmaps answer the search with 60 times fewer comparisons; and two extra bookings on 20 rooms cut empty rooms by two-thirds at the cost of turning away fewer than one guest in two nights.
+
+*When your result differs.* Requests and inventory use fixed seeds, so Table 57.2 must match exactly. If it differs, check that you left `--requests` and `--no-show` at their defaults; only the last row changes them.
+
+*Limits of the lab.* The requests, rooms and no-shows are made up, and the 5 ms gap stands in for a real database. The lab has no payment step, no cancellations, no several-site calendars and no guest who arrives to a full house.
 
 *Check your work.*
 
@@ -2295,7 +2307,7 @@ Further reading: Martin Kleppmann, *Designing Data-Intensive Applications*, O'Re
 
 A computer science department wants students to practise programming between lectures. Lecturers post small problems with hidden tests; students submit programs and get a verdict within seconds. The night before an assignment is due, hundreds of students submit at once, and a few resubmit again and again.
 
-Every submission is code written by someone else, run on the department's machines. Some loop forever, some eat all the memory, some print without end, and the occasional clever one goes looking for the expected answers. The judge must give a fair verdict to all of them and keep the queue moving.
+Every submission is code written by someone else, run on the department's machines. Some loop forever, some eat all the memory, some print without end, and the occasional clever one goes looking for the expected answers. The judge must give a fair verdict to all of them and keep the queue moving. The question: how does the judge run untrusted code safely, and how does it keep the queue fair near a deadline?
 
 ### 58.2 Learning goals: Name verdicts, limit a program, hide the tests and share the queue fairly
 
@@ -2342,12 +2354,20 @@ How many workers does the last quarter-hour before the deadline need? 300 studen
 
 With 4 workers the queue grows for the whole quarter-hour; with 6 it does not (exercise 5).
 
+*Steps to check the table.*
+
+1. A run's time before the deadline is exponential with mean 15 minutes, so the share in the last 15 minutes is 1 − e^(−1) = 0.632.
+2. The regular runs are 300 × 3 × 0.632 ≈ 569; adding the 200 extra gives about 769.
+3. At 6 s each that is 769 × 6 ≈ 4,613 worker-seconds, and a worker gives 900 s in 15 minutes, so 4,613 ÷ 900 ≈ 5.1 workers.
+
+*Try it with.* Suppose each run takes 4 s instead. How many workers does the last quarter-hour need?
+
 ### 58.5 Trade-offs in practice: Limits or isolation, strict or generous time, stopping early and fair share
 
-- *Process limits or full isolation.* Limits are cheap and stop accidents; only a container or virtual machine stops deliberate mischief.
+- *Process limits or full isolation.* Limits are cheap and stop accidents; only a container or virtual machine stops deliberate mischief. Choose this when the submitters are your own students and the machine holds nothing private (limits); choose a container or virtual machine when anyone outside the course can submit.
 - *Strict or generous time limits.* Strict limits separate fast from slow algorithms but punish slow machines; set them from the reference solution, measured on the judge.
 - *Stop at the first failure.* Faster, and tells the student less about later tests.
-- *Fair share or first come.* Fair share protects most students; a heavy user waits longer.
+- *Fair share or first come.* Fair share protects most students; a heavy user waits longer. Choose this when a few users can send many runs at once (fair share); choose first come when load is light and every user sends about the same.
 
 ### 58.6 Common mistakes: Four ways a judge lets a program cheat, hang or crowd out others
 
@@ -2399,6 +2419,8 @@ def limits(cpu_s, mem_mb, out_bytes):
 | `--workers 8 --spammer-runs 500` | median 0 s; worst 21 s first come, 5 s fair share |
 
 The naive judge gave Accepted to a program that solved nothing, and a misleading verdict to the memory hog and the output flood; only the lab's own safety cap stopped the flood at all. Fair share cuts the typical wait eightfold when workers are short; more workers fix the rest.
+
+*When your result differs.* The queue part uses a fixed seed, so Part B and the last row must match exactly. Part A really runs the seven programs with operating-system limits, so on Windows, where the lab cannot set those limits, the memory and output rows can differ.
 
 *Check your work.*
 
@@ -2483,7 +2505,7 @@ Further reading: Szymon Wasik, Maciej Antczak, Jan Badura, Artur Laskowski and T
 
 A platform helps community reporters (teachers, health workers, youth groups) publish local news: a road finally repaired, a clinic's new opening hours, a school's exam results. Writers draft in the browser and edit their stories many times; editors compare versions before publishing; readers clap for stories they value and get suggestions for related ones.
 
-The platform must keep every revision without storing the whole story each time, must turn writers' text into web pages without letting anyone plant code in readers' browsers, must suggest stories that are actually related, and must stop one enthusiastic reader from deciding what is popular.
+The platform must keep every revision without storing the whole story each time, must turn writers' text into web pages without letting anyone plant code in readers' browsers, must suggest stories that are actually related, and must stop one enthusiastic reader from deciding what is popular. The question: how does the platform store history cheaply, show writers' text safely and suggest stories that are truly related?
 
 ### 59.2 Learning goals: Store differences, escape first, weigh rare words and cap applause
 
@@ -2529,12 +2551,20 @@ The inverse document frequency of three words in the lab's 2,000 stories (idf = 
 
 A story that says "the" ten times and "water7" once still gets almost all its weight from "water7": counting shared words would match it with every story that says "the".
 
+*Steps to check the table.*
+
+1. For "the", 2,000 ÷ 1,993 ≈ 1.004, and ln 1.004 ≈ 0.00.
+2. For "council", 2,000 ÷ 1,273 ≈ 1.571, and ln 1.571 ≈ 0.45.
+3. For water7, 2,000 ÷ 127 ≈ 15.75, and ln 15.75 ≈ 2.76, so one water7 outweighs six "council"s.
+
+*Try it with.* A word appears in 20 of the 2,000 stories. Work out its idf and say whether it weighs more or less than water7.
+
 ### 59.5 Trade-offs in practice: Keyframe interval, markup language, TF-IDF or embeddings, claps or readers
 
 - *Keyframe interval.* More full copies cost storage; fewer make old revisions slower to rebuild.
 - *Markup language.* A small markup (bold, links, headings) is easy to render safely; accepting HTML means writing or trusting a sanitiser.
-- *TF-IDF or embeddings.* TF-IDF is cheap and explainable; learned embeddings also match synonyms and other languages.
-- *Claps or readers.* Claps show depth of feeling; readers resist manipulation.
+- *TF-IDF or embeddings.* TF-IDF is cheap and explainable; learned embeddings also match synonyms and other languages. Choose this when stories share their words and you must explain why one is suggested (TF-IDF); choose embeddings when stories use several languages or many synonyms and you can run a model.
+- *Claps or readers.* Claps show depth of feeling; readers resist manipulation. Choose this when one reader could sway the ranking (count readers, or cap claps for each reader); choose raw claps when you trust the audience and want to show strength of feeling.
 
 ### 59.6 Common mistakes: Four ways a publishing platform lets in code, bloats history or crowns the wrong story
 
@@ -2587,6 +2617,10 @@ def render_safe(text):
 | `--keyframe-every 25 --queries 50` | 65,035 bytes, 24 differences; 43.6% and 78.0% on topic |
 
 Differences store the history in an eighth of the space; escaping first stops all five attacks while keeping legitimate formatting; and TF-IDF finds related stories far more reliably than counting shared words.
+
+*When your result differs.* The revisions, texts and stories use a fixed seed, so Table 59.2 must match exactly. If it differs, check that you left `--keyframe-every` and `--queries` at their defaults; only the last row changes them.
+
+*Limits of the lab.* The stories are made-up words in 60% everyday words, with one topic each, and the attacks are six fixed texts. The lab has no real writers, no images or links to check, no other languages and no reader trying to game the claps.
 
 *Check your work.*
 
@@ -2670,7 +2704,7 @@ Further reading: OWASP, "Cross Site Scripting Prevention Cheat Sheet", cheatshee
 
 A district's five-year development plan is written by officers from health, education, works and planning, in the district headquarters and in sub-county offices with patchy internet. They edit the same document at the same time, and some work offline for an afternoon and sync when the connection returns.
 
-The editor must show every officer the same document once all edits have arrived, without locking sections, without losing anyone's work, and without a central server deciding every keystroke for officers who are offline.
+The editor must show every officer the same document once all edits have arrived, without locking sections, without losing anyone's work, and without a central server deciding every keystroke for officers who are offline. The question: how do copies that edit at the same time, some offline, end with the same text?
 
 ### 60.2 Learning goals: Transform edits, order characters by id and decide when tombstones go
 
@@ -2716,11 +2750,19 @@ The text is PLAN. Officer 1 inserts X at position 1; at the same moment officer 
 
 Applied as sent, the copies end PXLN and PXLA; transformed, both PXLA.
 
+*Steps to check the table.*
+
+1. Officer 1 inserts X at 1, so PLAN becomes PXLAN; officer 2 deletes position 3 (the N), so PLAN becomes PLA.
+2. Sent as it stands, "delete at 3" on PXLAN removes A, giving PXLN, while the insert on PLA gives PXLA, so the copies differ.
+3. The insert came first and moved the N from 3 to 4, so the delete is transformed to position 4 and PXLAN becomes PXLA. Officer 2's copy needs no change, so both read PXLA.
+
+*Try it with.* Start again from PLAN. Officer 1 inserts X at position 2 and officer 2 deletes position 1 (the L). Which position does each officer's edit take when it reaches the other copy, and what do both copies read?
+
 ### 60.5 Trade-offs in practice: OT or CRDT, tombstones, granularity and intent
 
-- *OT or CRDT.* OT keeps operations small and suits a central server; a CRDT merges anywhere, offline included, at the cost of ids and tombstones.
+- *OT or CRDT.* OT keeps operations small and suits a central server; a CRDT merges anywhere, offline included, at the cost of ids and tombstones. Choose this when a server orders every edit (OT); choose a CRDT when officers work offline and sync peer to peer.
 - *Tombstones.* They make merging safe and grow without bound; removing them needs every replica to have seen the delete.
-- *Granularity.* Character-level edits merge precisely; paragraph-level edits are cheaper and conflict more.
+- *Granularity.* Character-level edits merge precisely; paragraph-level edits are cheaper and conflict more. Choose this when officers edit the same paragraph (characters); choose paragraphs when they mostly edit different ones and storage is tight.
 - *Intent.* Both methods converge, but convergence is not always what both officers meant; comments and highlighted changes help people notice.
 
 ### 60.6 Common mistakes: Four ways a shared editor loses work or never agrees
@@ -2782,6 +2824,10 @@ def transform(a, b):
 | `--pairs 300 --replicas 5` | 250 of 300 differ as sent, 0 transformed; 5 replicas agree; 2,031 visible, 1,479 tombstones |
 
 Almost every concurrent pair needs transforming, and a CRDT without a deterministic rule for ties never converges. With the rule, any number of replicas agree, carrying tombstones nearly as numerous as the text.
+
+*When your result differs.* The edits use a fixed seed, so Table 60.2 must match exactly. If it differs, check that you left `--pairs` and `--replicas` at their defaults; only the last row changes them.
+
+*Limits of the lab.* The edits are single characters made up at random, and each replica receives the others' edits interleaved in its own order. The lab has no network, no real offline gaps, no rich text and no undo.
 
 *Check your work.*
 
@@ -2847,6 +2893,8 @@ Now do the same for your own system.
 *Failure stories.* The lab's own first design placed each new character straight after its neighbour, and the three replicas disagreed after all 200 rounds (from the lab, default seed). Source: the lab, not an outside incident.
 
 *Further reading.* C. A. Ellis and S. J. Gibbs, "Concurrency Control in Groupware Systems", SIGMOD 1989. Hyun-Gul Roh, Myeongjae Jeon, Jin-Soo Kim and Joonwon Lee, "Replicated Abstract Data Types: Building Blocks for Collaborative Applications", Journal of Parallel and Distributed Computing 71(3), 2011. Chapter 19 covers conflicts between replicas.
+
+*Last checked.* December 2026. The cited papers were recalled and not re-fetched; check the edition before quoting a page.
 
 ### 60.11 Summary: Transformed edits, ids for ties and careful tombstones keep every officer's copy the same
 

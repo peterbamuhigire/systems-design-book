@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 Family-run guesthouses near the national parks have a few rooms each and little time for paperwork. A booking site lists them; visitors search a park area for rooms free on their dates and book one to four nights. In the dry season the most popular weeks sell out within seconds of opening, many visitors search at once, and some who book never arrive.
 
-The site must never sell one room-night twice, must not leave nights held by bookings that failed halfway, must answer searches over thousands of rooms quickly, and must decide whether to accept a few more bookings than rooms.
+The site must never sell one room-night twice, must not leave nights held by bookings that failed halfway, must answer searches over thousands of rooms quickly, and must decide whether to accept a few more bookings than rooms. The question: how does the site sell each night once, find free rooms fast and choose how many extra bookings to accept?
 
 ## 57.2 Learning goals: Stop double booking, book nights together, search with bitmaps and set overbooking
 
@@ -61,11 +61,19 @@ A room's bitmap for nights 0 to 7, night 0 on the right; nights 1, 2 and 6 are t
 
 The mask for k nights from night f is ((1 << k) − 1) << f; one AND answers for the whole stay.
 
+*Steps to check the table.*
+
+1. For nights 3 to 5, k = 3 and f = 3, so the mask is (8 − 1) << 3 = 7 << 3 = 0011 1000.
+2. The room is 0100 0110, and ANDing it with 0011 1000 leaves 0000 0000, so the stay is free.
+3. For nights 5 to 7, the mask is 7 << 5 = 1110 0000, and the AND leaves 0100 0000, so night 6 is taken.
+
+*Try it with.* Use the same room (0100 0110) and a stay of nights 2 and 3. Write the mask, do the AND and say which night, if any, clashes.
+
 ## 57.5 Trade-offs in practice: Rows or bitmaps, holding or refusing, how much to overbook and one site or many
 
 - *Rows or bitmaps.* Rows with a unique key are the truth; bitmaps are a fast copy for search, rebuilt from booking events and re-checked at booking time.
-- *Holding or refusing.* A hold during payment avoids losing the room but blocks it; refusing a clashing request and retrying another room is simpler.
-- *Overbooking.* Fewer empty rooms against angry guests; set it from the measured no-show rate.
+- *Holding or refusing.* A hold during payment avoids losing the room but blocks it; refusing a clashing request and retrying another room is simpler. Choose this when payment is slow and rooms are scarce (a hold that expires); choose refusing when payment is quick or rooms are plentiful.
+- *Overbooking.* Fewer empty rooms against angry guests; set it from the measured no-show rate. Choose this when the site has a measured no-show rate and a plan for the guest turned away; choose to book exactly to capacity when no-shows are rare or a turned-away guest is costly.
 - *One site or many.* Guesthouses list on several sites; without a shared calendar, two sites can sell the same night.
 
 ## 57.6 Common mistakes: Four ways a booking site sells a night twice or leaves one stranded
@@ -128,6 +136,10 @@ def search(lists, bitmaps, first, k, room_ids, method):
 | `--requests 3000 --no-show 0.2` | 247 sold twice; 49 orphans; 134 clean bookings; 24 bookings: 1.22 empty, 0.42 turned away |
 
 Only the transaction is both safe and clean; bitmaps answer the search with 60 times fewer comparisons; and two extra bookings on 20 rooms cut empty rooms by two-thirds at the cost of turning away fewer than one guest in two nights.
+
+*When your result differs.* Requests and inventory use fixed seeds, so Table 57.2 must match exactly. If it differs, check that you left `--requests` and `--no-show` at their defaults; only the last row changes them.
+
+*Limits of the lab.* The requests, rooms and no-shows are made up, and the 5 ms gap stands in for a real database. The lab has no payment step, no cancellations, no several-site calendars and no guest who arrives to a full house.
 
 *Check your work.*
 

@@ -1,24 +1,4 @@
-== template: 159 findings
-  Ch 57: *.1 last paragraph names no question
-  Ch 57: *.7 lacks 'When your result differs'
-  Ch 57: *.7 lacks a note on the lab's limits
-  Ch 57: *.4 lacks numbered steps or a 'Try it with' line
-  Ch 57: *.5 has fewer than two 'Choose this when' lines
-  Ch 58: *.1 last paragraph names no question
-  Ch 58: *.7 lacks 'When your result differs'
-  Ch 58: *.4 lacks numbered steps or a 'Try it with' line
-  Ch 58: *.5 has fewer than two 'Choose this when' lines
-  Ch 59: *.1 last paragraph names no question
-  Ch 59: *.7 lacks 'When your result differs'
-  Ch 59: *.7 lacks a note on the lab's limits
-  Ch 59: *.4 lacks numbered steps or a 'Try it with' line
-  Ch 59: *.5 has fewer than two 'Choose this when' lines
-  Ch 60: *.1 last paragraph names no question
-  Ch 60: *.7 lacks 'When your result differs'
-  Ch 60: *.7 lacks a note on the lab's limits
-  Ch 60: *.10 has time-sensitive facts without 'last checked'
-  Ch 60: *.4 lacks numbered steps or a 'Try it with' line
-  Ch 60: *.5 has fewer than two 'Choose this when' lines
+== template: 24 findings
   Ch 61: *.1 last paragraph names no question
   Ch 61: *.7 lacks 'When your result differs'
   Ch 61: *.7 lacks a note on the lab's limits
@@ -39,5 +19,8 @@
   Ch 64: *.7 lacks a note on the lab's limits
   Ch 64: *.4 lacks numbered steps or a 'Try it with' line
   Ch 64: *.5 has fewer than two 'Choose this when' lines
-  ... 119 more
-check_craft: REPORT - 159 findings
+  Ch 65: *.1 last paragraph names no question
+  Ch 65: *.7 lacks 'When your result differs'
+  Ch 65: *.4 lacks numbered steps or a 'Try it with' line
+  Ch 65: *.5 has fewer than two 'Choose this when' lines
+check_craft: REPORT - 24 findings
