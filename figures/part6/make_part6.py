@@ -96,7 +96,7 @@ def fig_50_1():
 
 def fig_51_1():
     b = text(20, 20, "A 64-bit id carries its shard; the shard map says where the shard lives", 11)
-    b += box(20, 40, 250, 30, "", PBLUE) + text(145, 60, "time: 41 bits", 11, "middle", BLUE)
+    b += box(20, 40, 250, 30, "", PBLUE) + text(145, 60, "time: 40 bits (plus a sign bit)", 11, "middle", BLUE)
     b += box(270, 40, 130, 30, "", PORANGE) + text(335, 60, "shard: 13 bits", 11, "middle", ORANGE)
     b += box(400, 40, 80, 30, "", LIGHT) + text(440, 60, "seq: 10 bits", 11, "middle")
     b += down(335, 70, 110, ORANGE) + text(345, 98, "shift right 10, keep 13 bits", 11, "start", GREY)
@@ -106,7 +106,7 @@ def fig_51_1():
     b += node(430, 190, 100, 30, ["database 5"], PORANGE, ORANGE) + line(335, 146, 480, 190, 1.5, ORANGE, "5 3")
     b += text(20, 246, "Growing from 4 to 5 databases moves 79.9% of rows by id mod databases but 20.0% with a shard map.", 11, "start", GREY)
     return svg(590, 260, "A listing id carries its shard and a shard map places it",
-               "A 64-bit listing id has three fields: 41 bits of time, 13 bits of logical shard and 10 bits of sequence. The shard is read back by shifting right 10 and keeping 13 bits. "
+               "A 64-bit listing id has three fields: 40 bits of time (the 64th bit stays 0), 13 bits of logical shard and 10 bits of sequence. The shard is read back by shifting right 10 and keeping 13 bits. "
                "A shard map sends each of 8,192 logical shards to a database. Growing from 4 to 5 databases moves 79.9 percent of rows by id mod databases but 20.0 percent with a shard map.", b)
 
 
