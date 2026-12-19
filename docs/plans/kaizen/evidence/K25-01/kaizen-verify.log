@@ -1,0 +1,497 @@
+== privacy: python.exe -B tools/check_private.py
+check_private: 0 hit(s)
+== book matches repository: python.exe -B tools/check_book.py part0.md part1.md part2.md part3.md part4.md part5.md part6.md part7.md part8.md part9.md back.md front.md glossary.md
+== book/part0.md
+  code blocks: 0 exact, 0 abridged, 0 differ
+  lab commands: 17 of 17 accept the options shown
+  options quoted in the text: 11 of 11 accepted by their chapter's lab
+== book/part1.md
+  code blocks: 9 exact, 11 abridged, 0 differ
+  lab commands: 12 of 12 accept the options shown
+  options quoted in the text: 18 of 18 accepted by their chapter's lab
+== book/part2.md
+  code blocks: 23 exact, 1 abridged, 0 differ
+  lab commands: 15 of 15 accept the options shown
+  options quoted in the text: 68 of 68 accepted by their chapter's lab
+== book/part3.md
+  code blocks: 7 exact, 0 abridged, 0 differ
+  lab commands: 4 of 4 accept the options shown
+  options quoted in the text: 21 of 21 accepted by their chapter's lab
+== book/part4.md
+  code blocks: 7 exact, 0 abridged, 0 differ
+  lab commands: 4 of 4 accept the options shown
+  options quoted in the text: 18 of 18 accepted by their chapter's lab
+== book/part5.md
+  code blocks: 13 exact, 1 abridged, 0 differ
+  lab commands: 12 of 12 accept the options shown
+  options quoted in the text: 51 of 51 accepted by their chapter's lab
+== book/part6.md
+  code blocks: 19 exact, 0 abridged, 0 differ
+  lab commands: 19 of 19 accept the options shown
+  options quoted in the text: 38 of 38 accepted by their chapter's lab
+== book/part7.md
+  code blocks: 11 exact, 1 abridged, 0 differ
+  lab commands: 11 of 11 accept the options shown
+  options quoted in the text: 23 of 23 accepted by their chapter's lab
+== book/part8.md
+  code blocks: 0 exact, 0 abridged, 0 differ
+  lab commands: 22 of 22 accept the options shown
+  options quoted in the text: 80 of 80 accepted by their chapter's lab
+== book/part9.md
+  code blocks: 0 exact, 0 abridged, 0 differ
+  lab commands: 6 of 6 accept the options shown
+  options quoted in the text: 39 of 39 accepted by their chapter's lab
+== book/back.md
+  code blocks: 0 exact, 0 abridged, 0 differ
+  lab commands: 0 of 0 accept the options shown
+  options quoted in the text: 0 of 0 accepted by their chapter's lab
+== book/front.md
+  code blocks: 0 exact, 0 abridged, 0 differ
+  lab commands: 0 of 0 accept the options shown
+  options quoted in the text: 0 of 0 accepted by their chapter's lab
+== book/glossary.md
+  code blocks: 0 exact, 0 abridged, 0 differ
+  lab commands: 0 of 0 accept the options shown
+  options quoted in the text: 0 of 0 accepted by their chapter's lab
+== book and tooling tests: python.exe -B -m pytest -q -p no:cacheprovider tests/test_book_structure.py tests/test_book_matches_repo.py tests/test_web_export.py tests/test_check_private.py tests/kaizen
+........................................................................ [ 60%]
+...............................................                          [100%]
+119 passed in 110.01s (0:01:50)
+== newly completed tasks still pass their acceptance commands: python.exe -B tools/kaizen_ac.py
+kaizen_ac: 0 task(s) to rerun: none
+kaizen_ac: PASS (0 commands)
+== prose gate on converted chapters: python.exe -B tools/check_prose.py --gate book
+chapter F1 (book/part0.md, GATED): 0 finding(s)
+chapter F2 (book/part0.md, GATED): 0 finding(s)
+chapter F3 (book/part0.md, GATED): 0 finding(s)
+chapter F4 (book/part0.md, GATED): 0 finding(s)
+chapter F5 (book/part0.md, GATED): 0 finding(s)
+chapter F6 (book/part0.md, GATED): 0 finding(s)
+chapter F7 (book/part0.md, GATED): 0 finding(s)
+chapter F8 (book/part0.md, GATED): 0 finding(s)
+chapter F9 (book/part0.md, GATED): 0 finding(s)
+chapter F10 (book/part0.md, GATED): 0 finding(s)
+chapter 1 (book/part1.md, GATED): 0 finding(s)
+chapter 2 (book/part1.md, GATED): 0 finding(s)
+chapter 3 (book/part1.md, GATED): 0 finding(s)
+chapter 4 (book/part1.md, GATED): 0 finding(s)
+chapter 5 (book/part1.md, GATED): 0 finding(s)
+chapter 6 (book/part1.md, GATED): 0 finding(s)
+chapter 7 (book/part1.md, GATED): 0 finding(s)
+chapter 8 (book/part1.md, GATED): 0 finding(s)
+chapter 9 (book/part1.md, GATED): 0 finding(s)
+chapter 10 (book/part1.md, GATED): 0 finding(s)
+chapter 11 (book/part1.md, GATED): 0 finding(s)
+chapter 12 (book/part2.md, GATED): 0 finding(s)
+chapter 13 (book/part2.md, GATED): 0 finding(s)
+chapter 14 (book/part2.md, GATED): 0 finding(s)
+chapter 15 (book/part2.md, GATED): 0 finding(s)
+chapter 16 (book/part2.md, GATED): 0 finding(s)
+chapter 17 (book/part2.md, GATED): 0 finding(s)
+chapter 18 (book/part2.md, GATED): 0 finding(s)
+chapter 19 (book/part2.md, GATED): 0 finding(s)
+chapter 20 (book/part2.md, GATED): 0 finding(s)
+chapter 21 (book/part2.md, GATED): 0 finding(s)
+chapter 22 (book/part2.md, GATED): 0 finding(s)
+chapter 23 (book/part2.md, GATED): 0 finding(s)
+chapter 24 (book/part2.md, GATED): 0 finding(s)
+chapter 25 (book/part2.md, GATED): 0 finding(s)
+chapter 26 (book/part2.md, GATED): 0 finding(s)
+chapter 27 (book/part3.md, GATED): 0 finding(s)
+chapter 28 (book/part3.md, GATED): 0 finding(s)
+chapter 29 (book/part3.md, GATED): 0 finding(s)
+chapter 30 (book/part3.md, GATED): 0 finding(s)
+chapter 31 (book/part4.md, GATED): 0 finding(s)
+chapter 32 (book/part4.md, GATED): 0 finding(s)
+chapter 33 (book/part4.md, GATED): 0 finding(s)
+chapter 34 (book/part4.md, GATED): 0 finding(s)
+chapter 35 (book/part5.md, GATED): 0 finding(s)
+chapter 36 (book/part5.md, GATED): 0 finding(s)
+chapter 37 (book/part5.md, GATED): 0 finding(s)
+chapter 38 (book/part5.md, GATED): 0 finding(s)
+chapter 39 (book/part5.md, GATED): 0 finding(s)
+chapter 40 (book/part5.md, GATED): 0 finding(s)
+chapter 41 (book/part5.md, GATED): 0 finding(s)
+chapter 42 (book/part5.md, GATED): 0 finding(s)
+chapter 43 (book/part5.md, GATED): 0 finding(s)
+chapter 44 (book/part5.md, GATED): 0 finding(s)
+chapter 45 (book/part5.md, GATED): 0 finding(s)
+chapter 46 (book/part5.md, GATED): 0 finding(s)
+chapter 47 (book/part6.md, GATED): 0 finding(s)
+chapter 48 (book/part6.md, GATED): 0 finding(s)
+chapter 49 (book/part6.md, GATED): 0 finding(s)
+chapter 50 (book/part6.md, GATED): 0 finding(s)
+chapter 51 (book/part6.md, GATED): 0 finding(s)
+chapter 52 (book/part6.md, GATED): 0 finding(s)
+chapter 53 (book/part6.md, GATED): 0 finding(s)
+chapter 54 (book/part6.md, GATED): 0 finding(s)
+chapter 55 (book/part6.md, GATED): 0 finding(s)
+chapter 56 (book/part6.md, GATED): 0 finding(s)
+chapter 57 (book/part6.md, GATED): 0 finding(s)
+chapter 58 (book/part6.md, GATED): 0 finding(s)
+chapter 59 (book/part6.md, GATED): 0 finding(s)
+chapter 60 (book/part6.md, GATED): 0 finding(s)
+chapter 61 (book/part6.md, GATED): 0 finding(s)
+chapter 62 (book/part6.md, GATED): 0 finding(s)
+chapter 63 (book/part6.md, GATED): 0 finding(s)
+chapter 64 (book/part6.md, GATED): 0 finding(s)
+chapter 65 (book/part6.md, GATED): 0 finding(s)
+chapter 66 (book/part7.md, GATED): 0 finding(s)
+chapter 67 (book/part7.md, GATED): 0 finding(s)
+chapter 68 (book/part7.md, GATED): 0 finding(s)
+chapter 69 (book/part7.md, GATED): 0 finding(s)
+chapter 70 (book/part7.md, GATED): 0 finding(s)
+chapter 71 (book/part7.md, GATED): 0 finding(s)
+chapter 72 (book/part7.md, GATED): 0 finding(s)
+chapter 73 (book/part7.md, GATED): 0 finding(s)
+chapter 74 (book/part7.md, GATED): 0 finding(s)
+chapter 75 (book/part7.md, GATED): 0 finding(s)
+chapter 76 (book/part7.md, GATED): 0 finding(s)
+chapter 77 (book/part8.md, GATED): 0 finding(s)
+chapter 78 (book/part8.md, GATED): 0 finding(s)
+chapter 79 (book/part8.md, GATED): 0 finding(s)
+chapter 80 (book/part8.md, GATED): 0 finding(s)
+chapter 81 (book/part8.md, GATED): 0 finding(s)
+chapter 82 (book/part8.md, GATED): 0 finding(s)
+chapter 83 (book/part8.md, GATED): 0 finding(s)
+chapter 84 (book/part8.md, GATED): 0 finding(s)
+chapter 85 (book/part8.md, GATED): 0 finding(s)
+chapter 86 (book/part8.md, GATED): 0 finding(s)
+chapter 87 (book/part8.md, GATED): 0 finding(s)
+chapter 88 (book/part9.md, GATED): 0 finding(s)
+chapter 89 (book/part9.md, GATED): 0 finding(s)
+chapter 90 (book/part9.md, GATED): 0 finding(s)
+totals: none
+== term and glossary gate on converted chapters: python.exe -B tools/check_terms.py --gate book
+chapter F2 (book/part0.md, GATED): 1 finding(s)
+   book/part0.md:253: early: term 'target' is used in chapter F1 before this chapter defines it
+chapter F3 (book/part0.md, GATED): 2 finding(s)
+   book/part0.md:413: early: term 'core' is used in chapter F1 before this chapter defines it
+   book/part0.md:417: early: term 'disk' is used in chapter F1 before this chapter defines it
+chapter F4 (book/part0.md, GATED): 1 finding(s)
+   book/part0.md:635: early: term 'method' is used in chapter F2 before this chapter defines it
+chapter F5 (book/part0.md, GATED): 1 finding(s)
+   book/part0.md:823: early: term 'row' is used in chapter F1 before this chapter defines it
+chapter F6 (book/part0.md, GATED): 4 finding(s)
+   book/part0.md:1018: early: term 'terminal' is used in chapter F1 before this chapter defines it
+   book/part0.md:1020: early: term 'folder' is used in chapter F1 before this chapter defines it
+   book/part0.md:1022: early: term 'path' is used in chapter F2 before this chapter defines it
+   book/part0.md:1039: early: term 'repository' is used in chapter F1 before this chapter defines it
+chapter F7 (book/part0.md, GATED): 5 finding(s)
+   book/part0.md:1210: early: term 'value' is used in chapter F2 before this chapter defines it
+   book/part0.md:1214: early: term 'type' is used in chapter F6 before this chapter defines it
+   book/part0.md:1228: early: term 'list' is used in chapter F1 before this chapter defines it
+   book/part0.md:1243: early: term 'loop' is used in chapter F1 before this chapter defines it
+   book/part0.md:1250: early: term 'function' is used in chapter F2 before this chapter defines it
+chapter F8 (book/part0.md, GATED): 2 finding(s)
+   book/part0.md:1476: early: term 'module' is used in chapter F6 before this chapter defines it
+   book/part0.md:1502: early: term 'queue' is used in chapter F1 before this chapter defines it
+chapter F9 (book/part0.md, GATED): 3 finding(s)
+   book/part0.md:1676: early: term 'option' is used in chapter F2 before this chapter defines it
+   book/part0.md:1678: early: term 'test' is used in chapter F1 before this chapter defines it
+   book/part0.md:1682: early: term 'reproducible' is used in chapter F6 before this chapter defines it
+chapter F10 (book/part0.md, GATED): 6 finding(s)
+   book/part0.md:1880: early: term 'average' is used in chapter F8 before this chapter defines it
+   book/part0.md:1882: early: term 'median' is used in chapter F3 before this chapter defines it
+   book/part0.md:1884: early: term 'percentile' is used in chapter F2 before this chapter defines it
+   book/part0.md:1892: early: term 'power' is used in chapter F3 before this chapter defines it
+   book/part0.md:1900: early: term 'rate' is used in chapter F4 before this chapter defines it
+   book/part0.md:1904: early: term 'estimate' is used in chapter F3 before this chapter defines it
+chapter 1 (book/part1.md, GATED): 1 finding(s)
+   book/part1.md:31: early: term 'contention' is used in chapter F10 before this chapter defines it
+chapter 2 (book/part1.md, GATED): 2 finding(s)
+   book/part1.md:287: early: term 'throughput' is used in chapter F10 before this chapter defines it
+   book/part1.md:289: early: term 'capacity' is used in chapter F3 before this chapter defines it
+chapter 3 (book/part1.md, GATED): 1 finding(s)
+   book/part1.md:589: early: term 'availability' is used in chapter F2 before this chapter defines it
+chapter 4 (book/part1.md, GATED): 1 finding(s)
+   book/part1.md:819: early: term 'acid' is used in chapter 3 before this chapter defines it
+chapter 5 (book/part1.md, GATED): 1 finding(s)
+   book/part1.md:1073: early: term 'rate limiting' is used in chapter F4 before this chapter defines it
+chapter 15 (book/part2.md, GATED): 1 finding(s)
+   book/part2.md:701: early: term 'hash function' is used in chapter F8 before this chapter defines it
+chapter 18 (book/part2.md, GATED): 1 finding(s)
+   book/part2.md:1330: early: term 'read-your-writes' is used in chapter 3 before this chapter defines it
+chapter 19 (book/part2.md, GATED): 4 finding(s)
+   book/part2.md:1526: early: term 'replication' is used in chapter F3 before this chapter defines it
+   book/part2.md:1528: early: term 'leader' is used in chapter 3 before this chapter defines it
+   book/part2.md:1540: early: term 'failover' is used in chapter 11 before this chapter defines it
+   book/part2.md:1548: early: term 'leaderless replication' is used in chapter 7 before this chapter defines it
+chapter 20 (book/part2.md, GATED): 1 finding(s)
+   book/part2.md:1749: early: term 'backup' is used in chapter F5 before this chapter defines it
+chapter 21 (book/part2.md, GATED): 1 finding(s)
+   book/part2.md:1966: early: term 'sharding' is used in chapter 1 before this chapter defines it
+chapter 22 (book/part2.md, GATED): 1 finding(s)
+   book/part2.md:2166: early: term 'covering index' is used in chapter 12 before this chapter defines it
+chapter 25 (book/part2.md, GATED): 1 finding(s)
+   book/part2.md:2774: early: term 'api gateway' is used in chapter 5 before this chapter defines it
+chapter 26 (book/part2.md, GATED): 2 finding(s)
+   book/part2.md:2993: early: term 'at-least-once delivery' is used in chapter 9 before this chapter defines it
+   book/part2.md:3001: early: term 'dead-letter queue' is used in chapter 9 before this chapter defines it
+chapter 27 (book/part3.md, GATED): 5 finding(s)
+   book/part3.md:27: early: term 'event' is used in chapter F1 before this chapter defines it
+   book/part3.md:29: early: term 'event log' is used in chapter 10 before this chapter defines it
+   book/part3.md:33: early: term 'saga' is used in chapter 4 before this chapter defines it
+   book/part3.md:43: early: term 'replay' is used in chapter F8 before this chapter defines it
+   book/part3.md:45: early: term 'snapshot' is used in chapter 4 before this chapter defines it
+chapter 28 (book/part3.md, GATED): 1 finding(s)
+   book/part3.md:246: early: term 'tier' is used in chapter 1 before this chapter defines it
+chapter 30 (book/part3.md, GATED): 1 finding(s)
+   book/part3.md:673: early: term 'fallback' is used in chapter 11 before this chapter defines it
+chapter 32 (book/part4.md, GATED): 1 finding(s)
+   book/part4.md:264: early: term 'invariant' is used in chapter 4 before this chapter defines it
+chapter 34 (book/part4.md, GATED): 4 finding(s)
+   book/part4.md:651: early: term 'offset' is used in chapter 6 before this chapter defines it
+   book/part4.md:653: early: term 'retention' is used in chapter 26 before this chapter defines it
+   book/part4.md:655: early: term 'partition' is used in chapter 1 before this chapter defines it
+   book/part4.md:657: early: term 'hot key' is used in chapter 15 before this chapter defines it
+chapter 36 (book/part5.md, GATED): 3 finding(s)
+   book/part5.md:250: early: term 'fan-out' is used in chapter 2 before this chapter defines it
+   book/part5.md:258: early: term 'circuit breaker' is used in chapter 11 before this chapter defines it
+   book/part5.md:289: early: term 'starvation' is used in chapter F3 before this chapter defines it
+chapter 37 (book/part5.md, GATED): 2 finding(s)
+   book/part5.md:458: early: term 'lost update' is used in chapter F3 before this chapter defines it
+   book/part5.md:460: early: term 'atomic increment' is used in chapter 5 before this chapter defines it
+chapter 39 (book/part5.md, GATED): 2 finding(s)
+   book/part5.md:852: early: term 'health check' is used in chapter 13 before this chapter defines it
+   book/part5.md:858: early: term 'keep-alive' is used in chapter 16 before this chapter defines it
+chapter 40 (book/part5.md, GATED): 1 finding(s)
+   book/part5.md:1052: early: term 'stale-while-revalidate' is used in chapter 23 before this chapter defines it
+chapter 41 (book/part5.md, GATED): 4 finding(s)
+   book/part5.md:1244: early: term 'quorum' is used in chapter 3 before this chapter defines it
+   book/part5.md:1248: early: term 'hinted handoff' is used in chapter 7 before this chapter defines it
+   book/part5.md:1250: early: term 'read repair' is used in chapter 7 before this chapter defines it
+   book/part5.md:1252: early: term 'anti-entropy' is used in chapter 3 before this chapter defines it
+chapter 43 (book/part5.md, GATED): 1 finding(s)
+   book/part5.md:1635: early: term 'salt' is used in chapter F7 before this chapter defines it
+chapter 44 (book/part5.md, GATED): 2 finding(s)
+   book/part5.md:1848: early: term 'outbox' is used in chapter 4 before this chapter defines it
+   book/part5.md:1852: early: term 'back-pressure' is used in chapter 9 before this chapter defines it
+chapter 48 (book/part6.md, GATED): 1 finding(s)
+   book/part6.md:217: early: term 'deduplication' is used in chapter 26 before this chapter defines it
+chapter 77 (book/part8.md, GATED): 1 finding(s)
+   book/part8.md:57: early: term 'assumption' is used in chapter F2 before this chapter defines it
+chapter 78 (book/part8.md, GATED): 2 finding(s)
+   book/part8.md:241: early: term 'design document' is used in chapter 34 before this chapter defines it
+   book/part8.md:249: early: term 'orphan' is used in chapter 57 before this chapter defines it
+chapter 79 (book/part8.md, GATED): 2 finding(s)
+   book/part8.md:443: early: term 'authentication' is used in chapter 24 before this chapter defines it
+   book/part8.md:445: early: term 'authorisation' is used in chapter 24 before this chapter defines it
+chapter 80 (book/part8.md, GATED): 3 finding(s)
+   book/part8.md:628: early: term 'personal data' is used in chapter 54 before this chapter defines it
+   book/part8.md:632: early: term 'consent' is used in chapter 65 before this chapter defines it
+   book/part8.md:638: early: term 'erasure' is used in chapter 20 before this chapter defines it
+chapter 81 (book/part8.md, GATED): 2 finding(s)
+   book/part8.md:836: early: term 'posting' is used in chapter 47 before this chapter defines it
+   book/part8.md:860: early: term 'reconciliation' is used in chapter 19 before this chapter defines it
+chapter 83 (book/part8.md, GATED): 2 finding(s)
+   book/part8.md:1234: early: term 'runbook' is used in chapter F6 before this chapter defines it
+   book/part8.md:1240: early: term 'rollback' is used in chapter F5 before this chapter defines it
+chapter 84 (book/part8.md, GATED): 2 finding(s)
+   book/part8.md:1456: early: term 'test plan' is used in chapter 33 before this chapter defines it
+   book/part8.md:1458: early: term 'test report' is used in chapter F9 before this chapter defines it
+chapter 85 (book/part8.md, GATED): 1 finding(s)
+   book/part8.md:1659: early: term 'technical debt' is used in chapter 66 before this chapter defines it
+chapter 86 (book/part8.md, GATED): 3 finding(s)
+   book/part8.md:1830: early: term 'ussd' is used in chapter 29 before this chapter defines it
+   book/part8.md:1832: early: term 'sms' is used in chapter F1 before this chapter defines it
+   book/part8.md:1858: early: term 'error message' is used in chapter F4 before this chapter defines it
+chapter 88 (book/part9.md, GATED): 2 finding(s)
+   book/part9.md:33: early: term 'unknown outcome' is used in chapter 19 before this chapter defines it
+   book/part9.md:35: early: term 'attempt limit' is used in chapter 43 before this chapter defines it
+chapter 89 (book/part9.md, GATED): 1 finding(s)
+   book/part9.md:251: early: term 'ranking' is used in chapter 47 before this chapter defines it
+chapter 90 (book/part9.md, GATED): 2 finding(s)
+   book/part9.md:439: early: term 'language model' is used in chapter 80 before this chapter defines it
+   book/part9.md:462: early: term 'prompt injection' is used in chapter 79 before this chapter defines it
+totals: {'early': 94}
+== figure register and numbering gate: python.exe -B tools/check_figures.py
+check_figures: 0 finding(s), 0 gating
+== PDF metadata file: python.exe -B tools/check_pdf.py
+check_pdf: 0 PDFs, 0 findings
+== craft checks (report mode until K25-09): python.exe -B tools/check_craft.py --report book
+== template: 474 findings
+  Ch F1: *.7 lacks 'When your result differs'
+  Ch F1: *.7 lacks a note on the lab's limits
+  Ch F1: *.4 lacks numbered steps or a 'Try it with' line
+  Ch F1: *.5 has fewer than two 'Choose this when' lines
+  Ch F2: *.7 lacks 'When your result differs'
+  Ch F2: *.7 lacks a note on the lab's limits
+  Ch F2: *.4 lacks numbered steps or a 'Try it with' line
+  Ch F2: *.5 has fewer than two 'Choose this when' lines
+  Ch F3: *.7 lacks 'When your result differs'
+  Ch F3: *.7 lacks a note on the lab's limits
+  Ch F3: *.4 lacks numbered steps or a 'Try it with' line
+  Ch F3: *.5 has fewer than two 'Choose this when' lines
+  Ch F4: *.7 lacks 'When your result differs'
+  Ch F4: *.7 lacks a note on the lab's limits
+  Ch F4: *.4 lacks numbered steps or a 'Try it with' line
+  Ch F4: *.5 has fewer than two 'Choose this when' lines
+  Ch F5: *.7 lacks 'When your result differs'
+  Ch F5: *.7 lacks a note on the lab's limits
+  Ch F5: *.4 lacks numbered steps or a 'Try it with' line
+  Ch F5: *.5 has fewer than two 'Choose this when' lines
+  Ch F6: *.7 lacks 'When your result differs'
+  Ch F6: *.7 lacks a note on the lab's limits
+  Ch F6: *.10 has time-sensitive facts without 'last checked'
+  Ch F6: *.4 lacks numbered steps or a 'Try it with' line
+  Ch F6: *.5 has fewer than two 'Choose this when' lines
+  Ch F7: *.7 lacks 'When your result differs'
+  Ch F7: *.7 lacks a note on the lab's limits
+  Ch F7: *.4 lacks numbered steps or a 'Try it with' line
+  Ch F7: *.5 has fewer than two 'Choose this when' lines
+  Ch F8: *.7 lacks 'When your result differs'
+  Ch F8: *.7 lacks a note on the lab's limits
+  Ch F8: *.4 lacks numbered steps or a 'Try it with' line
+  Ch F8: *.5 has fewer than two 'Choose this when' lines
+  Ch F9: *.7 lacks 'When your result differs'
+  Ch F9: *.7 lacks a note on the lab's limits
+  Ch F9: *.10 has time-sensitive facts without 'last checked'
+  Ch F9: *.4 lacks numbered steps or a 'Try it with' line
+  Ch F9: *.5 has fewer than two 'Choose this when' lines
+  Ch F10: *.11 summary has 6 lines (max 5)
+  Ch F10: *.7 lacks 'When your result differs'
+  ... 434 more
+== goals: 87 findings
+  Ch F1: goal 'predict what the sender sees when one named part f' not traced to core ideas
+  Ch F2: no learning goal above 'apply' (6 goals)
+  Ch F2: goal 'name the stakeholders of a system and say what eac' not traced to lab
+  Ch F3: no learning goal above 'apply' (5 goals)
+  Ch F3: goal 'convert between bits, bytes, binary and hexadecima' not traced to lab
+  Ch F3: goal 'name the other concurrency failures in one line ea' not traced to lab, exercise
+  Ch F4: goal 'read an IP address, a port and a URL;' not traced to lab
+  Ch F4: goal 'say what DNS, TCP and TLS each add, in one sentenc' not traced to core ideas, lab
+  Ch F5: goal 'explain a transaction and say what goes wrong with' not traced to lab
+  Ch F5: goal 'say why money is stored as whole numbers in minor ' not traced to exercise
+  Ch F7: no learning goal above 'apply' (5 goals)
+  Ch F7: goal 'use values, variables, numbers and text;' not traced to exercise
+  Ch F8: goal 'read and write comprehensions, f-strings and modul' not traced to lab, exercise
+  Ch F8: goal 'write a command-line recipe with `argparse`;' not traced to lab, exercise
+  Ch F8: goal 'say in plain words how the cost of a job grows wit' not traced to exercise
+  Ch F9: no learning goal above 'apply' (5 goals)
+  Ch F9: goal 'run a lab with `python -m` and read its options wi' not traced to exercise
+  Ch F10: goal 'use powers and logarithms and say what a logarithm' not traced to lab
+  Ch F10: goal 'find the chance that independent events all happen' not traced to lab
+  Ch F10: goal 'read a formula and its Greek letters, and read a c' not traced to exercise
+  Ch 1: goal 'recognise the tier that cannot be scaled out, and ' not traced to exercise
+  Ch 5: goal 'describe the response a limited client should rece' not traced to lab
+  Ch 6: goal 'build and test a real HTTP API with both features.' not traced to core ideas, exercise
+  Ch 12: goal 'compare transactional (OLTP) and analytical (OLAP)' not traced to exercise
+  Ch 14: goal 'explain why a one-off scan hurts LRU;' not traced to core ideas, exercise
+  Ch 26: goal 'make a consumer idempotent, so a repeated delivery' not traced to lab
+  Ch 27: goal 'write a saga with a compensating step for each ste' not traced to lab
+  Ch 31: goal 'choose a data structure by the cost of the operati' not traced to exercise
+  Ch 32: no learning goal above 'apply' (5 goals)
+  Ch 32: goal 'write the invariants a money module must keep, and' not traced to lab
+  Ch 33: goal 'represent a game state completely, including the r' not traced to lab
+  Ch 33: goal 'choose test inputs that reach the rare rules early' not traced to lab
+  Ch 36: no learning goal above 'apply' (5 goals)
+  Ch 36: goal 'separate subscriptions, fan-out and sending into t' not traced to exercise
+  Ch 37: goal 'remove coordination by routing each key to one nod' not traced to core ideas, lab
+  Ch 38: no learning goal above 'apply' (5 goals)
+  Ch 40: goal 'arrange caches in tiers, and say what each tier sa' not traced to exercise
+  Ch 42: goal 'say when each fix helps and when it does not.' not traced to exercise
+  Ch 43: no learning goal above 'apply' (5 goals)
+  Ch 44: goal 'bound a queue and push back on producers;' not traced to exercise
+  ... 47 more
+== readability: 100 lines
+  Ch F1: sentences 177, median 11, over 25 words 5.6%, longest 76
+  Ch F2: sentences 144, median 12, over 25 words 2.8%, longest 97
+  Ch F3: sentences 187, median 11, over 25 words 5.9%, longest 74
+  Ch F4: sentences 189, median 11, over 25 words 6.9%, longest 86
+  Ch F5: sentences 153, median 12, over 25 words 3.9%, longest 64
+  Ch F6: sentences 146, median 11, over 25 words 6.2%, longest 64
+  Ch F7: sentences 168, median 12, over 25 words 4.8%, longest 67
+  Ch F8: sentences 174, median 13, over 25 words 4.6%, longest 70
+  Ch F9: sentences 143, median 13, over 25 words 9.1%, longest 91
+  Ch F10: sentences 183, median 13, over 25 words 8.2%, longest 80
+  Ch 1: sentences 139, median 12, over 25 words 6.5%, longest 77
+  Ch 2: sentences 153, median 14, over 25 words 13.1%, longest 92
+  Ch 3: sentences 139, median 14, over 25 words 10.1%, longest 93
+  Ch 4: sentences 148, median 13, over 25 words 8.1%, longest 88
+  Ch 5: sentences 141, median 13, over 25 words 9.2%, longest 74
+  Ch 6: sentences 113, median 15, over 25 words 13.3%, longest 71
+  Ch 7: sentences 135, median 14, over 25 words 12.6%, longest 80
+  Ch 8: sentences 140, median 14, over 25 words 13.6%, longest 68
+  Ch 9: sentences 120, median 14, over 25 words 14.2%, longest 72
+  Ch 10: sentences 139, median 13, over 25 words 8.6%, longest 87
+  Ch 11: sentences 151, median 13, over 25 words 15.2%, longest 75
+  Ch 12: sentences 122, median 14, over 25 words 11.5%, longest 80
+  Ch 13: sentences 117, median 14, over 25 words 14.5%, longest 84
+  Ch 14: sentences 132, median 13, over 25 words 14.4%, longest 75
+  Ch 15: sentences 113, median 15, over 25 words 16.8%, longest 76
+  Ch 16: sentences 126, median 14, over 25 words 11.1%, longest 72
+  Ch 17: sentences 114, median 14, over 25 words 10.5%, longest 80
+  Ch 18: sentences 121, median 15, over 25 words 12.4%, longest 73
+  Ch 19: sentences 126, median 12, over 25 words 10.3%, longest 64
+  Ch 20: sentences 120, median 13, over 25 words 13.3%, longest 75
+  Ch 21: sentences 116, median 14, over 25 words 9.5%, longest 71
+  Ch 22: sentences 111, median 14, over 25 words 10.8%, longest 85
+  Ch 23: sentences 102, median 15, over 25 words 16.7%, longest 76
+  Ch 24: sentences 107, median 14, over 25 words 15.0%, longest 64
+  Ch 25: sentences 109, median 13, over 25 words 12.8%, longest 71
+  Ch 26: sentences 108, median 14, over 25 words 13.9%, longest 76
+  Ch 27: sentences 118, median 12, over 25 words 7.6%, longest 72
+  Ch 28: sentences 113, median 14, over 25 words 16.8%, longest 93
+  Ch 29: sentences 118, median 15, over 25 words 11.9%, longest 67
+  Ch 30: sentences 107, median 13, over 25 words 14.0%, longest 81
+  ... 60 more
+== parts: 47 findings
+  part0.md: opener lacks 'problem'
+  part0.md: opener lacks 'ordering'
+  part0.md: opener lacks 'map'
+  part0.md: no part closer
+  part1.md: opener has 42 words (target 120 to 250)
+  part1.md: opener lacks 'problem'
+  part1.md: opener lacks 'ordering'
+  part1.md: opener lacks 'map'
+  part1.md: no part closer
+  part2.md: opener has 48 words (target 120 to 250)
+  part2.md: opener lacks 'problem'
+  part2.md: opener lacks 'ordering'
+  part2.md: opener lacks 'map'
+  part2.md: opener lacks 'end'
+  part2.md: no part closer
+  part3.md: opener has 76 words (target 120 to 250)
+  part3.md: opener lacks 'problem'
+  part3.md: opener lacks 'ordering'
+  part3.md: opener lacks 'map'
+  part3.md: opener lacks 'end'
+  part3.md: no part closer
+  part4.md: opener has 92 words (target 120 to 250)
+  part4.md: opener lacks 'problem'
+  part4.md: opener lacks 'ordering'
+  part4.md: opener lacks 'map'
+  part4.md: opener lacks 'end'
+  part4.md: no part closer
+  part5.md: opener has 107 words (target 120 to 250)
+  part5.md: opener lacks 'ordering'
+  part5.md: opener lacks 'map'
+  part5.md: opener lacks 'end'
+  part5.md: no part closer
+  part6.md: opener has 75 words (target 120 to 250)
+  part6.md: opener lacks 'ordering'
+  part6.md: opener lacks 'end'
+  part6.md: no part closer
+  part7.md: opener lacks 'ordering'
+  part7.md: opener lacks 'map'
+  part7.md: opener lacks 'end'
+  part7.md: no part closer
+  ... 7 more
+== front: 3 findings
+  front/back matter lacks 'what this book covers and leaves out'
+  front/back matter lacks 'plain english'
+  front/back matter lacks 'competing interests'
+== growth: 10 lines
+  part0.md: 26772 -> 26772 words (+0.0%)
+  part1.md: 31609 -> 31609 words (+0.0%)
+  part2.md: 37140 -> 37140 words (+0.0%)
+  part3.md: 9815 -> 9815 words (+0.0%)
+  part4.md: 10308 -> 10308 words (+0.0%)
+  part5.md: 28202 -> 28202 words (+0.0%)
+  part6.md: 41808 -> 41808 words (+0.0%)
+  part7.md: 25021 -> 25021 words (+0.0%)
+  part8.md: 28799 -> 28799 words (+0.0%)
+  part9.md: 8354 -> 8354 words (+0.0%)
+check_craft: REPORT - 611 findings
+kaizen_verify: PASS

@@ -1,0 +1,184 @@
+== template: 474 findings
+  Ch F1: *.7 lacks 'When your result differs'
+  Ch F1: *.7 lacks a note on the lab's limits
+  Ch F1: *.4 lacks numbered steps or a 'Try it with' line
+  Ch F1: *.5 has fewer than two 'Choose this when' lines
+  Ch F2: *.7 lacks 'When your result differs'
+  Ch F2: *.7 lacks a note on the lab's limits
+  Ch F2: *.4 lacks numbered steps or a 'Try it with' line
+  Ch F2: *.5 has fewer than two 'Choose this when' lines
+  Ch F3: *.7 lacks 'When your result differs'
+  Ch F3: *.7 lacks a note on the lab's limits
+  Ch F3: *.4 lacks numbered steps or a 'Try it with' line
+  Ch F3: *.5 has fewer than two 'Choose this when' lines
+  Ch F4: *.7 lacks 'When your result differs'
+  Ch F4: *.7 lacks a note on the lab's limits
+  Ch F4: *.4 lacks numbered steps or a 'Try it with' line
+  Ch F4: *.5 has fewer than two 'Choose this when' lines
+  Ch F5: *.7 lacks 'When your result differs'
+  Ch F5: *.7 lacks a note on the lab's limits
+  Ch F5: *.4 lacks numbered steps or a 'Try it with' line
+  Ch F5: *.5 has fewer than two 'Choose this when' lines
+  Ch F6: *.7 lacks 'When your result differs'
+  Ch F6: *.7 lacks a note on the lab's limits
+  Ch F6: *.10 has time-sensitive facts without 'last checked'
+  Ch F6: *.4 lacks numbered steps or a 'Try it with' line
+  Ch F6: *.5 has fewer than two 'Choose this when' lines
+  Ch F7: *.7 lacks 'When your result differs'
+  Ch F7: *.7 lacks a note on the lab's limits
+  Ch F7: *.4 lacks numbered steps or a 'Try it with' line
+  Ch F7: *.5 has fewer than two 'Choose this when' lines
+  Ch F8: *.7 lacks 'When your result differs'
+  Ch F8: *.7 lacks a note on the lab's limits
+  Ch F8: *.4 lacks numbered steps or a 'Try it with' line
+  Ch F8: *.5 has fewer than two 'Choose this when' lines
+  Ch F9: *.7 lacks 'When your result differs'
+  Ch F9: *.7 lacks a note on the lab's limits
+  Ch F9: *.10 has time-sensitive facts without 'last checked'
+  Ch F9: *.4 lacks numbered steps or a 'Try it with' line
+  Ch F9: *.5 has fewer than two 'Choose this when' lines
+  Ch F10: *.11 summary has 6 lines (max 5)
+  Ch F10: *.7 lacks 'When your result differs'
+  ... 434 more
+== goals: 87 findings
+  Ch F1: goal 'predict what the sender sees when one named part f' not traced to core ideas
+  Ch F2: no learning goal above 'apply' (6 goals)
+  Ch F2: goal 'name the stakeholders of a system and say what eac' not traced to lab
+  Ch F3: no learning goal above 'apply' (5 goals)
+  Ch F3: goal 'convert between bits, bytes, binary and hexadecima' not traced to lab
+  Ch F3: goal 'name the other concurrency failures in one line ea' not traced to lab, exercise
+  Ch F4: goal 'read an IP address, a port and a URL;' not traced to lab
+  Ch F4: goal 'say what DNS, TCP and TLS each add, in one sentenc' not traced to core ideas, lab
+  Ch F5: goal 'explain a transaction and say what goes wrong with' not traced to lab
+  Ch F5: goal 'say why money is stored as whole numbers in minor ' not traced to exercise
+  Ch F7: no learning goal above 'apply' (5 goals)
+  Ch F7: goal 'use values, variables, numbers and text;' not traced to exercise
+  Ch F8: goal 'read and write comprehensions, f-strings and modul' not traced to lab, exercise
+  Ch F8: goal 'write a command-line recipe with `argparse`;' not traced to lab, exercise
+  Ch F8: goal 'say in plain words how the cost of a job grows wit' not traced to exercise
+  Ch F9: no learning goal above 'apply' (5 goals)
+  Ch F9: goal 'run a lab with `python -m` and read its options wi' not traced to exercise
+  Ch F10: goal 'use powers and logarithms and say what a logarithm' not traced to lab
+  Ch F10: goal 'find the chance that independent events all happen' not traced to lab
+  Ch F10: goal 'read a formula and its Greek letters, and read a c' not traced to exercise
+  Ch 1: goal 'recognise the tier that cannot be scaled out, and ' not traced to exercise
+  Ch 5: goal 'describe the response a limited client should rece' not traced to lab
+  Ch 6: goal 'build and test a real HTTP API with both features.' not traced to core ideas, exercise
+  Ch 12: goal 'compare transactional (OLTP) and analytical (OLAP)' not traced to exercise
+  Ch 14: goal 'explain why a one-off scan hurts LRU;' not traced to core ideas, exercise
+  Ch 26: goal 'make a consumer idempotent, so a repeated delivery' not traced to lab
+  Ch 27: goal 'write a saga with a compensating step for each ste' not traced to lab
+  Ch 31: goal 'choose a data structure by the cost of the operati' not traced to exercise
+  Ch 32: no learning goal above 'apply' (5 goals)
+  Ch 32: goal 'write the invariants a money module must keep, and' not traced to lab
+  Ch 33: goal 'represent a game state completely, including the r' not traced to lab
+  Ch 33: goal 'choose test inputs that reach the rare rules early' not traced to lab
+  Ch 36: no learning goal above 'apply' (5 goals)
+  Ch 36: goal 'separate subscriptions, fan-out and sending into t' not traced to exercise
+  Ch 37: goal 'remove coordination by routing each key to one nod' not traced to core ideas, lab
+  Ch 38: no learning goal above 'apply' (5 goals)
+  Ch 40: goal 'arrange caches in tiers, and say what each tier sa' not traced to exercise
+  Ch 42: goal 'say when each fix helps and when it does not.' not traced to exercise
+  Ch 43: no learning goal above 'apply' (5 goals)
+  Ch 44: goal 'bound a queue and push back on producers;' not traced to exercise
+  ... 47 more
+== readability: 100 lines
+  Ch F1: sentences 177, median 11, over 25 words 5.6%, longest 76
+  Ch F2: sentences 144, median 12, over 25 words 2.8%, longest 97
+  Ch F3: sentences 187, median 11, over 25 words 5.9%, longest 74
+  Ch F4: sentences 189, median 11, over 25 words 6.9%, longest 86
+  Ch F5: sentences 153, median 12, over 25 words 3.9%, longest 64
+  Ch F6: sentences 146, median 11, over 25 words 6.2%, longest 64
+  Ch F7: sentences 168, median 12, over 25 words 4.8%, longest 67
+  Ch F8: sentences 174, median 13, over 25 words 4.6%, longest 70
+  Ch F9: sentences 143, median 13, over 25 words 9.1%, longest 91
+  Ch F10: sentences 183, median 13, over 25 words 8.2%, longest 80
+  Ch 1: sentences 139, median 12, over 25 words 6.5%, longest 77
+  Ch 2: sentences 153, median 14, over 25 words 13.1%, longest 92
+  Ch 3: sentences 139, median 14, over 25 words 10.1%, longest 93
+  Ch 4: sentences 148, median 13, over 25 words 8.1%, longest 88
+  Ch 5: sentences 141, median 13, over 25 words 9.2%, longest 74
+  Ch 6: sentences 113, median 15, over 25 words 13.3%, longest 71
+  Ch 7: sentences 135, median 14, over 25 words 12.6%, longest 80
+  Ch 8: sentences 140, median 14, over 25 words 13.6%, longest 68
+  Ch 9: sentences 120, median 14, over 25 words 14.2%, longest 72
+  Ch 10: sentences 139, median 13, over 25 words 8.6%, longest 87
+  Ch 11: sentences 151, median 13, over 25 words 15.2%, longest 75
+  Ch 12: sentences 122, median 14, over 25 words 11.5%, longest 80
+  Ch 13: sentences 117, median 14, over 25 words 14.5%, longest 84
+  Ch 14: sentences 132, median 13, over 25 words 14.4%, longest 75
+  Ch 15: sentences 113, median 15, over 25 words 16.8%, longest 76
+  Ch 16: sentences 126, median 14, over 25 words 11.1%, longest 72
+  Ch 17: sentences 114, median 14, over 25 words 10.5%, longest 80
+  Ch 18: sentences 121, median 15, over 25 words 12.4%, longest 73
+  Ch 19: sentences 126, median 12, over 25 words 10.3%, longest 64
+  Ch 20: sentences 120, median 13, over 25 words 13.3%, longest 75
+  Ch 21: sentences 116, median 14, over 25 words 9.5%, longest 71
+  Ch 22: sentences 111, median 14, over 25 words 10.8%, longest 85
+  Ch 23: sentences 102, median 15, over 25 words 16.7%, longest 76
+  Ch 24: sentences 107, median 14, over 25 words 15.0%, longest 64
+  Ch 25: sentences 109, median 13, over 25 words 12.8%, longest 71
+  Ch 26: sentences 108, median 14, over 25 words 13.9%, longest 76
+  Ch 27: sentences 118, median 12, over 25 words 7.6%, longest 72
+  Ch 28: sentences 113, median 14, over 25 words 16.8%, longest 93
+  Ch 29: sentences 118, median 15, over 25 words 11.9%, longest 67
+  Ch 30: sentences 107, median 13, over 25 words 14.0%, longest 81
+  ... 60 more
+== parts: 47 findings
+  part0.md: opener lacks 'problem'
+  part0.md: opener lacks 'ordering'
+  part0.md: opener lacks 'map'
+  part0.md: no part closer
+  part1.md: opener has 42 words (target 120 to 250)
+  part1.md: opener lacks 'problem'
+  part1.md: opener lacks 'ordering'
+  part1.md: opener lacks 'map'
+  part1.md: no part closer
+  part2.md: opener has 48 words (target 120 to 250)
+  part2.md: opener lacks 'problem'
+  part2.md: opener lacks 'ordering'
+  part2.md: opener lacks 'map'
+  part2.md: opener lacks 'end'
+  part2.md: no part closer
+  part3.md: opener has 76 words (target 120 to 250)
+  part3.md: opener lacks 'problem'
+  part3.md: opener lacks 'ordering'
+  part3.md: opener lacks 'map'
+  part3.md: opener lacks 'end'
+  part3.md: no part closer
+  part4.md: opener has 92 words (target 120 to 250)
+  part4.md: opener lacks 'problem'
+  part4.md: opener lacks 'ordering'
+  part4.md: opener lacks 'map'
+  part4.md: opener lacks 'end'
+  part4.md: no part closer
+  part5.md: opener has 107 words (target 120 to 250)
+  part5.md: opener lacks 'ordering'
+  part5.md: opener lacks 'map'
+  part5.md: opener lacks 'end'
+  part5.md: no part closer
+  part6.md: opener has 75 words (target 120 to 250)
+  part6.md: opener lacks 'ordering'
+  part6.md: opener lacks 'end'
+  part6.md: no part closer
+  part7.md: opener lacks 'ordering'
+  part7.md: opener lacks 'map'
+  part7.md: opener lacks 'end'
+  part7.md: no part closer
+  ... 7 more
+== front: 3 findings
+  front/back matter lacks 'what this book covers and leaves out'
+  front/back matter lacks 'plain english'
+  front/back matter lacks 'competing interests'
+== growth: 10 lines
+  part0.md: 26772 -> 26772 words (+0.0%)
+  part1.md: 31609 -> 31609 words (+0.0%)
+  part2.md: 37140 -> 37140 words (+0.0%)
+  part3.md: 9815 -> 9815 words (+0.0%)
+  part4.md: 10308 -> 10308 words (+0.0%)
+  part5.md: 28202 -> 28202 words (+0.0%)
+  part6.md: 41808 -> 41808 words (+0.0%)
+  part7.md: 25021 -> 25021 words (+0.0%)
+  part8.md: 28799 -> 28799 words (+0.0%)
+  part9.md: 8354 -> 8354 words (+0.0%)
+check_craft: REPORT - 611 findings

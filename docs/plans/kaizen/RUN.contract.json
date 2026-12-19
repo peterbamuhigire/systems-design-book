@@ -6311,8 +6311,35 @@
           "cwd": "."
         }
       ],
-      "state": "pending",
-      "evidence": []
+      "state": "complete",
+      "evidence": [
+        {
+          "criterion_id": "AC-K25-01-1",
+          "tested_revision": "b874b0b160a85c885c810f3951276ee85409d0d8",
+          "result": "PASS",
+          "path": "docs/plans/kaizen/evidence/K25-01/craft-report.log",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_craft.py",
+            "--report",
+            "book"
+          ],
+          "sha256": "3f1bf33564fa6de72e64d3d2b87f1c5b4b2fc3c02f4bae64e9a5d0d1ab46f113"
+        },
+        {
+          "criterion_id": "AC-K25-01-2",
+          "tested_revision": "b874b0b160a85c885c810f3951276ee85409d0d8",
+          "result": "PASS",
+          "path": "docs/plans/kaizen/evidence/K25-01/kaizen-verify.log",
+          "command": [
+            "python",
+            "-B",
+            "tools/kaizen_verify.py"
+          ],
+          "sha256": "cbf5a71ac59b5d44eda8186d61173e22e93f6034a18768966f35cdd8e7f93647"
+        }
+      ]
     },
     {
       "id": "K25-02",
