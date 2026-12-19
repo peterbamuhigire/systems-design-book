@@ -69,10 +69,18 @@ The bay that each strategy gives to each arrival is in Table 31.1.
 
 Six arrivals of any kind use up every bus bay under first fit, though 50 smaller bays stand empty. Best fit gives a large bay only when nothing smaller fits.
 
+*Steps to check the table.*
+
+1. First fit takes the lowest-numbered free bay that fits, and a boda-boda fits any bay, so the first six arrivals take bays 0 to 5.
+2. The bus then finds no free large bay, so first fit turns it away.
+3. Best fit gives each arrival the smallest size that fits, so only the bus takes a large bay.
+
+*Try it with.* A park has 4 large bays (0 to 3), 10 medium (4 to 13) and 20 small (14 to 33). Three boda-bodas, two minibuses and a bus arrive in that order. Which bay does each get under first fit, and is the bus served?
+
 ## 31.5 Trade-offs: Best fit saves large bays and costs convenience
 
-- *Best fit against convenience.* Riders want bays near the gate. Best fit sends a boda-boda to the far end while a bus bay by the gate stands empty; a park may accept that, or reserve only some large bays.
-- *One lock against many.* A single lock is simple and correct, and makes every assignment wait for the one before it. That is fine at a gate that handles a few vehicles a minute, not for a system serving thousands of parks at once.
+- *Best fit against convenience.* Riders want bays near the gate. Best fit sends a boda-boda to the far end while a bus bay by the gate stands empty; a park may accept that, or reserve only some large bays. Choose this when large bays are scarce and turning away a bus costs more than a longer walk.
+- *One lock against many.* A single lock is simple and correct, and makes every assignment wait for the one before it. That is fine at a gate that handles a few vehicles a minute, not for a system serving thousands of parks at once. Choose this when one gate handles a few vehicles a minute; move to a conditional update when many writers share a database.
 - *In memory against in a database.* A real system keeps bays in a database shared by every attendant's phone. Then the lock becomes a transaction or a conditional update that sets the vehicle only where the bay is still empty ([Chapter 4](ch:4)).
 - *A general strategy against a special case.* Adding reserved bays to first fit moves the problem rather than removing it (exercise 5); changing the strategy removes it.
 
@@ -157,6 +165,10 @@ The park asks its strategy for a bay, then takes it. Without the lock, nothing s
 | `--threads 2` | no lock: 6 vehicles in 3 bays; lock: 6 in 6 |
 
 Best fit serves 20 more buses and 22 more minibuses than first fit with the same bays. Without the lock, attendants who choose at the same moment choose the same bay.
+
+*When your result differs.* Part A has a fixed seed, so its counts must match Table 31.2 exactly. Part B depends on thread timing, so the number of bays the 24 vehicles end up in may vary a little between runs; what must hold is that it is below 24 without the lock and exactly 24 with it. If Part A differs, check that you did not change `--threads` or the file.
+
+*Limits of the lab.* The bays are a list in one process and the attendants are threads, not phones. A real park keeps bays in a shared database, where the lock becomes a conditional write, and a lock in one process does not protect two servers.
 
 *Check your work.*
 

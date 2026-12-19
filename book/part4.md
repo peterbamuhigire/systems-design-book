@@ -80,10 +80,18 @@ The bay that each strategy gives to each arrival is in Table 31.1.
 
 Six arrivals of any kind use up every bus bay under first fit, though 50 smaller bays stand empty. Best fit gives a large bay only when nothing smaller fits.
 
+*Steps to check the table.*
+
+1. First fit takes the lowest-numbered free bay that fits, and a boda-boda fits any bay, so the first six arrivals take bays 0 to 5.
+2. The bus then finds no free large bay, so first fit turns it away.
+3. Best fit gives each arrival the smallest size that fits, so only the bus takes a large bay.
+
+*Try it with.* A park has 4 large bays (0 to 3), 10 medium (4 to 13) and 20 small (14 to 33). Three boda-bodas, two minibuses and a bus arrive in that order. Which bay does each get under first fit, and is the bus served?
+
 ### 31.5 Trade-offs: Best fit saves large bays and costs convenience
 
-- *Best fit against convenience.* Riders want bays near the gate. Best fit sends a boda-boda to the far end while a bus bay by the gate stands empty; a park may accept that, or reserve only some large bays.
-- *One lock against many.* A single lock is simple and correct, and makes every assignment wait for the one before it. That is fine at a gate that handles a few vehicles a minute, not for a system serving thousands of parks at once.
+- *Best fit against convenience.* Riders want bays near the gate. Best fit sends a boda-boda to the far end while a bus bay by the gate stands empty; a park may accept that, or reserve only some large bays. Choose this when large bays are scarce and turning away a bus costs more than a longer walk.
+- *One lock against many.* A single lock is simple and correct, and makes every assignment wait for the one before it. That is fine at a gate that handles a few vehicles a minute, not for a system serving thousands of parks at once. Choose this when one gate handles a few vehicles a minute; move to a conditional update when many writers share a database.
 - *In memory against in a database.* A real system keeps bays in a database shared by every attendant's phone. Then the lock becomes a transaction or a conditional update that sets the vehicle only where the bay is still empty (Chapter 4).
 - *A general strategy against a special case.* Adding reserved bays to first fit moves the problem rather than removing it (exercise 5); changing the strategy removes it.
 
@@ -167,6 +175,10 @@ The park asks its strategy for a bay, then takes it. Without the lock, nothing s
 | `--threads 2` | no lock: 6 vehicles in 3 bays; lock: 6 in 6 |
 
 Best fit serves 20 more buses and 22 more minibuses than first fit with the same bays. Without the lock, attendants who choose at the same moment choose the same bay.
+
+*When your result differs.* Part A has a fixed seed, so its counts must match Table 31.2 exactly. Part B depends on thread timing, so the number of bays the 24 vehicles end up in may vary a little between runs; what must hold is that it is below 24 without the lock and exactly 24 with it. If Part A differs, check that you did not change `--threads` or the file.
+
+*Limits of the lab.* The bays are a list in one process and the attendants are threads, not phones. A real park keeps bays in a shared database, where the lock becomes a conditional write, and a lock in one process does not protect two servers.
 
 *Check your work.*
 
@@ -252,7 +264,7 @@ Further reading: Erich Gamma, Richard Helm, Ralph Johnson and John Vlissides, *D
 
 A savings group of eight members keeps its accounts in a phone app. Members pay for shared things (hall hire for the meeting, a contribution to a member's family funeral, transport to visit a project) and each expense is split among the members it was for. At the end of the season the app tells everyone who pays whom, and members send the money by mobile money, paying a fee on each transfer.
 
-Two things must be right. Every split must add up to the shilling, or the treasurer's books never balance. And the settlement should need few transfers, because each one costs a fee and a reminder.
+Two things must be right. Every split must add up to the shilling, or the treasurer's books never balance. And the settlement should need few transfers, because each one costs a fee and a reminder. The question: how do we split money to the exact shilling and settle with the fewest transfers?
 
 ### 32.2 Learning goals: Split money exactly, balance a season and settle it
 
@@ -305,11 +317,19 @@ They sum to zero. The greedy rule: Draru, the biggest debtor, pays Chebet, the b
 
 But Akello and Chebet form a group that sums to zero, and so do Draru, Byaruhanga and Ekwaro. Akello pays Chebet 5,000; Draru pays Byaruhanga 4,000 and Ekwaro 2,000. That is 3 transfers: 5 members minus 2 groups.
 
+*Steps to check the settlement.*
+
+1. Check that the five balances sum to zero.
+2. Greedy: the biggest debtor pays the biggest creditor, and repeat until every balance is zero (4 transfers here).
+3. Fewest: find groups of members whose balances sum to zero; transfers = members minus groups.
+
+*Try it with.* Four members end with balances −3,000, −2,000, +1,000 and +4,000. How many transfers does greedy need, and does any smaller group of them sum to zero?
+
 ### 32.5 Trade-offs: Fewer transfers can cost fairness in who pays whom
 
-- *Fewest transfers against who pays whom.* The fewest transfers may ask a member to pay someone they never shared an expense with. Some groups prefer that each debt goes back to the member who paid.
+- *Fewest transfers against who pays whom.* The fewest transfers may ask a member to pay someone they never shared an expense with. Some groups prefer that each debt goes back to the member who paid. Choose this when transfer fees are high and members trust the treasurer; choose pay-back-the-payer when members want to see who owes whom.
 - *Fewest transfers against smallest amounts.* Fewer transfers can mean larger ones; with a fee per transfer, fewer usually wins.
-- *Exact search against a rule of thumb.* The exact search is fine for a group; for a market of thousands of traders, use the greedy rule and accept a few extra transfers.
+- *Exact search against a rule of thumb.* The exact search is fine for a group; for a market of thousands of traders, use the greedy rule and accept a few extra transfers. Choose this when the group is small (eight members here); choose greedy when it has hundreds.
 - *Rounding rules are a policy.* Who pays the extra shilling is a decision for the group, written down and applied the same way every time.
 
 ### 32.6 Common mistakes: Four ways the books stop adding up
@@ -376,6 +396,10 @@ def greedy_settle(bal):
 | `--expenses 50` | floats: 39 splits wrong, balances sum to +11; share by share 214; greedy 7; fewest 7 |
 
 Integer splits never lose a shilling; float splits lose or invent 36 over a season. Netting balances turns 2,137 transfers into 7.
+
+*When your result differs.* The seed is fixed, so every count must match Table 32.2 exactly. If the numbers differ, check that `--expenses` is at its default of 500 for the main run, and that the file is unchanged.
+
+*Limits of the lab.* The expenses are random, and the model has no mobile-money fees, disputes or members who leave. The exact search tries combinations of members, which suits eight members and would be far too slow for thousands.
 
 *Check your work.*
 
@@ -461,7 +485,7 @@ Further reading: Tom Verhoeff, "Settling Multiple Debts Efficiently: An Invitati
 
 A schools' chess league runs its games through a phone app. Players enter each move; the app accepts it only if it is legal, keeps the game record, and declares checkmate or stalemate. Arbiters settle disputes from the app's record, so a validator that accepts one illegal move, or refuses one legal move, decides games wrongly.
 
-Most moves are easy. The rules that go wrong are the rare ones: castling, en passant, promotion, and moves that would leave one's own king in check. A test that plays a few ordinary games never reaches them. This chapter is about designing logic with many special cases, and about proving it correct.
+Most moves are easy. The rules that go wrong are the rare ones: castling, en passant, promotion, and moves that would leave one's own king in check. A test that plays a few ordinary games never reaches them. This chapter is about designing logic with many special cases, and about proving it correct. The question: how can we show the validator is right when its hardest rules fire only rarely?
 
 ### 33.2 Learning goals: Represent a game, generate moves and prove the count
 
@@ -502,11 +526,19 @@ From the starting position White has 20 legal moves: each of 8 pawns can move on
 
 At depth 3 the moves start to interact. Some of White's second moves are only possible because of the first (a bishop can leave once a pawn has moved), and some are blocked. The count, 8,902, can no longer be worked out as a product; it has to be counted, and the published value is what the generator must reproduce.
 
+*Steps to check the counts.*
+
+1. Count White's first moves: 8 pawns × 2 squares is 16, and 2 knights × 2 squares is 4, so 20.
+2. Black also has 20 replies to each, so perft(2) = 20 × 20 = 400.
+3. At depth 3, count rather than multiply, and compare with the published 8,902.
+
+*Try it with.* After White plays one pawn two squares, say why Black still has exactly 20 replies, and give one reason that perft(3) is 8,902 and not 20 × 20 × 20 = 8,000.
+
 ### 33.5 Trade-offs: Simple code is slow, and easy to prove
 
-- *Simple and slow against fast and complex.* Copying the position for every move and testing the king afterwards is easy to get right. Engines that search millions of positions a second use bitboards and incremental updates, and need perft even more.
+- *Simple and slow against fast and complex.* Copying the position for every move and testing the king afterwards is easy to get right. Engines that search millions of positions a second use bitboards and incremental updates, and need perft even more. Choose this when correctness matters more than speed, as in a schools' league app.
 - *One generator for everything.* Validation, checkmate detection and stalemate detection all use the same legal-move list; there is one place for every rule.
-- *Depth against time.* Deeper counts catch more, and grow 20 to 50 times per level. A suite of several positions at depth 3, with one at depth 4, runs in seconds.
+- *Depth against time.* Deeper counts catch more, and grow 20 to 50 times per level. Choose this when a rule is rare enough that depth 3 may miss it; stay at depth 3 for a quick check on every change. A suite of several positions at depth 3, with one at depth 4, runs in seconds.
 - *Rules beyond the move.* Repetition, the fifty-move rule and time controls sit on top of the move generator, as game-level rules.
 
 ### 33.6 Common mistakes: Four ways a validator passes its tests and fails games
@@ -562,6 +594,10 @@ def perft(pos, depth):
 Times depend on the machine; on the build machine the default run takes under a second, and depth 4 from the start about one more.
 
 Every missing rule changes some count, and none changes the starting position's.
+
+*When your result differs.* The counts are exact and do not depend on the machine, so each must match Table 33.1 and the published values; only the times vary. If a count differs, run perft divide, which lists the count under each first move, and compare it with a published divide to find the move at fault.
+
+*Limits of the lab.* The lab tests move generation only. Repetition, the fifty-move rule and the clock are not tested, and published counts exist only for a few positions and depths, so a rule they never reach can still hide a fault.
 
 *Check your work.*
 
@@ -647,7 +683,7 @@ Further reading: Chess Programming Wiki, "Perft" and "Perft Results" (the publis
 
 A mobile-money platform records every deposit, withdrawal and transfer as an event. Many systems read those events: fraud checks, customers' statements, agents' commissions, the regulator's reports. Each reads at its own pace, some need to read last week's events again after a bug fix, and none may miss an event or see one account's events out of order (a withdrawal before the deposit that funded it looks like fraud).
 
-A message queue (Chapter 26) deletes a message once it is consumed, so a second reader or a replay is impossible. The platform needs a log: an append-only, ordered record that many readers can read, and read again. This chapter designs the inside of one, split into partitions so that it scales.
+A message queue (Chapter 26) deletes a message once it is consumed, so a second reader or a replay is impossible. The platform needs a log: an append-only, ordered record that many readers can read, and read again. This chapter designs the inside of one, split into partitions so that it scales. The question: how do we keep order, survive a crash and spread load across partitions?
 
 ### 34.2 Learning goals: Describe a log, choose a key and survive a crash
 
@@ -694,11 +730,19 @@ c2 owns the hot partition, so it does the most work; if c2 dies after processing
 
 Now member c2 reads a batch of 100 events from partition 2, processes them, and dies before committing. Partition 2 goes to a survivor, which reads from the last committed offset: the same 100 events, processed a second time. A balance service that adds every event it sees now counts 100 transactions twice; one that skips any sequence number it has already applied does not.
 
+*Steps to check the load and the repeat.*
+
+1. The average is 20,000 / 6 = 3,333 events a partition.
+2. The hot partition holds its own share of 2,667 plus the agent's 4,000, which is 6,667, twice the average.
+3. On a crash the survivor restarts at the last committed offset, so the uncommitted 100 events run again.
+
+*Try it with.* 30,000 transactions go into 6 partitions and the super agent makes 30% of them. How many events does the hot partition hold, and how many times the average is that?
+
 ### 34.5 Trade-offs: More partitions spread load but never split a hot key
 
-- *More partitions against fewer.* More partitions allow more consumers and spread load; each one costs files, memory and rebalancing time, and none of them splits a hot key.
+- *More partitions against fewer.* More partitions allow more consumers and spread load; each one costs files, memory and rebalancing time, and none of them splits a hot key. Choose this when you need more consumers working in parallel and no single key dominates.
 - *Per-key order against global order.* Keep the order that the business needs (per account) and no more; a global order means one partition.
-- *Commit often against commit rarely.* Frequent commits mean fewer repeats after a crash, and more writes.
+- *Commit often against commit rarely.* Frequent commits mean fewer repeats after a crash, and more writes. Choose this when repeats are costly to undo; commit rarely when consumers are idempotent and writes are the bottleneck.
 - *Retention against cost.* Keeping a month of events allows a month of replay, on disks someone pays for.
 - *Rebalancing.* Recomputing every assignment moves partitions that did not need to move; sticky assignment moves only the dead member's.
 
@@ -769,6 +813,10 @@ A consumer processes a batch and commits its offset, in one order or the other; 
 | Part C | busiest member: 20,000 (1 consumer), 12,255 (2), 9,513 (3), 6,688 (6), 6,688 (8, with 2 idle) |
 
 Global order breaks in every run, and that is expected; account order breaks only where a batch was replayed. No group size brings the busiest member below the hot partition's 6,688 events.
+
+*When your result differs.* The seeds are fixed, so the counts must match Table 34.1 exactly. If they differ, check that `--partitions`, `--consumers` and `--commit` are at their defaults (6, 3 and `after`) and that the file is unchanged.
+
+*Limits of the lab.* The log is a list in one process. There are no brokers, no network, no replication and no real clock; the crash is a scripted stop of one member at a chosen point, so real failures can be messier.
 
 *Check your work.*
 

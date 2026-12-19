@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 A schools' chess league runs its games through a phone app. Players enter each move; the app accepts it only if it is legal, keeps the game record, and declares checkmate or stalemate. Arbiters settle disputes from the app's record, so a validator that accepts one illegal move, or refuses one legal move, decides games wrongly.
 
-Most moves are easy. The rules that go wrong are the rare ones: castling, en passant, promotion, and moves that would leave one's own king in check. A test that plays a few ordinary games never reaches them. This chapter is about designing logic with many special cases, and about proving it correct.
+Most moves are easy. The rules that go wrong are the rare ones: castling, en passant, promotion, and moves that would leave one's own king in check. A test that plays a few ordinary games never reaches them. This chapter is about designing logic with many special cases, and about proving it correct. The question: how can we show the validator is right when its hardest rules fire only rarely?
 
 ## 33.2 Learning goals: Represent a game, generate moves and prove the count
 
@@ -55,11 +55,19 @@ From the starting position White has 20 legal moves: each of 8 pawns can move on
 
 At depth 3 the moves start to interact. Some of White's second moves are only possible because of the first (a bishop can leave once a pawn has moved), and some are blocked. The count, 8,902, can no longer be worked out as a product; it has to be counted, and the published value is what the generator must reproduce.
 
+*Steps to check the counts.*
+
+1. Count White's first moves: 8 pawns × 2 squares is 16, and 2 knights × 2 squares is 4, so 20.
+2. Black also has 20 replies to each, so perft(2) = 20 × 20 = 400.
+3. At depth 3, count rather than multiply, and compare with the published 8,902.
+
+*Try it with.* After White plays one pawn two squares, say why Black still has exactly 20 replies, and give one reason that perft(3) is 8,902 and not 20 × 20 × 20 = 8,000.
+
 ## 33.5 Trade-offs: Simple code is slow, and easy to prove
 
-- *Simple and slow against fast and complex.* Copying the position for every move and testing the king afterwards is easy to get right. Engines that search millions of positions a second use bitboards and incremental updates, and need perft even more.
+- *Simple and slow against fast and complex.* Copying the position for every move and testing the king afterwards is easy to get right. Engines that search millions of positions a second use bitboards and incremental updates, and need perft even more. Choose this when correctness matters more than speed, as in a schools' league app.
 - *One generator for everything.* Validation, checkmate detection and stalemate detection all use the same legal-move list; there is one place for every rule.
-- *Depth against time.* Deeper counts catch more, and grow 20 to 50 times per level. A suite of several positions at depth 3, with one at depth 4, runs in seconds.
+- *Depth against time.* Deeper counts catch more, and grow 20 to 50 times per level. Choose this when a rule is rare enough that depth 3 may miss it; stay at depth 3 for a quick check on every change. A suite of several positions at depth 3, with one at depth 4, runs in seconds.
 - *Rules beyond the move.* Repetition, the fifty-move rule and time controls sit on top of the move generator, as game-level rules.
 
 ## 33.6 Common mistakes: Four ways a validator passes its tests and fails games
@@ -114,6 +122,10 @@ def perft(pos, depth):
 Times depend on the machine; on the build machine the default run takes under a second, and depth 4 from the start about one more.
 
 Every missing rule changes some count, and none changes the starting position's.
+
+*When your result differs.* The counts are exact and do not depend on the machine, so each must match Table 33.1 and the published values; only the times vary. If a count differs, run perft divide, which lists the count under each first move, and compare it with a published divide to find the move at fault.
+
+*Limits of the lab.* The lab tests move generation only. Repetition, the fifty-move rule and the clock are not tested, and published counts exist only for a few positions and depths, so a rule they never reach can still hide a fault.
 
 *Check your work.*
 

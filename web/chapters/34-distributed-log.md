@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 A mobile-money platform records every deposit, withdrawal and transfer as an event. Many systems read those events: fraud checks, customers' statements, agents' commissions, the regulator's reports. Each reads at its own pace, some need to read last week's events again after a bug fix, and none may miss an event or see one account's events out of order (a withdrawal before the deposit that funded it looks like fraud).
 
-A message queue ([Chapter 26](ch:26)) deletes a message once it is consumed, so a second reader or a replay is impossible. The platform needs a log: an append-only, ordered record that many readers can read, and read again. This chapter designs the inside of one, split into partitions so that it scales.
+A message queue ([Chapter 26](ch:26)) deletes a message once it is consumed, so a second reader or a replay is impossible. The platform needs a log: an append-only, ordered record that many readers can read, and read again. This chapter designs the inside of one, split into partitions so that it scales. The question: how do we keep order, survive a crash and spread load across partitions?
 
 ## 34.2 Learning goals: Describe a log, choose a key and survive a crash
 
@@ -61,11 +61,19 @@ c2 owns the hot partition, so it does the most work; if c2 dies after processing
 
 Now member c2 reads a batch of 100 events from partition 2, processes them, and dies before committing. Partition 2 goes to a survivor, which reads from the last committed offset: the same 100 events, processed a second time. A balance service that adds every event it sees now counts 100 transactions twice; one that skips any sequence number it has already applied does not.
 
+*Steps to check the load and the repeat.*
+
+1. The average is 20,000 / 6 = 3,333 events a partition.
+2. The hot partition holds its own share of 2,667 plus the agent's 4,000, which is 6,667, twice the average.
+3. On a crash the survivor restarts at the last committed offset, so the uncommitted 100 events run again.
+
+*Try it with.* 30,000 transactions go into 6 partitions and the super agent makes 30% of them. How many events does the hot partition hold, and how many times the average is that?
+
 ## 34.5 Trade-offs: More partitions spread load but never split a hot key
 
-- *More partitions against fewer.* More partitions allow more consumers and spread load; each one costs files, memory and rebalancing time, and none of them splits a hot key.
+- *More partitions against fewer.* More partitions allow more consumers and spread load; each one costs files, memory and rebalancing time, and none of them splits a hot key. Choose this when you need more consumers working in parallel and no single key dominates.
 - *Per-key order against global order.* Keep the order that the business needs (per account) and no more; a global order means one partition.
-- *Commit often against commit rarely.* Frequent commits mean fewer repeats after a crash, and more writes.
+- *Commit often against commit rarely.* Frequent commits mean fewer repeats after a crash, and more writes. Choose this when repeats are costly to undo; commit rarely when consumers are idempotent and writes are the bottleneck.
 - *Retention against cost.* Keeping a month of events allows a month of replay, on disks someone pays for.
 - *Rebalancing.* Recomputing every assignment moves partitions that did not need to move; sticky assignment moves only the dead member's.
 
@@ -135,6 +143,10 @@ A consumer processes a batch and commits its offset, in one order or the other; 
 | Part C | busiest member: 20,000 (1 consumer), 12,255 (2), 9,513 (3), 6,688 (6), 6,688 (8, with 2 idle) |
 
 Global order breaks in every run, and that is expected; account order breaks only where a batch was replayed. No group size brings the busiest member below the hot partition's 6,688 events.
+
+*When your result differs.* The seeds are fixed, so the counts must match Table 34.1 exactly. If they differ, check that `--partitions`, `--consumers` and `--commit` are at their defaults (6, 3 and `after`) and that the file is unchanged.
+
+*Limits of the lab.* The log is a list in one process. There are no brokers, no network, no replication and no real clock; the crash is a scripted stop of one member at a chosen point, so real failures can be messier.
 
 *Check your work.*
 

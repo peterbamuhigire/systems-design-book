@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 A savings group of eight members keeps its accounts in a phone app. Members pay for shared things (hall hire for the meeting, a contribution to a member's family funeral, transport to visit a project) and each expense is split among the members it was for. At the end of the season the app tells everyone who pays whom, and members send the money by mobile money, paying a fee on each transfer.
 
-Two things must be right. Every split must add up to the shilling, or the treasurer's books never balance. And the settlement should need few transfers, because each one costs a fee and a reminder.
+Two things must be right. Every split must add up to the shilling, or the treasurer's books never balance. And the settlement should need few transfers, because each one costs a fee and a reminder. The question: how do we split money to the exact shilling and settle with the fewest transfers?
 
 ## 32.2 Learning goals: Split money exactly, balance a season and settle it
 
@@ -67,11 +67,19 @@ They sum to zero. The greedy rule: Draru, the biggest debtor, pays Chebet, the b
 
 But Akello and Chebet form a group that sums to zero, and so do Draru, Byaruhanga and Ekwaro. Akello pays Chebet 5,000; Draru pays Byaruhanga 4,000 and Ekwaro 2,000. That is 3 transfers: 5 members minus 2 groups.
 
+*Steps to check the settlement.*
+
+1. Check that the five balances sum to zero.
+2. Greedy: the biggest debtor pays the biggest creditor, and repeat until every balance is zero (4 transfers here).
+3. Fewest: find groups of members whose balances sum to zero; transfers = members minus groups.
+
+*Try it with.* Four members end with balances −3,000, −2,000, +1,000 and +4,000. How many transfers does greedy need, and does any smaller group of them sum to zero?
+
 ## 32.5 Trade-offs: Fewer transfers can cost fairness in who pays whom
 
-- *Fewest transfers against who pays whom.* The fewest transfers may ask a member to pay someone they never shared an expense with. Some groups prefer that each debt goes back to the member who paid.
+- *Fewest transfers against who pays whom.* The fewest transfers may ask a member to pay someone they never shared an expense with. Some groups prefer that each debt goes back to the member who paid. Choose this when transfer fees are high and members trust the treasurer; choose pay-back-the-payer when members want to see who owes whom.
 - *Fewest transfers against smallest amounts.* Fewer transfers can mean larger ones; with a fee per transfer, fewer usually wins.
-- *Exact search against a rule of thumb.* The exact search is fine for a group; for a market of thousands of traders, use the greedy rule and accept a few extra transfers.
+- *Exact search against a rule of thumb.* The exact search is fine for a group; for a market of thousands of traders, use the greedy rule and accept a few extra transfers. Choose this when the group is small (eight members here); choose greedy when it has hundreds.
 - *Rounding rules are a policy.* Who pays the extra shilling is a decision for the group, written down and applied the same way every time.
 
 ## 32.6 Common mistakes: Four ways the books stop adding up
@@ -138,6 +146,10 @@ def greedy_settle(bal):
 | `--expenses 50` | floats: 39 splits wrong, balances sum to +11; share by share 214; greedy 7; fewest 7 |
 
 Integer splits never lose a shilling; float splits lose or invent 36 over a season. Netting balances turns 2,137 transfers into 7.
+
+*When your result differs.* The seed is fixed, so every count must match Table 32.2 exactly. If the numbers differ, check that `--expenses` is at its default of 500 for the main run, and that the file is unchanged.
+
+*Limits of the lab.* The expenses are random, and the model has no mobile-money fees, disputes or members who leave. The exact search tries combinations of members, which suits eight members and would be far too slow for thousands.
 
 *Check your work.*
 
