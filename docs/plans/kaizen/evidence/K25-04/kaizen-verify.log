@@ -56,7 +56,7 @@ check_private: 0 hit(s)
 == book and tooling tests: python.exe -B -m pytest -q -p no:cacheprovider tests/test_book_structure.py tests/test_book_matches_repo.py tests/test_web_export.py tests/test_check_private.py tests/kaizen
 ........................................................................ [ 60%]
 ...............................................                          [100%]
-119 passed in 176.05s (0:02:56)
+119 passed in 175.24s (0:02:55)
 == newly completed tasks still pass their acceptance commands: python.exe -B tools/kaizen_ac.py
 kaizen_ac: 0 task(s) to rerun: none
 kaizen_ac: PASS (0 commands)
@@ -169,35 +169,35 @@ chapter F3 (book/part0.md, GATED): 2 finding(s)
    book/part0.md:443: early: term 'core' is used in chapter F1 before this chapter defines it
    book/part0.md:447: early: term 'disk' is used in chapter F1 before this chapter defines it
 chapter F4 (book/part0.md, GATED): 1 finding(s)
-   book/part0.md:665: early: term 'method' is used in chapter F2 before this chapter defines it
+   book/part0.md:672: early: term 'method' is used in chapter F2 before this chapter defines it
 chapter F5 (book/part0.md, GATED): 1 finding(s)
-   book/part0.md:853: early: term 'row' is used in chapter F1 before this chapter defines it
+   book/part0.md:870: early: term 'row' is used in chapter F1 before this chapter defines it
 chapter F6 (book/part0.md, GATED): 5 finding(s)
-   book/part0.md:1048: early: term 'terminal' is used in chapter F1 before this chapter defines it
-   book/part0.md:1050: early: term 'folder' is used in chapter F1 before this chapter defines it
-   book/part0.md:1052: early: term 'path' is used in chapter F2 before this chapter defines it
-   book/part0.md:1067: early: term 'git' is used in chapter F1 before this chapter defines it
-   book/part0.md:1069: early: term 'repository' is used in chapter F1 before this chapter defines it
+   book/part0.md:1074: early: term 'terminal' is used in chapter F1 before this chapter defines it
+   book/part0.md:1076: early: term 'folder' is used in chapter F1 before this chapter defines it
+   book/part0.md:1078: early: term 'path' is used in chapter F2 before this chapter defines it
+   book/part0.md:1093: early: term 'git' is used in chapter F1 before this chapter defines it
+   book/part0.md:1095: early: term 'repository' is used in chapter F1 before this chapter defines it
 chapter F7 (book/part0.md, GATED): 5 finding(s)
-   book/part0.md:1240: early: term 'value' is used in chapter F2 before this chapter defines it
-   book/part0.md:1244: early: term 'type' is used in chapter F6 before this chapter defines it
-   book/part0.md:1258: early: term 'list' is used in chapter F1 before this chapter defines it
-   book/part0.md:1273: early: term 'loop' is used in chapter F1 before this chapter defines it
-   book/part0.md:1280: early: term 'function' is used in chapter F2 before this chapter defines it
+   book/part0.md:1274: early: term 'value' is used in chapter F2 before this chapter defines it
+   book/part0.md:1278: early: term 'type' is used in chapter F6 before this chapter defines it
+   book/part0.md:1292: early: term 'list' is used in chapter F1 before this chapter defines it
+   book/part0.md:1307: early: term 'loop' is used in chapter F1 before this chapter defines it
+   book/part0.md:1314: early: term 'function' is used in chapter F2 before this chapter defines it
 chapter F8 (book/part0.md, GATED): 2 finding(s)
-   book/part0.md:1506: early: term 'module' is used in chapter F6 before this chapter defines it
-   book/part0.md:1532: early: term 'queue' is used in chapter F1 before this chapter defines it
+   book/part0.md:1546: early: term 'module' is used in chapter F6 before this chapter defines it
+   book/part0.md:1572: early: term 'queue' is used in chapter F1 before this chapter defines it
 chapter F9 (book/part0.md, GATED): 3 finding(s)
-   book/part0.md:1706: early: term 'option' is used in chapter F2 before this chapter defines it
-   book/part0.md:1708: early: term 'test' is used in chapter F1 before this chapter defines it
-   book/part0.md:1712: early: term 'reproducible' is used in chapter F6 before this chapter defines it
+   book/part0.md:1752: early: term 'option' is used in chapter F2 before this chapter defines it
+   book/part0.md:1754: early: term 'test' is used in chapter F1 before this chapter defines it
+   book/part0.md:1758: early: term 'reproducible' is used in chapter F6 before this chapter defines it
 chapter F10 (book/part0.md, GATED): 6 finding(s)
-   book/part0.md:1910: early: term 'average' is used in chapter F8 before this chapter defines it
-   book/part0.md:1912: early: term 'median' is used in chapter F3 before this chapter defines it
-   book/part0.md:1914: early: term 'percentile' is used in chapter F2 before this chapter defines it
-   book/part0.md:1922: early: term 'power' is used in chapter F3 before this chapter defines it
-   book/part0.md:1930: early: term 'rate' is used in chapter F4 before this chapter defines it
-   book/part0.md:1934: early: term 'estimate' is used in chapter F3 before this chapter defines it
+   book/part0.md:1964: early: term 'average' is used in chapter F8 before this chapter defines it
+   book/part0.md:1966: early: term 'median' is used in chapter F3 before this chapter defines it
+   book/part0.md:1968: early: term 'percentile' is used in chapter F2 before this chapter defines it
+   book/part0.md:1976: early: term 'power' is used in chapter F3 before this chapter defines it
+   book/part0.md:1984: early: term 'rate' is used in chapter F4 before this chapter defines it
+   book/part0.md:1988: early: term 'estimate' is used in chapter F3 before this chapter defines it
 chapter 1 (book/part1.md, GATED): 1 finding(s)
    book/part1.md:46: early: term 'contention' is used in chapter F10 before this chapter defines it
 chapter 2 (book/part1.md, GATED): 2 finding(s)
@@ -311,33 +311,7 @@ check_figures: 0 finding(s), 0 gating
 == PDF metadata file: python.exe -B tools/check_pdf.py
 check_pdf: 0 PDFs, 0 findings
 == craft checks (report mode until K25-09): python.exe -B tools/check_craft.py --report book
-== template: 457 findings
-  Ch F3: *.7 lacks 'When your result differs'
-  Ch F3: *.7 lacks a note on the lab's limits
-  Ch F3: *.4 lacks numbered steps or a 'Try it with' line
-  Ch F4: *.7 lacks 'When your result differs'
-  Ch F4: *.7 lacks a note on the lab's limits
-  Ch F4: *.4 lacks numbered steps or a 'Try it with' line
-  Ch F5: *.7 lacks 'When your result differs'
-  Ch F5: *.7 lacks a note on the lab's limits
-  Ch F5: *.4 lacks numbered steps or a 'Try it with' line
-  Ch F6: *.7 lacks 'When your result differs'
-  Ch F6: *.7 lacks a note on the lab's limits
-  Ch F6: *.10 has time-sensitive facts without 'last checked'
-  Ch F6: *.4 lacks numbered steps or a 'Try it with' line
-  Ch F7: *.7 lacks 'When your result differs'
-  Ch F7: *.7 lacks a note on the lab's limits
-  Ch F7: *.4 lacks numbered steps or a 'Try it with' line
-  Ch F8: *.7 lacks 'When your result differs'
-  Ch F8: *.7 lacks a note on the lab's limits
-  Ch F8: *.4 lacks numbered steps or a 'Try it with' line
-  Ch F9: *.7 lacks 'When your result differs'
-  Ch F9: *.7 lacks a note on the lab's limits
-  Ch F9: *.10 has time-sensitive facts without 'last checked'
-  Ch F9: *.4 lacks numbered steps or a 'Try it with' line
-  Ch F10: *.7 lacks 'When your result differs'
-  Ch F10: *.7 lacks a note on the lab's limits
-  Ch F10: *.4 lacks numbered steps or a 'Try it with' line
+== template: 431 findings
   Ch 1: *.1 last paragraph names no question
   Ch 1: *.7 lacks 'When your result differs'
   Ch 1: *.4 lacks numbered steps or a 'Try it with' line
@@ -352,17 +326,42 @@ check_pdf: 0 PDFs, 0 findings
   Ch 3: *.7 lacks a note on the lab's limits
   Ch 3: *.4 lacks numbered steps or a 'Try it with' line
   Ch 3: *.5 has fewer than two 'Choose this when' lines
-  ... 417 more
-== goals: 87 findings
+  Ch 4: *.1 last paragraph names no question
+  Ch 4: *.7 lacks 'When your result differs'
+  Ch 4: *.7 lacks a note on the lab's limits
+  Ch 4: *.4 lacks numbered steps or a 'Try it with' line
+  Ch 4: *.5 has fewer than two 'Choose this when' lines
+  Ch 5: *.1 last paragraph names no question
+  Ch 5: *.7 lacks 'When your result differs'
+  Ch 5: *.4 lacks numbered steps or a 'Try it with' line
+  Ch 5: *.5 has fewer than two 'Choose this when' lines
+  Ch 6: 1 *.10 lacks 'Skippable on a first reading.'
+  Ch 6: *.1 last paragraph names no question
+  Ch 6: *.7 lacks 'When your result differs'
+  Ch 6: *.4 lacks numbered steps or a 'Try it with' line
+  Ch 6: *.5 has fewer than two 'Choose this when' lines
+  Ch 7: *.1 last paragraph names no question
+  Ch 7: *.7 lacks 'When your result differs'
+  Ch 7: *.7 lacks a note on the lab's limits
+  Ch 7: *.4 lacks numbered steps or a 'Try it with' line
+  Ch 7: *.5 has fewer than two 'Choose this when' lines
+  Ch 8: *.1 last paragraph names no question
+  Ch 8: *.7 lacks 'When your result differs'
+  Ch 8: *.7 lacks a note on the lab's limits
+  Ch 8: *.4 lacks numbered steps or a 'Try it with' line
+  Ch 8: *.5 has fewer than two 'Choose this when' lines
+  Ch 9: *.1 last paragraph names no question
+  Ch 9: *.7 lacks 'When your result differs'
+  ... 391 more
+== goals: 86 findings
   Ch F1: goal 'predict what the sender sees when one named part f' not traced to core ideas
   Ch F2: no learning goal above 'apply' (6 goals)
   Ch F2: goal 'name the stakeholders of a system and say what eac' not traced to lab
   Ch F3: no learning goal above 'apply' (5 goals)
   Ch F3: goal 'convert between bits, bytes, binary and hexadecima' not traced to lab
-  Ch F3: goal 'name the other concurrency failures in one line ea' not traced to lab, exercise
+  Ch F3: goal 'name the other concurrency failures in one line ea' not traced to exercise
   Ch F4: goal 'read an IP address, a port and a URL;' not traced to lab
   Ch F4: goal 'say what DNS, TCP and TLS each add, in one sentenc' not traced to core ideas, lab
-  Ch F5: goal 'explain a transaction and say what goes wrong with' not traced to lab
   Ch F5: goal 'say why money is stored as whole numbers in minor ' not traced to exercise
   Ch F7: no learning goal above 'apply' (5 goals)
   Ch F7: goal 'use values, variables, numbers and text;' not traced to exercise
@@ -394,18 +393,19 @@ check_pdf: 0 PDFs, 0 findings
   Ch 42: goal 'say when each fix helps and when it does not.' not traced to exercise
   Ch 43: no learning goal above 'apply' (5 goals)
   Ch 44: goal 'bound a queue and push back on producers;' not traced to exercise
-  ... 47 more
+  Ch 45: no learning goal above 'apply' (5 goals)
+  ... 46 more
 == readability: 100 lines
   Ch F1: sentences 186, median 11, over 25 words 6.5%, longest 76
   Ch F2: sentences 158, median 12, over 25 words 3.2%, longest 97
-  Ch F3: sentences 187, median 11, over 25 words 5.9%, longest 74
-  Ch F4: sentences 189, median 11, over 25 words 6.9%, longest 86
-  Ch F5: sentences 153, median 12, over 25 words 3.9%, longest 64
-  Ch F6: sentences 146, median 11, over 25 words 6.2%, longest 64
-  Ch F7: sentences 168, median 12, over 25 words 4.8%, longest 67
-  Ch F8: sentences 174, median 13, over 25 words 4.6%, longest 70
-  Ch F9: sentences 143, median 13, over 25 words 9.1%, longest 91
-  Ch F10: sentences 192, median 13, over 25 words 8.9%, longest 80
+  Ch F3: sentences 191, median 11, over 25 words 6.8%, longest 74
+  Ch F4: sentences 197, median 11, over 25 words 6.6%, longest 86
+  Ch F5: sentences 160, median 12, over 25 words 4.4%, longest 64
+  Ch F6: sentences 155, median 11, over 25 words 5.8%, longest 64
+  Ch F7: sentences 175, median 12, over 25 words 4.6%, longest 67
+  Ch F8: sentences 181, median 13, over 25 words 4.4%, longest 70
+  Ch F9: sentences 152, median 14, over 25 words 8.6%, longest 91
+  Ch F10: sentences 199, median 13, over 25 words 8.5%, longest 80
   Ch 1: sentences 139, median 12, over 25 words 6.5%, longest 77
   Ch 2: sentences 153, median 14, over 25 words 13.1%, longest 92
   Ch 3: sentences 139, median 14, over 25 words 10.1%, longest 93
@@ -443,7 +443,7 @@ check_pdf: 0 PDFs, 0 findings
   front/back matter lacks 'plain english'
   front/back matter lacks 'competing interests'
 == growth: 10 lines
-  part0.md: 26772 -> 27453 words (+2.5%)
+  part0.md: 26772 -> 28378 words (+6.0%)  OVER 5%
   part1.md: 31609 -> 31901 words (+0.9%)
   part2.md: 37140 -> 37396 words (+0.7%)
   part3.md: 9815 -> 10022 words (+2.1%)
@@ -453,5 +453,5 @@ check_pdf: 0 PDFs, 0 findings
   part7.md: 25021 -> 25205 words (+0.7%)
   part8.md: 28799 -> 28963 words (+0.6%)
   part9.md: 8354 -> 8531 words (+2.1%)
-check_craft: REPORT - 547 findings
+check_craft: REPORT - 520 findings
 kaizen_verify: PASS

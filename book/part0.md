@@ -498,11 +498,14 @@ Locks bring their own failures. In a deadlock, two threads each hold one lock an
 
 Two threads each add 1 to a shared counter 100 times. The right total is 200.
 
-Take the unsafe version first. In each round both threads read the counter before either writes. So both read the same value and both write that value plus 1. Two additions add only 1 to the total. After 100 rounds the counter reads 100. The other 100 updates are lost.
+1. *Unsafe version.* In each round both threads read the counter before either writes. Both read the same value and both write that value plus 1, so two additions add only 1.
+2. *Count the loss.* After 100 rounds the counter reads 100. The other 100 updates are lost.
+3. *Safe version.* Each thread takes the lock, reads the counter, adds 1, writes it back and releases the lock. The additions happen one at a time.
+4. *Count again.* After 200 additions the counter reads 200.
 
-Now the safe version. Each thread takes the lock, reads the counter, adds 1, writes it back and releases the lock. The additions happen one at a time. After 200 additions the counter reads 200.
+The lab forces the bad interleaving with a barrier, so the unsafe run gives 100 every time. A real race is much less tidy: it fails on some runs and not on others, which is why it is so hard to find.
 
-The lab forces the bad interleaving with a barrier, so the unsafe run gives 100 every time and not only sometimes. A real race is much less tidy: it fails on some runs and not on others, which is why it is so hard to find.
+*Try it with.* Let each thread add 1 fifty times and not 100. What total does the unsafe version give, and what does the safe version give?
 
 ### F3.5 Trade-offs: Speed and safety pull in opposite directions
 
@@ -541,6 +544,10 @@ Expected total: 200
 Without a lock: 100 (updates were lost)
 With a lock:    200
 ```
+
+*When your result differs.* Times in seconds depend on your machine, so trust the ratios and not the digits. If memory does not beat disk by at least ten times, close other programs and run again. The race lines must match exactly, because the lab forces the order.
+
+*Limits of the lab.* It times a small local file, which the system may serve from memory, and a loopback connection that never leaves your machine. It cannot show a cold disk, a real wire or many cores under load, and two threads show a race but not how often one strikes a real service.
 
 *Check your work.* You have finished the lab when you can answer yes to each:
 
@@ -687,7 +694,11 @@ The school keeps a fee balance for each student. The app asks for the balance of
 
 **Figure F4.2.** A raw HTTP request and response, labelled. Source: section F4.4.
 
-The browser has the address `http://school.example/balance/amina`. It asks DNS for the IP address of `school.example`. It opens a connection to that address. On a real site the address would begin `https://` and the TLS handshake would come next. The request is then sent:
+The browser has the address `http://school.example/balance/amina`. Follow the four steps in order:
+
+1. *Name.* It asks DNS for the IP address of `school.example`.
+2. *Connect.* It opens a connection to that address. On a real site the address would begin `https://` and the TLS handshake would come next.
+3. *Ask.* It sends the request:
 
 ```
 GET /balance/amina HTTP/1.1
@@ -697,7 +708,7 @@ Accept: application/json
 
 The first line is the start line. `GET` is the method. `/balance/amina` is the path, which names the thing wanted. `HTTP/1.1` is the version of the rules. The two lines after it are headers. The blank line that ends them tells the server that the request is over.
 
-The server finds amina and answers:
+4. *Answer.* The server finds amina and answers:
 
 ```
 HTTP/1.1 200 OK
@@ -710,6 +721,8 @@ Content-Length: 45
 The first line is the status line, with the status code 200. The headers say that the body is JSON and is 45 bytes long. After the blank line comes the body. The app reads `balance_minor`, divides by 100 and shows 1,200.00.
 
 Now ask for a student who does not exist. The server answers `404 Not Found`. The request was well formed, but nothing lives at that address. Asking again will give the same answer, so the client must stop and fix the address. Ask too often and the server answers `429 Too Many Requests` with `Retry-After: 30`, so wait thirty seconds. If the server is down for repair, it answers `503 Service Unavailable` with `Retry-After: 60`. Waiting helps in both cases. Only the 404 is a mistake that waiting cannot cure.
+
+*Try it with.* Ask for `/balance/neema` and `/balance/nobody`. Which status comes back for each, and should the client retry?
 
 ### F4.5 Trade-offs: Every extra step buys safety and costs time
 
@@ -754,6 +767,10 @@ Now ask for a student who does not exist. The server answers `404 Not Found`. Th
 ```
 
 The 429 reply carries `Retry-After: 30` and the 503 reply carries `Retry-After: 60`. The program prints each full request and reply too, and the text is the same on every run.
+
+*When your result differs.* The four statuses and the two `Retry-After` values must match on every run. The operating system picks a free port, so a clash is unlikely. If a reply differs, you most likely edited the server file; restore it.
+
+*Limits of the lab.* Everything runs on one machine. The lab has no real DNS, no TLS and no distance, so it cannot show lost packets, a slow link or an expired certificate.
 
 *Check your work.* You have finished the lab when you can answer yes to each:
 
@@ -907,9 +924,14 @@ You will find the six questions, the query that asks each one and its result in 
 | What was the total of week 4? | Sums the deposits where `week` is 4 | 55000 |
 | Who paid more than 70,000, largest first? | Joins, sums, filters and sorts | zawadi 100000, amina 80000 |
 
-Check one by hand. Okello paid 5,000 in each of four weeks, which is 20,000 in all, and nobody else paid less. Zawadi paid 30,000, 25,000, 20,000 and 25,000, which is 100,000.
+Check two by hand:
+
+1. *Okello.* Paid 5,000 in each of four weeks, which is 20,000 in all, and nobody else paid less.
+2. *Zawadi.* Paid 30,000, 25,000, 20,000 and 25,000, which is 100,000.
 
 Now the transfers. The lab tries two that must fail. The first moves more than amina has, and a rule on the `accounts` table, that a balance cannot go below zero, refuses it. The second moves 1,000 and then simulates a power cut after the first update. Both are rolled back. The balances afterwards are the balances before. A third transfer of 1,000, which is allowed, takes amina from 80000 to 79000 and juma from 25000 to 26000.
+
+*Try it with.* Move 5,000 from juma to amina. Check by hand what each balance should be before you run it.
 
 ### F5.5 Trade-offs: A database buys correct answers and costs a little effort
 
@@ -949,6 +971,10 @@ Transfer (power cut after debit) failed: rolled back: power cut between the two 
 Balances after the failed transfers: {'amina': 80000, 'juma': 25000, 'neema': 45000, 'okello': 20000, 'zawadi': 100000} (unchanged)
 Balances after a good transfer of 1000: {'amina': 79000, 'juma': 26000, 'neema': 45000, 'okello': 20000, 'zawadi': 100000}
 ```
+
+*When your result differs.* The answers in Table F5.1 must match exactly, because the data is fixed. If a total differs, you may have changed the data or queried the wrong table. If a rolled-back transfer changes a balance, check that both updates sit inside one transaction.
+
+*Limits of the lab.* SQLite keeps one file and serves one writer at a time. The lab cannot show locks between many users, a server that crashes mid-write or a table of millions of rows.
 
 *Check your work.* You have finished the lab when you can answer yes to each:
 
@@ -1093,6 +1119,8 @@ Set up the bench in the order of the steps, and test each step before you go on.
 
 The order matters. If you are in the wrong folder, the check script cannot find the book's files. If Python is too old, the labs fail in odd ways. A missing environment does no harm to a first lab, but it mixes tools between projects, so the check asks for it.
 
+*Try it with.* Run `python --version` in a new terminal, then in the activated environment. Do the two agree? If not, which one do the labs use?
+
 ### F6.5 Trade-offs: A tidy set-up costs time now and saves it later
 
 - *Use a virtual environment for each project.* You gain: Projects cannot break each other. You pay: One extra command and one folder. Choose this when the case is: every project.
@@ -1141,6 +1169,10 @@ FAIL at step 'python': install Python 3.10 or newer and open a new terminal
 
 Your own run prints the versions that your machine has. The script names only the first failure, so fix it and run it again to find the next.
 
+*When your result differs.* Your versions will differ from the examples, and that is expected. A `FAIL` line is not a fault in the lab: it names the first step that is missing, with the fix. Fix that step and run the script again.
+
+*Limits of the lab.* The check shows that the tools are present and recent enough. It cannot show that your machine is secure or backed up, or that it matches anyone else's.
+
 *Check your work.* You have finished the lab when you can answer yes to each:
 
 - [ ] I can say which step the broken example fails at first, and why it stops there.
@@ -1187,6 +1219,8 @@ Now do the same for your own machine.
 Skippable on a first reading.
 
 *Production realities.* Teams write the set-up down so that a new person can reach a working machine in an hour, and they test that record by following it on a clean machine. They pin the versions of Python and of each package, so that the same code gives the same result everywhere. A virtual environment is the first step. Containers, which you will meet in Chapter 29, go further.
+
+*Last checked.* 19 December 2026: the check script needs Python 3.10 or newer and the book is written for 3.11 or later.
 
 *Review checklist.*
 
@@ -1345,6 +1379,8 @@ The order of reading is drawn in Figure F7.1: the last line first, the failing l
 
 Start at the bottom. `IndexError: list index out of range` says a position does not exist. The line above it, `return xs[len(xs)]`, is the line that asked. A list of three has positions 0, 1 and 2, and `len(xs)` is 3. The fix is `xs[len(xs) - 1]`, or simply `xs[-1]`. The lines above show that the call came from line 5. Often you need only the last two lines.
 
+*Try it with.* Add `tea 3000` to the list. Which good is now the cheapest, and what is the basket total of tea twice and rice once?
+
 ### F7.5 Trade-offs: A list is simple and a dictionary is quick to search
 
 - *A list of pairs.* You gain: Order is kept and a pair is easy to print. You pay: To find one good you must scan the whole list. Choose this when the case is: a short list, or when order matters most.
@@ -1398,6 +1434,10 @@ logic   before: AssertionError: cheapest is not the smallest
 ```
 
 The `logic` fault raises an error only because the lab adds a check that compares the answer with the smallest price. Without that check the program would simply print a wrong price. In step 4, the program refuses a price that is not a whole number and says so.
+
+*When your result differs.* Every printed line should match, because the programs use no chance. If a planted fault does not trigger, you probably fixed the wrong file or line. The folder in a traceback shows your own path, not the one in the book.
+
+*Limits of the lab.* The five faults are small and you are told that they are there. The lab cannot teach you to find a fault that nobody has pointed out, which is the common case.
 
 *Check your work.* You have finished the lab when you can answer yes to each:
 
@@ -1558,6 +1598,8 @@ Take one till, open for 60 minutes. Twenty-five customers arrive at random minut
 5. *Swap the container.* Run the same seed with a list and with a deque. The answers are the same. Only the cost of taking from the front differs.
 6. *Add a priority lane.* A heap orders four customers: those with priority 1 first, and equal ones in arrival order.
 
+*Try it with.* Change the seed from 1 to 2 and run twice. Do the two runs agree with each other, and do the counts still add up?
+
 ### F8.5 Trade-offs: A fast container can cost clarity or memory
 
 - *A deque for a queue.* You gain: Taking from the front stays cheap as the line grows. You pay: Reading from the middle is slow, and the type is one more thing to import. Choose this when the case is: any first-come, first-served line.
@@ -1597,6 +1639,10 @@ priority lane: ['b', 'd', 'a', 'c']
 ```
 
 The two containers agree. Customers are conserved: 25 arrived, 24 served and 1 waiting. In step 5 the times depend on your machine, so compare the two runs on your machine and not with anyone else's numbers.
+
+*When your result differs.* For the same seed the counts must match: 25 arrived, 24 served, 1 waiting. If they differ, check that the seed is 1. The times in step 5 differ on every machine, so compare only your own two runs.
+
+*Limits of the lab.* It is one pretend hour at one till with simple arrivals. Real customers come in bursts and tills break, and the lab cannot show either.
 
 *Check your work.* You have finished the lab when you can answer yes to each:
 
@@ -1761,6 +1807,8 @@ Revision: abc1234
 
 Notice what the record leaves out. It does not say "it worked", and it does not copy the whole screen. It holds the least that lets another person repeat the run and compare.
 
+*Try it with.* Write the record for step 6 yourself, for a check that you did not run. What do you put under `Result`?
+
 ### F9.5 Trade-offs: A fuller record costs minutes and saves arguments
 
 - *A three-line record.* You gain: It takes a minute and anyone can read it. You pay: It leaves out the machine and the options. Choose this when the case is: a lab you run once to learn.
@@ -1811,6 +1859,10 @@ missing: ['command', 'revision']
 
 The revision in your own record will differ from `abc1234`, because it names your copy of the code.
 
+*When your result differs.* A result computed from fixed input must match exactly. The revision and any timing will differ, because they belong to your copy and your machine. If the peak line differs, compare your revision with the book's before you blame the lab. If the tests fail, record the failure; do not edit the record to say they passed.
+
+*Limits of the lab.* A record proves what happened on your copy at one moment. It cannot prove that the lab works on another machine or next year.
+
 *Check your work.* You have finished the lab when you can answer yes to each:
 
 - [ ] My record has a command, a result and a revision.
@@ -1858,6 +1910,8 @@ Now write the same record for a lab of your own.
 Skippable on a first reading.
 
 *Production realities.* Teams keep the same three parts, with more detail. A test report names the command, the build number and the version of the code, and a release is signed off against it. A check that did not run is listed as not run, because a gap that is written down can be closed, and a gap that is hidden turns up in production. Records are kept with the code, so that the revision they name still exists.
+
+*Last checked.* 19 December 2026: naming the command, result and revision does not depend on any tool version.
 
 *Review checklist.*
 
@@ -1979,6 +2033,8 @@ Take the 100 response times from the lab: 50 at 80 ms, 30 at 90, 15 at 100, 3 at
 
 Step 7 is the kind of check that saves a design: it tells you that a pool of 8 is too small before you build it.
 
+*Try it with.* Change the eight workers to ten, keep 40 ms each, and estimate the capacity. Then say what the mean would hide if two more requests took 2,000 ms.
+
 ### F10.5 Trade-offs: A simple number is easy to read and easy to misuse
 
 - *The average.* You gain: Easy to compute and to explain. You pay: A few extremes hide or distort it. Choose this when the case is: data with no long tail, or totals such as cost per day.
@@ -2027,6 +2083,10 @@ In Figure F10.4 the estimate and the simulated capacity sit side by side.
 ![A bar chart of two bars of equal height: the estimated capacity of 200 requests per second and the simulated capacity of 200 requests per second. A note gives the tolerance as 5 per cent.](../figures/part0/figure_f10_4.svg)
 
 **Figure F10.4.** Estimated and simulated capacity of an eight-worker service. Source: section F10.7.
+
+*When your result differs.* The mean, p50 and p99 must match exactly, because the values are fixed. The simulated capacity should sit within the 5 per cent tolerance of the estimate. If it does not, check that you used eight workers and 40 ms.
+
+*Limits of the lab.* The response times are made up and the load is even. Real traffic comes in bursts and real workers share a database, so the estimate is a first check and not a forecast.
 
 *Check your work.* You have finished the lab when you can answer yes to each:
 
