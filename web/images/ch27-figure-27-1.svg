@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 232" width="590" height="232" role="img">
+<title>The parcel saga: steps, compensations and the event log</title>
+<desc>A saga has three local steps: charge, assign a rider and deliver. Of 1,000 orders, 966 are charged, 862 get a rider and 834 are delivered. If assigning a rider fails, the charge is refunded; if delivery fails, the rider is released and the sender refunded. Every step and every compensation is recorded as an event in the log. The wallet should hold 5,838,000 shillings.</desc>
+<rect width="590" height="232" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Each failed step undoes the ones before it, and every step is an event in the log</text>
+<rect x="20" y="50" width="120" height="50" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="80.0" y="72.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Charge</text>
+<text x="80.0" y="86.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">966 of 1,000</text>
+<line x1="140" y1="75" x2="162" y2="75" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="170,75 162,71 162,79" fill="#1A1A1A"/>
+<rect x="20" y="130" width="120" height="44" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="80.0" y="149.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Compensate</text>
+<text x="80.0" y="163.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">refund</text>
+<line x1="80" y1="100" x2="80" y2="130" stroke="#C25A00" stroke-width="1.5" stroke-dasharray="4 3"/>
+<rect x="170" y="50" width="120" height="50" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="230.0" y="72.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Assign rider</text>
+<text x="230.0" y="86.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">862 of 966</text>
+<line x1="290" y1="75" x2="312" y2="75" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="320,75 312,71 312,79" fill="#1A1A1A"/>
+<rect x="170" y="130" width="120" height="44" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="230.0" y="149.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Compensate</text>
+<text x="230.0" y="163.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">release rider</text>
+<line x1="230" y1="100" x2="230" y2="130" stroke="#C25A00" stroke-width="1.5" stroke-dasharray="4 3"/>
+<rect x="320" y="50" width="120" height="50" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="380.0" y="72.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Deliver</text>
+<text x="380.0" y="86.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">834 of 862</text>
+<rect x="470" y="50" width="100" height="124" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
+<text x="520.0" y="88.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Event log</text>
+<text x="520.0" y="102.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">every step and</text>
+<text x="520.0" y="116.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">every refund</text>
+<text x="520.0" y="130.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">or release</text>
+<text x="520.0" y="144.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">is a fact</text>
+<line x1="440" y1="75" x2="462" y2="75" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="470,75 462,71 462,79" fill="#1A1A1A"/>
+<text x="20.0" y="200.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Of 1,000 orders: 34 fail at payment, 104 find no rider (refund), 28 deliveries fail (release, refund).</text>
+<text x="20.0" y="218.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">834 delivered, so the wallet holds 834 × 7,000 = 5,838,000 shillings.</text>
+</svg>

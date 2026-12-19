@@ -49,9 +49,13 @@ By the end of this chapter you will be able to:
 
 **Snapshot.** A snapshot is a saved copy of a read model's state, so a restart replays only the events since the snapshot.
 
-![Three saga steps in a row, charge wallet, assign rider and deliver, end with 834 of 1,000 orders delivered; a failed rider assignment triggers a refund, and a failed delivery releases the rider and then refunds. Every step and compensation is written to one append-only event log of 4,154 events, from which the read models are built and rebuilt.](../images/ch27-saga-compensation.png)
+This is drawn in Figure 27.1.
 
 *Diagram 27.1: Each failed step undoes the ones before it; every step is an event in the log (the parcel saga's steps and compensations · the lab's 1,000 orders).*
+
+![A saga has three local steps: charge, assign a rider and deliver. Of 1,000 orders, 966 are charged, 862 get a rider and 834 are delivered. If assigning a rider fails, the charge is refunded; if delivery fails, the rider is released and the sender refunded. Every step and every compensation is recorded as an event in the log. The wallet should hold 5,838,000 shillings.](../images/ch27-figure-27-1.svg)
+
+**Figure 27.1.** Each failed step undoes the ones before it, and every step is an event in the log. Source: section 27.3.
 
 No order ends half done: a failed step triggers the compensations for every step before it, and the log holds both the steps and their reversals.
 
