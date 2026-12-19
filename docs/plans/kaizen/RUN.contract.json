@@ -1801,12 +1801,12 @@
         {
           "criterion_id": "AC-K10-01-2",
           "path": "book/appendices.md",
-          "tested_revision": "92730c10613c07b7a300b3dac1d22c46167c5d85",
+          "tested_revision": "a7913aaee5067e745a9c4f079385a2bf3a1ae9da",
           "command": [
             "oracle"
           ],
           "result": "PASS",
-          "sha256": "6d13f6e406c9893c03e5e3d0cad9fc5a64ca970eed14178243b5740cef647586"
+          "sha256": "def7b71010379d8e374c88526a189e3135f2e810c9932ad480ef93f1f28d671c"
         }
       ]
     },
