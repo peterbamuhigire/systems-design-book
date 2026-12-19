@@ -72,10 +72,19 @@ N = 1,000,000 plates. At b = 64, log base 64 of 10^6 = 6 / log10(64) = 6 / 1.81 
 | district = 'Gulu' AND make = 'tractor' | (not used) | search |
 | make = 'tractor' | (not used) | scan |
 
+Follow the steps:
+
+1. *Height.* The height is log base b of N.
+2. *b = 64.* log₆₄ 10⁶ = 6 / 1.81 = 3.3, so height 4.
+3. *b = 256.* 6 / 2.41 = 2.5, so height 3.
+4. *Scan.* A scan of the leaves reads 10⁶ / 64 = 15,625 nodes against 4 for the lookup.
+
+*Try it with.* N = 100,000,000 and b = 256. What is the height?
+
 ## 22.5 Trade-offs: Each index speeds some reads and slows every write
 
-- *Index for the queries you run.* Each index speeds some reads and slows every write; check each one with the query plan.
-- *Order composite columns by use.* Put first the column that queries filter on alone, or by equality.
+- *Index for the queries you run.* Each index speeds some reads and slows every write; check each one with the query plan. Choose this when a frequent query filters on the column and the table is large.
+- *Order composite columns by use.* Put first the column that queries filter on alone, or by equality. Choose this when queries filter on the first column alone or by equality.
 - *Normalise instead of indexing a function.* Store plates in one case and spacing, and compare directly.
 - *Covering indexes trade space for reads.* Worth it for hot queries, not for every query.
 
@@ -130,6 +139,10 @@ The tree is built from sorted keys, one level at a time, and a lookup descends o
 | C: plate index + 0 / 1 / 2 / 3 more | 0.25 / 0.41 / 0.51 / 0.70 s on the build machine (1.0x / 1.6x / 2.0x / 2.8x) |
 
 The tree's height grows with the logarithm of the data, so a million plates cost a handful of reads. But an index only helps queries that match how it is sorted, and every index taxes every write.
+
+*When your result differs.* Part A node counts are exact and must match. Part B plans use SQLite's own words, which differ between versions; look for SCAN against SEARCH. Part C times depend on your machine, so compare the ratios between zero and three extra indexes.
+
+*Limits of the lab.* The tree is built in memory from sorted keys, with no splits, deletes or disk. The plates are synthetic, and SQLite's planner is one planner among many.
 
 *Check your work.*
 

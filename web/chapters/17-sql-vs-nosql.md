@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 A produce marketplace lets farmers list maize, beans, coffee and matooke for buyers. Each farmer belongs to a cooperative, and each listing page shows the crop, the farmer and the cooperative's name and district. There are 40 cooperatives, 2,000 farmers and 8,000 listings.
 
-The team argues about storage. One side wants tables joined on every page view. The other wants each listing stored as one document with everything the page needs, so a page is a single read. Both are right about the listing page. Then a cooperative changes its name, and the two designs stop looking alike.
+The team argues about storage. One side wants tables joined on every page view. The other wants each listing stored as one document with everything the page needs, so a page is a single read. Both are right about the listing page. Then a cooperative changes its name, and the two designs stop looking alike. The question: which design pays less for the changes this marketplace makes most?
 
 ## 17.2 Learning goals: Count reads and writes in each model and choose from the access pattern
 
@@ -71,10 +71,19 @@ Cooperative 07 has 50 farmers with 4 listings each: 200 listings. Table 17.1 com
 
 The join costs a little on every page view. Denormalisation costs on every change to shared data, and it can leave the data inconsistent.
 
+Follow the steps:
+
+1. *Page.* The relational page joins three tables; the document page is one read.
+2. *Relational rename.* Update one row: 1 write.
+3. *Document rename.* 50 farmers × 4 listings = 200 listings, so 200 writes.
+4. *Crash.* Stop after 150 writes and 150 listings show the new name while 50 show the old.
+
+*Try it with.* A cooperative has 80 farmers with 5 listings each. How many writes does a rename need in each model?
+
 ## 17.5 Trade-offs: Embedding speeds reads and multiplies writes
 
-- *Embed what belongs to one parent and changes with it.* A listing's photos and price history belong in the listing document.
-- *Reference what is shared.* A cooperative is shared by 200 listings; store its id and look the name up, or accept a rename job.
+- *Embed what belongs to one parent and changes with it.* A listing's photos and price history belong in the listing document. Choose this when the data is read together and changes together.
+- *Reference what is shared.* A cooperative is shared by 200 listings; store its id and look the name up, or accept a rename job. Choose this when many records share the fact and it changes.
 - *If you denormalise, make the update job safe.* It must be resumable (skip documents already updated) and idempotent, and readers must tolerate a mix while it runs.
 - *Relational databases scale further than their reputation.* With indexes, replicas and caching (Chapters [14](ch:14) and [18](ch:18)), a relational database handles most products. Choose NoSQL for a specific need: very high write rates, flexible schemas, or key-value speed.
 
@@ -138,6 +147,10 @@ def rename_docs(db, coop_id, new_name, crash_after=None):
 
 Both models answer the listing page identically, and the document model does it in one read. The rename shows the cost of that convenience: 200 writes instead of 1, and after a crash, one cooperative appears under two names on the same marketplace.
 
+*When your result differs.* The write counts (1 and 200) are exact. With `--crash-after 150` you must see 50 old names and 150 new. Timings vary by machine, so compare their ratio.
+
+*Limits of the lab.* Both models run in SQLite on one machine, so the lab cannot show network cost, sharding or a real document store. Its JSON functions only imitate a document database.
+
 *Check your work.*
 
 - [ ] My counts match the table.
@@ -191,6 +204,8 @@ Now do the same for your own system.
 ## 17.10 Notes for practitioners: What production adds to this chapter
 
 *Skippable on a first reading.*
+
+*Last checked.* December 2026. The statement about multi-document transactions was recalled from vendor documentation and not re-fetched; check the version you run.
 
 *Production realities.* Many document stores now offer multi-document transactions, often with limits on size and a cost in speed, so check the version you run. Relational databases also store JSON columns, so the choice is no longer all or nothing. Schema changes in a large relational table need a migration plan; schema changes in a document store need code that reads old and new shapes.
 

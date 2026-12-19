@@ -25,7 +25,7 @@ Chapters 12 to 26 apply the vocabulary of Part 1 to the parts every system is bu
 
 A district land registry keeps 200,000 parcel records. Banks check a parcel's owner before every land-backed loan: one record at a time, hundreds of times an hour. At the end of each month, the planning office asks for the total registered area in each district: every record, but only two of its six fields.
 
-The same table serves both jobs badly. Each loan check reads the whole table to find one parcel, and the monthly report reads every field of every record when it needs only two. This chapter explains how a database finds data, and why one storage layout cannot be best for both kinds of question.
+The same table serves both jobs badly. Each loan check reads the whole table to find one parcel, and the monthly report reads every field of every record when it needs only two. This chapter explains how a database finds data, and why one storage layout cannot be best for both kinds of question. The question: which index and which layout does each of these two jobs need?
 
 ### 12.2 Learning goals: Read a plan, cost a query and pick a layout
 
@@ -90,10 +90,19 @@ The registry has N = 200,000 parcels, and each row takes about 48 bytes (parcel 
 
 The index turns a full scan into four page reads. The column layout cuts the report's reading by a factor of 9.6 / 1.8 = 5.3. Neither helps the other's question: an index does nothing for a report that needs every row, and a column store makes single-row updates slower.
 
+Follow the steps:
+
+1. *Row size.* Add the fields: 8 + 12 + 8 + 8 + 8 + 4 = 48 bytes, so 200,000 rows are 9.6 MB.
+2. *Lookup.* With a fan-out of about 200, three index levels reach any of 200,000 rows, then one data page: four reads.
+3. *Report.* A row store reads all 48 bytes per row. A column store reads district (1 byte) and area (8 bytes): 1.8 MB.
+4. *Ratio.* Divide 9.6 by 1.8 to get about 5.3.
+
+*Try it with.* The registry grows to 1,000,000 parcels. How many index pages does a lookup read at the same fan-out, and how many bytes does the column store read for the report?
+
 ### 12.5 Trade-offs: Every index and layout speeds one question and slows another
 
-- *Indexes are not free.* Each index adds a write to every insert and update, and takes space. Index the columns your frequent queries filter or join on, not every column.
-- *Separate the workloads.* Many systems run OLTP on a row store and copy data to a column store (a data warehouse) for reports, so a monthly report cannot slow down loan checks. Chapter 19 covers the copying.
+- *Indexes are not free.* Each index adds a write to every insert and update, and takes space. Index the columns your frequent queries filter or join on, not every column. Choose this when a query runs often and filters on that column. Skip the index when the table is small or the column is rarely used.
+- *Separate the workloads.* Many systems run OLTP on a row store and copy data to a column store (a data warehouse) for reports, so a monthly report cannot slow down loan checks. Chapter 19 covers the copying. Choose this when large reports would otherwise slow urgent lookups.
 - *Know your access patterns first.* The right indexes and layout follow from the questions the system must answer, how often, and how fast.
 - *Trust, then verify the planner.* Planners use statistics that can go stale after big data changes. When a query is slow, read its plan before adding hardware.
 
@@ -160,6 +169,10 @@ def report_columns(cols):
 | Column store | 1,800,000 (5.3× less) | about 8 ms |
 
 The index made the lookup over a thousand times faster by replacing a scan of 200,000 rows with a few page reads. The report still scans, because it needs every row. Reading two columns instead of six cut the bytes by 5.3 times.
+
+*When your result differs.* Times vary by machine, so compare ratios and not milliseconds. The plans must read SCAN before the index and SEARCH ... USING INDEX after it, and the byte counts must be exactly 9,600,000 and 1,800,000. If not, the generated registry or the column list changed; restore the file and run again.
+
+*Limits of the lab.* SQLite runs in memory on one machine with a warm cache, and the column store is a simplified model that reads two arrays. Real warehouses compress data and real disks add seek time, so their gap can differ from this one.
 
 *Check your work.*
 
@@ -245,7 +258,7 @@ Further reading: Patricia Selinger et al., "Access Path Selection in a Relationa
 
 A mobile-money platform handles about 300 transactions a second at night and 1,500 through a normal afternoon. On salary day, at 17:00, employers' payroll runs land in millions of wallets at once, and load doubles to 3,000 a second within a minute.
 
-The team has three options. Buy one machine big enough for 17:00 and let it idle the rest of the day. Run a fleet of small machines sized for the peak. Or run a fleet that grows and shrinks with the load. Each costs a different amount, survives failures differently, and copes differently with a sudden spike. This chapter measures all three.
+The team has three options. Buy one machine big enough for 17:00 and let it idle the rest of the day. Run a fleet of small machines sized for the peak. Or run a fleet that grows and shrinks with the load. Each costs a different amount, survives failures differently, and copes differently with a sudden spike. This chapter measures all three. The question: which of the three options costs least and survives best?
 
 ### 13.2 Learning goals: Size a fleet, compute blast radius and compare three designs
 
@@ -296,10 +309,19 @@ n = \left\lceil \frac{3000}{250 \times 0.75} \right\rceil + 1 = \lceil 16 \rceil
 
 The lab's illustrative prices are 1 unit per small machine per hour, 10 for a machine eight times larger (2,000 tx/s) and 24 for one sixteen times larger (4,000 tx/s). Running 17 small machines all day costs 17 × 24 = 408 units; the 16× machine costs 24 × 24 = 576 units, and its failure stops every transaction. The 8× machine is cheaper, at 240 units, but is overloaded from 17:00 for as long as load stays above 2,000 tx/s.
 
+Follow the steps:
+
+1. *Usable capacity.* One small machine carries c × u = 250 × 0.75 = 187.5 tx/s.
+2. *Fleet.* Divide the peak: 3,000 / 187.5 = 16 machines.
+3. *Spare.* Add one: 17.
+4. *Price.* 17 machines × 24 hours × 1 unit = 408 units. Compare 576 for the 16× machine, and note that its failure stops everything.
+
+*Try it with.* The peak is 2,000 tx/s, c = 250 and u = 0.8. How big is the fleet with one spare, and what does it cost for a day at 1 unit per machine-hour?
+
 ### 13.5 Trade-offs: Scale up while it is simple, scale out when the ceiling nears
 
-- *Scale up first, while it is cheap.* For small systems, one bigger database server is simpler than sharding (Chapter 21). Plan the move to horizontal before you reach the top of the price curve.
-- *Keep the stateless tiers horizontal.* Web and API servers scale out easily; put session state in a shared store.
+- *Scale up first, while it is cheap.* For small systems, one bigger database server is simpler than sharding (Chapter 21). Plan the move to horizontal before you reach the top of the price curve. Choose this when the system is small and one machine still has room.
+- *Keep the stateless tiers horizontal.* Web and API servers scale out easily; put session state in a shared store. Choose this when the servers keep no state that cannot move to a shared store.
 - *Autoscale for daily curves, schedule for known events.* Reactive scaling saves money on smooth daily curves; scheduled scaling covers salary days, school-fee deadlines and exam-results days.
 - *Make machines boot fast.* Pre-built images and small start-up work shorten the overload window more than any tuning of thresholds.
 - *Scale in slowly.* Removing machines too eagerly causes flapping: the fleet shrinks, load rises, the fleet grows again.
@@ -358,6 +380,10 @@ for m in range(1440):
 | Horizontal, autoscaling | 194 | 10 min | one small machine |
 
 The autoscaling fleet's worst utilisation is 133%: from 17:00 to 17:09, nine machines sized for 1,500 tx/s carry 3,000 while eight more boot. With `--boot-min 2` the overload lasts 2 minutes, and with `--boot-min 5` it lasts 5. With `--target-util 0.6` it still lasts 10 minutes and costs 235 units, because a cooler fleet sized for 1,500 tx/s is still far too small for 3,000.
+
+*When your result differs.* The model is deterministic, so Table 13.1 must match to the unit. If the overload minutes differ, check that `--boot-min` and `--target-util` are at their defaults.
+
+*Limits of the lab.* The lab replays one hourly load profile with made-up prices. It has no cooldown, health-check delay or account quota, and it treats every machine as equal; real fleets are messier.
 
 *Check your work.*
 
@@ -448,7 +474,7 @@ Further reading: Luiz André Barroso, Urs Hölzle and Parthasarathy Ranganathan,
 
 A bus-booking app shows the fare for every search: Kampala to Gulu, Mbarara to Kabale, and 2,000 other routes. Each fare lookup goes to the database and takes about 20 ms. Searches are far from even: a few dozen routes get most of them, and many routes are searched once a week.
 
-Keeping recent fares in memory would answer most searches in about a millisecond. But memory is limited, so the cache must decide which fares to keep, and fares change, so it must decide how long to trust what it holds. This chapter measures both decisions.
+Keeping recent fares in memory would answer most searches in about a millisecond. But memory is limited, so the cache must decide which fares to keep, and fares change, so it must decide how long to trust what it holds. This chapter measures both decisions. The question: how much memory buys how much speed, and how long can an answer be trusted?
 
 ### 14.2 Learning goals: Compute average latency, compare policies and choose a TTL
 
@@ -517,10 +543,19 @@ Cache lookups take 1 ms and database lookups 20 ms. Table 14.1 turns each policy
 
 The hit ratios are the lab's. Moving from LRU to LFU cuts average latency by about a quarter without adding memory, and the database receives 25% fewer queries (from 49.4% of searches to 36.8%).
 
+Follow the steps:
+
+1. *Hit ratio.* Take h from the lab for each policy.
+2. *Average latency.* Compute h × 1 ms + (1 − h) × 20 ms.
+3. *LRU.* 0.506 × 1 + 0.494 × 20 = 10.4 ms.
+4. *LFU.* 0.632 × 1 + 0.368 × 20 = 8.0 ms, and the database sees 36.8% of searches instead of 49.4%.
+
+*Try it with.* A cache reaches a hit ratio of 80%. What is the average latency, and is it better than the OPT limit of 6.8 ms?
+
 ### 14.5 Trade-offs: Cache size, freshness and complexity pull against each other
 
-- *Size the cache from the hit-ratio curve.* Doubling the cache helps a lot while hits are rising steeply, and little once the popular set fits.
-- *Pick the TTL from how stale an answer may be.* For a fare, a few minutes of staleness may be acceptable if the booking step re-checks the price; for a wallet balance, no cached answer is acceptable.
+- *Size the cache from the hit-ratio curve.* Doubling the cache helps a lot while hits are rising steeply, and little once the popular set fits. Choose this when the hit-ratio curve is still rising steeply.
+- *Pick the TTL from how stale an answer may be.* For a fare, a few minutes of staleness may be acceptable if the booking step re-checks the price; for a wallet balance, no cached answer is acceptable. Choose this when a slightly stale answer costs little. Use invalidation when it costs more.
 - *Invalidate where you can, use a TTL anyway.* Invalidation keeps data fresh; a TTL is a safety net for the invalidation you forgot.
 - *Protect the database from the cache's failure.* If the cache empties (a restart), every lookup misses at once. Chapter 42 covers stampedes.
 
@@ -612,6 +647,8 @@ The hit ratios are plotted in Figure 14.2 and the TTL results in Figure 14.3.
 
 LFU comes within about 6 points of the best possible policy, because popularity in this workload is stable. Random is as good as FIFO. In Part B all policies lose ground, because the reports add 19,000 one-off lookups that rarely hit and push popular fares out. In Part C, the hit ratio stops improving after about 30 minutes while stale answers keep climbing: beyond that point, a longer TTL only makes the cache wrong more often.
 
+*When your result differs.* The seed is fixed, so the hit ratios must match the tables to the digit. A difference of a point or two means the seed or the route count changed. The stale-answer figures depend on how often fares change (every 6 hours on average by default).
+
 *Check your work.*
 
 - [ ] My hit ratios match both tables.
@@ -697,7 +734,7 @@ Further reading: László Bélády, "A study of replacement algorithms for a vir
 
 Every time a SIM card is used to open a mobile-money wallet, the operator checks its registration record. The records are cached across four cache servers, and each server holds a quarter of them. To decide which server holds a SIM's record, the code takes a hash of the SIM number and divides by four: the remainder picks the server.
 
-Traffic grows, so the team adds a fifth cache server one evening. Within seconds, the registration database is flooded: almost every lookup misses. The new server did not take a fifth of the keys; four-fifths of all keys moved. This chapter shows why, and how consistent hashing moves only the keys it has to.
+Traffic grows, so the team adds a fifth cache server one evening. Within seconds, the registration database is flooded: almost every lookup misses. The new server did not take a fifth of the keys; four-fifths of all keys moved. This chapter shows why, and how consistent hashing moves only the keys it has to. The question: how few keys can be forced to move when a node joins?
 
 ### 15.2 Learning goals: Compute moved keys and choose the points per node
 
@@ -754,10 +791,19 @@ Four cache nodes, one added. Table 15.1 compares the schemes.
 
 With 10 nodes the gap widens: modulo moves about 10/11 = 91% of keys, the ideal is 1/11 = 9%.
 
+Follow the steps:
+
+1. *Modulo.* A key stays only if hash mod 4 equals hash mod 5, which holds for about one key in five, so about 80% move.
+2. *Ideal.* The new node's fair share is 1/5 = 20%, and nothing else should move.
+3. *Ring.* With 100 points per node the arcs average out and about 20% move (the lab measures 22%).
+4. *Wider.* With 10 nodes, modulo moves about 10/11 = 91% against an ideal 1/11 = 9%.
+
+*Try it with.* Six nodes become seven. What share of keys moves under modulo hashing, and what is the ideal?
+
 ### 15.5 Trade-offs: Stable placement costs memory and a lookup
 
-- *Modulo is fine for a fixed number of nodes.* If the cluster never changes size, its perfect spread and simplicity win.
-- *Use a ring when nodes come and go.* Autoscaling (Chapter 13) and failures both change the node count.
+- *Modulo is fine for a fixed number of nodes.* If the cluster never changes size, its perfect spread and simplicity win. Choose this when the number of nodes never changes.
+- *Use a ring when nodes come and go.* Autoscaling (Chapter 13) and failures both change the node count. Choose this when nodes join or fail and a burst of misses would hurt.
 - *More virtual nodes cost memory and lookup time.* The ring has N × V points; a lookup is a binary search, so even 100,000 points are cheap.
 - *Moving keys still costs misses.* Even 20% moved is a burst of misses for the database; add nodes at quiet times, or warm the new node first.
 
@@ -822,6 +868,10 @@ class Ring:
 Modulo hashing spreads load perfectly and moves four-fifths of the keys when a node is added. A ring with one point per node moves fewer keys but spreads them badly: one node holds almost twice its share, and the new node happened to land in a large arc. A hundred points per node gives both: close to the ideal number of moved keys, and the largest node within 13% of average. With `--nodes 10`, modulo moves 90.8% against an ideal of 9.1%.
 
 With `--remove cache-2`, the ring with one point per node moves 16.6% of keys, all of them to cache-4; with 100 points per node it moves 18.1%, spread over the four remaining nodes (25%, 25%, 20% and 30%).
+
+*When your result differs.* Keys are placed by the first 8 bytes of MD5, so every machine gets the same counts. A modulo figure far from 80% means the key list or hash changed. The ring with one point per node swings widely by design; that is the point of the chapter, not an error.
+
+*Limits of the lab.* The lab counts moved keys and load share only. It does not model cache contents, the misses that reach the database, or a node failing in the middle of a move.
 
 *Check your work.*
 
@@ -909,7 +959,7 @@ Further reading: David Karger et al., "Consistent Hashing and Random Trees: Dist
 
 Banks, SIM-card shops and mobile-money agents verify national ID numbers against a fleet of ten servers. A load balancer in front hands each check to a server, in turn. One morning a disk starts failing on one server, and it slows to half speed. Its dashboard still shows it as healthy. Within an hour, one check in ten takes over a minute, and agents queue customers out of the door.
 
-The balancer was fair: every server got the same number of requests. That was the problem. This chapter compares four ways of choosing a server and shows which ones notice that a server is struggling.
+The balancer was fair: every server got the same number of requests. That was the problem. This chapter compares four ways of choosing a server and shows which ones notice that a server is struggling. The question: which way of choosing a server notices that one server is struggling?
 
 ### 16.2 Learning goals: Compute a slow server's load and compare four algorithms at p99
 
@@ -961,10 +1011,19 @@ Ten servers: nine handle 100 checks a second each at full speed; one runs at hal
 
 With round robin, 10% of all checks land on a server that can never catch up. Their wait grows for as long as the overload lasts, so the fleet's p99 is set by how long the morning has been running, not by the servers.
 
+Follow the steps:
+
+1. *Capacity.* Nine servers at 100 checks a second plus one at 50: 950.
+2. *Load.* At 80%, 760 checks a second arrive.
+3. *Share.* Round robin gives each of ten servers 760 / 10 = 76.
+4. *Utilisation.* The slow server runs at 76 / 50 = 152%, so its queue never drains.
+
+*Try it with.* The slow server runs at a quarter of normal speed (25 checks a second). Total capacity, load at 80%, and the slow server's utilisation under round robin?
+
 ### 16.5 Trade-offs: The more a balancer knows, the better it chooses and the more it must track
 
-- *Least connections when one balancer sees everything.* It is the best of the four, but needs exact counts.
-- *Power of two with many balancers.* Each balancer keeps its own counts; sampling two copes with counts that are a little out of date.
+- *Least connections when one balancer sees everything.* It is the best of the four, but needs exact counts. Choose this when one balancer sees every connection.
+- *Power of two with many balancers.* Each balancer keeps its own counts; sampling two copes with counts that are a little out of date. Choose this when several balancers each keep their own counts.
 - *Round robin only for identical servers and identical requests.* Any difference in speed or request size breaks it.
 - *Weight by capacity when servers differ by design.* A server with twice the cores gets twice the weight, but weights do not fix a server that slows down unexpectedly.
 - *Combine with health checks and outlier detection.* Remove servers whose error rate or latency is far above their peers'.
@@ -1023,6 +1082,10 @@ The p99 values are plotted in Figure 16.2.
 **Figure 16.2.** The p99 latency of four load balancing algorithms. Source: section 16.7.
 
 With one slow server, round robin and random push 152% of its capacity at it, and the 1% of checks with the worst luck wait about two minutes, growing for as long as the run lasts. Least connections and power of two notice the slow server's growing queue and send it less. With `--slow 0`, round robin's p99 is 133.9 ms, random's 236.5 ms, least connections' 58.9 ms and power of two's 81.0 ms. At `--load 0.5` with the slow server, round robin's p99 is still 720.5 ms, because the slow server runs at 47.5/50 = 95% of its capacity.
+
+*When your result differs.* The arrivals are seeded, so a rerun must match. Round robin and random give huge p99 values because the queue grows for the whole run, so those numbers scale with the run length. If least connections is not far below round robin, check that the slow server is still at half speed.
+
+*Limits of the lab.* The lab models the queues at the servers only. It has no network delay, health checks or connection reuse, and the balancer sees exact counts.
 
 *Check your work.*
 
@@ -1109,7 +1172,7 @@ Further reading: Michael Mitzenmacher, "The Power of Two Choices in Randomized L
 
 A produce marketplace lets farmers list maize, beans, coffee and matooke for buyers. Each farmer belongs to a cooperative, and each listing page shows the crop, the farmer and the cooperative's name and district. There are 40 cooperatives, 2,000 farmers and 8,000 listings.
 
-The team argues about storage. One side wants tables joined on every page view. The other wants each listing stored as one document with everything the page needs, so a page is a single read. Both are right about the listing page. Then a cooperative changes its name, and the two designs stop looking alike.
+The team argues about storage. One side wants tables joined on every page view. The other wants each listing stored as one document with everything the page needs, so a page is a single read. Both are right about the listing page. Then a cooperative changes its name, and the two designs stop looking alike. The question: which design pays less for the changes this marketplace makes most?
 
 ### 17.2 Learning goals: Count reads and writes in each model and choose from the access pattern
 
@@ -1165,10 +1228,19 @@ Cooperative 07 has 50 farmers with 4 listings each: 200 listings. Table 17.1 com
 
 The join costs a little on every page view. Denormalisation costs on every change to shared data, and it can leave the data inconsistent.
 
+Follow the steps:
+
+1. *Page.* The relational page joins three tables; the document page is one read.
+2. *Relational rename.* Update one row: 1 write.
+3. *Document rename.* 50 farmers × 4 listings = 200 listings, so 200 writes.
+4. *Crash.* Stop after 150 writes and 150 listings show the new name while 50 show the old.
+
+*Try it with.* A cooperative has 80 farmers with 5 listings each. How many writes does a rename need in each model?
+
 ### 17.5 Trade-offs: Embedding speeds reads and multiplies writes
 
-- *Embed what belongs to one parent and changes with it.* A listing's photos and price history belong in the listing document.
-- *Reference what is shared.* A cooperative is shared by 200 listings; store its id and look the name up, or accept a rename job.
+- *Embed what belongs to one parent and changes with it.* A listing's photos and price history belong in the listing document. Choose this when the data is read together and changes together.
+- *Reference what is shared.* A cooperative is shared by 200 listings; store its id and look the name up, or accept a rename job. Choose this when many records share the fact and it changes.
 - *If you denormalise, make the update job safe.* It must be resumable (skip documents already updated) and idempotent, and readers must tolerate a mix while it runs.
 - *Relational databases scale further than their reputation.* With indexes, replicas and caching (Chapters 14 and 18), a relational database handles most products. Choose NoSQL for a specific need: very high write rates, flexible schemas, or key-value speed.
 
@@ -1232,6 +1304,10 @@ def rename_docs(db, coop_id, new_name, crash_after=None):
 
 Both models answer the listing page identically, and the document model does it in one read. The rename shows the cost of that convenience: 200 writes instead of 1, and after a crash, one cooperative appears under two names on the same marketplace.
 
+*When your result differs.* The write counts (1 and 200) are exact. With `--crash-after 150` you must see 50 old names and 150 new. Timings vary by machine, so compare their ratio.
+
+*Limits of the lab.* Both models run in SQLite on one machine, so the lab cannot show network cost, sharding or a real document store. Its JSON functions only imitate a document database.
+
 *Check your work.*
 
 - [ ] My counts match the table.
@@ -1285,6 +1361,8 @@ Now do the same for your own system.
 ### 17.10 Notes for practitioners: What production adds to this chapter
 
 *Skippable on a first reading.*
+
+*Last checked.* December 2026. The statement about multi-document transactions was recalled from vendor documentation and not re-fetched; check the version you run.
 
 *Production realities.* Many document stores now offer multi-document transactions, often with limits on size and a cost in speed, so check the version you run. Relational databases also store JSON columns, so the choice is no longer all or nothing. Schema changes in a large relational table need a migration plan; schema changes in a document store need code that reads old and new shapes.
 
@@ -1371,10 +1449,19 @@ R = 2,400 reads a second, W = 300 writes a second, C_r = 1,200 a second. The for
 
 Now suppose payments rise to 1,300 a second. Every replica applies 1,300 writes a second, more than its capacity, before it serves one read. No number of replicas helps; the writes must be split.
 
+Follow the steps:
+
+1. *Formula.* n ≥ R / (C_r − W) = 2,400 / (1,200 − 300) = 2.67.
+2. *Round.* Three replicas fit the peak; add a fourth as a spare.
+3. *Writes.* At 1,300 writes a second every replica must apply 1,300, more than its 1,200 capacity.
+4. *Result.* No number of replicas helps; the writes must be split.
+
+*Try it with.* R = 3,000, W = 400 and C_r = 1,200. How many replicas does the formula give?
+
 ### 18.5 Trade-offs: Replicas buy read capacity and a standby, and cost freshness
 
-- *Vertical first, replicas second.* A bigger machine is simplest. Replicas add capacity for reads and a standby for failover, at the price of lag.
-- *Replicas are eventually consistent.* Decide, page by page, which reads may be a second old (a school's fee schedule) and which may not (a parent's balance just after paying).
+- *Vertical first, replicas second.* A bigger machine is simplest. Replicas add capacity for reads and a standby for failover, at the price of lag. Choose this when a bigger machine still fits the budget. Add replicas when reads are the limit.
+- *Replicas are eventually consistent.* Decide, page by page, which reads may be a second old (a school's fee schedule) and which may not (a parent's balance just after paying). Choose this when a page can show a second-old answer. Route to the primary when it cannot.
 - *Caching and replicas solve the same problem.* A cache is cheaper per read but staler and needs invalidation; replicas are fresher and keep full query power.
 - *Writes need a different tool.* Batching, queueing (Chapter 9) and sharding (Chapter 21) reduce or divide writes; replicas do not.
 
@@ -1439,6 +1526,10 @@ Part B draws a replication lag and a think time for each parent. A read is stale
 | B: `--other-device-share 0.3` | 6.8% stale |
 
 Replicas fix the read peak with three machines, but only because writes are a small share; at 1,300 writes a second they cannot. Replicas also add a bug that did not exist with one database, and read-your-writes removes it for 244 extra primary reads a second, as long as the router can see who wrote.
+
+*When your result differs.* Part A is exact arithmetic and must match. Part B is seeded, so a rerun must give the same stale share and a different seed shifts it a little. With `--write-rate 1300` no replica count helps; that is the lesson, not a fault.
+
+*Limits of the lab.* The lab uses the M/M/1 formula for response time and a simple lag model. Real lag rises during long reports and bulk imports, which the lab does not simulate.
 
 *Check your work.*
 
@@ -1524,7 +1615,7 @@ Further reading: Douglas Terry et al., "Session Guarantees for Weakly Consistent
 
 A savings and credit cooperative takes deposits and withdrawals at its branches. Each branch runs its own database so tellers keep working when the line to head office drops. The ledger must survive the loss of the branch server: a member who was handed a receipt must find that deposit in the books tomorrow.
 
-So the branch copies its ledger to head office and to a second site. The question is when to tell the teller "done": as soon as the branch has written the deposit, or only once a copy exists somewhere else. The first is fast and can lose money that a member was told is safe. The second is slow and can stop the branch.
+So the branch copies its ledger to head office and to a second site. The question is when to tell the teller "done": as soon as the branch has written the deposit, or only once a copy exists somewhere else. The first is fast and can lose money that a member was told is safe. The second is slow and can stop the branch. The question: how many acknowledged deposits can a crash lose under each mode?
 
 ### 19.2 Learning goals: Count what each acknowledgement mode can lose
 
@@ -1586,10 +1677,19 @@ At 50 deposits a second, an entry takes about 0.15 seconds on average to reach h
 | Semi-sync | 266.5 ms | 454.7 ms | 0 | keeps going, 0 lost |
 | Sync | 561.1 ms | 963.3 ms | 0 | stops: no deposit acknowledged |
 
+Follow the steps:
+
+1. *In flight.* At 50 deposits a second with a 0.15 s delay, 50 × 0.15 ≈ 8 deposits are written but not yet at a follower.
+2. *Async.* A crash loses about that many; the lab counts 11.
+3. *Semi-sync.* The leader waits for the nearest follower, so the follower with the longest log holds every acknowledged deposit.
+4. *Sync.* The leader waits for all followers and loses nothing, but one down link stops the branch.
+
+*Try it with.* The rate rises to 200 deposits a second with the same delay. About how many deposits are in flight under async?
+
 ### 19.5 Trade-offs: Durability costs a round trip, and failover is the risky moment
 
-- *Durability costs a round trip.* Semi-sync adds one round trip to the nearest follower to every write; sync adds one to the slowest.
-- *Sync needs more followers, not fewer.* Waiting for all of two followers makes either one able to stop the branch. Wait for a majority of three instead.
+- *Durability costs a round trip.* Semi-sync adds one round trip to the nearest follower to every write; sync adds one to the slowest. Choose this when no acknowledged deposit may be lost (semi-sync). Accept async only when speed matters more than the last second of deposits.
+- *Sync needs more followers, not fewer.* Waiting for all of two followers makes either one able to stop the branch. Wait for a majority of three instead. Choose this when you can afford three or more followers and wait for a majority.
 - *Place the semi-sync follower close.* A nearby site keeps the added latency small; ship to distant sites asynchronously.
 - *Failover is the risky moment.* Automatic failover recovers fast but can promote the wrong node or cause split brain; manual failover is slow but deliberate. Either way, fence the old leader.
 
@@ -1661,6 +1761,10 @@ At the crash, the follower holding the longest prefix is promoted, and any ackno
 
 Async is the fastest and the only mode that loses money a member was told is safe. Sync loses nothing and closes the branch when one link fails. Semi-sync keeps both properties, at the price of a round trip to the nearest follower.
 
+*When your result differs.* Delays are seeded, so counts must match a rerun. The async loss should be near 11 (exercise 7 finds 9 to 12). Sync and semi-sync must lose nothing.
+
+*Limits of the lab.* The lab has one leader, two followers and links with a fixed floor plus jitter. It does not model disk flush time, split brain or a failover tool that chooses wrongly.
+
 *Check your work.*
 
 - [ ] My numbers match the table.
@@ -1712,6 +1816,8 @@ Now do the same for your own system.
 ### 19.10 Notes for practitioners: What production adds to this chapter
 
 *Skippable on a first reading.*
+
+*Last checked.* December 2026. Mode names and defaults differ by database version; they were recalled from product documentation and not re-fetched.
 
 *Production realities.* Databases name the modes differently, and a setting called "synchronous" often waits for one follower, not all. Read what your version does. Failover tools must be tested by failing the leader on purpose, not only by reading their settings. A replica is also not a backup: it copies mistakes at once.
 
@@ -1801,10 +1907,19 @@ The rebuild reads the four surviving blocks and XORs them. Until it finishes, th
 
 If repairs take a week instead of a day, 4+1 parity loses data about once every 18 years. These figures assume independent failures; the lab shows what happens when they are not.
 
+Follow the steps:
+
+1. *Parity.* XOR the four data blocks to make the fifth.
+2. *Rebuild.* One lost block is the XOR of the four survivors; two lost blocks cannot be rebuilt.
+3. *Overhead.* 4+1 costs 25% extra storage; three copies cost 200%.
+4. *Loss rate.* With 1,800 disks at 2% a year and a 24-hour repair, 4+1 loses data about once in 127 years.
+
+*Try it with.* Repairs take 48 hours instead of 24. Does the loss rate rise or fall, and by about how much? (A week instead of a day made it about seven times worse.)
+
 ### 20.5 Trade-offs: Erasure coding saves storage and costs repair traffic
 
-- *Storage against repair traffic.* Erasure coding saves storage but reads k blocks to rebuild one, which loads the network and lengthens repairs.
-- *Copies for hot data, codes for cold.* Recent records read often can stay as copies for fast reads; older records can be erasure-coded.
+- *Storage against repair traffic.* Erasure coding saves storage but reads k blocks to rebuild one, which loads the network and lengthens repairs. Choose this when data is cold and storage cost matters.
+- *Copies for hot data, codes for cold.* Recent records read often can stay as copies for fast reads; older records can be erasure-coded. Choose copies, and choose this when data is hot and repairs must be fast.
 - *Repair time is a design parameter.* Spare disks on site, automatic rebuilds and enough network bandwidth shorten it, and durability improves as a power of it.
 - *Scrub.* Read every block on a schedule. A silent read error found during a rebuild is a second failure.
 
@@ -1879,6 +1994,10 @@ At a 2% failure rate the losses are far too rare to see in a simulation, so the 
 | Formula check, 4+1 parity | simulated / formula = 0.85 at 300%, 0.95 at 100%, 1.01 at 30% |
 
 One XOR equation recovers exactly one unknown. The formula overstates losses when failures are frequent, because it ignores time disks spend already broken, and converges on the simulation as failures become rarer, so at 2% it can be trusted as long as failures are independent.
+
+*When your result differs.* Part A must rebuild the disk byte for byte, and deleting two disks must fail. Part B is seeded, so a rerun matches. The formula and the simulation agree at 2% and drift apart as you raise the failure rate; that is expected.
+
+*Limits of the lab.* The lab assumes independent failures and instant detection. Real disks from one batch tend to fail together, and a rebuild stresses the survivors; neither is modelled.
 
 *Check your work.*
 
@@ -1964,7 +2083,7 @@ Further reading: David Patterson, Garth Gibson and Randy Katz, "A Case for Redun
 
 A national health-insurance scheme pays clinics for treating its members. Every visit becomes a claim: written once, checked, paid, and read whenever the member or the clinic asks. The claims database has outgrown one machine, and Chapter 18 showed why replicas will not save it: the load is writes.
 
-So the data must be split across several databases, each owning part of it. The scheme's analysts want to split by district, because their reports are by district. Its engineers want to split by member number. Members are not spread evenly, two districts hold almost half of them, and outbreaks strike one district at a time. The question is which split survives that.
+So the data must be split across several databases, each owning part of it. The scheme's analysts want to split by district, because their reports are by district. Its engineers want to split by member number. Members are not spread evenly, two districts hold almost half of them, and outbreaks strike one district at a time. The question is which split survives that. The question: which key keeps the shards even when one district surges?
 
 ### 21.2 Learning goals: Measure the balance of a placement under a surge
 
@@ -2013,12 +2132,21 @@ Kampala holds 25% of members and Wakiso 20%. Dealt in order, they share shard 0:
 | Hash of member | 1.01 | 1.01 | 8 shards | 1 shard |
 | By district | 3.59 | 6.66 | 1 shard | 1 shard, after a directory lookup |
 
+Follow the steps:
+
+1. *Fair share.* Eight shards: 1/8 = 12.5% each.
+2. *District placement.* Kampala (25%) and Wakiso (20%) share shard 0: 45%.
+3. *Ratio.* 45 / 12.5 = 3.6 times a fair share.
+4. *Best case.* Kampala alone on a shard is still 25 / 12.5 = 2.0.
+
+*Try it with.* Use 4 shards (fair share 25%). What multiple of fair share is Kampala alone on a shard, and what if Wakiso joins it?
+
 ### 21.5 Trade-offs: Hash for balance, ranges for locality, and shard late
 
 - *Pick the key the requests carry.* Claims are written and read per member; the member number is in almost every request.
-- *Hash for balance, ranges for locality.* Hash placement survives skew and surges; ranges make range queries cheap and hot spots likely.
+- *Hash for balance, ranges for locality.* Hash placement survives skew and surges; ranges make range queries cheap and hot spots likely. Choose this when load is skewed or surges: hash. Choose ranges when range queries matter more than balance.
 - *Serve cross-shard reports elsewhere.* Feed a reporting store from the shards (Chapter 10) instead of scatter-gathering on the live database.
-- *Shard late.* Sharding takes away joins, constraints and simple transactions. Exhaust indexes, caching, replicas and a bigger machine first.
+- *Shard late.* Sharding takes away joins, constraints and simple transactions. Exhaust indexes, caching, replicas and a bigger machine first. Choose this when indexes, caching, replicas and a bigger machine no longer fit.
 
 ### 21.6 Common mistakes: Four ways a shard key goes wrong
 
@@ -2071,6 +2199,10 @@ Balance is reported as the busiest shard's load divided by the average shard's: 
 | `--shards 4` | 1.00 / 1.01 / 1.01 | 2.32 / 2.33 / 1.76 |
 
 Hashing stays within a few percent of even whatever happens. District placement is uneven from the start and gets worse exactly when an outbreak lands on a big district, the moment the scheme most needs its claims system.
+
+*When your result differs.* Placement is seeded, so shares must match. Hash shares stay within a few percent of even; if district placement looks even, the district map has changed. With `--shards 4` every figure changes, so compare with the fair share and not with the table.
+
+*Limits of the lab.* Member shares per district are invented. The lab ignores cross-shard transactions, rebalancing and the cost of moving data.
 
 *Check your work.*
 
@@ -2213,10 +2345,19 @@ N = 1,000,000 plates. At b = 64, log base 64 of 10^6 = 6 / log10(64) = 6 / 1.81 
 | district = 'Gulu' AND make = 'tractor' | (not used) | search |
 | make = 'tractor' | (not used) | scan |
 
+Follow the steps:
+
+1. *Height.* The height is log base b of N.
+2. *b = 64.* log₆₄ 10⁶ = 6 / 1.81 = 3.3, so height 4.
+3. *b = 256.* 6 / 2.41 = 2.5, so height 3.
+4. *Scan.* A scan of the leaves reads 10⁶ / 64 = 15,625 nodes against 4 for the lookup.
+
+*Try it with.* N = 100,000,000 and b = 256. What is the height?
+
 ### 22.5 Trade-offs: Each index speeds some reads and slows every write
 
-- *Index for the queries you run.* Each index speeds some reads and slows every write; check each one with the query plan.
-- *Order composite columns by use.* Put first the column that queries filter on alone, or by equality.
+- *Index for the queries you run.* Each index speeds some reads and slows every write; check each one with the query plan. Choose this when a frequent query filters on the column and the table is large.
+- *Order composite columns by use.* Put first the column that queries filter on alone, or by equality. Choose this when queries filter on the first column alone or by equality.
 - *Normalise instead of indexing a function.* Store plates in one case and spacing, and compare directly.
 - *Covering indexes trade space for reads.* Worth it for hot queries, not for every query.
 
@@ -2271,6 +2412,10 @@ The tree is built from sorted keys, one level at a time, and a lookup descends o
 | C: plate index + 0 / 1 / 2 / 3 more | 0.25 / 0.41 / 0.51 / 0.70 s on the build machine (1.0x / 1.6x / 2.0x / 2.8x) |
 
 The tree's height grows with the logarithm of the data, so a million plates cost a handful of reads. But an index only helps queries that match how it is sorted, and every index taxes every write.
+
+*When your result differs.* Part A node counts are exact and must match. Part B plans use SQLite's own words, which differ between versions; look for SCAN against SEARCH. Part C times depend on your machine, so compare the ratios between zero and three extra indexes.
+
+*Limits of the lab.* The tree is built in memory from sorted keys, with no splits, deletes or disk. The plates are synthetic, and SQLite's planner is one planner among many.
 
 *Check your work.*
 
@@ -2355,7 +2500,7 @@ Further reading: Rudolf Bayer and Edward McCreight, the 1972 paper in *Acta Info
 
 On results day a university publishes its examination results online. Tens of thousands of students open the site within minutes of the release: their own results, their faculty's pass list, the same logo and pages over and over. The site's one application server falls over every year.
 
-A reverse proxy in front of the site can answer the repeated public pages itself, and pass only what must be computed to the server. But it must never hand one student's results to another, and it must not let ten thousand simultaneous misses through at the moment a page expires.
+A reverse proxy in front of the site can answer the repeated public pages itself, and pass only what must be computed to the server. But it must never hand one student's results to another, and it must not let ten thousand simultaneous misses through at the moment a page expires. The question: how can a proxy save work without leaking private pages?
 
 ### 23.2 Learning goals: Decide what a shared cache may keep and protect the origin
 
@@ -2407,10 +2552,19 @@ Twelve faculties' pass lists, each cached for 60 seconds, over five minutes of r
 | /pass-list/... | public, max-age=60 | 48 of 246 |
 | /logo.png | public, max-age=86400 | 1 of 30 |
 
+Follow the steps:
+
+1. *Refreshes per list.* A 60-second max-age over five minutes means at most 5 refreshes.
+2. *All lists.* 12 faculties × 5 = 60 at most.
+3. *Measured.* The lab sees 48, because less popular lists are not asked for every minute.
+4. *Without a cache.* All 246 requests reach the origin.
+
+*Try it with.* Raise max-age to 120 seconds. What is the most refreshes that can reach the origin in five minutes?
+
 ### 23.5 Trade-offs: Each minute of caching buys relief for the origin and costs freshness
 
-- *Freshness against origin load.* A longer max-age saves more requests and shows older pages; pick it per page from how often it changes.
-- *Coalescing adds waiting.* Requests behind a slow origin fetch wait for it; bound the wait and fall back to a stale copy.
+- *Freshness against origin load.* A longer max-age saves more requests and shows older pages; pick it per page from how often it changes. Choose this when the page changes rarely and slightly old content is harmless.
+- *Coalescing adds waiting.* Requests behind a slow origin fetch wait for it; bound the wait and fall back to a stale copy. Choose this when a popular page expires and many requests arrive together.
 - *One proxy or many.* Several proxies each fill their own cache; route each URL to one proxy, or add a shared cache tier.
 - *The proxy is now on every request.* Run at least two, and watch them as closely as the servers.
 
@@ -2481,6 +2635,10 @@ On a miss, coalescing takes a lock per URL, so one request goes to the origin an
 | B: coalescing off / on | 16 / 1 requests reach the origin (times vary, tens of milliseconds) |
 
 The proxy removes most of the repeated public load and none of the private load. Overriding the origin's caching rules turns a saving into a leak of 318 students' results, and coalescing turns a burst of 16 identical misses into one.
+
+*When your result differs.* Part A uses a simulated clock, so its counts must match exactly: 48 refreshes, 318 leaked results with the careless proxy, and one origin fetch for 16 coalesced requests. Part B's times vary by machine.
+
+*Limits of the lab.* Both servers run on one machine with no real network, one proxy and a small rule set. Real proxies add TLS, many caches and partial responses, none of which the lab models.
 
 *Check your work.*
 
@@ -2566,7 +2724,7 @@ Further reading: Roy Fielding, Mark Nottingham and Julian Reschke (eds.), RFC 91
 
 A coffee exchange runs its weekly auction online. Lots of graded coffee come up one after another, and 500 buyers from exporters and roasters watch the price of each lot move as bids arrive, a hundred or so changes in ten minutes. A buyer who sees a price two seconds late bids against a price that is already gone.
 
-The web was built for the browser to ask and the server to answer. Asking every two seconds is slow and wasteful; asking and waiting is better; a connection the server can write to whenever a price changes is what the problem needs. This chapter builds that connection by hand, then measures all three.
+The web was built for the browser to ask and the server to answer. Asking every two seconds is slow and wasteful; asking and waiting is better; a connection the server can write to whenever a price changes is what the problem needs. This chapter builds that connection by hand, then measures all three. The question: when is a connection the server can write to worth its cost?
 
 ### 24.2 Learning goals: Choose a way to push updates and measure what it costs
 
@@ -2616,11 +2774,20 @@ Five hundred buyers, a 10-minute auction, 104 price changes. Short polling every
 | Long polling | 53,000 | 33.88 | 0.04 s / 0.06 s |
 | WebSocket | 500 | 2.48 | 0.04 s / 0.06 s |
 
+Follow the steps:
+
+1. *Polling.* 500 buyers × 300 polls (10 minutes at one every 2 seconds) = 150,000 requests.
+2. *Lateness.* Each price is seen about 1 second late on average.
+3. *WebSocket.* 500 handshakes, then 104 × 500 = 52,000 frames of about 42 bytes.
+4. *Delay.* Each price arrives within one network trip.
+
+*Try it with.* The auction has 1,000 buyers. How many requests does short polling need, and how many frames does a WebSocket need?
+
 ### 24.5 Trade-offs: Polling is simple, push is fast, and connections change how you scale
 
-- *Poll when updates are rare or delay does not matter.* A dashboard refreshed every minute needs nothing more.
+- *Poll when updates are rare or delay does not matter.* A dashboard refreshed every minute needs nothing more. Choose this when updates are rare or a delay of one polling interval is fine.
 - *SSE when only the server talks.* It is plain HTTP, passes most proxies, and reconnects by itself.
-- *WebSockets when both sides talk often*, or when latency matters, as in an auction.
+- *WebSockets when both sides talk often*, or when latency matters, as in an auction. Choose this when both sides talk often or latency matters.
 - *Connections change how you scale.* Plan for connections per server, sticky routing, draining connections before a deploy, and a reconnect storm when a server restarts.
 
 ### 24.6 Common mistakes: Four ways a live connection fails its users
@@ -2687,6 +2854,10 @@ def encode_frame(payload, opcode=0x1, mask=False):
 | B: `--buyers 5000` | short polling 920.80 MB; WebSocket 24.84 MB |
 
 Push delivers every price within one network trip at a small fraction of polling's traffic. Polling can only buy lower delay with more requests, most of which find nothing new.
+
+*When your result differs.* Part A runs on your machine: the handshake and frame bytes must match the RFC examples exactly, while port numbers and times differ. Part B has fixed seeds, so its request counts must match the table.
+
+*Limits of the lab.* Part A uses five clients on one machine with no proxies and no dropped connections. Part B assumes 600 bytes of headers per request and no TLS cost. Real networks add both.
 
 *Check your work.*
 
@@ -2772,7 +2943,7 @@ Further reading: Ian Fette and Alexey Melnikov, RFC 6455, "The WebSocket Protoco
 
 A government offers its services online: business registration, land searches, building permits. Each is run by a different agency with its own system. Banks, law firms and other agencies' systems call them all day, and the citizen portal shows a dashboard that pulls from all three.
 
-If every caller talks to every service directly, every service must check keys, limit abusive callers, log requests and survive the others' bad days, and each does it slightly differently. One misbehaving client in a retry loop can flood a registry. One slow registry can hang the portal. An API gateway puts one door in front of all of them.
+If every caller talks to every service directly, every service must check keys, limit abusive callers, log requests and survive the others' bad days, and each does it slightly differently. One misbehaving client in a retry loop can flood a registry. One slow registry can hang the portal. An API gateway puts one door in front of all of them. The question: which checks belong at the door and which in each service?
 
 ### 25.2 Learning goals: Build one door for many services and keep one slow service from hurting the rest
 
@@ -2821,11 +2992,20 @@ Now land search slows to 5 seconds. At 50 requests a second, it would need 50 ×
 | One shared pool of 60 | 77.9% | 76.3% | 74.1% |
 | At most 20 per route | 0.0% | 92.1% | 0.0% |
 
+Follow the steps:
+
+1. *Sequential.* The dashboard waits for the sum of three calls: 355 ms at p50 and 835 ms at p99.
+2. *Parallel.* It waits for the slowest: 174 ms and 603 ms.
+3. *Slow back end.* Land search at 5 seconds and 50 requests a second needs 50 × 5 = 250 workers.
+4. *Bulkhead.* A limit of 20 workers per route keeps the other routes working.
+
+*Try it with.* Land search slows to 2 seconds at 50 requests a second. How many workers would it need, and how many requests a second does a 20-worker limit let through?
+
 ### 25.5 Trade-offs: The gateway centralises control and becomes a thing that can fail
 
-- *One gateway or one per client type.* A gateway per front end (backend for frontend) lets each app get the shapes it needs, at the cost of more gateways to run.
+- *One gateway or one per client type.* A gateway per front end (backend for frontend) lets each app get the shapes it needs, at the cost of more gateways to run. Choose this when each app needs its own response shapes.
 - *Tight timeouts against complete answers.* A timeout below a service's p99 cuts off normal responses; set each from its own service.
-- *Bulkheads cost capacity.* A route limit too small rejects healthy traffic; size it from rate times latency.
+- *Bulkheads cost capacity.* A route limit too small rejects healthy traffic; size it from rate times latency. Choose this when one slow service must not hold up the rest.
 - *Central control against a bottleneck.* The gateway is where policy is enforced and where an outage stops everything.
 
 ### 25.6 Common mistakes: Four ways a gateway becomes the outage
@@ -2904,6 +3084,8 @@ In Part C a request is rejected when the gateway has no free worker, or when its
 
 The gateway stops a third of the traffic before any service sees it, parallel calls halve the dashboard's wait, and a bulkhead turns one slow registry from an outage of everything into an outage of one route, provided each bulkhead is sized for its route's normal load.
 
+*When your result differs.* Part A is exact; Parts B and C use fixed seeds, so a rerun must match. If the bulkhead run rejects traffic on healthy routes, the per-route limit is below rate times latency.
+
 *Check your work.*
 
 - [ ] My numbers match the table.
@@ -2955,6 +3137,8 @@ Now do the same for your own system.
 
 *Skippable on a first reading.*
 
+*Last checked.* December 2026. Product features named here were recalled from vendor documentation and not re-fetched; check the version you run.
+
 *Production realities.* Real gateways add API versioning, request and response transformation, quotas per plan, developer portals, mutual TLS between gateway and services, and canary routing. Most teams adopt a product rather than write one; the lab shows what to ask of it. Keep gateway configuration in version control and review changes as code.
 
 *Review checklist.*
@@ -2989,7 +3173,7 @@ Further reading: Sam Newman, *Building Microservices*, second edition, O'Reilly,
 
 A network of clinics sends an SMS reminder the morning of every appointment. At 06:00 the scheduler puts 2,000 jobs on a queue, one per appointment, and a pool of workers sends them. Patients who forget appointments cost the clinics a slot each; patients who get the same reminder three times stop trusting the messages.
 
-Chapter 9 used a queue to survive an outage. This chapter opens the queue itself: how a job is handed to one worker, what happens when that worker crashes or is slow, why every job may arrive more than once, and what to do with a job that can never succeed.
+Chapter 9 used a queue to survive an outage. This chapter opens the queue itself: how a job is handed to one worker, what happens when that worker crashes or is slow, why every job may arrive more than once, and what to do with a job that can never succeed. The question: how do you stop a slow or broken job from sending twice or blocking the queue?
 
 ### 26.2 Learning goals: Tune a queue so no job is lost and none is done twice
 
@@ -3044,10 +3228,19 @@ With a 30-second visibility timeout, every slow job outlives its timeout and bec
 | 120 s | 0 | 16.4 min |
 | 30 s, deduplicated | 0 | 17.7 min |
 
+Follow the steps:
+
+1. *Mean job.* About 4.1 seconds, because 3% of jobs take 40 to 90 seconds.
+2. *Rate.* Ten workers finish 10 / 4.1 = 2.4 jobs a second.
+3. *Drain.* 2,000 jobs take about 14 minutes before crashes and retries; the lab measures 17.7.
+4. *Timeout.* With a 30-second visibility timeout every slow job reappears while its first worker is still sending.
+
+*Try it with.* Use 20 workers. How long do 2,000 jobs take before crashes and retries?
+
 ### 26.5 Trade-offs: Fast retries duplicate slow jobs, and strict order costs throughput
 
-- *Short against long visibility timeouts.* Short ones retry crashed jobs fast and duplicate slow ones; long ones do the opposite. Heartbeats give both.
-- *At-least-once and idempotent, or exactly-once.* Few systems offer exactly-once delivery, and those that do limit it to their own boundary; the SMS gateway is outside it. Make the effect idempotent.
+- *Short against long visibility timeouts.* Short ones retry crashed jobs fast and duplicate slow ones; long ones do the opposite. Heartbeats give both. Choose this when jobs are fast and crashes are common: a short timeout. Use a long one, or heartbeats, when job times vary widely.
+- *At-least-once and idempotent, or exactly-once.* Few systems offer exactly-once delivery, and those that do limit it to their own boundary; the SMS gateway is outside it. Make the effect idempotent. Choose this when the effect can be made idempotent.
 - *Strict order costs throughput.* Order within a group key, not across the whole queue.
 - *More workers drain faster* but raise the load on the SMS gateway and the database; size from the deadline.
 
@@ -3115,6 +3308,8 @@ Each time a worker is free it receives any visible job, hides it, and either sen
 | `--workers 20 --visibility-timeout 120` | last reminder at 8.8 min, 0 duplicates, 6 dead-lettered |
 
 Every good reminder goes out in every run: the queue loses nothing. What changes is how long it takes, how many patients hear twice, and whether a handful of bad numbers can keep the queue busy for ever.
+
+*When your result differs.* Fixed seeds mean a rerun must give the same table. Every good reminder must go out in every run. If a run loses reminders, the receive limit or the dead-letter setting was changed.
 
 *Check your work.*
 

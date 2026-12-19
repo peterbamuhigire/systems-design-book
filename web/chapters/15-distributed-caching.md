@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 Every time a SIM card is used to open a mobile-money wallet, the operator checks its registration record. The records are cached across four cache servers, and each server holds a quarter of them. To decide which server holds a SIM's record, the code takes a hash of the SIM number and divides by four: the remainder picks the server.
 
-Traffic grows, so the team adds a fifth cache server one evening. Within seconds, the registration database is flooded: almost every lookup misses. The new server did not take a fifth of the keys; four-fifths of all keys moved. This chapter shows why, and how consistent hashing moves only the keys it has to.
+Traffic grows, so the team adds a fifth cache server one evening. Within seconds, the registration database is flooded: almost every lookup misses. The new server did not take a fifth of the keys; four-fifths of all keys moved. This chapter shows why, and how consistent hashing moves only the keys it has to. The question: how few keys can be forced to move when a node joins?
 
 ## 15.2 Learning goals: Compute moved keys and choose the points per node
 
@@ -72,10 +72,19 @@ Four cache nodes, one added. Table 15.1 compares the schemes.
 
 With 10 nodes the gap widens: modulo moves about 10/11 = 91% of keys, the ideal is 1/11 = 9%.
 
+Follow the steps:
+
+1. *Modulo.* A key stays only if hash mod 4 equals hash mod 5, which holds for about one key in five, so about 80% move.
+2. *Ideal.* The new node's fair share is 1/5 = 20%, and nothing else should move.
+3. *Ring.* With 100 points per node the arcs average out and about 20% move (the lab measures 22%).
+4. *Wider.* With 10 nodes, modulo moves about 10/11 = 91% against an ideal 1/11 = 9%.
+
+*Try it with.* Six nodes become seven. What share of keys moves under modulo hashing, and what is the ideal?
+
 ## 15.5 Trade-offs: Stable placement costs memory and a lookup
 
-- *Modulo is fine for a fixed number of nodes.* If the cluster never changes size, its perfect spread and simplicity win.
-- *Use a ring when nodes come and go.* Autoscaling ([Chapter 13](ch:13)) and failures both change the node count.
+- *Modulo is fine for a fixed number of nodes.* If the cluster never changes size, its perfect spread and simplicity win. Choose this when the number of nodes never changes.
+- *Use a ring when nodes come and go.* Autoscaling ([Chapter 13](ch:13)) and failures both change the node count. Choose this when nodes join or fail and a burst of misses would hurt.
 - *More virtual nodes cost memory and lookup time.* The ring has N × V points; a lookup is a binary search, so even 100,000 points are cheap.
 - *Moving keys still costs misses.* Even 20% moved is a burst of misses for the database; add nodes at quiet times, or warm the new node first.
 
@@ -140,6 +149,10 @@ class Ring:
 Modulo hashing spreads load perfectly and moves four-fifths of the keys when a node is added. A ring with one point per node moves fewer keys but spreads them badly: one node holds almost twice its share, and the new node happened to land in a large arc. A hundred points per node gives both: close to the ideal number of moved keys, and the largest node within 13% of average. With `--nodes 10`, modulo moves 90.8% against an ideal of 9.1%.
 
 With `--remove cache-2`, the ring with one point per node moves 16.6% of keys, all of them to cache-4; with 100 points per node it moves 18.1%, spread over the four remaining nodes (25%, 25%, 20% and 30%).
+
+*When your result differs.* Keys are placed by the first 8 bytes of MD5, so every machine gets the same counts. A modulo figure far from 80% means the key list or hash changed. The ring with one point per node swings widely by design; that is the point of the chapter, not an error.
+
+*Limits of the lab.* The lab counts moved keys and load share only. It does not model cache contents, the misses that reach the database, or a node failing in the middle of a move.
 
 *Check your work.*
 

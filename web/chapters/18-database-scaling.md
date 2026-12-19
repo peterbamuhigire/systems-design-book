@@ -68,10 +68,19 @@ R = 2,400 reads a second, W = 300 writes a second, C_r = 1,200 a second. The for
 
 Now suppose payments rise to 1,300 a second. Every replica applies 1,300 writes a second, more than its capacity, before it serves one read. No number of replicas helps; the writes must be split.
 
+Follow the steps:
+
+1. *Formula.* n ≥ R / (C_r − W) = 2,400 / (1,200 − 300) = 2.67.
+2. *Round.* Three replicas fit the peak; add a fourth as a spare.
+3. *Writes.* At 1,300 writes a second every replica must apply 1,300, more than its 1,200 capacity.
+4. *Result.* No number of replicas helps; the writes must be split.
+
+*Try it with.* R = 3,000, W = 400 and C_r = 1,200. How many replicas does the formula give?
+
 ## 18.5 Trade-offs: Replicas buy read capacity and a standby, and cost freshness
 
-- *Vertical first, replicas second.* A bigger machine is simplest. Replicas add capacity for reads and a standby for failover, at the price of lag.
-- *Replicas are eventually consistent.* Decide, page by page, which reads may be a second old (a school's fee schedule) and which may not (a parent's balance just after paying).
+- *Vertical first, replicas second.* A bigger machine is simplest. Replicas add capacity for reads and a standby for failover, at the price of lag. Choose this when a bigger machine still fits the budget. Add replicas when reads are the limit.
+- *Replicas are eventually consistent.* Decide, page by page, which reads may be a second old (a school's fee schedule) and which may not (a parent's balance just after paying). Choose this when a page can show a second-old answer. Route to the primary when it cannot.
 - *Caching and replicas solve the same problem.* A cache is cheaper per read but staler and needs invalidation; replicas are fresher and keep full query power.
 - *Writes need a different tool.* Batching, queueing ([Chapter 9](ch:9)) and sharding ([Chapter 21](ch:21)) reduce or divide writes; replicas do not.
 
@@ -137,6 +146,10 @@ Part B draws a replication lag and a think time for each parent. A read is stale
 | B: `--other-device-share 0.3` | 6.8% stale |
 
 Replicas fix the read peak with three machines, but only because writes are a small share; at 1,300 writes a second they cannot. Replicas also add a bug that did not exist with one database, and read-your-writes removes it for 244 extra primary reads a second, as long as the router can see who wrote.
+
+*When your result differs.* Part A is exact arithmetic and must match. Part B is seeded, so a rerun must give the same stale share and a different seed shifts it a little. With `--write-rate 1300` no replica count helps; that is the lesson, not a fault.
+
+*Limits of the lab.* The lab uses the M/M/1 formula for response time and a simple lag model. Real lag rises during long reports and bulk imports, which the lab does not simulate.
 
 *Check your work.*
 

@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 A coffee exchange runs its weekly auction online. Lots of graded coffee come up one after another, and 500 buyers from exporters and roasters watch the price of each lot move as bids arrive, a hundred or so changes in ten minutes. A buyer who sees a price two seconds late bids against a price that is already gone.
 
-The web was built for the browser to ask and the server to answer. Asking every two seconds is slow and wasteful; asking and waiting is better; a connection the server can write to whenever a price changes is what the problem needs. This chapter builds that connection by hand, then measures all three.
+The web was built for the browser to ask and the server to answer. Asking every two seconds is slow and wasteful; asking and waiting is better; a connection the server can write to whenever a price changes is what the problem needs. This chapter builds that connection by hand, then measures all three. The question: when is a connection the server can write to worth its cost?
 
 ## 24.2 Learning goals: Choose a way to push updates and measure what it costs
 
@@ -65,11 +65,20 @@ Five hundred buyers, a 10-minute auction, 104 price changes. Short polling every
 | Long polling | 53,000 | 33.88 | 0.04 s / 0.06 s |
 | WebSocket | 500 | 2.48 | 0.04 s / 0.06 s |
 
+Follow the steps:
+
+1. *Polling.* 500 buyers × 300 polls (10 minutes at one every 2 seconds) = 150,000 requests.
+2. *Lateness.* Each price is seen about 1 second late on average.
+3. *WebSocket.* 500 handshakes, then 104 × 500 = 52,000 frames of about 42 bytes.
+4. *Delay.* Each price arrives within one network trip.
+
+*Try it with.* The auction has 1,000 buyers. How many requests does short polling need, and how many frames does a WebSocket need?
+
 ## 24.5 Trade-offs: Polling is simple, push is fast, and connections change how you scale
 
-- *Poll when updates are rare or delay does not matter.* A dashboard refreshed every minute needs nothing more.
+- *Poll when updates are rare or delay does not matter.* A dashboard refreshed every minute needs nothing more. Choose this when updates are rare or a delay of one polling interval is fine.
 - *SSE when only the server talks.* It is plain HTTP, passes most proxies, and reconnects by itself.
-- *WebSockets when both sides talk often*, or when latency matters, as in an auction.
+- *WebSockets when both sides talk often*, or when latency matters, as in an auction. Choose this when both sides talk often or latency matters.
 - *Connections change how you scale.* Plan for connections per server, sticky routing, draining connections before a deploy, and a reconnect storm when a server restarts.
 
 ## 24.6 Common mistakes: Four ways a live connection fails its users
@@ -136,6 +145,10 @@ def encode_frame(payload, opcode=0x1, mask=False):
 | B: `--buyers 5000` | short polling 920.80 MB; WebSocket 24.84 MB |
 
 Push delivers every price within one network trip at a small fraction of polling's traffic. Polling can only buy lower delay with more requests, most of which find nothing new.
+
+*When your result differs.* Part A runs on your machine: the handshake and frame bytes must match the RFC examples exactly, while port numbers and times differ. Part B has fixed seeds, so its request counts must match the table.
+
+*Limits of the lab.* Part A uses five clients on one machine with no proxies and no dropped connections. Part B assumes 600 bytes of headers per request and no TLS cost. Real networks add both.
 
 *Check your work.*
 

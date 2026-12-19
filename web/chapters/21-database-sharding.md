@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 A national health-insurance scheme pays clinics for treating its members. Every visit becomes a claim: written once, checked, paid, and read whenever the member or the clinic asks. The claims database has outgrown one machine, and [Chapter 18](ch:18) showed why replicas will not save it: the load is writes.
 
-So the data must be split across several databases, each owning part of it. The scheme's analysts want to split by district, because their reports are by district. Its engineers want to split by member number. Members are not spread evenly, two districts hold almost half of them, and outbreaks strike one district at a time. The question is which split survives that.
+So the data must be split across several databases, each owning part of it. The scheme's analysts want to split by district, because their reports are by district. Its engineers want to split by member number. Members are not spread evenly, two districts hold almost half of them, and outbreaks strike one district at a time. The question is which split survives that. The question: which key keeps the shards even when one district surges?
 
 ## 21.2 Learning goals: Measure the balance of a placement under a surge
 
@@ -64,12 +64,21 @@ Kampala holds 25% of members and Wakiso 20%. Dealt in order, they share shard 0:
 | Hash of member | 1.01 | 1.01 | 8 shards | 1 shard |
 | By district | 3.59 | 6.66 | 1 shard | 1 shard, after a directory lookup |
 
+Follow the steps:
+
+1. *Fair share.* Eight shards: 1/8 = 12.5% each.
+2. *District placement.* Kampala (25%) and Wakiso (20%) share shard 0: 45%.
+3. *Ratio.* 45 / 12.5 = 3.6 times a fair share.
+4. *Best case.* Kampala alone on a shard is still 25 / 12.5 = 2.0.
+
+*Try it with.* Use 4 shards (fair share 25%). What multiple of fair share is Kampala alone on a shard, and what if Wakiso joins it?
+
 ## 21.5 Trade-offs: Hash for balance, ranges for locality, and shard late
 
 - *Pick the key the requests carry.* Claims are written and read per member; the member number is in almost every request.
-- *Hash for balance, ranges for locality.* Hash placement survives skew and surges; ranges make range queries cheap and hot spots likely.
+- *Hash for balance, ranges for locality.* Hash placement survives skew and surges; ranges make range queries cheap and hot spots likely. Choose this when load is skewed or surges: hash. Choose ranges when range queries matter more than balance.
 - *Serve cross-shard reports elsewhere.* Feed a reporting store from the shards ([Chapter 10](ch:10)) instead of scatter-gathering on the live database.
-- *Shard late.* Sharding takes away joins, constraints and simple transactions. Exhaust indexes, caching, replicas and a bigger machine first.
+- *Shard late.* Sharding takes away joins, constraints and simple transactions. Exhaust indexes, caching, replicas and a bigger machine first. Choose this when indexes, caching, replicas and a bigger machine no longer fit.
 
 ## 21.6 Common mistakes: Four ways a shard key goes wrong
 
@@ -121,6 +130,10 @@ Balance is reported as the busiest shard's load divided by the average shard's: 
 | `--shards 4` | 1.00 / 1.01 / 1.01 | 2.32 / 2.33 / 1.76 |
 
 Hashing stays within a few percent of even whatever happens. District placement is uneven from the start and gets worse exactly when an outbreak lands on a big district, the moment the scheme most needs its claims system.
+
+*When your result differs.* Placement is seeded, so shares must match. Hash shares stay within a few percent of even; if district placement looks even, the district map has changed. With `--shards 4` every figure changes, so compare with the fair share and not with the table.
+
+*Limits of the lab.* Member shares per district are invented. The lab ignores cross-shard transactions, rebalancing and the cost of moving data.
 
 *Check your work.*
 

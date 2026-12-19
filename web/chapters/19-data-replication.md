@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 A savings and credit cooperative takes deposits and withdrawals at its branches. Each branch runs its own database so tellers keep working when the line to head office drops. The ledger must survive the loss of the branch server: a member who was handed a receipt must find that deposit in the books tomorrow.
 
-So the branch copies its ledger to head office and to a second site. The question is when to tell the teller "done": as soon as the branch has written the deposit, or only once a copy exists somewhere else. The first is fast and can lose money that a member was told is safe. The second is slow and can stop the branch.
+So the branch copies its ledger to head office and to a second site. The question is when to tell the teller "done": as soon as the branch has written the deposit, or only once a copy exists somewhere else. The first is fast and can lose money that a member was told is safe. The second is slow and can stop the branch. The question: how many acknowledged deposits can a crash lose under each mode?
 
 ## 19.2 Learning goals: Count what each acknowledgement mode can lose
 
@@ -77,10 +77,19 @@ At 50 deposits a second, an entry takes about 0.15 seconds on average to reach h
 | Semi-sync | 266.5 ms | 454.7 ms | 0 | keeps going, 0 lost |
 | Sync | 561.1 ms | 963.3 ms | 0 | stops: no deposit acknowledged |
 
+Follow the steps:
+
+1. *In flight.* At 50 deposits a second with a 0.15 s delay, 50 × 0.15 ≈ 8 deposits are written but not yet at a follower.
+2. *Async.* A crash loses about that many; the lab counts 11.
+3. *Semi-sync.* The leader waits for the nearest follower, so the follower with the longest log holds every acknowledged deposit.
+4. *Sync.* The leader waits for all followers and loses nothing, but one down link stops the branch.
+
+*Try it with.* The rate rises to 200 deposits a second with the same delay. About how many deposits are in flight under async?
+
 ## 19.5 Trade-offs: Durability costs a round trip, and failover is the risky moment
 
-- *Durability costs a round trip.* Semi-sync adds one round trip to the nearest follower to every write; sync adds one to the slowest.
-- *Sync needs more followers, not fewer.* Waiting for all of two followers makes either one able to stop the branch. Wait for a majority of three instead.
+- *Durability costs a round trip.* Semi-sync adds one round trip to the nearest follower to every write; sync adds one to the slowest. Choose this when no acknowledged deposit may be lost (semi-sync). Accept async only when speed matters more than the last second of deposits.
+- *Sync needs more followers, not fewer.* Waiting for all of two followers makes either one able to stop the branch. Wait for a majority of three instead. Choose this when you can afford three or more followers and wait for a majority.
 - *Place the semi-sync follower close.* A nearby site keeps the added latency small; ship to distant sites asynchronously.
 - *Failover is the risky moment.* Automatic failover recovers fast but can promote the wrong node or cause split brain; manual failover is slow but deliberate. Either way, fence the old leader.
 
@@ -152,6 +161,10 @@ At the crash, the follower holding the longest prefix is promoted, and any ackno
 
 Async is the fastest and the only mode that loses money a member was told is safe. Sync loses nothing and closes the branch when one link fails. Semi-sync keeps both properties, at the price of a round trip to the nearest follower.
 
+*When your result differs.* Delays are seeded, so counts must match a rerun. The async loss should be near 11 (exercise 7 finds 9 to 12). Sync and semi-sync must lose nothing.
+
+*Limits of the lab.* The lab has one leader, two followers and links with a fixed floor plus jitter. It does not model disk flush time, split brain or a failover tool that chooses wrongly.
+
 *Check your work.*
 
 - [ ] My numbers match the table.
@@ -203,6 +216,8 @@ Now do the same for your own system.
 ## 19.10 Notes for practitioners: What production adds to this chapter
 
 *Skippable on a first reading.*
+
+*Last checked.* December 2026. Mode names and defaults differ by database version; they were recalled from product documentation and not re-fetched.
 
 *Production realities.* Databases name the modes differently, and a setting called "synchronous" often waits for one follower, not all. Read what your version does. Failover tools must be tested by failing the leader on purpose, not only by reading their settings. A replica is also not a backup: it copies mistakes at once.
 

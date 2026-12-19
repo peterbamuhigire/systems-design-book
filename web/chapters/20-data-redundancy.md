@@ -71,10 +71,19 @@ The rebuild reads the four surviving blocks and XORs them. Until it finishes, th
 
 If repairs take a week instead of a day, 4+1 parity loses data about once every 18 years. These figures assume independent failures; the lab shows what happens when they are not.
 
+Follow the steps:
+
+1. *Parity.* XOR the four data blocks to make the fifth.
+2. *Rebuild.* One lost block is the XOR of the four survivors; two lost blocks cannot be rebuilt.
+3. *Overhead.* 4+1 costs 25% extra storage; three copies cost 200%.
+4. *Loss rate.* With 1,800 disks at 2% a year and a 24-hour repair, 4+1 loses data about once in 127 years.
+
+*Try it with.* Repairs take 48 hours instead of 24. Does the loss rate rise or fall, and by about how much? (A week instead of a day made it about seven times worse.)
+
 ## 20.5 Trade-offs: Erasure coding saves storage and costs repair traffic
 
-- *Storage against repair traffic.* Erasure coding saves storage but reads k blocks to rebuild one, which loads the network and lengthens repairs.
-- *Copies for hot data, codes for cold.* Recent records read often can stay as copies for fast reads; older records can be erasure-coded.
+- *Storage against repair traffic.* Erasure coding saves storage but reads k blocks to rebuild one, which loads the network and lengthens repairs. Choose this when data is cold and storage cost matters.
+- *Copies for hot data, codes for cold.* Recent records read often can stay as copies for fast reads; older records can be erasure-coded. Choose copies, and choose this when data is hot and repairs must be fast.
 - *Repair time is a design parameter.* Spare disks on site, automatic rebuilds and enough network bandwidth shorten it, and durability improves as a power of it.
 - *Scrub.* Read every block on a schedule. A silent read error found during a rebuild is a second failure.
 
@@ -149,6 +158,10 @@ At a 2% failure rate the losses are far too rare to see in a simulation, so the 
 | Formula check, 4+1 parity | simulated / formula = 0.85 at 300%, 0.95 at 100%, 1.01 at 30% |
 
 One XOR equation recovers exactly one unknown. The formula overstates losses when failures are frequent, because it ignores time disks spend already broken, and converges on the simulation as failures become rarer, so at 2% it can be trusted as long as failures are independent.
+
+*When your result differs.* Part A must rebuild the disk byte for byte, and deleting two disks must fail. Part B is seeded, so a rerun matches. The formula and the simulation agree at 2% and drift apart as you raise the failure rate; that is expected.
+
+*Limits of the lab.* The lab assumes independent failures and instant detection. Real disks from one batch tend to fail together, and a rebuild stresses the survivors; neither is modelled.
 
 *Check your work.*
 

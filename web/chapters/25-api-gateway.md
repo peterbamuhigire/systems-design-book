@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 A government offers its services online: business registration, land searches, building permits. Each is run by a different agency with its own system. Banks, law firms and other agencies' systems call them all day, and the citizen portal shows a dashboard that pulls from all three.
 
-If every caller talks to every service directly, every service must check keys, limit abusive callers, log requests and survive the others' bad days, and each does it slightly differently. One misbehaving client in a retry loop can flood a registry. One slow registry can hang the portal. An API gateway puts one door in front of all of them.
+If every caller talks to every service directly, every service must check keys, limit abusive callers, log requests and survive the others' bad days, and each does it slightly differently. One misbehaving client in a retry loop can flood a registry. One slow registry can hang the portal. An API gateway puts one door in front of all of them. The question: which checks belong at the door and which in each service?
 
 ## 25.2 Learning goals: Build one door for many services and keep one slow service from hurting the rest
 
@@ -64,11 +64,20 @@ Now land search slows to 5 seconds. At 50 requests a second, it would need 50 ×
 | One shared pool of 60 | 77.9% | 76.3% | 74.1% |
 | At most 20 per route | 0.0% | 92.1% | 0.0% |
 
+Follow the steps:
+
+1. *Sequential.* The dashboard waits for the sum of three calls: 355 ms at p50 and 835 ms at p99.
+2. *Parallel.* It waits for the slowest: 174 ms and 603 ms.
+3. *Slow back end.* Land search at 5 seconds and 50 requests a second needs 50 × 5 = 250 workers.
+4. *Bulkhead.* A limit of 20 workers per route keeps the other routes working.
+
+*Try it with.* Land search slows to 2 seconds at 50 requests a second. How many workers would it need, and how many requests a second does a 20-worker limit let through?
+
 ## 25.5 Trade-offs: The gateway centralises control and becomes a thing that can fail
 
-- *One gateway or one per client type.* A gateway per front end (backend for frontend) lets each app get the shapes it needs, at the cost of more gateways to run.
+- *One gateway or one per client type.* A gateway per front end (backend for frontend) lets each app get the shapes it needs, at the cost of more gateways to run. Choose this when each app needs its own response shapes.
 - *Tight timeouts against complete answers.* A timeout below a service's p99 cuts off normal responses; set each from its own service.
-- *Bulkheads cost capacity.* A route limit too small rejects healthy traffic; size it from rate times latency.
+- *Bulkheads cost capacity.* A route limit too small rejects healthy traffic; size it from rate times latency. Choose this when one slow service must not hold up the rest.
 - *Central control against a bottleneck.* The gateway is where policy is enforced and where an outage stops everything.
 
 ## 25.6 Common mistakes: Four ways a gateway becomes the outage
@@ -147,6 +156,8 @@ In Part C a request is rejected when the gateway has no free worker, or when its
 
 The gateway stops a third of the traffic before any service sees it, parallel calls halve the dashboard's wait, and a bulkhead turns one slow registry from an outage of everything into an outage of one route, provided each bulkhead is sized for its route's normal load.
 
+*When your result differs.* Part A is exact; Parts B and C use fixed seeds, so a rerun must match. If the bulkhead run rejects traffic on healthy routes, the per-route limit is below rate times latency.
+
 *Check your work.*
 
 - [ ] My numbers match the table.
@@ -197,6 +208,8 @@ Now do the same for your own system.
 ## 25.10 Notes for practitioners: What production adds to this chapter
 
 *Skippable on a first reading.*
+
+*Last checked.* December 2026. Product features named here were recalled from vendor documentation and not re-fetched; check the version you run.
 
 *Production realities.* Real gateways add API versioning, request and response transformation, quotas per plan, developer portals, mutual TLS between gateway and services, and canary routing. Most teams adopt a product rather than write one; the lab shows what to ask of it. Keep gateway configuration in version control and review changes as code.
 

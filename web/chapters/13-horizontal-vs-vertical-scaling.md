@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 A mobile-money platform handles about 300 transactions a second at night and 1,500 through a normal afternoon. On salary day, at 17:00, employers' payroll runs land in millions of wallets at once, and load doubles to 3,000 a second within a minute.
 
-The team has three options. Buy one machine big enough for 17:00 and let it idle the rest of the day. Run a fleet of small machines sized for the peak. Or run a fleet that grows and shrinks with the load. Each costs a different amount, survives failures differently, and copes differently with a sudden spike. This chapter measures all three.
+The team has three options. Buy one machine big enough for 17:00 and let it idle the rest of the day. Run a fleet of small machines sized for the peak. Or run a fleet that grows and shrinks with the load. Each costs a different amount, survives failures differently, and copes differently with a sudden spike. This chapter measures all three. The question: which of the three options costs least and survives best?
 
 ## 13.2 Learning goals: Size a fleet, compute blast radius and compare three designs
 
@@ -66,10 +66,19 @@ $$
 
 The lab's illustrative prices are 1 unit per small machine per hour, 10 for a machine eight times larger (2,000 tx/s) and 24 for one sixteen times larger (4,000 tx/s). Running 17 small machines all day costs 17 × 24 = 408 units; the 16× machine costs 24 × 24 = 576 units, and its failure stops every transaction. The 8× machine is cheaper, at 240 units, but is overloaded from 17:00 for as long as load stays above 2,000 tx/s.
 
+Follow the steps:
+
+1. *Usable capacity.* One small machine carries c × u = 250 × 0.75 = 187.5 tx/s.
+2. *Fleet.* Divide the peak: 3,000 / 187.5 = 16 machines.
+3. *Spare.* Add one: 17.
+4. *Price.* 17 machines × 24 hours × 1 unit = 408 units. Compare 576 for the 16× machine, and note that its failure stops everything.
+
+*Try it with.* The peak is 2,000 tx/s, c = 250 and u = 0.8. How big is the fleet with one spare, and what does it cost for a day at 1 unit per machine-hour?
+
 ## 13.5 Trade-offs: Scale up while it is simple, scale out when the ceiling nears
 
-- *Scale up first, while it is cheap.* For small systems, one bigger database server is simpler than sharding ([Chapter 21](ch:21)). Plan the move to horizontal before you reach the top of the price curve.
-- *Keep the stateless tiers horizontal.* Web and API servers scale out easily; put session state in a shared store.
+- *Scale up first, while it is cheap.* For small systems, one bigger database server is simpler than sharding ([Chapter 21](ch:21)). Plan the move to horizontal before you reach the top of the price curve. Choose this when the system is small and one machine still has room.
+- *Keep the stateless tiers horizontal.* Web and API servers scale out easily; put session state in a shared store. Choose this when the servers keep no state that cannot move to a shared store.
 - *Autoscale for daily curves, schedule for known events.* Reactive scaling saves money on smooth daily curves; scheduled scaling covers salary days, school-fee deadlines and exam-results days.
 - *Make machines boot fast.* Pre-built images and small start-up work shorten the overload window more than any tuning of thresholds.
 - *Scale in slowly.* Removing machines too eagerly causes flapping: the fleet shrinks, load rises, the fleet grows again.
@@ -128,6 +137,10 @@ for m in range(1440):
 | Horizontal, autoscaling | 194 | 10 min | one small machine |
 
 The autoscaling fleet's worst utilisation is 133%: from 17:00 to 17:09, nine machines sized for 1,500 tx/s carry 3,000 while eight more boot. With `--boot-min 2` the overload lasts 2 minutes, and with `--boot-min 5` it lasts 5. With `--target-util 0.6` it still lasts 10 minutes and costs 235 units, because a cooler fleet sized for 1,500 tx/s is still far too small for 3,000.
+
+*When your result differs.* The model is deterministic, so Table 13.1 must match to the unit. If the overload minutes differ, check that `--boot-min` and `--target-util` are at their defaults.
+
+*Limits of the lab.* The lab replays one hourly load profile with made-up prices. It has no cooldown, health-check delay or account quota, and it treats every machine as equal; real fleets are messier.
 
 *Check your work.*
 

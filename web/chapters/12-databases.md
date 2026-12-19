@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 A district land registry keeps 200,000 parcel records. Banks check a parcel's owner before every land-backed loan: one record at a time, hundreds of times an hour. At the end of each month, the planning office asks for the total registered area in each district: every record, but only two of its six fields.
 
-The same table serves both jobs badly. Each loan check reads the whole table to find one parcel, and the monthly report reads every field of every record when it needs only two. This chapter explains how a database finds data, and why one storage layout cannot be best for both kinds of question.
+The same table serves both jobs badly. Each loan check reads the whole table to find one parcel, and the monthly report reads every field of every record when it needs only two. This chapter explains how a database finds data, and why one storage layout cannot be best for both kinds of question. The question: which index and which layout does each of these two jobs need?
 
 ## 12.2 Learning goals: Read a plan, cost a query and pick a layout
 
@@ -80,10 +80,19 @@ The registry has N = 200,000 parcels, and each row takes about 48 bytes (parcel 
 
 The index turns a full scan into four page reads. The column layout cuts the report's reading by a factor of 9.6 / 1.8 = 5.3. Neither helps the other's question: an index does nothing for a report that needs every row, and a column store makes single-row updates slower.
 
+Follow the steps:
+
+1. *Row size.* Add the fields: 8 + 12 + 8 + 8 + 8 + 4 = 48 bytes, so 200,000 rows are 9.6 MB.
+2. *Lookup.* With a fan-out of about 200, three index levels reach any of 200,000 rows, then one data page: four reads.
+3. *Report.* A row store reads all 48 bytes per row. A column store reads district (1 byte) and area (8 bytes): 1.8 MB.
+4. *Ratio.* Divide 9.6 by 1.8 to get about 5.3.
+
+*Try it with.* The registry grows to 1,000,000 parcels. How many index pages does a lookup read at the same fan-out, and how many bytes does the column store read for the report?
+
 ## 12.5 Trade-offs: Every index and layout speeds one question and slows another
 
-- *Indexes are not free.* Each index adds a write to every insert and update, and takes space. Index the columns your frequent queries filter or join on, not every column.
-- *Separate the workloads.* Many systems run OLTP on a row store and copy data to a column store (a data warehouse) for reports, so a monthly report cannot slow down loan checks. [Chapter 19](ch:19) covers the copying.
+- *Indexes are not free.* Each index adds a write to every insert and update, and takes space. Index the columns your frequent queries filter or join on, not every column. Choose this when a query runs often and filters on that column. Skip the index when the table is small or the column is rarely used.
+- *Separate the workloads.* Many systems run OLTP on a row store and copy data to a column store (a data warehouse) for reports, so a monthly report cannot slow down loan checks. [Chapter 19](ch:19) covers the copying. Choose this when large reports would otherwise slow urgent lookups.
 - *Know your access patterns first.* The right indexes and layout follow from the questions the system must answer, how often, and how fast.
 - *Trust, then verify the planner.* Planners use statistics that can go stale after big data changes. When a query is slow, read its plan before adding hardware.
 
@@ -150,6 +159,10 @@ def report_columns(cols):
 | Column store | 1,800,000 (5.3× less) | about 8 ms |
 
 The index made the lookup over a thousand times faster by replacing a scan of 200,000 rows with a few page reads. The report still scans, because it needs every row. Reading two columns instead of six cut the bytes by 5.3 times.
+
+*When your result differs.* Times vary by machine, so compare ratios and not milliseconds. The plans must read SCAN before the index and SEARCH ... USING INDEX after it, and the byte counts must be exactly 9,600,000 and 1,800,000. If not, the generated registry or the column list changed; restore the file and run again.
+
+*Limits of the lab.* SQLite runs in memory on one machine with a warm cache, and the column store is a simplified model that reads two arrays. Real warehouses compress data and real disks add seek time, so their gap can differ from this one.
 
 *Check your work.*
 

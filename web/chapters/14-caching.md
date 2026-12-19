@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 A bus-booking app shows the fare for every search: Kampala to Gulu, Mbarara to Kabale, and 2,000 other routes. Each fare lookup goes to the database and takes about 20 ms. Searches are far from even: a few dozen routes get most of them, and many routes are searched once a week.
 
-Keeping recent fares in memory would answer most searches in about a millisecond. But memory is limited, so the cache must decide which fares to keep, and fares change, so it must decide how long to trust what it holds. This chapter measures both decisions.
+Keeping recent fares in memory would answer most searches in about a millisecond. But memory is limited, so the cache must decide which fares to keep, and fares change, so it must decide how long to trust what it holds. This chapter measures both decisions. The question: how much memory buys how much speed, and how long can an answer be trusted?
 
 ## 14.2 Learning goals: Compute average latency, compare policies and choose a TTL
 
@@ -84,10 +84,19 @@ Cache lookups take 1 ms and database lookups 20 ms. Table 14.1 turns each policy
 
 The hit ratios are the lab's. Moving from LRU to LFU cuts average latency by about a quarter without adding memory, and the database receives 25% fewer queries (from 49.4% of searches to 36.8%).
 
+Follow the steps:
+
+1. *Hit ratio.* Take h from the lab for each policy.
+2. *Average latency.* Compute h × 1 ms + (1 − h) × 20 ms.
+3. *LRU.* 0.506 × 1 + 0.494 × 20 = 10.4 ms.
+4. *LFU.* 0.632 × 1 + 0.368 × 20 = 8.0 ms, and the database sees 36.8% of searches instead of 49.4%.
+
+*Try it with.* A cache reaches a hit ratio of 80%. What is the average latency, and is it better than the OPT limit of 6.8 ms?
+
 ## 14.5 Trade-offs: Cache size, freshness and complexity pull against each other
 
-- *Size the cache from the hit-ratio curve.* Doubling the cache helps a lot while hits are rising steeply, and little once the popular set fits.
-- *Pick the TTL from how stale an answer may be.* For a fare, a few minutes of staleness may be acceptable if the booking step re-checks the price; for a wallet balance, no cached answer is acceptable.
+- *Size the cache from the hit-ratio curve.* Doubling the cache helps a lot while hits are rising steeply, and little once the popular set fits. Choose this when the hit-ratio curve is still rising steeply.
+- *Pick the TTL from how stale an answer may be.* For a fare, a few minutes of staleness may be acceptable if the booking step re-checks the price; for a wallet balance, no cached answer is acceptable. Choose this when a slightly stale answer costs little. Use invalidation when it costs more.
 - *Invalidate where you can, use a TTL anyway.* Invalidation keeps data fresh; a TTL is a safety net for the invalidation you forgot.
 - *Protect the database from the cache's failure.* If the cache empties (a restart), every lookup misses at once. [Chapter 42](ch:42) covers stampedes.
 
@@ -178,6 +187,8 @@ The hit ratios are plotted in Figure 14.2 and the TTL results in Figure 14.3.
 **Figure 14.3.** Hit ratio and stale answers as the TTL grows. Source: section 14.7.
 
 LFU comes within about 6 points of the best possible policy, because popularity in this workload is stable. Random is as good as FIFO. In Part B all policies lose ground, because the reports add 19,000 one-off lookups that rarely hit and push popular fares out. In Part C, the hit ratio stops improving after about 30 minutes while stale answers keep climbing: beyond that point, a longer TTL only makes the cache wrong more often.
+
+*When your result differs.* The seed is fixed, so the hit ratios must match the tables to the digit. A difference of a point or two means the seed or the route count changed. The stale-answer figures depend on how often fares change (every 6 hours on average by default).
 
 *Check your work.*
 

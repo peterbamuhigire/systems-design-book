@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 On results day a university publishes its examination results online. Tens of thousands of students open the site within minutes of the release: their own results, their faculty's pass list, the same logo and pages over and over. The site's one application server falls over every year.
 
-A reverse proxy in front of the site can answer the repeated public pages itself, and pass only what must be computed to the server. But it must never hand one student's results to another, and it must not let ten thousand simultaneous misses through at the moment a page expires.
+A reverse proxy in front of the site can answer the repeated public pages itself, and pass only what must be computed to the server. But it must never hand one student's results to another, and it must not let ten thousand simultaneous misses through at the moment a page expires. The question: how can a proxy save work without leaking private pages?
 
 ## 23.2 Learning goals: Decide what a shared cache may keep and protect the origin
 
@@ -67,10 +67,19 @@ Twelve faculties' pass lists, each cached for 60 seconds, over five minutes of r
 | /pass-list/... | public, max-age=60 | 48 of 246 |
 | /logo.png | public, max-age=86400 | 1 of 30 |
 
+Follow the steps:
+
+1. *Refreshes per list.* A 60-second max-age over five minutes means at most 5 refreshes.
+2. *All lists.* 12 faculties × 5 = 60 at most.
+3. *Measured.* The lab sees 48, because less popular lists are not asked for every minute.
+4. *Without a cache.* All 246 requests reach the origin.
+
+*Try it with.* Raise max-age to 120 seconds. What is the most refreshes that can reach the origin in five minutes?
+
 ## 23.5 Trade-offs: Each minute of caching buys relief for the origin and costs freshness
 
-- *Freshness against origin load.* A longer max-age saves more requests and shows older pages; pick it per page from how often it changes.
-- *Coalescing adds waiting.* Requests behind a slow origin fetch wait for it; bound the wait and fall back to a stale copy.
+- *Freshness against origin load.* A longer max-age saves more requests and shows older pages; pick it per page from how often it changes. Choose this when the page changes rarely and slightly old content is harmless.
+- *Coalescing adds waiting.* Requests behind a slow origin fetch wait for it; bound the wait and fall back to a stale copy. Choose this when a popular page expires and many requests arrive together.
 - *One proxy or many.* Several proxies each fill their own cache; route each URL to one proxy, or add a shared cache tier.
 - *The proxy is now on every request.* Run at least two, and watch them as closely as the servers.
 
@@ -141,6 +150,10 @@ On a miss, coalescing takes a lock per URL, so one request goes to the origin an
 | B: coalescing off / on | 16 / 1 requests reach the origin (times vary, tens of milliseconds) |
 
 The proxy removes most of the repeated public load and none of the private load. Overriding the origin's caching rules turns a saving into a leak of 318 students' results, and coalescing turns a burst of 16 identical misses into one.
+
+*When your result differs.* Part A uses a simulated clock, so its counts must match exactly: 48 refreshes, 318 leaked results with the careless proxy, and one origin fetch for 16 coalesced requests. Part B's times vary by machine.
+
+*Limits of the lab.* Both servers run on one machine with no real network, one proxy and a small rule set. Real proxies add TLS, many caches and partial responses, none of which the lab models.
 
 *Check your work.*
 

@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 Banks, SIM-card shops and mobile-money agents verify national ID numbers against a fleet of ten servers. A load balancer in front hands each check to a server, in turn. One morning a disk starts failing on one server, and it slows to half speed. Its dashboard still shows it as healthy. Within an hour, one check in ten takes over a minute, and agents queue customers out of the door.
 
-The balancer was fair: every server got the same number of requests. That was the problem. This chapter compares four ways of choosing a server and shows which ones notice that a server is struggling.
+The balancer was fair: every server got the same number of requests. That was the problem. This chapter compares four ways of choosing a server and shows which ones notice that a server is struggling. The question: which way of choosing a server notices that one server is struggling?
 
 ## 16.2 Learning goals: Compute a slow server's load and compare four algorithms at p99
 
@@ -67,10 +67,19 @@ Ten servers: nine handle 100 checks a second each at full speed; one runs at hal
 
 With round robin, 10% of all checks land on a server that can never catch up. Their wait grows for as long as the overload lasts, so the fleet's p99 is set by how long the morning has been running, not by the servers.
 
+Follow the steps:
+
+1. *Capacity.* Nine servers at 100 checks a second plus one at 50: 950.
+2. *Load.* At 80%, 760 checks a second arrive.
+3. *Share.* Round robin gives each of ten servers 760 / 10 = 76.
+4. *Utilisation.* The slow server runs at 76 / 50 = 152%, so its queue never drains.
+
+*Try it with.* The slow server runs at a quarter of normal speed (25 checks a second). Total capacity, load at 80%, and the slow server's utilisation under round robin?
+
 ## 16.5 Trade-offs: The more a balancer knows, the better it chooses and the more it must track
 
-- *Least connections when one balancer sees everything.* It is the best of the four, but needs exact counts.
-- *Power of two with many balancers.* Each balancer keeps its own counts; sampling two copes with counts that are a little out of date.
+- *Least connections when one balancer sees everything.* It is the best of the four, but needs exact counts. Choose this when one balancer sees every connection.
+- *Power of two with many balancers.* Each balancer keeps its own counts; sampling two copes with counts that are a little out of date. Choose this when several balancers each keep their own counts.
 - *Round robin only for identical servers and identical requests.* Any difference in speed or request size breaks it.
 - *Weight by capacity when servers differ by design.* A server with twice the cores gets twice the weight, but weights do not fix a server that slows down unexpectedly.
 - *Combine with health checks and outlier detection.* Remove servers whose error rate or latency is far above their peers'.
@@ -129,6 +138,10 @@ The p99 values are plotted in Figure 16.2.
 **Figure 16.2.** The p99 latency of four load balancing algorithms. Source: section 16.7.
 
 With one slow server, round robin and random push 152% of its capacity at it, and the 1% of checks with the worst luck wait about two minutes, growing for as long as the run lasts. Least connections and power of two notice the slow server's growing queue and send it less. With `--slow 0`, round robin's p99 is 133.9 ms, random's 236.5 ms, least connections' 58.9 ms and power of two's 81.0 ms. At `--load 0.5` with the slow server, round robin's p99 is still 720.5 ms, because the slow server runs at 47.5/50 = 95% of its capacity.
+
+*When your result differs.* The arrivals are seeded, so a rerun must match. Round robin and random give huge p99 values because the queue grows for the whole run, so those numbers scale with the run length. If least connections is not far below round robin, check that the slow server is still at half speed.
+
+*Limits of the lab.* The lab models the queues at the servers only. It has no network delay, health checks or connection reuse, and the balancer sees exact counts.
 
 *Check your work.*
 

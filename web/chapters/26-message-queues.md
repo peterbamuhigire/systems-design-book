@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 A network of clinics sends an SMS reminder the morning of every appointment. At 06:00 the scheduler puts 2,000 jobs on a queue, one per appointment, and a pool of workers sends them. Patients who forget appointments cost the clinics a slot each; patients who get the same reminder three times stop trusting the messages.
 
-[Chapter 9](ch:9) used a queue to survive an outage. This chapter opens the queue itself: how a job is handed to one worker, what happens when that worker crashes or is slow, why every job may arrive more than once, and what to do with a job that can never succeed.
+[Chapter 9](ch:9) used a queue to survive an outage. This chapter opens the queue itself: how a job is handed to one worker, what happens when that worker crashes or is slow, why every job may arrive more than once, and what to do with a job that can never succeed. The question: how do you stop a slow or broken job from sending twice or blocking the queue?
 
 ## 26.2 Learning goals: Tune a queue so no job is lost and none is done twice
 
@@ -70,10 +70,19 @@ With a 30-second visibility timeout, every slow job outlives its timeout and bec
 | 120 s | 0 | 16.4 min |
 | 30 s, deduplicated | 0 | 17.7 min |
 
+Follow the steps:
+
+1. *Mean job.* About 4.1 seconds, because 3% of jobs take 40 to 90 seconds.
+2. *Rate.* Ten workers finish 10 / 4.1 = 2.4 jobs a second.
+3. *Drain.* 2,000 jobs take about 14 minutes before crashes and retries; the lab measures 17.7.
+4. *Timeout.* With a 30-second visibility timeout every slow job reappears while its first worker is still sending.
+
+*Try it with.* Use 20 workers. How long do 2,000 jobs take before crashes and retries?
+
 ## 26.5 Trade-offs: Fast retries duplicate slow jobs, and strict order costs throughput
 
-- *Short against long visibility timeouts.* Short ones retry crashed jobs fast and duplicate slow ones; long ones do the opposite. Heartbeats give both.
-- *At-least-once and idempotent, or exactly-once.* Few systems offer exactly-once delivery, and those that do limit it to their own boundary; the SMS gateway is outside it. Make the effect idempotent.
+- *Short against long visibility timeouts.* Short ones retry crashed jobs fast and duplicate slow ones; long ones do the opposite. Heartbeats give both. Choose this when jobs are fast and crashes are common: a short timeout. Use a long one, or heartbeats, when job times vary widely.
+- *At-least-once and idempotent, or exactly-once.* Few systems offer exactly-once delivery, and those that do limit it to their own boundary; the SMS gateway is outside it. Make the effect idempotent. Choose this when the effect can be made idempotent.
 - *Strict order costs throughput.* Order within a group key, not across the whole queue.
 - *More workers drain faster* but raise the load on the SMS gateway and the database; size from the deadline.
 
@@ -142,6 +151,8 @@ Each time a worker is free it receives any visible job, hides it, and either sen
 | `--workers 20 --visibility-timeout 120` | last reminder at 8.8 min, 0 duplicates, 6 dead-lettered |
 
 Every good reminder goes out in every run: the queue loses nothing. What changes is how long it takes, how many patients hear twice, and whether a handful of bad numbers can keep the queue busy for ever.
+
+*When your result differs.* Fixed seeds mean a rerun must give the same table. Every good reminder must go out in every run. If a run loses reminders, the receive limit or the dead-letter setting was changed.
 
 *Check your work.*
 
