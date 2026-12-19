@@ -52,7 +52,7 @@ def test_glossary_only_in_the_whole_book(parts, tmp_path, monkeypatch):
 
 def test_missing_glossary_is_skipped(parts, tmp_path, monkeypatch):
     monkeypatch.setattr(T, "GLOSSARY", tmp_path / "none.md")
-    assert "Appendix B" not in T.book_source(parts)
+    assert "= Appendix B: Glossary" not in T.book_source(parts)  # front matter may still name Appendix B
 
 
 @pytest.mark.skipif(not HAVE_TYPST, reason="typst not installed")
@@ -68,3 +68,17 @@ def test_built_pdfs_carry_lists_only_in_the_book(tmp_path):
     assert "List of figures" in book and "List of tables" in book
     assert "List of figures" not in chapter and "List of tables" not in chapter
     assert "Table 1.1" in chapter and "Table 1.1" in book
+
+
+def test_book_carries_front_appendices_and_back(parts):
+    src = T.book_source(parts)
+    heads = re.findall(r"(?m)^= (.*)$", src)
+    assert heads[0] == "Copyright and how this book was made"
+    assert "Table of contents" not in heads and "Preface" in heads
+    assert heads.index("Preface") < heads.index("Part 0: Foundations")
+    apps = [h[:11] for h in heads if h.startswith("Appendix ")]
+    assert apps == [f"Appendix {c}:" for c in "ABCDEFG"]
+    assert heads[-2:] == ["About the Author", "Back page"]
+    # front tables are unnumbered, so the list of tables only holds chapter and appendix tables
+    assert 'numbering: _ => "Front' not in src
+    assert "Appendix A" not in T.part_source(1, parts).split("\n", 3)[0]

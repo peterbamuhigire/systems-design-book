@@ -155,15 +155,24 @@ class Converter:
         self.section = ""
         self.tables = 0
         self.figures = 0
+        self.plain_tables = False  # front and back matter: tables carry no number and stay out of the list
 
     def reset_chapter(self, label):
         self.chapter, self.tables, self.figures, self.section = label, 0, 0, ""
 
     def table(self, rows):
-        self.tables += 1
         cells = [[c.strip() for c in r.strip().strip("|").split("|")] for r in rows]
         head, body = cells[0], [r for r in cells[2:]]
         n = len(head)
+        if self.plain_tables:
+            lines = [f"#block(breakable: true, table(columns: {n}, align: left, stroke: (x, y) => if y == 0 {{ (bottom: 0.7pt) }} else {{ (bottom: 0.25pt + luma(200)) }},",
+                     "  table.header(" + ", ".join(f"[*{inline(c)}*]" for c in head) + "),"]
+            for r in body:
+                r = (r + [""] * n)[:n]
+                lines.append("  " + ", ".join(f"[{inline(c)}]" for c in r) + ",")
+            lines.append("))")
+            return "\n".join(lines)
+        self.tables += 1
         align = "left"
         num = f"{self.chapter}.{self.tables}"
         lines = [f"#figure(kind: table, supplement: [Table], numbering: _ => {typ_string(num)},",
@@ -370,16 +379,86 @@ def glossary_source(conv):
     return "= Appendix B: Glossary\n\n" + conv.convert("\n".join(lines))
 
 
+FRONT = BOOK / "front.md"
+BACK = BOOK / "back.md"
+APPENDICES = BOOK / "appendices.md"
+SKIP_FRONT = {"Table of contents"}  # the build generates the contents and the lists (D21)
+
+
+def split_sections(path, marker):
+    """[(heading, body)] for each heading that starts with marker; text before the first heading is dropped."""
+    if not path.exists():
+        return []
+    chunks = re.split(r"(?m)^(?=" + marker + r" )", path.read_text(encoding="utf-8"))
+    out = []
+    for c in chunks:
+        if c.startswith(marker + " "):
+            head, _, rest = c.partition("\n")
+            out.append((head[len(marker) + 1:].strip(), rest))
+    return out
+
+
+def title_page(path=FRONT):
+    """Title page from the first lines of front.md: title, subtitle, author."""
+    lines = [l.strip() for l in path.read_text(encoding="utf-8").splitlines()[:8] if l.strip()]
+    lines = [re.sub(r"^#\s+|^\*\*|\*\*$", "", l) for l in lines]
+    title, sub, author = (lines + ["", "", ""])[:3]
+    return (f"#align(center + horizon)[#text(size: 26pt, weight: \"bold\")[{inline(title)}]\n"
+            f"#v(0.3in)\n#text(size: 12pt, style: \"italic\")[{inline(sub)}]\n"
+            f"#v(0.6in)\n#text(size: 14pt)[{inline(author)}]]\n#pagebreak()")
+
+
+def matter_source(conv, path, marker, skip=()):
+    """Front or back matter: each section becomes a level-1 heading with unnumbered tables."""
+    conv.plain_tables = True
+    out = []
+    for head, rest in split_sections(path, marker):
+        if head in skip:
+            continue
+        out.append(f"#pagebreak(weak: true)\n= {inline(head)}\n")
+        out.append(conv.convert(rest))
+    conv.plain_tables = False
+    return out
+
+
+def appendix_sources(conv):
+    """Appendices A and C to G from book/appendices.md with the glossary (B) in its place."""
+    secs = {}
+    for head, rest in split_sections(APPENDICES, "##"):
+        m = re.match(r"Appendix ([A-G]): (.*)", head)
+        if m:
+            secs[m.group(1)] = (head, m.group(1), rest)
+    out = []
+    for letter in "ABCDEFG":
+        if letter == "B":
+            out.append(glossary_source(conv))
+        elif letter in secs:
+            head, lab, rest = secs[letter]
+            conv.reset_chapter(lab)
+            out.append(f"#pagebreak(weak: true)\n= {inline(head)}\n")
+            out.append(conv.convert(rest))
+    return out
+
+
 def book_source(parts):
     conv = Converter()
-    body = [preamble(TITLE, TITLE), FRONT_LISTS]
+    body = [preamble(TITLE, TITLE)]
+    if FRONT.exists():
+        body.append(title_page())
+        front = matter_source(conv, FRONT, "##", SKIP_FRONT)
+        body.extend(front[:1])  # copyright page first, then the generated lists, then the preface onwards
+        body.append(FRONT_LISTS)
+        body.extend(front[1:])
+    else:
+        body.append(FRONT_LISTS)
     for n in sorted(parts):
         title, intro, chs = parts[n]
         body.append(f"= Part {n}: {inline(title)}\n")
         body.append(conv.convert("\n".join(intro.splitlines()[1:])))
         for _, ch in chs:
             body.append(conv.convert(ch))
-    body.append(glossary_source(conv))
+    body.extend(appendix_sources(conv))
+    body.extend(matter_source(conv, BACK, "#"))
     return "\n\n".join(body) + "\n"
 
 
