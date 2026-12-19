@@ -1,0 +1,5 @@
+Labs 31-34 rerun (python -B -m labs.<lab>) with every flag variant the tables cite (--threads 2; --expenses 50; --max-depth 4; --skip "castling through check", "en passant", promotion; --partitions 12; --commit before); solutions/ch31-ch34 extensions.py rerun. Every figure and table number matches.
+Derived values recomputed: best fit serves 24-4 = 20 more buses; Table 32.2 netting 2,137 to 7.
+Word lists (tools/wordlists/prose.txt, figures.txt) over all SVG text of Figures 31.1, 32.1, 33.1, 34.1: 0 hits.
+python -B tools/check_figures.py --checked --chapter 31-34 -> 0 finding(s), 0 gating
+python -B tools/check_figures.py --checked --chapter 31-34 -> 0 finding(s), 0 gating
