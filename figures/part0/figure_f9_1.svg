@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 298" width="480" height="298" role="img">
+<title>From command to result block to evidence record</title>
+<desc>Three boxes in a column, the command you typed, the result block it printed and the revision of the code, each with an arrow into one box, the evidence record. The record also names any check not run.</desc>
+<rect width="480" height="298" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">An evidence record joins the command, the result and the revision</text>
+<rect x="20" y="50" width="160" height="56" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="100.0" y="75.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Command</text>
+<text x="100.0" y="89.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">what you typed</text>
+<rect x="20" y="126" width="160" height="56" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="100.0" y="151.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Result block</text>
+<text x="100.0" y="165.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">what it printed</text>
+<rect x="20" y="202" width="160" height="56" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="100.0" y="227.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Revision</text>
+<text x="100.0" y="241.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">which version of the code</text>
+<line x1="180" y1="78" x2="242" y2="78" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="250,78 242,74 242,82" fill="#1A1A1A"/>
+<line x1="180" y1="154" x2="242" y2="154" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="250,154 242,150 242,158" fill="#1A1A1A"/>
+<line x1="180" y1="230" x2="242" y2="230" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="250,230 242,226 242,234" fill="#1A1A1A"/>
+<rect x="250" y="50" width="190" height="208" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="345.0" y="144.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Evidence record</text>
+<text x="345.0" y="158.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">command + result + revision</text>
+<text x="345.0" y="172.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">and any check not run</text>
+<text x="20.0" y="284.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">If one part is missing, someone else cannot repeat the run or judge it.</text>
+</svg>

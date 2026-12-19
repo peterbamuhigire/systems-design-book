@@ -1,0 +1,1 @@
+K17-P0 slice 3 (19 Dec 2026): figures F7.1, F8.1 (hash table), F8.2 (items-moved chart, counted not timed), F9.1 built by figures/part0/make_part0.py; table rows F7.1-F9.2 made. python -B tools/check_figures.py --chapter F1-F10: 0 finding(s), 0 gating. python -B tools/kaizen_verify.py: PASS. Remaining: F10.1-F10.4 and Table F10.1-F10.2.

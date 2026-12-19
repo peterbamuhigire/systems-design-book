@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 248" width="640" height="248" role="img">
+<title>Items moved when a line is served from the front, list against deque</title>
+<desc>A bar chart of items moved while serving a whole line from the front. For lines of 1,000, 2,000, 4,000 and 8,000 items a list moves 499,500, 1,999,000, 7,998,000 and 31,996,000 items. A deque moves none. Doubling the line quadruples the list's work.</desc>
+<rect width="640" height="248" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Draining a line from the front: the list moves items, the deque moves none</text>
+<line x1="90" y1="190" x2="510" y2="190" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="90" y1="190" x2="90" y2="56" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="86" y1="190.0" x2="90" y2="190.0" stroke="#1A1A1A" stroke-width="1"/>
+<text x="82.0" y="194.0" font-size="11" text-anchor="end" fill="#6B6B6B" font-family="sans-serif">0M</text>
+<line x1="86" y1="125.0" x2="90" y2="125.0" stroke="#1A1A1A" stroke-width="1"/>
+<text x="82.0" y="129.0" font-size="11" text-anchor="end" fill="#6B6B6B" font-family="sans-serif">20M</text>
+<line x1="86" y1="60.0" x2="90" y2="60.0" stroke="#1A1A1A" stroke-width="1"/>
+<text x="82.0" y="64.0" font-size="11" text-anchor="end" fill="#6B6B6B" font-family="sans-serif">40M</text>
+<text x="14.0" y="50.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">items moved</text>
+<rect x="110" y="188.4" width="34" height="1.6" fill="#CFE2F3" stroke="#0F3A66" stroke-width="1.5"/>
+<rect x="148" y="188" width="34" height="2" fill="#C25A00" stroke="#C25A00" stroke-width="1.5"/>
+<text x="127.0" y="183.4" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">499,500</text>
+<text x="146.0" y="206.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">1,000 items</text>
+<rect x="210" y="183.5" width="34" height="6.5" fill="#CFE2F3" stroke="#0F3A66" stroke-width="1.5"/>
+<rect x="248" y="188" width="34" height="2" fill="#C25A00" stroke="#C25A00" stroke-width="1.5"/>
+<text x="227.0" y="178.5" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">2.0M</text>
+<text x="246.0" y="206.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">2,000 items</text>
+<rect x="310" y="164.0" width="34" height="26.0" fill="#CFE2F3" stroke="#0F3A66" stroke-width="1.5"/>
+<rect x="348" y="188" width="34" height="2" fill="#C25A00" stroke="#C25A00" stroke-width="1.5"/>
+<text x="327.0" y="159.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">8.0M</text>
+<text x="346.0" y="206.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">4,000 items</text>
+<rect x="410" y="86.0" width="34" height="104.0" fill="#CFE2F3" stroke="#0F3A66" stroke-width="1.5"/>
+<rect x="448" y="188" width="34" height="2" fill="#C25A00" stroke="#C25A00" stroke-width="1.5"/>
+<text x="427.0" y="81.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">32.0M</text>
+<text x="446.0" y="206.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">8,000 items</text>
+<text x="110.0" y="62.0" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">list (blue): n(n-1)/2 moves</text>
+<text x="110.0" y="78.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">deque (orange): 0 moves</text>
+<text x="20.0" y="234.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Counts of items shifted, not seconds: a count does not depend on the machine. Doubling the line quadruples the list's work.</text>
+</svg>

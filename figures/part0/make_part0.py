@@ -1,4 +1,4 @@
-"""Build the Part 0 figures F1.1 to F6.1 as SVG, standard library only.
+"""Build the Part 0 figures F1.1 to F9.1 (F10 follows) as SVG, standard library only.
 
 Run from the repository root: python figures/part0/make_part0.py
 Numbers come from the chapter text of book/part0.md (F1.4, F3.3, F3.4, F3.7); Figure F3.2 plots the
@@ -199,9 +199,82 @@ def fig_f6_1():
                "A dashed box for one disk holds three boxes side by side: the repository with its history, the working folder where you edit and run files, and the virtual environment with the tools.", b)
 
 
+def fig_f7_1():
+    b = text(20, 20, "Read a traceback from the bottom: the error, the failing line, then the calls above", 11)
+    rows = [("Traceback (most recent call last):", None), ('  File "broken.py", line 5, in <module>', 3), ("    print(last([2500, 4200, 5000]))", 3),
+            ('  File "broken.py", line 2, in last', 2), ("    return xs[len(xs)]", 2), ("IndexError: list index out of range", 1)]
+    y = 50
+    b += f'<rect x="20" y="36" width="400" height="{len(rows) * 26 + 8}" fill="{LIGHT}" stroke="{INK}" stroke-width="1"/>\n'
+    for t, k in rows:
+        b += text(30, y + 14, t, 11, "start", INK)
+        if k:
+            col = ORANGE if k == 1 else (BLUE if k == 2 else GREY)
+            b += f'<circle cx="446" cy="{y + 10}" r="10" fill="{PORANGE if k == 1 else PBLUE}" stroke="{col}" stroke-width="1.5"/>\n' + text(446, y + 14, str(k), 11, "middle", INK)
+        y += 26
+    b += text(20, y + 30, "1 the error names what went wrong. 2 the failing line asked for it. 3 the calls above show how we got there.", 11, "start", GREY)
+    return svg(600, y + 46, "A traceback read from the bottom up",
+               "A six-line Python traceback in a box. The last line, IndexError: list index out of range, is marked 1. The line above it, return xs[len(xs)], is marked 2. "
+               "The calls above, from line 5, are marked 3.", b)
+
+
+def fig_f8_2():
+    sizes = [1000, 2000, 4000, 8000]
+    moves = [n * (n - 1) // 2 for n in sizes]
+    x0, y0, w, h = 90, 190, 420, 130
+    top = 40_000_000
+    Y = lambda v: y0 - h * v / top  # noqa: E731
+    b = text(20, 20, "Draining a line from the front: the list moves items, the deque moves none", 11)
+    b += line(x0, y0, x0 + w, y0, 1, INK) + line(x0, y0, x0, y0 - h - 4, 1, INK)
+    for v in (0, 20_000_000, 40_000_000):
+        b += line(x0 - 4, Y(v), x0, Y(v), 1, INK) + text(x0 - 8, Y(v) + 4, f"{v // 1_000_000}M", 11, "end", GREY)
+    b += text(14, 50, "items moved", 11, "start", GREY)
+    for i, (n, m) in enumerate(zip(sizes, moves)):
+        x = x0 + 20 + i * 100
+        b += f'<rect x="{x}" y="{Y(m):.1f}" width="34" height="{y0 - Y(m):.1f}" fill="{PBLUE}" stroke="{BLUE}" stroke-width="1.5"/>\n'
+        b += f'<rect x="{x + 38}" y="{y0 - 2}" width="34" height="2" fill="{ORANGE}" stroke="{ORANGE}" stroke-width="1.5"/>\n'
+        b += text(x + 17, Y(m) - 5, f"{m:,}" if m < 1_000_000 else f"{m / 1e6:.1f}M", 11, "middle", INK)
+        b += text(x + 36, y0 + 16, f"{n:,} items", 11, "middle")
+    b += text(x0 + 20, 62, "list (blue): n(n-1)/2 moves", 11, "start", BLUE) + text(x0 + 20, 78, "deque (orange): 0 moves", 11, "start", ORANGE)
+    b += text(20, 234, "Counts of items shifted, not seconds: a count does not depend on the machine. Doubling the line quadruples the list's work.", 11, "start", GREY)
+    return svg(640, 248, "Items moved when a line is served from the front, list against deque",
+               "A bar chart of items moved while serving a whole line from the front. For lines of 1,000, 2,000, 4,000 and 8,000 items a list moves 499,500, 1,999,000, "
+               "7,998,000 and 31,996,000 items. A deque moves none. Doubling the line quadruples the list's work.", b)
+
+
+def fig_f8_1():
+    b = text(20, 20, "A hash turns the key into a slot number, so the lookup goes straight to the slot", 11)
+    b += node(20, 60, 100, 40, ["key", '"amina"'], PBLUE, BLUE) + arrow(120, 80, 160)
+    b += node(160, 60, 110, 40, ["hash function"], PORANGE, ORANGE) + arrow(270, 80, 310)
+    b += node(310, 60, 90, 40, ["slot number", "3 (example)"], LIGHT, INK)
+    for i in range(6):
+        b += f'<rect x="{430 + i * 30}" y="60" width="30" height="40" fill="{PBLUE if i == 3 else LIGHT}" stroke="{INK}" stroke-width="1"/>\n' + text(445 + i * 30, 84, str(i), 11, "middle", INK)
+    b += arrow(400, 80, 430)
+    b += down(445 + 3 * 30, 100, 130, ORANGE) + node(470, 130, 120, 36, ["value 120000"], PORANGE, ORANGE)
+    b += text(430, 52, "slots", 11, "start", GREY)
+    b += text(20, 196, "No scan of the other slots, so ten items and ten million take about the same time. The slot number here is only an example.", 11, "start", GREY)
+    return svg(640, 212, "A dictionary as a hash table",
+               "A key, the text amina, passes through a hash function and becomes a slot number, shown as 3 in this example. Slot 3 of six numbered slots holds the value 120000. "
+               "The other slots are not scanned.", b)
+
+
+def fig_f9_1():
+    b = text(20, 20, "An evidence record joins the command, the result and the revision", 11)
+    b += node(20, 50, 160, 56, ["Command", "what you typed"], PBLUE, BLUE)
+    b += node(20, 126, 160, 56, ["Result block", "what it printed"], PBLUE, BLUE)
+    b += node(20, 202, 160, 56, ["Revision", "which version of the code"], PBLUE, BLUE)
+    for y in (78, 154, 230):
+        b += arrow(180, y, 250)
+    b += node(250, 50, 190, 208, ["Evidence record", "command + result + revision", "and any check not run"], PORANGE, ORANGE)
+    b += text(20, 284, "If one part is missing, someone else cannot repeat the run or judge it.", 11, "start", GREY)
+    return svg(480, 298, "From command to result block to evidence record",
+               "Three boxes in a column, the command you typed, the result block it printed and the revision of the code, each with an arrow into one box, the evidence record. "
+               "The record also names any check not run.", b)
+
+
 FIGS = {"figure_f1_1": fig_f1_1, "figure_f1_2": fig_f1_2, "figure_f1_3": fig_f1_3, "figure_f2_1": fig_f2_1,
         "figure_f3_1": fig_f3_1, "figure_f3_2": fig_f3_2, "figure_f3_3": fig_f3_3,
-        "figure_f4_1": fig_f4_1, "figure_f4_2": fig_f4_2, "figure_f5_1": fig_f5_1, "figure_f5_2": fig_f5_2, "figure_f6_1": fig_f6_1}
+        "figure_f4_1": fig_f4_1, "figure_f4_2": fig_f4_2, "figure_f5_1": fig_f5_1, "figure_f5_2": fig_f5_2, "figure_f6_1": fig_f6_1,
+        "figure_f7_1": fig_f7_1, "figure_f8_1": fig_f8_1, "figure_f8_2": fig_f8_2, "figure_f9_1": fig_f9_1}
 
 
 def main():

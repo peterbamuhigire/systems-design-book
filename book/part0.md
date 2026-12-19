@@ -1309,6 +1309,10 @@ The order of reading is drawn in Figure F7.1: the last line first, the failing l
 
 *Diagram: a traceback with the last line marked first, the failing line second and the calls above it third (annotated text diagram · shows where to look first)*
 
+![A six-line Python traceback in a box. The last line, IndexError: list index out of range, is marked 1. The line above it, return xs[len(xs)], is marked 2. The calls above, from line 5, are marked 3.](../figures/part0/figure_f7_1.svg)
+
+**Figure F7.1.** Reading a traceback from the bottom up. Source: section F7.4.
+
 Start at the bottom. `IndexError: list index out of range` says a position does not exist. The line above it, `return xs[len(xs)]`, is the line that asked. A list of three has positions 0, 1 and 2, and `len(xs)` is 3. The fix is `xs[len(xs) - 1]`, or simply `xs[-1]`. The lines above show that the call came from line 5. Often you need only the last two lines.
 
 ### F7.5 Trade-offs: A list is simple and a dictionary is quick to search
@@ -1487,9 +1491,13 @@ Three more modules appear again and again. `random` makes random numbers. `time`
 
 Now the cost of a container. Each container makes one job cheap and another dear.
 
-**Hash table.** A structure that turns a key into a slot number with a function called a hash, and then goes straight to the slot. Python's dictionary and set are hash tables. Lookup does not scan, so it takes about the same time on ten items and on ten million. Figure F8.2 draws the idea.
+**Hash table.** A structure that turns a key into a slot number with a function called a hash, and then goes straight to the slot. Python's dictionary and set are hash tables. Lookup does not scan, so it takes about the same time on ten items and on ten million. Figure F8.1 draws the idea.
 
 *Diagram: a key passing through a hash to a slot number, then to the stored value (flow diagram · shows how a dictionary finds a key without scanning)*
+
+![A key, the text amina, passes through a hash function and becomes a slot number, shown as 3 in this example. Slot 3 of six numbered slots holds the value 120000. The other slots are not scanned.](../figures/part0/figure_f8_1.svg)
+
+**Figure F8.1.** A dictionary as a hash table. Source: section F8.3.
 
 **Queue.** A line in which the first to arrive is the first to be served. The right container takes from the front without moving every other item. Python's `collections.deque` does. A plain list does not: removing the first item makes every other item shift one place.
 
@@ -1548,7 +1556,7 @@ Take one till, open for 60 minutes. Twenty-five customers arrive at random minut
 2. Run it again. The numbers are the same, because the seed is the same.
 3. Run `python -m labs.f08_python_labs.sim --seed 2`. The numbers change. Try `--help` to see the options.
 4. Add up `served` and `waiting` and compare with `arrived`.
-5. Run `python -m labs.f08_python_labs.sim --customers 20000 --minutes 20000 --container list`, then the same with `--container deque`. Time each with your terminal's timer. Figure F8.1 shows the shape that you should see: the list slows down as the line grows, and the deque does not.
+5. Run `python -m labs.f08_python_labs.sim --customers 20000 --minutes 20000 --container list`, then the same with `--container deque`. Time each with your terminal's timer. Figure F8.2 shows the shape that you should see, counted in items moved because a count does not depend on your machine: the list does more work as the line grows, and the deque does none.
 
 *Results to expect.* The default run prints:
 
@@ -1567,7 +1575,11 @@ The two containers agree. Customers are conserved: 25 arrived, 24 served and 1 w
 - [ ] I can show that arrived equals served plus waiting.
 - [ ] I can say why the deque and the list agree on the answer but not on the cost.
 
-*Chart: time to run against line length for a list and a deque, with one curve rising steeply and one flat (line chart · shows how cost grows with size for each container)*
+*Chart: items moved while serving a line of 1,000 to 8,000 items, for a list and a deque (bar chart · shows how cost grows with size for each container)*
+
+![A bar chart of items moved while serving a whole line from the front. For lines of 1,000, 2,000, 4,000 and 8,000 items a list moves 499,500, 1,999,000, 7,998,000 and 31,996,000 items. A deque moves none. Doubling the line quadruples the list's work.](../figures/part0/figure_f8_2.svg)
+
+**Figure F8.2.** Items moved when a line is served from the front, list against deque. Source: section F8.7.
 
 ### F8.8 Exercises: Recall the habits, pick a container, read a cost
 
@@ -1686,6 +1698,10 @@ Now the record.
 **Evidence record.** An evidence record states what you ran, what you saw and on which version of the code. It has three parts, and Figure F9.1 shows where each comes from.
 
 *Diagram: three boxes in a row, a command typed at the terminal, the result block that it prints and the revision of the code, with arrows into one record (flow diagram · shows that an evidence record joins the command, the result and the revision)*
+
+![Three boxes in a column, the command you typed, the result block it printed and the revision of the code, each with an arrow into one box, the evidence record. The record also names any check not run.](../figures/part0/figure_f9_1.svg)
+
+**Figure F9.1.** From command to result block to evidence record. Source: section F9.3.
 
 1. The *command*: the exact text that you typed, so that anyone can type it again.
 2. The *result*: the line or lines that came out, or the number that you read from them.
