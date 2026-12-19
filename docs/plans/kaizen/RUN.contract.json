@@ -6152,7 +6152,48 @@
         }
       ],
       "state": "pending",
-      "evidence": []
+      "evidence": [
+        {
+          "criterion_id": "AC-K23-D-1",
+          "tested_revision": "dfa733aaf32fe5ce3151e965598379012883d1c3",
+          "result": "PASS",
+          "path": "docs/plans/kaizen/evidence/K23-D/typeset-all.log",
+          "command": [
+            "python",
+            "-B",
+            "tools/typeset.py",
+            "--all"
+          ],
+          "sha256": "9a2d054d709a084990ee0fe03c7ec2e98a32933e3a639d6ac15595c446e73123"
+        },
+        {
+          "criterion_id": "AC-K23-D-2",
+          "tested_revision": "dfa733aaf32fe5ce3151e965598379012883d1c3",
+          "result": "PASS",
+          "path": "docs/plans/kaizen/evidence/K23-D/extracts.log",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_extracts.py",
+            "build/pdf"
+          ],
+          "sha256": "7920fdf14f4eed3a2e576553ce8aa1d03402ddabde8d66a40fdd897a924ff41f"
+        },
+        {
+          "criterion_id": "AC-K23-D-3",
+          "tested_revision": "dfa733aaf32fe5ce3151e965598379012883d1c3",
+          "result": "PASS",
+          "path": "docs/plans/kaizen/evidence/K23-D/check-pdf.log",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_pdf.py",
+            "--draft",
+            "build/pdf"
+          ],
+          "sha256": "f18e1605dc222c64c4a6f220e88c80b2b8eac6cca837e88c9078e23f80ca42ea"
+        }
+      ]
     },
     {
       "id": "H-P21",
