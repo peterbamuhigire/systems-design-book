@@ -1,0 +1,4 @@
+Labs 35-46 rerun (python -B -m labs.<lab>) with every flag variant the Table N.2 rows cite (24 variants); solutions/ch35-ch46 extensions.py rerun. Every figure and table number matches except the machine-dependent timings noted in phase-status/K18-P5.md.
+Derived values recomputed: Table 35.1 (62^4, 62^5, 62^7, 62^8 collision estimates, 330 taps a second), 40.1 (900/45/9 GB), 41.1 (0.0125%, 0.73%, 14.3%), 42.1 (5.75 million bits, 702 KB, 7 hashes), 43.1 (100 s, 40 days).
+Word lists (tools/wordlists/prose.txt, figures.txt) over all SVG text of Part 5 figures: 0 hits.
+python -B tools/check_figures.py --checked --chapter 35-46 -> 0 finding(s), 0 gating

@@ -895,7 +895,7 @@ Retries hide the failure from users; health checks stop the balancer wasting att
 - *Retrying writes after a timeout without an idempotency key.* Returns are filed twice.
 - *Health checks that only test that the port is open.* A slow or broken back end still passes.
 - *"Stopping" a test server without closing open connections.* The lab's first version did this: kept-alive connections went on being served, so a "dead" back end failed no requests.
-- *Keep-alive with Nagle's algorithm on.* The lab measured 14.6 ms per request instead of 0.19 ms.
+- *Keep-alive with Nagle's algorithm on.* The lab measured 14.6 ms per request instead of 0.19 ms on the machine that produced these figures; times vary by machine.
 
 ### 39.7 The lab: Kill a back end, slow another and count the connections
 
@@ -987,7 +987,7 @@ The artefact here is a decision record (template in Appendix A). Table 39.3 fill
 | Refused connections | Retry on another back end, for any request | 66 failures without defences fall to 0 with retries (from the lab) | Never; nothing was sent |
 | Timed-out reads | Retry | With C slow, no read fails, but 40 of 120 wait for a timeout without health checks and 8 with them (from the extensions) | Reads stop being idempotent |
 | Timed-out filings | Retry with the return's id as idempotency key | 60 saved, 0 twice, 0 told it failed; not resending tells 20 filers it failed, blind resending saves 20 twice (from the lab) | The store cannot check a key atomically |
-| Connections | Keep alive, with TCP_NODELAY | 3 connections instead of 600; with Nagle's algorithm left on, 14.6 ms a request against 0.19 ms (from the lab and the extensions; times vary by machine) | A back end cannot hold many connections open |
+| Connections | Keep alive, with TCP_NODELAY | 3 connections instead of 600; with Nagle's algorithm left on, 14.6 ms a request against 0.19 ms on the machine that produced these figures; another run showed 0.5 ms against 0.35 ms, so measure it on yours (from the lab and the extensions; times vary by machine) | A back end cannot hold many connections open |
 | Overload | Cap retries and queue or limit by taxpayer | A choice, not a measurement: retrying everything during overload multiplies load (Chapter 11) | Retries exceed a set share of traffic |
 
 Now do the same for your own system.

@@ -5344,8 +5344,32 @@
           "evidence_oracle": "docs/plans/kaizen/phase-status/K18-P5.md finding log"
         }
       ],
-      "state": "pending",
-      "evidence": []
+      "state": "complete",
+      "evidence": [
+        {
+          "criterion_id": "AC-K18-P5-1",
+          "path": "docs/plans/kaizen/evidence/K18-P5/part5-check.log",
+          "tested_revision": "fe9980c2005ac98d85a1379a072b77cf85fead4f",
+          "sha256": "9c7f68da8f4a6bed1be19453ac589e7af60a9ee316e51fe9d34815e12b7e0a2b",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_figures.py",
+            "--checked",
+            "--chapter",
+            "35-46"
+          ],
+          "result": "PASS"
+        },
+        {
+          "criterion_id": "AC-K18-P5-2",
+          "path": "docs/plans/kaizen/phase-status/K18-P5.md",
+          "tested_revision": "fe9980c2005ac98d85a1379a072b77cf85fead4f",
+          "sha256": "b8287c8efaa2ebef9984043d18fd3e79b197baadfec31fd059aa106d73026296",
+          "command": "finding log review",
+          "result": "PASS"
+        }
+      ]
     },
     {
       "id": "K17-P6",
