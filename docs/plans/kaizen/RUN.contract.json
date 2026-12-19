@@ -4991,15 +4991,14 @@
           "path": "docs/plans/kaizen/evidence/K18-P2/part2-diagram-check.log",
           "tested_revision": "0b92bb60e8303df620f466c99b818d67005dd50e",
           "sha256": "b79f29bc8502c8361452ba0a157a4e6fa5e2b3d860e1c3e54332426f1b4d0584",
-          "command": "python -B tools/check_figures.py --checked --chapter 12-26",
-          "result": "PASS"
-        },
-        {
-          "criterion_id": "AC-K18-P2-1",
-          "path": "docs/plans/kaizen/evidence/K18-P2/part2-table-check.log",
-          "tested_revision": "0b92bb60e8303df620f466c99b818d67005dd50e",
-          "sha256": "f3f9fdb5a634a547bd7d4c09aaf4d3f1a9285cd4edad8d98b5dd53966148c52c",
-          "command": "python -B tools/check_figures.py --checked --chapter 12-26",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_figures.py",
+            "--checked",
+            "--chapter",
+            "12-26"
+          ],
           "result": "PASS"
         },
         {
