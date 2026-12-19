@@ -5792,8 +5792,32 @@
           "evidence_oracle": "docs/plans/kaizen/phase-status/K18-P9.md finding log"
         }
       ],
-      "state": "pending",
-      "evidence": []
+      "state": "complete",
+      "evidence": [
+        {
+          "criterion_id": "AC-K18-P9-1",
+          "path": "docs/plans/kaizen/evidence/K18-P9/part9-check.log",
+          "tested_revision": "dc6d2580025ed53184674074f358f820ae1e1aa0",
+          "sha256": "30b46675264dd999347b0c1d2b40d0ab27cfd0d17a7ed6681f615cce0829ae2d",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_figures.py",
+            "--checked",
+            "--chapter",
+            "88-90"
+          ],
+          "result": "PASS"
+        },
+        {
+          "criterion_id": "AC-K18-P9-2",
+          "path": "docs/plans/kaizen/phase-status/K18-P9.md",
+          "tested_revision": "dc6d2580025ed53184674074f358f820ae1e1aa0",
+          "sha256": "9aa81d017fe1e2591b65f7c9cd72ff6586d640e0239e9fa0d560a08b996da51b",
+          "command": "finding log review",
+          "result": "PASS"
+        }
+      ]
     },
     {
       "id": "H-ILLUS",

@@ -1,0 +1,6 @@
+Labs 88-90 rerun (python -B -m labs.<lab>.<module>) at default seeds and with the cited flag variants (88 --step send --mode timeout --permanent, --step notify --mode after --permanent, --step reserve --retries 0, --steps 3 --teams 5, --steps 5 --teams 1; 89 --query, --explain, --method keyword/vector/hybrid, --prefix, --timing; 90 --step-cap 3, --spend-cap, --question, --tokens-in/out, --golden, --task); all exit 0. Every number in the tables and SVG text of chapters 88-90 compared with that output: results blocks of Tables 88.3, 89.3, 90.3 match; Table 88.4, 89.4, 90.4 entries match.
+Derived values recomputed: 89.2 weights ln(21)=3.045, ln(11)=2.398, scores 2.721, 2.222 (six words), 1.522, 1.199; union of 100 and 200 products with 10 overlap = 290; 90.2 step cost 17 (9 + 8) and task 34; monthly 40,000 and 340,000. Keyword misses only "cetirizin drops 5" (top five are other "drops 5 mg" products).
+Finding F1 (low): lab 90 step 2 said to run --spend-cap 20 alone; the default step cap of 5 then stops the run first (5 steps, spent 10). Fixed in book/part9.md: --step-cap 30 --spend-cap 20 (stops after 10 steps, spent 20).
+Machine-dependent: 89.7 timing ratio is stated as the author's machine.
+python -B tools/check_figures.py --checked --chapter 88-90
+check_figures: 0 finding(s), 0 gating

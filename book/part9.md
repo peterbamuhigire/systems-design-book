@@ -513,7 +513,7 @@ At 10,000 questions a month the first row costs 40,000 minor units and the secon
 *Steps.*
 
 1. Run the command above and read each line.
-2. Run it with `--question "loop forever" --step-cap 3` and then with `--spend-cap 20`.
+2. Run it with `--question "loop forever" --step-cap 3` and then with `--step-cap 30 --spend-cap 20`, which lets the spend cap act before the step cap does.
 3. Run it with `--question "Tell me about Ibuprofen 200 mg"` and find the flagged product.
 4. Run it with `--question "Tell me about Zinc 50 mg" --tokens-in 3000 --tokens-out 600` and compare the spend.
 5. Run it with `--golden` and name the wrong question.
