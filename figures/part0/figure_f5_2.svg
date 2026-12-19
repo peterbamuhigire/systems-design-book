@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 214" width="580" height="214" role="img">
+<title>A transfer inside and outside a transaction</title>
+<desc>Two rows. Without a transaction, Amina is debited 1,000, the system crashes and the 1,000 has left Amina and reached nobody. With a transaction, the same crash causes a rollback and both balances are as before.</desc>
+<rect width="580" height="214" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">The same transfer of 1,000, cut off halfway: what is left behind</text>
+<text x="20.0" y="48.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">No transaction</text>
+<rect x="20" y="56" width="130" height="34" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="85.0" y="77.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Amina minus 1,000</text>
+<line x1="150" y1="73" x2="172" y2="73" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="180,73 172,69 172,77" fill="#1A1A1A"/>
+<rect x="180" y="56" width="110" height="34" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="235.0" y="77.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Crash</text>
+<rect x="310" y="56" width="250" height="34" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="435.0" y="77.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">1,000 has left Amina and reached nobody</text>
+<line x1="20" y1="110" x2="560" y2="110" stroke="#6B6B6B" stroke-width="1"/>
+<text x="20.0" y="132.0" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">With a transaction</text>
+<rect x="20" y="140" width="130" height="34" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="85.0" y="161.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Amina minus 1,000</text>
+<line x1="150" y1="157" x2="172" y2="157" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="180,157 172,153 172,161" fill="#1A1A1A"/>
+<rect x="180" y="140" width="110" height="34" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="235.0" y="161.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Crash</text>
+<rect x="310" y="140" width="250" height="34" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="435.0" y="161.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Rollback: both balances as before</text>
+<text x="20.0" y="200.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">A transaction makes both updates happen or neither.</text>
+</svg>

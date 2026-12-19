@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 146" width="650" height="146" role="img">
+<title>Path of one request from browser to server and back</title>
+<desc>Five boxes in a row joined by arrows: browser, DNS lookup, TCP connect, TLS handshake and request. The first three steps after the browser are set-up that must finish before the request is sent.</desc>
+<rect width="650" height="146" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Three steps happen before the first byte of the page is sent</text>
+<rect x="20" y="50" width="104" height="50" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="72.0" y="72.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Browser</text>
+<text x="72.0" y="86.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">wants the page</text>
+<text x="72.0" y="44.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">1</text>
+<line x1="124" y1="75" x2="136" y2="75" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="144,75 136,71 136,79" fill="#1A1A1A"/>
+<rect x="144" y="50" width="104" height="50" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="196.0" y="72.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">DNS lookup</text>
+<text x="196.0" y="86.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">name to IP address</text>
+<text x="196.0" y="44.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">2</text>
+<line x1="248" y1="75" x2="260" y2="75" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="268,75 260,71 260,79" fill="#1A1A1A"/>
+<rect x="268" y="50" width="104" height="50" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="320.0" y="72.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">TCP connect</text>
+<text x="320.0" y="86.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">to that address</text>
+<text x="320.0" y="44.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">3</text>
+<line x1="372" y1="75" x2="384" y2="75" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="392,75 384,71 384,79" fill="#1A1A1A"/>
+<rect x="392" y="50" width="104" height="50" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="444.0" y="72.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">TLS handshake</text>
+<text x="444.0" y="86.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">agree the keys</text>
+<text x="444.0" y="44.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">4</text>
+<line x1="496" y1="75" x2="508" y2="75" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="516,75 508,71 508,79" fill="#1A1A1A"/>
+<rect x="516" y="50" width="104" height="50" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="568.0" y="72.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Request</text>
+<text x="568.0" y="86.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">GET, then the reply</text>
+<text x="568.0" y="44.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">5</text>
+<text x="20.0" y="130.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Steps 2 to 4 are set-up. Each costs time, so a first visit is slower than the second.</text>
+</svg>

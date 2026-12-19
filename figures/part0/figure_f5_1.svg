@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 198" width="580" height="198" role="img">
+<title>Members and deposits: two tables joined by a key</title>
+<desc>Two boxes. The members table has id, the primary key, and name. The deposits table has id, member_id, a foreign key, and amount_minor. An arrow runs from member_id to id.</desc>
+<rect width="580" height="198" fill="#FFFFFF"/>
+<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">A deposit points to one member; the join follows the pointer</text>
+<rect x="370" y="50" width="190" height="110" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<text x="465.0" y="95.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">members</text>
+<text x="465.0" y="109.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">id (primary key)</text>
+<text x="465.0" y="123.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">name</text>
+<rect x="20" y="50" width="230" height="110" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="135.0" y="88.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">deposits</text>
+<text x="135.0" y="102.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">id (primary key)</text>
+<text x="135.0" y="116.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">member_id (foreign key)</text>
+<text x="135.0" y="130.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">amount_minor</text>
+<line x1="250" y1="120" x2="362" y2="120" stroke="#C25A00" stroke-width="1.5"/>
+<polygon points="370,120 362,116 362,124" fill="#1A1A1A"/>
+<text x="310.0" y="112.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">points to</text>
+<text x="20.0" y="184.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Many deposits can point to one member. The deposit holds the id, not the name.</text>
+</svg>

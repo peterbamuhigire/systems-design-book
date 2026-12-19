@@ -1,4 +1,4 @@
-"""Build the Part 0 figures F1.1 to F3.3 as SVG, standard library only.
+"""Build the Part 0 figures F1.1 to F6.1 as SVG, standard library only.
 
 Run from the repository root: python figures/part0/make_part0.py
 Numbers come from the chapter text of book/part0.md (F1.4, F3.3, F3.4, F3.7); Figure F3.2 plots the
@@ -138,8 +138,70 @@ def fig_f3_3():
                "The counter reads 1 after two additions and no error is raised.", b)
 
 
+def fig_f4_1():
+    steps = [("Browser", "wants the page"), ("DNS lookup", "name to IP address"), ("TCP connect", "to that address"), ("TLS handshake", "agree the keys"), ("Request", "GET, then the reply")]
+    b = text(20, 20, "Three steps happen before the first byte of the page is sent", 11)
+    x = 20
+    for i, (a, c) in enumerate(steps):
+        b += node(x, 50, 104, 50, [a, c], PORANGE if i == 4 else PBLUE, ORANGE if i == 4 else BLUE)
+        b += text(x + 52, 44, f"{i + 1}", 11, "middle", GREY)
+        if i < 4:
+            b += arrow(x + 104, 75, x + 124)
+        x += 124
+    b += text(20, 130, "Steps 2 to 4 are set-up. Each costs time, so a first visit is slower than the second.", 11, "start", GREY)
+    return svg(650, 146, "Path of one request from browser to server and back",
+               "Five boxes in a row joined by arrows: browser, DNS lookup, TCP connect, TLS handshake and request. The first three steps after the browser are set-up that must finish before the request is sent.", b)
+
+
+def fig_f4_2():
+    b = text(20, 20, "A request and a reply are plain text with a fixed shape", 11)
+    b += node(20, 40, 290, 150, ["REQUEST", "GET /balance/amina HTTP/1.1", "Host: school.example", "Accept: application/json", "(blank line ends the headers)"], PBLUE, BLUE)
+    b += node(330, 40, 330, 150, ["REPLY", "HTTP/1.1 200 OK", "Content-Type: application/json", "Content-Length: 45", "(blank line)", '{"balance_minor": 120000, "student": "amina"}'], PORANGE, ORANGE)
+    b += text(20, 212, "Request: GET is the method, /balance/amina the path, then headers. Reply: 200 is the status code, then headers and the body.", 11, "start", GREY)
+    return svg(680, 226, "A raw HTTP request and response, labelled",
+               "Two boxes side by side. The request holds the start line GET /balance/amina HTTP/1.1 and two header lines. The reply holds the status line HTTP/1.1 200 OK, two header lines, a blank line and a JSON body with the balance 120000 minor units.", b)
+
+
+def fig_f5_1():
+    b = text(20, 20, "A deposit points to one member; the join follows the pointer", 11)
+    b += node(370, 50, 190, 110, ["members", "id (primary key)", "name"], PBLUE, BLUE)
+    b += node(20, 50, 230, 110, ["deposits", "id (primary key)", "member_id (foreign key)", "amount_minor"], PORANGE, ORANGE)
+    b += arrow(250, 120, 370, ORANGE)
+    b += text(310, 112, "points to", 11, "middle", ORANGE)
+    b += text(20, 184, "Many deposits can point to one member. The deposit holds the id, not the name.", 11, "start", GREY)
+    return svg(580, 198, "Members and deposits: two tables joined by a key",
+               "Two boxes. The members table has id, the primary key, and name. The deposits table has id, member_id, a foreign key, and amount_minor. An arrow runs from member_id to id.", b)
+
+
+def fig_f5_2():
+    b = text(20, 20, "The same transfer of 1,000, cut off halfway: what is left behind", 11)
+    b += text(20, 48, "No transaction", 11, "start", ORANGE)
+    b += node(20, 56, 130, 34, ["Amina minus 1,000"], PBLUE, BLUE) + arrow(150, 73, 180) + node(180, 56, 110, 34, ["Crash"], PORANGE, ORANGE)
+    b += node(310, 56, 250, 34, ["1,000 has left Amina and reached nobody"], PORANGE, ORANGE)
+    b += line(20, 110, 560, 110, 1, GREY)
+    b += text(20, 132, "With a transaction", 11, "start", BLUE)
+    b += node(20, 140, 130, 34, ["Amina minus 1,000"], PBLUE, BLUE) + arrow(150, 157, 180) + node(180, 140, 110, 34, ["Crash"], PORANGE, ORANGE)
+    b += node(310, 140, 250, 34, ["Rollback: both balances as before"], PBLUE, BLUE)
+    b += text(20, 200, "A transaction makes both updates happen or neither.", 11, "start", GREY)
+    return svg(580, 214, "A transfer inside and outside a transaction",
+               "Two rows. Without a transaction, Amina is debited 1,000, the system crashes and the 1,000 has left Amina and reached nobody. With a transaction, the same crash causes a rollback and both balances are as before.", b)
+
+
+def fig_f6_1():
+    b = text(20, 20, "Three things on one disk: history, today's files and the tools", 11)
+    b += f'<rect x="20" y="36" width="560" height="150" fill="none" stroke="{GREY}" stroke-width="1.5" stroke-dasharray="6 4"/>\n'
+    b += text(30, 54, "one disk", 11, "start", GREY)
+    b += node(40, 70, 160, 90, ["Repository", "the files and", "their history (.git)"], PBLUE, BLUE)
+    b += node(220, 70, 160, 90, ["Working folder", "the copy you edit", "and run"], PORANGE, ORANGE)
+    b += node(400, 70, 160, 90, ["Virtual environment", "(.venv)", "the tools"], LIGHT, INK)
+    b += text(20, 208, "The repository is cloned to make the working folder; the environment sits beside it.", 11, "start", GREY)
+    return svg(600, 222, "Repository, working folder and virtual environment",
+               "A dashed box for one disk holds three boxes side by side: the repository with its history, the working folder where you edit and run files, and the virtual environment with the tools.", b)
+
+
 FIGS = {"figure_f1_1": fig_f1_1, "figure_f1_2": fig_f1_2, "figure_f1_3": fig_f1_3, "figure_f2_1": fig_f2_1,
-        "figure_f3_1": fig_f3_1, "figure_f3_2": fig_f3_2, "figure_f3_3": fig_f3_3}
+        "figure_f3_1": fig_f3_1, "figure_f3_2": fig_f3_2, "figure_f3_3": fig_f3_3,
+        "figure_f4_1": fig_f4_1, "figure_f4_2": fig_f4_2, "figure_f5_1": fig_f5_1, "figure_f5_2": fig_f5_2, "figure_f6_1": fig_f6_1}
 
 
 def main():

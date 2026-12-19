@@ -626,6 +626,10 @@ Put the four steps in order. The browser asks DNS for the address. It opens a TC
 
 *Diagram: browser, name lookup, connection, handshake, request and reply in order (sequence diagram · shows what happens before the first byte of the page is sent)*
 
+![Five boxes in a row joined by arrows: browser, DNS lookup, TCP connect, TLS handshake and request. The first three steps after the browser are set-up that must finish before the request is sent.](../figures/part0/figure_f4_1.svg)
+
+**Figure F4.1.** Path of one request from browser to server and back. Source: section F4.3.
+
 **HTTP.** The HyperText Transfer Protocol, the set of rules for the request and the reply that cross the connection. Both are plain text with a fixed shape. A request has a start line, some header lines, a blank line and sometimes a body. A reply has a status line, header lines, a blank line and a body.
 
 **Method.** The first word of a request, which says what the client wants done. `GET` means read this. `POST` means create or send this. `PUT` replaces something and `DELETE` removes it. A `GET` must not change anything on the server, so it is safe to repeat.
@@ -648,6 +652,10 @@ Put the four steps in order. The browser asks DNS for the address. It opens a TC
 ### F4.4 Worked example: One fee-balance request, line by line
 
 The school keeps a fee balance for each student. The app asks for the balance of a student named amina. Figure F4.2 labels the exchange. Read it in order.
+
+![Two boxes side by side. The request holds the start line GET /balance/amina HTTP/1.1 and two header lines. The reply holds the status line HTTP/1.1 200 OK, two header lines, a blank line and a JSON body with the balance 120000 minor units.](../figures/part0/figure_f4_2.svg)
+
+**Figure F4.2.** A raw HTTP request and response, labelled. Source: section F4.4.
 
 The browser has the address `http://school.example/balance/amina`. It asks DNS for the IP address of `school.example`. It opens a connection to that address. On a real site the address would begin `https://` and the TLS handshake would come next. The request is then sent:
 
@@ -822,6 +830,10 @@ By the end of this chapter you will be able to:
 
 *Diagram: members table and deposits table with an arrow from member_id to id (entity diagram · shows how one table refers to another)*
 
+![Two boxes. The members table has id, the primary key, and name. The deposits table has id, member_id, a foreign key, and amount_minor. An arrow runs from member_id to id.](../figures/part0/figure_f5_1.svg)
+
+**Figure F5.1.** Members and deposits: two tables joined by a key. Source: section F5.3.
+
 **SQL.** The Structured Query Language, the language that nearly every database speaks. You describe the result that you want and the database works out how to get it. The four statements to learn first are `SELECT` to read, `INSERT` to add a row, `UPDATE` to change a row and `DELETE` to remove one.
 
 **Query.** One question put to a database in SQL. This query counts the members:
@@ -841,6 +853,10 @@ select m.name, sum(d.amount_minor) from members m join deposits d on d.member_id
 **Transaction.** A group of changes that the database treats as one: either every change happens or none does. To move 1,000 from amina to juma, the database subtracts 1,000 from amina and adds 1,000 to juma. If a power cut or an error falls between the two, a transaction undoes the first change. This is called a rollback. Without a transaction the money would leave amina and never reach juma. Figure F5.2 shows the same transfer with and without a transaction. Chapter 4 defines transactions in full, with the four properties that make them safe.
 
 *Diagram: the same transfer in two panels, a crash between the two updates with no transaction and with one (before and after diagram · shows what is left behind if the system fails halfway)*
+
+![Two rows. Without a transaction, Amina is debited 1,000, the system crashes and the 1,000 has left Amina and reached nobody. With a transaction, the same crash causes a rollback and both balances are as before.](../figures/part0/figure_f5_2.svg)
+
+**Figure F5.2.** A transfer inside and outside a transaction. Source: section F5.3.
 
 **Minor unit.** The smallest whole piece of a currency, such as the cent or the shilling. The book stores every amount of money as a whole number of minor units. An amount of 1,200.00 is stored as 120000 if the minor unit is one hundredth. A decimal fraction cannot hold every amount exactly, because a computer stores it in binary. In a fraction, 0.1 plus 0.2 does not equal 0.3 exactly, and tiny errors add up in a ledger. Whole numbers have no such error.
 
@@ -1029,6 +1045,10 @@ The paths differ a little: Windows paths use a backslash and a drive letter, and
 Where each thing sits on the disk is drawn in Figure F6.1: the repository, with its history, holds the files of the book; the working folder is the copy that you edit and run; and the virtual environment sits beside it with the tools.
 
 *Diagram: repository with its history, working folder and virtual environment on one disk (layout diagram · shows where each thing lives on disk)*
+
+![A dashed box for one disk holds three boxes side by side: the repository with its history, the working folder where you edit and run files, and the virtual environment with the tools.](../figures/part0/figure_f6_1.svg)
+
+**Figure F6.1.** Repository, working folder and virtual environment. Source: section F6.3.
 
 ### F6.4 Worked example: Set out the tools in order and test each one
 
