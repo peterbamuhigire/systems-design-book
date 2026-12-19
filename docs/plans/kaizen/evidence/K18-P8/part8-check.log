@@ -1,0 +1,5 @@
+Labs 77-87 rerun (python -B -m labs.<lab>.<module>) at default seeds and with the flag variants cited in the exercises (77 --users 400, 78 --cost-weight 0.4, 79 --only oversized_request --max-body 200000, 80 --visit-days 800, 81 --retry, 82 --build leaky, 83 --slo 99.9, 84 --qty 9, 86 --amount 100, 87 --stage 1); all exit 0. Every number in the tables and SVG text of chapters 77-87 compared with that output: results blocks of Tables 77.3, 78.4, 79.3, 80.3, 81.3, 82.2, 83.2, 84.3, 85.3, 86.3, 87.2 and 87.4 match; Figure 77.2 (494 and 581,304 ms), 78.1 (planted orphans R3, T3, D2, D3), 86.1 (13 and 6 screens, 11 and 5 steps) and 87.1 (coupling map) match.
+Derived values recomputed: 83.1 (30 x 24 x 60 x 0.005 = 216 minutes), 83.2 (50% at minute 120), 80.3 age of r1 (2025-01-10 to 2026-12-18 = 707 days; text said 702).
+Finding F1 (low): Table 80.3 and labs/ch80_personal_data/ANSWERS.md said r1 is 702 days old; the lab data gives 707. Fixed in book/part8.md and ANSWERS.md.
+Word lists over the Part 8 figures: no findings from check_figures.
+python -B tools/check_figures.py --checked --chapter 77-87 -> 0 finding(s), 0 gating

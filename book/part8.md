@@ -728,7 +728,7 @@ The rows and what happened to each are set out in Table 80.3.
 
 | Row | What it is | Rule | Result |
 | --- | --- | --- | --- |
-| r1 | Visit, 702 days old | Limit 365 days | Removed: expired |
+| r1 | Visit, 707 days old | Limit 365 days | Removed: expired |
 | r2 | Visit, subject asked for erasure | Erasure request | Removed: erased |
 | r3 | Invoice, subject asked for erasure | Seven-year tax rule | Kept; name removed, amount 5,000 kept |
 | r4 | Visit, 17 days old | Within 365 days | Kept |
