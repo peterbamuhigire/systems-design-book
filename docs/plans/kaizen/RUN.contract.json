@@ -2865,7 +2865,7 @@
             "35-40"
           ],
           "result": "PASS",
-          "sha256": "0421a0c49e7c714d4308c6ddbf69c9c9b69ce753daff8ecd50cc8108364161c5"
+          "sha256": "bd75d949bccb3cd0fd248a7c9b2ef5b70faa7a8c76935204573fc98fa6d0e76d"
         },
         {
           "criterion_id": "AC-K13-01-2",
