@@ -13,7 +13,7 @@ updated: 2026-12-20
 
 ## 42.1 The problem: Keep the database alive at 10:00 when three cache failures each send a flood
 
-At 10:00 the examinations board publishes results for 600,000 candidates. Within minutes, candidates, parents, schools and newspapers ask for individual results, school lists and the national summary. A cache in front of the results database takes most of the load; but on results day caches fail in three particular ways, each of which sends a flood to the database at the worst moment.
+At 10:00 the examinations board publishes results for 600,000 candidates. Within minutes, candidates, parents, schools and newspapers ask for individual results, school lists and the national summary. A cache in front of the results database takes most of the load; but on results day caches fail in three particular ways, each of which sends a flood to the database at the worst moment. The question: how do we protect the results database when a cache fails in the first minutes of results day?
 
 ## 42.2 Learning goals: Stop a stampede, a penetration and an avalanche, and size the filter
 
@@ -61,11 +61,19 @@ Sizing a Bloom filter for 600,000 real candidate numbers with a 1% false-positiv
 
 Under a megabyte of memory turns 40,000 wasted database queries into a few hundred.
 
+*Steps to check the table.*
+
+1. With p = 0.01, ln p is about −4.61, so m = 600,000 × 4.61 / 0.48 ≈ 5.75 million bits, about 702 KB.
+2. The bits per number are 5.75 million ÷ 600,000 ≈ 9.6, so k = 9.6 × 0.69 ≈ 7 hash functions.
+3. A 1% false-positive rate lets 1 wrong lookup in 100 reach the database.
+
+*Try it with.* A filter must hold 200,000 candidate numbers at a 1% false-positive rate. About how many bits does it need, and how many hash functions?
+
 ## 42.5 Trade-offs: Waiting against rebuilds, and memory against false alarms
 
-- *Waiting or stale.* One rebuild at a time protects the database but makes requests wait; early refresh avoids the wait at the cost of a few extra rebuilds.
+- *Waiting or stale.* One rebuild at a time protects the database but makes requests wait; early refresh avoids the wait at the cost of a few extra rebuilds. Choose this when the database is the weak point (one rebuild at a time); choose early refresh when a wait of several seconds is not acceptable.
 - *Negative caching.* Helps with repeated wrong keys; must expire quickly, in case the key is created.
-- *Bloom filters.* Cannot delete entries (a counting filter can) and must be rebuilt when the set of real keys changes.
+- *Bloom filters.* Cannot delete entries (a counting filter can) and must be rebuilt when the set of real keys changes. Choose this when many lookups are for numbers that do not exist and the set of real keys is fixed for the day; skip it when keys change all the time.
 - *Jitter.* Spreads expiries; some pages are refreshed sooner than needed.
 
 ## 42.6 Common mistakes: Four ways a results-day cache lets a flood through
@@ -127,6 +135,10 @@ What a request does to the summary page, for each mode:
 | `--jitter-min 2` | busiest second 548 |
 
 The 1,000 waits left under early refresh are the very first build, before anything was cached; pre-warming removes them too.
+
+*When your result differs.* Each part uses a fixed seed, so the counts in Table 42.2 must match exactly. If they differ, check `--rps`, `--invalid` and `--jitter-min` against their defaults for the main run. The Bloom filter's false positives depend on the number of bits and hash functions chosen.
+
+*Limits of the lab.* The database is a counter, and a rebuild is instant and has no cost in time. The lab does not model a slow database under load, a cache server that restarts, or the page content, only how many rebuilds and queries happen.
 
 *Check your work.*
 

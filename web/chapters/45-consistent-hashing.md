@@ -13,7 +13,7 @@ updated: 2026-12-20
 
 ## 45.1 The problem: Adding or losing a token server must move as few meters as possible
 
-Customers top up prepaid electricity meters by mobile money and receive a 20-digit token to type into the meter. Each meter's state (credit, tariff band, the last token number issued) lives on one of eight token servers; each purchase must go to the server that holds its meter. The utility will add servers as customers grow, and servers will fail, and in both cases as few meters as possible should change server, because each move means copying state and risking a duplicate token.
+Customers top up prepaid electricity meters by mobile money and receive a 20-digit token to type into the meter. Each meter's state (credit, tariff band, the last token number issued) lives on one of eight token servers; each purchase must go to the server that holds its meter. The utility will add servers as customers grow, and servers will fail, and in both cases as few meters as possible should change server, because each move means copying state and risking a duplicate token. The question: how do we add or lose a server and move as few meters as possible?
 
 ## 45.2 Learning goals: Place keys on a ring, even the load and bound the busiest server
 
@@ -59,10 +59,18 @@ With 100,000 meters on 8 servers, adding a ninth moves the meters shown in Table
 
 At 2 KB of state per meter, mod N copies 178 MB; the ring copies about 21 MB.
 
+*Steps to check the table.*
+
+1. With hash mod N, a key stays put only if hash mod 8 equals hash mod 9, which holds for 1 key in 9, so 8/9 ≈ 88.9% move.
+2. An ideal ring moves only the new server's fair share, 1/9 ≈ 11.1%; the lab measures 10.3% with 100 virtual nodes.
+3. At 2 KB a meter, 88.9% of 100,000 meters is 178 MB; 10.3% is about 21 MB.
+
+*Try it with.* There are 50,000 meters on 4 servers and a fifth joins, with 2 KB of state per meter. How many meters, and how many megabytes, move under hash mod N and under an ideal ring?
+
 ## 45.5 Trade-offs: Evenness, bounded loads and ring changes each have a price
 
-- *Points against evenness.* More virtual nodes even the load and make the ring larger for every client to hold and update.
-- *Bounded loads.* Even load, but some requests go to a server that does not hold the meter's state and must fetch it.
+- *Points against evenness.* More virtual nodes even the load and make the ring larger for every client to hold and update. Choose this when load must be even (more virtual nodes); choose fewer when every client must hold and update the ring cheaply.
+- *Bounded loads.* Even load, but some requests go to a server that does not hold the meter's state and must fetch it. Choose this when one hot server would fail the day; choose the plain ring when a meter's state is costly to fetch from another server.
 - *Ring changes.* Clients must agree on the ring; push changes from one place, versioned.
 - *Other schemes.* Rendezvous (highest random weight) hashing and jump consistent hashing need no ring at all, with other trade-offs.
 
@@ -116,6 +124,10 @@ class Ring:
 | `--bound 1.1` | 1.10 ×, 5.3% elsewhere |
 
 The ring makes growth cheap; virtual nodes make it even; bounded loads clip what is left.
+
+*When your result differs.* The seed is fixed, so the shares and percentages in Table 45.2 must match exactly. If they differ, check `--vnodes` and `--bound` against their defaults for the main run; fewer virtual nodes make the move share and the busiest server worse.
+
+*Limits of the lab.* Servers are entries in a table and a meter is a number. There is no real state to copy, no server that fails mid-move and no clients holding an old ring, which is where ring changes go wrong in practice.
 
 *Check your work.*
 
@@ -183,6 +195,8 @@ Now do the same for your own system.
 *Failure stories.* The lab's own first design gave each server one point on the ring: the busiest server held 2.15 times its share, and when s3 failed all of its meters went to one neighbour, which then held 1.89 times its share (from the lab and the extensions, default seed). Source: the lab, not an outside incident.
 
 *Further reading.* David Karger and others, "Consistent Hashing and Random Trees", STOC, 1997. Vahab Mirrokni, Mikkel Thorup and Morteza Zadimoghaddam, "Consistent Hashing with Bounded Loads", SODA, 2018.
+
+*Last checked.* December 2026. The papers cited were recalled and not re-fetched; check the proofs and bounds in the originals before relying on a figure.
 
 ## 45.11 Summary: A ring moves about 1/N of the keys, virtual nodes even the load and bounds clip the rest
 

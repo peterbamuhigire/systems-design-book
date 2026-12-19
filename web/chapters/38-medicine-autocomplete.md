@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 A pharmacy app looks up medicines from the national list as the pharmacist types: after three or four letters it should offer the five names most likely wanted, quickly, on a slow connection. Popularity changes with the seasons: in a malaria season, artemether combinations are looked up far more often than in the dry months.
 
-The design must answer a prefix in a few steps however long the list, keep suggestions up to date, and not flood the server with a request per keystroke.
+The design must answer a prefix in a few steps however long the list, keep suggestions up to date, and not flood the server with a request per keystroke. The question: how do we offer the five likeliest names after a few letters, with fresh counts and few requests?
 
 ## 38.2 Learning goals: Index by prefix, keep the answer ready and ask the server less often
 
@@ -61,11 +61,19 @@ Take 3,000 names and lookups of three-letter prefixes. The three methods are com
 
 The scan grows with the whole list; the stored lists grow only with the letters typed. At 50 lookups a second per pharmacy (an assumption) and 2,000 pharmacies, the scan would examine 300 million names a second; the stored lists, 300,000 node steps.
 
+*Steps to check the table.*
+
+1. A scan examines all 3,000 names for every lookup.
+2. With a stored top 5 at each node, a three-letter prefix needs only 3 node steps.
+3. At 50 lookups a second for 2,000 pharmacies, that is 100,000 lookups a second: × 3,000 is 300 million names, × 3 is 300,000 node steps.
+
+*Try it with.* The list doubles to 6,000 names and 1,000 pharmacies make 40 lookups a second each. How many names does the scan examine a second, and how many node steps do stored lists need?
+
 ## 38.5 Trade-offs: Freshness, half-life, debounce delay and where the index lives
 
-- *Freshness against cost.* Rebuilding the lists often keeps them current and costs CPU; a few minutes is fresh enough for medicines.
+- *Freshness against cost.* Rebuilding the lists often keeps them current and costs CPU; a few minutes is fresh enough for medicines. Choose this when seasons change quickly and CPU is cheap (rebuild often); choose a slower rebuild when the list is large and changes little.
 - *Half-life.* A short half-life follows a season fast and forgets steady favourites; a long one is stable and slow.
-- *Debounce delay.* Too short saves little; too long makes the pharmacist wait.
+- *Debounce delay.* Too short saves little; too long makes the pharmacist wait. Choose this when the connection is slow and the server is shared (a longer delay); choose a shorter one when pharmacists type fast on a good line.
 - *Server or phone.* A few thousand names fit on the phone; sending the index once avoids requests altogether on poor connections.
 
 ## 38.6 Common mistakes: Four ways autocomplete is slow, stale or misleading
@@ -121,6 +129,10 @@ The top 5 are computed bottom-up once, then read in one step per letter:
 | Part C | 14 requests without debouncing, 13 at 100 ms, 2 at 300 ms |
 
 The stored lists make lookups cost the same for any list size; decay lifts the season's medicines into view; a 300 ms debounce sends a seventh of the requests.
+
+*When your result differs.* The seed is fixed, so every count in Table 38.2 must match exactly. If they differ, check `--names` and `--half-life` against their defaults; the work per lookup changes only with `--names`.
+
+*Limits of the lab.* The 3,000 names are made up and their popularity follows a smooth curve, not the national list. The typist is a model with fixed pauses; real typists, misspellings and brand names are not tested.
 
 *Check your work.*
 
@@ -190,6 +202,8 @@ Now do the same for your own system.
 *Failure stories.* The lab's own first version gave the popular medicines a different order in each data stream, so counts and lookups disagreed and the top five covered 6% of lookups instead of 65%. The check that the fast and slow methods agree is what exposed it; no outside incident is quoted here.
 
 *Further reading.* Donald E. Knuth, *The Art of Computer Programming, Volume 3*, second edition, 1998, section 6.3. Alex Xu, *System Design Interview*, 2020, the chapter on search autocomplete.
+
+*Last checked.* December 2026. The cited books were recalled and not re-fetched; check the specific edition and section before relying on a page number.
 
 ## 38.11 Summary: Store the answer at each node, decay the counts and debounce the phone
 

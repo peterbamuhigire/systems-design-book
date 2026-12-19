@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 A bank's app lets customers check balances, pay school fees and send money. They sign in with their phone number and a 4-digit PIN, on phones that are shared, lost and sometimes infected. The bank must make a stolen database, a stolen phone, a stolen token and a guessed PIN each worth as little as possible to a thief, without making the app tiresome to use.
 
-This chapter designs the sign-in: how PINs are stored, what the app holds after signing in, how sessions are renewed and ended, and when to ask for more proof.
+This chapter designs the sign-in: how PINs are stored, what the app holds after signing in, how sessions are renewed and ended, and when to ask for more proof. The question: how do we make a stolen database, phone, token or guessed PIN worth little, without making sign-in tiresome?
 
 ## 43.2 Learning goals: Store PINs well, check tokens, rotate refresh tokens and test one-time codes
 
@@ -65,10 +65,18 @@ What a stolen PIN database is worth for each way of storing it is set out in Tab
 
 Slow hashing turns seconds into weeks, which matters for passwords; for 4-digit PINs it only buys time, which is why the attempt limit, enforced by the server, is the real protection.
 
+*Steps to check the table.*
+
+1. With plain SHA-256 and no salt, one table of the 10,000 possible PINs matches every customer at once, so under a second.
+2. With salt, each customer needs their own 10,000 guesses at about 1 µs: 10 ms each, about 100 seconds for 10,000 customers.
+3. With scrypt, 10,000 guesses at 35 ms is about 350 seconds (6 minutes) per customer, and about 40 days for all 10,000.
+
+*Try it with.* A setting of scrypt takes 70 ms a guess. How long does it take to try all 10,000 PINs against one customer, and why does the attempt limit still matter more?
+
 ## 43.5 Trade-offs: Hash cost, lock-outs, token lifetimes and stateless checks
 
-- *Hash cost.* Slower hashes protect stolen data and cost the bank CPU at every sign-in.
-- *Lock-outs.* Few attempts stop guessing and let an attacker lock customers out on purpose; restore access through a second channel.
+- *Hash cost.* Slower hashes protect stolen data and cost the bank CPU at every sign-in. Choose this when a stolen database is the main risk (a slower hash); choose a cheaper one when sign-in volume is high and the attempt limit already blocks guessing.
+- *Lock-outs.* Few attempts stop guessing and let an attacker lock customers out on purpose; restore access through a second channel. Choose this when guessing is the main risk (few attempts); choose more attempts, with a second channel to restore access, when attackers could lock real customers out on purpose.
 - *Token lifetimes.* Short access tokens limit a theft and cost refreshes; long refresh tokens are convenient and widen the window when rotation cannot help.
 - *Stateless tokens.* Signed tokens need no lookup but cannot be revoked before they expire; keep them short, or keep a revocation list.
 
@@ -142,6 +150,10 @@ def totp(secret, unix_time, step=30, digits=6):
 | `--window 0` | only the 20 s drift accepted |
 
 The hash protects a stolen database for days, not for ever; the attempt limit, short tokens and rotation are what limit a thief day to day.
+
+*When your result differs.* Guess times in Part A depend on the machine, so only their order of size must match Table 43.2; the counts of shared hashes, rejected tokens and token minutes are fixed and must match exactly. If Part D differs, check `--window` against its default.
+
+*Limits of the lab.* Tokens and codes are built from the standard library and checked in one process. The lab has no secure phone storage, no SIM-swap check, no real SMS or authenticator app, and the attacker is a script, not a person.
 
 *Check your work.*
 

@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 An SMS carries 160 characters. A health campaign, a savings group or a school that wants to send a link to a form or a note cannot spend 90 of them on a web address. A short-link service turns a long link into a code of a few characters, sends readers on to the long link when they tap the code, and forgets the link when the campaign ends.
 
-The design questions are: how to make codes that are short, unique and hard to guess; how to answer millions of taps quickly when a few links get most of them; and how to clear out links nobody will open again.
+The design questions are: how to make codes that are short, unique and hard to guess; how to answer millions of taps quickly when a few links get most of them; and how to clear out links nobody will open again. The question: how long must a code be to stay unique, cheap to serve and easy to clear out?
 
 ## 35.2 Learning goals: Size a code, predict collisions and clear out old links
 
@@ -70,11 +70,19 @@ A national campaign service expects 10 million links a year, kept for a year. Th
 
 At 330 taps a second, one database could cope, but a cache costs little and protects the store from the next, bigger campaign.
 
+*Steps to check the table.*
+
+1. 62⁴ is 14.8 million, which covers 10 million links in a year, so a counter needs 4 characters (5 leaves room for decades).
+2. For random codes, expected collisions are n²/2N with n = 10 million; 62⁷ gives 14 and 62⁸ gives 0.23, so use 8 characters.
+3. Storage is 10 million × 300 bytes = 3 GB; the peak is 10% of 2 million = 200,000 taps in 600 seconds, about 330 a second.
+
+*Try it with.* A school expects 500,000 links in a year. How many characters does a counter code need, and how many does a random code need to expect fewer than 1 collision?
+
 ## 35.5 Trade-offs: Short and coordinated against long and independent
 
-- *Counter against random codes.* Counters are short and never collide, but need one source of numbers (hand out blocks of numbers to each server) and are guessable unless scrambled. Random codes need no coordination but must be longer or checked.
+- *Counter against random codes.* Counters are short and never collide, but need one source of numbers (hand out blocks of numbers to each server) and are guessable unless scrambled. Random codes need no coordination but must be longer or checked. Choose this when you can run one source of numbers and guessing is no harm; choose random codes when many servers must issue codes with no coordination.
 - *Hash codes.* The same long link gets the same code, which saves storage when many people shorten the same link, but two campaigns can no longer track their taps separately.
-- *301 against 302.* A permanent redirect is cached by browsers and saves load; a temporary one lets you count taps and change the target.
+- *301 against 302.* A permanent redirect is cached by browsers and saves load; a temporary one lets you count taps and change the target. Choose this when load matters more than counts (301); choose 302 when the campaign must count taps or change a target.
 - *Lazy expiry against a sweep.* Lazy expiry costs nothing extra on reads; a sweep costs a scan but frees the storage.
 
 ## 35.6 Common mistakes: Four ways a short-link service loses, leaks or hoards links
@@ -146,6 +154,10 @@ def random_codes(n, length, rng, retry):
 | Part C | lazy only: 179,651 links stored, 119,651 expired; daily sweep: 60,000 stored, 0 expired |
 
 Collisions follow the birthday estimate, a cache's value follows how concentrated taps are, and lazy expiry alone keeps two dead links for every live one.
+
+*When your result differs.* The seeds are fixed, so the counts in Table 35.2 must match exactly. If they differ, check that you left `--length` and `--skew` at their defaults for the main run; the hit ratios change only with `--skew` or the cache sizes.
+
+*Limits of the lab.* The store is a dictionary in one process and the taps are drawn from a made-up skew, not from real campaigns. The lab does not screen links for abuse, serve real redirects or test a store shared by many servers.
 
 *Check your work.*
 

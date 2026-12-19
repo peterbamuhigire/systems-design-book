@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 A ministry records lessons by its best teachers and streams them to 200 rural schools in 20 districts. The link from each district to the capital is slow and expensive; inside a district, a server at the district office can reach the schools quickly. Lessons are watched unevenly: this week's mathematics lesson by everyone, last term's history by a few. Teachers fix mistakes in lessons, so copies must be re-checked, and a new lesson released on Monday morning is opened by every school at 08:00.
 
-The design is a small content delivery network: where to keep copies, how many layers of cache, and how to keep them fresh without making teachers wait.
+The design is a small content delivery network: where to keep copies, how many layers of cache, and how to keep them fresh without making teachers wait. The question: where should copies of a lesson sit, and how do we keep them fresh without making a teacher wait?
 
 ## 40.2 Learning goals: Tier the caches, serve stale safely and make a release cost one fetch
 
@@ -65,12 +65,20 @@ A lesson is 300 MB. Suppose 20 districts each need this week's 30 popular lesson
 
 The shield turns twenty copies of every fetch into one, and conditional re-checks turn most of those into a few bytes.
 
+*Steps to check the table.*
+
+1. Without a shield, each of 20 edges fetches each of 30 lessons on each of 5 days: 20 × 30 × 5 = 3,000 fetches, which is 900 GB at 300 MB each.
+2. With a shield, only the shield fetches from the origin: 30 × 5 = 150 re-checks, or 45 GB if every one is a full copy.
+3. With a night pre-load, each lesson crosses the link once: 30 × 300 MB = 9 GB.
+
+*Try it with.* There are 10 districts, 20 popular lessons of 200 MB, and 5 days. How much data crosses the link to the capital with no shield, and with a shield that keeps each lesson?
+
 ## 40.5 Trade-offs: Freshness against load, stale serving, cache size and push or pull
 
-- *Freshness against load.* Short freshness times spread corrections quickly and cause more re-checks.
+- *Freshness against load.* Short freshness times spread corrections quickly and cause more re-checks. Choose this when corrections must reach schools within hours (short freshness times); choose long ones when lessons rarely change.
 - *Stale serving.* Stale-while-revalidate hides latency and may show a version one re-check old; set a limit on how stale.
 - *Cache size.* Bigger edges answer more views; the origin only notices once edges hold more than the shield already covers.
-- *Push or pull.* Pre-loading popular lessons at night uses idle links; pulling on demand needs no forecast.
+- *Push or pull.* Pre-loading popular lessons at night uses idle links; pulling on demand needs no forecast. Choose this when the popular lessons are known in advance and the link is idle at night (push); choose pull when demand is hard to forecast.
 
 ## 40.6 Common mistakes: Four ways a lesson network wastes its slow link
 
@@ -125,6 +133,10 @@ What an edge does with a fresh, stale or missing lesson:
 | Part C | 77 origin fetches without coalescing, 1 with |
 
 The shield cuts origin traffic by more than half, stale-while-revalidate removes every wait that is only a re-check, and coalescing turns a release into one fetch.
+
+*When your result differs.* The seed is fixed, so every count in Table 40.2 must match exactly. If they differ, check `--edge-size` and `--ttl-hours` against their defaults for the main run.
+
+*Limits of the lab.* The lab counts fetches, not bytes or seconds, and a view is a single request. There is no link failure, no partial download of a video, and no schools going offline, which a rural network has often.
 
 *Check your work.*
 

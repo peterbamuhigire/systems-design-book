@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 Farmers subscribe by SMS to the alerts they want: rain and storm warnings for their district, and the day's prices for their crops at nearby markets. Every morning the system sends prices to 100,000 farmers. Some mornings the weather service issues a storm warning that must reach a district within minutes, while the prices are still going out. SMS providers accept a limited number of messages a second, fail some of them, and sometimes go down altogether.
 
-The design has to decide what is sent first, what happens when sending fails, and how a farmer's "STOP" is honoured.
+The design has to decide what is sent first, what happens when sending fails, and how a farmer's "STOP" is honoured. The question: how do we get a storm warning out in minutes while 100,000 prices are still queued?
 
 ## 36.2 Learning goals: Order, retry, fail over and check at send time
 
@@ -66,10 +66,18 @@ Providers take 100 messages a second in total (assumption). At 09:00 the prices 
 
 The lab measures 1,134 s and 193 s for the 95th percentile, close to this arithmetic. Priority costs the prices about three minutes.
 
+*Steps to check the table.*
+
+1. At 100 messages a second, 94,000 waiting prices plus 20,000 warnings is 114,000 messages, which takes 1,140 seconds.
+2. With a priority queue the warnings go first: 20,000 ÷ 100 = 200 seconds.
+3. The prices wait about three minutes longer, which is the cost of the priority.
+
+*Try it with.* Providers take 50 messages a second. 24,000 prices are still waiting when 6,000 warnings arrive. How long does the last warning wait with one queue, and with a priority queue?
+
 ## 36.5 Trade-offs: Faster warnings cost more and can starve bulk messages
 
-- *Speed against cost.* The backup provider is dearer; failing over sooner and to a bigger backup delivers warnings faster and costs more.
-- *Breaker threshold.* A low threshold reacts quickly to an outage and also trips on an ordinary bad day, moving traffic to the dearer provider when retries would have done.
+- *Speed against cost.* The backup provider is dearer; failing over sooner and to a bigger backup delivers warnings faster and costs more. Choose this when a late warning costs more than the dearer provider; with a smaller backup, a delay of a few minutes is accepted.
+- *Breaker threshold.* A low threshold reacts quickly to an outage and also trips on an ordinary bad day, moving traffic to the dearer provider when retries would have done. Choose this when outages are long and the backup is cheap (a low threshold); raise it when ordinary bad days are common.
 - **Starvation.** Starvation is bulk messages that never go because urgent traffic never stops; reserve a share of capacity for them, or raise their priority as they age.
 - *At least once.* A retry after a lost acknowledgement can send a message twice; an idempotency key per message lets providers and the sender drop duplicates.
 
@@ -140,6 +148,10 @@ The sender's loop, with the opt-out check at send time and the breaker:
 | Part C | checked at queue time: 488 sent after STOP; at send time: 0 |
 
 Priority cuts the warning delay tenfold; failover turns a 20-minute delay into 5 minutes for about 0.66M UGX more on an outage morning.
+
+*When your result differs.* The simulation uses a fixed seed and steps one second at a time, so the numbers in Table 36.2 must match exactly. If they differ, check the provider rate, `--outage-min` and `--backup-per-s`; the costs also change with the prices of the two providers.
+
+*Limits of the lab.* One main provider and one backup are simulated, with a single outage and assumed prices. There are no real delivery receipts, no per-network differences and no regulator rules on sending hours.
 
 *Check your work.*
 

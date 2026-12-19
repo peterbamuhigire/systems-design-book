@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 Registered businesses issue electronic receipts that the tax authority can verify. Every receipt needs a number that no other receipt anywhere has, issued by thousands of tills at once, including tills that are offline for hours. Asking a central server for each number would make every sale wait on the network and stop sales when the network is down.
 
-The design makes numbers locally, on each till, from parts that guarantee uniqueness: when, where, and which one in that moment.
+The design makes numbers locally, on each till, from parts that guarantee uniqueness: when, where, and which one in that moment. The question: how can thousands of tills, some offline, issue numbers that never repeat?
 
 ## 46.2 Learning goals: Pack an ID, lock the generator, survive a clock step and know its limits
 
@@ -61,11 +61,19 @@ The bit budget and two other splits are set out in Table 46.1, with what each al
 
 A national system with 50,000 tills does not fit 10 or even 14 machine bits; it gives a number to each receipt server rather than each till, or uses a wider ID.
 
+*Steps to check the table.*
+
+1. 41 bits of milliseconds last 2⁴¹ ms, about 69.7 years.
+2. 10 machine bits give 2¹⁰ = 1,024 tills, and 12 sequence bits give 2¹² = 4,096 IDs per millisecond per till.
+3. Moving bits from one field to another buys tills or speed and costs the other; 50,000 tills do not fit in 14 bits.
+
+*Try it with.* A split of 42 / 12 / 10 bits. How long does it last, how many tills can it serve, and how many IDs per millisecond per till?
+
 ## 46.5 Trade-offs: Local generation is fast and offline-safe, but only roughly ordered
 
-- *Local against central.* Local generation needs no network; a central counter gives gapless, strictly ordered numbers and is a bottleneck and a single point of failure.
+- *Local against central.* Local generation needs no network; a central counter gives gapless, strictly ordered numbers and is a bottleneck and a single point of failure. Choose this when tills must sell with the network down (local generation); choose a central counter when numbers must be gapless and ordered, and the network can be trusted.
 - *Roughly sorted.* IDs sort by time only to within the clocks' disagreement; use the ID for identity, a recorded time for ordering.
-- *Gapless numbering.* Some tax rules require each business's receipts numbered without gaps; that needs a per-till counter, reserved in blocks, with voids recorded.
+- *Gapless numbering.* Some tax rules require each business's receipts numbered without gaps; that needs a per-till counter, reserved in blocks, with voids recorded. Choose this when tax rules require no gaps (a per-till counter reserved in blocks, with voids recorded); skip it when uniqueness is all that is needed.
 - *Guessability.* Time-based IDs reveal when and roughly how many receipts were issued.
 
 ## 46.6 Common mistakes: Four ways a generator quietly repeats or misorders numbers
@@ -130,6 +138,10 @@ The generator's core:
 | Decode | time 123,456 ms, machine 7, sequence 0 |
 
 The lock and the clock rules make IDs unique; nothing makes them sort better than the clocks agree.
+
+*When your result differs.* Part A uses real threads, so the number of duplicates without a lock varies from run to run; what must hold is that it is above zero and that the locked run has none. The other parts are fixed and must match Table 46.2.
+
+*Limits of the lab.* The clock is simulated and the tills are objects in one process. There is no real clock synchronisation, no till that restarts with a reused machine number, and no offline period of hours.
 
 *Check your work.*
 
@@ -198,6 +210,8 @@ Now do the same for your own system.
 *Failure stories.* Twitter's Snowflake, announced in 2010 to make IDs without a central counter, refuses to issue IDs when it sees the clock move backwards. Source: Twitter Engineering, "Announcing Snowflake", 2010, recalled and not re-fetched in this run (December 2026); no numbers are taken from it.
 
 *Further reading.* Twitter Engineering, "Announcing Snowflake", 2010. RFC 9562, *Universally Unique IDentifiers (UUIDs)*, 2024.
+
+*Last checked.* December 2026. The Snowflake announcement and RFC 9562 were recalled and not re-fetched; check the RFC text before citing a layout.
 
 ## 46.11 Summary: Unique machine numbers, a lock and clock rules make IDs unique; order needs a recorded time
 

@@ -26,7 +26,7 @@ Chapters 35 to 46 design whole services, one problem at a time.
 
 An SMS carries 160 characters. A health campaign, a savings group or a school that wants to send a link to a form or a note cannot spend 90 of them on a web address. A short-link service turns a long link into a code of a few characters, sends readers on to the long link when they tap the code, and forgets the link when the campaign ends.
 
-The design questions are: how to make codes that are short, unique and hard to guess; how to answer millions of taps quickly when a few links get most of them; and how to clear out links nobody will open again.
+The design questions are: how to make codes that are short, unique and hard to guess; how to answer millions of taps quickly when a few links get most of them; and how to clear out links nobody will open again. The question: how long must a code be to stay unique, cheap to serve and easy to clear out?
 
 ### 35.2 Learning goals: Size a code, predict collisions and clear out old links
 
@@ -81,11 +81,19 @@ A national campaign service expects 10 million links a year, kept for a year. Th
 
 At 330 taps a second, one database could cope, but a cache costs little and protects the store from the next, bigger campaign.
 
+*Steps to check the table.*
+
+1. 62⁴ is 14.8 million, which covers 10 million links in a year, so a counter needs 4 characters (5 leaves room for decades).
+2. For random codes, expected collisions are n²/2N with n = 10 million; 62⁷ gives 14 and 62⁸ gives 0.23, so use 8 characters.
+3. Storage is 10 million × 300 bytes = 3 GB; the peak is 10% of 2 million = 200,000 taps in 600 seconds, about 330 a second.
+
+*Try it with.* A school expects 500,000 links in a year. How many characters does a counter code need, and how many does a random code need to expect fewer than 1 collision?
+
 ### 35.5 Trade-offs: Short and coordinated against long and independent
 
-- *Counter against random codes.* Counters are short and never collide, but need one source of numbers (hand out blocks of numbers to each server) and are guessable unless scrambled. Random codes need no coordination but must be longer or checked.
+- *Counter against random codes.* Counters are short and never collide, but need one source of numbers (hand out blocks of numbers to each server) and are guessable unless scrambled. Random codes need no coordination but must be longer or checked. Choose this when you can run one source of numbers and guessing is no harm; choose random codes when many servers must issue codes with no coordination.
 - *Hash codes.* The same long link gets the same code, which saves storage when many people shorten the same link, but two campaigns can no longer track their taps separately.
-- *301 against 302.* A permanent redirect is cached by browsers and saves load; a temporary one lets you count taps and change the target.
+- *301 against 302.* A permanent redirect is cached by browsers and saves load; a temporary one lets you count taps and change the target. Choose this when load matters more than counts (301); choose 302 when the campaign must count taps or change a target.
 - *Lazy expiry against a sweep.* Lazy expiry costs nothing extra on reads; a sweep costs a scan but frees the storage.
 
 
@@ -160,6 +168,10 @@ def random_codes(n, length, rng, retry):
 | Part C | lazy only: 179,651 links stored, 119,651 expired; daily sweep: 60,000 stored, 0 expired |
 
 Collisions follow the birthday estimate, a cache's value follows how concentrated taps are, and lazy expiry alone keeps two dead links for every live one.
+
+*When your result differs.* The seeds are fixed, so the counts in Table 35.2 must match exactly. If they differ, check that you left `--length` and `--skew` at their defaults for the main run; the hit ratios change only with `--skew` or the cache sizes.
+
+*Limits of the lab.* The store is a dictionary in one process and the taps are drawn from a made-up skew, not from real campaigns. The lab does not screen links for abuse, serve real redirects or test a store shared by many servers.
 
 *Check your work.*
 
@@ -247,7 +259,7 @@ Further reading: Alex Xu, *System Design Interview: An Insider's Guide*, 2020, t
 
 Farmers subscribe by SMS to the alerts they want: rain and storm warnings for their district, and the day's prices for their crops at nearby markets. Every morning the system sends prices to 100,000 farmers. Some mornings the weather service issues a storm warning that must reach a district within minutes, while the prices are still going out. SMS providers accept a limited number of messages a second, fail some of them, and sometimes go down altogether.
 
-The design has to decide what is sent first, what happens when sending fails, and how a farmer's "STOP" is honoured.
+The design has to decide what is sent first, what happens when sending fails, and how a farmer's "STOP" is honoured. The question: how do we get a storm warning out in minutes while 100,000 prices are still queued?
 
 ### 36.2 Learning goals: Order, retry, fail over and check at send time
 
@@ -298,10 +310,18 @@ Providers take 100 messages a second in total (assumption). At 09:00 the prices 
 
 The lab measures 1,134 s and 193 s for the 95th percentile, close to this arithmetic. Priority costs the prices about three minutes.
 
+*Steps to check the table.*
+
+1. At 100 messages a second, 94,000 waiting prices plus 20,000 warnings is 114,000 messages, which takes 1,140 seconds.
+2. With a priority queue the warnings go first: 20,000 ÷ 100 = 200 seconds.
+3. The prices wait about three minutes longer, which is the cost of the priority.
+
+*Try it with.* Providers take 50 messages a second. 24,000 prices are still waiting when 6,000 warnings arrive. How long does the last warning wait with one queue, and with a priority queue?
+
 ### 36.5 Trade-offs: Faster warnings cost more and can starve bulk messages
 
-- *Speed against cost.* The backup provider is dearer; failing over sooner and to a bigger backup delivers warnings faster and costs more.
-- *Breaker threshold.* A low threshold reacts quickly to an outage and also trips on an ordinary bad day, moving traffic to the dearer provider when retries would have done.
+- *Speed against cost.* The backup provider is dearer; failing over sooner and to a bigger backup delivers warnings faster and costs more. Choose this when a late warning costs more than the dearer provider; with a smaller backup, a delay of a few minutes is accepted.
+- *Breaker threshold.* A low threshold reacts quickly to an outage and also trips on an ordinary bad day, moving traffic to the dearer provider when retries would have done. Choose this when outages are long and the backup is cheap (a low threshold); raise it when ordinary bad days are common.
 - **Starvation.** Starvation is bulk messages that never go because urgent traffic never stops; reserve a share of capacity for them, or raise their priority as they age.
 - *At least once.* A retry after a lost acknowledgement can send a message twice; an idempotency key per message lets providers and the sender drop duplicates.
 
@@ -370,6 +390,10 @@ The sender's loop, with the opt-out check at send time and the breaker:
 | Part C | checked at queue time: 488 sent after STOP; at send time: 0 |
 
 Priority cuts the warning delay tenfold; failover turns a 20-minute delay into 5 minutes for about 0.66M UGX more on an outage morning.
+
+*When your result differs.* The simulation uses a fixed seed and steps one second at a time, so the numbers in Table 36.2 must match exactly. If they differ, check the provider rate, `--outage-min` and `--backup-per-s`; the costs also change with the prices of the two providers.
+
+*Limits of the lab.* One main provider and one backup are simulated, with a single outage and assumed prices. There are no real delivery receipts, no per-network differences and no regulator rules on sending hours.
 
 *Check your work.*
 
@@ -509,11 +533,19 @@ The gateway handles 1,200 sessions a second at peak. A round trip to the shared 
 
 The delay is small either way; the real differences are what breaks and what is wrongly refused.
 
+*Steps to check the table.*
+
+1. With every request sent to the store, 1,200 sessions a second make 1,200 store calls a second, each adding 1 ms.
+2. With batches of 5, a node takes 5 tokens at once, but a number that makes fewer than 5 sessions on that node wastes the rest, so few calls are saved.
+3. With a home node, the phone number picks one node by hash, so there are no store calls and no added delay.
+
+*Try it with.* The limit is 12 sessions a minute across 3 gateway nodes, and each node alone enforces 4. A subscriber makes 9 sessions in a minute, and all 9 land on one node. How many are refused, and how many would a shared count refuse?
+
 ### 37.5 Trade-offs: Exactness, round trips and what breaks when something fails
 
-- *Exactness against dependence.* A shared store is exact while it is up; a home node is exact while nodes stay up.
+- *Exactness against dependence.* A shared store is exact while it is up; a home node is exact while nodes stay up. Choose this when you can keep one store running and want exact counts (shared store); choose a home node when store calls would slow every session.
 - *Batches.* Good for busy keys, wasteful for quiet ones.
-- *Fail open or closed.* For a gateway, failing open for a short time usually hurts less than refusing every session.
+- *Fail open or closed.* For a gateway, failing open for a short time usually hurts less than refusing every session. Choose this when a short gap in limiting hurts less than refusing every session (fail open); fail closed when the limit protects money.
 - *Window shape.* Fixed windows are cheapest to store; sliding windows and buckets treat edges fairly.
 
 ### 37.6 Common mistakes: Four ways a shared limiter lets bursts through or refuses honest people
@@ -571,6 +603,10 @@ def allow_atomic(store, key):
 | `--nodes 2` | batches of 2 / 5 refuse 501 / 1,195; per-node limits 1,251; home node 0 |
 
 No design admits anyone over the limit in Part B; they differ in round trips and in how many honest sessions they refuse.
+
+*When your result differs.* Part A depends on thread timing, so the read-then-write count may vary from run to run; what must hold is that it is above 10 and that the atomic count is exactly 10. Part B uses a fixed seed, so its round trips and refusals must match Table 37.2.
+
+*Limits of the lab.* The store is an object in one process, and a round trip is counted, not timed. There are no real network delays, node crashes, clock differences or rejoining nodes, which is where a home-node design is tested in practice.
 
 *Check your work.*
 
@@ -659,7 +695,7 @@ Further reading: the Redis documentation for INCR, including its rate-limiter pa
 
 A pharmacy app looks up medicines from the national list as the pharmacist types: after three or four letters it should offer the five names most likely wanted, quickly, on a slow connection. Popularity changes with the seasons: in a malaria season, artemether combinations are looked up far more often than in the dry months.
 
-The design must answer a prefix in a few steps however long the list, keep suggestions up to date, and not flood the server with a request per keystroke.
+The design must answer a prefix in a few steps however long the list, keep suggestions up to date, and not flood the server with a request per keystroke. The question: how do we offer the five likeliest names after a few letters, with fresh counts and few requests?
 
 ### 38.2 Learning goals: Index by prefix, keep the answer ready and ask the server less often
 
@@ -705,11 +741,19 @@ Take 3,000 names and lookups of three-letter prefixes. The three methods are com
 
 The scan grows with the whole list; the stored lists grow only with the letters typed. At 50 lookups a second per pharmacy (an assumption) and 2,000 pharmacies, the scan would examine 300 million names a second; the stored lists, 300,000 node steps.
 
+*Steps to check the table.*
+
+1. A scan examines all 3,000 names for every lookup.
+2. With a stored top 5 at each node, a three-letter prefix needs only 3 node steps.
+3. At 50 lookups a second for 2,000 pharmacies, that is 100,000 lookups a second: × 3,000 is 300 million names, × 3 is 300,000 node steps.
+
+*Try it with.* The list doubles to 6,000 names and 1,000 pharmacies make 40 lookups a second each. How many names does the scan examine a second, and how many node steps do stored lists need?
+
 ### 38.5 Trade-offs: Freshness, half-life, debounce delay and where the index lives
 
-- *Freshness against cost.* Rebuilding the lists often keeps them current and costs CPU; a few minutes is fresh enough for medicines.
+- *Freshness against cost.* Rebuilding the lists often keeps them current and costs CPU; a few minutes is fresh enough for medicines. Choose this when seasons change quickly and CPU is cheap (rebuild often); choose a slower rebuild when the list is large and changes little.
 - *Half-life.* A short half-life follows a season fast and forgets steady favourites; a long one is stable and slow.
-- *Debounce delay.* Too short saves little; too long makes the pharmacist wait.
+- *Debounce delay.* Too short saves little; too long makes the pharmacist wait. Choose this when the connection is slow and the server is shared (a longer delay); choose a shorter one when pharmacists type fast on a good line.
 - *Server or phone.* A few thousand names fit on the phone; sending the index once avoids requests altogether on poor connections.
 
 ### 38.6 Common mistakes: Four ways autocomplete is slow, stale or misleading
@@ -765,6 +809,10 @@ The top 5 are computed bottom-up once, then read in one step per letter:
 | Part C | 14 requests without debouncing, 13 at 100 ms, 2 at 300 ms |
 
 The stored lists make lookups cost the same for any list size; decay lifts the season's medicines into view; a 300 ms debounce sends a seventh of the requests.
+
+*When your result differs.* The seed is fixed, so every count in Table 38.2 must match exactly. If they differ, check `--names` and `--half-life` against their defaults; the work per lookup changes only with `--names`.
+
+*Limits of the lab.* The 3,000 names are made up and their popularity follows a smooth curve, not the national list. The typist is a model with fixed pauses; real typists, misspellings and brand names are not tested.
 
 *Check your work.*
 
@@ -835,6 +883,8 @@ Now do the same for your own system.
 
 *Further reading.* Donald E. Knuth, *The Art of Computer Programming, Volume 3*, second edition, 1998, section 6.3. Alex Xu, *System Design Interview*, 2020, the chapter on search autocomplete.
 
+*Last checked.* December 2026. The cited books were recalled and not re-fetched; check the specific edition and section before relying on a page number.
+
 ### 38.11 Summary: Store the answer at each node, decay the counts and debounce the phone
 
 - A trie finds a prefix in one step per letter; stored top-k lists make the whole lookup that cheap.
@@ -851,7 +901,7 @@ Further reading: Donald E. Knuth, *The Art of Computer Programming, Volume 3: So
 
 On the last day for filing returns, a revenue authority's portal gets more traffic in a few hours than in the rest of the month. Back-end servers will fail during that day: one crashes and restarts, another slows down as its disk fills. The load balancer in front decides whether taxpayers notice, and, for the request that files a return, whether a return is lost or filed twice.
 
-Chapter 16 compared ways to choose a back end. This chapter builds a working balancer and asks what it must do when back ends fail: notice, avoid, retry, and not do harm by retrying.
+Chapter 16 compared ways to choose a back end. This chapter builds a working balancer and asks what it must do when back ends fail: notice, avoid, retry, and not do harm by retrying. The question: how does a balancer keep filings flowing, and neither lost nor doubled, when back ends fail?
 
 ### 39.2 Learning goals: Notice failure, retry what is safe and file each return once
 
@@ -899,11 +949,19 @@ Take three back ends with round robin and 600 requests; back end B dies at reque
 
 Retries hide the failure from users; health checks stop the balancer wasting attempts on it.
 
+*Steps to check the table.*
+
+1. Back end B is dead for 200 of the 600 requests, and round robin sends every third request to it, so about 200 ÷ 3 = 66 fail with no checks and no retries.
+2. If the balancer checks every 25 requests, B can be used for up to 25 requests after it dies, and a third of them reach it: about 8.
+3. If the balancer retries a refused connection on the next back end, no request fails.
+
+*Try it with.* There are four back ends with round robin and 400 requests; back end C is dead for 100 of them. How many requests fail with no checks and no retries, and how many with a check every 20 requests?
+
 ### 39.5 Trade-offs: Check interval, timeout length, retry budget and balancer layer
 
-- *Check interval.* Frequent checks find failures sooner and add load; retries cover the gap.
+- *Check interval.* Frequent checks find failures sooner and add load; retries cover the gap. Choose this when failures are rare and checks cost load (a longer interval, with retries to cover the gap); check often when a failed attempt is costly.
 - *Timeout length.* A short timeout gives up on a slow back end quickly, and turns more filings into "did it work?".
-- *Retry budget.* Retrying everything during an overload multiplies the load (Chapter 11); cap retries.
+- *Retry budget.* Retrying everything during an overload multiplies the load (Chapter 11); cap retries. Choose this when requests are safe to repeat (reads, or writes with an idempotency key); cap retries, or send none, when the back ends are already overloaded.
 - *Layer 4 or layer 7.* A TCP balancer is faster and sees less; an HTTP balancer can read paths, retry per request and add headers.
 
 ### 39.6 Common mistakes: Four ways a balancer loses or doubles a filing
@@ -959,6 +1017,10 @@ The balancer's retry decision:
 | Part C | 600 connections without keep-alive, 3 with; times vary by machine |
 
 Retries handle a dead back end; only an idempotency key makes a slow one safe to retry for writes.
+
+*When your result differs.* Parts A and B use fixed counts, so the failures and filings in Table 39.2 must match exactly. If they differ, check `--requests` against its default of 600 for the main run. Only the times in Part C vary by machine.
+
+*Limits of the lab.* The back ends are functions in one process and failure is a scripted dead period. The lab has no real network, no half-open connections and no TLS; the 20 filers in Part B are a count chosen to show the effect, not a measured share.
 
 *Check your work.*
 
@@ -1045,7 +1107,7 @@ Further reading: RFC 9110, *HTTP Semantics*, 2022, section 9.2.2 (idempotent met
 
 A ministry records lessons by its best teachers and streams them to 200 rural schools in 20 districts. The link from each district to the capital is slow and expensive; inside a district, a server at the district office can reach the schools quickly. Lessons are watched unevenly: this week's mathematics lesson by everyone, last term's history by a few. Teachers fix mistakes in lessons, so copies must be re-checked, and a new lesson released on Monday morning is opened by every school at 08:00.
 
-The design is a small content delivery network: where to keep copies, how many layers of cache, and how to keep them fresh without making teachers wait.
+The design is a small content delivery network: where to keep copies, how many layers of cache, and how to keep them fresh without making teachers wait. The question: where should copies of a lesson sit, and how do we keep them fresh without making a teacher wait?
 
 ### 40.2 Learning goals: Tier the caches, serve stale safely and make a release cost one fetch
 
@@ -1095,12 +1157,20 @@ A lesson is 300 MB. Suppose 20 districts each need this week's 30 popular lesson
 
 The shield turns twenty copies of every fetch into one, and conditional re-checks turn most of those into a few bytes.
 
+*Steps to check the table.*
+
+1. Without a shield, each of 20 edges fetches each of 30 lessons on each of 5 days: 20 × 30 × 5 = 3,000 fetches, which is 900 GB at 300 MB each.
+2. With a shield, only the shield fetches from the origin: 30 × 5 = 150 re-checks, or 45 GB if every one is a full copy.
+3. With a night pre-load, each lesson crosses the link once: 30 × 300 MB = 9 GB.
+
+*Try it with.* There are 10 districts, 20 popular lessons of 200 MB, and 5 days. How much data crosses the link to the capital with no shield, and with a shield that keeps each lesson?
+
 ### 40.5 Trade-offs: Freshness against load, stale serving, cache size and push or pull
 
-- *Freshness against load.* Short freshness times spread corrections quickly and cause more re-checks.
+- *Freshness against load.* Short freshness times spread corrections quickly and cause more re-checks. Choose this when corrections must reach schools within hours (short freshness times); choose long ones when lessons rarely change.
 - *Stale serving.* Stale-while-revalidate hides latency and may show a version one re-check old; set a limit on how stale.
 - *Cache size.* Bigger edges answer more views; the origin only notices once edges hold more than the shield already covers.
-- *Push or pull.* Pre-loading popular lessons at night uses idle links; pulling on demand needs no forecast.
+- *Push or pull.* Pre-loading popular lessons at night uses idle links; pulling on demand needs no forecast. Choose this when the popular lessons are known in advance and the link is idle at night (push); choose pull when demand is hard to forecast.
 
 ### 40.6 Common mistakes: Four ways a lesson network wastes its slow link
 
@@ -1155,6 +1225,10 @@ What an edge does with a fresh, stale or missing lesson:
 | Part C | 77 origin fetches without coalescing, 1 with |
 
 The shield cuts origin traffic by more than half, stale-while-revalidate removes every wait that is only a re-check, and coalescing turns a release into one fetch.
+
+*When your result differs.* The seed is fixed, so every count in Table 40.2 must match exactly. If they differ, check `--edge-size` and `--ttl-hours` against their defaults for the main run.
+
+*Limits of the lab.* The lab counts fetches, not bytes or seconds, and a view is a single request. There is no link failure, no partial download of a video, and no schools going offline, which a rural network has often.
 
 *Check your work.*
 
@@ -1241,7 +1315,7 @@ Further reading: RFC 9111, *HTTP Caching*, 2022. RFC 5861, *HTTP Cache-Control E
 
 Every SIM card must be registered to a national ID before it works. Agents in shops and markets register cards all day; fraud checks and the regulator read registrations back, by phone number. Each record is small, and the only question ever asked is "what is the registration for this number?": a key-value store. It must keep working when a machine fails, and never lose a registration.
 
-The design puts each record on three of six machines. The questions are how many of the three a write must reach and a read must ask, and how replicas that missed writes catch up.
+The design puts each record on three of six machines. The questions are how many of the three a write must reach and a read must ask, and how replicas that missed writes catch up. The question: how many replicas must a write reach, and how do the ones that missed it catch up?
 
 ### 41.2 Learning goals: Place replicas, choose W and R, and repair what a failure missed
 
@@ -1293,10 +1367,18 @@ With N = 3 and each node down 5% of the time, independently, Table 41.1 gives th
 
 Of the lab's 10,000 or so writes, that predicts about 1, 73 and 1,430 failures; the lab measures 3, 80 and 1,443. W = 2, R = 2 costs under 1% of operations and gives up-to-date reads.
 
+*Steps to check the table.*
+
+1. With W = 1, a write fails only if all 3 replicas are down: 0.05³ = 0.000125, or 0.0125%.
+2. With W = 2, it fails if 2 or 3 are down: 3 × 0.05² × 0.95 + 0.05³ ≈ 0.73%.
+3. With W = 3, it fails if any one is down: 1 − 0.95³ ≈ 14.3%. For about 10,000 writes, that is about 1, 73 and 1,430 failures.
+
+*Try it with.* Each of 3 replicas is down 10% of the time, independently. What is the chance that a write fails with W = 1, and with W = 2?
+
 ### 41.5 Trade-offs: W and R against failed operations, and availability against overlap
 
-- *W and R.* Registrations must not fail: favour a low W. Fraud checks must see the latest record: then R must be high enough that R + W > N.
-- *Sloppy quorums.* Counting a hint-holding stand-in towards W keeps writes available during outages, and weakens the overlap guarantee until hints are delivered.
+- *W and R.* Registrations must not fail: favour a low W. Fraud checks must see the latest record: then R must be high enough that R + W > N. Choose this when registrations must not fail (a low W) and fraud checks may read a slightly old record; choose R + W > N when every read must see the latest record.
+- *Sloppy quorums.* Counting a hint-holding stand-in towards W keeps writes available during outages, and weakens the overlap guarantee until hints are delivered. Choose this when refusing a write costs more than a brief gap in the overlap guarantee; choose strict quorums when a stale read is worse than a refused write.
 - *Conflicts.* Two agents updating one number at once need versions and a rule (last writer wins, or keep both and decide later).
 - *Tree size.* More Merkle leaves mean more hashes to keep and fewer records to send when they differ.
 
@@ -1349,6 +1431,10 @@ A read asks R replicas that are up and keeps the newest version:
 | `--leaves 64` | 113 hashes, 45,304 records |
 
 R + W > N removes stale reads, at a price in failed operations that grows as nodes fail more often.
+
+*When your result differs.* The store is simulated with a fixed seed, so every count in Table 41.2 must match exactly. Failure counts in Part A are random draws, so a changed `--p-down` or a different seed moves them; compare them with the estimates in Table 41.1 and expect the same order of size.
+
+*Limits of the lab.* All nodes are objects in one process, and a node is either up or down. There is no network partition, slow node, disk fault or clock error, and the records are small and fixed in number.
 
 *Check your work.*
 
@@ -1419,6 +1505,8 @@ Now do the same for your own system.
 
 *Further reading.* DeCandia and others (2007) above. Ralph C. Merkle, "A Digital Signature Based on a Conventional Encryption Function", CRYPTO, 1987.
 
+*Last checked.* December 2026. The Dynamo description was recalled from the cited paper and not re-fetched; check any product that claims the same features against its current documentation.
+
 ### 41.11 Summary: Overlap the quorums, hand off short outages and compare trees for the rest
 
 - Hash rings place keys and replicas; virtual nodes even out the load.
@@ -1433,7 +1521,7 @@ Further reading: Giuseppe DeCandia et al., "Dynamo: Amazon's Highly Available Ke
 
 ### 42.1 The problem: Keep the database alive at 10:00 when three cache failures each send a flood
 
-At 10:00 the examinations board publishes results for 600,000 candidates. Within minutes, candidates, parents, schools and newspapers ask for individual results, school lists and the national summary. A cache in front of the results database takes most of the load; but on results day caches fail in three particular ways, each of which sends a flood to the database at the worst moment.
+At 10:00 the examinations board publishes results for 600,000 candidates. Within minutes, candidates, parents, schools and newspapers ask for individual results, school lists and the national summary. A cache in front of the results database takes most of the load; but on results day caches fail in three particular ways, each of which sends a flood to the database at the worst moment. The question: how do we protect the results database when a cache fails in the first minutes of results day?
 
 ### 42.2 Learning goals: Stop a stampede, a penetration and an avalanche, and size the filter
 
@@ -1481,11 +1569,19 @@ Sizing a Bloom filter for 600,000 real candidate numbers with a 1% false-positiv
 
 Under a megabyte of memory turns 40,000 wasted database queries into a few hundred.
 
+*Steps to check the table.*
+
+1. With p = 0.01, ln p is about −4.61, so m = 600,000 × 4.61 / 0.48 ≈ 5.75 million bits, about 702 KB.
+2. The bits per number are 5.75 million ÷ 600,000 ≈ 9.6, so k = 9.6 × 0.69 ≈ 7 hash functions.
+3. A 1% false-positive rate lets 1 wrong lookup in 100 reach the database.
+
+*Try it with.* A filter must hold 200,000 candidate numbers at a 1% false-positive rate. About how many bits does it need, and how many hash functions?
+
 ### 42.5 Trade-offs: Waiting against rebuilds, and memory against false alarms
 
-- *Waiting or stale.* One rebuild at a time protects the database but makes requests wait; early refresh avoids the wait at the cost of a few extra rebuilds.
+- *Waiting or stale.* One rebuild at a time protects the database but makes requests wait; early refresh avoids the wait at the cost of a few extra rebuilds. Choose this when the database is the weak point (one rebuild at a time); choose early refresh when a wait of several seconds is not acceptable.
 - *Negative caching.* Helps with repeated wrong keys; must expire quickly, in case the key is created.
-- *Bloom filters.* Cannot delete entries (a counting filter can) and must be rebuilt when the set of real keys changes.
+- *Bloom filters.* Cannot delete entries (a counting filter can) and must be rebuilt when the set of real keys changes. Choose this when many lookups are for numbers that do not exist and the set of real keys is fixed for the day; skip it when keys change all the time.
 - *Jitter.* Spreads expiries; some pages are refreshed sooner than needed.
 
 ### 42.6 Common mistakes: Four ways a results-day cache lets a flood through
@@ -1546,6 +1642,10 @@ What a request does to the summary page, for each mode:
 | `--jitter-min 2` | busiest second 548 |
 
 The 1,000 waits left under early refresh are the very first build, before anything was cached; pre-warming removes them too.
+
+*When your result differs.* Each part uses a fixed seed, so the counts in Table 42.2 must match exactly. If they differ, check `--rps`, `--invalid` and `--jitter-min` against their defaults for the main run. The Bloom filter's false positives depend on the number of bits and hash functions chosen.
+
+*Limits of the lab.* The database is a counter, and a rebuild is instant and has no cost in time. The lab does not model a slow database under load, a cache server that restarts, or the page content, only how many rebuilds and queries happen.
 
 *Check your work.*
 
@@ -1632,7 +1732,7 @@ Further reading: Andrea Vattani, Flavio Chierichetti and Keegan Lowenstein, "Opt
 
 A bank's app lets customers check balances, pay school fees and send money. They sign in with their phone number and a 4-digit PIN, on phones that are shared, lost and sometimes infected. The bank must make a stolen database, a stolen phone, a stolen token and a guessed PIN each worth as little as possible to a thief, without making the app tiresome to use.
 
-This chapter designs the sign-in: how PINs are stored, what the app holds after signing in, how sessions are renewed and ended, and when to ask for more proof.
+This chapter designs the sign-in: how PINs are stored, what the app holds after signing in, how sessions are renewed and ended, and when to ask for more proof. The question: how do we make a stolen database, phone, token or guessed PIN worth little, without making sign-in tiresome?
 
 ### 43.2 Learning goals: Store PINs well, check tokens, rotate refresh tokens and test one-time codes
 
@@ -1682,10 +1782,18 @@ What a stolen PIN database is worth for each way of storing it is set out in Tab
 
 Slow hashing turns seconds into weeks, which matters for passwords; for 4-digit PINs it only buys time, which is why the attempt limit, enforced by the server, is the real protection.
 
+*Steps to check the table.*
+
+1. With plain SHA-256 and no salt, one table of the 10,000 possible PINs matches every customer at once, so under a second.
+2. With salt, each customer needs their own 10,000 guesses at about 1 µs: 10 ms each, about 100 seconds for 10,000 customers.
+3. With scrypt, 10,000 guesses at 35 ms is about 350 seconds (6 minutes) per customer, and about 40 days for all 10,000.
+
+*Try it with.* A setting of scrypt takes 70 ms a guess. How long does it take to try all 10,000 PINs against one customer, and why does the attempt limit still matter more?
+
 ### 43.5 Trade-offs: Hash cost, lock-outs, token lifetimes and stateless checks
 
-- *Hash cost.* Slower hashes protect stolen data and cost the bank CPU at every sign-in.
-- *Lock-outs.* Few attempts stop guessing and let an attacker lock customers out on purpose; restore access through a second channel.
+- *Hash cost.* Slower hashes protect stolen data and cost the bank CPU at every sign-in. Choose this when a stolen database is the main risk (a slower hash); choose a cheaper one when sign-in volume is high and the attempt limit already blocks guessing.
+- *Lock-outs.* Few attempts stop guessing and let an attacker lock customers out on purpose; restore access through a second channel. Choose this when guessing is the main risk (few attempts); choose more attempts, with a second channel to restore access, when attackers could lock real customers out on purpose.
 - *Token lifetimes.* Short access tokens limit a theft and cost refreshes; long refresh tokens are convenient and widen the window when rotation cannot help.
 - *Stateless tokens.* Signed tokens need no lookup but cannot be revoked before they expire; keep them short, or keep a revocation list.
 
@@ -1760,6 +1868,10 @@ def totp(secret, unix_time, step=30, digits=6):
 | `--window 0` | only the 20 s drift accepted |
 
 The hash protects a stolen database for days, not for ever; the attempt limit, short tokens and rotation are what limit a thief day to day.
+
+*When your result differs.* Guess times in Part A depend on the machine, so only their order of size must match Table 43.2; the counts of shared hashes, rejected tokens and token minutes are fixed and must match exactly. If Part D differs, check `--window` against its default.
+
+*Limits of the lab.* Tokens and codes are built from the standard library and checked in one process. The lab has no secure phone storage, no SIM-swap check, no real SMS or authenticator app, and the attacker is a script, not a person.
 
 *Check your work.*
 
@@ -1847,7 +1959,7 @@ Further reading: RFC 6238, *TOTP: Time-Based One-Time Password Algorithm*, 2011.
 
 Thousands of agents in shops take cash in and pay cash out for customers' mobile wallets. Each transaction is recorded in the ledger and announced to other systems: SMS receipts, agents' commissions, fraud checks. A settlement worker squares agents' accounts every half-minute. Notifications queue for an SMS gateway; balance lookups go to replicas.
 
-Four things go wrong in such a network that ordinary designs miss: a crash between two writes, a worker that does not know it has lost its job, a queue that grows without limit, and the rare request that is a hundred times slower than the rest. Each has a known pattern.
+Four things go wrong in such a network that ordinary designs miss: a crash between two writes, a worker that does not know it has lost its job, a queue that grows without limit, and the rare request that is a hundred times slower than the rest. Each has a known pattern. The question: how do we survive a crash between two writes, a lost lease, a growing queue and a slow request?
 
 ### 44.2 Learning goals: Fix a lost message, a stale worker, a growing queue and a slow tail
 
@@ -1893,11 +2005,19 @@ If 2% of lookups stall and the rest take about 10 ms, the chance that a hedged r
 
 The lab measures p99 falling from 509 ms to 39 ms for 2.1% more requests.
 
+*Steps to check the table.*
+
+1. If 2% of lookups stall, one request has a 2% chance of being slow.
+2. A hedged request is slow only if both copies stall: 2% × 2% = 0.04%.
+3. Only the 2% that pass 30 ms send a second request, so the extra load is about 2%.
+
+*Try it with.* 3% of lookups stall and the hedge is sent after 30 ms. What is the chance that both copies stall, and about how much extra load does hedging add?
+
 ### 44.5 Trade-offs: Each pattern trades a rare loss for a duplicate, a wait, a refusal or extra load
 
-- *At least once.* The outbox never loses a message and sometimes sends one twice; consumers must deduplicate.
+- *At least once.* The outbox never loses a message and sometimes sends one twice; consumers must deduplicate. Choose this when losing an announcement costs more than sending one twice and consumers can deduplicate; choose at most once only when a repeat is harmful and a loss is not.
 - *Lease length.* Longer leases survive longer pauses and delay takeover after a real crash; fencing makes the length a question of speed, not safety.
-- *Refusing work.* Back-pressure moves the problem to the producer, which must be able to wait or retry.
+- *Refusing work.* Back-pressure moves the problem to the producer, which must be able to wait or retry. Choose this when a long queue is worse than a refused request and producers can wait or retry; choose an unbounded queue only for work that can wait.
 - *Hedging.* Too early doubles the load; never hedge writes that are not idempotent.
 
 ### 44.6 Common mistakes: Four ways the patterns are applied wrongly
@@ -1959,6 +2079,10 @@ The outbox and its relay:
 | `--hedge-ms 15` | p99 24.1 ms, 6.6% extra |
 
 The outbox trades lost messages for duplicates, which an idempotent consumer absorbs.
+
+*When your result differs.* The seed is fixed, so the counts in Table 44.2 must match exactly. If they differ, check `--crash`, `--bound` and `--hedge-ms` against their defaults for the main run; the latencies in Part D are generated, not measured on your machine.
+
+*Limits of the lab.* Crashes, pauses and stalls are drawn at random in one process, and latencies are made up from a stated model. There is no real ledger, queue broker or clock skew, so the lab shows the pattern, not production numbers.
 
 *Check your work.*
 
@@ -2026,6 +2150,8 @@ Now do the same for your own system.
 
 *Further reading.* Chris Richardson, *Microservices Patterns*, Manning, 2018, on the transactional outbox. The sources named above.
 
+*Last checked.* December 2026. The cited articles and the outbox book were recalled and not re-fetched; check them before quoting a figure or a date.
+
 ### 44.11 Summary: Write the message with the data, let the store judge leases, bound queues and hedge reads
 
 - Outbox: one transaction for the data and the message; consumers deduplicate.
@@ -2041,7 +2167,7 @@ Further reading: Chris Richardson, *Microservices Patterns*, Manning, 2018, on t
 
 ### 45.1 The problem: Adding or losing a token server must move as few meters as possible
 
-Customers top up prepaid electricity meters by mobile money and receive a 20-digit token to type into the meter. Each meter's state (credit, tariff band, the last token number issued) lives on one of eight token servers; each purchase must go to the server that holds its meter. The utility will add servers as customers grow, and servers will fail, and in both cases as few meters as possible should change server, because each move means copying state and risking a duplicate token.
+Customers top up prepaid electricity meters by mobile money and receive a 20-digit token to type into the meter. Each meter's state (credit, tariff band, the last token number issued) lives on one of eight token servers; each purchase must go to the server that holds its meter. The utility will add servers as customers grow, and servers will fail, and in both cases as few meters as possible should change server, because each move means copying state and risking a duplicate token. The question: how do we add or lose a server and move as few meters as possible?
 
 ### 45.2 Learning goals: Place keys on a ring, even the load and bound the busiest server
 
@@ -2087,10 +2213,18 @@ With 100,000 meters on 8 servers, adding a ninth moves the meters shown in Table
 
 At 2 KB of state per meter, mod N copies 178 MB; the ring copies about 21 MB.
 
+*Steps to check the table.*
+
+1. With hash mod N, a key stays put only if hash mod 8 equals hash mod 9, which holds for 1 key in 9, so 8/9 ≈ 88.9% move.
+2. An ideal ring moves only the new server's fair share, 1/9 ≈ 11.1%; the lab measures 10.3% with 100 virtual nodes.
+3. At 2 KB a meter, 88.9% of 100,000 meters is 178 MB; 10.3% is about 21 MB.
+
+*Try it with.* There are 50,000 meters on 4 servers and a fifth joins, with 2 KB of state per meter. How many meters, and how many megabytes, move under hash mod N and under an ideal ring?
+
 ### 45.5 Trade-offs: Evenness, bounded loads and ring changes each have a price
 
-- *Points against evenness.* More virtual nodes even the load and make the ring larger for every client to hold and update.
-- *Bounded loads.* Even load, but some requests go to a server that does not hold the meter's state and must fetch it.
+- *Points against evenness.* More virtual nodes even the load and make the ring larger for every client to hold and update. Choose this when load must be even (more virtual nodes); choose fewer when every client must hold and update the ring cheaply.
+- *Bounded loads.* Even load, but some requests go to a server that does not hold the meter's state and must fetch it. Choose this when one hot server would fail the day; choose the plain ring when a meter's state is costly to fetch from another server.
 - *Ring changes.* Clients must agree on the ring; push changes from one place, versioned.
 - *Other schemes.* Rendezvous (highest random weight) hashing and jump consistent hashing need no ring at all, with other trade-offs.
 
@@ -2144,6 +2278,10 @@ class Ring:
 | `--bound 1.1` | 1.10 ×, 5.3% elsewhere |
 
 The ring makes growth cheap; virtual nodes make it even; bounded loads clip what is left.
+
+*When your result differs.* The seed is fixed, so the shares and percentages in Table 45.2 must match exactly. If they differ, check `--vnodes` and `--bound` against their defaults for the main run; fewer virtual nodes make the move share and the busiest server worse.
+
+*Limits of the lab.* Servers are entries in a table and a meter is a number. There is no real state to copy, no server that fails mid-move and no clients holding an old ring, which is where ring changes go wrong in practice.
 
 *Check your work.*
 
@@ -2212,6 +2350,8 @@ Now do the same for your own system.
 
 *Further reading.* David Karger and others, "Consistent Hashing and Random Trees", STOC, 1997. Vahab Mirrokni, Mikkel Thorup and Morteza Zadimoghaddam, "Consistent Hashing with Bounded Loads", SODA, 2018.
 
+*Last checked.* December 2026. The papers cited were recalled and not re-fetched; check the proofs and bounds in the originals before relying on a figure.
+
 ### 45.11 Summary: A ring moves about 1/N of the keys, virtual nodes even the load and bounds clip the rest
 
 - Mod N moves almost every key; a ring moves about 1/N.
@@ -2228,7 +2368,7 @@ Further reading: David Karger et al., "Consistent Hashing and Random Trees", STO
 
 Registered businesses issue electronic receipts that the tax authority can verify. Every receipt needs a number that no other receipt anywhere has, issued by thousands of tills at once, including tills that are offline for hours. Asking a central server for each number would make every sale wait on the network and stop sales when the network is down.
 
-The design makes numbers locally, on each till, from parts that guarantee uniqueness: when, where, and which one in that moment.
+The design makes numbers locally, on each till, from parts that guarantee uniqueness: when, where, and which one in that moment. The question: how can thousands of tills, some offline, issue numbers that never repeat?
 
 ### 46.2 Learning goals: Pack an ID, lock the generator, survive a clock step and know its limits
 
@@ -2274,11 +2414,19 @@ The bit budget and two other splits are set out in Table 46.1, with what each al
 
 A national system with 50,000 tills does not fit 10 or even 14 machine bits; it gives a number to each receipt server rather than each till, or uses a wider ID.
 
+*Steps to check the table.*
+
+1. 41 bits of milliseconds last 2⁴¹ ms, about 69.7 years.
+2. 10 machine bits give 2¹⁰ = 1,024 tills, and 12 sequence bits give 2¹² = 4,096 IDs per millisecond per till.
+3. Moving bits from one field to another buys tills or speed and costs the other; 50,000 tills do not fit in 14 bits.
+
+*Try it with.* A split of 42 / 12 / 10 bits. How long does it last, how many tills can it serve, and how many IDs per millisecond per till?
+
 ### 46.5 Trade-offs: Local generation is fast and offline-safe, but only roughly ordered
 
-- *Local against central.* Local generation needs no network; a central counter gives gapless, strictly ordered numbers and is a bottleneck and a single point of failure.
+- *Local against central.* Local generation needs no network; a central counter gives gapless, strictly ordered numbers and is a bottleneck and a single point of failure. Choose this when tills must sell with the network down (local generation); choose a central counter when numbers must be gapless and ordered, and the network can be trusted.
 - *Roughly sorted.* IDs sort by time only to within the clocks' disagreement; use the ID for identity, a recorded time for ordering.
-- *Gapless numbering.* Some tax rules require each business's receipts numbered without gaps; that needs a per-till counter, reserved in blocks, with voids recorded.
+- *Gapless numbering.* Some tax rules require each business's receipts numbered without gaps; that needs a per-till counter, reserved in blocks, with voids recorded. Choose this when tax rules require no gaps (a per-till counter reserved in blocks, with voids recorded); skip it when uniqueness is all that is needed.
 - *Guessability.* Time-based IDs reveal when and roughly how many receipts were issued.
 
 ### 46.6 Common mistakes: Four ways a generator quietly repeats or misorders numbers
@@ -2343,6 +2491,10 @@ The generator's core:
 | Decode | time 123,456 ms, machine 7, sequence 0 |
 
 The lock and the clock rules make IDs unique; nothing makes them sort better than the clocks agree.
+
+*When your result differs.* Part A uses real threads, so the number of duplicates without a lock varies from run to run; what must hold is that it is above zero and that the locked run has none. The other parts are fixed and must match Table 46.2.
+
+*Limits of the lab.* The clock is simulated and the tills are objects in one process. There is no real clock synchronisation, no till that restarts with a reused machine number, and no offline period of hours.
 
 *Check your work.*
 
@@ -2411,6 +2563,8 @@ Now do the same for your own system.
 *Failure stories.* Twitter's Snowflake, announced in 2010 to make IDs without a central counter, refuses to issue IDs when it sees the clock move backwards. Source: Twitter Engineering, "Announcing Snowflake", 2010, recalled and not re-fetched in this run (December 2026); no numbers are taken from it.
 
 *Further reading.* Twitter Engineering, "Announcing Snowflake", 2010. RFC 9562, *Universally Unique IDentifiers (UUIDs)*, 2024.
+
+*Last checked.* December 2026. The Snowflake announcement and RFC 9562 were recalled and not re-fetched; check the RFC text before citing a layout.
 
 ### 46.11 Summary: Unique machine numbers, a lock and clock rules make IDs unique; order needs a recorded time
 

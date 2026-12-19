@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 Thousands of agents in shops take cash in and pay cash out for customers' mobile wallets. Each transaction is recorded in the ledger and announced to other systems: SMS receipts, agents' commissions, fraud checks. A settlement worker squares agents' accounts every half-minute. Notifications queue for an SMS gateway; balance lookups go to replicas.
 
-Four things go wrong in such a network that ordinary designs miss: a crash between two writes, a worker that does not know it has lost its job, a queue that grows without limit, and the rare request that is a hundred times slower than the rest. Each has a known pattern.
+Four things go wrong in such a network that ordinary designs miss: a crash between two writes, a worker that does not know it has lost its job, a queue that grows without limit, and the rare request that is a hundred times slower than the rest. Each has a known pattern. The question: how do we survive a crash between two writes, a lost lease, a growing queue and a slow request?
 
 ## 44.2 Learning goals: Fix a lost message, a stale worker, a growing queue and a slow tail
 
@@ -61,11 +61,19 @@ If 2% of lookups stall and the rest take about 10 ms, the chance that a hedged r
 
 The lab measures p99 falling from 509 ms to 39 ms for 2.1% more requests.
 
+*Steps to check the table.*
+
+1. If 2% of lookups stall, one request has a 2% chance of being slow.
+2. A hedged request is slow only if both copies stall: 2% × 2% = 0.04%.
+3. Only the 2% that pass 30 ms send a second request, so the extra load is about 2%.
+
+*Try it with.* 3% of lookups stall and the hedge is sent after 30 ms. What is the chance that both copies stall, and about how much extra load does hedging add?
+
 ## 44.5 Trade-offs: Each pattern trades a rare loss for a duplicate, a wait, a refusal or extra load
 
-- *At least once.* The outbox never loses a message and sometimes sends one twice; consumers must deduplicate.
+- *At least once.* The outbox never loses a message and sometimes sends one twice; consumers must deduplicate. Choose this when losing an announcement costs more than sending one twice and consumers can deduplicate; choose at most once only when a repeat is harmful and a loss is not.
 - *Lease length.* Longer leases survive longer pauses and delay takeover after a real crash; fencing makes the length a question of speed, not safety.
-- *Refusing work.* Back-pressure moves the problem to the producer, which must be able to wait or retry.
+- *Refusing work.* Back-pressure moves the problem to the producer, which must be able to wait or retry. Choose this when a long queue is worse than a refused request and producers can wait or retry; choose an unbounded queue only for work that can wait.
 - *Hedging.* Too early doubles the load; never hedge writes that are not idempotent.
 
 ## 44.6 Common mistakes: Four ways the patterns are applied wrongly
@@ -127,6 +135,10 @@ The outbox and its relay:
 | `--hedge-ms 15` | p99 24.1 ms, 6.6% extra |
 
 The outbox trades lost messages for duplicates, which an idempotent consumer absorbs.
+
+*When your result differs.* The seed is fixed, so the counts in Table 44.2 must match exactly. If they differ, check `--crash`, `--bound` and `--hedge-ms` against their defaults for the main run; the latencies in Part D are generated, not measured on your machine.
+
+*Limits of the lab.* Crashes, pauses and stalls are drawn at random in one process, and latencies are made up from a stated model. There is no real ledger, queue broker or clock skew, so the lab shows the pattern, not production numbers.
 
 *Check your work.*
 
@@ -193,6 +205,8 @@ Now do the same for your own system.
 *Failure stories.* In 2016 Martin Kleppmann analysed a lease-based lock in which a client paused for a long garbage collection and then wrote to storage after its lease had passed to another client; his fix is the fencing token. His account is an analysis of a design, not an incident report. Source: Martin Kleppmann, "How to do distributed locking", 2016, recalled and not re-fetched in this run (December 2026); no numbers are taken from it. Jeffrey Dean and Luiz André Barroso described hedged requests as a way to cut tail latency in large services. Source: "The Tail at Scale", Communications of the ACM 56(2), 2013, recalled and not re-fetched; no numbers are taken from it.
 
 *Further reading.* Chris Richardson, *Microservices Patterns*, Manning, 2018, on the transactional outbox. The sources named above.
+
+*Last checked.* December 2026. The cited articles and the outbox book were recalled and not re-fetched; check them before quoting a figure or a date.
 
 ## 44.11 Summary: Write the message with the data, let the store judge leases, bound queues and hedge reads
 

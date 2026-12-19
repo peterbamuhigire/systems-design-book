@@ -67,11 +67,19 @@ The gateway handles 1,200 sessions a second at peak. A round trip to the shared 
 
 The delay is small either way; the real differences are what breaks and what is wrongly refused.
 
+*Steps to check the table.*
+
+1. With every request sent to the store, 1,200 sessions a second make 1,200 store calls a second, each adding 1 ms.
+2. With batches of 5, a node takes 5 tokens at once, but a number that makes fewer than 5 sessions on that node wastes the rest, so few calls are saved.
+3. With a home node, the phone number picks one node by hash, so there are no store calls and no added delay.
+
+*Try it with.* The limit is 12 sessions a minute across 3 gateway nodes, and each node alone enforces 4. A subscriber makes 9 sessions in a minute, and all 9 land on one node. How many are refused, and how many would a shared count refuse?
+
 ## 37.5 Trade-offs: Exactness, round trips and what breaks when something fails
 
-- *Exactness against dependence.* A shared store is exact while it is up; a home node is exact while nodes stay up.
+- *Exactness against dependence.* A shared store is exact while it is up; a home node is exact while nodes stay up. Choose this when you can keep one store running and want exact counts (shared store); choose a home node when store calls would slow every session.
 - *Batches.* Good for busy keys, wasteful for quiet ones.
-- *Fail open or closed.* For a gateway, failing open for a short time usually hurts less than refusing every session.
+- *Fail open or closed.* For a gateway, failing open for a short time usually hurts less than refusing every session. Choose this when a short gap in limiting hurts less than refusing every session (fail open); fail closed when the limit protects money.
 - *Window shape.* Fixed windows are cheapest to store; sliding windows and buckets treat edges fairly.
 
 ## 37.6 Common mistakes: Four ways a shared limiter lets bursts through or refuses honest people
@@ -128,6 +136,10 @@ def allow_atomic(store, key):
 | `--nodes 2` | batches of 2 / 5 refuse 501 / 1,195; per-node limits 1,251; home node 0 |
 
 No design admits anyone over the limit in Part B; they differ in round trips and in how many honest sessions they refuse.
+
+*When your result differs.* Part A depends on thread timing, so the read-then-write count may vary from run to run; what must hold is that it is above 10 and that the atomic count is exactly 10. Part B uses a fixed seed, so its round trips and refusals must match Table 37.2.
+
+*Limits of the lab.* The store is an object in one process, and a round trip is counted, not timed. There are no real network delays, node crashes, clock differences or rejoining nodes, which is where a home-node design is tested in practice.
 
 *Check your work.*
 

@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 On the last day for filing returns, a revenue authority's portal gets more traffic in a few hours than in the rest of the month. Back-end servers will fail during that day: one crashes and restarts, another slows down as its disk fills. The load balancer in front decides whether taxpayers notice, and, for the request that files a return, whether a return is lost or filed twice.
 
-[Chapter 16](ch:16) compared ways to choose a back end. This chapter builds a working balancer and asks what it must do when back ends fail: notice, avoid, retry, and not do harm by retrying.
+[Chapter 16](ch:16) compared ways to choose a back end. This chapter builds a working balancer and asks what it must do when back ends fail: notice, avoid, retry, and not do harm by retrying. The question: how does a balancer keep filings flowing, and neither lost nor doubled, when back ends fail?
 
 ## 39.2 Learning goals: Notice failure, retry what is safe and file each return once
 
@@ -63,11 +63,19 @@ Take three back ends with round robin and 600 requests; back end B dies at reque
 
 Retries hide the failure from users; health checks stop the balancer wasting attempts on it.
 
+*Steps to check the table.*
+
+1. Back end B is dead for 200 of the 600 requests, and round robin sends every third request to it, so about 200 ÷ 3 = 66 fail with no checks and no retries.
+2. If the balancer checks every 25 requests, B can be used for up to 25 requests after it dies, and a third of them reach it: about 8.
+3. If the balancer retries a refused connection on the next back end, no request fails.
+
+*Try it with.* There are four back ends with round robin and 400 requests; back end C is dead for 100 of them. How many requests fail with no checks and no retries, and how many with a check every 20 requests?
+
 ## 39.5 Trade-offs: Check interval, timeout length, retry budget and balancer layer
 
-- *Check interval.* Frequent checks find failures sooner and add load; retries cover the gap.
+- *Check interval.* Frequent checks find failures sooner and add load; retries cover the gap. Choose this when failures are rare and checks cost load (a longer interval, with retries to cover the gap); check often when a failed attempt is costly.
 - *Timeout length.* A short timeout gives up on a slow back end quickly, and turns more filings into "did it work?".
-- *Retry budget.* Retrying everything during an overload multiplies the load ([Chapter 11](ch:11)); cap retries.
+- *Retry budget.* Retrying everything during an overload multiplies the load ([Chapter 11](ch:11)); cap retries. Choose this when requests are safe to repeat (reads, or writes with an idempotency key); cap retries, or send none, when the back ends are already overloaded.
 - *Layer 4 or layer 7.* A TCP balancer is faster and sees less; an HTTP balancer can read paths, retry per request and add headers.
 
 ## 39.6 Common mistakes: Four ways a balancer loses or doubles a filing
@@ -124,6 +132,10 @@ The balancer's retry decision:
 | Part C | 600 connections without keep-alive, 3 with; times vary by machine |
 
 Retries handle a dead back end; only an idempotency key makes a slow one safe to retry for writes.
+
+*When your result differs.* Parts A and B use fixed counts, so the failures and filings in Table 39.2 must match exactly. If they differ, check `--requests` against its default of 600 for the main run. Only the times in Part C vary by machine.
+
+*Limits of the lab.* The back ends are functions in one process and failure is a scripted dead period. The lab has no real network, no half-open connections and no TLS; the 20 filers in Part B are a count chosen to show the effect, not a measured share.
 
 *Check your work.*
 

@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 Every SIM card must be registered to a national ID before it works. Agents in shops and markets register cards all day; fraud checks and the regulator read registrations back, by phone number. Each record is small, and the only question ever asked is "what is the registration for this number?": a key-value store. It must keep working when a machine fails, and never lose a registration.
 
-The design puts each record on three of six machines. The questions are how many of the three a write must reach and a read must ask, and how replicas that missed writes catch up.
+The design puts each record on three of six machines. The questions are how many of the three a write must reach and a read must ask, and how replicas that missed writes catch up. The question: how many replicas must a write reach, and how do the ones that missed it catch up?
 
 ## 41.2 Learning goals: Place replicas, choose W and R, and repair what a failure missed
 
@@ -67,10 +67,18 @@ With N = 3 and each node down 5% of the time, independently, Table 41.1 gives th
 
 Of the lab's 10,000 or so writes, that predicts about 1, 73 and 1,430 failures; the lab measures 3, 80 and 1,443. W = 2, R = 2 costs under 1% of operations and gives up-to-date reads.
 
+*Steps to check the table.*
+
+1. With W = 1, a write fails only if all 3 replicas are down: 0.05³ = 0.000125, or 0.0125%.
+2. With W = 2, it fails if 2 or 3 are down: 3 × 0.05² × 0.95 + 0.05³ ≈ 0.73%.
+3. With W = 3, it fails if any one is down: 1 − 0.95³ ≈ 14.3%. For about 10,000 writes, that is about 1, 73 and 1,430 failures.
+
+*Try it with.* Each of 3 replicas is down 10% of the time, independently. What is the chance that a write fails with W = 1, and with W = 2?
+
 ## 41.5 Trade-offs: W and R against failed operations, and availability against overlap
 
-- *W and R.* Registrations must not fail: favour a low W. Fraud checks must see the latest record: then R must be high enough that R + W > N.
-- *Sloppy quorums.* Counting a hint-holding stand-in towards W keeps writes available during outages, and weakens the overlap guarantee until hints are delivered.
+- *W and R.* Registrations must not fail: favour a low W. Fraud checks must see the latest record: then R must be high enough that R + W > N. Choose this when registrations must not fail (a low W) and fraud checks may read a slightly old record; choose R + W > N when every read must see the latest record.
+- *Sloppy quorums.* Counting a hint-holding stand-in towards W keeps writes available during outages, and weakens the overlap guarantee until hints are delivered. Choose this when refusing a write costs more than a brief gap in the overlap guarantee; choose strict quorums when a stale read is worse than a refused write.
 - *Conflicts.* Two agents updating one number at once need versions and a rule (last writer wins, or keep both and decide later).
 - *Tree size.* More Merkle leaves mean more hashes to keep and fewer records to send when they differ.
 
@@ -123,6 +131,10 @@ A read asks R replicas that are up and keeps the newest version:
 | `--leaves 64` | 113 hashes, 45,304 records |
 
 R + W > N removes stale reads, at a price in failed operations that grows as nodes fail more often.
+
+*When your result differs.* The store is simulated with a fixed seed, so every count in Table 41.2 must match exactly. Failure counts in Part A are random draws, so a changed `--p-down` or a different seed moves them; compare them with the estimates in Table 41.1 and expect the same order of size.
+
+*Limits of the lab.* All nodes are objects in one process, and a node is either up or down. There is no network partition, slow node, disk fault or clock error, and the records are small and fixed in number.
 
 *Check your work.*
 
@@ -192,6 +204,8 @@ Now do the same for your own system.
 *Failure stories.* The Dynamo paper describes a store built for shopping carts, where refusing a write cost more than showing an old cart. Its designers accepted writes during failures with hinted handoff and repaired differences later with Merkle trees. Source: DeCandia and others, "Dynamo: Amazon's Highly Available Key-value Store", SOSP, 2007, recalled and not re-fetched in this run (December 2026); no numbers are taken from it.
 
 *Further reading.* DeCandia and others (2007) above. Ralph C. Merkle, "A Digital Signature Based on a Conventional Encryption Function", CRYPTO, 1987.
+
+*Last checked.* December 2026. The Dynamo description was recalled from the cited paper and not re-fetched; check any product that claims the same features against its current documentation.
 
 ## 41.11 Summary: Overlap the quorums, hand off short outages and compare trees for the rest
 
