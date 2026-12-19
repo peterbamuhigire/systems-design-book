@@ -1261,7 +1261,7 @@ Further reading: Gustavo Niemeyer, geohash.org, 2008 (the geohash and its base-3
 
 A forum lets farmers ask questions (why are the maize leaves yellow, which bean seed suits a short rainy season, where to sell tomatoes this week) and get answers from other farmers and from agricultural extension officers. Readers vote answers helpful or not, and comment under answers.
 
-Three ranking and storage problems decide whether the forum is useful: which answer to show first when some have hundreds of votes and some only one; which questions to put on the front page so that it is not frozen with last month's favourites; and how to read a long comment thread without hundreds of database queries.
+Three ranking and storage problems decide whether the forum is useful: which answer to show first when some have hundreds of votes and some only one; which questions to put on the front page so that it is not frozen with last month's favourites; and how to read a long comment thread without hundreds of database queries. The question: how do we rank an answer with one vote against one with a hundred, keep the front page fresh and read a thread in one query?
 
 ### 53.2 Learning goals: Rank by confidence, decay with age and store a comment tree as paths
 
@@ -1314,10 +1314,18 @@ The table below applies it to two answers (see Table 53.1).
 
 One helpful vote says little: the true share could be as low as 21%. B's hundred votes pin it near 89% or more, so B ranks first.
 
+*Steps to check the table.*
+
+1. For A, p = 1 and n = 1: z²/2n = 1.92, and the root term is 1.96 × 0.98 = 1.92, so the top is 1 + 1.92 − 1.92 = 1.00.
+2. The bottom is 1 + z²/n = 1 + 3.84 = 4.84, so the bound is 1 ÷ 4.84 ≈ 0.21.
+3. For B, p = 0.95 and n = 100, the same steps give 0.89 (Table 53.1).
+
+*Try it with.* Answer C has 3 helpful votes out of 3. When p = 1 the top is always 1.00, so what is its Wilson lower bound, and does it rank above or below B?
+
 ### 53.5 Trade-offs in practice: Caution or exposure, gravity, paths or parents and exact or cached ranks
 
-- *Caution or exposure.* Wilson buries new answers with no votes; a prior (start every answer at 2 helpful and 2 not) gives them a middle place.
-- *Gravity.* Strong gravity keeps the page fresh; weak gravity keeps good questions longer. Questions about planting matter for weeks.
+- *Caution or exposure.* Wilson buries new answers with no votes; a prior (start every answer at 2 helpful and 2 not) gives them a middle place. Choose this when new answers must be seen (a prior); choose the plain Wilson bound when the forum is busy enough that every answer soon collects votes.
+- *Gravity.* Strong gravity keeps the page fresh; weak gravity keeps good questions longer. Questions about planting matter for weeks. Choose this when topics go stale in days (strong gravity); choose weak gravity for seasonal advice that stays useful for weeks.
 - *Paths or parents.* Paths make reading a thread cheap and moving a comment expensive; parent ids make moves cheap and reads expensive.
 - *Exact or cached ranks.* Recomputing on every vote is exact; recomputing every minute is cheaper and rarely noticed.
 
@@ -1377,6 +1385,10 @@ def score(up, down, method):
 | `--questions 300 --path-width 2` | Wilson 45.3%; padded to 2 digits: 152 out of place |
 
 Wilson puts the best answer first more often than either naive score; gravity keeps the front page about five times fresher; and a padded path reads the whole thread in one query.
+
+*When your result differs.* The votes, ages and thread use fixed seeds, so Table 53.2 must match exactly. If it differs, check that you left `--questions` and `--path-width` at their defaults; only the third run should change the last row.
+
+*Limits of the lab.* The votes, true helpfulness and thread are made up, and queries are counted, not timed. The lab has no real database, no vote fraud, no edited or deleted answers and no moving of a comment to a new parent.
 
 *Check your work.*
 
@@ -1459,7 +1471,7 @@ Further reading: Edwin B. Wilson, "Probable Inference, the Law of Succession, an
 
 A city council runs a public board where residents report problems in a sentence or two: a burst pipe on a named road, rubbish not collected for a week, a transformer that sparks, a drain blocked before the rains. Staff search the reports, residents add to them, and the council wants to see at once when something new is happening across the city, such as flooding after a storm.
 
-With tens of thousands of posts a day, the board needs three things: search that does not read every post, word counts that fit in memory however many distinct words people type, and a way to tell a sudden flood of reports from the everyday background of water, roads and power.
+With tens of thousands of posts a day, the board needs three things: search that does not read every post, word counts that fit in memory however many distinct words people type, and a way to tell a sudden flood of reports from the everyday background of water, roads and power. The question: how do we search tens of thousands of posts without reading each one, count words in fixed space and tell a flood from the usual background?
 
 ### 54.2 Learning goals: Build an index, size a sketch and separate trending words from common ones
 
@@ -1505,11 +1517,19 @@ Take a sketch of 2 rows by 5 counters. Suppose the hashes put water in counters 
 
 Flood shares both its counters, so its estimate is too high; pipe shares one but has the other to itself; water's smaller counter is its own. Wider rows mean fewer collisions; more rows mean more chances that one counter is unshared.
 
+*Steps to check the table.*
+
+1. After 7 water, 2 flood and 3 pipe, row 1 counter 0 holds 7 (water alone) and counter 3 holds 2 + 3 = 5 (flood and pipe).
+2. Row 2 counter 2 holds 7 + 2 = 9 (water and flood) and counter 4 holds 3 (pipe alone).
+3. Each estimate is the smaller of its two counters: water min(7, 9) = 7, flood min(5, 9) = 5, pipe min(5, 3) = 3.
+
+*Try it with.* Add the word rain 6 times, with rain in counter 4 of row 1 and counter 0 of row 2 (no other word uses them). What does the sketch read for rain, and does pipe's estimate change?
+
 ### 54.5 Trade-offs in practice: Exact or sketched counts, width and depth, floor and ratio and index freshness
 
-- *Exact or sketched counts.* Exact counts grow with every new word; a sketch is fixed in size and wrong by a bounded amount.
+- *Exact or sketched counts.* Exact counts grow with every new word; a sketch is fixed in size and wrong by a bounded amount. Choose this when many distinct words arrive and only the common ones matter (a sketch); keep exact counts for the few words the council names.
 - *Width and depth.* Width sets the size of the error; depth sets how likely the error is to be that small.
-- *Floor and ratio.* A low floor catches trends early and also catches noise; a high floor misses small local incidents.
+- *Floor and ratio.* A low floor catches trends early and also catches noise; a high floor misses small local incidents. Choose this when staff can check many alerts (a low floor); choose a high floor when they cannot follow up noise.
 - *Index freshness.* Adding posts to the index at once costs writes; batching makes new posts searchable a little later.
 
 ### 54.6 Common mistakes: Four ways a board misses posts or calls a common word news
@@ -1570,6 +1590,10 @@ class CountMin:
 | `--width 500 --depth 4` | common words +4.58%; rare words +14,718% |
 
 The index reads a seventh of what a scan reads and finds the same posts; the sketch counts common words to within 1% in a quarter of the space; and ranking against the usual rate surfaces the flood, along with noise that a floor removes (exercise 6).
+
+*When your result differs.* The posts and the storm use a fixed seed, so Table 54.2 must match exactly. If it differs, check that you left `--width` and `--depth` at their defaults; only the last row should change when you shrink the sketch.
+
+*Limits of the lab.* The posts are made up, with words drawn from a Zipf vocabulary, and work is counted in postings read, not timed. The lab has no stemming, no spelling variants or local languages, no repeated reports of one incident and no deleted posts.
 
 *Check your work.*
 
@@ -1652,7 +1676,7 @@ Further reading: Graham Cormode and S. Muthukrishnan, "An Improved Data Stream S
 
 The week before term starts, an online shop announces 500 school bags at half price from 08:00. Thousands of parents open the app at 07:59 and press Buy in the same second. The shop must not promise more bags than it has, must not lock bags away in carts that parents abandon, and must not charge a parent's mobile-money wallet for a bag that will never arrive, or charge it twice.
 
-Inventory under contention, holds that expire and a checkout that spans three systems (stock, payment, delivery) are the heart of any flash sale.
+Inventory under contention, holds that expire and a checkout that spans three systems (stock, payment, delivery) are the heart of any flash sale. The question: how do we sell exactly 500 bags to thousands of buyers in one second, hold carts without locking stock and charge each parent once?
 
 ### 55.2 Learning goals: Decrement stock atomically, expire holds and run checkout as a saga
 
@@ -1700,10 +1724,18 @@ Two bags are left; three buyers A, B and C read the stock 1 ms apart and write 5
 
 Read-then-write promised three bags and still shows one left. The conditional update checks the stock as it is at the moment of writing.
 
+*Steps to check the table.*
+
+1. At 0, 1 and 2 ms, A, B and C each read a stock of 2; nobody has written yet.
+2. Read-then-write: each writes 2 − 1 = 1, so three bags are promised and the stock shows 1.
+3. Conditional update: A takes 2 → 1, B takes 1 → 0, and C finds 0 and is refused, so two bags are promised.
+
+*Try it with.* Three bags are left and five buyers read the stock at the same time, then write. How many bags does each method promise, and what does the stock show?
+
 ### 55.5 Trade-offs in practice: Atomic update or lock, hold length, orchestrated or choreographed saga and step order
 
-- *Atomic update or lock.* A conditional update is short; a lock held during payment would serialise every buyer.
-- *Hold length.* Long enough for the slowest normal payment; any longer keeps abandoned bags off sale.
+- *Atomic update or lock.* A conditional update is short; a lock held during payment would serialise every buyer. Choose this when the check and the change touch one row (a conditional update); use a lock only when several rows must change together.
+- *Hold length.* Long enough for the slowest normal payment; any longer keeps abandoned bags off sale. Choose this when most payments finish within minutes (a hold just past the slowest normal one); lengthen it only if payers on slow networks need more time.
 - *Orchestrated or choreographed saga.* One orchestrator that calls each step is easy to follow and to resume; services reacting to each other's events have no centre but are harder to trace.
 - *Step order.* Put the step most likely to fail and cheapest to undo first.
 
@@ -1773,6 +1805,10 @@ def sell(stock=500, buyers=20_000, window_ms=1000, work_ms=5, method="read-then-
 | `--buyers 1000 --hold-min 5` | read-then-write: 1,000 promised; 5-minute hold: 489 sold, 492 too late |
 
 Every read-then-write buyer was promised a bag; the conditional update promised exactly 500. A hold must outlast payment but not much longer. The saga leaves nothing stuck, and only the idempotency key stops double charges.
+
+*When your result differs.* The buyers, abandoned carts and failures use a fixed seed, so Table 55.2 must match exactly. If it differs, check that you left `--buyers` and `--hold-min` at their defaults; only the last row changes them.
+
+*Limits of the lab.* Arrival times, payments and failures are simulated. The lab has no real database, no mobile-money provider, no second product and no buyer who retries from a different phone.
 
 *Check your work.*
 
@@ -1856,7 +1892,7 @@ Further reading: Hector Garcia-Molina and Kenneth Salem, "Sagas", SIGMOD 1987 (l
 
 A service streams films made in the region: dramas, comedies and series in five languages. Viewers in each region mostly watch films in their own language, and every week a few new releases take a large share of views. Carrying every stream from one central origin across the backbone at 21:00 is slow and expensive, so the service places servers inside internet providers in each region, with room for a tenth of the catalogue.
 
-Two decisions shape the service: what to put on each region's servers before tomorrow's viewers arrive, and which of a city's servers each viewer should use.
+Two decisions shape the service: what to put on each region's servers before tomorrow's viewers arrive, and which of a city's servers each viewer should use. The question: what should each region's servers hold tonight, and which server should each viewer use?
 
 ### 56.2 Learning goals: Fill servers from a forecast, steer viewers and split the catalogue
 
@@ -1904,10 +1940,18 @@ How much load does the most popular film bring, if the 1,200 most watched films 
 
 The server with the top film is asked for 733 more streams than it can carry while the others have room (the lab's expected\_load function computes these figures). Put the top film on every server and its 967 streams spread over all four.
 
+*Steps to check the table.*
+
+1. The server holding the top film is asked for 1,733 streams and carries 1,000, so it is 1,733 − 1,000 = 733 over.
+2. With the top film on all four servers, each takes about 967 ÷ 4 ≈ 242 of its streams.
+3. That server's load falls to about 1,733 − 967 + 242 = 1,008, close to its capacity of 1,000.
+
+*Try it with.* A film is expected to draw 1,200 streams in the city, and a server carries 1,000. What is the smallest number of servers that must hold it, and how many streams does each then carry?
+
 ### 56.5 Trade-offs in practice: Forecast or reaction, copies or a split, and how precisely to steer
 
-- *Forecast or react.* A forecast fills at night and can include releases; reacting needs no forecast but copies at peak.
-- *Replicate or split.* Copies everywhere spread load; splitting stores more distinct films.
+- *Forecast or react.* A forecast fills at night and can include releases; reacting needs no forecast but copies at peak. Choose this when new releases take a large share of views (a forecast that includes them); choose reacting when you have no forecast you trust.
+- *Replicate or split.* Copies everywhere spread load; splitting stores more distinct films. Choose this when a few films take most of the load (copy those everywhere); split the long tail of less-watched films by hash.
 - *Steering precision.* Steering on live load needs fresh reports from every server; steering on location alone is simple and overloads.
 - *Disk or forecast.* A better forecast can be worth as much as a bigger disk.
 
@@ -1968,6 +2012,10 @@ The steering loop:
 | `--capacity 600 --streams 3000` | regional + releases 87.9%; hot set + split: 53 to the origin, 2,220 films |
 
 Releases make the difference in Part A: without them, a forecast is worse than reacting. In Part B, the hot set plus split sends under two-fifths as many streams to the origin as the best same-everywhere layout, with more than three times the films.
+
+*When your result differs.* The catalogue, views and releases use a fixed seed, so Table 56.2 must match exactly. If it differs, check that you left `--capacity` and `--streams` at their defaults; only the last row changes them.
+
+*Limits of the lab.* The films, languages and views are made up, and streams are counted, not played. The lab has no real network, no film sizes or bit rates, no time to fill a disk overnight and no server that fails.
 
 *Check your work.*
 

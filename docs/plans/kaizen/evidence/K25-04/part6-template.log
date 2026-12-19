@@ -1,24 +1,4 @@
-== template: 64 findings
-  Ch 53: *.1 last paragraph names no question
-  Ch 53: *.7 lacks 'When your result differs'
-  Ch 53: *.7 lacks a note on the lab's limits
-  Ch 53: *.4 lacks numbered steps or a 'Try it with' line
-  Ch 53: *.5 has fewer than two 'Choose this when' lines
-  Ch 54: *.1 last paragraph names no question
-  Ch 54: *.7 lacks 'When your result differs'
-  Ch 54: *.7 lacks a note on the lab's limits
-  Ch 54: *.4 lacks numbered steps or a 'Try it with' line
-  Ch 54: *.5 has fewer than two 'Choose this when' lines
-  Ch 55: *.1 last paragraph names no question
-  Ch 55: *.7 lacks 'When your result differs'
-  Ch 55: *.7 lacks a note on the lab's limits
-  Ch 55: *.4 lacks numbered steps or a 'Try it with' line
-  Ch 55: *.5 has fewer than two 'Choose this when' lines
-  Ch 56: *.1 last paragraph names no question
-  Ch 56: *.7 lacks 'When your result differs'
-  Ch 56: *.7 lacks a note on the lab's limits
-  Ch 56: *.4 lacks numbered steps or a 'Try it with' line
-  Ch 56: *.5 has fewer than two 'Choose this when' lines
+== template: 159 findings
   Ch 57: *.1 last paragraph names no question
   Ch 57: *.7 lacks 'When your result differs'
   Ch 57: *.7 lacks a note on the lab's limits
@@ -39,5 +19,25 @@
   Ch 60: *.10 has time-sensitive facts without 'last checked'
   Ch 60: *.4 lacks numbered steps or a 'Try it with' line
   Ch 60: *.5 has fewer than two 'Choose this when' lines
-  ... 24 more
-check_craft: REPORT - 64 findings
+  Ch 61: *.1 last paragraph names no question
+  Ch 61: *.7 lacks 'When your result differs'
+  Ch 61: *.7 lacks a note on the lab's limits
+  Ch 61: *.4 lacks numbered steps or a 'Try it with' line
+  Ch 61: *.5 has fewer than two 'Choose this when' lines
+  Ch 62: *.1 last paragraph names no question
+  Ch 62: *.7 lacks 'When your result differs'
+  Ch 62: *.7 lacks a note on the lab's limits
+  Ch 62: *.4 lacks numbered steps or a 'Try it with' line
+  Ch 62: *.5 has fewer than two 'Choose this when' lines
+  Ch 63: *.1 last paragraph names no question
+  Ch 63: *.7 lacks 'When your result differs'
+  Ch 63: *.7 lacks a note on the lab's limits
+  Ch 63: *.4 lacks numbered steps or a 'Try it with' line
+  Ch 63: *.5 has fewer than two 'Choose this when' lines
+  Ch 64: *.1 last paragraph names no question
+  Ch 64: *.7 lacks 'When your result differs'
+  Ch 64: *.7 lacks a note on the lab's limits
+  Ch 64: *.4 lacks numbered steps or a 'Try it with' line
+  Ch 64: *.5 has fewer than two 'Choose this when' lines
+  ... 119 more
+check_craft: REPORT - 159 findings

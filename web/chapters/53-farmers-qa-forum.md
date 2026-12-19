@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 A forum lets farmers ask questions (why are the maize leaves yellow, which bean seed suits a short rainy season, where to sell tomatoes this week) and get answers from other farmers and from agricultural extension officers. Readers vote answers helpful or not, and comment under answers.
 
-Three ranking and storage problems decide whether the forum is useful: which answer to show first when some have hundreds of votes and some only one; which questions to put on the front page so that it is not frozen with last month's favourites; and how to read a long comment thread without hundreds of database queries.
+Three ranking and storage problems decide whether the forum is useful: which answer to show first when some have hundreds of votes and some only one; which questions to put on the front page so that it is not frozen with last month's favourites; and how to read a long comment thread without hundreds of database queries. The question: how do we rank an answer with one vote against one with a hundred, keep the front page fresh and read a thread in one query?
 
 ## 53.2 Learning goals: Rank by confidence, decay with age and store a comment tree as paths
 
@@ -66,10 +66,18 @@ The table below applies it to two answers (see Table 53.1).
 
 One helpful vote says little: the true share could be as low as 21%. B's hundred votes pin it near 89% or more, so B ranks first.
 
+*Steps to check the table.*
+
+1. For A, p = 1 and n = 1: z²/2n = 1.92, and the root term is 1.96 × 0.98 = 1.92, so the top is 1 + 1.92 − 1.92 = 1.00.
+2. The bottom is 1 + z²/n = 1 + 3.84 = 4.84, so the bound is 1 ÷ 4.84 ≈ 0.21.
+3. For B, p = 0.95 and n = 100, the same steps give 0.89 (Table 53.1).
+
+*Try it with.* Answer C has 3 helpful votes out of 3. When p = 1 the top is always 1.00, so what is its Wilson lower bound, and does it rank above or below B?
+
 ## 53.5 Trade-offs in practice: Caution or exposure, gravity, paths or parents and exact or cached ranks
 
-- *Caution or exposure.* Wilson buries new answers with no votes; a prior (start every answer at 2 helpful and 2 not) gives them a middle place.
-- *Gravity.* Strong gravity keeps the page fresh; weak gravity keeps good questions longer. Questions about planting matter for weeks.
+- *Caution or exposure.* Wilson buries new answers with no votes; a prior (start every answer at 2 helpful and 2 not) gives them a middle place. Choose this when new answers must be seen (a prior); choose the plain Wilson bound when the forum is busy enough that every answer soon collects votes.
+- *Gravity.* Strong gravity keeps the page fresh; weak gravity keeps good questions longer. Questions about planting matter for weeks. Choose this when topics go stale in days (strong gravity); choose weak gravity for seasonal advice that stays useful for weeks.
 - *Paths or parents.* Paths make reading a thread cheap and moving a comment expensive; parent ids make moves cheap and reads expensive.
 - *Exact or cached ranks.* Recomputing on every vote is exact; recomputing every minute is cheaper and rarely noticed.
 
@@ -128,6 +136,10 @@ def score(up, down, method):
 | `--questions 300 --path-width 2` | Wilson 45.3%; padded to 2 digits: 152 out of place |
 
 Wilson puts the best answer first more often than either naive score; gravity keeps the front page about five times fresher; and a padded path reads the whole thread in one query.
+
+*When your result differs.* The votes, ages and thread use fixed seeds, so Table 53.2 must match exactly. If it differs, check that you left `--questions` and `--path-width` at their defaults; only the third run should change the last row.
+
+*Limits of the lab.* The votes, true helpfulness and thread are made up, and queries are counted, not timed. The lab has no real database, no vote fraud, no edited or deleted answers and no moving of a comment to a new parent.
 
 *Check your work.*
 

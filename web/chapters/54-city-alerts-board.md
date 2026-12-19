@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 A city council runs a public board where residents report problems in a sentence or two: a burst pipe on a named road, rubbish not collected for a week, a transformer that sparks, a drain blocked before the rains. Staff search the reports, residents add to them, and the council wants to see at once when something new is happening across the city, such as flooding after a storm.
 
-With tens of thousands of posts a day, the board needs three things: search that does not read every post, word counts that fit in memory however many distinct words people type, and a way to tell a sudden flood of reports from the everyday background of water, roads and power.
+With tens of thousands of posts a day, the board needs three things: search that does not read every post, word counts that fit in memory however many distinct words people type, and a way to tell a sudden flood of reports from the everyday background of water, roads and power. The question: how do we search tens of thousands of posts without reading each one, count words in fixed space and tell a flood from the usual background?
 
 ## 54.2 Learning goals: Build an index, size a sketch and separate trending words from common ones
 
@@ -59,11 +59,19 @@ Take a sketch of 2 rows by 5 counters. Suppose the hashes put water in counters 
 
 Flood shares both its counters, so its estimate is too high; pipe shares one but has the other to itself; water's smaller counter is its own. Wider rows mean fewer collisions; more rows mean more chances that one counter is unshared.
 
+*Steps to check the table.*
+
+1. After 7 water, 2 flood and 3 pipe, row 1 counter 0 holds 7 (water alone) and counter 3 holds 2 + 3 = 5 (flood and pipe).
+2. Row 2 counter 2 holds 7 + 2 = 9 (water and flood) and counter 4 holds 3 (pipe alone).
+3. Each estimate is the smaller of its two counters: water min(7, 9) = 7, flood min(5, 9) = 5, pipe min(5, 3) = 3.
+
+*Try it with.* Add the word rain 6 times, with rain in counter 4 of row 1 and counter 0 of row 2 (no other word uses them). What does the sketch read for rain, and does pipe's estimate change?
+
 ## 54.5 Trade-offs in practice: Exact or sketched counts, width and depth, floor and ratio and index freshness
 
-- *Exact or sketched counts.* Exact counts grow with every new word; a sketch is fixed in size and wrong by a bounded amount.
+- *Exact or sketched counts.* Exact counts grow with every new word; a sketch is fixed in size and wrong by a bounded amount. Choose this when many distinct words arrive and only the common ones matter (a sketch); keep exact counts for the few words the council names.
 - *Width and depth.* Width sets the size of the error; depth sets how likely the error is to be that small.
-- *Floor and ratio.* A low floor catches trends early and also catches noise; a high floor misses small local incidents.
+- *Floor and ratio.* A low floor catches trends early and also catches noise; a high floor misses small local incidents. Choose this when staff can check many alerts (a low floor); choose a high floor when they cannot follow up noise.
 - *Index freshness.* Adding posts to the index at once costs writes; batching makes new posts searchable a little later.
 
 ## 54.6 Common mistakes: Four ways a board misses posts or calls a common word news
@@ -124,6 +132,10 @@ class CountMin:
 | `--width 500 --depth 4` | common words +4.58%; rare words +14,718% |
 
 The index reads a seventh of what a scan reads and finds the same posts; the sketch counts common words to within 1% in a quarter of the space; and ranking against the usual rate surfaces the flood, along with noise that a floor removes (exercise 6).
+
+*When your result differs.* The posts and the storm use a fixed seed, so Table 54.2 must match exactly. If it differs, check that you left `--width` and `--depth` at their defaults; only the last row should change when you shrink the sketch.
+
+*Limits of the lab.* The posts are made up, with words drawn from a Zipf vocabulary, and work is counted in postings read, not timed. The lab has no stemming, no spelling variants or local languages, no repeated reports of one incident and no deleted posts.
 
 *Check your work.*
 

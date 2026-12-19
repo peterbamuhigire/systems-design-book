@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 A service streams films made in the region: dramas, comedies and series in five languages. Viewers in each region mostly watch films in their own language, and every week a few new releases take a large share of views. Carrying every stream from one central origin across the backbone at 21:00 is slow and expensive, so the service places servers inside internet providers in each region, with room for a tenth of the catalogue.
 
-Two decisions shape the service: what to put on each region's servers before tomorrow's viewers arrive, and which of a city's servers each viewer should use.
+Two decisions shape the service: what to put on each region's servers before tomorrow's viewers arrive, and which of a city's servers each viewer should use. The question: what should each region's servers hold tonight, and which server should each viewer use?
 
 ## 56.2 Learning goals: Fill servers from a forecast, steer viewers and split the catalogue
 
@@ -61,10 +61,18 @@ How much load does the most popular film bring, if the 1,200 most watched films 
 
 The server with the top film is asked for 733 more streams than it can carry while the others have room (the lab's expected\_load function computes these figures). Put the top film on every server and its 967 streams spread over all four.
 
+*Steps to check the table.*
+
+1. The server holding the top film is asked for 1,733 streams and carries 1,000, so it is 1,733 − 1,000 = 733 over.
+2. With the top film on all four servers, each takes about 967 ÷ 4 ≈ 242 of its streams.
+3. That server's load falls to about 1,733 − 967 + 242 = 1,008, close to its capacity of 1,000.
+
+*Try it with.* A film is expected to draw 1,200 streams in the city, and a server carries 1,000. What is the smallest number of servers that must hold it, and how many streams does each then carry?
+
 ## 56.5 Trade-offs in practice: Forecast or reaction, copies or a split, and how precisely to steer
 
-- *Forecast or react.* A forecast fills at night and can include releases; reacting needs no forecast but copies at peak.
-- *Replicate or split.* Copies everywhere spread load; splitting stores more distinct films.
+- *Forecast or react.* A forecast fills at night and can include releases; reacting needs no forecast but copies at peak. Choose this when new releases take a large share of views (a forecast that includes them); choose reacting when you have no forecast you trust.
+- *Replicate or split.* Copies everywhere spread load; splitting stores more distinct films. Choose this when a few films take most of the load (copy those everywhere); split the long tail of less-watched films by hash.
 - *Steering precision.* Steering on live load needs fresh reports from every server; steering on location alone is simple and overloads.
 - *Disk or forecast.* A better forecast can be worth as much as a bigger disk.
 
@@ -125,6 +133,10 @@ The steering loop:
 | `--capacity 600 --streams 3000` | regional + releases 87.9%; hot set + split: 53 to the origin, 2,220 films |
 
 Releases make the difference in Part A: without them, a forecast is worse than reacting. In Part B, the hot set plus split sends under two-fifths as many streams to the origin as the best same-everywhere layout, with more than three times the films.
+
+*When your result differs.* The catalogue, views and releases use a fixed seed, so Table 56.2 must match exactly. If it differs, check that you left `--capacity` and `--streams` at their defaults; only the last row changes them.
+
+*Limits of the lab.* The films, languages and views are made up, and streams are counted, not played. The lab has no real network, no film sizes or bit rates, no time to fill a disk overnight and no server that fails.
 
 *Check your work.*
 

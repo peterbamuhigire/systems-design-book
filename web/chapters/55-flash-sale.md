@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 The week before term starts, an online shop announces 500 school bags at half price from 08:00. Thousands of parents open the app at 07:59 and press Buy in the same second. The shop must not promise more bags than it has, must not lock bags away in carts that parents abandon, and must not charge a parent's mobile-money wallet for a bag that will never arrive, or charge it twice.
 
-Inventory under contention, holds that expire and a checkout that spans three systems (stock, payment, delivery) are the heart of any flash sale.
+Inventory under contention, holds that expire and a checkout that spans three systems (stock, payment, delivery) are the heart of any flash sale. The question: how do we sell exactly 500 bags to thousands of buyers in one second, hold carts without locking stock and charge each parent once?
 
 ## 55.2 Learning goals: Decrement stock atomically, expire holds and run checkout as a saga
 
@@ -61,10 +61,18 @@ Two bags are left; three buyers A, B and C read the stock 1 ms apart and write 5
 
 Read-then-write promised three bags and still shows one left. The conditional update checks the stock as it is at the moment of writing.
 
+*Steps to check the table.*
+
+1. At 0, 1 and 2 ms, A, B and C each read a stock of 2; nobody has written yet.
+2. Read-then-write: each writes 2 − 1 = 1, so three bags are promised and the stock shows 1.
+3. Conditional update: A takes 2 → 1, B takes 1 → 0, and C finds 0 and is refused, so two bags are promised.
+
+*Try it with.* Three bags are left and five buyers read the stock at the same time, then write. How many bags does each method promise, and what does the stock show?
+
 ## 55.5 Trade-offs in practice: Atomic update or lock, hold length, orchestrated or choreographed saga and step order
 
-- *Atomic update or lock.* A conditional update is short; a lock held during payment would serialise every buyer.
-- *Hold length.* Long enough for the slowest normal payment; any longer keeps abandoned bags off sale.
+- *Atomic update or lock.* A conditional update is short; a lock held during payment would serialise every buyer. Choose this when the check and the change touch one row (a conditional update); use a lock only when several rows must change together.
+- *Hold length.* Long enough for the slowest normal payment; any longer keeps abandoned bags off sale. Choose this when most payments finish within minutes (a hold just past the slowest normal one); lengthen it only if payers on slow networks need more time.
 - *Orchestrated or choreographed saga.* One orchestrator that calls each step is easy to follow and to resume; services reacting to each other's events have no centre but are harder to trace.
 - *Step order.* Put the step most likely to fail and cheapest to undo first.
 
@@ -134,6 +142,10 @@ def sell(stock=500, buyers=20_000, window_ms=1000, work_ms=5, method="read-then-
 | `--buyers 1000 --hold-min 5` | read-then-write: 1,000 promised; 5-minute hold: 489 sold, 492 too late |
 
 Every read-then-write buyer was promised a bag; the conditional update promised exactly 500. A hold must outlast payment but not much longer. The saga leaves nothing stuck, and only the idempotency key stops double charges.
+
+*When your result differs.* The buyers, abandoned carts and failures use a fixed seed, so Table 55.2 must match exactly. If it differs, check that you left `--buyers` and `--hold-min` at their defaults; only the last row changes them.
+
+*Limits of the lab.* Arrival times, payments and failures are simulated. The lab has no real database, no mobile-money provider, no second product and no buyer who retries from a different phone.
 
 *Check your work.*
 
