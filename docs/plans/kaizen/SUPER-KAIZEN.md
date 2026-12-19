@@ -7,6 +7,27 @@ below `CHARTER.md` and `PLAN.md` (D25). If they conflict, the charter wins,
 and the runner records the conflict under "Changes to approved intent".
 Every change in this plan lands before K22-01, the final edit.
 
+## 0. Governing rule: good reading first (owner, 19 Dec 2026)
+
+The book must be good reading for people who will never use it as a
+course book: practitioners, managers and curious readers who read for
+pleasure and use. Every P25 change is judged against that reader as well as
+the student. In practice:
+
+- Each chapter reads as a story first: a real problem, the people affected,
+  the decision and its consequences. The apparatus serves the story and never
+  interrupts it.
+- Takeaways (SK-06) are one or two plain sentences, written as prose, not
+  boxed slogans. Learning-goal verb levels and traceability (SK-09) live in
+  the plan and the checks, not in the reader's text.
+- Exercises, Diagnose tasks and lab notes sit at the end of the chapter and
+  are clearly optional for a general reader; the skim path (SK-19) is kept.
+- No academic throat-clearing, no "in this chapter we will", no citation
+  clutter in running text; sources go in the notes for practitioners and the
+  appendices.
+- A change that makes a chapter more complete but duller is rejected. The
+  read-aloud test and a general (non-student) reader in H-P21 check this.
+
 ## 1. Purpose and sources
 
 The book's structure is already sound. All 100 chapters follow the
