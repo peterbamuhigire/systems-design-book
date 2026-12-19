@@ -44,7 +44,13 @@ By the end of this chapter you will be able to:
 
 **Snapshot.** A snapshot is a saved copy of a read model's state, so a restart replays only the events since the snapshot.
 
+This is drawn in Figure 27.1.
+
 *Diagram: Each failed step undoes the ones before it; every step is an event in the log (the parcel saga's steps and compensations · the lab's 1,000 orders)*
+
+![A saga has three local steps: charge, assign a rider and deliver. Of 1,000 orders, 966 are charged, 862 get a rider and 834 are delivered. If assigning a rider fails, the charge is refunded; if delivery fails, the rider is released and the sender refunded. Every step and every compensation is recorded as an event in the log. The wallet should hold 5,838,000 shillings.](../figures/part3/figure_27_1.svg)
+
+**Figure 27.1.** Each failed step undoes the ones before it, and every step is an event in the log. Source: section 27.3.
 
 No order ends half done: a failed step triggers the compensations for every step before it, and the log holds both the steps and their reversals.
 
@@ -253,7 +259,13 @@ By the end of this chapter you will be able to:
 
 **Tit-for-tat.** Tit-for-tat is a rule in which a peer uploads first to the peers that upload to it, which rewards sharing and starves the ones that take without giving.
 
+This is drawn in Figure 28.1.
+
 *Diagram: From one server every copy crosses its link; peer to peer, laptops pass pieces on (a 200 MB textbook pack to 40 laptops · the lab's Part B)*
+
+![Top: one server with a 20 megabit-a-second upload link sends a copy of the 200 MB pack to each of 40 laptops, which takes 53.3 minutes. Bottom: the server sends each piece once and laptops pass pieces to one another, so every new laptop adds upload capacity; the lab's simulation takes about 4.9 minutes.](../figures/part3/figure_28_1.svg)
+
+**Figure 28.1.** From one server every copy crosses its link; peer to peer, laptops pass pieces on. Source: section 28.3.
 
 From the server, the time grows with every laptop. Peer to peer, each new laptop also adds upload, so the time barely grows.
 
@@ -453,7 +465,13 @@ By the end of this chapter you will be able to:
 
 *Limits.* Execution time limits, no reliable local state between requests, concurrency limits, and harder local testing. Session state (a USSD session spans several requests) must live in an external store.
 
+This is drawn in Figure 29.1.
+
 *Diagram: A request waits for a cold start only when no warm instance is idle (how a serverless platform answers one request · the lab's day)*
+
+![A request arrives. If a warm instance is idle it runs at once, with a median of 60 milliseconds. If none is idle the platform starts an instance, which adds a cold start of 800 milliseconds. In the lab's day there are 57 cold starts in 667,351 requests; seven of the 18 night requests wait 860 milliseconds.](../figures/part3/figure_29_1.svg)
+
+**Figure 29.1.** A request waits for a cold start only when no warm instance is idle. Source: section 29.3.
 
 The same rule makes daytime fast and night-time slow: a warm instance is waiting only if requests come often enough to keep one.
 
@@ -535,6 +553,12 @@ For each request, the platform reclaims instances idle too long, then reuses the
 | `--keep-warm-min 1` | 563 cold starts; 25 at noon; every night request cold |
 | Part B | $0.29 against $2.40 today; serverless dearer from 16.5 times today's traffic |
 | `--cold-ms 3000` | 58 cold starts, each now 3 seconds |
+
+The cost of both options as traffic grows is drawn in Figure 29.2.
+
+![A chart of dollars per day against traffic as a multiple of today's, from 0 to 30 times. The serverless cost is a straight line rising from $0.29 at today's traffic to $8.79 at 30 times. The always-on servers cost is a step line, $2.40 for two servers today, $3.60 at 10 times and $7.20 at 30 times. The serverless line crosses above the step line at 16.5 times today's traffic.](../figures/part3/figure_29_2.svg)
+
+**Figure 29.2.** The serverless line crosses the servers' step line at 16.5 times today's traffic. Source: section 29.7.
 
 Cold starts are rare by count and concentrated by time: they fall on the night's few users and on everyone in a burst. And serverless is several times cheaper for this service until its traffic grows more than tenfold.
 
@@ -650,7 +674,13 @@ By the end of this chapter you will be able to:
 
 **Failure isolation.** Failure isolation is the set of measures that keep one service's trouble from spreading: timeouts on every call, circuit breakers (Chapter 11), bulkheads (Chapter 25) and fallbacks.
 
+This is drawn in Figure 30.1.
+
 *Diagram: A dead instance keeps getting calls until the registry notices and callers refresh (service discovery with heartbeats and a cached list · the lab's Part A)*
+
+![A timeline from 0 to 45 seconds after a crash. The registry keeps the instance for its TTL of 15 seconds, then callers keep a cached list for 30 seconds, so calls go to the dead instance for 30 seconds. In the lab, 151 of 3,600 calls fail; with a retry on the next instance none fail.](../figures/part3/figure_30_1.svg)
+
+**Figure 30.1.** A dead instance keeps getting calls until the registry notices and callers refresh. Source: section 30.3.
 
 Two delays add up after a crash: the registry's TTL and the caller's cache. Calls in that window go to the dead instance, unless the caller retries them elsewhere.
 

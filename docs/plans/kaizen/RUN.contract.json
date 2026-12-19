@@ -5004,8 +5004,23 @@
           "cwd": "."
         }
       ],
-      "state": "pending",
-      "evidence": []
+      "state": "complete",
+      "evidence": [
+        {
+          "criterion_id": "AC-K17-P3-1",
+          "tested_revision": "de149a722314d17af9b0cb88d535ed1cdf18040f",
+          "result": "PASS",
+          "path": "docs/plans/kaizen/evidence/K17-P3/part3-figures.log",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_figures.py",
+            "--chapter",
+            "27-30"
+          ],
+          "sha256": "79d3858830668620fad96232d5beb4162f9fb439cfde08dfaf2e4dcc963591ac"
+        }
+      ]
     },
     {
       "id": "K18-P3",
