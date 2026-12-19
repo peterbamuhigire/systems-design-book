@@ -27,7 +27,7 @@ Chapters 47 to 65 design the products people use every day.
 
 A district's noticeboard app lets residents follow the accounts they care about: neighbours, their church or mosque, the market association, the district office, the local radio station. Opening the app shows the newest notices from everyone they follow. A neighbour has a few dozen followers; the district office has almost everyone.
 
-The core decision is when to build each resident's feed: when a notice is posted, or when the feed is opened. Each answer is cheap for one kind of account and ruinous for the other.
+The core decision is when to build each resident's feed: when a notice is posted, or when the feed is opened. Each answer is cheap for one kind of account and ruinous for the other. The question: when should each resident's feed be built, at posting or at opening?
 
 ### 47.2 Learning goals: Cost both designs, choose a threshold and avoid wasted work
 
@@ -74,10 +74,18 @@ One notice from the district office, with 49,696 followers, costs what Table 47.
 
 A neighbour's notice to 30 followers costs 30 writes by push, which is cheaper than making every one of 30 followers read that neighbour's list at each open.
 
+*Steps to check the table.*
+
+1. By push, one notice from the district office is written to every follower's feed: 49,696 writes.
+2. At 10,000 writes a second, the last follower waits 49,696 ÷ 10,000 ≈ 5 s.
+3. By pull, nothing is written; each follower's open reads the account's list, so the delay is none.
+
+*Try it with.* A market association has 8,000 followers and posts 4 notices a day. How many feed writes a day does push cost, and how long does the last follower wait for one notice at 10,000 writes a second?
+
 ### 47.5 Trade-offs in practice: The read-to-write ratio, the threshold, freshness and storage each have a price
 
-- *Read-to-write ratio.* The more often people open the app, the more push pays.
-- *Threshold.* Lower thresholds pull more accounts and make merges bigger; higher ones make popular posts expensive.
+- *Read-to-write ratio.* The more often people open the app, the more push pays. Choose this when residents open the app often (push); choose pull when most followers rarely open it.
+- *Threshold.* Lower thresholds pull more accounts and make merges bigger; higher ones make popular posts expensive. Choose this when a few accounts have far more followers than the rest (pull only those); a single design suits a district where followers are spread evenly.
 - *Freshness.* Push delivers within the fan-out time; pull is always current.
 - *Storage.* Pushed feeds store a copy of each id per follower; cap them.
 
@@ -131,6 +139,10 @@ def costs(following, followers, threshold, opens_per_day=5):
 | Part C | push: 49,696 writes, 5.0 s for the last follower; pull: none |
 
 The hybrid does about a third less work than either pure design at five opens a day.
+
+*When your result differs.* The follow graph uses a fixed seed, so the counts in Table 47.2 must match exactly. If they differ, check that you left `--opens` and the threshold at their defaults; only `--opens 20` should change the totals.
+
+*Limits of the lab.* The follow graph and posting rates are made up, and work is counted in writes and reads, not timed. The lab has no real database, no deleted notices, no followers who join mid-day and no ranking of the feed.
 
 *Check your work.*
 
@@ -215,7 +227,7 @@ Further reading: Adam Silberstein et al., "Feeding Frenzy: Selectively Materiali
 
 A market traders' association uses group chat to share prices, warn of inspections and organise deliveries. Members write from cheap phones on patchy mobile data in the market: messages are lost, some arrive twice, later ones overtake earlier ones, and a phone can lose signal for minutes. A price sent twice, missing, or shown in a different order on different phones causes real confusion.
 
-The chat must show every message exactly once, in the same order for every member, over a network that guarantees none of that.
+The chat must show every message exactly once, in the same order for every member, over a network that guarantees none of that. The question: how can every member see each message once, in one order, over a link that loses, repeats and reorders?
 
 ### 48.2 Learning goals: Resend safely, restore order, give a group one order and choose a timeout
 
@@ -265,11 +277,19 @@ With 10% of transmissions lost in each direction, how many transmissions does a 
 
 The lab measures 1,273, a little more because some acknowledgements arrive after the resend timer has fired.
 
+*Steps to check the table.*
+
+1. A message gets through with chance 0.9 and its acknowledgement with chance 0.9, so both get through with chance 0.9 × 0.9 = 0.81.
+2. The average number of attempts is 1 ÷ 0.81 ≈ 1.23.
+3. For 1,000 messages that is about 1,230 transmissions.
+
+*Try it with.* The link loses 20% in each direction. How many attempts does a message need on average, and how many transmissions do 1,000 messages need?
+
 ### 48.5 Trade-offs in practice: Order, the resend timeout and who numbers the messages each have a price
 
-- *Order against latency.* Holding messages until gaps fill delays everything behind a loss.
+- *Order against latency.* Holding messages until gaps fill delays everything behind a loss. Choose this when the order carries meaning, such as prices and inspection warnings; accept display on arrival when messages stand alone and speed matters more.
 - *Resend timeout.* Short wastes data on poor networks; long makes lost messages late.
-- *Who orders.* A server sequence is simple and gives one order; it needs every message to pass through one place per group.
+- *Who orders.* A server sequence is simple and gives one order; it needs every message to pass through one place per group. Choose this when one server can see every message of a group (a server sequence); choose another way only if no single place can number them.
 - *Ids on the phone.* Client-generated ids let the server deduplicate resends; they must be unique per phone.
 
 ### 48.6 Common mistakes: Four ways a chat shows the wrong conversation
@@ -321,6 +341,10 @@ The receiver with sequence numbers:
 | Part B | by arrival: 4 of 4 members see a different order; server sequence: 0 |
 
 Resends remove losses and add duplicates; ids and sequence numbers remove both, at the cost of waiting for gaps.
+
+*When your result differs.* The loss and duplicate draws use a fixed seed, so Table 48.2 must match exactly. If it differs, check that you left `--loss` and `--dup` at their defaults; the times are simulated milliseconds and do not depend on your computer.
+
+*Limits of the lab.* The link is simulated, with independent losses and a fixed delay. There is no phone that loses signal for minutes, no real server, no storage of old messages and no group larger than the lab's five members.
 
 *Check your work.*
 
@@ -406,7 +430,7 @@ Further reading: Leslie Lamport, "Time, Clocks, and the Ordering of Events in a 
 
 A group of public universities wants one platform for recorded lectures. Lecturers upload an hour of video from campus, often over a connection that drops. Before students can watch, each lecture must be checked, transcoded into several qualities, captioned and packaged. Students then watch on campus Wi-Fi, in a hostel, or on a phone with mobile data that rises and falls by the minute.
 
-Three things go wrong in a naive design: processing runs one step after another and takes over an hour; a dropped upload starts again from zero; and a lecture played at one fixed quality either stalls on a phone or looks poor on Wi-Fi.
+Three things go wrong in a naive design: processing runs one step after another and takes over an hour; a dropped upload starts again from zero; and a lecture played at one fixed quality either stalls on a phone or looks poor on Wi-Fi. The question: how do we upload over a dropping link, process an hour of video quickly and play it at a quality the viewer's line can hold?
 
 ### 49.2 Learning goals: Find the critical path, resume an upload, adapt the quality and steady the jumps
 
@@ -450,10 +474,18 @@ The connection drops on average every 150 MB, at random. How much must be sent t
 
 Starting again grows exponentially with file size: one 600 MB upload must survive four average gaps between drops in a row. The lab's seeded run is unlucky and sends 17,051 MB; the resumable runs land close to the formula (619 and 764 MB).
 
+*Steps to check the table.*
+
+1. Starting again after each drop: 150 × (e^(600/150) − 1) = 150 × (e⁴ − 1) ≈ 150 × 53.6 ≈ 8,040 MB.
+2. In 5 MB chunks, each chunk costs 150 × (e^(5/150) − 1) ≈ 5.08 MB, and 120 chunks cost about 610 MB.
+3. In 50 MB chunks, each costs about 59.3 MB, and 12 chunks cost about 712 MB.
+
+*Try it with.* A 300 MB lecture is uploaded on the same link (a drop every 150 MB on average). How much is sent if the upload starts again after each drop, and how much in 5 MB chunks?
+
 ### 49.5 Trade-offs in practice: Chunk size, the rendition ladder, segment length and the upward rule each have a price
 
-- *Chunk size.* Small chunks waste little on a drop but pay a request's overhead each; large chunks lose more per drop.
-- *Rendition ladder.* More renditions fit more connections but cost transcoding time and storage.
+- *Chunk size.* Small chunks waste little on a drop but pay a request's overhead each; large chunks lose more per drop. Choose this when the link drops often (small chunks); choose large chunks when drops are rare and each request carries a cost.
+- *Rendition ladder.* More renditions fit more connections but cost transcoding time and storage. Choose this when viewers range from phones on mobile data to campus Wi-Fi (more renditions); keep the ladder short when transcoding time or storage is tight.
 - *Segment length.* Short segments let the player adapt quickly; long ones compress better and need fewer requests.
 - *Adapting fast or smoothly.* Moving up at the first good segment raises quality but makes the picture jump; waiting for several good segments before moving up (hysteresis) is calmer.
 
@@ -515,6 +547,10 @@ def schedule(workers):
 | `--workers 2 --chunk-mb 50` | 42 minutes; 764 MB sent |
 
 The graph cuts processing from 74 to 29 minutes, resuming cuts the upload from 17,051 MB to 619 MB, and adaptive bitrate gives more than twice the quality of 240p without a single stall.
+
+*When your result differs.* The drops and the bandwidth trace use fixed seeds, so Table 49.2 must match exactly, including the unlucky 17,051 MB. If it differs, check `--workers` and `--chunk-mb`; only your own changes to them should move the numbers.
+
+*Limits of the lab.* Tasks, drops and bandwidth are simulated. The lab does not transcode real video, buffer a real player, handle several uploads at once or count the cost of the extra renditions.
 
 *Check your work.*
 
@@ -599,7 +635,7 @@ Further reading: R. Pantos and W. May, RFC 8216, *HTTP Live Streaming*, 2017 (re
 
 A new service streams music by local artists: gospel, afrobeat, kadongo kamu, bongo flava, hip hop. Listeners use phones on mobile data and want the next song to start at once. The catalogue grows every week, a handful of songs get most of the plays, and the service must suggest songs listeners will like, including new releases nobody has heard yet.
 
-The service must choose what to recommend, what to fetch before it is asked for, and where to store 100,000 songs so that storage does not eat the margin.
+The service must choose what to recommend, what to fetch before it is asked for, and where to store 100,000 songs so that storage does not eat the margin. The question: how do we recommend songs listeners will like, including new releases, and fetch the next song before it is asked for?
 
 ### 50.2 Learning goals: Recommend from plays, find a way in for new songs, prefetch and split storage
 
@@ -644,11 +680,19 @@ How similar is a local gospel song A, played by 400 listeners, to two others? Ta
 
 C shares more listeners with A but is less similar: almost everyone plays C, so sharing it says little about taste.
 
+*Steps to check the table.*
+
+1. Song A has 400 listeners and song B has 100; they share 60, so the cosine is 60 ÷ √(400 × 100) = 60 ÷ 200 = 0.30.
+2. Song C has 1,000 listeners and shares 100 with A, so 100 ÷ √(400 × 1,000) ≈ 100 ÷ 632 ≈ 0.16.
+3. C shares more listeners with A but scores lower, because nearly everyone plays C.
+
+*Try it with.* Song D has 225 listeners and shares 90 of them with song A (400 listeners). What is the cosine similarity of A and D, and is D closer to A than B is?
+
 ### 50.5 Trade-offs in practice: Popular or personal, exploring or exploiting, prefetch depth and hot tier size
 
-- *Popular or personal.* Popularity is simple and works for new listeners; similarity is better once a listener has history.
+- *Popular or personal.* Popularity is simple and works for new listeners; similarity is better once a listener has history. Choose this when the listener is new (popularity); choose similarity once there is history to compare.
 - *Exploring or exploiting.* Slots for new releases cost a little accuracy today and give new artists a chance.
-- *Prefetch depth.* Whole songs waste data on wrong guesses; the first seconds hide the delay almost as well.
+- *Prefetch depth.* Whole songs waste data on wrong guesses; the first seconds hide the delay almost as well. Choose this when data is metered (the first seconds); prefetch whole songs only when data is cheap and wrong guesses are rare.
 - *Hot tier size.* Too small pays for slow, metered reads; too large pays for storing songs nobody plays.
 
 ### 50.6 Common mistakes: Four ways a music service recommends the wrong songs or wastes data
@@ -714,6 +758,10 @@ def recommend(heard, sim, count, k=10, method="similar"):
 | `--listeners 500 --hot-songs 10000` | hit rates 46.2% and 78.8%; 3,082 units a month |
 
 Similarity beats popularity by about 32 points but cannot see a song without plays; prefetching the first 15 s gives the fast start of whole-song prefetch for a sixteenth of the waste; and a hot tier of 2,000 songs halves the bill.
+
+*When your result differs.* The listening history is generated with a fixed seed, so Table 50.2 must match exactly. If it differs, check `--listeners` and `--hot-songs`; the second run in the table changes both on purpose.
+
+*Limits of the lab.* The plays are made up and the storage cost is in units, not money. There is no real audio, no licensing or royalties, no skipped songs and no listener who changes taste during the run.
 
 *Check your work.*
 
@@ -797,7 +845,7 @@ Further reading: Badrul Sarwar, George Karypis, Joseph Konstan and John Riedl, "
 
 A marketplace lets people sell second-hand goods (phones, furniture, school uniforms, motorcycle parts) by posting a few photos and a price. Buyers scroll a feed of listings on their phones and like the ones they want. Millions of listings must be spread across several databases, photos taken on 12-megapixel phones must reach buyers on mobile data, and a listing that goes viral can collect thousands of likes a second.
 
-The marketplace must find any listing's database without a lookup, add databases without moving most of the data, send each phone a photo no larger than it needs, and count likes on a hot listing without a queue building behind one row.
+The marketplace must find any listing's database without a lookup, add databases without moving most of the data, send each phone a photo no larger than it needs, and count likes on a hot listing without a queue building behind one row. The question: how can an id carry its shard, a photo fit a phone and a hot listing take thousands of likes a second?
 
 ### 51.2 Learning goals: Design an id, map shards to databases, choose photo sizes and spread a hot counter
 
@@ -844,11 +892,19 @@ Build the id of a listing created 345 days and 37 seconds after the epoch, on lo
 
 To read the shard back, shift right by 10 and keep the low 13 bits: 1234.
 
+*Steps to check the table.*
+
+1. Milliseconds: 345 × 86,400,000 + 37,000 = 29,808,037,000, shifted left by 23 bits.
+2. The logical shard 1234 is shifted left by 10 bits and adds 1,263,616.
+3. The sequence 7 is added as it is, giving 250,047,937,643,759,623; shifting right by 10 and keeping 13 bits gives back 1234.
+
+*Try it with.* A listing is on logical shard 2 and is the 4th in its millisecond (sequence 3). Take the time field as zero. What is the id, and what do you get when you read the shard back?
+
 ### 51.5 Trade-offs in practice: Id bits, eager or lazy variants, counter rows and buffered likes
 
 - *Bits for time, shard and sequence.* More shard bits allow more logical shards; fewer time bits run out sooner.
-- *Eager or lazy variants.* Making every size at upload costs storage for photos nobody opens; making them on demand slows the first view.
-- *Counter rows.* More rows take more writes a second but make every read add more rows up.
+- *Eager or lazy variants.* Making every size at upload costs storage for photos nobody opens; making them on demand slows the first view. Choose this when storage is cheap and first views must be fast (eager); choose lazy when most photos are never opened.
+- *Counter rows.* More rows take more writes a second but make every read add more rows up. Choose this when a few listings go viral (more rows); one row is enough while no listing gets more than a few likes a second.
 - *Buffering likes.* Adding likes up in memory cuts writes to a few a second but loses the buffer in a crash.
 
 ### 51.6 Common mistakes: Four ways a marketplace moves too many rows, sends too many bytes or queues likes
@@ -909,6 +965,10 @@ def likes(rate=3000, seconds=10, shards=1, write_ms=1.0, seed=510):
 | `--shards 4 --likes-per-s 6000` | 1 row: 50,128 queued; 4 rows: 20,132 queued, p99 wait 5,052 ms |
 
 A shard map moves a fifth of the rows instead of four-fifths; the feed variant is about a fortieth of the originals; and one row can absorb only 1,000 likes a second, so at 3,000 the queue grows by 2,000 every second.
+
+*When your result differs.* The ids, photo sizes and like times are computed from fixed inputs, so Table 51.2 must match exactly. If it differs, check `--shards` and `--likes-per-s`; the last row of the table uses other values on purpose.
+
+*Limits of the lab.* Photo sizes are computed from pixels and an assumed bytes-per-pixel, not from real images. The row lock is modelled as 1 ms, and there is no real database, no resize service and no photo that is edited after upload.
 
 *Check your work.*
 
@@ -1037,11 +1097,20 @@ The steps in Table 52.1 build the first character of the geohash of a job at lat
 
 The bits 11000 are 24, and character 24 of the alphabet `0123456789bcdefghjkmnpqrstuvwxyz` is `s`. Carried on to six characters, the geohash is `s8p1v2`. Near the equator, precision 5 cells are 4.89 km square and precision 6 cells 0.61 km by 1.22 km.
 
+*Steps to check the table.*
+
+1. Longitude 32.58 is in the upper half of −180 to 180, so the first bit is 1.
+2. Latitude 0.31 is in the upper half of −90 to 90, so the second bit is 1.
+3. Longitude 32.58 is below 90, then below 45, and latitude 0.31 is below 45: the next three bits are 0, 0, 0.
+4. The bits 11000 are 24, which is `s` in the alphabet.
+
+*Try it with.* A job is at latitude −10, longitude 50. Work out its first five bits as in Table 52.1, and find the character in the alphabet.
+
 ### 52.5 Trade-offs in practice: Precision, geohash or tree, live locations and exact or rounded places
 
-- *Precision.* Larger cells mean more candidates to measure; cells smaller than the radius miss workers.
+- *Precision.* Larger cells mean more candidates to measure; cells smaller than the radius miss workers. Choose this when the search radius is a few kilometres (cells about as large as the radius, searched with their neighbours); choose smaller cells only for a dense city and a small radius.
 - *Geohash or a tree.* Geohash works with any ordered key index; a spatial tree (an R-tree or a quadtree) handles any radius but needs its own index.
-- *Live locations.* Frequent location reports keep results fresh but cost index updates; update when the cell changes.
+- *Live locations.* Frequent location reports keep results fresh but cost index updates; update when the cell changes. Choose this when workers move often and jobs are urgent (update when the cell changes); choose a slower update when jobs are planned a day ahead.
 - *Exact or approximate location.* Workers' homes should not be shown exactly; a rounded location is enough to rank by distance.
 
 ### 52.6 Common mistakes: Four ways a matching service misses workers or announces a match twice
@@ -1106,6 +1175,10 @@ This is drawn in Figure 52.2.
 ![Three horizontal bars on a logarithmic axis: measuring every worker takes 4,000,000 calculations, the job's cell with its neighbours 824,698 and the cell alone 111,109. The cell with neighbours is marked as the safe choice.](../figures/part6/figure_52_2.svg)
 
 **Figure 52.2.** Measuring every worker takes 4,000,000 calculations, the cell alone 111,109 and the cell with neighbours 824,698. Source: section 52.7.
+
+*When your result differs.* The workers are placed with a fixed seed, so Table 52.2 must match exactly. If it differs, check that you left `--precision` at its default; `--precision 6` should give the last row's 95,648 misses.
+
+*Limits of the lab.* Distances are measured on a flat grid near the equator, and the two answers of a match are simulated in one process. The lab has no real database with a unique key, no workers who move and no cells near the poles or the date line.
 
 *Check your work.*
 

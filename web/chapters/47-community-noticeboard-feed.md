@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 A district's noticeboard app lets residents follow the accounts they care about: neighbours, their church or mosque, the market association, the district office, the local radio station. Opening the app shows the newest notices from everyone they follow. A neighbour has a few dozen followers; the district office has almost everyone.
 
-The core decision is when to build each resident's feed: when a notice is posted, or when the feed is opened. Each answer is cheap for one kind of account and ruinous for the other.
+The core decision is when to build each resident's feed: when a notice is posted, or when the feed is opened. Each answer is cheap for one kind of account and ruinous for the other. The question: when should each resident's feed be built, at posting or at opening?
 
 ## 47.2 Learning goals: Cost both designs, choose a threshold and avoid wasted work
 
@@ -60,10 +60,18 @@ One notice from the district office, with 49,696 followers, costs what Table 47.
 
 A neighbour's notice to 30 followers costs 30 writes by push, which is cheaper than making every one of 30 followers read that neighbour's list at each open.
 
+*Steps to check the table.*
+
+1. By push, one notice from the district office is written to every follower's feed: 49,696 writes.
+2. At 10,000 writes a second, the last follower waits 49,696 ÷ 10,000 ≈ 5 s.
+3. By pull, nothing is written; each follower's open reads the account's list, so the delay is none.
+
+*Try it with.* A market association has 8,000 followers and posts 4 notices a day. How many feed writes a day does push cost, and how long does the last follower wait for one notice at 10,000 writes a second?
+
 ## 47.5 Trade-offs in practice: The read-to-write ratio, the threshold, freshness and storage each have a price
 
-- *Read-to-write ratio.* The more often people open the app, the more push pays.
-- *Threshold.* Lower thresholds pull more accounts and make merges bigger; higher ones make popular posts expensive.
+- *Read-to-write ratio.* The more often people open the app, the more push pays. Choose this when residents open the app often (push); choose pull when most followers rarely open it.
+- *Threshold.* Lower thresholds pull more accounts and make merges bigger; higher ones make popular posts expensive. Choose this when a few accounts have far more followers than the rest (pull only those); a single design suits a district where followers are spread evenly.
 - *Freshness.* Push delivers within the fan-out time; pull is always current.
 - *Storage.* Pushed feeds store a copy of each id per follower; cap them.
 
@@ -118,6 +126,10 @@ def costs(following, followers, threshold, opens_per_day=5):
 | Part C | push: 49,696 writes, 5.0 s for the last follower; pull: none |
 
 The hybrid does about a third less work than either pure design at five opens a day.
+
+*When your result differs.* The follow graph uses a fixed seed, so the counts in Table 47.2 must match exactly. If they differ, check that you left `--opens` and the threshold at their defaults; only `--opens 20` should change the totals.
+
+*Limits of the lab.* The follow graph and posting rates are made up, and work is counted in writes and reads, not timed. The lab has no real database, no deleted notices, no followers who join mid-day and no ranking of the feed.
 
 *Check your work.*
 

@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 A marketplace lets people sell second-hand goods (phones, furniture, school uniforms, motorcycle parts) by posting a few photos and a price. Buyers scroll a feed of listings on their phones and like the ones they want. Millions of listings must be spread across several databases, photos taken on 12-megapixel phones must reach buyers on mobile data, and a listing that goes viral can collect thousands of likes a second.
 
-The marketplace must find any listing's database without a lookup, add databases without moving most of the data, send each phone a photo no larger than it needs, and count likes on a hot listing without a queue building behind one row.
+The marketplace must find any listing's database without a lookup, add databases without moving most of the data, send each phone a photo no larger than it needs, and count likes on a hot listing without a queue building behind one row. The question: how can an id carry its shard, a photo fit a phone and a hot listing take thousands of likes a second?
 
 ## 51.2 Learning goals: Design an id, map shards to databases, choose photo sizes and spread a hot counter
 
@@ -60,11 +60,19 @@ Build the id of a listing created 345 days and 37 seconds after the epoch, on lo
 
 To read the shard back, shift right by 10 and keep the low 13 bits: 1234.
 
+*Steps to check the table.*
+
+1. Milliseconds: 345 × 86,400,000 + 37,000 = 29,808,037,000, shifted left by 23 bits.
+2. The logical shard 1234 is shifted left by 10 bits and adds 1,263,616.
+3. The sequence 7 is added as it is, giving 250,047,937,643,759,623; shifting right by 10 and keeping 13 bits gives back 1234.
+
+*Try it with.* A listing is on logical shard 2 and is the 4th in its millisecond (sequence 3). Take the time field as zero. What is the id, and what do you get when you read the shard back?
+
 ## 51.5 Trade-offs in practice: Id bits, eager or lazy variants, counter rows and buffered likes
 
 - *Bits for time, shard and sequence.* More shard bits allow more logical shards; fewer time bits run out sooner.
-- *Eager or lazy variants.* Making every size at upload costs storage for photos nobody opens; making them on demand slows the first view.
-- *Counter rows.* More rows take more writes a second but make every read add more rows up.
+- *Eager or lazy variants.* Making every size at upload costs storage for photos nobody opens; making them on demand slows the first view. Choose this when storage is cheap and first views must be fast (eager); choose lazy when most photos are never opened.
+- *Counter rows.* More rows take more writes a second but make every read add more rows up. Choose this when a few listings go viral (more rows); one row is enough while no listing gets more than a few likes a second.
 - *Buffering likes.* Adding likes up in memory cuts writes to a few a second but loses the buffer in a crash.
 
 ## 51.6 Common mistakes: Four ways a marketplace moves too many rows, sends too many bytes or queues likes
@@ -125,6 +133,10 @@ def likes(rate=3000, seconds=10, shards=1, write_ms=1.0, seed=510):
 | `--shards 4 --likes-per-s 6000` | 1 row: 50,128 queued; 4 rows: 20,132 queued, p99 wait 5,052 ms |
 
 A shard map moves a fifth of the rows instead of four-fifths; the feed variant is about a fortieth of the originals; and one row can absorb only 1,000 likes a second, so at 3,000 the queue grows by 2,000 every second.
+
+*When your result differs.* The ids, photo sizes and like times are computed from fixed inputs, so Table 51.2 must match exactly. If it differs, check `--shards` and `--likes-per-s`; the last row of the table uses other values on purpose.
+
+*Limits of the lab.* Photo sizes are computed from pixels and an assumed bytes-per-pixel, not from real images. The row lock is modelled as 1 ms, and there is no real database, no resize service and no photo that is edited after upload.
 
 *Check your work.*
 

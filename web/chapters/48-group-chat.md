@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 A market traders' association uses group chat to share prices, warn of inspections and organise deliveries. Members write from cheap phones on patchy mobile data in the market: messages are lost, some arrive twice, later ones overtake earlier ones, and a phone can lose signal for minutes. A price sent twice, missing, or shown in a different order on different phones causes real confusion.
 
-The chat must show every message exactly once, in the same order for every member, over a network that guarantees none of that.
+The chat must show every message exactly once, in the same order for every member, over a network that guarantees none of that. The question: how can every member see each message once, in one order, over a link that loses, repeats and reorders?
 
 ## 48.2 Learning goals: Resend safely, restore order, give a group one order and choose a timeout
 
@@ -63,11 +63,19 @@ With 10% of transmissions lost in each direction, how many transmissions does a 
 
 The lab measures 1,273, a little more because some acknowledgements arrive after the resend timer has fired.
 
+*Steps to check the table.*
+
+1. A message gets through with chance 0.9 and its acknowledgement with chance 0.9, so both get through with chance 0.9 × 0.9 = 0.81.
+2. The average number of attempts is 1 ÷ 0.81 ≈ 1.23.
+3. For 1,000 messages that is about 1,230 transmissions.
+
+*Try it with.* The link loses 20% in each direction. How many attempts does a message need on average, and how many transmissions do 1,000 messages need?
+
 ## 48.5 Trade-offs in practice: Order, the resend timeout and who numbers the messages each have a price
 
-- *Order against latency.* Holding messages until gaps fill delays everything behind a loss.
+- *Order against latency.* Holding messages until gaps fill delays everything behind a loss. Choose this when the order carries meaning, such as prices and inspection warnings; accept display on arrival when messages stand alone and speed matters more.
 - *Resend timeout.* Short wastes data on poor networks; long makes lost messages late.
-- *Who orders.* A server sequence is simple and gives one order; it needs every message to pass through one place per group.
+- *Who orders.* A server sequence is simple and gives one order; it needs every message to pass through one place per group. Choose this when one server can see every message of a group (a server sequence); choose another way only if no single place can number them.
 - *Ids on the phone.* Client-generated ids let the server deduplicate resends; they must be unique per phone.
 
 ## 48.6 Common mistakes: Four ways a chat shows the wrong conversation
@@ -119,6 +127,10 @@ The receiver with sequence numbers:
 | Part B | by arrival: 4 of 4 members see a different order; server sequence: 0 |
 
 Resends remove losses and add duplicates; ids and sequence numbers remove both, at the cost of waiting for gaps.
+
+*When your result differs.* The loss and duplicate draws use a fixed seed, so Table 48.2 must match exactly. If it differs, check that you left `--loss` and `--dup` at their defaults; the times are simulated milliseconds and do not depend on your computer.
+
+*Limits of the lab.* The link is simulated, with independent losses and a fixed delay. There is no phone that loses signal for minutes, no real server, no storage of old messages and no group larger than the lab's five members.
 
 *Check your work.*
 

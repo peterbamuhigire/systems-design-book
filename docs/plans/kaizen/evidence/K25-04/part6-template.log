@@ -1,0 +1,43 @@
+== template: 64 findings
+  Ch 53: *.1 last paragraph names no question
+  Ch 53: *.7 lacks 'When your result differs'
+  Ch 53: *.7 lacks a note on the lab's limits
+  Ch 53: *.4 lacks numbered steps or a 'Try it with' line
+  Ch 53: *.5 has fewer than two 'Choose this when' lines
+  Ch 54: *.1 last paragraph names no question
+  Ch 54: *.7 lacks 'When your result differs'
+  Ch 54: *.7 lacks a note on the lab's limits
+  Ch 54: *.4 lacks numbered steps or a 'Try it with' line
+  Ch 54: *.5 has fewer than two 'Choose this when' lines
+  Ch 55: *.1 last paragraph names no question
+  Ch 55: *.7 lacks 'When your result differs'
+  Ch 55: *.7 lacks a note on the lab's limits
+  Ch 55: *.4 lacks numbered steps or a 'Try it with' line
+  Ch 55: *.5 has fewer than two 'Choose this when' lines
+  Ch 56: *.1 last paragraph names no question
+  Ch 56: *.7 lacks 'When your result differs'
+  Ch 56: *.7 lacks a note on the lab's limits
+  Ch 56: *.4 lacks numbered steps or a 'Try it with' line
+  Ch 56: *.5 has fewer than two 'Choose this when' lines
+  Ch 57: *.1 last paragraph names no question
+  Ch 57: *.7 lacks 'When your result differs'
+  Ch 57: *.7 lacks a note on the lab's limits
+  Ch 57: *.4 lacks numbered steps or a 'Try it with' line
+  Ch 57: *.5 has fewer than two 'Choose this when' lines
+  Ch 58: *.1 last paragraph names no question
+  Ch 58: *.7 lacks 'When your result differs'
+  Ch 58: *.4 lacks numbered steps or a 'Try it with' line
+  Ch 58: *.5 has fewer than two 'Choose this when' lines
+  Ch 59: *.1 last paragraph names no question
+  Ch 59: *.7 lacks 'When your result differs'
+  Ch 59: *.7 lacks a note on the lab's limits
+  Ch 59: *.4 lacks numbered steps or a 'Try it with' line
+  Ch 59: *.5 has fewer than two 'Choose this when' lines
+  Ch 60: *.1 last paragraph names no question
+  Ch 60: *.7 lacks 'When your result differs'
+  Ch 60: *.7 lacks a note on the lab's limits
+  Ch 60: *.10 has time-sensitive facts without 'last checked'
+  Ch 60: *.4 lacks numbered steps or a 'Try it with' line
+  Ch 60: *.5 has fewer than two 'Choose this when' lines
+  ... 24 more
+check_craft: REPORT - 64 findings

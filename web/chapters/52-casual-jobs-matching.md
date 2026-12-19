@@ -59,11 +59,20 @@ The steps in Table 52.1 build the first character of the geohash of a job at lat
 
 The bits 11000 are 24, and character 24 of the alphabet `0123456789bcdefghjkmnpqrstuvwxyz` is `s`. Carried on to six characters, the geohash is `s8p1v2`. Near the equator, precision 5 cells are 4.89 km square and precision 6 cells 0.61 km by 1.22 km.
 
+*Steps to check the table.*
+
+1. Longitude 32.58 is in the upper half of −180 to 180, so the first bit is 1.
+2. Latitude 0.31 is in the upper half of −90 to 90, so the second bit is 1.
+3. Longitude 32.58 is below 90, then below 45, and latitude 0.31 is below 45: the next three bits are 0, 0, 0.
+4. The bits 11000 are 24, which is `s` in the alphabet.
+
+*Try it with.* A job is at latitude −10, longitude 50. Work out its first five bits as in Table 52.1, and find the character in the alphabet.
+
 ## 52.5 Trade-offs in practice: Precision, geohash or tree, live locations and exact or rounded places
 
-- *Precision.* Larger cells mean more candidates to measure; cells smaller than the radius miss workers.
+- *Precision.* Larger cells mean more candidates to measure; cells smaller than the radius miss workers. Choose this when the search radius is a few kilometres (cells about as large as the radius, searched with their neighbours); choose smaller cells only for a dense city and a small radius.
 - *Geohash or a tree.* Geohash works with any ordered key index; a spatial tree (an R-tree or a quadtree) handles any radius but needs its own index.
-- *Live locations.* Frequent location reports keep results fresh but cost index updates; update when the cell changes.
+- *Live locations.* Frequent location reports keep results fresh but cost index updates; update when the cell changes. Choose this when workers move often and jobs are urgent (update when the cell changes); choose a slower update when jobs are planned a day ahead.
 - *Exact or approximate location.* Workers' homes should not be shown exactly; a rounded location is enough to rank by distance.
 
 ## 52.6 Common mistakes: Four ways a matching service misses workers or announces a match twice
@@ -128,6 +137,10 @@ This is drawn in Figure 52.2.
 ![Three horizontal bars on a logarithmic axis: measuring every worker takes 4,000,000 calculations, the job's cell with its neighbours 824,698 and the cell alone 111,109. The cell with neighbours is marked as the safe choice.](../images/ch52-figure-52-2.svg)
 
 **Figure 52.2.** Measuring every worker takes 4,000,000 calculations, the cell alone 111,109 and the cell with neighbours 824,698. Source: section 52.7.
+
+*When your result differs.* The workers are placed with a fixed seed, so Table 52.2 must match exactly. If it differs, check that you left `--precision` at its default; `--precision 6` should give the last row's 95,648 misses.
+
+*Limits of the lab.* Distances are measured on a flat grid near the equator, and the two answers of a match are simulated in one process. The lab has no real database with a unique key, no workers who move and no cells near the poles or the date line.
 
 *Check your work.*
 

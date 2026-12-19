@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 A new service streams music by local artists: gospel, afrobeat, kadongo kamu, bongo flava, hip hop. Listeners use phones on mobile data and want the next song to start at once. The catalogue grows every week, a handful of songs get most of the plays, and the service must suggest songs listeners will like, including new releases nobody has heard yet.
 
-The service must choose what to recommend, what to fetch before it is asked for, and where to store 100,000 songs so that storage does not eat the margin.
+The service must choose what to recommend, what to fetch before it is asked for, and where to store 100,000 songs so that storage does not eat the margin. The question: how do we recommend songs listeners will like, including new releases, and fetch the next song before it is asked for?
 
 ## 50.2 Learning goals: Recommend from plays, find a way in for new songs, prefetch and split storage
 
@@ -58,11 +58,19 @@ How similar is a local gospel song A, played by 400 listeners, to two others? Ta
 
 C shares more listeners with A but is less similar: almost everyone plays C, so sharing it says little about taste.
 
+*Steps to check the table.*
+
+1. Song A has 400 listeners and song B has 100; they share 60, so the cosine is 60 ÷ √(400 × 100) = 60 ÷ 200 = 0.30.
+2. Song C has 1,000 listeners and shares 100 with A, so 100 ÷ √(400 × 1,000) ≈ 100 ÷ 632 ≈ 0.16.
+3. C shares more listeners with A but scores lower, because nearly everyone plays C.
+
+*Try it with.* Song D has 225 listeners and shares 90 of them with song A (400 listeners). What is the cosine similarity of A and D, and is D closer to A than B is?
+
 ## 50.5 Trade-offs in practice: Popular or personal, exploring or exploiting, prefetch depth and hot tier size
 
-- *Popular or personal.* Popularity is simple and works for new listeners; similarity is better once a listener has history.
+- *Popular or personal.* Popularity is simple and works for new listeners; similarity is better once a listener has history. Choose this when the listener is new (popularity); choose similarity once there is history to compare.
 - *Exploring or exploiting.* Slots for new releases cost a little accuracy today and give new artists a chance.
-- *Prefetch depth.* Whole songs waste data on wrong guesses; the first seconds hide the delay almost as well.
+- *Prefetch depth.* Whole songs waste data on wrong guesses; the first seconds hide the delay almost as well. Choose this when data is metered (the first seconds); prefetch whole songs only when data is cheap and wrong guesses are rare.
 - *Hot tier size.* Too small pays for slow, metered reads; too large pays for storing songs nobody plays.
 
 ## 50.6 Common mistakes: Four ways a music service recommends the wrong songs or wastes data
@@ -127,6 +135,10 @@ def recommend(heard, sim, count, k=10, method="similar"):
 | `--listeners 500 --hot-songs 10000` | hit rates 46.2% and 78.8%; 3,082 units a month |
 
 Similarity beats popularity by about 32 points but cannot see a song without plays; prefetching the first 15 s gives the fast start of whole-song prefetch for a sixteenth of the waste; and a hot tier of 2,000 songs halves the bill.
+
+*When your result differs.* The listening history is generated with a fixed seed, so Table 50.2 must match exactly. If it differs, check `--listeners` and `--hot-songs`; the second run in the table changes both on purpose.
+
+*Limits of the lab.* The plays are made up and the storage cost is in units, not money. There is no real audio, no licensing or royalties, no skipped songs and no listener who changes taste during the run.
 
 *Check your work.*
 

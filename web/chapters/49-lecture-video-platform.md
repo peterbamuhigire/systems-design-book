@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 A group of public universities wants one platform for recorded lectures. Lecturers upload an hour of video from campus, often over a connection that drops. Before students can watch, each lecture must be checked, transcoded into several qualities, captioned and packaged. Students then watch on campus Wi-Fi, in a hostel, or on a phone with mobile data that rises and falls by the minute.
 
-Three things go wrong in a naive design: processing runs one step after another and takes over an hour; a dropped upload starts again from zero; and a lecture played at one fixed quality either stalls on a phone or looks poor on Wi-Fi.
+Three things go wrong in a naive design: processing runs one step after another and takes over an hour; a dropped upload starts again from zero; and a lecture played at one fixed quality either stalls on a phone or looks poor on Wi-Fi. The question: how do we upload over a dropping link, process an hour of video quickly and play it at a quality the viewer's line can hold?
 
 ## 49.2 Learning goals: Find the critical path, resume an upload, adapt the quality and steady the jumps
 
@@ -57,10 +57,18 @@ The connection drops on average every 150 MB, at random. How much must be sent t
 
 Starting again grows exponentially with file size: one 600 MB upload must survive four average gaps between drops in a row. The lab's seeded run is unlucky and sends 17,051 MB; the resumable runs land close to the formula (619 and 764 MB).
 
+*Steps to check the table.*
+
+1. Starting again after each drop: 150 × (e^(600/150) − 1) = 150 × (e⁴ − 1) ≈ 150 × 53.6 ≈ 8,040 MB.
+2. In 5 MB chunks, each chunk costs 150 × (e^(5/150) − 1) ≈ 5.08 MB, and 120 chunks cost about 610 MB.
+3. In 50 MB chunks, each costs about 59.3 MB, and 12 chunks cost about 712 MB.
+
+*Try it with.* A 300 MB lecture is uploaded on the same link (a drop every 150 MB on average). How much is sent if the upload starts again after each drop, and how much in 5 MB chunks?
+
 ## 49.5 Trade-offs in practice: Chunk size, the rendition ladder, segment length and the upward rule each have a price
 
-- *Chunk size.* Small chunks waste little on a drop but pay a request's overhead each; large chunks lose more per drop.
-- *Rendition ladder.* More renditions fit more connections but cost transcoding time and storage.
+- *Chunk size.* Small chunks waste little on a drop but pay a request's overhead each; large chunks lose more per drop. Choose this when the link drops often (small chunks); choose large chunks when drops are rare and each request carries a cost.
+- *Rendition ladder.* More renditions fit more connections but cost transcoding time and storage. Choose this when viewers range from phones on mobile data to campus Wi-Fi (more renditions); keep the ladder short when transcoding time or storage is tight.
 - *Segment length.* Short segments let the player adapt quickly; long ones compress better and need fewer requests.
 - *Adapting fast or smoothly.* Moving up at the first good segment raises quality but makes the picture jump; waiting for several good segments before moving up (hysteresis) is calmer.
 
@@ -122,6 +130,10 @@ def schedule(workers):
 | `--workers 2 --chunk-mb 50` | 42 minutes; 764 MB sent |
 
 The graph cuts processing from 74 to 29 minutes, resuming cuts the upload from 17,051 MB to 619 MB, and adaptive bitrate gives more than twice the quality of 240p without a single stall.
+
+*When your result differs.* The drops and the bandwidth trace use fixed seeds, so Table 49.2 must match exactly, including the unlucky 17,051 MB. If it differs, check `--workers` and `--chunk-mb`; only your own changes to them should move the numbers.
+
+*Limits of the lab.* Tasks, drops and bandwidth are simulated. The lab does not transcode real video, buffer a real player, handle several uploads at once or count the cost of the extra renditions.
 
 *Check your work.*
 
