@@ -17,7 +17,7 @@ A SACCO's app moves 30,000 shillings from a member's savings account to her loan
 
 In another incident, two relatives send the same member 10,000 shillings by mobile money at the same moment. Each deposit reads her savings balance (100,000), adds 10,000 and writes 110,000. She should have 120,000. The second write erased the first.
 
-Neither bug shows up in testing with one user and no crashes. Both are fixed by transactions, used correctly.
+Neither bug shows up in testing with one user and no crashes. Both are fixed by transactions, used correctly. The question: what must a transaction guarantee to stop both bugs?
 
 ## 4.2 Learning goals: Name the guarantees, name the anomalies and fix both
 
@@ -73,7 +73,16 @@ The interleaving is drawn in Figure 4.1. Each client's read and write are separa
 
 ## 4.4 Worked example: Only the deposit with no transaction loses money
 
-From here on, amounts are in thousands of shillings. The savings and loan accounts each start at 100. Two clients each deposit 10 into the savings account, interleaved: client 1 reads, client 2 reads, client 1 writes, client 2 writes. Table 4.2 shows the four ways the lab handles it.
+From here on, amounts are in thousands of shillings. The savings and loan accounts each start at 100. Two clients each deposit 10 into the savings account, interleaved.
+
+1. *Client 1 reads.* It sees 100.
+2. *Client 2 reads.* It also sees 100.
+3. *Client 1 writes.* The balance becomes 110.
+4. *Client 2 writes.* It adds to the 100 it read, so the balance is 110 again and one deposit is gone.
+
+The details are in Table 4.2.
+
+*Try it with.* Add a third client that also reads 100 before any write. With no transaction, what does the balance end at?
 
 **Table 4.2.** Four ways to make two deposits of 10
 
@@ -88,8 +97,8 @@ The second and third rows are both correct, but the work moves to the applicatio
 
 ## 4.5 Trade-offs: Stronger isolation costs throughput and retries
 
-- *Isolation costs throughput.* Serialisable isolation means more waiting and more retries. Most applications run at read committed and fix specific hot spots with atomic updates or row locks.
-- *Keep transactions short.* A transaction that holds locks while it calls an external API blocks everyone else. Gather the data first, then open the transaction, write and commit.
+- *Isolation costs throughput.* Serialisable isolation means more waiting and more retries. Most applications run at read committed and fix specific hot spots with atomic updates or row locks. Choose this when serialisable: a wrong total costs more than slower writes.
+- *Keep transactions short.* A transaction that holds locks while it calls an external API blocks everyone else. Gather the data first, then open the transaction, write and commit. Choose this when others wait on the same rows.
 - *Durability has a price per commit.* Each fsync takes 0.1 to 10 ms depending on the disk. Batching commits (group commit) raises throughput at the cost of latency, the trade-off from [Chapter 2](ch:2).
 - *Transactions stop at the database boundary.* Moving money between two services, each with its own database, needs a saga ([Chapter 27](ch:27)) or an outbox ([Chapter 44](ch:44)), not an ACID transaction.
 
@@ -184,6 +193,10 @@ The savings balance through the two-deposit run is plotted in Figure 4.2.
 ![Both runs start at 100. Without a transaction the balance rises to 110 after client 1 and stays at 110, so one deposit is lost. With a transaction the first write is refused, the balance reaches 110 after client 2, and client 1's retry brings it to 120.](../images/ch04-figure-4-2.svg)
 
 **Figure 4.2.** Savings balance after each step, with and without a transaction. The vertical axis starts at 95. Source: lab ch04_acid_transactions, `python -m labs.ch04_acid_transactions.acid_lab`.
+
+*When your result differs.* The crash and the interleaving are scripted, so Part A's totals must be exactly 170, 200 and 200 on every run. A different total means a statement sits outside the transaction or the crash point moved.
+
+*Limits of the lab.* It uses one SQLite file with two clients on one machine. It cannot show a server database with many connections, replicas or a disk that lies about durability.
 
 *Check your work.*
 

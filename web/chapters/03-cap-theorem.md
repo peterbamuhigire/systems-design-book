@@ -15,7 +15,7 @@ updated: 2026-12-19
 
 A boda-boda ride app stores each rider's status (available, on a trip, offline) on three servers in two data centres, one in Kampala and one in Mbarara. One afternoon the fibre link between them is cut. A passenger in Mbarara requests a ride, and the app tries to mark the nearest rider as "on a trip".
 
-The server in Mbarara cannot talk to the other two. It has two choices. It can refuse the request, because it cannot confirm that the other servers agree the rider is free. Or it can accept the request and reconcile later, knowing that a server in Kampala may be giving the same rider to another passenger at the same moment. There is no third choice, and this chapter explains why.
+The server in Mbarara cannot talk to the other two. It has two choices. It can refuse the request, because it cannot confirm that the other servers agree the rider is free. Or it can accept the request and reconcile later, knowing that a server in Kampala may be giving the same rider to another passenger at the same moment. There is no third choice, and this chapter explains why. The question: which choice is right for which data?
 
 ## 3.2 Learning goals: State the theorem, size a quorum and count the cost of each choice
 
@@ -60,7 +60,13 @@ The same partition, two designs, is drawn in Figure 3.1. CP gives up availabilit
 
 ## 3.4 Worked example: A three-node cluster split one against two refuses or diverges
 
-A 3-node cluster is split into {A} and {B, C}. Clients write through A and through C. Table 3.1 shows what each design does with the same requests.
+A 3-node cluster is split into {A} and {B, C}. Clients write through A and through C.
+
+1. *Count.* A reaches 1 of 3 nodes. B and C reach 2 of 3.
+2. *Majority.* A majority of 3 is 2, so only {B, C} may accept writes under CP.
+3. *Compare.* Table 3.1 shows what each design does with the same requests.
+
+*Try it with.* Split five nodes into {A, B} and {C, D, E}. Which side may write under CP, and how many failures does the cluster tolerate?
 
 **Table 3.1.** CP and AP behaviour during the worked partition
 
@@ -76,8 +82,8 @@ With 5 nodes, a majority is 3, so the cluster tolerates any 2 failed or cut-off 
 
 ## 3.5 Trade-offs: Refuse requests to protect money, or answer them to stay up
 
-- *Choose CP for money and coordination.* Account balances, leader election, locks and unique merchant codes must never diverge. A few seconds of refused requests is the lesser harm.
-- *Choose AP for availability-critical, merge-friendly data.* Rider locations, view counts, online presence and metrics can tolerate brief divergence, especially when merges are well defined (add-only sets, counters).
+- *Choose CP for money and coordination.* Account balances, leader election, locks and unique merchant codes must never diverge. A few seconds of refused requests is the lesser harm. Choose this when a wrong answer costs more than no answer.
+- *Choose AP for availability-critical, merge-friendly data.* Rider locations, view counts, online presence and metrics can tolerate brief divergence, especially when merges are well defined (add-only sets, counters). Choose this when no answer costs more than a slightly stale one.
 - *The choice can be per operation.* Many databases let you set consistency per request: a quorum read for a wallet balance, a single-replica read for the list of nearby riders. [Chapter 7](ch:7) measures this.
 - *Partitions are rarer than latency.* In practice the PACELC "else" branch matters more often: every write in a CP system pays a round trip to a majority.
 
@@ -159,6 +165,10 @@ CP refused every request that reached A during the partition: 100 writes and 100
 ![Two pairs of bars. The CP cluster accepted 500 writes and refused 100; the AP cluster accepted 600 writes and refused none.](../images/ch03-figure-3-2.svg)
 
 **Figure 3.2.** Writes accepted and refused by the CP and AP clusters through the partition. Source: lab ch03_cap_theorem, `python -m labs.ch03_cap_theorem.cap_lab`, default partition.
+
+*When your result differs.* The partition is scripted, so the counts in the table must match exactly (100 refused writes, 200 stale reads, 100 lost writes). A different count means the partition window or the node roles were edited.
+
+*Limits of the lab.* It has three in-memory nodes and one clean cut. It cannot show a partial partition, clock skew or slow links, which break real clusters in less tidy ways.
 
 *Check your work.*
 

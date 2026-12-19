@@ -15,7 +15,7 @@ updated: 2026-12-19
 
 A national exam-results portal runs on one machine with 8 worker threads and serves 5,600 requests a second (its throughput; [Chapter 2](ch:2) defines the word). On results day, traffic will triple, so the team asks for 32 threads. With 32 threads, throughput rises to about 9,000, not 22,000. A colleague suggests 64 threads. Throughput falls to 8,000.
 
-Adding resources made the system slower. This chapter explains why, and gives you a formula that predicts the turning point from a handful of measurements.
+Adding resources made the system slower. This chapter explains why, and gives you a formula that predicts the turning point from a handful of measurements. The question: at how many workers does throughput peak, and what limits it?
 
 ## 1.2 Learning goals: Fit the law, find the peak and find the bottleneck
 
@@ -82,16 +82,25 @@ Take λ = 1,000 req/s, σ = 0.05 and κ = 0.001. Table 1.1 gives the throughput 
 | 32 | 3.542 | 9,034 |
 | 64 | 8.182 | 7,822 |
 
+Follow the steps:
+
+1. *Denominator.* For each N compute 1 + σ(N−1) + κN(N−1). At N = 32 it is 1 + 0.05 × 31 + 0.001 × 32 × 31 = 3.542.
+2. *Throughput.* Divide: X(N) = λN / denominator, which is 1,000 × 32 / 3.542 = 9,034.
+3. *Peak.* The peak is at N\* = √((1 − σ) / κ).
+4. *Compare.* Set κ to 0 and see that the fall disappears.
+
+*Try it with.* Let σ = 0.02 and κ = 0.0005. Where is the peak, and is it higher or lower than before?
+
 The peak is at N\* = √(0.95 / 0.001) = 30.8 workers. Going from 32 to 64 workers costs 1,200 req/s. Under Amdahl's Law alone (κ = 0), throughput would approach 1,000 / 0.05 = 20,000 req/s and never fall. Coherence is what turns the curve down.
 
 *What σ and κ tell you to fix.* A large σ says "remove serial work": split a global lock, shard a counter, batch log writes. A large κ says "stop workers from talking": partition data so each worker owns its own keys, cut cross-node consensus. The fix is different for each, which is why measuring both matters.
 
 ## 1.5 Trade-offs: Scaling up is simple until it hits a ceiling, and scaling out needs partitions
 
-- *Scale up or scale out.* A bigger machine (scale up) avoids coherence between machines but hits a price and size ceiling. More machines (scale out) need the work to be partitionable. [Chapter 13](ch:13) models the cost of each.
+- *Scale up or scale out.* A bigger machine (scale up) avoids coherence between machines but hits a price and size ceiling. More machines (scale out) need the work to be partitionable. [Chapter 13](ch:13) models the cost of each. Choose this when scaling up: the work cannot be split yet and one machine still has room. Choose this when scaling out: the work splits by key.
 - *Partitioning removes coherence.* If each worker owns a disjoint slice of the data, workers rarely need to agree, and κ falls towards zero. This is why sharding ([Chapter 21](ch:21)) and stable key placement ([Chapter 15](ch:15)) matter.
 - *Stateless tiers are easy.* Web and application servers that keep no state between requests scale out almost linearly behind a balancer ([Chapter 16](ch:16)). State (the database) is where scaling gets hard.
-- *Measure before you buy.* A load test at 5 to 10 levels of N takes an afternoon. It tells you whether the next server will help or hurt.
+- *Measure before you buy.* A load test at 5 to 10 levels of N takes an afternoon. It tells you whether the next server will help or hurt. Choose this when the next purchase costs more than the afternoon. A quick estimate from σ and κ will do when the change is small.
 
 ## 1.6 Common mistakes: Four ways to misread a scaling curve
 
@@ -185,6 +194,8 @@ The fit gives σ = 0.0507 and κ = 0.00094, close to the true 0.05 and 0.001, an
 ![Speed-up grows more slowly than the straight line of ideal speed-up, flattens near nine times at about 32 workers and then falls, while the ideal line keeps rising to 64.](../images/ch01-figure-1-3.svg)
 
 **Figure 1.3.** Speed-up against workers compared with ideal linear speed-up. Source: lab ch01_scalability, `python -m labs.ch01_scalability.usl_lab`, default seed 7.
+
+*When your result differs.* Part A adds seeded noise, so your fitted σ and κ should sit near 0.05 and 0.001 and match a second run exactly. A fit far off means a changed input file or a typing slip in the fit; restore the file and run again. Part B's bottleneck should be the database; if another tier shows, check the instance counts you set.
 
 *Check your work.*
 

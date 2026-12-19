@@ -17,7 +17,7 @@ A parent pays 50,000 shillings of school fees from a mobile app. The request rea
 
 In the same app, the school bursar scrolls through the fee-payment history, 10 at a time. While she reads page 1, three new payments arrive. Page 2 now starts three items earlier, and she sees three payments twice.
 
-Both bugs come from API design, not from the code behind it. This chapter shows how to design an API that is safe to retry and stable to page through.
+Both bugs come from API design, not from the code behind it. This chapter shows how to design an API that is safe to retry and stable to page through. The question: what must the API promise so that a retry or a new page changes nothing it should not?
 
 ## 6.2 Learning goals: Design an API that is safe to retry and stable to page through
 
@@ -72,7 +72,15 @@ The three outcomes are drawn in Figure 6.1. Only a new key reaches the charge, a
 
 ## 6.4 Worked example: Offset paging shows three payments twice and cursor paging shows none
 
-There are 25 payments, newest first (ids 25 down to 1). A client reads 10 per page. After page 1, three new payments (26, 27, 28) arrive. Table 6.2 compares what each method returns.
+There are 25 payments, newest first (ids 25 down to 1). A client reads 10 per page.
+
+1. *Page 1.* Both methods return ids 25 to 16.
+2. *Inserts.* Three new payments (26, 27, 28) arrive.
+3. *Page 2.* Offset skips ten rows of the new list. The cursor asks for ids below 16.
+
+The details are in Table 6.2.
+
+*Try it with.* Instead of three inserts, delete payments 20, 19 and 18 after page 1. Which ids does each method return on page 2?
 
 **Table 6.2.** Offset against cursor pagination while rows are added
 
@@ -87,9 +95,9 @@ The offset client sees three items twice. If three items had been *deleted* inst
 
 ## 6.5 Trade-offs: Cursors and keys add safety and cost a new store and no page jumps
 
-- *Cursors cannot jump to page 50.* If users need "go to page N", offset is the only simple option. Feeds, logs and APIs rarely need it.
+- *Cursors cannot jump to page 50.* If users need "go to page N", offset is the only simple option. Feeds, logs and APIs rarely need it. Choose this when offset: people must jump to a page number and the data barely changes.
 - *Cursors must be opaque.* Encode them (base64 JSON, or signed) so that clients do not build them by hand and you can change what they contain later.
-- *The idempotency store is a new dependency.* It must be as durable as the side effect it guards; keep it in the same database transaction as the payment when you can.
+- *The idempotency store is a new dependency.* It must be as durable as the side effect it guards; keep it in the same database transaction as the payment when you can. Choose this when a repeated request would repeat money or messages.
 - *Version the API from day one.* A path prefix (`/v1/`) or a date header lets you change response shapes without breaking old clients.
 - *Errors should be machine-readable.* A consistent error body (RFC 9457, "problem details") with a stable error code lets clients act without parsing English.
 
@@ -170,6 +178,8 @@ Wallets debited: 1.
 | `--race 20` | with the lock: wallet debited 1 time; check, then charge: 20 times |
 | `--change delete` | offset: read 22 items, missed payments 13, 14 and 15; cursor: missed none |
 
+*When your result differs.* The server is local and the payments are fixed, so the counts must match: one debit, three duplicates, none. A different count means the key was not stored with the charge or the cursor was built from an offset.
+
 *Check your work.*
 
 - [ ] The wallet was debited exactly once in Part A.
@@ -217,6 +227,8 @@ A design record writes the decisions down so that the next engineer can see why.
 | Listing rides | Cursor pagination on (created_at, id), opaque cursor | Inserts never shift a page | A screen needs "go to page N" |
 
 ## 6.10 Notes for practitioners: Stripe's keys and the cost of a store
+
+Skippable on a first reading.
 
 Stripe documents idempotent requests: the first result is saved, including failures, and a retry with the same key returns that result; a reused key with different parameters is an error. Brandur Leach's 2017 article, "Implementing Stripe-like idempotency keys in Postgres", shows the key and the side effect committed together in one database, which is rule 1 of this chapter. RFC 9110 defines which methods are idempotent, and RFC 9457 defines the problem-details error body. Read dates: December 2026. The cost is a new store to keep alive, so size it as you would size any table: one row per write that a client may retry.
 

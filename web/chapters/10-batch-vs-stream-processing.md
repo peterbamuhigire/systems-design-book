@@ -15,7 +15,7 @@ updated: 2026-12-19
 
 A boda-boda ride app shows dispatchers "trips started in the last 10 seconds" for each area of the city, counted from events sent by riders' phones. Some phones are on slow networks; a few lose coverage and send their events a minute later. The dashboard must decide, for each 10-second window, when to stop waiting and publish the count.
 
-Publish too early and late events are missed, so counts are wrong. Wait too long and the "live" dashboard is a minute behind. A nightly batch job would count every event exactly, a day late. This chapter is about that trade-off between completeness and freshness, and the tool stream processors use to manage it: the watermark.
+Publish too early and late events are missed, so counts are wrong. Wait too long and the "live" dashboard is a minute behind. A nightly batch job would count every event exactly, a day late. This chapter is about that trade-off between completeness and freshness, and the tool stream processors use to manage it: the watermark. The question: how long should a window wait for late events?
 
 ## 10.2 Learning goals: Compare batch and stream and tune allowed lateness
 
@@ -63,7 +63,16 @@ The loop is drawn in Figure 10.1. Every event runs through it. Allowed lateness 
 
 ## 10.4 Worked example: A watermark at 30.2 closes the window and drops the event at 27.1
 
-Windows are 10 s long and allowed lateness is 5 s. Consider the window \[20 s, 30 s). Table 10.1 follows four events.
+Windows are 10 s long and allowed lateness is 5 s. Consider the window \[20 s, 30 s).
+
+1. *Track.* Keep the largest event time seen so far.
+2. *Watermark.* Subtract the allowed lateness: 35.2 − 5 = 30.2.
+3. *Close.* When the watermark passes 30, emit the window.
+4. *Drop or correct.* An event with a time below the watermark, such as 27.1, is late.
+
+The details are in Table 10.1.
+
+*Try it with.* Allowed lateness is 2 s. Which of the four events is now late, and when is the window emitted?
 
 **Table 10.1.** Four events against the watermark in the worked example
 
@@ -78,9 +87,9 @@ With allowed lateness 10 s, the window would stay open until an event with event
 
 ## 10.5 Trade-offs: More lateness buys completeness and costs freshness and memory
 
-- *Choose lateness from the delay distribution.* If 99% of events arrive within 5 s, lateness of 5 s drops about 1% and costs 5 s of freshness.
+- *Choose lateness from the delay distribution.* If 99% of events arrive within 5 s, lateness of 5 s drops about 1% and costs 5 s of freshness. Choose this when you can measure how late events really arrive.
 - *Late data has to go somewhere.* Dropping is simplest. Billing and reporting usually send late events to a correction path, so that daily totals still balance.
-- *Batch is still the right tool for exact history.* Invoices, payroll and monthly reports do not need second-by-second freshness.
+- *Batch is still the right tool for exact history.* Invoices, payroll and monthly reports do not need second-by-second freshness. Choose this when exact totals matter more than speed.
 - *State costs memory.* Every open window is state held by the stream processor. Long lateness on many keys needs much more memory.
 
 ## 10.6 Common mistakes: Four ways to get event time wrong
@@ -153,6 +162,10 @@ Each step up in lateness buys fewer dropped events with a matching delay: result
 ![Bar chart of the share of windows whose count is exact for each allowed lateness: 0 s gives 2% exact with a median delay of 0.4 s; 2 s gives 2% exact with a median delay of 2.4 s; 5 s gives 8% exact with a median delay of 5.5 s; 10 s gives 25% exact with a median delay of 10.4 s; 30 s gives 63% exact with a median delay of 30.4 s; 120 s gives 95% exact with a median delay of 120.5 s. Exact windows stay rare until the lateness covers the minute-late stragglers, and the delay grows with the lateness.](../images/ch10-figure-10-3.svg)
 
 **Figure 10.3.** Exact windows against allowed lateness, with the median result delay. Source: lab ch10_batch_vs_stream, `python -m labs.ch10_batch_vs_stream.watermark_lab`.
+
+*When your result differs.* Event times and delays are seeded, so the table must match exactly. If the dropped count differs, check the allowed lateness you set; the median delay should rise with it.
+
+*Limits of the lab.* It replays a fixed list of events in one process. It cannot show partitions that advance at different speeds, an idle source that stalls the watermark or a processor that restarts.
 
 *Check your work.*
 

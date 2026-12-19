@@ -15,7 +15,7 @@ updated: 2026-12-19
 
 A bulk SMS gateway lets schools send fee reminders to parents, and limits each school to 10 messages a second so that one school cannot crowd out the rest. The team implements it the obvious way: count messages per calendar second, and reset the count when the second changes. A school's batch job sends 10 messages at 12:00:00.95 and 10 more at 12:00:01.05. All 20 are accepted within a tenth of a second, double the promised rate, at exactly the moment the gateway is busiest.
 
-Rate limiting protects a service from overload, enforces fair use between customers, and controls cost. This chapter compares the five standard algorithms on exactly this kind of burst.
+Rate limiting protects a service from overload, enforces fair use between customers, and controls cost. This chapter compares the five standard algorithms on exactly this kind of burst. The question: which algorithm keeps the promised rate at a boundary?
 
 ## 5.2 Learning goals: Implement five limiters and choose one for the traffic
 
@@ -61,7 +61,15 @@ The token bucket is drawn in Figure 5.1. The bucket's capacity B sets the larges
 
 ## 5.4 Worked example: Only the fixed window lets twenty requests through in a tenth of a second
 
-Limit: 10 per second. Ten requests arrive at 0.95 s and ten more at 1.05 s. Table 5.1 shows what each algorithm accepts.
+Limit: 10 per second. Ten requests arrive at 0.95 s and ten more at 1.05 s.
+
+1. *Fixed window.* The count resets at 1.0 s, so all 20 pass.
+2. *Sliding log.* It still holds ten timestamps from the last second, so none of the second ten pass.
+3. *Buckets and counter.* Each has regained about a tenth of its allowance, so one more passes.
+
+The details are in Table 5.1.
+
+*Try it with.* Move the second burst to 1.5 s. How many of its ten does the sliding log accept?
 
 **Table 5.1.** Five algorithms at a window boundary
 
@@ -89,9 +97,9 @@ The five algorithms compare on memory, accuracy, bursts and delay as Table 5.2 s
 | Token bucket | 2 numbers | Good | Yes, up to B, by design | No |
 | Leaky bucket | Queue of B | Exact output rate | Absorbed in the queue | Yes |
 
-- *Token bucket* is the usual default for public APIs: cheap, and it allows short bursts that real clients produce.
+- *Token bucket* is the usual default for public APIs: cheap, and it allows short bursts that real clients produce. Choose this when clients send short bursts.
 - *Sliding window counter* suits per-minute or per-hour quotas where a sliding log would hold too many timestamps.
-- *Leaky bucket* fits when the downstream needs a steady rate, such as handing messages to a mobile network's SMS centre that throttles you.
+- *Leaky bucket* fits when the downstream needs a steady rate, such as handing messages to a mobile network's SMS centre that throttles you. Choose this when the next system cannot absorb bursts.
 - *Fixed window* is acceptable only where a brief double rate is harmless, such as daily quotas.
 
 ## 5.6 Common mistakes: Four ways a limiter lets traffic through or blocks the wrong clients
@@ -185,6 +193,8 @@ The worst 1-second spans are set against the limit in Figure 5.2, and the token 
 ![The bucket starts full with 10 tokens. The first ten requests at 0.95 seconds take one token each and empty it. By 1.05 seconds the refill has restored about one token: request 11 finds just under one and is refused, request 12 takes the token, and requests 13 to 20 are refused.](../images/ch05-figure-5-3.svg)
 
 **Figure 5.3.** Tokens left in the bucket after each burst request. Source: lab ch05_rate_limiting, `python -m labs.ch05_rate_limiting.rate_limit_lab`.
+
+*When your result differs.* The burst times are fixed, so the table must match exactly. If the sliding window counter or token bucket accepts a different number, check how your clock rounds the 0.1 s gap.
 
 *Check your work.*
 

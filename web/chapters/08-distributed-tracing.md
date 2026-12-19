@@ -15,7 +15,7 @@ updated: 2026-12-19
 
 Buying a prepaid electricity token with mobile money takes 412 ms, and the target is 250 ms. Five teams own the five services a purchase touches: login, the meter lookup, the tariff, payment and fraud checks. Each team's dashboard shows its own service as fast. Each team suspects another.
 
-Logs do not settle it: each service logs its own work, with its own clock, and nothing ties one request's log lines together across services. Distributed tracing does. It records the path of one request through every service, with timings, so that you can see where the 412 ms went.
+Logs do not settle it: each service logs its own work, with its own clock, and nothing ties one request's log lines together across services. Distributed tracing does. It records the path of one request through every service, with timings, so that you can see where the 412 ms went. The question: which span on one request's path is worth fixing first?
 
 ## 8.2 Learning goals: Read a trace, find the critical path and choose a sampling rule
 
@@ -54,7 +54,14 @@ The same spans as the table in 8.4 are drawn as a tree in Figure 8.1. The meter 
 
 ## 8.4 Worked example: The mobile-money debit holds 58% of a 412 ms purchase
 
-The token-purchase trace in the lab is in Table 8.1.
+The token-purchase trace in the lab is in Table 8.1. Find the critical path in four steps:
+
+1. *Start at the end.* The gateway span ends at 412 ms.
+2. *Walk back.* At each level take the child that finished last.
+3. *Skip overlaps.* A child that ran in parallel with a longer one is off the path.
+4. *Add self time.* Time not covered by children belongs to the parent.
+
+*Try it with.* Suppose fraud.score ran from 124 to 220 ms. Would it join the critical path? Why?
 
 **Table 8.1.** Spans of the token-purchase trace with start, end and parent
 
@@ -72,9 +79,9 @@ Auth and the meter lookup ran in parallel (they overlap). The tariff quote waite
 
 ## 8.5 Trade-offs: Sampling saves storage and can throw away the traces you need
 
-- *Sampling rate vs cost.* At 10,000 requests a second with 20 spans each, tracing everything means 200,000 spans a second to store. Tail sampling keeps cost close to a 1-2% head sample while keeping all errors.
+- *Sampling rate vs cost.* At 10,000 requests a second with 20 spans each, tracing everything means 200,000 spans a second to store. Tail sampling keeps cost close to a 1-2% head sample while keeping all errors. Choose this when errors and slow requests are rare and you must keep them.
 - *Tail sampling needs whole traces in one place.* All spans of a trace must reach the same collector, which needs routing by trace id and enough memory to buffer recent traces.
-- *Instrumentation depth.* Auto-instrumentation covers HTTP, gRPC and database clients. Business steps ("apply promotions") need manual spans, or they show up only as unexplained self time.
+- *Instrumentation depth.* Auto-instrumentation covers HTTP, gRPC and database clients. Business steps ("apply promotions") need manual spans, or they show up only as unexplained self time. Choose this when a step is slow and no span names it.
 - *Traces, metrics and logs work together.* Metrics tell you *that* p99 rose; traces tell you *where*; logs tell you *why*. Link them by trace id.
 
 ## 8.6 Common mistakes: Four ways to read a trace wrongly
@@ -184,6 +191,10 @@ The 1% head sample kept 119 traces and not one error. Tail sampling stored only 
 ![Of 10,000 traces with 57 errors and 99 slower than p99. Head 1% keeps 119 traces, 0 errors and 2 slow. Head 10% keeps 1,080 traces, 2 errors and 8 slow. Tail: errors + slow + 1% keeps 232 traces, 57 errors and 99 slow.](../images/ch08-figure-8-3.svg)
 
 **Figure 8.3.** Errors and slow requests kept by sampling strategy. Source: lab ch08_distributed_tracing, `python -m labs.ch08_distributed_tracing.tracing_lab`.
+
+*When your result differs.* The trace is built from fixed timings, so the critical path and the sampling counts must match exactly (119, 1,080 and 232 traces kept). A different count means the sampler or the seed was changed.
+
+*Limits of the lab.* It builds spans in one process with no real clocks to disagree. Real services have clock skew, lost spans and traces that arrive in pieces.
 
 *Check your work.*
 

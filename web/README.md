@@ -54,7 +54,7 @@ None.
 
 ## Found while exporting
 
-- Chapter 2 has a table with more than 5 columns (`02-latency-vs-throughput.md` line 207); the site may need to scroll it.
-- Chapter 4 has a table with more than 5 columns (`04-acid-transactions.md` line 80); the site may need to scroll it.
+- Chapter 2 has a table with more than 5 columns (`02-latency-vs-throughput.md` line 216); the site may need to scroll it.
+- Chapter 4 has a table with more than 5 columns (`04-acid-transactions.md` line 89); the site may need to scroll it.
 - Chapter 79 has a table with more than 5 columns (`79-threats-and-trust-boundaries.md` line 170); the site may need to scroll it.
 - Chapter 80 has a table with more than 5 columns (`80-personal-data-and-the-law.md` line 180); the site may need to scroll it.

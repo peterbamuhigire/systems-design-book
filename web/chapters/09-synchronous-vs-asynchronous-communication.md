@@ -15,7 +15,7 @@ updated: 2026-12-19
 
 A bus company's booking service calls an SMS provider to send the ticket before it tells the passenger "booked". One evening the SMS provider goes down for five minutes. For those five minutes, every booking fails. The company loses 600 bookings because a ticket message could not be sent at that moment.
 
-The booking did not need the SMS to go out *now*. It needed the SMS to go out *eventually*. That difference is the difference between synchronous and asynchronous communication.
+The booking did not need the SMS to go out *now*. It needed the SMS to go out *eventually*. That difference is the difference between synchronous and asynchronous communication. The question: which steps must finish before the passenger sees "booked", and which can wait?
 
 ## 9.2 Learning goals: Compute the cost of waiting on a dependency and size a queue for an outage
 
@@ -71,7 +71,15 @@ The same outage is drawn twice in Figure 9.1: once with the booking calling the 
 
 ## 9.4 Worked example: A queue turns 600 lost bookings into 600 late tickets
 
-Bookings arrive at λ = 2 per second. The SMS provider sends up to μ = 5 per second and is down for T = 300 s. Table 9.1 compares the two designs.
+Bookings arrive at λ = 2 per second. The SMS provider sends up to μ = 5 per second and is down for T = 300 s.
+
+1. *Synchronous.* Every booking in the outage fails: 2 × 300 = 600.
+2. *Asynchronous.* Bookings succeed and 600 SMS messages wait in the queue.
+3. *Drain.* After recovery the queue empties at μ − λ = 3 per second, so 600 / 3 = 200 s.
+
+The details are in Table 9.1.
+
+*Try it with.* The outage lasts 600 s. How big is the backlog, and how long does it take to drain?
 
 **Table 9.1.** Synchronous and asynchronous design during a 5-minute outage
 
@@ -86,8 +94,8 @@ The asynchronous design turns 600 lost bookings into 600 late tickets. If the SM
 
 ## 9.5 Trade-offs: Keep synchronous only what the passenger waits for
 
-- *Keep synchronous what the passenger is waiting for.* Collecting the fare must succeed before "booked": the passenger needs the answer. The SMS ticket, the analytics event and the conductor's manifest update can all be asynchronous.
-- *Bound every queue, deliberately.* An unbounded queue hides problems until memory runs out. Choose the bound from the longest outage you want to absorb, and decide what happens when it is full.
+- *Keep synchronous what the passenger is waiting for.* Collecting the fare must succeed before "booked": the passenger needs the answer. The SMS ticket, the analytics event and the conductor's manifest update can all be asynchronous. Choose this when the caller needs the result to go on.
+- *Bound every queue, deliberately.* An unbounded queue hides problems until memory runs out. Choose the bound from the longest outage you want to absorb, and decide what happens when it is full. Choose this when a full queue must refuse work and not fail the host.
 - *Watch age, not only depth.* A queue of 600 is fine if it drains in minutes, and alarming if it is growing.
 - *Timeouts make synchronous calls safer.* If you must call synchronously, set a timeout shorter than the caller's own deadline and decide what to do on timeout. [Chapter 11](ch:11) adds retries and circuit breakers.
 
@@ -162,6 +170,10 @@ The synchronous design lost a third of the evening's bookings. The unbounded que
 ![Queue depth over 900 seconds. The unbounded queue climbs to 600 at the end of the outage and empties 199 seconds later. The queue bounded at 300 stops at 300, drops 302 messages and is back to normal 98 seconds after the outage.](../images/ch09-figure-9-2.svg)
 
 **Figure 9.2.** Queue depth through the outage. Source: lab ch09_sync_vs_async, `python -m labs.ch09_sync_vs_async.outage_lab`.
+
+*When your result differs.* The outage and the arrivals are scripted, so 600 failed bookings and a drain within 2 seconds of 200 s must repeat exactly. A different count means the outage length or the arrival rate was edited.
+
+*Limits of the lab.* It runs a toy queue and a fake provider in one process. It cannot show a broker that crashes, messages delivered twice or a provider that fails only some calls.
 
 *Check your work.*
 

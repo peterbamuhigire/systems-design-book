@@ -15,7 +15,7 @@ updated: 2026-12-19
 
 The ledger database behind a mobile-money agent app fails over to its standby, and for three seconds every query fails. Every agent's app was written to be resilient: on error, retry. Within a second the database, now back, is receiving four times its normal traffic: every original request plus three retries. It slows down, more requests time out, and those retry too. A three-second blip has become an outage that lasts long after the database is healthy again.
 
-Retries are the most common fault-tolerance tool, and the most common way to turn a small failure into a large one. This chapter compares retry strategies, circuit breakers and redundancy, and shows the cost of each.
+Retries are the most common fault-tolerance tool, and the most common way to turn a small failure into a large one. This chapter compares retry strategies, circuit breakers and redundancy, and shows the cost of each. The question: which protection stops a small failure from growing?
 
 ## 11.2 Learning goals: Choose retry, breaker and redundancy policies and measure their cost
 
@@ -65,7 +65,16 @@ The breaker is drawn in Figure 11.1. The thresholds shown are the lab's: trip wh
 
 ## 11.4 Worked example: A third replica adds almost nothing once a shared failure dominates
 
-Each replica is down 2% of the time. Table 11.1 gives the availability of one, two and three replicas.
+Each replica is down 2% of the time.
+
+1. *One replica.* Availability is 1 − 0.02 = 98%.
+2. *Two.* Service fails only if both are down: 1 − 0.02² = 99.96%.
+3. *Three.* 1 − 0.02³ = 99.9992%.
+4. *Shared failure.* Add a 0.5% fault that takes all replicas down together, and the gain stops near 99.5%.
+
+The details are in Table 11.1.
+
+*Try it with.* Each replica is down 5% of the time. What is the availability of two replicas, with no shared failure?
 
 **Table 11.1.** Availability of one, two and three replicas with and without a shared failure
 
@@ -81,8 +90,8 @@ Going from 2 to 3 replicas buys almost nothing once the shared failure dominates
 
 ## 11.5 Trade-offs: Every protection buys safety with load, errors or cost
 
-- *Retries trade load for success.* Backoff with jitter wins back requests that would otherwise be lost, and pays for it with extra load after the outage. Cap the extra load with a *retry budget*: retries may add at most 10% to normal traffic.
-- *Breakers trade errors for protection.* An open breaker gives users fast errors, so more requests fail outright, but it keeps a struggling dependency from being buried. Pair it with a fallback (a cached result, a default) where one exists.
+- *Retries trade load for success.* Backoff with jitter wins back requests that would otherwise be lost, and pays for it with extra load after the outage. Cap the extra load with a *retry budget*: retries may add at most 10% to normal traffic. Choose this when failures are brief and the dependency can take the extra load.
+- *Breakers trade errors for protection.* An open breaker gives users fast errors, so more requests fail outright, but it keeps a struggling dependency from being buried. Pair it with a fallback (a cached result, a default) where one exists. Choose this when a dependency may stay down for minutes.
 - *Timeouts come first.* Without a timeout, a slow dependency holds your threads until you run out. Every network call needs one, shorter than the caller's own deadline.
 - *Redundancy needs independence.* Spread replicas across failure domains: racks, zones, regions. Each step costs more and protects against a rarer, larger fault.
 
@@ -195,6 +204,10 @@ Immediate retries quadrupled the load and saved only 6 requests, because all thr
 ![Line chart of calls reaching the database each second from 8 s to 20 s, with the outage from 10 s to 13 s and the capacity of 100 a second. No retry peaks at 80; Immediate retry peaks at 320; Backoff peaks at 240; Backoff with jitter peaks at 246; Circuit breaker peaks at 80. Immediate retries spike at four times the new traffic; the circuit breaker keeps the load at or below the new traffic.](../images/ch11-figure-11-2.svg)
 
 **Figure 11.2.** Load on the database each second through the outage, for five retry policies. Source: lab ch11_fault_tolerance, `python -m labs.ch11_fault_tolerance.retry_lab`.
+
+*When your result differs.* The outage is scripted and the jitter is seeded, so the table must match exactly. If plain backoff shows no wave of retries, check that all clients start their delay at the same moment.
+
+*Limits of the lab.* It models one dependency and identical clients in one process. Real outages have mixed clients, partial failures and dependencies that fail one behind another.
 
 *Check your work.*
 

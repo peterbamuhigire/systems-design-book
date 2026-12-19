@@ -15,7 +15,7 @@ updated: 2026-12-19
 
 A trader updates the price of a 100 kg bag of maize in a market-price app. The app says "saved", and the page reloads showing the old price. She saves again. Same result. A few seconds later the new price appears.
 
-The write went to one replica of the price store and was copied to the others in the background. The reload read from a replica that had not caught up yet. Nothing was broken: the system was *eventually* consistent, and the user read during the gap. This chapter measures that gap and shows how quorums close it.
+The write went to one replica of the price store and was copied to the others in the background. The reload read from a replica that had not caught up yet. Nothing was broken: the system was *eventually* consistent, and the user read during the gap. This chapter measures that gap and shows how quorums close it. The question: how many replicas must a write and a read touch so that no read is stale?
 
 ## 7.2 Learning goals: Choose a quorum and measure the stale reads it leaves
 
@@ -67,7 +67,13 @@ The overlap is drawn in Figure 7.1. This is one pair of sets. Try any other two 
 
 ## 7.4 Worked example: With three replicas only the settings above R + W = 3 are guaranteed fresh
 
-N = 3 replicas, mean replication delay 50 ms, a new version every 10 ms. Table 7.1 shows which settings guarantee a fresh read.
+N = 3 replicas, mean replication delay 50 ms, a new version every 10 ms.
+
+1. *Add.* For each setting add R and W.
+2. *Compare.* If R + W is more than N = 3, every read set meets every write set.
+3. *Read off.* Table 7.1 shows which settings guarantee a fresh read.
+
+*Try it with.* Let N = 5. Is W = 3, R = 3 safe? Is W = 2, R = 3? What does each cost?
 
 **Table 7.1.** Quorum settings for N = 3 and what each gives
 
@@ -83,8 +89,8 @@ With exponential delays of mean 50 ms, the expected wait for the fastest of 3 re
 
 ## 7.5 Trade-offs: Quorums move cost between reads and writes, so choose per operation
 
-- *Choose per operation.* Cassandra and DynamoDB let you choose the consistency level per request. Use quorum (or strongly consistent) reads where staleness causes harm (balances, permissions), and fast reads elsewhere (feeds, view counts).
-- *Read-your-writes cheaply.* Route a user's reads to the leader for a few seconds after she writes, or carry the version she wrote in her session and wait for a replica that has it.
+- *Choose per operation.* Cassandra and DynamoDB let you choose the consistency level per request. Use quorum (or strongly consistent) reads where staleness causes harm (balances, permissions), and fast reads elsewhere (feeds, view counts). Choose this when one store serves both kinds of data.
+- *Read-your-writes cheaply.* Route a user's reads to the leader for a few seconds after she writes, or carry the version she wrote in her session and wait for a replica that has it. Choose this when only the writer must see the change at once.
 - *Geography multiplies latency.* A quorum across three regions waits for a cross-region round trip of 50 to 150 ms. Many systems keep quorums inside one region and replicate between regions asynchronously.
 - *Gossip is slow but survives failures.* It needs no coordinator, at the cost of seconds of propagation in large clusters.
 
@@ -169,6 +175,10 @@ The stale-read rates are plotted in Figure 7.2 and the gossip rounds in Figure 7
 ![Mean rounds for push gossip to reach every node, over 20 runs: 6.5 for 10 nodes, 12.8 for 100, 18.0 for 1,000 and 23.1 for 10,000, just above the curve log2 N plus ln N. Each tenfold increase adds about five rounds.](../images/ch07-figure-7-3.svg)
 
 **Figure 7.3.** Gossip rounds against cluster size on a log axis. Source: lab ch07_consistency, `python -m labs.ch07_consistency.consistency_lab`.
+
+*When your result differs.* Delays are seeded, so a rerun gives the same table. Stale-read percentages vary with the delay you set, but the three overlapping rows must stay at 0.00% and the others must stay above zero. Gossip rounds for 10,000 nodes should be 21 to 26.
+
+*Limits of the lab.* It simulates replicas as objects in one process with random delays. It cannot show real network loss, clock drift or a replica that crashes while it holds the newest value.
 
 *Check your work.*
 

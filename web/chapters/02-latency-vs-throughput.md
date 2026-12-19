@@ -15,7 +15,7 @@ updated: 2026-12-19
 
 Your team runs the service that confirms mobile-money payments to merchants. Each request takes about 10 ms of CPU, so one server can handle 100 requests a second. On salary day, traffic grows from 50 to 90 requests a second. The server is still below its limit, yet merchants complain that customers are left waiting at the till for confirmation. The dashboard shows average latency up from 20 ms to 100 ms, and the slowest 1% of requests now take almost half a second.
 
-Nothing is broken. The server is doing exactly what queueing theory predicts. This chapter explains that prediction, so that you can see the slowdown coming and plan for it.
+Nothing is broken. The server is doing exactly what queueing theory predicts. This chapter explains that prediction, so that you can see the slowdown coming and plan for it. The question: how busy can a server be before the slowest requests become too slow?
 
 ## 2.2 Learning goals: Predict, size and measure waiting time
 
@@ -78,7 +78,16 @@ Fixed service times (C\_s = 0) halve the waiting compared with exponential ones 
 
 ## 2.4 Worked example: A 10 ms server may carry at most 54 requests a second
 
-The confirmation server has S = 10 ms. Applying the formulas above:
+The confirmation server has S = 10 ms. Work in order:
+
+1. *Formulas.* Mean latency is S / (1 − ρ) and p99 is 4.6 S / (1 − ρ).
+2. *Table.* Apply them at each utilisation (Table 2.1).
+3. *Target.* Solve the p99 formula for the SLO.
+4. *Servers.* Divide the peak load by what one server may carry.
+
+*Try it with.* The SLO is p99 ≤ 200 ms. What is the largest ρ, and how many servers carry 900 requests a second?
+
+Applying the formulas:
 
 Applying the formulas to the confirmation server gives Table 2.1: latency stays near the service time at low utilisation and climbs steeply as utilisation nears 1. Source: M/M/1 formulas in 2.3.
 
@@ -99,10 +108,10 @@ Applying the formulas to the confirmation server gives Table 2.1: latency stays 
 
 ## 2.5 Trade-offs: Running hot is cheap per request and slow at the tail
 
-- *Latency against cost.* Running hot (ρ near 0.9) is cheap per request and slow at the tail. Latency-sensitive services usually run at 40 to 60%; batch systems run near 100% because nobody waits on a single job.
+- *Latency against cost.* Running hot (ρ near 0.9) is cheap per request and slow at the tail. Latency-sensitive services usually run at 40 to 60%; batch systems run near 100% because nobody waits on a single job. Choose this when a low target: users wait on each answer. Aim high when nobody waits.
 - *Batching.* Grouping requests raises throughput (less overhead per item) and raises latency (items wait for the batch to fill). Use a maximum batch size *and* a maximum wait time. [Chapter 76](ch:76) applies this to model serving.
 - *More servers against faster servers.* One server twice as fast halves S and so halves every latency. Two servers sharing one queue keep S the same but absorb bursts better. [Chapter 13](ch:13) compares the costs.
-- **Load shedding.** Past a certain queue length, extra requests will miss their deadline anyway. Rejecting them early (HTTP 503 with retry-after) protects the requests that can still succeed. Chapters [5](ch:5) and [11](ch:11) build on this.
+- **Load shedding.** Past a certain queue length, extra requests will miss their deadline anyway. Rejecting them early (HTTP 503 with retry-after) protects the requests that can still succeed. Chapters [5](ch:5) and [11](ch:11) build on this. Choose this when a late answer is worth nothing. Queue instead when every request must be served.
 
 ## 2.6 Common mistakes: Five ways to misread latency
 
@@ -222,6 +231,10 @@ Up to ρ = 0.9, the simulated p99 is within about 6% of theory (485.8 ms against
 ![Two step curves of the share of requests by latency: at 50 per cent busy most requests finish within 50 milliseconds and the tail is short; at 90 per cent busy the curve is flat and wide, with a long tail.](../images/ch02-figure-2-3.svg)
 
 **Figure 2.3.** Latency distribution at 50 and 90 per cent utilisation, in 25 ms bins. Source: lab ch02_latency_vs_throughput, 200,000 requests, seed 1; 0.9% of requests at 90 per cent busy are slower than 500 ms.
+
+*When your result differs.* The arrivals are seeded, so a rerun must give the same table. Compare with the sample within the stated bands and not to the last digit. A p99 outside 400 to 550 ms at ρ = 0.9 means the run was too short or the seed was changed.
+
+*Limits of the lab.* It simulates one queue with random arrivals and one fixed service time. Real services have bursts, several stages and varying work, so their tails are usually worse than this model's.
 
 *Check your work.* You have completed the lab when you can answer yes to each:
 
