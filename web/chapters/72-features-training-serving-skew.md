@@ -45,6 +45,8 @@ This is drawn in Figure 72.1.
 
 *One definition, checked.* The cure is to compute each feature with one piece of code for both training (replayed point in time) and serving, or to log served features and train on the logs. The guard is a skew check: recompute a sample of served features offline and alert on any mismatch.
 
+*Takeaway.* Define each feature once, compare a sample of served values with the offline ones, and judge skew by what it costs at the threshold, since PR-AUC will hardly show it.
+
 ## 72.4 Worked example: The stale copy touches 1.5% of transactions and costs four times as much as no skew
 
 Four plausible mistakes in the serving code, on days 30 to 44, with the model and threshold chosen before launch (no skew: 97 frauds caught, cost 234,800), in Table 72.1:

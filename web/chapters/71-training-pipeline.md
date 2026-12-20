@@ -45,6 +45,8 @@ This is drawn in Figure 71.1.
 
 **Promotion check.** An automatic test a challenger must pass before it enters the registry. A challenger must pass checks on matured labels ([Chapter 68](ch:68)): calibration within a band, slices no worse ([Chapter 70](ch:70)), and a ranking gain larger than chance. The last one is the hardest: one run's score includes luck from the seed.
 
+*Takeaway.* Record the data, code, config and seed of every run, keep an append-only log and a registry, and promote a challenger only when it passes checks on more than one run.
+
 ## 71.4 Worked example: The seed alone moves PR-AUC by 0.06
 
 Here is the same logistic regression on the same data with five seeds (validation days 30 to 37, 54 frauds), in Table 71.1.

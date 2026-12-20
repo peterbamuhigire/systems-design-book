@@ -45,6 +45,8 @@ This is drawn in Figure 73.1.
 
 *Peeking.* Checking every day and stopping at the first p below 0.05 gives the noise thirty chances to cross the line.
 
+*Takeaway.* Put an interval on every metric, compare models on the same resample, size tests by the number of frauds, and plan the looks so that peeking cannot invent a winner.
+
 ## 73.4 Worked example: The 6-epoch gain of 0.007 sits inside an interval that includes zero
 
 The 3-epoch and 6-epoch models on days 30 to 44 (103 frauds), 200 bootstrap resamples, in Table 73.1:

@@ -47,6 +47,8 @@ This is drawn in Figure 74.1.
 
 **Error budget.** The share of checks that an objective allows to miss; when it runs low, reliability work comes before new features.
 
+*Takeaway.* Plan for the late check with a stated fallback chosen by cost, test new versions in shadow before a canary, and let the error budget decide when reliability comes first.
+
 ## 74.4 Worked example: The 3% of checks that are late hold a fifth of the frauds, so failing open costs ten times as much
 
 The check on days 30 to 44 with a 100 ms timeout: 1,799 of 54,246 checks (3.32%) are late, and 19 of the 103 frauds are among them. The cost of each choice for the late checks (model threshold 0.030, 500 per honest transaction flagged), in Table 74.1:

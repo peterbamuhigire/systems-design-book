@@ -1168,6 +1168,8 @@ This is drawn in Figure 71.1.
 
 **Promotion check.** An automatic test a challenger must pass before it enters the registry. A challenger must pass checks on matured labels (Chapter 68): calibration within a band, slices no worse (Chapter 70), and a ranking gain larger than chance. The last one is the hardest: one run's score includes luck from the seed.
 
+*Takeaway.* Record the data, code, config and seed of every run, keep an append-only log and a registry, and promote a challenger only when it passes checks on more than one run.
+
 ### 71.4 Worked example: The seed alone moves PR-AUC by 0.06
 
 Here is the same logistic regression on the same data with five seeds (validation days 30 to 37, 54 frauds), in Table 71.1.
@@ -1390,6 +1392,8 @@ This is drawn in Figure 72.1.
 *Why ranking metrics miss it.* Skew often shifts many scores a little in the same direction, which barely changes their order, so PR-AUC hardly moves. But the threshold was chosen on clean scores, so the number of alerts and the frauds caught change. And a skew can land exactly on the transactions that matter: new accounts, night transfers, first payments.
 
 *One definition, checked.* The cure is to compute each feature with one piece of code for both training (replayed point in time) and serving, or to log served features and train on the logs. The guard is a skew check: recompute a sample of served features offline and alert on any mismatch.
+
+*Takeaway.* Define each feature once, compare a sample of served values with the offline ones, and judge skew by what it costs at the threshold, since PR-AUC will hardly show it.
 
 ### 72.4 Worked example: The stale copy touches 1.5% of transactions and costs four times as much as no skew
 
@@ -1615,6 +1619,8 @@ This is drawn in Figure 73.1.
 
 *Peeking.* Checking every day and stopping at the first p below 0.05 gives the noise thirty chances to cross the line.
 
+*Takeaway.* Put an interval on every metric, compare models on the same resample, size tests by the number of frauds, and plan the looks so that peeking cannot invent a winner.
+
 ### 73.4 Worked example: The 6-epoch gain of 0.007 sits inside an interval that includes zero
 
 The 3-epoch and 6-epoch models on days 30 to 44 (103 frauds), 200 bootstrap resamples, in Table 73.1:
@@ -1822,6 +1828,8 @@ This is drawn in Figure 74.1.
 *Service level objectives.* An objective such as "95% of checks answered by the model within 100 ms" allows 5% of checks to miss.
 
 **Error budget.** The share of checks that an objective allows to miss; when it runs low, reliability work comes before new features.
+
+*Takeaway.* Plan for the late check with a stated fallback chosen by cost, test new versions in shadow before a canary, and let the error budget decide when reliability comes first.
 
 ### 74.4 Worked example: The 3% of checks that are late hold a fifth of the frauds, so failing open costs ten times as much
 
