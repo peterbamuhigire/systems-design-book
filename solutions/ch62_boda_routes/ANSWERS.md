@@ -21,6 +21,10 @@
 6. Measured: assuming 30 km/h explores 485 junctions per trip but returns a slower route on 29 trips; 40 km/h, 727 and none; 60 km/h, 999 and none. The best estimate is as high as possible without ever exceeding the truth.
 7. Measured: for jams 1.5, 2, 4, 8 and 16 times slower, riding on averages 17.0, 17.2, 18.0, 19.5 and 22.5 minutes and rerouting 17.0, 17.2, 17.6, 18.1 and 18.1; rerouting helped on 7, 16, 36, 94 and 100 trips. Reroute when the delay ahead is large, and only if the new route saves more than a minute or two, or riders will distrust the app.
 
+## Diagnose
+
+8. The estimate of time left must never exceed the true time left. Assuming 20 km/h when some roads allow 40 km/h overestimates, so A* can skip the fastest route (step 2: 74 of 100 trips slower). Use straight-line distance at the fastest possible speed.
+
 ## Interview question
 
-8. The phone keeps an offline map pack (vector or raster tiles at a few zooms) and a compact road graph for the city, so routes work without data. A routing service holds the full graph with live speeds from riders' anonymised GPS traces, updated every few minutes; it answers with A* (or contraction hierarchies for long trips) and pushes reroute suggestions when a jam on the current route costs more than a threshold. Deliveries are assigned by distance and rider status (Chapter 52), parcels are tracked with location pings batched on poor networks, and the customer sees an estimated arrival time.
+9. The phone keeps an offline map pack (vector or raster tiles at a few zooms) and a compact road graph for the city, so routes work without data. A routing service holds the full graph with live speeds from riders' anonymised GPS traces, updated every few minutes; it answers with A* (or contraction hierarchies for long trips) and pushes reroute suggestions when a jam on the current route costs more than a threshold. Deliveries are assigned by distance and rider status (Chapter 52), parcels are tracked with location pings batched on poor networks, and the customer sees an estimated arrival time.

@@ -176,9 +176,13 @@ The answers are in `solutions/ch62_boda_routes/ANSWERS.md`.
 6. Run A\* assuming 30, 40 and 60 km/h. How much does each explore, and does any miss the fastest route?
 7. Jam the road 1.5, 2, 4, 8 and 16 times slower. When does rerouting pay?
 
+*Diagnose*
+
+8. A team speeds up A\* by assuming riders average 20 km/h on every road. The search explores far fewer junctions, but many riders get a slower route. Find the error.
+
 *Interview question*
 
-8. "Design a routing app for motorcycle-taxi riders on cheap phones with little data."
+9. "Design a routing app for motorcycle-taxi riders on cheap phones with little data."
 
 ## 62.9 Design record: A decision record for the route planner
 

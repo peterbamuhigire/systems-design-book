@@ -3113,9 +3113,13 @@ The answers are in `solutions/ch61_clinic_sync/ANSWERS.md`.
 6. Twenty clinics hold the same 1 MB guideline with their own name stamped on the first page. How much does the district store as whole files, fixed chunks and content-defined chunks?
 7. Add a deny rule for the nurse on one confidential patient folder in clinic 4, where the nurse is allowed. Which files can the nurse open?
 
+*Diagnose*
+
+8. A team cuts files into content-defined chunks but sends the whole chunk list every time and re-uploads every chunk the list names. A 100-byte insert still sends almost the whole file. Find the error.
+
 *Interview question*
 
-8. "Design file sync for health centres on slow, metered links, with patient files that only the right staff may open."
+9. "Design file sync for health centres on slow, metered links, with patient files that only the right staff may open."
 
 ### 61.9 Design record: A decision record for file sync
 
@@ -3331,9 +3335,13 @@ The answers are in `solutions/ch62_boda_routes/ANSWERS.md`.
 6. Run A\* assuming 30, 40 and 60 km/h. How much does each explore, and does any miss the fastest route?
 7. Jam the road 1.5, 2, 4, 8 and 16 times slower. When does rerouting pay?
 
+*Diagnose*
+
+8. A team speeds up A\* by assuming riders average 20 km/h on every road. The search explores far fewer junctions, but many riders get a slower route. Find the error.
+
 *Interview question*
 
-8. "Design a routing app for motorcycle-taxi riders on cheap phones with little data."
+9. "Design a routing app for motorcycle-taxi riders on cheap phones with little data."
 
 ### 62.9 Design record: A decision record for the route planner
 
@@ -3544,9 +3552,13 @@ The answers are in `solutions/ch63_settlement_queue/ANSWERS.md`.
 6. With an unclean election, kill the leader at 3.2, 5 and 8 s. How much is lost?
 7. Put follower A in a recovery site 40 ms away. What do acks=all with minimum 2, and acks=1, cost and lose?
 
+*Diagnose*
+
+8. A team sets acks=all but lets any follower, however far behind, become leader when the leader dies. They report that no acknowledged message can be lost. Find the error.
+
 *Interview question*
 
-8. "Design the queue that carries settlement messages between mobile-money providers so that no acknowledged message is ever lost."
+9. "Design the queue that carries settlement messages between mobile-money providers so that no acknowledged message is ever lost."
 
 ### 63.9 Design record: A decision record for the settlement queue
 

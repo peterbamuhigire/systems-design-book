@@ -171,9 +171,13 @@ The answers are in `solutions/ch63_settlement_queue/ANSWERS.md`.
 6. With an unclean election, kill the leader at 3.2, 5 and 8 s. How much is lost?
 7. Put follower A in a recovery site 40 ms away. What do acks=all with minimum 2, and acks=1, cost and lose?
 
+*Diagnose*
+
+8. A team sets acks=all but lets any follower, however far behind, become leader when the leader dies. They report that no acknowledged message can be lost. Find the error.
+
 *Interview question*
 
-8. "Design the queue that carries settlement messages between mobile-money providers so that no acknowledged message is ever lost."
+9. "Design the queue that carries settlement messages between mobile-money providers so that no acknowledged message is ever lost."
 
 ## 63.9 Design record: A decision record for the settlement queue
 

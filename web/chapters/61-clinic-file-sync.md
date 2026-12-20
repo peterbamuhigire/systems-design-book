@@ -157,9 +157,13 @@ The answers are in `solutions/ch61_clinic_sync/ANSWERS.md`.
 6. Twenty clinics hold the same 1 MB guideline with their own name stamped on the first page. How much does the district store as whole files, fixed chunks and content-defined chunks?
 7. Add a deny rule for the nurse on one confidential patient folder in clinic 4, where the nurse is allowed. Which files can the nurse open?
 
+*Diagnose*
+
+8. A team cuts files into content-defined chunks but sends the whole chunk list every time and re-uploads every chunk the list names. A 100-byte insert still sends almost the whole file. Find the error.
+
 *Interview question*
 
-8. "Design file sync for health centres on slow, metered links, with patient files that only the right staff may open."
+9. "Design file sync for health centres on slow, metered links, with patient files that only the right staff may open."
 
 ## 61.9 Design record: A decision record for file sync
 

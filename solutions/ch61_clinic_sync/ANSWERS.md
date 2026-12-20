@@ -21,6 +21,10 @@
 6. Measured: 20 clinics' copies of the same 1 MB guideline, each with its own name stamped on the first page, take 20,000,663 bytes as whole files, 3,139,366 bytes with fixed 8 KB chunks (the stamps come in three lengths, so three alignments), and 1,126,652 bytes with content-defined chunks.
 7. Measured: with an allow rule on clinic 4 and a deny rule on one patient's folder, the nearest rule wins: the nurse can open 996 of the clinic's 1,000 files and none of clinic 5's.
 
+## Diagnose
+
+8. Content-defined boundaries only save bytes if the client first asks the server which chunk hashes it already holds and uploads only the missing ones (answer 2). Without that check, the chunks are the same but all are sent again. Send the hash list, then upload only the chunks the server lacks.
+
 ## Interview question
 
-8. Each clinic runs a sync client that splits files into content-defined chunks, hashes them, and uploads only chunks the district lacks, resuming after drops (Chapter 49) and preferring night hours on metered links. Metadata (folder tree, versions, chunk lists) syncs first and is small; conflicting edits made offline become two versions for a person to reconcile. Permissions are rules on folders with inheritance and explicit deny, evaluated on the server and cached per user; patient files are encrypted at rest and in transit, and every open is logged for audit. Old versions are kept for a retention period, and deduplicated chunks are garbage-collected when no version refers to them.
+9. Each clinic runs a sync client that splits files into content-defined chunks, hashes them, and uploads only chunks the district lacks, resuming after drops (Chapter 49) and preferring night hours on metered links. Metadata (folder tree, versions, chunk lists) syncs first and is small; conflicting edits made offline become two versions for a person to reconcile. Permissions are rules on folders with inheritance and explicit deny, evaluated on the server and cached per user; patient files are encrypted at rest and in transit, and every open is logged for audit. Old versions are kept for a retention period, and deduplicated chunks are garbage-collected when no version refers to them.

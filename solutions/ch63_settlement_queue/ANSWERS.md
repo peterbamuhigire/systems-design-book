@@ -21,6 +21,10 @@
 6. Measured: with an unclean election, a leader death at 3.2, 5 and 8 s loses 196, 1,995 and 1,995 acknowledged messages: the loss is everything the lagging follower had not yet copied, up to its lag.
 7. Measured: with follower A in a recovery site 40 ms away, acks=all with minimum in-sync 2 acknowledges in 40 ms and loses nothing when the leader dies; acks=1 answers at once and loses 4. For settlement, 40 ms is a small price.
 
+## Diagnose
+
+8. acks=all protects a message only on followers that are in sync. If a lagging follower may take over (an unclean election), the messages it had not copied are lost although they were acknowledged (step 2: 1,995 lost). Allow only in-sync followers to become leader, and refuse writes when too few are in sync.
+
 ## Interview question
 
-8. Each settlement stream is split into partitions by provider pair, each with a leader and two followers in different failure domains (one in a recovery site). Producers use acks=all, idempotent writes with sequence numbers, and retries; partitions require a minimum of 2 in-sync replicas and never elect an out-of-sync follower. Consumers (the settlement engine) commit offsets only after writing results with the offset in the same transaction, so a restart neither skips nor double-counts. Monitoring alerts on in-sync set shrinkage and consumer lag; daily totals are reconciled against both providers' records.
+9. Each settlement stream is split into partitions by provider pair, each with a leader and two followers in different failure domains (one in a recovery site). Producers use acks=all, idempotent writes with sequence numbers, and retries; partitions require a minimum of 2 in-sync replicas and never elect an out-of-sync follower. Consumers (the settlement engine) commit offsets only after writing results with the offset in the same transaction, so a restart neither skips nor double-counts. Monitoring alerts on in-sync set shrinkage and consumer lag; daily totals are reconciled against both providers' records.
