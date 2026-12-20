@@ -16,17 +16,18 @@
 ## Apply
 
 4. Availability multiplies: 0.999 x 0.999 x 0.999 x 0.999 x 0.999 = 0.999^5 = 99.50%. The common wrong answer is 99.9%, which treats the chain as no weaker than one service; five services at 99.9% lose about half a point.
+5. The app's four calls cost 4 × (400 + 30) = 1,720 ms. The coarse endpoint costs 400 + 4 × (15 + 30) = 580 ms. The common wrong answer counts the phone's round trip once for the chatty app; each call pays it again, and 3G is where it is largest.
 
 ## Extend the lab
 
-5. Measured with `python -m solutions.ch30_microservices.extensions`: TTL 15 s and cache 30 s gives 151 failed calls over 30.0 s; cache 5 s, 78 over 15.4 s; TTL 6 s and cache 5 s, 27 over 5.2 s; TTL 6 s with no cache, 12 over 2.2 s. Detection time plus cache time sets how long callers hit a dead instance.
-6. Measured: eight required services each up 99.5% give 96.07%; each up 99.9%, 99.20%. Making every service more reliable helps, but so does removing services from the synchronous path.
-7. Measured, with 5% of heartbeats lost: a TTL of 6 s (just over one heartbeat) wrongly drops a healthy instance 129 times in an hour (556 s in all), against 7 times at 11 s and once at 16 s. A real crash then costs 27, 52 and 78 failed calls. Set the TTL to two or three heartbeat intervals and retry fast failures on another instance.
+6. Measured with `python -m solutions.ch30_microservices.extensions`: TTL 15 s and cache 30 s gives 151 failed calls over 30.0 s; cache 5 s, 78 over 15.4 s; TTL 6 s and cache 5 s, 27 over 5.2 s; TTL 6 s with no cache, 12 over 2.2 s. Detection time plus cache time sets how long callers hit a dead instance.
+7. Measured: eight required services each up 99.5% give 96.07%; each up 99.9%, 99.20%. Making every service more reliable helps, but so does removing services from the synchronous path.
+8. Measured, with 5% of heartbeats lost: a TTL of 6 s (just over one heartbeat) wrongly drops a healthy instance 129 times in an hour (556 s in all), against 7 times at 11 s and once at 16 s. A real crash then costs 27, 52 and 78 failed calls. Set the TTL to two or three heartbeat intervals and retry fast failures on another instance.
 
 ## Diagnose
 
-8. One late or lost heartbeat is enough to expire a TTL that equals the interval, so healthy instances are dropped (exercise 7 counts 129 wrong drops an hour at a 6 s TTL with 5% of heartbeats lost). Set the TTL to two or three heartbeat intervals and retry a fast failure on another instance, accepting a slightly longer window of calls to a dead instance.
+9. One late or lost heartbeat is enough to expire a TTL that equals the interval, so healthy instances are dropped (exercise 8 counts 129 wrong drops an hour at a 6 s TTL with 5% of heartbeats lost). Set the TTL to two or three heartbeat intervals and retry a fast failure on another instance, accepting a slightly longer window of calls to a dead instance.
 
 ## Interview question
 
-9. Split the advisory platform by what changes and scales independently: farmer profiles, weather, soil data, market prices, the advice engine, SMS delivery. Instances register with a registry and send heartbeats; callers cache the list briefly and retry a failed call on another instance. The advice request needs only the profile and weather synchronously; market prices and pest images are optional, behind short timeouts with cached fallbacks, and the SMS goes out through a queue (Chapter 26). Each service owns its data; changes others need are published as events (Chapter 27). Trace requests across services and watch each dependency's error rate. Start with fewer, larger services, and split only when a team or a load needs it.
+10. Split the advisory platform by what changes and scales independently: farmer profiles, weather, soil data, market prices, the advice engine, SMS delivery. Instances register with a registry and send heartbeats; callers cache the list briefly and retry a failed call on another instance. The advice request needs only the profile and weather synchronously; market prices and pest images are optional, behind short timeouts with cached fallbacks, and the SMS goes out through a queue (Chapter 26). Each service owns its data; changes others need are published as events (Chapter 27). Trace requests across services and watch each dependency's error rate. Start with fewer, larger services, and split only when a team or a load needs it.

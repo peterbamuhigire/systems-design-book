@@ -1,0 +1,7 @@
+SK-26 chatty versus bulk (20 Dec 2026)
+tests/kaizen/test_chatty_bulk.py: 3 passed
+tests/test_web_export.py: passed after tools/export_web.py
+check_prose --gate --chapter 2 and 30: 0 findings
+check_terms --chapter 30: 1 early-use report (report-only)
+tests/test_part3.py::test_ch28_load_test_ordering failed once under load (timing), passed on rerun; unrelated to this slice
+Full kaizen_verify: NOT_ASSESSED (over tool time limit)

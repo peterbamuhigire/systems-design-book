@@ -76,6 +76,8 @@ Fixed service times (C\_s = 0) halve the waiting compared with exponential ones 
 
 **Tail amplification.** When one user request fans out to N servers and must wait for all of them, it is as slow as the slowest. If each server is slow 1% of the time, the chance that at least one of 100 is slow is 1 − 0.99^100 = 63%. At large fan-out, every server's p99 becomes the user's median.
 
+Latency also adds hop by hop along a chain of calls; a phone that makes five separate calls over 3G pays the round trip five times ([Chapter 30](ch:30)).
+
 *Takeaway.* Waiting time, not service time, ruins latency near full load, so plan capacity from the latency target at a load well below the limit.
 
 ## 2.4 Worked example: A 10 ms server may carry at most 54 requests a second

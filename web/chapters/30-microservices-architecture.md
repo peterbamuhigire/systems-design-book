@@ -39,6 +39,8 @@ By the end of this chapter you will be able to:
 
 *Availability multiplies.* A request that needs three services, each up 99.5% of the time and failing independently, succeeds 0.995 × 0.995 × 0.995 = 98.51% of the time. In symbols, the success rate is a^k, where a is each service's availability and k is the number of services the request needs. Eight services at 99.5% give 96.07%. Keep only what is essential on the synchronous path; make the rest optional, or move it to a queue.
 
+*Latency adds hop by hop.* Each call in a chain adds its network round trip and its work. Say a farmer's advice request passes through five services, each costing 15 ms of network and 25 ms of work: 5 × (15 + 25) = 200 ms behind the gateway. A phone on 3G adds a round trip of about 400 ms (assumption) for each call it makes. A *chatty* app that calls the five services itself pays 5 × (400 + 25) = 2,125 ms. A *bulk* call to one coarse endpoint pays 400 + 200 = 600 ms. So start with coarse services and one coarse call from the phone, and split or merge when the measured chain gets long.
+
 **Fallback.** A fallback is a reduced answer a caller gives when an optional service fails, such as cached prices or no price at all, so the request still succeeds.
 
 **Failure isolation.** Failure isolation is the set of measures that keep one service's trouble from spreading: timeouts on every call, circuit breakers ([Chapter 11](ch:11)), bulkheads ([Chapter 25](ch:25)) and fallbacks.
@@ -175,20 +177,21 @@ The answers are in `solutions/ch30_microservices/ANSWERS.md`.
 *Apply*
 
 4. A request needs five services, each up 99.9% of the time and failing independently. What share of requests succeeds?
+5. The advice app calls four services itself, one after another, each costing a 3G round trip of 400 ms plus 30 ms of work. A coarse endpoint instead does the same four calls behind the gateway at 15 ms of network plus 30 ms of work each. Compare the two totals.
 
 *Extend the lab*
 
-5. Try TTL 15 s with a 5 s cache, and TTL 6 s with no cache. How many calls fail, and for how long?
-6. Eight required services: compare each being up 99.5% and 99.9%.
-7. Lose 5% of heartbeats. How often does a TTL of 6, 11 and 16 seconds wrongly drop a healthy instance in an hour, and how many calls does a real crash cost with each?
+6. Try TTL 15 s with a 5 s cache, and TTL 6 s with no cache. How many calls fail, and for how long?
+7. Eight required services: compare each being up 99.5% and 99.9%.
+8. Lose 5% of heartbeats. How often does a TTL of 6, 11 and 16 seconds wrongly drop a healthy instance in an hour, and how many calls does a real crash cost with each?
 
 *Diagnose*
 
-8. A team sets the registry TTL equal to one heartbeat interval so that a crashed instance is dropped quickly. After launch, healthy instances keep vanishing from the list. Find the error.
+9. A team sets the registry TTL equal to one heartbeat interval so that a crashed instance is dropped quickly. After launch, healthy instances keep vanishing from the list. Find the error.
 
 *Interview question*
 
-9. "An agricultural advisory platform has grown from one application to a dozen teams. Decide which parts become services, how they find each other, and how a farmer's question still gets an answer when one of them is down."
+10. "An agricultural advisory platform has grown from one application to a dozen teams. Decide which parts become services, how they find each other, and how a farmer's question still gets an answer when one of them is down."
 
 ## 30.9 Design record: A discovery and dependency record for the advice service
 
