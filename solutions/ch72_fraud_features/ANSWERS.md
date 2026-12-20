@@ -23,6 +23,10 @@
 6. Measured, stale skew with tolerance 0: checking every 50th transaction (574) finds 1.6% mismatched; every 200th (144) finds 0.7%; every 1,000th (29) finds nothing. For a deterministic feature any mismatch is a bug, so the tolerance should be zero, and the sample must be large enough to contain the rare cases.
 7. Measured: training and serving both on the mean gives PR-AUC 0.562 and a best cost of 240,300 at threshold 0.027 (97 caught, 291 honest flagged), close to the median's 234,800. The mean was not a bad feature; using a different one in serving was the bug.
 
+## Diagnose
+
+8. PR-AUC measures ranking and can stay the same while a stale feature copy moves scores across the threshold: the stale copy costs 985,300 against 234,800 with no skew (Table 72.1). Compare the served feature values with the replayed ones, and the cost at the operating threshold, not only PR-AUC.
+
 ## Interview question
 
-8. Put each feature's definition in one place (a feature registry or store) with a name, version, owner and window; compute it with the same code for training (by replaying history point in time) and serving, or log the served values and train on the logs. Pin the model to the feature versions it was trained on and refuse to serve it otherwise. In production, log a sample of served features, recompute them offline and alert on any mismatch in deterministic features; watch distributions for the rest; and test serving code against batch code on recorded traffic before every release.
+9. Put each feature's definition in one place (a feature registry or store) with a name, version, owner and window; compute it with the same code for training (by replaying history point in time) and serving, or log the served values and train on the logs. Pin the model to the feature versions it was trained on and refuse to serve it otherwise. In production, log a sample of served features, recompute them offline and alert on any mismatch in deterministic features; watch distributions for the rest; and test serving code against batch code on recorded traffic before every release.

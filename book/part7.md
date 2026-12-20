@@ -1071,9 +1071,13 @@ The answers are in `solutions/ch70_fraud_baselines/ANSWERS.md`.
 6. Add a rule on top of the model that always flags a transaction within a day of a SIM swap. Does the cost fall?
 7. List the frauds the model misses, with their amount, amount against usual, recipient and recipient's account age. What feature might catch them?
 
+*Diagnose*
+
+8. A team trains the fraud model with a weight of 50 on fraud, then adds up its scores for days 38 to 44 and treats the total, 180.1, as the expected number of frauds. 49 happened. Find the error.
+
 *Interview question*
 
-8. "Your new fraud model beats the old rules offline. How do you convince the risk team, and what do you check before anyone treats its scores as probabilities?"
+9. "Your new fraud model beats the old rules offline. How do you convince the risk team, and what do you check before anyone treats its scores as probabilities?"
 
 ### 70.9 Design record: A decision record for judging the model
 
@@ -1288,9 +1292,13 @@ The answers are in `solutions/ch71_fraud_pipeline/ANSWERS.md`.
 6. Compare 3 and 6 epochs on the mean of seeds 0 to 4. Which is better, and does its calibration pass?
 7. Change the label day in the config to 44 and to 40. Which changes the training data, according to the data hash?
 
+*Diagnose*
+
+8. A team promotes a challenger because one run of it scores 0.01 higher PR-AUC than the champion's one run. Find the error.
+
 *Interview question*
 
-8. "Design the training and release process for a fraud model so that any model in production can be explained, rebuilt and rolled back."
+9. "Design the training and release process for a fraud model so that any model in production can be explained, rebuilt and rolled back."
 
 ### 71.9 Design record: A decision record for the release process
 
@@ -1508,9 +1516,13 @@ The answers are in `solutions/ch72_fraud_features/ANSWERS.md`.
 6. Run the skew check on the stale copy with tolerance 0, sampling every 50th, 200th and 1,000th transaction. When is it caught?
 7. Train and serve the model on the mean instead of the median. Is the mean a worse feature?
 
+*Diagnose*
+
+8. A team compares PR-AUC on training and on serving data, finds no change and concludes there is no training-serving skew. Find the error.
+
 *Interview question*
 
-8. "Your fraud model performed well offline and badly in production, with no errors in the logs. How do you find out whether training-serving skew is the cause, and how do you prevent it?"
+9. "Your fraud model performed well offline and badly in production, with no errors in the logs. How do you find out whether training-serving skew is the cause, and how do you prevent it?"
 
 ### 72.9 Design record: A decision record for feature serving
 

@@ -23,6 +23,10 @@
 6. Measured: on the mean of seeds 0 to 4, 3 epochs reach PR-AUC 0.5265 (standard deviation 0.0230) and expect 50.5 of 54 frauds; 6 epochs reach 0.5685 (0.0116) and expect 43.0. Six epochs is better and steadier, and its calibration passes on the mean; the single-run registry rejected it because seed 0 happened to expect 33.6.
 7. Measured: labels known by day 52 and day 44 give different config hashes but the same data hash and the same model, because every training-day fraud is reported by day 44 (only the validation labels differ: 54 against 41). Labels known by day 40 change the data hash and the model. The data hash shows whether a config change really changed what the model learned from.
 
+## Diagnose
+
+8. One run includes luck from the seed: seeds 0 to 3 give PR-AUC 0.5579, 0.4960, 0.5297 and 0.5150, a spread of 0.0619, about six times the 0.01 margin. Compare means over several seeds, and promote only when the gain exceeds the spread and the calibration check passes.
+
 ## Interview question
 
-8. Make every run a function of recorded inputs: versioned data snapshot (hash, including order), config, code commit, environment and seed; log each run append-only with its outputs and metrics. Promote through a registry with automatic checks (validation on matured labels, calibration, slices, a margin judged over several seeds or with a confidence interval) and a human sign-off for production; keep the previous version deployable so rollback is one step; and rebuild the champion from its record now and then to prove the record is complete.
+9. Make every run a function of recorded inputs: versioned data snapshot (hash, including order), config, code commit, environment and seed; log each run append-only with its outputs and metrics. Promote through a registry with automatic checks (validation on matured labels, calibration, slices, a margin judged over several seeds or with a confidence interval) and a human sign-off for production; keep the previous version deployable so rollback is one step; and rebuild the champion from its record now and then to prove the record is complete.

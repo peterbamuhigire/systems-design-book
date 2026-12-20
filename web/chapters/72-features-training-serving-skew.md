@@ -180,9 +180,13 @@ The answers are in `solutions/ch72_fraud_features/ANSWERS.md`.
 6. Run the skew check on the stale copy with tolerance 0, sampling every 50th, 200th and 1,000th transaction. When is it caught?
 7. Train and serve the model on the mean instead of the median. Is the mean a worse feature?
 
+*Diagnose*
+
+8. A team compares PR-AUC on training and on serving data, finds no change and concludes there is no training-serving skew. Find the error.
+
 *Interview question*
 
-8. "Your fraud model performed well offline and badly in production, with no errors in the logs. How do you find out whether training-serving skew is the cause, and how do you prevent it?"
+9. "Your fraud model performed well offline and badly in production, with no errors in the logs. How do you find out whether training-serving skew is the cause, and how do you prevent it?"
 
 ## 72.9 Design record: A decision record for feature serving
 

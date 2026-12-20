@@ -179,9 +179,13 @@ The answers are in `solutions/ch71_fraud_pipeline/ANSWERS.md`.
 6. Compare 3 and 6 epochs on the mean of seeds 0 to 4. Which is better, and does its calibration pass?
 7. Change the label day in the config to 44 and to 40. Which changes the training data, according to the data hash?
 
+*Diagnose*
+
+8. A team promotes a challenger because one run of it scores 0.01 higher PR-AUC than the champion's one run. Find the error.
+
 *Interview question*
 
-8. "Design the training and release process for a fraud model so that any model in production can be explained, rebuilt and rolled back."
+9. "Design the training and release process for a fraud model so that any model in production can be explained, rebuilt and rolled back."
 
 ## 71.9 Design record: A decision record for the release process
 

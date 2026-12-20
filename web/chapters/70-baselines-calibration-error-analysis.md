@@ -182,9 +182,13 @@ The answers are in `solutions/ch70_fraud_baselines/ANSWERS.md`.
 6. Add a rule on top of the model that always flags a transaction within a day of a SIM swap. Does the cost fall?
 7. List the frauds the model misses, with their amount, amount against usual, recipient and recipient's account age. What feature might catch them?
 
+*Diagnose*
+
+8. A team trains the fraud model with a weight of 50 on fraud, then adds up its scores for days 38 to 44 and treats the total, 180.1, as the expected number of frauds. 49 happened. Find the error.
+
 *Interview question*
 
-8. "Your new fraud model beats the old rules offline. How do you convince the risk team, and what do you check before anyone treats its scores as probabilities?"
+9. "Your new fraud model beats the old rules offline. How do you convince the risk team, and what do you check before anyone treats its scores as probabilities?"
 
 ## 70.9 Design record: A decision record for judging the model
 
