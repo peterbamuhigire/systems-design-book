@@ -54,6 +54,8 @@ This is drawn in Figure 16.1.
 
 Least connections compares all ten counts on every request; power of two compares two. Both read the same signal, requests in progress, which is what round robin ignores.
 
+*Takeaway.* Balance on work in progress, not on request counts, because a slow server holds its requests longer and so its count tells you to avoid it.
+
 ## 16.4 Worked example: Round robin sends a half-speed server 152% of its capacity
 
 Ten servers: nine handle 100 checks a second each at full speed; one runs at half speed. Total capacity: 9 × 100 + 50 = 950 checks a second. At 80% load, 760 checks a second arrive. Table 16.1 shows what the slow server receives.

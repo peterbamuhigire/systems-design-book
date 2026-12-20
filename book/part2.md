@@ -794,6 +794,8 @@ This is drawn in Figure 15.1.
 
 With one point per node, the new node takes whatever arc it lands in. Virtual nodes give each node many small arcs, so the arc taken is close to the fair share.
 
+*Takeaway.* Modulo hashing moves nearly every key when N changes, so use a ring with many points per node and a new node takes only its fair share.
+
 ### 15.4 Worked example: Modulo moves 80% of keys and a 100-point ring moves about 22%
 
 Four cache nodes, one added. Table 15.1 compares the schemes.
@@ -1020,6 +1022,8 @@ This is drawn in Figure 16.1.
 
 Least connections compares all ten counts on every request; power of two compares two. Both read the same signal, requests in progress, which is what round robin ignores.
 
+*Takeaway.* Balance on work in progress, not on request counts, because a slow server holds its requests longer and so its count tells you to avoid it.
+
 ### 16.4 Worked example: Round robin sends a half-speed server 152% of its capacity
 
 Ten servers: nine handle 100 checks a second each at full speed; one runs at half speed. Total capacity: 9 × 100 + 50 = 950 checks a second. At 80% load, 760 checks a second arrive. Table 16.1 shows what the slow server receives.
@@ -1238,6 +1242,8 @@ This is drawn in Figure 17.1.
 **Figure 17.1.** Cooperative 07 in both models. Source: section 17.3.
 
 Both models answer a listing page correctly. They differ in where the cooperative's name lives, and so in what a rename costs.
+
+*Takeaway.* Choose the model from the access patterns: copies make reads cheap and every change costly, and a single stored fact makes changes cheap and reads join.
 
 ### 17.4 Worked example: A rename is one write in tables and 200 writes in documents
 
@@ -1463,6 +1469,8 @@ This is drawn in Figure 18.1.
 **Figure 18.1.** Database tier with three read replicas at the term-start peak. Source: section 18.3.
 
 With three replicas each carries 1,100 queries a second, under its 1,200 capacity. With two, each would carry 1,500: the 300 applied writes push them over, though the reads alone would just fit.
+
+*Takeaway.* Remove work before adding machines, and remember that every replica applies every write, so replicas divide reads and never writes.
 
 ### 18.4 Worked example: Three replicas fit the peak, and 1,300 writes break every count
 

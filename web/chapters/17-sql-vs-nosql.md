@@ -56,6 +56,8 @@ This is drawn in Figure 17.1.
 
 Both models answer a listing page correctly. They differ in where the cooperative's name lives, and so in what a rename costs.
 
+*Takeaway.* Choose the model from the access patterns: copies make reads cheap and every change costly, and a single stored fact makes changes cheap and reads join.
+
 ## 17.4 Worked example: A rename is one write in tables and 200 writes in documents
 
 Cooperative 07 has 50 farmers with 4 listings each: 200 listings. Table 17.1 compares four operations.

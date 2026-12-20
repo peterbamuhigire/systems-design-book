@@ -53,6 +53,8 @@ This is drawn in Figure 18.1.
 
 With three replicas each carries 1,100 queries a second, under its 1,200 capacity. With two, each would carry 1,500: the 300 applied writes push them over, though the reads alone would just fit.
 
+*Takeaway.* Remove work before adding machines, and remember that every replica applies every write, so replicas divide reads and never writes.
+
 ## 18.4 Worked example: Three replicas fit the peak, and 1,300 writes break every count
 
 R = 2,400 reads a second, W = 300 writes a second, C_r = 1,200 a second. The formula gives n >= 2,400 / (1,200 - 300) = 2.67, so three replicas; add a fourth as a spare and for headroom. Table 18.1 shows the load at each count.

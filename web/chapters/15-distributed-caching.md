@@ -57,6 +57,8 @@ This is drawn in Figure 15.1.
 
 With one point per node, the new node takes whatever arc it lands in. Virtual nodes give each node many small arcs, so the arc taken is close to the fair share.
 
+*Takeaway.* Modulo hashing moves nearly every key when N changes, so use a ring with many points per node and a new node takes only its fair share.
+
 ## 15.4 Worked example: Modulo moves 80% of keys and a 100-point ring moves about 22%
 
 Four cache nodes, one added. Table 15.1 compares the schemes.
