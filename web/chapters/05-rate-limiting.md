@@ -222,9 +222,13 @@ The worst 1-second spans are set against the limit in Figure 5.2, and the token 
 6. Add per-client limits: 3 schools, one sending 50 messages a second. Show that the other two are unaffected.
 7. Implement the Generic Cell Rate Algorithm (GCRA), which stores one timestamp per client. Compare it with the token bucket on the lab traffic.
 
+*Diagnose*
+
+8. A review says: "The bucket holds 20 tokens and refills at 5 a second, so this limiter lets a client send 5 requests a second and no more." Find the error and say how many requests a client that was idle can send in its first 2 seconds.
+
 *Interview question*
 
-8. "Design rate limiting for an SMS gateway with 1 million sender accounts, a limit of 100 messages per minute per account, and 50 gateway servers. Where is the state, what algorithm, and what happens if the state store goes down?"
+9. "Design rate limiting for an SMS gateway with 1 million sender accounts, a limit of 100 messages per minute per account, and 50 gateway servers. Where is the state, what algorithm, and what happens if the state store goes down?"
 
 The answers are in `solutions/ch05_rate_limiting/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
 

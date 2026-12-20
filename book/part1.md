@@ -1068,9 +1068,13 @@ The savings balance through the two-deposit run is plotted in Figure 4.2.
 6. Run 4 threads, each making 1,000 deposits of 1 using read-modify-write without a transaction. How many deposits are lost? Repeat with atomic updates.
 7. Implement the two-doctors write skew in SQLite. Can you make it happen? Why or why not?
 
+*Diagnose*
+
+8. A developer writes the withdrawal as BEGIN, read the balance, check it is at least the amount, write the new balance, COMMIT. They say: "It runs in a transaction, so two withdrawals of 80 from a balance of 100 cannot both succeed." Find the error and give the final balance.
+
 *Interview question*
 
-8. "Users report that their airtime bonus-points balance sometimes comes out too low after two airtime purchases at the same moment. The code reads the balance, adds points and saves it. Explain the bug and give two fixes, with the trade-offs of each."
+9. "Users report that their airtime bonus-points balance sometimes comes out too low after two airtime purchases at the same moment. The code reads the balance, adds points and saves it. Explain the bug and give two fixes, with the trade-offs of each."
 
 The answers are in `solutions/ch04_acid_transactions/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
 
@@ -1340,9 +1344,13 @@ The worst 1-second spans are set against the limit in Figure 5.2, and the token 
 6. Add per-client limits: 3 schools, one sending 50 messages a second. Show that the other two are unaffected.
 7. Implement the Generic Cell Rate Algorithm (GCRA), which stores one timestamp per client. Compare it with the token bucket on the lab traffic.
 
+*Diagnose*
+
+8. A review says: "The bucket holds 20 tokens and refills at 5 a second, so this limiter lets a client send 5 requests a second and no more." Find the error and say how many requests a client that was idle can send in its first 2 seconds.
+
 *Interview question*
 
-8. "Design rate limiting for an SMS gateway with 1 million sender accounts, a limit of 100 messages per minute per account, and 50 gateway servers. Where is the state, what algorithm, and what happens if the state store goes down?"
+9. "Design rate limiting for an SMS gateway with 1 million sender accounts, a limit of 100 messages per minute per account, and 50 gateway servers. Where is the state, what algorithm, and what happens if the state store goes down?"
 
 The answers are in `solutions/ch05_rate_limiting/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
 
@@ -1596,9 +1604,13 @@ The answers are in `solutions/ch06_api_design/ANSWERS.md`.
 6. Store payments and keys in SQLite (Chapter 4) in one transaction, and show that a crash between the charge and the key write cannot cause a double charge.
 7. Add `GET /payments?created_after=...` with cursor paging sorted by (created\_at, id). Why does the cursor need both fields?
 
+*Diagnose*
+
+8. A handler runs: look up the idempotency key; if absent, charge the wallet, then store the key with the result. The author says retries are safe because the key blocks repeats. Name two ways a payment is still charged twice.
+
 *Interview question*
 
-8. "Design the API for a boda-boda app's 'request a ride' endpoint. Mobile networks are unreliable and users tap the button repeatedly. How do you make sure each tap sequence creates at most one ride?"
+9. "Design the API for a boda-boda app's 'request a ride' endpoint. Mobile networks are unreliable and users tap the button repeatedly. How do you make sure each tap sequence creates at most one ride?"
 
 ### 6.9 Design record: An API decision record for the ride-request endpoint
 

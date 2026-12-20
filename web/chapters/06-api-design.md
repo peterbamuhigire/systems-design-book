@@ -207,9 +207,13 @@ The answers are in `solutions/ch06_api_design/ANSWERS.md`.
 6. Store payments and keys in SQLite ([Chapter 4](ch:4)) in one transaction, and show that a crash between the charge and the key write cannot cause a double charge.
 7. Add `GET /payments?created_after=...` with cursor paging sorted by (created\_at, id). Why does the cursor need both fields?
 
+*Diagnose*
+
+8. A handler runs: look up the idempotency key; if absent, charge the wallet, then store the key with the result. The author says retries are safe because the key blocks repeats. Name two ways a payment is still charged twice.
+
 *Interview question*
 
-8. "Design the API for a boda-boda app's 'request a ride' endpoint. Mobile networks are unreliable and users tap the button repeatedly. How do you make sure each tap sequence creates at most one ride?"
+9. "Design the API for a boda-boda app's 'request a ride' endpoint. Mobile networks are unreliable and users tap the button repeatedly. How do you make sure each tap sequence creates at most one ride?"
 
 ## 6.9 Design record: An API decision record for the ride-request endpoint
 

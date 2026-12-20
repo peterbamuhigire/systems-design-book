@@ -223,9 +223,13 @@ The savings balance through the two-deposit run is plotted in Figure 4.2.
 6. Run 4 threads, each making 1,000 deposits of 1 using read-modify-write without a transaction. How many deposits are lost? Repeat with atomic updates.
 7. Implement the two-doctors write skew in SQLite. Can you make it happen? Why or why not?
 
+*Diagnose*
+
+8. A developer writes the withdrawal as BEGIN, read the balance, check it is at least the amount, write the new balance, COMMIT. They say: "It runs in a transaction, so two withdrawals of 80 from a balance of 100 cannot both succeed." Find the error and give the final balance.
+
 *Interview question*
 
-8. "Users report that their airtime bonus-points balance sometimes comes out too low after two airtime purchases at the same moment. The code reads the balance, adds points and saves it. Explain the bug and give two fixes, with the trade-offs of each."
+9. "Users report that their airtime bonus-points balance sometimes comes out too low after two airtime purchases at the same moment. The code reads the balance, adds points and saves it. Explain the bug and give two fixes, with the trade-offs of each."
 
 The answers are in `solutions/ch04_acid_transactions/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
 

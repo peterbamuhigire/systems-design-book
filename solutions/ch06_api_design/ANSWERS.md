@@ -24,6 +24,10 @@
 6. Measured: with the payment and the key written separately, a crash between them followed by a retry records 2 payments; with both in one SQLite transaction (Chapter 4), the crash rolls back the payment too, and the retry records 1.
 7. Measured: 25 payments, four of which (15 to 18) share one `created_at` second, so the first page of 10 ends inside the tie. A cursor of `created_at` alone reads 24 and **misses one payment**; a cursor of `(created_at, id)` reads all 25. Use `WHERE (created_at, id) < (:c, :i)`.
 
+## Diagnose
+
+8. First, a crash between the charge and the key write leaves a charge with no key, so the client's retry finds no key and charges again (exercise 6). Second, two retries that arrive together both look up the key before either has stored it, both find it absent and both charge (the race in step 5, 20 debits). The key lookup, the charge and the key write must be one atomic step, for example one transaction with a unique constraint on the key. The common wrong answer is "only the crash matters": a server that never crashes still double charges under concurrent retries.
+
 ## Interview question
 
-8. The app generates one idempotency key per "ride request" when the passenger first taps, and reuses it for every retry and repeated tap until the request resolves. The server stores the key with the created ride in the same transaction and returns the existing ride for repeats; a different body with the same key gets 422. Also enforce "one active ride per passenger" with a unique constraint as a second line of defence. Respond 201 with the ride, or 409 if a different active ride exists.
+9. The app generates one idempotency key per "ride request" when the passenger first taps, and reuses it for every retry and repeated tap until the request resolves. The server stores the key with the created ride in the same transaction and returns the existing ride for repeats; a different body with the same key gets 422. Also enforce "one active ride per passenger" with a unique constraint as a second line of defence. Respond 201 with the ride, or 409 if a different active ride exists.
