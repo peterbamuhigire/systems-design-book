@@ -168,9 +168,13 @@ The answers are in `solutions/ch37_ussd_rate_limiter/ANSWERS.md`.
 6. A script sends 10 requests at 0:59 and 10 at 1:01. How many does a fixed one-minute window admit, and a sliding 60-second window?
 7. A partner application sends 5,000 requests a minute with a limit of 6,000 over 4 nodes. Count round trips with batches of 1, 10 and 100.
 
+*Diagnose*
+
+8. A team splits a limit of 10 sessions a minute over 4 nodes, giving each node 2, and says no subscriber under 10 sessions can be refused. Find the error.
+
 *Interview question*
 
-8. "Design a per-number rate limit for a USSD gateway running on several nodes. What happens when the counter store is down, and when a node dies?"
+9. "Design a per-number rate limit for a USSD gateway running on several nodes. What happens when the counter store is down, and when a node dies?"
 
 ## 37.9 Design record: A decision record for the gateway limiter
 

@@ -643,9 +643,13 @@ The answers are in `solutions/ch37_ussd_rate_limiter/ANSWERS.md`.
 6. A script sends 10 requests at 0:59 and 10 at 1:01. How many does a fixed one-minute window admit, and a sliding 60-second window?
 7. A partner application sends 5,000 requests a minute with a limit of 6,000 over 4 nodes. Count round trips with batches of 1, 10 and 100.
 
+*Diagnose*
+
+8. A team splits a limit of 10 sessions a minute over 4 nodes, giving each node 2, and says no subscriber under 10 sessions can be refused. Find the error.
+
 *Interview question*
 
-8. "Design a per-number rate limit for a USSD gateway running on several nodes. What happens when the counter store is down, and when a node dies?"
+9. "Design a per-number rate limit for a USSD gateway running on several nodes. What happens when the counter store is down, and when a node dies?"
 
 ### 37.9 Design record: A decision record for the gateway limiter
 
@@ -849,9 +853,13 @@ The answers are in `solutions/ch38_medicine_autocomplete/ANSWERS.md`.
 6. How many nodes does the trie have, and how many entries do the stored top-5 lists hold?
 7. Over 1,000 typed names, how many requests per name do debounce delays of 0, 100, 200, 300 and 500 ms send?
 
+*Diagnose*
+
+8. A team ranks medicines by lookup counts kept for ever and says last season's favourites will always be right. During a malaria season the new medicines rarely reach the top 5. Find the error.
+
 *Interview question*
 
-8. "Design autocomplete for a national medicine list used by thousands of pharmacies on slow connections, with suggestions that follow the season."
+9. "Design autocomplete for a national medicine list used by thousands of pharmacies on slow connections, with suggestions that follow the season."
 
 ### 38.9 Design record: A decision record for the autocomplete index
 
@@ -1057,9 +1065,13 @@ The answers are in `solutions/ch39_tax_portal_lb/ANSWERS.md`.
 6. Make back end C slow for reads too. With retries, how many of 120 reads wait for a timeout with and without health checks?
 7. Turn Nagle's algorithm back on at the back ends and time requests over kept-alive connections.
 
+*Diagnose*
+
+8. A team checks each back end every 100 requests and says a dead back end is found within a few requests. Find the error.
+
 *Interview question*
 
-8. "Design the load balancing for a tax-filing portal on deadline day. How do you keep filings from being lost or doubled when back ends fail?"
+9. "Design the load balancing for a tax-filing portal on deadline day. How do you keep filings from being lost or doubled when back ends fail?"
 
 ### 39.9 Design record: A decision record for the deadline-day balancer
 

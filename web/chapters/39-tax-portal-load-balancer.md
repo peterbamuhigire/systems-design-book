@@ -164,9 +164,13 @@ The answers are in `solutions/ch39_tax_portal_lb/ANSWERS.md`.
 6. Make back end C slow for reads too. With retries, how many of 120 reads wait for a timeout with and without health checks?
 7. Turn Nagle's algorithm back on at the back ends and time requests over kept-alive connections.
 
+*Diagnose*
+
+8. A team checks each back end every 100 requests and says a dead back end is found within a few requests. Find the error.
+
 *Interview question*
 
-8. "Design the load balancing for a tax-filing portal on deadline day. How do you keep filings from being lost or doubled when back ends fail?"
+9. "Design the load balancing for a tax-filing portal on deadline day. How do you keep filings from being lost or doubled when back ends fail?"
 
 ## 39.9 Design record: A decision record for the deadline-day balancer
 

@@ -24,6 +24,10 @@
 6. Measured: 10 requests at 0:59 and 10 at 1:01 are all admitted by a counter that resets each minute (20 in two seconds); a sliding window over the last 60 seconds admits 10.
 7. Measured: one partner application sending 5,000 requests a minute with a limit of 6,000 over 4 nodes needs 5,000 round trips one by one, 502 with batches of 10 and 53 with batches of 100, and none is refused. Batches pay off for busy keys whose limit is far above what one node holds; for subscribers with a limit of 10 they strand tokens.
 
+## Diagnose
+
+8. Each node counts only the sessions it sees, so a subscriber whose sessions land unevenly is refused while under the limit. Exercise 4 refused one of 8 sessions; with batches of 2 the lab refused 1,445 requests from subscribers still under their limit. Route each number to a home node, or ask a shared store.
+
 ## Interview question
 
-8. Store each subscriber's count for the current window in a shared in-memory store with an atomic increment and an expiry, or route each phone number to a home node and count there. Use a sliding window (or a token bucket) rather than a fixed minute, so bursts at the boundary do not pass twice. Decide what happens when the store is down: fail open (admit) for a short time is usual for a gateway, with an alarm. For busy partner keys, hand out token batches to each node. Return a clear USSD message when a session is refused, and measure refusals per subscriber.
+9. Store each subscriber's count for the current window in a shared in-memory store with an atomic increment and an expiry, or route each phone number to a home node and count there. Use a sliding window (or a token bucket) rather than a fixed minute, so bursts at the boundary do not pass twice. Decide what happens when the store is down: fail open (admit) for a short time is usual for a gateway, with an alarm. For busy partner keys, hand out token batches to each node. Return a clear USSD message when a session is refused, and measure refusals per subscriber.

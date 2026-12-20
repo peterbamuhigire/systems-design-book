@@ -161,9 +161,13 @@ The answers are in `solutions/ch38_medicine_autocomplete/ANSWERS.md`.
 6. How many nodes does the trie have, and how many entries do the stored top-5 lists hold?
 7. Over 1,000 typed names, how many requests per name do debounce delays of 0, 100, 200, 300 and 500 ms send?
 
+*Diagnose*
+
+8. A team ranks medicines by lookup counts kept for ever and says last season's favourites will always be right. During a malaria season the new medicines rarely reach the top 5. Find the error.
+
 *Interview question*
 
-8. "Design autocomplete for a national medicine list used by thousands of pharmacies on slow connections, with suggestions that follow the season."
+9. "Design autocomplete for a national medicine list used by thousands of pharmacies on slow connections, with suggestions that follow the season."
 
 ## 38.9 Design record: A decision record for the autocomplete index
 

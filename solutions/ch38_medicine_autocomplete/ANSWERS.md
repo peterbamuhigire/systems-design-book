@@ -23,6 +23,10 @@
 6. Measured: 3,000 names with 32,012 letters make a trie of 15,485 nodes; storing the top 5 at each adds 17,361 entries (references to names, not copies). Memory grows with the number of nodes, not with traffic.
 7. Measured over 1,000 typed names: 10.6 requests per name without debouncing, 9.6 at 100 ms, 4.6 at 200 ms, 2.0 at 300 ms and 2.0 at 500 ms. Beyond about 300 ms the saving stops and the pharmacist only waits longer for suggestions.
 
+## Diagnose
+
+8. Counts kept for ever let old totals outweigh a new burst. In exercise 4, A's 800 old lookups still beat B's 150 today with a 7-day half-life. In the lab, a 7-day half-life put the season's medicines in the top 5 for 62.1% of lookups against 46.4% with counts kept for ever. Decay the counts, and choose the half-life for the speed of the season.
+
 ## Interview question
 
-8. Build a trie (or a sorted list with prefix ranges) of medicine names from the national formulary, with brand names and common misspellings pointing to the generic. Keep the top 5 completions at each node from decayed lookup counts, rebuilt every few minutes from a log of lookups and swapped in atomically. Serve it from memory on several replicas, or ship the whole index to the phone: it is small. Debounce on the client (about 200 to 300 ms), cache recent prefixes on the phone for poor connections, and personalise by pharmacy region. Never let popularity hide a name the pharmacist typed exactly.
+9. Build a trie (or a sorted list with prefix ranges) of medicine names from the national formulary, with brand names and common misspellings pointing to the generic. Keep the top 5 completions at each node from decayed lookup counts, rebuilt every few minutes from a log of lookups and swapped in atomically. Serve it from memory on several replicas, or ship the whole index to the phone: it is small. Debounce on the client (about 200 to 300 ms), cache recent prefixes on the phone for poor connections, and personalise by pharmacy region. Never let popularity hide a name the pharmacist typed exactly.
