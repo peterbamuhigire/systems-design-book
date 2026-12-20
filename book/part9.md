@@ -72,6 +72,8 @@ The loan flow used in this chapter is drawn in Figure 88.1, with the effect, the
 
 A last point before the example. An undo must be safe to run when the effect never happened and safe to run twice, because the program often cannot tell which case it is in.
 
+*Takeaway.* Give each step a key and an undo that is safe to repeat, treat a timeout as unknown and ask again, cap the attempts, and show a status that is true.
+
 ### 88.4 Worked example: Five steps, one timeout and a true status
 
 The lender's flow has five steps and the pool holds 1,000,000, with all money in whole minor units. A loan is 500,000.
@@ -301,6 +303,8 @@ The three methods are set out in Table 89.1.
 | Work for a query | Postings of the query words | Compare with every product | Both |
 | Extra to keep | The index | The vectors | Both and the merge rule |
 
+*Takeaway.* Look words up in an index, rank with a score you can take apart, measure recall on a fixed set of queries, and add vectors only for the misses that keywords cannot fix.
+
 ### 89.4 Worked example: Why this product is first
 
 The catalogue holds 2,000 names built from 20 medicines, 5 forms and 10 strengths, and then a second set with "pack of 30" added. The query "paracetamol 500" has two words. The word "paracetamol" is in 100 products and "500" is in 200. The rarer word has the larger weight, 3.045 against 2.398. For "Paracetamol tablets 500 mg" the name has four words, so the length divisor is 2. The score is (3.045 + 2.398) / 2, which is 2.721. Table 89.2 shows the results by score.
@@ -511,6 +515,8 @@ The request holds the program's rules and also text from outside: the question, 
 **Spend cap.** The most money one run may use before it is stopped. It catches the case a step cap misses: few steps, each very large.
 
 A model's answers differ from run to run, so a single pass proves little. The golden set of Chapter 84 is a fixed list of questions with known good answers, run each time anything changes: the model, the prompt, the passages or the price plan. The score is reported with the wrong answers named.
+
+*Takeaway.* Use a model only for fuzzy work, treat all retrieved and user text as data, cap steps and spend, and score a golden set with the wrong answers named.
 
 ### 90.4 Worked example: What one answered question costs
 

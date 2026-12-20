@@ -65,6 +65,8 @@ The three methods are set out in Table 89.1.
 | Work for a query | Postings of the query words | Compare with every product | Both |
 | Extra to keep | The index | The vectors | Both and the merge rule |
 
+*Takeaway.* Look words up in an index, rank with a score you can take apart, measure recall on a fixed set of queries, and add vectors only for the misses that keywords cannot fix.
+
 ## 89.4 Worked example: Why this product is first
 
 The catalogue holds 2,000 names built from 20 medicines, 5 forms and 10 strengths, and then a second set with "pack of 30" added. The query "paracetamol 500" has two words. The word "paracetamol" is in 100 products and "500" is in 200. The rarer word has the larger weight, 3.045 against 2.398. For "Paracetamol tablets 500 mg" the name has four words, so the length divisor is 2. The score is (3.045 + 2.398) / 2, which is 2.721. Table 89.2 shows the results by score.

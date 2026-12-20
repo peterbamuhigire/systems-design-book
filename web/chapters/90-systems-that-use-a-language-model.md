@@ -62,6 +62,8 @@ The request holds the program's rules and also text from outside: the question, 
 
 A model's answers differ from run to run, so a single pass proves little. The golden set of [Chapter 84](ch:84) is a fixed list of questions with known good answers, run each time anything changes: the model, the prompt, the passages or the price plan. The score is reported with the wrong answers named.
 
+*Takeaway.* Use a model only for fuzzy work, treat all retrieved and user text as data, cap steps and spend, and score a golden set with the wrong answers named.
+
 ## 90.4 Worked example: What one answered question costs
 
 The lab's assistant answers "How many Paracetamol 500 mg are in stock?" in two steps. The first step searches and the second writes the answer. Each step sends 300 tokens and receives 60. The prices are invented round numbers for the lab: 3 minor units per 1,000 tokens in and 12 per 1,000 out. They are an assumption, not a quote from any provider, and a real plan must be read on the day.

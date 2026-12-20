@@ -2248,6 +2248,8 @@ The three ways to get data out of an old system are set out in Table 87.1.
 
 A last point before the example. A migration that goes wrong usually goes wrong at the edge of what was known. The tools above exist to shrink that edge.
 
+*Takeaway.* Map the system from what the code does, record today's answers before you change anything, move in stages that can be undone, and choose the way to get data out by what you can change.
+
 ### 87.4 Worked example: Move the results table in three stages
 
 The school has four programs: marks entry, report cards, transcripts and the fees report. Walk through the move.

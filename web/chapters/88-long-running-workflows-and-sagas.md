@@ -63,6 +63,8 @@ The loan flow used in this chapter is drawn in Figure 88.1, with the effect, the
 
 A last point before the example. An undo must be safe to run when the effect never happened and safe to run twice, because the program often cannot tell which case it is in.
 
+*Takeaway.* Give each step a key and an undo that is safe to repeat, treat a timeout as unknown and ask again, cap the attempts, and show a status that is true.
+
 ## 88.4 Worked example: Five steps, one timeout and a true status
 
 The lender's flow has five steps and the pool holds 1,000,000, with all money in whole minor units. A loan is 500,000.
