@@ -17,7 +17,7 @@
 
 ## Extend the lab
 
-5. Measured with `python -m solutions.ch53_farmers_forum.extensions`: a Bayesian average with a prior of 2 helpful and 2 unhelpful votes puts the best answer first for 47.4% of questions (helpfulness 0.826), slightly better than Wilson's 44.3% (0.818) here. 508 of 8,000 answers have no votes at all; Wilson ranks those at 0, the prior at 0.5, which gives new answers some exposure.
+5. Measured with `python -m solutions.ch53_farmers_forum.extensions`: a Bayesian average with a prior of 2 helpful and 2 unhelpful votes puts the best answer first for 47.4% of questions (helpfulness 0.826), slightly better than Wilson's 44.3% (0.818) here. Costs: Wilson needs a z-value and a square root per answer and gives unvoted answers 0, so they are never seen; the Bayesian average is cheaper and gives new answers a chance, but its prior must be chosen and can be wrong. 508 of 8,000 answers have no votes at all; Wilson ranks those at 0, the prior at 0.5, which gives new answers some exposure.
 6. Measured: gravity 1.2, 1.8 and 2.5 give a top 10 with median age 5.8, 4.6 and 2.9 hours. Higher gravity favours fresh questions; for farmers, whose questions follow the season, a slower fall may suit better.
 7. Measured: the deepest comment is 8 levels down and its padded path is 55 characters; moving the comment with the largest subtree rewrites 53 rows. Paths make reads cheap and moves expensive; most forums never move comments, so this is a good trade.
 

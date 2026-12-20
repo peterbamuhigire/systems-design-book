@@ -7,7 +7,7 @@
 
 ## Recall
 
-1. A map from each word to the list of posts that contain it; a query reads only its words' lists and intersects them, starting with the shortest.
+1. A map from each word to the list of posts that contain it; a query reads only its words' lists and intersects them, starting with the shortest. Tokens must be normalised (lower case, punctuation stripped) the same way when indexing and searching, or "Burst" and "burst" are different words and the query misses posts (76 found against 169 in the lab).
 2. Every overcount comes from other words sharing a counter; taking the minimum over several rows removes most of it, and a count can never be too low.
 3. Compare a word's count now with its usual count; a word is trending when it is both common enough to matter and much commoner than usual.
 

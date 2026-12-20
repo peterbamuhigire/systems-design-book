@@ -24,7 +24,7 @@ By the end of this chapter you will be able to:
 - encode a location as a geohash and explain what a shared prefix means;
 - find points within a radius using a cell and its neighbours;
 - choose a geohash precision for a search radius;
-- show how check-then-act loses matches under concurrency;
+- explain how two simultaneous yeses can lose a match or double it;
 - record a two-sided match exactly once.
 
 ## 52.3 Core ideas: A geohash, the neighbouring cells and a match row with a unique key

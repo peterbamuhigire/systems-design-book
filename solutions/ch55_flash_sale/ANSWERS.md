@@ -8,8 +8,8 @@
 ## Recall
 
 1. Two buyers read the same stock, both decide there is a bag, and the second write overwrites the first; doing the check and the decrement in one atomic statement (or under a lock) prevents it.
-2. A bag held for an abandoned cart cannot be sold; an expiring hold returns it to sale. The hold must outlast a normal payment.
-3. A saga is a sequence of local steps, each with a compensating step; when a step fails, the compensations of the completed steps run in reverse order.
+2. A bag held for an abandoned cart cannot be sold; an expiring hold returns it to sale. The hold must outlast a normal payment: too long and abandoned carts keep bags off sale (355 sold with holds that never end); too short and paying customers are refused (a 3-minute hold refuses 1,203 payments). About 10 minutes here.
+3. A saga is a sequence of local steps, each with a compensating step; when a step fails, the compensations of the completed steps run in reverse order. A payment retry after a timeout can charge twice; sending the same idempotency key lets the provider recognise the repeat and return the first result, so the buyer is charged once.
 
 ## Apply
 
@@ -19,7 +19,7 @@
 
 5. Measured with `python -m solutions.ch55_flash_sale.extensions`: 20,000 buyers in one second with 0.1 ms between read and write still promise 1,523 bags; with 1 ms, 10,545. Even 600 buyers spread over a minute, with 5 ms, promise 531. Any gap between read and write oversells; only an atomic update is safe.
 6. Measured: holds of 5, 8, 10, 15 and 30 minutes sell 489, 500, 500, 499 and 454 bags, refusing 492, 0, 0, 0 and 0 late payments. The hold must cover the slowest payment (8 minutes here); much longer keeps abandoned bags off sale.
-7. Measured, 2,000 checkouts for 500 bags: reserving first and then charging sells 500 with no refunds (buyers are told "sold out" before paying); charging first sells 500 and needs 1,300 refunds. Put the step most likely to fail, and cheapest to undo, first.
+7. Measured, 2,000 checkouts for 500 bags: reserving first and then charging sells 500 with no refunds (buyers are told "sold out" before paying); charging first sells 500 and needs 1,300 refunds. Put the step most likely to fail, and cheapest to undo, first: reserving before charging minimises compensation (0 refunds against 1,300).
 
 ## Interview question
 

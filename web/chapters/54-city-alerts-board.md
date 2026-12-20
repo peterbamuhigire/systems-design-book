@@ -150,7 +150,7 @@ The answers are in `solutions/ch54_city_alerts/ANSWERS.md`.
 
 *Recall*
 
-1. How does an inverted index answer a two-word query?
+1. How does an inverted index answer a two-word query, and why must tokens be normalised the same way when indexing and searching?
 2. Why is a Count-Min Sketch estimate never too low?
 3. What makes a word trending rather than just common?
 

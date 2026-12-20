@@ -1060,7 +1060,7 @@ By the end of this chapter you will be able to:
 - encode a location as a geohash and explain what a shared prefix means;
 - find points within a radius using a cell and its neighbours;
 - choose a geohash precision for a search radius;
-- show how check-then-act loses matches under concurrency;
+- explain how two simultaneous yeses can lose a match or double it;
 - record a two-sided match exactly once.
 
 ### 52.3 Core ideas: A geohash, the neighbouring cells and a match row with a unique key
@@ -1271,7 +1271,7 @@ By the end of this chapter you will be able to:
 - rank by the Wilson lower bound or a Bayesian average;
 - rank a front page with a time-decay (gravity) formula;
 - store comment trees as materialised paths and read them in one query;
-- name the cost of each choice.
+- compare the Wilson bound with a Bayesian average and say what each costs.
 
 ### 53.3 Core ideas: A lower bound on the helpful share, a gravity formula and a padded path
 
@@ -1608,7 +1608,7 @@ The answers are in `solutions/ch54_city_alerts/ANSWERS.md`.
 
 *Recall*
 
-1. How does an inverted index answer a two-word query?
+1. How does an inverted index answer a two-word query, and why must tokens be normalised the same way when indexing and searching?
 2. Why is a Count-Min Sketch estimate never too low?
 3. What makes a word trending rather than just common?
 
@@ -1683,7 +1683,7 @@ Inventory under contention, holds that expire and a checkout that spans three sy
 By the end of this chapter you will be able to:
 
 - show how read-then-write oversells and fix it with an atomic conditional update;
-- choose how long a cart may hold an item;
+- decide how long a cart hold lasts, balancing abandoned carts against paying customers;
 - design a checkout as a saga with compensating steps;
 - make payment retries safe with an idempotency key;
 - order a saga's steps to minimise compensation.
@@ -1824,8 +1824,8 @@ The answers are in `solutions/ch55_flash_sale/ANSWERS.md`.
 *Recall*
 
 1. What is a lost update, and what one statement prevents it for stock?
-2. Why must a cart hold expire, and how long should it last?
-3. What is a saga, and what happens when its third step fails?
+2. Why must a cart hold expire, how long should it last, and what do abandoned carts and refused paying customers cost?
+3. What is a saga, what happens when its third step fails, and how does an idempotency key make a payment retry safe?
 
 *Apply*
 
@@ -1835,7 +1835,7 @@ The answers are in `solutions/ch55_flash_sale/ANSWERS.md`.
 
 5. How small a gap between read and write still oversells? Try 0.1 ms and 1 ms with 20,000 buyers, and 5 ms with 600 buyers over a minute.
 6. Try holds of 5, 8, 10, 15 and 30 minutes. Which sells most?
-7. With 2,000 checkouts for 500 bags, compare reserving then charging with charging then reserving. How many refunds does each need?
+7. With 2,000 checkouts for 500 bags, compare reserving then charging with charging then reserving. How many refunds does each need, and which order of steps minimises compensation?
 
 *Interview question*
 

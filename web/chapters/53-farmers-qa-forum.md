@@ -25,7 +25,7 @@ By the end of this chapter you will be able to:
 - rank by the Wilson lower bound or a Bayesian average;
 - rank a front page with a time-decay (gravity) formula;
 - store comment trees as materialised paths and read them in one query;
-- name the cost of each choice.
+- compare the Wilson bound with a Bayesian average and say what each costs.
 
 ## 53.3 Core ideas: A lower bound on the helpful share, a gravity formula and a padded path
 

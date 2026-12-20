@@ -9,7 +9,7 @@
 
 1. A geohash interleaves the bits of longitude and latitude and writes them in base 32; points that share a longer prefix are in the same, smaller cell, so a prefix lookup finds nearby points.
 2. A point near the edge of its cell has neighbours in the next cell; searching the cell and its 8 neighbours covers every point within one cell side.
-3. A match needs both sides' yes. If each side checks before recording, two simultaneous yeses each see nothing; if each records before checking, both may see the other and announce twice; a unique match row (or an atomic check-and-set) settles it once.
+3. (Goal: how two simultaneous yeses lose or double a match.) A match needs both sides' yes. If each side checks before recording, two simultaneous yeses each see nothing; if each records before checking, both may see the other and announce twice; a unique match row (or an atomic check-and-set) settles it once.
 
 ## Apply
 
