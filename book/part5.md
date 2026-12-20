@@ -1277,9 +1277,13 @@ The answers are in `solutions/ch40_lesson_cdn/ANSWERS.md`.
 6. With the shield, measure the edge hit ratio and origin fetches for edges of 50, 100, 200, 400 and 800 lessons.
 7. Without coalescing, how many origin fetches does the release cause when a fetch takes 0.5, 2 and 5 seconds?
 
+*Diagnose*
+
+8. A team turns on stale-while-revalidate and says that once a correction is published, the next viewer sees the corrected lesson. Find the error.
+
 *Interview question*
 
-8. "Design video delivery for rural schools over slow, expensive links to the capital, so that new lessons arrive on time and corrections spread."
+9. "Design video delivery for rural schools over slow, expensive links to the capital, so that new lessons arrive on time and corrections spread."
 
 ### 40.9 Design record: A decision record for the lesson network
 
@@ -1483,9 +1487,13 @@ The answers are in `solutions/ch41_sim_kv_store/ANSWERS.md`.
 6. With W = 1 and R = 2, count stale reads with and without read repair.
 7. Compare Merkle trees of 64, 256, 1,024, 4,096 and 16,384 leaves: hashes compared and records exchanged.
 
+*Diagnose*
+
+8. A team says read repair keeps every replica up to date, so it has dropped anti-entropy. Find the error.
+
 *Interview question*
 
-8. "Design a store for SIM-card registrations keyed by phone number that keeps working when machines fail and never shows a fraud check an old registration."
+9. "Design a store for SIM-card registrations keyed by phone number that keeps working when machines fail and never shows a fraud check an old registration."
 
 ### 41.9 Design record: A decision record for the registration store
 
@@ -1694,9 +1702,13 @@ The answers are in `solutions/ch42_results_cache/ANSWERS.md`.
 6. Build Bloom filters at 10%, 1% and 0.1% false-positive rates. How much memory does each take, and how many queries still reach the database?
 7. Run early refresh with beta 0.5, 1, 2 and 4. How many rebuilds, and how many waits?
 
+*Diagnose*
+
+8. A team stores a 'no such candidate' answer for an hour for every wrong number and says this stops cache penetration. Find the error.
+
 *Interview question*
 
-8. "Design the caching for national exam results so that the database survives 10:00 on results day."
+9. "Design the caching for national exam results so that the database survives 10:00 on results day."
 
 ### 42.9 Design record: A decision record for the results cache
 

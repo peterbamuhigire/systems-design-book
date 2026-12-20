@@ -165,9 +165,13 @@ The answers are in `solutions/ch40_lesson_cdn/ANSWERS.md`.
 6. With the shield, measure the edge hit ratio and origin fetches for edges of 50, 100, 200, 400 and 800 lessons.
 7. Without coalescing, how many origin fetches does the release cause when a fetch takes 0.5, 2 and 5 seconds?
 
+*Diagnose*
+
+8. A team turns on stale-while-revalidate and says that once a correction is published, the next viewer sees the corrected lesson. Find the error.
+
 *Interview question*
 
-8. "Design video delivery for rural schools over slow, expensive links to the capital, so that new lessons arrive on time and corrections spread."
+9. "Design video delivery for rural schools over slow, expensive links to the capital, so that new lessons arrive on time and corrections spread."
 
 ## 40.9 Design record: A decision record for the lesson network
 

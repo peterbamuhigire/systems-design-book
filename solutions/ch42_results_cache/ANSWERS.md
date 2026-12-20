@@ -23,6 +23,10 @@
 6. Measured: a Bloom filter of 600,000 numbers needs 351 KB with 3 hash functions at a 10% false-positive rate, 702 KB with 7 at 1%, and 1,053 KB with 10 at 0.1%; the database then gets 4,439, 805 and 441 queries.
 7. Measured, at 500 requests a second over 2 minutes: XFetch with beta 0.5, 1, 2 and 4 rebuilds 5, 7, 25 and 58 times, and in every case only the 1,000 cold-start requests wait. A larger beta refreshes earlier and more often; around 1 avoids waiting without many extra rebuilds.
 
+## Diagnose
+
+8. Wrong numbers are mostly typed once, so each stored answer is rarely used again and the first query for every new wrong number still reaches the database; the cache also fills with entries that earn nothing. Negative caching barely helps here. A Bloom filter of the real numbers refuses most wrong ones before the database, at a small cost in memory and a false-positive rate you choose.
+
 ## Interview question
 
-8. Pre-compute and warm the cache before 10:00 (results, school pages, the national summary) in stages, with jittered lifetimes. Serve hot pages with early refresh and single-flight rebuilds; never let a miss on the summary page reach the database more than once. Put a Bloom filter of valid candidate numbers in front of lookups, cache "not found" briefly, and rate-limit by client. Keep results immutable once published, so lifetimes can be long; add a CDN for static pages and an SMS short code for those without data.
+9. Pre-compute and warm the cache before 10:00 (results, school pages, the national summary) in stages, with jittered lifetimes. Serve hot pages with early refresh and single-flight rebuilds; never let a miss on the summary page reach the database more than once. Put a Bloom filter of valid candidate numbers in front of lookups, cache "not found" briefly, and rate-limit by client. Keep results immutable once published, so lifetimes can be long; add a CDN for static pages and an SMS short code for those without data.

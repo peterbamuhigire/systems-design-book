@@ -23,6 +23,10 @@
 6. Measured, with the shield: edges of 50, 100, 200, 400 and 800 lessons answer 40.3%, 50.4%, 60.7%, 71.1% and 80.6% of views, and the origin sees 42,454, 42,388, 41,009, 35,275 and 24,910 fetches. Small edges gain little at the origin because the shield already holds what they miss; edges must hold more than the shield shares to cut origin traffic.
 7. Measured: without coalescing, the release costs 20 origin fetches when a fetch takes 0.5 s, 77 at 2 s and 200 at 5 s (every school); with coalescing, 1 in every case. The slower the origin, the more coalescing matters.
 
+## Diagnose
+
+8. The first viewer after the freshness time runs out is still served the stale copy at once, while the re-check runs in the background; only the viewer after that sees the correction. Before the freshness time runs out nobody is re-checking at all. A teacher can show the old lesson to a whole class, so for a serious correction purge the copy or shorten the freshness time instead of relying on stale serving.
+
 ## Interview question
 
-8. Put an edge cache in each district (or school cluster) and a shield cache regionally in front of a single origin. Encode each lesson once into a few bitrates (Chapter 49) and cut it into segments that cache well. Set long freshness times for segments, which never change, and short ones with stale-while-revalidate and ETags for playlists. Coalesce requests at the shield. Pre-load the next week's lessons to edges at night when the link is idle, and let schools keep watching from the edge when the link to the capital is down.
+9. Put an edge cache in each district (or school cluster) and a shield cache regionally in front of a single origin. Encode each lesson once into a few bitrates (Chapter 49) and cut it into segments that cache well. Set long freshness times for segments, which never change, and short ones with stale-while-revalidate and ETags for playlists. Coalesce requests at the shield. Pre-load the next week's lessons to edges at night when the link is idle, and let schools keep watching from the edge when the link to the capital is down.

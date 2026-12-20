@@ -163,9 +163,13 @@ The answers are in `solutions/ch41_sim_kv_store/ANSWERS.md`.
 6. With W = 1 and R = 2, count stale reads with and without read repair.
 7. Compare Merkle trees of 64, 256, 1,024, 4,096 and 16,384 leaves: hashes compared and records exchanged.
 
+*Diagnose*
+
+8. A team says read repair keeps every replica up to date, so it has dropped anti-entropy. Find the error.
+
 *Interview question*
 
-8. "Design a store for SIM-card registrations keyed by phone number that keeps working when machines fail and never shows a fraud check an old registration."
+9. "Design a store for SIM-card registrations keyed by phone number that keeps working when machines fail and never shows a fraud check an old registration."
 
 ## 41.9 Design record: A decision record for the registration store
 

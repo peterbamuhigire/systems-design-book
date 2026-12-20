@@ -23,6 +23,10 @@
 6. Measured: with W=1, R=2 (not a strict quorum), 26 reads are stale without read repair and 17 with it. Writing the newest version back to the replicas a read asked shrinks the window in which later reads can be stale.
 7. Measured: Merkle trees with 64, 256, 1,024, 4,096 and 16,384 leaves compare 113, 231, 379, 531 and 661 hashes and then exchange 45,304, 13,332, 3,574, 950 and 248 records. More leaves cost a few more hash comparisons and save many records; real stores choose a depth so that leaves hold a few records each.
 
+## Diagnose
+
+8. Read repair mends only the keys that are read. A registration that nobody looks up stays out of date on the replica that missed its write, and the next failure can leave too few good copies. Anti-entropy compares whole ranges, for example with Merkle trees, and finds the keys that no read has touched. Keep both: read repair for hot keys, anti-entropy for the rest.
+
 ## Interview question
 
-8. Partition by phone number on a consistent-hash ring with virtual nodes; keep 3 replicas, in different racks or sites. Use W=2, R=2 for registrations and fraud reads, so reads see the latest registration and one node can fail. Version each record (a version number from the registration system, or vector clocks if concurrent writes can happen) and resolve conflicts by a stated rule. Use hinted handoff for short outages, read repair on reads, and Merkle-tree anti-entropy in the background. Add a secondary index by national ID for "how many SIMs does this person hold", maintained asynchronously.
+9. Partition by phone number on a consistent-hash ring with virtual nodes; keep 3 replicas, in different racks or sites. Use W=2, R=2 for registrations and fraud reads, so reads see the latest registration and one node can fail. Version each record (a version number from the registration system, or vector clocks if concurrent writes can happen) and resolve conflicts by a stated rule. Use hinted handoff for short outages, read repair on reads, and Merkle-tree anti-entropy in the background. Add a secondary index by national ID for "how many SIMs does this person hold", maintained asynchronously.

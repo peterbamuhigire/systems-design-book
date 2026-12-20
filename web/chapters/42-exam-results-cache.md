@@ -167,9 +167,13 @@ The answers are in `solutions/ch42_results_cache/ANSWERS.md`.
 6. Build Bloom filters at 10%, 1% and 0.1% false-positive rates. How much memory does each take, and how many queries still reach the database?
 7. Run early refresh with beta 0.5, 1, 2 and 4. How many rebuilds, and how many waits?
 
+*Diagnose*
+
+8. A team stores a 'no such candidate' answer for an hour for every wrong number and says this stops cache penetration. Find the error.
+
 *Interview question*
 
-8. "Design the caching for national exam results so that the database survives 10:00 on results day."
+9. "Design the caching for national exam results so that the database survives 10:00 on results day."
 
 ## 42.9 Design record: A decision record for the results cache
 
