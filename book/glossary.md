@@ -94,6 +94,8 @@
 
 **Bulkhead.** A separate limit of workers or connections for each route or dependency, so one slow back end cannot use up what the others need (Chapter 25).
 
+**Business rule.** A statement of policy the system must obey, given an ID and its value defined once so that requirements and tests point to it (Chapter 77).
+
 **Cache.** A small, fast store that keeps a copy of recently used data so the next request for it is quick (Chapter F3).
 
 **Cache avalanche.** Many cached entries expiring in the same moment because they were stored together with the same lifetime, so that rebuilds arrive together (Chapter 42).

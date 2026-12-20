@@ -60,6 +60,14 @@ Requirements come from three kinds of fieldwork. An *interview* asks people what
 
 **Quality scenario.** One concrete situation that tests a quality requirement: who does what, under which conditions, and what response is measured. "When 40 nurses book at once on a 2G link, the booking screen answers within 800 ms at the 95th percentile" is a quality scenario. It names the source of the request, the load, the system and the measure, and it can be tested. Chapter F10 explains why the measure is a percentile and not an average: a few very slow bookings hide inside a good average.
 
+**Business rule.** A statement of policy that the system must obey, given an ID and its values once: "BR-1: a patient may hold at most 2 future bookings." Requirements and tests point to BR-1 and never repeat the number, so a change is made in one place. Table 77.4 in section 77.9 shows a rule table.
+
+*Why before what.* Ask what problem a request solves, and check that it can be solved, before writing its requirements. A mobile-money operator asks for fraud scoring on every transfer. Asked why, the team learns the goal is to cut losses from stolen SIM cards. Asked whether it is feasible, they find 90 days of labelled fraud cases, too few to train a score. A simple rule, a daily limit on a new SIM (BR-3), meets the goal now, and scoring waits for data.
+
+*Flows.* For each use case write the *main flow* (the usual steps), the *alternative flows* (valid other routes, such as booking for a walk-in patient) and the *exception flows* (what happens when a step fails, such as the SMS gateway being down). Most missed requirements hide in the alternative and exception flows. Check size too: a use case that needs more than about ten steps is probably two, and one that is a single step is probably a field.
+
+*Priority.* Rank each requirement by value and by difficulty. Build high value with low difficulty first, plan high value with high difficulty, and question low value at any difficulty. Treat a stakeholder who has said nothing as a risk, not as agreement: ask the quiet ones again before the design is fixed, because their needs arrive late and cost most then.
+
 The habit that sharpens these statements is to push each quality to its extreme and ask what breaks. If the clinic grew to 400 users, or the link dropped to nothing, which statements would still hold? The ones that fail are the ones whose assumptions you must write down.
 
 *Takeaway.* Ask every stakeholder, state each quality as a fit criterion inside a scenario, and write down the assumptions that fail when you push the quality to its extreme.
@@ -188,6 +196,14 @@ The artefact here is a requirements table (template in Appendix A). Table 77.3 f
 | Q1 | Quality | The booking screen answers at 40 users on a 2G link | Response time, 95th percentile, ms; least 1,200, planned 800, best 500 | Lab: 494 ms (from the lab, seed 1) |
 | Q2 | Quality | The service is up during clinic hours | Availability, %; least 98, planned 99.5, best 99.9 | Assumption: not measured |
 | A1 | Assumption | 40 users at once is the Monday peak | To confirm by counting on a real Monday | Assumption |
+
+**Table 77.4.** Business rules, each value defined once
+
+| ID | Rule | Value | Used by |
+| --- | --- | --- | --- |
+| BR-1 | A patient may hold at most this many future bookings | 2 | F1 |
+| BR-2 | The reminder SMS is sent this many hours before the visit | 24 | F2 |
+| BR-3 | A new SIM may send at most this much mobile money per day (the fraud example in section 77.3) | 500,000 UGX | Fraud rule |
 
 Now do the same for your own system.
 
