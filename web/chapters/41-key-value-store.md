@@ -53,6 +53,8 @@ This is drawn in Figure 41.1.
 
 A write to n2, n3 and n4 succeeds with two acknowledgements; a read asks two of them, and at least one has the write.
 
+*Takeaway.* Pick read and write quorums that overlap so a read meets the latest write, and close the gaps with hinted handoff, read repair and anti-entropy.
+
 ## 41.4 Worked example: Writing to two of three replicas fails in under 1% of operations
 
 With N = 3 and each node down 5% of the time, independently, Table 41.1 gives the chance that an operation fails for each write quorum.

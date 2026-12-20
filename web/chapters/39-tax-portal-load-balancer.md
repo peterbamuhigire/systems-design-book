@@ -49,6 +49,8 @@ This is drawn in Figure 39.1.
 
 The balancer works around B, which refuses connections, and C, which saves filings but answers too late; the ledger's return id keeps a resent filing from counting twice.
 
+*Takeaway.* Skip back ends that fail their check, retry only what the back end cannot have finished, and give every filing an idempotency key so a resend is recognised.
+
 ## 39.4 Worked example: 66 failed requests with no defences, none with checks and retries
 
 Take three back ends with round robin and 600 requests; back end B dies at request 200 and returns at request 400. Table 39.1 compares three balancers.

@@ -47,6 +47,8 @@ This is drawn in Figure 42.1.
 
 Each failure sends a flood to the database at the busiest time; each fix is small and cheap.
 
+*Takeaway.* Allow one rebuild at a time, put a Bloom filter of real keys in front of the database, and add jitter to lifetimes so results do not all expire together.
+
 ## 42.4 Worked example: A Bloom filter of 702 KB holds back nearly every wrong lookup
 
 Sizing a Bloom filter for 600,000 real candidate numbers with a 1% false-positive rate: Table 42.1 gives the bits as the numbers times the natural log of the rate, over the square of the log of 2 (m = −n ln p / (ln 2)², with n numbers, p the rate and m bits), and the hash functions as the bits per number times the log of 2 (k = (m / n) ln 2).

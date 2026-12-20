@@ -959,6 +959,8 @@ This is drawn in Figure 39.1.
 
 The balancer works around B, which refuses connections, and C, which saves filings but answers too late; the ledger's return id keeps a resent filing from counting twice.
 
+*Takeaway.* Skip back ends that fail their check, retry only what the back end cannot have finished, and give every filing an idempotency key so a resend is recognised.
+
 ### 39.4 Worked example: 66 failed requests with no defences, none with checks and retries
 
 Take three back ends with round robin and 600 requests; back end B dies at request 200 and returns at request 400. Table 39.1 compares three balancers.
@@ -1170,6 +1172,8 @@ This is drawn in Figure 40.1.
 **Figure 40.1.** Edges answer half the views and the shield halves what is left for the origin. Source: section 40.3.
 
 Each tier answers what it can and sends the rest up; the shield is what keeps the capital's link quiet.
+
+*Takeaway.* Let a regional shield answer the misses the districts share, serve stale copies while re-checking in the background, and coalesce misses so a release sends one fetch, not one per school.
 
 ### 40.4 Worked example: 900 GB over the link without a shield, 45 GB or less with one
 
@@ -1385,6 +1389,8 @@ This is drawn in Figure 41.1.
 
 A write to n2, n3 and n4 succeeds with two acknowledgements; a read asks two of them, and at least one has the write.
 
+*Takeaway.* Pick read and write quorums that overlap so a read meets the latest write, and close the gaps with hinted handoff, read repair and anti-entropy.
+
 ### 41.4 Worked example: Writing to two of three replicas fails in under 1% of operations
 
 With N = 3 and each node down 5% of the time, independently, Table 41.1 gives the chance that an operation fails for each write quorum.
@@ -1590,6 +1596,8 @@ This is drawn in Figure 42.1.
 **Figure 42.1.** Stampede, penetration and avalanche each have a separate fix: one rebuild at a time, a Bloom filter and jitter. Source: section 42.3.
 
 Each failure sends a flood to the database at the busiest time; each fix is small and cheap.
+
+*Takeaway.* Allow one rebuild at a time, put a Bloom filter of real keys in front of the database, and add jitter to lifetimes so results do not all expire together.
 
 ### 42.4 Worked example: A Bloom filter of 702 KB holds back nearly every wrong lookup
 

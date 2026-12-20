@@ -51,6 +51,8 @@ This is drawn in Figure 40.1.
 
 Each tier answers what it can and sends the rest up; the shield is what keeps the capital's link quiet.
 
+*Takeaway.* Let a regional shield answer the misses the districts share, serve stale copies while re-checking in the background, and coalesce misses so a release sends one fetch, not one per school.
+
 ## 40.4 Worked example: 900 GB over the link without a shield, 45 GB or less with one
 
 A lesson is 300 MB. Suppose 20 districts each need this week's 30 popular lessons once a day for five days (assumptions). Table 40.1 compares three designs.
