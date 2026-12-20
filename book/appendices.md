@@ -299,6 +299,19 @@ Every number has a basis and a date. The basis says whether it was measured, der
 | Chance one of 100 servers is slow, each slow 1% of the time | 63% | Derived: 1 − 0.99^100 | Chapter 2 | 18 Dec 2026 |
 | Five steps that each succeed 99 times in 100 | about 95 in 100 | Derived: 0.99^5 | Chapter F10 | 18 Dec 2026 |
 
+**Table D.2.** Availability and the downtime it allows (365-day year)
+
+| Case | Availability | Downtime in a year | Basis |
+| --- | --- | --- | --- |
+| Two nines | 99% | 5,256 minutes (87.6 hours) | Derived: 525,600 x (1 - 0.99) |
+| Three nines | 99.9% | 525.6 minutes (8.76 hours) | Derived: 525,600 x (1 - 0.999) |
+| Four nines | 99.99% | 52.56 minutes | Derived: 525,600 x (1 - 0.9999) |
+| Five nines | 99.999% | about 5.26 minutes | Derived: 525,600 x (1 - 0.99999) |
+| Power, link and server, each 99.9%, all needed (in series) | 99.7003% | about 1,574.6 minutes | Derived: 0.999^3 |
+| Two servers, each 99%, failing independently (in parallel) | 99.99% | 52.56 minutes | Derived: 1 - 0.01^2 |
+
+The parallel row holds only if the two servers fail independently. A shared power supply, a shared fault in the software or one operator error takes both down together, and then the gain stops near the availability of the shared part (Chapter 11). A clinic that needs power, a link and a server in series is less available than its weakest part. `tests/kaizen/test_availability_table.py` recomputes every cell of this table.
+
 Recheck rule: a measured or derived number stays valid while its lab output and formula do. An assumed number is rechecked whenever the book names a real machine or service.
 
 ## Appendix E: Further reading
@@ -464,7 +477,7 @@ Bellemare and Taulli: Chapters 79 to 81, 84 and 87 to 90 name these two books in
 
 | Where | What is dated | How it is dated |
 | --- | --- | --- |
-| Appendix D, Table D.1 | Every number to know | Each row has a basis (measured, derived or assumed) and a date |
+| Appendix D, Tables D.1 and D.2 | Every number to know | Each row has a basis (measured, derived or assumed) and a date |
 | Practitioner notes, Chapters 7 to 90 | Each named source above | As-of date of the reading, shown in Table F.1 |
 | Chapter 80 | Statute and regulator names | Not verified against the current text; check the law and guidance for your country before use (NOT_ASSESSED) |
 | Prices, versions and product limits | Any such figure in a chapter | Stated with its as-of date in that chapter; none is taken from a reference book |

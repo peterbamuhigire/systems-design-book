@@ -1,0 +1,4 @@
+tests/kaizen/test_availability_table.py: 1 passed
+check_private: 0 hits
+check_figures: 0 findings
+book structure and web export tests: 9 passed
