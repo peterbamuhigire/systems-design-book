@@ -21,6 +21,10 @@
 6. Measured: focal loss with gamma 0, 1, 2 and 5 gives PR-AUC 0.487, 0.520, 0.536 and 0.525. Down-weighting easy examples helps up to a point.
 7. Measured: with friction 100, 500 and 2,000 per honest transaction flagged, the best threshold is 0.014, 0.030 and 0.030, catching 102, 97 and 97 frauds and flagging 514, 280 and 280 honest transactions, at costs of 60,400, 234,800 and 654,800. Cheap friction justifies flagging more.
 
+## Diagnose
+
+8. ROC-AUC measures ranking against thousands of easy honest transactions; it says nothing about the cut-off. At 0.5 the model catches only 32 of the 103 frauds (Table 67.1) and costs 4,997,800; at 0.03 it catches 97 and costs 237,800. Choose the threshold by expected cost, not by a default.
+
 ## Interview question
 
-8. Use precision and recall at the operating threshold, PR-AUC to compare models' ranking, and expected cost (fraud lost plus friction by action) to choose thresholds, reported per fraud type and with confidence intervals. Train with log loss, perhaps mildly weighted or focal; calibrate scores (Chapter 70) so thresholds mean probabilities; and re-tune thresholds when costs or fraud rates change rather than retraining.
+9. Use precision and recall at the operating threshold, PR-AUC to compare models' ranking, and expected cost (fraud lost plus friction by action) to choose thresholds, reported per fraud type and with confidence intervals. Train with log loss, perhaps mildly weighted or focal; calibrate scores (Chapter 70) so thresholds mean probabilities; and re-tune thresholds when costs or fraud rates change rather than retraining.

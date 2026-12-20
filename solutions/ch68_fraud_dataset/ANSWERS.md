@@ -21,6 +21,10 @@
 6. Measured: training on day 45, 40 of 346 frauds are unreported (306 labelled); leaving out 14 days keeps 251 labelled frauds and none unreported.
 7. Measured: computing "amount compared with usual" against the customer's median over the whole extract gives offline PR-AUC 0.527 and 0.521 on production's features: a mild leak, but the offline number is still wrong in the flattering direction.
 
+## Diagnose
+
+8. The median over the whole extract includes the customer's later transactions, so the feature looks forward in time. Offline PR-AUC is 0.527 against 0.521 on production's features (step 7): a mild leak, but still flattering. Compute the median from transactions before each one (point-in-time).
+
 ## Interview question
 
-8. Build training data from an append-only event log: for each transaction, compute features with an as-of join against the feature history (Chapter 72), never against current tables; attach labels from fraud reports with their report time, and train only on transactions old enough for their labels to be mature (or model the delay). Version each dataset snapshot with its extraction time and code version (Chapter 71), and test for leakage by checking that no feature uses data timestamped after its transaction.
+9. Build training data from an append-only event log: for each transaction, compute features with an as-of join against the feature history (Chapter 72), never against current tables; attach labels from fraud reports with their report time, and train only on transactions old enough for their labels to be mature (or model the delay). Version each dataset snapshot with its extraction time and code version (Chapter 71), and test for leakage by checking that no feature uses data timestamped after its transaction.

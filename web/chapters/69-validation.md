@@ -163,9 +163,13 @@ The answers are in `solutions/ch69_fraud_validation/ANSWERS.md`.
 6. Walk forward with 14-day windows from day 17.
 7. For days 49 to 55, train on all earlier days, the last 21 days and the last 14 days. Does recency help?
 
+*Diagnose*
+
+8. A team reports the PR-AUC of its best test week, 0.632, as the score to expect next month. Find the error.
+
 *Interview question*
 
-8. "How would you validate a fraud model before launch, and what would you promise the business about its performance?"
+9. "How would you validate a fraud model before launch, and what would you promise the business about its performance?"
 
 ## 69.9 Design record: A decision record for the validation plan
 

@@ -167,9 +167,13 @@ The answers are in `solutions/ch68_fraud_dataset/ANSWERS.md`.
 6. Take the snapshot on day 45. How many frauds are unreported?
 7. Compute "amount compared with usual" against the customer's median over the whole extract. How do offline and production results compare?
 
+*Diagnose*
+
+8. A team adds "amount compared with usual", using each customer's median over the whole extract, and sees the offline PR-AUC rise. In production the gain shrinks. Find the error.
+
 *Interview question*
 
-8. "How would you build a training set for a fraud model so that it matches what the model will see in production?"
+9. "How would you build a training set for a fraud model so that it matches what the model will see in production?"
 
 ## 68.9 Design record: A decision record for the training set
 

@@ -21,6 +21,10 @@
 6. Measured: 14-day windows starting on days 17, 31 and 45 give 0.573, 0.514 and 0.321 (116, 95 and 143 frauds); the drop after day 45 is clear with bigger windows.
 7. Measured: for days 49 to 55, training on all earlier days gives 0.281, on the last 21 days 0.287, on the last 14 days 0.288. Recency barely helps when the new pattern is not yet in the labels: the fix is fresher labels and new features (Chapter 75), not a shorter window.
 
+## Diagnose
+
+8. One window is one draw. In Figure 69.1 the weeks run from 0.632 down to 0.186, and a test week holds only a few dozen frauds. Tactics also changed on day 45, so every estimate from the past was about 0.2 too high. Report the series and its spread, and monitor after launch (Chapter 75).
+
 ## Interview question
 
-8. Validate forward in time with a maturity gap (Chapter 68): train on data up to a cut-off, skip the days whose labels are immature, test on the following weeks, and repeat for several cut-offs; report the mean and spread, per fraud type, with confidence intervals (Chapter 73). Hold out customers as well if the model could memorise individuals. Use the same procedure to choose hyperparameters and thresholds, and after launch keep comparing live performance with the walk-forward estimates (Chapter 75).
+9. Validate forward in time with a maturity gap (Chapter 68): train on data up to a cut-off, skip the days whose labels are immature, test on the following weeks, and repeat for several cut-offs; report the mean and spread, per fraud type, with confidence intervals (Chapter 73). Hold out customers as well if the model could memorise individuals. Use the same procedure to choose hyperparameters and thresholds, and after launch keep comparing live performance with the walk-forward estimates (Chapter 75).

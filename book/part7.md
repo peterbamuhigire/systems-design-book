@@ -420,9 +420,13 @@ The answers are in `solutions/ch67_fraud_metrics/ANSWERS.md`.
 6. Train focal loss with gamma 0, 1, 2 and 5. Which ranks best?
 7. Find the best threshold when a false alarm costs 100, 500 and 2,000.
 
+*Diagnose*
+
+8. A team reports a ROC-AUC of 0.998, uses the default threshold of 0.5 and tells the business the model catches nearly all fraud. Find the error.
+
 *Interview question*
 
-8. "Which metrics and loss would you use for a fraud model where fraud is 0.2% of transactions, and how would you set its threshold?"
+9. "Which metrics and loss would you use for a fraud model where fraud is 0.2% of transactions, and how would you set its threshold?"
 
 ### 67.9 Design record: A decision record for the fraud metrics
 
@@ -630,9 +634,13 @@ The answers are in `solutions/ch68_fraud_dataset/ANSWERS.md`.
 6. Take the snapshot on day 45. How many frauds are unreported?
 7. Compute "amount compared with usual" against the customer's median over the whole extract. How do offline and production results compare?
 
+*Diagnose*
+
+8. A team adds "amount compared with usual", using each customer's median over the whole extract, and sees the offline PR-AUC rise. In production the gain shrinks. Find the error.
+
 *Interview question*
 
-8. "How would you build a training set for a fraud model so that it matches what the model will see in production?"
+9. "How would you build a training set for a fraud model so that it matches what the model will see in production?"
 
 ### 68.9 Design record: A decision record for the training set
 
@@ -836,9 +844,13 @@ The answers are in `solutions/ch69_fraud_validation/ANSWERS.md`.
 6. Walk forward with 14-day windows from day 17.
 7. For days 49 to 55, train on all earlier days, the last 21 days and the last 14 days. Does recency help?
 
+*Diagnose*
+
+8. A team reports the PR-AUC of its best test week, 0.632, as the score to expect next month. Find the error.
+
 *Interview question*
 
-8. "How would you validate a fraud model before launch, and what would you promise the business about its performance?"
+9. "How would you validate a fraud model before launch, and what would you promise the business about its performance?"
 
 ### 69.9 Design record: A decision record for the validation plan
 

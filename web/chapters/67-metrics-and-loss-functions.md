@@ -187,9 +187,13 @@ The answers are in `solutions/ch67_fraud_metrics/ANSWERS.md`.
 6. Train focal loss with gamma 0, 1, 2 and 5. Which ranks best?
 7. Find the best threshold when a false alarm costs 100, 500 and 2,000.
 
+*Diagnose*
+
+8. A team reports a ROC-AUC of 0.998, uses the default threshold of 0.5 and tells the business the model catches nearly all fraud. Find the error.
+
 *Interview question*
 
-8. "Which metrics and loss would you use for a fraud model where fraud is 0.2% of transactions, and how would you set its threshold?"
+9. "Which metrics and loss would you use for a fraud model where fraud is 0.2% of transactions, and how would you set its threshold?"
 
 ## 67.9 Design record: A decision record for the fraud metrics
 
