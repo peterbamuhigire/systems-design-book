@@ -151,7 +151,7 @@ The answers are in `solutions/ch40_lesson_cdn/ANSWERS.md`.
 
 *Recall*
 
-1. What does a shield do that edges cannot?
+1. What does a shield do that edges cannot, and what does each of the two cache tiers save?
 2. What is stale-while-revalidate, and what does a viewer see?
 3. What is request coalescing, and when does it matter?
 

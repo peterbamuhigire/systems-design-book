@@ -22,7 +22,7 @@ This chapter designs the sign-in: how PINs are stored, what the app holds after 
 By the end of this chapter you will be able to:
 
 - store PINs and passwords with a salted, slow hash, and say what that does and does not protect;
-- show why attempt limits matter more than hashing for short PINs;
+- explain why attempt limits matter more than hashing for short PINs;
 - issue and check signed tokens, and reject forged ones;
 - rotate refresh tokens with reuse detection, and say what it does not cover;
 - implement time-based one-time codes and check them against the published test values.

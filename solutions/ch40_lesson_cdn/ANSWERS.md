@@ -9,7 +9,7 @@
 
 ## Recall
 
-1. An edge near the users answers most requests; a shield (a regional cache in front of the origin) answers the misses the edges have in common, so the origin and the expensive link to it carry less.
+1. An edge near the users answers most requests; a shield (a regional cache in front of the origin) answers the misses the edges have in common, so the origin and the expensive link to it carry less. The edge tier saves the users' waiting time; the shield tier saves the origin's work and the link's traffic.
 2. Serve a stale copy at once and fetch a fresh one in the background, within a stated window (the stale-while-revalidate directive of Cache-Control).
 3. When many requests miss on the same object at once, one fetch is made and the others wait for it (request coalescing, or collapsed forwarding).
 

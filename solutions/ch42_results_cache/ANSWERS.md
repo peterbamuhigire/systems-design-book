@@ -11,7 +11,7 @@
 
 1. A stampede is many requests missing the same hot key at once and all rebuilding it. One rebuild at a time (a lock or single flight) stops the database load; refreshing before expiry stops the waiting too.
 2. Penetration is lookups for keys that do not exist: they always miss and always reach the database. Cache "not found" for a short time, and put a Bloom filter of the real keys in front.
-3. An avalanche is many keys expiring together because they were cached together with the same lifetime. Add random jitter to lifetimes, and warm the cache gradually.
+3. An avalanche is many keys expiring together because they were cached together with the same lifetime. Add random jitter to lifetimes, and warm the cache gradually. Each fix helps only against its own flood: one rebuild at a time does nothing for wrong keys, a Bloom filter does nothing for a hot page expiring, jitter does nothing for one page's rebuild.
 
 ## Apply
 

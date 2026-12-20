@@ -1243,7 +1243,7 @@ The answers are in `solutions/ch40_lesson_cdn/ANSWERS.md`.
 
 *Recall*
 
-1. What does a shield do that edges cannot?
+1. What does a shield do that edges cannot, and what does each of the two cache tiers save?
 2. What is stale-while-revalidate, and what does a viewer see?
 3. What is request coalescing, and when does it matter?
 
@@ -1662,7 +1662,7 @@ The answers are in `solutions/ch42_results_cache/ANSWERS.md`.
 
 1. What is a cache stampede, and what are two ways to stop it?
 2. What is cache penetration, and how does a Bloom filter stop it?
-3. What is a cache avalanche, and how does jitter help?
+3. What is a cache avalanche, and how does jitter help? For each of the three fixes, say when it helps and when it does not.
 
 *Apply*
 
@@ -1739,7 +1739,7 @@ This chapter designs the sign-in: how PINs are stored, what the app holds after 
 By the end of this chapter you will be able to:
 
 - store PINs and passwords with a salted, slow hash, and say what that does and does not protect;
-- show why attempt limits matter more than hashing for short PINs;
+- explain why attempt limits matter more than hashing for short PINs;
 - issue and check signed tokens, and reject forged ones;
 - rotate refresh tokens with reuse detection, and say what it does not cover;
 - implement time-based one-time codes and check them against the published test values.

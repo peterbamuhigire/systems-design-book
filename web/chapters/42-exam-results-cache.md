@@ -155,7 +155,7 @@ The answers are in `solutions/ch42_results_cache/ANSWERS.md`.
 
 1. What is a cache stampede, and what are two ways to stop it?
 2. What is cache penetration, and how does a Bloom filter stop it?
-3. What is a cache avalanche, and how does jitter help?
+3. What is a cache avalanche, and how does jitter help? For each of the three fixes, say when it helps and when it does not.
 
 *Apply*
 
