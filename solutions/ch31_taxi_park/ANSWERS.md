@@ -20,7 +20,7 @@
 ## Extend the lab
 
 5. Measured with `python -m solutions.ch31_taxi_park.extensions`: first fit that keeps the last 2 free large bays for buses turns away 5 buses but 42 minibuses, worse than plain first fit's 22, because boda-bodas still fill the medium bays first. A rule bolted onto the wrong strategy moves the problem; best fit removes it.
-6. Measured: in a park of 5,000 small bays filling with 2,000 boda-bodas, first fit examines 1,000 bays per choice on average; a heap pop takes at most about 27 comparisons.
+6. Measured: in a park of 5,000 small bays filling with 2,000 boda-bodas, first fit examines 1,000 bays per choice on average; a heap pop takes at most about 27 comparisons. Choose the structure by the operation done most often: here a choice happens for every arrival, so the heap per size wins, and the extra push on release is cheap.
 7. Measured: with a lock per bay, taken only if it is free without waiting, 24 vehicles take 24 bays and no bay is given twice. Attendants passed over 276 bays that were taken or held by someone else. Finer locks let attendants work in parallel; the price is the retry loop, and taking locks in a fixed order if anyone ever needs two.
 
 ## Interview question

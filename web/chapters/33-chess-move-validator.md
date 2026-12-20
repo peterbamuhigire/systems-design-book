@@ -105,6 +105,7 @@ def perft(pos, depth):
 3. Go one level deeper where published counts allow: `--max-depth 4`.
 4. Leave out one rule at a time: `--skip "castling through check"`, `--skip "en passant"`, `--skip promotion`. Note which positions catch each, and whether the starting position does.
 5. Explain why the counts catch a missing rule that a few played games would not.
+6. On paper, list what a position must store beyond the board (the rights and history that make a move legal), and which of the three skipped rules needs each item.
 
 *Results to expect.* Table 33.1 gives the results (from the lab).
 

@@ -24,7 +24,7 @@ By the end of this chapter you will be able to:
 - store and split money in whole units so that every split adds up exactly;
 - share the leftover units fairly over many splits;
 - reduce a season of expenses to one balance per member, and check that the balances sum to zero;
-- settle balances with at most n − 1 transfers, and say when the greedy rule is not the fewest;
+- compare greedy settlement, which needs at most n − 1 transfers, with the fewest possible, and say when they differ;
 - write the invariants a money module must keep, and test them.
 
 ## 32.3 Core ideas: Integers, remainders and balances keep the books exact

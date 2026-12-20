@@ -204,7 +204,7 @@ The answers are in `solutions/ch31_taxi_park/ANSWERS.md`.
 *Extend the lab*
 
 5. Keep the last 2 free large bays for buses, under first fit. How many buses and minibuses are turned away now?
-6. In a park of 5,000 small bays filling with 2,000 boda-bodas, how many bays does first fit examine per choice? Compare a heap pop.
+6. In a park of 5,000 small bays filling with 2,000 boda-bodas, how many bays does first fit examine per choice? Compare a heap pop, and say which data structure to choose for the operation done most often.
 7. Replace the park-wide lock with one lock per bay, taken only if it is free without waiting. Does any bay get two vehicles? How many bays do attendants pass over?
 
 *Interview question*
@@ -273,7 +273,7 @@ By the end of this chapter you will be able to:
 - store and split money in whole units so that every split adds up exactly;
 - share the leftover units fairly over many splits;
 - reduce a season of expenses to one balance per member, and check that the balances sum to zero;
-- settle balances with at most n − 1 transfers, and say when the greedy rule is not the fewest;
+- compare greedy settlement, which needs at most n − 1 transfers, with the fewest possible, and say when they differ;
 - write the invariants a money module must keep, and test them.
 
 ### 32.3 Core ideas: Integers, remainders and balances keep the books exact
@@ -577,6 +577,7 @@ def perft(pos, depth):
 3. Go one level deeper where published counts allow: `--max-depth 4`.
 4. Leave out one rule at a time: `--skip "castling through check"`, `--skip "en passant"`, `--skip promotion`. Note which positions catch each, and whether the starting position does.
 5. Explain why the counts catch a missing rule that a few played games would not.
+6. On paper, list what a position must store beyond the board (the rights and history that make a move legal), and which of the three skipped rules needs each item.
 
 *Results to expect.* Table 33.1 gives the results (from the lab).
 

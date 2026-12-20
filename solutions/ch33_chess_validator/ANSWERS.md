@@ -6,6 +6,7 @@
 - **Step 3.** With `--max-depth 4`, the start position gives 197,281 and position 3 gives 43,238, both matching, in about a second and a quarter of a second on the build machine.
 - **Step 4.** With `--skip "castling through check"`, Kiwipete gives 2,043 and 98,196 instead of 2,039 and 97,862. With `--skip "en passant"`, Kiwipete, position 3 and position 4 all go wrong at depth 2 or 3. With `--skip promotion`, position 4 gives 228 instead of 264 at depth 2. In every case the start position still gives 20, 400 and 8,902: it cannot reach those rules in three moves.
 - **Step 5.** A count of all legal move sequences is a test of every rule at once: one wrong rule changes the number. Test positions are chosen so that castling, en passant, promotion and pins appear early.
+- **Step 6.** Beyond the board a position stores the side to move, the castling rights (whether each king and rook has moved) and the en passant square (a pawn that has just advanced two squares). Castling needs the rights; en passant needs the en passant square; promotion needs only the board, because a pawn on the last rank is visible. The side to move decides whose king the filter checks.
 
 ## Recall
 

@@ -194,7 +194,7 @@ The answers are in `solutions/ch31_taxi_park/ANSWERS.md`.
 *Extend the lab*
 
 5. Keep the last 2 free large bays for buses, under first fit. How many buses and minibuses are turned away now?
-6. In a park of 5,000 small bays filling with 2,000 boda-bodas, how many bays does first fit examine per choice? Compare a heap pop.
+6. In a park of 5,000 small bays filling with 2,000 boda-bodas, how many bays does first fit examine per choice? Compare a heap pop, and say which data structure to choose for the operation done most often.
 7. Replace the park-wide lock with one lock per bay, taken only if it is free without waiting. Does any bay get two vehicles? How many bays do attendants pass over?
 
 *Interview question*
