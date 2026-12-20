@@ -182,7 +182,7 @@ Use it to join a requirement to its design, its code and its test, so a change s
 | R2 Receipt for every transfer | D1 | `notify.py`, function `send_receipt` | T2 | Passing |
 | Q2 Money moves once | D2 (idempotency key) | `transfer.py`, function `post_entry` | F1 | Passing |
 
-An empty cell is a finding: a requirement with no test, or a test with no requirement.
+An empty cell is a finding: a requirement with no test, or a test with no requirement. Read the table in both directions: from a requirement to its decision and test, and from a changed requirement to everything it touches. When a request arrives, record its kind (change request, enhancement or maintenance) beside the row it changes (Chapter 78).
 
 ### A.12 Definitions of ready and done
 

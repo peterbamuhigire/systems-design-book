@@ -126,6 +126,8 @@
 
 **Change impact.** The set of design items and tests to revisit when a need or requirement changes, found by following the traceability links from the changed item (Chapter 78).
 
+**Change intake.** Sorting each request into a change request, an enhancement or maintenance before it is estimated, because each has its own owner and cost (Chapter 78).
+
 **Change management.** Telling the people a change touches, agreeing when it happens and keeping a way back, so that a change is a plan and not a surprise (Chapter 83).
 
 **Characterisation test.** A check that records what a system does now, right or wrong, with expected values worked out from the data, so that a change that alters the behaviour shows up (Chapter 87).
@@ -883,6 +885,8 @@
 **Storage tiers.** A fast, dearer hot tier for songs that are played often and a cheap, slower cold tier that charges per read for the rest (Chapter 50).
 
 **Strategy pattern.** Putting the rule that will change behind an interface, so a new rule is a new class and its callers do not change (Chapter 31).
+
+**Strangler approach.** A staged migration in which a layer in front of the old system routes each piece of work to old or new code, moving pieces one at a time until the old code can be switched off (Chapter 87).
 
 **Stream processing.** Running continuously over an unbounded flow of events and updating results as they arrive (Chapter 10).
 

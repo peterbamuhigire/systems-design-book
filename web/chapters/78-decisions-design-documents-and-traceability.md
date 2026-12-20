@@ -9,7 +9,7 @@ lab_minutes: 60
 updated: 2026-12-21
 ---
 
-*Needs: [Chapter 77](ch:77) (requirements with identifiers, so that a design can point to each one). You will meet: provisional decision, design document, non-goal, traceability, orphan, change impact. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: [Chapter 77](ch:77) (requirements with identifiers, so that a design can point to each one). You will meet: provisional decision, design document, non-goal, traceability, orphan, change impact, change intake. Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ## 78.1 The problem: Nobody remembers why the queue was chosen
 
@@ -58,6 +58,8 @@ Options are compared with weights. Give each criterion a weight, score each opti
 **Orphan.** An item with a missing link: a requirement with no test, a test with no requirement, or a design item with no need. A requirement with no test cannot be shown to be met. A test with no requirement checks something nobody asked for. A design item with no need is cost with no purpose. A trace with all three kinds of orphan is drawn in Figure 78.1.
 
 **Change impact.** The set of design items and tests that must be revisited when a need or requirement changes, found by following the traceability links from the changed item.
+
+**Change intake.** The step that sorts each incoming request before anyone estimates it. A *change request* alters something already agreed: a requirement, a decision or a promised date. It needs the impact set and a named approver. An *enhancement* adds a new need; it joins the requirements list with a new ID and is ranked by value and difficulty ([Chapter 77](ch:77)). *Maintenance* restores agreed behaviour that broke, such as a bug or an expired certificate; it needs a test and no new requirement. Sorting first matters because each kind has a different owner and a different cost: a team that treats an enhancement as maintenance adds scope without anyone deciding to.
 
 *Diagram 78.1: Traceability runs from need to requirement to design and test, and the gaps are the orphans (diagram · find where the chain breaks).*
 

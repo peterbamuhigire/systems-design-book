@@ -249,7 +249,7 @@ Now do the same for your own system.
 
 ## Chapter 78: Decisions, design documents and traceability
 
-*Needs: Chapter 77 (requirements with identifiers, so that a design can point to each one). You will meet: provisional decision, design document, non-goal, traceability, orphan, change impact. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 77 (requirements with identifiers, so that a design can point to each one). You will meet: provisional decision, design document, non-goal, traceability, orphan, change impact, change intake. Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ### 78.1 The problem: Nobody remembers why the queue was chosen
 
@@ -298,6 +298,8 @@ Options are compared with weights. Give each criterion a weight, score each opti
 **Orphan.** An item with a missing link: a requirement with no test, a test with no requirement, or a design item with no need. A requirement with no test cannot be shown to be met. A test with no requirement checks something nobody asked for. A design item with no need is cost with no purpose. A trace with all three kinds of orphan is drawn in Figure 78.1.
 
 **Change impact.** The set of design items and tests that must be revisited when a need or requirement changes, found by following the traceability links from the changed item.
+
+**Change intake.** The step that sorts each incoming request before anyone estimates it. A *change request* alters something already agreed: a requirement, a decision or a promised date. It needs the impact set and a named approver. An *enhancement* adds a new need; it joins the requirements list with a new ID and is ranked by value and difficulty (Chapter 77). *Maintenance* restores agreed behaviour that broke, such as a bug or an expired certificate; it needs a test and no new requirement. Sorting first matters because each kind has a different owner and a different cost: a team that treats an enhancement as maintenance adds scope without anyone deciding to.
 
 *Diagram: Traceability runs from need to requirement to design and test, and the gaps are the orphans (diagram · find where the chain breaks)*
 
@@ -2215,7 +2217,7 @@ The entries are choices for this example, not rules from any operator or standar
 
 ## Chapter 87: Understanding and changing an existing system
 
-*Needs: Chapter 44 (an outbox saves a row and its message in one transaction), Chapter 78 (a diagram answers one question) and Chapter 84 (a test needs an expected value that does not come from the code). You will meet: legacy system, coupling map, hidden dependency, characterisation test, staged migration, change data capture, parallel run. Time: about 2 hours to read, 1 hour for the lab.*
+*Needs: Chapter 44 (an outbox saves a row and its message in one transaction), Chapter 78 (a diagram answers one question) and Chapter 84 (a test needs an expected value that does not come from the code). You will meet: legacy system, coupling map, hidden dependency, characterisation test, staged migration, strangler approach, change data capture, parallel run. Time: about 2 hours to read, 1 hour for the lab.*
 
 ### 87.1 The problem: Nobody knows who reads the results table
 
@@ -2264,6 +2266,8 @@ The three ways to get data out of an old system are set out in Table 87.1.
 **Change data capture.** Reading the log in which a database records each change, so that every change is seen, including each of two changes made to the same row between polls. It needs no change to the old programs, but it does need access to the log.
 
 **Parallel run.** Running the old and new systems together on the same input and comparing their answers, before anyone relies on the new one. It is the safest way to move and the costliest, and it is possible only when both can run at once.
+
+**Strangler approach.** A staged migration in which a thin layer in front of the old system sends each piece of work to the old or the new code. Pieces move to the new code one at a time, and the old code shrinks until nothing is sent to it and it is switched off. The name comes from a vine that grows around a tree. In the school's case, one results interface routes reads of the old table or the new store, and the fees report moves last.
 
 A last point before the example. A migration that goes wrong usually goes wrong at the edge of what was known. The tools above exist to shrink that edge.
 

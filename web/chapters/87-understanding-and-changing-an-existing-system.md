@@ -9,7 +9,7 @@ lab_minutes: 60
 updated: 2026-12-21
 ---
 
-*Needs: [Chapter 44](ch:44) (an outbox saves a row and its message in one transaction), [Chapter 78](ch:78) (a diagram answers one question) and [Chapter 84](ch:84) (a test needs an expected value that does not come from the code). You will meet: legacy system, coupling map, hidden dependency, characterisation test, staged migration, change data capture, parallel run. Time: about 2 hours to read, 1 hour for the lab.*
+*Needs: [Chapter 44](ch:44) (an outbox saves a row and its message in one transaction), [Chapter 78](ch:78) (a diagram answers one question) and [Chapter 84](ch:84) (a test needs an expected value that does not come from the code). You will meet: legacy system, coupling map, hidden dependency, characterisation test, staged migration, strangler approach, change data capture, parallel run. Time: about 2 hours to read, 1 hour for the lab.*
 
 ## 87.1 The problem: Nobody knows who reads the results table
 
@@ -58,6 +58,8 @@ The three ways to get data out of an old system are set out in Table 87.1.
 **Change data capture.** Reading the log in which a database records each change, so that every change is seen, including each of two changes made to the same row between polls. It needs no change to the old programs, but it does need access to the log.
 
 **Parallel run.** Running the old and new systems together on the same input and comparing their answers, before anyone relies on the new one. It is the safest way to move and the costliest, and it is possible only when both can run at once.
+
+**Strangler approach.** A staged migration in which a thin layer in front of the old system sends each piece of work to the old or the new code. Pieces move to the new code one at a time, and the old code shrinks until nothing is sent to it and it is switched off. The name comes from a vine that grows around a tree. In the school's case, one results interface routes reads of the old table or the new store, and the fees report moves last.
 
 A last point before the example. A migration that goes wrong usually goes wrong at the edge of what was known. The tools above exist to shrink that edge.
 

@@ -1,0 +1,5 @@
+tests/kaizen/test_change_intake.py + test_business_rules.py + tests/test_web_export.py: passed after tools/export_web.py
+check_prose --gate --chapter 78, 87: 0 findings
+check_terms --chapter 78: 2 early-use reports (report-only); chapter 87: none
+check_figures: 0 findings; check_private: 0 hits
+Full kaizen_verify: NOT_ASSESSED (over tool time limit)
