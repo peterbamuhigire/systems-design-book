@@ -179,9 +179,13 @@ The answers are in `solutions/ch28_client_server/ANSWERS.md`.
 6. Load-test pools of 8, 16 and 32 threads, and compare each with its Little's Law limit.
 7. Make half the laptops upload nothing. How long does the pack take now?
 
+*Diagnose*
+
+8. A team says: "Our parser takes 20 ms of CPU per request, so we will serve it from 64 Python threads and expect about 3,200 requests a second." The lab shows about 50. Find the error.
+
 *Interview question*
 
-8. "Design the e-library for 200 schools, each with one small server and a slow link to the internet, where every class needs large content packs at the start of term."
+9. "Design the e-library for 200 schools, each with one small server and a slow link to the internet, where every class needs large content packs at the start of term."
 
 ## 28.9 Design record: A server and distribution record for the e-library
 

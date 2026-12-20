@@ -26,6 +26,10 @@ Part A's figures were measured on the build machine (2 cores); yours will differ
 6. Measured on the build machine (times vary by machine): pools of 8, 16 and 32 threads give 156, 309 and 585 requests/s against Little's Law limits of 160, 320 and 640. To serve 300 requests a second with 50 ms waits, you need at least 15 threads, plus headroom.
 7. Measured: if half the laptops upload nothing, distribution takes 8.9 minutes (best possible 8.9), against 4.9 when everyone shares: the time follows the total upload capacity. Tit-for-tat schemes reward peers that upload.
 
+## Diagnose
+
+8. In CPython only one thread runs Python code at a time, so CPU-bound work does not overlap: the limit is 1 / 0.02 = 50 requests a second however many threads you add. Threads help only while requests wait (on disk or a network), as Little's Law sizes it. For CPU-bound work use a process per core, or move the work out of Python.
+
 ## Interview question
 
-8. Serve the catalogue and search from a small server using an event loop or a bounded thread pool sized from rate × wait, with a cache in front of popular pages; render previews in a separate process pool so CPU work does not block I/O. For large content packs at the start of term, let laptops in the same classroom share pieces with each other, seeded once from the server over the school's thin link, with a checksum on every piece. Keep the server as the source of truth for who may read what; peer sharing only moves bytes.
+9. Serve the catalogue and search from a small server using an event loop or a bounded thread pool sized from rate × wait, with a cache in front of popular pages; render previews in a separate process pool so CPU work does not block I/O. For large content packs at the start of term, let laptops in the same classroom share pieces with each other, seeded once from the server over the school's thin link, with a checksum on every piece. Keep the server as the source of truth for who may read what; peer sharing only moves bytes.

@@ -180,9 +180,13 @@ The answers are in `solutions/ch29_serverless/ANSWERS.md`.
 6. With the noon burst, compare cold starts of 200 ms, 800 ms and 3,000 ms. Why do slower start-ups cause more cold starts?
 7. Compare the cost per 1,000 requests of serverless and two always-on servers at today's traffic.
 
+*Diagnose*
+
+8. A team prices one day of USSD traffic: serverless \$0.29, two always-on servers \$2.40. They conclude that serverless is cheaper and will stay so when the traffic grows 30 times. Find the error.
+
 *Interview question*
 
-8. "A cooperative's USSD menu has little traffic at night, rushes in the morning and evening, and bursts when promotions go out. Choose between serverless and always-on servers, and say how you would keep the menu responsive."
+9. "A cooperative's USSD menu has little traffic at night, rushes in the morning and evening, and bursts when promotions go out. Choose between serverless and always-on servers, and say how you would keep the menu responsive."
 
 ## 29.9 Design record: A hosting decision record for the USSD menu
 

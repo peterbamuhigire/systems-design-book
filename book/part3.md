@@ -426,9 +426,13 @@ The answers are in `solutions/ch28_client_server/ANSWERS.md`.
 6. Load-test pools of 8, 16 and 32 threads, and compare each with its Little's Law limit.
 7. Make half the laptops upload nothing. How long does the pack take now?
 
+*Diagnose*
+
+8. A team says: "Our parser takes 20 ms of CPU per request, so we will serve it from 64 Python threads and expect about 3,200 requests a second." The lab shows about 50. Find the error.
+
 *Interview question*
 
-8. "Design the e-library for 200 schools, each with one small server and a slow link to the internet, where every class needs large content packs at the start of term."
+9. "Design the e-library for 200 schools, each with one small server and a slow link to the internet, where every class needs large content packs at the start of term."
 
 ### 28.9 Design record: A server and distribution record for the e-library
 
@@ -647,9 +651,13 @@ The answers are in `solutions/ch29_serverless/ANSWERS.md`.
 6. With the noon burst, compare cold starts of 200 ms, 800 ms and 3,000 ms. Why do slower start-ups cause more cold starts?
 7. Compare the cost per 1,000 requests of serverless and two always-on servers at today's traffic.
 
+*Diagnose*
+
+8. A team prices one day of USSD traffic: serverless $0.29, two always-on servers $2.40. They conclude that serverless is cheaper and will stay so when the traffic grows 30 times. Find the error.
+
 *Interview question*
 
-8. "A cooperative's USSD menu has little traffic at night, rushes in the morning and evening, and bursts when promotions go out. Choose between serverless and always-on servers, and say how you would keep the menu responsive."
+9. "A cooperative's USSD menu has little traffic at night, rushes in the morning and evening, and bursts when promotions go out. Choose between serverless and always-on servers, and say how you would keep the menu responsive."
 
 ### 29.9 Design record: A hosting decision record for the USSD menu
 
@@ -869,9 +877,13 @@ The answers are in `solutions/ch30_microservices/ANSWERS.md`.
 6. Eight required services: compare each being up 99.5% and 99.9%.
 7. Lose 5% of heartbeats. How often does a TTL of 6, 11 and 16 seconds wrongly drop a healthy instance in an hour, and how many calls does a real crash cost with each?
 
+*Diagnose*
+
+8. A team sets the registry TTL equal to one heartbeat interval so that a crashed instance is dropped quickly. After launch, healthy instances keep vanishing from the list. Find the error.
+
 *Interview question*
 
-8. "An agricultural advisory platform has grown from one application to a dozen teams. Decide which parts become services, how they find each other, and how a farmer's question still gets an answer when one of them is down."
+9. "An agricultural advisory platform has grown from one application to a dozen teams. Decide which parts become services, how they find each other, and how a farmer's question still gets an answer when one of them is down."
 
 ### 30.9 Design record: A discovery and dependency record for the advice service
 

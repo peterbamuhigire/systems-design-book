@@ -25,6 +25,10 @@
 6. Measured, with the same burst: a 200 ms cold start causes 31 cold starts between 12:00 and 13:00, 800 ms causes 127, 3,000 ms causes 397. Slow start-ups make bursts worse, because requests pile up while instances start, and each waiting request starts another.
 7. Measured at today's traffic: serverless costs $0.00044 per 1,000 requests, two always-on servers $0.00360, about eight times more. For a small, spiky service, serverless is cheaper; the price is the night-time cold starts.
 
+## Diagnose
+
+8. Serverless cost grows in proportion to traffic, while servers come in whole machines. At 30 times the traffic the lab gives $8.79 serverless against six servers at $7.20, so the servers are now cheaper by $1.59 a day. A price at one traffic level says nothing about the crossing point: compare the two lines across the expected range, and re-check when traffic changes.
+
 ## Interview question
 
-8. Run the USSD menu serverless at first: its traffic is low most of the day and spiky around salary dates and promotions, so paying per request is far cheaper than two idle servers. Keep start-up short (small deployment, lazy connections), keep a few instances provisioned during the morning and evening peaks and before announced promotions, and keep state in a fast external store, because USSD sessions span several requests. Watch cold-start count, p99 by hour and the daily bill, and move to always-on servers when steady traffic passes the break-even point (here about 16 times today's).
+9. Run the USSD menu serverless at first: its traffic is low most of the day and spiky around salary dates and promotions, so paying per request is far cheaper than two idle servers. Keep start-up short (small deployment, lazy connections), keep a few instances provisioned during the morning and evening peaks and before announced promotions, and keep state in a fast external store, because USSD sessions span several requests. Watch cold-start count, p99 by hour and the daily bill, and move to always-on servers when steady traffic passes the break-even point (here about 16 times today's).

@@ -180,9 +180,13 @@ The answers are in `solutions/ch30_microservices/ANSWERS.md`.
 6. Eight required services: compare each being up 99.5% and 99.9%.
 7. Lose 5% of heartbeats. How often does a TTL of 6, 11 and 16 seconds wrongly drop a healthy instance in an hour, and how many calls does a real crash cost with each?
 
+*Diagnose*
+
+8. A team sets the registry TTL equal to one heartbeat interval so that a crashed instance is dropped quickly. After launch, healthy instances keep vanishing from the list. Find the error.
+
 *Interview question*
 
-8. "An agricultural advisory platform has grown from one application to a dozen teams. Decide which parts become services, how they find each other, and how a farmer's question still gets an answer when one of them is down."
+9. "An agricultural advisory platform has grown from one application to a dozen teams. Decide which parts become services, how they find each other, and how a farmer's question still gets an answer when one of them is down."
 
 ## 30.9 Design record: A discovery and dependency record for the advice service
 
