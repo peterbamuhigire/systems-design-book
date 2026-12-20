@@ -70,6 +70,8 @@ The three outcomes are drawn in Figure 6.1. Only a new key reaches the charge, a
 
 **Figure 6.1.** POST with an idempotency key showing three outcomes. Source: section 6.3.
 
+For work that outlasts the request, return `202 Accepted` with a status link and finish the job later ([Chapter 9](ch:9)). For a large upload, let the client ask how many bytes arrived and resume from there ([Chapter 61](ch:61)).
+
 *Takeaway.* Make a retry safe with a key the server stores before it acts, and make paging stable with a cursor rather than an offset.
 
 ## 6.4 Worked example: Offset paging shows three payments twice and cursor paging shows none

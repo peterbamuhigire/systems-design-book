@@ -69,6 +69,8 @@ The same outage is drawn twice in Figure 9.1: once with the booking calling the 
 
 **Figure 9.1.** A queue keeps bookings succeeding while the SMS provider is down. Source: section 9.3.
 
+When the work is too slow to finish inside the request, answer `202 Accepted` at once, with a job id and a status link, and let the client ask again or receive a callback. A mobile-money payment shows why. The customer taps pay, the operator takes 40 seconds, and the customer gives up at 15. The callback then arrives for a request nobody is waiting on. The server must keep the job by its id, so a late callback still marks the fee as paid, and the status link tells a returning customer the truth. `202` means "received", not "done".
+
 *Takeaway.* Keep synchronous only what the user waits for, and put a queue, sized for the longest outage you accept, between everything else.
 
 ## 9.4 Worked example: A queue turns 600 lost bookings into 600 late tickets

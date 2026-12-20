@@ -1479,6 +1479,8 @@ The three outcomes are drawn in Figure 6.1. Only a new key reaches the charge, a
 
 **Figure 6.1.** POST with an idempotency key showing three outcomes. Source: section 6.3.
 
+For work that outlasts the request, return `202 Accepted` with a status link and finish the job later (Chapter 9). For a large upload, let the client ask how many bytes arrived and resume from there (Chapter 61).
+
 *Takeaway.* Make a retry safe with a key the server stores before it acts, and make paging stable with a cursor rather than an offset.
 
 ### 6.4 Worked example: Offset paging shows three payments twice and cursor paging shows none
@@ -2247,6 +2249,8 @@ The same outage is drawn twice in Figure 9.1: once with the booking calling the 
 ![Two lanes for the same outage. Without a queue the booking calls the SMS provider and the 600 bookings made during the outage fail. With a queue the booking always succeeds and the SMS messages wait, up to 600, until the provider is back.](../figures/part1/figure_9_1.svg)
 
 **Figure 9.1.** A queue keeps bookings succeeding while the SMS provider is down. Source: section 9.3.
+
+When the work is too slow to finish inside the request, answer `202 Accepted` at once, with a job id and a status link, and let the client ask again or receive a callback. A mobile-money payment shows why. The customer taps pay, the operator takes 40 seconds, and the customer gives up at 15. The callback then arrives for a request nobody is waiting on. The server must keep the job by its id, so a late callback still marks the fee as paid, and the status link tells a returning customer the truth. `202` means "received", not "done".
 
 *Takeaway.* Keep synchronous only what the user waits for, and put a queue, sized for the longest outage you accept, between everything else.
 

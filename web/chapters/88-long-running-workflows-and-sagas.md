@@ -63,6 +63,8 @@ The loan flow used in this chapter is drawn in Figure 88.1, with the effect, the
 
 A last point before the example. An undo must be safe to run when the effect never happened and safe to run twice, because the program often cannot tell which case it is in.
 
+A flow that takes longer than a request starts with `202 Accepted`, a flow id and a status link, so the customer can leave and come back. A mobile-money callback can arrive after the customer has given up. Look the flow up by its id, apply the callback once through the step's key, and show the true status. A callback for a flow already cancelled and reversed is recorded, and the money is returned ([Chapter 9](ch:9)).
+
 *Takeaway.* Give each step a key and an undo that is safe to repeat, treat a timeout as unknown and ask again, cap the attempts, and show a status that is true.
 
 ## 88.4 Worked example: Five steps, one timeout and a true status

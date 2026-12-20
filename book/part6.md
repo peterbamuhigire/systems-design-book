@@ -3019,6 +3019,8 @@ This is drawn in Figure 61.1.
 
 **Inherited permission.** Access to a file taken from the nearest rule on a folder above it, instead of from a copy stored on the file. Rules live on folders (allow this group, deny that person); a file's access comes from the nearest rule on the way up. Changing a folder's rule changes access for everything below at once. Copying rules onto every file makes checks one lookup, but every change becomes a job over thousands of files, and a job that stops half way leaves access wrong.
 
+A cut upload need not start again. The client asks the server which chunks it already holds and sends only the rest, as in a resumable upload. The server answers a chunk upload with `202 Accepted` until the last chunk arrives, and the status link then shows the whole file as complete (Chapter 6).
+
 *Takeaway.* Hash chunks and send only the ones the server lacks, cut chunks where the content says, and take access from the nearest folder rule.
 
 ### 61.4 Worked example: A 100-byte insert re-uploads 1,991,908 bytes with fixed chunks
