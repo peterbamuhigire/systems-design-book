@@ -13,7 +13,7 @@ updated: 2026-12-20
 
 ## 75.1 The problem: A model can lose recall while every dashboard stays green
 
-The model went live on day 30 and worked. On day 45 the takeover gangs changed their habits: instead of moving the money within hours of the SIM swap, they wait one or two days, so the swap is no longer "in the last 24 hours" when the money moves. Nothing breaks, no error is logged, and the dashboards stay green. This chapter asks which signals would have shown the change, how soon, and what retraining can and cannot fix.
+The model went live on day 30 and worked. On day 45 the takeover gangs changed their habits: instead of moving the money within hours of the SIM swap, they wait one or two days, so the swap is no longer "in the last 24 hours" when the money moves. Nothing breaks, no error is logged, and the dashboards stay green. This chapter asks which signals would have shown the change, how soon, and what retraining can and cannot fix. The question: which signal would have shown the change on day 45, and would retraining have fixed it?
 
 ## 75.2 Learning goals: Choose signals, read delayed labels and retrain with care
 
@@ -64,10 +64,18 @@ Version 1's recall by 5-day window, as known three days after the window ends an
 
 The early figures are rough, but the fall after day 45 is visible within days, and the takeover column says where it comes from. Over the same days no input's PSI moved for this reason.
 
+*Steps to check the table.*
+
+1. Take the window of days 55 to 59: 10/31 known after 3 days, 17/45 final.
+2. Divide each: 10 / 31 is about 32%, and 17 / 45 is about 38%.
+3. Subtract the final recall from the first window, 97%, to get the fall: 97 − 38 = 59 points.
+
+*Try it with.* In the window of days 50 to 54, 20 of 32 known frauds were caught after 3 days and 31 of 46 at the end. Compute both recalls and the gap between them.
+
 ## 75.5 Trade-offs in practice: Drift alarms, label freshness, retraining schedule, retrain or redesign
 
-- *Drift alarms.* Cheap and immediate, but they alarm on harmless changes and miss rare-class changes; use them to investigate, not to page someone.
-- *Fresh or mature labels.* Fresh labels show new patterns sooner; mature labels are complete. The best choice depends on how fast fraud changes and how late it is reported.
+- *Drift alarms.* Cheap and immediate, but they alarm on harmless changes and miss rare-class changes; use them to investigate, not to page someone. Choose this when you need a cheap early look at inputs; do not choose it to catch a change in a rare class.
+- *Fresh or mature labels.* Fresh labels show new patterns sooner; mature labels are complete. The best choice depends on how fast fraud changes and how late it is reported. Choose this when fraud changes faster than reports arrive (fresh labels); choose mature labels when reports arrive quickly and patterns are stable.
 - *Scheduled or triggered retraining.* A schedule is predictable; triggers react faster but need trustworthy signals.
 - *Retrain or redesign.* More data cannot teach a model a pattern its features cannot express.
 
@@ -129,6 +137,10 @@ def part_b(window=5, lag=3):
 | `--alarm 0.1 --lag 7 --every 15` | new\_recipient alarms on 29 of 30 days; retraining once costs 1,174,800; with swap\_72h 1,779,500 (15 takeovers) |
 
 The only drift alarm is about a harmless change; recall, even read early, shows the real one. Retraining helps a little; the new feature helps more, once the new pattern is in the training data.
+
+*When your result differs.* The data and models use fixed seeds, so Table 75.2 must match exactly. If it differs, check that Chapter 67's threshold of 0.030 is unchanged; if only the last row differs, check `--alarm 0.1 --lag 7 --every 15`.
+
+*Limits of the lab.* The change on day 45 is built into the generated data, and one takeover pattern stands for all the ways fraud can shift. Real systems have several changes at once, noisier labels and people who review alerts.
 
 *Check your work.*
 
@@ -192,6 +204,8 @@ Now do the same for your own system.
 - When one kind of fraud slips, is there a step that asks which feature changed meaning?
 
 *Failure stories.* In the lab, the only drift alarm was about a harmless change (new\_recipient), while swap\_24h never moved more than 0.004 and takeover recall fell until the final recall for days 55 to 59 was 38% (from the lab, default seed). Source: the lab, not an outside incident.
+
+*Last checked.* December 2026. Both readings are published papers; the volume and issue numbers were not rechecked against the journals' current listings, so confirm them before citing. This chapter names no tool version or price.
 
 *Further reading.* João Gama, Indrė Žliobaitė, Albert Bifet, Mykola Pechenizkiy and Abdelhamid Bouchachia, "A Survey on Concept Drift Adaptation", *ACM Computing Surveys* 46(4), 2014. Andrea Dal Pozzolo and others, the 2018 paper on realistic fraud detection with delayed labels, *IEEE Transactions on Neural Networks and Learning Systems* 29(8).
 

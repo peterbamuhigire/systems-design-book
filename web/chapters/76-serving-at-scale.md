@@ -13,7 +13,7 @@ updated: 2026-12-20
 
 ## 76.1 The problem: A service that is fine at the average can be slow at the peak
 
-The lab network has 3,240 customers; the real service has millions, and its busiest hour sets the bill. The team must decide how many machines the fraud check needs, whether to score requests one at a time or in batches, and whether a smaller, 8-bit version of the model is safe to run. Each choice trades cost against latency or accuracy, and each can be measured before it reaches customers.
+The lab network has 3,240 customers; the real service has millions, and its busiest hour sets the bill. The team must decide how many machines the fraud check needs, whether to score requests one at a time or in batches, and whether a smaller, 8-bit version of the model is safe to run. Each choice trades cost against latency or accuracy, and each can be measured before it reaches customers. The question: how many machines does the check need at the busiest hour, and can batching and an 8-bit model cut that safely?
 
 ## 76.2 Learning goals: Size a service, batch its calls and shrink its model with care
 
@@ -60,10 +60,18 @@ The busiest hour of the lab network has 404 checks. Scaled to 30 million custome
 
 Two cores are enough on paper but slow at the tail; batching makes them comfortable.
 
+*Steps to check the table.*
+
+1. Take the busiest hour: 404 checks, scaled by 30,000,000 / 3,240 and divided by 3,600 seconds, about 1,039 a second.
+2. One call costs 1.5 + 0.1 = 1.6 ms, so 1,039 × 1.6 = 1,662 ms of work each second.
+3. Divide by what 2 cores can do, 2,000 ms: 1,662 / 2,000 is about 83%, the 82.9% in the table.
+
+*Try it with.* At 1,039 checks a second and 1.6 ms a call, what offered load do 4 cores carry? Compare it with the table.
+
 ## 76.5 Trade-offs in practice: Headroom, batch size, smaller models, scale up or out
 
-- *Headroom against cost.* Spare capacity absorbs peaks and failures; it costs money every hour it is idle.
-- *Batch size and wait.* Bigger batches save more work at high traffic; the wait cap bounds what a request pays at low traffic.
+- *Headroom against cost.* Spare capacity absorbs peaks and failures; it costs money every hour it is idle. Choose this when a missed payment is costly or a machine can fail at the peak (more headroom); choose less when traffic is steady and a short slowdown is cheap.
+- *Batch size and wait.* Bigger batches save more work at high traffic; the wait cap bounds what a request pays at low traffic. Choose this when traffic is heavy and the fixed cost of a call is large (batch); choose single calls when traffic is light or latency is tight.
 - *Smaller models.* Quantization saves memory and time; it must be checked at the threshold, on recent traffic, in shadow ([Chapter 74](ch:74)).
 - *Scale up or out.* Bigger machines are simple; more machines add resilience and need load balancing.
 
@@ -146,6 +154,8 @@ The same run is charted in Figure 76.2.
 ![Five bars give offered load for 2, 3, 4, 6 and 8 cores: 82.9, 55.3, 41.4, 27.6 and 20.7 percent. The bars under 50 percent, from four cores up, are marked.](../images/ch76-figure-76-2.svg)
 
 **Figure 76.2.** Load falls from 82.9% on 2 cores to 41.4% on 4 and 20.7% on 8. Source: section 76.7.
+
+*When your result differs.* Arrivals use `seed=76` and the model is Chapter 67's, so Table 76.2 must match exactly. If it differs, check that the cost per call is still 1.5 ms plus 0.1 ms per request; if only the last row differs, check `--customers 60000000 --input-range p99`.
 
 *Check your work.*
 

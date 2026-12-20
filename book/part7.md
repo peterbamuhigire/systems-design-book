@@ -1958,7 +1958,7 @@ Now do the same for your own system.
 
 ### 75.1 The problem: A model can lose recall while every dashboard stays green
 
-The model went live on day 30 and worked. On day 45 the takeover gangs changed their habits: instead of moving the money within hours of the SIM swap, they wait one or two days, so the swap is no longer "in the last 24 hours" when the money moves. Nothing breaks, no error is logged, and the dashboards stay green. This chapter asks which signals would have shown the change, how soon, and what retraining can and cannot fix.
+The model went live on day 30 and worked. On day 45 the takeover gangs changed their habits: instead of moving the money within hours of the SIM swap, they wait one or two days, so the swap is no longer "in the last 24 hours" when the money moves. Nothing breaks, no error is logged, and the dashboards stay green. This chapter asks which signals would have shown the change, how soon, and what retraining can and cannot fix. The question: which signal would have shown the change on day 45, and would retraining have fixed it?
 
 ### 75.2 Learning goals: Choose signals, read delayed labels and retrain with care
 
@@ -2010,10 +2010,18 @@ Version 1's recall by 5-day window, as known three days after the window ends an
 
 The early figures are rough, but the fall after day 45 is visible within days, and the takeover column says where it comes from. Over the same days no input's PSI moved for this reason.
 
+*Steps to check the table.*
+
+1. Take the window of days 55 to 59: 10/31 known after 3 days, 17/45 final.
+2. Divide each: 10 / 31 is about 32%, and 17 / 45 is about 38%.
+3. Subtract the final recall from the first window, 97%, to get the fall: 97 − 38 = 59 points.
+
+*Try it with.* In the window of days 50 to 54, 20 of 32 known frauds were caught after 3 days and 31 of 46 at the end. Compute both recalls and the gap between them.
+
 ### 75.5 Trade-offs in practice: Drift alarms, label freshness, retraining schedule, retrain or redesign
 
-- *Drift alarms.* Cheap and immediate, but they alarm on harmless changes and miss rare-class changes; use them to investigate, not to page someone.
-- *Fresh or mature labels.* Fresh labels show new patterns sooner; mature labels are complete. The best choice depends on how fast fraud changes and how late it is reported.
+- *Drift alarms.* Cheap and immediate, but they alarm on harmless changes and miss rare-class changes; use them to investigate, not to page someone. Choose this when you need a cheap early look at inputs; do not choose it to catch a change in a rare class.
+- *Fresh or mature labels.* Fresh labels show new patterns sooner; mature labels are complete. The best choice depends on how fast fraud changes and how late it is reported. Choose this when fraud changes faster than reports arrive (fresh labels); choose mature labels when reports arrive quickly and patterns are stable.
 - *Scheduled or triggered retraining.* A schedule is predictable; triggers react faster but need trustworthy signals.
 - *Retrain or redesign.* More data cannot teach a model a pattern its features cannot express.
 
@@ -2075,6 +2083,10 @@ def part_b(window=5, lag=3):
 | `--alarm 0.1 --lag 7 --every 15` | new\_recipient alarms on 29 of 30 days; retraining once costs 1,174,800; with swap\_72h 1,779,500 (15 takeovers) |
 
 The only drift alarm is about a harmless change; recall, even read early, shows the real one. Retraining helps a little; the new feature helps more, once the new pattern is in the training data.
+
+*When your result differs.* The data and models use fixed seeds, so Table 75.2 must match exactly. If it differs, check that Chapter 67's threshold of 0.030 is unchanged; if only the last row differs, check `--alarm 0.1 --lag 7 --every 15`.
+
+*Limits of the lab.* The change on day 45 is built into the generated data, and one takeover pattern stands for all the ways fraud can shift. Real systems have several changes at once, noisier labels and people who review alerts.
 
 *Check your work.*
 
@@ -2139,6 +2151,8 @@ Now do the same for your own system.
 
 *Failure stories.* In the lab, the only drift alarm was about a harmless change (new\_recipient), while swap\_24h never moved more than 0.004 and takeover recall fell until the final recall for days 55 to 59 was 38% (from the lab, default seed). Source: the lab, not an outside incident.
 
+*Last checked.* December 2026. Both readings are published papers; the volume and issue numbers were not rechecked against the journals' current listings, so confirm them before citing. This chapter names no tool version or price.
+
 *Further reading.* João Gama, Indrė Žliobaitė, Albert Bifet, Mykola Pechenizkiy and Abdelhamid Bouchachia, "A Survey on Concept Drift Adaptation", *ACM Computing Surveys* 46(4), 2014. Andrea Dal Pozzolo and others, the 2018 paper on realistic fraud detection with delayed labels, *IEEE Transactions on Neural Networks and Learning Systems* 29(8).
 
 ### 75.11 Summary: Drift scores start questions, recall by kind answers them and a new feature fixes what data cannot
@@ -2153,7 +2167,7 @@ Now do the same for your own system.
 
 ### 76.1 The problem: A service that is fine at the average can be slow at the peak
 
-The lab network has 3,240 customers; the real service has millions, and its busiest hour sets the bill. The team must decide how many machines the fraud check needs, whether to score requests one at a time or in batches, and whether a smaller, 8-bit version of the model is safe to run. Each choice trades cost against latency or accuracy, and each can be measured before it reaches customers.
+The lab network has 3,240 customers; the real service has millions, and its busiest hour sets the bill. The team must decide how many machines the fraud check needs, whether to score requests one at a time or in batches, and whether a smaller, 8-bit version of the model is safe to run. Each choice trades cost against latency or accuracy, and each can be measured before it reaches customers. The question: how many machines does the check need at the busiest hour, and can batching and an 8-bit model cut that safely?
 
 ### 76.2 Learning goals: Size a service, batch its calls and shrink its model with care
 
@@ -2201,10 +2215,18 @@ The busiest hour of the lab network has 404 checks. Scaled to 30 million custome
 
 Two cores are enough on paper but slow at the tail; batching makes them comfortable.
 
+*Steps to check the table.*
+
+1. Take the busiest hour: 404 checks, scaled by 30,000,000 / 3,240 and divided by 3,600 seconds, about 1,039 a second.
+2. One call costs 1.5 + 0.1 = 1.6 ms, so 1,039 × 1.6 = 1,662 ms of work each second.
+3. Divide by what 2 cores can do, 2,000 ms: 1,662 / 2,000 is about 83%, the 82.9% in the table.
+
+*Try it with.* At 1,039 checks a second and 1.6 ms a call, what offered load do 4 cores carry? Compare it with the table.
+
 ### 76.5 Trade-offs in practice: Headroom, batch size, smaller models, scale up or out
 
-- *Headroom against cost.* Spare capacity absorbs peaks and failures; it costs money every hour it is idle.
-- *Batch size and wait.* Bigger batches save more work at high traffic; the wait cap bounds what a request pays at low traffic.
+- *Headroom against cost.* Spare capacity absorbs peaks and failures; it costs money every hour it is idle. Choose this when a missed payment is costly or a machine can fail at the peak (more headroom); choose less when traffic is steady and a short slowdown is cheap.
+- *Batch size and wait.* Bigger batches save more work at high traffic; the wait cap bounds what a request pays at low traffic. Choose this when traffic is heavy and the fixed cost of a call is large (batch); choose single calls when traffic is light or latency is tight.
 - *Smaller models.* Quantization saves memory and time; it must be checked at the threshold, on recent traffic, in shadow (Chapter 74).
 - *Scale up or out.* Bigger machines are simple; more machines add resilience and need load balancing.
 
@@ -2286,6 +2308,8 @@ The same run is charted in Figure 76.2.
 ![Five bars give offered load for 2, 3, 4, 6 and 8 cores: 82.9, 55.3, 41.4, 27.6 and 20.7 percent. The bars under 50 percent, from four cores up, are marked.](../figures/part7/figure_76_2.svg)
 
 **Figure 76.2.** Load falls from 82.9% on 2 cores to 41.4% on 4 and 20.7% on 8. Source: section 76.7.
+
+*When your result differs.* Arrivals use `seed=76` and the model is Chapter 67's, so Table 76.2 must match exactly. If it differs, check that the cost per call is still 1.5 ms plus 0.1 ms per request; if only the last row differs, check `--customers 60000000 --input-range p99`.
 
 *Check your work.*
 
