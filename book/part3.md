@@ -546,7 +546,7 @@ At the lab's prices (assumptions, not a provider's list), the day costs $0.29 se
 | x30 | 8.79 | 6 | 7.20 |
 | x100 | 29.31 | 18 | 21.60 |
 
-Serverless first costs more at 16.5 times today's traffic.
+Serverless first costs more at 16.5 times today's traffic. Price a pay-per-request bill like any cost sheet (Chapter F10): count requests, multiply by the price per million, add storage and egress, and date every price.
 
 *Steps to check the bill.*
 

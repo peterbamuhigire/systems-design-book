@@ -2013,6 +2013,8 @@ Think of a queue at a clinic. The average wait looks fine, while the last patien
 
 **Estimate.** An estimate is a rough answer that you work out quickly, to the right size of number, before you build or measure. Eight workers that each take 40 milliseconds per request can do 25 requests per second each, so 200 in all. The estimate is not exact, because real times vary. So you check it by simulation, which is a program that mimics the system with chance in it and a fixed seed. If the two agree, you can trust the estimate. If they do not, the gap tells you something.
 
+A **cost sheet** is an estimate in money: count what the month brings (requests, gigabytes stored, gigabytes sent out), multiply each by its price, and add the lines. A rural video service whose 2,000 viewers watch 30 videos of 50 MB each sends out 3,000 GB, and at an assumed $0.08 per GB that one line is $240 of a $248.48 bill (Table D.4, `labs/f10_maths/cost_sheet.py`). Check the model as well as the sums: egress follows what is watched, not what is stored.
+
 You must also read formulas and charts without being fooled. A formula is a sentence in symbols. Greek letters are names for numbers: sigma, the contention in Chapter 1, and lambda, an arrival rate. Table F10.1 lists the symbols this book uses most.
 
 **Table F10.1.** Reading a formula: symbols and what they mean

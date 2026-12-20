@@ -1844,6 +1844,8 @@ The cost scores are judgements for this example, not measurements.
 2. Sort from the largest: the hard-coded sender name (8), then no retry (3).
 3. Read each trigger and watch for it; the register is only useful if someone looks.
 
+*Cost drill.* A review also prices the design. A rural video service is quoted $40.48 a month, and every sum is right. The model is wrong: egress was priced on the 400 GB stored, not on the 3,000 GB watched, so the true bill is $248.48 (Table D.4). Ask what each cost line grows with.
+
 *Try it with.* A third shortcut is a manual list of parents' numbers, cost 5, trigger "the list passes 200 names". Place it in the register and say which shortcut is now repaid last.
 
 ### 85.5 Trade-offs in practice: A review costs time and cannot find everything

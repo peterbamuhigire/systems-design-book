@@ -314,6 +314,17 @@ Every number has a basis and a date. The basis says whether it was measured, der
 
 The parallel row holds only if the two servers fail independently. A shared power supply, a shared fault in the software or one operator error takes both down together, and then the gain stops near the availability of the shared part (Chapter 11). A clinic that needs power, a link and a server in series is less available than its weakest part. `tests/kaizen/test_availability_table.py` recomputes every cell of this table.
 
+**Table D.4.** A monthly cost sheet for a rural video service (prices assumed)
+
+| Line | Quantity | Assumed price (20 Dec 2026) | Month |
+| --- | --- | --- | --- |
+| Requests | 1,200,000 | $0.40 per million | $0.48 |
+| Storage | 400 GB | $0.02 per GB-month | $8.00 |
+| Egress | 3,000 GB | $0.08 per GB | $240.00 |
+| Total | | | $248.48 |
+
+The prices are round figures for teaching, not a provider's list; check the current list before you plan from them. Pricing egress on the 400 GB stored gives $40.48, correct arithmetic on the wrong model. `tests/kaizen/test_cost_sheet.py` recomputes the table.
+
 **D.3 Fix the slip.** Each estimate below, for an examinations board's results day, has one deliberate slip. Find it, then redo the line. The slips are invented for this book. The answers follow.
 
 1. *"9,000 result checks arrive in the first hour, so 9,000 / 60 = 150 requests per second."*

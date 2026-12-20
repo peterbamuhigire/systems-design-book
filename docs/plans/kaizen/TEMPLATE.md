@@ -28,7 +28,7 @@ the colon, case-insensitive; the lab heading may be "The lab"):
 | 2 | Learning goals | "By the end you will be able to:" then bullets, each starting with an observable verb (define, compute, fit, compare, find, write). Never "understand" or "know". |
 | 3 | Core ideas | Bold each new term where it is defined. One diagram line (`*Diagram: claim (kind · purpose)*`). Formulas follow item 3 below. |
 | 4 | Worked example | One example done by hand with every number shown, ending in a result the lab reproduces. |
-| 5 | Trade-offs | A table or short list: what you gain, what you pay, when to choose each. |
+| 5 | Trade-offs | A table or short list: what you gain, what you pay, when to choose each. Add a cost line (money per month, from a cost sheet as in Chapter F10) when the choice changes the bill. |
 | 6 | Common mistakes | Three to five mistakes, each with the symptom and the fix. |
 | 7 | The lab | Path under `labs/`, options, steps that never ask the reader to edit code, and a "Results to expect" block. |
 | 8 | Exercises | Graded: recall, apply, extend. The answer key explains the common wrong answer. |
