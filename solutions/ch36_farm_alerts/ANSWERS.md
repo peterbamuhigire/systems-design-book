@@ -24,6 +24,10 @@
 6. Measured: retrying after 1 second instead of backing off loses 14,129 warnings during the 15-minute outage, every warning sent while it lasted, because five attempts are used up in five seconds; with backoff, 271. Prices lose 0 either way, because they wait in the queue behind the warnings until the outage is over.
 7. Measured: with a backup of 25, 50, 75 and 100 messages a second, warnings p95 is 604, 332, 242 and 196 s, and the day costs 2.72, 3.04, 3.36 and 3.69 million UGX. Keeping warnings under 5 minutes during a 15-minute outage needs a backup of about 75 messages a second.
 
+## Diagnose
+
+8. Five attempts at 1-second spacing are used up in five seconds, long before the outage ends. Exercise 6 measured 14,129 warnings lost this way, against 271 with backoff. Space retries out (backoff with a cap) and fail over to the second provider.
+
 ## Interview question
 
-8. Separate subscriptions (farmer, district, crops, language, opt-outs) from sending. Producers (weather service, market data) publish events; a fan-out service turns each into messages for the matching farmers and puts them on a priority queue, warnings ahead of prices. Senders take messages at the providers' rate, check opt-outs at send time, retry failures with backoff and a cap, and fail over to a second provider through a circuit breaker. Record each message's state (queued, sent, delivered, failed) with an idempotency key so a retry never sends twice, and watch the warning delay end to end.
+9. Separate subscriptions (farmer, district, crops, language, opt-outs) from sending. Producers (weather service, market data) publish events; a fan-out service turns each into messages for the matching farmers and puts them on a priority queue, warnings ahead of prices. Senders take messages at the providers' rate, check opt-outs at send time, retry failures with backoff and a cap, and fail over to a second provider through a circuit breaker. Record each message's state (queued, sent, delivered, failed) with an idempotency key so a retry never sends twice, and watch the warning delay end to end.

@@ -24,6 +24,10 @@
 6. Measured: keying the super agent's transactions by till (8 tills) spreads them, and the largest partition falls to 1.22 times the average (from 2.01). Order is kept per till; anything that needs the agent's overall order must merge the tills' streams.
 7. Measured with 12 partitions and 6 consumers: when one member dies, recomputing the range assignment moves 3 to 8 partitions depending on which member died, while a sticky assignment moves only the dead member's 2. Every moved partition pauses and re-reads from its last commit.
 
+## Diagnose
+
+8. Order is kept only within one partition, and a transaction ID key scatters one account's events over all of them, so no partition holds an account in order. Key by account, and split a known hot account by till (exercise 6) if its partition grows too large.
+
 ## Interview question
 
-8. Write every transaction event to a partitioned, replicated log keyed by account, so each account's events stay in order. Choose enough partitions for the peak consumer parallelism you expect, since a group cannot use more consumers than partitions, and split known hot keys (super agents) by till or sub-account. Replicate each partition to three brokers and acknowledge a write once a majority has it (Chapter 19). Consumers commit offsets after processing and apply events idempotently by account sequence number. Use sticky rebalancing, keep the log long enough to replay a day, and watch per-partition lag.
+9. Write every transaction event to a partitioned, replicated log keyed by account, so each account's events stay in order. Choose enough partitions for the peak consumer parallelism you expect, since a group cannot use more consumers than partitions, and split known hot keys (super agents) by till or sub-account. Replicate each partition to three brokers and acknowledge a write once a majority has it (Chapter 19). Consumers commit offsets after processing and apply events idempotently by account sequence number. Use sticky rebalancing, keep the log long enough to replay a day, and watch per-partition lag.

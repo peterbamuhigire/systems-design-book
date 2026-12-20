@@ -200,9 +200,13 @@ The answers are in `solutions/ch35_short_links/ANSWERS.md`.
 6. Guess 1,000,000 random 5-character codes against 200,000 live ones, and walk forward 10,000 codes from one known counter code. How many live links does each find?
 7. A new link takes 30% of all taps from halfway through Part B's stream. Compare an LRU cache of 1% with an LFU cache (keep the links opened most often).
 
+*Diagnose*
+
+8. A team uses 6-character counter codes for private notes, saying the codes are short and unique, so they are safe. Find the error.
+
 *Interview question*
 
-8. "Design a link shortener for SMS campaigns that handles a national campaign's taps, keeps private notes private, and cleans up after itself."
+9. "Design a link shortener for SMS campaigns that handles a national campaign's taps, keeps private notes private, and cleans up after itself."
 
 ### 35.9 Design record: A decision record for the short-link service
 
@@ -422,9 +426,13 @@ The answers are in `solutions/ch36_farm_alerts/ANSWERS.md`.
 6. Retry after 1 second instead of backing off, during the 15-minute outage without failover. How many warnings are lost?
 7. How big must the backup be (25, 50, 75 or 100 messages a second) to keep warnings p95 under 5 minutes during the outage, and at what cost?
 
+*Diagnose*
+
+8. A team retries each SMS after 1 second, five times, and says a provider outage will cost nothing because every message is retried. During a 15-minute outage, warnings are lost. Find the error.
+
 *Interview question*
 
-8. "Design an SMS alert system for farmers that sends daily prices and urgent weather warnings, survives a provider outage, and respects opt-outs."
+9. "Design an SMS alert system for farmers that sends daily prices and urgent weather warnings, survives a provider outage, and respects opt-outs."
 
 ### 36.9 Design record: A failure-mode record for the alert system
 

@@ -24,6 +24,10 @@
 6. Measured: 1,000,000 random guesses at 200,000 live 5-character codes found 212 live links (expected 200,000/916 million × 1 million ≈ 218); walking forward 10,000 codes from one known counter code found 10,000 of 10,000 live. Random codes need guessing at scale and can be rate-limited (Chapter 5); counter codes can be enumerated. Scramble the counter (a keyed permutation) or use random codes.
 7. Measured: with a cache of 1% and a new link taking 30% of clicks from halfway, LRU serves 55.3% of clicks and LFU (keep the links opened most often) 65.2%. LFU keeps the steady favourites when one-off links pass through; it adapts more slowly when popularity shifts, which is why caches often combine the two.
 
+## Diagnose
+
+8. Unique is not the same as unguessable. A counter code can be enumerated: exercise 6 walked forward 10,000 codes from one known code and found all 10,000 live. Scramble the counter with a keyed permutation or use random codes, and rate-limit guessing (Chapter 5).
+
 ## Interview question
 
-8. Writes are rare and reads are many, so design for reads. Create codes from a counter (handed out in blocks to each app server so they do not coordinate per link), scrambled so they cannot be enumerated, or random 7–8 character codes with a uniqueness check. Store code → long link and expiry in a key-value store, replicated across regions. Put a cache in front: a small share of hot links serves most clicks. Redirect with 302 if you count clicks, 301 if not. Expire links lazily on read and with a background sweep; count clicks asynchronously. Rate-limit creation and guessing, and scan new links for abuse.
+9. Writes are rare and reads are many, so design for reads. Create codes from a counter (handed out in blocks to each app server so they do not coordinate per link), scrambled so they cannot be enumerated, or random 7–8 character codes with a uniqueness check. Store code → long link and expiry in a key-value store, replicated across regions. Put a cache in front: a small share of hot links serves most clicks. Redirect with 302 if you count clicks, 301 if not. Expire links lazily on read and with a background sweep; count clicks asynchronously. Rate-limit creation and guessing, and scan new links for abuse.

@@ -858,9 +858,13 @@ The answers are in `solutions/ch34_distributed_log/ANSWERS.md`.
 6. Key the super agent's transactions by till (8 tills) instead of by agent. How even are the partitions now, and what order is lost?
 7. With 12 partitions and 6 consumers, kill one consumer. How many partitions move under range assignment, and under a sticky assignment that moves only the dead member's?
 
+*Diagnose*
+
+8. A team keys the log by transaction ID so that load spreads evenly over the partitions, then builds statements from it. Statements show an account's entries out of order. Find the error.
+
 *Interview question*
 
-8. "Design the event pipeline for a mobile-money platform, so that fraud, statements and commissions can each read every transaction, in order per account, without losing any, and replay a day after a bug."
+9. "Design the event pipeline for a mobile-money platform, so that fraud, statements and commissions can each read every transaction, in order per account, without losing any, and replay a day after a bug."
 
 ### 34.9 Design record: A log design record for the transaction events
 
