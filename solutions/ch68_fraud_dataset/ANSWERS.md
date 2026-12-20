@@ -17,7 +17,7 @@
 
 ## Extend the lab
 
-5. Measured with `python -m solutions.ch68_fraud_dataset.extensions`: leaving out the last 7, 14 and 21 days trains on 80,640, 55,791 and 31,244 rows with 173, 127 and 72 frauds, and PR-AUC 0.475, 0.536 and 0.489: too short a gap keeps unreported fraud, too long throws away data.
+5. Measured with `python -m solutions.ch68_fraud_dataset.extensions`: leaving out the last 7, 14 and 21 days trains on 80,640, 55,791 and 31,244 rows with 173, 127 and 72 frauds, and PR-AUC 0.475, 0.536 and 0.489: too short a gap keeps unreported fraud, too long throws away data. Choose the window by the report delay: about 14 days here, where PR-AUC peaks at 0.536 and enough frauds remain; confirm it with the measured delays of Chapter 66.
 6. Measured: training on day 45, 40 of 346 frauds are unreported (306 labelled); leaving out 14 days keeps 251 labelled frauds and none unreported.
 7. Measured: computing "amount compared with usual" against the customer's median over the whole extract gives offline PR-AUC 0.527 and 0.521 on production's features: a mild leak, but the offline number is still wrong in the flattering direction.
 

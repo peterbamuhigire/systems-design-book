@@ -622,7 +622,7 @@ The answers are in `solutions/ch68_fraud_dataset/ANSWERS.md`.
 
 *Extend the lab*
 
-5. Leave out the last 7, 14 and 21 days. How do rows, frauds and PR-AUC change?
+5. Leave out the last 7, 14 and 21 days. How do rows, frauds and PR-AUC change, and how long a maturity window would you choose?
 6. Take the snapshot on day 45. How many frauds are unreported?
 7. Compute "amount compared with usual" against the customer's median over the whole extract. How do offline and production results compare?
 
@@ -1259,7 +1259,7 @@ The answers are in `solutions/ch71_fraud_pipeline/ANSWERS.md`.
 *Recall*
 
 1. What must be recorded to rebuild a model exactly?
-2. Why keep a registry with history, rather than a single "current model" file?
+2. Why keep an append-only log of runs and their results, and a registry with history, rather than a single "current model" file?
 3. Why is one run's validation score not enough to promote a model?
 
 *Apply*
@@ -1553,8 +1553,8 @@ By the end of this chapter you will be able to:
 - put a bootstrap confidence interval on a metric, and on the difference between two models;
 - say whether a test set can separate two models;
 - compute how many frauds, and so how many days, an online test needs;
-- run an A/A test and read what it says about the set-up;
-- explain why looking at an experiment every day invents winners.
+- run an A/A test and use the share it calls significant to check the set-up;
+- explain why daily peeking at an experiment invents winners.
 
 ### 73.3 Core ideas: Bootstrap intervals, paired comparison, power and A/A tests
 
@@ -1693,7 +1693,7 @@ The answers are in `solutions/ch73_fraud_measurement/ANSWERS.md`.
 *Extend the lab*
 
 5. Put a paired interval on Chapter 71's promotion: seed 10 against seed 0 on days 30 to 37.
-6. Analyse the A/A tests per customer instead of per transaction. What share is significant?
+6. Run an A/A test per customer instead of per transaction. What share is significant, and what does it say about the set-up?
 7. Look every day but require p below 0.05/30 at each look. What share of A/A tests is significant now?
 
 *Interview question*

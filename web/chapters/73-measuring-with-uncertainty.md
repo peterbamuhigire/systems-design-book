@@ -22,8 +22,8 @@ By the end of this chapter you will be able to:
 - put a bootstrap confidence interval on a metric, and on the difference between two models;
 - say whether a test set can separate two models;
 - compute how many frauds, and so how many days, an online test needs;
-- run an A/A test and read what it says about the set-up;
-- explain why looking at an experiment every day invents winners.
+- run an A/A test and use the share it calls significant to check the set-up;
+- explain why daily peeking at an experiment invents winners.
 
 ## 73.3 Core ideas: Bootstrap intervals, paired comparison, power and A/A tests
 
@@ -161,7 +161,7 @@ The answers are in `solutions/ch73_fraud_measurement/ANSWERS.md`.
 *Extend the lab*
 
 5. Put a paired interval on [Chapter 71](ch:71)'s promotion: seed 10 against seed 0 on days 30 to 37.
-6. Analyse the A/A tests per customer instead of per transaction. What share is significant?
+6. Run an A/A test per customer instead of per transaction. What share is significant, and what does it say about the set-up?
 7. Look every day but require p below 0.05/30 at each look. What share of A/A tests is significant now?
 
 *Interview question*

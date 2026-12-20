@@ -163,7 +163,7 @@ The answers are in `solutions/ch68_fraud_dataset/ANSWERS.md`.
 
 *Extend the lab*
 
-5. Leave out the last 7, 14 and 21 days. How do rows, frauds and PR-AUC change?
+5. Leave out the last 7, 14 and 21 days. How do rows, frauds and PR-AUC change, and how long a maturity window would you choose?
 6. Take the snapshot on day 45. How many frauds are unreported?
 7. Compute "amount compared with usual" against the customer's median over the whole extract. How do offline and production results compare?
 

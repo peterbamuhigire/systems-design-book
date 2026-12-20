@@ -10,7 +10,7 @@
 ## Recall
 
 1. The config, the exact training data (including its order), the training code, and the random seed; record a hash of each with the model's hash and results.
-2. So that anyone can say which data, code and settings produced the model in production, rebuild it, compare it with a challenger, and roll back to the previous one.
+2. The log is append-only so that no run's result can be quietly changed or deleted, and the registry keeps history so that anyone can say which data, code and settings produced the model in production, rebuild it, compare it with a challenger, and roll back to the previous one.
 3. A single run's score includes luck from the seed: here seeds alone move PR-AUC by more than the promotion margin.
 
 ## Apply

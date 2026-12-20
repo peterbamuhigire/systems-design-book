@@ -20,7 +20,7 @@
 ## Extend the lab
 
 5. Measured with `python -m solutions.ch73_fraud_measurement.extensions`: seed 10 minus seed 0 on days 30 to 37 is +0.0123 with a 95% interval of -0.0254 to +0.0502. The interval includes zero: Chapter 71's promotion of seed 10 had no support.
-6. Measured: analysing the A/A tests per customer (each customer's flag rate, compared between arms) gives 3.5% significant, at or below the 5% expected. Arms were assigned by customer, so the customer, not the transaction, is the independent unit; counting transactions as independent overstates certainty (8.0%).
+6. Measured: analysing the A/A tests per customer (each customer's flag rate, compared between arms) gives 3.5% significant, at or below the 5% expected, so the set-up does not invent winners. Arms were assigned by customer, so the customer, not the transaction, is the independent unit; counting transactions as independent overstates certainty (8.0%).
 7. Measured: looking every day but requiring p below 0.05/30 gives 1.5% false positives, against 31.5% with p below 0.05 at every look. Correcting for repeated looks restores the error rate, at the price of needing a larger effect to stop early; a planned sequential test is the usual answer.
 
 ## Interview question

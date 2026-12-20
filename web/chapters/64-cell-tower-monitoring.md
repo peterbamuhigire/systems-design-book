@@ -121,6 +121,7 @@ def alerts(values, rule, high=70, low=66, hold=30):
 1. Run `python -m labs.ch64_tower_monitoring.monitor_lab`.
 2. Compare bytes per point for the three encodings; compare the two retention plans and the spike's average and maximum; compare false alerts, alerts after the fault and delay for the three rules.
 3. Raise the threshold and shorten the hold: `--high 72 --hold 12`.
+4. Paper step: with the rollup sizes from step 2 (one point per 5 minutes, one per hour), choose which rollup a one-day chart, a 30-day chart and a one-year chart should read, so that each draws a few hundred to a few thousand points.
 
 *Results to expect.* Table 64.2 gives the results (from the lab, default seed).
 
@@ -158,7 +159,7 @@ The answers are in `solutions/ch64_tower_monitoring/ANSWERS.md`.
 
 *Recall*
 
-1. How are timestamps and values encoded, and why does it work for monitoring data?
+1. How are timestamps and values encoded, and why does it work for monitoring data? Why do readings stored as scaled integers compress far better than decimal floats?
 2. What does a rollup keep, and why the maximum?
 3. What do a hold period and hysteresis each prevent?
 

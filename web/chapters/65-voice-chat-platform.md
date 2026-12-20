@@ -130,6 +130,7 @@ def place(members, gateways=50, capacity=5000, policy="by-user"):
 1. Run `python -m labs.ch65_voice_rooms.voice_lab`.
 2. Compare the busiest gateway and the gateways a room message touches; compare per-phone traffic and the largest call for each topology; compare the show's egress three ways.
 3. More gateways and a weaker uplink: `--gateways 80 --uplink-kbps 100`.
+4. Paper step: in a five-person mesh call, say when a pair of phones needs a relay and when they can connect directly, and say whether the SFU lab case still needs relays.
 
 *Results to expect.* Table 65.2 gives the results (from the lab, default seed).
 

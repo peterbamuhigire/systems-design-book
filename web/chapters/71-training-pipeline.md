@@ -166,7 +166,7 @@ The answers are in `solutions/ch71_fraud_pipeline/ANSWERS.md`.
 *Recall*
 
 1. What must be recorded to rebuild a model exactly?
-2. Why keep a registry with history, rather than a single "current model" file?
+2. Why keep an append-only log of runs and their results, and a registry with history, rather than a single "current model" file?
 3. Why is one run's validation score not enough to promote a model?
 
 *Apply*
