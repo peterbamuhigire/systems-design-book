@@ -51,6 +51,8 @@ An alert should fire on a symptom a user feels, such as the error rate, and not 
 
 **Change management.** Telling the people a change touches, agreeing when it happens, and having a way back. It is what turns a change in a company from a surprise into a plan. A conversion from an old system to a new one needs it most, whether the strategy is to switch on one day, to run both for a while or to move a group at a time.
 
+*Takeaway.* Set a target as a share of good requests, alert on what users feel, name one commander, follow the runbook, roll back fast, and write a review that blames the system, not a person.
+
 ## 83.4 Worked example: How much failure does 99.5 per cent allow?
 
 The payment API promises that 99.5 per cent of minutes are good each month. Work out the budget.

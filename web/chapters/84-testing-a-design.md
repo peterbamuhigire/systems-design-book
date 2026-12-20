@@ -66,6 +66,8 @@ A change to a data format is tested too. A new field is safe, because old reader
 
 **Test report.** A short document written after testing: which tests ran on which version, what passed and failed, and what did not run.
 
+*Takeaway.* Test what would hurt most at the cheapest layer that can see it, check data formats against the old shape, write the plan first and report what did not run.
+
 ## 84.4 Worked example: Why a green suite hid the bug
 
 The shop's rule is ten per cent off when the order has ten items or more. The code says `qty > 10`, where the rule needs `qty >= 10`. Table 84.2 lists the original tests.

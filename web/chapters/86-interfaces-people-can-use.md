@@ -65,6 +65,8 @@ A dead end is a screen that is not final and offers no way forward or back. The 
 
 Low-end phones add a last limit. They have small screens, no touch and no app store. A design for them uses plain text, short screens and keys the phone really has.
 
+*Takeaway.* Validate input and name what is wrong, write errors that say what to do, use short words and few steps, and design for the cheapest phone your users carry.
+
 ## 86.4 Worked example: Sending money in five steps
 
 The original menu asks several questions before the user reaches the money: the kind of transfer, the network, a confirmation of the number and more. The lab replays one clean session on it: eleven steps. Walk through the redesign.

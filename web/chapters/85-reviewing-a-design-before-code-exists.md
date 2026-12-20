@@ -66,6 +66,8 @@ The author explains and does not defend. The reader works through the card and a
 
 **Debt register.** A list of the shortcuts a team chose, each with its cost to repay and a trigger, the event that says it is now time to repay. A debt with no trigger is never repaid, because nothing tells anyone when.
 
+*Takeaway.* Ask every design the same questions in a room with four roles, settle provisional decisions, and keep each shortcut in a debt register with a trigger to repay it.
+
 ## 85.4 Worked example: Four gaps in the school reminder service
 
 The design says: send fee reminders from a nightly job through one SMS gateway. Walk it through the card.

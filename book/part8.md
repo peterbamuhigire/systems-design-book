@@ -1365,6 +1365,8 @@ An alert should fire on a symptom a user feels, such as the error rate, and not 
 
 **Change management.** Telling the people a change touches, agreeing when it happens, and having a way back. It is what turns a change in a company from a surprise into a plan. A conversion from an old system to a new one needs it most, whether the strategy is to switch on one day, to run both for a while or to move a group at a time.
 
+*Takeaway.* Set a target as a share of good requests, alert on what users feel, name one commander, follow the runbook, roll back fast, and write a review that blames the system, not a person.
+
 ### 83.4 Worked example: How much failure does 99.5 per cent allow?
 
 The payment API promises that 99.5 per cent of minutes are good each month. Work out the budget.
@@ -1589,6 +1591,8 @@ A change to a data format is tested too. A new field is safe, because old reader
 
 **Test report.** A short document written after testing: which tests ran on which version, what passed and failed, and what did not run.
 
+*Takeaway.* Test what would hurt most at the cheapest layer that can see it, check data formats against the old shape, write the plan first and report what did not run.
+
 ### 84.4 Worked example: Why a green suite hid the bug
 
 The shop's rule is ten per cent off when the order has ten items or more. The code says `qty > 10`, where the rule needs `qty >= 10`. Table 84.2 lists the original tests.
@@ -1810,6 +1814,8 @@ The author explains and does not defend. The reader works through the card and a
 
 **Debt register.** A list of the shortcuts a team chose, each with its cost to repay and a trigger, the event that says it is now time to repay. A debt with no trigger is never repaid, because nothing tells anyone when.
 
+*Takeaway.* Ask every design the same questions in a room with four roles, settle provisional decisions, and keep each shortcut in a debt register with a trigger to repay it.
+
 ### 85.4 Worked example: Four gaps in the school reminder service
 
 The design says: send fee reminders from a nightly job through one SMS gateway. Walk it through the card.
@@ -2028,6 +2034,8 @@ A dead end is a screen that is not final and offers no way forward or back. The 
 **Step count.** The number of key presses or entries a user makes to reach a goal. Fewer steps mean fewer chances to slip and fewer people who give up. A step the system could answer for itself is a cost with no benefit.
 
 Low-end phones add a last limit. They have small screens, no touch and no app store. A design for them uses plain text, short screens and keys the phone really has.
+
+*Takeaway.* Validate input and name what is wrong, write errors that say what to do, use short words and few steps, and design for the cheapest phone your users carry.
 
 ### 86.4 Worked example: Sending money in five steps
 
