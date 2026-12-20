@@ -1509,7 +1509,7 @@ The offset client sees three items twice. If three items had been *deleted* inst
 - *Cursors cannot jump to page 50.* If users need "go to page N", offset is the only simple option. Feeds, logs and APIs rarely need it. Choose this when offset: people must jump to a page number and the data barely changes.
 - *Cursors must be opaque.* Encode them (base64 JSON, or signed) so that clients do not build them by hand and you can change what they contain later.
 - *The idempotency store is a new dependency.* It must be as durable as the side effect it guards; keep it in the same database transaction as the payment when you can. Choose this when a repeated request would repeat money or messages.
-- *Version the API from day one.* A path prefix (`/v1/`) or a date header lets you change response shapes without breaking old clients.
+- *Version the API from day one, and change it in a way old clients survive.* A path prefix (`/v1/`) lets a new major version sit beside the old one. Inside a version, add only optional fields; renaming or removing a field is a breaking change. Suppose a SACCO member API renames `balance` to `balance_ugx` and three partner apps stop showing balances. The safe path is to send both fields for a while, mark the old one with a `Deprecation` header (RFC 9745) and a `Sunset` header carrying the retirement date (RFC 8594), and announce the date to partners. Each partner then keeps a *contract test* in its own build: it calls the API and checks the fields it reads, so a break fails a build, not a member's screen. Choose this when other teams or companies call your API.
 - *Errors should be machine-readable.* A consistent error body (RFC 9457, "problem details") with a stable error code lets clients act without parsing English.
 
 ### 6.6 Common mistakes: Four habits that cause double charges and shifting pages
@@ -1621,10 +1621,11 @@ The answers are in `solutions/ch06_api_design/ANSWERS.md`.
 *Diagnose*
 
 8. A handler runs: look up the idempotency key; if absent, charge the wallet, then store the key with the result. The author says retries are safe because the key blocks repeats. Name two ways a payment is still charged twice.
+9. A SACCO member API renames `balance` to `balance_ugx` in version 1 on a Friday, with no notice. Three partner apps show blank balances by Monday. Name what was wrong and the steps that would have avoided it.
 
 *Interview question*
 
-9. "Design the API for a boda-boda app's 'request a ride' endpoint. Mobile networks are unreliable and users tap the button repeatedly. How do you make sure each tap sequence creates at most one ride?"
+10. "Design the API for a boda-boda app's 'request a ride' endpoint. Mobile networks are unreliable and users tap the button repeatedly. How do you make sure each tap sequence creates at most one ride?"
 
 ### 6.9 Design record: An API decision record for the ride-request endpoint
 
