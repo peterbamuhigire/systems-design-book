@@ -1072,7 +1072,8 @@ The answers are in `labs/ch81_money/ANSWERS.md`.
 
 *Interview question*
 
-10. "A payment call timed out and the client sent it again. How do you make sure the customer is not charged twice, and how would you find out afterwards if they were?"
+10. A school holds each pupil's fee balance, and the bank holds a copy from the last payment file. On Monday the school's ledger shows 120,000 shillings owed for pupil `p-17` and the bank shows 90,000. Say which is the source of record, name two causes of the drift and write the check that finds every pupil whose two balances differ.
+11. "A payment call timed out and the client sent it again. How do you make sure the customer is not charged twice, and how would you find out afterwards if they were?"
 
 ### 81.9 Design record: A posting contract for each kind of posting
 

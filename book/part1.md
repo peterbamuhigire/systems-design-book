@@ -1690,7 +1690,7 @@ By the end of this chapter you will be able to:
 - **Eventual consistency** means that if writes stop, all replicas eventually hold the same value. Until then, reads may return old values. It promises nothing about *when*.
 - **Session guarantees** sit between them. *Read-your-writes*: a user always sees her own writes. *Monotonic reads*: a user never sees time go backwards (a newer value, then an older one). These cover most user-facing complaints at far lower cost than strong consistency.
 
-**Replication lag** is the time a write takes to reach every replica. In leader-follower or leaderless replication, a write reaches replicas at different times. The lag is usually milliseconds but grows to seconds or minutes under load, during network trouble, or after a replica restarts. A read that lands on a lagging replica is *stale*.
+**Replication lag** is the time a write takes to reach every replica. In leader-follower or leaderless replication, a write reaches replicas at different times. The lag is usually milliseconds but grows to seconds or minutes under load, during network trouble, or after a replica restarts. A read that lands on a lagging replica is *stale*. A replica is one copy of a value; a cached or exported copy drifts in the same way. Name the source of record, the copy that wins when they disagree, and treat every other copy as late by some lag (Chapter F5).
 
 A **quorum** is the number of replicas that must answer before an operation counts. Leaderless stores (Dynamo, Cassandra, Riak) keep N copies of each key. A write is acknowledged once W replicas have stored it; a read asks R replicas and returns the newest version among their answers.
 

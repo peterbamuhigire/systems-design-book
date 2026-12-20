@@ -24,6 +24,7 @@ A retry with the same idempotency key returns the first posting and adds none. D
 7. It prints `no mismatch`, because the planted line `m-07` is no longer in the statement.
 8. 1,000 divided by 7 is 142 remainder 6, so the first six shares are 143 and the last is 142: 143, 143, 143, 143, 143, 143, 142. They add to 1,000.
 9. An edit destroys the record of what was posted and when, so the audit trail and any statement already reconciled no longer agree with the ledger. Post a reversal that cancels the wrong entry, then post the correct one; each posting still sums to zero.
-10. Send the same idempotency key with each try so the server stores one posting. Afterwards, search the ledger for postings with the same key or the same customer, amount and time, and reconcile against the provider's statement.
+10. The school's ledger is the source of record, so the bank's 90,000 is the copy that is wrong or late. Two causes: a payment file the bank has not yet loaded (lag), and a payment the school reversed after the bank took its copy. The check joins the two balances by pupil id and lists every pupil whose amounts differ, with both values and the date of the bank's last file. Then correct the copy from the source, never the source from the copy.
+11. Send the same idempotency key with each try so the server stores one posting. Afterwards, search the ledger for postings with the same key or the same customer, amount and time, and reconcile against the provider's statement.
 
 Lab step 5 (paper): debit savings 20,000 and credit cash 20,000. The debit (+20,000) and the credit (−20,000) sum to zero.

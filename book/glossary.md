@@ -842,6 +842,8 @@
 
 **Snapshot.** A saved copy of a read model's state, so a restart replays only the events after it (Chapter 27).
 
+**Source of record.** The one copy of a fact whose value wins when copies disagree; every other copy is checked against it, because "one source of truth" is usually a goal and not a fact (Chapter F5, Chapter 81).
+
 **Spend cap.** The most money one run of an assistant may use before it is stopped, set by a number and not by the model (Chapter 90).
 
 **Spill placement.** Keeping each room on one gateway until it is full, then continuing on the next, so that room messages touch few gateways (Chapter 65).

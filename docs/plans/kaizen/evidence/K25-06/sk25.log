@@ -1,0 +1,12 @@
+wrote 90 chapters and 116 images to web
+.....                                                                    [100%]
+5 passed in 4.50s
+   book/part9.md:488: early: term 'language model' is used in chapter 80 before this chapter defines it
+   book/part9.md:511: early: term 'prompt injection' is used in chapter 79 before this chapter defines it
+totals: {'early': 98}
+  code blocks: 0 exact, 0 abridged, 0 differ
+  lab commands: 0 of 0 accept the options shown
+  options quoted in the text: 0 of 0 accepted by their chapter's lab
+check_private: 1 hit(s)
+chapter 7 (book/part1.md, GATED): 0 finding(s)
+totals: none

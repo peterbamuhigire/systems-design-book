@@ -892,6 +892,8 @@ By the end of this chapter you will be able to:
 
 **Figure F5.1.** Members and deposits: two tables joined by a key. Source: section F5.3.
 
+**Source of record.** The one place whose value wins when two copies disagree. A school holds a pupil's fee balance, and the bank holds a copy from the last payment file. If they differ, the school's ledger is the source of record and the bank's copy is a copy. "One source of truth" is a goal that you work towards, not a fact: copies are made all the time, so name the source of record and check the copies against it (Chapter 81).
+
 **SQL.** The Structured Query Language, the language that nearly every database speaks. You describe the result that you want and the database works out how to get it. The four statements to learn first are `SELECT` to read, `INSERT` to add a row, `UPDATE` to change a row and `DELETE` to remove one.
 
 **Query.** One question put to a database in SQL. This query counts the members:
