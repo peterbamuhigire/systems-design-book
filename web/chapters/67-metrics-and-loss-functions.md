@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 The fraud team has a first model and a report that says it is 99.85% accurate with a ROC-AUC of 0.998. Both numbers are true, and neither says whether the model is worth deploying. Fraud is about two transactions in a thousand: almost any model is accurate, and almost any model ranks an average fraud above an average honest payment.
 
-This chapter chooses metrics that reflect the decision from [Chapter 66](ch:66), a loss to train with, and a threshold that minimises cost.
+This chapter chooses metrics that reflect the decision from [Chapter 66](ch:66), a loss to train with, and a threshold that minimises cost. The question: which numbers show that the model is worth deploying, and where should its cut-off sit?
 
 ## 67.2 Learning goals: Choose metrics, a loss and a threshold that reflect the cost of fraud
 
@@ -62,14 +62,22 @@ The plain model on the test days is priced at two thresholds in Table 67.1, with
 | 0.5 | 32 of 103 | 4,991,300 | 13 × 500 = 6,500 | 4,997,800 |
 | 0.03 | 97 of 103 | 94,800 | 286 × 500 = 143,000 | 237,800 |
 
+*Steps to check the table.*
+
+1. At 0.5 the model catches 32 of 103 frauds, so the 71 it misses are worth 4,991,300; 13 honest flagged at 500 make 6,500.
+2. At 0.03 it catches 97, so 6 are missed, worth 94,800; 286 honest flagged at 500 make 143,000.
+3. Add fraud missed and friction in each row: 4,991,300 + 6,500 = 4,997,800 and 94,800 + 143,000 = 237,800.
+
+*Try it with.* Keep the 0.03 row but price each honest flag at 1,000. What is the total cost, and does 0.03 still beat 0.5?
+
 Flagging 273 more honest transactions costs 136,500 and saves 4.9 million of fraud.
 
 ## 67.5 Trade-offs in practice: One number or several, weighting, calibration and moving thresholds
 
-- *One number or several.* PR-AUC compares models; expected cost at a threshold decides deployment; per-type recall shows who is protected.
+- *One number or several.* PR-AUC compares models; expected cost at a threshold decides deployment; per-type recall shows who is protected. Choose this when ranking candidate models (PR-AUC); choose expected cost when deciding whether to ship.
 - *Weighting.* Mild weighting can help; heavy weighting hurts ranking and calibration.
 - *Calibrated scores.* Plain log loss gives probabilities a threshold can mean something for; weighted losses need recalibrating ([Chapter 70](ch:70)).
-- *Fixed or moving thresholds.* Costs and fraud rates change; re-tune the threshold before retraining.
+- *Fixed or moving thresholds.* Costs and fraud rates change; re-tune the threshold before retraining. Choose this when the cost of a check or the fraud rate has moved (re-tune now); keep the threshold when neither has changed.
 
 ## 67.6 Common mistakes: Four ways to flatter a fraud model
 
@@ -148,6 +156,10 @@ def best_cost(y, s, amounts, friction=500, recover=1):
 
 Accuracy cannot tell the model from doing nothing; PR-AUC shows it is useful but far from perfect; the losses rank about equally and differ mostly in where their best threshold lies, which is why the threshold must be chosen by cost.
 
+*When your result differs.* The scores and the test days use a fixed seed, so Table 67.2 must match exactly. If it differs, check that you left `--friction` and `--pos-weight` at their defaults; only the last row changes them.
+
+*Limits of the lab.* The model is a small logistic regression on generated data, and only 103 test frauds stand behind each number. The lab does not measure uncertainty ([Chapter 73](ch:73)) and has no real customers.
+
 *Check your work.*
 
 - [ ] My numbers match the table.
@@ -211,6 +223,8 @@ Now do the same for your own system.
 - Do comparisons carry error bars?
 
 *Failure stories.* At a 0.5 threshold the lab's model catches 32 of 103 frauds and costs 4,997,800, against 237,800 at 0.03 (from the lab, default seed). Source: the lab, not an outside incident.
+
+*Last checked.* December 2026. The cited papers were recalled and not re-fetched; check the edition before quoting a page.
 
 *Further reading.* Takaya Saito and Marc Rehmsmeier, "The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets", PLOS ONE 10(3), 2015. [Chapter 66](ch:66) sets the costs and [Chapter 73](ch:73) covers uncertainty.
 

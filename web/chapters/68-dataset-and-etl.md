@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 The data team extracts sixty days of transactions, joins on customer and complaint tables, labels every transaction reported as fraud, and hands over a training set. The model trained on it looks excellent. In production it is worse than the old rules.
 
-Two things usually cause this. Some feature used information that did not exist when the transaction happened (leakage), and some labels were wrong because fraud had not been reported yet when the data was taken (label delay).
+Two things usually cause this. Some feature used information that did not exist when the transaction happened (leakage), and some labels were wrong because fraud had not been reported yet when the data was taken (label delay). The question: what did the data team know at the moment of each decision, and does the training set show only that?
 
 ## 68.2 Learning goals: Build features and labels as they were known at the time
 
@@ -59,10 +59,18 @@ One transaction at noon on day 20 comes from an account that will file a fraud c
 
 The leaky model learns that this feature is a strong sign of fraud, then never sees it set at decision time.
 
+*Steps to check the table.*
+
+1. The transaction is at noon on day 20, so a point-in-time feature may look only at days 13 to 20; the complaint comes on day 23, so it reads 0.
+2. The extract was taken on day 60 and looks forward from day 20 to day 27, which takes in day 23, so it reads 1.
+3. Production on day 20 uses the same window as step 1, so it reads 0 again.
+
+*Try it with.* The same account files its complaint on day 28 instead. What does each of the three windows read now?
+
 ## 68.5 Trade-offs in practice: Fresh labels, rich features, snapshots and leak fixes
 
-- *Fresh or mature labels.* Recent data catches new tricks; mature labels are correct. A maturity window trades one for the other.
-- *Rich or safe features.* Fields from other systems are tempting; each needs a timestamp to be joined point-in-time.
+- *Fresh or mature labels.* Recent data catches new tricks; mature labels are correct. A maturity window trades one for the other. Choose this when fraud tricks change fast (a short window); choose a long window when reports arrive slowly and wrong labels hurt more.
+- *Rich or safe features.* Fields from other systems are tempting; each needs a timestamp to be joined point-in-time. Choose this when a field carries a reliable event time (use it); choose to leave it out when its time is the date of the extract.
 - *Batch or event log.* Snapshots of current tables leak; an append-only event history makes point-in-time joins possible.
 - *Fixing leaks.* Removing a leaky feature lowers the offline number to the truth; that is the point.
 
@@ -128,6 +136,10 @@ def complaint_7d(leaky, seed=68):
 
 The leak promised a jump from 0.559 to 0.638 and delivered a fall to 0.431. A fifth of the training frauds were labelled honest on the snapshot day; leaving out the immature fortnight removes all of them.
 
+*When your result differs.* The network and the reports use a fixed seed, so Table 68.2 must match exactly. If it differs, check that you left `--snapshot-day` and `--maturity-days` at their defaults; only the last row changes them.
+
+*Limits of the lab.* The leaky feature is built on purpose and the report delays are generated, so real leaks are subtler and harder to find. The lab has no real extract jobs, no joins across systems and no clock skew.
+
 *Check your work.*
 
 - [ ] My numbers match the table.
@@ -191,6 +203,8 @@ Now do the same for your own system.
 - Is the dataset stored with its snapshot day and code version?
 
 *Failure stories.* In the lab, a complaint feature promised PR-AUC 0.638 offline and delivered 0.431 in production, worse than the 0.559 of the point-in-time feature (from the lab, default seed). Source: the lab, not an outside incident.
+
+*Last checked.* December 2026. The cited paper was recalled and not re-fetched; check the edition before quoting a page.
 
 *Further reading.* Shachar Kaufman, Saharon Rosset and Claudia Perlich, "Leakage in Data Mining: Formulation, Detection, and Avoidance", KDD 2011. [Chapter 66](ch:66) measures the report delays and [Chapter 72](ch:72) builds the same features at serving time.
 

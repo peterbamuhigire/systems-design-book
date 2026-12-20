@@ -1,0 +1,43 @@
+== template: 97 findings
+  Ch 69: *.1 last paragraph names no question
+  Ch 69: *.7 lacks 'When your result differs'
+  Ch 69: *.7 lacks a note on the lab's limits
+  Ch 69: *.4 lacks numbered steps or a 'Try it with' line
+  Ch 69: *.5 has fewer than two 'Choose this when' lines
+  Ch 70: *.1 last paragraph names no question
+  Ch 70: *.7 lacks 'When your result differs'
+  Ch 70: *.7 lacks a note on the lab's limits
+  Ch 70: *.4 lacks numbered steps or a 'Try it with' line
+  Ch 70: *.5 has fewer than two 'Choose this when' lines
+  Ch 71: *.1 last paragraph names no question
+  Ch 71: *.7 lacks 'When your result differs'
+  Ch 71: *.7 lacks a note on the lab's limits
+  Ch 71: *.10 has time-sensitive facts without 'last checked'
+  Ch 71: *.4 lacks numbered steps or a 'Try it with' line
+  Ch 71: *.5 has fewer than two 'Choose this when' lines
+  Ch 72: *.1 last paragraph names no question
+  Ch 72: *.7 lacks 'When your result differs'
+  Ch 72: *.7 lacks a note on the lab's limits
+  Ch 72: *.10 has time-sensitive facts without 'last checked'
+  Ch 72: *.4 lacks numbered steps or a 'Try it with' line
+  Ch 72: *.5 has fewer than two 'Choose this when' lines
+  Ch 73: *.1 last paragraph names no question
+  Ch 73: *.7 lacks 'When your result differs'
+  Ch 73: *.7 lacks a note on the lab's limits
+  Ch 73: *.4 lacks numbered steps or a 'Try it with' line
+  Ch 73: *.5 has fewer than two 'Choose this when' lines
+  Ch 74: *.1 last paragraph names no question
+  Ch 74: *.7 lacks 'When your result differs'
+  Ch 74: *.7 lacks a note on the lab's limits
+  Ch 74: *.10 has time-sensitive facts without 'last checked'
+  Ch 74: *.4 lacks numbered steps or a 'Try it with' line
+  Ch 74: *.5 has fewer than two 'Choose this when' lines
+  Ch 75: *.1 last paragraph names no question
+  Ch 75: *.7 lacks 'When your result differs'
+  Ch 75: *.7 lacks a note on the lab's limits
+  Ch 75: *.10 has time-sensitive facts without 'last checked'
+  Ch 75: *.4 lacks numbered steps or a 'Try it with' line
+  Ch 75: *.5 has fewer than two 'Choose this when' lines
+  Ch 76: *.1 last paragraph names no question
+  ... 57 more
+check_craft: REPORT - 97 findings

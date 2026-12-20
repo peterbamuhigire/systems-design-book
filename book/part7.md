@@ -27,7 +27,7 @@ All the labs share `labs/fraud` in the companion repository: 60 days of a seeded
 
 A mobile-money service moves millions of shillings a day between customers, merchants and agents. Two kinds of fraud cost it and its customers: account takeover, where a criminal swaps the victim's SIM card and empties the wallet within hours, and scams, where a victim is talked into sending money to a criminal's account. The service wants a system that stops fraud without making honest customers wait or call in.
 
-Before anyone trains a model, the problem has to be pinned down: what decision is made, when, with which actions, what each mistake costs, and how the truth becomes known.
+Before anyone trains a model, the problem has to be pinned down: what decision is made, when, with which actions, what each mistake costs, and how the truth becomes known. The question: what exactly is being decided, and how will anyone know the decision was right?
 
 ### 66.2 Learning goals: State the problem as a decision, price its mistakes and plan for late labels
 
@@ -77,10 +77,18 @@ Here is the policy "check when the SIM was swapped in the last 24 hours or the d
 
 It saves about 7.2 million against doing nothing, almost all of it from takeovers.
 
+*Steps to check the table.*
+
+1. Doing nothing loses 31,344,500, so the policy's saving in lost fraud is 31,344,500 − 23,465,900 = 7,878,600.
+2. The 1,413 honest checks at 500 each cost 706,500 in friction.
+3. The net saving is 31,344,500 − 24,172,400 = 7,172,100, about 7.2 million.
+
+*Try it with.* Price the same policy if each check cost 200 instead of 500. What does the friction come to, and what is the total cost?
+
 ### 66.5 Trade-offs in practice: Fraud caught, friction, action strength and label delay
 
-- *Catching fraud or bothering customers.* Every action has a price on both sides.
-- *Soft or hard actions.* A warning costs little and stops some scams; a block stops everything and costs the most when wrong.
+- *Catching fraud or bothering customers.* Every action has a price on both sides. Choose this when checks are cheap and fraud is costly (check more); choose fewer checks when friction drives honest customers away.
+- *Soft or hard actions.* A warning costs little and stops some scams; a block stops everything and costs the most when wrong. Choose this when the transfer is large and the signs are strong (block); choose a warning when the signs are weak.
 - *Speed or information.* More data improves the decision but must arrive within the payment's time budget.
 - *Waiting for labels.* Training on recent data catches new tricks but includes unreported fraud labelled as honest.
 
@@ -147,6 +155,10 @@ def policy(name, friction=500, block_cost=3000, block_over=200_000):
 
 The policy that stops the most fraud costs the most; the cheapest one leaves scams, the larger loss, almost untouched.
 
+*When your result differs.* The network and its report delays use a fixed seed, so Table 66.2 must match exactly. If it differs, check that you left `--friction` and `--block-over` at their defaults; only the last row changes them.
+
+*Limits of the lab.* The transactions are generated, the fraud patterns are two simple ones and the stop rates are assumed. The lab has no real customers, no model and no regulator asking for reasons.
+
 *Check your work.*
 
 - [ ] My numbers match the table.
@@ -211,6 +223,8 @@ Now do the same for your own system.
 
 *Failure stories.* The lab's policy that checks every new recipient stops the most fraud and still costs 38,327,830 against 31,344,500 for doing nothing (from the lab, default seed). Source: the lab, not an outside incident.
 
+*Last checked.* December 2026. The cited paper was recalled and not re-fetched; check the edition before quoting a page.
+
 *Further reading.* D. Sculley and others, "Hidden Technical Debt in Machine Learning Systems", NeurIPS 2015. Chapter 44 covers the stages of an ML system and Chapter 74 covers fallbacks.
 
 ### 66.11 Summary: Frame the problem as a decision with actions and costs, compare by cost and wait for labels
@@ -229,7 +243,7 @@ Further reading: Chip Huyen, *Designing Machine Learning Systems*, O'Reilly, 202
 
 The fraud team has a first model and a report that says it is 99.85% accurate with a ROC-AUC of 0.998. Both numbers are true, and neither says whether the model is worth deploying. Fraud is about two transactions in a thousand: almost any model is accurate, and almost any model ranks an average fraud above an average honest payment.
 
-This chapter chooses metrics that reflect the decision from Chapter 66, a loss to train with, and a threshold that minimises cost.
+This chapter chooses metrics that reflect the decision from Chapter 66, a loss to train with, and a threshold that minimises cost. The question: which numbers show that the model is worth deploying, and where should its cut-off sit?
 
 ### 67.2 Learning goals: Choose metrics, a loss and a threshold that reflect the cost of fraud
 
@@ -277,14 +291,22 @@ The plain model on the test days is priced at two thresholds in Table 67.1, with
 | 0.5 | 32 of 103 | 4,991,300 | 13 × 500 = 6,500 | 4,997,800 |
 | 0.03 | 97 of 103 | 94,800 | 286 × 500 = 143,000 | 237,800 |
 
+*Steps to check the table.*
+
+1. At 0.5 the model catches 32 of 103 frauds, so the 71 it misses are worth 4,991,300; 13 honest flagged at 500 make 6,500.
+2. At 0.03 it catches 97, so 6 are missed, worth 94,800; 286 honest flagged at 500 make 143,000.
+3. Add fraud missed and friction in each row: 4,991,300 + 6,500 = 4,997,800 and 94,800 + 143,000 = 237,800.
+
+*Try it with.* Keep the 0.03 row but price each honest flag at 1,000. What is the total cost, and does 0.03 still beat 0.5?
+
 Flagging 273 more honest transactions costs 136,500 and saves 4.9 million of fraud.
 
 ### 67.5 Trade-offs in practice: One number or several, weighting, calibration and moving thresholds
 
-- *One number or several.* PR-AUC compares models; expected cost at a threshold decides deployment; per-type recall shows who is protected.
+- *One number or several.* PR-AUC compares models; expected cost at a threshold decides deployment; per-type recall shows who is protected. Choose this when ranking candidate models (PR-AUC); choose expected cost when deciding whether to ship.
 - *Weighting.* Mild weighting can help; heavy weighting hurts ranking and calibration.
 - *Calibrated scores.* Plain log loss gives probabilities a threshold can mean something for; weighted losses need recalibrating (Chapter 70).
-- *Fixed or moving thresholds.* Costs and fraud rates change; re-tune the threshold before retraining.
+- *Fixed or moving thresholds.* Costs and fraud rates change; re-tune the threshold before retraining. Choose this when the cost of a check or the fraud rate has moved (re-tune now); keep the threshold when neither has changed.
 
 ### 67.6 Common mistakes: Four ways to flatter a fraud model
 
@@ -363,6 +385,10 @@ def best_cost(y, s, amounts, friction=500, recover=1):
 
 Accuracy cannot tell the model from doing nothing; PR-AUC shows it is useful but far from perfect; the losses rank about equally and differ mostly in where their best threshold lies, which is why the threshold must be chosen by cost.
 
+*When your result differs.* The scores and the test days use a fixed seed, so Table 67.2 must match exactly. If it differs, check that you left `--friction` and `--pos-weight` at their defaults; only the last row changes them.
+
+*Limits of the lab.* The model is a small logistic regression on generated data, and only 103 test frauds stand behind each number. The lab does not measure uncertainty (Chapter 73) and has no real customers.
+
 *Check your work.*
 
 - [ ] My numbers match the table.
@@ -427,6 +453,8 @@ Now do the same for your own system.
 
 *Failure stories.* At a 0.5 threshold the lab's model catches 32 of 103 frauds and costs 4,997,800, against 237,800 at 0.03 (from the lab, default seed). Source: the lab, not an outside incident.
 
+*Last checked.* December 2026. The cited papers were recalled and not re-fetched; check the edition before quoting a page.
+
 *Further reading.* Takaya Saito and Marc Rehmsmeier, "The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets", PLOS ONE 10(3), 2015. Chapter 66 sets the costs and Chapter 73 covers uncertainty.
 
 ### 67.11 Summary: Judge by precision, recall and cost, train with log loss and set the threshold by expected cost
@@ -445,7 +473,7 @@ Further reading: Takaya Saito and Marc Rehmsmeier, "The Precision-Recall Plot Is
 
 The data team extracts sixty days of transactions, joins on customer and complaint tables, labels every transaction reported as fraud, and hands over a training set. The model trained on it looks excellent. In production it is worse than the old rules.
 
-Two things usually cause this. Some feature used information that did not exist when the transaction happened (leakage), and some labels were wrong because fraud had not been reported yet when the data was taken (label delay).
+Two things usually cause this. Some feature used information that did not exist when the transaction happened (leakage), and some labels were wrong because fraud had not been reported yet when the data was taken (label delay). The question: what did the data team know at the moment of each decision, and does the training set show only that?
 
 ### 68.2 Learning goals: Build features and labels as they were known at the time
 
@@ -490,10 +518,18 @@ One transaction at noon on day 20 comes from an account that will file a fraud c
 
 The leaky model learns that this feature is a strong sign of fraud, then never sees it set at decision time.
 
+*Steps to check the table.*
+
+1. The transaction is at noon on day 20, so a point-in-time feature may look only at days 13 to 20; the complaint comes on day 23, so it reads 0.
+2. The extract was taken on day 60 and looks forward from day 20 to day 27, which takes in day 23, so it reads 1.
+3. Production on day 20 uses the same window as step 1, so it reads 0 again.
+
+*Try it with.* The same account files its complaint on day 28 instead. What does each of the three windows read now?
+
 ### 68.5 Trade-offs in practice: Fresh labels, rich features, snapshots and leak fixes
 
-- *Fresh or mature labels.* Recent data catches new tricks; mature labels are correct. A maturity window trades one for the other.
-- *Rich or safe features.* Fields from other systems are tempting; each needs a timestamp to be joined point-in-time.
+- *Fresh or mature labels.* Recent data catches new tricks; mature labels are correct. A maturity window trades one for the other. Choose this when fraud tricks change fast (a short window); choose a long window when reports arrive slowly and wrong labels hurt more.
+- *Rich or safe features.* Fields from other systems are tempting; each needs a timestamp to be joined point-in-time. Choose this when a field carries a reliable event time (use it); choose to leave it out when its time is the date of the extract.
 - *Batch or event log.* Snapshots of current tables leak; an append-only event history makes point-in-time joins possible.
 - *Fixing leaks.* Removing a leaky feature lowers the offline number to the truth; that is the point.
 
@@ -559,6 +595,10 @@ def complaint_7d(leaky, seed=68):
 
 The leak promised a jump from 0.559 to 0.638 and delivered a fall to 0.431. A fifth of the training frauds were labelled honest on the snapshot day; leaving out the immature fortnight removes all of them.
 
+*When your result differs.* The network and the reports use a fixed seed, so Table 68.2 must match exactly. If it differs, check that you left `--snapshot-day` and `--maturity-days` at their defaults; only the last row changes them.
+
+*Limits of the lab.* The leaky feature is built on purpose and the report delays are generated, so real leaks are subtler and harder to find. The lab has no real extract jobs, no joins across systems and no clock skew.
+
 *Check your work.*
 
 - [ ] My numbers match the table.
@@ -622,6 +662,8 @@ Now do the same for your own system.
 - Is the dataset stored with its snapshot day and code version?
 
 *Failure stories.* In the lab, a complaint feature promised PR-AUC 0.638 offline and delivered 0.431 in production, worse than the 0.559 of the point-in-time feature (from the lab, default seed). Source: the lab, not an outside incident.
+
+*Last checked.* December 2026. The cited paper was recalled and not re-fetched; check the edition before quoting a page.
 
 *Further reading.* Shachar Kaufman, Saharon Rosset and Claudia Perlich, "Leakage in Data Mining: Formulation, Detection, and Avoidance", KDD 2011. Chapter 66 measures the report delays and Chapter 72 builds the same features at serving time.
 

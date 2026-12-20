@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 A mobile-money service moves millions of shillings a day between customers, merchants and agents. Two kinds of fraud cost it and its customers: account takeover, where a criminal swaps the victim's SIM card and empties the wallet within hours, and scams, where a victim is talked into sending money to a criminal's account. The service wants a system that stops fraud without making honest customers wait or call in.
 
-Before anyone trains a model, the problem has to be pinned down: what decision is made, when, with which actions, what each mistake costs, and how the truth becomes known.
+Before anyone trains a model, the problem has to be pinned down: what decision is made, when, with which actions, what each mistake costs, and how the truth becomes known. The question: what exactly is being decided, and how will anyone know the decision was right?
 
 ## 66.2 Learning goals: State the problem as a decision, price its mistakes and plan for late labels
 
@@ -64,10 +64,18 @@ Here is the policy "check when the SIM was swapped in the last 24 hours or the d
 
 It saves about 7.2 million against doing nothing, almost all of it from takeovers.
 
+*Steps to check the table.*
+
+1. Doing nothing loses 31,344,500, so the policy's saving in lost fraud is 31,344,500 − 23,465,900 = 7,878,600.
+2. The 1,413 honest checks at 500 each cost 706,500 in friction.
+3. The net saving is 31,344,500 − 24,172,400 = 7,172,100, about 7.2 million.
+
+*Try it with.* Price the same policy if each check cost 200 instead of 500. What does the friction come to, and what is the total cost?
+
 ## 66.5 Trade-offs in practice: Fraud caught, friction, action strength and label delay
 
-- *Catching fraud or bothering customers.* Every action has a price on both sides.
-- *Soft or hard actions.* A warning costs little and stops some scams; a block stops everything and costs the most when wrong.
+- *Catching fraud or bothering customers.* Every action has a price on both sides. Choose this when checks are cheap and fraud is costly (check more); choose fewer checks when friction drives honest customers away.
+- *Soft or hard actions.* A warning costs little and stops some scams; a block stops everything and costs the most when wrong. Choose this when the transfer is large and the signs are strong (block); choose a warning when the signs are weak.
 - *Speed or information.* More data improves the decision but must arrive within the payment's time budget.
 - *Waiting for labels.* Training on recent data catches new tricks but includes unreported fraud labelled as honest.
 
@@ -134,6 +142,10 @@ def policy(name, friction=500, block_cost=3000, block_over=200_000):
 
 The policy that stops the most fraud costs the most; the cheapest one leaves scams, the larger loss, almost untouched.
 
+*When your result differs.* The network and its report delays use a fixed seed, so Table 66.2 must match exactly. If it differs, check that you left `--friction` and `--block-over` at their defaults; only the last row changes them.
+
+*Limits of the lab.* The transactions are generated, the fraud patterns are two simple ones and the stop rates are assumed. The lab has no real customers, no model and no regulator asking for reasons.
+
 *Check your work.*
 
 - [ ] My numbers match the table.
@@ -197,6 +209,8 @@ Now do the same for your own system.
 - Is the reason for each action recorded?
 
 *Failure stories.* The lab's policy that checks every new recipient stops the most fraud and still costs 38,327,830 against 31,344,500 for doing nothing (from the lab, default seed). Source: the lab, not an outside incident.
+
+*Last checked.* December 2026. The cited paper was recalled and not re-fetched; check the edition before quoting a page.
 
 *Further reading.* D. Sculley and others, "Hidden Technical Debt in Machine Learning Systems", NeurIPS 2015. [Chapter 44](ch:44) covers the stages of an ML system and Chapter 74 covers fallbacks.
 
