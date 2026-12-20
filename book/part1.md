@@ -231,10 +231,11 @@ The fit gives σ = 0.0507 and κ = 0.00094, close to the true 0.05 and 0.001, an
 5. Set κ = 0 in `load_test`, refit, and plot both curves. At what N does the difference exceed 20%?
 6. Add a cache tier in front of the database that absorbs 80% of reads. Model it by multiplying the database's effective capacity by 5. How many app instances can you now add?
 7. Add cost: web $50, app $120, database $900 a month per instance. What is the cheapest way to reach 2,400 req/s?
+8. A shop's web and app tiers scale out well, but all writes go to one primary database. Which tier do you recognise as the one that cannot be scaled out, and which patterns would you name to fix it?
 
 *Interview question*
 
-8. "Our results portal handled 10,000 req/s on 20 servers. We added 20 more and now handle 11,000. What would you investigate, and what would you change?"
+9. "Our results portal handled 10,000 req/s on 20 servers. We added 20 more and now handle 11,000. What would you investigate, and what would you change?"
 
 The answers are in `solutions/ch01_scalability/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
 
@@ -1274,6 +1275,7 @@ The measuring function slides a 1-second span across the accepted requests and r
 4. Give both buckets a capacity of 20: add `--bucket-capacity 20`. What is the token bucket's worst 1-second span now, and is that acceptable? Why does the leaky bucket still deliver at most 10 a second?
 5. See how long messages wait in the leaky bucket: add `--show-waits`. What is the longest wait?
 6. Work out, on paper, what happens to 100 messages spread evenly over 10 seconds (exactly 10 per second). Which algorithms reject any of them, and why? Check your answer in the answer key.
+7. On paper, write the response a limited client should receive when the limiter rejects a request, and how that client should react. Use the status from Exercise 3 and a header that says when to retry. Check your answer in the answer key.
 
 *Results to expect.* Table 5.3 is what the lab prints.
 
@@ -1402,7 +1404,7 @@ By the end of this chapter you will be able to:
 - explain which HTTP methods are idempotent, and why POST is the dangerous one;
 - implement idempotency keys that make POST safe to retry;
 - explain why offset pagination breaks under concurrent writes, and implement cursor pagination;
-- build and test a real HTTP API with both features.
+- show, with a real HTTP server, that retries charge once and pages repeat nothing.
 
 ### 6.3 Core ideas: A retry must repeat no side effect and a page must not shift
 

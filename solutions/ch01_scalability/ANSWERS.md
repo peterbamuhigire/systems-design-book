@@ -24,6 +24,8 @@
 6. Measured: with the database's capacity multiplied by 5 (12,500 req/s), app instances stay the limit up to 41 (12,300 req/s); the 42nd (12,600) makes the database the bottleneck again, and scale-out stops there.
 7. Measured by trying every combination: 8 app instances (2,400), 3 web (2,400) and 1 database (2,500), **$2,010 a month**.
 
+8. The database is the tier that cannot be scaled out by adding copies, because every write must reach the one primary. The patterns that fix it are read replicas and a cache for reads, partitioning (sharding) for writes, and a queue to smooth write bursts. The common wrong answer is to add more app servers, which only sends more load to the same primary.
+
 ## Interview question
 
-8. Ten percent more throughput from double the servers means the system is near or past its USL peak. Investigate: (a) a shared bottleneck that did not scale (the database, a lock, a cache), with throughput per tier and saturation metrics; (b) coherence costs that grow with server count (cluster membership chatter, cache invalidation fan-out, connection counts to the database: 40 servers x pool size). Run a load test at several server counts and fit the USL. Fixes: remove the shared bottleneck (replicas, cache, sharding), cut cross-server coordination, and cap connection pools.
+9. Ten percent more throughput from double the servers means the system is near or past its USL peak. Investigate: (a) a shared bottleneck that did not scale (the database, a lock, a cache), with throughput per tier and saturation metrics; (b) coherence costs that grow with server count (cluster membership chatter, cache invalidation fan-out, connection counts to the database: 40 servers x pool size). Run a load test at several server counts and fit the USL. Fixes: remove the shared bottleneck (replicas, cache, sharding), cut cross-server coordination, and cap connection pools.

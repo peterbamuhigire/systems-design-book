@@ -169,6 +169,7 @@ The measuring function slides a 1-second span across the accepted requests and r
 4. Give both buckets a capacity of 20: add `--bucket-capacity 20`. What is the token bucket's worst 1-second span now, and is that acceptable? Why does the leaky bucket still deliver at most 10 a second?
 5. See how long messages wait in the leaky bucket: add `--show-waits`. What is the longest wait?
 6. Work out, on paper, what happens to 100 messages spread evenly over 10 seconds (exactly 10 per second). Which algorithms reject any of them, and why? Check your answer in the answer key.
+7. On paper, write the response a limited client should receive when the limiter rejects a request, and how that client should react. Use the status from Exercise 3 and a header that says when to retry. Check your answer in the answer key.
 
 *Results to expect.* Table 5.3 is what the lab prints.
 

@@ -27,7 +27,7 @@ By the end of this chapter you will be able to:
 - explain which HTTP methods are idempotent, and why POST is the dangerous one;
 - implement idempotency keys that make POST safe to retry;
 - explain why offset pagination breaks under concurrent writes, and implement cursor pagination;
-- build and test a real HTTP API with both features.
+- show, with a real HTTP server, that retries charge once and pages repeat nothing.
 
 ## 6.3 Core ideas: A retry must repeat no side effect and a page must not shift
 

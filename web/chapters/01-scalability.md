@@ -221,10 +221,11 @@ The fit gives σ = 0.0507 and κ = 0.00094, close to the true 0.05 and 0.001, an
 5. Set κ = 0 in `load_test`, refit, and plot both curves. At what N does the difference exceed 20%?
 6. Add a cache tier in front of the database that absorbs 80% of reads. Model it by multiplying the database's effective capacity by 5. How many app instances can you now add?
 7. Add cost: web \$50, app \$120, database \$900 a month per instance. What is the cheapest way to reach 2,400 req/s?
+8. A shop's web and app tiers scale out well, but all writes go to one primary database. Which tier do you recognise as the one that cannot be scaled out, and which patterns would you name to fix it?
 
 *Interview question*
 
-8. "Our results portal handled 10,000 req/s on 20 servers. We added 20 more and now handle 11,000. What would you investigate, and what would you change?"
+9. "Our results portal handled 10,000 req/s on 20 servers. We added 20 more and now handle 11,000. What would you investigate, and what would you change?"
 
 The answers are in `solutions/ch01_scalability/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
 

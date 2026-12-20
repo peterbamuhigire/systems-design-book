@@ -7,6 +7,7 @@
 - **Step 4.** With `--bucket-capacity 20`, the token bucket accepts all 20 burst messages: its worst 1-second span is 20. A capacity above the per-window limit allows that much burst by design; whether that is acceptable depends on whether the downstream can absorb it. The leaky bucket also accepts all 20, but it still releases them at 10 a second, so the downstream never sees more than 10 in a second; the cost is waiting (up to 1.89 s with `--show-waits`).
 - **Step 5.** The longest wait in the leaky bucket is 1.0 s: the last of 10 queued requests waits for the 9 ahead of it, each 0.1 s apart.
 - **Step 6.** Traffic at exactly the limit (100 requests at 0.0, 0.1, ... 9.9 s) is the hardest case. Fixed window, token bucket and leaky bucket accept all 100. The sliding log rejects 2 and the sliding window counter 5. The reason is floating point: 0.1 cannot be represented exactly in binary, so some timestamps land a hair inside the previous second and the window briefly holds 11. Production limiters use integer milliseconds or nanoseconds for this reason, and set limits with a little headroom.
+- **Step 7.** The limited client should receive status 429 (Too Many Requests) with a `Retry-After` header giving the seconds to wait, and a short body naming the limit. The client should stop sending, wait at least that long plus a random delay (jitter), then retry. Retrying at once, or on a fixed timer shared by all clients, makes the overload worse.
 
 ## Recall
 
