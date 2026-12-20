@@ -49,6 +49,8 @@ This is drawn in Figure 33.1.
 
 **Figure 33.1.** One filter on generated moves catches pins and checks, and counting against published values catches a missing rule. Source: section 33.3.
 
+*Takeaway.* Generate every move the piece allows, filter out those that leave the king attacked, and test the generator by counting against published perft values from positions that reach the rules.
+
 ## 33.4 Worked example: The count of 400 is 20 times 20, and 8,902 has to be counted
 
 From the starting position White has 20 legal moves: each of 8 pawns can move one or two squares (16 moves) and each knight has two squares (4 moves). After any of them Black also has 20, because no first move by White blocks or attacks anything of Black's yet: perft(2) = 20 × 20 = 400.

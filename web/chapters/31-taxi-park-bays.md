@@ -49,6 +49,8 @@ This is drawn in Figure 31.1.
 
 **Figure 31.1.** The choice and the taking of a bay happen under one lock, behind one interface that two strategies share. Source: section 31.3.
 
+*Takeaway.* Put the rule that will change behind an interface, and make check and act one locked step, so a new policy is a new class and two attendants cannot take one bay.
+
 ## 31.4 Worked example: Under first fit six early arrivals use every bus bay
 
 Bays 0 to 5 are large and nearest the gate, 6 to 25 medium, 26 to 55 small. Early in the morning, before any bus comes, four boda-bodas and two minibuses arrive, then a bus.

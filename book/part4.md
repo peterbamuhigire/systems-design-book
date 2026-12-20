@@ -59,6 +59,7 @@ This is drawn in Figure 31.1.
 
 **Figure 31.1.** The choice and the taking of a bay happen under one lock, behind one interface that two strategies share. Source: section 31.3.
 
+*Takeaway.* Put the rule that will change behind an interface, and make check and act one locked step, so a new policy is a new class and two attendants cannot take one bay.
 
 ### 31.4 Worked example: Under first fit six early arrivals use every bus bay
 
@@ -302,6 +303,7 @@ This is drawn in Figure 32.1.
 
 **Figure 32.1.** Netting reduces many expense shares to one balance per member, and a few transfers settle the balances. Source: section 32.3.
 
+*Takeaway.* Keep money in whole units and split with a remainder rule, then check the invariant that balances sum to zero after every change.
 
 ### 32.4 Worked example: Greedy settles five members in 4 transfers, and 3 are enough
 
@@ -527,6 +529,7 @@ This is drawn in Figure 33.1.
 
 **Figure 33.1.** One filter on generated moves catches pins and checks, and counting against published values catches a missing rule. Source: section 33.3.
 
+*Takeaway.* Generate every move the piece allows, filter out those that leave the king attacked, and test the generator by counting against published perft values from positions that reach the rules.
 
 ### 33.4 Worked example: The count of 400 is 20 times 20, and 8,902 has to be counted
 
@@ -736,6 +739,8 @@ This is drawn in Figure 34.1.
 
 
 c2 owns the hot partition, so it does the most work; if c2 dies after processing a batch but before committing it, a survivor reads that batch again.
+
+*Takeaway.* Key by account to keep each account's events in order, and commit after processing with an idempotent consumer so a crash repeats work but never loses it.
 
 ### 34.4 Worked example: A super agent doubles one partition's load, and a crash repeats 100 events
 

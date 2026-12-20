@@ -49,6 +49,8 @@ This is drawn in Figure 32.1.
 
 **Figure 32.1.** Netting reduces many expense shares to one balance per member, and a few transfers settle the balances. Source: section 32.3.
 
+*Takeaway.* Keep money in whole units and split with a remainder rule, then check the invariant that balances sum to zero after every change.
+
 ## 32.4 Worked example: Greedy settles five members in 4 transfers, and 3 are enough
 
 Five members end a season with the balances in Table 32.1 (positive means the group owes them).
