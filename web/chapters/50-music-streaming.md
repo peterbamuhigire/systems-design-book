@@ -153,7 +153,7 @@ The answers are in `solutions/ch50_local_music/ANSWERS.md`.
 
 *Recall*
 
-1. How does item-to-item collaborative filtering choose what to recommend?
+1. How does item-to-item collaborative filtering choose what to recommend, and how do you measure it against a simple baseline with held-out plays?
 2. What does prefetching hide, and what does it cost?
 3. What makes a hot tier and a cold tier different, and which songs belong in each?
 
@@ -163,9 +163,9 @@ The answers are in `solutions/ch50_local_music/ANSWERS.md`.
 
 *Extend the lab*
 
-5. Give the tenth recommendation slot to today's afrobeat release, for listeners whose most-played genre is afrobeat. How many does it reach, and what happens to the hit rate?
+5. Explain the cold-start problem, then give the tenth recommendation slot to today's afrobeat release, for listeners whose most-played genre is afrobeat. How many does it reach, and what happens to the hit rate?
 6. Let the listener pick something else 10%, 20% and 50% of the time. How much do the two prefetch modes waste?
-7. Price 500 to 10,000 hot songs. Which is cheapest, and what rule predicts it?
+7. Price 500 to 10,000 hot songs to split the catalogue between storage tiers by cost. Which is cheapest, and what rule predicts it?
 
 *Interview question*
 

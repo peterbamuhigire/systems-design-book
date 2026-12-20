@@ -7,7 +7,7 @@
 
 ## Recall
 
-1. Two songs are similar when the same listeners play both; a listener is recommended the songs most similar to what they have played.
+1. Two songs are similar when the same listeners play both; a listener is recommended the songs most similar to what they have played. To measure it, hide each listener's last few plays, recommend from the rest and count the listeners for whom at least one hidden song is in the list (the hit rate); compare with the baseline of recommending the most popular songs to everyone (78.1% against 46.5% in the lab).
 2. Fetching the likely next song (or its first seconds) during the current one, so playback can start at once.
 3. A hot tier is fast and dear per GB stored; a cold tier is cheap to store but slower, and charges for reads. Popular songs go hot, the long tail cold.
 
@@ -17,7 +17,7 @@
 
 ## Extend the lab
 
-5. Measured with `python -m solutions.ch50_local_music.extensions`: giving the tenth slot to today's afrobeat release, for listeners whose most-played genre is afrobeat, reaches 419 listeners and lowers the hit rate only from 78.1% to 77.6%. Once those listeners play it, similarity takes over.
+5. The cold-start problem: similarity comes from plays, so a song with none is never recommended; the way around it is a reserved slot for new releases. Measured with `python -m solutions.ch50_local_music.extensions`: giving the tenth slot to today's afrobeat release, for listeners whose most-played genre is afrobeat, reaches 419 listeners and lowers the hit rate only from 78.1% to 77.6%. Once those listeners play it, similarity takes over.
 6. Measured: if the listener picks something else 10%, 20% or 50% of the time, prefetching whole songs wastes 3,621, 7,258 and 18,086 MB, and prefetching the first 15 s wastes 226, 454 and 1,130 MB; average start is 0.19, 0.39 and 0.97 s either way. Prefetch only the start: the rest streams while it plays.
 7. Measured: 500, 1,000, 2,000, 2,200, 3,000, 5,000 and 10,000 hot songs cost 2,629, 2,475, 2,398, 2,397, 2,416, 2,551 and 3,082 units. The cheapest is about 2,200: a song belongs in the hot tier while its monthly cold reads cost more than its extra storage, which holds up to rank 2,176. Recompute monthly, since popularity changes.
 

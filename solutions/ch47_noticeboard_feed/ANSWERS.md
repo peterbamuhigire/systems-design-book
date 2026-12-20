@@ -20,7 +20,7 @@
 ## Extend the lab
 
 5. Measured with `python -m solutions.ch47_noticeboard_feed.extensions`: pulling accounts with at least 2,000, 5,000, 10,000, 20,000 and 40,000 followers costs 3,895,632, 3,801,038, 4,393,473, 5,087,698 and 5,769,658 operations a day, merging up to 24, 20, 17, 9 and 4 accounts per open. The lowest total is near 5,000 followers; a slightly higher threshold keeps merges smaller for little extra work.
-6. Measured: of all-push's 6,198,233 feed writes a day, 3,715,898 (60%) go to residents who open the app less than once a week. Push only to active residents, and build an inactive resident's feed by pulling when they return.
+6. Measured: of all-push's 6,198,233 feed writes a day, 3,715,898 (60%) go to residents who open the app less than once a week. Push only to active residents, and build an inactive resident's feed by pulling when they return. The saving is real but small beside the popular-account problem, so the threshold still does most of the work.
 7. Measured: 30 days of pushed notices make 185,946,993 feed entries; capping each feed at its newest 200 notices keeps 10,000,000.
 
 ## Interview question

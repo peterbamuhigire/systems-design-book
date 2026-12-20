@@ -25,7 +25,7 @@ By the end of this chapter you will be able to:
 - explain why popular accounts break push and heavy followers break pull;
 - choose a hybrid threshold from measured costs;
 - see how the read-to-write ratio moves the best threshold;
-- avoid wasting work on inactive users.
+- count the push work wasted on residents who rarely open the app.
 
 ## 47.3 Core ideas: Push is cheap for ordinary accounts and pull is cheap for popular ones
 
@@ -33,7 +33,7 @@ By the end of this chapter you will be able to:
 
 **Fan-out on read.** Store notices by author only (pull). Opening the app reads the newest notices of every account the resident follows and merges them. Posting is free; every open is as many reads as accounts followed.
 
-**Hybrid feed.** Push for accounts with fewer followers than a threshold, pull for the rest. A resident's feed holds pushed notices; opening it adds the few popular accounts they follow. The threshold is chosen by measuring total work and the size of the merge.
+**Hybrid feed.** Push for accounts with fewer followers than a threshold, pull for the rest. A resident's feed holds pushed notices; opening it adds the few popular accounts they follow. The threshold is chosen by measuring total work and the size of the merge. Push work is wasted on residents who rarely open the app, so a hybrid can skip them and build their feed when they return.
 
 *Skew.* Follower counts follow a power law: a handful of accounts have most of the followers. That skew is why neither pure design works well.
 
@@ -155,7 +155,7 @@ The answers are in `solutions/ch47_noticeboard_feed/ANSWERS.md`.
 *Extend the lab*
 
 5. Try thresholds of 2,000, 5,000, 10,000, 20,000 and 40,000 followers. Where is total work lowest?
-6. If 60% of residents open the app less than once a week, how many of all-push's writes go to them?
+6. If 60% of residents open the app less than once a week, how many of all-push's writes go to them, and what would you do about that waste?
 7. How many feed entries does a month of pushing store, and how many if each feed keeps only its newest 200?
 
 *Interview question*

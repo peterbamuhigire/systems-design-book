@@ -37,7 +37,7 @@ By the end of this chapter you will be able to:
 - explain why popular accounts break push and heavy followers break pull;
 - choose a hybrid threshold from measured costs;
 - see how the read-to-write ratio moves the best threshold;
-- avoid wasting work on inactive users.
+- count the push work wasted on residents who rarely open the app.
 
 ### 47.3 Core ideas: Push is cheap for ordinary accounts and pull is cheap for popular ones
 
@@ -45,7 +45,7 @@ By the end of this chapter you will be able to:
 
 **Fan-out on read.** Store notices by author only (pull). Opening the app reads the newest notices of every account the resident follows and merges them. Posting is free; every open is as many reads as accounts followed.
 
-**Hybrid feed.** Push for accounts with fewer followers than a threshold, pull for the rest. A resident's feed holds pushed notices; opening it adds the few popular accounts they follow. The threshold is chosen by measuring total work and the size of the merge.
+**Hybrid feed.** Push for accounts with fewer followers than a threshold, pull for the rest. A resident's feed holds pushed notices; opening it adds the few popular accounts they follow. The threshold is chosen by measuring total work and the size of the merge. Push work is wasted on residents who rarely open the app, so a hybrid can skip them and build their feed when they return.
 
 *Skew.* Follower counts follow a power law: a handful of accounts have most of the followers. That skew is why neither pure design works well.
 
@@ -168,7 +168,7 @@ The answers are in `solutions/ch47_noticeboard_feed/ANSWERS.md`.
 *Extend the lab*
 
 5. Try thresholds of 2,000, 5,000, 10,000, 20,000 and 40,000 followers. Where is total work lowest?
-6. If 60% of residents open the app less than once a week, how many of all-push's writes go to them?
+6. If 60% of residents open the app less than once a week, how many of all-push's writes go to them, and what would you do about that waste?
 7. How many feed entries does a month of pushing store, and how many if each feed keeps only its newest 200?
 
 *Interview question*
@@ -458,7 +458,7 @@ This is drawn in Figure 49.1.
 
 **Resumable upload.** The client asks the server for an upload session, then sends the file in chunks. The server records how much it holds. After a drop, the client asks for the offset and sends only what is missing, so a drop costs one chunk, not the whole file.
 
-**Adaptive bitrate.** The lecture is encoded as a ladder of renditions (here 240p at 0.4 Mbit/s up to 720p at 2.8 Mbit/s), each cut into short segments listed in a manifest. The player fetches one segment at a time and picks the rendition for each from the throughput it measured and how much video it has buffered.
+**Adaptive bitrate.** The lecture is encoded as a ladder of renditions (here 240p at 0.4 Mbit/s up to 720p at 2.8 Mbit/s), each cut into short segments listed in a manifest. The player fetches one segment at a time and picks the rendition for each from the throughput it measured and how much video it has buffered. To reduce quality jumps it moves up only after several good segments in a row, which costs a little quality but causes no stalls, because moving down stays immediate.
 
 ### 49.4 Worked example: Resuming sends about 610 MB for a 600 MB file; starting again sends about 8,040 MB
 
@@ -577,7 +577,7 @@ The answers are in `solutions/ch49_lecture_video/ANSWERS.md`.
 
 5. Run the graph with 1, 2, 3, 4 and 8 workers. When do extra workers stop helping, and why?
 6. Upload with 1, 5, 25 and 100 MB chunks, counting 50 KB of overhead per request. Which size sends least in total?
-7. Make the player move up a quality only after 1, 3 and 6 good segments in a row. How do quality changes, stalls and average quality move?
+7. Make the player move up a quality only after 1, 3 and 6 good segments in a row. How do quality changes, stalls and average quality move, and can you reduce the jumps without causing stalls?
 
 *Interview question*
 
@@ -776,7 +776,7 @@ The answers are in `solutions/ch50_local_music/ANSWERS.md`.
 
 *Recall*
 
-1. How does item-to-item collaborative filtering choose what to recommend?
+1. How does item-to-item collaborative filtering choose what to recommend, and how do you measure it against a simple baseline with held-out plays?
 2. What does prefetching hide, and what does it cost?
 3. What makes a hot tier and a cold tier different, and which songs belong in each?
 
@@ -786,9 +786,9 @@ The answers are in `solutions/ch50_local_music/ANSWERS.md`.
 
 *Extend the lab*
 
-5. Give the tenth recommendation slot to today's afrobeat release, for listeners whose most-played genre is afrobeat. How many does it reach, and what happens to the hit rate?
+5. Explain the cold-start problem, then give the tenth recommendation slot to today's afrobeat release, for listeners whose most-played genre is afrobeat. How many does it reach, and what happens to the hit rate?
 6. Let the listener pick something else 10%, 20% and 50% of the time. How much do the two prefetch modes waste?
-7. Price 500 to 10,000 hot songs. Which is cheapest, and what rule predicts it?
+7. Price 500 to 10,000 hot songs to split the catalogue between storage tiers by cost. Which is cheapest, and what rule predicts it?
 
 *Interview question*
 
