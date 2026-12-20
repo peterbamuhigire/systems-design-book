@@ -41,7 +41,7 @@ This is drawn in Figure 57.1.
 
 **Figure 57.1.** Two guests booking the same room, night by night and in one transaction. Source: section 57.3.
 
-**Availability bitmap.** One bit per room per night (1 = taken), kept for search. For search, keep one bit per room per night (1 = taken). A stay is free when the room's bitmap AND a mask of the stay's nights is zero. A year for 12,000 rooms fits in about half a megabyte.
+**Availability bitmap.** One bit per room per night (1 = taken), kept for search. For search, keep one bit per room per night (1 = taken). A stay is free when the room's bitmap AND a mask of the stay's nights is zero. A year for 12,000 rooms fits in about half a megabyte. To find every possible stay of k nights in a room's year, shift the bitmap by 0 to k − 1 nights and OR the shifts together; any night still 0 is a night a stay can start.
 
 **Overbooking.** Accepting more bookings than there are rooms, because some guests never arrive. If a tenth of guests never arrive, a full house leaves rooms empty. Accepting a few more bookings fills them, at the risk of turning away a guest who arrives to no room.
 
@@ -120,6 +120,7 @@ def search(lists, bitmaps, first, k, room_ids, method):
 1. Run `python -m labs.ch57_guesthouse_booking.booking_lab`.
 2. Compare doubles, orphans and bookings in Part A; free rooms and comparisons in Part B; empty rooms and turned-away guests in Part C.
 3. Triple the requests and double the no-shows: `--requests 3000 --no-show 0.2`.
+4. On paper, find every possible 3-night stay in one room's year by shifting and ORing its bitmap (exercise 6).
 
 *Results to expect.* Table 57.2 gives the results (from the lab, default seed).
 

@@ -161,7 +161,7 @@ The answers are in `solutions/ch56_film_streaming/ANSWERS.md`.
 
 *Extend the lab*
 
-5. Try servers that hold 150, 300 and 600 films. How do on-demand caching and the regional fill compare?
+5. Try servers that hold 150, 300 and 600 films. How do on-demand caching and the regional fill compare, and what does the forecast lose if the 10 known releases are left out?
 6. Copy the top 20, 60 or 150 films to every server. Which sends fewest streams to the origin?
 7. How many GB does the overnight fill copy, against the GB on-demand caching copies at peak time?
 

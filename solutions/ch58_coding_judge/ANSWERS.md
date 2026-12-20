@@ -8,7 +8,7 @@
 ## Recall
 
 1. Accepted (every test's output matches), Wrong Answer (some output differs), Time Limit Exceeded (it ran too long) and Runtime Error (it crashed or was stopped by a limit); judges often add Output Limit and Memory Limit Exceeded.
-2. A student's program is untrusted code: it can loop forever, eat memory, flood output, read or write files, or reach the network. The judge must limit time, memory and output, and give it nothing worth reading.
+2. A student's program is untrusted code: it can loop forever, eat memory, flood output, read or write files, or reach the network. The judge must limit time, memory and output, and give it nothing worth reading. Process limits are not a full sandbox: they cap CPU time, memory and output but do not stop the program opening other files or the network, so production judges add a throwaway container or virtual machine with no network and a read-only file system.
 3. Taking the next run from the student with the fewest runs waiting, so one student's resubmissions do not delay everyone else.
 
 ## Apply

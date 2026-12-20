@@ -142,7 +142,7 @@ The answers are in `solutions/ch58_coding_judge/ANSWERS.md`.
 *Recall*
 
 1. Name four verdicts and what causes each.
-2. Why is a student's program untrusted code, and what must a judge limit?
+2. Why is a student's program untrusted code, what must a judge limit, and why are process limits not a full sandbox?
 3. What does fair share change in the queue?
 
 *Apply*

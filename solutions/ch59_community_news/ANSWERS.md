@@ -8,7 +8,7 @@
 ## Recall
 
 1. Each revision is stored as the operations that turn the previous revision into it; a full copy every few revisions limits how many must be applied to rebuild one.
-2. Escaping turns every <, >, & and quote in the writer's text into characters the browser shows instead of running; the platform then adds only its own tags, and only safe link addresses.
+2. Escaping turns every <, >, & and quote in the writer's text into characters the browser shows instead of running; the platform then adds only its own tags, and only safe link addresses. Filtering out bad HTML is weaker because it must list every dangerous form (new tags, attributes, odd encodings) and one missed form is a hole; escaping everything has no list to get wrong.
 3. A word's weight is how often it appears in this story times the log of how rare it is across all stories; stories are compared by the cosine of their weight vectors, so common words count for little.
 
 ## Apply

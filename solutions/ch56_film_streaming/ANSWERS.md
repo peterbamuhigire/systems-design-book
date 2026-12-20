@@ -17,7 +17,7 @@
 
 ## Extend the lab
 
-5. Measured with `python -m solutions.ch56_film_streaming.extensions`: with 150, 300 and 600 films a server, on-demand caching serves 66.6%, 74.8% and 83.0% of views and regional+releases fill 75.4%, 81.8% and 87.9%. The forecast is worth about as much as doubling the disk.
+5. Measured with `python -m solutions.ch56_film_streaming.extensions`: with 150, 300 and 600 films a server, on-demand caching serves 66.6%, 74.8% and 83.0% of views and regional+releases fill 75.4%, 81.8% and 87.9%. The forecast is worth about as much as doubling the disk. Without the 10 releases the forecast fails: at 300 films the regional top 300 serves 57.1% (Table 56.2), below on-demand caching at 74.8%, because yesterday's views cannot include films that were not yet released.
 6. Measured: copying the top 20, 60 or 150 films to every server sends 219, 259 and 372 streams to the origin, with 1,140, 1,020 and 750 films in the city. Here a small hot set does best: replicate only the films that overload one server.
 7. Measured: the overnight fill copies 200 GB across the five regions (50 films that changed, at 4 GB each); on-demand caching copies 252,112 GB at peak time, because every miss evicts a film that is soon wanted again. Filling at night moves a thousandth of the data, when it is cheapest.
 

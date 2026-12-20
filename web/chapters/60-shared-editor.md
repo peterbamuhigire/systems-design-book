@@ -43,7 +43,7 @@ This is drawn in Figure 60.1.
 
 **Sequence CRDT.** A text structure in which every character has a unique id (a counter and the site) and records which character it was inserted after. When several characters are inserted after the same one, the larger id goes first. Every replica that has seen the same edits builds the same sequence, in whatever order the edits arrived, as long as each site's edits arrive in order.
 
-**Tombstone.** A deleted character kept as a marker, because later edits from other replicas may still refer to it. Deleting in a sequence CRDT only marks the character.
+**Tombstone.** A deleted character kept as a marker, because later edits from other replicas may still refer to it. Deleting in a sequence CRDT only marks the character. Tombstones accumulate: every delete adds one, and none can be dropped until every replica has seen that delete.
 
 ## 60.4 Worked example: Applied as sent PLAN splits into two texts; transformed, both copies read PXLA
 
