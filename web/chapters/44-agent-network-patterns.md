@@ -166,10 +166,11 @@ The answers are in `solutions/ch44_agent_patterns/ANSWERS.md`.
 5. Add a consumer that keeps the ids it has handled. How many receipts are sent twice at crash rates of 1% and 5%, with and without it?
 6. Make worker A's pause 10, 25, 40 and 60 seconds. When is a period settled twice?
 7. Hedge after 10, 20, 30, 50 and 100 ms. Compare p99 and extra load.
+8. Bound the notification queue at 1,000 and at 5,000. How many messages push back on the producers, and what is the longest wait?
 
 *Interview question*
 
-8. "Design the transaction pipeline for a mobile-money agent network so that no transaction is lost or applied twice, settlement never runs twice, and overload is handled gracefully."
+9. "Design the transaction pipeline for a mobile-money agent network so that no transaction is lost or applied twice, settlement never runs twice, and overload is handled gracefully."
 
 ## 44.9 Design record: A failure-mode table for the agent network
 

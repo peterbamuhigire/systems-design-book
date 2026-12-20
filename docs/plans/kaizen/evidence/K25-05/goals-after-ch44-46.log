@@ -1,0 +1,42 @@
+== goals: 40 findings
+  Ch 47: goal 'avoid wasting work on inactive users.' not traced to core ideas, lab, exercise
+  Ch 49: goal 'reduce quality jumps without causing stalls.' not traced to core ideas
+  Ch 50: goal 'measure a recommender against a simple baseline wi' not traced to exercise
+  Ch 50: goal 'explain the cold-start problem and one way around ' not traced to exercise
+  Ch 50: goal 'split a catalogue between storage tiers by cost.' not traced to exercise
+  Ch 52: goal 'show how check-then-act loses matches under concur' not traced to core ideas
+  Ch 53: goal 'name the cost of each choice.' not traced to core ideas, exercise
+  Ch 54: goal 'explain why tokens must be normalised before index' not traced to exercise
+  Ch 55: goal 'choose how long a cart may hold an item;' not traced to core ideas, lab, exercise
+  Ch 55: goal 'make payment retries safe with an idempotency key;' not traced to exercise
+  Ch 55: goal 'order a saga's steps to minimise compensation.' not traced to exercise
+  Ch 56: goal 'show why a forecast needs known future events, suc' not traced to exercise
+  Ch 57: goal 'find every possible stay in a room's year with shi' not traced to core ideas, lab
+  Ch 58: goal 'explain why process limits are not a full sandbox;' not traced to exercise
+  Ch 59: goal 'explain why filtering out bad HTML is weaker than ' not traced to exercise
+  Ch 60: goal 'explain tombstones and why they accumulate;' not traced to core ideas
+  Ch 64: goal 'explain why readings stored as scaled integers com' not traced to exercise
+  Ch 64: goal 'pick the rollup a chart should read.' not traced to lab
+  Ch 65: goal 'say when relays are needed.' not traced to lab
+  Ch 68: goal 'choose how long a maturity window to use.' not traced to exercise
+  Ch 71: goal 'keep an append-only log of runs and their results;' not traced to exercise
+  Ch 73: goal 'run an A/A test and read what it says about the se' not traced to core ideas, lab, exercise
+  Ch 73: goal 'explain why looking at an experiment every day inv' not traced to lab
+  Ch 77: no learning goal above 'apply' (5 goals)
+  Ch 79: goal 'draw a trust boundary and name the actors and asse' not traced to lab
+  Ch 80: no learning goal above 'apply' (5 goals)
+  Ch 80: goal 'name the data-protection law in Uganda, Kenya, Tan' not traced to lab, exercise
+  Ch 81: no learning goal above 'apply' (5 goals)
+  Ch 81: goal 'post a transfer as balanced debit and credit entri' not traced to lab
+  Ch 83: goal 'write a runbook that another person can follow at ' not traced to exercise
+  Ch 84: no learning goal above 'apply' (5 goals)
+  Ch 84: goal 'place each test at the layer that can see the faul' not traced to exercise
+  Ch 85: no learning goal above 'apply' (5 goals)
+  Ch 86: goal 'draw a navigation map and find the dead ends in it' not traced to exercise
+  Ch 86: goal 'design for low literacy, low-end phones and more t' not traced to exercise
+  Ch 87: goal 'plan a move in stages, each small enough to test a' not traced to exercise
+  Ch 87: goal 'choose between a parallel run, a big bang, a phase' not traced to exercise
+  Ch 88: goal 'show the user a status that is true at every momen' not traced to exercise
+  Ch 88: goal 'undo a step by adding a reversing entry and never ' not traced to lab
+  Ch 88: goal 'choose between a conductor (orchestration) and eve' not traced to exercise
+check_craft: REPORT - 40 findings

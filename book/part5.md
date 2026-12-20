@@ -2110,10 +2110,11 @@ The answers are in `solutions/ch44_agent_patterns/ANSWERS.md`.
 5. Add a consumer that keeps the ids it has handled. How many receipts are sent twice at crash rates of 1% and 5%, with and without it?
 6. Make worker A's pause 10, 25, 40 and 60 seconds. When is a period settled twice?
 7. Hedge after 10, 20, 30, 50 and 100 ms. Compare p99 and extra load.
+8. Bound the notification queue at 1,000 and at 5,000. How many messages push back on the producers, and what is the longest wait?
 
 *Interview question*
 
-8. "Design the transaction pipeline for a mobile-money agent network so that no transaction is lost or applied twice, settlement never runs twice, and overload is handled gracefully."
+9. "Design the transaction pipeline for a mobile-money agent network so that no transaction is lost or applied twice, settlement never runs twice, and overload is handled gracefully."
 
 ### 44.9 Design record: A failure-mode table for the agent network
 
@@ -2177,7 +2178,7 @@ By the end of this chapter you will be able to:
 - place keys and servers on a consistent-hash ring;
 - even out load with virtual nodes, and weight servers by capacity;
 - bound any server's load and say what that costs;
-- describe what happens to a failed server's keys.
+- explain what happens to a failed server's keys.
 
 ### 45.3 Core ideas: A ring moves one arc where mod N moves almost everything
 
@@ -2377,7 +2378,7 @@ By the end of this chapter you will be able to:
 - pack time, machine and sequence into a 64-bit ID, and work out what each field allows;
 - make the generator safe for several threads;
 - handle a clock that steps backwards;
-- say how well such IDs sort by time across machines with different clocks;
+- compare how well such IDs sort by time across machines with different clocks;
 - say when a regulator's rules need something else (gapless numbering).
 
 ### 46.3 Core ideas: Time, till and sequence together give each receipt a number no other till can make
@@ -2522,10 +2523,11 @@ The answers are in `solutions/ch46_receipt_ids/ANSWERS.md`.
 5. Work out how long 41 bits of milliseconds last, and how many tills and IDs per millisecond 10 and 12 bits allow.
 6. Give two tills the same machine number. How many duplicates do 100,000 IDs contain?
 7. Ask for 40,000 IDs at 10,000 a millisecond. Are they unique, over how many milliseconds, and how long does the generator wait?
+8. Sort 50,000 receipts from 20 tills by ID. With clocks within 20 ms of true time, how many sort after a receipt issued later, and by how much at most?
 
 *Interview question*
 
-8. "Design receipt numbering for a national e-receipt system with tens of thousands of tills, some offline for hours. Numbers must be unique and verifiable."
+9. "Design receipt numbering for a national e-receipt system with tens of thousands of tills, some offline for hours. Numbers must be unique and verifiable."
 
 ### 46.9 Design record: A decision record for the receipt-ID generator
 

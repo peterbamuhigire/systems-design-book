@@ -23,7 +23,7 @@ By the end of this chapter you will be able to:
 - place keys and servers on a consistent-hash ring;
 - even out load with virtual nodes, and weight servers by capacity;
 - bound any server's load and say what that costs;
-- describe what happens to a failed server's keys.
+- explain what happens to a failed server's keys.
 
 ## 45.3 Core ideas: A ring moves one arc where mod N moves almost everything
 
