@@ -13,3 +13,7 @@ in `requirements.py`).
 
 Decision: mobile money only. Options considered: mobile money only, mobile money
 and cards, do nothing. Revisit after one term.
+
+Exercise 5 (sixth requirement): any requirement with a verb and a number passes, for
+example "R6 the bursar's list loads in under 3 seconds" for the bursar, who needs a list that is
+right and recent. Wrong answer: "the list should be easy to read", which has no number.

@@ -36,7 +36,7 @@ By the end of this chapter you will be able to:
 - name the parts, the boundary, the inputs, the outputs and the flows of a system described in a story;
 - trace one mobile-money transfer from the sender's phone to the ledger and list every hand-off;
 - explain a feedback loop and give one example that steadies a system and one that runs away;
-- predict what the sender sees when one named part fails.
+- predict what happens to the money and to the person who sent it when one part fails.
 
 ### F1.3 Core ideas: A system is parts, a boundary and the flows between them
 
@@ -237,7 +237,7 @@ By the end of this chapter you will be able to:
 - rewrite a vague wish as a requirement that a test can pass or fail;
 - state a quality as a number with a target and a way to measure it;
 - write a decision record with options, a choice and a reason;
-- say how a designer reads this book and how to check code before trusting it.
+- judge code from a tool by the checks you run before you trust it, and say how a designer reads this book.
 
 ### F2.3 Core ideas: Stages, people, tests and recorded choices
 
@@ -335,7 +335,7 @@ To check a wish yourself, follow these steps.
 2. For each of the five wishes, read the requirement it became and its measure and target.
 3. Find the line that says a vague wish is rejected. Read the two problems it reports.
 4. Read the decision record: its options, its choice, its reason and its revisit rule.
-5. Write your own sixth requirement about a school-fees quality that is not on the list, with a verb and a number, and compare it with the checker's rule.
+5. Write your own sixth requirement about a school-fees quality that is not on the list, with a verb and a number. Write it for one of the stakeholders in Table F2.1, say what that stakeholder needs from it, and compare it with the checker's rule.
 
 *Results to expect.* All five requirements print `ok`. The vague wish "Make it nice" is rejected with two problems, `no number` and `no verb`. The decision record lists three options (mobile money only, mobile money and cards, do nothing), names mobile money only as the choice and reports no problems.
 
@@ -433,7 +433,7 @@ By the end of this chapter you will be able to:
 - name the parts of a computer and say what each is for;
 - convert between bits, bytes, binary and hexadecimal, and between byte units;
 - order memory, disk and network by access time and give each a rough number;
-- show a race between two threads and fix it with a lock;
+- explain how a race between two threads loses updates, and fix it with a lock;
 - name the other concurrency failures in one line each.
 
 ### F3.3 Core ideas: Each part of a computer sits at a different distance and a different cost
@@ -536,6 +536,7 @@ The lab forces the bad interleaving with a barrier, so the unsafe run gives 100 
 3. Divide the disk time by the memory time. Write the answer down. Figure F3.2 plots these three times on a log scale.
 4. Run `python -m labs.f03_computer.races`. Read the total without a lock and with a lock.
 5. Run the race again. The unsafe total is the same, because the lab forces the bad order.
+6. Convert 200 to binary and hexadecimal by hand, then check it with `python -c "print(bin(200), hex(200))"`.
 
 *Results to expect.* The scaled table prints memory 100 s, disk 100,000 s (about 1.16 days) and network 500,000 s (about 5.79 days). Measured times depend on your machine, so no fixed number is promised. Memory is at least ten times faster than disk and than the loopback network on any ordinary machine. A loopback trip never crosses a wire, so it can beat a disk write; a real wire is slower. The race prints:
 
@@ -562,7 +563,7 @@ With a lock:    200
 
 1. What does a cache do, in one sentence?
 2. How many values can one byte hold?
-3. What is the difference between a deadlock and a livelock?
+3. What is the difference between a deadlock and a livelock? Name one other concurrency failure in one line.
 
 *Apply*
 
@@ -639,7 +640,7 @@ By the end of this chapter you will be able to:
 
 - follow one web request from a browser to a server and back, naming each step;
 - read an IP address, a port and a URL;
-- say what DNS, TCP and TLS each add, in one sentence each;
+- say what DNS, TCP and TLS each add to the time of a first visit, in one sentence each;
 - read a raw HTTP request and reply and name the method, the headers, the status code and the body;
 - explain why 404, 429 and 503 differ and what a client should do on each.
 
@@ -752,6 +753,8 @@ Now ask for a student who does not exist. The server answers `404 Not Found`. Th
 3. Find the status line of each reply. Match each code to Table F4.1.
 4. Find the `Retry-After` header in the 429 and the 503 replies. Note the two values.
 5. Read the body of each reply. Find the one that has a balance in it.
+6. Find the host and the port in the address the client calls. Read them as an IP address and a port, as in a URL.
+7. The lab has no DNS lookup and no TLS handshake. Say what each would add to a first visit.
 
 *Results to expect.* The four exchanges give these statuses, and the first one carries a balance in its body:
 
@@ -989,7 +992,7 @@ Balances after a good transfer of 1000: {'amina': 79000, 'juma': 26000, 'neema':
 
 1. What is the difference between a primary key and a foreign key?
 2. What does a rollback do?
-3. Why does the book store 1,200.00 as 120000?
+3. Why does the book store money as whole numbers in minor units, such as 1,200.00 as 120000, and never as a decimal fraction?
 
 *Apply*
 
@@ -1261,11 +1264,11 @@ This chapter answers two questions. Which few parts of Python do you need to wri
 
 By the end of this chapter you will be able to:
 
-- use values, variables, numbers and text;
+- use values, variables, numbers and text to compute a basket total;
 - hold a set of prices in a list and in a dictionary;
 - write an `if`, a `for`, a `while` and a function;
 - read an error message and a traceback from the bottom up;
-- catch an error with `try` and `except`, and say when not to.
+- judge when to catch an error with `try` and `except`, and when not to.
 
 ### F7.3 Core ideas: Values, containers, choices, repeats and functions
 
@@ -1531,7 +1534,7 @@ By the end of this chapter you will be able to:
 - use the main guard, a class, `with`, `lambda`, a seeded `random`, `time`, `json`, `collections` and `heapq`;
 - write a command-line recipe with `argparse`;
 - choose a list, dictionary, set, queue or heap for a job;
-- say in plain words how the cost of a job grows with its size.
+- work out how long a job takes as its size grows, from its cost class, and say it in plain words.
 
 ### F8.3 Core ideas: Short forms, safe habits and the cost of a container
 
@@ -1626,7 +1629,7 @@ Take one till, open for 60 minutes. Twenty-five customers arrive at random minut
 
 1. Run `python -m labs.f08_python_labs.sim`. It runs the same simulation with a list and with a deque, then orders a priority lane.
 2. Run it again. The numbers are the same, because the seed is the same.
-3. Run `python -m labs.f08_python_labs.sim --seed 2`. The numbers change. Try `--help` to see the options.
+3. Run `python -m labs.f08_python_labs.sim --seed 2`. The numbers change. Try `--help` to see the options. They come from `argparse` in `main`. The f-strings in `main` build the output lines.
 4. Add up `served` and `waiting` and compare with `arrived`.
 5. Run `python -m labs.f08_python_labs.sim --customers 20000 --minutes 20000 --container list`, then the same with `--container deque`. Time each with your terminal's timer. Figure F8.2 shows the shape that you should see, counted in items moved because a count does not depend on your machine: the list does more work as the line grows, and the deque does none.
 
@@ -1673,6 +1676,8 @@ The two containers agree. Customers are conserved: 25 arrived, 24 served and 1 w
 
 5. A job takes 1 second for 1,000 items and runs in O(n squared). Say how long it takes for 10,000 items, and say what that means for a list used as a queue.
 6. Change `service_order` so that equal priorities are served in reverse arrival order, and say why the order of ties matters to a real customer.
+7. Write a list comprehension that keeps the prices above 100 from `[40, 120, 250, 90]`, and an f-string that prints how many it kept.
+8. Read the `argparse` lines in `main` of `sim.py` and name the four options that they define.
 
 The answers are in `labs/f08_python_labs/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
 
@@ -1739,7 +1744,7 @@ By the end of this chapter you will be able to:
 
 - run a lab with `python -m` and read its options with `--help`;
 - run the tests with `pytest` and tell a pass from a failure;
-- say why a fixed seed reproduces the book's numbers, and which numbers still vary by machine;
+- explain why a fixed seed reproduces the book's numbers, and which numbers still vary by machine;
 - read a lab's output block and tie each number to the chapter;
 - write an evidence record with the command, the result and the revision, and mark a check you did not run as NOT ASSESSED.
 
@@ -1886,6 +1891,7 @@ The revision in your own record will differ from `abc1234`, because it names you
 
 5. Your colleague sends this record: "Tests passed. Revision abc1234." List what is missing and write the record again, with the command and the result as you would expect them.
 6. Change `check_record` so that a result of `NOT ASSESSED` with no reason counts as incomplete, and say why a reason helps the reader.
+7. Say which command shows the options of the Chapter 1 lab, and how you run that lab with `python -m`.
 
 The answers are in `labs/f09_running_labs/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
 
@@ -2065,6 +2071,8 @@ Step 7 is the kind of check that saves a design: it tells you that a pool of 8 i
 4. Look at `percentile` in `stats.py`. Check that it matches the nearest-rank rule from section F10.3.
 5. Change `simulate_capacity` to use 4 workers and 40 ms, and call `estimate_capacity` with the same numbers. They should agree again, near 100.
 6. Run `python -B -m pytest -q tests/test_part0_f06_f10.py` and write an evidence record for it (Chapter F9).
+7. In Python, print `math.log10(1000)` and say what the logarithms in this chapter count: it prints 3.0 because 1,000 is three powers of ten.
+8. Find the chance that three independent events, each with a chance of 0.95, all happen: `0.95 * 0.95 * 0.95`. It is about 0.857.
 
 *Results to expect.* The run prints:
 
@@ -2112,6 +2120,7 @@ In Figure F10.4 the estimate and the simulated capacity sit side by side.
 
 6. Take the values 10, 10, 10, 10, 500. Find the mean, the median and the 80th percentile, and say which describes the typical value best.
 7. A report says "average p99 across ten servers is 300 ms". Say what is wrong with that figure and what to ask for.
+8. Read the formula L = lambda x W with Table F10.1. Say what L, lambda and W stand for. Then say what a chart whose axis starts at 97.5 does to two bars of 102 and 98, so that you are not fooled by it.
 
 The answers are in `labs/f10_maths/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
 

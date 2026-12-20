@@ -18,3 +18,4 @@
 | 5. 120 req/s x 0.5 s | 60 requests in the system on average (Little's Law). |
 | 6. 10, 10, 10, 10, 500 | Mean 108, median 10, p80 10. The median and p80 describe the typical value; one extreme drags the mean. |
 | 7. Average of p99 across servers | A percentile of each server cannot be averaged into the percentile of all requests. Ask for the merged counts or the raw values and take p99 of those. |
+| 8. L = lambda x W | L is the average number in the system, lambda the arrival rate and W the average time each stays. A truncated axis makes 102 against 98 look nine times apart when they are 1.04 times apart; check where the axis starts. |
