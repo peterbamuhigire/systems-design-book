@@ -1503,12 +1503,13 @@ Follow the steps:
 - *Caching and replicas solve the same problem.* A cache is cheaper per read but staler and needs invalidation; replicas are fresher and keep full query power.
 - *Writes need a different tool.* Batching, queueing (Chapter 9) and sharding (Chapter 21) reduce or divide writes; replicas do not.
 
-### 18.6 Common mistakes: Four ways a replica tier fails at the peak
+### 18.6 Common mistakes: Five ways a replica tier fails at the peak
 
 - *Sizing replicas on reads alone.* Symptom: two replicas that "just fit" the reads fall over. Fix: add the write rate to every replica's load.
 - *Reading your own write from a replica.* Symptom: the parent sees the old balance and pays twice. Fix: route a writer's reads to the primary for a window.
 - *No limit on connections.* Symptom: autoscaled application servers open more connections than the database can hold. Fix: pool them.
 - *Ignoring lag until an incident.* Symptom: users report old data and nobody knows how old. Fix: monitor lag, and take a replica out of rotation when it falls too far behind.
+- *Running the monthly report on the live store.* Symptom: the hospital's month-end report holds the primary for minutes and the admission desk freezes. Fix: run reports on a read replica or a reporting copy, and accept that the report is as old as the copy's lag.
 
 ### 18.7 The lab: Size a replica tier, then catch a stale balance
 
