@@ -168,9 +168,13 @@ The answers are in `solutions/ch44_agent_patterns/ANSWERS.md`.
 7. Hedge after 10, 20, 30, 50 and 100 ms. Compare p99 and extra load.
 8. Bound the notification queue at 1,000 and at 5,000. How many messages push back on the producers, and what is the longest wait?
 
+*Diagnose*
+
+9. A team gives each settlement run a 30-second lease and says two workers can now never settle the same period. Find the error.
+
 *Interview question*
 
-9. "Design the transaction pipeline for a mobile-money agent network so that no transaction is lost or applied twice, settlement never runs twice, and overload is handled gracefully."
+10. "Design the transaction pipeline for a mobile-money agent network so that no transaction is lost or applied twice, settlement never runs twice, and overload is handled gracefully."
 
 ## 44.9 Design record: A failure-mode table for the agent network
 

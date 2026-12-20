@@ -182,9 +182,13 @@ The answers are in `solutions/ch43_bank_login/ANSWERS.md`.
 6. How long does the thief keep access if the customer refreshes every 5, 15 or 60 minutes, or stops using the app?
 7. What is the chance of guessing a 6-digit code in a day with 5 or 100 guesses per 30 seconds, if three codes are accepted?
 
+*Diagnose*
+
+8. A team hashes 4-digit PINs with slow salted scrypt and drops the attempt limit, saying a thief can no longer get in. Find the error.
+
 *Interview question*
 
-8. "Design sign-in for a mobile-banking app used on shared and often-lost phones. How do you limit what a thief gains from a stolen database, phone, token or guessed PIN?"
+9. "Design sign-in for a mobile-banking app used on shared and often-lost phones. How do you limit what a thief gains from a stolen database, phone, token or guessed PIN?"
 
 ## 43.9 Design record: A decision record for the banking sign-in
 

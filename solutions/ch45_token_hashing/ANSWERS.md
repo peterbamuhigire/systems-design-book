@@ -23,6 +23,10 @@
 6. Measured: 10, 50, 100, 200 and 500 virtual nodes per server put 80, 400, 800, 1,600 and 4,000 points on the ring, and the busiest server holds 1.47, 1.18, 1.09, 1.14 and 1.02 times its share. Evenness improves roughly with the square root of the points, not steadily: 200 happened to be worse than 100 here.
 7. Measured on the small ring: c = 1.05, 1.1, 1.25, 1.5 and 2 hold the busiest server to 1.05, 1.10, 1.25, 1.46 and 1.46 times the average, sending 8.6%, 5.3%, 2.6%, 0% and 0% of requests to a server that does not own the meter (and so must fetch its state). A bound looser than the natural imbalance does nothing.
 
+## Diagnose
+
+8. Virtual nodes shrink the spread of key counts but do not remove it, and the busiest server still carries a little more than average. Load follows requests, not keys: one meter or one busy area can make a server hot however evenly the ring is cut. Bounded loads cap the busiest server directly, at the cost of sending some requests to a second choice.
+
 ## Interview question
 
-8. Place meter records on token servers with a consistent-hash ring of about 100 virtual nodes per unit of capacity, weighted by each server's size; keep 2 or 3 replicas on the next distinct servers. When a server is added, only its share moves, and it can be copied before it takes traffic. Clients (the payment gateway) keep the ring and route each purchase directly. Use bounded loads, or caching of hot meters, for the busy ones. Token generation per meter must be serialised, so each meter's requests go to its owner and its replica takes over only through a lease with fencing (Chapter 44).
+9. Place meter records on token servers with a consistent-hash ring of about 100 virtual nodes per unit of capacity, weighted by each server's size; keep 2 or 3 replicas on the next distinct servers. When a server is added, only its share moves, and it can be copied before it takes traffic. Clients (the payment gateway) keep the ring and route each purchase directly. Use bounded loads, or caching of hot meters, for the busy ones. Token generation per meter must be serialised, so each meter's requests go to its owner and its replica takes over only through a lease with fencing (Chapter 44).

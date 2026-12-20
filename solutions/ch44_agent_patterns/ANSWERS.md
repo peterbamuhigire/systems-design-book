@@ -25,6 +25,10 @@
 7. Measured: hedging after 10, 20, 30, 50 and 100 ms gives p99 of 19.6, 29.2, 39.2, 59.2 and 109.2 ms, for 38.1%, 2.5%, 2.1%, 2.1% and 2.1% extra requests. Hedge at about the 95th to 98th percentile of normal latency: earlier doubles load for little gain.
 8. Measured in step 5 of the lab (1,200 notifications a second against a gateway that sends 1,000): a bound of 1,000 pushes 12,000 back to the producers for later retry, and the longest wait is 1 s; a bound of 5,000 pushes back 8,000, with the longest wait 5 s. A larger bound refuses less but lets each message wait longer.
 
+## Diagnose
+
+9. A worker can pause (a long garbage-collection stop, a slow network call) for longer than the lease, wake up still believing it holds it, and write after a second worker has taken over. The lease expired but the first worker does not know. A fencing token fixes this: the store refuses any write carrying a token older than the newest one it has seen.
+
 ## Interview question
 
-9. Record each cash-in and cash-out in the ledger with an outbox row in the same transaction; a relay publishes to the bus, and every consumer (receipts, commissions, fraud) is idempotent by transaction id. Run settlement under a lease with fencing tokens checked by the store. Put bounded queues between stages, with back-pressure to agents' apps ("busy, retrying") and to partner gateways. Hedge read-only lookups such as balances after the 95th-percentile latency, never transfers. Watch outbox lag, refused work and hedge rates.
+10. Record each cash-in and cash-out in the ledger with an outbox row in the same transaction; a relay publishes to the bus, and every consumer (receipts, commissions, fraud) is idempotent by transaction id. Run settlement under a lease with fencing tokens checked by the store. Put bounded queues between stages, with back-pressure to agents' apps ("busy, retrying") and to partner gateways. Hedge read-only lookups such as balances after the 95th-percentile latency, never transfers. Watch outbox lag, refused work and hedge rates.

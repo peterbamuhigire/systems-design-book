@@ -156,9 +156,13 @@ The answers are in `solutions/ch45_token_hashing/ANSWERS.md`.
 6. Compare 10, 50, 100, 200 and 500 virtual nodes: points on the ring and the busiest server's share.
 7. On the small ring, try bounds c of 1.05, 1.1, 1.25, 1.5 and 2. How busy is the busiest server, and how many requests go elsewhere?
 
+*Diagnose*
+
+8. A team gives every token server 500 virtual nodes and says every server now carries exactly the same load. Find the error.
+
 *Interview question*
 
-8. "Design how prepaid-meter records are spread over token servers so that servers can be added and can fail without reissuing or losing tokens."
+9. "Design how prepaid-meter records are spread over token servers so that servers can be added and can fail without reissuing or losing tokens."
 
 ## 45.9 Design record: A decision record for the token-server ring
 

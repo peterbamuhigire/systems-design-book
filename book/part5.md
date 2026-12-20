@@ -1932,9 +1932,13 @@ The answers are in `solutions/ch43_bank_login/ANSWERS.md`.
 6. How long does the thief keep access if the customer refreshes every 5, 15 or 60 minutes, or stops using the app?
 7. What is the chance of guessing a 6-digit code in a day with 5 or 100 guesses per 30 seconds, if three codes are accepted?
 
+*Diagnose*
+
+8. A team hashes 4-digit PINs with slow salted scrypt and drops the attempt limit, saying a thief can no longer get in. Find the error.
+
 *Interview question*
 
-8. "Design sign-in for a mobile-banking app used on shared and often-lost phones. How do you limit what a thief gains from a stolen database, phone, token or guessed PIN?"
+9. "Design sign-in for a mobile-banking app used on shared and often-lost phones. How do you limit what a thief gains from a stolen database, phone, token or guessed PIN?"
 
 ### 43.9 Design record: A decision record for the banking sign-in
 
@@ -2144,9 +2148,13 @@ The answers are in `solutions/ch44_agent_patterns/ANSWERS.md`.
 7. Hedge after 10, 20, 30, 50 and 100 ms. Compare p99 and extra load.
 8. Bound the notification queue at 1,000 and at 5,000. How many messages push back on the producers, and what is the longest wait?
 
+*Diagnose*
+
+9. A team gives each settlement run a 30-second lease and says two workers can now never settle the same period. Find the error.
+
 *Interview question*
 
-9. "Design the transaction pipeline for a mobile-money agent network so that no transaction is lost or applied twice, settlement never runs twice, and overload is handled gracefully."
+10. "Design the transaction pipeline for a mobile-money agent network so that no transaction is lost or applied twice, settlement never runs twice, and overload is handled gracefully."
 
 ### 44.9 Design record: A failure-mode table for the agent network
 
@@ -2343,9 +2351,13 @@ The answers are in `solutions/ch45_token_hashing/ANSWERS.md`.
 6. Compare 10, 50, 100, 200 and 500 virtual nodes: points on the ring and the busiest server's share.
 7. On the small ring, try bounds c of 1.05, 1.1, 1.25, 1.5 and 2. How busy is the busiest server, and how many requests go elsewhere?
 
+*Diagnose*
+
+8. A team gives every token server 500 virtual nodes and says every server now carries exactly the same load. Find the error.
+
 *Interview question*
 
-8. "Design how prepaid-meter records are spread over token servers so that servers can be added and can fail without reissuing or losing tokens."
+9. "Design how prepaid-meter records are spread over token servers so that servers can be added and can fail without reissuing or losing tokens."
 
 ### 45.9 Design record: A decision record for the token-server ring
 
