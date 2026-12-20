@@ -73,6 +73,8 @@ By the end of this chapter you will be able to:
 
 **Failure.** The moment a component stops doing what its interface promises. A failure is not the same as a mistake: a disk that wears out and a network cable that someone cuts are failures that nobody made on purpose. Designers expect failures. The skill is to know in advance what each failure looks like from the outside.
 
+*Takeaway.* Draw the boundary first, name every flow with what it carries, and expect each part to fail in a way you can describe from outside.
+
 ### F1.4 Worked example: Five parts, five arrows and what each failure hides
 
 Amina's 5,000-shilling transfer runs through five parts in a fixed order. Figure F1.1 draws the chain: app, network, mobile-money service, ledger, notification. Read it left to right. Each arrow is a hand-off from one part to the next.
@@ -280,6 +282,8 @@ Designers also separate two kinds of difficulty.
 Remove accidental complexity. Respect the essential kind.
 
 Last, a word on how to read this book and any code. Read the code before you trust it. Run it, change one number and check that the output changes in the way you predicted. This rule applies to code that you write, code in this book and code produced by a tool that writes code for you. Make it run, make it right, then make it fast, and check each step.
+
+*Takeaway.* Turn each wish into a test with a number, record each choice with its reason, and run the code before you trust it.
 
 ### F2.4 Worked example: Five wishes become five requirements and one decision
 
@@ -494,6 +498,8 @@ Units of bytes come in two families. A kilobyte (KB) is 1,000 bytes. A kibibyte 
 
 Locks bring their own failures. In a deadlock, two threads each hold one lock and wait for the other's, and neither moves. In a livelock, threads keep changing state to be polite and make no progress. In starvation, one thread never gets its turn because others always go first. All three, and the lost update, appear again in Chapter 4.
 
+*Takeaway.* Keep data close, count in bytes, expect the far parts to be slow, and guard anything that threads share with a lock.
+
 ### F3.4 Worked example: Two threads add 100 each and the lock saves 100 updates
 
 Two threads each add 1 to a shared counter 100 times. The right total is 200.
@@ -686,6 +692,8 @@ Put the four steps in order. The browser asks DNS for the address. It opens a TC
 | 503 | Service Unavailable | The server cannot answer now | Retry later, with longer waits each time |
 
 **JSON.** JavaScript Object Notation, a text format for data. It writes a set of named values inside curly braces, as in `{"student": "amina", "balance_minor": 120000}`. Almost every web service sends its data this way, because people and programs can both read it. The name `balance_minor` follows the book's rule that money is a whole number in minor units, so 120000 is 1,200.00 in the major unit.
+
+*Takeaway.* A request crosses four steps before it is read, so read the status code first and retry only when the code says the fault may pass.
 
 ### F4.4 Worked example: One fee-balance request, line by line
 
@@ -910,6 +918,8 @@ select m.name, sum(d.amount_minor) from members m join deposits d on d.member_id
 
 **Minor unit.** The smallest whole piece of a currency, such as the cent or the shilling. The book stores every amount of money as a whole number of minor units. An amount of 1,200.00 is stored as 120000 if the minor unit is one hundredth. A decimal fraction cannot hold every amount exactly, because a computer stores it in binary. In a fraction, 0.1 plus 0.2 does not equal 0.3 exactly, and tiny errors add up in a ledger. Whole numbers have no such error.
 
+*Takeaway.* Keep each fact once, join tables by key, store money as whole minor units, and change money only inside a transaction.
+
 ### F5.4 Worked example: Six questions about five members
 
 The group has five members and four weeks of deposits. Every amount is in minor units. The table of deposits holds twenty rows, and a member who missed a week has a deposit of 0.
@@ -1108,6 +1118,8 @@ Where each thing sits on the disk is drawn in Figure F6.1: the repository, with 
 ![A dashed box for one disk holds three boxes side by side: the repository with its history, the working folder where you edit and run files, and the virtual environment with the tools.](../figures/part0/figure_f6_1.svg)
 
 **Figure F6.1.** Repository, working folder and virtual environment. Source: section F6.3.
+
+*Takeaway.* Set up the tools in order, keep each project in its own folder and environment, and test every step before you move on.
 
 ### F6.4 Worked example: Set out the tools in order and test each one
 
@@ -1341,6 +1353,8 @@ except KeyError:
 ```
 
 Catch only the fault that you expect and can handle, and name it. A bare `except` that swallows every fault hides real mistakes, and a hidden mistake in a money program becomes a wrong total that nobody sees. If you cannot say what to do about a fault, let it stop the program.
+
+*Takeaway.* Read the last line of an error first, catch only the fault you can handle, and keep each function to one job with a stated contract.
 
 ### F7.4 Worked example: Find the cheapest good, total a basket and flag a missing price
 
@@ -1590,6 +1604,8 @@ The choice is set out in Table F8.1.
 | Deque | Add or remove at either end: O(1) | Read from the middle | A first-come, first-served line |
 | Heap | Take the smallest: O(log n) | Search for a given item: O(n) | A priority lane |
 
+*Takeaway.* Seed your chance, guard your imports, and pick the container by what the job does most often.
+
 ### F8.4 Worked example: One till, 25 customers and the same seed
 
 Take one till, open for 60 minutes. Twenty-five customers arrive at random minutes. Each takes one to three minutes to serve. The lab writes this as a function with four options: a seed, a number of customers, the minutes open and the container.
@@ -1791,6 +1807,8 @@ Now the record.
 If you did not run a check, you do not leave it out and you do not guess. You write NOT ASSESSED in the result.
 
 **NOT ASSESSED.** These words, written in the result of a record, tell the reader that the check exists, that it was not run and that nothing is claimed about it. That one phrase tells the reader that the check exists, that it was not done and that nothing is claimed about it. A record that says NOT ASSESSED is honest. A record that says "passed" for a check nobody ran is a lie, even if the code is fine.
+
+*Takeaway.* Write the command, the result and the revision of every run, and write NOT ASSESSED for any check you did not run.
 
 ### F9.4 Worked example: Run Chapter 1's lab and write its record
 
@@ -2024,6 +2042,8 @@ The second is Simpson's paradox: a result can hold in every group and reverse wh
 **Figure F10.3.** Simpson's paradox: two groups and the combined total. Source: section F10.3.
 
 The cure for both traps is the same: ask what the numbers are counted from, and look at the full scale.
+
+*Takeaway.* Report the tail and not only the average, check what a number is counted from, and estimate before you build.
 
 ### F10.4 Worked example: The slow tail, the capacity and the formula
 
