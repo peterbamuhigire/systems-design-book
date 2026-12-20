@@ -170,9 +170,13 @@ The answers are in `solutions/ch13_scaling/ANSWERS.md`.
 7. Add a cooldown: the autoscaler may not scale in within 15 minutes of scaling out. Does it reduce the number of scaling actions?
 8. Model the database: it is one machine with a capacity of 2,500 tx/s, whatever the size of the fleet. What does that do to the fleet's usefulness at 17:00?
 
+*Diagnose*
+
+9. A team sizes the salary-day fleet as peak divided by machine capacity: 3,000 / 250 = 12 machines, with no spare. Find the errors and give the right size.
+
 *Interview question*
 
-9. "A school-fees payment platform sees ten times normal traffic in the first three days of each term. Design its capacity plan, including what happens if a machine fails on the first morning."
+10. "A school-fees payment platform sees ten times normal traffic in the first three days of each term. Design its capacity plan, including what happens if a machine fails on the first morning."
 
 ## 13.9 Design record: A capacity estimate for salary day
 

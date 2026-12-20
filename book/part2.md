@@ -417,9 +417,13 @@ The answers are in `solutions/ch13_scaling/ANSWERS.md`.
 7. Add a cooldown: the autoscaler may not scale in within 15 minutes of scaling out. Does it reduce the number of scaling actions?
 8. Model the database: it is one machine with a capacity of 2,500 tx/s, whatever the size of the fleet. What does that do to the fleet's usefulness at 17:00?
 
+*Diagnose*
+
+9. A team sizes the salary-day fleet as peak divided by machine capacity: 3,000 / 250 = 12 machines, with no spare. Find the errors and give the right size.
+
 *Interview question*
 
-9. "A school-fees payment platform sees ten times normal traffic in the first three days of each term. Design its capacity plan, including what happens if a machine fails on the first morning."
+10. "A school-fees payment platform sees ten times normal traffic in the first three days of each term. Design its capacity plan, including what happens if a machine fails on the first morning."
 
 ### 13.9 Design record: A capacity estimate for salary day
 
@@ -680,9 +684,13 @@ The answers are in `solutions/ch14_caching/ANSWERS.md`.
 6. Change popularity halfway through the run: shuffle which routes are popular after 100,000 searches. How quickly does each policy recover?
 7. Implement a simple scan-resistant policy: new entries enter a small probation area and move to the main cache only on their second hit. Compare it with LRU on Part B.
 
+*Diagnose*
+
+8. A team reports: "Our hit ratio is 95%, so average latency is 5% of the database's." Hits take 2 ms and database reads 40 ms. Find the error and compute the true average.
+
 *Interview question*
 
-8. "Our bus-booking app's database is at 90% CPU, mostly from fare lookups. Design a cache in front of it. How big, which eviction policy, what TTL, and what happens when a fare changes?"
+9. "Our bus-booking app's database is at 90% CPU, mostly from fare lookups. Design a cache in front of it. How big, which eviction policy, what TTL, and what happens when a fare changes?"
 
 ### 14.9 Design record: A cache decision record for the fare search
 
@@ -904,9 +912,13 @@ The answers are in `solutions/ch15_distributed_caching/ANSWERS.md`.
 6. Make keys skewed: 1% of SIMs make half of all lookups. Measure the busiest node's share of lookups, not keys, with 100 points per node.
 7. Implement rendezvous (highest random weight) hashing: each key goes to the node with the highest hash(node, key). Measure moved keys and spread.
 
+*Diagnose*
+
+8. After a ninth cache node is added, one application server still holds the old list of eight nodes. Users sometimes see old values after an update, and the database load rises. Explain both symptoms.
+
 *Interview question*
 
-8. "A cache cluster for SIM registrations has 12 nodes and must survive one node failing at peak time without overloading the database. How do you assign keys, and what happens to the failed node's keys?"
+9. "A cache cluster for SIM registrations has 12 nodes and must survive one node failing at peak time without overloading the database. How do you assign keys, and what happens to the failed node's keys?"
 
 ### 15.9 Design record: A key-placement decision record for the SIM registry cache
 

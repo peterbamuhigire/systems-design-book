@@ -24,6 +24,10 @@
 6. Measured: before the shift LRU hits 51.2% and LFU 63.6%. In the five windows after the shift LRU reads 51, 51, 49, 51, 50%: recency adapts at once. LFU falls to 32% and climbs back slowly (43, 46, 50, 53%), ending at 55.6%, because old favourites keep high counts and hold their places. Ageing the counts (halving them periodically) shortens that recovery.
 7. Measured: a segmented LRU (a probation area; entries need a second hit to reach the protected area) scores 54.9% in Part B against plain LRU's 46.1%, and 59.7% against 50.6% without the scan. One-off report lookups stay in probation and never push out the regulars. This is the idea behind SLRU and 2Q.
 
+## Diagnose
+
+8. The claim treats a hit as free. Every hit still costs 2 ms: 0.95 x 2 + 0.05 x 40 = 1.9 + 2.0 = 3.9 ms, about 10% of the database's 40 ms, twice the claimed 2 ms. The misses carry half the average even at 95%.
+
 ## Interview question
 
-8. Cache-aside in front of the fares table, keyed by route. Size: enough entries for the popular set; measure the hit-ratio curve and stop where it flattens (here 100 to 200 routes give 50 to 78%). Policy: LFU or an LRU with scan resistance, since popularity is stable. Freshness: invalidate the entry whenever a fare changes, plus a short TTL (5 to 10 minutes) as a safety net; re-check the price from the database at the payment step. Watch the hit ratio and the database's CPU after launch.
+9. Cache-aside in front of the fares table, keyed by route. Size: enough entries for the popular set; measure the hit-ratio curve and stop where it flattens (here 100 to 200 routes give 50 to 78%). Policy: LFU or an LRU with scan resistance, since popularity is stable. Freshness: invalidate the entry whenever a fare changes, plus a short TTL (5 to 10 minutes) as a safety net; re-check the price from the database at the payment step. Watch the hit ratio and the database's CPU after launch.

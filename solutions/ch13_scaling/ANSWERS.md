@@ -27,6 +27,10 @@ Code for step 6 and exercise 5 is in `scheduled.py`; run `python -m solutions.ch
 7. Measured with `python -m solutions.ch13_scaling.cooldown`: with no cooldown and with a 15-minute cooldown the autoscaler takes 22 actions either way, costs 194 machine-hours and is overloaded for 10 minutes. On this smooth load curve there is no flapping to suppress, so the cooldown changes nothing. A cooldown earns its keep only when the load is noisy enough to cross the scale-in threshold and back within a few minutes; add noise to `load_at` to see it matter.
 8. The database caps the whole system at 2,500 tx/s: above that, adding front-end machines adds nothing (Chapter 1's bottleneck). At 17:00 the platform is overloaded whatever the fleet does, until the database tier is scaled (Chapter 18).
 
+## Diagnose
+
+9. The sum plans for 100% utilisation, so queues grow without limit, and one failure leaves 11 machines facing 3,000 tx/s. It ignores the target utilisation (75%) and the spare. Right size: 3,000 / (250 x 0.75) = 16, plus one spare = 17 machines, as in the worked example.
+
 ## Interview question
 
-9. Plan for the first three days of term at ten times normal load: scheduled scale-out the evening before, sized with n = ceil(peak / (c x u)) + 1 and one extra spare for the first morning; reactive autoscaling on top for surprises; a load test at the planned peak a week before. Make sure the database and the mobile-money integrations can take the peak too, or queue payments (Chapter 9). If a machine fails on the first morning, the spare absorbs it and the autoscaler replaces it within its boot time.
+10. Plan for the first three days of term at ten times normal load: scheduled scale-out the evening before, sized with n = ceil(peak / (c x u)) + 1 and one extra spare for the first morning; reactive autoscaling on top for surprises; a load test at the planned peak a week before. Make sure the database and the mobile-money integrations can take the peak too, or queue payments (Chapter 9). If a machine fails on the first morning, the spare absorbs it and the autoscaler replaces it within its boot time.

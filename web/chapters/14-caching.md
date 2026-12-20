@@ -217,9 +217,13 @@ The answers are in `solutions/ch14_caching/ANSWERS.md`.
 6. Change popularity halfway through the run: shuffle which routes are popular after 100,000 searches. How quickly does each policy recover?
 7. Implement a simple scan-resistant policy: new entries enter a small probation area and move to the main cache only on their second hit. Compare it with LRU on Part B.
 
+*Diagnose*
+
+8. A team reports: "Our hit ratio is 95%, so average latency is 5% of the database's." Hits take 2 ms and database reads 40 ms. Find the error and compute the true average.
+
 *Interview question*
 
-8. "Our bus-booking app's database is at 90% CPU, mostly from fare lookups. Design a cache in front of it. How big, which eviction policy, what TTL, and what happens when a fare changes?"
+9. "Our bus-booking app's database is at 90% CPU, mostly from fare lookups. Design a cache in front of it. How big, which eviction policy, what TTL, and what happens when a fare changes?"
 
 ## 14.9 Design record: A cache decision record for the fare search
 

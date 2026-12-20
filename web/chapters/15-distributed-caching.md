@@ -181,9 +181,13 @@ The answers are in `solutions/ch15_distributed_caching/ANSWERS.md`.
 6. Make keys skewed: 1% of SIMs make half of all lookups. Measure the busiest node's share of lookups, not keys, with 100 points per node.
 7. Implement rendezvous (highest random weight) hashing: each key goes to the node with the highest hash(node, key). Measure moved keys and spread.
 
+*Diagnose*
+
+8. After a ninth cache node is added, one application server still holds the old list of eight nodes. Users sometimes see old values after an update, and the database load rises. Explain both symptoms.
+
 *Interview question*
 
-8. "A cache cluster for SIM registrations has 12 nodes and must survive one node failing at peak time without overloading the database. How do you assign keys, and what happens to the failed node's keys?"
+9. "A cache cluster for SIM registrations has 12 nodes and must survive one node failing at peak time without overloading the database. How do you assign keys, and what happens to the failed node's keys?"
 
 ## 15.9 Design record: A key-placement decision record for the SIM registry cache
 

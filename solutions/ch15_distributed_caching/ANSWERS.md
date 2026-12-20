@@ -24,6 +24,10 @@
 6. Measured with `python -m solutions.ch15_distributed_caching.hot_keys`: with 1% of SIMs making half the lookups, the busiest node (cache-4) owns 22.5% of keys and receives 22.1% of lookups. With 100 virtual nodes, 1% of 100,000 keys is still 1,000 hot keys, and they spread as evenly as the rest. Hot keys overload one node only when a handful of keys dominate: with only 10 hot keys taking half the traffic, the busiest node (cache-0) owns 21.6% of keys but receives 30.7% of lookups. Key count and request load are different things; for a truly hot key, replicate it or cache it locally.
 7. Rendezvous hashing (each key goes to the node with the highest hash of node and key) moved 19.9% of keys when the fifth node was added, almost exactly the ideal, with a spread of 1.03. Its cost: each lookup computes one hash per node, which is fine for tens of nodes.
 
+## Diagnose
+
+8. The stale client maps some keys to different nodes from the other clients. It reads a node that never held the key (a miss, so extra database load) and writes or deletes on a node the others do not read, so their copies are never updated or invalidated and stay stale. Fix: every client must use the same node list and hash (exercise 3), rolled out together or from one shared configuration.
+
 ## Interview question
 
-8. A ring with 100 to 200 virtual nodes per server, using a stable hash every client shares. When a node fails, its keys spread across all 11 survivors (thanks to the virtual nodes), so each takes about 1/11 more load and the database sees misses only for the failed node's twelfth of the keys. Protect the database with request coalescing or a rate limit on misses (Chapter 42), and alert on the miss rate.
+9. A ring with 100 to 200 virtual nodes per server, using a stable hash every client shares. When a node fails, its keys spread across all 11 survivors (thanks to the virtual nodes), so each takes about 1/11 more load and the database sees misses only for the failed node's twelfth of the keys. Protect the database with request coalescing or a rate limit on misses (Chapter 42), and alert on the miss rate.
