@@ -22,6 +22,10 @@
 6. Measured: resending after 500, 1,500 and 5,000 ms without an acknowledgement takes 2,561, 1,273 and 1,222 transmissions for 1,000 messages, with p99 delay 1,628, 3,385 and 14,595 ms. A short timeout wastes the trader's data; a long one makes lost messages very late.
 7. Measured: if the phone has no signal from 60 s to 180 s, every message still arrives exactly once and in order, but the phone makes 25,928 transmissions retrying into the void, up to 561 messages wait in the reorder buffer, and p99 delay is 120,336 ms. Back off resends when nothing is acknowledged, and resume when the network returns.
 
+## Diagnose
+
+8. Resends give at-least-once delivery. A lost acknowledgement makes the phone send the message again, so it arrives twice. Exactly-once display needs the client id so the server drops duplicates, and the sequence number so every member sees one order (Recall 1).
+
 ## Interview question
 
-8. Each phone gives every message a client id and a per-conversation sequence number and keeps it in a local outbox until the server acknowledges it. The server stores the message once (deduplicating by client id), assigns the group's next sequence number, and acknowledges. Members' apps receive messages pushed over a long-lived connection (Chapter 24), or fetch from their last group sequence number when they reconnect, and show them in sequence order. Large groups fan out on read (Chapter 47); delivery and read receipts are separate, smaller messages. Retry with backoff on poor networks, and let traders send by SMS when data is down.
+9. Each phone gives every message a client id and a per-conversation sequence number and keeps it in a local outbox until the server acknowledges it. The server stores the message once (deduplicating by client id), assigns the group's next sequence number, and acknowledges. Members' apps receive messages pushed over a long-lived connection (Chapter 24), or fetch from their last group sequence number when they reconnect, and show them in sequence order. Large groups fan out on read (Chapter 47); delivery and read receipts are separate, smaller messages. Retry with backoff on poor networks, and let traders send by SMS when data is down.

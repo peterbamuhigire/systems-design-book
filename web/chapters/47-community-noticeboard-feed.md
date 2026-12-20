@@ -158,9 +158,13 @@ The answers are in `solutions/ch47_noticeboard_feed/ANSWERS.md`.
 6. If 60% of residents open the app less than once a week, how many of all-push's writes go to them, and what would you do about that waste?
 7. How many feed entries does a month of pushing store, and how many if each feed keeps only its newest 200?
 
+*Diagnose*
+
+8. A team pushes every post to every follower's feed and says opening the app is now always fast, so the cost is solved. Find the error.
+
 *Interview question*
 
-8. "Design the feed for a district noticeboard app where the district office has every resident as a follower."
+9. "Design the feed for a district noticeboard app where the district office has every resident as a follower."
 
 ## 47.9 Design record: A decision record for the noticeboard feed
 

@@ -171,9 +171,13 @@ The answers are in `solutions/ch47_noticeboard_feed/ANSWERS.md`.
 6. If 60% of residents open the app less than once a week, how many of all-push's writes go to them, and what would you do about that waste?
 7. How many feed entries does a month of pushing store, and how many if each feed keeps only its newest 200?
 
+*Diagnose*
+
+8. A team pushes every post to every follower's feed and says opening the app is now always fast, so the cost is solved. Find the error.
+
 *Interview question*
 
-8. "Design the feed for a district noticeboard app where the district office has every resident as a follower."
+9. "Design the feed for a district noticeboard app where the district office has every resident as a follower."
 
 ### 47.9 Design record: A decision record for the noticeboard feed
 
@@ -373,9 +377,13 @@ The answers are in `solutions/ch48_trader_chat/ANSWERS.md`.
 6. Resend after 500, 1,500 and 5,000 ms. How many transmissions do 1,000 messages take, and what is the p99 delay?
 7. Take the phone offline from 60 s to 180 s. Is anything lost or out of order? How many transmissions does it make?
 
+*Diagnose*
+
+8. A team resends each chat message until it is acknowledged and says every member now sees each message exactly once. Find the error.
+
 *Interview question*
 
-8. "Design group chat for traders on unreliable mobile networks so that every member sees every message once, in the same order."
+9. "Design group chat for traders on unreliable mobile networks so that every member sees every message once, in the same order."
 
 ### 48.9 Design record: A decision record for the traders' chat
 

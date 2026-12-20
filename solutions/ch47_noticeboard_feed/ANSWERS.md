@@ -23,6 +23,10 @@
 6. Measured: of all-push's 6,198,233 feed writes a day, 3,715,898 (60%) go to residents who open the app less than once a week. Push only to active residents, and build an inactive resident's feed by pulling when they return. The saving is real but small beside the popular-account problem, so the threshold still does most of the work.
 7. Measured: 30 days of pushed notices make 185,946,993 feed entries; capping each feed at its newest 200 notices keeps 10,000,000.
 
+## Diagnose
+
+8. Push moves the cost from reading to writing; it does not remove it. One district office post becomes 49,696 feed writes, many to residents who rarely open the app (Extend the lab 6), and the queue behind them delays other posts. Fast reads are paid for with heavy writes and storage, so use the hybrid and a follower threshold.
+
 ## Interview question
 
-8. Store notices by author; keep a feed (a capped list of notice ids) per active resident. When an ordinary account posts, a fan-out worker appends the id to its followers' feeds through a queue; accounts above a follower threshold (a few thousand, tuned from measurements) are not pushed. Opening the app reads the resident's feed and merges the newest notices of the popular accounts they follow, newest first, with a cursor for paging. Rebuild a returning inactive resident's feed by pulling. Cache popular accounts' recent notices; send urgent district notices by SMS as well.
+9. Store notices by author; keep a feed (a capped list of notice ids) per active resident. When an ordinary account posts, a fan-out worker appends the id to its followers' feeds through a queue; accounts above a follower threshold (a few thousand, tuned from measurements) are not pushed. Opening the app reads the resident's feed and merges the newest notices of the popular accounts they follow, newest first, with a cursor for paging. Rebuild a returning inactive resident's feed by pulling. Cache popular accounts' recent notices; send urgent district notices by SMS as well.

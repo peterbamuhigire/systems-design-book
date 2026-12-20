@@ -159,9 +159,13 @@ The answers are in `solutions/ch48_trader_chat/ANSWERS.md`.
 6. Resend after 500, 1,500 and 5,000 ms. How many transmissions do 1,000 messages take, and what is the p99 delay?
 7. Take the phone offline from 60 s to 180 s. Is anything lost or out of order? How many transmissions does it make?
 
+*Diagnose*
+
+8. A team resends each chat message until it is acknowledged and says every member now sees each message exactly once. Find the error.
+
 *Interview question*
 
-8. "Design group chat for traders on unreliable mobile networks so that every member sees every message once, in the same order."
+9. "Design group chat for traders on unreliable mobile networks so that every member sees every message once, in the same order."
 
 ## 48.9 Design record: A decision record for the traders' chat
 

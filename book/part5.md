@@ -2569,9 +2569,13 @@ The answers are in `solutions/ch46_receipt_ids/ANSWERS.md`.
 7. Ask for 40,000 IDs at 10,000 a millisecond. Are they unique, over how many milliseconds, and how long does the generator wait?
 8. Sort 50,000 receipts from 20 tills by ID. With clocks within 20 ms of true time, how many sort after a receipt issued later, and by how much at most?
 
+*Diagnose*
+
+9. A team sorts receipts by ID and says the order proves which receipt was issued first, since the time bits come first. Find the error.
+
 *Interview question*
 
-9. "Design receipt numbering for a national e-receipt system with tens of thousands of tills, some offline for hours. Numbers must be unique and verifiable."
+10. "Design receipt numbering for a national e-receipt system with tens of thousands of tills, some offline for hours. Numbers must be unique and verifiable."
 
 ### 46.9 Design record: A decision record for the receipt-ID generator
 

@@ -24,6 +24,10 @@
 7. Measured: asking for 40,000 IDs at 10,000 a millisecond gives 40,000 unique IDs spread over 10 ms; the generator ran out of sequence numbers each millisecond and waited 9 ms in all for the clock. Above 4,096 a millisecond, callers wait.
 8. Measured in step 4 of the lab: with clocks within 20 ms of true time, 79.1% of the 50,000 receipts sort after a receipt issued later, and by up to 39 ms. IDs are ordered only to within the clocks' disagreement, so do not use them to prove which receipt came first.
 
+## Diagnose
+
+9. The time bits order IDs only to within the tills' clock disagreement. Receipts from different tills with clocks a few tens of milliseconds apart can sort the wrong way round (Extend the lab 8). The ID shows roughly when and where a receipt was made, not which came first. To prove order, use one counter per till, or a trusted server's time.
+
 ## Interview question
 
-9. Give each till (or receipt server) a machine number leased from the tax authority's registry; generate 64-bit IDs locally from a millisecond clock, the machine number and a sequence, under a lock, waiting when the clock steps back or the sequence runs out, and refusing to start if the clock is far behind the last ID issued. Store the last time used so a restart cannot reuse it. If the law requires gapless numbers per business, keep a separate counter per till, reserved in blocks, and record voided receipts so gaps are explained. Print the ID as a short code with a check digit on the receipt.
+10. Give each till (or receipt server) a machine number leased from the tax authority's registry; generate 64-bit IDs locally from a millisecond clock, the machine number and a sequence, under a lock, waiting when the clock steps back or the sequence runs out, and refusing to start if the clock is far behind the last ID issued. Store the last time used so a restart cannot reuse it. If the law requires gapless numbers per business, keep a separate counter per till, reserved in blocks, and record voided receipts so gaps are explained. Print the ID as a short code with a check digit on the receipt.
