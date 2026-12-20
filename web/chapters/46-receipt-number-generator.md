@@ -47,6 +47,8 @@ This is drawn in Figure 46.1.
 
 Uniqueness comes from the till number and the sequence; the clock rules stop the same millisecond being used twice.
 
+*Takeaway.* Keep each till's number unique, lock the generator, make it wait out a clock that steps back, and remember that the order is only rough.
+
 ## 46.4 Worked example: A 41/10/12 split lasts 69.7 years, but 50,000 tills need more machine bits
 
 The bit budget and two other splits are set out in Table 46.1, with what each allows and trades away.

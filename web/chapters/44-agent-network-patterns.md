@@ -47,6 +47,8 @@ This is drawn in Figure 44.1.
 
 Each pattern turns an occasional, silent failure into something bounded and visible.
 
+*Takeaway.* Write the message with the data, let the store refuse stale lease holders, bound every queue, and hedge only reads that are safe to do twice.
+
 ## 44.4 Worked example: Hedging cuts the chance of a stall from 2% to 0.04%
 
 If 2% of lookups stall and the rest take about 10 ms, the chance that a hedged request is slow is the chance that both copies stall, as Table 44.1 shows.

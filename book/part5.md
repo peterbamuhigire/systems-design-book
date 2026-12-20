@@ -1816,6 +1816,8 @@ This is drawn in Figure 43.1.
 
 No single layer is enough; each one limits what a thief gains from defeating another.
 
+*Takeaway.* Never store the PIN itself, slow-hash it and limit attempts, keep access tokens short, rotate refresh tokens so a replayed one reveals a thief, and add a one-time code for big transfers.
+
 ### 43.4 Worked example: Slow hashing turns seconds into weeks, but the attempt limit does the real work
 
 What a stolen PIN database is worth for each way of storing it is set out in Table 43.1.
@@ -2043,6 +2045,8 @@ This is drawn in Figure 44.1.
 
 Each pattern turns an occasional, silent failure into something bounded and visible.
 
+*Takeaway.* Write the message with the data, let the store refuse stale lease holders, bound every queue, and hedge only reads that are safe to do twice.
+
 ### 44.4 Worked example: Hedging cuts the chance of a stall from 2% to 0.04%
 
 If 2% of lookups stall and the rest take about 10 ms, the chance that a hedged request is slow is the chance that both copies stall, as Table 44.1 shows.
@@ -2256,6 +2260,8 @@ This is drawn in Figure 45.1.
 
 On the left every remainder changes; on the right the new server takes one arc, and the rest of the ring is untouched.
 
+*Takeaway.* Use a ring so a change moves about 1/N of the keys, add virtual nodes to even the load, and bound loads when one server still runs hot.
+
 ### 45.4 Worked example: A ring moves about a tenth of the meters where mod N moves nearly nine tenths
 
 With 100,000 meters on 8 servers, adding a ninth moves the meters shown in Table 45.1.
@@ -2460,6 +2466,8 @@ This is drawn in Figure 46.1.
 **Figure 46.1.** A receipt ID packs time, till and sequence into 64 bits so a till can make it alone. Source: section 46.3.
 
 Uniqueness comes from the till number and the sequence; the clock rules stop the same millisecond being used twice.
+
+*Takeaway.* Keep each till's number unique, lock the generator, make it wait out a clock that steps back, and remember that the order is only rough.
 
 ### 46.4 Worked example: A 41/10/12 split lasts 69.7 years, but 50,000 tills need more machine bits
 

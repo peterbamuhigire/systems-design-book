@@ -45,6 +45,8 @@ This is drawn in Figure 45.1.
 
 On the left every remainder changes; on the right the new server takes one arc, and the rest of the ring is untouched.
 
+*Takeaway.* Use a ring so a change moves about 1/N of the keys, add virtual nodes to even the load, and bound loads when one server still runs hot.
+
 ## 45.4 Worked example: A ring moves about a tenth of the meters where mod N moves nearly nine tenths
 
 With 100,000 meters on 8 servers, adding a ninth moves the meters shown in Table 45.1.

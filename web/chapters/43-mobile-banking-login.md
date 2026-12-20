@@ -51,6 +51,8 @@ This is drawn in Figure 43.1.
 
 No single layer is enough; each one limits what a thief gains from defeating another.
 
+*Takeaway.* Never store the PIN itself, slow-hash it and limit attempts, keep access tokens short, rotate refresh tokens so a replayed one reveals a thief, and add a one-time code for big transfers.
+
 ## 43.4 Worked example: Slow hashing turns seconds into weeks, but the attempt limit does the real work
 
 What a stolen PIN database is worth for each way of storing it is set out in Table 43.1.
