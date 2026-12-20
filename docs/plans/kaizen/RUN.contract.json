@@ -6600,8 +6600,36 @@
           "cwd": "."
         }
       ],
-      "state": "pending",
-      "evidence": []
+      "state": "complete",
+      "evidence": [
+        {
+          "criterion_id": "AC-K25-05-1",
+          "tested_revision": "79ef4726c2d2a06631b2fbbdc0125681b8ce755c",
+          "result": "PASS",
+          "path": "docs/plans/kaizen/evidence/K25-05/ac-goals.log",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_craft.py",
+            "--goals"
+          ],
+          "sha256": "b8da79b31a1753da649b7b66baf1025344100311cf553b092e826fc57284768d"
+        },
+        {
+          "criterion_id": "AC-K25-05-2",
+          "tested_revision": "79ef4726c2d2a06631b2fbbdc0125681b8ce755c",
+          "result": "PASS",
+          "path": "docs/plans/kaizen/evidence/K25-05/ac-structure.log",
+          "command": [
+            "python",
+            "-B",
+            "-m",
+            "pytest",
+            "tests/test_book_structure.py"
+          ],
+          "sha256": "31a26b59b12c320c852c4bf3fd5ca9ec889ddaeecc367e0dc0d01e2c2c133806"
+        }
+      ]
     },
     {
       "id": "K25-06",
