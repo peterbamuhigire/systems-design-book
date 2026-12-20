@@ -73,6 +73,8 @@ Requirements come from three kinds of fieldwork. An *interview* asks people what
 
 The habit that sharpens these statements is to push each quality to its extreme and ask what breaks. If the clinic grew to 400 users, or the link dropped to nothing, which statements would still hold? The ones that fail are the ones whose assumptions you must write down.
 
+*Takeaway.* Ask every stakeholder, state each quality as a fit criterion inside a scenario, and write down the assumptions that fail when you push the quality to its extreme.
+
 ### 77.4 Worked example: Turning "fast" into numbers the clinic can check
 
 The nurse says the booking screen must be fast. Ask: fast for what, measured how, for how many, and what is not good enough? Ask again until each blank has a number.
@@ -299,6 +301,8 @@ Last, choose the diagram by the question. Table 78.2 lists the common ones. A di
 | What states can a record be in? | State diagram | States and the events that move between them |
 | What stores what? | Entity-relationship diagram | Tables or entities and their links |
 | Which role may create, read, update or delete which data? | Create-read-update-delete matrix | A grid that exposes gaps and overlaps |
+
+*Takeaway.* Give each decision a status, an owner and a revisit trigger, list do nothing among the options, test the weights, and trace every need to a test so that orphans show.
 
 ### 78.4 Worked example: Scoring three ways to send SMS reminders
 

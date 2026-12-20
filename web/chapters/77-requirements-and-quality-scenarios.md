@@ -62,6 +62,8 @@ Requirements come from three kinds of fieldwork. An *interview* asks people what
 
 The habit that sharpens these statements is to push each quality to its extreme and ask what breaks. If the clinic grew to 400 users, or the link dropped to nothing, which statements would still hold? The ones that fail are the ones whose assumptions you must write down.
 
+*Takeaway.* Ask every stakeholder, state each quality as a fit criterion inside a scenario, and write down the assumptions that fail when you push the quality to its extreme.
+
 ## 77.4 Worked example: Turning "fast" into numbers the clinic can check
 
 The nurse says the booking screen must be fast. Ask: fast for what, measured how, for how many, and what is not good enough? Ask again until each blank has a number.

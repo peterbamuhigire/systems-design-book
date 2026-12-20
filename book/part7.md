@@ -2047,6 +2047,8 @@ This is drawn in Figure 75.1.
 
 *Which feature changed meaning.* When performance falls for one kind of fraud, ask what that kind now looks like. Here swap\_24h stopped describing takeovers; a 72-hour version does.
 
+*Takeaway.* Treat a drift score as a question and not an answer, show every recall figure with its label maturity, and when one kind of fraud slips, ask which feature stopped describing it.
+
 ### 75.4 Worked example: Recall fell from 97% to 38% while no input drifted for that reason
 
 Version 1's recall by 5-day window, as known three days after the window ends and after all labels have arrived, in Table 75.1:
@@ -2257,6 +2259,8 @@ This is drawn in Figure 76.1.
 **Quantization.** Storing weights, and perhaps inputs, as 8-bit integers with a scale makes a model four times smaller than 32-bit floats and lets it use faster integer arithmetic. Each value is rounded, and values outside the chosen range are clipped; what matters is how many decisions change at the operating threshold.
 
 *Ranges and rare signals.* A range that covers 99% of values sounds safe, but in fraud the 1% beyond it holds the evidence: a SIM swap or a new device is rare by nature.
+
+*Takeaway.* Size from the peak with headroom and a spare, batch with a cap on the wait, and judge quantization by the decisions it changes at the threshold, not by the range it covers.
 
 ### 76.4 Worked example: Two cores are enough on paper and comfortable only with batching
 

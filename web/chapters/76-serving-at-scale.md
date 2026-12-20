@@ -45,6 +45,8 @@ This is drawn in Figure 76.1.
 
 *Ranges and rare signals.* A range that covers 99% of values sounds safe, but in fraud the 1% beyond it holds the evidence: a SIM swap or a new device is rare by nature.
 
+*Takeaway.* Size from the peak with headroom and a spare, batch with a cap on the wait, and judge quantization by the decisions it changes at the threshold, not by the range it covers.
+
 ## 76.4 Worked example: Two cores are enough on paper and comfortable only with batching
 
 The busiest hour of the lab network has 404 checks. Scaled to 30 million customers that is 404 × 30,000,000 / 3,240 / 3,600, about 1,039 checks a second. Each call costs 1.5 ms of fixed work plus 0.1 ms per request. Table 76.1 gives the result:

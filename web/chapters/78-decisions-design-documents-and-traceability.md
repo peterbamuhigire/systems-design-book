@@ -78,6 +78,8 @@ Last, choose the diagram by the question. Table 78.2 lists the common ones. A di
 | What stores what? | Entity-relationship diagram | Tables or entities and their links |
 | Which role may create, read, update or delete which data? | Create-read-update-delete matrix | A grid that exposes gaps and overlaps |
 
+*Takeaway.* Give each decision a status, an owner and a revisit trigger, list do nothing among the options, test the weights, and trace every need to a test so that orphans show.
+
 ## 78.4 Worked example: Scoring three ways to send SMS reminders
 
 The team scores three options on cost, risk and skills, each from 1 (worst) to 5 (best). A higher score is better, so a cheap option scores high on cost. The weights are 0.3 for cost, 0.5 for risk and 0.2 for skills, because a lost reminder is the worst outcome.

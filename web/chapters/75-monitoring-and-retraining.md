@@ -47,6 +47,8 @@ This is drawn in Figure 75.1.
 
 *Which feature changed meaning.* When performance falls for one kind of fraud, ask what that kind now looks like. Here swap\_24h stopped describing takeovers; a 72-hour version does.
 
+*Takeaway.* Treat a drift score as a question and not an answer, show every recall figure with its label maturity, and when one kind of fraud slips, ask which feature stopped describing it.
+
 ## 75.4 Worked example: Recall fell from 97% to 38% while no input drifted for that reason
 
 Version 1's recall by 5-day window, as known three days after the window ends and after all labels have arrived, in Table 75.1:
