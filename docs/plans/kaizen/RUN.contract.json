@@ -6385,8 +6385,31 @@
       ],
       "state": "complete",
       "evidence": [
-        "docs/plans/kaizen/evidence/K25-02/front.log",
-        "docs/plans/kaizen/evidence/K25-02/private.log"
+        {
+          "criterion_id": "AC-K25-02-1",
+          "tested_revision": "4e5a3a32bed6fd14a3b8f364915767f3cdd8c613",
+          "result": "PASS",
+          "path": "docs/plans/kaizen/evidence/K25-02/front.log",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_craft.py",
+            "--front"
+          ],
+          "sha256": "cb10dab57a85f0ad018aaad4e189e57d31321afa8130147da3238b926628c514"
+        },
+        {
+          "criterion_id": "AC-K25-02-2",
+          "tested_revision": "4e5a3a32bed6fd14a3b8f364915767f3cdd8c613",
+          "result": "PASS",
+          "path": "docs/plans/kaizen/evidence/K25-02/private.log",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_private.py"
+          ],
+          "sha256": "e5baffdbbf28d47cf07db8997b0c7b60b8cf583fc41ef2be0d59b0997dd5f19c"
+        }
       ]
     },
     {
