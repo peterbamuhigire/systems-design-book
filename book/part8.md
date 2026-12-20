@@ -622,7 +622,7 @@ The answers are in `labs/ch79_threats/ANSWERS.md`.
 
 *Interview question*
 
-9. "A teammate wants to give our support agent write access to the customer database so that it can fix things. What do you ask, and what do you decide?"
+10. "A teammate wants to give our support agent write access to the customer database so that it can fix things. What do you ask, and what do you decide?"
 
 ### 79.9 Design record: A threat register for the results service
 
@@ -1256,9 +1256,13 @@ The answers are in `labs/ch82_tenancy/ANSWERS.md`.
 7. Run it with `--limit 2 --calls 4`. List the noisy tenant's results and say what the quiet tenant gets.
 8. Run it with `--customers 30 --high-risk`. What is the advice, and which input decided it?
 
+*Diagnose*
+
+9. A team adds the school filter to every database query, tests it and says no school can see another's data. Find the error.
+
 *Interview question*
 
-9. "Your system serves 200 companies from one database. How would you make sure one can never see another's data, and how would you check that you were right?"
+10. "Your system serves 200 companies from one database. How would you make sure one can never see another's data, and how would you check that you were right?"
 
 ### 82.9 Design record: A tenancy decision for the system you design
 
@@ -1460,9 +1464,13 @@ The answers are in `labs/ch83_operations/ANSWERS.md`.
 7. Run it with `--skip 3`. Does service recover, and why?
 8. Run it with `--minutes 60`. What does the output show, and what is missing from it?
 
+*Diagnose*
+
+9. A team alerts when CPU is above 80 per cent, sees no alert during an outage in which checkout returns errors, and calls the service healthy. Find the error.
+
 *Interview question*
 
-9. "A release breaks checkout at midnight. Walk me through the first thirty minutes."
+10. "A release breaks checkout at midnight. Walk me through the first thirty minutes."
 
 ### 83.9 Design record: A runbook and review for the system you design
 
@@ -1675,6 +1683,10 @@ The answers are in `labs/ch84_testing_design/ANSWERS.md`.
 6. Run `python -m labs.ch84_testing_design.testing_design --qty 9`. What do the buggy, fixed and expected values show, and what does that say about the test at 9?
 7. Run it with `--users 10 --rows 5000000`. Which class is the test?
 8. Run it with `--requests 100`. Does the load test still sit inside its tolerance, and what does a smaller sample change?
+
+*Diagnose*
+
+9. A team writes the expected total for a discount test by running the code and pasting its output, and reports that 100 per cent of tests pass. Find the error.
 
 *Interview question*
 

@@ -176,7 +176,7 @@ The answers are in `labs/ch79_threats/ANSWERS.md`.
 
 *Interview question*
 
-9. "A teammate wants to give our support agent write access to the customer database so that it can fix things. What do you ask, and what do you decide?"
+10. "A teammate wants to give our support agent write access to the customer database so that it can fix things. What do you ask, and what do you decide?"
 
 ## 79.9 Design record: A threat register for the results service
 

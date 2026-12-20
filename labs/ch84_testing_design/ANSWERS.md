@@ -22,4 +22,5 @@ Run `python -B -m labs.ch84_testing_design.testing_design`.
 6. Buggy 0, fixed 0 and expected 0. Nine items earns no discount under either rule, so the test at 9 passes on both and shows the rule does not start early; only 10 separates them.
 7. A volume test (5,000,000 rows, 10 users).
 8. With 100 requests p95 is 195.8 ms, inside the 10 ms tolerance of 200, but a small sample moves the percentile more from run to run, so a larger sample is steadier.
-9. Open answer: check which tests sit on boundaries, whether expected values came from the code, which layer could see the fault, then add the test that fails and fix.
+9. An expected value taken from the code under test copies its bugs into the answer, so the test passes whatever the code does. Work out the expected value from the rule and the price list, and say that passing tests show nothing about faults they cannot see.
+10. Open answer: check which tests sit on boundaries, whether expected values came from the code, which layer could see the fault, then add the test that fails and fix.

@@ -173,6 +173,10 @@ The answers are in `labs/ch84_testing_design/ANSWERS.md`.
 7. Run it with `--users 10 --rows 5000000`. Which class is the test?
 8. Run it with `--requests 100`. Does the load test still sit inside its tolerance, and what does a smaller sample change?
 
+*Diagnose*
+
+9. A team writes the expected total for a discount test by running the code and pasting its output, and reports that 100 per cent of tests pass. Find the error.
+
 *Interview question*
 
 9. "All your tests are green and a customer finds a bug. Where do you look first?"

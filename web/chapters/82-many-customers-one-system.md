@@ -156,9 +156,13 @@ The answers are in `labs/ch82_tenancy/ANSWERS.md`.
 7. Run it with `--limit 2 --calls 4`. List the noisy tenant's results and say what the quiet tenant gets.
 8. Run it with `--customers 30 --high-risk`. What is the advice, and which input decided it?
 
+*Diagnose*
+
+9. A team adds the school filter to every database query, tests it and says no school can see another's data. Find the error.
+
 *Interview question*
 
-9. "Your system serves 200 companies from one database. How would you make sure one can never see another's data, and how would you check that you were right?"
+10. "Your system serves 200 companies from one database. How would you make sure one can never see another's data, and how would you check that you were right?"
 
 ## 82.9 Design record: A tenancy decision for the system you design
 

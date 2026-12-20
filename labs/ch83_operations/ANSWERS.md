@@ -22,4 +22,5 @@ Run `python -B -m labs.ch83_operations.operations`.
 6. The budget falls to 43 minutes, so the same 108 bad minutes use 251 per cent of it.
 7. No. Without the rollback step the runbook never reaches its last step, so `restored` stays false; the budget used reaches 279 per cent at 99.9 per cent (and 56 per cent at 99.5 per cent over the 120 minutes).
 8. Only minutes 20 and 40 print, the restore minute shows None and 50 bad minutes use 23 per cent of the budget: the run ends before the runbook finishes, so recovery is not seen.
-9. Open answer: name a commander, state the symptom, check the last deploy, roll back, tell users, then write the review.
+9. CPU is a cause, not what users feel. A checkout that returns errors may use little CPU, so the alert stays silent. Alert on the error rate against the objective and keep CPU as a diagnostic.
+10. Open answer: name a commander, state the symptom, check the last deploy, roll back, tell users, then write the review.

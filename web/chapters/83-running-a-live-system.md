@@ -162,9 +162,13 @@ The answers are in `labs/ch83_operations/ANSWERS.md`.
 7. Run it with `--skip 3`. Does service recover, and why?
 8. Run it with `--minutes 60`. What does the output show, and what is missing from it?
 
+*Diagnose*
+
+9. A team alerts when CPU is above 80 per cent, sees no alert during an outage in which checkout returns errors, and calls the service healthy. Find the error.
+
 *Interview question*
 
-9. "A release breaks checkout at midnight. Walk me through the first thirty minutes."
+10. "A release breaks checkout at midnight. Walk me through the first thirty minutes."
 
 ## 83.9 Design record: A runbook and review for the system you design
 
