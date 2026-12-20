@@ -1324,7 +1324,7 @@ Now do the same for your own system.
 
 ### 72.1 The problem: A model can be wrong in production while nothing crashes
 
-The model was trained on features computed in batch from history. In production, a separate service computes the same features one transaction at a time, written by another team from a description in a ticket. If the two disagree, the model receives inputs it never saw in training, and nothing crashes: the scores are simply wrong. This chapter makes the disagreement visible and builds the guards against it.
+The model was trained on features computed in batch from history. In production, a separate service computes the same features one transaction at a time, written by another team from a description in a ticket. If the two disagree, the model receives inputs it never saw in training, and nothing crashes: the scores are simply wrong. This chapter makes the disagreement visible and builds the guards against it. The question: how do you know the service computes each feature the way training did, and what does a mismatch cost?
 
 ### 72.2 Learning goals: Find skew, price it and refuse to serve a mismatch
 
@@ -1372,10 +1372,18 @@ Four plausible mistakes in the serving code, on days 30 to 44, with the model an
 
 The stale copy changes only 838 transactions, but 11 of the 103 frauds are among them: fraud is nearly seven times as common there as overall. It costs four times as much as no skew.
 
+*Steps to check the table.*
+
+1. Take the stale copy's cost from Table 72.1, 985,300, and the cost with no skew, 234,800.
+2. Subtract: 985,300 − 234,800 = 750,500 more.
+3. Divide: 985,300 / 234,800 is about 4.2, so four times as much.
+
+*Try it with.* The UTC mistake costs 219,400. How much less than no skew is that, and why should it not be kept?
+
 ### 72.5 Trade-offs in practice: Shared code or logs, exact or approximate, fresh or cached, sample size
 
-- *Shared code or logged features.* Shared code keeps definitions identical but ties batch and online systems to one language; logging served features is exact but only starts when logging starts.
-- *Exact or approximate features.* Online systems may approximate (a sketch for distinct counts); then train on the same approximation.
+- *Shared code or logged features.* Shared code keeps definitions identical but ties batch and online systems to one language; logging served features is exact but only starts when logging starts. Choose this when both systems can run one language (shared code); choose logging when they cannot, and accept the wait for history.
+- *Exact or approximate features.* Online systems may approximate (a sketch for distinct counts); then train on the same approximation. Choose this when exact counts are too slow online (approximate, and train on it); choose exact when the data is small enough.
 - *Freshness of reference data.* A copy is fast and cheap; a live lookup is fresh but adds latency (Chapter 74).
 - *Check size and tolerance.* A larger sample finds rare mismatches; deterministic features should have zero tolerance.
 
@@ -1446,6 +1454,10 @@ The serving code, with the switches for the four mistakes:
 | `--skews stale --tolerance 0.02` | no alert: the costliest mistake passes the check |
 
 Skew barely moves PR-AUC, but it changes what the launch threshold catches, and the rarest mismatch costs most. The UTC mistake happens to lower the cost slightly; a mistake can help by luck and still be a mistake.
+
+*When your result differs.* The data and model use fixed seeds, so Table 72.2 must match exactly. If it differs, check that `labs/fraud/data.py` is unchanged; if only the last row differs, check that you passed `--skews stale --tolerance 0.02` and left the other options at their defaults.
+
+*Limits of the lab.* The serving service is a few lines of Python with four planted mistakes, and 103 frauds stand behind each cost. Real services have more features, more teams and mistakes nobody has listed yet.
 
 The same run is charted in Figure 72.2.
 
@@ -1518,6 +1530,8 @@ Now do the same for your own system.
 
 *Further reading.* Martin Zinkevich, "Rules of Machine Learning: Best Practices for ML Engineering", Google, rules 29 to 37 (training-serving skew). Eric Breck and others, "The ML Test Score" (Chapter 71), the tests on data and features.
 
+*Last checked.* December 2026. Both readings are published guides; the rule numbers were not rechecked against the current texts, so confirm them before citing.
+
 ### 72.11 Summary: Define each feature once, check what is served and judge skew by cost
 
 - Give each feature one definition, a version and an owner, and compute it with the same code for training and serving.
@@ -1530,7 +1544,7 @@ Now do the same for your own system.
 
 ### 73.1 The problem: A gain of 0.008 in PR-AUC may be luck, and a two-week test may see nothing
 
-The team wants to replace the 3-epoch model with a 6-epoch one: its PR-AUC is 0.569 against 0.561. Then the product manager proposes an online test: half the customers on each model for two weeks. Both plans assume that the numbers mean more than they do. A test set with 103 frauds, and an experiment that sees seven frauds a day, carry a lot of luck. This chapter measures how much.
+The team wants to replace the 3-epoch model with a 6-epoch one: its PR-AUC is 0.569 against 0.561. Then the product manager proposes an online test: half the customers on each model for two weeks. Both plans assume that the numbers mean more than they do. A test set with 103 frauds, and an experiment that sees seven frauds a day, carry a lot of luck. This chapter measures how much. The question: how much of a metric's movement is luck, and how long must a test run to see a real change?
 
 ### 73.2 Learning goals: Put an interval on a metric, size a test and catch peeking
 
@@ -1577,11 +1591,19 @@ The 3-epoch and 6-epoch models on days 30 to 44 (103 frauds), 200 bootstrap resa
 
 The difference is less than a twentieth of the width of either interval, and its own interval includes zero. The 6-epoch model is ahead on 65% of resamples: a little better than a coin.
 
+*Steps to check the table.*
+
+1. The 3-epoch interval is 0.644 − 0.468 = 0.176 wide.
+2. The paired difference is +0.007.
+3. Divide: 0.007 / 0.176 is about 0.04, under a twentieth (0.05) of the width.
+
+*Try it with.* How wide is the paired interval, from -0.047 to +0.053? Is it narrower than 0.176, and does it include zero?
+
 ### 73.5 Trade-offs in practice: Offline or online, which metric, fixed or sequential, which unit
 
-- *Offline or online.* Offline comparisons on long held-out periods use every fraud at once; online tests measure real effects (customer behaviour, latency) but see frauds slowly.
+- *Offline or online.* Offline comparisons on long held-out periods use every fraud at once; online tests measure real effects (customer behaviour, latency) but see frauds slowly. Choose this when the question is about ranking quality (offline); choose online when the effect depends on customer behaviour or latency.
 - *Metric choice.* Catch rate needs frauds; the false-alarm rate uses every honest transaction and reaches significance much faster, which makes it a good guardrail.
-- *Fixed horizon or sequential.* A fixed horizon is simple; a sequential design allows early stopping with a stricter bar at each look.
+- *Fixed horizon or sequential.* A fixed horizon is simple; a sequential design allows early stopping with a stricter bar at each look. Choose this when nobody will look early (fixed horizon); choose sequential when a bad model must be stopped quickly.
 - *Unit of randomisation.* Splitting by customer avoids one customer seeing both models; then analyse by customer.
 
 ### 73.6 Common mistakes: Five ways to read noise as a result
@@ -1642,6 +1664,10 @@ def bootstrap(y, a, b=None, resamples=200, seed=73):
 | `--lift 0.1 --salts 50 --resamples 100` | 138 frauds per arm, about 41 days; power 40% / 68% / 99%; A/A 6.0% once, 38.0% with daily peeking |
 
 The two models cannot be told apart on this test set; a two-week online test would detect a five-point improvement in catch rate only 13% of the time; and daily peeking turns 5% false alarms into about a third.
+
+*When your result differs.* The bootstrap uses `seed=73` and the models use seed 0, so Table 73.2 must match exactly. If it differs, check that `resamples` is still 200 and that you left `--lift`, `--salts` and `--resamples` at their defaults; only the last row changes them.
+
+*Limits of the lab.* Only 103 generated frauds stand behind each interval, and the 85% catch rate in Part B is an assumption. The lab has no real customers, no seasonal swings and no operations team that can stop a test.
 
 *Check your work.*
 
@@ -1720,7 +1746,7 @@ Now do the same for your own system.
 
 ### 74.1 The problem: A check that runs late must still be answered
 
-The model is ready; now it must sit in the payment path. A customer sending money waits while the fraud check fetches features and scores the transaction. Most checks take milliseconds; some take far longer. The team must decide how long a payment waits, what happens when the check is late, how to replace the model without hurting customers, and how to promise a level of service. Each decision has a cost that can be measured before launch.
+The model is ready; now it must sit in the payment path. A customer sending money waits while the fraud check fetches features and scores the transaction. Most checks take milliseconds; some take far longer. The team must decide how long a payment waits, what happens when the check is late, how to replace the model without hurting customers, and how to promise a level of service. Each decision has a cost that can be measured before launch. The question: what should happen to a check that runs late, and how do you replace the model without finding out from customers?
 
 ### 74.2 Learning goals: Read the tail, choose a fallback and roll out safely
 
@@ -1770,11 +1796,19 @@ The check on days 30 to 44 with a 100 ms timeout: 1,799 of 54,246 checks (3.32%)
 
 Failing open looks harmless because only 3% of checks are late, but those 3% hold almost a fifth of the frauds: it costs nearly ten times as much as waiting.
 
+*Steps to check the table.*
+
+1. Take the cost of allowing late checks from Table 74.1, 2,236,600, and of waiting, 234,800.
+2. Subtract: 2,236,600 − 234,800 = 2,001,800 more.
+3. Divide: 2,236,600 / 234,800 is about 9.5, nearly ten times as much.
+
+*Try it with.* Holding costs 1,078,800 and the rules 597,800. How many times as much as the rules does holding cost?
+
 ### 74.5 Trade-offs in practice: Timeout length, fallback, canary or shadow, SLO strictness
 
-- *Timeout length.* A longer timeout means fewer fallbacks and slower payments; the product decides how long a customer will wait.
+- *Timeout length.* A longer timeout means fewer fallbacks and slower payments; the product decides how long a customer will wait. Choose this when customers tolerate a wait (a longer timeout); choose a short one when payments must feel instant and the fallback is cheap.
 - *Fallback.* Rules are cheap and always available; holding is safe but costly in customer friction; allowing is free until fraudsters learn to make checks slow.
-- *Canary or shadow.* A canary tests the real effect on customers; shadow mode finds differences quickly but needs double the scoring capacity.
+- *Canary or shadow.* A canary tests the real effect on customers; shadow mode finds differences quickly but needs double the scoring capacity. Choose this when capacity allows double scoring (shadow first); choose a canary alone when it does not, and accept days of waiting.
 - *SLO strictness.* A tighter SLO forces more reliability work; a looser one lets problems hide.
 
 ### 74.6 Common mistakes: Five ways to hurt customers or miss a faulty version
@@ -1833,6 +1867,10 @@ def shadow(new, z_stop=3.29):
 | `--timeout-ms 300 --canary-share 0.2` | 656 late (1.21%), 5 frauds; rules fallback 346,800; 20% canary 108, 92, 63 h; budget 29% used |
 
 The late checks are the risky ones, so what happens to them matters as much as how many there are. Shadow mode stops the faulty version in half a day; the canary takes days. The reseeded model is caught too: it raises fewer alerts and catches 13 fewer frauds, a real difference. Most of the error budget goes on everyday cache misses, not the incident.
+
+*When your result differs.* Latencies, models and the incident are generated from fixed seeds, so Table 74.2 must match exactly. If it differs, check that Chapter 67's model and threshold are unchanged; if only the last row differs, check `--timeout-ms 300 --canary-share 0.2`.
+
+*Limits of the lab.* Latency is simulated from a simple cache-miss rule on one machine, and one incident on day 37 is built in. Real services have queues, retries, several dependencies and traffic that changes by the hour.
 
 The same run is charted in Figure 74.2.
 
@@ -1905,6 +1943,8 @@ Now do the same for your own system.
 *Failure stories.* In the lab, 3.32% of checks were late at a 100 ms timeout, yet they held 19 of the 103 frauds; allowing them through cost 2,236,600 against 234,800 for waiting (from the lab, default seed). Source: the lab, not an outside incident.
 
 *Further reading.* Betsy Beyer, Chris Jones, Jennifer Petoff and Niall Richard Murphy (eds.), *Site Reliability Engineering*, O'Reilly, 2016, chapter 4 (service level objectives). Jeffrey Dean and Luiz André Barroso, "The Tail at Scale", *Communications of the ACM* 56(2), 2013.
+
+*Last checked.* December 2026. Both readings are published works; the chapter number was not rechecked against the current edition of the book.
 
 ### 74.11 Summary: Budget for the tail, ship each model with its threshold and test new versions in shadow
 

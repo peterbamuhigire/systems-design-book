@@ -13,7 +13,7 @@ updated: 2026-12-20
 
 ## 72.1 The problem: A model can be wrong in production while nothing crashes
 
-The model was trained on features computed in batch from history. In production, a separate service computes the same features one transaction at a time, written by another team from a description in a ticket. If the two disagree, the model receives inputs it never saw in training, and nothing crashes: the scores are simply wrong. This chapter makes the disagreement visible and builds the guards against it.
+The model was trained on features computed in batch from history. In production, a separate service computes the same features one transaction at a time, written by another team from a description in a ticket. If the two disagree, the model receives inputs it never saw in training, and nothing crashes: the scores are simply wrong. This chapter makes the disagreement visible and builds the guards against it. The question: how do you know the service computes each feature the way training did, and what does a mismatch cost?
 
 ## 72.2 Learning goals: Find skew, price it and refuse to serve a mismatch
 
@@ -60,10 +60,18 @@ Four plausible mistakes in the serving code, on days 30 to 44, with the model an
 
 The stale copy changes only 838 transactions, but 11 of the 103 frauds are among them: fraud is nearly seven times as common there as overall. It costs four times as much as no skew.
 
+*Steps to check the table.*
+
+1. Take the stale copy's cost from Table 72.1, 985,300, and the cost with no skew, 234,800.
+2. Subtract: 985,300 − 234,800 = 750,500 more.
+3. Divide: 985,300 / 234,800 is about 4.2, so four times as much.
+
+*Try it with.* The UTC mistake costs 219,400. How much less than no skew is that, and why should it not be kept?
+
 ## 72.5 Trade-offs in practice: Shared code or logs, exact or approximate, fresh or cached, sample size
 
-- *Shared code or logged features.* Shared code keeps definitions identical but ties batch and online systems to one language; logging served features is exact but only starts when logging starts.
-- *Exact or approximate features.* Online systems may approximate (a sketch for distinct counts); then train on the same approximation.
+- *Shared code or logged features.* Shared code keeps definitions identical but ties batch and online systems to one language; logging served features is exact but only starts when logging starts. Choose this when both systems can run one language (shared code); choose logging when they cannot, and accept the wait for history.
+- *Exact or approximate features.* Online systems may approximate (a sketch for distinct counts); then train on the same approximation. Choose this when exact counts are too slow online (approximate, and train on it); choose exact when the data is small enough.
 - *Freshness of reference data.* A copy is fast and cheap; a live lookup is fresh but adds latency ([Chapter 74](ch:74)).
 - *Check size and tolerance.* A larger sample finds rare mismatches; deterministic features should have zero tolerance.
 
@@ -135,6 +143,10 @@ The serving code, with the switches for the four mistakes:
 
 Skew barely moves PR-AUC, but it changes what the launch threshold catches, and the rarest mismatch costs most. The UTC mistake happens to lower the cost slightly; a mistake can help by luck and still be a mistake.
 
+*When your result differs.* The data and model use fixed seeds, so Table 72.2 must match exactly. If it differs, check that `labs/fraud/data.py` is unchanged; if only the last row differs, check that you passed `--skews stale --tolerance 0.02` and left the other options at their defaults.
+
+*Limits of the lab.* The serving service is a few lines of Python with four planted mistakes, and 103 frauds stand behind each cost. Real services have more features, more teams and mistakes nobody has listed yet.
+
 The same run is charted in Figure 72.2.
 
 ![Six bars give total cost by serving mistake: no skew 234,800, UTC for night 219,400, since midnight 280,300, mean instead of the usual 398,900, stale account age 985,300 and all four together 1,141,000 shillings. The two costliest are marked.](../images/ch72-figure-72-2.svg)
@@ -205,6 +217,8 @@ Now do the same for your own system.
 *Failure stories.* In the lab, a copy of the sign-up table taken at launch changed only 1.5% of transactions, yet it cost 985,300 against 234,800 with no skew, because the newest accounts hold the most fraud (from the lab, default seed). A 2% tolerance on the skew check let it through. Source: the lab, not an outside incident.
 
 *Further reading.* Martin Zinkevich, "Rules of Machine Learning: Best Practices for ML Engineering", Google, rules 29 to 37 (training-serving skew). Eric Breck and others, "The ML Test Score" ([Chapter 71](ch:71)), the tests on data and features.
+
+*Last checked.* December 2026. Both readings are published guides; the rule numbers were not rechecked against the current texts, so confirm them before citing.
 
 ## 72.11 Summary: Define each feature once, check what is served and judge skew by cost
 

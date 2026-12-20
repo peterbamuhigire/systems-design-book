@@ -13,7 +13,7 @@ updated: 2026-12-20
 
 ## 74.1 The problem: A check that runs late must still be answered
 
-The model is ready; now it must sit in the payment path. A customer sending money waits while the fraud check fetches features and scores the transaction. Most checks take milliseconds; some take far longer. The team must decide how long a payment waits, what happens when the check is late, how to replace the model without hurting customers, and how to promise a level of service. Each decision has a cost that can be measured before launch.
+The model is ready; now it must sit in the payment path. A customer sending money waits while the fraud check fetches features and scores the transaction. Most checks take milliseconds; some take far longer. The team must decide how long a payment waits, what happens when the check is late, how to replace the model without hurting customers, and how to promise a level of service. Each decision has a cost that can be measured before launch. The question: what should happen to a check that runs late, and how do you replace the model without finding out from customers?
 
 ## 74.2 Learning goals: Read the tail, choose a fallback and roll out safely
 
@@ -62,11 +62,19 @@ The check on days 30 to 44 with a 100 ms timeout: 1,799 of 54,246 checks (3.32%)
 
 Failing open looks harmless because only 3% of checks are late, but those 3% hold almost a fifth of the frauds: it costs nearly ten times as much as waiting.
 
+*Steps to check the table.*
+
+1. Take the cost of allowing late checks from Table 74.1, 2,236,600, and of waiting, 234,800.
+2. Subtract: 2,236,600 − 234,800 = 2,001,800 more.
+3. Divide: 2,236,600 / 234,800 is about 9.5, nearly ten times as much.
+
+*Try it with.* Holding costs 1,078,800 and the rules 597,800. How many times as much as the rules does holding cost?
+
 ## 74.5 Trade-offs in practice: Timeout length, fallback, canary or shadow, SLO strictness
 
-- *Timeout length.* A longer timeout means fewer fallbacks and slower payments; the product decides how long a customer will wait.
+- *Timeout length.* A longer timeout means fewer fallbacks and slower payments; the product decides how long a customer will wait. Choose this when customers tolerate a wait (a longer timeout); choose a short one when payments must feel instant and the fallback is cheap.
 - *Fallback.* Rules are cheap and always available; holding is safe but costly in customer friction; allowing is free until fraudsters learn to make checks slow.
-- *Canary or shadow.* A canary tests the real effect on customers; shadow mode finds differences quickly but needs double the scoring capacity.
+- *Canary or shadow.* A canary tests the real effect on customers; shadow mode finds differences quickly but needs double the scoring capacity. Choose this when capacity allows double scoring (shadow first); choose a canary alone when it does not, and accept days of waiting.
 - *SLO strictness.* A tighter SLO forces more reliability work; a looser one lets problems hide.
 
 ## 74.6 Common mistakes: Five ways to hurt customers or miss a faulty version
@@ -125,6 +133,10 @@ def shadow(new, z_stop=3.29):
 | `--timeout-ms 300 --canary-share 0.2` | 656 late (1.21%), 5 frauds; rules fallback 346,800; 20% canary 108, 92, 63 h; budget 29% used |
 
 The late checks are the risky ones, so what happens to them matters as much as how many there are. Shadow mode stops the faulty version in half a day; the canary takes days. The reseeded model is caught too: it raises fewer alerts and catches 13 fewer frauds, a real difference. Most of the error budget goes on everyday cache misses, not the incident.
+
+*When your result differs.* Latencies, models and the incident are generated from fixed seeds, so Table 74.2 must match exactly. If it differs, check that Chapter 67's model and threshold are unchanged; if only the last row differs, check `--timeout-ms 300 --canary-share 0.2`.
+
+*Limits of the lab.* Latency is simulated from a simple cache-miss rule on one machine, and one incident on day 37 is built in. Real services have queues, retries, several dependencies and traffic that changes by the hour.
 
 The same run is charted in Figure 74.2.
 
@@ -197,6 +209,8 @@ Now do the same for your own system.
 *Failure stories.* In the lab, 3.32% of checks were late at a 100 ms timeout, yet they held 19 of the 103 frauds; allowing them through cost 2,236,600 against 234,800 for waiting (from the lab, default seed). Source: the lab, not an outside incident.
 
 *Further reading.* Betsy Beyer, Chris Jones, Jennifer Petoff and Niall Richard Murphy (eds.), *Site Reliability Engineering*, O'Reilly, 2016, chapter 4 (service level objectives). Jeffrey Dean and Luiz André Barroso, "The Tail at Scale", *Communications of the ACM* 56(2), 2013.
+
+*Last checked.* December 2026. Both readings are published works; the chapter number was not rechecked against the current edition of the book.
 
 ## 74.11 Summary: Budget for the tail, ship each model with its threshold and test new versions in shadow
 

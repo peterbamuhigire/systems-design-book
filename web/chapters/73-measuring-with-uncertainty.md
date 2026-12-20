@@ -13,7 +13,7 @@ updated: 2026-12-20
 
 ## 73.1 The problem: A gain of 0.008 in PR-AUC may be luck, and a two-week test may see nothing
 
-The team wants to replace the 3-epoch model with a 6-epoch one: its PR-AUC is 0.569 against 0.561. Then the product manager proposes an online test: half the customers on each model for two weeks. Both plans assume that the numbers mean more than they do. A test set with 103 frauds, and an experiment that sees seven frauds a day, carry a lot of luck. This chapter measures how much.
+The team wants to replace the 3-epoch model with a 6-epoch one: its PR-AUC is 0.569 against 0.561. Then the product manager proposes an online test: half the customers on each model for two weeks. Both plans assume that the numbers mean more than they do. A test set with 103 frauds, and an experiment that sees seven frauds a day, carry a lot of luck. This chapter measures how much. The question: how much of a metric's movement is luck, and how long must a test run to see a real change?
 
 ## 73.2 Learning goals: Put an interval on a metric, size a test and catch peeking
 
@@ -59,11 +59,19 @@ The 3-epoch and 6-epoch models on days 30 to 44 (103 frauds), 200 bootstrap resa
 
 The difference is less than a twentieth of the width of either interval, and its own interval includes zero. The 6-epoch model is ahead on 65% of resamples: a little better than a coin.
 
+*Steps to check the table.*
+
+1. The 3-epoch interval is 0.644 − 0.468 = 0.176 wide.
+2. The paired difference is +0.007.
+3. Divide: 0.007 / 0.176 is about 0.04, under a twentieth (0.05) of the width.
+
+*Try it with.* How wide is the paired interval, from -0.047 to +0.053? Is it narrower than 0.176, and does it include zero?
+
 ## 73.5 Trade-offs in practice: Offline or online, which metric, fixed or sequential, which unit
 
-- *Offline or online.* Offline comparisons on long held-out periods use every fraud at once; online tests measure real effects (customer behaviour, latency) but see frauds slowly.
+- *Offline or online.* Offline comparisons on long held-out periods use every fraud at once; online tests measure real effects (customer behaviour, latency) but see frauds slowly. Choose this when the question is about ranking quality (offline); choose online when the effect depends on customer behaviour or latency.
 - *Metric choice.* Catch rate needs frauds; the false-alarm rate uses every honest transaction and reaches significance much faster, which makes it a good guardrail.
-- *Fixed horizon or sequential.* A fixed horizon is simple; a sequential design allows early stopping with a stricter bar at each look.
+- *Fixed horizon or sequential.* A fixed horizon is simple; a sequential design allows early stopping with a stricter bar at each look. Choose this when nobody will look early (fixed horizon); choose sequential when a bad model must be stopped quickly.
 - *Unit of randomisation.* Splitting by customer avoids one customer seeing both models; then analyse by customer.
 
 ## 73.6 Common mistakes: Five ways to read noise as a result
@@ -124,6 +132,10 @@ def bootstrap(y, a, b=None, resamples=200, seed=73):
 | `--lift 0.1 --salts 50 --resamples 100` | 138 frauds per arm, about 41 days; power 40% / 68% / 99%; A/A 6.0% once, 38.0% with daily peeking |
 
 The two models cannot be told apart on this test set; a two-week online test would detect a five-point improvement in catch rate only 13% of the time; and daily peeking turns 5% false alarms into about a third.
+
+*When your result differs.* The bootstrap uses `seed=73` and the models use seed 0, so Table 73.2 must match exactly. If it differs, check that `resamples` is still 200 and that you left `--lift`, `--salts` and `--resamples` at their defaults; only the last row changes them.
+
+*Limits of the lab.* Only 103 generated frauds stand behind each interval, and the 85% catch rate in Part B is an assumption. The lab has no real customers, no seasonal swings and no operations team that can stop a test.
 
 *Check your work.*
 
