@@ -22,6 +22,10 @@
 6. Measured, with hysteresis: holding 1, 5 and 15 minutes gives no false alerts and 3, 2 and 1 alerts after the fault, first after 18.5, 30.7 and 482.5 minutes. The longer the hold, the later the alert; for a slowly overheating tower, a few minutes is a fair middle.
 7. Measured: a 30-day chart of one metric reads 259,200 raw points, 8,640 five-minute rollups or 720 hourly rollups; dashboards should pick the rollup that gives a few hundred to a few thousand points.
 
+## Diagnose
+
+8. The 1.4 bytes a point holds only when readings are stored as whole tenths (1.32 bytes a point). As decimal floats the same readings take 6.34 bytes a point (step 2), about 4.8 times as much, because each XOR leaves many meaningful bits. Scale readings to integers before compressing, or plan storage at the float figure.
+
 ## Interview question
 
-8. Towers (or their controllers) push metrics every 10 s to regional collectors that batch and forward them to a time-series store partitioned by tower and time. The store compresses each series with delta-of-delta timestamps and XOR values, keeps raw points for days and min/max/sum/count rollups for months and years. An alerting service evaluates rules over a sliding window, with hold periods and hysteresis, groups alerts by site and region, and suppresses child alerts when a whole site is down (power or backhaul). Dashboards query rollups chosen by time range; a missing-data alert catches towers that stop reporting.
+9. Towers (or their controllers) push metrics every 10 s to regional collectors that batch and forward them to a time-series store partitioned by tower and time. The store compresses each series with delta-of-delta timestamps and XOR values, keeps raw points for days and min/max/sum/count rollups for months and years. An alerting service evaluates rules over a sliding window, with hold periods and hysteresis, groups alerts by site and region, and suppresses child alerts when a whole site is down (power or backhaul). Dashboards query rollups chosen by time range; a missing-data alert catches towers that stop reporting.

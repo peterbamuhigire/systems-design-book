@@ -173,9 +173,13 @@ The answers are in `solutions/ch64_tower_monitoring/ANSWERS.md`.
 6. Use holds of 1, 5 and 15 minutes with hysteresis. How do false alerts, repeats and delay change?
 7. How many points does a 30-day chart read from raw points, 5-minute rollups and hourly rollups?
 
+*Diagnose*
+
+8. A team sizes its storage at 1.4 bytes a point, as in the lab, but stores readings as decimal floats in degrees. The disk fills far faster than planned. Find the error.
+
 *Interview question*
 
-8. "Design monitoring and alerting for 5,000 cell towers reporting 20 metrics every 10 seconds."
+9. "Design monitoring and alerting for 5,000 cell towers reporting 20 metrics every 10 seconds."
 
 ## 64.9 Design record: A decision record for tower monitoring
 

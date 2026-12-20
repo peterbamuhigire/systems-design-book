@@ -3771,9 +3771,13 @@ The answers are in `solutions/ch64_tower_monitoring/ANSWERS.md`.
 6. Use holds of 1, 5 and 15 minutes with hysteresis. How do false alerts, repeats and delay change?
 7. How many points does a 30-day chart read from raw points, 5-minute rollups and hourly rollups?
 
+*Diagnose*
+
+8. A team sizes its storage at 1.4 bytes a point, as in the lab, but stores readings as decimal floats in degrees. The disk fills far faster than planned. Find the error.
+
 *Interview question*
 
-8. "Design monitoring and alerting for 5,000 cell towers reporting 20 metrics every 10 seconds."
+9. "Design monitoring and alerting for 5,000 cell towers reporting 20 metrics every 10 seconds."
 
 ### 64.9 Design record: A decision record for tower monitoring
 
@@ -3991,9 +3995,13 @@ The answers are in `solutions/ch65_voice_rooms/ANSWERS.md`.
 6. In 1,000 five-person mesh calls with 15% of people behind strict NATs, how much traffic goes through relays, and how much does an SFU carry?
 7. How many show listeners can one server with 1 Gbit/s of egress feed in each mode?
 
+*Diagnose*
+
+8. A team chooses an SFU and says phones can join calls of any size, because each phone sends only one stream. Find the error.
+
 *Interview question*
 
-8. "Design a voice platform where community radio presenters host live shows with call-in listeners, and small groups hold voice meetings."
+9. "Design a voice platform where community radio presenters host live shows with call-in listeners, and small groups hold voice meetings."
 
 ### 65.9 Design record: A decision record for the voice platform
 

@@ -186,9 +186,13 @@ The answers are in `solutions/ch66_fraud_problem/ANSWERS.md`.
 6. Warn and delay transfers to new recipients over three times the sender's usual amount, assuming half of scam victims stop. What does it cost?
 7. Of the frauds in the 7 and 14 days before day 30, how many had been reported by day 30?
 
+*Diagnose*
+
+8. A team scores a new policy on the transactions of the last 14 days, counts the frauds already reported, and concludes that scams have become rare. Find the error.
+
 *Interview question*
 
-8. "Frame a fraud-detection system for a mobile-money service before choosing any model."
+9. "Frame a fraud-detection system for a mobile-money service before choosing any model."
 
 ### 66.9 Design record: A decision record for the fraud problem
 

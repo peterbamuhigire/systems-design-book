@@ -21,6 +21,10 @@
 6. Measured: warning and delaying transfers to new recipients over three times the sender's usual amount (assuming half of scam victims stop and a fifth of takeovers are stopped) leaves fraud losses of 22,097,720, bothers 4,088 honest customers and costs 22,915,320 in all at 200 each, cheaper than any policy in the lab. Scams need an action aimed at the victim, not at an impostor.
 7. Measured: of the 22 takeover and 37 scam transactions in the 7 days before day 30, 15 and 7 were reported by day 30; of the 43 and 73 in the 14 days before, 36 and 32. A model trained on day 30 sees most recent scams labelled as honest.
 
+## Diagnose
+
+8. Labels arrive late: scams are reported 8.2 days later on average. Of the 37 scam transactions in the 7 days before day 30 only 7 had been reported by day 30, and of 73 in the 14 days before, 32 (step 7). Recent scams look honest, so the count is too low. Judge a policy on periods old enough to be labelled, or wait for the report delay.
+
 ## Interview question
 
-8. Start from the decision: at payment time, within about 200 ms, choose allow, step-up check, warn and delay, or block, for each transfer, cash-out and payment. Define the costs of a missed fraud (its amount, plus reputational loss) and of a false alarm (friction, by action), the fraud types and how each is detected and reported, the label delay, and the success measures: fraud loss per million shillings moved, share of honest customers bothered, and decision latency. Then build data and labels (Chapter 68), a baseline (Chapter 70) and a model, and roll out behind a fallback (Chapter 74).
+9. Start from the decision: at payment time, within about 200 ms, choose allow, step-up check, warn and delay, or block, for each transfer, cash-out and payment. Define the costs of a missed fraud (its amount, plus reputational loss) and of a false alarm (friction, by action), the fraud types and how each is detected and reported, the label delay, and the success measures: fraud loss per million shillings moved, share of honest customers bothered, and decision latency. Then build data and labels (Chapter 68), a baseline (Chapter 70) and a model, and roll out behind a fallback (Chapter 74).

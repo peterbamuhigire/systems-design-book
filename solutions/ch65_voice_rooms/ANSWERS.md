@@ -22,6 +22,10 @@
 6. Measured: across 1,000 five-person mesh calls, with 15% of people behind strict NATs, 178 Mbit/s must go through relays; an SFU carries all 800 Mbit/s of those calls but needs no separate relays, because every phone connects to the server.
 7. Measured: one server with 1 Gbit/s of egress feeds 7,812 listeners when it forwards all four speakers, 15,625 forwarding the two loudest, and 31,250 sending one mix.
 
+## Diagnose
+
+8. The SFU removes the uplink limit, not the downlink one. Each phone still receives one stream for every other person, so n − 1 streams × 32 kbit/s must fit its downlink: with 1,000 kbit/s the largest call is 32 (step 2, and worked example 65.4). Beyond that, send the loudest speakers or one mix, as an MCU does.
+
 ## Interview question
 
-8. Listeners connect to gateways chosen by a placement service that keeps each room on as few gateways as capacity allows, with spill and room-level reservations for scheduled shows. Signalling (join, raise hand, speaker changes) goes over those connections (Chapter 24). Small group calls use SFUs in each region; big shows send speakers' audio to an SFU that mixes or picks the loudest few and fans out to listener-facing edge servers, so egress grows with listeners, not speakers × listeners. Callers on poor networks fall back to a phone-number dial-in bridged into the room; shows are recorded for replay, and moderation can mute or remove a caller at once.
+9. Listeners connect to gateways chosen by a placement service that keeps each room on as few gateways as capacity allows, with spill and room-level reservations for scheduled shows. Signalling (join, raise hand, speaker changes) goes over those connections (Chapter 24). Small group calls use SFUs in each region; big shows send speakers' audio to an SFU that mixes or picks the loudest few and fans out to listener-facing edge servers, so egress grows with listeners, not speakers × listeners. Callers on poor networks fall back to a phone-number dial-in bridged into the room; shows are recorded for replay, and moderation can mute or remove a caller at once.
