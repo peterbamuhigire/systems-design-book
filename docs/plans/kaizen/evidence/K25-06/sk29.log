@@ -1,0 +1,5 @@
+SK-29 slice (20 Dec 2026)
+tests/kaizen/test_estimation_slips.py + test_availability_table.py: 3 passed
+check_private: 0 hits
+tests/test_web_export.py: 2 passed
+audit_numbers book appendices.md: 0 of 0 numbers (no lab table); check_terms: gating none, 98 early report-only

@@ -75,6 +75,8 @@ Use it before you buy or build, and again when the numbers change. It turns a us
 
 Write the unit on every number, and say whether it was measured, derived or assumed.
 
+The template has four rules. Put a unit on every line (per day, per hour, per second, milliseconds, bytes). Name the source of every assumption, so a reader knows whom to ask. Add a peak line: size for the busiest hour, not the daily average. Finish with a sanity check: redo the answer a second way, or compare it with a number you trust, before you believe it. Section D.3 gives five slips to practise on.
+
 ### A.5 Failure-mode table
 
 Use it to list how a design breaks before it does. Each row is one way to fail, with what the user sees and what you do about it.
@@ -311,6 +313,26 @@ Every number has a basis and a date. The basis says whether it was measured, der
 | Two servers, each 99%, failing independently (in parallel) | 99.99% | 52.56 minutes | Derived: 1 - 0.01^2 |
 
 The parallel row holds only if the two servers fail independently. A shared power supply, a shared fault in the software or one operator error takes both down together, and then the gain stops near the availability of the shared part (Chapter 11). A clinic that needs power, a link and a server in series is less available than its weakest part. `tests/kaizen/test_availability_table.py` recomputes every cell of this table.
+
+**D.3 Fix the slip.** Each estimate below, for an examinations board's results day, has one deliberate slip. Find it, then redo the line. The slips are invented for this book. The answers follow.
+
+1. *"9,000 result checks arrive in the first hour, so 9,000 / 60 = 150 requests per second."*
+2. *"1,000,000 checks in the day, spread over 86,400 seconds, is about 12 requests per second, so size for 12."* (60 in 100 of the checks arrive in one hour.)
+3. *"Eight workers at 40 ms each: 8 x 40 = 320 requests per second."*
+4. *"2,000,000 candidate records of 500 bytes each need 10 gigabytes."* (One gigabyte is 1,000,000,000 bytes.)
+5. *"150 requests per second at 20 ms each: 150 x 20 = 3,000, so four workers are far too few."*
+
+**Table D.3.** Answers to the slips
+
+| Slip | What went wrong | Corrected line |
+| --- | --- | --- |
+| 1 | An hour has 3,600 seconds, not 60 | 9,000 / 3,600 = 2.5 requests per second |
+| 2 | The daily average hides the peak hour | 600,000 / 3,600 = about 166.7 requests per second at the peak, 14 times the average |
+| 3 | The time per request must become a rate: 1,000 ms / 40 ms = 25 per worker | 8 x 25 = 200 requests per second |
+| 4 | A zero too many | 2,000,000 x 500 = 1,000,000,000 bytes, or 1 gigabyte |
+| 5 | Milliseconds mixed with seconds | 150 x 0.020 = 3 busy workers, so four workers run at 0.75 busy |
+
+`tests/kaizen/test_estimation_slips.py` recomputes each corrected line.
 
 Recheck rule: a measured or derived number stays valid while its lab output and formula do. An assumed number is rechecked whenever the book names a real machine or service.
 
