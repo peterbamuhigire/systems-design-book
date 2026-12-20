@@ -584,6 +584,8 @@
 
 **NOT ASSESSED.** The words written in a record for a check that was not run, so that nothing is claimed about it (Chapter F9).
 
+**OAuth 2.** A standard that lets an app act for a customer at another service without holding the customer's password; it grants authority, not identity (Chapter 43).
+
 **Offered load.** The work that arrives in a period divided by the work the cores can do in it; near 100% the queue grows quickly and above it without limit (Chapter 76).
 
 **Offset.** An event's position in its partition; a consumer commits the offset it has processed up to (Chapter 34).
@@ -595,6 +597,8 @@
 **OLTP.** Online transaction processing: reading and writing a few rows at a time, many times a second, such as payments and bookings (Chapter 12).
 
 **One-time code.** A short code made from a shared secret and the current time step (TOTP, RFC 6238), used once to approve a risky action (Chapter 43).
+
+**OpenID Connect.** A layer on OAuth 2 that adds an identity token proving who signed in (Chapter 43).
 
 **Operational transformation.** Rewriting a remote edit against each local edit it did not know about, so that every copy ends with the same text (Chapter 60).
 
@@ -637,6 +641,8 @@
 **Perft divide.** Splitting a perft count by first move, to compare with a trusted program and find the move under which a bug lives (Chapter 33).
 
 **Personal data.** Any information about a person who can be identified from it, alone or with other data (Chapter 80).
+
+**PKCE.** Proof Key for Code Exchange: a mobile app sends the hash of a random secret when sign-in starts and the secret itself when it swaps the code for a token, so a stolen code is useless (Chapter 43).
 
 **Platt scaling.** Fitting two numbers on later data so that a sigmoid of the model's linear score matches outcomes; it fixes what scores mean and leaves their order unchanged (Chapter 70).
 

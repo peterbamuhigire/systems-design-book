@@ -1,0 +1,5 @@
+SK-35 (Ch 43): OAuth 2, OpenID Connect, PKCE, TLS not SSL; glossary entries OAuth 2, OpenID Connect, PKCE.
+python -B -m pytest -q tests/kaizen/test_modern_auth.py tests/test_web_export.py tests/test_book_structure.py -> 9 passed
+python -B tools/check_terms.py -> totals: early 99 (report-only), unused 0
+python -B tools/check_book.py book/part5.md -> ok; python -B tools/check_private.py -> 0 hits
+Full gate: NOT_ASSESSED (time limit).

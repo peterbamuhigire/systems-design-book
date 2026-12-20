@@ -41,6 +41,14 @@ By the end of this chapter you will be able to:
 
 **One-time code.** For large transfers and new payees, ask for a code from an authenticator app: HMAC of a shared secret and the current 30-second step, cut to 6 digits (TOTP, RFC 6238). Accept a step either side for clock drift, and limit attempts.
 
+**OAuth 2.** A standard for letting one app act for a customer at another service without holding the customer's password; it grants authority (what the app may do), not identity (RFC 6749).
+
+**OpenID Connect.** A layer on top of OAuth 2 that adds an identity token proving who signed in (OpenID Connect Core 1.0). A school-fees app that lets a parent pay from a bank account uses OAuth 2 for the permission and OpenID Connect to learn who the parent is.
+
+**PKCE.** On a mobile app the code that comes back from the sign-in page can be stolen by another app on the same phone, so the app uses Proof Key for Code Exchange (RFC 7636): it makes a random secret, sends only its hash when sign-in starts, and sends the secret itself when it swaps the code for a token, so a stolen code alone is useless.
+
+Every one of these exchanges runs over TLS (RFC 8446); the old name SSL is obsolete and its versions are retired.
+
 This is drawn in Figure 43.1.
 
 *Diagram 43.1: Each layer limits what a stolen PIN, token or phone is worth (signing in to the banking app · PIN, tokens, refresh and one-time codes).*
