@@ -53,6 +53,8 @@ This is drawn in Figure 21.1.
 
 Dealing districts to shards two at a time gives every shard the same number of districts and very different amounts of data. Hashing ignores districts and divides the members evenly, at the price of reading every shard for a district report.
 
+*Takeaway.* Pick the shard key the requests carry and hash it, because placing whole districts together lets one surge land on a single shard.
+
 ## 21.4 Worked example: Kampala and Wakiso on one shard carry 3.6 times a fair share
 
 Kampala holds 25% of members and Wakiso 20%. Dealt in order, they share shard 0: 45% of members on a shard whose fair share is 12.5%, 3.6 times the average. Even a careful placement that gives Kampala a shard of its own cannot do better than 25 / 12.5 = 2.0, because no shard can hold less than one whole district. Table 21.1 compares the two placements.

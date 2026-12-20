@@ -65,6 +65,8 @@ This is drawn in Figure 19.1.
 
 Each mode moves the acknowledgement further right. The further right, the more copies exist when the teller hears "done", and the longer the teller waits.
 
+*Takeaway.* Acknowledge only after a follower has the write, because a leader acknowledged alone can lose every deposit it confirmed when it crashes.
+
 ## 19.4 Worked example: About eight deposits are in flight, and async loses them
 
 At 50 deposits a second, an entry takes about 0.15 seconds on average to reach head office once queueing on the link is counted. So under async roughly 50 x 0.15 = 8 deposits are in flight at any moment: written at the branch, acknowledged to tellers, not yet at a follower. A crash loses about that many. The lab measures 11; the exact count depends on the moment of the crash (exercise 7 finds 9 to 12). Table 19.1 shows the three modes.

@@ -57,6 +57,8 @@ This is drawn in Figure 20.1.
 
 The rebuild reads the four surviving blocks and XORs them. Until it finishes, the group has no protection left.
 
+*Takeaway.* Spare copies protect against failed hardware, not mistakes, and the shorter the repair, the rarer the loss, so keep backups and repair fast.
+
 ## 20.4 Worked example: A 4+1 scheme loses data once in 127 years
 
 1,800 disks, each failing with probability 2% a year (an assumption; check your own fleet), replaced and rebuilt within 24 hours. Table 20.1 gives the three schemes.

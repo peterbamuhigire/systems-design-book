@@ -57,6 +57,8 @@ This is drawn in Figure 22.1.
 
 At 64 keys per node, four levels cover a million plates: 1 root, 4 inner nodes, 245 more, then 15,625 leaves. A lookup touches one node on each.
 
+*Takeaway.* An index serves only queries that match its sorted order, so write queries to fit the index and expect every index to slow writes.
+
 ## 22.4 Worked example: Four reads find a plate, and a scan would read 15,625 nodes
 
 N = 1,000,000 plates. At b = 64, log base 64 of 10^6 = 6 / log10(64) = 6 / 1.81 = 3.3, so the height is 4. At b = 256 it is 6 / 2.41 = 2.5, so 3. A scan of the leaves would read 15,625 nodes at b = 64; the lookup reads 4. Table 22.1 shows which queries each index serves.

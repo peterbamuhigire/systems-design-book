@@ -1707,6 +1707,8 @@ This is drawn in Figure 19.1.
 
 Each mode moves the acknowledgement further right. The further right, the more copies exist when the teller hears "done", and the longer the teller waits.
 
+*Takeaway.* Acknowledge only after a follower has the write, because a leader acknowledged alone can lose every deposit it confirmed when it crashes.
+
 ### 19.4 Worked example: About eight deposits are in flight, and async loses them
 
 At 50 deposits a second, an entry takes about 0.15 seconds on average to reach head office once queueing on the link is counted. So under async roughly 50 x 0.15 = 8 deposits are in flight at any moment: written at the branch, acknowledged to tellers, not yet at a follower. A crash loses about that many. The lab measures 11; the exact count depends on the moment of the crash (exercise 7 finds 9 to 12). Table 19.1 shows the three modes.
@@ -1938,6 +1940,8 @@ This is drawn in Figure 20.1.
 **Figure 20.1.** 4+1 XOR parity: rebuilding one failed disk. Source: section 20.3.
 
 The rebuild reads the four surviving blocks and XORs them. Until it finishes, the group has no protection left.
+
+*Takeaway.* Spare copies protect against failed hardware, not mistakes, and the shorter the repair, the rarer the loss, so keep backups and repair fast.
 
 ### 20.4 Worked example: A 4+1 scheme loses data once in 127 years
 
@@ -2171,6 +2175,8 @@ This is drawn in Figure 21.1.
 
 Dealing districts to shards two at a time gives every shard the same number of districts and very different amounts of data. Hashing ignores districts and divides the members evenly, at the price of reading every shard for a district report.
 
+*Takeaway.* Pick the shard key the requests carry and hash it, because placing whole districts together lets one surge land on a single shard.
+
 ### 21.4 Worked example: Kampala and Wakiso on one shard carry 3.6 times a fair share
 
 Kampala holds 25% of members and Wakiso 20%. Dealt in order, they share shard 0: 45% of members on a shard whose fair share is 12.5%, 3.6 times the average. Even a careful placement that gives Kampala a shard of its own cannot do better than 25 / 12.5 = 2.0, because no shard can hold less than one whole district. Table 21.1 compares the two placements.
@@ -2383,6 +2389,8 @@ This is drawn in Figure 22.1.
 **Figure 22.1.** B-tree over 1,000,000 plates, 64 keys per node: one lookup's path. Source: section 22.3.
 
 At 64 keys per node, four levels cover a million plates: 1 root, 4 inner nodes, 245 more, then 15,625 leaves. A lookup touches one node on each.
+
+*Takeaway.* An index serves only queries that match its sorted order, so write queries to fit the index and expect every index to slow writes.
 
 ### 22.4 Worked example: Four reads find a plate, and a scan would read 15,625 nodes
 
