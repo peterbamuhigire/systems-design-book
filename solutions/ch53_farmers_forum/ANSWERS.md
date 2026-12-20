@@ -21,6 +21,10 @@
 6. Measured: gravity 1.2, 1.8 and 2.5 give a top 10 with median age 5.8, 4.6 and 2.9 hours. Higher gravity favours fresh questions; for farmers, whose questions follow the season, a slower fall may suit better.
 7. Measured: the deepest comment is 8 levels down and its padded path is 55 characters; moving the comment with the largest subtree rewrites 53 rows. Paths make reads cheap and moves expensive; most forums never move comments, so this is a good trade.
 
+## Diagnose
+
+8. A ratio ignores how little evidence a few votes give: 1 of 1 may be luck. The Wilson lower bound scores the two at 0.21 and 0.89, so the well-tested answer wins (Lab step 2). Rank by a lower bound, or a Bayesian average with a prior (Extend 5), not the raw ratio.
+
 ## Interview question
 
-8. Questions, answers and comments are rows keyed by time-ordered ids; comments carry a materialised path. Votes are recorded once per user per item (a unique key) and counted with sharded or batched counters (Chapter 51); answer order uses the Wilson bound or a prior, recomputed when votes change. The front page ranks by a gravity formula per crop and region, cached for a minute (Chapter 42). Search uses an inverted index over questions in several languages (Chapter 54), and questions can arrive by SMS or voice for farmers without smartphones; extension officers' answers get a badge. Moderation queues handle spam and harmful advice.
+9. Questions, answers and comments are rows keyed by time-ordered ids; comments carry a materialised path. Votes are recorded once per user per item (a unique key) and counted with sharded or batched counters (Chapter 51); answer order uses the Wilson bound or a prior, recomputed when votes change. The front page ranks by a gravity formula per crop and region, cached for a minute (Chapter 42). Search uses an inverted index over questions in several languages (Chapter 54), and questions can arrive by SMS or voice for farmers without smartphones; extension officers' answers get a badge. Moderation queues handle spam and harmful advice.

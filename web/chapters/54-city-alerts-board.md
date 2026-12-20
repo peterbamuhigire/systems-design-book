@@ -164,9 +164,13 @@ The answers are in `solutions/ch54_city_alerts/ANSWERS.md`.
 6. Require at least 30 mentions this hour and at least twice the usual rate. What trends in hours 40 and 30?
 7. Compare the postings read for "burst pipe", "water road" and "flood bridge". How big is the whole index?
 
+*Diagnose*
+
+8. A team sizes the Count-Min Sketch at 1 row of 8,000 counters and says an estimate may be a little high but is useless to worry about for rare words. Find the error.
+
 *Interview question*
 
-8. "Design a city board where residents report problems, staff search the reports, and the council sees emerging incidents as they happen."
+9. "Design a city board where residents report problems, staff search the reports, and the council sees emerging incidents as they happen."
 
 ## 54.9 Design record: A decision record for the alerts board
 

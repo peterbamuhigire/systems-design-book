@@ -1227,9 +1227,13 @@ The answers are in `solutions/ch52_job_matching/ANSWERS.md`.
 6. If the two yeses come up to 0.1, 1 and 10 seconds apart, how often does check-then-write miss a match?
 7. Workers walk 200 m a minute. How often does a worker's cell change at precisions 5, 6 and 7?
 
+*Diagnose*
+
+8. A team stores each worker's cell at precision 6 and searches jobs within 3 km using only the job's cell and its 8 neighbours. They say the nine cells always cover the radius. Find the error.
+
 *Interview question*
 
-8. "Design a service that matches casual workers with short jobs near them, where both sides must accept."
+9. "Design a service that matches casual workers with short jobs near them, where both sides must accept."
 
 ### 52.9 Design record: A decision record for the matching service
 
@@ -1437,9 +1441,13 @@ The answers are in `solutions/ch53_farmers_forum/ANSWERS.md`.
 6. Try gravity 1.2, 1.8 and 2.5. How old is the front page?
 7. How deep is the deepest comment, how long is its path, and how many rows change if the largest subtree is moved?
 
+*Diagnose*
+
+8. A forum ranks answers by the share of helpful votes, and an answer with 1 helpful vote out of 1 sits above one with 95 out of 100. The team says the ratio is the honest measure. Find the error.
+
 *Interview question*
 
-8. "Design a question-and-answer forum for farmers, with voting, ranked answers and threaded comments."
+9. "Design a question-and-answer forum for farmers, with voting, ranked answers and threaded comments."
 
 ### 53.9 Design record: A decision record for the forum
 
@@ -1642,9 +1650,13 @@ The answers are in `solutions/ch54_city_alerts/ANSWERS.md`.
 6. Require at least 30 mentions this hour and at least twice the usual rate. What trends in hours 40 and 30?
 7. Compare the postings read for "burst pipe", "water road" and "flood bridge". How big is the whole index?
 
+*Diagnose*
+
+8. A team sizes the Count-Min Sketch at 1 row of 8,000 counters and says an estimate may be a little high but is useless to worry about for rare words. Find the error.
+
 *Interview question*
 
-8. "Design a city board where residents report problems, staff search the reports, and the council sees emerging incidents as they happen."
+9. "Design a city board where residents report problems, staff search the reports, and the council sees emerging incidents as they happen."
 
 ### 54.9 Design record: A decision record for the alerts board
 

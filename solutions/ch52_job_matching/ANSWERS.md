@@ -21,6 +21,10 @@
 6. Measured over 100,000 pairs with each side's check and write 5 ms apart: if the two yeses come up to 0.1, 1 and 10 s apart, check-then-write misses 9.74%, 1.05% and 0.09% of matches. Rare, but at thousands of matches a day it happens daily, and the missed pair never learns of the match.
 7. Measured: a worker walking 200 m a minute changes cell in 4.8% of minutes at precision 5, 29.5% at precision 6 and 100% at precision 7. Finer cells mean more index updates; update only when the cell changes, not on every location report.
 
+## Diagnose
+
+8. Nine cells cover the radius only when a cell side is at least as long as the radius. At precision 6 the cells are 0.61 km by 1.22 km, smaller than 3 km, so nine cells reach about 1.8 km at best and miss most pairs in range (Lab step 3: 95,648 missed). Pick the finest precision whose cell is at least the radius (Extend 5), or search more rings of cells.
+
 ## Interview question
 
-8. Workers share their location (approximately, for privacy) and skills; employers post jobs with a place, pay and time. Workers and jobs are indexed by geohash and skill; a worker's feed is the nearby open jobs from the cell and its neighbours, ranked by distance, pay and fit. A yes from either side is recorded idempotently; a match is a row keyed by (job, worker) created once, which triggers notifications and opens a chat (Chapter 48). Jobs close when filled, so the search excludes them. Ratings after each job feed ranking, and payment can go through mobile money with the job id as the idempotency key.
+9. Workers share their location (approximately, for privacy) and skills; employers post jobs with a place, pay and time. Workers and jobs are indexed by geohash and skill; a worker's feed is the nearby open jobs from the cell and its neighbours, ranked by distance, pay and fit. A yes from either side is recorded idempotently; a match is a row keyed by (job, worker) created once, which triggers notifications and opens a chat (Chapter 48). Jobs close when filled, so the search excludes them. Ratings after each job feed ranking, and payment can go through mobile money with the job id as the idempotency key.

@@ -168,9 +168,13 @@ The answers are in `solutions/ch53_farmers_forum/ANSWERS.md`.
 6. Try gravity 1.2, 1.8 and 2.5. How old is the front page?
 7. How deep is the deepest comment, how long is its path, and how many rows change if the largest subtree is moved?
 
+*Diagnose*
+
+8. A forum ranks answers by the share of helpful votes, and an answer with 1 helpful vote out of 1 sits above one with 95 out of 100. The team says the ratio is the honest measure. Find the error.
+
 *Interview question*
 
-8. "Design a question-and-answer forum for farmers, with voting, ranked answers and threaded comments."
+9. "Design a question-and-answer forum for farmers, with voting, ranked answers and threaded comments."
 
 ## 53.9 Design record: A decision record for the forum
 

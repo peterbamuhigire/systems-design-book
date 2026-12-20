@@ -169,9 +169,13 @@ The answers are in `solutions/ch52_job_matching/ANSWERS.md`.
 6. If the two yeses come up to 0.1, 1 and 10 seconds apart, how often does check-then-write miss a match?
 7. Workers walk 200 m a minute. How often does a worker's cell change at precisions 5, 6 and 7?
 
+*Diagnose*
+
+8. A team stores each worker's cell at precision 6 and searches jobs within 3 km using only the job's cell and its 8 neighbours. They say the nine cells always cover the radius. Find the error.
+
 *Interview question*
 
-8. "Design a service that matches casual workers with short jobs near them, where both sides must accept."
+9. "Design a service that matches casual workers with short jobs near them, where both sides must accept."
 
 ## 52.9 Design record: A decision record for the matching service
 
