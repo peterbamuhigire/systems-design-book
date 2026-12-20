@@ -233,9 +233,13 @@ The fit gives σ = 0.0507 and κ = 0.00094, close to the true 0.05 and 0.001, an
 7. Add cost: web $50, app $120, database $900 a month per instance. What is the cheapest way to reach 2,400 req/s?
 8. A shop's web and app tiers scale out well, but all writes go to one primary database. Which tier do you recognise as the one that cannot be scaled out, and which patterns would you name to fix it?
 
+*Diagnose*
+
+9. A colleague reads a fit of λ = 100 requests a second, σ = 0.04 and κ = 0.0004 and writes: "This scales until it reaches 1 / σ = 25 times one worker, so 100 workers will give us 2,500 requests a second." Find the error and give the real figures for 100 workers and for the peak.
+
 *Interview question*
 
-9. "Our results portal handled 10,000 req/s on 20 servers. We added 20 more and now handle 11,000. What would you investigate, and what would you change?"
+10. "Our results portal handled 10,000 req/s on 20 servers. We added 20 more and now handle 11,000. What would you investigate, and what would you change?"
 
 The answers are in `solutions/ch01_scalability/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
 
@@ -272,7 +276,7 @@ Skippable on a first reading.
 - Does the plan say how the stateful tier grows?
 - Is the worker count capped below the fitted peak?
 
-*Failure stories.* No sourced failure story is cited here yet (NOT_ASSESSED). A team that doubled its servers and gained 10% is a teaching case, set as exercise 8. Chapter 2 cites sourced cases on tail latency.
+*Failure stories.* No sourced failure story is cited here yet (NOT_ASSESSED). A team that doubled its servers and gained 10% is a teaching case, set as exercise 10. Chapter 2 cites sourced cases on tail latency.
 
 *Further reading.* Gunther and Amdahl, as in 1.11, and Chapter 13 on scaling policies.
 
@@ -544,7 +548,11 @@ Up to ρ = 0.9, the simulated p99 is within about 6% of theory (485.8 ms against
 5. Add a second server that takes requests from the same queue (one queue, two servers). At the same total utilisation, how much lower is p99 than for one server?
 6. Add load shedding: reject any request that arrives when 50 are already queued. Plot the rejection rate and the p99 of accepted requests against utilisation.
 7. Simulate fan-out: each user request goes to 20 servers at ρ = 0.7 and waits for the slowest. Compare the user-level p50 with a single server's p99.
-8. Interview question. "Our API's p99 jumped from 80 ms to 900 ms on salary day, but CPU is only at 85%. Explain what happened, and how you would size the fleet for the end-of-year holidays, which will double traffic."
+*Diagnose*
+
+8. A review says: "Each request takes S = 10 ms, so a server carries 100 requests a second. We run at 90 a second, which is only 10% busy-over, so mean latency is about 11 ms." Find the error and give the mean latency from the M/M/1 formula.
+
+9. Interview question. "Our API's p99 jumped from 80 ms to 900 ms on salary day, but CPU is only at 85%. Explain what happened, and how you would size the fleet for the end-of-year holidays, which will double traffic."
 
 The answers are in `solutions/ch02_latency_vs_throughput/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
 
@@ -787,9 +795,13 @@ CP refused every request that reached A during the partition: 100 writes and 100
 6. Store a passenger's saved pickup addresses as a set and merge by union on heal. How many are lost now? What goes wrong when the passenger deletes an address on one side?
 7. Add a "read-your-writes" check: a client that wrote via A then reads via A. Does AP mode satisfy it during the partition? Does CP?
 
+*Diagnose*
+
+8. A design review says: "Our five-node majority cluster is CP. A cut splits it into two nodes and three, so both sides now refuse writes to stay consistent." Find the error and say what each side does.
+
 *Interview question*
 
-8. "Design the storage that issues merchant codes for a mobile-money network. Two merchants in different regions must never get the same code. What happens when the regions are partitioned?"
+9. "Design the storage that issues merchant codes for a mobile-money network. Two merchants in different regions must never get the same code. What happens when the regions are partitioned?"
 
 The answers are in `solutions/ch03_cap_theorem/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
 

@@ -24,6 +24,10 @@
 6. Measured: union merge loses no added address (clinic and school both survive). But "market", deleted on one side during the partition, comes back, because union cannot tell "deleted" from "never added". Fix with an observed-remove set (OR-Set) that records removals as tombstones.
 7. Measured: in AP mode the write via A is accepted and the read via A returns it, so read-your-writes holds during the partition. In CP mode A is in the minority: the write is refused and so is the read (it returns nothing). The guarantee is not violated, but the client can neither write nor read.
 
+## Diagnose
+
+8. The error is that a CP system refuses writes only on the side that cannot reach a majority. Of five nodes, three are a majority (3 ≥ 3), so the three-node side keeps accepting reads and writes; only the two-node side refuses them. The common wrong answer, that CP stops everywhere, confuses giving up availability on the minority side with giving it up everywhere.
+
 ## Interview question
 
-8. A merchant code must be unique across regions, which needs agreement, so the claim operation must be CP: a consensus group (Raft or Paxos) spanning at least three regions, where a new code is issued only with a majority. During a partition, a region cut off from the majority cannot issue new codes: the agent sees "try again later" and the merchant can trade with a temporary receipt. Looking up existing codes can be served from local replicas. Alternative: give each region its own block of codes (a regional prefix), which avoids global consensus at the cost of codes that reveal the region.
+9. A merchant code must be unique across regions, which needs agreement, so the claim operation must be CP: a consensus group (Raft or Paxos) spanning at least three regions, where a new code is issued only with a majority. During a partition, a region cut off from the majority cannot issue new codes: the agent sees "try again later" and the merchant can trade with a temporary receipt. Looking up existing codes can be served from local replicas. Alternative: give each region its own block of codes (a regional prefix), which avoids global consensus at the cost of codes that reveal the region.

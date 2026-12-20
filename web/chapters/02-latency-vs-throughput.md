@@ -261,7 +261,11 @@ Up to ρ = 0.9, the simulated p99 is within about 6% of theory (485.8 ms against
 5. Add a second server that takes requests from the same queue (one queue, two servers). At the same total utilisation, how much lower is p99 than for one server?
 6. Add load shedding: reject any request that arrives when 50 are already queued. Plot the rejection rate and the p99 of accepted requests against utilisation.
 7. Simulate fan-out: each user request goes to 20 servers at ρ = 0.7 and waits for the slowest. Compare the user-level p50 with a single server's p99.
-8. Interview question. "Our API's p99 jumped from 80 ms to 900 ms on salary day, but CPU is only at 85%. Explain what happened, and how you would size the fleet for the end-of-year holidays, which will double traffic."
+*Diagnose*
+
+8. A review says: "Each request takes S = 10 ms, so a server carries 100 requests a second. We run at 90 a second, which is only 10% busy-over, so mean latency is about 11 ms." Find the error and give the mean latency from the M/M/1 formula.
+
+9. Interview question. "Our API's p99 jumped from 80 ms to 900 ms on salary day, but CPU is only at 85%. Explain what happened, and how you would size the fleet for the end-of-year holidays, which will double traffic."
 
 The answers are in `solutions/ch02_latency_vs_throughput/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
 

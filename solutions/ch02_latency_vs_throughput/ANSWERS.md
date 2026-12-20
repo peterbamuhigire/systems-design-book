@@ -68,7 +68,11 @@ The user's median is almost four times one server's median and close to one
 server's p95 (about 100 ms in theory). Fixes: hedged requests (Chapter 44), lower utilisation on
 leaf servers, and returning partial results after a deadline.
 
-## Interview question (exercise 8)
+## Diagnose
+
+8. The error is treating latency as service time plus a fixed share. In M/M/1 the mean latency is S / (1 − ρ). At 90 requests a second ρ = 0.9, so the mean is 10 ms / 0.1 = 100 ms, ten times the service time, not 11 ms. The common wrong answer, 11 ms, adds 10% to S; the waiting time grows without bound as ρ nears 1.
+
+## Interview question (exercise 9)
 
 **8.** A strong answer covers four points:
 

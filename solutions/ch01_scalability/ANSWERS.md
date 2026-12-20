@@ -26,6 +26,10 @@
 
 8. The database is the tier that cannot be scaled out by adding copies, because every write must reach the one primary. The patterns that fix it are read replicas and a cache for reads, partitioning (sharding) for writes, and a queue to smooth write bursts. The common wrong answer is to add more app servers, which only sends more load to the same primary.
 
+## Diagnose
+
+9. The error is that 25 times one worker is the Amdahl limit with κ ignored; with κ above zero throughput peaks and then falls, so that limit is never reached. At N = 100 the model gives 100 × 100 / (1 + 0.04 × 99 + 0.0004 × 100 × 99) = 10,000 / 8.92 = about 1,121 requests a second, not 2,500. The peak is at N* = √((1 − 0.04) / 0.0004) = 49 workers, at 100 × 49 / (1 + 0.04 × 48 + 0.0004 × 49 × 48) = about 1,269 requests a second, so 100 workers are past the peak and slower than 49.
+
 ## Interview question
 
-9. Ten percent more throughput from double the servers means the system is near or past its USL peak. Investigate: (a) a shared bottleneck that did not scale (the database, a lock, a cache), with throughput per tier and saturation metrics; (b) coherence costs that grow with server count (cluster membership chatter, cache invalidation fan-out, connection counts to the database: 40 servers x pool size). Run a load test at several server counts and fit the USL. Fixes: remove the shared bottleneck (replicas, cache, sharding), cut cross-server coordination, and cap connection pools.
+10. Ten percent more throughput from double the servers means the system is near or past its USL peak. Investigate: (a) a shared bottleneck that did not scale (the database, a lock, a cache), with throughput per tier and saturation metrics; (b) coherence costs that grow with server count (cluster membership chatter, cache invalidation fan-out, connection counts to the database: 40 servers x pool size). Run a load test at several server counts and fit the USL. Fixes: remove the shared bottleneck (replicas, cache, sharding), cut cross-server coordination, and cap connection pools.

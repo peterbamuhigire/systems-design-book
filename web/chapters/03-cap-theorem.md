@@ -194,9 +194,13 @@ CP refused every request that reached A during the partition: 100 writes and 100
 6. Store a passenger's saved pickup addresses as a set and merge by union on heal. How many are lost now? What goes wrong when the passenger deletes an address on one side?
 7. Add a "read-your-writes" check: a client that wrote via A then reads via A. Does AP mode satisfy it during the partition? Does CP?
 
+*Diagnose*
+
+8. A design review says: "Our five-node majority cluster is CP. A cut splits it into two nodes and three, so both sides now refuse writes to stay consistent." Find the error and say what each side does.
+
 *Interview question*
 
-8. "Design the storage that issues merchant codes for a mobile-money network. Two merchants in different regions must never get the same code. What happens when the regions are partitioned?"
+9. "Design the storage that issues merchant codes for a mobile-money network. Two merchants in different regions must never get the same code. What happens when the regions are partitioned?"
 
 The answers are in `solutions/ch03_cap_theorem/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
 

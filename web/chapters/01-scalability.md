@@ -223,9 +223,13 @@ The fit gives σ = 0.0507 and κ = 0.00094, close to the true 0.05 and 0.001, an
 7. Add cost: web \$50, app \$120, database \$900 a month per instance. What is the cheapest way to reach 2,400 req/s?
 8. A shop's web and app tiers scale out well, but all writes go to one primary database. Which tier do you recognise as the one that cannot be scaled out, and which patterns would you name to fix it?
 
+*Diagnose*
+
+9. A colleague reads a fit of λ = 100 requests a second, σ = 0.04 and κ = 0.0004 and writes: "This scales until it reaches 1 / σ = 25 times one worker, so 100 workers will give us 2,500 requests a second." Find the error and give the real figures for 100 workers and for the peak.
+
 *Interview question*
 
-9. "Our results portal handled 10,000 req/s on 20 servers. We added 20 more and now handle 11,000. What would you investigate, and what would you change?"
+10. "Our results portal handled 10,000 req/s on 20 servers. We added 20 more and now handle 11,000. What would you investigate, and what would you change?"
 
 The answers are in `solutions/ch01_scalability/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
 
@@ -262,7 +266,7 @@ Skippable on a first reading.
 - Does the plan say how the stateful tier grows?
 - Is the worker count capped below the fitted peak?
 
-*Failure stories.* No sourced failure story is cited here yet (NOT_ASSESSED). A team that doubled its servers and gained 10% is a teaching case, set as exercise 8. [Chapter 2](ch:2) cites sourced cases on tail latency.
+*Failure stories.* No sourced failure story is cited here yet (NOT_ASSESSED). A team that doubled its servers and gained 10% is a teaching case, set as exercise 10. [Chapter 2](ch:2) cites sourced cases on tail latency.
 
 *Further reading.* Gunther and Amdahl, as in 1.11, and [Chapter 13](ch:13) on scaling policies.
 
