@@ -23,6 +23,10 @@
 6. Measured: retraining every 5 days only on days whose labels have matured (at least 14 days old) costs 1,835,800 (76 caught, 217 honest flagged), worse than keeping version 1: the training data never contains the new pattern. Fresh but incomplete labels beat complete but stale ones here.
 7. Measured, takeovers caught per window: version 1 9/20, 13/25, 7/25; retraining with swap_72h 8/20, 15/25, 18/25. The new feature helps only once the new pattern has been reported and enters training; monitoring by fraud kind shows which feature to add.
 
+## Diagnose
+
+8. Input drift watches the features, and the change on day 45 was in how takeovers happen, not in the features' distributions. Monitor outputs and outcomes too, and report recall with its label maturity, since late labels make early recall look worse or better than the final figure.
+
 ## Interview question
 
-8. Monitor at three levels: inputs (PSI per feature, missing values, skew checks from Chapter 72), outputs (alert volume, score distribution, calibration as labels arrive) and outcomes (recall and losses by fraud kind and by report date, with label maturity shown), plus fraud reported by customers that the model missed, which is the earliest outcome signal. Alarm on outcomes, investigate on drift. Retrain on a schedule using the freshest labels, check each retrain through the Chapter 71 registry and Chapter 74 shadow comparison, and when performance falls for one fraud kind, look for the feature that changed meaning, not only for more data.
+9. Monitor at three levels: inputs (PSI per feature, missing values, skew checks from Chapter 72), outputs (alert volume, score distribution, calibration as labels arrive) and outcomes (recall and losses by fraud kind and by report date, with label maturity shown), plus fraud reported by customers that the model missed, which is the earliest outcome signal. Alarm on outcomes, investigate on drift. Retrain on a schedule using the freshest labels, check each retrain through the Chapter 71 registry and Chapter 74 shadow comparison, and when performance falls for one fraud kind, look for the feature that changed meaning, not only for more data.

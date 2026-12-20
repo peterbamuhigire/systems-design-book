@@ -1724,9 +1724,13 @@ The answers are in `solutions/ch73_fraud_measurement/ANSWERS.md`.
 6. Run an A/A test per customer instead of per transaction. What share is significant, and what does it say about the set-up?
 7. Look every day but require p below 0.05/30 at each look. What share of A/A tests is significant now?
 
+*Diagnose*
+
+8. A team runs a two-week test, sees the new model catch 2 more frauds than the old one among 40 in all, and declares it better. Find the error.
+
 *Interview question*
 
-8. "Product wants a two-week A/B test of the new fraud model. How do you design it, and what would you tell them about what it can show?"
+9. "Product wants a two-week A/B test of the new fraud model. How do you design it, and what would you tell them about what it can show?"
 
 ### 73.9 Design record: A decision record for measuring a model change
 
@@ -1933,9 +1937,13 @@ The answers are in `solutions/ch74_fraud_integration/ANSWERS.md`.
 6. Fetch the recipient's features when the payment form opens, so a first payment misses the cache only 2% of the time. What happens to lateness, cost and the error budget?
 7. Give version 2 its own threshold, chosen to raise as many alerts as version 1. How many frauds does it catch, and does the shadow comparison stop it?
 
+*Diagnose*
+
+8. A team sets the timeout from the median latency of the check, because the median is well under the budget. Find the error.
+
 *Interview question*
 
-8. "Design how the fraud model plugs into the payment flow: latency budget, failure handling, and how you roll out a new version safely."
+9. "Design how the fraud model plugs into the payment flow: latency budget, failure handling, and how you roll out a new version safely."
 
 ### 74.9 Design record: A decision record for the check in the payment path
 
@@ -2143,9 +2151,13 @@ The answers are in `solutions/ch75_fraud_monitoring/ANSWERS.md`.
 6. Retrain every 5 days, but only on days whose labels are at least 14 days old. How does it compare?
 7. Compare takeovers caught per window by version 1 and by retraining with swap\_72h. When does the new feature start to help?
 
+*Diagnose*
+
+8. A team watches input drift and sees no alarm on day 45, so it concludes the model is healthy although recall has fallen. Find the error.
+
 *Interview question*
 
-8. "How would you monitor a fraud model in production, and how would you decide when and how to retrain it?"
+9. "How would you monitor a fraud model in production, and how would you decide when and how to retrain it?"
 
 ### 75.9 Design record: A decision record for monitoring and retraining
 

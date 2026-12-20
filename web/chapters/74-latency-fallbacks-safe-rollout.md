@@ -171,9 +171,13 @@ The answers are in `solutions/ch74_fraud_integration/ANSWERS.md`.
 6. Fetch the recipient's features when the payment form opens, so a first payment misses the cache only 2% of the time. What happens to lateness, cost and the error budget?
 7. Give version 2 its own threshold, chosen to raise as many alerts as version 1. How many frauds does it catch, and does the shadow comparison stop it?
 
+*Diagnose*
+
+8. A team sets the timeout from the median latency of the check, because the median is well under the budget. Find the error.
+
 *Interview question*
 
-8. "Design how the fraud model plugs into the payment flow: latency budget, failure handling, and how you roll out a new version safely."
+9. "Design how the fraud model plugs into the payment flow: latency budget, failure handling, and how you roll out a new version safely."
 
 ## 74.9 Design record: A decision record for the check in the payment path
 

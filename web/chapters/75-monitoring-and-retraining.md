@@ -169,9 +169,13 @@ The answers are in `solutions/ch75_fraud_monitoring/ANSWERS.md`.
 6. Retrain every 5 days, but only on days whose labels are at least 14 days old. How does it compare?
 7. Compare takeovers caught per window by version 1 and by retraining with swap\_72h. When does the new feature start to help?
 
+*Diagnose*
+
+8. A team watches input drift and sees no alarm on day 45, so it concludes the model is healthy although recall has fallen. Find the error.
+
 *Interview question*
 
-8. "How would you monitor a fraud model in production, and how would you decide when and how to retrain it?"
+9. "How would you monitor a fraud model in production, and how would you decide when and how to retrain it?"
 
 ## 75.9 Design record: A decision record for monitoring and retraining
 

@@ -23,6 +23,10 @@
 6. Measured: analysing the A/A tests per customer (each customer's flag rate, compared between arms) gives 3.5% significant, at or below the 5% expected, so the set-up does not invent winners. Arms were assigned by customer, so the customer, not the transaction, is the independent unit; counting transactions as independent overstates certainty (8.0%).
 7. Measured: looking every day but requiring p below 0.05/30 gives 1.5% false positives, against 31.5% with p below 0.05 at every look. Correcting for repeated looks restores the error rate, at the price of needing a larger effect to stop early; a planned sequential test is the usual answer.
 
+## Diagnose
+
+8. Two extra frauds out of about 40 is well inside the noise: power depends on the number of frauds, not transactions, so a paired interval on so few frauds will span zero. Report the paired interval and the power, and run the test long enough to see the smallest effect worth acting on.
+
 ## Interview question
 
-8. Fix the decision, the metric (frauds caught, loss, customers wrongly blocked) and the smallest effect worth acting on before starting; compute the number of frauds needed and therefore the duration; randomise by customer and analyse by customer; run an A/A test to check the set-up; do not stop early unless the plan allows it (sequential boundaries); report the difference with a confidence interval and the guardrail metrics. When fraud is too rare for an online test, compare models offline on a long shadow period with paired bootstrap intervals, and use the online test mainly for guardrails such as false alarms and latency.
+9. Fix the decision, the metric (frauds caught, loss, customers wrongly blocked) and the smallest effect worth acting on before starting; compute the number of frauds needed and therefore the duration; randomise by customer and analyse by customer; run an A/A test to check the set-up; do not stop early unless the plan allows it (sequential boundaries); report the difference with a confidence interval and the guardrail metrics. When fraud is too rare for an online test, compare models offline on a long shadow period with paired bootstrap intervals, and use the online test mainly for guardrails such as false alarms and latency.

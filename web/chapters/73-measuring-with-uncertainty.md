@@ -164,9 +164,13 @@ The answers are in `solutions/ch73_fraud_measurement/ANSWERS.md`.
 6. Run an A/A test per customer instead of per transaction. What share is significant, and what does it say about the set-up?
 7. Look every day but require p below 0.05/30 at each look. What share of A/A tests is significant now?
 
+*Diagnose*
+
+8. A team runs a two-week test, sees the new model catch 2 more frauds than the old one among 40 in all, and declares it better. Find the error.
+
 *Interview question*
 
-8. "Product wants a two-week A/B test of the new fraud model. How do you design it, and what would you tell them about what it can show?"
+9. "Product wants a two-week A/B test of the new fraud model. How do you design it, and what would you tell them about what it can show?"
 
 ## 73.9 Design record: A decision record for measuring a model change
 
