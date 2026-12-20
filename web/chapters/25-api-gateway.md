@@ -185,9 +185,13 @@ The answers are in `solutions/ch25_api_gateway/ANSWERS.md`.
 6. Rotate the signing key at t = 300 s while clients pick up the new key over the next 5 minutes. How many requests are rejected if the gateway accepts only the new key from the switch, and if it accepts both for a while?
 7. Run client-07's retry loop through two gateway instances behind round robin, each with its own buckets. How many requests get through?
 
+*Diagnose*
+
+8. A team gives its gateway one shared pool of 50 workers for every route, sized for the average load. The land registry slows to five seconds a call, and soon even the cheap business-name route times out. Find the flaw.
+
 *Interview question*
 
-8. "Design the gateway in front of a country's e-services, used by banks, law firms, agencies and a citizen portal. One registry is often slow. What does the gateway do, how does it keep one service from hurting the others, and how does it avoid becoming the outage itself?"
+9. "Design the gateway in front of a country's e-services, used by banks, law firms, agencies and a citizen portal. One registry is often slow. What does the gateway do, how does it keep one service from hurting the others, and how does it avoid becoming the outage itself?"
 
 ## 25.9 Design record: A route policy record for the e-services gateway
 

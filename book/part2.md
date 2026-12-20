@@ -3165,9 +3165,13 @@ The answers are in `solutions/ch25_api_gateway/ANSWERS.md`.
 6. Rotate the signing key at t = 300 s while clients pick up the new key over the next 5 minutes. How many requests are rejected if the gateway accepts only the new key from the switch, and if it accepts both for a while?
 7. Run client-07's retry loop through two gateway instances behind round robin, each with its own buckets. How many requests get through?
 
+*Diagnose*
+
+8. A team gives its gateway one shared pool of 50 workers for every route, sized for the average load. The land registry slows to five seconds a call, and soon even the cheap business-name route times out. Find the flaw.
+
 *Interview question*
 
-8. "Design the gateway in front of a country's e-services, used by banks, law firms, agencies and a citizen portal. One registry is often slow. What does the gateway do, how does it keep one service from hurting the others, and how does it avoid becoming the outage itself?"
+9. "Design the gateway in front of a country's e-services, used by banks, law firms, agencies and a citizen portal. One registry is often slow. What does the gateway do, how does it keep one service from hurting the others, and how does it avoid becoming the outage itself?"
 
 ### 25.9 Design record: A route policy record for the e-services gateway
 
@@ -3390,9 +3394,13 @@ The answers are in `solutions/ch26_message_queues/ANSWERS.md`.
 6. How many workers does it take to send every reminder within 10 minutes?
 7. Make 10% of jobs crash their worker. Compare a 30-second and a 300-second visibility timeout.
 
+*Diagnose*
+
+8. A team reads "at-least-once delivery" as "each reminder is sent once". A worker sends an SMS, crashes before it deletes the message, and the patient gets two. Find the error.
+
 *Interview question*
 
-8. "Design the appointment-reminder system for a clinic network: 2,000 SMS every morning, some appointments booked the same day, an SMS gateway that is sometimes slow, and no patient should get the same reminder twice."
+9. "Design the appointment-reminder system for a clinic network: 2,000 SMS every morning, some appointments booked the same day, an SMS gateway that is sometimes slow, and no patient should get the same reminder twice."
 
 ### 26.9 Design record: A queue settings record for the reminder system
 

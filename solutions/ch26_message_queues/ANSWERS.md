@@ -25,6 +25,10 @@
 6. Measured: 19 workers send every reminder within 10 minutes (10.0 min); 18 do not.
 7. Measured with 10% of jobs crashing: a 30 s visibility timeout finishes at 19.3 minutes with 13 duplicates; a 300 s timeout has no duplicates but finishes at 25.9 minutes, because each crashed job waits 5 minutes before anyone retries it. Heartbeats with a short timeout give both.
 
+## Diagnose
+
+8. At-least-once promises the job is never lost, not that it is processed once. The crashed worker never deleted the message, so the visibility timeout expired and it reappeared (the lab shows duplicates at a 30 s timeout). Make the send idempotent: record "sent" for the appointment ID before deleting, and skip appointments already recorded.
+
 ## Interview question
 
-8. Producers put one job per appointment on a queue, with the appointment ID as the message's deduplication key. A pool of workers receives jobs, keeps each hidden with heartbeats while sending, records "sent" for the appointment in a table before deleting the message, and skips appointments already recorded, so redelivery never sends two SMS. A job that fails five times goes to a dead-letter queue with an alert; after the number is fixed, it is redriven. Size the workers from jobs per hour times the time per job, with headroom for the morning batch, and autoscale on queue depth and the age of the oldest message. Reminders whose appointment has passed are dropped rather than sent late.
+9. Producers put one job per appointment on a queue, with the appointment ID as the message's deduplication key. A pool of workers receives jobs, keeps each hidden with heartbeats while sending, records "sent" for the appointment in a table before deleting the message, and skips appointments already recorded, so redelivery never sends two SMS. A job that fails five times goes to a dead-letter queue with an alert; after the number is fixed, it is redriven. Size the workers from jobs per hour times the time per job, with headroom for the morning batch, and autoscale on queue depth and the age of the oldest message. Reminders whose appointment has passed are dropped rather than sent late.

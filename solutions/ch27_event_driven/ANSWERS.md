@@ -25,6 +25,10 @@
 6. Measured: if the bus delays 2% of events by up to 10 places, a status read model where the last event wins shows the wrong status for 14 orders (an old "OrderPlaced" arriving after "Delivered"). Ignoring any event older than the last one applied for that order brings it to 0.
 7. Measured: with a snapshot every 1,000 events, a restart replays only the last 154 of 4,154 events and reaches exactly the same state as a full replay.
 
+## Diagnose
+
+8. A saga has no rollback. The charge was committed in the payment service, so undoing it needs a new forward step, a compensating refund, which goes through the bank's own timing (hence two days). The refund must be idempotent by order ID so a retry does not refund twice, as the lab's retrying saga shows.
+
 ## Interview question
 
-8. Model the delivery as an orchestrated saga: charge the wallet, assign a rider, deliver, each step recording an event in an append-only log, and each with a compensation (refund, release the rider, return the parcel). Make every step and compensation idempotent by order ID, because the bus delivers at least once; retry compensations until they succeed, and alert on sagas stuck in one state too long. Build the rider-availability view, wallet balances and customer order status as read models fed from the log, deduplicated by event ID and ordered per order by a version number; rebuild any of them by replay after a bug. Keep the log long enough to replay, with periodic snapshots so restarts are fast.
+9. Model the delivery as an orchestrated saga: charge the wallet, assign a rider, deliver, each step recording an event in an append-only log, and each with a compensation (refund, release the rider, return the parcel). Make every step and compensation idempotent by order ID, because the bus delivers at least once; retry compensations until they succeed, and alert on sagas stuck in one state too long. Build the rider-availability view, wallet balances and customer order status as read models fed from the log, deduplicated by event ID and ordered per order by a version number; rebuild any of them by replay after a bug. Keep the log long enough to replay, with periodic snapshots so restarts are fast.

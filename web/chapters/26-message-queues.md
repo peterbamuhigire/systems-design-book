@@ -181,9 +181,13 @@ The answers are in `solutions/ch26_message_queues/ANSWERS.md`.
 6. How many workers does it take to send every reminder within 10 minutes?
 7. Make 10% of jobs crash their worker. Compare a 30-second and a 300-second visibility timeout.
 
+*Diagnose*
+
+8. A team reads "at-least-once delivery" as "each reminder is sent once". A worker sends an SMS, crashes before it deletes the message, and the patient gets two. Find the error.
+
 *Interview question*
 
-8. "Design the appointment-reminder system for a clinic network: 2,000 SMS every morning, some appointments booked the same day, an SMS gateway that is sometimes slow, and no patient should get the same reminder twice."
+9. "Design the appointment-reminder system for a clinic network: 2,000 SMS every morning, some appointments booked the same day, an SMS gateway that is sometimes slow, and no patient should get the same reminder twice."
 
 ## 26.9 Design record: A queue settings record for the reminder system
 

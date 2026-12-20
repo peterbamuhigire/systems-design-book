@@ -198,9 +198,13 @@ The answers are in `solutions/ch27_event_driven/ANSWERS.md`.
 6. Let the bus delay 2% of events by up to 10 places. How many orders show the wrong status with last-event-wins, and with a version check?
 7. Snapshot the read models every 1,000 events. How many events does a restart replay, and is the state the same as a full replay?
 
+*Diagnose*
+
+8. A team says: "If the rider step fails, the saga rolls back the wallet charge like a database transaction, so the money was never taken." The customer's bank still shows the charge for two days. Find the error.
+
 *Interview question*
 
-8. "Design the order flow for a parcel-delivery service whose payments, dispatch and tracking are separate services. Nobody may pay for a delivery that did not happen, and support staff must be able to explain any order's history."
+9. "Design the order flow for a parcel-delivery service whose payments, dispatch and tracking are separate services. Nobody may pay for a delivery that did not happen, and support staff must be able to explain any order's history."
 
 ### 27.9 Design record: A saga step record for the parcel flow
 
