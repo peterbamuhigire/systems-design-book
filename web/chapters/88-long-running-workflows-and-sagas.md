@@ -63,6 +63,8 @@ The loan flow used in this chapter is drawn in Figure 88.1, with the effect, the
 
 A last point before the example. An undo must be safe to run when the effect never happened and safe to run twice, because the program often cannot tell which case it is in.
 
+*Two-phase commit and the saga.* One way to keep several systems in step is two-phase commit: a coordinator asks every party to prepare, and only when all say yes does it tell them all to commit. It gives the same all-or-nothing result as one transaction, but each party holds its locks from the prepare to the final word. If the coordinator fails in between, the parties are blocked, unable to commit or to roll back, until it returns. That is tolerable inside one database and wrong across a bank, a provider and a phone, which may be slow or offline for hours. A saga takes the other trade. Each step commits at once, so nothing blocks, and a failure is answered with an undo. The price is isolation, not durability: while the flow runs, other readers can see the half-done state, such as money reserved but not yet sent. Every committed step is still permanent, which is why the undo must be a new reversing entry. Take a savings-group payout split across two mobile-money providers. If the second send fails, the first send stays in the record, and a reversing entry returns the money.
+
 A flow that takes longer than a request starts with `202 Accepted`, a flow id and a status link, so the customer can leave and come back. A mobile-money callback can arrive after the customer has given up. Look the flow up by its id, apply the callback once through the step's key, and show the true status. A callback for a flow already cancelled and reversed is recorded, and the money is returned ([Chapter 9](ch:9)).
 
 *Takeaway.* Give each step a key and an undo that is safe to repeat, treat a timeout as unknown and ask again, cap the attempts, and show a status that is true.
@@ -190,9 +192,11 @@ The answers are in `labs/ch88_sagas/ANSWERS.md`.
 
 10. A team retries a timed-out payment step with a fresh step key each time, to be safe. Find the error.
 
+11. A team says its saga is as safe as a database transaction because every step is stored. Find the error.
+
 *Interview question*
 
-11. "A payment step timed out and we do not know if it went. What do you do next?"
+12. "A payment step timed out and we do not know if it went. What do you do next?"
 
 ## 88.9 Design record: A workflow record for a flow you design
 

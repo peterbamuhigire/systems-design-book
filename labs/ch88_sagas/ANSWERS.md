@@ -29,3 +29,4 @@ Why compensation includes the failing step: a timeout or an "after" failure may 
 9. Orchestration.
 10. A fresh key each time makes every retry look like a new payment, so if the first attempt did go through, the customer is charged twice. The retry must reuse the same step key, so the provider can see it is the same request and return the first result.
 11. Treat it as an unknown outcome. Ask the provider with the same key, record the answer, and undo only if the provider refuses.
+12. A saga is durable but not isolated. Each committed step is permanent, yet other readers can see the half-done state, for example money reserved but not sent, until the flow ends or is undone. A transaction hides that state. Two-phase commit would hide it too, but it blocks every party if the coordinator fails, so it does not suit calls across providers.

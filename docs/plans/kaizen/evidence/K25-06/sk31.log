@@ -1,0 +1,5 @@
+tests/kaizen/test_two_phase.py + tests/test_web_export.py: 3 passed after tools/export_web.py
+check_prose --gate --chapter 88: 0 findings
+check_terms --chapter 88: 2 early-use reports (report-only), 0 missing
+check_private: 0 hits
+Full kaizen_verify: NOT_ASSESSED (over tool time limit)
