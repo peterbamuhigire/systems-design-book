@@ -65,6 +65,8 @@ The overlap is drawn in Figure 7.1. This is one pair of sets. Try any other two 
 
 **Figure 7.1.** With R + W > N, every read set shares a replica with every write set. Source: section 7.3.
 
+*Takeaway.* Choose R and W for each kind of data: R + W > N guarantees a fresh read, and anything lower buys speed at the price of stale answers you should measure.
+
 ## 7.4 Worked example: With three replicas only the settings above R + W = 3 are guaranteed fresh
 
 N = 3 replicas, mean replication delay 50 ms, a new version every 10 ms.

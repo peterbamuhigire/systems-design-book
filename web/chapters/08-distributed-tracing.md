@@ -52,6 +52,8 @@ The same spans as the table in 8.4 are drawn as a tree in Figure 8.1. The meter 
 
 **Figure 8.1.** Token-purchase trace as a tree with the critical path highlighted. Source: section 8.3.
 
+*Takeaway.* Speed up only the spans on the critical path, found by self time, and sample so that errors and slow traces are the ones you keep.
+
 ## 8.4 Worked example: The mobile-money debit holds 58% of a 412 ms purchase
 
 The token-purchase trace in the lab is in Table 8.1. Find the critical path in four steps:

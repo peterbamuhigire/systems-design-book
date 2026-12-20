@@ -1713,6 +1713,8 @@ The overlap is drawn in Figure 7.1. This is one pair of sets. Try any other two 
 
 **Figure 7.1.** With R + W > N, every read set shares a replica with every write set. Source: section 7.3.
 
+*Takeaway.* Choose R and W for each kind of data: R + W > N guarantees a fresh read, and anything lower buys speed at the price of stale answers you should measure.
+
 ### 7.4 Worked example: With three replicas only the settings above R + W = 3 are guaranteed fresh
 
 N = 3 replicas, mean replication delay 50 ms, a new version every 10 ms.
@@ -1952,6 +1954,8 @@ The same spans as the table in 8.4 are drawn as a tree in Figure 8.1. The meter 
 ![Ten spans under the gateway. Every span is on the critical path except auth.verify_token, which overlapped meter.lookup and finished first.](../figures/part1/figure_8_1.svg)
 
 **Figure 8.1.** Token-purchase trace as a tree with the critical path highlighted. Source: section 8.3.
+
+*Takeaway.* Speed up only the spans on the critical path, found by self time, and sample so that errors and slow traces are the ones you keep.
 
 ### 8.4 Worked example: The mobile-money debit holds 58% of a 412 ms purchase
 
@@ -2239,6 +2243,8 @@ The same outage is drawn twice in Figure 9.1: once with the booking calling the 
 
 **Figure 9.1.** A queue keeps bookings succeeding while the SMS provider is down. Source: section 9.3.
 
+*Takeaway.* Keep synchronous only what the user waits for, and put a queue, sized for the longest outage you accept, between everything else.
+
 ### 9.4 Worked example: A queue turns 600 lost bookings into 600 late tickets
 
 Bookings arrive at λ = 2 per second. The SMS provider sends up to μ = 5 per second and is down for T = 300 s.
@@ -2479,6 +2485,8 @@ The loop is drawn in Figure 10.1. Every event runs through it. Allowed lateness 
 ![Flow diagram. Each event arrives with an event time. If its window is already emitted it is late and is dropped or sent to a correction table. Otherwise it is counted in its window. Every event moves the newest event time, so the watermark, which is the newest event time minus the allowed lateness, moves too. Each window that ends before the watermark is emitted.](../figures/part1/figure_10_1.svg)
 
 **Figure 10.1.** A window closes when the watermark passes its end; later events are late. Source: section 10.3.
+
+*Takeaway.* A stream answers early by guessing when a window is complete, so set allowed lateness from the delay you measure and plan for corrections.
 
 ### 10.4 Worked example: A watermark at 30.2 closes the window and drops the event at 27.1
 

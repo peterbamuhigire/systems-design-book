@@ -61,6 +61,8 @@ The loop is drawn in Figure 10.1. Every event runs through it. Allowed lateness 
 
 **Figure 10.1.** A window closes when the watermark passes its end; later events are late. Source: section 10.3.
 
+*Takeaway.* A stream answers early by guessing when a window is complete, so set allowed lateness from the delay you measure and plan for corrections.
+
 ## 10.4 Worked example: A watermark at 30.2 closes the window and drops the event at 27.1
 
 Windows are 10 s long and allowed lateness is 5 s. Consider the window \[20 s, 30 s).

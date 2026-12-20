@@ -69,6 +69,8 @@ The same outage is drawn twice in Figure 9.1: once with the booking calling the 
 
 **Figure 9.1.** A queue keeps bookings succeeding while the SMS provider is down. Source: section 9.3.
 
+*Takeaway.* Keep synchronous only what the user waits for, and put a queue, sized for the longest outage you accept, between everything else.
+
 ## 9.4 Worked example: A queue turns 600 lost bookings into 600 late tickets
 
 Bookings arrive at λ = 2 per second. The SMS provider sends up to μ = 5 per second and is down for T = 300 s.
