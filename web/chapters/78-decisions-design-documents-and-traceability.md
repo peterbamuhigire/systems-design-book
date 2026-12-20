@@ -98,11 +98,19 @@ The managed queue wins by 0.2. Now move each weight by 0.1. Raising the cost wei
 
 The choice is a close call. The decision record says so, marks the status provisional and names the trigger that reopens it. The lab reproduces these numbers in section 78.7.
 
+*Steps to check the table.*
+
+1. Score the database table at the stated weights: 0.3 × 5 + 0.5 × 3 + 0.2 × 5 = 1.5 + 1.5 + 1.0.
+2. Add them: 4.0.
+3. Subtract from the managed queue's 4.2 to get the gap: 0.2, the margin the sensitivity test then probes.
+
+*Try it with.* Change the weights to 0.2 for cost, 0.6 for risk and 0.2 for skills. Score the managed queue and the database table, and say whether the gap grows or shrinks.
+
 ## 78.5 Trade-offs in practice: How much to write and how much to score
 
 - *Short or complete.* A record with six fields is read; a record with twenty is skipped. Keep the fields that a stranger needs a year later and drop the rest.
-- *Score or discuss.* Scoring forces the criteria into the open, but it gives false precision. Use it to find the disagreement, not to end it.
-- *Trace everything or the risky parts.* A full traceability table costs upkeep. Trace the requirements whose failure would hurt most, and widen the table when changes start to surprise you.
+- *Score or discuss.* Scoring forces the criteria into the open, but it gives false precision. Use it to find the disagreement, not to end it. Choose this when the team disagrees about the criteria and needs them in the open; choose a short discussion when the options are few and the cost of a wrong choice is small.
+- *Trace everything or the risky parts.* A full traceability table costs upkeep. Trace the requirements whose failure would hurt most, and widen the table when changes start to surprise you. Choose this when a change in one place has hurt another before (trace more); choose the risky parts only when the team is small and requirements are stable.
 - *Decide now or wait.* Waiting costs time and deciding early can cost a rebuild. Decide provisionally, name the fact you wait for and set the trigger.
 
 ## 78.6 Common mistakes: Five ways a record or a trace fails
@@ -149,6 +157,10 @@ record problems: none
 ```
 
 The planted trace has three requirements and three tests. Requirement R3 has no test, test T3 points to a requirement that does not exist, and design items D2 and D3 point to nothing that traces back to a need. Each orphan is a question for the team: add the test, remove it or find the need.
+
+*When your result differs.* The lab has no random part, so the scores and orphans must match exactly. If they differ, check that you used `--delta 0.1 --cost-weight 0.3`; if only the sensitivity lines differ, check that the other two weights have kept the values in section 78.4.
+
+*Limits of the lab.* The three options, the weights and the planted trace are chosen to make the points visible. Real scores are judgements that people dispute, and a real trace has hundreds of rows kept in several places.
 
 ## 78.8 Exercises and review questions: Recall the fields, weigh the options, trace the gaps
 

@@ -100,10 +100,18 @@ The statement is set out in Table 77.2.
 
 The statement is now testable: run 40 simulated users, take the 95th percentile of their response times and compare it with 800. The lab does this, and the answer is below in section 77.7.
 
+*Steps to check the result.*
+
+1. Take the lab's good system: a simulated 95th percentile of 494 ms.
+2. Compare it with the planned value, 800 ms: 494 is under 800, so the statement passes.
+3. Subtract to find the room left: 800 − 494 = 306 ms.
+
+*Try it with.* Two other runs of the same statement give 1,050 ms and 1,300 ms. Say whether each is a pass, a conversation or a failure against least 1,200, planned 800 and best 500.
+
 ### 77.5 Trade-offs in practice: Precision, cost and how many requirements
 
-- *Precise or flexible.* A single number is easy to test and hard to renegotiate. Least, planned and best values give room: meeting the planned value is a pass, falling between least and planned is a conversation and falling below least is a failure.
-- *Many requirements or few.* Every quality statement costs a test and a design choice. Write fit criteria for the four or five qualities that decide whether the clinic succeeds, and leave the rest as short notes until they matter.
+- *Precise or flexible.* A single number is easy to test and hard to renegotiate. Least, planned and best values give room: meeting the planned value is a pass, falling between least and planned is a conversation and falling below least is a failure. Choose this when the number may need to be renegotiated with the payer (three values); choose one number when a rule or a contract fixes it.
+- *Many requirements or few.* Every quality statement costs a test and a design choice. Write fit criteria for the four or five qualities that decide whether the clinic succeeds, and leave the rest as short notes until they matter. Choose this when the team is small and each test costs a day (few); choose more when a failure would harm people or break a law.
 - *Ask early or build early.* Fieldwork takes days and a mistake found at that stage costs a conversation. The same mistake found after launch costs a rebuild. Ask first, but stop when new interviews stop finding new needs.
 - *Percentile choice.* The 95th percentile suits a screen that people use every few seconds. A payment that must never be slow may need the 99th; a report run once a day may need only the median.
 
@@ -143,6 +151,10 @@ The good system passes with 306 ms to spare. The bad system's single slow worker
 ![Two bars on a logarithmic axis. The good system has a 95th percentile of 494 ms, under the planned 800 ms. The planted bad system has 581,304 ms, far over it. A dashed line marks the planned value.](../figures/part8/figure_77_2.svg)
 
 **Figure 77.2.** The service meets the planned value at 40 users and fails it at the planted load. Source: section 77.7.
+
+*When your result differs.* The simulation is seeded, so the three lines must match exactly. If they differ, check that you used `--users 40 --seed 1 --planned 800`; if only the bad system differs, check that it still has 1 worker and a 400 ms service time.
+
+*Limits of the lab.* The simulated users book at steady random intervals on one fixed link delay. Real clinics have bursts, dropped connections and retries, so the 494 ms is a first estimate to confirm on the real network.
 
 ### 77.8 Exercises and review questions: Recall the families, test a statement, extend the lab
 
@@ -200,6 +212,8 @@ Now do the same for your own system.
 - Is there an owner who may change each planned value?
 
 *Failure stories.* In the lab, a clinic booking screen with a 60 ms service time passes at 4 workers and fails by orders of magnitude at 1 worker with a 400 ms service time, so the same words, "answers within 800 ms", decide the design only once they carry a load and a percentile (from the lab, seed 1; the lab, not an outside incident).
+
+*Last checked.* December 2026. The readings are books and essays whose editions were not rechecked, so confirm them before citing. This chapter names no tool version or price.
 
 *Further reading.* Alan Dennis, Barbara Haley Wixom and Roberta Roth on the fieldwork methods behind requirements; Marian Petre and André van der Hoek on stretching each quality to its extreme; and the essay on the stakeholder habit by Richard Monson-Haefel in 97 Things Every Software Architect Should Know.
 
@@ -302,11 +316,19 @@ The managed queue wins by 0.2. Now move each weight by 0.1. Raising the cost wei
 
 The choice is a close call. The decision record says so, marks the status provisional and names the trigger that reopens it. The lab reproduces these numbers in section 78.7.
 
+*Steps to check the table.*
+
+1. Score the database table at the stated weights: 0.3 × 5 + 0.5 × 3 + 0.2 × 5 = 1.5 + 1.5 + 1.0.
+2. Add them: 4.0.
+3. Subtract from the managed queue's 4.2 to get the gap: 0.2, the margin the sensitivity test then probes.
+
+*Try it with.* Change the weights to 0.2 for cost, 0.6 for risk and 0.2 for skills. Score the managed queue and the database table, and say whether the gap grows or shrinks.
+
 ### 78.5 Trade-offs in practice: How much to write and how much to score
 
 - *Short or complete.* A record with six fields is read; a record with twenty is skipped. Keep the fields that a stranger needs a year later and drop the rest.
-- *Score or discuss.* Scoring forces the criteria into the open, but it gives false precision. Use it to find the disagreement, not to end it.
-- *Trace everything or the risky parts.* A full traceability table costs upkeep. Trace the requirements whose failure would hurt most, and widen the table when changes start to surprise you.
+- *Score or discuss.* Scoring forces the criteria into the open, but it gives false precision. Use it to find the disagreement, not to end it. Choose this when the team disagrees about the criteria and needs them in the open; choose a short discussion when the options are few and the cost of a wrong choice is small.
+- *Trace everything or the risky parts.* A full traceability table costs upkeep. Trace the requirements whose failure would hurt most, and widen the table when changes start to surprise you. Choose this when a change in one place has hurt another before (trace more); choose the risky parts only when the team is small and requirements are stable.
 - *Decide now or wait.* Waiting costs time and deciding early can cost a rebuild. Decide provisionally, name the fact you wait for and set the trigger.
 
 ### 78.6 Common mistakes: Five ways a record or a trace fails
@@ -353,6 +375,10 @@ record problems: none
 ```
 
 The planted trace has three requirements and three tests. Requirement R3 has no test, test T3 points to a requirement that does not exist, and design items D2 and D3 point to nothing that traces back to a need. Each orphan is a question for the team: add the test, remove it or find the need.
+
+*When your result differs.* The lab has no random part, so the scores and orphans must match exactly. If they differ, check that you used `--delta 0.1 --cost-weight 0.3`; if only the sensitivity lines differ, check that the other two weights have kept the values in section 78.4.
+
+*Limits of the lab.* The three options, the weights and the planted trace are chosen to make the points visible. Real scores are judgements that people dispute, and a real trace has hundreds of rows kept in several places.
 
 ### 78.8 Exercises and review questions: Recall the fields, weigh the options, trace the gaps
 
@@ -494,12 +520,20 @@ List who touches what, then ask of each pair what could go wrong and how you wou
 
 Each row names the audit event that would show the attempt. The spec for this chapter called for three abuse cases; the lab plants four, because the fourth, the oversized body, is not about reading at all. It costs the service memory and time. The lab turns each row into an attack in section 79.7.
 
+*Steps to check the oversized-request row.*
+
+1. Take the attack body, 102,400 bytes, and the fixed build's limit, 1,024 bytes.
+2. Divide: 102,400 / 1,024 = 100, the "100 times the limit" in Table 79.2.
+3. A body over the limit is refused, so the fixed build blocks it and records one `oversized_request` event.
+
+*Try it with.* Set the limit to 2,048 bytes. How many times the limit is the attack body now, and is it still blocked?
+
 ### 79.5 Trade-offs in practice: How much to check and how much to log
 
-- *Strict or usable.* Every check can refuse a real user. Check ownership on every read, but give the refusal a plain message that does not say whether the record exists.
+- *Strict or usable.* Every check can refuse a real user. Check ownership on every read, but give the refusal a plain message that does not say whether the record exists. Choose this when the data is private (strict checks); choose lighter checks only for public data.
 - *Log more or log less.* More events find more attacks. They also cost storage and can leak data if a mark slips in. Log the event, the actor and the outcome, and never the mark.
 - *Check at the edge or at the data.* An edge check is cheap and catches the obvious. A check at the data protects against a bug in the edge. Do both for anything that matters.
-- *Trust an agent or limit it.* An agent that can do everything is easy to build and impossible to defend. Start with the smallest token and widen it when a need is shown.
+- *Trust an agent or limit it.* An agent that can do everything is easy to build and impossible to defend. Start with the smallest token and widen it when a need is shown. Choose this when an agent acts for many users (a small token); choose a wider one only for a task that needs it, and review it at each release.
 
 ### 79.6 Common mistakes: Five ways a design trusts too much
 
@@ -548,6 +582,10 @@ What each fix did is set out in Table 79.3.
 | oversized_request | Succeeds | Blocked | Refuse bodies over 1,024 bytes | oversized_request |
 
 The lab proves the four holes it plants. It does not prove there are no others. A passing set of attack tests shows that known holes are closed, not that the design is safe.
+
+*When your result differs.* The lab is fixed and has no random part, so the table and the count of 4 audit events must match exactly. If an attack still succeeds against the fixed build, check that you ran with `--max-body 1024` (or left it at its default); with `--only`, expect one row and one event.
+
+*Limits of the lab.* The lab is in memory, with fixed tokens and four planted holes. It has no network, no real token signing and no attacker who adapts, so it teaches the habit of attack and audit, not the full defence.
 
 ### 79.8 Exercises and review questions: Recall the terms, find the holes, change the limit
 

@@ -82,12 +82,20 @@ List who touches what, then ask of each pair what could go wrong and how you wou
 
 Each row names the audit event that would show the attempt. The spec for this chapter called for three abuse cases; the lab plants four, because the fourth, the oversized body, is not about reading at all. It costs the service memory and time. The lab turns each row into an attack in section 79.7.
 
+*Steps to check the oversized-request row.*
+
+1. Take the attack body, 102,400 bytes, and the fixed build's limit, 1,024 bytes.
+2. Divide: 102,400 / 1,024 = 100, the "100 times the limit" in Table 79.2.
+3. A body over the limit is refused, so the fixed build blocks it and records one `oversized_request` event.
+
+*Try it with.* Set the limit to 2,048 bytes. How many times the limit is the attack body now, and is it still blocked?
+
 ## 79.5 Trade-offs in practice: How much to check and how much to log
 
-- *Strict or usable.* Every check can refuse a real user. Check ownership on every read, but give the refusal a plain message that does not say whether the record exists.
+- *Strict or usable.* Every check can refuse a real user. Check ownership on every read, but give the refusal a plain message that does not say whether the record exists. Choose this when the data is private (strict checks); choose lighter checks only for public data.
 - *Log more or log less.* More events find more attacks. They also cost storage and can leak data if a mark slips in. Log the event, the actor and the outcome, and never the mark.
 - *Check at the edge or at the data.* An edge check is cheap and catches the obvious. A check at the data protects against a bug in the edge. Do both for anything that matters.
-- *Trust an agent or limit it.* An agent that can do everything is easy to build and impossible to defend. Start with the smallest token and widen it when a need is shown.
+- *Trust an agent or limit it.* An agent that can do everything is easy to build and impossible to defend. Start with the smallest token and widen it when a need is shown. Choose this when an agent acts for many users (a small token); choose a wider one only for a task that needs it, and review it at each release.
 
 ## 79.6 Common mistakes: Five ways a design trusts too much
 
@@ -136,6 +144,10 @@ What each fix did is set out in Table 79.3.
 | oversized_request | Succeeds | Blocked | Refuse bodies over 1,024 bytes | oversized_request |
 
 The lab proves the four holes it plants. It does not prove there are no others. A passing set of attack tests shows that known holes are closed, not that the design is safe.
+
+*When your result differs.* The lab is fixed and has no random part, so the table and the count of 4 audit events must match exactly. If an attack still succeeds against the fixed build, check that you ran with `--max-body 1024` (or left it at its default); with `--only`, expect one row and one event.
+
+*Limits of the lab.* The lab is in memory, with fixed tokens and four planted holes. It has no network, no real token signing and no attacker who adapts, so it teaches the habit of attack and audit, not the full defence.
 
 ## 79.8 Exercises and review questions: Recall the terms, find the holes, change the limit
 

@@ -89,10 +89,18 @@ The statement is set out in Table 77.2.
 
 The statement is now testable: run 40 simulated users, take the 95th percentile of their response times and compare it with 800. The lab does this, and the answer is below in section 77.7.
 
+*Steps to check the result.*
+
+1. Take the lab's good system: a simulated 95th percentile of 494 ms.
+2. Compare it with the planned value, 800 ms: 494 is under 800, so the statement passes.
+3. Subtract to find the room left: 800 − 494 = 306 ms.
+
+*Try it with.* Two other runs of the same statement give 1,050 ms and 1,300 ms. Say whether each is a pass, a conversation or a failure against least 1,200, planned 800 and best 500.
+
 ## 77.5 Trade-offs in practice: Precision, cost and how many requirements
 
-- *Precise or flexible.* A single number is easy to test and hard to renegotiate. Least, planned and best values give room: meeting the planned value is a pass, falling between least and planned is a conversation and falling below least is a failure.
-- *Many requirements or few.* Every quality statement costs a test and a design choice. Write fit criteria for the four or five qualities that decide whether the clinic succeeds, and leave the rest as short notes until they matter.
+- *Precise or flexible.* A single number is easy to test and hard to renegotiate. Least, planned and best values give room: meeting the planned value is a pass, falling between least and planned is a conversation and falling below least is a failure. Choose this when the number may need to be renegotiated with the payer (three values); choose one number when a rule or a contract fixes it.
+- *Many requirements or few.* Every quality statement costs a test and a design choice. Write fit criteria for the four or five qualities that decide whether the clinic succeeds, and leave the rest as short notes until they matter. Choose this when the team is small and each test costs a day (few); choose more when a failure would harm people or break a law.
 - *Ask early or build early.* Fieldwork takes days and a mistake found at that stage costs a conversation. The same mistake found after launch costs a rebuild. Ask first, but stop when new interviews stop finding new needs.
 - *Percentile choice.* The 95th percentile suits a screen that people use every few seconds. A payment that must never be slow may need the 99th; a report run once a day may need only the median.
 
@@ -132,6 +140,10 @@ The good system passes with 306 ms to spare. The bad system's single slow worker
 ![Two bars on a logarithmic axis. The good system has a 95th percentile of 494 ms, under the planned 800 ms. The planted bad system has 581,304 ms, far over it. A dashed line marks the planned value.](../images/ch77-figure-77-2.svg)
 
 **Figure 77.2.** The service meets the planned value at 40 users and fails it at the planted load. Source: section 77.7.
+
+*When your result differs.* The simulation is seeded, so the three lines must match exactly. If they differ, check that you used `--users 40 --seed 1 --planned 800`; if only the bad system differs, check that it still has 1 worker and a 400 ms service time.
+
+*Limits of the lab.* The simulated users book at steady random intervals on one fixed link delay. Real clinics have bursts, dropped connections and retries, so the 494 ms is a first estimate to confirm on the real network.
 
 ## 77.8 Exercises and review questions: Recall the families, test a statement, extend the lab
 
@@ -189,6 +201,8 @@ Now do the same for your own system.
 - Is there an owner who may change each planned value?
 
 *Failure stories.* In the lab, a clinic booking screen with a 60 ms service time passes at 4 workers and fails by orders of magnitude at 1 worker with a 400 ms service time, so the same words, "answers within 800 ms", decide the design only once they carry a load and a percentile (from the lab, seed 1; the lab, not an outside incident).
+
+*Last checked.* December 2026. The readings are books and essays whose editions were not rechecked, so confirm them before citing. This chapter names no tool version or price.
 
 *Further reading.* Alan Dennis, Barbara Haley Wixom and Roberta Roth on the fieldwork methods behind requirements; Marian Petre and André van der Hoek on stretching each quality to its extreme; and the essay on the stakeholder habit by Richard Monson-Haefel in 97 Things Every Software Architect Should Know.
 
