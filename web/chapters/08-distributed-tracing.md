@@ -44,6 +44,8 @@ Tracing every request is expensive at scale: storage, network and CPU. Systems k
 - **Head-based sampling** decides at the first span, before anything is known about the request: "keep 1% of traces". It is cheap and simple, and it throws away most of the rare, interesting traces: errors and slow requests.
 - **Tail-based sampling** buffers each trace until it completes, then decides: keep every error, every trace slower than a threshold, and a small random share of the rest. It keeps what you need for debugging but needs a collector that holds whole traces in memory for a few seconds.
 
+A worked case. A mobile-money platform settles 2,000,000 payments a day and 0.05% of them take over 30 seconds, which is 1,000 slow settlements. A 1% head sample keeps about 10 of the 1,000, chosen by chance, so the one settlement a customer is complaining about has a 1% chance of being on file. A tail rule that keeps every trace over 30 seconds keeps all 1,000. The price is memory: the collector holds every trace until it ends, so a 30-second settlement stays in the buffer for 30 seconds.
+
 *Diagram 8.1: Only auth is off the critical path: the other spans ran one after another (token-purchase trace as a tree · critical path highlighted).*
 
 The same spans as the table in 8.4 are drawn as a tree in Figure 8.1. The meter lookup, the tariff quote and payment ran one after another, and inside payment, the fraud score then the mobile-money debit; auth ran alongside the meter lookup and finished first, so it is the only span the request did not wait for.
