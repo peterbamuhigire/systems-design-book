@@ -45,6 +45,8 @@ This is drawn in Figure 59.1.
 
 **Capped applause.** A limit on how much one reader's claps count towards a story's ranking, or a count of readers who clapped instead of claps. Letting a reader clap many times expresses enthusiasm; the cap keeps one person from deciding the ranking.
 
+*Takeaway.* Store a full copy every few revisions and differences between, escape writers' text before rendering, weigh words by rarity, and cap each reader's claps.
+
 ## 59.4 Worked example: A word in nearly every story weighs nothing, a topic word weighs a lot
 
 The inverse document frequency of three words in the lab's 2,000 stories (idf = ln(2,000 / stories containing the word)) is in Table 59.1.

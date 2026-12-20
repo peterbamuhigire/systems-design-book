@@ -47,6 +47,8 @@ This is drawn in Figure 62.1.
 
 *Rerouting.* Live speeds change: a lorry blocks a lane, a market day fills a street. When the road ahead slows, search again from where the rider is, and suggest the new route if it saves enough to be worth turning.
 
+*Takeaway.* Cut the map into tiles, search by travel time with an honest estimate that never exceeds the true time, and search again when the road ahead slows.
+
 ## 62.4 Worked example: A point at latitude 0.3136 falls in tile 19349, 16355 at zoom 15
 
 Find the tile at zoom 15 for a point at latitude 0.3136, longitude 32.5811 (n = 2^15 = 32,768 tiles across). Table 62.1 follows each step.

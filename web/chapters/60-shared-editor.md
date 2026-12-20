@@ -45,6 +45,8 @@ This is drawn in Figure 60.1.
 
 **Tombstone.** A deleted character kept as a marker, because later edits from other replicas may still refer to it. Deleting in a sequence CRDT only marks the character. Tombstones accumulate: every delete adds one, and none can be dropped until every replica has seen that delete.
 
+*Takeaway.* Transform a remote edit against the edits it did not see, or give every character an id and keep tombstones, so every copy ends with the same text.
+
 ## 60.4 Worked example: Applied as sent PLAN splits into two texts; transformed, both copies read PXLA
 
 The text is PLAN. Officer 1 inserts X at position 1; at the same moment officer 2 deletes position 3 (the N). Table 60.1 follows each copy.

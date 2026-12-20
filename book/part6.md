@@ -2602,6 +2602,8 @@ This is drawn in Figure 59.1.
 
 **Capped applause.** A limit on how much one reader's claps count towards a story's ranking, or a count of readers who clapped instead of claps. Letting a reader clap many times expresses enthusiasm; the cap keeps one person from deciding the ranking.
 
+*Takeaway.* Store a full copy every few revisions and differences between, escape writers' text before rendering, weigh words by rarity, and cap each reader's claps.
+
 ### 59.4 Worked example: A word in nearly every story weighs nothing, a topic word weighs a lot
 
 The inverse document frequency of three words in the lab's 2,000 stories (idf = ln(2,000 / stories containing the word)) is in Table 59.1.
@@ -2804,6 +2806,8 @@ This is drawn in Figure 60.1.
 **Sequence CRDT.** A text structure in which every character has a unique id (a counter and the site) and records which character it was inserted after. When several characters are inserted after the same one, the larger id goes first. Every replica that has seen the same edits builds the same sequence, in whatever order the edits arrived, as long as each site's edits arrive in order.
 
 **Tombstone.** A deleted character kept as a marker, because later edits from other replicas may still refer to it. Deleting in a sequence CRDT only marks the character. Tombstones accumulate: every delete adds one, and none can be dropped until every replica has seen that delete.
+
+*Takeaway.* Transform a remote edit against the edits it did not see, or give every character an id and keep tombstones, so every copy ends with the same text.
 
 ### 60.4 Worked example: Applied as sent PLAN splits into two texts; transformed, both copies read PXLA
 
@@ -3015,6 +3019,8 @@ This is drawn in Figure 61.1.
 
 **Inherited permission.** Access to a file taken from the nearest rule on a folder above it, instead of from a copy stored on the file. Rules live on folders (allow this group, deny that person); a file's access comes from the nearest rule on the way up. Changing a folder's rule changes access for everything below at once. Copying rules onto every file makes checks one lookup, but every change becomes a job over thousands of files, and a job that stops half way leaves access wrong.
 
+*Takeaway.* Hash chunks and send only the ones the server lacks, cut chunks where the content says, and take access from the nearest folder rule.
+
 ### 61.4 Worked example: A 100-byte insert re-uploads 1,991,908 bytes with fixed chunks
 
 Insert 100 bytes at offset 10,000 of a 2,000,000-byte file cut into fixed 8,192-byte chunks. Table 61.1 follows each chunk.
@@ -3221,6 +3227,8 @@ This is drawn in Figure 62.1.
 
 
 *Rerouting.* Live speeds change: a lorry blocks a lane, a market day fills a street. When the road ahead slows, search again from where the rider is, and suggest the new route if it saves enough to be worth turning.
+
+*Takeaway.* Cut the map into tiles, search by travel time with an honest estimate that never exceeds the true time, and search again when the road ahead slows.
 
 ### 62.4 Worked example: A point at latitude 0.3136 falls in tile 19349, 16355 at zoom 15
 
