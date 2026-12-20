@@ -49,6 +49,8 @@ This is drawn in Figure 48.1.
 
 The phone guarantees delivery, the server guarantees one copy and one order, and the apps show that order.
 
+*Takeaway.* Resend until acknowledged, drop repeats by id, and let the server number the group, so every member sees each message once and in the same order.
+
 ## 48.4 Worked example: With 10% loss each way a message needs about 1.23 transmissions
 
 With 10% of transmissions lost in each direction, how many transmissions does a message need on average? Table 48.1 works it out.

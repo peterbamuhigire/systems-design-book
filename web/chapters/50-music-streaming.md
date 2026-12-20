@@ -45,6 +45,8 @@ This is drawn in Figure 50.1.
 
 **Figure 50.1.** Two storage tiers and a nightly similarity job keep songs a listener will play next in the fast tier. Source: section 50.3.
 
+*Takeaway.* Score songs by shared listeners, give new songs a route in, prefetch only the likely next song, and keep a song hot only while its reads cost more than its storage.
+
 ## 50.4 Worked example: A national hit shares 100 listeners with song A yet scores 0.16, against 0.30 for a local song
 
 How similar is a local gospel song A, played by 400 listeners, to two others? Table 50.1 works it out.

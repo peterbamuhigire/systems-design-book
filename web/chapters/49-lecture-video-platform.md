@@ -43,6 +43,8 @@ This is drawn in Figure 49.1.
 
 **Adaptive bitrate.** The lecture is encoded as a ladder of renditions (here 240p at 0.4 Mbit/s up to 720p at 2.8 Mbit/s), each cut into short segments listed in a manifest. The player fetches one segment at a time and picks the rendition for each from the throughput it measured and how much video it has buffered. To reduce quality jumps it moves up only after several good segments in a row, which costs a little quality but causes no stalls, because moving down stays immediate.
 
+*Takeaway.* Find the critical path before adding workers, resume uploads from the server's offset, and move quality up slowly but down at once.
+
 ## 49.4 Worked example: Resuming sends about 610 MB for a 600 MB file; starting again sends about 8,040 MB
 
 The connection drops on average every 150 MB, at random. How much must be sent to upload 600 MB? Table 49.1 works it out.

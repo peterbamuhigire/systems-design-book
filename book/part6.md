@@ -61,6 +61,8 @@ This is drawn in Figure 47.1.
 
 The district office's notice is stored once; residents pick it up when they open the app.
 
+*Takeaway.* Push ordinary accounts so opening the app is one read, pull popular accounts so one post is not tens of thousands of writes, and set the threshold by measuring total work.
+
 ### 47.4 Worked example: One district-office notice costs 49,696 writes by push and none by pull
 
 One notice from the district office, with 49,696 followers, costs what Table 47.1 shows.
@@ -267,6 +269,8 @@ This is drawn in Figure 48.1.
 
 The phone guarantees delivery, the server guarantees one copy and one order, and the apps show that order.
 
+*Takeaway.* Resend until acknowledged, drop repeats by id, and let the server number the group, so every member sees each message once and in the same order.
+
 ### 48.4 Worked example: With 10% loss each way a message needs about 1.23 transmissions
 
 With 10% of transmissions lost in each direction, how many transmissions does a message need on average? Table 48.1 works it out.
@@ -467,6 +471,8 @@ This is drawn in Figure 49.1.
 **Resumable upload.** The client asks the server for an upload session, then sends the file in chunks. The server records how much it holds. After a drop, the client asks for the offset and sends only what is missing, so a drop costs one chunk, not the whole file.
 
 **Adaptive bitrate.** The lecture is encoded as a ladder of renditions (here 240p at 0.4 Mbit/s up to 720p at 2.8 Mbit/s), each cut into short segments listed in a manifest. The player fetches one segment at a time and picks the rendition for each from the throughput it measured and how much video it has buffered. To reduce quality jumps it moves up only after several good segments in a row, which costs a little quality but causes no stalls, because moving down stays immediate.
+
+*Takeaway.* Find the critical path before adding workers, resume uploads from the server's offset, and move quality up slowly but down at once.
 
 ### 49.4 Worked example: Resuming sends about 610 MB for a 600 MB file; starting again sends about 8,040 MB
 
@@ -677,7 +683,7 @@ This is drawn in Figure 50.1.
 
 **Figure 50.1.** Two storage tiers and a nightly similarity job keep songs a listener will play next in the fast tier. Source: section 50.3.
 
-
+*Takeaway.* Score songs by shared listeners, give new songs a route in, prefetch only the likely next song, and keep a song hot only while its reads cost more than its storage.
 
 ### 50.4 Worked example: A national hit shares 100 listeners with song A yet scores 0.16, against 0.30 for a local song
 

@@ -47,6 +47,8 @@ This is drawn in Figure 47.1.
 
 The district office's notice is stored once; residents pick it up when they open the app.
 
+*Takeaway.* Push ordinary accounts so opening the app is one read, pull popular accounts so one post is not tens of thousands of writes, and set the threshold by measuring total work.
+
 ## 47.4 Worked example: One district-office notice costs 49,696 writes by push and none by pull
 
 One notice from the district office, with 49,696 followers, costs what Table 47.1 shows.
