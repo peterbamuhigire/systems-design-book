@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 A delivery service uses motorcycle taxis to carry parcels across a city: documents to offices, medicine to homes, spare parts to garages. Riders use cheap phones with little data. The app must show a map without downloading the whole city every day, find the fastest route through streets whose speeds range from a fast main road to a crowded market lane, and change the route when a road ahead jams.
 
-The chapter covers the three pieces under every routing app: map tiles, shortest paths on a road graph, and rerouting.
+The chapter covers the three pieces under every routing app: map tiles, shortest paths on a road graph, and rerouting. The question: how can a phone with little data find the fastest route and still change it when a road jams?
 
 ## 62.2 Learning goals: Count tiles, find the fastest route with Dijkstra and A\*, and decide when to reroute
 
@@ -61,12 +61,20 @@ Find the tile at zoom 15 for a point at latitude 0.3136, longitude 32.5811 (n = 
 
 Near the equator a zoom-15 tile is about 1.2 km across, so a 28 km by 33 km city needs 644 of them.
 
+*Steps to check the table.*
+
+1. At zoom 15 there are n = 2^15 = 32,768 tiles across the world.
+2. For x, add 180 to the longitude (212.5811), divide by 360 and multiply by n: 19,349.6, which drops to tile 19349.
+3. For y, take the Mercator value (1 − 0.00547 / π) / 2 and multiply by n: 16,355.5, which drops to tile 16355.
+
+*Try it with.* Work out the x tile at zoom 15 for longitude 32.60 on the same latitude. Is it the same tile, and how far east is the new point in kilometres?
+
 ## 62.5 Trade-offs in practice: Zoom levels, estimate strength, live speeds and the reroute threshold
 
 - *Zoom levels offline.* Each zoom costs four times the last; keep high zoom only where riders need detail.
-- *Estimate strength.* A higher admissible estimate explores less; a too-high one returns slower routes.
+- *Estimate strength.* A higher admissible estimate explores less; a too-high one returns slower routes. Choose this when every trip must be the fastest (an honest estimate at the top speed); choose a stronger estimate only when a slightly slower route is acceptable and servers are scarce.
 - *Live speeds.* Fresh speeds make better routes but need location reports from many riders and a graph that updates.
-- *Reroute threshold.* Rerouting for tiny gains makes riders distrust the app; for big ones it saves real time.
+- *Reroute threshold.* Rerouting for tiny gains makes riders distrust the app; for big ones it saves real time. Choose this when a jam is bad (reroute at a low threshold); choose a higher threshold when the jam is mild and turning costs the rider more than it saves.
 
 ## 62.6 Common mistakes: Four ways a route planner sends riders the slow way or wastes their data
 
@@ -136,6 +144,10 @@ def route(edges, start, goal, assumed_kmh=None, spacing_m=200):
 | `--zoom 16 --jam-factor 3` | 2,530 tiles, about 49 MB; ride on 17.6, reroute 17.4 minutes; helped on 27 trips |
 
 The honest estimate halves the work and loses nothing; the overestimate cuts the work tenfold but sends riders the slow way on three trips in four. A bad jam is worth rerouting around; a mild one barely is.
+
+*When your result differs.* The road graph and trip list use a fixed seed, so Table 62.2 must match exactly. If it differs, check that you left `--zoom` and `--jam-factor` at their defaults; only the last row changes them.
+
+*Limits of the lab.* The road graph is a generated grid with made-up speeds, and a jam is a single factor on one road. The lab has no real map, no live speed reports and no rider who ignores the advice.
 
 *Check your work.*
 

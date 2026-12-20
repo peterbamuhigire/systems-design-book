@@ -1,26 +1,2 @@
-== template: 24 findings
-  Ch 61: *.1 last paragraph names no question
-  Ch 61: *.7 lacks 'When your result differs'
-  Ch 61: *.7 lacks a note on the lab's limits
-  Ch 61: *.4 lacks numbered steps or a 'Try it with' line
-  Ch 61: *.5 has fewer than two 'Choose this when' lines
-  Ch 62: *.1 last paragraph names no question
-  Ch 62: *.7 lacks 'When your result differs'
-  Ch 62: *.7 lacks a note on the lab's limits
-  Ch 62: *.4 lacks numbered steps or a 'Try it with' line
-  Ch 62: *.5 has fewer than two 'Choose this when' lines
-  Ch 63: *.1 last paragraph names no question
-  Ch 63: *.7 lacks 'When your result differs'
-  Ch 63: *.7 lacks a note on the lab's limits
-  Ch 63: *.4 lacks numbered steps or a 'Try it with' line
-  Ch 63: *.5 has fewer than two 'Choose this when' lines
-  Ch 64: *.1 last paragraph names no question
-  Ch 64: *.7 lacks 'When your result differs'
-  Ch 64: *.7 lacks a note on the lab's limits
-  Ch 64: *.4 lacks numbered steps or a 'Try it with' line
-  Ch 64: *.5 has fewer than two 'Choose this when' lines
-  Ch 65: *.1 last paragraph names no question
-  Ch 65: *.7 lacks 'When your result differs'
-  Ch 65: *.4 lacks numbered steps or a 'Try it with' line
-  Ch 65: *.5 has fewer than two 'Choose this when' lines
-check_craft: REPORT - 24 findings
+== template: 0 findings
+check_craft: REPORT - 0 findings

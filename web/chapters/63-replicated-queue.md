@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 When a customer of one mobile-money provider sends money to a customer of another, the two providers owe each other. Every such transfer becomes a settlement message on a queue; each day the settlement engine adds them up and the providers settle the balance through the bank. A message lost from the queue is money nobody accounts for.
 
-The queue keeps each partition on three machines, a leader and two followers. The design must say when a message counts as safely written, what happens when the leader dies, and what to do when the followers fall behind.
+The queue keeps each partition on three machines, a leader and two followers. The design must say when a message counts as safely written, what happens when the leader dies, and what to do when the followers fall behind. The question: when has the queue really kept a message, and who may take over when the leader dies?
 
 ## 63.2 Learning goals: Acknowledge safely, elect cleanly and set the minimum in-sync size
 
@@ -59,13 +59,21 @@ One message a millisecond. Follower A copies each message 5 ms after the leader 
 | acks=all, A takes over | up to 7,995 (A had them) | up to 7,995 | 0 |
 | acks=all, B takes over | up to 7,995 | up to 6,000 | 6,001 to 7,995: 1,995 |
 
+*Steps to check the table.*
+
+1. At one message a millisecond, 8,000 messages exist when the leader dies, numbered 0 to 7,999.
+2. A copies each message 5 ms after the leader, so it holds messages up to 7,995. With acks=1 the leader had already answered for 7,996 to 7,999, so those 4 are lost; with acks=all it waited for A, so none are.
+3. B is 2,000 ms behind, so it holds only up to 6,000, and electing it loses 7,995 − 6,000 = 1,995 acknowledged messages.
+
+*Try it with.* Let the leader die at 5,000 ms instead, with the same copy delay for A. How many acknowledged messages does acks=1 lose with A, and how many does an unclean election of B lose?
+
 The only safe pairing is acknowledging after the in-sync followers and electing only an in-sync follower.
 
 ## 63.5 Trade-offs in practice: Acknowledgement mode, lag limit, minimum in-sync size and distant followers
 
-- *acks=1 or acks=all.* One write's latency against waiting for the slowest in-sync follower.
+- *acks=1 or acks=all.* One write's latency against waiting for the slowest in-sync follower. Choose this when a lost message costs money (acks=all); choose acks=1 only for data that can be resent, such as heartbeats.
 - *Lag limit.* Tight: slow followers drop out and writes stay fast; loose: every write waits for them.
-- *Minimum in-sync size.* Higher protects acknowledged data and refuses writes sooner when replicas fail.
+- *Minimum in-sync size.* Higher protects acknowledged data and refuses writes sooner when replicas fail. Choose this when producers can wait and retry (a minimum of 2); choose 1 only when accepting every write matters more than keeping each one.
 - *Distant followers.* A replica in another site survives a site loss and adds its round trip to every acknowledgement.
 
 ## 63.6 Common mistakes: Four ways a queue loses acknowledged settlement messages
@@ -131,6 +139,10 @@ The heart of the simulation:
 | `--crash-ms 6000 --slow-lag-ms 800` | acks=1: 4 lost; unclean: 795 lost; minimum 1: 799 lost; minimum 2: 1,000 refused, 0 lost |
 
 acks=all with clean elections loses nothing for 5 ms per message. Unclean elections and a minimum in-sync size of 1 both trade acknowledged money for availability; a minimum of 2 trades availability instead.
+
+*When your result differs.* The message times and follower delays use a fixed seed, so Table 63.2 must match exactly. If it differs, check that you left `--crash-ms` and `--slow-lag-ms` at their defaults; only the last row changes them.
+
+*Limits of the lab.* Follower delays are drawn from a simple model, and there is one partition and one crash. The lab has no network partitions, no leader election protocol and no producer retry logic.
 
 *Check your work.*
 

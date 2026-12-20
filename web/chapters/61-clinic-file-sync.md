@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 Health centres in a district keep their registers, monthly reports and scanned forms in shared folders. Each centre's folders sync to the district office over a slow, metered link that drops several times a day. Records officers edit a 2 MB register by adding a few lines, and every centre holds a copy of the same national guidelines. Staff move between centres, and patients' files must be open only to the staff who care for them.
 
-The sync service must send as little as possible after a small edit, store shared content once, and change who can open thousands of files reliably when one person's role changes.
+The sync service must send as little as possible after a small edit, store shared content once, and change who can open thousands of files reliably when one person's role changes. The question: how can a slow link carry only what changed, and a role change take effect on every file at once?
 
 ## 61.2 Learning goals: Cut at content boundaries, deduplicate by hash and inherit permissions
 
@@ -58,11 +58,19 @@ Insert 100 bytes at offset 10,000 of a 2,000,000-byte file cut into fixed 8,192-
 
 With content-defined chunks, the chunk holding the insert changes and the boundary after it is found again by the content: the lab uploads 15,017 bytes.
 
+*Steps to check the table.*
+
+1. Chunk 1 covers bytes 0 to 8,191, and the insert at offset 10,000 falls inside chunk 2, so chunk 1 is on the server already.
+2. The insert pushes every later byte 100 places on, so no later fixed chunk matches one the server holds.
+3. The upload is the new file size less the one chunk that matched: 2,000,100 − 8,192 = 1,991,908 bytes.
+
+*Try it with.* Insert the same 100 bytes at offset 20,000 instead. Which chunks still match the server, and how many bytes must a fixed-chunk upload send?
+
 ## 61.5 Trade-offs in practice: Chunk size, deduplication, inherited or copied permissions and offline conflicts
 
-- *Chunk size.* Smaller chunks send less after an edit but make longer chunk lists for every file and every sync.
+- *Chunk size.* Smaller chunks send less after an edit but make longer chunk lists for every file and every sync. Choose this when the link is metered and edits are small (smaller chunks); choose larger chunks when the link is fast and files rarely change.
 - *Deduplication.* Storing chunks once saves storage across sites; deleting a file means counting which chunks are still referenced.
-- *Inherited or copied permissions.* Inheritance makes changes atomic and checks a short walk; copies make checks one lookup and changes a risky job.
+- *Inherited or copied permissions.* Inheritance makes changes atomic and checks a short walk; copies make checks one lookup and changes a risky job. Choose this when roles change often (inheritance); choose copies only when checks are far more frequent than changes and a half-finished job can be detected and repaired.
 - *Offline conflicts.* Two centres editing the same file offline produce two versions; merging spreadsheets automatically is rarely safe.
 
 ## 61.6 Common mistakes: Four ways a sync service wastes a slow link or leaves access open
@@ -117,6 +125,10 @@ def cdc_chunks(data, mask_bits=13, min_size=2048, max_size=65536):
 | `--insert 5000 --failure-after 0.9` | fixed 1,996,808 bytes; content-defined 19,917; copied: 100 files still open |
 
 Content-defined chunks send less than 1% of what fixed chunks send after the same edit. Inheritance turns a thousand-file job that can fail half way into one change, for the price of walking five folders per check, which a cache makes cheap.
+
+*When your result differs.* The file content and the gear table use a fixed seed, so Table 61.2 must match exactly. If it differs, check that you left `--insert` and `--failure-after` at their defaults; only the last row changes them.
+
+*Limits of the lab.* The register is random bytes, so real files with repeated text would chunk differently, and the lookups are counted, not timed. The lab has no network, no dropped links and no offline edits.
 
 *Check your work.*
 

@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 A mobile operator runs 5,000 cell towers, many on hilltops reached by a long drive. Each tower reports about 20 metrics every 10 seconds: cabinet temperature, battery voltage, generator fuel, traffic, dropped calls. The network operations centre must keep this history, draw charts over days or years, and raise an alert when a tower is about to fail, without waking engineers for noise.
 
-That is 10,000 points a second, forever, and a stream of alerting decisions on noisy readings.
+That is 10,000 points a second, forever, and a stream of alerting decisions on noisy readings. The question: how can a network keep ten thousand readings a second for years and still alert only on real faults?
 
 ## 64.2 Learning goals: Compress, roll up, retain and alert without noise
 
@@ -63,11 +63,19 @@ Timestamps 0, 10, 20, 31, 41 seconds, and two readings stored as floats and as t
 
 The same reading costs about a sixth as many bits when it is stored as a whole number of tenths.
 
+*Steps to check the table.*
+
+1. The timestamps 0, 10, 20, 31, 41 give gaps 10, 10, 11, 10, so the changes in the gap are 0, +1 and −1.
+2. A change of zero costs 1 bit; each non-zero change costs a 2-bit marker plus 7 bits of value, as the table shows.
+3. For the readings, the XOR of the float patterns leaves 45 meaningful bits between its zero runs, and the XOR of the whole tenths 383 and 384 leaves 8, so 45 ÷ 8 is about a sixth.
+
+*Try it with.* Take the timestamps 0, 10, 20, 30, 40, 50. What are the changes in the gap, and how many bits does the table's rule give for them?
+
 ## 64.5 Trade-offs in practice: Raw retention, rollup windows, hold period and hysteresis gap
 
-- *Raw retention.* Longer raw history helps investigations and costs storage linearly.
+- *Raw retention.* Longer raw history helps investigations and costs storage linearly. Choose this when engineers often investigate old faults at full detail (keep raw longer); choose short raw retention with rollups when only trends are needed for older data.
 - *Rollup windows.* Finer windows draw better charts and cost more.
-- *Hold period.* Longer holds mean fewer false alerts and later true ones.
+- *Hold period.* Longer holds mean fewer false alerts and later true ones. Choose this when readings are noisy and a late alert is acceptable (a long hold); choose a short hold when a fault such as a dead battery must be caught within minutes.
 - *Hysteresis gap.* Wider gaps stop flapping and can keep a recovered tower in alert for longer.
 
 ## 64.6 Common mistakes: Four ways a monitoring system hides faults or cries wolf
@@ -132,6 +140,10 @@ def alerts(values, rule, high=70, low=66, hold=30):
 | `--high 72 --hold 12` | instant: 645 alerts after the fault; sustained 20 and hysteresis 4, first after 327.5 minutes |
 
 Whole tenths compress to about a byte a point; tiered retention keeps two years for a twenty-seventh of the space; and a hold plus hysteresis turns 303 pages into 2.
+
+*When your result differs.* The readings and the fault use a fixed seed, so Table 64.2 must match exactly. If it differs, check that you left `--high` and `--hold` at their defaults; only the last row changes them.
+
+*Limits of the lab.* The readings are generated from a smooth curve with noise, and the encoders are simplified versions of the real ones. The lab has no real tower data, no database and no paging system.
 
 *Check your work.*
 

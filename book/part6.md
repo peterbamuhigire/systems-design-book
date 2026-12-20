@@ -2912,7 +2912,7 @@ Further reading: C. A. Ellis and S. J. Gibbs, "Concurrency Control in Groupware 
 
 Health centres in a district keep their registers, monthly reports and scanned forms in shared folders. Each centre's folders sync to the district office over a slow, metered link that drops several times a day. Records officers edit a 2 MB register by adding a few lines, and every centre holds a copy of the same national guidelines. Staff move between centres, and patients' files must be open only to the staff who care for them.
 
-The sync service must send as little as possible after a small edit, store shared content once, and change who can open thousands of files reliably when one person's role changes.
+The sync service must send as little as possible after a small edit, store shared content once, and change who can open thousands of files reliably when one person's role changes. The question: how can a slow link carry only what changed, and a role change take effect on every file at once?
 
 ### 61.2 Learning goals: Cut at content boundaries, deduplicate by hash and inherit permissions
 
@@ -2957,11 +2957,19 @@ Insert 100 bytes at offset 10,000 of a 2,000,000-byte file cut into fixed 8,192-
 
 With content-defined chunks, the chunk holding the insert changes and the boundary after it is found again by the content: the lab uploads 15,017 bytes.
 
+*Steps to check the table.*
+
+1. Chunk 1 covers bytes 0 to 8,191, and the insert at offset 10,000 falls inside chunk 2, so chunk 1 is on the server already.
+2. The insert pushes every later byte 100 places on, so no later fixed chunk matches one the server holds.
+3. The upload is the new file size less the one chunk that matched: 2,000,100 − 8,192 = 1,991,908 bytes.
+
+*Try it with.* Insert the same 100 bytes at offset 20,000 instead. Which chunks still match the server, and how many bytes must a fixed-chunk upload send?
+
 ### 61.5 Trade-offs in practice: Chunk size, deduplication, inherited or copied permissions and offline conflicts
 
-- *Chunk size.* Smaller chunks send less after an edit but make longer chunk lists for every file and every sync.
+- *Chunk size.* Smaller chunks send less after an edit but make longer chunk lists for every file and every sync. Choose this when the link is metered and edits are small (smaller chunks); choose larger chunks when the link is fast and files rarely change.
 - *Deduplication.* Storing chunks once saves storage across sites; deleting a file means counting which chunks are still referenced.
-- *Inherited or copied permissions.* Inheritance makes changes atomic and checks a short walk; copies make checks one lookup and changes a risky job.
+- *Inherited or copied permissions.* Inheritance makes changes atomic and checks a short walk; copies make checks one lookup and changes a risky job. Choose this when roles change often (inheritance); choose copies only when checks are far more frequent than changes and a half-finished job can be detected and repaired.
 - *Offline conflicts.* Two centres editing the same file offline produce two versions; merging spreadsheets automatically is rarely safe.
 
 ### 61.6 Common mistakes: Four ways a sync service wastes a slow link or leaves access open
@@ -3016,6 +3024,10 @@ def cdc_chunks(data, mask_bits=13, min_size=2048, max_size=65536):
 | `--insert 5000 --failure-after 0.9` | fixed 1,996,808 bytes; content-defined 19,917; copied: 100 files still open |
 
 Content-defined chunks send less than 1% of what fixed chunks send after the same edit. Inheritance turns a thousand-file job that can fail half way into one change, for the price of walking five folders per check, which a cache makes cheap.
+
+*When your result differs.* The file content and the gear table use a fixed seed, so Table 61.2 must match exactly. If it differs, check that you left `--insert` and `--failure-after` at their defaults; only the last row changes them.
+
+*Limits of the lab.* The register is random bytes, so real files with repeated text would chunk differently, and the lookups are counted, not timed. The lab has no network, no dropped links and no offline edits.
 
 *Check your work.*
 
@@ -3099,7 +3111,7 @@ Further reading: Athicha Muthitacharoen, Benjie Chen and David Mazières, "A Low
 
 A delivery service uses motorcycle taxis to carry parcels across a city: documents to offices, medicine to homes, spare parts to garages. Riders use cheap phones with little data. The app must show a map without downloading the whole city every day, find the fastest route through streets whose speeds range from a fast main road to a crowded market lane, and change the route when a road ahead jams.
 
-The chapter covers the three pieces under every routing app: map tiles, shortest paths on a road graph, and rerouting.
+The chapter covers the three pieces under every routing app: map tiles, shortest paths on a road graph, and rerouting. The question: how can a phone with little data find the fastest route and still change it when a road jams?
 
 ### 62.2 Learning goals: Count tiles, find the fastest route with Dijkstra and A\*, and decide when to reroute
 
@@ -3147,12 +3159,20 @@ Find the tile at zoom 15 for a point at latitude 0.3136, longitude 32.5811 (n = 
 
 Near the equator a zoom-15 tile is about 1.2 km across, so a 28 km by 33 km city needs 644 of them.
 
+*Steps to check the table.*
+
+1. At zoom 15 there are n = 2^15 = 32,768 tiles across the world.
+2. For x, add 180 to the longitude (212.5811), divide by 360 and multiply by n: 19,349.6, which drops to tile 19349.
+3. For y, take the Mercator value (1 − 0.00547 / π) / 2 and multiply by n: 16,355.5, which drops to tile 16355.
+
+*Try it with.* Work out the x tile at zoom 15 for longitude 32.60 on the same latitude. Is it the same tile, and how far east is the new point in kilometres?
+
 ### 62.5 Trade-offs in practice: Zoom levels, estimate strength, live speeds and the reroute threshold
 
 - *Zoom levels offline.* Each zoom costs four times the last; keep high zoom only where riders need detail.
-- *Estimate strength.* A higher admissible estimate explores less; a too-high one returns slower routes.
+- *Estimate strength.* A higher admissible estimate explores less; a too-high one returns slower routes. Choose this when every trip must be the fastest (an honest estimate at the top speed); choose a stronger estimate only when a slightly slower route is acceptable and servers are scarce.
 - *Live speeds.* Fresh speeds make better routes but need location reports from many riders and a graph that updates.
-- *Reroute threshold.* Rerouting for tiny gains makes riders distrust the app; for big ones it saves real time.
+- *Reroute threshold.* Rerouting for tiny gains makes riders distrust the app; for big ones it saves real time. Choose this when a jam is bad (reroute at a low threshold); choose a higher threshold when the jam is mild and turning costs the rider more than it saves.
 
 ### 62.6 Common mistakes: Four ways a route planner sends riders the slow way or wastes their data
 
@@ -3222,6 +3242,10 @@ def route(edges, start, goal, assumed_kmh=None, spacing_m=200):
 | `--zoom 16 --jam-factor 3` | 2,530 tiles, about 49 MB; ride on 17.6, reroute 17.4 minutes; helped on 27 trips |
 
 The honest estimate halves the work and loses nothing; the overestimate cuts the work tenfold but sends riders the slow way on three trips in four. A bad jam is worth rerouting around; a mild one barely is.
+
+*When your result differs.* The road graph and trip list use a fixed seed, so Table 62.2 must match exactly. If it differs, check that you left `--zoom` and `--jam-factor` at their defaults; only the last row changes them.
+
+*Limits of the lab.* The road graph is a generated grid with made-up speeds, and a jam is a single factor on one road. The lab has no real map, no live speed reports and no rider who ignores the advice.
 
 *Check your work.*
 
@@ -3305,7 +3329,7 @@ Further reading: Peter Hart, Nils Nilsson and Bertram Raphael, "A Formal Basis f
 
 When a customer of one mobile-money provider sends money to a customer of another, the two providers owe each other. Every such transfer becomes a settlement message on a queue; each day the settlement engine adds them up and the providers settle the balance through the bank. A message lost from the queue is money nobody accounts for.
 
-The queue keeps each partition on three machines, a leader and two followers. The design must say when a message counts as safely written, what happens when the leader dies, and what to do when the followers fall behind.
+The queue keeps each partition on three machines, a leader and two followers. The design must say when a message counts as safely written, what happens when the leader dies, and what to do when the followers fall behind. The question: when has the queue really kept a message, and who may take over when the leader dies?
 
 ### 63.2 Learning goals: Acknowledge safely, elect cleanly and set the minimum in-sync size
 
@@ -3351,13 +3375,21 @@ One message a millisecond. Follower A copies each message 5 ms after the leader 
 | acks=all, A takes over | up to 7,995 (A had them) | up to 7,995 | 0 |
 | acks=all, B takes over | up to 7,995 | up to 6,000 | 6,001 to 7,995: 1,995 |
 
+*Steps to check the table.*
+
+1. At one message a millisecond, 8,000 messages exist when the leader dies, numbered 0 to 7,999.
+2. A copies each message 5 ms after the leader, so it holds messages up to 7,995. With acks=1 the leader had already answered for 7,996 to 7,999, so those 4 are lost; with acks=all it waited for A, so none are.
+3. B is 2,000 ms behind, so it holds only up to 6,000, and electing it loses 7,995 − 6,000 = 1,995 acknowledged messages.
+
+*Try it with.* Let the leader die at 5,000 ms instead, with the same copy delay for A. How many acknowledged messages does acks=1 lose with A, and how many does an unclean election of B lose?
+
 The only safe pairing is acknowledging after the in-sync followers and electing only an in-sync follower.
 
 ### 63.5 Trade-offs in practice: Acknowledgement mode, lag limit, minimum in-sync size and distant followers
 
-- *acks=1 or acks=all.* One write's latency against waiting for the slowest in-sync follower.
+- *acks=1 or acks=all.* One write's latency against waiting for the slowest in-sync follower. Choose this when a lost message costs money (acks=all); choose acks=1 only for data that can be resent, such as heartbeats.
 - *Lag limit.* Tight: slow followers drop out and writes stay fast; loose: every write waits for them.
-- *Minimum in-sync size.* Higher protects acknowledged data and refuses writes sooner when replicas fail.
+- *Minimum in-sync size.* Higher protects acknowledged data and refuses writes sooner when replicas fail. Choose this when producers can wait and retry (a minimum of 2); choose 1 only when accepting every write matters more than keeping each one.
 - *Distant followers.* A replica in another site survives a site loss and adds its round trip to every acknowledgement.
 
 ### 63.6 Common mistakes: Four ways a queue loses acknowledged settlement messages
@@ -3423,6 +3455,10 @@ The heart of the simulation:
 | `--crash-ms 6000 --slow-lag-ms 800` | acks=1: 4 lost; unclean: 795 lost; minimum 1: 799 lost; minimum 2: 1,000 refused, 0 lost |
 
 acks=all with clean elections loses nothing for 5 ms per message. Unclean elections and a minimum in-sync size of 1 both trade acknowledged money for availability; a minimum of 2 trades availability instead.
+
+*When your result differs.* The message times and follower delays use a fixed seed, so Table 63.2 must match exactly. If it differs, check that you left `--crash-ms` and `--slow-lag-ms` at their defaults; only the last row changes them.
+
+*Limits of the lab.* Follower delays are drawn from a simple model, and there is one partition and one crash. The lab has no network partitions, no leader election protocol and no producer retry logic.
 
 *Check your work.*
 
@@ -3506,7 +3542,7 @@ Further reading: Apache Kafka documentation, "Replication" in the design section
 
 A mobile operator runs 5,000 cell towers, many on hilltops reached by a long drive. Each tower reports about 20 metrics every 10 seconds: cabinet temperature, battery voltage, generator fuel, traffic, dropped calls. The network operations centre must keep this history, draw charts over days or years, and raise an alert when a tower is about to fail, without waking engineers for noise.
 
-That is 10,000 points a second, forever, and a stream of alerting decisions on noisy readings.
+That is 10,000 points a second, forever, and a stream of alerting decisions on noisy readings. The question: how can a network keep ten thousand readings a second for years and still alert only on real faults?
 
 ### 64.2 Learning goals: Compress, roll up, retain and alert without noise
 
@@ -3556,11 +3592,19 @@ Timestamps 0, 10, 20, 31, 41 seconds, and two readings stored as floats and as t
 
 The same reading costs about a sixth as many bits when it is stored as a whole number of tenths.
 
+*Steps to check the table.*
+
+1. The timestamps 0, 10, 20, 31, 41 give gaps 10, 10, 11, 10, so the changes in the gap are 0, +1 and −1.
+2. A change of zero costs 1 bit; each non-zero change costs a 2-bit marker plus 7 bits of value, as the table shows.
+3. For the readings, the XOR of the float patterns leaves 45 meaningful bits between its zero runs, and the XOR of the whole tenths 383 and 384 leaves 8, so 45 ÷ 8 is about a sixth.
+
+*Try it with.* Take the timestamps 0, 10, 20, 30, 40, 50. What are the changes in the gap, and how many bits does the table's rule give for them?
+
 ### 64.5 Trade-offs in practice: Raw retention, rollup windows, hold period and hysteresis gap
 
-- *Raw retention.* Longer raw history helps investigations and costs storage linearly.
+- *Raw retention.* Longer raw history helps investigations and costs storage linearly. Choose this when engineers often investigate old faults at full detail (keep raw longer); choose short raw retention with rollups when only trends are needed for older data.
 - *Rollup windows.* Finer windows draw better charts and cost more.
-- *Hold period.* Longer holds mean fewer false alerts and later true ones.
+- *Hold period.* Longer holds mean fewer false alerts and later true ones. Choose this when readings are noisy and a late alert is acceptable (a long hold); choose a short hold when a fault such as a dead battery must be caught within minutes.
 - *Hysteresis gap.* Wider gaps stop flapping and can keep a recovered tower in alert for longer.
 
 ### 64.6 Common mistakes: Four ways a monitoring system hides faults or cries wolf
@@ -3625,6 +3669,10 @@ def alerts(values, rule, high=70, low=66, hold=30):
 | `--high 72 --hold 12` | instant: 645 alerts after the fault; sustained 20 and hysteresis 4, first after 327.5 minutes |
 
 Whole tenths compress to about a byte a point; tiered retention keeps two years for a twenty-seventh of the space; and a hold plus hysteresis turns 303 pages into 2.
+
+*When your result differs.* The readings and the fault use a fixed seed, so Table 64.2 must match exactly. If it differs, check that you left `--high` and `--hold` at their defaults; only the last row changes them.
+
+*Limits of the lab.* The readings are generated from a smooth curve with noise, and the encoders are simplified versions of the real ones. The lab has no real tower data, no database and no paging system.
 
 *Check your work.*
 
@@ -3708,7 +3756,7 @@ Further reading: Tuomas Pelkonen and others, "Gorilla: A Fast, Scalable, In-Memo
 
 Community radio presenters want to host live voice rooms on phones: a morning show where listeners call in about farming prices, a youth debate, a church choir rehearsal. A popular show has tens of thousands of listeners and a handful of speakers; a committee meeting has ten people who all speak. Most people join on mobile data with a weak uplink.
 
-The platform must decide where each listener's connection lives, how audio travels between speakers, and how to send a show to thousands of listeners without its bill growing with speakers times listeners.
+The platform must decide where each listener's connection lives, how audio travels between speakers, and how to send a show to thousands of listeners without its bill growing with speakers times listeners. The question: how can live voice reach thousands of listeners without the bill growing with speakers times listeners?
 
 ### 65.2 Learning goals: Place connections, choose a call topology and size a show
 
@@ -3758,13 +3806,21 @@ A 10-person committee call at 32 kbit/s per voice, on phones with 250 kbit/s upl
 | SFU | 32 kbit/s | 9 × 32 = 288 kbit/s | 31 × 32 = 992 ≤ 1,000: 32 people |
 | MCU | 32 kbit/s | 32 kbit/s | limited by the server's decoding, not the phone |
 
+*Steps to check the table.*
+
+1. In a call of 10, each phone talks to the other 9, so a mesh phone sends and receives 9 × 32 = 288 kbit/s; the SFU phone sends one stream (32) and receives 9 × 32 = 288.
+2. The mesh uplink limit is 250 kbit/s: 7 other people cost 224, and 8 others would cost 256, so the largest call is 8 people.
+3. The SFU downlink limit is 1,000 kbit/s: 31 others cost 992, so the largest call is 32 people.
+
+*Try it with.* Phones have a 150 kbit/s uplink and a 600 kbit/s downlink. What is the largest call in a mesh, and in an SFU, at 32 kbit/s a voice?
+
 The mesh fails first on the uplink; the SFU on the downlink; the MCU on the server's CPU.
 
 ### 65.5 Trade-offs in practice: Placement, SFU or MCU, loudest speakers or a mix, and latency
 
 - *Placement.* Spread connections and room messages go everywhere; pack them and hot rooms overload one server.
-- *SFU or MCU.* Forwarding is cheap for servers and keeps voices separate (clients can adjust volumes); mixing is cheap for phones.
-- *Loudest speakers or a mix.* Forwarding the loudest keeps quality and lets clients mute; a mix is the smallest stream.
+- *SFU or MCU.* Forwarding is cheap for servers and keeps voices separate (clients can adjust volumes); mixing is cheap for phones. Choose this when phones are capable and servers cost money (SFU); choose mixing when phones or links are very weak and the server can afford the decoding.
+- *Loudest speakers or a mix.* Forwarding the loudest keeps quality and lets clients mute; a mix is the smallest stream. Choose this when listeners need to mute or adjust a speaker (forward the loudest); choose a mix when egress cost is the main limit.
 - *Latency.* Each server hop adds delay; callers on a show need under a few hundred milliseconds to talk naturally.
 
 ### 65.6 Common mistakes: Four ways a voice platform overloads a gateway or a phone
@@ -3834,6 +3890,8 @@ def place(members, gateways=50, capacity=5000, policy="by-user"):
 | `--gateways 80 --uplink-kbps 100` | by user: busiest 2,575; spill: biggest room on 8; mesh call: 4 people |
 
 Spill placement keeps every gateway within capacity while room messages touch a few gateways instead of all of them; the SFU lets phones join calls four times larger than a mesh; mixing a show quarters its egress.
+
+*When your result differs.* Room sizes use a fixed seed, so Table 65.2 must match exactly. If it differs, check that you left `--gateways` and `--uplink-kbps` at their defaults; only the last row changes them.
 
 *Check your work.*
 

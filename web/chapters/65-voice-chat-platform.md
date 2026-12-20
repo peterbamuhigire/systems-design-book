@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 Community radio presenters want to host live voice rooms on phones: a morning show where listeners call in about farming prices, a youth debate, a church choir rehearsal. A popular show has tens of thousands of listeners and a handful of speakers; a committee meeting has ten people who all speak. Most people join on mobile data with a weak uplink.
 
-The platform must decide where each listener's connection lives, how audio travels between speakers, and how to send a show to thousands of listeners without its bill growing with speakers times listeners.
+The platform must decide where each listener's connection lives, how audio travels between speakers, and how to send a show to thousands of listeners without its bill growing with speakers times listeners. The question: how can live voice reach thousands of listeners without the bill growing with speakers times listeners?
 
 ## 65.2 Learning goals: Place connections, choose a call topology and size a show
 
@@ -63,13 +63,21 @@ A 10-person committee call at 32 kbit/s per voice, on phones with 250 kbit/s upl
 | SFU | 32 kbit/s | 9 × 32 = 288 kbit/s | 31 × 32 = 992 ≤ 1,000: 32 people |
 | MCU | 32 kbit/s | 32 kbit/s | limited by the server's decoding, not the phone |
 
+*Steps to check the table.*
+
+1. In a call of 10, each phone talks to the other 9, so a mesh phone sends and receives 9 × 32 = 288 kbit/s; the SFU phone sends one stream (32) and receives 9 × 32 = 288.
+2. The mesh uplink limit is 250 kbit/s: 7 other people cost 224, and 8 others would cost 256, so the largest call is 8 people.
+3. The SFU downlink limit is 1,000 kbit/s: 31 others cost 992, so the largest call is 32 people.
+
+*Try it with.* Phones have a 150 kbit/s uplink and a 600 kbit/s downlink. What is the largest call in a mesh, and in an SFU, at 32 kbit/s a voice?
+
 The mesh fails first on the uplink; the SFU on the downlink; the MCU on the server's CPU.
 
 ## 65.5 Trade-offs in practice: Placement, SFU or MCU, loudest speakers or a mix, and latency
 
 - *Placement.* Spread connections and room messages go everywhere; pack them and hot rooms overload one server.
-- *SFU or MCU.* Forwarding is cheap for servers and keeps voices separate (clients can adjust volumes); mixing is cheap for phones.
-- *Loudest speakers or a mix.* Forwarding the loudest keeps quality and lets clients mute; a mix is the smallest stream.
+- *SFU or MCU.* Forwarding is cheap for servers and keeps voices separate (clients can adjust volumes); mixing is cheap for phones. Choose this when phones are capable and servers cost money (SFU); choose mixing when phones or links are very weak and the server can afford the decoding.
+- *Loudest speakers or a mix.* Forwarding the loudest keeps quality and lets clients mute; a mix is the smallest stream. Choose this when listeners need to mute or adjust a speaker (forward the loudest); choose a mix when egress cost is the main limit.
 - *Latency.* Each server hop adds delay; callers on a show need under a few hundred milliseconds to talk naturally.
 
 ## 65.6 Common mistakes: Four ways a voice platform overloads a gateway or a phone
@@ -139,6 +147,8 @@ def place(members, gateways=50, capacity=5000, policy="by-user"):
 | `--gateways 80 --uplink-kbps 100` | by user: busiest 2,575; spill: biggest room on 8; mesh call: 4 people |
 
 Spill placement keeps every gateway within capacity while room messages touch a few gateways instead of all of them; the SFU lets phones join calls four times larger than a mesh; mixing a show quarters its egress.
+
+*When your result differs.* Room sizes use a fixed seed, so Table 65.2 must match exactly. If it differs, check that you left `--gateways` and `--uplink-kbps` at their defaults; only the last row changes them.
 
 *Check your work.*
 
