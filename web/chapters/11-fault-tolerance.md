@@ -63,6 +63,8 @@ The breaker is drawn in Figure 11.1. The thresholds shown are the lab's: trip wh
 
 **Figure 11.1.** A breaker fails fast while open and lets one probe test recovery. Source: section 11.3.
 
+*Takeaway.* Retry with backoff and jitter, trip a breaker when most calls fail, and count shared failures, because they cap what extra replicas can buy.
+
 ## 11.4 Worked example: A third replica adds almost nothing once a shared failure dominates
 
 Each replica is down 2% of the time.

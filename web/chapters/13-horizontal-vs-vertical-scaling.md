@@ -56,6 +56,8 @@ This is drawn in Figure 13.1.
 
 Each pass round the loop takes at least the measurement interval, and new capacity arrives only after the boot step. A load that doubles faster than that is carried by the machines already running.
 
+*Takeaway.* Size the fleet for the peak plus a spare, and schedule what you can predict, because an autoscaler only reacts after the boot time.
+
 ## 13.4 Worked example: Seventeen small machines cost 408 units, and one big one costs 576
 
 Words first: the fleet is the peak load divided by the load one machine may carry, rounded up, plus one spare. Peak L = 3,000 tx/s, small machines of c = 250 tx/s, target utilisation u = 0.75. Here n is the fleet size, L the peak load, c the capacity of one machine and u the target utilisation:

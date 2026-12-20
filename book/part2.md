@@ -75,6 +75,8 @@ This is drawn in Figure 12.1.
 
 The report needs district and area. In a row store those fields sit between four others in every record, so the whole record is read; in a column store they are read on their own, and districts shrink to one-byte codes.
 
+*Takeaway.* Query cost is the pages touched, so read the plan, add an index for selective lookups and choose the layout for the question you ask most.
+
 ### 12.4 Worked example: An index cuts the lookup to four pages, and two columns cut the report fivefold
 
 The registry has N = 200,000 parcels, and each row takes about 48 bytes (parcel number 8, district 12, owner 8, area 8, value 8, year 4). Table 12.1 shows what each question reads.
@@ -302,6 +304,8 @@ This is drawn in Figure 13.1.
 **Figure 13.1.** The reactive autoscaling loop and its boot-time lag. Source: section 13.4.
 
 Each pass round the loop takes at least the measurement interval, and new capacity arrives only after the boot step. A load that doubles faster than that is carried by the machines already running.
+
+*Takeaway.* Size the fleet for the peak plus a spare, and schedule what you can predict, because an autoscaler only reacts after the boot time.
 
 ### 13.4 Worked example: Seventeen small machines cost 408 units, and one big one costs 576
 
@@ -534,6 +538,8 @@ This is drawn in Figure 14.1.
 **Figure 14.1.** Cache-aside lookup for one fare. Source: section 14.3.
 
 The eviction policy decides which entry makes room in the last box; the TTL decides when the diamond answers no even though the fare is in the cache.
+
+*Takeaway.* Average latency is set by the misses, so raise the hit ratio first, and bound staleness with a TTL you can defend.
 
 ### 14.4 Worked example: Moving from LRU to LFU cuts average latency from 10.4 to 8.0 ms
 

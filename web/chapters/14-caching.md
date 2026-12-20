@@ -68,6 +68,8 @@ This is drawn in Figure 14.1.
 
 The eviction policy decides which entry makes room in the last box; the TTL decides when the diamond answers no even though the fare is in the cache.
 
+*Takeaway.* Average latency is set by the misses, so raise the hit ratio first, and bound staleness with a TTL you can defend.
+
 ## 14.4 Worked example: Moving from LRU to LFU cuts average latency from 10.4 to 8.0 ms
 
 Cache lookups take 1 ms and database lookups 20 ms. Table 14.1 turns each policy's hit ratio into an average latency.

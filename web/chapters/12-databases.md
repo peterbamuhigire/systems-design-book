@@ -65,6 +65,8 @@ This is drawn in Figure 12.1.
 
 The report needs district and area. In a row store those fields sit between four others in every record, so the whole record is read; in a column store they are read on their own, and districts shrink to one-byte codes.
 
+*Takeaway.* Query cost is the pages touched, so read the plan, add an index for selective lookups and choose the layout for the question you ask most.
+
 ## 12.4 Worked example: An index cuts the lookup to four pages, and two columns cut the report fivefold
 
 The registry has N = 200,000 parcels, and each row takes about 48 bytes (parcel number 8, district 12, owner 8, area 8, value 8, year 4). Table 12.1 shows what each question reads.
