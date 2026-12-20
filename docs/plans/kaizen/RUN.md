@@ -281,8 +281,8 @@ test suite).
 | AC-K25-04-2 | Prose gate | `python -B tools/check_prose.py --gate book` (root) | PASS (`evidence/K25-04/part9-prose.log`) |
 | AC-K25-05-1 | No untraced learning goal | `python -B tools/check_craft.py --goals` (root) | PASS (`evidence/K25-05/ac-*.log`) |
 | AC-K25-05-2 | Structure tests | `python -B -m pytest tests/test_book_structure.py` (root) | PASS (`evidence/K25-05/ac-*.log`) |
-| AC-K25-06-1 | Numbers recomputed | `python -B tools/audit_numbers.py` (root) | pending |
-| AC-K25-06-2 | Terms | `python -B tools/check_terms.py` (root) | pending |
+| AC-K25-06-1 | Numbers recomputed | `python -B tools/audit_numbers.py` (root) | PASS (`evidence/K25-06/ac-numbers.log`) |
+| AC-K25-06-2 | Terms | `python -B tools/check_terms.py` (root) | PASS (`evidence/K25-06/ac-terms.log`) |
 | AC-K25-07-1 | Terms | `python -B tools/check_terms.py` (root) | pending |
 | AC-K25-07-2 | Slice gate | `python -B tools/kaizen_verify.py` (root) | pending |
 | AC-K25-08-1 | Readability report written | `python -B tools/check_craft.py --readability book` (root) | pending |
@@ -422,7 +422,7 @@ and in `REFERENCES.md` for its chapters.
 | K25-03 | P25: Part openers with chapter maps and ordering principle; part closers with a mixed exercise; Appendix G purpose table | K25-01 | AC-K25-03-1, AC-K25-03-2 | complete |
 | K25-04 | P25: Every chapter: one question in the problem answered in the summary; lab variation and limits notes; dated time-sensitive facts; numbered worked steps with a transfer task; "choose this when" in trade-offs | K25-01 | AC-K25-04-1, AC-K25-04-2 | complete |
 | K25-05 | P25: Diagnose and write-your-own exercises; goal-to-section, lab and exercise traceability with verb levels; takeaways if decided | K25-04, H-P25 | AC-K25-05-1, AC-K25-05-2 | pending |
-| K25-06 | P25: Content, Parts 0 to 3 (Ch F5, F10, 1, 2, 5, 6, 7, 8, 9, 11, 18, 19, 21, 25, 29, 30) and Appendix D | K25-01, H-P25 | AC-K25-06-1, AC-K25-06-2 | pending |
+| K25-06 | P25: Content, Parts 0 to 3 (Ch F5, F10, 1, 2, 5, 6, 7, 8, 9, 11, 18, 19, 21, 25, 29, 30) and Appendix D | K25-01, H-P25 | AC-K25-06-1, AC-K25-06-2 | complete |
 | K25-07 | P25: Content, Parts 5 to 9 (Ch 37, 41, 43, 61, 64, 68, 77, 78, 79, 81, 82, 83, 84, 85, 86, 87, 88) | K25-06 | AC-K25-07-1, AC-K25-07-2 | pending |
 | K25-08 | P25: Glossary fixed terms and abbreviations, figure captions and axes, readability report, Appendix A style sheet; revision, rights and edition records | K25-05, K25-07 | AC-K25-08-1, AC-K25-08-2 | pending |
 | K25-09 | P25: Close: craft checks move from report to gate; counts recomputed; growth within 5% or agreed | K25-02, K25-03, K25-08 | AC-K25-09-1, AC-K25-09-2 | pending |
@@ -458,7 +458,7 @@ and in `REFERENCES.md` for its chapters.
 
 ## Durable handoff
 
-- **Current phase and task IDs.** P01 to P23 work is complete or waiting on the owner; per-task detail is in `archive/handoff-completed-tasks.md` (the full earlier version of this entry is archived there) and `evidence/<task>/`. Done: K25-01 to K25-05 (`phase-status/K25-0x.md`; gap recorded: SK-07 *Write your own* not added, raise at K25-09 or owner review). K25-06: every SK item is done (SK-21 to SK-31, SK-37 to SK-39; logs `evidence/K25-06/sk*.log`, slices in `phase-status/K25-06.md`). Remaining: AC-K25-06-1 (`audit_numbers.py book <files>`) and AC-K25-06-2 (`check_terms.py` gating findings none), then close K25-06. Next action: run those two checks. Full gate over tool time limit: NOT_ASSESSED. Owner gates H-P09, H-ILLUS, H-SIGNOFF, H-P21 pending; H-P25 decided; K22-01, K23-01, H-P24 follow them.
+- **Current phase and task IDs.** P01 to P23 work is complete or waiting on the owner; per-task detail is in `archive/handoff-completed-tasks.md` (the full earlier version of this entry is archived there) and `evidence/<task>/`. Done: K25-01 to K25-05 (`phase-status/K25-0x.md`; gap recorded: SK-07 *Write your own* not added, raise at K25-09 or owner review). K25-06 complete (21 Dec 2026): every SK item done and both criteria pass (`evidence/K25-06/ac-numbers.log`, `ac-terms.log`; `tools/audit_numbers.py` fixed for template-form tables, UTF-8, default Parts 0 to 3; 213 of 224 numbers found, the 11 misses are in Ch 20, 22, 28, outside K25-06, to check in K25-07/08 or K25-09; `check_terms` has only report-only 'early' findings). Next action: K25-07 (next P25 content task in the table). Full gate over tool time limit: NOT_ASSESSED. Owner gates H-P09, H-ILLUS, H-SIGNOFF, H-P21 pending; H-P25 decided; K22-01, K23-01, H-P24 follow them.
 - **Contract repair (19 Dec 2026).** K13-01 AC-K13-01-1 sha256 updated to the committed blob of `evidence/K13-01/part5-run-recheck-20261219.log`; the checker hashes LF-normalised content, so CRLF working copies are expected.
 - **Repair 20 Dec 2026 (attempt 2).** `kaizen_verify` failed only on `test_web_export_is_current` (`web/README.md` line numbers for Ch 79 and 80 table notes were stale after the takeaway edits). Re-ran `tools/export_web.py`; `tests/test_web_export.py` now passes (2 passed). Readability and growth lines are report-mode (K25-06 and K25-09 decide them), not failures. K25-05 remains pending; contract unchanged. Next: continue K25-05 takeaways from Ch 83 onward and re-export web after each batch.
 - **Repair notes.** Earlier repair entries (attempts 2-4) moved to `archive/handoff-completed-tasks.md`.

@@ -42,11 +42,16 @@ def run(module, args=()):
 def audit_book(paths):
     total = missing = 0
     for path in paths:
-        text = pathlib.Path(path).read_text()
+        text = pathlib.Path(path).read_text(encoding="utf-8")
         for chap in re.split(r"\n## (?=Chapter \d+)", text)[1:]:
             title = chap.split("\n", 1)[0]
             mod = re.search(r"`python -m (labs\.[\w.]+)`", chap)
             table = re.search(r"\*\*Results to expect\.\*\*\n\n((?:\|.*\n)+)", chap)
+            template = None
+            if not table:
+                # Template form: "*Results to expect.* text", then a numbered table.
+                template = re.search(r"\*Results to expect\.\*[^\n]*\n(?:\n|\*\*Table[^\n]*\n)*((?:\|.*\n)+)", chap)
+                table = template
             if not (mod and table):
                 continue
             seen = run(mod.group(1))
@@ -60,6 +65,8 @@ def audit_book(paths):
             misses = []
             for row in rows:
                 cells = [c.strip() for c in row.strip("|").split("|")]
+                if len(cells) < 2:
+                    continue
                 want = numbers(cells[1]) - numbers(cells[0])
                 for n in sorted(want):
                     n_ch += 1
@@ -91,5 +98,7 @@ def audit_answers(chapters):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) < 2:   # default: the K25-06 files (Parts 0 to 3); pass "book <files>" for others
+        sys.argv += ["book", *(f"book/part{n}.md" for n in range(4))]
     mode, rest = sys.argv[1], sys.argv[2:]
     audit_book(rest) if mode == "book" else audit_answers(rest)

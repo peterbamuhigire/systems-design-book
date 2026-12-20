@@ -1,0 +1,30 @@
+Chapter 1: Scalability                                          9 of   9 found
+Chapter 2: Latency vs throughput                                0 of   0 found
+Chapter 3: The CAP theorem                                      4 of   4 found
+Chapter 4: ACID transactions                                    3 of   3 found
+Chapter 5: Rate limiting                                        5 of   5 found
+Chapter 6: API design                                           4 of   4 found
+Chapter 7: Strong vs eventual consistency                       0 of   0 found
+Chapter 9: Synchronous vs asynchronous communication            2 of   2 found
+Chapter 10: Batch vs stream processing                          6 of   6 found
+Chapter 11: Fault tolerance                                     5 of   5 found
+Chapter 12: Databases                                           0 of   0 found
+Chapter 13: Horizontal vs vertical scaling                      4 of   4 found
+Chapter 14: Caching                                             5 of   5 found
+Chapter 15: Distributed caching                                 4 of   4 found
+Chapter 16: Load balancing                                      4 of   4 found
+Chapter 17: SQL vs NoSQL                                        0 of   0 found
+Chapter 18: Database scaling                                   12 of  12 found
+Chapter 19: Data replication                                    4 of   4 found
+Chapter 20: Data redundancy                                     9 of  10 found; not printed: 9.25
+Chapter 21: Database sharding                                   7 of   7 found
+Chapter 22: Database indexing                                   6 of  12 found; not printed: 0.25, 0.41, 0.51, 0.70, 1.6, 2.8
+Chapter 23: Proxy servers                                       9 of   9 found
+Chapter 24: WebSockets                                         20 of  20 found
+Chapter 25: API gateway                                        24 of  24 found
+Chapter 26: Message queues                                     14 of  14 found
+Chapter 27: Event-driven architecture                          15 of  15 found
+Chapter 28: Client-server architecture                         10 of  14 found; not printed: 157, 45, 972, 991
+Chapter 29: Serverless architecture                            18 of  18 found
+Chapter 30: Microservices architecture                         10 of  10 found
+TOTAL 213 of 224 numbers found in lab output

@@ -6671,8 +6671,33 @@
           "cwd": "."
         }
       ],
-      "state": "pending",
-      "evidence": []
+      "state": "complete",
+      "evidence": [
+        {
+          "criterion_id": "AC-K25-06-1",
+          "tested_revision": "99e5fded911f7f55228e42820ffc361e8d4fd3ee",
+          "result": "PASS",
+          "path": "docs/plans/kaizen/evidence/K25-06/ac-numbers.log",
+          "command": [
+            "python",
+            "-B",
+            "tools/audit_numbers.py"
+          ],
+          "sha256": "8f511e838b64f6ad20f0bb9c1484cb1a6eacb42fb57263700b9409dde57942f1"
+        },
+        {
+          "criterion_id": "AC-K25-06-2",
+          "tested_revision": "99e5fded911f7f55228e42820ffc361e8d4fd3ee",
+          "result": "PASS",
+          "path": "docs/plans/kaizen/evidence/K25-06/ac-terms.log",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_terms.py"
+          ],
+          "sha256": "67c0bdc31122a098fb68785ed88d1fff0c2eda79ddcccc39f8e64a69ea08ee2a"
+        }
+      ]
     },
     {
       "id": "K25-07",
