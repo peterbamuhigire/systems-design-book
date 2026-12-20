@@ -46,6 +46,41 @@ Neither reader is talked down to. A new word is defined where it first appears, 
 
 **The companion repository.** *systems-design-book* (github.com/peterbamuhigire/systems-design-book) holds the full code of every lab, an answer key for every exercise and tests that confirm your results match the book's. Every simulation uses fixed random seeds, so your numbers should match the book's exactly. The exceptions are wall-clock timings and thread races. The book marks them where they appear, because they vary by machine and run.
 
+## What this book covers and leaves out
+
+The book covers the design of business systems of the kind East Africa runs: how to state requirements, estimate load, choose storage, handle failure, protect personal data, move money correctly and run a system once it is live. Each design is tested with a lab on your own computer. It is a book of judgement and method. It does not try to be a manual for one product.
+
+Some subjects are left out on purpose. For each, one title in Appendix E goes further.
+
+- **Operating one cloud vendor's services in depth.** Vendor consoles and prices change faster than a book can. For the patterns that survive any vendor (timeouts, circuit breakers, bulkheads), read Nygard, *Release It!*, in E.2.
+- **Formal proofs and the mathematics of consensus.** The book explains what each guarantee costs and shows it in a lab, and it does not prove it. For the clearest long account of storage, replication and transactions, read Kleppmann, *Designing Data-Intensive Applications*, in E.1.
+- **Queueing theory beyond the rules of thumb.** Chapters 2 and 76 use only what a reader can compute by hand. For the theory behind latency near full load, read Harchol-Balter, *Performance Modeling and Design of Computer Systems*, in E.1.
+- **Running a large reliability organisation.** The book scales its advice to small teams. For service level objectives, error budgets and alerts at large scale, read Beyer and others, *Site Reliability Engineering*, in E.1.
+- **Training or serving language models.** Part 7 and Chapter 90 design systems that use a model; they do not teach how to build one. For a map of serving ideas, read Rawat and Pathak, *Mastering Large Language Models*, in E.2.
+- **Requirements fieldwork and enterprise-wide architecture.** Chapter 77 gives a working method for one system. For interviewing, use cases and change management across an organisation, read Dennis, Wixom and Tegarden, *Systems Analysis and Design*, in E.2.
+
+## A promise of plain English
+
+This book is written for readers whose first language may not be English. It uses short sentences and common words. Each technical term is explained where it first appears and is listed in Appendix B. If a sentence is hard to read, the fault is the author's. Please tell me (see the next section) and I will rewrite it.
+
+## Report something unclear or wrong
+
+Send a report to peter@techguypeter.com. Give the chapter number, the sentence and what confused you or what is wrong. A wrong number, a broken lab or an unclear paragraph are all worth reporting. Corrections are listed in the book's change log.
+
+## Competing interests
+
+The author leads Chwezi Core Systems, a company that sells consulting on business systems. The book is free and carries no advertising, and no company has paid for a mention. Readers should know that the author's consulting experience shaped the examples and the advice.
+
+## Reusing and attributing this book
+
+The licence lets you adapt the book, commercial use included, if you give credit, link the licence and say what you changed. An example of a correct credit for an adapted chapter:
+
+> Adapted from Bamuhigire, P. (2026). *Systems Design by Doing*, Chapter 5, systemsdesignbook.com, licensed under CC BY 4.0. Examples were changed to use local currency and the text was shortened.
+
+## A skim path
+
+To get the shape of the whole book in about an hour, read only the *Problem* section and the *Summary* of each chapter. Start with Part 0 (Chapters F1 to F10), then Chapters 1 to 11, then one chapter from each of Parts 3 to 6, then Chapters 77 and 78. Skimming gives you the questions and the answers. It does not give you the numbers, which come only from the labs.
+
 ## Start here
 
 Take this check before you choose a path. It takes ten minutes. Answer from memory, with no looking up. The answers follow the questions.

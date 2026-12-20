@@ -15,3 +15,5 @@ Lead consultant, Chwezi Core Systems
 systemsdesignbook.com · peter@techguypeter.com
 
 © 2026 Peter Bamuhigire. This book is free to use, share and distribute, commercial use included. Please acknowledge the author and cite the book when you use it. Licence: CC BY 4.0.
+
+Found an error or something unclear? Report it to peter@techguypeter.com with the chapter number. To reuse or adapt any part of this book, credit it as shown in the front matter.
