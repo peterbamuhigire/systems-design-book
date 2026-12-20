@@ -49,6 +49,8 @@ This is drawn in Figure 64.1.
 
 **Alert hysteresis.** Clearing an alert only when the reading falls below a lower threshold than the one that raised it, so that one problem does not alert again and again.
 
+*Takeaway.* Store readings as scaled integers with delta-of-delta times, keep rollups with their maxima for years, and alert only on conditions that last.
+
 ## 64.4 Worked example: A reading costs 8 bits as a whole number of tenths and 45 as a float
 
 Timestamps 0, 10, 20, 31, 41 seconds, and two readings stored as floats and as tenths. Table 64.1 counts the bits.

@@ -51,6 +51,8 @@ This is drawn in Figure 65.1.
 
 *Relays.* Phones behind strict NATs cannot receive a direct connection; in a mesh their streams must go through a relay server. With an SFU every phone already connects to the server.
 
+*Takeaway.* Place listeners by room and spill when full, use an SFU for group calls, and size a show by listeners times the streams each one receives.
+
 ## 65.4 Worked example: A mesh fails on the uplink at 8 people, an SFU on the downlink at 32
 
 A 10-person committee call at 32 kbit/s per voice, on phones with 250 kbit/s uplink and 1,000 kbit/s downlink. Table 65.1 compares the topologies.

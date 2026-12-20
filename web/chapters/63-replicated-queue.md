@@ -47,6 +47,8 @@ This is drawn in Figure 63.1.
 
 **Minimum in-sync size.** The fewest replicas that must be in sync for the leader to accept a write. If the in-sync set shrinks to the leader alone, acks=all means "acknowledged by one machine". Requiring at least two in-sync replicas makes the leader refuse writes instead, so producers wait and retry rather than trusting a single copy.
 
+*Takeaway.* Acknowledge only what every in-sync follower holds, elect only from the in-sync set, and refuse writes when too few replicas are in sync.
+
 ## 63.4 Worked example: A leader dying at 8 s loses 4, 0 or 1,995 acknowledged messages
 
 One message a millisecond. Follower A copies each message 5 ms after the leader writes it; follower B fell 2,000 ms behind at 3 s. The leader dies at 8,000 ms. Table 63.1 gives the three cases.

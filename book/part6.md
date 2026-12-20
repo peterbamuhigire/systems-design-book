@@ -3452,6 +3452,8 @@ This is drawn in Figure 63.1.
 
 **Minimum in-sync size.** The fewest replicas that must be in sync for the leader to accept a write. If the in-sync set shrinks to the leader alone, acks=all means "acknowledged by one machine". Requiring at least two in-sync replicas makes the leader refuse writes instead, so producers wait and retry rather than trusting a single copy.
 
+*Takeaway.* Acknowledge only what every in-sync follower holds, elect only from the in-sync set, and refuse writes when too few replicas are in sync.
+
 ### 63.4 Worked example: A leader dying at 8 s loses 4, 0 or 1,995 acknowledged messages
 
 One message a millisecond. Follower A copies each message 5 ms after the leader writes it; follower B fell 2,000 ms behind at 3 s. The leader dies at 8,000 ms. Table 63.1 gives the three cases.
@@ -3670,6 +3672,8 @@ This is drawn in Figure 64.1.
 **Hold period.** How long a condition must last before it raises an alert (here, high for 5 minutes), so that noise is ignored.
 
 **Alert hysteresis.** Clearing an alert only when the reading falls below a lower threshold than the one that raised it, so that one problem does not alert again and again.
+
+*Takeaway.* Store readings as scaled integers with delta-of-delta times, keep rollups with their maxima for years, and alert only on conditions that last.
 
 ### 64.4 Worked example: A reading costs 8 bits as a whole number of tenths and 45 as a float
 
@@ -3891,6 +3895,8 @@ This is drawn in Figure 65.1.
 *Big shows.* Listeners only receive. Sending every listener every speaker multiplies egress by the number of speakers; sending only the loudest one or two, or one mixed stream, keeps it close to one stream per listener.
 
 *Relays.* Phones behind strict NATs cannot receive a direct connection; in a mesh their streams must go through a relay server. With an SFU every phone already connects to the server.
+
+*Takeaway.* Place listeners by room and spill when full, use an SFU for group calls, and size a show by listeners times the streams each one receives.
 
 ### 65.4 Worked example: A mesh fails on the uplink at 8 people, an SFU on the downlink at 32
 

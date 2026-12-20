@@ -62,6 +62,8 @@ This is drawn in Figure 66.1.
 
 **Label delay.** The time between a fraud and its report, which is when the transaction can first be labelled as fraud: about two days for takeovers and eight for scams in the lab.
 
+*Takeaway.* Choose an action before the money moves, compare policies by total cost, aim the check at the person who can stop the fraud, and treat recent transactions as unlabelled.
+
 ### 66.4 Worked example: A SIM-swap check saves about 7.2 million of 31.3 million
 
 Here is the policy "check when the SIM was swapped in the last 24 hours or the device is new", priced in Table 66.1.
