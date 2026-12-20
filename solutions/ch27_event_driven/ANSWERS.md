@@ -7,6 +7,7 @@
 - **Step 4.** With `--no-dedupe`, the same 34 duplicates make the wallet total 5,866,000, wrong by 28,000 shillings, and leave 10 riders with a wrong busy count. Replaying the log into fresh read models gives 5,838,000 and 0 wrong riders: the log was right all along; only the read models were wrong.
 - **Step 5.** With `--duplicate-rate 0.05`, there are 211 duplicate deliveries. Deduplicated, the books are still exact. Without deduplication, the wallet is wrong by 245,000 and 28 riders' counts are wrong.
 - **Step 6.** With `--rider-availability 0.6`, 391 orders find no rider, 402 are refunded and only 562 are delivered. The compensations still balance: the wallet equals delivered orders × 7,000.
+- **Step 7.** Charge: the compensating step is a refund (`PaymentRefunded`). Assign a rider: release the rider (`RiderReleased`). Deliver: the last step, so it needs none, because no later step can fail. A failure after step 2 runs the compensations in reverse order (release, then refund), then emits `OrderCancelled`. Each compensation must be idempotent by order ID.
 
 ## Recall
 

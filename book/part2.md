@@ -3291,7 +3291,7 @@ Each time a worker is free it receives any visible job, hides it, and either sen
 2. In Part A, record when the last reminder goes out for 1, 2, 5, 10 and 20 workers. Does doubling the workers halve the time?
 3. Why do duplicate SMS grow with the number of workers?
 4. In Part B, compare 10, 30 and 120 second visibility timeouts.
-5. Turn on deduplication: `--dedupe`. What happens to duplicates, and to the number of receives?
+5. Turn on deduplication: `--dedupe`. This makes the consumer idempotent, so a repeated delivery does no repeated work. What happens to duplicates, and to the number of receives?
 6. Remove the dead-letter queue: `--max-receives 0`. What happens to the bad jobs and to the queue?
 7. Try `--workers 20 --visibility-timeout 120` and read Part C.
 

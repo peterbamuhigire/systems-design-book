@@ -142,6 +142,7 @@ The read model skips any event it has already applied:
 4. Turn deduplication off: `--no-dedupe`. What is wrong now, and what does the replay show?
 5. Make the bus worse: `--duplicate-rate 0.05 --no-dedupe`, then the same rate with deduplication on.
 6. Make riders scarce: `--rider-availability 0.6`. Do the books still balance?
+7. On paper, write the compensating step for each of the three saga steps (charge, assign a rider, deliver). Which steps need one, and which event does each emit?
 
 *Results to expect.* Table 27.2 gives the results (from the lab, seed 1 and its fixed seeds).
 
