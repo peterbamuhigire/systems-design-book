@@ -41,6 +41,8 @@ An alert should fire on a symptom a user feels, such as the error rate, and not 
 
 **Runbook.** A written list of steps for one known kind of failure, in the order to do them, short enough to follow when tired. Each step says what to check or do, so that the person on call does not have to think of it under pressure.
 
+**Status page.** A page, kept apart from the system it reports on, where users read what is broken, since when and when the next update will come. The communicator writes it, so that users do not flood the support line. If it ran on the failed system it would fail with it.
+
 **Incident commander.** The one person who runs an incident: who decides what is tried next, who tells the users, and when it is over. The commander does not fix the fault. Two other roles help: a communicator who keeps users and colleagues informed, and a scribe who writes the timeline as it happens.
 
 **Post-incident review.** A written account, made after recovery, of what happened, in time order, what made it worse or better and what will change, each change with an owner and a date. It describes the system and the steps, not a guilty person. A review that names a culprit teaches people to hide the next fault.

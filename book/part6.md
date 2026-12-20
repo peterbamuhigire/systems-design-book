@@ -3669,6 +3669,8 @@ This is drawn in Figure 64.1.
 
 
 
+**Usage metrics.** A system you run needs four layers of numbers, from the outside in: traffic (how many requests), errors (how many failed), latency (how long they took) and business use (what customers did with it). A tax portal that counts only traffic cannot tell a busy filing day from one where every paid-tier filing fails. The same alert rules below apply to each layer.
+
 *Alert rules.* Alerting on every high reading fires on noise and again on every wobble. Two devices fix that.
 
 **Hold period.** How long a condition must last before it raises an alert (here, high for 5 minutes), so that noise is ignored.

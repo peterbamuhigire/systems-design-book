@@ -1,0 +1,5 @@
+SK-36 (Ch 82, 83, 64): entitlement and Table 82.2 (tax portal tiers); status page; usage metrics in four layers; glossary entries Entitlement, Status page, Usage metrics.
+python -B -m pytest -q tests/kaizen/test_tier_status_metrics.py tests/test_web_export.py tests/test_book_structure.py -> 9 passed
+python -B tools/check_terms.py -> totals: early 99 (report-only), unused 0
+python -B tools/check_book.py book/part6.md, part8.md -> ok; python -B tools/check_private.py -> 0 hits
+Full gate: NOT_ASSESSED (time limit).

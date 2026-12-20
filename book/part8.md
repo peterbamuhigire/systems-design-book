@@ -1184,6 +1184,16 @@ A cache is the place the context is most often lost, because a cache key is only
 
 **Noisy neighbour.** A tenant that uses so much of a shared resource that the others slow down or fail. The cure is a limit for each tenant, counted apart, so that one tenant's burst uses up that tenant's allowance and nobody else's.
 
+**Entitlement.** What one tenant's plan allows it to use or see. A tax portal with a free tier and a paid tier checks the entitlement on the server for every request, never only by hiding a button, and filters the rows or features it returns by the tenant's tier. Table 82.2 shows the rule.
+
+**Table 82.2.** Rights filtering by tier in a tax portal
+
+| Action | Free tier | Paid tier | Where it is checked |
+| --- | --- | --- | --- |
+| File one personal return | Allowed | Allowed | Server, on every request |
+| File for 50 employees at once | Refused | Allowed | Server, on every request |
+| Download the filing history | Last year only | All years | Query filter by tier |
+
 Chapter 81 gave each document type one counter that never resets. In a shared system the counter is kept for each tenant and each type, so School A's report numbers and School B's start from 1 independently.
 
 *Takeaway.* Set the tenant once at the door and carry it into every query, cache key, job and export, limit each tenant apart, and pick the wall that the customer's risk pays for.
@@ -1373,6 +1383,8 @@ An alert should fire on a symptom a user feels, such as the error rate, and not 
 **Figure 83.1.** A named lead, a communicator and a fixer stop everyone fixing and nobody talking. Source: section 83.3.
 
 **Runbook.** A written list of steps for one known kind of failure, in the order to do them, short enough to follow when tired. Each step says what to check or do, so that the person on call does not have to think of it under pressure.
+
+**Status page.** A page, kept apart from the system it reports on, where users read what is broken, since when and when the next update will come. The communicator writes it, so that users do not flood the support line. If it ran on the failed system it would fail with it.
 
 **Incident commander.** The one person who runs an incident: who decides what is tried next, who tells the users, and when it is over. The commander does not fix the fault. Two other roles help: a communicator who keeps users and colleagues informed, and a scribe who writes the timeline as it happens.
 

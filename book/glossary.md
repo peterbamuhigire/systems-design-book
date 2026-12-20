@@ -260,6 +260,8 @@
 
 **Edge cache.** A cache placed near the users that answers the popular requests and passes its misses up a tier (Chapter 40).
 
+**Entitlement.** What one tenant's plan allows it to use or see, checked on the server for every request (Chapter 82).
+
 **Erasure.** Removing a person's data on their request, or when its purpose has ended, so that the system can no longer use it; a rule that requires a record can limit it (Chapter 80).
 
 **Erasure coding.** Storing k data blocks plus m coded blocks, any k of which rebuild the rest; 6+3 survives three failures for 50% extra storage (Chapter 20).
@@ -878,6 +880,8 @@
 
 **Status code.** The three-digit number at the top of a reply; the first digit tells whether to read, fix the request or wait (Chapter F4).
 
+**Status page.** A page kept apart from the system it reports on, saying what is broken, since when and when the next update comes (Chapter 83).
+
 **Steering.** The choice, when a viewer presses play, of the server that will stream the film, one that has it and has room (Chapter 56).
 
 **Step cap.** The most model calls one run may make before it is stopped, so that a loop ends at a number you set (Chapter 90).
@@ -991,6 +995,8 @@
 **Universal Scalability Law.** A formula for throughput as workers grow, with one term for contention and one for coherence; it predicts the peak (Chapter 1).
 
 **Unknown outcome.** What a caller knows after a timeout: the work may have been done, may not, or may be half done, so it is neither failed nor done (Chapter 88).
+
+**Usage metrics.** Four layers of numbers about a running system, from the outside in: traffic, errors, latency and business use (Chapter 64).
 
 **USSD.** Unstructured Supplementary Service Data: a short text menu opened over the mobile network by dialling a code, with no app or data plan (Chapter 86).
 

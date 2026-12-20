@@ -55,6 +55,16 @@ A cache is the place the context is most often lost, because a cache key is only
 
 **Noisy neighbour.** A tenant that uses so much of a shared resource that the others slow down or fail. The cure is a limit for each tenant, counted apart, so that one tenant's burst uses up that tenant's allowance and nobody else's.
 
+**Entitlement.** What one tenant's plan allows it to use or see. A tax portal with a free tier and a paid tier checks the entitlement on the server for every request, never only by hiding a button, and filters the rows or features it returns by the tenant's tier. Table 82.2 shows the rule.
+
+**Table 82.2.** Rights filtering by tier in a tax portal
+
+| Action | Free tier | Paid tier | Where it is checked |
+| --- | --- | --- | --- |
+| File one personal return | Allowed | Allowed | Server, on every request |
+| File for 50 employees at once | Refused | Allowed | Server, on every request |
+| Download the filing history | Last year only | All years | Query filter by tier |
+
 [Chapter 81](ch:81) gave each document type one counter that never resets. In a shared system the counter is kept for each tenant and each type, so School A's report numbers and School B's start from 1 independently.
 
 *Takeaway.* Set the tenant once at the door and carry it into every query, cache key, job and export, limit each tenant apart, and pick the wall that the customer's risk pays for.
