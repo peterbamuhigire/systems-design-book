@@ -853,7 +853,7 @@
           "criterion_id": "AC-K05-01-1",
           "path": "docs/plans/kaizen/TEMPLATE.md",
           "tested_revision": "8ddd85e420ad4e241f9f624ea83b8a841922594e",
-          "sha256": "3c75818d4b210680cd5d847ffbb27dde64def7c1767161740c59a214efab8d87",
+          "sha256": "fb4f485cecc127571412e7c760a3336afbe015e6969fcf09bd95e3979436ecd0",
           "command": "oracle: docs/plans/kaizen/TEMPLATE.md covers sections 1-7 of PLAN.md section 5",
           "result": "PASS"
         },
@@ -861,7 +861,7 @@
           "criterion_id": "AC-K05-01-2",
           "path": "docs/plans/kaizen/evidence/K05-01/template-run.log",
           "tested_revision": "8ddd85e420ad4e241f9f624ea83b8a841922594e",
-          "sha256": "ede5eb4232bf22e853aac5fcbd5b6d6f3eb893f57b0db8c5937907a227c1e332",
+          "sha256": "4d8a5755457a57a4ae9da744ffce54e82d1e37052a2f2a33c671a75e423c3852",
           "command": [
             "python",
             "-B",
