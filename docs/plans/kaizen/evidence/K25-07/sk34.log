@@ -1,0 +1,6 @@
+tests/kaizen/test_usability_test.py + tests/test_web_export.py: 3 passed after tools/export_web.py
+check_prose --gate --chapter 86: 0 findings
+check_terms --chapter 86: 3 early-use reports (report-only)
+check_private: 0 hits
+Source cited: Nielsen and Landauer, INTERCHI 1993, pp. 206-213 (from memory of the published citation; not re-fetched)
+Full kaizen_verify: NOT_ASSESSED (over tool time limit)

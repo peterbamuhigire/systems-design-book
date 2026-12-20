@@ -700,6 +700,8 @@
 
 **Queue.** A line in which the first to arrive is the first to be served (Chapter F8).
 
+**Quick usability test.** A short test in which about five users per group try a task on a paper or clickable prototype while you note where they stop or err (Chapter 86).
+
 **Quorum.** The number of replicas an operation must reach: a write succeeds once W replicas acknowledge, a read asks R, and R + W > N makes every read overlap the latest write (Chapter 41).
 
 **Race condition.** A fault in which the result depends on which thread runs first; a lost update is one kind (Chapter F3).

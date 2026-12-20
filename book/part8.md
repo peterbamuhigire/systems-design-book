@@ -2000,7 +2000,7 @@ The names, the costs and the not-covered list are choices for this example, not 
 
 ## Chapter 86: Interfaces people can use
 
-*Needs: Chapter F3 (text is bytes under an encoding), Chapter 28 (a client asks and a server answers) and Chapter 77 (a requirement names the real constraints of the user). You will meet: USSD, SMS, navigation map, input validation, error message, low literacy, step count. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter F3 (text is bytes under an encoding), Chapter 28 (a client asks and a server answers) and Chapter 77 (a requirement names the real constraints of the user). You will meet: USSD, SMS, navigation map, input validation, error message, low literacy, step count, quick usability test. Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ### 86.1 The problem: Eleven key presses to send money, and a dead end
 
@@ -2053,6 +2053,8 @@ A dead end is a screen that is not final and offers no way forward or back. The 
 **Low literacy.** A reading ability that makes long words, long sentences and unfamiliar terms hard. It is common, it is not a measure of intelligence, and it shapes the design: short words, an example in every prompt, numbers instead of typed words, and the user's own language where the system can offer it.
 
 **Step count.** The number of key presses or entries a user makes to reach a goal. Fewer steps mean fewer chances to slip and fewer people who give up. A step the system could answer for itself is a cost with no benefit.
+
+**Quick usability test.** A short test in which a few real users try to finish a task on a paper sketch or a clickable prototype while you watch and note where they stop or err. Test with about five users from each user group, fix what they trip on, then test again. A model by Nielsen and Landauer (1993) found that a handful of users uncovers most of the common problems in a design, and later critics show that rarer problems need more users, so treat five as a start. Keep the wording and the keys the same across USSD, SMS and the app, so that a user who learns one channel is not lost in another. Example: five market vendors dial a paper copy of the USSD menu and try to send money.
 
 Low-end phones add a last limit. They have small screens, no touch and no app store. A design for them uses plain text, short screens and keys the phone really has.
 
@@ -2170,6 +2172,7 @@ The answers are in `labs/ch86_interfaces/ANSWERS.md`.
 *Interview question*
 
 11. "Users drop out of our mobile menu at the third screen. How do you find out why and fix it?"
+12. *(Apply)* Plan a quick usability test of the send-money menu: say who the five users are, what task each gets and what you will write down.
 
 ### 86.9 Design record: A screen specification with its measured change
 
@@ -2205,7 +2208,7 @@ The entries are choices for this example, not rules from any operator or standar
 
 *Failure stories.* In the lab, the original menu strands a user who types an amount of 50 at a dead end, and four of six scripted users finish it, against all six on the redesign (from the lab; the lab, not an outside incident).
 
-*Further reading.* Dennis and others on interface design, navigation, validation and messages in systems analysis and design.
+*Further reading.* Dennis and others on interface design, navigation, validation and messages in systems analysis and design. Jakob Nielsen and Thomas K. Landauer, "A mathematical model of the finding of usability problems", Proceedings of INTERCHI '93, ACM, 1993, pages 206 to 213.
 
 ### 86.11 Summary: Fit the screen, map the paths, say what to do next, measure
 
