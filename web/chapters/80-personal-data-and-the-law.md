@@ -178,9 +178,13 @@ The answers are in `labs/ch80_personal_data/ANSWERS.md`.
 7. Run it with `--erase u1,u2,u3,u4`. Which rows remain, and which rule keeps them?
 8. Add a row with a field `shoe_size`. Write the test first, then decide whether to add the field to the inventory or stop collecting it.
 
+*Diagnose*
+
+9. A team replaces each phone number with a hash of the number and calls the visit table anonymous. Find the error.
+
 *Interview question*
 
-9. "A customer asks us to delete their account, but finance says we must keep the invoices. What do we delete, what do we keep and what do we tell the customer?"
+10. "A customer asks us to delete their account, but finance says we must keep the invoices. What do we delete, what do we keep and what do we tell the customer?"
 
 ## 80.9 Design record: A retention schedule with a steward and an erasure rule
 

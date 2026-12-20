@@ -175,9 +175,13 @@ The answers are in `labs/ch81_money/ANSWERS.md`.
 7. Run it with `--clean`. What does the reconciliation print?
 8. Run it with `--total 1000 --ways 7`. List the shares and show that they add to 1,000.
 
+*Diagnose*
+
+9. An engineer finds a wrong amount in a posted entry, edits the amount in place and says the books are now right. Find the error.
+
 *Interview question*
 
-9. "A payment call timed out and the client sent it again. How do you make sure the customer is not charged twice, and how would you find out afterwards if they were?"
+10. "A payment call timed out and the client sent it again. How do you make sure the customer is not charged twice, and how would you find out afterwards if they were?"
 
 ## 81.9 Design record: A posting contract for each kind of posting
 

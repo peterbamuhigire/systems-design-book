@@ -170,9 +170,13 @@ The answers are in `labs/ch79_threats/ANSWERS.md`.
 6. Run `python -m labs.ch79_threats.results_api --only oversized_request --max-body 200000`. What does the fixed build report, and what does that say about choosing a limit?
 7. Add a fifth attack to the lab: a parent asks for a student number that does not exist. Write the test first, then decide what the fixed build should answer and log.
 
+*Diagnose*
+
+8. A team checks that each request carries a valid, unexpired token and reports that no user can read another school's marks. Find the error.
+
 *Interview question*
 
-8. "A teammate wants to give our support agent write access to the customer database so that it can fix things. What do you ask, and what do you decide?"
+9. "A teammate wants to give our support agent write access to the customer database so that it can fix things. What do you ask, and what do you decide?"
 
 ## 79.9 Design record: A threat register for the results service
 

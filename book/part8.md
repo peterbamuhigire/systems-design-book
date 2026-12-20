@@ -616,9 +616,13 @@ The answers are in `labs/ch79_threats/ANSWERS.md`.
 6. Run `python -m labs.ch79_threats.results_api --only oversized_request --max-body 200000`. What does the fixed build report, and what does that say about choosing a limit?
 7. Add a fifth attack to the lab: a parent asks for a student number that does not exist. Write the test first, then decide what the fixed build should answer and log.
 
+*Diagnose*
+
+8. A team checks that each request carries a valid, unexpired token and reports that no user can read another school's marks. Find the error.
+
 *Interview question*
 
-8. "A teammate wants to give our support agent write access to the customer database so that it can fix things. What do you ask, and what do you decide?"
+9. "A teammate wants to give our support agent write access to the customer database so that it can fix things. What do you ask, and what do you decide?"
 
 ### 79.9 Design record: A threat register for the results service
 
@@ -834,9 +838,13 @@ The answers are in `labs/ch80_personal_data/ANSWERS.md`.
 7. Run it with `--erase u1,u2,u3,u4`. Which rows remain, and which rule keeps them?
 8. Add a row with a field `shoe_size`. Write the test first, then decide whether to add the field to the inventory or stop collecting it.
 
+*Diagnose*
+
+9. A team replaces each phone number with a hash of the number and calls the visit table anonymous. Find the error.
+
 *Interview question*
 
-9. "A customer asks us to delete their account, but finance says we must keep the invoices. What do we delete, what do we keep and what do we tell the customer?"
+10. "A customer asks us to delete their account, but finance says we must keep the invoices. What do we delete, what do we keep and what do we tell the customer?"
 
 ### 80.9 Design record: A retention schedule with a steward and an erasure rule
 
@@ -1048,9 +1056,13 @@ The answers are in `labs/ch81_money/ANSWERS.md`.
 7. Run it with `--clean`. What does the reconciliation print?
 8. Run it with `--total 1000 --ways 7`. List the shares and show that they add to 1,000.
 
+*Diagnose*
+
+9. An engineer finds a wrong amount in a posted entry, edits the amount in place and says the books are now right. Find the error.
+
 *Interview question*
 
-9. "A payment call timed out and the client sent it again. How do you make sure the customer is not charged twice, and how would you find out afterwards if they were?"
+10. "A payment call timed out and the client sent it again. How do you make sure the customer is not charged twice, and how would you find out afterwards if they were?"
 
 ### 81.9 Design record: A posting contract for each kind of posting
 

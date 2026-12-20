@@ -19,4 +19,5 @@ Before: 4 rows. After: 2 kept, 2 removed. The log holds row ids and reasons only
 6. `--visit-days 800` keeps r1: it is 707 days old, within 800. The result is 3 kept and 1 removed (r2, erased).
 7. `--erase u1,u2,u3,u4` removes r1, r2 and r4 as erased and keeps r3 under the legal retention rule with its name removed: 1 kept, 3 removed.
 8. The test adds a row with `shoe_size` and expects `[("r9", "shoe_size")]`. Either add the field to the inventory with a purpose and a period, or stop collecting it. Minimisation favours stopping.
-9. Delete the account and the personal fields no rule requires; keep the invoices for the tax period with the name removed where the law allows; tell the customer what was removed, what was kept and why. Ask a lawyer where the rule is unclear.
+9. A hash of a phone number can be rebuilt by hashing every possible number and matching, and the same number always gives the same hash, so rows can still be linked to a person. That is pseudonymised data, still personal. Remove the field, or generalise it so that no one can be singled out.
+10. Delete the account and the personal fields no rule requires; keep the invoices for the tax period with the name removed where the law allows; tell the customer what was removed, what was kept and why. Ask a lawyer where the rule is unclear.
