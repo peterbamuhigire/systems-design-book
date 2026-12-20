@@ -73,6 +73,14 @@ The school has four programs: marks entry, report cards, transcripts and the fee
 
 Had the map missed the fees report, stage 2 would have broken it, and the fees check would have failed at once, which is why the checks come first.
 
+*Steps to check stage 1.*
+
+1. Start with three direct readers of the table: report cards, transcripts and the fees report.
+2. Move report cards and transcripts onto the interface: 3 - 2 = 1 direct reader remains.
+3. Run the five checks; all pass, so stage 1 is safe.
+
+*Try it with.* A fifth program, the library report, also reads `results` but is missing from the documents. Say what Table 87.2 would show for it, and how many direct readers stage 0 would then have.
+
 **Table 87.2.** Declared and actual reads of the results table
 
 | Program | Documents say it reads | Code shows it reads | Gap |
@@ -93,10 +101,10 @@ The stages of the move are set out in Table 87.3.
 
 ## 87.5 Trade-offs in practice: Safe moves cost time, fast ones cost nerve
 
-- *Parallel run or big bang.* A parallel run catches differences before users do and costs two systems at once. A big bang is cheap and leaves no way back. Use it only for a small, low-risk change.
+- *Parallel run or big bang.* A parallel run catches differences before users do and costs two systems at once. A big bang is cheap and leaves no way back. Use it only for a small, low-risk change. Choose this when a wrong answer would reach users or money (a parallel run); choose a big bang only for a change you can reverse in minutes.
 - *Poll or capture.* Polling is simple and is enough when a late or merged view does not matter. Capture is exact and needs the log.
 - *Change the old program or leave it alone.* An outbox needs a change to code you do not trust. Capture reads from outside.
-- *Few big stages or many small ones.* Small stages are easier to test and undo and take longer. Choose the size you can undo.
+- *Few big stages or many small ones.* Small stages are easier to test and undo and take longer. Choose the size you can undo. Choose this when the data is shared by many programs (small stages); choose one stage only for a table with a single reader.
 - *Record behaviour first or fix first.* A bug you find while recording is tempting to fix at once. Record it, and fix it as a separate change, so that a failing check always means that something moved.
 
 ## 87.6 Common mistakes: Five ways to break what you could not see
@@ -147,6 +155,10 @@ Every stage keeps all five recorded behaviours, as Table 87.4 shows.
 | 2 | 5 of 5 | 0 |
 
 The outbox delivers each of five events once, although two sends fail and the network repeats deliveries, because a failed event stays pending and the consumer ignores a repeat. A row and its event are saved together or not at all. The lab's data is six rows and four programs, so it shows the method and does not show how long a real move takes.
+
+*When your result differs.* The lab has no random part, so the output must match exactly. If it differs, check that you ran it from the repository root; if only the outbox line differs, check that `--events`, `--fail` and `--no-duplicates` are as in the example.
+
+*Limits of the lab.* The system is six rows and four programs held in memory. A real legacy system has years of data, programs nobody remembers and no recorded behaviour.
 
 ## 87.8 Exercises and review questions: Recall the terms, map the reads, run the lab
 

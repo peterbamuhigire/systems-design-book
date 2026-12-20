@@ -87,11 +87,19 @@ The review also meets two shortcuts. Table 85.2 puts them in a debt register, co
 
 The cost scores are judgements for this example, not measurements.
 
+*Steps to order the register.*
+
+1. Read the cost to repay for each shortcut: 8 and 3.
+2. Sort from the largest: the hard-coded sender name (8), then no retry (3).
+3. Read each trigger and watch for it; the register is only useful if someone looks.
+
+*Try it with.* A third shortcut is a manual list of parents' numbers, cost 5, trigger "the list passes 200 names". Place it in the register and say which shortcut is now repaid last.
+
 ## 85.5 Trade-offs in practice: A review costs time and cannot find everything
 
-- *Early or late.* An early review of a rough design finds big gaps and misses detail. A late review of a detailed design finds detail and costs more to act on.
+- *Early or late.* An early review of a rough design finds big gaps and misses detail. A late review of a detailed design finds detail and costs more to act on. Choose this when the design is still a sketch (early); choose a late review once the interfaces and data are written down.
 - *A fixed card or open reading.* A card finds the gaps it lists and misses the rest. An open reading finds the unexpected and misses the familiar. A good review uses the card first and then reads freely.
-- *Big meeting or small.* More readers find more gaps, up to a point. Past about six, the talk spreads thin and the chair loses grip.
+- *Big meeting or small.* More readers find more gaps, up to a point. Past about six, the talk spreads thin and the chair loses grip. Choose this when the design touches several teams (more readers, up to six); choose a small review of two or three when one team owns the whole design.
 - *Pay debt now or later.* Repaying at once costs time now. Waiting costs more if the trigger is missed. The trigger exists so that the choice is made on purpose.
 - *Firm early or provisional long.* A firm decision lets others build. A provisional one keeps options open and leaves others unsure what to rely on.
 
@@ -141,6 +149,10 @@ The planted gaps and the sample reader's result are set out in Table 85.3.
 | Slow database (not planted) | False alarm |
 
 The reader found two of four gaps and raised one that was not there. The two missed gaps are the ones that need the most care: an absent alternative and an assumption nobody wrote down, both invisible on the page. The lab shows that a card finds planted gaps. It does not show that a real review would find every gap in a real design.
+
+*When your result differs.* The lab has no random part, so the output must match exactly. If it differs, check that you ran it from the repository root with no options; if only the card line differs, check that the `--card` text has gaps separated by semicolons.
+
+*Limits of the lab.* The gaps are planted and named in advance. A real design hides gaps that nobody has a name for.
 
 ## 85.8 Exercises and review questions: Recall the terms, find the gap, run the lab
 

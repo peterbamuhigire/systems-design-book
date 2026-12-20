@@ -1348,10 +1348,12 @@ The payment API promises that 99.5 per cent of minutes are good each month. Work
 
 The 99.5 per cent is a value chosen for this example, not a standard.
 
+*Try it with.* A service promises 99.0 per cent over a 30-day month. Use Table 83.1 to say its budget in minutes, then say how many 108-minute incidents it can absorb before the budget is gone.
+
 ### 83.5 Trade-offs in practice: Every safeguard costs attention or speed
 
-- *A tight target or a loose one.* A tight target leaves little budget and slows releases. A loose one lets users suffer before anyone acts.
-- *Alert on symptoms or on causes.* Symptom alerts are few and always matter. Cause alerts catch some faults earlier and wake people for faults that do no harm.
+- *A tight target or a loose one.* A tight target leaves little budget and slows releases. A loose one lets users suffer before anyone acts. Choose this when users lose money or safety for each bad minute (tight); choose a loose target when a short outage costs little.
+- *Alert on symptoms or on causes.* Symptom alerts are few and always matter. Cause alerts catch some faults earlier and wake people for faults that do no harm. Choose this when a person is paged at night (symptom); add a cause alert only for a fault that is certain to reach users later.
 - *A short alert window or a long one.* A short window finds a fault sooner and fires on noise. A long window is calm and slow.
 - *Rollback or fix forward.* Rolling back is fast and safe when the old version still works. A fix forward is needed when the data has already changed shape.
 - *Big-bang or phased conversion.* Switching everyone at once is quick and risks everyone. A phased move costs longer and risks one group at a time.
@@ -1409,6 +1411,10 @@ The budget used as the incident runs is set out in Table 83.2.
 | 120 | 50 per cent |
 
 The fault starts at minute 10 and the alert fires at minute 12, after two bad minutes in a row. The five runbook steps in order take 106 minutes, so service is restored at minute 118 and the incident uses 108 bad minutes, half the month's budget, in two hours. With `--skip 3` the rollback never happens, nothing restores service and the budget is gone before the simulation ends. The simulation proves the arithmetic and the ordering. It does not show how fast a real team would act.
+
+*When your result differs.* The simulation is seeded, so the lines must match exactly. If they differ, check that you used the default `--seed 7`, `--minutes 130` and `--slo 99.5`; if only the restore minute differs, check that `--skip` is 0.
+
+*Limits of the lab.* The minutes are simulated in memory with fixed step times. A real incident has unclear symptoms, slow handovers and steps that fail.
 
 ### 83.8 Exercises and review questions: Recall the terms, run the lab, change the target
 
@@ -1560,10 +1566,18 @@ The shop's rule is ten per cent off when the order has ten items or more. The co
 
 Money is in minor units throughout, so every figure is a whole number.
 
+*Steps to check the new test.*
+
+1. Take 10 items at a unit price of 100: 10 x 100 = 1,000.
+2. One tenth of 1,000 is 100, the expected discount.
+3. The buggy code, `qty > 10`, returns 0 at 10 items, so the test fails on it.
+
+*Try it with.* Add a test at 9 items and price 100. Say the expected discount, and say whether it passes on the buggy code and on the fixed code.
+
 ### 84.5 Trade-offs in practice: Every test costs time and tells you only part
 
-- *Many fast tests or few slow ones.* Unit tests run in milliseconds and see little. End-to-end tests see everything and take minutes. Most suites hold many of the first and a few of the second.
-- *Test everything or test by risk.* Testing everything is never finished. Testing by risk leaves the low risks untested on purpose, and the plan should say so.
+- *Many fast tests or few slow ones.* Unit tests run in milliseconds and see little. End-to-end tests see everything and take minutes. Most suites hold many of the first and a few of the second. Choose this when a fault would show in one function (a fast unit test); choose a slow end-to-end test only for a journey that crosses services.
+- *Test everything or test by risk.* Testing everything is never finished. Testing by risk leaves the low risks untested on purpose, and the plan should say so. Choose this when time is short, as it always is (by risk); choose to test everything only for a small part where a fault costs a life or a large sum.
 - *A tight tolerance or a loose one.* A tight tolerance on a load test finds small slowdowns and fails on noise. A loose one is calm and misses them.
 - *Exact text or properties.* An exact-text check breaks on every harmless rewording. A property check survives rewording and can miss a subtle error.
 - *Test before release or watch after it.* Tests catch the faults you thought of. Monitoring catches the rest, as in Chapter 83.
@@ -1614,6 +1628,10 @@ The results before and after the new test are set out in Table 84.3.
 
 The new suite adds two tests, at 10 items and at 9. Only the one at 10 fails on the bug, and it is the test the original suite lacked. The load test finds a 95th-percentile time of 202.5 ms against an expected 200 ms, inside the 10 ms tolerance. The expected figure is worked by hand: 80 + 40 x ln 20 is 199.8 ms. Adding the `colour` field passes the schema check and changing `price` from whole number to decimal fails it. The lab proves that the method catches a planted bug. It does not show that the shop has no other bug.
 
+*When your result differs.* The load test is seeded, so the lines must match exactly. If they differ, check that you used the default `--seed 7` and `--requests 1000`; if only the p95 line differs, check the tolerance has not been changed.
+
+*Limits of the lab.* The load test draws times from a formula, not from a real server. A real one has queues, caches and a noisy neighbour.
+
 ### 84.8 Exercises and review questions: Recall the terms, find the gap, run the lab
 
 The answers are in `labs/ch84_testing_design/ANSWERS.md`.
@@ -1661,6 +1679,8 @@ The scores, the tolerance and the exit rule are choices for this example, not ru
 *Skippable on a first reading.*
 
 *Production realities.* A real suite runs on every change and blocks a release when a test fails. Load tests run against a copy of production size and shape, because a small copy hides the slowdowns that matter. Tests that depend on the clock, the network or random numbers are fixed with a seed or a stand-in, or they fail by chance and are ignored. A golden set grows with each real failure and is reviewed by a person, because a property check cannot judge tone or truth. A test report names the command, the version of the code and what did not run.
+
+*Last checked.* December 2026. This chapter names no tool version or price; the readings are books whose editions were not rechecked, so confirm them before citing.
 
 *Review checklist.*
 
@@ -1764,11 +1784,19 @@ The review also meets two shortcuts. Table 85.2 puts them in a debt register, co
 
 The cost scores are judgements for this example, not measurements.
 
+*Steps to order the register.*
+
+1. Read the cost to repay for each shortcut: 8 and 3.
+2. Sort from the largest: the hard-coded sender name (8), then no retry (3).
+3. Read each trigger and watch for it; the register is only useful if someone looks.
+
+*Try it with.* A third shortcut is a manual list of parents' numbers, cost 5, trigger "the list passes 200 names". Place it in the register and say which shortcut is now repaid last.
+
 ### 85.5 Trade-offs in practice: A review costs time and cannot find everything
 
-- *Early or late.* An early review of a rough design finds big gaps and misses detail. A late review of a detailed design finds detail and costs more to act on.
+- *Early or late.* An early review of a rough design finds big gaps and misses detail. A late review of a detailed design finds detail and costs more to act on. Choose this when the design is still a sketch (early); choose a late review once the interfaces and data are written down.
 - *A fixed card or open reading.* A card finds the gaps it lists and misses the rest. An open reading finds the unexpected and misses the familiar. A good review uses the card first and then reads freely.
-- *Big meeting or small.* More readers find more gaps, up to a point. Past about six, the talk spreads thin and the chair loses grip.
+- *Big meeting or small.* More readers find more gaps, up to a point. Past about six, the talk spreads thin and the chair loses grip. Choose this when the design touches several teams (more readers, up to six); choose a small review of two or three when one team owns the whole design.
 - *Pay debt now or later.* Repaying at once costs time now. Waiting costs more if the trigger is missed. The trigger exists so that the choice is made on purpose.
 - *Firm early or provisional long.* A firm decision lets others build. A provisional one keeps options open and leaves others unsure what to rely on.
 
@@ -1818,6 +1846,10 @@ The planted gaps and the sample reader's result are set out in Table 85.3.
 | Slow database (not planted) | False alarm |
 
 The reader found two of four gaps and raised one that was not there. The two missed gaps are the ones that need the most care: an absent alternative and an assumption nobody wrote down, both invisible on the page. The lab shows that a card finds planted gaps. It does not show that a real review would find every gap in a real design.
+
+*When your result differs.* The lab has no random part, so the output must match exactly. If it differs, check that you ran it from the repository root with no options; if only the card line differs, check that the `--card` text has gaps separated by semicolons.
+
+*Limits of the lab.* The gaps are planted and named in advance. A real design hides gaps that nobody has a name for.
 
 ### 85.8 Exercises and review questions: Recall the terms, find the gap, run the lab
 
@@ -1967,13 +1999,21 @@ The original menu asks several questions before the user reaches the money: the 
 
 The minimum and maximum amount here, 500 and 500000 shillings, are values for this example, not the rules of any real operator.
 
+*Steps to check the gain.*
+
+1. Read the steps for one clean session: 11 before.
+2. Read the totals for six users: 59 steps before, 32 after.
+3. Divide: 32 / 59 is about 54 per cent, under the 65 per cent the lab's test asks for.
+
+*Try it with.* A message reads "Amount error". Rewrite it for an amount typed as 100 so that it names the next action, using the limits in Table 86.2.
+
 ### 86.5 Trade-offs in practice: Short screens cost clarity, and clever ones cost trust
 
-- *Few steps or confirmation.* A confirm screen costs one step and prevents a wrong payment. The redesign keeps one, and drops the ones that confirm what the user has just typed.
+- *Few steps or confirmation.* A confirm screen costs one step and prevents a wrong payment. The redesign keeps one, and drops the ones that confirm what the user has just typed. Choose this when a mistake moves money and cannot be undone (confirm); drop a confirm screen that only repeats what the user typed a moment ago.
 - *Short or complete.* A screen near the limit says everything and is hard to read. A shorter one needs a second screen. Choose by the user's task.
 - *One language or several.* One language is cheaper to build and test. Several widen the reach and multiply every screen, and a wider alphabet may cut the SMS limit from 160 to 70.
 - *Free text or choices.* Numbered choices are hard to mistype. Free text, such as an amount, is needed sometimes and needs the strongest validation.
-- *Strict or forgiving.* Strict validation protects the system. Forgiving validation accepts 5,000 as 5000 and spares the user. Decide on purpose which each field is.
+- *Strict or forgiving.* Strict validation protects the system. Forgiving validation accepts 5,000 as 5000 and spares the user. Decide on purpose which each field is. Choose this when a wrong value is costly, such as a phone number (strict); choose forgiving for formatting that cannot change the meaning.
 
 ### 86.6 Common mistakes: Five ways a menu loses its users
 
@@ -2018,6 +2058,8 @@ The totals for the six users are set out in Table 86.3.
 | Redesigned | 32 | 2 | 6 of 6 |
 
 The redesign cuts steps to about 54 per cent of the original and errors from 5 to 2. The lab's test asks for at most 65 per cent of the steps and at most half the errors, and both hold. Part of the gain comes from a modelling choice: the six users make fewer mistakes on the new menu because its prompts show an example and its messages say what to do. That is a claim about this design, and a lab cannot prove it for real people. A real test uses real users.
+
+*When your result differs.* The lab has no random part, so the output must match exactly. If it differs, check that you ran it from the repository root with no option; if only a single-session line differs, check the `--amount` or `--message` you passed.
 
 ### 86.8 Exercises and review questions: Recall the terms, fit the screen, run the lab
 
@@ -2155,6 +2197,14 @@ The school has four programs: marks entry, report cards, transcripts and the fee
 
 Had the map missed the fees report, stage 2 would have broken it, and the fees check would have failed at once, which is why the checks come first.
 
+*Steps to check stage 1.*
+
+1. Start with three direct readers of the table: report cards, transcripts and the fees report.
+2. Move report cards and transcripts onto the interface: 3 - 2 = 1 direct reader remains.
+3. Run the five checks; all pass, so stage 1 is safe.
+
+*Try it with.* A fifth program, the library report, also reads `results` but is missing from the documents. Say what Table 87.2 would show for it, and how many direct readers stage 0 would then have.
+
 **Table 87.2.** Declared and actual reads of the results table
 
 | Program | Documents say it reads | Code shows it reads | Gap |
@@ -2175,10 +2225,10 @@ The stages of the move are set out in Table 87.3.
 
 ### 87.5 Trade-offs in practice: Safe moves cost time, fast ones cost nerve
 
-- *Parallel run or big bang.* A parallel run catches differences before users do and costs two systems at once. A big bang is cheap and leaves no way back. Use it only for a small, low-risk change.
+- *Parallel run or big bang.* A parallel run catches differences before users do and costs two systems at once. A big bang is cheap and leaves no way back. Use it only for a small, low-risk change. Choose this when a wrong answer would reach users or money (a parallel run); choose a big bang only for a change you can reverse in minutes.
 - *Poll or capture.* Polling is simple and is enough when a late or merged view does not matter. Capture is exact and needs the log.
 - *Change the old program or leave it alone.* An outbox needs a change to code you do not trust. Capture reads from outside.
-- *Few big stages or many small ones.* Small stages are easier to test and undo and take longer. Choose the size you can undo.
+- *Few big stages or many small ones.* Small stages are easier to test and undo and take longer. Choose the size you can undo. Choose this when the data is shared by many programs (small stages); choose one stage only for a table with a single reader.
 - *Record behaviour first or fix first.* A bug you find while recording is tempting to fix at once. Record it, and fix it as a separate change, so that a failing check always means that something moved.
 
 ### 87.6 Common mistakes: Five ways to break what you could not see
@@ -2229,6 +2279,10 @@ Every stage keeps all five recorded behaviours, as Table 87.4 shows.
 | 2 | 5 of 5 | 0 |
 
 The outbox delivers each of five events once, although two sends fail and the network repeats deliveries, because a failed event stays pending and the consumer ignores a repeat. A row and its event are saved together or not at all. The lab's data is six rows and four programs, so it shows the method and does not show how long a real move takes.
+
+*When your result differs.* The lab has no random part, so the output must match exactly. If it differs, check that you ran it from the repository root; if only the outbox line differs, check that `--events`, `--fail` and `--no-duplicates` are as in the example.
+
+*Limits of the lab.* The system is six rows and four programs held in memory. A real legacy system has years of data, programs nobody remembers and no recorded behaviour.
 
 ### 87.8 Exercises and review questions: Recall the terms, map the reads, run the lab
 

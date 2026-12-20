@@ -86,13 +86,21 @@ The original menu asks several questions before the user reaches the money: the 
 
 The minimum and maximum amount here, 500 and 500000 shillings, are values for this example, not the rules of any real operator.
 
+*Steps to check the gain.*
+
+1. Read the steps for one clean session: 11 before.
+2. Read the totals for six users: 59 steps before, 32 after.
+3. Divide: 32 / 59 is about 54 per cent, under the 65 per cent the lab's test asks for.
+
+*Try it with.* A message reads "Amount error". Rewrite it for an amount typed as 100 so that it names the next action, using the limits in Table 86.2.
+
 ## 86.5 Trade-offs in practice: Short screens cost clarity, and clever ones cost trust
 
-- *Few steps or confirmation.* A confirm screen costs one step and prevents a wrong payment. The redesign keeps one, and drops the ones that confirm what the user has just typed.
+- *Few steps or confirmation.* A confirm screen costs one step and prevents a wrong payment. The redesign keeps one, and drops the ones that confirm what the user has just typed. Choose this when a mistake moves money and cannot be undone (confirm); drop a confirm screen that only repeats what the user typed a moment ago.
 - *Short or complete.* A screen near the limit says everything and is hard to read. A shorter one needs a second screen. Choose by the user's task.
 - *One language or several.* One language is cheaper to build and test. Several widen the reach and multiply every screen, and a wider alphabet may cut the SMS limit from 160 to 70.
 - *Free text or choices.* Numbered choices are hard to mistype. Free text, such as an amount, is needed sometimes and needs the strongest validation.
-- *Strict or forgiving.* Strict validation protects the system. Forgiving validation accepts 5,000 as 5000 and spares the user. Decide on purpose which each field is.
+- *Strict or forgiving.* Strict validation protects the system. Forgiving validation accepts 5,000 as 5000 and spares the user. Decide on purpose which each field is. Choose this when a wrong value is costly, such as a phone number (strict); choose forgiving for formatting that cannot change the meaning.
 
 ## 86.6 Common mistakes: Five ways a menu loses its users
 
@@ -137,6 +145,8 @@ The totals for the six users are set out in Table 86.3.
 | Redesigned | 32 | 2 | 6 of 6 |
 
 The redesign cuts steps to about 54 per cent of the original and errors from 5 to 2. The lab's test asks for at most 65 per cent of the steps and at most half the errors, and both hold. Part of the gain comes from a modelling choice: the six users make fewer mistakes on the new menu because its prompts show an example and its messages say what to do. That is a claim about this design, and a lab cannot prove it for real people. A real test uses real users.
+
+*When your result differs.* The lab has no random part, so the output must match exactly. If it differs, check that you ran it from the repository root with no option; if only a single-session line differs, check the `--amount` or `--message` you passed.
 
 ## 86.8 Exercises and review questions: Recall the terms, fit the screen, run the lab
 

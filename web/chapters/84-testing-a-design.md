@@ -86,10 +86,18 @@ The shop's rule is ten per cent off when the order has ten items or more. The co
 
 Money is in minor units throughout, so every figure is a whole number.
 
+*Steps to check the new test.*
+
+1. Take 10 items at a unit price of 100: 10 x 100 = 1,000.
+2. One tenth of 1,000 is 100, the expected discount.
+3. The buggy code, `qty > 10`, returns 0 at 10 items, so the test fails on it.
+
+*Try it with.* Add a test at 9 items and price 100. Say the expected discount, and say whether it passes on the buggy code and on the fixed code.
+
 ## 84.5 Trade-offs in practice: Every test costs time and tells you only part
 
-- *Many fast tests or few slow ones.* Unit tests run in milliseconds and see little. End-to-end tests see everything and take minutes. Most suites hold many of the first and a few of the second.
-- *Test everything or test by risk.* Testing everything is never finished. Testing by risk leaves the low risks untested on purpose, and the plan should say so.
+- *Many fast tests or few slow ones.* Unit tests run in milliseconds and see little. End-to-end tests see everything and take minutes. Most suites hold many of the first and a few of the second. Choose this when a fault would show in one function (a fast unit test); choose a slow end-to-end test only for a journey that crosses services.
+- *Test everything or test by risk.* Testing everything is never finished. Testing by risk leaves the low risks untested on purpose, and the plan should say so. Choose this when time is short, as it always is (by risk); choose to test everything only for a small part where a fault costs a life or a large sum.
 - *A tight tolerance or a loose one.* A tight tolerance on a load test finds small slowdowns and fails on noise. A loose one is calm and misses them.
 - *Exact text or properties.* An exact-text check breaks on every harmless rewording. A property check survives rewording and can miss a subtle error.
 - *Test before release or watch after it.* Tests catch the faults you thought of. Monitoring catches the rest, as in [Chapter 83](ch:83).
@@ -140,6 +148,10 @@ The results before and after the new test are set out in Table 84.3.
 
 The new suite adds two tests, at 10 items and at 9. Only the one at 10 fails on the bug, and it is the test the original suite lacked. The load test finds a 95th-percentile time of 202.5 ms against an expected 200 ms, inside the 10 ms tolerance. The expected figure is worked by hand: 80 + 40 x ln 20 is 199.8 ms. Adding the `colour` field passes the schema check and changing `price` from whole number to decimal fails it. The lab proves that the method catches a planted bug. It does not show that the shop has no other bug.
 
+*When your result differs.* The load test is seeded, so the lines must match exactly. If they differ, check that you used the default `--seed 7` and `--requests 1000`; if only the p95 line differs, check the tolerance has not been changed.
+
+*Limits of the lab.* The load test draws times from a formula, not from a real server. A real one has queues, caches and a noisy neighbour.
+
 ## 84.8 Exercises and review questions: Recall the terms, find the gap, run the lab
 
 The answers are in `labs/ch84_testing_design/ANSWERS.md`.
@@ -187,6 +199,8 @@ The scores, the tolerance and the exit rule are choices for this example, not ru
 *Skippable on a first reading.*
 
 *Production realities.* A real suite runs on every change and blocks a release when a test fails. Load tests run against a copy of production size and shape, because a small copy hides the slowdowns that matter. Tests that depend on the clock, the network or random numbers are fixed with a seed or a stand-in, or they fail by chance and are ignored. A golden set grows with each real failure and is reviewed by a person, because a property check cannot judge tone or truth. A test report names the command, the version of the code and what did not run.
+
+*Last checked.* December 2026. This chapter names no tool version or price; the readings are books whose editions were not rechecked, so confirm them before citing.
 
 *Review checklist.*
 

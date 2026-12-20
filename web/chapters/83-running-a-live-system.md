@@ -73,10 +73,12 @@ The payment API promises that 99.5 per cent of minutes are good each month. Work
 
 The 99.5 per cent is a value chosen for this example, not a standard.
 
+*Try it with.* A service promises 99.0 per cent over a 30-day month. Use Table 83.1 to say its budget in minutes, then say how many 108-minute incidents it can absorb before the budget is gone.
+
 ## 83.5 Trade-offs in practice: Every safeguard costs attention or speed
 
-- *A tight target or a loose one.* A tight target leaves little budget and slows releases. A loose one lets users suffer before anyone acts.
-- *Alert on symptoms or on causes.* Symptom alerts are few and always matter. Cause alerts catch some faults earlier and wake people for faults that do no harm.
+- *A tight target or a loose one.* A tight target leaves little budget and slows releases. A loose one lets users suffer before anyone acts. Choose this when users lose money or safety for each bad minute (tight); choose a loose target when a short outage costs little.
+- *Alert on symptoms or on causes.* Symptom alerts are few and always matter. Cause alerts catch some faults earlier and wake people for faults that do no harm. Choose this when a person is paged at night (symptom); add a cause alert only for a fault that is certain to reach users later.
 - *A short alert window or a long one.* A short window finds a fault sooner and fires on noise. A long window is calm and slow.
 - *Rollback or fix forward.* Rolling back is fast and safe when the old version still works. A fix forward is needed when the data has already changed shape.
 - *Big-bang or phased conversion.* Switching everyone at once is quick and risks everyone. A phased move costs longer and risks one group at a time.
@@ -134,6 +136,10 @@ The budget used as the incident runs is set out in Table 83.2.
 | 120 | 50 per cent |
 
 The fault starts at minute 10 and the alert fires at minute 12, after two bad minutes in a row. The five runbook steps in order take 106 minutes, so service is restored at minute 118 and the incident uses 108 bad minutes, half the month's budget, in two hours. With `--skip 3` the rollback never happens, nothing restores service and the budget is gone before the simulation ends. The simulation proves the arithmetic and the ordering. It does not show how fast a real team would act.
+
+*When your result differs.* The simulation is seeded, so the lines must match exactly. If they differ, check that you used the default `--seed 7`, `--minutes 130` and `--slo 99.5`; if only the restore minute differs, check that `--skip` is 0.
+
+*Limits of the lab.* The minutes are simulated in memory with fixed step times. A real incident has unclear symptoms, slow handovers and steps that fail.
 
 ## 83.8 Exercises and review questions: Recall the terms, run the lab, change the target
 
