@@ -89,10 +89,18 @@ One record's path through these steps, from collection to erasure, is drawn in F
 
 The same life applies to a copy. A copy in an export or a backup follows the same retention rule, and the steward must know it exists.
 
+*Steps to check the invoice decision.*
+
+1. Take the invoice's retention period, 2,555 days, and divide by 365: 7 years.
+2. Compare with the visit row, 365 days, which is 1 year.
+3. The invoice is held 7 times as long, so Grace's erasure request cannot remove it; it removes only her name.
+
+*Try it with.* A second patient, Daniel, asks for erasure 400 days after his visit. Say whether his visit row has already expired, and whether his invoice is kept.
+
 ## 80.5 Trade-offs in practice: Keep enough to serve, and no more
 
-- *Collect more or collect less.* A new field might be useful one day. Each field is also a duty to protect, find and remove. Collect for a stated purpose today.
-- *Keep for long or short.* A long period helps analysis and disputes. It also lengthens the time an attacker can find old data. Choose the shortest period that meets the purpose and any rule.
+- *Collect more or collect less.* A new field might be useful one day. Each field is also a duty to protect, find and remove. Collect for a stated purpose today. Choose this when a field has no use you can name (collect less); choose to collect it only when a stated purpose needs it now.
+- *Keep for long or short.* A long period helps analysis and disputes. It also lengthens the time an attacker can find old data. Choose the shortest period that meets the purpose and any rule. Choose this when no rule sets a period (short); choose a longer one only when a law or a dispute window requires it.
 - *Erase or anonymise.* Removing the person's fields keeps the row for counting. It works only if the remaining fields cannot identify the person. A rare diagnosis with a date and a village can do so.
 - *Backups.* A backup cannot be edited row by row. Set a backup life shorter than the retention period, and re-apply the erasure when a backup is restored.
 - *Ask or rely on another basis.* Consent can be withdrawn, so a system that depends on it must stop using the data when it is. If another basis applies, do not call it consent.
@@ -145,6 +153,8 @@ The rows and what happened to each are set out in Table 80.3.
 | r4 | Visit, 17 days old | Within 365 days | Kept |
 
 The job never changes its input rows: it returns new lists and a report. The log scan looks for every field value and for any ten-digit number that looks like a phone number. A passing scan shows that this log is clean today. It does not show that every log, export and prompt in a real system is.
+
+*When your result differs.* The lab has no random part and the date is fixed, so the lines must match exactly. If they differ, check that you used the default `--today`, `--erase` and `--visit-days`; if only r1 differs, check that its age is still 707 days.
 
 ## 80.8 Exercises and review questions: Recall the terms, run the job, change a rule
 

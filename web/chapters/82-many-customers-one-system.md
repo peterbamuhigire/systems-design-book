@@ -70,11 +70,19 @@ Work through the leak in order.
 
 The test finds the leak only on the paths it covers. A new path that nobody adds to the test can still leak.
 
+*Steps to check the fix.*
+
+1. Build the key for School A: `school_a:pupil_list`.
+2. Build the key for School B: `school_b:pupil_list`.
+3. The two strings differ, so the cache holds two entries and School B's lookup cannot find School A's copy.
+
+*Try it with.* A third school, School C, opens the pupil list. Write its cache key and say how many entries the cache holds after all three schools have asked.
+
 ## 82.5 Trade-offs in practice: A stronger wall costs money and effort
 
-- *Shared tables or separate databases.* Shared tables are cheapest to run and easiest to change for everyone at once, and they depend on every query carrying the filter. Separate databases make a missing filter harmless and cost far more to run, upgrade and back up.
+- *Shared tables or separate databases.* Shared tables are cheapest to run and easiest to change for everyone at once, and they depend on every query carrying the filter. Separate databases make a missing filter harmless and cost far more to run, upgrade and back up. Choose this when customers are many and small (shared tables); choose separate databases when one customer's rules or risk demand a hard wall.
 - *Filter in each query or in one place.* A filter written in every query is easy to forget once. A filter applied in one shared data layer is forgotten once for everyone, so it is tested more and missed less.
-- *One limit or a limit for each tenant.* One shared limit lets one tenant use all of it. A limit for each tenant protects the rest and needs the context at the door.
+- *One limit or a limit for each tenant.* One shared limit lets one tenant use all of it. A limit for each tenant protects the rest and needs the context at the door. Choose this when one tenant's burst could starve the rest (a limit for each); choose one shared limit only when there is a single tenant.
 - *Cache shared or keyed.* A shared cache is simple and leaks. A keyed cache holds a copy for each tenant and uses more memory.
 - *One model or a mix.* Most customers fit shared tables. A bank or a hospital may need its own database. Offering both costs a second way of working to maintain.
 
@@ -124,6 +132,8 @@ The isolation results are set out in Table 82.2.
 | Export | Passes | Passes |
 
 Only the cache fails, because the query, the job and the export all filter by the tenant when they read. The test warms each path as one school and reads it as the other, in both directions, so the result is the same on every run. A pass shows that these four paths keep the schools apart. It does not show that no path leaks.
+
+*When your result differs.* The lab has no random part, so the output must match exactly. If it differs, check that you ran it from the repository root with the default `--limit 3 --calls 5` and `--customers 500`; if only the leak line differs, check that the build is `leaky`.
 
 ## 82.8 Exercises and review questions: Recall the terms, run the lab, change the rule
 

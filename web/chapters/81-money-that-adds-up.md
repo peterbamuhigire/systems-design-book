@@ -81,14 +81,22 @@ The group now shares the 1,500 shilling fee over three members. The shares must 
 
 **Rounding rule.** A stated, written rule for the part that does not divide evenly. This one says: give every share the whole part, and give each leftover shilling to the first shares in order. A second rule in the lab halves a number to the nearest whole, and sends a tie to the even neighbour: 1 divided by 2 is 0, 3 divided by 2 is 2, 5 divided by 2 is 2 and 7 divided by 2 is 4. Without a stated rule, two parts of a system round differently and the books drift.
 
+*Steps to check the cash balance.*
+
+1. Add the money in: 50,000 + 50,000 + 50,000 = 150,000.
+2. Add the money out: 200,000 + 1,500 = 201,500.
+3. Subtract: 150,000 − 201,500 = −51,500, the balance the lab prints.
+
+*Try it with.* The group adds a second fee of 1,000 shillings, posted as debit fees and credit cash. What is the new cash balance, and does the ledger still balance?
+
 **Document number.** The number printed on an invoice, receipt or similar document, taken from one counter for its type that never resets and leaves no gap. A voided number stays on record and is never reused. Issue it inside the same transaction that saves the document.
 
 ## 81.5 Trade-offs in practice: Strictness costs a little and saves the audit
 
-- *Reverse or edit.* Editing is shorter to code and leaves no trail. A reversal costs one more row and keeps every state the books have been in.
+- *Reverse or edit.* Editing is shorter to code and leaves no trail. A reversal costs one more row and keeps every state the books have been in. Choose this when anyone may later audit the books (reverse); choose an edit only for a draft that has not been posted.
 - *One posting or two calls.* Writing both sides as one posting keeps them from ever being out of step. Two separate writes can fail half way.
 - *Key per call or per business event.* A key for each business event, such as a member's contribution for a month, stops a double payment even if the client builds a new request. A key made fresh for each try does nothing.
-- *Reconcile daily or monthly.* A daily check finds a 2,500 shilling gap while people still remember it. A monthly check finds it after the trail has gone cold.
+- *Reconcile daily or monthly.* A daily check finds a 2,500 shilling gap while people still remember it. A monthly check finds it after the trail has gone cold. Choose this when many payments arrive each day (daily); choose monthly only when the statement itself comes once a month.
 - *Round at the end or at each step.* Rounding each step can drift away from the total. Fix the rule, apply it where the total is split and test it on ties.
 
 ## 81.6 Common mistakes: Five ways money stops adding up
@@ -140,6 +148,10 @@ The reconciliation is set out in Table 81.3.
 | m-07 | none | 2,500 | Missing in the ledger |
 
 The lab holds seven postings: six real ones and the reversal. The original `m-05` stays beside `m-05-rev`. The match is by reference and the result is sorted, so the same input gives the same list every time. A clean reconciliation shows that this ledger and this statement agree. It does not show that the statement itself is right.
+
+*When your result differs.* The lab has no random part, so the output must match exactly. If it differs, check that you ran it from the repository root with the default options; if only the mismatch line differs, check that you did not pass `--clean`.
+
+*Limits of the lab.* The ledger lives in memory and has one writer. A real ledger has many writers, a database constraint on the key and statements that arrive late in another format.
 
 ## 81.8 Exercises and review questions: Recall the terms, run the ledger, change a rule
 

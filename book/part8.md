@@ -736,10 +736,18 @@ One record's path through these steps, from collection to erasure, is drawn in F
 
 The same life applies to a copy. A copy in an export or a backup follows the same retention rule, and the steward must know it exists.
 
+*Steps to check the invoice decision.*
+
+1. Take the invoice's retention period, 2,555 days, and divide by 365: 7 years.
+2. Compare with the visit row, 365 days, which is 1 year.
+3. The invoice is held 7 times as long, so Grace's erasure request cannot remove it; it removes only her name.
+
+*Try it with.* A second patient, Daniel, asks for erasure 400 days after his visit. Say whether his visit row has already expired, and whether his invoice is kept.
+
 ### 80.5 Trade-offs in practice: Keep enough to serve, and no more
 
-- *Collect more or collect less.* A new field might be useful one day. Each field is also a duty to protect, find and remove. Collect for a stated purpose today.
-- *Keep for long or short.* A long period helps analysis and disputes. It also lengthens the time an attacker can find old data. Choose the shortest period that meets the purpose and any rule.
+- *Collect more or collect less.* A new field might be useful one day. Each field is also a duty to protect, find and remove. Collect for a stated purpose today. Choose this when a field has no use you can name (collect less); choose to collect it only when a stated purpose needs it now.
+- *Keep for long or short.* A long period helps analysis and disputes. It also lengthens the time an attacker can find old data. Choose the shortest period that meets the purpose and any rule. Choose this when no rule sets a period (short); choose a longer one only when a law or a dispute window requires it.
 - *Erase or anonymise.* Removing the person's fields keeps the row for counting. It works only if the remaining fields cannot identify the person. A rare diagnosis with a date and a village can do so.
 - *Backups.* A backup cannot be edited row by row. Set a backup life shorter than the retention period, and re-apply the erasure when a backup is restored.
 - *Ask or rely on another basis.* Consent can be withdrawn, so a system that depends on it must stop using the data when it is. If another basis applies, do not call it consent.
@@ -792,6 +800,8 @@ The rows and what happened to each are set out in Table 80.3.
 | r4 | Visit, 17 days old | Within 365 days | Kept |
 
 The job never changes its input rows: it returns new lists and a report. The log scan looks for every field value and for any ten-digit number that looks like a phone number. A passing scan shows that this log is clean today. It does not show that every log, export and prompt in a real system is.
+
+*When your result differs.* The lab has no random part and the date is fixed, so the lines must match exactly. If they differ, check that you used the default `--today`, `--erase` and `--visit-days`; if only r1 differs, check that its age is still 707 days.
 
 ### 80.8 Exercises and review questions: Recall the terms, run the job, change a rule
 
@@ -934,14 +944,22 @@ The group now shares the 1,500 shilling fee over three members. The shares must 
 
 **Rounding rule.** A stated, written rule for the part that does not divide evenly. This one says: give every share the whole part, and give each leftover shilling to the first shares in order. A second rule in the lab halves a number to the nearest whole, and sends a tie to the even neighbour: 1 divided by 2 is 0, 3 divided by 2 is 2, 5 divided by 2 is 2 and 7 divided by 2 is 4. Without a stated rule, two parts of a system round differently and the books drift.
 
+*Steps to check the cash balance.*
+
+1. Add the money in: 50,000 + 50,000 + 50,000 = 150,000.
+2. Add the money out: 200,000 + 1,500 = 201,500.
+3. Subtract: 150,000 − 201,500 = −51,500, the balance the lab prints.
+
+*Try it with.* The group adds a second fee of 1,000 shillings, posted as debit fees and credit cash. What is the new cash balance, and does the ledger still balance?
+
 **Document number.** The number printed on an invoice, receipt or similar document, taken from one counter for its type that never resets and leaves no gap. A voided number stays on record and is never reused. Issue it inside the same transaction that saves the document.
 
 ### 81.5 Trade-offs in practice: Strictness costs a little and saves the audit
 
-- *Reverse or edit.* Editing is shorter to code and leaves no trail. A reversal costs one more row and keeps every state the books have been in.
+- *Reverse or edit.* Editing is shorter to code and leaves no trail. A reversal costs one more row and keeps every state the books have been in. Choose this when anyone may later audit the books (reverse); choose an edit only for a draft that has not been posted.
 - *One posting or two calls.* Writing both sides as one posting keeps them from ever being out of step. Two separate writes can fail half way.
 - *Key per call or per business event.* A key for each business event, such as a member's contribution for a month, stops a double payment even if the client builds a new request. A key made fresh for each try does nothing.
-- *Reconcile daily or monthly.* A daily check finds a 2,500 shilling gap while people still remember it. A monthly check finds it after the trail has gone cold.
+- *Reconcile daily or monthly.* A daily check finds a 2,500 shilling gap while people still remember it. A monthly check finds it after the trail has gone cold. Choose this when many payments arrive each day (daily); choose monthly only when the statement itself comes once a month.
 - *Round at the end or at each step.* Rounding each step can drift away from the total. Fix the rule, apply it where the total is split and test it on ties.
 
 ### 81.6 Common mistakes: Five ways money stops adding up
@@ -993,6 +1011,10 @@ The reconciliation is set out in Table 81.3.
 | m-07 | none | 2,500 | Missing in the ledger |
 
 The lab holds seven postings: six real ones and the reversal. The original `m-05` stays beside `m-05-rev`. The match is by reference and the result is sorted, so the same input gives the same list every time. A clean reconciliation shows that this ledger and this statement agree. It does not show that the statement itself is right.
+
+*When your result differs.* The lab has no random part, so the output must match exactly. If it differs, check that you ran it from the repository root with the default options; if only the mismatch line differs, check that you did not pass `--clean`.
+
+*Limits of the lab.* The ledger lives in memory and has one writer. A real ledger has many writers, a database constraint on the key and statements that arrive late in another format.
 
 ### 81.8 Exercises and review questions: Recall the terms, run the ledger, change a rule
 
@@ -1125,11 +1147,19 @@ Work through the leak in order.
 
 The test finds the leak only on the paths it covers. A new path that nobody adds to the test can still leak.
 
+*Steps to check the fix.*
+
+1. Build the key for School A: `school_a:pupil_list`.
+2. Build the key for School B: `school_b:pupil_list`.
+3. The two strings differ, so the cache holds two entries and School B's lookup cannot find School A's copy.
+
+*Try it with.* A third school, School C, opens the pupil list. Write its cache key and say how many entries the cache holds after all three schools have asked.
+
 ### 82.5 Trade-offs in practice: A stronger wall costs money and effort
 
-- *Shared tables or separate databases.* Shared tables are cheapest to run and easiest to change for everyone at once, and they depend on every query carrying the filter. Separate databases make a missing filter harmless and cost far more to run, upgrade and back up.
+- *Shared tables or separate databases.* Shared tables are cheapest to run and easiest to change for everyone at once, and they depend on every query carrying the filter. Separate databases make a missing filter harmless and cost far more to run, upgrade and back up. Choose this when customers are many and small (shared tables); choose separate databases when one customer's rules or risk demand a hard wall.
 - *Filter in each query or in one place.* A filter written in every query is easy to forget once. A filter applied in one shared data layer is forgotten once for everyone, so it is tested more and missed less.
-- *One limit or a limit for each tenant.* One shared limit lets one tenant use all of it. A limit for each tenant protects the rest and needs the context at the door.
+- *One limit or a limit for each tenant.* One shared limit lets one tenant use all of it. A limit for each tenant protects the rest and needs the context at the door. Choose this when one tenant's burst could starve the rest (a limit for each); choose one shared limit only when there is a single tenant.
 - *Cache shared or keyed.* A shared cache is simple and leaks. A keyed cache holds a copy for each tenant and uses more memory.
 - *One model or a mix.* Most customers fit shared tables. A bank or a hospital may need its own database. Offering both costs a second way of working to maintain.
 
@@ -1179,6 +1209,8 @@ The isolation results are set out in Table 82.2.
 | Export | Passes | Passes |
 
 Only the cache fails, because the query, the job and the export all filter by the tenant when they read. The test warms each path as one school and reads it as the other, in both directions, so the result is the same on every run. A pass shows that these four paths keep the schools apart. It does not show that no path leaks.
+
+*When your result differs.* The lab has no random part, so the output must match exactly. If it differs, check that you ran it from the repository root with the default `--limit 3 --calls 5` and `--customers 500`; if only the leak line differs, check that the build is `leaky`.
 
 ### 82.8 Exercises and review questions: Recall the terms, run the lab, change the rule
 
