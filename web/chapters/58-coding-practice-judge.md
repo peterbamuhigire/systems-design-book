@@ -155,9 +155,13 @@ The answers are in `solutions/ch58_coding_judge/ANSWERS.md`.
 6. Try 4, 6 and 8 workers with both queues. When does the queue stop mattering?
 7. Limit each student to one run a minute. How long do other students wait?
 
+*Diagnose*
+
+8. A team limits each program's CPU time, memory and output and runs it on the judge's own server. They say limits make it a sandbox. Find the error.
+
 *Interview question*
 
-8. "Design an online judge for university programming courses that runs untrusted student code safely and gives verdicts within seconds."
+9. "Design an online judge for university programming courses that runs untrusted student code safely and gives verdicts within seconds."
 
 ## 58.9 Design record: A decision record for the judge
 

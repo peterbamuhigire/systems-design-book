@@ -157,9 +157,13 @@ The answers are in `solutions/ch59_community_news/ANSWERS.md`.
 6. Try three attacks aimed at the safe renderer's own markup: a link that tries to close its quote, a data: link and an svg inside bold text.
 7. A superfan claps 5,000 times for the least-read story. Where does it rank by total claps, by claps capped at 50 per reader, and by readers who clapped?
 
+*Diagnose*
+
+8. A team removes the text `<script` from writer text and calls the page safe. A writer posts an image with an onerror attribute. Find the error.
+
 *Interview question*
 
-8. "Design a publishing platform for community journalists with revision history, safe rich text, related stories and reader applause."
+9. "Design a publishing platform for community journalists with revision history, safe rich text, related stories and reader applause."
 
 ## 59.9 Design record: A decision record for the publishing platform
 

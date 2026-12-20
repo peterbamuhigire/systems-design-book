@@ -165,9 +165,13 @@ The answers are in `solutions/ch60_shared_editor/ANSWERS.md`.
 6. After 200 rounds, compare visible characters and tombstones when 30% and 50% of edits are deletes.
 7. Take one replica offline for 50 rounds while all three keep editing. Do they agree after it reconnects, and how many edits does it exchange?
 
+*Diagnose*
+
+8. Three replicas apply the same edits, each placing a new character after its left neighbour and breaking ties by arrival order. After 200 rounds they disagree. Find the error.
+
 *Interview question*
 
-8. "Design a collaborative editor for planning documents used by officers who are sometimes offline for hours."
+9. "Design a collaborative editor for planning documents used by officers who are sometimes offline for hours."
 
 ## 60.9 Design record: A decision record for the shared editor
 

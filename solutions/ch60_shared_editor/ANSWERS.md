@@ -21,6 +21,10 @@
 6. Measured: after 200 rounds, with 30% of edits deletes the document has 1,201 visible characters and 897 tombstones; with 50% deletes, 93 visible and 1,421 tombstones. Tombstones can outnumber the text; they are removed only once every replica is known to have seen the delete.
 7. Measured: while replica 2 is offline for 50 rounds the replicas show 2 different texts; when it reconnects it sends its 250 edits and receives 500, and all three show the same text. A CRDT needs no server to merge, only every edit delivered, each site's in order.
 
+## Diagnose
+
+8. Arrival order differs by replica, so two characters inserted after the same neighbour land in different orders on different replicas (Lab step 2). Break ties by character id, which every replica sees the same, and the replicas agree after every round.
+
 ## Interview question
 
-8. A central service keeps each document's authoritative history; clients edit locally, send operations with their last-seen version, and receive others' operations transformed or merged. For long offline work (field officers in sub-counties), a sequence CRDT lets each device merge any edits in any order and sync when connected; snapshots plus compaction remove tombstones that every replica has seen. Presence (who is editing where) and comments travel on a separate, lossy channel (Chapter 24); access control is per document and section, and every change is attributed for the plan's audit trail.
+9. A central service keeps each document's authoritative history; clients edit locally, send operations with their last-seen version, and receive others' operations transformed or merged. For long offline work (field officers in sub-counties), a sequence CRDT lets each device merge any edits in any order and sync when connected; snapshots plus compaction remove tombstones that every replica has seen. Presence (who is editing where) and comments travel on a separate, lossy channel (Chapter 24); access control is per document and section, and every change is attributed for the plan's audit trail.

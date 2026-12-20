@@ -21,6 +21,10 @@
 6. Measured: a link whose address tries to close the quote and add an onmouseover attribute, a data: link carrying a script, and an svg with onload inside bold text are all dangerous through the naive renderer and all harmless through the safe one: escaping first means the writer's text can never become markup.
 7. Measured: one superfan clapping 5,000 times lifts the least-read story to number 3 of 50 by total claps; capping claps at 50 per reader puts it at 30; counting readers who clapped, at 33. Cap claps per reader, or rank by readers.
 
+## Diagnose
+
+8. Filtering needs a list of every dangerous form, and one missed form, such as an event attribute on an allowed tag, is a hole (Recall 2, Extend 6). Escape every HTML character first, then add only the platform's own tags and http or https links; there is no list to get wrong.
+
 ## Interview question
 
-8. Writers edit in the browser; drafts autosave as differences with periodic full copies, so every revision can be restored and compared. Publishing renders a restricted markup on the server, escaping first and allowing a short list of tags and http(s) links, with a content security policy as a second line of defence; images go through the upload pipeline (Chapter 51). Published stories are served as cached pages through a CDN (Chapter 40). Related stories come from a nightly TF-IDF (or embedding) job; claps are capped per reader and counted with batched counters; editors review stories from new writers before they publish.
+9. Writers edit in the browser; drafts autosave as differences with periodic full copies, so every revision can be restored and compared. Publishing renders a restricted markup on the server, escaping first and allowing a short list of tags and http(s) links, with a content security policy as a second line of defence; images go through the upload pipeline (Chapter 51). Published stories are served as cached pages through a CDN (Chapter 40). Related stories come from a nightly TF-IDF (or embedding) job; claps are capped per reader and counted with batched counters; editors review stories from new writers before they publish.

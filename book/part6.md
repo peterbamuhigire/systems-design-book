@@ -2494,9 +2494,13 @@ The answers are in `solutions/ch58_coding_judge/ANSWERS.md`.
 6. Try 4, 6 and 8 workers with both queues. When does the queue stop mattering?
 7. Limit each student to one run a minute. How long do other students wait?
 
+*Diagnose*
+
+8. A team limits each program's CPU time, memory and output and runs it on the judge's own server. They say limits make it a sandbox. Find the error.
+
 *Interview question*
 
-8. "Design an online judge for university programming courses that runs untrusted student code safely and gives verdicts within seconds."
+9. "Design an online judge for university programming courses that runs untrusted student code safely and gives verdicts within seconds."
 
 ### 58.9 Design record: A decision record for the judge
 
@@ -2694,9 +2698,13 @@ The answers are in `solutions/ch59_community_news/ANSWERS.md`.
 6. Try three attacks aimed at the safe renderer's own markup: a link that tries to close its quote, a data: link and an svg inside bold text.
 7. A superfan claps 5,000 times for the least-read story. Where does it rank by total claps, by claps capped at 50 per reader, and by readers who clapped?
 
+*Diagnose*
+
+8. A team removes the text `<script` from writer text and calls the page safe. A writer posts an image with an onerror attribute. Find the error.
+
 *Interview question*
 
-8. "Design a publishing platform for community journalists with revision history, safe rich text, related stories and reader applause."
+9. "Design a publishing platform for community journalists with revision history, safe rich text, related stories and reader applause."
 
 ### 59.9 Design record: A decision record for the publishing platform
 
@@ -2901,9 +2909,13 @@ The answers are in `solutions/ch60_shared_editor/ANSWERS.md`.
 6. After 200 rounds, compare visible characters and tombstones when 30% and 50% of edits are deletes.
 7. Take one replica offline for 50 rounds while all three keep editing. Do they agree after it reconnects, and how many edits does it exchange?
 
+*Diagnose*
+
+8. Three replicas apply the same edits, each placing a new character after its left neighbour and breaking ties by arrival order. After 200 rounds they disagree. Find the error.
+
 *Interview question*
 
-8. "Design a collaborative editor for planning documents used by officers who are sometimes offline for hours."
+9. "Design a collaborative editor for planning documents used by officers who are sometimes offline for hours."
 
 ### 60.9 Design record: A decision record for the shared editor
 
