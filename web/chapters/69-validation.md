@@ -45,6 +45,8 @@ This is drawn in Figure 69.1.
 
 *Limits.* A test week has a few dozen frauds; its score moves by tenths with luck. And when tactics change, every estimate made from the past is optimistic; only monitoring ([Chapter 75](ch:75)) sees the change.
 
+*Takeaway.* Test the way you will deploy, forward in time and repeatedly, report the spread and hold out whole customers, then let monitoring catch what no split can.
+
 ## 69.4 Worked example: Three splits said 0.49 to 0.56 and the actual result was 0.312
 
 Each way of estimating assumes something different, and Table 69.1 sets that beside what each said for days 45 to 59.

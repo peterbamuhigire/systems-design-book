@@ -45,6 +45,8 @@ This is drawn in Figure 68.1.
 
 **Maturity window.** The number of most recent days left out of training, about as long as the typical report delay, so that the labels kept are nearly final; it removes most wrong labels at the cost of fewer rows.
 
+*Takeaway.* Compute every feature only from events before the transaction, distrust fields that the fraud itself changes, and leave the newest days out of training.
+
 ## 68.4 Worked example: A complaint feature reads 0 on day 20 in production and 1 in the extract
 
 One transaction at noon on day 20 comes from an account that will file a fraud complaint on day 23. Table 68.1 shows what the feature "complaint within 7 days" reads in three places.

@@ -286,6 +286,8 @@ This is drawn in Figure 67.1.
 
 **Expected-cost threshold.** The score cut-off with the lowest total of fraud missed below it and friction cost for the honest transactions above it, found by sorting the test transactions by score and trying every cut-off.
 
+*Takeaway.* Judge a fraud model by precision, recall and total cost, train it with log loss, and set the threshold by expected cost instead of the default 0.5.
+
 ### 67.4 Worked example: A threshold of 0.03 costs 237,800 where 0.5 costs 4,997,800
 
 The plain model on the test days is priced at two thresholds in Table 67.1, with friction 500 per honest transaction flagged.
@@ -514,6 +516,8 @@ This is drawn in Figure 68.1.
 
 **Maturity window.** The number of most recent days left out of training, about as long as the typical report delay, so that the labels kept are nearly final; it removes most wrong labels at the cost of fewer rows.
 
+*Takeaway.* Compute every feature only from events before the transaction, distrust fields that the fraud itself changes, and leave the newest days out of training.
+
 ### 68.4 Worked example: A complaint feature reads 0 on day 20 in production and 1 in the extract
 
 One transaction at noon on day 20 comes from an account that will file a fraud complaint on day 23. Table 68.1 shows what the feature "complaint within 7 days" reads in three places.
@@ -728,6 +732,8 @@ This is drawn in Figure 69.1.
 
 *Limits.* A test week has a few dozen frauds; its score moves by tenths with luck. And when tactics change, every estimate made from the past is optimistic; only monitoring (Chapter 75) sees the change.
 
+*Takeaway.* Test the way you will deploy, forward in time and repeatedly, report the spread and hold out whole customers, then let monitoring catch what no split can.
+
 ### 69.4 Worked example: Three splits said 0.49 to 0.56 and the actual result was 0.312
 
 Each way of estimating assumes something different, and Table 69.1 sets that beside what each said for days 45 to 59.
@@ -937,6 +943,8 @@ This is drawn in Figure 70.1.
 **Platt scaling.** Training with a weighted loss (Chapter 67) tells the model fraud is 50 times commoner than it is, so its scores are far too high. Platt scaling fits two numbers, a and b, so that sigmoid(a·z + b) matches outcomes on data the model did not train on, where z is the model's linear score. The function is increasing, so the order of transactions, and every ranking metric, stays the same.
 
 *Error analysis.* Averages hide who the model fails. Slice results by fraud kind, channel and customer group, then read the misses and the false alarms individually: they show which feature is missing.
+
+*Takeaway.* Beat a simple baseline, check that scores match fraud rates before using them as numbers, and read the misses by slice to find the missing feature.
 
 ### 70.4 Worked example: Before scaling the model expected nearly four times the frauds that happened
 

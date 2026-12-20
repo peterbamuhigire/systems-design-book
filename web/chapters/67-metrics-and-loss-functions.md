@@ -51,6 +51,8 @@ This is drawn in Figure 67.1.
 
 **Expected-cost threshold.** The score cut-off with the lowest total of fraud missed below it and friction cost for the honest transactions above it, found by sorting the test transactions by score and trying every cut-off.
 
+*Takeaway.* Judge a fraud model by precision, recall and total cost, train it with log loss, and set the threshold by expected cost instead of the default 0.5.
+
 ## 67.4 Worked example: A threshold of 0.03 costs 237,800 where 0.5 costs 4,997,800
 
 The plain model on the test days is priced at two thresholds in Table 67.1, with friction 500 per honest transaction flagged.

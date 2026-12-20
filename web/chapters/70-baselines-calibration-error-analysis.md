@@ -47,6 +47,8 @@ This is drawn in Figure 70.1.
 
 *Error analysis.* Averages hide who the model fails. Slice results by fraud kind, channel and customer group, then read the misses and the false alarms individually: they show which feature is missing.
 
+*Takeaway.* Beat a simple baseline, check that scores match fraud rates before using them as numbers, and read the misses by slice to find the missing feature.
+
 ## 70.4 Worked example: Before scaling the model expected nearly four times the frauds that happened
 
 Here is the weighted-loss model on days 38 to 44, before and after Platt scaling fitted on days 30 to 37 (49 frauds happened), in Table 70.1.
