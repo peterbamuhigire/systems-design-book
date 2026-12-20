@@ -21,7 +21,7 @@ The design has to decide what is sent first, what happens when sending fails, an
 
 By the end of this chapter you will be able to:
 
-- separate subscriptions, fan-out and sending into their own parts;
+- explain why subscriptions, fan-out and sending are separate parts;
 - use a priority queue so urgent messages do not wait behind bulk ones;
 - retry with exponential backoff, and say why immediate retries fail during an outage;
 - fail over between providers with a circuit breaker, and price the trade-off;
@@ -168,7 +168,7 @@ The answers are in `solutions/ch36_farm_alerts/ANSWERS.md`.
 
 1. Why does a priority queue help, and what can it do to bulk messages?
 2. What are retries with backoff and failover for, and how do they differ?
-3. When must preferences such as opt-outs be checked?
+3. When must preferences such as opt-outs be checked? Why are subscriptions, fan-out and sending kept as separate parts?
 
 *Apply*
 

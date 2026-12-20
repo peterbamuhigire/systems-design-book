@@ -265,7 +265,7 @@ The design has to decide what is sent first, what happens when sending fails, an
 
 By the end of this chapter you will be able to:
 
-- separate subscriptions, fan-out and sending into their own parts;
+- explain why subscriptions, fan-out and sending are separate parts;
 - use a priority queue so urgent messages do not wait behind bulk ones;
 - retry with exponential backoff, and say why immediate retries fail during an outage;
 - fail over between providers with a circuit breaker, and price the trade-off;
@@ -410,7 +410,7 @@ The answers are in `solutions/ch36_farm_alerts/ANSWERS.md`.
 
 1. Why does a priority queue help, and what can it do to bulk messages?
 2. What are retries with backoff and failover for, and how do they differ?
-3. When must preferences such as opt-outs be checked?
+3. When must preferences such as opt-outs be checked? Why are subscriptions, fan-out and sending kept as separate parts?
 
 *Apply*
 
@@ -490,7 +490,7 @@ By the end of this chapter you will be able to:
 - show how read-then-write loses updates on a shared counter, and fix it with an atomic increment;
 - count the round trips a shared limiter costs;
 - weigh local token batches against stranded tokens;
-- remove coordination by routing each key to one node, and say what a node failure then costs;
+- route each number to one home node, and say what a node failure then costs;
 - choose between a fixed and a sliding window.
 
 ### 37.3 Core ideas: A shared count needs one indivisible step, and a home node needs none
@@ -704,7 +704,7 @@ By the end of this chapter you will be able to:
 - build a trie and find all names under a prefix;
 - precompute the top k completions at every node, and say what it costs;
 - decay popularity counts with a half-life so suggestions follow the season;
-- debounce requests on the client, and choose the delay;
+- choose a debounce delay for requests from the client;
 - check that a fast index gives the same answers as a slow one.
 
 ### 38.3 Core ideas: A trie finds a prefix in one step per letter, and a stored list answers at once

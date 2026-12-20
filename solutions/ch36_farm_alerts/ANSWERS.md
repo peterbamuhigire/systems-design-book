@@ -12,7 +12,7 @@
 
 1. A priority queue serves the most urgent message first; a single queue serves in arrival order, so an urgent message waits behind everything queued before it.
 2. Retry with exponential backoff (and a cap on attempts) for failures that pass; fail over to another provider when one is down, with a circuit breaker deciding when (Chapter 11).
-3. Check permissions and preferences as late as possible, at send time, because they can change while a message waits.
+3. Check permissions and preferences as late as possible, at send time, because they can change while a message waits. Subscriptions, fan-out and sending are kept as separate parts so each can scale and fail on its own: a provider outage must not lose subscriptions, and a fan-out spike must not slow the senders (Chapters 9 and 26).
 
 ## Apply
 

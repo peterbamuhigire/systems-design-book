@@ -24,7 +24,7 @@ By the end of this chapter you will be able to:
 - build a trie and find all names under a prefix;
 - precompute the top k completions at every node, and say what it costs;
 - decay popularity counts with a half-life so suggestions follow the season;
-- debounce requests on the client, and choose the delay;
+- choose a debounce delay for requests from the client;
 - check that a fast index gives the same answers as a slow one.
 
 ## 38.3 Core ideas: A trie finds a prefix in one step per letter, and a stored list answers at once

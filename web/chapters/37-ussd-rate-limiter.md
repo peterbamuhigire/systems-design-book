@@ -24,7 +24,7 @@ By the end of this chapter you will be able to:
 - show how read-then-write loses updates on a shared counter, and fix it with an atomic increment;
 - count the round trips a shared limiter costs;
 - weigh local token batches against stranded tokens;
-- remove coordination by routing each key to one node, and say what a node failure then costs;
+- route each number to one home node, and say what a node failure then costs;
 - choose between a fixed and a sliding window.
 
 ## 37.3 Core ideas: A shared count needs one indivisible step, and a home node needs none
