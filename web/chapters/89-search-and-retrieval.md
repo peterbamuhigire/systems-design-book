@@ -169,9 +169,13 @@ The answers are in `labs/ch89_search/ANSWERS.md`.
 8. Run it with `--query paracetmol --method keyword`. How many products come back?
 9. Run it with `--prefix ib`. Which term is listed?
 
+*Diagnose*
+
+10. A team measures recall at 5 on 20 queries that were all copied from the product names, and reports 100%. Find the error.
+
 *Interview question*
 
-10. "Our search finds nothing when users make a typo. What do you change, and how do you know it worked?"
+11. "Our search finds nothing when users make a typo. What do you change, and how do you know it worked?"
 
 ## 89.9 Design record: A search record for a catalogue you search
 

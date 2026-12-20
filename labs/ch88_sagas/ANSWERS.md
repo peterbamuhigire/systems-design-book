@@ -27,4 +27,5 @@ Why compensation includes the failing step: a timeout or an "after" failure may 
 7. "Loan cancelled, money returned". That status is true at that moment: the undo has run and the pool is back to 1,000,000.
 8. One attempt, because there are no retries; the flow cancels and the reserve is undone.
 9. Orchestration.
-10. Treat it as an unknown outcome. Ask the provider with the same key, record the answer, and undo only if the provider refuses.
+10. A fresh key each time makes every retry look like a new payment, so if the first attempt did go through, the customer is charged twice. The retry must reuse the same step key, so the provider can see it is the same request and return the first result.
+11. Treat it as an unknown outcome. Ask the provider with the same key, record the answer, and undo only if the provider refuses.

@@ -175,9 +175,13 @@ The answers are in `labs/ch90_language_model/ANSWERS.md`.
 8. Run it with `--question "Tell me about Ibuprofen 200 mg"`. Which product is flagged?
 9. Run it with `--golden`. Which question is wrong?
 
+*Diagnose*
+
+10. A team caps one task at 5 steps and says spend is now bounded. Find the error.
+
 *Interview question*
 
-10. "We want an assistant to answer customers from our help pages. What would you build, and what would stop it going wrong?"
+11. "We want an assistant to answer customers from our help pages. What would you build, and what would stop it going wrong?"
 
 ## 90.9 Design record: An assistant record for a model you put in a product
 

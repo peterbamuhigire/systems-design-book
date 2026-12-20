@@ -26,4 +26,5 @@ The injection filter is a phrase list, so it catches the planted line and not ev
 7. 6 minor units: 3 steps at 2.
 8. `P-002`.
 9. "How many Zinc 50 mg are in stock?" (the stub gives the pack size, 30, for the stock, 300).
-10. Retrieve passages from the help pages and answer only from them, naming the source; refuse when none is found. Give the assistant read-only rights, treat all text as data, set a step cap and a spend cap, work out cost per task with dated prices, and score a golden set on every change.
+10. A step cap limits one task only. Many tasks, or long steps in each, can still run up a large bill, so a spend cap over the day or month is needed as well.
+11. Retrieve passages from the help pages and answer only from them, naming the source; refuse when none is found. Give the assistant read-only rights, treat all text as data, set a step cap and a spend cap, work out cost per task with dated prices, and score a golden set on every change.

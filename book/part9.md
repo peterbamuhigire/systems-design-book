@@ -191,9 +191,13 @@ The answers are in `labs/ch88_sagas/ANSWERS.md`.
 8. Run it with `--step reserve --retries 0`. How many attempts are made?
 9. Run it with `--steps 5 --teams 1`. Which style is chosen?
 
+*Diagnose*
+
+10. A team retries a timed-out payment step with a fresh step key each time, to be safe. Find the error.
+
 *Interview question*
 
-10. "A payment step timed out and we do not know if it went. What do you do next?"
+11. "A payment step timed out and we do not know if it went. What do you do next?"
 
 ### 88.9 Design record: A workflow record for a flow you design
 
@@ -401,9 +405,13 @@ The answers are in `labs/ch89_search/ANSWERS.md`.
 8. Run it with `--query paracetmol --method keyword`. How many products come back?
 9. Run it with `--prefix ib`. Which term is listed?
 
+*Diagnose*
+
+10. A team measures recall at 5 on 20 queries that were all copied from the product names, and reports 100%. Find the error.
+
 *Interview question*
 
-10. "Our search finds nothing when users make a typo. What do you change, and how do you know it worked?"
+11. "Our search finds nothing when users make a typo. What do you change, and how do you know it worked?"
 
 ### 89.9 Design record: A search record for a catalogue you search
 
@@ -617,9 +625,13 @@ The answers are in `labs/ch90_language_model/ANSWERS.md`.
 8. Run it with `--question "Tell me about Ibuprofen 200 mg"`. Which product is flagged?
 9. Run it with `--golden`. Which question is wrong?
 
+*Diagnose*
+
+10. A team caps one task at 5 steps and says spend is now bounded. Find the error.
+
 *Interview question*
 
-10. "We want an assistant to answer customers from our help pages. What would you build, and what would stop it going wrong?"
+11. "We want an assistant to answer customers from our help pages. What would you build, and what would stop it going wrong?"
 
 ### 90.9 Design record: An assistant record for a model you put in a product
 

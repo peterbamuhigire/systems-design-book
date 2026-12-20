@@ -182,9 +182,13 @@ The answers are in `labs/ch88_sagas/ANSWERS.md`.
 8. Run it with `--step reserve --retries 0`. How many attempts are made?
 9. Run it with `--steps 5 --teams 1`. Which style is chosen?
 
+*Diagnose*
+
+10. A team retries a timed-out payment step with a fresh step key each time, to be safe. Find the error.
+
 *Interview question*
 
-10. "A payment step timed out and we do not know if it went. What do you do next?"
+11. "A payment step timed out and we do not know if it went. What do you do next?"
 
 ## 88.9 Design record: A workflow record for a flow you design
 

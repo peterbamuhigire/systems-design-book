@@ -26,4 +26,5 @@ The vectors are hashed character trigrams, a toy that handles spelling, not mean
 7. "paracetamol" 1.522 and "500" 1.199; they add to 2.721.
 8. None: keyword search finds 0 products for the typo.
 9. `ibuprofen`.
-10. Measure recall at 5 on a labelled set of queries that includes typos; add vector or hybrid search, or spelling correction; rerun the set. Recall rising from 0.92 to 1.00 with hybrid search on the lab's set is the kind of evidence to show.
+10. The queries match the catalogue by construction, so they cannot show a miss. The set must hold real queries, including typos, partial words and other names for the same product, or the figure says nothing about what users type.
+11. Measure recall at 5 on a labelled set of queries that includes typos; add vector or hybrid search, or spelling correction; rerun the set. Recall rising from 0.92 to 1.00 with hybrid search on the lab's set is the kind of evidence to show.
