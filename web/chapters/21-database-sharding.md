@@ -41,6 +41,8 @@ By the end of this chapter you will be able to:
 
 **Compound key.** A compound key combines both: the first part (district) picks a group of shards, the second (a hash of the member) spreads rows within it.
 
+*Sequential keys make hot shards.* A key that grows in order, such as a date or a counter, sends every new write to the last range. SIM registrations keyed by `2026-12-20-0001` all land on one shard today, however many shards exist; a key that begins with a hash of the phone number spreads them, and the date moves to a second column. Hashing the key's front also removes range scans over it, so keep a separate index for the date queries.
+
 *The costs.* Joins and unique constraints stop at the shard boundary. A transaction touching two shards needs a distributed protocol or an idempotent workflow ([Chapter 6](ch:6)). Moving data when shards are added must be planned (Chapter 15). Many systems therefore create many small logical shards and move them between machines, instead of rehashing.
 
 This is drawn in Figure 21.1.
@@ -167,10 +169,11 @@ The answers are in `solutions/ch21_sharding/ANSWERS.md`.
 *Diagnose*
 
 8. A team shards claims by district across 4 shards and says: "Each shard holds a quarter of the districts, so each takes a quarter of the load." During an outbreak in Gulu one shard is overwhelmed. Find the error.
+9. "A SIM-registration store keys each record `date-sequence` and range-places the keys over 8 shards. It runs well in testing, but on launch day one shard is at 100% CPU and seven are idle." Find the cause and fix the key.
 
 *Interview question*
 
-9. "A national health-insurance scheme stores 50 million claims a year from 5,000 clinics. Analysts report by district; members and clinics look up individual claims. Choose a shard key and placement, and say how district reports and outbreaks are handled."
+10. "A national health-insurance scheme stores 50 million claims a year from 5,000 clinics. Analysts report by district; members and clinics look up individual claims. Choose a shard key and placement, and say how district reports and outbreaks are handled."
 
 ## 21.9 Design record: A shard-key decision record for the claims database
 

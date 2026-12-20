@@ -1371,6 +1371,8 @@ By the end of this chapter you will be able to:
 
 **Quorum.** A quorum is the number of replicas an operation must reach. Each write goes to all N replicas and succeeds once W acknowledge; each read asks R replicas and takes the newest version. If R + W > N, any read set and any write set share at least one replica, so a read sees the latest successful write. Bigger W makes writes fail when nodes are down; bigger R does the same to reads (Chapters 3 and 7).
 
+*No single coordinator.* A store that asks one coordination service which node owns each key has made that service a single point of failure: when it is down, no request can find its key. Let every node hold the ring (Chapter 45), and keep the coordination service on the control path only (adding nodes, changing the ring), never on the path of each read or write.
+
 *Missed writes.* A replica that was down misses writes. Three repairs cover that, each at a different scale.
 
 **Hinted handoff.** Another node accepts the write for the missing replica, with a note, and hands it over when the replica returns.

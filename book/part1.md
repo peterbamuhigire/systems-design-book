@@ -2776,6 +2776,7 @@ Going from 2 to 3 replicas buys almost nothing once the shared failure dominates
 - *Retries trade load for success.* Backoff with jitter wins back requests that would otherwise be lost, and pays for it with extra load after the outage. Cap the extra load with a *retry budget*: retries may add at most 10% to normal traffic. Choose this when failures are brief and the dependency can take the extra load.
 - *Breakers trade errors for protection.* An open breaker gives users fast errors, so more requests fail outright, but it keeps a struggling dependency from being buried. Pair it with a fallback (a cached result, a default) where one exists. Choose this when a dependency may stay down for minutes.
 - *Timeouts come first.* Without a timeout, a slow dependency holds your threads until you run out. Every network call needs one, shorter than the caller's own deadline.
+- *Keep the control path apart from the data path.* A service that hands out configuration, leaders or routes is the control path; the requests it helps route are the data path. Let the data path keep working from its last known answer when the control path is down, as a till keeps selling when the head office is unreachable.
 - *Redundancy needs independence.* Spread replicas across failure domains: racks, zones, regions. Each step costs more and protects against a rarer, larger fault.
 
 ### 11.6 Common mistakes: Five ways fault tolerance causes outages

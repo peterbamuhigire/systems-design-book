@@ -1,0 +1,17 @@
+SK-39 evidence (20 Dec 2026), tested on parent revision 85ba705ef0fe4418aa2f7de84ef9085cad5182fb
+$ python -B tools/check_prose.py --gate --chapter 11
+chapter 11 (book/part1.md, GATED): 0 finding(s)
+totals: none
+$ python -B tools/check_prose.py --gate --chapter 21
+chapter 21 (book/part2.md, GATED): 0 finding(s)
+totals: none
+$ python -B tools/check_prose.py --gate --chapter 41
+chapter 41 (book/part5.md, GATED): 0 finding(s)
+totals: none
+$ python -B tools/check_terms.py --chapter 21
+   book/part2.md:2155: early: term 'sharding' is used in chapter 1 before this chapter defines it
+totals: {'early': 1}
+$ python -B tools/check_private.py
+check_private: 0 hit(s)
+$ pytest tests/kaizen/test_sequential_keys.py tests/test_web_export.py tests/test_book_structure.py
+10 passed in 3.24s
