@@ -21,6 +21,10 @@
 6. Measured: holds of 5, 8, 10, 15 and 30 minutes sell 489, 500, 500, 499 and 454 bags, refusing 492, 0, 0, 0 and 0 late payments. The hold must cover the slowest payment (8 minutes here); much longer keeps abandoned bags off sale.
 7. Measured, 2,000 checkouts for 500 bags: reserving first and then charging sells 500 with no refunds (buyers are told "sold out" before paying); charging first sells 500 and needs 1,300 refunds. Put the step most likely to fail, and cheapest to undo, first: reserving before charging minimises compensation (0 refunds against 1,300).
 
+## Diagnose
+
+8. The hold only stops abandoned carts from keeping bags off sale; it does nothing about two buyers who read the same stock. Check then decrement in two statements still lets buyers overwrite each other (Lab step 2: 301 left on show for 500 bags). The check and decrement must be one atomic conditional update; the hold is a separate fix for a separate problem.
+
 ## Interview question
 
-8. Before the sale, the bag's stock is loaded into a store that supports atomic conditional decrements, split into a few buckets if one key is too hot (Chapter 51). Arriving buyers pass a waiting room and rate limiter (Chapter 37) so only as many as there are bags (plus a margin) reach checkout. Checkout is a saga run by an orchestrator: reserve with a 10-minute hold, charge mobile money with an idempotency key, book delivery; each step has a compensation, and the saga's state is stored so a crash resumes it. Expired holds return bags to stock; static pages and images come from a CDN, and the order confirmation goes out through a queue.
+9. Before the sale, the bag's stock is loaded into a store that supports atomic conditional decrements, split into a few buckets if one key is too hot (Chapter 51). Arriving buyers pass a waiting room and rate limiter (Chapter 37) so only as many as there are bags (plus a margin) reach checkout. Checkout is a saga run by an orchestrator: reserve with a 10-minute hold, charge mobile money with an idempotency key, book delivery; each step has a compensation, and the saga's state is stored so a crash resumes it. Expired holds return bags to stock; static pages and images come from a CDN, and the order confirmation goes out through a queue.

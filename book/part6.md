@@ -1869,9 +1869,13 @@ The answers are in `solutions/ch55_flash_sale/ANSWERS.md`.
 6. Try holds of 5, 8, 10, 15 and 30 minutes. Which sells most?
 7. With 2,000 checkouts for 500 bags, compare reserving then charging with charging then reserving. How many refunds does each need, and which order of steps minimises compensation?
 
+*Diagnose*
+
+8. A team fixes overselling by checking the stock first and then decrementing in a second statement, and adds a 10-minute hold so the stock is safe. They say the hold prevents overselling. Find the error.
+
 *Interview question*
 
-8. "Design the checkout for a flash sale of 500 discounted items to tens of thousands of buyers paying by mobile money."
+9. "Design the checkout for a flash sale of 500 discounted items to tens of thousands of buyers paying by mobile money."
 
 ### 55.9 Design record: A decision record for the flash sale
 
@@ -2076,9 +2080,13 @@ The answers are in `solutions/ch56_film_streaming/ANSWERS.md`.
 6. Copy the top 20, 60 or 150 films to every server. Which sends fewest streams to the origin?
 7. How many GB does the overnight fill copy, against the GB on-demand caching copies at peak time?
 
+*Diagnose*
+
+8. A team fills each region's servers overnight with yesterday's regional top films and says that is the best forecast, so no list of new releases is needed. Find the error.
+
 *Interview question*
 
-8. "Design a film-streaming service for viewers across several regions, with servers inside internet providers."
+9. "Design a film-streaming service for viewers across several regions, with servers inside internet providers."
 
 ### 56.9 Design record: A decision record for the film service
 
@@ -2287,9 +2295,13 @@ The answers are in `solutions/ch57_guesthouse_booking/ANSWERS.md`.
 6. Find every night a 3-night stay could start in each of 1,800 rooms by shifting and ORing bitmaps. How many steps, against checking night by night?
 7. An empty room costs 60 and a turned-away guest 150. How many bookings should 20 rooms accept at 10% and at 20% no-shows?
 
+*Diagnose*
+
+8. A team sets overbooking from the average no-show rate of 10% and keeps it all year. Peak season no-shows are 20%. They say the cost of empty rooms and turned-away guests is the same either way. Find the error.
+
 *Interview question*
 
-8. "Design a booking site for small guesthouses near national parks that never double-books a room."
+9. "Design a booking site for small guesthouses near national parks that never double-books a room."
 
 ### 57.9 Design record: A decision record for the booking site
 

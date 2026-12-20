@@ -165,9 +165,13 @@ The answers are in `solutions/ch56_film_streaming/ANSWERS.md`.
 6. Copy the top 20, 60 or 150 films to every server. Which sends fewest streams to the origin?
 7. How many GB does the overnight fill copy, against the GB on-demand caching copies at peak time?
 
+*Diagnose*
+
+8. A team fills each region's servers overnight with yesterday's regional top films and says that is the best forecast, so no list of new releases is needed. Find the error.
+
 *Interview question*
 
-8. "Design a film-streaming service for viewers across several regions, with servers inside internet providers."
+9. "Design a film-streaming service for viewers across several regions, with servers inside internet providers."
 
 ## 56.9 Design record: A decision record for the film service
 

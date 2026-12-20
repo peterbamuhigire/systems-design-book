@@ -174,9 +174,13 @@ The answers are in `solutions/ch55_flash_sale/ANSWERS.md`.
 6. Try holds of 5, 8, 10, 15 and 30 minutes. Which sells most?
 7. With 2,000 checkouts for 500 bags, compare reserving then charging with charging then reserving. How many refunds does each need, and which order of steps minimises compensation?
 
+*Diagnose*
+
+8. A team fixes overselling by checking the stock first and then decrementing in a second statement, and adds a 10-minute hold so the stock is safe. They say the hold prevents overselling. Find the error.
+
 *Interview question*
 
-8. "Design the checkout for a flash sale of 500 discounted items to tens of thousands of buyers paying by mobile money."
+9. "Design the checkout for a flash sale of 500 discounted items to tens of thousands of buyers paying by mobile money."
 
 ## 55.9 Design record: A decision record for the flash sale
 

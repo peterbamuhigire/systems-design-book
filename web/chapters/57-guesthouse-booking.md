@@ -169,9 +169,13 @@ The answers are in `solutions/ch57_guesthouse_booking/ANSWERS.md`.
 6. Find every night a 3-night stay could start in each of 1,800 rooms by shifting and ORing bitmaps. How many steps, against checking night by night?
 7. An empty room costs 60 and a turned-away guest 150. How many bookings should 20 rooms accept at 10% and at 20% no-shows?
 
+*Diagnose*
+
+8. A team sets overbooking from the average no-show rate of 10% and keeps it all year. Peak season no-shows are 20%. They say the cost of empty rooms and turned-away guests is the same either way. Find the error.
+
 *Interview question*
 
-8. "Design a booking site for small guesthouses near national parks that never double-books a room."
+9. "Design a booking site for small guesthouses near national parks that never double-books a room."
 
 ## 57.9 Design record: A decision record for the booking site
 

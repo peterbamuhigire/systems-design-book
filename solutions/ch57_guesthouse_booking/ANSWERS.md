@@ -21,6 +21,10 @@
 6. Measured: shifting each room's bitmap by 0, 1 and 2 nights and ORing the results marks every night a 3-night stay cannot start; 5,400 shift-and-OR steps find all 103,810 possible 3-night stays across 1,800 rooms, against 1,960,200 night checks done one by one.
 7. Measured, with an empty room costing 60 and a turned-away guest 150: at 10% no-shows, accepting 20 to 25 bookings costs 120, 89, 104, 167, 266 and 385 on average, cheapest at 21; at 20% no-shows, 240, 194, 156, 134, 135 and 165, cheapest at 23. The right amount of overbooking follows the measured no-show rate and the two costs.
 
+## Diagnose
+
+8. The best number of bookings to accept depends on the no-show rate and the two costs, so it moves with the rate. At 10% the cheapest is 21 bookings for 20 rooms; at 20% it is 23 (Extend 7). Keeping 21 in peak season leaves rooms empty and loses income. Measure the rate per season and recompute.
+
 ## Interview question
 
-8. Guesthouses manage rooms and rates; availability is held as one row per (room, night) with a unique key, and a booking inserts all its rows in one transaction, with a hold that expires if payment does not complete (Chapter 55). A search index per park area holds bitmaps per room, updated from booking events, so searches never touch the booking database; results are re-checked at booking time. Payments go through mobile money or cards with idempotency keys; confirmations go by SMS and email. Guesthouses with poor internet can confirm bookings from a phone, and a calendar sync with other sites prevents double booking across channels.
+9. Guesthouses manage rooms and rates; availability is held as one row per (room, night) with a unique key, and a booking inserts all its rows in one transaction, with a hold that expires if payment does not complete (Chapter 55). A search index per park area holds bitmaps per room, updated from booking events, so searches never touch the booking database; results are re-checked at booking time. Payments go through mobile money or cards with idempotency keys; confirmations go by SMS and email. Guesthouses with poor internet can confirm bookings from a phone, and a calendar sync with other sites prevents double booking across channels.

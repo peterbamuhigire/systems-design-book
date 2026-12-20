@@ -21,6 +21,10 @@
 6. Measured: copying the top 20, 60 or 150 films to every server sends 219, 259 and 372 streams to the origin, with 1,140, 1,020 and 750 films in the city. Here a small hot set does best: replicate only the films that overload one server.
 7. Measured: the overnight fill copies 200 GB across the five regions (50 films that changed, at 4 GB each); on-demand caching copies 252,112 GB at peak time, because every miss evicts a film that is soon wanted again. Filling at night moves a thousandth of the data, when it is cheapest.
 
+## Diagnose
+
+8. Yesterday's views contain nothing about films that did not exist yet. A new release has no history, so the fill leaves it off the servers and every first viewer is sent to the origin at peak time. Without the 10 releases the regional top 300 serves 57.1%, below plain on-demand caching (Extend 5). Add the known releases to the fill list.
+
 ## Interview question
 
-8. Films are encoded once into a bitrate ladder (Chapter 49) and stored at the origin. Servers placed inside internet providers in each region are filled each night from a forecast of regional demand plus scheduled releases. A steering service answers each play request with a ranked list of servers that hold the film and have capacity, preferring the viewer's network; the player falls back down the list, then to the origin. Popular films are on every server in a city; the long tail is split across them. Viewing data feeds the next night's forecast and recommendations (Chapter 50), and downloads for offline viewing on Wi-Fi help viewers on expensive mobile data.
+9. Films are encoded once into a bitrate ladder (Chapter 49) and stored at the origin. Servers placed inside internet providers in each region are filled each night from a forecast of regional demand plus scheduled releases. A steering service answers each play request with a ranked list of servers that hold the film and have capacity, preferring the viewer's network; the player falls back down the list, then to the origin. Popular films are on every server in a city; the long tail is split across them. Viewing data feeds the next night's forecast and recommendations (Chapter 50), and downloads for offline viewing on Wi-Fi help viewers on expensive mobile data.
