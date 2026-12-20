@@ -171,9 +171,13 @@ The answers are in `solutions/ch22_indexing/ANSWERS.md`.
 6. Replace the (district, make) index with (make, district). Read the plans for both count queries.
 7. Write a range read for your B-tree: descend to the first leaf, then walk leaves. How many nodes does "plates starting UAB" read at 64 keys per node?
 
+*Diagnose*
+
+8. A team indexes the vehicle register on (district, make) and says: "Now a search on make alone is fast too." The plan shows a full scan. Find the error.
+
 *Interview question*
 
-8. "Traffic officers look up plates at roadside checks; licensing offices search plates by series; analysts count vehicles by district and type. Design the indexes for the vehicle register, and say what you would not index."
+9. "Traffic officers look up plates at roadside checks; licensing offices search plates by series; analysts count vehicles by district and type. Design the indexes for the vehicle register, and say what you would not index."
 
 ## 22.9 Design record: An index decision record for the vehicle register
 

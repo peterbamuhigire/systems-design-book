@@ -177,9 +177,13 @@ The answers are in `solutions/ch24_websockets/ANSWERS.md`.
 6. Every buyer's connection drops for 20 seconds every 2 minutes. How many updates are missed if a reconnect starts fresh? If the client resumes from its last sequence number and the server keeps the last 2 or 10 updates?
 7. Scale the simulation to 50,000 buyers. How many requests a second and how much bandwidth does each method need?
 
+*Diagnose*
+
+8. A team replaces polling with WebSockets and says: "The server now pushes each update, so no client can miss one." Buyers on mobile links still miss prices. Find the error.
+
 *Interview question*
 
-8. "Design live prices for an online coffee auction with 50,000 buyers watching and a few hundred bidding. Bids must be fair, and every buyer must see each price within a second."
+9. "Design live prices for an online coffee auction with 50,000 buyers watching and a few hundred bidding. Bids must be fair, and every buyer must see each price within a second."
 
 ## 24.9 Design record: A delivery method record for the auction
 

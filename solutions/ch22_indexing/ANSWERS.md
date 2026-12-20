@@ -24,6 +24,10 @@
 6. Measured: with the index on (make, district) instead, both queries are searches: (make=? AND district=?) and (make=?). Put first the column that queries filter on alone; one index can then serve both queries.
 7. Measured: 1,495 plates start with UAB. With 64 keys per node the tree reads 27 nodes: 4 to reach the first leaf, then 23 more leaves read in order. A range read costs the height plus the matching keys divided by the node size.
 
+## Diagnose
+
+8. An index is sorted by its first column, so it helps only a query that constrains the leading column. A search on make alone cannot use a (district, make) index (the lab's plan shows a scan). Put first the column that queries filter on alone, or add a second index.
+
 ## Interview question
 
-8. The plate lookup is an exact match on a unique key: a unique B-tree index on the plate, stored in one normalised form (upper case, one space), so every lookup is a few page reads. For "plates starting UAB" searches the same index serves prefix ranges. Searches by suffix or digits only are rare; serve them from a reversed-plate index or a search service rather than scanning. Add (district, make) or (make, district) only if those reports run often enough to repay the write cost, and check every new index with the query plan before and after. On writes, every extra index slows registration, so drop indexes no plan uses.
+9. The plate lookup is an exact match on a unique key: a unique B-tree index on the plate, stored in one normalised form (upper case, one space), so every lookup is a few page reads. For "plates starting UAB" searches the same index serves prefix ranges. Searches by suffix or digits only are rare; serve them from a reversed-plate index or a search service rather than scanning. Add (district, make) or (make, district) only if those reports run often enough to repay the write cost, and check every new index with the query plan before and after. On writes, every extra index slows registration, so drop indexes no plan uses.

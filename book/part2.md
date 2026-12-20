@@ -2484,9 +2484,13 @@ The answers are in `solutions/ch22_indexing/ANSWERS.md`.
 6. Replace the (district, make) index with (make, district). Read the plans for both count queries.
 7. Write a range read for your B-tree: descend to the first leaf, then walk leaves. How many nodes does "plates starting UAB" read at 64 keys per node?
 
+*Diagnose*
+
+8. A team indexes the vehicle register on (district, make) and says: "Now a search on make alone is fast too." The plan shows a full scan. Find the error.
+
 *Interview question*
 
-8. "Traffic officers look up plates at roadside checks; licensing offices search plates by series; analysts count vehicles by district and type. Design the indexes for the vehicle register, and say what you would not index."
+9. "Traffic officers look up plates at roadside checks; licensing offices search plates by series; analysts count vehicles by district and type. Design the indexes for the vehicle register, and say what you would not index."
 
 ### 22.9 Design record: An index decision record for the vehicle register
 
@@ -2707,9 +2711,13 @@ The answers are in `solutions/ch23_proxy/ANSWERS.md`.
 6. Put three proxies behind round robin, each with its own cache. How many pass-list requests reach the origin now?
 7. Warm the cache, stop the origin, and move the clock past every pass list's max-age. How many pass lists does the plain proxy serve, and how many does one that serves stale copies on error?
 
+*Diagnose*
+
+8. A shop puts a shared cache proxy in front of its site and caches every page for 60 seconds. A customer sees another customer's order history. Find the flaw.
+
 *Interview question*
 
-8. "A university releases examination results at noon to 40,000 students. Design what sits in front of the results application so the release does not take it down, and so no student can see another's results."
+9. "A university releases examination results at noon to 40,000 students. Design what sits in front of the results application so the release does not take it down, and so no student can see another's results."
 
 ### 23.9 Design record: A cache rule record for the results site
 
@@ -2926,9 +2934,13 @@ The answers are in `solutions/ch24_websockets/ANSWERS.md`.
 6. Every buyer's connection drops for 20 seconds every 2 minutes. How many updates are missed if a reconnect starts fresh? If the client resumes from its last sequence number and the server keeps the last 2 or 10 updates?
 7. Scale the simulation to 50,000 buyers. How many requests a second and how much bandwidth does each method need?
 
+*Diagnose*
+
+8. A team replaces polling with WebSockets and says: "The server now pushes each update, so no client can miss one." Buyers on mobile links still miss prices. Find the error.
+
 *Interview question*
 
-8. "Design live prices for an online coffee auction with 50,000 buyers watching and a few hundred bidding. Bids must be fair, and every buyer must see each price within a second."
+9. "Design live prices for an online coffee auction with 50,000 buyers watching and a few hundred bidding. Bids must be fair, and every buyer must see each price within a second."
 
 ### 24.9 Design record: A delivery method record for the auction
 

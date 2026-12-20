@@ -182,9 +182,13 @@ The answers are in `solutions/ch23_proxy/ANSWERS.md`.
 6. Put three proxies behind round robin, each with its own cache. How many pass-list requests reach the origin now?
 7. Warm the cache, stop the origin, and move the clock past every pass list's max-age. How many pass lists does the plain proxy serve, and how many does one that serves stale copies on error?
 
+*Diagnose*
+
+8. A shop puts a shared cache proxy in front of its site and caches every page for 60 seconds. A customer sees another customer's order history. Find the flaw.
+
 *Interview question*
 
-8. "A university releases examination results at noon to 40,000 students. Design what sits in front of the results application so the release does not take it down, and so no student can see another's results."
+9. "A university releases examination results at noon to 40,000 students. Design what sits in front of the results application so the release does not take it down, and so no student can see another's results."
 
 ## 23.9 Design record: A cache rule record for the results site
 
