@@ -19,3 +19,5 @@ Each fixed hole leaves one audit event with the event name and outcome, and neve
 6. The fixed build reports `succeeds` for the oversized attack and logs no event, because 102,400 bytes is below the 200,000 limit. A limit must be set from the largest body the service needs, not chosen large to be safe.
 7. Add the attack name to the list and `run_attack`, expecting the weak build to return nothing and the fixed build to log an audit event with the name of the new attack. Answer the same refusal as for a record the caller may not read, so that the reply does not reveal which students exist.
 8. Ask what the agent must change and why; refuse standing write access; give a narrow, short-lived token for one named action, require a person to approve it, log every call and add the case to the threat register.
+
+Lab step 5 (paper): the boundary is the service's front door. Outside: the parent, the teacher and the attacker with one valid token. Inside: the marks, the release code and the upload endpoint. The token and the student number arrive from outside, so both are untrusted until checked.

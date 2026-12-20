@@ -15,7 +15,7 @@ Before: 4 rows. After: 2 kept, 2 removed. The log holds row ids and reasons only
 2. A field value in a log becomes a second copy that no retention job reaches. An identifier and a reason are enough to audit the job.
 3. Consent can be withdrawn. When it is, the lawful basis is gone, so the system must stop using the data and erase it unless another basis applies.
 4. Tell Grace that her visit row and phone number were erased, that her invoice was kept for the seven-year tax rule with her name removed, and name the rule.
-5. The inventory must list the export and its copy of the data, with a period and a steward. Tell the steward, and apply the same erasure to the spreadsheet.
+5. The inventory must list the export and its copy of the data, with a period and a steward. Tell the steward, and apply the same erasure to the spreadsheet. Name the law for your country from Table 80.2 (for Uganda, the Data Protection and Privacy Act, 2019) and check the official text and the regulator's page for the as-of date, because the book's table was listed from notes and not checked against the gazette.
 6. `--visit-days 800` keeps r1: it is 707 days old, within 800. The result is 3 kept and 1 removed (r2, erased).
 7. `--erase u1,u2,u3,u4` removes r1, r2 and r4 as erased and keeps r3 under the legal retention rule with its name removed: 1 kept, 3 removed.
 8. The test adds a row with `shoe_size` and expects `[("r9", "shoe_size")]`. Either add the field to the inventory with a purpose and a period, or stop collecting it. Minimisation favours stopping.

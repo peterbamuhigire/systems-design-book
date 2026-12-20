@@ -119,7 +119,8 @@ Each row names the audit event that would show the attempt. The spec for this ch
 2. Read the audit count: one event for each blocked attack.
 3. Read `FixedAPI` and find the line that closes each hole.
 4. Confirm that a legitimate read by the parent of S1 still works on both builds.
-5. Answer the exercises, then write the abuse cases for a system of your own.
+5. On paper, draw the trust boundary around the results service and write the actors and assets on each side. Check that the attacker's token and the caller's student number are both outside it.
+6. Answer the exercises, then write the abuse cases for a system of your own.
 
 *Results to expect (from the lab).*
 

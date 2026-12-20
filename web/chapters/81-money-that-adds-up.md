@@ -20,7 +20,7 @@ A savings group collects 50,000 shillings from each member every month. It lends
 By the end of this chapter you will be able to:
 
 - post a transfer as balanced debit and credit entries;
-- reverse a posting with a new entry and never by deleting;
+- explain why a posting is reversed with a new entry and never by deleting;
 - make a posting call safe to retry with an idempotency key;
 - reconcile a ledger against a statement and find the line that differs;
 - state a rounding rule and issue document numbers from a counter that never resets.
@@ -121,7 +121,8 @@ The group now shares the 1,500 shilling fee over three members. The shares must 
 2. Run it with `--retry` and see that the number of postings does not change.
 3. Run it with `--clean` and see that the mismatch line goes.
 4. Run it with `--total 10 --ways 4` and check that the shares add to 10.
-5. Answer the exercises, then fill the posting rules for a system of your own.
+5. On paper, post a transfer of 20,000 shillings from cash to savings as balanced debit and credit entries, and check that the entries sum to zero.
+6. Answer the exercises, then fill the posting rules for a system of your own.
 
 *Results to expect (from the lab).*
 

@@ -30,7 +30,7 @@ A clinic asks for an appointment service. The nurse says it must be fast. The de
 By the end of this chapter you will be able to:
 
 - name the stakeholders of a system and say what each wants;
-- collect requirements by interview, observation and document analysis, and say which method found which one;
+- compare interview, observation and document analysis, and say why one method alone misses some requirements;
 - write a functional requirement, and a quality requirement with a measure, a percentile, a unit and least, planned and best values;
 - list the assumptions a requirement rests on, including language, connectivity and regulation;
 - test a quality requirement against a simulated load and report pass or fail.
@@ -557,7 +557,8 @@ Each row names the audit event that would show the attempt. The spec for this ch
 2. Read the audit count: one event for each blocked attack.
 3. Read `FixedAPI` and find the line that closes each hole.
 4. Confirm that a legitimate read by the parent of S1 still works on both builds.
-5. Answer the exercises, then write the abuse cases for a system of your own.
+5. On paper, draw the trust boundary around the results service and write the actors and assets on each side. Check that the attacker's token and the caller's student number are both outside it.
+6. Answer the exercises, then write the abuse cases for a system of your own.
 
 *Results to expect (from the lab).*
 
@@ -668,7 +669,7 @@ By the end of this chapter you will be able to:
 
 - make a data inventory that says what personal data a system holds, why, where and for how long;
 - apply collection limits, consent, minimisation and retention to a design;
-- handle an access request and a deletion request, and say what must remain and why;
+- explain how to handle an access request and a deletion request, and why some data must remain;
 - keep personal data out of logs, prompts and exports;
 - name the data-protection law in Uganda, Kenya, Tanzania and Rwanda, and say when to ask a lawyer.
 
@@ -774,7 +775,8 @@ The same life applies to a copy. A copy in an export or a backup follows the sam
 2. Find the row kept for a legal reason and see which field was removed from it.
 3. Read the line that says whether personal data was found in the log.
 4. Read `unlisted_fields` and see how a field missing from the inventory is reported.
-5. Answer the exercises, then fill the inventory for a system of your own.
+5. On paper, name the data-protection law and the regulator for your country from Table 80.2, and note the as-of date and where you would check the official text.
+6. Answer the exercises, then fill the inventory for a system of your own.
 
 *Results to expect (from the lab).*
 
@@ -816,7 +818,7 @@ The answers are in `labs/ch80_personal_data/ANSWERS.md`.
 *Apply*
 
 4. Grace's invoice is kept and her visit row is removed. What would you tell her?
-5. A nightly export copies the visit table to a spreadsheet. Which part of the inventory must change, and who is told?
+5. A nightly export copies the visit table to a spreadsheet. Which part of the inventory must change, and who is told? Also name the data-protection law of the country you work in, and say what you would check before relying on this book's table of laws.
 
 *Extend the lab*
 
@@ -883,7 +885,7 @@ A savings group collects 50,000 shillings from each member every month. It lends
 By the end of this chapter you will be able to:
 
 - post a transfer as balanced debit and credit entries;
-- reverse a posting with a new entry and never by deleting;
+- explain why a posting is reversed with a new entry and never by deleting;
 - make a posting call safe to retry with an idempotency key;
 - reconcile a ledger against a statement and find the line that differs;
 - state a rounding rule and issue document numbers from a counter that never resets.
@@ -984,7 +986,8 @@ The group now shares the 1,500 shilling fee over three members. The shares must 
 2. Run it with `--retry` and see that the number of postings does not change.
 3. Run it with `--clean` and see that the mismatch line goes.
 4. Run it with `--total 10 --ways 4` and check that the shares add to 10.
-5. Answer the exercises, then fill the posting rules for a system of your own.
+5. On paper, post a transfer of 20,000 shillings from cash to savings as balanced debit and credit entries, and check that the entries sum to zero.
+6. Answer the exercises, then fill the posting rules for a system of your own.
 
 *Results to expect (from the lab).*
 

@@ -20,7 +20,7 @@ A clinic asks for an appointment service. The nurse says it must be fast. The de
 By the end of this chapter you will be able to:
 
 - name the stakeholders of a system and say what each wants;
-- collect requirements by interview, observation and document analysis, and say which method found which one;
+- compare interview, observation and document analysis, and say why one method alone misses some requirements;
 - write a functional requirement, and a quality requirement with a measure, a percentile, a unit and least, planned and best values;
 - list the assumptions a requirement rests on, including language, connectivity and regulation;
 - test a quality requirement against a simulated load and report pass or fail.

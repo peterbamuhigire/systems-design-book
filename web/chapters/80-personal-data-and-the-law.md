@@ -21,7 +21,7 @@ By the end of this chapter you will be able to:
 
 - make a data inventory that says what personal data a system holds, why, where and for how long;
 - apply collection limits, consent, minimisation and retention to a design;
-- handle an access request and a deletion request, and say what must remain and why;
+- explain how to handle an access request and a deletion request, and why some data must remain;
 - keep personal data out of logs, prompts and exports;
 - name the data-protection law in Uganda, Kenya, Tanzania and Rwanda, and say when to ask a lawyer.
 
@@ -127,7 +127,8 @@ The same life applies to a copy. A copy in an export or a backup follows the sam
 2. Find the row kept for a legal reason and see which field was removed from it.
 3. Read the line that says whether personal data was found in the log.
 4. Read `unlisted_fields` and see how a field missing from the inventory is reported.
-5. Answer the exercises, then fill the inventory for a system of your own.
+5. On paper, name the data-protection law and the regulator for your country from Table 80.2, and note the as-of date and where you would check the official text.
+6. Answer the exercises, then fill the inventory for a system of your own.
 
 *Results to expect (from the lab).*
 
@@ -169,7 +170,7 @@ The answers are in `labs/ch80_personal_data/ANSWERS.md`.
 *Apply*
 
 4. Grace's invoice is kept and her visit row is removed. What would you tell her?
-5. A nightly export copies the visit table to a spreadsheet. Which part of the inventory must change, and who is told?
+5. A nightly export copies the visit table to a spreadsheet. Which part of the inventory must change, and who is told? Also name the data-protection law of the country you work in, and say what you would check before relying on this book's table of laws.
 
 *Extend the lab*
 

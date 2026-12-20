@@ -24,3 +24,5 @@ A retry with the same idempotency key returns the first posting and adds none. D
 7. It prints `no mismatch`, because the planted line `m-07` is no longer in the statement.
 8. 1,000 divided by 7 is 142 remainder 6, so the first six shares are 143 and the last is 142: 143, 143, 143, 143, 143, 143, 142. They add to 1,000.
 9. Send the same idempotency key with each try so the server stores one posting. Afterwards, search the ledger for postings with the same key or the same customer, amount and time, and reconcile against the provider's statement.
+
+Lab step 5 (paper): debit savings 20,000 and credit cash 20,000. The debit (+20,000) and the credit (−20,000) sum to zero.

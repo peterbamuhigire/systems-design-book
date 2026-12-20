@@ -1,0 +1,13 @@
+== goals: 11 findings
+  Ch 83: goal 'write a runbook that another person can follow at ' not traced to exercise
+  Ch 84: no learning goal above 'apply' (5 goals)
+  Ch 84: goal 'place each test at the layer that can see the faul' not traced to exercise
+  Ch 85: no learning goal above 'apply' (5 goals)
+  Ch 86: goal 'draw a navigation map and find the dead ends in it' not traced to exercise
+  Ch 86: goal 'design for low literacy, low-end phones and more t' not traced to exercise
+  Ch 87: goal 'plan a move in stages, each small enough to test a' not traced to exercise
+  Ch 87: goal 'choose between a parallel run, a big bang, a phase' not traced to exercise
+  Ch 88: goal 'show the user a status that is true at every momen' not traced to exercise
+  Ch 88: goal 'undo a step by adding a reversing entry and never ' not traced to lab
+  Ch 88: goal 'choose between a conductor (orchestration) and eve' not traced to exercise
+check_craft: REPORT - 11 findings
