@@ -55,6 +55,8 @@ This is drawn in Figure 26.1.
 
 The arrow back to "visible" is what makes queues reliable and what makes duplicates possible. Deduplication in the worker and a limit on receives deal with what it lets through.
 
+*Takeaway.* A queue hides a received message rather than deleting it, so every job runs at least once, and the consumer must be safe to repeat.
+
 ## 26.4 Worked example: A 30-second timeout sends twelve reminders twice
 
 Most reminders take about 2 seconds to send, but 3% take 40 to 90 seconds when the SMS gateway is slow: about 4.1 seconds a job on average. Ten workers finish about 10 / 4.1 = 2.4 jobs a second, so 2,000 jobs take about 14 minutes before crashes and retries; the lab measures 17.7.

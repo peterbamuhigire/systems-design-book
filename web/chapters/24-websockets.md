@@ -53,6 +53,8 @@ This is drawn in Figure 24.1.
 
 After one round trip of HTTP, each price costs a 30-byte frame and arrives as soon as the server writes it.
 
+*Takeaway.* Push replaces repeated asking with one open connection per buyer, so updates arrive at once and the cost moves to holding connections.
+
 ## 24.4 Worked example: Five hundred buyers need 150,000 polls or 500 handshakes
 
 Five hundred buyers, a 10-minute auction, 104 price changes. Short polling every 2 seconds: 500 × 300 = 150,000 requests, of which only a small fraction carry a new price, and each price is seen on average 1 second late. A WebSocket: 500 handshakes, then 104 × 500 = 52,000 frames of about 42 bytes, and each price arrives within one network trip. Table 24.1 sets the three methods side by side.

@@ -2606,6 +2606,8 @@ This is drawn in Figure 23.1.
 
 Of 600 requests, 373 reach the origin: every results page, 48 pass-list refreshes and one logo. The rest never leave the proxy.
 
+*Takeaway.* A shared cache may keep only what the origin marks public, and its key must include everything the answer depends on, or one student sees another's marks.
+
 ### 23.4 Worked example: At most 60 pass-list refreshes reach the origin, however many students ask
 
 Twelve faculties' pass lists, each cached for 60 seconds, over five minutes of requests: at most 12 × 5 = 60 refreshes reach the origin however many students ask, and the lab measures 48 because the less popular lists are not requested every minute. Without the cache, all 246 pass-list requests would. The results pages cannot be cached at a shared proxy at all; they must be made cheap at the origin instead (Chapter 14). Table 23.1 shows what reached the origin for each kind of page.
@@ -2832,6 +2834,8 @@ This is drawn in Figure 24.1.
 
 After one round trip of HTTP, each price costs a 30-byte frame and arrives as soon as the server writes it.
 
+*Takeaway.* Push replaces repeated asking with one open connection per buyer, so updates arrive at once and the cost moves to holding connections.
+
 ### 24.4 Worked example: Five hundred buyers need 150,000 polls or 500 handshakes
 
 Five hundred buyers, a 10-minute auction, 104 price changes. Short polling every 2 seconds: 500 × 300 = 150,000 requests, of which only a small fraction carry a new price, and each price is seen on average 1 second late. A WebSocket: 500 handshakes, then 104 × 500 = 52,000 frames of about 42 bytes, and each price arrives within one network trip. Table 24.1 sets the three methods side by side.
@@ -3052,6 +3056,8 @@ This is drawn in Figure 25.1.
 **Figure 25.1.** One door: every request is identified, checked, limited and routed. Source: section 25.3.
 
 A third of the morning's requests never reach a service: forged or missing keys, a client in a retry loop, and paths that do not exist.
+
+*Takeaway.* A gateway does the shared checks once, and giving each route its own worker limit keeps one slow service from taking the rest down.
 
 ### 25.4 Worked example: A slow land registry takes down every route unless each route has a limit
 
@@ -3290,6 +3296,8 @@ This is drawn in Figure 26.1.
 **Figure 26.1.** A received job is hidden, not removed: with no delete in time it comes back. Source: section 26.3.
 
 The arrow back to "visible" is what makes queues reliable and what makes duplicates possible. Deduplication in the worker and a limit on receives deal with what it lets through.
+
+*Takeaway.* A queue hides a received message rather than deleting it, so every job runs at least once, and the consumer must be safe to repeat.
 
 ### 26.4 Worked example: A 30-second timeout sends twelve reminders twice
 

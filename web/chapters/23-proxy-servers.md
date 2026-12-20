@@ -55,6 +55,8 @@ This is drawn in Figure 23.1.
 
 Of 600 requests, 373 reach the origin: every results page, 48 pass-list refreshes and one logo. The rest never leave the proxy.
 
+*Takeaway.* A shared cache may keep only what the origin marks public, and its key must include everything the answer depends on, or one student sees another's marks.
+
 ## 23.4 Worked example: At most 60 pass-list refreshes reach the origin, however many students ask
 
 Twelve faculties' pass lists, each cached for 60 seconds, over five minutes of requests: at most 12 × 5 = 60 refreshes reach the origin however many students ask, and the lab measures 48 because the less popular lists are not requested every minute. Without the cache, all 246 pass-list requests would. The results pages cannot be cached at a shared proxy at all; they must be made cheap at the origin instead ([Chapter 14](ch:14)). Table 23.1 shows what reached the origin for each kind of page.

@@ -51,6 +51,8 @@ This is drawn in Figure 25.1.
 
 A third of the morning's requests never reach a service: forged or missing keys, a client in a retry loop, and paths that do not exist.
 
+*Takeaway.* A gateway does the shared checks once, and giving each route its own worker limit keeps one slow service from taking the rest down.
+
 ## 25.4 Worked example: A slow land registry takes down every route unless each route has a limit
 
 The citizen dashboard needs business registration (median 80 ms), land search (150 ms) and permits (100 ms). Called one after another, the dashboard takes their sum: 355 ms at p50 and 835 ms at p99. In parallel it takes the slowest: 174 ms and 603 ms.
