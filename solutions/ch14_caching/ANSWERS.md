@@ -11,7 +11,7 @@
 ## Recall
 
 1. 0.8 x 2 + 0.2 x 40 = 9.6 ms.
-2. LRU treats a one-off lookup as the most recent use, so it keeps it and evicts something popular. LFU gives it a count of 1, so it is the first to go.
+2. Scan pollution: LRU treats a one-off lookup as the most recent use, so it keeps it and evicts something popular. LFU gives it a count of 1, so it is the first to go.
 3. Invalidate (delete) the entry when the source changes, or write through the cache so it is updated with every write.
 
 ## Apply

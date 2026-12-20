@@ -179,7 +179,7 @@ The answers are in `solutions/ch12_databases/ANSWERS.md`.
 
 1. A B-tree has a fan-out of 100. How many levels does it need for 50 million keys?
 2. Why might an index on `district` not be used for "all parcels in Kampala"?
-3. Give one OLTP and one OLAP question about a mobile-money platform.
+3. Give one transactional (OLTP) and one analytical (OLAP) question about a mobile-money platform, and compare how many rows and columns each reads.
 
 *Apply*
 

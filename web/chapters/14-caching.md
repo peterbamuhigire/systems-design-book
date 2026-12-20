@@ -24,7 +24,7 @@ By the end of this chapter you will be able to:
 - compute average latency from a hit ratio;
 - explain why skewed popularity makes small caches effective;
 - compare LRU, LFU, FIFO and random eviction against the best possible policy;
-- explain why a one-off scan hurts LRU;
+- explain how scan pollution hurts LRU;
 - choose a time-to-live (TTL) by measuring hit ratio against stale answers;
 - describe the cache-aside pattern and the main ways to keep a cache fresh.
 
@@ -204,7 +204,7 @@ The answers are in `solutions/ch14_caching/ANSWERS.md`.
 *Recall*
 
 1. Cache hits take 2 ms, database reads 40 ms, and the hit ratio is 80%. What is the average latency?
-2. Why does a one-off scan hurt LRU more than LFU?
+2. Explain how scan pollution hurts LRU more than LFU.
 3. Name two ways to keep cached data fresh other than a TTL.
 
 *Apply*

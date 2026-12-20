@@ -14,7 +14,7 @@ Times below come from the test machine; yours will differ. Plans and byte counts
 
 1. log base 100 of 50,000,000 is about 3.85, so 4 levels.
 2. "Kampala" matches about one row in twelve. Following the index to 17,000 scattered rows costs more page reads than scanning the table in order, unless the index alone can answer the query (see exercise 5).
-3. OLTP: "has this cash-out already been paid?" OLAP: "total value transferred per district last month".
+3. OLTP: "has this cash-out already been paid?" OLAP: "total value transferred per district last month". Compared: the transactional question reads one row and a few columns; the analytical one reads every row of the month but only two columns (district and amount).
 
 ## Apply
 
