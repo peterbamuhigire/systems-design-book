@@ -49,6 +49,8 @@ This is drawn in Figure 53.1.
 
 **Figure 53.1.** A five-comment thread and its materialised paths, padded and unpadded. Source: section 53.3.
 
+*Takeaway.* Rank by a lower bound on the helpful share, decay votes with age, and pad every path id so one sorted query returns the thread.
+
 ## 53.4 Worked example: One helpful vote in one scores 0.21 and 95 in 100 scores 0.89, so the better-tested answer ranks first
 
 The Wilson lower bound, with z = 1.96 for 95% confidence, is:

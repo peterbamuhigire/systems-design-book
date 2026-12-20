@@ -45,6 +45,8 @@ This is drawn in Figure 54.1.
 
 **Figure 54.1.** A 2 × 5 Count-Min Sketch after three words, from the worked example. Source: section 54.3.
 
+*Takeaway.* Index each word's posting list, count with a small fixed grid that never reads low, and call a word trending only against its own usual rate.
+
 ## 54.4 Worked example: Flood shares both its counters, so a 2 × 5 sketch reads 5 for a word seen twice
 
 Take a sketch of 2 rows by 5 counters. Suppose the hashes put water in counters 0 and 2, flood in 3 and 2, and pipe in 3 and 4. Table 54.1 shows the estimates after water 7 times, flood 2 times and pipe 3 times.

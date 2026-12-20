@@ -45,6 +45,8 @@ This is drawn in Figure 51.1.
 
 **Hot counter.** Every like on one listing updates one row, and each update holds that row's lock. One row can take only as many likes a second as it can finish writes. Splitting the counter into several rows spreads the writes; a read adds the rows up.
 
+*Takeaway.* Put the shard in the id and map shards to databases, so growth moves whole shards and never changes an id; split a hot counter across rows.
+
 ## 51.4 Worked example: Time, shard and sequence shift into one id, 250,047,937,643,759,623, and the shard reads back
 
 Build the id of a listing created 345 days and 37 seconds after the epoch, on logical shard 1234, as the 8th listing in that millisecond (sequence 7). Table 51.1 builds it.

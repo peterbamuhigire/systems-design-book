@@ -43,6 +43,8 @@ This is drawn in Figure 52.1.
 
 **Mutual match.** A match needs two yeses. Each side's action has two steps: record my yes, and look for the other's. If both sides look before either records, neither sees the other and the match is lost; if both record first, both see the other and the match is announced twice. A match row with a unique key, created by an insert that fails if the row exists, makes it happen once.
 
+*Takeaway.* Search the cell and its eight neighbours, and let a unique key decide the match, so no worker is missed and no match is announced twice.
+
 ## 52.4 Worked example: Five halvings of longitude and latitude give the bits 11000 and the character s
 
 The steps in Table 52.1 build the first character of the geohash of a job at latitude 0.31, longitude 32.58.

@@ -899,6 +899,8 @@ This is drawn in Figure 51.1.
 
 **Hot counter.** Every like on one listing updates one row, and each update holds that row's lock. One row can take only as many likes a second as it can finish writes. Splitting the counter into several rows spreads the writes; a read adds the rows up.
 
+*Takeaway.* Put the shard in the id and map shards to databases, so growth moves whole shards and never changes an id; split a hot counter across rows.
+
 ### 51.4 Worked example: Time, shard and sequence shift into one id, 250,047,937,643,759,623, and the shard reads back
 
 Build the id of a listing created 345 days and 37 seconds after the epoch, on logical shard 1234, as the 8th listing in that millisecond (sequence 7). Table 51.1 builds it.
@@ -1106,6 +1108,8 @@ This is drawn in Figure 52.1.
 
 
 **Mutual match.** A match needs two yeses. Each side's action has two steps: record my yes, and look for the other's. If both sides look before either records, neither sees the other and the match is lost; if both record first, both see the other and the match is announced twice. A match row with a unique key, created by an insert that fails if the row exists, makes it happen once.
+
+*Takeaway.* Search the cell and its eight neighbours, and let a unique key decide the match, so no worker is missed and no match is announced twice.
 
 ### 52.4 Worked example: Five halvings of longitude and latitude give the bits 11000 and the character s
 
@@ -1325,7 +1329,7 @@ This is drawn in Figure 53.1.
 
 **Figure 53.1.** A five-comment thread and its materialised paths, padded and unpadded. Source: section 53.3.
 
-
+*Takeaway.* Rank by a lower bound on the helpful share, decay votes with age, and pad every path id so one sorted query returns the thread.
 
 ### 53.4 Worked example: One helpful vote in one scores 0.21 and 95 in 100 scores 0.89, so the better-tested answer ranks first
 
@@ -1535,7 +1539,7 @@ This is drawn in Figure 54.1.
 
 **Figure 54.1.** A 2 × 5 Count-Min Sketch after three words, from the worked example. Source: section 54.3.
 
-
+*Takeaway.* Index each word's posting list, count with a small fixed grid that never reads low, and call a word trending only against its own usual rate.
 
 ### 54.4 Worked example: Flood shares both its counters, so a 2 × 5 sketch reads 5 for a word seen twice
 
