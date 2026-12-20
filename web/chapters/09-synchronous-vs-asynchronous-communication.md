@@ -202,9 +202,13 @@ The answers are in `solutions/ch09_sync_vs_async/ANSWERS.md`.
 6. Make arrivals random (Poisson, mean 2 per second) instead of exactly 2. How much larger must the queue be to drop nothing in 99 of 100 runs?
 7. Add a dead-letter queue: an SMS that fails 3 times moves aside instead of blocking the queue.
 
+*Diagnose*
+
+8. A team moves SMS sending behind a queue and says: "Now an overload can never fail a booking." Messages arrive at 50 a second and the consumers handle 40 a second. Find the error and give the backlog and the wait of the newest message after one hour.
+
 *Interview question*
 
-8. "Walk me through what happens, end to end, when a passenger books a bus seat in your design. Which steps are synchronous, which are asynchronous, and what does the user see if the mobile-money operator, the conductor's manifest system or the SMS provider is down?"
+9. "Walk me through what happens, end to end, when a passenger books a bus seat in your design. Which steps are synchronous, which are asynchronous, and what does the user see if the mobile-money operator, the conductor's manifest system or the SMS provider is down?"
 
 ## 9.9 Design record: A communication decision record for the bus booking workflow
 

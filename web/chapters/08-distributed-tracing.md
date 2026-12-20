@@ -223,9 +223,13 @@ The answers are in `solutions/ch08_distributed_tracing/ANSWERS.md`.
 6. Generate traces as JSON in the OpenTelemetry format (trace id, span id, parent span id, start and end in nanoseconds) and rebuild the tree from a flat list of spans.
 7. Add a "slow-endpoint" rule to tail sampling: keep 100% of traces for an endpoint whose p99 exceeds its SLO. Measure how many extra traces it keeps.
 
+*Diagnose*
+
+8. A team keeps 1% of traces, chosen at random when each request starts, and says: "We will always have the trace of any slow request we need to study." Find the error. Of 1,000 slow requests, how many traces do you expect to have?
+
 *Interview question*
 
-8. "Our p99 token-purchase latency doubled after a release, but no service's own p99 changed much. How would you find the cause using traces?"
+9. "Our p99 token-purchase latency doubled after a release, but no service's own p99 changed much. How would you find the cause using traces?"
 
 ## 8.9 Design record: A tracing decision record for the token-purchase service
 

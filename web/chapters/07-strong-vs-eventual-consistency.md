@@ -207,9 +207,13 @@ The answers are in `solutions/ch07_consistency/ANSWERS.md`.
 6. Implement read-your-writes for R = 1: a client remembers the version it last wrote and retries the read on another replica if it gets an older one. Measure the extra read latency.
 7. Implement push-pull gossip (informed nodes push, uninformed nodes also ask a random node). Compare the rounds needed with push only.
 
+*Diagnose*
+
+8. A team runs N = 5 replicas with W = 2 and R = 2 and says: "Every read is a quorum read, so a trader always sees the newest price." Find the error and show a case where the read is stale.
+
 *Interview question*
 
-8. "A market-price app shows how many traders viewed each price, and lets each trader choose who may see her phone number. Both are stored in a replicated store with N = 3. What R and W would you choose for each, and why?"
+9. "A market-price app shows how many traders viewed each price, and lets each trader choose who may see her phone number. Both are stored in a replicated store with N = 3. What R and W would you choose for each, and why?"
 
 ## 7.9 Design record: A consistency decision record for the market-price app
 

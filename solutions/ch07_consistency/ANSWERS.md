@@ -23,6 +23,10 @@
 6. Measured: a client that reads back at once after a W = 1 write finds an older version on its first replica 66.8% of the time, and needs 2.00 reads on average; 33.2% need all three replicas. The extra latency is one or two extra reads, because the replica that acknowledged the write always has it.
 7. Measured, mean of 20 runs: push-pull needs 3.8, 6.6, 9.1 and 11.8 rounds for 10, 100, 1,000 and 10,000 nodes, against push's 6.5, 12.8, 18.0 and 23.1: about half. Pull finishes the job quickly at the end, exactly where push is slowest.
 
+## Diagnose
+
+8. The rule for a fresh read is W + R > N, and here W + R = 4, which is not more than 5. A write that reached only replicas 1 and 2 can be followed by a read that asks replicas 3 and 4 (or any two of the three that missed the write), and both return the old price. Reading from a quorum is not enough: the read set and the write set must be forced to overlap, for example W = 3 with R = 3. The common wrong answer is "two of five is a majority of the answers I ask for": a majority of the replicas asked says nothing about whether any of them saw the write.
+
 ## Interview question
 
-8. View counts on a price: W = 1, R = 1. Staleness of a few hundred milliseconds is invisible and the operation is very hot. Who may see a trader's phone number: W = 2, R = 2 (or route reads to the leader). A stale read could show a trader's phone number to someone she has blocked, which is a real harm.
+9. View counts on a price: W = 1, R = 1. Staleness of a few hundred milliseconds is invisible and the operation is very hot. Who may see a trader's phone number: W = 2, R = 2 (or route reads to the leader). A stale read could show a trader's phone number to someone she has blocked, which is a real harm.

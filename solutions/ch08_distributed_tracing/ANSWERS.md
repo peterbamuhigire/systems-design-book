@@ -24,9 +24,13 @@
 6. Measured: the lab trace flattens to 10 OpenTelemetry-style span records and rebuilds into 1 tree with the same 9-span critical path. With payment.collect's record lost, the rebuild gives 3 roots (the gateway, fraud.score and mobile_money.debit): orphaned spans are how broken context propagation shows up.
 7. Measured: 10,000 traces over three endpoints, with tariff.quote at double latency for traces 4,000 to 4,999 and an SLO of 600 ms. The base tail sampler keeps 278. With each endpoint's p99 taken over its last 1,000 traces, the rule adds 524, all from tariff.quote. Over only the last 200 traces, it adds 1,272, and two endpoints that never slowed down are flagged too (429 and 399 traces), because a p99 of 200 samples is too noisy to compare with an SLO.
 
+## Diagnose
+
+8. The keep-or-drop decision is made at the start, before anyone knows the request will be slow, so a slow request is kept no more often than a fast one: 1% of 1,000, about 10 traces. To keep the slow ones, decide at the end (tail-based sampling, which costs buffering every span until the request finishes) or add a rule that always keeps traces over the latency limit. The common wrong answer is "slow requests are rare, so random sampling will catch them": rarity makes the problem worse, because the few you want are thinned by the same 1%.
+
 ## Interview question
 
-8. Compare trace waterfalls from before and after the release for the same endpoint. Look for: a new sequential call that used to be parallel; an added call on the critical path; more retries (repeated spans); or self time appearing in a span (untraced work or lock waits). Since no single service's p99 changed much, suspect composition: fan-out (Chapter 2's tail amplification) or a change in call order, both visible only in traces.
+9. Compare trace waterfalls from before and after the release for the same endpoint. Look for: a new sequential call that used to be parallel; an added call on the critical path; more retries (repeated spans); or self time appearing in a span (untraced work or lock waits). Since no single service's p99 changed much, suspect composition: fan-out (Chapter 2's tail amplification) or a change in call order, both visible only in traces.
 
 ## Correction note
 

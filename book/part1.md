@@ -1843,9 +1843,13 @@ The answers are in `solutions/ch07_consistency/ANSWERS.md`.
 6. Implement read-your-writes for R = 1: a client remembers the version it last wrote and retries the read on another replica if it gets an older one. Measure the extra read latency.
 7. Implement push-pull gossip (informed nodes push, uninformed nodes also ask a random node). Compare the rounds needed with push only.
 
+*Diagnose*
+
+8. A team runs N = 5 replicas with W = 2 and R = 2 and says: "Every read is a quorum read, so a trader always sees the newest price." Find the error and show a case where the read is stale.
+
 *Interview question*
 
-8. "A market-price app shows how many traders viewed each price, and lets each trader choose who may see her phone number. Both are stored in a replicated store with N = 3. What R and W would you choose for each, and why?"
+9. "A market-price app shows how many traders viewed each price, and lets each trader choose who may see her phone number. Both are stored in a replicated store with N = 3. What R and W would you choose for each, and why?"
 
 ### 7.9 Design record: A consistency decision record for the market-price app
 
@@ -2108,9 +2112,13 @@ The answers are in `solutions/ch08_distributed_tracing/ANSWERS.md`.
 6. Generate traces as JSON in the OpenTelemetry format (trace id, span id, parent span id, start and end in nanoseconds) and rebuild the tree from a flat list of spans.
 7. Add a "slow-endpoint" rule to tail sampling: keep 100% of traces for an endpoint whose p99 exceeds its SLO. Measure how many extra traces it keeps.
 
+*Diagnose*
+
+8. A team keeps 1% of traces, chosen at random when each request starts, and says: "We will always have the trace of any slow request we need to study." Find the error. Of 1,000 slow requests, how many traces do you expect to have?
+
 *Interview question*
 
-8. "Our p99 token-purchase latency doubled after a release, but no service's own p99 changed much. How would you find the cause using traces?"
+9. "Our p99 token-purchase latency doubled after a release, but no service's own p99 changed much. How would you find the cause using traces?"
 
 ### 8.9 Design record: A tracing decision record for the token-purchase service
 
@@ -2352,9 +2360,13 @@ The answers are in `solutions/ch09_sync_vs_async/ANSWERS.md`.
 6. Make arrivals random (Poisson, mean 2 per second) instead of exactly 2. How much larger must the queue be to drop nothing in 99 of 100 runs?
 7. Add a dead-letter queue: an SMS that fails 3 times moves aside instead of blocking the queue.
 
+*Diagnose*
+
+8. A team moves SMS sending behind a queue and says: "Now an overload can never fail a booking." Messages arrive at 50 a second and the consumers handle 40 a second. Find the error and give the backlog and the wait of the newest message after one hour.
+
 *Interview question*
 
-8. "Walk me through what happens, end to end, when a passenger books a bus seat in your design. Which steps are synchronous, which are asynchronous, and what does the user see if the mobile-money operator, the conductor's manifest system or the SMS provider is down?"
+9. "Walk me through what happens, end to end, when a passenger books a bus seat in your design. Which steps are synchronous, which are asynchronous, and what does the user see if the mobile-money operator, the conductor's manifest system or the SMS provider is down?"
 
 ### 9.9 Design record: A communication decision record for the bus booking workflow
 

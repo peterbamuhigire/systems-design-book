@@ -24,6 +24,10 @@
 6. Measured: with exactly 2 bookings a second the backlog peaks at 600. With Poisson arrivals, over 100 runs, the peak has median 606, and the 99th of 100 runs needs 653 (the worst 654). Size the queue for about 660, not 600.
 7. Measured: with 0.1% of numbers malformed and no dead-letter queue, the first bad message stays at the head and blocks everything behind it: 668 SMS sent and 1,132 stuck in the queue. Moving a message aside after 3 failed attempts sends 1,799 and dead-letters 1. Alert on the dead-letter queue's size.
 
+## Diagnose
+
+8. A queue moves the failure, it does not remove it. The backlog grows by 10 a second, so after 3,600 s it holds 36,000 messages, and a message that joins now waits 36,000 / 40 = 900 s (15 minutes) before it is sent; with a bounded queue, messages are refused once it is full. The consumers must handle at least the arrival rate on average, or the system needs load shedding or back-pressure. The common wrong answer is "the queue absorbs the spike": it absorbs a spike only when the average consumer rate is above the average arrival rate, so that it can drain.
+
 ## Interview question
 
-8. Synchronous: check that the seat is free and hold it (the passenger needs the answer), collect the fare by mobile money with an idempotency key (Chapter 6), and write the booking. Asynchronous, via an outbox (Chapter 44) and a queue: the SMS ticket, the manifest update for the bus conductor, and analytics. If the mobile-money operator is down: the booking cannot complete, so tell the passenger and release the seat hold after a timeout. If the SMS provider or the manifest system is down: the booking succeeds and messages wait in the queue; the passenger sees "booked, your ticket is on its way".
+9. Synchronous: check that the seat is free and hold it (the passenger needs the answer), collect the fare by mobile money with an idempotency key (Chapter 6), and write the booking. Asynchronous, via an outbox (Chapter 44) and a queue: the SMS ticket, the manifest update for the bus conductor, and analytics. If the mobile-money operator is down: the booking cannot complete, so tell the passenger and release the seat hold after a timeout. If the SMS provider or the manifest system is down: the booking succeeds and messages wait in the queue; the passenger sees "booked, your ticket is on its way".
