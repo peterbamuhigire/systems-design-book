@@ -59,6 +59,8 @@ This is drawn in Figure 27.1.
 
 No order ends half done: a failed step triggers the compensations for every step before it, and the log holds both the steps and their reversals.
 
+*Takeaway.* Record facts as events and undo a failed step with a new compensating fact, because a saga cannot roll back, and make every read model safe to replay.
+
 ## 27.4 Worked example: 1,000 orders must leave 5,838,000 shillings in the wallet
 
 Of 1,000 orders, 34 fail at payment and need nothing undone. 966 are charged. Of those, 104 find no rider and are refunded; 862 get a rider, 28 of those deliveries fail, and those riders are released and the senders refunded. 834 are delivered. So the wallet service should hold 834 × 7,000 = 5,838,000 shillings, and any read model that disagrees is wrong. Table 27.1 compares three ways to build the read models.

@@ -69,6 +69,8 @@ This is drawn in Figure 27.1.
 
 No order ends half done: a failed step triggers the compensations for every step before it, and the log holds both the steps and their reversals.
 
+*Takeaway.* Record facts as events and undo a failed step with a new compensating fact, because a saga cannot roll back, and make every read model safe to replay.
+
 ### 27.4 Worked example: 1,000 orders must leave 5,838,000 shillings in the wallet
 
 Of 1,000 orders, 34 fail at payment and need nothing undone. 966 are charged. Of those, 104 find no rider and are refunded; 862 get a rider, 28 of those deliveries fail, and those riders are released and the senders refunded. 834 are delivered. So the wallet service should hold 834 × 7,000 = 5,838,000 shillings, and any read model that disagrees is wrong. Table 27.1 compares three ways to build the read models.
@@ -303,6 +305,8 @@ This is drawn in Figure 28.1.
 
 From the server, the time grows with every laptop. Peer to peer, each new laptop also adds upload, so the time barely grows.
 
+*Takeaway.* A server's capacity is shared, so bound the work in progress with Little's Law, and let peers carry big files while the server keeps authority.
+
 ### 28.4 Worked example: A 200 MB pack takes 53 minutes from the server and 5 from peers
 
 F = 200 MB = 1,600 megabits. From the server: 40 × 1,600 / 20 = 3,200 s, 53.3 minutes. Peer to peer: F / U = 80 s, F / d = 80 s, and 40 × 1,600 / (20 + 40 × 5) = 291 s. The largest is 291 s, 4.8 minutes; the lab's simulation of 2 MB pieces takes 4.9. Table 28.1 shows the other half: how many requests a second each server model handles when each request waits.
@@ -524,6 +528,8 @@ This is drawn in Figure 29.1.
 **Figure 29.1.** A request waits for a cold start only when no warm instance is idle. Source: section 29.3.
 
 The same rule makes daytime fast and night-time slow: a warm instance is waiting only if requests come often enough to keep one.
+
+*Takeaway.* Serverless wins when traffic is low or spiky, and cold starts fall on the quiet hours and the bursts, so keep session state outside the function.
 
 ### 29.4 Worked example: A whole day has 57 cold starts, and 7 of them fall at night
 
@@ -749,6 +755,8 @@ This is drawn in Figure 30.1.
 **Figure 30.1.** A dead instance keeps getting calls until the registry notices and callers refresh. Source: section 30.3.
 
 Two delays add up after a crash: the registry's TTL and the caller's cache. Calls in that window go to the dead instance, unless the caller retries them elsewhere.
+
+*Takeaway.* Every service on the synchronous path multiplies the failure odds, so keep that path short, time out every call and give optional services a fallback.
 
 ### 30.4 Worked example: Six services at 99.5% each answer only 97.04% of requests
 

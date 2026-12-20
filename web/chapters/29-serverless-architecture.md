@@ -53,6 +53,8 @@ This is drawn in Figure 29.1.
 
 The same rule makes daytime fast and night-time slow: a warm instance is waiting only if requests come often enough to keep one.
 
+*Takeaway.* Serverless wins when traffic is low or spiky, and cold starts fall on the quiet hours and the bursts, so keep session state outside the function.
+
 ## 29.4 Worked example: A whole day has 57 cold starts, and 7 of them fall at night
 
 The lab's day has 667,351 requests and only 57 cold starts, 0.009%, so the p99 is still 60 ms. But at night there are 18 requests, and 7 of them (39%) wait 860 ms instead of 60.

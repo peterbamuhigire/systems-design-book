@@ -53,6 +53,8 @@ This is drawn in Figure 30.1.
 
 Two delays add up after a crash: the registry's TTL and the caller's cache. Calls in that window go to the dead instance, unless the caller retries them elsewhere.
 
+*Takeaway.* Every service on the synchronous path multiplies the failure odds, so keep that path short, time out every call and give optional services a fallback.
+
 ## 30.4 Worked example: Six services at 99.5% each answer only 97.04% of requests
 
 The advice request needs farmer profile, weather and soil data (required), and market prices, a pest photo and an extension officer's notes (optional). Each is up 99.5% of the time. Table 30.1 shows how the success rate falls as the request needs more services.

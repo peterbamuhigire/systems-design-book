@@ -57,6 +57,8 @@ This is drawn in Figure 28.1.
 
 From the server, the time grows with every laptop. Peer to peer, each new laptop also adds upload, so the time barely grows.
 
+*Takeaway.* A server's capacity is shared, so bound the work in progress with Little's Law, and let peers carry big files while the server keeps authority.
+
 ## 28.4 Worked example: A 200 MB pack takes 53 minutes from the server and 5 from peers
 
 F = 200 MB = 1,600 megabits. From the server: 40 × 1,600 / 20 = 3,200 s, 53.3 minutes. Peer to peer: F / U = 80 s, F / d = 80 s, and 40 × 1,600 / (20 + 40 × 5) = 291 s. The largest is 291 s, 4.8 minutes; the lab's simulation of 2 MB pieces takes 4.9. Table 28.1 shows the other half: how many requests a second each server model handles when each request waits.
