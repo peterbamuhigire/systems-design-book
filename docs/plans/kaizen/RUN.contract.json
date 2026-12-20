@@ -6739,9 +6739,7 @@
         }
       ],
       "state": "pending",
-      "evidence": [
-        "docs/plans/kaizen/evidence/K25-07/sk36.log"
-      ]
+      "evidence": []
     },
     {
       "id": "K25-08",
