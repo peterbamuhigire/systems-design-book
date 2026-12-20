@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 The fraud team now has a model with PR-AUC 0.561 on held-out days. The risk manager asks three questions the number does not answer. Is it better than the rules the analysts already run? When it says a transaction is 30% likely to be fraud, is that true? And which frauds does it miss, and which honest customers does it stop?
 
-This chapter answers each one with a measurement: a baseline, a calibration check and an error analysis.
+This chapter answers each one with a measurement: a baseline, a calibration check and an error analysis. The question: is the score better than the rules, true as a probability, and honest about who it misses?
 
 ## 70.2 Learning goals: Compare, calibrate and read the misses
 
@@ -62,11 +62,19 @@ Here is the weighted-loss model on days 38 to 44, before and after Platt scaling
 
 Before scaling, the model expected nearly four times the frauds that happened. After scaling, the total is close and the top band is roughly right; the small bands are noisy, because 49 frauds spread over four bands leave few in each.
 
+*Steps to check the table.*
+
+1. Weighted scores add up to 180.1 expected frauds and 49 happened, so the model expected 180.1 / 49 = 3.7 times too many, nearly four times.
+2. After Platt scaling the sum is 46.7, which is 2.3 short of 49.
+3. In the top band the mean score fell from 0.813 to 0.669 and the fraud rate is 0.525 on 40 transactions, so the band is still imperfect but far closer.
+
+*Try it with.* The plain-loss model expects 43.1 frauds when 49 happened. Is it over- or understating, and by what share of 49?
+
 ## 70.5 Trade-offs in practice: Scaling method, calibration data, rules and slice size
 
-- *Platt or isotonic scaling.* Platt fits two numbers and needs little data; isotonic regression fits any increasing curve and needs many frauds to avoid overfitting.
+- *Platt or isotonic scaling.* Platt fits two numbers and needs little data; isotonic regression fits any increasing curve and needs many frauds to avoid overfitting. Choose this when labelled frauds are few (Platt); choose isotonic when thousands of frauds are available.
 - *Calibration data.* It must come after the training days and before the test days; using the test days to calibrate makes the check meaningless.
-- *Rules beside the model.* A rule the model cannot learn yet (a new scam pattern) is worth keeping; a rule for a signal the model already uses only adds false alarms.
+- *Rules beside the model.* A rule the model cannot learn yet (a new scam pattern) is worth keeping; a rule for a signal the model already uses only adds false alarms. Choose this when a new pattern has too few labels to learn (keep the rule); drop it when the model already scores that signal.
 - *Slice size.* A slice with ten frauds cannot show a difference of a few points; report counts, not just percentages.
 
 ## 70.6 Common mistakes: Five ways to trust a score too soon
@@ -142,6 +150,10 @@ def platt(z, y, steps=30):
 | `--friction 2000 --split-day 35` | rules cost 3,353,300, model 654,800; days 35 to 44: plain expects 57.9, weighted 262.9, after Platt 64.4; 64 happened |
 
 The model costs about a sixth of what the rules cost. Platt scaling brings the weighted model's expected frauds from 180.1 to 46.7 without changing its PR-AUC. The misses are all scams, and the false alarms are mostly transfers to new recipients: the model struggles to tell a scam payment from an honest first payment.
+
+*When your result differs.* The scores and slices use a fixed seed, so Table 70.2 must match exactly. If Part B differs, check that you left `--split-day` at its default; only the last row changes `--friction` and `--split-day`.
+
+*Limits of the lab.* The model is a small logistic regression on generated data and 49 frauds stand behind each calibration check. The lab has no real investigators, no drifting fraud rate and no regulator.
 
 *Check your work.*
 

@@ -15,7 +15,7 @@ updated: 2026-12-20
 
 Before the fraud model goes live, the team must say how well it will work next month. The usual answer, split the data at random into training and test sets and report the test score, assumes next month looks like a random sample of last month. In fraud it does not: criminals change tactics, and the same victims and mule accounts appear on both sides of a random split.
 
-This chapter compares ways of estimating future performance with what actually happens after the gangs change their habits on day 45.
+This chapter compares ways of estimating future performance with what actually happens after the gangs change their habits on day 45. The question: how far can a score from the past be trusted for next month?
 
 ## 69.2 Learning goals: Estimate future performance and know what the estimate cannot see
 
@@ -59,10 +59,18 @@ Each way of estimating assumes something different, and Table 69.1 sets that bes
 
 All three were optimistic by about 0.2, because the fraud changed.
 
+*Steps to check the table.*
+
+1. Take the three estimates from Table 69.1: 0.541, 0.491 and 0.561.
+2. Subtract the actual 0.312 from each: 0.229, 0.179 and 0.249.
+3. All three gaps are between 0.18 and 0.25, so about 0.2, and the by-customer estimate is the least optimistic.
+
+*Try it with.* Compute the gap for the by-time estimate if the actual had been 0.45. Would you still call it optimistic by about 0.2?
+
 ## 69.5 Trade-offs in practice: Window size, training history, gaps and precision
 
-- *More windows or bigger windows.* More windows show stability; bigger ones hold more frauds and less noise.
-- *Expanding or sliding training.* All history gives more examples; recent history follows change, if its labels have matured.
+- *More windows or bigger windows.* More windows show stability; bigger ones hold more frauds and less noise. Choose this when the series jumps from week to week (bigger windows); choose more windows when you need to see when the model starts to fail.
+- *Expanding or sliding training.* All history gives more examples; recent history follows change, if its labels have matured. Choose this when tactics change often (sliding window); choose all history when fraud is stable and examples are scarce.
 - *Gap or no gap.* Leaving out immature days ([Chapter 68](ch:68)) avoids wrong labels and makes the test week further from training.
 - *Precision of the estimate.* Report a range, not a point ([Chapter 73](ch:73)).
 
@@ -123,6 +131,10 @@ def estimates(seed=69):
 | `--first-day 30 --window-days 10` | days 30 to 39: 0.541; 40 to 49: 0.505; 50 to 59: 0.232 |
 
 Every estimate from the past was about 0.2 too high; the walk forward shows both the noise from week to week and the fall after day 45.
+
+*When your result differs.* The data and splits use fixed seeds, so Table 69.2 must match exactly. If it differs, check that `estimates` still uses `seed=69` and that you left `--first-day` and `--window-days` at their defaults for the first rows.
+
+*Limits of the lab.* Each test week holds only a few dozen generated frauds, and one change of tactics on day 45 is built in. Real fraud changes in more ways, at unknown dates, and the lab has no real customers.
 
 *Check your work.*
 

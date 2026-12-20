@@ -13,7 +13,7 @@ updated: 2026-12-20
 
 ## 71.1 The problem: Nobody can say which model was running
 
-Three months after launch, an investigator asks why the model let a fraud through, and the team cannot say which model was running. A notebook trained it on someone's laptop; the data has since been refreshed; retraining gives a different model. A training pipeline fixes this by making every model a recorded function of its inputs, and by letting a model into production only through a registry that checks it.
+Three months after launch, an investigator asks why the model let a fraud through, and the team cannot say which model was running. A notebook trained it on someone's laptop; the data has since been refreshed; retraining gives a different model. A training pipeline fixes this by making every model a recorded function of its inputs, and by letting a model into production only through a registry that checks it. The question: can anyone say which model was running, rebuild it and show why it was allowed in?
 
 ## 71.2 Learning goals: Record, reproduce and promote with checks
 
@@ -61,11 +61,19 @@ Here is the same logistic regression on the same data with five seeds (validatio
 
 The seed alone moves PR-AUC by 0.06, six times a 0.01 promotion margin. Any comparison of two single runs is partly a comparison of two seeds.
 
+*Steps to check the table.*
+
+1. The highest PR-AUC in Table 71.1 is 0.5579 (seed 0) and the lowest is 0.4960 (seed 1).
+2. The spread is 0.5579 − 0.4960 = 0.0619, about 0.06.
+3. Divide by the 0.01 margin: 0.0619 / 0.01 is about 6, so the seed alone can beat the margin six times over.
+
+*Try it with.* Seed 3 gave 0.5150. By how much does seed 0 beat it, and would a 0.01 margin have promoted seed 0 over seed 3?
+
 ## 71.5 Trade-offs in practice: Exact or statistical, snapshot or query, automatic or human, strict or loose
 
-- *Bit-for-bit or statistically reproducible.* Fixed seeds and single-threaded training give identical weights; parallel training on GPUs often cannot, so record the spread instead. Even the language version matters: Python 3.12 made sum() of floats more exact, so the same code trained different weights on 3.11 and on 3.13 until the shared model code was changed to add floats in a plain loop. Record the environment with the run.
+- *Bit-for-bit or statistically reproducible.* Fixed seeds and single-threaded training give identical weights; parallel training on GPUs often cannot, so record the spread instead. Even the language version matters: Python 3.12 made sum() of floats more exact, so the same code trained different weights on 3.11 and on 3.13 until the shared model code was changed to add floats in a plain loop. Record the environment with the run. Choose this when bit-for-bit identity is cheap (single-threaded, fixed seed); choose the recorded spread when training is parallel.
 - *Snapshot or query.* Copying the training data costs storage; re-running a query is cheap but returns whatever the tables hold today.
-- *Automatic or human promotion.* Checks catch the known failures; a person signs off the change that reaches customers.
+- *Automatic or human promotion.* Checks catch the known failures; a person signs off the change that reaches customers. Choose this when a release touches customers directly (add a person); choose automatic promotion for low-risk retraining that passed every check.
 - *Strict or loose margin.* A strict margin rejects real gains; a loose one promotes luck. Judge on several seeds or with a confidence interval ([Chapter 73](ch:73)).
 
 ## 71.6 Common mistakes: Five ways to lose track of a model
@@ -140,6 +148,10 @@ The same run is charted in Figure 71.2.
 
 **Figure 71.2.** Seed 0 gives PR-AUC 0.5579 and seeds 1 to 5 give 0.4960 to 0.5337, so one seed is one draw. Source: section 71.7.
 
+*When your result differs.* The seeds, data order and registry rules are fixed, so Table 71.2 must match exactly. If the hashes differ, check that the rows are in the default order and that the shared model code adds floats in a plain loop; if only the last row differs, check `--margin` and `--label-day`.
+
+*Limits of the lab.* The registry is a file on one machine, the model is a small logistic regression and only 54 frauds stand behind each check. The lab has no scheduler, no model server and no person signing off a release.
+
 *Check your work.*
 
 - [ ] My numbers match the table.
@@ -200,6 +212,8 @@ Now do the same for your own system.
 - Is a challenger judged on several seeds or with an interval, not on one run?
 - Are the checks run on matured labels?
 - Can the previous version be redeployed in one step?
+
+*Last checked.* December 2026. The language-version note (Python 3.11 and 3.13 float sums) was checked against the lab, not a vendor page; recheck it on your own versions.
 
 *Failure stories.* In the lab, version 2 was promoted although the only change from version 1 was the seed, while a better 6-epoch model was rejected because seed 0 happened to expect only 33.6 of 54 frauds (from the lab, default seed). Source: the lab, not an outside incident.
 
