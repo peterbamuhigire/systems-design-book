@@ -1,0 +1,4 @@
+SK-23 (20 Dec 2026): Ch 6 common-mistakes row (raw queries through the API) and Diagnose exercise 10 (interview question renumbered 11); Ch 87 quiet-readers row points to Chapter 6; answer in solutions/ch06_api_design/ANSWERS.md.
+pytest tests/kaizen/test_sql_over_api.py tests/kaizen/test_api_versioning.py tests/test_web_export.py tests/test_book_structure.py: 13 passed
+check_private: 0 hit(s); check_prose --gate book: totals none; check_craft --goals: 0 findings; check_book part1, part8: lab options accepted
+Full kaizen_verify: NOT_ASSESSED this slice (over tool time limit); supervisor runs final_verify.

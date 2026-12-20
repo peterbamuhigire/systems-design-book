@@ -115,7 +115,7 @@ The stages of the move are set out in Table 87.3.
 - *Changing before recording.* Without a recorded behaviour, nobody can say what the change altered.
 - *Moving everything at once.* A failure then has no obvious cause and no way back.
 - *Recording the answers from the new code.* The expected values must come from the old data and by hand, or the test proves nothing ([Chapter 84](ch:84)).
-- *Forgetting the quiet readers.* A monthly job that reads the table is found only by reading the code, or on the day it fails.
+- *Forgetting the quiet readers.* A monthly job that reads the table is found only by reading the code, or on the day it fails. A partner querying the tables directly is one; give it an API instead ([Chapter 6](ch:6)).
 
 ## 87.7 The lab: Map, record, move, and send events safely
 
