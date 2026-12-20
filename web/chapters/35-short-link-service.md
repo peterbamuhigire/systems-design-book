@@ -6,7 +6,7 @@ part: 5
 needs: [5, 14]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 *Needs: [Chapter 5](ch:5) (a limiter slows anyone who tries many guesses) and [Chapter 14](ch:14) (a cache keeps the hot items and evicts the rest). You will meet: Base62, birthday estimate, lazy expiry, sweep. Time: about 1.5 hours to read, 1 hour for the lab.*

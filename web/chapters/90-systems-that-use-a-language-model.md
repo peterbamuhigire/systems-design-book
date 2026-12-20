@@ -6,7 +6,7 @@ part: 9
 needs: [79, 84, 89]
 read_minutes: 120
 lab_minutes: 60
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 *Needs: [Chapter 79](ch:79) (a program that reads text is an actor with limits), [Chapter 84](ch:84) (a golden set checks output that differs from run to run) and [Chapter 89](ch:89) (retrieval finds the text an answer is built from). You will meet: language model, prompt injection, cost per task, step cap, spend cap. Time: about 2 hours to read, 1 hour for the lab.*

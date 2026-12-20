@@ -6,7 +6,7 @@ part: 8
 needs: [12, 79]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 *Needs: [Chapter 79](ch:79) (a mark, a code or a log is an asset behind a boundary) and [Chapter 12](ch:12) (a database keeps rows you can find and remove). You will meet: personal data, data subject, consent, minimisation, retention, erasure, data steward, data quality dimension. Time: about 1.5 hours to read, 1 hour for the lab.*

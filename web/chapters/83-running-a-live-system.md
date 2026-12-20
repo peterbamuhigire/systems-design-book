@@ -6,7 +6,7 @@ part: 8
 needs: [8, 11, 64]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 *Needs: [Chapter 8](ch:8) (a trace shows where a request spent its time), [Chapter 11](ch:11) (a fault-tolerant system plans for failure) and [Chapter 64](ch:64) (a monitor raises an alert when a reading crosses a line). You will meet: service-level objective, runbook, incident commander, post-incident review, rollback, schema migration, change management. Time: about 1.5 hours to read, 1 hour for the lab.*

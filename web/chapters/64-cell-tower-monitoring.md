@@ -6,7 +6,7 @@ part: 6
 needs: [10]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 *Needs: Chapters [10](ch:10) (windows), 26 (queues) and 36 (time-series storage). You will meet: delta-of-delta timestamp, rollup, hold period, alert hysteresis. Time: about 1.5 hours to read, 1 hour for the lab.*

@@ -6,7 +6,7 @@ part: 1
 needs: [2]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 *Needs: [Chapter 2](ch:2) (latency is service time plus waiting). You will meet: trace, span, context propagation, waterfall, total time, self time, critical path, sampling, head-based sampling, tail-based sampling. Time: about 1.5 hours to read, 1 hour for the lab.*

@@ -6,7 +6,7 @@ part: 8
 needs: [2]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 *Needs: Chapter F2 (the life of a system, from need to retirement), Chapter F10 (percentiles and estimates) and [Chapter 2](ch:2) (latency and throughput). You will meet: stakeholder, functional requirement, non-functional requirement, fit criterion, acceptance criterion, assumption, quality scenario. Time: about 1.5 hours to read, 1 hour for the lab.*

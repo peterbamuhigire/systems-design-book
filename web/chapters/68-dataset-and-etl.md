@@ -6,7 +6,7 @@ part: 7
 needs: [10, 66, 67]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 *Needs: Chapters [10](ch:10), [66](ch:66) and [67](ch:67). You will meet: point-in-time feature, target leakage, maturity window. Time: about 1.5 hours to read, 1 hour for the lab.*

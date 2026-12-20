@@ -6,7 +6,7 @@ part: 6
 needs: [26, 40, 44]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 *Needs: [Chapter 26](ch:26) (a queue feeds workers), [Chapter 40](ch:40) (a delivery network serves video segments near the viewer) and [Chapter 44](ch:44) (a retried task must be safe to repeat). You will meet: task graph, resumable upload, adaptive bitrate. Time: about 1.5 hours to read, 1 hour for the lab.*

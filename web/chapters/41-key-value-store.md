@@ -6,7 +6,7 @@ part: 5
 needs: [3, 7, 19, 21]
 read_minutes: 120
 lab_minutes: 60
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 *Needs: [Chapter 3](ch:3) (consistency and the CAP theorem), [Chapter 7](ch:7) (replicas and quorums), [Chapter 19](ch:19) (replication) and [Chapter 21](ch:21) (key-value stores). You will meet: quorum, hinted handoff, read repair, anti-entropy, Merkle tree. Time: about 2 hours to read, 1 hour for the lab.*

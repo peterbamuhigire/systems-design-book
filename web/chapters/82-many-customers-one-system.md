@@ -6,7 +6,7 @@ part: 8
 needs: [14, 81]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 *Needs: [Chapter 14](ch:14) (a cache keeps copies of recent answers), [Chapter 81](ch:81) (document numbers from one counter) and Chapter F5 (a database keeps records you can look up). You will meet: tenant, tenant context, tenancy model, noisy neighbour. Time: about 1.5 hours to read, 1 hour for the lab.*

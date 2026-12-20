@@ -6,7 +6,7 @@ part: 6
 needs: [40, 45, 49]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 *Needs: [Chapter 40](ch:40) (caches near the viewer), [Chapter 45](ch:45) (placing data across servers) and [Chapter 49](ch:49) (a film stored once in several bitrates). You will meet: predictive fill, steering, shared hot set. Time: about 1.5 hours to read, 1 hour for the lab.*

@@ -6,7 +6,7 @@ part: 5
 needs: [15, 21, 41]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 *Needs: [Chapter 15](ch:15) (a cache keeps hot items near the reader), [Chapter 21](ch:21) (sharding splits data across machines by a key) and [Chapter 41](ch:41) (replicas sit on a hash ring). You will meet: consistent-hash ring, bounded loads. Time: about 1.5 hours to read, 1 hour for the lab.*

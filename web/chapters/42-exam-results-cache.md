@@ -6,7 +6,7 @@ part: 5
 needs: [14, 15]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 *Needs: [Chapter 14](ch:14) (a cache keeps popular answers close) and [Chapter 15](ch:15) (a cache has a freshness time). You will meet: cache stampede, early refresh, cache penetration, Bloom filter, cache avalanche. Time: about 1.5 hours to read, 1 hour for the lab.*

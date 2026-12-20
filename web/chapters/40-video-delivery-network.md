@@ -6,7 +6,7 @@ part: 5
 needs: [14, 15, 23]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 *Needs: [Chapter 14](ch:14) (a cache keeps popular answers close), [Chapter 15](ch:15) (a cache has a freshness time) and [Chapter 23](ch:23) (a request can be repeated safely). You will meet: edge cache, origin shield, stale-while-revalidate, conditional request. Time: about 1.5 hours to read, 1 hour for the lab.*

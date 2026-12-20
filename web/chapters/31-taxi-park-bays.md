@@ -6,7 +6,7 @@ part: 4
 needs: [4]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 *Needs: [Chapter 4](ch:4) (a conditional write makes check and act one step), Chapter F3 (a race and a lock) and Chapter F8 (classes and heaps). You will meet: strategy pattern, first fit, best fit, check-then-act. Time: about 1.5 hours to read, 1 hour for the lab.*

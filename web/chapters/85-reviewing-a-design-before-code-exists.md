@@ -6,7 +6,7 @@ part: 8
 needs: [77, 78, 84]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 *Needs: [Chapter 77](ch:77) (an assumption is written down so it can be tested), [Chapter 78](ch:78) (a decision records its alternatives, and a non-goal is stated) and [Chapter 84](ch:84) (a plan names what was not covered). You will meet: design review, review card, walkthrough, firm decision, technical debt, debt register. Time: about 1.5 hours to read, 1 hour for the lab.*

@@ -6,7 +6,7 @@ part: 4
 needs: [19, 21, 26, 27]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 *Needs: [Chapter 19](ch:19) (a partition is replicated on several brokers), [Chapter 21](ch:21) (a key decides which shard holds a record), [Chapter 26](ch:26) (a queue deletes a message once it is consumed) and [Chapter 27](ch:27) (an event log keeps events and can replay them). You will meet: partitioned log, partition, offset, retention, consumer group, rebalance, hot key. Time: about 1.5 hours to read, 1 hour for the lab.*

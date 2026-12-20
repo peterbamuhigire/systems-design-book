@@ -6,7 +6,7 @@ part: 8
 needs: [6, 43, 77]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 *Needs: [Chapter 6](ch:6) (an API is a contract), [Chapter 43](ch:43) (a login proves who someone is) and [Chapter 77](ch:77) (a requirement is a number you can test). You will meet: trust boundary, actor, asset, authentication, authorisation, abuse case, audit event, threat register. Time: about 1.5 hours to read, 1 hour for the lab.*

@@ -6,7 +6,7 @@ part: 8
 needs: [28, 77]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 *Needs: Chapter F3 (text is bytes under an encoding), [Chapter 28](ch:28) (a client asks and a server answers) and [Chapter 77](ch:77) (a requirement names the real constraints of the user). You will meet: USSD, SMS, navigation map, input validation, error message, low literacy, step count. Time: about 1.5 hours to read, 1 hour for the lab.*

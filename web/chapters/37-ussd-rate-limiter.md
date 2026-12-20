@@ -6,7 +6,7 @@ part: 5
 needs: [4, 5]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 *Needs: [Chapter 4](ch:4) (a lock or a transaction makes a read and a write one step) and [Chapter 5](ch:5) (a limiter counts requests per key in a window). You will meet: quota, spike arrest, lost update, atomic increment, home node, fail open. Time: about 1.5 hours to read, 1 hour for the lab.*

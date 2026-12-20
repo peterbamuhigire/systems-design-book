@@ -6,7 +6,7 @@ part: 7
 needs: [67, 68, 69, 70]
 read_minutes: 60
 lab_minutes: 60
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 *Needs: Chapters [67](ch:67) to [70](ch:70). You will meet: runs log, model registry, promotion check. Time: about 1 hour to read, 1 hour for the lab.*

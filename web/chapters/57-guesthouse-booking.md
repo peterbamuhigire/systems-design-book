@@ -6,7 +6,7 @@ part: 6
 needs: [12, 22, 55]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 *Needs: [Chapter 12](ch:12) (a unique key and a transaction), [Chapter 22](ch:22) (an index finds rows without reading them all) and [Chapter 55](ch:55) (a hold that expires, and a checkout in steps). You will meet: room-night row, availability bitmap, overbooking. Time: about 1.5 hours to read, 1 hour for the lab.*

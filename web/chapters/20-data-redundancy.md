@@ -6,7 +6,7 @@ part: 2
 needs: [11, 19]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 *Needs: [Chapter 11](ch:11) (a part that fails must not stop the system) and [Chapter 19](ch:19) (a replica is a copy that follows a log). You will meet: backup, XOR parity, erasure coding, failure domain. Time: about 1.5 hours to read, 1 hour for the lab.*

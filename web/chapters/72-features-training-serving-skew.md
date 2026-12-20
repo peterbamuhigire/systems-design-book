@@ -6,7 +6,7 @@ part: 7
 needs: [66, 67, 68, 69, 70, 71]
 read_minutes: 60
 lab_minutes: 60
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 *Needs: Chapters [66](ch:66) to [71](ch:71). You will meet: training-serving skew, feature registry. Time: about 1 hour to read, 1 hour for the lab.*

@@ -6,7 +6,7 @@ part: 1
 needs: [1]
 read_minutes: 120
 lab_minutes: 120
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 *Needs: [Chapter 1](ch:1) (the idea of a bottleneck: the weakest tier sets throughput). You will meet: latency, throughput, capacity, utilisation, percentile, Little's Law, tail amplification, coordinated omission, load shedding. Time: about 2 hours to read, 1 to 2 hours for the lab.*

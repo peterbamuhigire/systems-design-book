@@ -6,7 +6,7 @@ part: 8
 needs: [4]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 *Needs: [Chapter 4](ch:4) (a transaction happens fully or not at all), Chapter F5 (a database keeps records you can look up) and Chapter F10 (arithmetic and estimates). You will meet: double-entry, posting, reversal, ledger invariant, reconciliation, rounding rule, document number. Time: about 1.5 hours to read, 1 hour for the lab.*

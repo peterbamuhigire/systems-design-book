@@ -6,7 +6,7 @@ part: 5
 needs: [4, 37]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 *Needs: [Chapter 4](ch:4) (a transaction makes a read and a write one step) and [Chapter 37](ch:37) (an atomic increment stops two callers taking one number). You will meet: time-based ID, machine number, clock step. Time: about 1.5 hours to read, 1 hour for the lab.*

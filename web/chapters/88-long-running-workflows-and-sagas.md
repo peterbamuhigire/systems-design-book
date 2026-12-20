@@ -6,7 +6,7 @@ part: 9
 needs: [6, 11, 27]
 read_minutes: 120
 lab_minutes: 60
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 *Needs: [Chapter 6](ch:6) (an idempotency key makes a retry safe), [Chapter 11](ch:11) (a retry needs a limit) and [Chapter 27](ch:27) (a saga is a business action in local steps with an undo for each). You will meet: long-running workflow, visible status, step key, unknown outcome, attempt limit, reversing entry. Time: about 2 hours to read, 1 hour for the lab.*

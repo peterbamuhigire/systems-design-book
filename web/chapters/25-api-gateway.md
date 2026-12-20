@@ -6,7 +6,7 @@ part: 2
 needs: [5, 11, 23]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 *Needs: [Chapter 5](ch:5) (a rate limiter protects a service from one caller), [Chapter 11](ch:11) (timeouts and isolation limit a failure) and [Chapter 23](ch:23) (a reverse proxy is one front door). You will meet: API gateway, gateway aggregation, bulkhead. Time: about 1.5 hours to read, 1 hour for the lab.*

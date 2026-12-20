@@ -6,7 +6,7 @@ part: 7
 needs: [67, 69, 71]
 read_minutes: 60
 lab_minutes: 60
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 *Needs: Chapters [67](ch:67), [69](ch:69) and [71](ch:71). You will meet: bootstrap interval, paired comparison, statistical power, A/A test. Time: about 1 hour to read, 1 hour for the lab.*

@@ -6,7 +6,7 @@ part: 6
 needs: [19, 26, 34]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 *Needs: [Chapter 19](ch:19) (replication), [Chapter 26](ch:26) (queues) and [Chapter 34](ch:34) (logs and partitions). You will meet: in-sync replica set, clean election, minimum in-sync size. Time: about 1.5 hours to read, 1 hour for the lab.*

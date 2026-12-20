@@ -6,7 +6,7 @@ part: 1
 needs: [1]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 *Needs: [Chapter 1](ch:1) (workers that must agree cost throughput). You will meet: the CAP theorem, consistency, availability, partition tolerance, CP systems, AP systems, majority quorum, last writer wins, PACELC. Time: about 1.5 hours to read, 1 hour for the lab.*

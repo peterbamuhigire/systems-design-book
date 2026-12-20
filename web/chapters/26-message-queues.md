@@ -6,7 +6,7 @@ part: 2
 needs: [6, 9, 11]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 *Needs: [Chapter 6](ch:6) (a repeated request must be safe), [Chapter 9](ch:9) (a queue lets work wait for a slow or failed consumer) and [Chapter 11](ch:11) (a failure must be contained). You will meet: visibility timeout, at-least-once delivery, idempotent consumer, poison message, dead-letter queue. Time: about 1.5 hours to read, 1 hour for the lab.*
