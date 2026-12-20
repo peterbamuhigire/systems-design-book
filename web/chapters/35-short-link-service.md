@@ -55,6 +55,8 @@ This is drawn in Figure 35.1.
 
 The write path runs once per link; the read path runs once per tap, and the cache keeps most taps away from the store.
 
+*Takeaway.* Size the code for the number of links with the birthday estimate, cache the few hot links that take most taps, and sweep expired links because lazy expiry never reaches the ones nobody opens.
+
 ## 35.4 Worked example: Ten million links need a five-character counter or an eight-character random code
 
 A national campaign service expects 10 million links a year, kept for a year. The sizes are worked out in Table 35.1.

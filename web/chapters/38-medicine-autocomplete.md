@@ -47,6 +47,8 @@ This is drawn in Figure 38.1.
 
 A lookup walks three edges and reads a stored list; the heavy work happens when the trie is rebuilt from the log.
 
+*Takeaway.* Store the top few names at every trie node so a lookup costs one step per letter, decay old counts so recent lookups win, and debounce so the phone asks less often.
+
 ## 38.4 Worked example: 300 million names a second by scanning, 300,000 node steps with stored lists
 
 Take 3,000 names and lookups of three-letter prefixes. The three methods are compared in Table 38.1.

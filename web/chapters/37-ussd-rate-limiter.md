@@ -53,6 +53,8 @@ This is drawn in Figure 37.1.
 
 On the left every request crosses the network to one counter; on the right the router does the work once, by choosing the node.
 
+*Takeaway.* Make read-and-increment one indivisible step, or route each subscriber to a home node that counts alone, and decide in advance whether the gateway fails open or closed.
+
 ## 37.4 Worked example: 1,200 sessions a second cost 1,200 store calls, or none with a home node
 
 The gateway handles 1,200 sessions a second at peak. A round trip to the shared store takes 1 ms inside the data centre (both are assumptions). The three designs are compared in Table 37.1.

@@ -66,6 +66,8 @@ This is drawn in Figure 35.1.
 
 The write path runs once per link; the read path runs once per tap, and the cache keeps most taps away from the store.
 
+*Takeaway.* Size the code for the number of links with the birthday estimate, cache the few hot links that take most taps, and sweep expired links because lazy expiry never reaches the ones nobody opens.
+
 ### 35.4 Worked example: Ten million links need a five-character counter or an eight-character random code
 
 A national campaign service expects 10 million links a year, kept for a year. The sizes are worked out in Table 35.1.
@@ -301,6 +303,8 @@ This is drawn in Figure 36.1.
 
 Each part has one job; the breaker on the sender decides which provider gets the traffic.
 
+*Takeaway.* Keep subscriptions, fan-out and senders apart, serve warnings before bulk, back off between retries, and check opt-outs at send time because a message can wait in the queue.
+
 ### 36.4 Worked example: One queue sends the last warning after 19 minutes, a priority queue after 3
 
 Providers take 100 messages a second in total (assumption). At 09:00 the prices for 100,000 farmers are queued; at 09:01 a storm warning for 20,000 farmers arrives. The waits are in Table 36.1.
@@ -527,6 +531,8 @@ This is drawn in Figure 37.1.
 
 On the left every request crosses the network to one counter; on the right the router does the work once, by choosing the node.
 
+*Takeaway.* Make read-and-increment one indivisible step, or route each subscriber to a home node that counts alone, and decide in advance whether the gateway fails open or closed.
+
 ### 37.4 Worked example: 1,200 sessions a second cost 1,200 store calls, or none with a home node
 
 The gateway handles 1,200 sessions a second at peak. A round trip to the shared store takes 1 ms inside the data centre (both are assumptions). The three designs are compared in Table 37.1.
@@ -738,6 +744,8 @@ This is drawn in Figure 38.1.
 **Figure 38.1.** Each node keeps its top five, so a lookup costs one step per letter typed. Source: section 38.3.
 
 A lookup walks three edges and reads a stored list; the heavy work happens when the trie is rebuilt from the log.
+
+*Takeaway.* Store the top few names at every trie node so a lookup costs one step per letter, decay old counts so recent lookups win, and debounce so the phone asks less often.
 
 ### 38.4 Worked example: 300 million names a second by scanning, 300,000 node steps with stored lists
 

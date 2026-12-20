@@ -53,6 +53,8 @@ This is drawn in Figure 36.1.
 
 Each part has one job; the breaker on the sender decides which provider gets the traffic.
 
+*Takeaway.* Keep subscriptions, fan-out and senders apart, serve warnings before bulk, back off between retries, and check opt-outs at send time because a message can wait in the queue.
+
 ## 36.4 Worked example: One queue sends the last warning after 19 minutes, a priority queue after 3
 
 Providers take 100 messages a second in total (assumption). At 09:00 the prices for 100,000 farmers are queued; at 09:01 a storm warning for 20,000 farmers arrives. The waits are in Table 36.1.
