@@ -132,9 +132,9 @@ numbers: [1, 2, 3] [1, 2]
 advice for 500 customers, normal risk: shared tables
 ```
 
-The isolation results are set out in Table 82.2.
+The isolation results are set out in Table 82.3.
 
-**Table 82.2.** Isolation test results before and after the fix
+**Table 82.3.** Isolation test results before and after the fix
 
 | Read path | Leaky build | Fixed build |
 | --- | --- | --- |
@@ -178,9 +178,9 @@ The answers are in `labs/ch82_tenancy/ANSWERS.md`.
 
 ## 82.9 Design record: A tenancy decision for the system you design
 
-The artefact here is a tenancy decision: the model chosen, how the tenant context is carried and tested, how each shared resource is limited and which customers need more (template in Appendix A). Table 82.3 fills one for the results system.
+The artefact here is a tenancy decision: the model chosen, how the tenant context is carried and tested, how each shared resource is limited and which customers need more (template in Appendix A). Table 82.4 fills one for the results system.
 
-**Table 82.3.** Tenancy decision for the school results system
+**Table 82.4.** Tenancy decision for the school results system
 
 | Question | Decision | Check |
 | --- | --- | --- |
