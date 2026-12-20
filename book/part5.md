@@ -487,7 +487,7 @@ Further reading: Michael T. Nygard, *Release It!*, second edition, Pragmatic Boo
 
 ## Chapter 37: A per-subscriber rate limiter for a USSD gateway
 
-*Needs: Chapter 4 (a lock or a transaction makes a read and a write one step) and Chapter 5 (a limiter counts requests per key in a window). You will meet: lost update, atomic increment, home node, fail open. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 4 (a lock or a transaction makes a read and a write one step) and Chapter 5 (a limiter counts requests per key in a window). You will meet: quota, spike arrest, lost update, atomic increment, home node, fail open. Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ### 37.1 The problem: Four gateway nodes must agree on one count without slowing every session
 
@@ -518,6 +518,8 @@ By the end of this chapter you will be able to:
 *Local batches.* A node can take several tokens at once from the store and spend them locally. That saves round trips when one key is busy (a partner application), but for a person with a limit of 10 whose sessions land on different nodes, tokens sit unused on one node while another refuses.
 
 **Home node.** A home node is the one node that counts for a given phone number. If the gateway sends every request from a number to the same node (number modulo the node count, or consistent hashing, Chapter 45), that node can count alone: no round trips, no sharing, exact. The cost appears when a node fails and its numbers move to a node that knows nothing of their counts.
+
+*Quota and spike arrest.* The same shared count serves a monthly quota (a counter that resets on the calendar) and a spike cap (a counter over a very short window). The overshoot is the same: when each of N nodes counts alone, a limit of L can admit up to N times L.
 
 *Windows.* A counter that resets each minute admits a burst just before the minute and another just after. A sliding window (the last 60 seconds) or a token bucket smooths the edge.
 

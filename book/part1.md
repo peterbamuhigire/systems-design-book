@@ -1137,7 +1137,7 @@ Further reading: Martin Kleppmann, *Designing Data-Intensive Applications*, O'Re
 
 ## Chapter 5: Rate limiting
 
-*Needs: Chapter 2 (latency and throughput limits); Chapter 4 (a read then a write loses updates). You will meet: rate limiting, fixed window counter, sliding log, sliding window counter, token bucket, leaky bucket. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 2 (latency and throughput limits); Chapter 4 (a read then a write loses updates). You will meet: rate limiting, quota, spike arrest, fixed window counter, sliding log, sliding window counter, token bucket, leaky bucket. Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ### 5.1 The problem: One school's burst crowded out the others at a boundary
 
@@ -1159,6 +1159,8 @@ By the end of this chapter you will be able to:
 
 **Rate limiting** caps how many requests a client may make in a span of time. Every algorithm below enforces "L requests per window W". They differ in what they remember and how strictly they hold the line.
 
+Three kinds of limit work on two time scales. A **quota** caps total use over a long span, such as 100,000 checks a month. A rate limit caps requests per second or minute. **Spike arrest** caps a short burst, such as 50 requests in any 100 milliseconds, so a sudden crowd cannot reach the backend while the rate and the quota both still look fine. A USSD gateway for a national ID check needs all three on the day exam results are announced: a monthly quota for each partner, a rate for each partner, and a spike cap for the first minute, when every parent checks at once. The algorithms below enforce the rate and, with a small window, the spike cap.
+
 **Fixed window counter.** Divide time into windows (each whole second), count requests in the current window, reject when the count reaches L. One integer per client. Its flaw is the boundary: L requests at the end of one window and L at the start of the next are 2L in a very short span.
 
 **Sliding log.** Keep the timestamp of every accepted request. To decide, drop timestamps older than W and compare the count with L. Exact for any span of length W, but memory grows with L per client: a limit of 10,000 an hour stores up to 10,000 timestamps per client.
@@ -1169,7 +1171,7 @@ By the end of this chapter you will be able to:
 \text{estimate} = \text{previous} \times (1 - f) + \text{current}
 ```
 
-where f is how far we are into the current window (0 to 1). It assumes the previous window's requests were spread evenly. Cloudflare reported that with this approximation on its real traffic, only 0.003% of requests were wrongly allowed or limited, at the memory cost of two integers.
+where f is how far we are into the current window (0 to 1). It assumes the previous window's requests were spread evenly.
 
 **Token bucket.** A bucket holds up to B tokens and refills at L/W tokens per second. Each request takes one token; with no token, it is rejected. A full bucket allows a burst of B at once, then the long-run rate settles at L/W. Storage is two numbers: tokens and the last refill time. AWS API Gateway, for example, throttles with a token bucket: its "rate" setting is the refill rate and its "burst" setting is the bucket's capacity.
 

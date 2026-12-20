@@ -1,0 +1,6 @@
+SK-21 slice (20 Dec 2026)
+tests/kaizen/test_limit_kinds.py: 2 passed
+tests/test_web_export.py: 2 passed after tools/export_web.py
+check_prose Ch 5, Ch 37: 0 findings
+check_terms Ch 5, 37: only report-only early-use items (pre-existing)
+Full kaizen_verify: NOT_ASSESSED this slice
