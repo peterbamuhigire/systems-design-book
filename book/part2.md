@@ -1130,9 +1130,13 @@ The answers are in `solutions/ch16_load_balancing/ANSWERS.md`.
 6. Make the counts stale: change least connections to use counts from 50 ms ago. How much of its advantage does it keep? Then run three independent balancers, each seeing only its own in-flight counts, and compare least connections and power of two.
 7. Add outlier ejection: remove a server from rotation for 30 seconds when its recent mean latency is more than three times the fleet median, ejecting at most one server at a time. How close does round robin with ejection get to least connections?
 
+*Diagnose*
+
+8. A team says: "One slow server out of 40 takes only 1 request in 40, so it cannot move our p99." Find the error.
+
 *Interview question*
 
-8. "Our ID verification API runs behind four load balancers in front of 40 servers. Occasionally one server becomes slow and our p99 jumps. Design the balancing and the health checking."
+9. "Our ID verification API runs behind four load balancers in front of 40 servers. Occasionally one server becomes slow and our p99 jumps. Design the balancing and the health checking."
 
 ### 16.9 Design record: A balancing decision record for the ID-check fleet
 
@@ -1353,9 +1357,13 @@ The answers are in `solutions/ch17_sql_vs_nosql/ANSWERS.md`.
 8. Add a "price history" of 20 entries to each listing. Which model makes "show a listing with its history" simpler?
 9. Time 10,000 listing-page reads in each model. Is the join's cost noticeable at this size?
 
+*Diagnose*
+
+10. A team moves to a document store because "joins make our pages slow". At 10,000 listing-page reads the join takes 2.3 microseconds a page and the document read 3.7. Find the flaw in the reasoning.
+
 *Interview question*
 
-10. "Design the data model for a produce marketplace where buyers browse listings, farmers update prices daily, and cooperatives occasionally rename or merge. Which data do you embed, which do you reference, and why?"
+11. "Design the data model for a produce marketplace where buyers browse listings, farmers update prices daily, and cooperatives occasionally rename or merge. Which data do you embed, which do you reference, and why?"
 
 ### 17.9 Design record: A data-model decision record for the produce marketplace
 
@@ -1574,9 +1582,13 @@ The answers are in `solutions/ch18_database_scaling/ANSWERS.md`.
 6. Keep reads at 2,400 a second and raise writes: 300, 600, 900, 1,100, 1,200. How many replicas does each need, and at what mean response time?
 7. Shorten the read-your-writes window to 1 second. What share of parents now see a stale balance, and how much primary load do you save?
 
+*Diagnose*
+
+8. A school-fees database is overloaded by 1,300 writes a second; each replica can do 1,200 queries a second. The team keeps adding replicas, and the load on each replica never falls. Explain why.
+
 *Interview question*
 
-8. "Design the database tier for a school-fees platform whose load rises tenfold in the first three days of each term. Reads outnumber writes eight to one. What do you do first, how do you size it, and what do you watch?"
+9. "Design the database tier for a school-fees platform whose load rises tenfold in the first three days of each term. Reads outnumber writes eight to one. What do you do first, how do you size it, and what do you watch?"
 
 ### 18.9 Design record: A scaling decision record for the school-fees platform
 

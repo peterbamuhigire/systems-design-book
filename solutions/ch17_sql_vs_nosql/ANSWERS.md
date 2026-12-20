@@ -26,6 +26,10 @@
 8. The document model: the history belongs to the listing, is read with it, and is never shared, so it embeds naturally. In the relational model it is a fourth table joined on every page.
 9. Measured with `python -m solutions.ch17_sql_vs_nosql.timing` on the build machine: the join takes 2.3 µs per page and the document read 3.7 µs. Both are far under a millisecond, so the join's cost is not the deciding factor at this size; your figures will differ by machine, but the order of magnitude will not.
 
+## Diagnose
+
+10. The decision rests on a belief, not a measurement. At this size both reads are far under a millisecond and the join is the faster one, so it is not the bottleneck. Moving would add the rename risk of duplicated data (Step 4) for no gain; measure the real slow query first.
+
 ## Interview question
 
-10. Embed what belongs to one listing and changes with it: crop, quantity, price and price history, photos. Reference what is shared and changes rarely but everywhere: the farmer and the cooperative, by id, looked up with a cache (Chapter 14). Prices change daily on one listing, which embedding handles well. Renames and merges then touch one cooperative record. If pages must be one read, embed a copy of the name too, and run renames and merges as resumable, idempotent jobs that readers tolerate while they run.
+11. Embed what belongs to one listing and changes with it: crop, quantity, price and price history, photos. Reference what is shared and changes rarely but everywhere: the farmer and the cooperative, by id, looked up with a cache (Chapter 14). Prices change daily on one listing, which embedding handles well. Renames and merges then touch one cooperative record. If pages must be one read, embed a copy of the name too, and run renames and merges as resumable, idempotent jobs that readers tolerate while they run.

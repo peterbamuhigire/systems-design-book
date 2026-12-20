@@ -178,9 +178,13 @@ The answers are in `solutions/ch18_database_scaling/ANSWERS.md`.
 6. Keep reads at 2,400 a second and raise writes: 300, 600, 900, 1,100, 1,200. How many replicas does each need, and at what mean response time?
 7. Shorten the read-your-writes window to 1 second. What share of parents now see a stale balance, and how much primary load do you save?
 
+*Diagnose*
+
+8. A school-fees database is overloaded by 1,300 writes a second; each replica can do 1,200 queries a second. The team keeps adding replicas, and the load on each replica never falls. Explain why.
+
 *Interview question*
 
-8. "Design the database tier for a school-fees platform whose load rises tenfold in the first three days of each term. Reads outnumber writes eight to one. What do you do first, how do you size it, and what do you watch?"
+9. "Design the database tier for a school-fees platform whose load rises tenfold in the first three days of each term. Reads outnumber writes eight to one. What do you do first, how do you size it, and what do you watch?"
 
 ## 18.9 Design record: A scaling decision record for the school-fees platform
 

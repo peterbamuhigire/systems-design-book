@@ -170,9 +170,13 @@ The answers are in `solutions/ch16_load_balancing/ANSWERS.md`.
 6. Make the counts stale: change least connections to use counts from 50 ms ago. How much of its advantage does it keep? Then run three independent balancers, each seeing only its own in-flight counts, and compare least connections and power of two.
 7. Add outlier ejection: remove a server from rotation for 30 seconds when its recent mean latency is more than three times the fleet median, ejecting at most one server at a time. How close does round robin with ejection get to least connections?
 
+*Diagnose*
+
+8. A team says: "One slow server out of 40 takes only 1 request in 40, so it cannot move our p99." Find the error.
+
 *Interview question*
 
-8. "Our ID verification API runs behind four load balancers in front of 40 servers. Occasionally one server becomes slow and our p99 jumps. Design the balancing and the health checking."
+9. "Our ID verification API runs behind four load balancers in front of 40 servers. Occasionally one server becomes slow and our p99 jumps. Design the balancing and the health checking."
 
 ## 16.9 Design record: A balancing decision record for the ID-check fleet
 

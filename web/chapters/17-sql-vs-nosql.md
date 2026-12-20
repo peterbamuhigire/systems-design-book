@@ -180,9 +180,13 @@ The answers are in `solutions/ch17_sql_vs_nosql/ANSWERS.md`.
 8. Add a "price history" of 20 entries to each listing. Which model makes "show a listing with its history" simpler?
 9. Time 10,000 listing-page reads in each model. Is the join's cost noticeable at this size?
 
+*Diagnose*
+
+10. A team moves to a document store because "joins make our pages slow". At 10,000 listing-page reads the join takes 2.3 microseconds a page and the document read 3.7. Find the flaw in the reasoning.
+
 *Interview question*
 
-10. "Design the data model for a produce marketplace where buyers browse listings, farmers update prices daily, and cooperatives occasionally rename or merge. Which data do you embed, which do you reference, and why?"
+11. "Design the data model for a produce marketplace where buyers browse listings, farmers update prices daily, and cooperatives occasionally rename or merge. Which data do you embed, which do you reference, and why?"
 
 ## 17.9 Design record: A data-model decision record for the produce marketplace
 

@@ -24,6 +24,10 @@
 6. Measured: least connections goes from p99 72.9 ms with one balancer to 114.9 ms with three that each see only their own requests (+58%); power of two goes from 101.7 to 130.0 ms (+28%). Power of two degrades less in relative terms, but least connections is still faster in absolute terms at three balancers.
 7. Measured: plain round robin gives p50 20.3 ms and p99 74,721.0 ms. Ejecting any server whose recent mean latency is over three times the fleet median, for 30 seconds and at most one server at a time, gives p50 28.2 ms and p99 16,278.1 ms: about 4.6 times better at the tail, but nowhere near least connections (72.4 ms). The slow server still gets an equal share between ejections, and each return rebuilds its queue. Ejection is a safety net for broken servers, not a substitute for a load-aware algorithm. Keep the cap: our first version had none, ejected every server at once, and had nowhere left to send traffic.
 
+## Diagnose
+
+8. 1 in 40 is 2.5% of requests, more than the 1% that defines p99, so the slowest 1% all come from that server. Round robin also keeps sending it its full share while its queue grows, so its requests get slower without limit. Watch p99 per server, not fleet means.
+
 ## Interview question
 
-8. Use least outstanding requests where one balancer sees all traffic, or power of two choices across the four balancers. Add active health checks (a real ID lookup, not just a ping) and passive outlier detection on latency and errors, ejecting a server for a short period and re-admitting it gradually. Alert on per-server p99, not only the fleet average, so a slow disk shows up before agents notice.
+9. Use least outstanding requests where one balancer sees all traffic, or power of two choices across the four balancers. Add active health checks (a real ID lookup, not just a ping) and passive outlier detection on latency and errors, ejecting a server for a short period and re-admitting it gradually. Alert on per-server p99, not only the fleet average, so a slow disk shows up before agents notice.
