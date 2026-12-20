@@ -79,13 +79,21 @@ Step in: 300 tokens at 3 per 1,000 is 0.9, which rounds up to 1. Step out: 60 to
 
 At 10,000 questions a month the first row costs 40,000 minor units and the second costs 340,000. Retrieving too much text is the usual way a cost rises, because the tokens in grow with every passage added. A runaway with no cap has no row, because it has no end.
 
+*Steps to price a task.*
+
+1. One step in: 300 tokens at 3 per 1,000 is 0.9, rounded up to 1.
+2. One step out: 60 tokens at 12 per 1,000 is 0.72, rounded up to 1.
+3. One answered question is two steps of 2 each: 4.
+
+*Try it with.* A step sends 1,000 tokens in and 100 out at the same prices. Work out the cost of one step and of a two-step task.
+
 ## 90.5 Trade-offs in practice: A model buys flexibility and costs checkability
 
 - *Model or code.* A model handles wording you cannot list in advance. Code is cheaper, faster and checkable. Use code for anything with one right answer.
-- *Short context or long.* More retrieved text can improve an answer and raises the cost and the room for an injected line. Retrieve fewer, better passages.
+- *Short context or long.* More retrieved text can improve an answer and raises the cost and the room for an injected line. Retrieve fewer, better passages. Choose this when each passage adds cost and a chance of an injected line (short); choose a longer context only when answers fail for lack of text.
 - *Tight caps or loose.* A tight cap stops a loop early and may cut a legitimate long task. Set the cap from the longest normal run and look at the runs it stops.
 - *Cite or not.* Asking for a source costs a few tokens and lets you check the claim. Refusing to answer when no source is found is safer than a fluent guess.
-- *Check by person or by golden set.* A person reads the odd case. The golden set runs on every change and covers the common ones.
+- *Check by person or by golden set.* A person reads the odd case. The golden set runs on every change and covers the common ones. Choose this when the assistant changes weekly (a golden set); choose a person to read the rare, costly case.
 
 ## 90.6 Common mistakes: Five ways an assistant goes wrong
 
@@ -141,6 +149,10 @@ What the guard rails did is gathered in Table 90.3.
 
 The golden score is 9 of 10, and the report names the wrong question and does not round it up. The injection filter is a list of phrases. It catches the planted line and would not catch every wording, so the lab does not claim it as a defence. The real protection is that the assistant has no tool that gives a discount, and that the description reaches the reader as quoted data. The lab uses a stub and shows the structure of the guard rails, not how a real model behaves or what a real provider charges.
 
+*When your result differs.* The stub makes fixed moves, so the output must match exactly. If it differs, check that you ran it from the repository root; if only the cost lines differ, check `--tokens-in`, `--tokens-out`, `--step-cap` and `--spend-cap`.
+
+*Limits of the lab.* The model is a stub with fixed moves and the prices are invented. A real model varies, takes time to answer and bills on a real plan.
+
 ## 90.8 Exercises and review questions: Recall the terms, price a task, run the lab
 
 The answers are in `labs/ch90_language_model/ANSWERS.md`.
@@ -191,6 +203,8 @@ The entries are choices for this example, not rules.
 *Skippable on a first reading.*
 
 *Production realities.* A real model is called over a network, takes time to answer, can be limited by the provider and can be changed by the provider, so the same prompt may behave differently next month. Pin the model version where the provider allows it and rerun the golden set when it changes. Real prices depend on the plan and are quoted per token in and out, often with a lower price for repeated text. A real assistant is monitored for cost, for refusals and for answers with no source. Personal data in a prompt leaves your control ([Chapter 80](ch:80)), so remove it first or send nothing.
+
+*Last checked.* December 2026. The prices and limits in this chapter are the lab's invented numbers; read the provider's current price list and model version before using them.
 
 *Review checklist.*
 

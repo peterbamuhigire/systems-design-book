@@ -90,13 +90,21 @@ Now the send step times out once. The flow cannot tell whether the money went, s
 
 The undo runs for the step that failed as well as for the steps before it. A timeout or a failure after the effect may have done the work, and an undo that has nothing to undo is harmless.
 
+*Steps to follow one send.*
+
+1. Reserve 500,000: the pool holds 1,000,000 - 500,000 = 500,000.
+2. The send times out; retry under the same key `L1:send`. The key shows the effect is done, so the money moves once.
+3. Record the loan and send the notice. The status reads "Loan paid out".
+
+*Try it with.* The send fails on every try. Say which steps are undone, in what order, and what the pool holds at the end.
+
 ## 88.5 Trade-offs in practice: More retries absorb faults and hold money longer
 
 - *Attempt limit.* A high limit absorbs short faults and holds the customer's money and the pool's reserve for longer. A low limit cancels sooner and cancels loans that would have worked.
 - *Undo or forward repair.* Undoing is simple to reason about. Pushing on with a repair is better when the step before cannot be undone, such as a message already sent.
-- *Orchestration or choreography.* One conductor is easy to read and is one more thing to run and to keep up. Events only has no centre and no single picture of the flow.
+- *Orchestration or choreography.* One conductor is easy to read and is one more thing to run and to keep up. Events only has no centre and no single picture of the flow. Choose this when the flow has many steps and one team (orchestration); choose events only for a few steps owned by several teams.
 - *Status detail.* A detailed status helps the customer and the support desk and commits you to keeping it true.
-- *Step keys kept for how long.* A key that is kept for a short time lets a late retry repeat the effect. A key kept for ever fills storage. Keep it longer than the longest retry.
+- *Step keys kept for how long.* A key that is kept for a short time lets a late retry repeat the effect. A key kept for ever fills storage. Keep it longer than the longest retry. Choose this when a retry can arrive hours late (a long key life); choose a short life only when every retry is over within minutes.
 
 ## 88.6 Common mistakes: Five ways a flow ends in a state nobody can explain
 
@@ -146,6 +154,10 @@ The 30 cases are summed up by step in Table 88.3.
 | Notify | Done after 2 attempts | Paid out, notice pending | None | 500,000 stays out |
 
 A failure once is absorbed by one retry and sends the money once, because every effect carries a key. A permanent failure before the notice cancels the loan and returns the money. A permanent failure at the notice leaves the money out, which is right, because the loan is paid. The lab's flow has five steps and no real network, so it shows the method and does not show real timing or a real provider's behaviour.
+
+*When your result differs.* The lab is deterministic, so the output must match exactly. If it differs, check that you ran it from the repository root; if only one case differs, check `--step`, `--mode`, `--permanent` and `--retries`.
+
+*Limits of the lab.* The flow has five steps held in memory. A real flow has a network, a provider with its own rules and failures that arrive in any order.
 
 ## 88.8 Exercises and review questions: Recall the terms, trace the flow, run the lab
 

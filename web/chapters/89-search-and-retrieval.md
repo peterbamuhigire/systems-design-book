@@ -82,11 +82,19 @@ The first three tie, so the lab breaks the tie by the lower product number, and 
 
 For a search box the trie of [Chapter 38](ch:38) answers a prefix. In the lab the prefix "para" gives the single index term "paracetamol", and the prefix "ib" gives "ibuprofen".
 
+*Steps to score one product.*
+
+1. Weight each query word: 3.045 for "paracetamol" and 2.398 for "500".
+2. Add the weights: 3.045 + 2.398 = 5.443.
+3. Divide by the length divisor 2: 5.443 / 2 is about 2.721.
+
+*Try it with.* For "Paracetamol tablets 500 mg pack of 30" the score is 2.222. Say what the length divisor must be, and why the product ranks lower.
+
 ## 89.5 Trade-offs in practice: Each method wins on some queries
 
-- *Keyword or vector.* Keyword search is exact and explainable and misses typos. Vector search forgives typos and is harder to explain.
+- *Keyword or vector.* Keyword search is exact and explainable and misses typos. Vector search forgives typos and is harder to explain. Choose this when users type exact names and need to know why a result is first (keyword); choose vector when typos and loose wording are common.
 - *Recall or time.* Reading more lists or comparing more products finds more and costs more. Set the target recall first and then choose the cheapest method that meets it.
-- *Hybrid.* It keeps the best recall of the two and costs the work of both and a merge rule to maintain.
+- *Hybrid.* It keeps the best recall of the two and costs the work of both and a merge rule to maintain. Choose this when a missed product costs sales and the budget allows both lists; choose one method when the catalogue is small and queries are clean.
 - *Stop words.* Dropping them shrinks the index and fails a query made only of stop words.
 - *Keeping the index fresh.* A new product must reach the index. A late update hides it and an early one shows a product that is not ready.
 
@@ -136,6 +144,8 @@ The three methods are set side by side in Table 89.3.
 | Hybrid | 1.00 | Both lists and a merge | None |
 
 Keyword search missed one query of 12, because the misspelling "cetirizin" is not in the index and the word "5" alone is too common to put the product in the top five. Vector search found all 12 for a cost of 2,000 comparisons for each query. Keyword search read 6,700 postings for the same queries, about a quarter of the work. On the author's machine one query took about four times longer by full scan than by index; the lab's test only needs the index to be faster. The typo "paracetmol" alone shows the limit: keyword finds nothing, and the vector search returns a Paracetamol product that is not the right strength. The lab shows the method on a toy catalogue and does not show how a real model or a real catalogue behaves.
+
+*When your result differs.* The lab is deterministic, so the output must match exactly. If it differs, check that you ran it from the repository root with no option; if only the typo line differs, check the query you passed.
 
 ## 89.8 Exercises and review questions: Recall the terms, score a query, run the lab
 

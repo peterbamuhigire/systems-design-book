@@ -1,4 +1,4 @@
-STATUS: IN PROGRESS - P25 super kaizen added 19 Dec 2026 (K25-01, K25-03 done; K25-04 ready); owner gates H-P09, H-ILLUS, H-SIGNOFF, H-P21 pending; H-P25 decided 19 Dec 2026 (`phase-status/H-P25.md`)
+STATUS: IN PROGRESS - P25 super kaizen added 19 Dec 2026 (K25-01, K25-03, K25-04 done); owner gates H-P09, H-ILLUS, H-SIGNOFF, H-P21 pending; H-P25 decided 19 Dec 2026 (`phase-status/H-P25.md`)
 # Kaizen run plan: Systems Design by Doing
 
 This is the runner's plan for the kaizen in `PLAN.md`. `PLAN.md` holds the
@@ -277,8 +277,8 @@ test suite).
 | AC-K25-02-2 | Privacy check | `python -B tools/check_private.py` (root) | pending |
 | AC-K25-03-1 | Ten openers and ten closers well formed | `python -B tools/check_craft.py --parts` (root) | PASS |
 | AC-K25-03-2 | Figures | `python -B tools/check_figures.py` (root) | PASS |
-| AC-K25-04-1 | Template craft rules, 100 of 100 chapters | `python -B tools/check_craft.py --template` (root) | pending |
-| AC-K25-04-2 | Prose gate | `python -B tools/check_prose.py --gate book` (root) | pending |
+| AC-K25-04-1 | Template craft rules, 100 of 100 chapters | `python -B tools/check_craft.py --template` (root) | PASS (`evidence/K25-04/part9-template.log`) |
+| AC-K25-04-2 | Prose gate | `python -B tools/check_prose.py --gate book` (root) | PASS (`evidence/K25-04/part9-prose.log`) |
 | AC-K25-05-1 | No untraced learning goal | `python -B tools/check_craft.py --goals` (root) | pending |
 | AC-K25-05-2 | Structure tests | `python -B -m pytest tests/test_book_structure.py` (root) | pending |
 | AC-K25-06-1 | Numbers recomputed | `python -B tools/audit_numbers.py` (root) | pending |
@@ -420,7 +420,7 @@ and in `REFERENCES.md` for its chapters.
 | K25-01 | P25: Craft checks (`tools/check_craft.py`: template, goals, readability report, growth) and check extensions, in report mode; review form | K23-D | AC-K25-01-1, AC-K25-01-2 | complete |
 | K25-02 | P25: Front and back matter: scope and omissions, plain-English promise, report route, interests statement, attribution example, skim path | K25-01, H-P25 | AC-K25-02-1, AC-K25-02-2 | pending |
 | K25-03 | P25: Part openers with chapter maps and ordering principle; part closers with a mixed exercise; Appendix G purpose table | K25-01 | AC-K25-03-1, AC-K25-03-2 | complete |
-| K25-04 | P25: Every chapter: one question in the problem answered in the summary; lab variation and limits notes; dated time-sensitive facts; numbered worked steps with a transfer task; "choose this when" in trade-offs | K25-01 | AC-K25-04-1, AC-K25-04-2 | pending |
+| K25-04 | P25: Every chapter: one question in the problem answered in the summary; lab variation and limits notes; dated time-sensitive facts; numbered worked steps with a transfer task; "choose this when" in trade-offs | K25-01 | AC-K25-04-1, AC-K25-04-2 | complete |
 | K25-05 | P25: Diagnose and write-your-own exercises; goal-to-section, lab and exercise traceability with verb levels; takeaways if decided | K25-04, H-P25 | AC-K25-05-1, AC-K25-05-2 | pending |
 | K25-06 | P25: Content, Parts 0 to 3 (Ch F5, F10, 1, 2, 5, 6, 7, 8, 9, 11, 18, 19, 21, 25, 29, 30) and Appendix D | K25-01, H-P25 | AC-K25-06-1, AC-K25-06-2 | pending |
 | K25-07 | P25: Content, Parts 5 to 9 (Ch 37, 41, 43, 61, 64, 68, 77, 78, 79, 81, 82, 83, 84, 85, 86, 87, 88) | K25-06 | AC-K25-07-1, AC-K25-07-2 | pending |
@@ -458,7 +458,7 @@ and in `REFERENCES.md` for its chapters.
 
 ## Durable handoff
 
-- **Current phase and task IDs.** P01 to P23 work is complete or waiting on the owner; details of every completed task are in `archive/handoff-completed-tasks.md` and `evidence/<task>/`. Done: K25-01 (`tools/check_craft.py`, report mode, 611 baseline findings, `evidence/K25-01/`, `phase-status/K25-01.md`). K25-03 (openers, closers, `evidence/K25-03/`, `phase-status/K25-03.md`). Ready now: K25-04 (P25, `SUPER-KAIZEN.md`). Owner gates H-P09, H-ILLUS, H-SIGNOFF, H-P21, H-P25 pending; K22-01, K23-01, H-P24 follow them.
+- **Current phase and task IDs.** P01 to P23 work is complete or waiting on the owner; details of every completed task are in `archive/handoff-completed-tasks.md` and `evidence/<task>/`. Done: K25-01 (`tools/check_craft.py`, report mode, 611 baseline findings, `evidence/K25-01/`, `phase-status/K25-01.md`). K25-03 (openers, closers, `evidence/K25-03/`, `phase-status/K25-03.md`). K25-04 (all 100 chapters, 0 template findings, `evidence/K25-04/`, `phase-status/K25-04.md`). K25-02, K25-05, K25-06 need H-P25 (decided 19 Dec 2026); next ready: K25-02 or K25-05 per `PLAN`/`SUPER-KAIZEN.md`. Owner gates H-P09, H-ILLUS, H-SIGNOFF, H-P21, H-P25 pending; K22-01, K23-01, H-P24 follow them.
 - **Contract repair (19 Dec 2026).** K13-01 AC-K13-01-1 sha256 updated to the committed blob of `evidence/K13-01/part5-run-recheck-20261219.log`; the checker hashes LF-normalised content, so CRLF working copies are expected.
 - **Repair (20 Dec 2026, attempt 2).** The gate failed only on `tests/test_web_export.py` (web/ out of date after Parts 0 and 1 edits); `python -B tools/export_web.py` regenerated 90 chapters and the test passes. Prose, front-matter and growth lines in the gate output are report-only, not failures. K25-04 stays pending in `RUN.contract.json` (no PASS evidence until all 100 chapters pass `check_craft.py --template`). Always rerun `export_web.py` after editing `book/`. Rechecked 20 Dec 2026 at attempt 2: `python -B tools/kaizen_verify.py` exits 0 at HEAD with no further change; no task state changed in `RUN.contract.json`.
 - **Repair notes.** Earlier repair entries (attempts 2-4) moved to `archive/handoff-completed-tasks.md`.
@@ -466,7 +466,7 @@ and in `REFERENCES.md` for its chapters.
 - **Notes folder.** Found at the notes folder beside the main checkout, not at `../` from the autorun worktree.
 - **External effects.** Pushes to `origin main`; reconcile by reading the
   remote.
-- **P25 super kaizen (added 19 Dec 2026, owner request).** Plan: `SUPER-KAIZEN.md` (items SK-01 to SK-48). K25-04 is IN PROGRESS (partial, not done): Parts 0 to 6 are complete (0 template findings, `evidence/K25-04/part6-template.log`; growth Part 0 +6.0%, Part 1 +6.9%, Part 2 +8.9%, Part 3 +11.2%, Part 4 +11.3%, Part 5 +12.6%, Part 6 +12.3%, all over the 5% cap, so cut in K25-06 or agree at K25-09); template findings remain in Parts 7 to 9 (97) (`evidence/K25-04/`, `phase-status/K25-04.md`). Part 7 Ch 66 to 76 done (Part 7 growth +11.8%); Part 8 (Ch 77 to 87, in `book/part8.md`) done: 0 template findings (`evidence/K25-04/part8-template.log`; Part 8 growth +8.4%); 12 findings remain, all in Part 9 Ch 88 to 90. Next action: Part 9 Ch 88 to 90, then the whole-book template check, cutting before adding. K25-03 is done; K25-02, K25-05 and K25-06 also need H-P25. Group B items follow the source-error trap list in `SUPER-KAIZEN.md` section 3; private notes are read only for the chapter in hand. Growth cap: cut before adding (SK-47).
+- **P25 super kaizen (added 19 Dec 2026, owner request).** Plan: `SUPER-KAIZEN.md` (items SK-01 to SK-48). K25-04 is DONE (20 Dec 2026): Part 9 Ch 88 to 90 complete, 0 template findings whole book (`evidence/K25-04/part9-template.log`), prose gate passes; every part is over the 5% growth cap (Part 9 +9.2%), to cut in K25-06 or agree at K25-09. Earlier: Parts 0 to 6 are complete (0 template findings, `evidence/K25-04/part6-template.log`; growth Part 0 +6.0%, Part 1 +6.9%, Part 2 +8.9%, Part 3 +11.2%, Part 4 +11.3%, Part 5 +12.6%, Part 6 +12.3%, all over the 5% cap, so cut in K25-06 or agree at K25-09); template findings remain in Parts 7 to 9 (97) (`evidence/K25-04/`, `phase-status/K25-04.md`). Part 7 Ch 66 to 76 done (Part 7 growth +11.8%); Part 8 (Ch 77 to 87, in `book/part8.md`) done: 0 template findings (`evidence/K25-04/part8-template.log`; Part 8 growth +8.4%); 12 findings remain, all in Part 9 Ch 88 to 90. Next action: Part 9 Ch 88 to 90, then the whole-book template check, cutting before adding. K25-03 is done; K25-02, K25-05 and K25-06 also need H-P25. Group B items follow the source-error trap list in `SUPER-KAIZEN.md` section 3; private notes are read only for the chapter in hand. Growth cap: cut before adding (SK-47).
 - **Expected end state of this run.** After K23-D (the 0.9.x draft build)
   and every independent task, nothing runnable remains: set the first line to
   `STATUS: BLOCKED - awaiting H-P09, H-ILLUS, H-SIGNOFF, H-P21 (owner)` and

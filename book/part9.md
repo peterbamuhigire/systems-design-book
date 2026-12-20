@@ -99,13 +99,21 @@ Now the send step times out once. The flow cannot tell whether the money went, s
 
 The undo runs for the step that failed as well as for the steps before it. A timeout or a failure after the effect may have done the work, and an undo that has nothing to undo is harmless.
 
+*Steps to follow one send.*
+
+1. Reserve 500,000: the pool holds 1,000,000 - 500,000 = 500,000.
+2. The send times out; retry under the same key `L1:send`. The key shows the effect is done, so the money moves once.
+3. Record the loan and send the notice. The status reads "Loan paid out".
+
+*Try it with.* The send fails on every try. Say which steps are undone, in what order, and what the pool holds at the end.
+
 ### 88.5 Trade-offs in practice: More retries absorb faults and hold money longer
 
 - *Attempt limit.* A high limit absorbs short faults and holds the customer's money and the pool's reserve for longer. A low limit cancels sooner and cancels loans that would have worked.
 - *Undo or forward repair.* Undoing is simple to reason about. Pushing on with a repair is better when the step before cannot be undone, such as a message already sent.
-- *Orchestration or choreography.* One conductor is easy to read and is one more thing to run and to keep up. Events only has no centre and no single picture of the flow.
+- *Orchestration or choreography.* One conductor is easy to read and is one more thing to run and to keep up. Events only has no centre and no single picture of the flow. Choose this when the flow has many steps and one team (orchestration); choose events only for a few steps owned by several teams.
 - *Status detail.* A detailed status helps the customer and the support desk and commits you to keeping it true.
-- *Step keys kept for how long.* A key that is kept for a short time lets a late retry repeat the effect. A key kept for ever fills storage. Keep it longer than the longest retry.
+- *Step keys kept for how long.* A key that is kept for a short time lets a late retry repeat the effect. A key kept for ever fills storage. Keep it longer than the longest retry. Choose this when a retry can arrive hours late (a long key life); choose a short life only when every retry is over within minutes.
 
 ### 88.6 Common mistakes: Five ways a flow ends in a state nobody can explain
 
@@ -155,6 +163,10 @@ The 30 cases are summed up by step in Table 88.3.
 | Notify | Done after 2 attempts | Paid out, notice pending | None | 500,000 stays out |
 
 A failure once is absorbed by one retry and sends the money once, because every effect carries a key. A permanent failure before the notice cancels the loan and returns the money. A permanent failure at the notice leaves the money out, which is right, because the loan is paid. The lab's flow has five steps and no real network, so it shows the method and does not show real timing or a real provider's behaviour.
+
+*When your result differs.* The lab is deterministic, so the output must match exactly. If it differs, check that you ran it from the repository root; if only one case differs, check `--step`, `--mode`, `--permanent` and `--retries`.
+
+*Limits of the lab.* The flow has five steps held in memory. A real flow has a network, a provider with its own rules and failures that arrive in any order.
 
 ### 88.8 Exercises and review questions: Recall the terms, trace the flow, run the lab
 
@@ -301,11 +313,19 @@ The first three tie, so the lab breaks the tie by the lower product number, and 
 
 For a search box the trie of Chapter 38 answers a prefix. In the lab the prefix "para" gives the single index term "paracetamol", and the prefix "ib" gives "ibuprofen".
 
+*Steps to score one product.*
+
+1. Weight each query word: 3.045 for "paracetamol" and 2.398 for "500".
+2. Add the weights: 3.045 + 2.398 = 5.443.
+3. Divide by the length divisor 2: 5.443 / 2 is about 2.721.
+
+*Try it with.* For "Paracetamol tablets 500 mg pack of 30" the score is 2.222. Say what the length divisor must be, and why the product ranks lower.
+
 ### 89.5 Trade-offs in practice: Each method wins on some queries
 
-- *Keyword or vector.* Keyword search is exact and explainable and misses typos. Vector search forgives typos and is harder to explain.
+- *Keyword or vector.* Keyword search is exact and explainable and misses typos. Vector search forgives typos and is harder to explain. Choose this when users type exact names and need to know why a result is first (keyword); choose vector when typos and loose wording are common.
 - *Recall or time.* Reading more lists or comparing more products finds more and costs more. Set the target recall first and then choose the cheapest method that meets it.
-- *Hybrid.* It keeps the best recall of the two and costs the work of both and a merge rule to maintain.
+- *Hybrid.* It keeps the best recall of the two and costs the work of both and a merge rule to maintain. Choose this when a missed product costs sales and the budget allows both lists; choose one method when the catalogue is small and queries are clean.
 - *Stop words.* Dropping them shrinks the index and fails a query made only of stop words.
 - *Keeping the index fresh.* A new product must reach the index. A late update hides it and an early one shows a product that is not ready.
 
@@ -355,6 +375,8 @@ The three methods are set side by side in Table 89.3.
 | Hybrid | 1.00 | Both lists and a merge | None |
 
 Keyword search missed one query of 12, because the misspelling "cetirizin" is not in the index and the word "5" alone is too common to put the product in the top five. Vector search found all 12 for a cost of 2,000 comparisons for each query. Keyword search read 6,700 postings for the same queries, about a quarter of the work. On the author's machine one query took about four times longer by full scan than by index; the lab's test only needs the index to be faster. The typo "paracetmol" alone shows the limit: keyword finds nothing, and the vector search returns a Paracetamol product that is not the right strength. The lab shows the method on a toy catalogue and does not show how a real model or a real catalogue behaves.
+
+*When your result differs.* The lab is deterministic, so the output must match exactly. If it differs, check that you ran it from the repository root with no option; if only the typo line differs, check the query you passed.
 
 ### 89.8 Exercises and review questions: Recall the terms, score a query, run the lab
 
@@ -498,13 +520,21 @@ Step in: 300 tokens at 3 per 1,000 is 0.9, which rounds up to 1. Step out: 60 to
 
 At 10,000 questions a month the first row costs 40,000 minor units and the second costs 340,000. Retrieving too much text is the usual way a cost rises, because the tokens in grow with every passage added. A runaway with no cap has no row, because it has no end.
 
+*Steps to price a task.*
+
+1. One step in: 300 tokens at 3 per 1,000 is 0.9, rounded up to 1.
+2. One step out: 60 tokens at 12 per 1,000 is 0.72, rounded up to 1.
+3. One answered question is two steps of 2 each: 4.
+
+*Try it with.* A step sends 1,000 tokens in and 100 out at the same prices. Work out the cost of one step and of a two-step task.
+
 ### 90.5 Trade-offs in practice: A model buys flexibility and costs checkability
 
 - *Model or code.* A model handles wording you cannot list in advance. Code is cheaper, faster and checkable. Use code for anything with one right answer.
-- *Short context or long.* More retrieved text can improve an answer and raises the cost and the room for an injected line. Retrieve fewer, better passages.
+- *Short context or long.* More retrieved text can improve an answer and raises the cost and the room for an injected line. Retrieve fewer, better passages. Choose this when each passage adds cost and a chance of an injected line (short); choose a longer context only when answers fail for lack of text.
 - *Tight caps or loose.* A tight cap stops a loop early and may cut a legitimate long task. Set the cap from the longest normal run and look at the runs it stops.
 - *Cite or not.* Asking for a source costs a few tokens and lets you check the claim. Refusing to answer when no source is found is safer than a fluent guess.
-- *Check by person or by golden set.* A person reads the odd case. The golden set runs on every change and covers the common ones.
+- *Check by person or by golden set.* A person reads the odd case. The golden set runs on every change and covers the common ones. Choose this when the assistant changes weekly (a golden set); choose a person to read the rare, costly case.
 
 ### 90.6 Common mistakes: Five ways an assistant goes wrong
 
@@ -560,6 +590,10 @@ What the guard rails did is gathered in Table 90.3.
 
 The golden score is 9 of 10, and the report names the wrong question and does not round it up. The injection filter is a list of phrases. It catches the planted line and would not catch every wording, so the lab does not claim it as a defence. The real protection is that the assistant has no tool that gives a discount, and that the description reaches the reader as quoted data. The lab uses a stub and shows the structure of the guard rails, not how a real model behaves or what a real provider charges.
 
+*When your result differs.* The stub makes fixed moves, so the output must match exactly. If it differs, check that you ran it from the repository root; if only the cost lines differ, check `--tokens-in`, `--tokens-out`, `--step-cap` and `--spend-cap`.
+
+*Limits of the lab.* The model is a stub with fixed moves and the prices are invented. A real model varies, takes time to answer and bills on a real plan.
+
 ### 90.8 Exercises and review questions: Recall the terms, price a task, run the lab
 
 The answers are in `labs/ch90_language_model/ANSWERS.md`.
@@ -610,6 +644,8 @@ The entries are choices for this example, not rules.
 *Skippable on a first reading.*
 
 *Production realities.* A real model is called over a network, takes time to answer, can be limited by the provider and can be changed by the provider, so the same prompt may behave differently next month. Pin the model version where the provider allows it and rerun the golden set when it changes. Real prices depend on the plan and are quoted per token in and out, often with a lower price for repeated text. A real assistant is monitored for cost, for refusals and for answers with no source. Personal data in a prompt leaves your control (Chapter 80), so remove it first or send nothing.
+
+*Last checked.* December 2026. The prices and limits in this chapter are the lab's invented numbers; read the provider's current price list and model version before using them.
 
 *Review checklist.*
 

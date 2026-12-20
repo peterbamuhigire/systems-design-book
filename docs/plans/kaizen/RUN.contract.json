@@ -6500,8 +6500,36 @@
           "cwd": "."
         }
       ],
-      "state": "pending",
-      "evidence": []
+      "state": "complete",
+      "evidence": [
+        {
+          "criterion_id": "AC-K25-04-1",
+          "tested_revision": "f6df07288843732622c82b17eaf5628e34b71957",
+          "result": "PASS",
+          "path": "docs/plans/kaizen/evidence/K25-04/part9-template.log",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_craft.py",
+            "--template"
+          ],
+          "sha256": "2212d881d0be44d451836bca3b3d6c9e20ce67a9e7950e0f6d4d2571de34af11"
+        },
+        {
+          "criterion_id": "AC-K25-04-2",
+          "tested_revision": "f6df07288843732622c82b17eaf5628e34b71957",
+          "result": "PASS",
+          "path": "docs/plans/kaizen/evidence/K25-04/part9-prose.log",
+          "command": [
+            "python",
+            "-B",
+            "tools/check_prose.py",
+            "--gate",
+            "book"
+          ],
+          "sha256": "85d86c418ab0ba4f30170740ea96099778d0a72ec87467648c5997e4e9e7a02e"
+        }
+      ]
     },
     {
       "id": "K25-05",
