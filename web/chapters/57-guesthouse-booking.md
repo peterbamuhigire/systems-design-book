@@ -45,6 +45,8 @@ This is drawn in Figure 57.1.
 
 **Overbooking.** Accepting more bookings than there are rooms, because some guests never arrive. If a tenth of guests never arrive, a full house leaves rooms empty. Accepting a few more bookings fills them, at the risk of turning away a guest who arrives to no room.
 
+*Takeaway.* Give each room-night its own unique row, insert a stay's nights in one transaction, and search with one AND on a bitmap, so no night is double-booked or orphaned.
+
 ## 57.4 Worked example: One AND shows that a room is free on nights 3 to 5 and taken on night 6
 
 A room's bitmap for nights 0 to 7, night 0 on the right; nights 1, 2 and 6 are taken. Table 57.1 tests two stays.

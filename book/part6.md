@@ -1750,6 +1750,8 @@ This is drawn in Figure 55.1.
 
 *Idempotent retries.* A payment request can time out after the money has moved. Retrying with the same idempotency key lets the provider recognise the retry and not charge again (Chapter 44).
 
+*Takeaway.* Make the check and the decrement one conditional update, expire holds on a timer, and undo finished saga steps in reverse, so no bag is sold twice or charged twice.
+
 ### 55.4 Worked example: Read-then-write promises three bags where two are left; the conditional update promises two
 
 Two bags are left; three buyers A, B and C read the stock 1 ms apart and write 5 ms after reading. Table 55.1 follows both methods.
@@ -1968,7 +1970,7 @@ This is drawn in Figure 56.1.
 
 **Figure 56.1.** Steering in one city: four servers, a shared hot set and a split long tail. Source: section 56.3.
 
-
+*Takeaway.* Fill servers overnight from a forecast, steer each viewer to a server with room, and copy only the hottest films everywhere, so peak traffic stays off the origin.
 
 ### 56.4 Worked example: Splitting 1,200 films by hash puts 1,733 expected streams on the server with the top film
 
@@ -2180,6 +2182,8 @@ This is drawn in Figure 57.1.
 **Availability bitmap.** One bit per room per night (1 = taken), kept for search. For search, keep one bit per room per night (1 = taken). A stay is free when the room's bitmap AND a mask of the stay's nights is zero. A year for 12,000 rooms fits in about half a megabyte. To find every possible stay of k nights in a room's year, shift the bitmap by 0 to k − 1 nights and OR the shifts together; any night still 0 is a night a stay can start.
 
 **Overbooking.** Accepting more bookings than there are rooms, because some guests never arrive. If a tenth of guests never arrive, a full house leaves rooms empty. Accepting a few more bookings fills them, at the risk of turning away a guest who arrives to no room.
+
+*Takeaway.* Give each room-night its own unique row, insert a stay's nights in one transaction, and search with one AND on a bitmap, so no night is double-booked or orphaned.
 
 ### 57.4 Worked example: One AND shows that a room is free on nights 3 to 5 and taken on night 6
 
@@ -2393,6 +2397,8 @@ This is drawn in Figure 58.1.
 
 
 **Fair-share queue.** Taking the next run from the student with the fewest runs waiting, instead of the oldest run. Taking runs first come, first served lets one student's many resubmissions delay everyone else. Taking the next run from the student with the fewest runs waiting, and limiting each student to a run a minute, keeps the queue fair.
+
+*Takeaway.* Cap CPU, memory and output before the program starts, keep the expected outputs outside the sandbox, and serve the student with fewest waiting runs first.
 
 ### 58.4 Worked example: The last quarter-hour before a deadline needs about 5.1 workers
 

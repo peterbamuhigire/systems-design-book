@@ -45,6 +45,8 @@ This is drawn in Figure 55.1.
 
 *Idempotent retries.* A payment request can time out after the money has moved. Retrying with the same idempotency key lets the provider recognise the retry and not charge again ([Chapter 44](ch:44)).
 
+*Takeaway.* Make the check and the decrement one conditional update, expire holds on a timer, and undo finished saga steps in reverse, so no bag is sold twice or charged twice.
+
 ## 55.4 Worked example: Read-then-write promises three bags where two are left; the conditional update promises two
 
 Two bags are left; three buyers A, B and C read the stock 1 ms apart and write 5 ms after reading. Table 55.1 follows both methods.

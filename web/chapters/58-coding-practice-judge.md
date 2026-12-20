@@ -45,6 +45,8 @@ This is drawn in Figure 58.1.
 
 **Fair-share queue.** Taking the next run from the student with the fewest runs waiting, instead of the oldest run. Taking runs first come, first served lets one student's many resubmissions delay everyone else. Taking the next run from the student with the fewest runs waiting, and limiting each student to a run a minute, keeps the queue fair.
 
+*Takeaway.* Cap CPU, memory and output before the program starts, keep the expected outputs outside the sandbox, and serve the student with fewest waiting runs first.
+
 ## 58.4 Worked example: The last quarter-hour before a deadline needs about 5.1 workers
 
 How many workers does the last quarter-hour before the deadline need? 300 students submit 3 runs each, at times before the deadline that are exponential with a mean of 15 minutes; one student adds 200 runs; each run takes 6 s. Table 58.1 gives the figures.

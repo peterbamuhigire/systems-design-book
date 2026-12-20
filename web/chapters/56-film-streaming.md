@@ -45,6 +45,8 @@ This is drawn in Figure 56.1.
 
 **Figure 56.1.** Steering in one city: four servers, a shared hot set and a split long tail. Source: section 56.3.
 
+*Takeaway.* Fill servers overnight from a forecast, steer each viewer to a server with room, and copy only the hottest films everywhere, so peak traffic stays off the origin.
+
 ## 56.4 Worked example: Splitting 1,200 films by hash puts 1,733 expected streams on the server with the top film
 
 How much load does the most popular film bring, if the 1,200 most watched films are split across 4 servers by hash, with 3,600 streams in the city? Table 56.1 gives the expected figures.
