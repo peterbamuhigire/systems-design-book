@@ -24,6 +24,10 @@
 6. Measured: there are 8 checkmates among the positions reached in exactly 4 moves from the start, the published value.
 7. Measured: in `8/8/8/KPp4r/8/8/8/6k1 w - c6`, en passant is among the pseudo-legal moves but not among the legal ones, because taking on c6 removes both pawns from the fifth rank and opens it from the rook on h5 to the king on a5. White has 4 legal moves in all. A validator that checks only whether the moving pawn is pinned accepts the illegal capture; playing the move and checking the king rejects it.
 
+## Diagnose
+
+8. From the starting position, shallow perft never reaches castling through check, pins or an en passant capture that exposes the king, so a match proves little about those rules. Test also on crowded positions such as Kiwipete (exercise 5 shows four of White's first moves going wrong) and on the special-case position of exercise 7.
+
 ## Interview question
 
-8. Represent the position (board, side to move, castling rights, en-passant square, move counters) and generate pseudo-legal moves per piece, then filter by playing each move and checking whether the mover's king is attacked. Validate a submitted move by checking it is in the legal list; that covers castling, en passant, promotion, pins and checks with one test. Prove the generator with perft against published counts on standard positions, and keep those counts as automated tests. Add the game-level rules (checkmate, stalemate, repetition, the fifty-move rule) on top, using the same generator.
+9. Represent the position (board, side to move, castling rights, en-passant square, move counters) and generate pseudo-legal moves per piece, then filter by playing each move and checking whether the mover's king is attacked. Validate a submitted move by checking it is in the legal list; that covers castling, en passant, promotion, pins and checks with one test. Prove the generator with perft against published counts on standard positions, and keep those counts as automated tests. Add the game-level rules (checkmate, stalemate, repetition, the fifty-move rule) on top, using the same generator.

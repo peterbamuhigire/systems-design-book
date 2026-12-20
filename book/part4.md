@@ -207,9 +207,13 @@ The answers are in `solutions/ch31_taxi_park/ANSWERS.md`.
 6. In a park of 5,000 small bays filling with 2,000 boda-bodas, how many bays does first fit examine per choice? Compare a heap pop, and say which data structure to choose for the operation done most often.
 7. Replace the park-wide lock with one lock per bay, taken only if it is free without waiting. Does any bay get two vehicles? How many bays do attendants pass over?
 
+*Diagnose*
+
+8. A team says: "First fit and best fit cost the same, because each only finds a free bay." In a park of 5,000 small bays that is nearly full, the choice becomes the slowest step. Find the error.
+
 *Interview question*
 
-8. "Design the software for a taxi park with bays of three sizes and several gates. Show the classes, how a bay is chosen, how you stop two vehicles getting one bay, and how you would test it."
+9. "Design the software for a taxi park with bays of three sizes and several gates. Show the classes, how a bay is chosen, how you stop two vehicles getting one bay, and how you would test it."
 
 ### 31.9 Design record: An assignment record for the taxi park
 
@@ -428,9 +432,13 @@ The answers are in `solutions/ch32_savings_splitter/ANSWERS.md`.
 6. Split 10,000 shillings in the proportions 3:2:2 by the largest-remainder method. Over 10,000 random weighted splits, how often does rounding each share miss the total?
 7. On random groups of 8, 10, 12 and 14 members, compare greedy with the fewest transfers. How long does the exact search take?
 
+*Diagnose*
+
+8. A team splits a weighted bill by rounding each member's share to the nearest shilling. Members complain that the total they pay is sometimes a shilling more or less than the bill. Find the error.
+
 *Interview question*
 
-8. "Design the money module of an app that lets a group record shared expenses and tells members who pays whom at the end. Show how you store amounts, split them, and settle, and what you test."
+9. "Design the money module of an app that lets a group record shared expenses and tells members who pays whom at the end. Show how you store amounts, split them, and settle, and what you test."
 
 ### 32.9 Design record: A money-module record for the savings group
 
@@ -627,9 +635,13 @@ The answers are in `solutions/ch33_chess_validator/ANSWERS.md`.
 6. How many checkmates are there among the positions reached after exactly 4 moves (plies) from the start?
 7. In the position `8/8/8/KPp4r/8/8/8/6k1 w - c6 0 1`, is the en passant capture legal? How many legal moves does White have?
 
+*Diagnose*
+
+8. A team checks its move generator with perft to depth 3 from the starting position only. All counts match, so it ships, and players report castling through check and wrong captures. Find the error.
+
 *Interview question*
 
-8. "Design the move validation for an online chess app. Show how you represent a position, how you decide a move is legal including the special rules, and how you prove your code is right."
+9. "Design the move validation for an online chess app. Show how you represent a position, how you decide a move is legal including the special rules, and how you prove your code is right."
 
 ### 33.9 Design record: A test-plan record for the move validator
 

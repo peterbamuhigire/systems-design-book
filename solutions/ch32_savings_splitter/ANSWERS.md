@@ -24,6 +24,10 @@
 6. Measured: 10,000 split 3:2:2 by the largest-remainder method is 4,286, 2,857 and 2,857. Over 10,000 random weighted splits, rounding each share misses the total 4,318 times; largest remainder never does.
 7. Measured on random groups: with 8 and 10 members greedy matched the fewest transfers (6 and 9); with 12 members it needed 10 against 9, and with 14, 11 against 10. The exact search took under a hundredth of a second for 14 members here, but it grows exponentially with the group: fine for a savings group, not for a whole market.
 
+## Diagnose
+
+8. Rounding each share on its own does not keep the sum, so the shares miss the total (exercise 6 counts 4,318 misses in 10,000 random weighted splits). Use the largest-remainder method: give every member the whole-shilling part, then hand the leftover shillings to the largest fractional parts, so the shares always add up exactly.
+
 ## Interview question
 
-8. Store every amount as an integer number of shillings. Record each contribution and expense as an immutable entry (who paid, how much, who shares it, the split rule), and compute each share with a remainder rule that adds up exactly and rotates who pays the extra shilling. Derive balances from the entries, never store them by hand. Settle with the greedy rule, or with an exact search for small groups, and show members the few transfers to make. Keep an audit trail so the treasurer can explain any balance, and check after every change that balances sum to zero.
+9. Store every amount as an integer number of shillings. Record each contribution and expense as an immutable entry (who paid, how much, who shares it, the split rule), and compute each share with a remainder rule that adds up exactly and rotates who pays the extra shilling. Derive balances from the entries, never store them by hand. Settle with the greedy rule, or with an exact search for small groups, and show members the few transfers to make. Keep an audit trail so the treasurer can explain any balance, and check after every change that balances sum to zero.

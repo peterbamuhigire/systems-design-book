@@ -178,9 +178,13 @@ The answers are in `solutions/ch32_savings_splitter/ANSWERS.md`.
 6. Split 10,000 shillings in the proportions 3:2:2 by the largest-remainder method. Over 10,000 random weighted splits, how often does rounding each share miss the total?
 7. On random groups of 8, 10, 12 and 14 members, compare greedy with the fewest transfers. How long does the exact search take?
 
+*Diagnose*
+
+8. A team splits a weighted bill by rounding each member's share to the nearest shilling. Members complain that the total they pay is sometimes a shilling more or less than the bill. Find the error.
+
 *Interview question*
 
-8. "Design the money module of an app that lets a group record shared expenses and tells members who pays whom at the end. Show how you store amounts, split them, and settle, and what you test."
+9. "Design the money module of an app that lets a group record shared expenses and tells members who pays whom at the end. Show how you store amounts, split them, and settle, and what you test."
 
 ## 32.9 Design record: A money-module record for the savings group
 

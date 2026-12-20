@@ -155,9 +155,13 @@ The answers are in `solutions/ch33_chess_validator/ANSWERS.md`.
 6. How many checkmates are there among the positions reached after exactly 4 moves (plies) from the start?
 7. In the position `8/8/8/KPp4r/8/8/8/6k1 w - c6 0 1`, is the en passant capture legal? How many legal moves does White have?
 
+*Diagnose*
+
+8. A team checks its move generator with perft to depth 3 from the starting position only. All counts match, so it ships, and players report castling through check and wrong captures. Find the error.
+
 *Interview question*
 
-8. "Design the move validation for an online chess app. Show how you represent a position, how you decide a move is legal including the special rules, and how you prove your code is right."
+9. "Design the move validation for an online chess app. Show how you represent a position, how you decide a move is legal including the special rules, and how you prove your code is right."
 
 ## 33.9 Design record: A test-plan record for the move validator
 

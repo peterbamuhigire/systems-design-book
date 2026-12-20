@@ -197,9 +197,13 @@ The answers are in `solutions/ch31_taxi_park/ANSWERS.md`.
 6. In a park of 5,000 small bays filling with 2,000 boda-bodas, how many bays does first fit examine per choice? Compare a heap pop, and say which data structure to choose for the operation done most often.
 7. Replace the park-wide lock with one lock per bay, taken only if it is free without waiting. Does any bay get two vehicles? How many bays do attendants pass over?
 
+*Diagnose*
+
+8. A team says: "First fit and best fit cost the same, because each only finds a free bay." In a park of 5,000 small bays that is nearly full, the choice becomes the slowest step. Find the error.
+
 *Interview question*
 
-8. "Design the software for a taxi park with bays of three sizes and several gates. Show the classes, how a bay is chosen, how you stop two vehicles getting one bay, and how you would test it."
+9. "Design the software for a taxi park with bays of three sizes and several gates. Show the classes, how a bay is chosen, how you stop two vehicles getting one bay, and how you would test it."
 
 ## 31.9 Design record: An assignment record for the taxi park
 
