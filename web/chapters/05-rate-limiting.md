@@ -59,6 +59,8 @@ The token bucket is drawn in Figure 5.1. The bucket's capacity B sets the larges
 
 **Figure 5.1.** Token bucket with refill, take, allow and reject. Source: section 5.3.
 
+*Takeaway.* Every limiter trades memory for strictness. Pick the algorithm by how much of a burst you can bear at the boundary.
+
 ## 5.4 Worked example: Only the fixed window lets twenty requests through in a tenth of a second
 
 Limit: 10 per second. Ten requests arrive at 0.95 s and ten more at 1.05 s.

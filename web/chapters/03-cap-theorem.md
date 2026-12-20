@@ -58,6 +58,8 @@ The same partition, two designs, is drawn in Figure 3.1. CP gives up availabilit
 
 **Figure 3.1.** A partition forces a choice in a three-node cluster split one against two. Source: section 3.4.
 
+*Takeaway.* When the network splits, a system must refuse some requests or answer with stale data. Choose which for each kind of data before it happens.
+
 ## 3.4 Worked example: A three-node cluster split one against two refuses or diverges
 
 A 3-node cluster is split into {A} and {B, C}. Clients write through A and through C.

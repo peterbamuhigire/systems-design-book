@@ -69,6 +69,8 @@ The three tiers of the results portal are drawn in Figure 1.1.
 
 Every request passes through all three tiers, so the slowest tier sets the throughput. Web and app tiers scale out; the primary database does not.
 
+*Takeaway.* Scaling stops paying when workers wait on each other or on one shared tier, so measure σ and κ, cap the workers below the peak and expect the bottleneck to move to the next tier.
+
 ## 1.4 Worked example: Throughput peaks near 31 workers and then falls
 
 Take λ = 1,000 req/s, σ = 0.05 and κ = 0.001. Table 1.1 gives the throughput at four worker counts and shows the fall after the peak.

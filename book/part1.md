@@ -79,6 +79,8 @@ The three tiers of the results portal are drawn in Figure 1.1.
 
 Every request passes through all three tiers, so the slowest tier sets the throughput. Web and app tiers scale out; the primary database does not.
 
+*Takeaway.* Scaling stops paying when workers wait on each other or on one shared tier, so measure σ and κ, cap the workers below the peak and expect the bottleneck to move to the next tier.
+
 ### 1.4 Worked example: Throughput peaks near 31 workers and then falls
 
 Take λ = 1,000 req/s, σ = 0.05 and κ = 0.001. Table 1.1 gives the throughput at four worker counts and shows the fall after the peak.
@@ -358,6 +360,8 @@ W_q = \frac{\rho \, S}{1 - \rho} \cdot \frac{1 + C_s^2}{2}
 Fixed service times (C\_s = 0) halve the waiting compared with exponential ones (C\_s = 1). Cutting variability, for example by moving slow reports off the request path, is often cheaper than adding servers.
 
 **Tail amplification.** When one user request fans out to N servers and must wait for all of them, it is as slow as the slowest. If each server is slow 1% of the time, the chance that at least one of 100 is slow is 1 − 0.99^100 = 63%. At large fan-out, every server's p99 becomes the user's median.
+
+*Takeaway.* Waiting time, not service time, ruins latency near full load, so plan capacity from the latency target at a load well below the limit.
 
 ### 2.4 Worked example: A 10 ms server may carry at most 54 requests a second
 
@@ -659,6 +663,8 @@ The same partition, two designs, is drawn in Figure 3.1. CP gives up availabilit
 
 **Figure 3.1.** A partition forces a choice in a three-node cluster split one against two. Source: section 3.4.
 
+*Takeaway.* When the network splits, a system must refuse some requests or answer with stale data. Choose which for each kind of data before it happens.
+
 ### 3.4 Worked example: A three-node cluster split one against two refuses or diverges
 
 A 3-node cluster is split into {A} and {B, C}. Clients write through A and through C.
@@ -915,6 +921,8 @@ The interleaving is drawn in Figure 4.1. Each client's read and write are separa
 ![Client 1 reads 100, client 2 reads 100, client 1 writes 110 and client 2 writes 110. The savings balance goes 100, 100, 110, 110, so it ends at 110 instead of 120 and one deposit of 10 is lost.](../figures/part1/figure_4_1.svg)
 
 **Figure 4.1.** Read-modify-write without a transaction loses a deposit: two deposits of 10, interleaved. Source: section 4.4.
+
+*Takeaway.* A transaction keeps related changes all-or-nothing, but only the isolation level you choose decides which races it still allows.
 
 ### 4.4 Worked example: Only the deposit with no transaction loses money
 
@@ -1178,6 +1186,8 @@ The token bucket is drawn in Figure 5.1. The bucket's capacity B sets the larges
 ![A bucket holding up to B tokens is refilled at L over W tokens a second. A request that finds a token takes one and is allowed. A request that finds the bucket empty is rejected with HTTP 429.](../figures/part1/figure_5_1.svg)
 
 **Figure 5.1.** Token bucket with refill, take, allow and reject. Source: section 5.3.
+
+*Takeaway.* Every limiter trades memory for strictness. Pick the algorithm by how much of a burst you can bear at the boundary.
 
 ### 5.4 Worked example: Only the fixed window lets twenty requests through in a tenth of a second
 
@@ -1466,6 +1476,8 @@ The three outcomes are drawn in Figure 6.1. Only a new key reaches the charge, a
 ![Three requests to POST /payments. A new key is charged once and stored, with status 201. The same key with the same body returns the stored reply and does not charge again. The same key with a different body is rejected with status 422 and does not charge.](../figures/part1/figure_6_1.svg)
 
 **Figure 6.1.** POST with an idempotency key showing three outcomes. Source: section 6.3.
+
+*Takeaway.* Make a retry safe with a key the server stores before it acts, and make paging stable with a cursor rather than an offset.
 
 ### 6.4 Worked example: Offset paging shows three payments twice and cursor paging shows none
 

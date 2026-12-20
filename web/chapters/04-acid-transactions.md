@@ -71,6 +71,8 @@ The interleaving is drawn in Figure 4.1. Each client's read and write are separa
 
 **Figure 4.1.** Read-modify-write without a transaction loses a deposit: two deposits of 10, interleaved. Source: section 4.4.
 
+*Takeaway.* A transaction keeps related changes all-or-nothing, but only the isolation level you choose decides which races it still allows.
+
 ## 4.4 Worked example: Only the deposit with no transaction loses money
 
 From here on, amounts are in thousands of shillings. The savings and loan accounts each start at 100. Two clients each deposit 10 into the savings account, interleaved.
