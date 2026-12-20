@@ -170,9 +170,13 @@ The answers are in `labs/ch86_interfaces/ANSWERS.md`.
 8. Run it with `--message "Invalid"`. What does the check report?
 9. Run it with `--sms "hello"`. How many parts?
 
+*Diagnose*
+
+10. A reminder of 150 plain English letters fits one SMS part. The team sends the same text in Amharic and plans for one part per message. Find the error.
+
 *Interview question*
 
-10. "Users drop out of our mobile menu at the third screen. How do you find out why and fix it?"
+11. "Users drop out of our mobile menu at the third screen. How do you find out why and fix it?"
 
 ## 86.9 Design record: A screen specification with its measured change
 

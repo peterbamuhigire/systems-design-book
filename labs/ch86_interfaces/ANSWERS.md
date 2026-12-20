@@ -24,4 +24,5 @@ Modelling choice: the users' first tries differ between menus because the new pr
 7. `amount from --amount: Amount must be 500 to 500000 shillings. Enter it again.`
 8. `message from --message: ['does not say what to do next']`.
 9. `SMS parts from --sms: 1`: five plain characters fit one part.
-10. Count steps to the goal, remove screens that ask what the system could know, show an example in each prompt, make each error say what to do next, then test the same scripted users on both menus and compare steps, errors and completions.
+10. One Ethiopic letter forces the wider alphabet, whose part holds 70 characters, so 150 characters need 3 parts (150 / 70 rounded up), three times the cost and delivery. Count parts for the alphabet the user will read, not for English.
+11. Count steps to the goal, remove screens that ask what the system could know, show an example in each prompt, make each error say what to do next, then test the same scripted users on both menus and compare steps, errors and completions.

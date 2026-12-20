@@ -175,9 +175,13 @@ The answers are in `labs/ch85_design_review/ANSWERS.md`.
 7. Run it with `--people "author=Asha,reader=Brian,scribe=Asha,chair=Dan"`. What does the check report?
 8. Run it with `--status maybe`. What does the lab do, and why?
 
+*Diagnose*
+
+9. After a walkthrough everyone agrees, so the team marks the fee-reminder gateway choice firm and names no fact that settled it. Find the error.
+
 *Interview question*
 
-9. "You are asked to review a design the night before it is built. What do you do in the time you have?"
+10. "You are asked to review a design the night before it is built. What do you do in the time you have?"
 
 ## 85.9 Design record: A completed review card and walkthrough record
 

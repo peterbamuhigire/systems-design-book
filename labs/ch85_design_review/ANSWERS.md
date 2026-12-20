@@ -21,4 +21,5 @@ Run `python -B -m labs.ch85_design_review.design_review`.
 6. `{'found': 4, 'missed': 0, 'false_alarms': 0}`: all four listed gaps are planted.
 7. `['two roles held by the same person']`.
 8. It rejects the status with "status must be provisional or firm", because a decision must be one of the two.
-9. Run the card first on the decision, alternatives, assumptions, non-goals and failure plan; write each gap down; say what was not covered; mark the open decisions provisional.
+9. Agreement is not a fact. A decision is firm only when the fact that settles it is known (for example, a gateway test that reaches foreign numbers); until then it stays provisional, with that fact named and an owner and a date to find it.
+10. Run the card first on the decision, alternatives, assumptions, non-goals and failure plan; write each gap down; say what was not covered; mark the open decisions provisional.

@@ -1907,9 +1907,13 @@ The answers are in `labs/ch85_design_review/ANSWERS.md`.
 7. Run it with `--people "author=Asha,reader=Brian,scribe=Asha,chair=Dan"`. What does the check report?
 8. Run it with `--status maybe`. What does the lab do, and why?
 
+*Diagnose*
+
+9. After a walkthrough everyone agrees, so the team marks the fee-reminder gateway choice firm and names no fact that settled it. Find the error.
+
 *Interview question*
 
-9. "You are asked to review a design the night before it is built. What do you do in the time you have?"
+10. "You are asked to review a design the night before it is built. What do you do in the time you have?"
 
 ### 85.9 Design record: A completed review card and walkthrough record
 
@@ -2118,9 +2122,13 @@ The answers are in `labs/ch86_interfaces/ANSWERS.md`.
 8. Run it with `--message "Invalid"`. What does the check report?
 9. Run it with `--sms "hello"`. How many parts?
 
+*Diagnose*
+
+10. A reminder of 150 plain English letters fits one SMS part. The team sends the same text in Amharic and plans for one part per message. Find the error.
+
 *Interview question*
 
-10. "Users drop out of our mobile menu at the third screen. How do you find out why and fix it?"
+11. "Users drop out of our mobile menu at the third screen. How do you find out why and fix it?"
 
 ### 86.9 Design record: A screen specification with its measured change
 
@@ -2341,9 +2349,13 @@ The answers are in `labs/ch87_legacy_change/ANSWERS.md`.
 8. Run it with `--events 3 --fail 2 --no-duplicates`. What is delivered?
 9. Run it with `--changes 3`. What does polling see?
 
+*Diagnose*
+
+10. A team puts an interface in front of the table, moves the data behind it, then moves the readers one at a time, and runs the characterisation tests once at the end. Find the error.
+
 *Interview question*
 
-10. "We must move our old database behind a new service, and nobody knows what reads it. Where do you start?"
+11. "We must move our old database behind a new service, and nobody knows what reads it. Where do you start?"
 
 ### 87.9 Design record: A migration plan with its recorded behaviour
 

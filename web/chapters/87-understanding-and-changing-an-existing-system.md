@@ -182,9 +182,13 @@ The answers are in `labs/ch87_legacy_change/ANSWERS.md`.
 8. Run it with `--events 3 --fail 2 --no-duplicates`. What is delivered?
 9. Run it with `--changes 3`. What does polling see?
 
+*Diagnose*
+
+10. A team puts an interface in front of the table, moves the data behind it, then moves the readers one at a time, and runs the characterisation tests once at the end. Find the error.
+
 *Interview question*
 
-10. "We must move our old database behind a new service, and nobody knows what reads it. Where do you start?"
+11. "We must move our old database behind a new service, and nobody knows what reads it. Where do you start?"
 
 ## 87.9 Design record: A migration plan with its recorded behaviour
 

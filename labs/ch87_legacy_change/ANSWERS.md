@@ -23,4 +23,5 @@ Run `python -B -m labs.ch87_legacy_change.legacy_change`.
 7. `stage 1: 5 of 5 recorded behaviours kept; direct readers of the table: ['fees_report']`.
 8. `outbox from --events: {'delivered': [1, 2, 3], 'pending': 0}`.
 9. `polling sees: [('a', 3)] | change capture sees: [('a', 1), ('a', 2), ('a', 3)]`.
-10. Trace what reads it from the code, and log access for a full business cycle; compare with the documents; record today's behaviour as checks; put an interface in front; move one reader at a time with the checks passing at each stage; keep the old store until the new one has run for a period.
+10. The tests were run once at the end. A staged migration must pass the characterisation tests at every stage, so that a break shows at the stage that caused it and that stage can be undone; the readers are moved before the data, and the tests stand between each move.
+11. Trace what reads it from the code, and log access for a full business cycle; compare with the documents; record today's behaviour as checks; put an interface in front; move one reader at a time with the checks passing at each stage; keep the old store until the new one has run for a period.
