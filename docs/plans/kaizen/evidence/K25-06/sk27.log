@@ -1,0 +1,4 @@
+tests/kaizen/test_gateway_adapter.py + tests/test_web_export.py: 3 passed after tools/export_web.py
+check_prose --gate --chapter 25: 0 findings
+check_terms --chapter 25: 1 early-use report (report-only)
+Full kaizen_verify: NOT_ASSESSED (over tool time limit)

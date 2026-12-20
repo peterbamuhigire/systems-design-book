@@ -39,6 +39,8 @@ By the end of this chapter you will be able to:
 
 *Keep it thin.* Business rules belong in the services. A gateway full of special cases becomes a shared monolith every team must change.
 
+*Adapter layer.* The gateway can translate between the outside contract and the inside one, so callers see a stable shape while services change. An e-services gateway keeps the old field name `tax_id` for existing callers and maps it to the `taxpayer_number` that the renamed service now expects. The translation stays a rename or a reshape, never a decision.
+
 *Its own risks.* Every request passes through it, so run several instances in more than one zone. State it keeps in memory, such as rate-limit counters, splits across instances; keep it in a shared store.
 
 This is drawn in Figure 25.1.
@@ -87,7 +89,7 @@ Follow the steps:
 - *One pool for all routes.* One slow back end takes the whole gateway down.
 - *Rate limits in each instance's memory.* Two instances double every client's limit.
 - *Rotating keys with no overlap.* Every client that has not updated is locked out at once.
-- *Business logic in the gateway.* It grows into the hardest system to change.
+- *Business logic in the gateway.* It grows into the hardest system to change. Renaming a field in the adapter is fine; deciding who may file late is a business rule and belongs in a service.
 
 ## 25.7 The lab: A gateway for e-services
 
@@ -190,10 +192,11 @@ The answers are in `solutions/ch25_api_gateway/ANSWERS.md`.
 *Diagnose*
 
 8. A team gives its gateway one shared pool of 50 workers for every route, sized for the average load. The land registry slows to five seconds a call, and soon even the cheap business-name route times out. Find the flaw.
+9. The tax service renames `tax_id` to `taxpayer_number`. A bank's old client breaks, so the team adds the rule "skip the late-filing penalty for charities" to the gateway while it is already editing the mapping. Find the two flaws.
 
 *Interview question*
 
-9. "Design the gateway in front of a country's e-services, used by banks, law firms, agencies and a citizen portal. One registry is often slow. What does the gateway do, how does it keep one service from hurting the others, and how does it avoid becoming the outage itself?"
+10. "Design the gateway in front of a country's e-services, used by banks, law firms, agencies and a citizen portal. One registry is often slow. What does the gateway do, how does it keep one service from hurting the others, and how does it avoid becoming the outage itself?"
 
 ## 25.9 Design record: A route policy record for the e-services gateway
 
