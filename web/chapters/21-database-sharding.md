@@ -162,9 +162,13 @@ The answers are in `solutions/ch21_sharding/ANSWERS.md`.
 6. Use a compound key: district first, then a hash of the member within it, giving Kampala and Wakiso two shards each. Measure members and the Gulu outbreak.
 7. Model a scatter-gather: each shard answers in a lognormal time with a median of 20 ms. Compare the p50 and p99 of a query that touches 1, 8 and 16 shards.
 
+*Diagnose*
+
+8. A team shards claims by district across 4 shards and says: "Each shard holds a quarter of the districts, so each takes a quarter of the load." During an outbreak in Gulu one shard is overwhelmed. Find the error.
+
 *Interview question*
 
-8. "A national health-insurance scheme stores 50 million claims a year from 5,000 clinics. Analysts report by district; members and clinics look up individual claims. Choose a shard key and placement, and say how district reports and outbreaks are handled."
+9. "A national health-insurance scheme stores 50 million claims a year from 5,000 clinics. Analysts report by district; members and clinics look up individual claims. Choose a shard key and placement, and say how district reports and outbreaks are handled."
 
 ## 21.9 Design record: A shard-key decision record for the claims database
 

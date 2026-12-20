@@ -192,9 +192,13 @@ The answers are in `solutions/ch19_data_replication/ANSWERS.md`.
 6. Use the `promote` argument of `run()` to promote each follower in turn, under async and semi-sync. What does choosing the wrong follower cost?
 7. Crash the leader at 10, 30 and 50 seconds. Does a longer run lose more?
 
+*Diagnose*
+
+8. A team says: "We use semi-synchronous replication, so a failover can never lose an acknowledged deposit." After a crash, one deposit is missing. Find the flaw.
+
 *Interview question*
 
-8. "A savings cooperative has 40 branches on unreliable links. Members must never lose an acknowledged deposit, and tellers must keep working when head office is unreachable. Design the replication."
+9. "A savings cooperative has 40 branches on unreliable links. Members must never lose an acknowledged deposit, and tellers must keep working when head office is unreachable. Design the replication."
 
 ## 19.9 Design record: A replication decision record for a branch ledger
 

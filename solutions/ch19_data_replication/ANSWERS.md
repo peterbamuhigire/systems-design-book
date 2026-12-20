@@ -24,6 +24,10 @@
 6. Measured: promoting the most up-to-date follower (head office) loses 11 under async and 0 under semi-sync; promoting the second site instead loses 15 and 1. Semi-sync's guarantee holds only if failover picks the follower with the longest log.
 7. Measured: crashing at 10, 30 and 50 s loses 12, 11 and 9. Loss does not grow with how long the branch ran: it depends on the transactions in flight at the moment of the crash.
 
+## Diagnose
+
+8. Semi-synchronous replication guarantees only that one follower has the entry. If failover promotes a different follower, the entry is missing. In the lab, promoting the second site instead of head office loses 1 under semi-sync. The guarantee holds only if failover picks the follower with the longest log.
+
 ## Interview question
 
-8. Each branch runs a local leader so tellers keep working when the link to head office is down. Replicate semi-synchronously to the nearest second site so an acknowledged deposit survives the loss of the branch server, and asynchronously to head office for reporting. If the second site is unreachable, fall back to async and tell tellers that receipts are provisional, or cap withdrawal amounts until it returns: that is a business decision, so offer it as an option. Failover promotes the replica with the longest log, behind a fencing token so the old leader cannot write after it returns. Every transaction carries an idempotency key and a branch sequence number, so retries and catch-up after an outage never double-post. Reconcile branch and head-office ledgers daily.
+9. Each branch runs a local leader so tellers keep working when the link to head office is down. Replicate semi-synchronously to the nearest second site so an acknowledged deposit survives the loss of the branch server, and asynchronously to head office for reporting. If the second site is unreachable, fall back to async and tell tellers that receipts are provisional, or cap withdrawal amounts until it returns: that is a business decision, so offer it as an option. Failover promotes the replica with the longest log, behind a fencing token so the old leader cannot write after it returns. Every transaction carries an idempotency key and a branch sequence number, so retries and catch-up after an outage never double-post. Reconcile branch and head-office ledgers daily.

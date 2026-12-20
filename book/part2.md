@@ -1820,9 +1820,13 @@ The answers are in `solutions/ch19_data_replication/ANSWERS.md`.
 6. Use the `promote` argument of `run()` to promote each follower in turn, under async and semi-sync. What does choosing the wrong follower cost?
 7. Crash the leader at 10, 30 and 50 seconds. Does a longer run lose more?
 
+*Diagnose*
+
+8. A team says: "We use semi-synchronous replication, so a failover can never lose an acknowledged deposit." After a crash, one deposit is missing. Find the flaw.
+
 *Interview question*
 
-8. "A savings cooperative has 40 branches on unreliable links. Members must never lose an acknowledged deposit, and tellers must keep working when head office is unreachable. Design the replication."
+9. "A savings cooperative has 40 branches on unreliable links. Members must never lose an acknowledged deposit, and tellers must keep working when head office is unreachable. Design the replication."
 
 ### 19.9 Design record: A replication decision record for a branch ledger
 
@@ -2054,9 +2058,13 @@ The answers are in `solutions/ch20_data_redundancy/ANSWERS.md`.
 6. How much data must be read to rebuild one failed 8 TB disk under each scheme, and from how many disks?
 7. Break the independence assumption: in a simulation of 4+1 parity at 30% AFR and 72-hour repairs, make the surviving disks fail ten times faster while a rebuild runs (same purchase batch, rebuild stress). How far off is the formula now?
 
+*Diagnose*
+
+8. A hospital stores its records with 6+3 erasure coding and drops its backups, saying: "We survive three disk failures, so the data is safe." Find the error.
+
 *Interview question*
 
-8. "A hospital stores 2 PB of patient records, scans and laboratory results. Design the storage so that no disk failure loses data, at a reasonable cost, and say how you would recover from ransomware."
+9. "A hospital stores 2 PB of patient records, scans and laboratory results. Design the storage so that no disk failure loses data, at a reasonable cost, and say how you would recover from ransomware."
 
 ### 20.9 Design record: A durability decision record for hospital records
 
@@ -2259,9 +2267,13 @@ The answers are in `solutions/ch21_sharding/ANSWERS.md`.
 6. Use a compound key: district first, then a hash of the member within it, giving Kampala and Wakiso two shards each. Measure members and the Gulu outbreak.
 7. Model a scatter-gather: each shard answers in a lognormal time with a median of 20 ms. Compare the p50 and p99 of a query that touches 1, 8 and 16 shards.
 
+*Diagnose*
+
+8. A team shards claims by district across 4 shards and says: "Each shard holds a quarter of the districts, so each takes a quarter of the load." During an outbreak in Gulu one shard is overwhelmed. Find the error.
+
 *Interview question*
 
-8. "A national health-insurance scheme stores 50 million claims a year from 5,000 clinics. Analysts report by district; members and clinics look up individual claims. Choose a shard key and placement, and say how district reports and outbreaks are handled."
+9. "A national health-insurance scheme stores 50 million claims a year from 5,000 clinics. Analysts report by district; members and clinics look up individual claims. Choose a shard key and placement, and say how district reports and outbreaks are handled."
 
 ### 21.9 Design record: A shard-key decision record for the claims database
 

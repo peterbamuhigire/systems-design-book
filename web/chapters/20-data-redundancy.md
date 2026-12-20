@@ -190,9 +190,13 @@ The answers are in `solutions/ch20_data_redundancy/ANSWERS.md`.
 6. How much data must be read to rebuild one failed 8 TB disk under each scheme, and from how many disks?
 7. Break the independence assumption: in a simulation of 4+1 parity at 30% AFR and 72-hour repairs, make the surviving disks fail ten times faster while a rebuild runs (same purchase batch, rebuild stress). How far off is the formula now?
 
+*Diagnose*
+
+8. A hospital stores its records with 6+3 erasure coding and drops its backups, saying: "We survive three disk failures, so the data is safe." Find the error.
+
 *Interview question*
 
-8. "A hospital stores 2 PB of patient records, scans and laboratory results. Design the storage so that no disk failure loses data, at a reasonable cost, and say how you would recover from ransomware."
+9. "A hospital stores 2 PB of patient records, scans and laboratory results. Design the storage so that no disk failure loses data, at a reasonable cost, and say how you would recover from ransomware."
 
 ## 20.9 Design record: A durability decision record for hospital records
 
