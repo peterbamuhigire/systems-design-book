@@ -17,7 +17,7 @@ Run `python -B -m labs.ch84_testing_design.testing_design`.
 1. Impact times likelihood. It decides the order because the worst risks get the strongest tests first and the least likely, least harmful ones may be left untested on purpose.
 2. If the test gets its answer from the code, a bug in the code is copied into the answer and the test always passes. The expected 100 for ten items comes from the rule and the price list.
 3. A stress test raises users or request rate past the design limit. A volume test raises stored data with the user count held steady.
-4. 49,999, 50,000 and 50,001, because the rule changes on the line and a wrong comparison shows only at 50,000.
+4. 49,999, 50,000 and 50,001, because the rule changes on the line and a wrong comparison shows only at 50,000. Choose the unit layer: the rule is one small function, so a fault shows there in milliseconds, without a database or a browser.
 5. A golden-set check by properties: words the answer must contain and must not contain, not an exact sentence.
 6. Buggy 0, fixed 0 and expected 0. Nine items earns no discount under either rule, so the test at 9 passes on both and shows the rule does not start early; only 10 separates them.
 7. A volume test (5,000,000 rows, 10 users).

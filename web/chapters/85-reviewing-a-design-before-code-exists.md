@@ -23,7 +23,7 @@ By the end of this chapter you will be able to:
 - run a walkthrough with four named roles, so that the talk stays on the design and off its author;
 - mark each decision as provisional or firm, and say what would make it firm;
 - write each shortcut taken on purpose into a debt register with a cost and a trigger;
-- score a review against a list of planted gaps.
+- compare a review with a list of planted gaps and score it.
 
 ## 85.3 Core ideas: Ask the same questions of every design, in a room with four roles
 

@@ -9,6 +9,7 @@ Run `python -B -m labs.ch88_sagas.sagas`.
 | Transient fault at any step | absorbed by one retry; one send only, because every effect carries a key |
 | Permanent fault at eligibility, reserve, send or record | status "cancelled"; pool back to 1,000,000; compensation runs in reverse order (record, send, reserve), including the step that failed |
 | Permanent fault at notify | money stays out; status "done_notice_pending"; a late notice cannot be sent twice (keyed) |
+| Paper step 6 (reversing entry) | the undo of send adds an entry that moves the sent amount back from outbound to the pool; the original send entry stays, and nothing is deleted |
 | Retry budget | attempts at a failing step = retries + 1 (3 by default) |
 | Same loan run twice | no change: the second run finds every key used |
 | Choreography against orchestration | same final accounts; 5 places know the flow against 1; rule: choreography only for 3 steps or fewer across 3 or more teams |
@@ -22,8 +23,8 @@ Why compensation includes the failing step: a timeout or an "after" failure may 
 3. A step key stops a retry from repeating the effect, so the money is sent once.
 4. The undos for record, send and reserve run, in that order, including record, the step that failed. The pool returns to 1,000,000.
 5. The money is already out and the loan is paid, so cancelling would be false. The status is "Loan paid out, notice will follow".
-6. Choreography fits three steps across five teams. At six steps and one team, orchestration fits.
-7. "Loan cancelled, money returned".
+6. A conductor (orchestration) puts the flow in one place; events only (choreography) leave it spread over the teams. Choreography fits three steps across five teams. At six steps and one team, orchestration fits.
+7. "Loan cancelled, money returned". That status is true at that moment: the undo has run and the pool is back to 1,000,000.
 8. One attempt, because there are no retries; the flow cancels and the reserve is undone.
 9. Orchestration.
 10. Treat it as an unknown outcome. Ask the provider with the same key, record the answer, and undo only if the provider refuses.

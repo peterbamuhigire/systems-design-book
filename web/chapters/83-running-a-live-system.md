@@ -148,7 +148,7 @@ The answers are in `labs/ch83_operations/ANSWERS.md`.
 *Recall*
 
 1. What is an error budget, and what happens when it is used up?
-2. Why should an alert fire on the error rate and not on CPU?
+2. Why should an alert fire on the error rate and not on CPU? Write the first line of a runbook for that alert, so that another person can follow it at 3 a.m.
 3. What are the incident commander's job and the one thing the commander does not do?
 
 *Apply*

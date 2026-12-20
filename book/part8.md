@@ -1426,7 +1426,7 @@ The answers are in `labs/ch83_operations/ANSWERS.md`.
 *Recall*
 
 1. What is an error budget, and what happens when it is used up?
-2. Why should an alert fire on the error rate and not on CPU?
+2. Why should an alert fire on the error rate and not on CPU? Write the first line of a runbook for that alert, so that another person can follow it at 3 a.m.
 3. What are the incident commander's job and the one thing the commander does not do?
 
 *Apply*
@@ -1503,7 +1503,7 @@ A shop gives a tenth off any order of ten or more items. The suite has three tes
 By the end of this chapter you will be able to:
 
 - rank what could go wrong by how bad it is and how likely it is, and test the worst first;
-- place each test at the layer that can see the fault cheaply;
+- choose the layer where each test can see the fault cheaply;
 - work out an expected value by a method that does not call the code under test;
 - run a load test and tell a stress test from a volume test;
 - write a test plan and a test report, and check unpredictable output against a golden set.
@@ -1647,7 +1647,7 @@ The answers are in `labs/ch84_testing_design/ANSWERS.md`.
 
 *Apply*
 
-4. A rule gives free delivery at 50,000 shillings or more. Which order totals would you test, and why?
+4. A rule gives free delivery at 50,000 shillings or more. Which order totals would you test, and why? At which layer would you choose to test the rule, so that a fault shows cheaply?
 5. A test that checks a model's answer to a question fails after a harmless rewording. What kind of check would stay steady?
 
 *Extend the lab*
@@ -1723,7 +1723,7 @@ By the end of this chapter you will be able to:
 - run a walkthrough with four named roles, so that the talk stays on the design and off its author;
 - mark each decision as provisional or firm, and say what would make it firm;
 - write each shortcut taken on purpose into a debt register with a cost and a trigger;
-- score a review against a list of planted gaps.
+- compare a review with a list of planted gaps and score it.
 
 ### 85.3 Core ideas: Ask the same questions of every design, in a room with four roles
 
@@ -2071,14 +2071,14 @@ The answers are in `labs/ch86_interfaces/ANSWERS.md`.
 *Recall*
 
 1. Say what USSD and SMS are, and one way they differ.
-2. What is a dead end in a menu?
+2. What is a dead end in a menu, and how would a navigation map show one?
 3. Why must an error message name the next action?
 
 *Apply*
 
 4. A USSD screen is 183 characters long. Does it pass?
 5. A plain message is 161 characters long. How many SMS parts does it need?
-6. Rewrite the message "Invalid" for a phone-number field so that it says what to do.
+6. Rewrite the message "Invalid" for a phone-number field so that it says what to do. Then say what changes for a user with low literacy who reads another language.
 
 *Extend the lab*
 
@@ -2299,9 +2299,9 @@ The answers are in `labs/ch87_legacy_change/ANSWERS.md`.
 
 *Apply*
 
-4. A job reads a table that the documents do not list it as reading. What do you do before moving the table?
+4. A job reads a table that the documents do not list it as reading. What do you do before moving the table, and what is the first of the stages, small enough to test and to undo?
 5. A row changes twice between two polls. What does polling see, and what does change capture see?
-6. A school of 20 users, low risk, cannot run both systems. Which strategy?
+6. A school of 20 users, low risk, cannot run both systems. Which strategy, and why not a parallel run?
 
 *Extend the lab*
 

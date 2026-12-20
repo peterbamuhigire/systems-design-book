@@ -155,14 +155,14 @@ The answers are in `labs/ch86_interfaces/ANSWERS.md`.
 *Recall*
 
 1. Say what USSD and SMS are, and one way they differ.
-2. What is a dead end in a menu?
+2. What is a dead end in a menu, and how would a navigation map show one?
 3. Why must an error message name the next action?
 
 *Apply*
 
 4. A USSD screen is 183 characters long. Does it pass?
 5. A plain message is 161 characters long. How many SMS parts does it need?
-6. Rewrite the message "Invalid" for a phone-number field so that it says what to do.
+6. Rewrite the message "Invalid" for a phone-number field so that it says what to do. Then say what changes for a user with low literacy who reads another language.
 
 *Extend the lab*
 

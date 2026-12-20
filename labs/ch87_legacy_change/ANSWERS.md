@@ -17,9 +17,9 @@ Run `python -B -m labs.ch87_legacy_change.legacy_change`.
 1. A read or write the code makes and the documents do not mention. Compare what each program declares with what its code touches; the lab finds `fees_report` reading `results`.
 2. A check that records what the system does now. Its expected values are worked out by hand from the data, so they do not depend on the code being changed.
 3. Polling, change data capture and an outbox.
-4. Add it to the coupling map, move it onto the interface with the others, and check the recorded behaviours before and after.
+4. Add it to the coupling map, move it onto the interface with the others, and check the recorded behaviours before and after. The first stage is the smallest move that can be tested and undone, such as one reader switched to the interface.
 5. Polling sees only the latest version, `[('a', 2)]`. Change capture sees both, `[('a', 1), ('a', 2)]`.
-6. Big bang: it is small and low risk.
+6. Big bang: it is small and low risk. A parallel run needs both systems at once, which the school cannot do.
 7. `stage 1: 5 of 5 recorded behaviours kept; direct readers of the table: ['fees_report']`.
 8. `outbox from --events: {'delivered': [1, 2, 3], 'pending': 0}`.
 9. `polling sees: [('a', 3)] | change capture sees: [('a', 1), ('a', 2), ('a', 3)]`.

@@ -129,6 +129,7 @@ The undo runs for the step that failed as well as for the steps before it. A tim
 3. Run it with `--step notify --mode after --permanent` and read why the money stays out.
 4. Run it with `--step reserve --retries 0` and count the attempts.
 5. Run it with `--steps 3 --teams 5` and then with `--steps 5 --teams 1`.
+6. On paper, write the reversing entry that the undo of the send step adds to the outbound account, and check that no earlier entry is ever deleted.
 
 *Results to expect (from the lab).*
 
@@ -173,11 +174,11 @@ The answers are in `labs/ch88_sagas/ANSWERS.md`.
 
 4. The record step fails for good. Which undos run, and in which order?
 5. The notice step fails for good. Why is the loan not cancelled?
-6. A flow has three steps across five teams. Which style fits, and what would change at six steps and one team?
+6. A flow has three steps across five teams. Choose between a conductor (orchestration) and events only (choreography), and say what would change at six steps and one team.
 
 *Extend the lab*
 
-7. Run `python -m labs.ch88_sagas.sagas --step send --mode timeout --permanent`. What does the user see last?
+7. Run `python -m labs.ch88_sagas.sagas --step send --mode timeout --permanent`. What status does the user see last, and is it true at that moment?
 8. Run it with `--step reserve --retries 0`. How many attempts are made?
 9. Run it with `--steps 5 --teams 1`. Which style is chosen?
 

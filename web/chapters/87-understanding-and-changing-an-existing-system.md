@@ -172,9 +172,9 @@ The answers are in `labs/ch87_legacy_change/ANSWERS.md`.
 
 *Apply*
 
-4. A job reads a table that the documents do not list it as reading. What do you do before moving the table?
+4. A job reads a table that the documents do not list it as reading. What do you do before moving the table, and what is the first of the stages, small enough to test and to undo?
 5. A row changes twice between two polls. What does polling see, and what does change capture see?
-6. A school of 20 users, low risk, cannot run both systems. Which strategy?
+6. A school of 20 users, low risk, cannot run both systems. Which strategy, and why not a parallel run?
 
 *Extend the lab*
 

@@ -20,7 +20,7 @@ A shop gives a tenth off any order of ten or more items. The suite has three tes
 By the end of this chapter you will be able to:
 
 - rank what could go wrong by how bad it is and how likely it is, and test the worst first;
-- place each test at the layer that can see the fault cheaply;
+- choose the layer where each test can see the fault cheaply;
 - work out an expected value by a method that does not call the code under test;
 - run a load test and tell a stress test from a volume test;
 - write a test plan and a test report, and check unpredictable output against a golden set.
@@ -164,7 +164,7 @@ The answers are in `labs/ch84_testing_design/ANSWERS.md`.
 
 *Apply*
 
-4. A rule gives free delivery at 50,000 shillings or more. Which order totals would you test, and why?
+4. A rule gives free delivery at 50,000 shillings or more. Which order totals would you test, and why? At which layer would you choose to test the rule, so that a fault shows cheaply?
 5. A test that checks a model's answer to a question fails after a harmless rewording. What kind of check would stay steady?
 
 *Extend the lab*
