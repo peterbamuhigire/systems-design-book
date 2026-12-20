@@ -57,6 +57,8 @@ A cache is the place the context is most often lost, because a cache key is only
 
 [Chapter 81](ch:81) gave each document type one counter that never resets. In a shared system the counter is kept for each tenant and each type, so School A's report numbers and School B's start from 1 independently.
 
+*Takeaway.* Set the tenant once at the door and carry it into every query, cache key, job and export, limit each tenant apart, and pick the wall that the customer's risk pays for.
+
 ## 82.4 Worked example: Find how School B saw School A's pupils
 
 Work through the leak in order.

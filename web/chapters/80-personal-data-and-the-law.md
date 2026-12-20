@@ -69,6 +69,8 @@ Each country in the region has a law with these ideas in it. Table 80.2 names th
 
 The names were listed from the author's notes and have not been checked against the official gazettes or regulator pages for this edition. The four laws share ideas: a lawful basis for holding data, minimisation, a stated purpose, a limit on how long it is kept, rights for the data subject to see and correct their data, and a duty to report a breach. They differ in the details, such as the time allowed to answer a request or to report a breach. This book states no period or penalty, because each belongs to the primary text and the date you read it. Look it up there.
 
+*Takeaway.* Label every personal field with its purpose, place, keep period and steward, collect only what the purpose needs, and erase on time while keeping what the law requires.
+
 ## 80.4 Worked example: Fill the clinic's inventory and answer one erasure request
 
 A patient, Grace, asks the clinic to erase her data. Work through it in order.

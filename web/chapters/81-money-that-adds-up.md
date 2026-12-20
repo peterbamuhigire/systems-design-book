@@ -57,6 +57,8 @@ A posting call can be sent twice: a phone loses signal, the client retries and t
 
 **Reconciliation.** Matching the ledger line by line against an outside record, such as a mobile-money statement, and listing every line that is missing from one side or differs in amount. The ledger and the statement are two witnesses to the same facts. A line one holds and the other lacks is a question to answer, not an error to bury.
 
+*Takeaway.* Write every movement twice, never change or delete a posting, correct by reversal, let a key make retries safe, and match the ledger against the outside record.
+
 ## 81.4 Worked example: Post the savings group's month and share a fee
 
 Work through the month in order.
