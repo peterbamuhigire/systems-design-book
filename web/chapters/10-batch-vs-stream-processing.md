@@ -194,9 +194,13 @@ The answers are in `solutions/ch10_batch_vs_stream/ANSWERS.md`.
 6. Implement session windows per rider with a 30 s gap, using a rider id added to each event.
 7. Make the 1% of very late events come from one "source" and track a watermark per source (the minimum across sources). How does that change drops and delay?
 
+*Diagnose*
+
+8. A team counts rides per minute by the time each event reaches the server and says: "Processing time and event time give the same counts, so we keep it simple." A phone loses signal for 40 seconds, then uploads 20 rides that began between 12:00:05 and 12:00:35, arriving at 12:01:10. Find the error and say which minute each method counts the 20 rides in.
+
 *Interview question*
 
-8. "Design the pipeline that computes 'the busiest pickup areas in the last 5 minutes' for a ride app with 50,000 events a second. How do you handle late events, and how would you check the numbers against an exact daily count?"
+9. "Design the pipeline that computes 'the busiest pickup areas in the last 5 minutes' for a ride app with 50,000 events a second. How do you handle late events, and how would you check the numbers against an exact daily count?"
 
 ## 10.9 Design record: A windowing decision record for the dispatcher dashboard
 

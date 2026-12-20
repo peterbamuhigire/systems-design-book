@@ -191,9 +191,13 @@ The answers are in `solutions/ch12_databases/ANSWERS.md`.
 6. Create a covering index on `(district, area_ha)` and read the district report's plan again. What changed, and why?
 7. Measure how much slower 10,000 inserts become with zero, one and three indexes on the table.
 
+*Diagnose*
+
+8. A registry has an index on `owner_name`. A developer writes `WHERE LOWER(owner_name) = 'akello'` to ignore case and says: "The index on owner_name will serve this lookup." Find the error and give two ways to fix it.
+
 *Interview question*
 
-8. "A national land registry must answer title checks for banks within 50 ms and produce district statistics for the planning ministry every night. Design the storage."
+9. "A national land registry must answer title checks for banks within 50 ms and produce district statistics for the planning ministry every night. Design the storage."
 
 ## 12.9 Design record: A storage decision record for the land registry
 

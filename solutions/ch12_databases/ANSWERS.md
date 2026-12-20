@@ -26,6 +26,10 @@ Times below come from the test machine; yours will differ. Plans and byte counts
 6. `SCAN parcels USING COVERING INDEX idx_cov`: the report now reads the smaller index, already sorted by district, instead of the table, and no temporary B-tree is needed. On the test machine it fell from about 66 ms to about 11 ms.
 7. Inserting 10,000 parcels took about 9 to 11 ms with no index, 15 to 21 ms with one and 28 to 34 ms with three over two runs on the build machine: the values vary, the order does not. Every index adds work to every insert.
 
+## Diagnose
+
+8. The index holds the names as stored, in sorted order. The planner cannot walk it for `LOWER(owner_name)`, because the values it would need are not in the index, so it scans every row (the plan shows SCAN, as in exercise 5). Fix one: store a normalised copy (`owner_name_lower`) and index that. Fix two: create an expression index on `LOWER(owner_name)`, where the database supports it. Check either fix by reading the plan. The common wrong answer is to add a second plain index on the same column.
+
 ## Interview question
 
-8. Two stores. Title checks are OLTP: a row store (a relational database) with a unique index on parcel number, sized so the hot index pages stay in memory; one indexed lookup is well under 50 ms. District statistics are OLAP: copy each night's changes to a column store or analytics replica (Chapter 19) and run the reports there, so a heavy report never slows a bank's title check. Record when the copy was last updated, so the ministry knows how fresh its figures are.
+9. Two stores. Title checks are OLTP: a row store (a relational database) with a unique index on parcel number, sized so the hot index pages stay in memory; one indexed lookup is well under 50 ms. District statistics are OLAP: copy each night's changes to a column store or analytics replica (Chapter 19) and run the reports there, so a heavy report never slows a bank's title check. Record when the copy was last updated, so the ministry knows how fresh its figures are.

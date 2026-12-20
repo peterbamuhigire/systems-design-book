@@ -2601,9 +2601,13 @@ The answers are in `solutions/ch10_batch_vs_stream/ANSWERS.md`.
 6. Implement session windows per rider with a 30 s gap, using a rider id added to each event.
 7. Make the 1% of very late events come from one "source" and track a watermark per source (the minimum across sources). How does that change drops and delay?
 
+*Diagnose*
+
+8. A team counts rides per minute by the time each event reaches the server and says: "Processing time and event time give the same counts, so we keep it simple." A phone loses signal for 40 seconds, then uploads 20 rides that began between 12:00:05 and 12:00:35, arriving at 12:01:10. Find the error and say which minute each method counts the 20 rides in.
+
 *Interview question*
 
-8. "Design the pipeline that computes 'the busiest pickup areas in the last 5 minutes' for a ride app with 50,000 events a second. How do you handle late events, and how would you check the numbers against an exact daily count?"
+9. "Design the pipeline that computes 'the busiest pickup areas in the last 5 minutes' for a ride app with 50,000 events a second. How do you handle late events, and how would you check the numbers against an exact daily count?"
 
 ### 10.9 Design record: A windowing decision record for the dispatcher dashboard
 
@@ -2881,9 +2885,13 @@ The answers are in `solutions/ch11_fault_tolerance/ANSWERS.md`.
 6. Add a fallback to the breaker: when open, serve a cached answer that is good enough for 70% of requests. How many requests are lost now?
 7. Model a dependency that slows down under load instead of failing: latency grows as in Chapter 2, and calls time out after 200 ms. Show a retry storm keeping it overloaded after the trigger is gone (a metastable failure).
 
+*Diagnose*
+
+8. A service runs three replicas, each 99% available and failing independently, behind one load balancer that is 99.5% available. The team says: "Three replicas give 99.9999%, so that is what we promise." Find the error and compute the availability a customer can expect.
+
 *Interview question*
 
-8. "Our prepaid-electricity service calls a mobile-money operator's API that occasionally has 30-second outages. Design the client side: timeouts, retries, circuit breaking and what the user sees. How do you avoid debiting a customer twice?"
+9. "Our prepaid-electricity service calls a mobile-money operator's API that occasionally has 30-second outages. Design the client side: timeouts, retries, circuit breaking and what the user sees. How do you avoid debiting a customer twice?"
 
 ### 11.9 Design record: A fault-tolerance decision record for the ledger client
 

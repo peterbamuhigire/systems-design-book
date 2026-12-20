@@ -24,6 +24,10 @@
 6. Measured, with 200 riders and a 30 s gap: building sessions in event-time order gives 1,410 sessions; building them in arrival order gives 1,446, because a late event arriving after a gap splits a session that was really continuous. A production system keeps sessions open until the watermark passes and merges them when a late event fills a gap.
 7. Measured at 5 s allowed lateness: with one watermark, 2.10% of events are dropped and results come out 5.5 s after their window (median). With a watermark per source, the minimum of the two, drops fall to 0.42%, but every result waits 50.3 s, because the slow source holds the watermark back. The alternative is to keep the fast watermark and correct results when the slow source's events arrive.
 
+## Diagnose
+
+8. The two times agree only when events arrive at once. Counting by arrival time puts all 20 rides in the 12:01 minute, which looks like a spike at 12:01 and a hole at 12:00. Counting by event time puts them in the 12:00 minute where they happened, but the window must stay open until the watermark shows the late phones have had time to report (Question 2 and the lab's allowed lateness). The price of event time is waiting; the price of processing time is wrong numbers. The common wrong answer is "the gap is only a few seconds": the gap is whatever the worst phone makes it.
+
 ## Interview question
 
-8. A partitioned stream (for example Kafka, keyed by pickup area) into a stream processor with 5-minute sliding windows every 10 s over event time, a watermark with about 10 s of allowed lateness, and a top-k step per window to find the busiest areas. Late events go to a side output. A nightly batch job recomputes exact daily trip counts from the raw event log and compares them with the summed stream results; differences above a threshold raise an alert and show how much lateness costs.
+9. A partitioned stream (for example Kafka, keyed by pickup area) into a stream processor with 5-minute sliding windows every 10 s over event time, a watermark with about 10 s of allowed lateness, and a top-k step per window to find the busiest areas. Late events go to a side output. A nightly batch job recomputes exact daily trip counts from the raw event log and compares them with the summed stream results; differences above a threshold raise an alert and show how much lateness costs.

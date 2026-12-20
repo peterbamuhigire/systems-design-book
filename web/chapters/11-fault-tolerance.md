@@ -237,9 +237,13 @@ The answers are in `solutions/ch11_fault_tolerance/ANSWERS.md`.
 6. Add a fallback to the breaker: when open, serve a cached answer that is good enough for 70% of requests. How many requests are lost now?
 7. Model a dependency that slows down under load instead of failing: latency grows as in [Chapter 2](ch:2), and calls time out after 200 ms. Show a retry storm keeping it overloaded after the trigger is gone (a metastable failure).
 
+*Diagnose*
+
+8. A service runs three replicas, each 99% available and failing independently, behind one load balancer that is 99.5% available. The team says: "Three replicas give 99.9999%, so that is what we promise." Find the error and compute the availability a customer can expect.
+
 *Interview question*
 
-8. "Our prepaid-electricity service calls a mobile-money operator's API that occasionally has 30-second outages. Design the client side: timeouts, retries, circuit breaking and what the user sees. How do you avoid debiting a customer twice?"
+9. "Our prepaid-electricity service calls a mobile-money operator's API that occasionally has 30-second outages. Design the client side: timeouts, retries, circuit breaking and what the user sees. How do you avoid debiting a customer twice?"
 
 ## 11.9 Design record: A fault-tolerance decision record for the ledger client
 
