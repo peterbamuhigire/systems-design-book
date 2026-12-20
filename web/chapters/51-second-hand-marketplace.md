@@ -165,9 +165,13 @@ The answers are in `solutions/ch51_photo_marketplace/ANSWERS.md`.
 6. How much storage do the originals take compared with the variants?
 7. At 6,000 likes a second, compare 4, 8 and 16 counter rows; then compare buffering likes in memory and writing every 100 ms or 1,000 ms.
 
+*Diagnose*
+
+8. A team splits the like counter over 4 rows for 6,000 likes a second and says the hot counter is fixed. Find the error.
+
 *Interview question*
 
-8. "Design a marketplace where people sell second-hand goods with photos, and buyers browse and like listings on their phones."
+9. "Design a marketplace where people sell second-hand goods with photos, and buyers browse and like listings on their phones."
 
 ## 51.9 Design record: A decision record for the marketplace
 

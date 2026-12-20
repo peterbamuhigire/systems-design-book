@@ -162,9 +162,13 @@ The answers are in `solutions/ch49_lecture_video/ANSWERS.md`.
 6. Upload with 1, 5, 25 and 100 MB chunks, counting 50 KB of overhead per request. Which size sends least in total?
 7. Make the player move up a quality only after 1, 3 and 6 good segments in a row. How do quality changes, stalls and average quality move, and can you reduce the jumps without causing stalls?
 
+*Diagnose*
+
+8. A team runs the processing graph on 16 workers and says that every added worker makes a lecture publish sooner. Find the error.
+
 *Interview question*
 
-8. "Design a lecture-video platform for universities: lecturers upload from campus, students watch on Wi-Fi and on mobile data."
+9. "Design a lecture-video platform for universities: lecturers upload from campus, students watch on Wi-Fi and on mobile data."
 
 ## 49.9 Design record: A decision record for the lecture platform
 

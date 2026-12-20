@@ -167,9 +167,13 @@ The answers are in `solutions/ch50_local_music/ANSWERS.md`.
 6. Let the listener pick something else 10%, 20% and 50% of the time. How much do the two prefetch modes waste?
 7. Price 500 to 10,000 hot songs to split the catalogue between storage tiers by cost. Which is cheapest, and what rule predicts it?
 
+*Diagnose*
+
+8. A team prefetches the whole next song while the current one plays and says the start delay is solved at no cost. Find the error.
+
 *Interview question*
 
-8. "Design a music streaming service for local artists whose listeners are mostly on mobile data."
+9. "Design a music streaming service for local artists whose listeners are mostly on mobile data."
 
 ## 50.9 Design record: A decision record for the music service
 

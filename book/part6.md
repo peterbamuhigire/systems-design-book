@@ -587,9 +587,13 @@ The answers are in `solutions/ch49_lecture_video/ANSWERS.md`.
 6. Upload with 1, 5, 25 and 100 MB chunks, counting 50 KB of overhead per request. Which size sends least in total?
 7. Make the player move up a quality only after 1, 3 and 6 good segments in a row. How do quality changes, stalls and average quality move, and can you reduce the jumps without causing stalls?
 
+*Diagnose*
+
+8. A team runs the processing graph on 16 workers and says that every added worker makes a lecture publish sooner. Find the error.
+
 *Interview question*
 
-8. "Design a lecture-video platform for universities: lecturers upload from campus, students watch on Wi-Fi and on mobile data."
+9. "Design a lecture-video platform for universities: lecturers upload from campus, students watch on Wi-Fi and on mobile data."
 
 ### 49.9 Design record: A decision record for the lecture platform
 
@@ -798,9 +802,13 @@ The answers are in `solutions/ch50_local_music/ANSWERS.md`.
 6. Let the listener pick something else 10%, 20% and 50% of the time. How much do the two prefetch modes waste?
 7. Price 500 to 10,000 hot songs to split the catalogue between storage tiers by cost. Which is cheapest, and what rule predicts it?
 
+*Diagnose*
+
+8. A team prefetches the whole next song while the current one plays and says the start delay is solved at no cost. Find the error.
+
 *Interview question*
 
-8. "Design a music streaming service for local artists whose listeners are mostly on mobile data."
+9. "Design a music streaming service for local artists whose listeners are mostly on mobile data."
 
 ### 50.9 Design record: A decision record for the music service
 
@@ -1005,9 +1013,13 @@ The answers are in `solutions/ch51_photo_marketplace/ANSWERS.md`.
 6. How much storage do the originals take compared with the variants?
 7. At 6,000 likes a second, compare 4, 8 and 16 counter rows; then compare buffering likes in memory and writing every 100 ms or 1,000 ms.
 
+*Diagnose*
+
+8. A team splits the like counter over 4 rows for 6,000 likes a second and says the hot counter is fixed. Find the error.
+
 *Interview question*
 
-8. "Design a marketplace where people sell second-hand goods with photos, and buyers browse and like listings on their phones."
+9. "Design a marketplace where people sell second-hand goods with photos, and buyers browse and like listings on their phones."
 
 ### 51.9 Design record: A decision record for the marketplace
 

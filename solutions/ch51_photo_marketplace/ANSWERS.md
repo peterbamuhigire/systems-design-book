@@ -21,6 +21,10 @@
 6. Measured: keeping originals takes 13,566 GB; keeping only the variants (with 1,280 px as the largest) takes 1,566 GB. Originals are 88% of storage; move them to a cold tier (Chapter 50) or drop them after processing.
 7. Measured: at 6,000 likes a second, 4, 8 and 16 rows give a p99 wait of 5,052, 8 and 2 ms (20,132, 12 and 3 likes still queued). Adding likes up in memory and writing every 100 ms needs 10 writes a second but loses up to 600 likes in a crash; every 1,000 ms, 1 write a second and up to 6,000 lost. For likes, a small loss is acceptable; for payments it is not.
 
+## Diagnose
+
+8. If one row takes at most 1,000 writes a second, 4 rows take at most 4,000, still below 6,000, so writes queue without end: 20,132 likes wait and the p99 wait is 5,052 ms (Extend 7). Rows must be sized to the peak rate with spare room; 8 or 16 rows cope. Each extra row also adds a read.
+
 ## Interview question
 
-8. Listings and photos are stored in sharded databases keyed by shard-aware ids (Chapter 46), with a shard map so databases can be added. Sellers upload photos straight to object storage; a processing job makes thumbnail, feed and large variants and moves originals to cold storage. Buyers' feeds come from a search index by category and area (Chapter 54), served with photo URLs through a CDN (Chapter 40) at the size the phone needs. Likes go through a queue to sharded counters, with an approximate count shown and the exact one settled later. Chat between buyer and seller uses Chapter 48; reports and moderation queues catch stolen photos and scams.
+9. Listings and photos are stored in sharded databases keyed by shard-aware ids (Chapter 46), with a shard map so databases can be added. Sellers upload photos straight to object storage; a processing job makes thumbnail, feed and large variants and moves originals to cold storage. Buyers' feeds come from a search index by category and area (Chapter 54), served with photo URLs through a CDN (Chapter 40) at the size the phone needs. Likes go through a queue to sharded counters, with an approximate count shown and the exact one settled later. Chat between buyer and seller uses Chapter 48; reports and moderation queues catch stolen photos and scams.
