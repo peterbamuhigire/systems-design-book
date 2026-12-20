@@ -184,9 +184,13 @@ The answers are in `solutions/ch76_fraud_serving/ANSWERS.md`.
 6. Give the 8-bit model with 99th-percentile ranges its own threshold. Does that recover the cost?
 7. With 99th-percentile ranges, count for each feature how many frauds have it clipped.
 
+*Diagnose*
+
+8. A team sizes the fraud service from the average checks a second over the day and plans to run it at 95% offered load. Find the error.
+
 *Interview question*
 
-8. "The fraud service must handle five times today's traffic next year at the same latency. How do you plan it?"
+9. "The fraud service must handle five times today's traffic next year at the same latency. How do you plan it?"
 
 ## 76.9 Design record: A decision record for serving at scale
 

@@ -176,9 +176,13 @@ The answers are in `labs/ch77_requirements/ANSWERS.md`.
 6. Add a third quality row for the reminder SMS (the time from the booking to the SMS being sent, 99th percentile, in seconds) and check that the table still reports no problems.
 7. Run `python -m labs.ch77_requirements.requirements --users 400`. Does it still pass? Say which assumption in section 77.4 you have just broken.
 
+*Diagnose*
+
+8. A requirement reads "the 95th percentile of booking time is at most 800 ms", and a test with 5 users on a quiet morning passes it. The team signs it off. Find the error.
+
 *Interview question*
 
-8. "A client tells you the new system must be user-friendly. What do you do next?"
+9. "A client tells you the new system must be user-friendly. What do you do next?"
 
 ### 77.9 Design record: A requirements table for the clinic service
 
@@ -400,9 +404,13 @@ The answers are in `labs/ch78_decisions/ANSWERS.md`.
 6. Run `python -m labs.ch78_decisions.decisions --cost-weight 0.4`. Which options now tie, and what should the decision record say?
 7. Run the lab with `--delta 0.05`. Does the winner stay stable, and what does a smaller move tell you about the choice?
 
+*Diagnose*
+
+8. Two options score 4.11 and 4.09, and the team records the higher one as a firm decision. Find the error.
+
 *Interview question*
 
-8. "You inherit a system and no one knows why it was built this way. How do you find out, and what do you leave behind for the next person?"
+9. "You inherit a system and no one knows why it was built this way. How do you find out, and what do you leave behind for the next person?"
 
 ### 78.9 Design record: A traceability table for the receipts reminder
 

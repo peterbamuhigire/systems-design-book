@@ -19,4 +19,5 @@
 | 5. Design item pointing to a requirement with no need | Yes. It is in `design_without_need`, because the chain does not reach a need. |
 | 6. `--cost-weight 0.4` | The database table and the managed queue tie at 4.0909; the record should name a tie-break rule and stay provisional. |
 | 7. `--delta 0.05` | The winner is stable; a flip needs a larger move than 0.05, so the choice is less fragile than the default test suggests, but still not safe against a 0.1 move. |
-| 8. Inherited system | Search the repository and tickets for records, interview the longest-serving staff, write down what you find as provisional decisions with named owners, and leave a record for each choice you make. |
+| 8. Diagnose | A gap of 0.02 is smaller than the change a small move in one weight makes, so the choice is a close call. Record it as provisional with a named event that reopens it, and say how close the scores were. |
+| 9. Inherited system | Search the repository and tickets for records, interview the longest-serving staff, write down what you find as provisional decisions with named owners, and leave a record for each choice you make. |

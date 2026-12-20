@@ -23,6 +23,10 @@
 6. Measured: the 8-bit model with 99th-percentile ranges, given its own threshold (0.0147), costs 725,300 (86 caught, 444 honest flagged): far worse than the float model's 234,800. A new threshold cannot restore information that clipping destroyed.
 7. Measured: with 99th-percentile ranges, swap_24h is clipped for 34 of the 103 test frauds, new_device for 22, amount against usual for 7 and log amount for 1. The rare binary flags that matter most sit beyond the 99th percentile of their feature, so a percentile range flattens exactly the evidence of fraud. Ranges for quantization must cover the values that matter, not most values.
 
+## Diagnose
+
+8. The busiest hour sets the load, not the daily average, and a queue grows sharply as offered load nears 100%, so p99 latency fails long before the cores are full. Size from the peak with headroom and N+1 redundancy, and check p99 under a load test.
+
 ## Interview question
 
-8. Size from the peak (seasonal peaks, salary days, holidays) with headroom and N+1 redundancy, and verify p99 latency under load tests. Reduce per-request cost first: cache features, batch requests with a small wait cap, keep the model small (a linear model or small trees often suffice). Scale horizontally behind a load balancer with autoscaling on queue length and latency, not CPU alone. If quantizing, compare decisions at the operating threshold on recent traffic in shadow mode before switching, and choose ranges that keep rare, strong signals intact.
+9. Size from the peak (seasonal peaks, salary days, holidays) with headroom and N+1 redundancy, and verify p99 latency under load tests. Reduce per-request cost first: cache features, batch requests with a small wait cap, keep the model small (a linear model or small trees often suffice). Scale horizontally behind a load balancer with autoscaling on queue length and latency, not CPU alone. If quantizing, compare decisions at the operating threshold on recent traffic in shadow mode before switching, and choose ranges that keep rare, strong signals intact.

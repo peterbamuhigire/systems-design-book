@@ -165,9 +165,13 @@ The answers are in `labs/ch77_requirements/ANSWERS.md`.
 6. Add a third quality row for the reminder SMS (the time from the booking to the SMS being sent, 99th percentile, in seconds) and check that the table still reports no problems.
 7. Run `python -m labs.ch77_requirements.requirements --users 400`. Does it still pass? Say which assumption in section 77.4 you have just broken.
 
+*Diagnose*
+
+8. A requirement reads "the 95th percentile of booking time is at most 800 ms", and a test with 5 users on a quiet morning passes it. The team signs it off. Find the error.
+
 *Interview question*
 
-8. "A client tells you the new system must be user-friendly. What do you do next?"
+9. "A client tells you the new system must be user-friendly. What do you do next?"
 
 ## 77.9 Design record: A requirements table for the clinic service
 

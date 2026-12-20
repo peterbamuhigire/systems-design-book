@@ -182,9 +182,13 @@ The answers are in `labs/ch78_decisions/ANSWERS.md`.
 6. Run `python -m labs.ch78_decisions.decisions --cost-weight 0.4`. Which options now tie, and what should the decision record say?
 7. Run the lab with `--delta 0.05`. Does the winner stay stable, and what does a smaller move tell you about the choice?
 
+*Diagnose*
+
+8. Two options score 4.11 and 4.09, and the team records the higher one as a firm decision. Find the error.
+
 *Interview question*
 
-8. "You inherit a system and no one knows why it was built this way. How do you find out, and what do you leave behind for the next person?"
+9. "You inherit a system and no one knows why it was built this way. How do you find out, and what do you leave behind for the next person?"
 
 ## 78.9 Design record: A traceability table for the receipts reminder
 

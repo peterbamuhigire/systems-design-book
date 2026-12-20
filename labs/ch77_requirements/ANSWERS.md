@@ -19,4 +19,5 @@
 | 5 | A conversation: 950 ms is worse than planned (800) and better than least (1,200). Wrong answer: "fail". Only a value beyond least fails. |
 | 6 | Add a row such as `Q3 | quality | Reminder SMS is sent soon after booking | send delay | 99 | s | lower | 300 | 60 | 10` and the table still reports none. |
 | 7 | `--users 400` still passes in the lab (good system p95 526 ms; the planted bad system 1,441,280 ms, FAIL). The assumption broken is that 40 users at once is the peak; the result is only as good as that assumption, which is why it is written down. |
-| 8 | Ask who it must be friendly to and how a test would show it: for example, a new nurse books a patient unaided in three taps in under a minute. Then write least, planned and best values. |
+| 8 | The requirement states no load, so the test proves nothing about the peak. A fit criterion needs the condition under which it holds (for example 40 users at once), and the test must be run at that load. |
+| 9 | Ask who it must be friendly to and how a test would show it: for example, a new nurse books a patient unaided in three taps in under a minute. Then write least, planned and best values. |
