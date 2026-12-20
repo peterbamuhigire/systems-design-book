@@ -1811,7 +1811,7 @@
             "tools/check_terms.py"
           ],
           "result": "PASS",
-          "sha256": "864ef9ea1bc64647192f39d91c04f1bb0b3d7657ff7c02fe4bb48a6cde3e1805"
+          "sha256": "2cbcd09b97c847aa75408e8f8147d77f96ec15a2d4ea6bea53ee956fc766caa5"
         },
         {
           "criterion_id": "AC-K10-01-2",
@@ -1821,7 +1821,7 @@
             "oracle"
           ],
           "result": "PASS",
-          "sha256": "a862d5856b563d0d6cfa1ae655e4ed412eecd2e1f6ae2de599eeaad6766dd55f"
+          "sha256": "27613ec58bfa084d56f2e7b8f766cbc7548acb549d59673b27a3e3be9db63218"
         }
       ]
     },
