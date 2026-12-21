@@ -6740,8 +6740,33 @@
       ],
       "state": "complete",
       "evidence": [
-        "docs/plans/kaizen/evidence/K25-07/sk40.log",
-        "docs/plans/kaizen/evidence/K25-07/gate-final.log"
+        {
+          "criterion_id": "AC-K25-07-1",
+          "path": "docs/plans/kaizen/evidence/K25-07/sk40.log",
+          "tested_revision": "38db70f9e84b4b1a83a187c2e8f7acb54c58d92d",
+          "sha256": "032e7f6fcc8ac979a58f84c92273bb1236e1cf3c58d29437fac2d226e3de48e1",
+          "command": [
+            "python",
+            "-B",
+            "-m",
+            "pytest",
+            "-q",
+            "tests/kaizen/test_stubs_drivers.py"
+          ],
+          "result": "PASS"
+        },
+        {
+          "criterion_id": "AC-K25-07-2",
+          "path": "docs/plans/kaizen/evidence/K25-07/gate-final.log",
+          "tested_revision": "38db70f9e84b4b1a83a187c2e8f7acb54c58d92d",
+          "sha256": "7a14380ffd95b6b15898257d685eab88c2eb8881f06536c48200d6caab5a9681",
+          "command": [
+            "python",
+            "-B",
+            "tools/kaizen_verify.py"
+          ],
+          "result": "PASS"
+        }
       ]
     },
     {
