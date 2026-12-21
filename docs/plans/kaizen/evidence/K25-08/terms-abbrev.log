@@ -1,0 +1,419 @@
+chapter F1 (book/part0.md, GATED): 1 finding(s)
+   book/part0.md:99: abbrev: abbreviation 'PIN' is used before it is spelled out in this chapter
+chapter F2 (book/part0.md, GATED): 1 finding(s)
+   book/part0.md:272: early: term 'target' is used in chapter F1 before this chapter defines it
+chapter F3 (book/part0.md, GATED): 2 finding(s)
+   book/part0.md:447: early: term 'core' is used in chapter F1 before this chapter defines it
+   book/part0.md:451: early: term 'disk' is used in chapter F1 before this chapter defines it
+chapter F4 (book/part0.md, GATED): 6 finding(s)
+   book/part0.md:679: early: term 'method' is used in chapter F2 before this chapter defines it
+   book/part0.md:633: abbrev: abbreviation 'IP' is used before it is spelled out in this chapter
+   book/part0.md:633: abbrev: abbreviation 'DNS' is used before it is spelled out in this chapter
+   book/part0.md:633: abbrev: abbreviation 'TCP' is used before it is spelled out in this chapter
+   book/part0.md:633: abbrev: abbreviation 'TLS' is used before it is spelled out in this chapter
+   book/part0.md:633: abbrev: abbreviation 'HTTP' is used before it is spelled out in this chapter
+chapter F5 (book/part0.md, GATED): 1 finding(s)
+   book/part0.md:881: early: term 'row' is used in chapter F1 before this chapter defines it
+chapter F6 (book/part0.md, GATED): 5 finding(s)
+   book/part0.md:1089: early: term 'terminal' is used in chapter F1 before this chapter defines it
+   book/part0.md:1091: early: term 'folder' is used in chapter F1 before this chapter defines it
+   book/part0.md:1093: early: term 'path' is used in chapter F2 before this chapter defines it
+   book/part0.md:1108: early: term 'git' is used in chapter F1 before this chapter defines it
+   book/part0.md:1110: early: term 'repository' is used in chapter F1 before this chapter defines it
+chapter F7 (book/part0.md, GATED): 5 finding(s)
+   book/part0.md:1291: early: term 'value' is used in chapter F2 before this chapter defines it
+   book/part0.md:1295: early: term 'type' is used in chapter F6 before this chapter defines it
+   book/part0.md:1309: early: term 'list' is used in chapter F1 before this chapter defines it
+   book/part0.md:1324: early: term 'loop' is used in chapter F1 before this chapter defines it
+   book/part0.md:1331: early: term 'function' is used in chapter F2 before this chapter defines it
+chapter F8 (book/part0.md, GATED): 2 finding(s)
+   book/part0.md:1565: early: term 'module' is used in chapter F6 before this chapter defines it
+   book/part0.md:1591: early: term 'queue' is used in chapter F1 before this chapter defines it
+chapter F9 (book/part0.md, GATED): 3 finding(s)
+   book/part0.md:1775: early: term 'option' is used in chapter F2 before this chapter defines it
+   book/part0.md:1777: early: term 'test' is used in chapter F1 before this chapter defines it
+   book/part0.md:1781: early: term 'reproducible' is used in chapter F6 before this chapter defines it
+chapter F10 (book/part0.md, GATED): 6 finding(s)
+   book/part0.md:1990: early: term 'average' is used in chapter F8 before this chapter defines it
+   book/part0.md:1992: early: term 'median' is used in chapter F3 before this chapter defines it
+   book/part0.md:1994: early: term 'percentile' is used in chapter F2 before this chapter defines it
+   book/part0.md:2002: early: term 'power' is used in chapter F3 before this chapter defines it
+   book/part0.md:2010: early: term 'rate' is used in chapter F4 before this chapter defines it
+   book/part0.md:2014: early: term 'estimate' is used in chapter F3 before this chapter defines it
+chapter 1 (book/part1.md, GATED): 2 finding(s)
+   book/part1.md:46: early: term 'contention' is used in chapter F10 before this chapter defines it
+   book/part1.md:293: abbrev: abbreviation 'AFIPS' is used before it is spelled out in this chapter
+chapter 2 (book/part1.md, GATED): 5 finding(s)
+   book/part1.md:320: early: term 'throughput' is used in chapter F10 before this chapter defines it
+   book/part1.md:322: early: term 'capacity' is used in chapter F3 before this chapter defines it
+   book/part1.md:312: abbrev: abbreviation 'SLO' is used before it is spelled out in this chapter
+   book/part1.md:403: abbrev: abbreviation 'HTTP' is used before it is spelled out in this chapter
+   book/part1.md:602: abbrev: abbreviation 'ACM' is used before it is spelled out in this chapter
+chapter 3 (book/part1.md, GATED): 9 finding(s)
+   book/part1.md:643: early: term 'availability' is used in chapter F2 before this chapter defines it
+   book/part1.md:619: abbrev: abbreviation 'CAP' is used before it is spelled out in this chapter
+   book/part1.md:619: abbrev: abbreviation 'CP' is used before it is spelled out in this chapter
+   book/part1.md:619: abbrev: abbreviation 'AP' is used before it is spelled out in this chapter
+   book/part1.md:619: abbrev: abbreviation 'PACELC' is used before it is spelled out in this chapter
+   book/part1.md:648: abbrev: abbreviation 'CA' is used before it is spelled out in this chapter
+   book/part1.md:848: abbrev: abbreviation 'ACM' is used before it is spelled out in this chapter
+   book/part1.md:861: abbrev: abbreviation 'SIGACT' is used before it is spelled out in this chapter
+   book/part1.md:861: abbrev: abbreviation 'IEEE' is used before it is spelled out in this chapter
+chapter 4 (book/part1.md, GATED): 9 finding(s)
+   book/part1.md:889: early: term 'acid' is used in chapter 3 before this chapter defines it
+   book/part1.md:865: abbrev: abbreviation 'ACID' is used before it is spelled out in this chapter
+   book/part1.md:869: abbrev: abbreviation 'SACCO' is used before it is spelled out in this chapter
+   book/part1.md:892: abbrev: abbreviation 'CHECK' is used before it is spelled out in this chapter
+   book/part1.md:972: abbrev: abbreviation 'BEGIN' is used before it is spelled out in this chapter
+   book/part1.md:972: abbrev: abbreviation 'COMMIT' is used before it is spelled out in this chapter
+   book/part1.md:1125: abbrev: abbreviation 'ACM' is used before it is spelled out in this chapter
+   book/part1.md:1125: abbrev: abbreviation 'SIGMOD' is used before it is spelled out in this chapter
+   book/part1.md:1126: abbrev: abbreviation 'ANSI' is used before it is spelled out in this chapter
+chapter 5 (book/part1.md, GATED): 7 finding(s)
+   book/part1.md:1162: early: term 'rate limiting' is used in chapter F4 before this chapter defines it
+   book/part1.md:1146: abbrev: abbreviation 'SMS' is used before it is spelled out in this chapter
+   book/part1.md:1164: abbrev: abbreviation 'USSD' is used before it is spelled out in this chapter
+   book/part1.md:1178: abbrev: abbreviation 'AWS' is used before it is spelled out in this chapter
+   book/part1.md:1184: abbrev: abbreviation 'HTTP' is used before it is spelled out in this chapter
+   book/part1.md:1244: abbrev: abbreviation 'IP' is used before it is spelled out in this chapter
+   book/part1.md:1419: abbrev: abbreviation 'IETF' is used before it is spelled out in this chapter
+chapter 6 (book/part1.md, GATED): 6 finding(s)
+   book/part1.md:1423: abbrev: abbreviation 'HTTP' is used before it is spelled out in this chapter
+   book/part1.md:1445: abbrev: abbreviation 'REST' is used before it is spelled out in this chapter
+   book/part1.md:1466: abbrev: abbreviation 'UUID' is used before it is spelled out in this chapter
+   book/part1.md:1516: abbrev: abbreviation 'SACCO' is used before it is spelled out in this chapter
+   book/part1.md:1516: abbrev: abbreviation 'RFC' is used before it is spelled out in this chapter
+   book/part1.md:1612: abbrev: abbreviation 'PATCH' is used before it is spelled out in this chapter
+chapter 7 (book/part1.md, GATED): 6 finding(s)
+   book/part1.md:1897: abbrev: abbreviation 'ONE' is used before it is spelled out in this chapter
+   book/part1.md:1897: abbrev: abbreviation 'QUORUM' is used before it is spelled out in this chapter
+   book/part1.md:1897: abbrev: abbreviation 'ALL' is used before it is spelled out in this chapter
+   book/part1.md:1910: abbrev: abbreviation 'SOSP' is used before it is spelled out in this chapter
+   book/part1.md:1910: abbrev: abbreviation 'ACM' is used before it is spelled out in this chapter
+   book/part1.md:1920: abbrev: abbreviation 'PODC' is used before it is spelled out in this chapter
+chapter 8 (book/part1.md, GATED): 2 finding(s)
+   book/part1.md:1944: abbrev: abbreviation 'HTTP' is used before it is spelled out in this chapter
+   book/part1.md:2140: abbrev: abbreviation 'SLO' is used before it is spelled out in this chapter
+chapter 9 (book/part1.md, GATED): 3 finding(s)
+   book/part1.md:2201: abbrev: abbreviation 'SMS' is used before it is spelled out in this chapter
+   book/part1.md:2217: abbrev: abbreviation 'HTTP' is used before it is spelled out in this chapter
+   book/part1.md:2423: abbrev: abbreviation 'SQS' is used before it is spelled out in this chapter
+chapter 10 (book/part1.md, GATED): 1 finding(s)
+   book/part1.md:2679: abbrev: abbreviation 'VLDB' is used before it is spelled out in this chapter
+chapter 11 (book/part1.md, GATED): 1 finding(s)
+   book/part1.md:2977: abbrev: abbreviation 'AWS' is used before it is spelled out in this chapter
+chapter 12 (book/part2.md, GATED): 9 finding(s)
+   book/part2.md:22: abbrev: abbreviation 'OLTP' is used before it is spelled out in this chapter
+   book/part2.md:22: abbrev: abbreviation 'OLAP' is used before it is spelled out in this chapter
+   book/part2.md:54: abbrev: abbreviation 'SCAN' is used before it is spelled out in this chapter
+   book/part2.md:54: abbrev: abbreviation 'SEARCH' is used before it is spelled out in this chapter
+   book/part2.md:54: abbrev: abbreviation 'USING' is used before it is spelled out in this chapter
+   book/part2.md:54: abbrev: abbreviation 'INDEX' is used before it is spelled out in this chapter
+   book/part2.md:247: abbrev: abbreviation 'SIGMOD' is used before it is spelled out in this chapter
+   book/part2.md:247: abbrev: abbreviation 'QUERY' is used before it is spelled out in this chapter
+   book/part2.md:247: abbrev: abbreviation 'PLAN' is used before it is spelled out in this chapter
+chapter 14 (book/part2.md, GATED): 7 finding(s)
+   book/part2.md:483: abbrev: abbreviation 'LRU' is used before it is spelled out in this chapter
+   book/part2.md:483: abbrev: abbreviation 'LFU' is used before it is spelled out in this chapter
+   book/part2.md:483: abbrev: abbreviation 'FIFO' is used before it is spelled out in this chapter
+   book/part2.md:483: abbrev: abbreviation 'OPT' is used before it is spelled out in this chapter
+   book/part2.md:483: abbrev: abbreviation 'TTL' is used before it is spelled out in this chapter
+   book/part2.md:735: abbrev: abbreviation 'IBM' is used before it is spelled out in this chapter
+   book/part2.md:735: abbrev: abbreviation 'NSDI' is used before it is spelled out in this chapter
+chapter 15 (book/part2.md, GATED): 7 finding(s)
+   book/part2.md:771: early: term 'hash function' is used in chapter F8 before this chapter defines it
+   book/part2.md:753: abbrev: abbreviation 'SIM' is used before it is spelled out in this chapter
+   book/part2.md:832: abbrev: abbreviation 'MD5' is used before it is spelled out in this chapter
+   book/part2.md:966: abbrev: abbreviation 'STOC' is used before it is spelled out in this chapter
+   book/part2.md:966: abbrev: abbreviation 'SOSP' is used before it is spelled out in this chapter
+   book/part2.md:976: abbrev: abbreviation 'IEEE' is used before it is spelled out in this chapter
+   book/part2.md:976: abbrev: abbreviation 'ACM' is used before it is spelled out in this chapter
+chapter 16 (book/part2.md, GATED): 4 finding(s)
+   book/part2.md:1000: early: term 'load balancer' is used in chapter 11 before this chapter defines it
+   book/part2.md:1000: abbrev: abbreviation 'TCP' is used before it is spelled out in this chapter
+   book/part2.md:1000: abbrev: abbreviation 'HTTP' is used before it is spelled out in this chapter
+   book/part2.md:1186: abbrev: abbreviation 'IEEE' is used before it is spelled out in this chapter
+chapter 17 (book/part2.md, GATED): 1 finding(s)
+   book/part2.md:1416: abbrev: abbreviation 'ACM' is used before it is spelled out in this chapter
+chapter 18 (book/part2.md, GATED): 1 finding(s)
+   book/part2.md:1459: early: term 'read-your-writes' is used in chapter 3 before this chapter defines it
+chapter 19 (book/part2.md, GATED): 6 finding(s)
+   book/part2.md:1675: early: term 'replication' is used in chapter F3 before this chapter defines it
+   book/part2.md:1677: early: term 'leader' is used in chapter 3 before this chapter defines it
+   book/part2.md:1689: early: term 'failover' is used in chapter 11 before this chapter defines it
+   book/part2.md:1697: early: term 'leaderless replication' is used in chapter 7 before this chapter defines it
+   book/part2.md:1884: abbrev: abbreviation 'USENIX' is used before it is spelled out in this chapter
+   book/part2.md:1884: abbrev: abbreviation 'ATC' is used before it is spelled out in this chapter
+chapter 20 (book/part2.md, GATED): 9 finding(s)
+   book/part2.md:1919: early: term 'backup' is used in chapter F5 before this chapter defines it
+   book/part2.md:1897: abbrev: abbreviation 'XOR' is used before it is spelled out in this chapter
+   book/part2.md:1923: abbrev: abbreviation 'RAID' is used before it is spelled out in this chapter
+   book/part2.md:2078: abbrev: abbreviation 'AFR' is used before it is spelled out in this chapter
+   book/part2.md:2086: abbrev: abbreviation 'PB' is used before it is spelled out in this chapter
+   book/part2.md:2120: abbrev: abbreviation 'FAST' is used before it is spelled out in this chapter
+   book/part2.md:2122: abbrev: abbreviation 'SIGMOD' is used before it is spelled out in this chapter
+   book/part2.md:2122: abbrev: abbreviation 'USENIX' is used before it is spelled out in this chapter
+   book/part2.md:2122: abbrev: abbreviation 'ATC' is used before it is spelled out in this chapter
+chapter 21 (book/part2.md, GATED): 3 finding(s)
+   book/part2.md:2155: early: term 'sharding' is used in chapter 1 before this chapter defines it
+   book/part2.md:2167: abbrev: abbreviation 'SIM' is used before it is spelled out in this chapter
+   book/part2.md:2336: abbrev: abbreviation 'OSDI' is used before it is spelled out in this chapter
+chapter 22 (book/part2.md, GATED): 7 finding(s)
+   book/part2.md:2377: early: term 'covering index' is used in chapter 12 before this chapter defines it
+   book/part2.md:2373: abbrev: abbreviation 'UAB' is used before it is spelled out in this chapter
+   book/part2.md:2373: abbrev: abbreviation 'UAC' is used before it is spelled out in this chapter
+   book/part2.md:2379: abbrev: abbreviation 'LIKE' is used before it is spelled out in this chapter
+   book/part2.md:2482: abbrev: abbreviation 'SCAN' is used before it is spelled out in this chapter
+   book/part2.md:2482: abbrev: abbreviation 'SEARCH' is used before it is spelled out in this chapter
+   book/part2.md:2554: abbrev: abbreviation 'ACM' is used before it is spelled out in this chapter
+chapter 23 (book/part2.md, GATED): 4 finding(s)
+   book/part2.md:2591: abbrev: abbreviation 'TLS' is used before it is spelled out in this chapter
+   book/part2.md:2784: abbrev: abbreviation 'RFC' is used before it is spelled out in this chapter
+   book/part2.md:2784: abbrev: abbreviation 'HTTP' is used before it is spelled out in this chapter
+   book/part2.md:2793: abbrev: abbreviation 'IETF' is used before it is spelled out in this chapter
+chapter 24 (book/part2.md, GATED): 7 finding(s)
+   book/part2.md:2819: abbrev: abbreviation 'HTTP' is used before it is spelled out in this chapter
+   book/part2.md:2823: abbrev: abbreviation 'GUID' is used before it is spelled out in this chapter
+   book/part2.md:2823: abbrev: abbreviation 'TCP' is used before it is spelled out in this chapter
+   book/part2.md:2825: abbrev: abbreviation 'FIN' is used before it is spelled out in this chapter
+   book/part2.md:2880: abbrev: abbreviation 'RFC' is used before it is spelled out in this chapter
+   book/part2.md:2938: abbrev: abbreviation 'TLS' is used before it is spelled out in this chapter
+   book/part2.md:3018: abbrev: abbreviation 'IETF' is used before it is spelled out in this chapter
+chapter 25 (book/part2.md, GATED): 2 finding(s)
+   book/part2.md:3042: early: term 'api gateway' is used in chapter 5 before this chapter defines it
+   book/part2.md:3042: abbrev: abbreviation 'TLS' is used before it is spelled out in this chapter
+chapter 26 (book/part2.md, GATED): 3 finding(s)
+   book/part2.md:3284: early: term 'at-least-once delivery' is used in chapter 9 before this chapter defines it
+   book/part2.md:3292: early: term 'dead-letter queue' is used in chapter 9 before this chapter defines it
+   book/part2.md:3266: abbrev: abbreviation 'SMS' is used before it is spelled out in this chapter
+chapter 27 (book/part3.md, GATED): 6 finding(s)
+   book/part3.md:42: early: term 'event' is used in chapter F1 before this chapter defines it
+   book/part3.md:44: early: term 'event log' is used in chapter 10 before this chapter defines it
+   book/part3.md:48: early: term 'saga' is used in chapter 4 before this chapter defines it
+   book/part3.md:58: early: term 'replay' is used in chapter F8 before this chapter defines it
+   book/part3.md:60: early: term 'snapshot' is used in chapter 4 before this chapter defines it
+   book/part3.md:256: abbrev: abbreviation 'SIGMOD' is used before it is spelled out in this chapter
+chapter 28 (book/part3.md, GATED): 1 finding(s)
+   book/part3.md:282: early: term 'tier' is used in chapter 1 before this chapter defines it
+chapter 29 (book/part3.md, GATED): 5 finding(s)
+   book/part3.md:492: abbrev: abbreviation 'USSD' is used before it is spelled out in this chapter
+   book/part3.md:492: abbrev: abbreviation 'SMS' is used before it is spelled out in this chapter
+   book/part3.md:700: abbrev: abbreviation 'UC' is used before it is spelled out in this chapter
+   book/part3.md:700: abbrev: abbreviation 'USENIX' is used before it is spelled out in this chapter
+   book/part3.md:700: abbrev: abbreviation 'ATC' is used before it is spelled out in this chapter
+chapter 30 (book/part3.md, GATED): 2 finding(s)
+   book/part3.md:747: early: term 'fallback' is used in chapter 11 before this chapter defines it
+   book/part3.md:719: abbrev: abbreviation 'SMS' is used before it is spelled out in this chapter
+chapter 31 (book/part4.md, GATED): 1 finding(s)
+   book/part4.md:251: abbrev: abbreviation 'IEEE' is used before it is spelled out in this chapter
+chapter 32 (book/part4.md, GATED): 1 finding(s)
+   book/part4.md:296: early: term 'invariant' is used in chapter 4 before this chapter defines it
+chapter 33 (book/part4.md, GATED): 2 finding(s)
+   book/part4.md:492: abbrev: abbreviation 'FEN' is used before it is spelled out in this chapter
+   book/part4.md:683: abbrev: abbreviation 'FIDE' is used before it is spelled out in this chapter
+chapter 34 (book/part4.md, GATED): 4 finding(s)
+   book/part4.md:718: early: term 'offset' is used in chapter 6 before this chapter defines it
+   book/part4.md:720: early: term 'retention' is used in chapter 26 before this chapter defines it
+   book/part4.md:722: early: term 'partition' is used in chapter 1 before this chapter defines it
+   book/part4.md:724: early: term 'hot key' is used in chapter 15 before this chapter defines it
+chapter 35 (book/part5.md, GATED): 6 finding(s)
+   book/part5.md:27: abbrev: abbreviation 'SMS' is used before it is spelled out in this chapter
+   book/part5.md:51: abbrev: abbreviation 'HTTP' is used before it is spelled out in this chapter
+   book/part5.md:53: abbrev: abbreviation 'TTL' is used before it is spelled out in this chapter
+   book/part5.md:111: abbrev: abbreviation 'LRU' is used before it is spelled out in this chapter
+   book/part5.md:203: abbrev: abbreviation 'LFU' is used before it is spelled out in this chapter
+   book/part5.md:258: abbrev: abbreviation 'RFC' is used before it is spelled out in this chapter
+chapter 36 (book/part5.md, GATED): 7 finding(s)
+   book/part5.md:284: early: term 'fan-out' is used in chapter 2 before this chapter defines it
+   book/part5.md:292: early: term 'circuit breaker' is used in chapter 11 before this chapter defines it
+   book/part5.md:333: early: term 'starvation' is used in chapter F3 before this chapter defines it
+   book/part5.md:266: abbrev: abbreviation 'SMS' is used before it is spelled out in this chapter
+   book/part5.md:268: abbrev: abbreviation 'STOP' is used before it is spelled out in this chapter
+   book/part5.md:475: abbrev: abbreviation 'SRE' is used before it is spelled out in this chapter
+   book/part5.md:477: abbrev: abbreviation 'AWS' is used before it is spelled out in this chapter
+chapter 37 (book/part5.md, GATED): 4 finding(s)
+   book/part5.md:510: early: term 'lost update' is used in chapter F3 before this chapter defines it
+   book/part5.md:512: early: term 'atomic increment' is used in chapter 5 before this chapter defines it
+   book/part5.md:494: abbrev: abbreviation 'USSD' is used before it is spelled out in this chapter
+   book/part5.md:512: abbrev: abbreviation 'INCR' is used before it is spelled out in this chapter
+chapter 39 (book/part5.md, GATED): 7 finding(s)
+   book/part5.md:944: early: term 'health check' is used in chapter 13 before this chapter defines it
+   book/part5.md:950: early: term 'keep-alive' is used in chapter 16 before this chapter defines it
+   book/part5.md:936: abbrev: abbreviation 'HTTP' is used before it is spelled out in this chapter
+   book/part5.md:950: abbrev: abbreviation 'TCP' is used before it is spelled out in this chapter
+   book/part5.md:1051: abbrev: abbreviation 'TLS' is used before it is spelled out in this chapter
+   book/part5.md:1124: abbrev: abbreviation 'RFC' is used before it is spelled out in this chapter
+   book/part5.md:1132: abbrev: abbreviation 'IP' is used before it is spelled out in this chapter
+chapter 40 (book/part5.md, GATED): 4 finding(s)
+   book/part5.md:1162: early: term 'stale-while-revalidate' is used in chapter 23 before this chapter defines it
+   book/part5.md:1220: abbrev: abbreviation 'LRU' is used before it is spelled out in this chapter
+   book/part5.md:1336: abbrev: abbreviation 'RFC' is used before it is spelled out in this chapter
+   book/part5.md:1336: abbrev: abbreviation 'HTTP' is used before it is spelled out in this chapter
+chapter 41 (book/part5.md, GATED): 8 finding(s)
+   book/part5.md:1372: early: term 'quorum' is used in chapter 3 before this chapter defines it
+   book/part5.md:1378: early: term 'hinted handoff' is used in chapter 7 before this chapter defines it
+   book/part5.md:1380: early: term 'read repair' is used in chapter 7 before this chapter defines it
+   book/part5.md:1382: early: term 'anti-entropy' is used in chapter 3 before this chapter defines it
+   book/part5.md:1350: abbrev: abbreviation 'CAP' is used before it is spelled out in this chapter
+   book/part5.md:1354: abbrev: abbreviation 'SIM' is used before it is spelled out in this chapter
+   book/part5.md:1550: abbrev: abbreviation 'SOSP' is used before it is spelled out in this chapter
+   book/part5.md:1552: abbrev: abbreviation 'CRYPTO' is used before it is spelled out in this chapter
+chapter 42 (book/part5.md, GATED): 2 finding(s)
+   book/part5.md:1767: abbrev: abbreviation 'PVLDB' is used before it is spelled out in this chapter
+   book/part5.md:1769: abbrev: abbreviation 'ACM' is used before it is spelled out in this chapter
+chapter 43 (book/part5.md, GATED): 9 finding(s)
+   book/part5.md:1803: early: term 'salt' is used in chapter F7 before this chapter defines it
+   book/part5.md:1785: abbrev: abbreviation 'PIN' is used before it is spelled out in this chapter
+   book/part5.md:1811: abbrev: abbreviation 'HMAC' is used before it is spelled out in this chapter
+   book/part5.md:1811: abbrev: abbreviation 'TOTP' is used before it is spelled out in this chapter
+   book/part5.md:1811: abbrev: abbreviation 'RFC' is used before it is spelled out in this chapter
+   book/part5.md:1817: abbrev: abbreviation 'PKCE' is used before it is spelled out in this chapter
+   book/part5.md:1819: abbrev: abbreviation 'SSL' is used before it is spelled out in this chapter
+   book/part5.md:1936: abbrev: abbreviation 'SMS' is used before it is spelled out in this chapter
+   book/part5.md:2009: abbrev: abbreviation 'OWASP' is used before it is spelled out in this chapter
+chapter 44 (book/part5.md, GATED): 4 finding(s)
+   book/part5.md:2042: early: term 'outbox' is used in chapter 4 before this chapter defines it
+   book/part5.md:2046: early: term 'back-pressure' is used in chapter 9 before this chapter defines it
+   book/part5.md:2026: abbrev: abbreviation 'SMS' is used before it is spelled out in this chapter
+   book/part5.md:2222: abbrev: abbreviation 'ACM' is used before it is spelled out in this chapter
+chapter 45 (book/part5.md, GATED): 3 finding(s)
+   book/part5.md:2317: abbrev: abbreviation 'MD5' is used before it is spelled out in this chapter
+   book/part5.md:2430: abbrev: abbreviation 'STOC' is used before it is spelled out in this chapter
+   book/part5.md:2430: abbrev: abbreviation 'SODA' is used before it is spelled out in this chapter
+chapter 46 (book/part5.md, GATED): 2 finding(s)
+   book/part5.md:2637: abbrev: abbreviation 'UUID' is used before it is spelled out in this chapter
+   book/part5.md:2651: abbrev: abbreviation 'RFC' is used before it is spelled out in this chapter
+chapter 47 (book/part6.md, GATED): 1 finding(s)
+   book/part6.md:218: abbrev: abbreviation 'SIGMOD' is used before it is spelled out in this chapter
+chapter 48 (book/part6.md, GATED): 3 finding(s)
+   book/part6.md:252: early: term 'deduplication' is used in chapter 26 before this chapter defines it
+   book/part6.md:426: abbrev: abbreviation 'ACM' is used before it is spelled out in this chapter
+   book/part6.md:426: abbrev: abbreviation 'RFC' is used before it is spelled out in this chapter
+chapter 49 (book/part6.md, GATED): 2 finding(s)
+   book/part6.md:638: abbrev: abbreviation 'RFC' is used before it is spelled out in this chapter
+   book/part6.md:638: abbrev: abbreviation 'HTTP' is used before it is spelled out in this chapter
+chapter 50 (book/part6.md, GATED): 2 finding(s)
+   book/part6.md:851: abbrev: abbreviation 'WWW' is used before it is spelled out in this chapter
+   book/part6.md:851: abbrev: abbreviation 'IEEE' is used before it is spelled out in this chapter
+chapter 52 (book/part6.md, GATED): 1 finding(s)
+   book/part6.md:1280: abbrev: abbreviation 'IBM' is used before it is spelled out in this chapter
+chapter 53 (book/part6.md, GATED): 1 finding(s)
+   book/part6.md:1481: abbrev: abbreviation 'SMS' is used before it is spelled out in this chapter
+chapter 55 (book/part6.md, GATED): 2 finding(s)
+   book/part6.md:1912: abbrev: abbreviation 'CDN' is used before it is spelled out in this chapter
+   book/part6.md:1925: abbrev: abbreviation 'SIGMOD' is used before it is spelled out in this chapter
+chapter 56 (book/part6.md, GATED): 2 finding(s)
+   book/part6.md:2136: abbrev: abbreviation 'ACM' is used before it is spelled out in this chapter
+   book/part6.md:2136: abbrev: abbreviation 'SIGOPS' is used before it is spelled out in this chapter
+chapter 58 (book/part6.md, GATED): 2 finding(s)
+   book/part6.md:2554: abbrev: abbreviation 'ACM' is used before it is spelled out in this chapter
+   book/part6.md:2560: abbrev: abbreviation 'VM' is used before it is spelled out in this chapter
+chapter 59 (book/part6.md, GATED): 3 finding(s)
+   book/part6.md:2707: abbrev: abbreviation 'TF' is used before it is spelled out in this chapter
+   book/part6.md:2707: abbrev: abbreviation 'IDF' is used before it is spelled out in this chapter
+   book/part6.md:2759: abbrev: abbreviation 'OWASP' is used before it is spelled out in this chapter
+chapter 60 (book/part6.md, GATED): 8 finding(s)
+   book/part6.md:2772: abbrev: abbreviation 'CRDT' is used before it is spelled out in this chapter
+   book/part6.md:2798: abbrev: abbreviation 'PLAN' is used before it is spelled out in this chapter
+   book/part6.md:2824: abbrev: abbreviation 'PXLN' is used before it is spelled out in this chapter
+   book/part6.md:2824: abbrev: abbreviation 'PXLA' is used before it is spelled out in this chapter
+   book/part6.md:2828: abbrev: abbreviation 'PXLAN' is used before it is spelled out in this chapter
+   book/part6.md:2828: abbrev: abbreviation 'PLA' is used before it is spelled out in this chapter
+   book/part6.md:2972: abbrev: abbreviation 'SIGMOD' is used before it is spelled out in this chapter
+   book/part6.md:2982: abbrev: abbreviation 'SSS' is used before it is spelled out in this chapter
+chapter 61 (book/part6.md, GATED): 3 finding(s)
+   book/part6.md:3181: abbrev: abbreviation 'SOSP' is used before it is spelled out in this chapter
+   book/part6.md:3181: abbrev: abbreviation 'USENIX' is used before it is spelled out in this chapter
+   book/part6.md:3181: abbrev: abbreviation 'ATC' is used before it is spelled out in this chapter
+chapter 62 (book/part6.md, GATED): 1 finding(s)
+   book/part6.md:3405: abbrev: abbreviation 'IEEE' is used before it is spelled out in this chapter
+chapter 64 (book/part6.md, GATED): 2 finding(s)
+   book/part6.md:3648: abbrev: abbreviation 'XOR' is used before it is spelled out in this chapter
+   book/part6.md:3847: abbrev: abbreviation 'PVLDB' is used before it is spelled out in this chapter
+chapter 65 (book/part6.md, GATED): 2 finding(s)
+   book/part6.md:4073: abbrev: abbreviation 'RFC' is used before it is spelled out in this chapter
+   book/part6.md:4073: abbrev: abbreviation 'RTP' is used before it is spelled out in this chapter
+chapter 66 (book/part7.md, GATED): 4 finding(s)
+   book/part7.md:28: abbrev: abbreviation 'SIM' is used before it is spelled out in this chapter
+   book/part7.md:36: abbrev: abbreviation 'ML' is used before it is spelled out in this chapter
+   book/part7.md:44: abbrev: abbreviation 'PIN' is used before it is spelled out in this chapter
+   book/part7.md:219: abbrev: abbreviation 'SMS' is used before it is spelled out in this chapter
+chapter 67 (book/part7.md, GATED): 5 finding(s)
+   book/part7.md:470: abbrev: abbreviation 'ROC' is used before it is spelled out in this chapter
+   book/part7.md:470: abbrev: abbreviation 'PLOS' is used before it is spelled out in this chapter
+   book/part7.md:470: abbrev: abbreviation 'ONE' is used before it is spelled out in this chapter
+   book/part7.md:478: abbrev: abbreviation 'ICCV' is used before it is spelled out in this chapter
+   book/part7.md:478: abbrev: abbreviation 'IJCAI' is used before it is spelled out in this chapter
+chapter 68 (book/part7.md, GATED): 1 finding(s)
+   book/part7.md:686: abbrev: abbreviation 'KDD' is used before it is spelled out in this chapter
+chapter 70 (book/part7.md, GATED): 3 finding(s)
+   book/part7.md:991: abbrev: abbreviation 'SIM' is used before it is spelled out in this chapter
+   book/part7.md:1124: abbrev: abbreviation 'MIT' is used before it is spelled out in this chapter
+   book/part7.md:1124: abbrev: abbreviation 'ICML' is used before it is spelled out in this chapter
+chapter 71 (book/part7.md, GATED): 5 finding(s)
+   book/part7.md:1154: abbrev: abbreviation 'ORDER' is used before it is spelled out in this chapter
+   book/part7.md:1154: abbrev: abbreviation 'BY' is used before it is spelled out in this chapter
+   book/part7.md:1349: abbrev: abbreviation 'NIPS' is used before it is spelled out in this chapter
+   book/part7.md:1349: abbrev: abbreviation 'ML' is used before it is spelled out in this chapter
+   book/part7.md:1349: abbrev: abbreviation 'IEEE' is used before it is spelled out in this chapter
+chapter 72 (book/part7.md, GATED): 1 finding(s)
+   book/part7.md:1573: abbrev: abbreviation 'ML' is used before it is spelled out in this chapter
+chapter 74 (book/part7.md, GATED): 2 finding(s)
+   book/part7.md:1806: abbrev: abbreviation 'SLO' is used before it is spelled out in this chapter
+   book/part7.md:1999: abbrev: abbreviation 'ACM' is used before it is spelled out in this chapter
+chapter 75 (book/part7.md, GATED): 3 finding(s)
+   book/part7.md:2015: abbrev: abbreviation 'SIM' is used before it is spelled out in this chapter
+   book/part7.md:2216: abbrev: abbreviation 'ACM' is used before it is spelled out in this chapter
+   book/part7.md:2216: abbrev: abbreviation 'IEEE' is used before it is spelled out in this chapter
+chapter 76 (book/part7.md, GATED): 2 finding(s)
+   book/part7.md:2261: abbrev: abbreviation 'SIM' is used before it is spelled out in this chapter
+   book/part7.md:2443: abbrev: abbreviation 'CVPR' is used before it is spelled out in this chapter
+chapter 77 (book/part8.md, GATED): 4 finding(s)
+   book/part8.md:70: early: term 'assumption' is used in chapter F2 before this chapter defines it
+   book/part8.md:74: early: term 'business rule' is used in chapter 25 before this chapter defines it
+   book/part8.md:76: abbrev: abbreviation 'SIM' is used before it is spelled out in this chapter
+   book/part8.md:78: abbrev: abbreviation 'SMS' is used before it is spelled out in this chapter
+chapter 78 (book/part8.md, GATED): 3 finding(s)
+   book/part8.md:290: early: term 'design document' is used in chapter 34 before this chapter defines it
+   book/part8.md:298: early: term 'orphan' is used in chapter 57 before this chapter defines it
+   book/part8.md:256: abbrev: abbreviation 'SMS' is used before it is spelled out in this chapter
+chapter 79 (book/part8.md, GATED): 2 finding(s)
+   book/part8.md:512: early: term 'authentication' is used in chapter 24 before this chapter defines it
+   book/part8.md:514: early: term 'authorisation' is used in chapter 24 before this chapter defines it
+chapter 80 (book/part8.md, GATED): 3 finding(s)
+   book/part8.md:716: early: term 'personal data' is used in chapter 54 before this chapter defines it
+   book/part8.md:720: early: term 'consent' is used in chapter 65 before this chapter defines it
+   book/part8.md:726: early: term 'erasure' is used in chapter 20 before this chapter defines it
+chapter 81 (book/part8.md, GATED): 2 finding(s)
+   book/part8.md:941: early: term 'posting' is used in chapter 47 before this chapter defines it
+   book/part8.md:965: early: term 'reconciliation' is used in chapter 6 before this chapter defines it
+chapter 83 (book/part8.md, GATED): 2 finding(s)
+   book/part8.md:1385: early: term 'runbook' is used in chapter F6 before this chapter defines it
+   book/part8.md:1393: early: term 'rollback' is used in chapter F5 before this chapter defines it
+chapter 84 (book/part8.md, GATED): 3 finding(s)
+   book/part8.md:1621: early: term 'driver' is used in chapter F1 before this chapter defines it
+   book/part8.md:1627: early: term 'test plan' is used in chapter 33 before this chapter defines it
+   book/part8.md:1629: early: term 'test report' is used in chapter F9 before this chapter defines it
+chapter 85 (book/part8.md, GATED): 4 finding(s)
+   book/part8.md:1817: early: term 'design review' is used in chapter 3 before this chapter defines it
+   book/part8.md:1848: early: term 'firm decision' is used in chapter 78 before this chapter defines it
+   book/part8.md:1850: early: term 'technical debt' is used in chapter 66 before this chapter defines it
+   book/part8.md:1801: abbrev: abbreviation 'SMS' is used before it is spelled out in this chapter
+chapter 86 (book/part8.md, GATED): 8 finding(s)
+   book/part8.md:2041: early: term 'ussd' is used in chapter 5 before this chapter defines it
+   book/part8.md:2043: early: term 'sms' is used in chapter F1 before this chapter defines it
+   book/part8.md:2069: early: term 'error message' is used in chapter F4 before this chapter defines it
+   book/part8.md:2021: abbrev: abbreviation 'USSD' is used before it is spelled out in this chapter
+   book/part8.md:2021: abbrev: abbreviation 'SMS' is used before it is spelled out in this chapter
+   book/part8.md:2045: abbrev: abbreviation 'GSM' is used before it is spelled out in this chapter
+   book/part8.md:2216: abbrev: abbreviation 'PIN' is used before it is spelled out in this chapter
+   book/part8.md:2229: abbrev: abbreviation 'ACM' is used before it is spelled out in this chapter
+chapter 88 (book/part9.md, GATED): 2 finding(s)
+   book/part9.md:45: early: term 'unknown outcome' is used in chapter 19 before this chapter defines it
+   book/part9.md:47: early: term 'attempt limit' is used in chapter 43 before this chapter defines it
+chapter 89 (book/part9.md, GATED): 1 finding(s)
+   book/part9.md:288: early: term 'ranking' is used in chapter 47 before this chapter defines it
+chapter 90 (book/part9.md, GATED): 2 finding(s)
+   book/part9.md:492: early: term 'language model' is used in chapter 80 before this chapter defines it
+   book/part9.md:515: early: term 'prompt injection' is used in chapter 79 before this chapter defines it
+totals: {'abbrev': 228, 'early': 100}

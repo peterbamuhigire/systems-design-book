@@ -73,3 +73,11 @@ def test_missing_glossary_fails_only_converted_chapters_with_terms(tmp_path):
 def test_current_draft_gate_passes():
     r = subprocess.run([sys.executable, "-B", str(ROOT / "tools/check_terms.py"), "--gate"], cwd=ROOT, capture_output=True, text=True)
     assert r.returncode == 0, r.stdout
+
+
+def test_abbrev_first_use_must_be_expanded():
+    lines = ["The Domain Name System (DNS) maps names.", "A DNS lookup is quick.",
+             "A TLS handshake runs first.", "TLS (Transport Layer Security) comes later.",
+             "Use the API and `XYZ` in code."]
+    found = check_terms.abbrev_findings(lines)
+    assert [m for _, _, m in found if "'TLS'" in m] and len(found) == 1

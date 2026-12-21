@@ -1,5 +1,7 @@
 # Glossary
 
+Some words keep one meaning throughout this book. *Must*, *should* and *may* follow the usual rule: must is required, should is the default that needs a reason to skip, may is allowed. *Latency* is the time one request takes; *throughput* is how many requests finish per second; they are different measures and neither stands in for the other. *Availability* is the share of requests answered; *durability* is whether a committed change survives a failure; a system can have one without the other. Each chapter spells out an abbreviation the first time it uses it, and `tools/check_terms.py` reports any that it does not.
+
 **A* search.** Dijkstra's algorithm with the queue ordered by time so far plus an estimate of the time left, so that it explores far fewer junctions (Chapter 62).
 
 **A/A test.** An experiment that gives both arms the same model, so that any significant difference is a false alarm; about 5% of such tests should show one (Chapter 73).

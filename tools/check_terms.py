@@ -11,6 +11,9 @@ Labels such as 'Example' are not terms (IGNORE below). The glossary
 Findings, per converted chapter (tools/converted.txt):
   missing   a term defined in the chapter has no glossary entry
   unused    a glossary entry is defined in no chapter of the book (whole book)
+  abbrev    (report only, never fails; SK-10) an abbreviation of 2 to 6 capitals
+            whose first use in a chapter is neither 'long form (ABBR)' nor
+            'ABBR (long form)'; common ones are listed in KNOWN_ABBREV
   early     (report only, never fails) a term used in an earlier chapter than
             the one that defines it
 Without --gate the exit status is 0. With --gate it is 1 on any 'missing'
@@ -32,6 +35,38 @@ BOLD_OPEN = re.compile(r"^\s*(?:[-*]\s+|\d+\.\s+)?\*\*([^*]+?)\*\*")
 IGNORE = {"example", "exercise", "exercises", "note", "warning", "key point", "key points",
           "you will meet", "in practice", "answer", "try it", "check", "quiz", "lab", "labs",
           "summary", "figure", "table", "why it matters", "worked example"}
+
+
+# Abbreviations that need no expansion (units, standards bodies, file types, places).
+KNOWN_ABBREV = {"UK", "US", "USA", "EU", "AM", "PM", "UTC", "GMT", "OK", "ID", "IDS", "URL", "URLS",
+                "HTML", "CSS", "JSON", "PDF", "CSV", "SQL", "API", "APIS", "UTF", "ASCII", "TODO",
+                "KB", "MB", "GB", "TB", "MS", "FAQ", "CPU", "RAM", "USD", "UGX", "KES", "TZS", "ISO",
+                "SELECT", "INSERT", "UPDATE", "DELETE", "JOIN", "NOT", "AND", "OR", "NULL", "WHERE", "FROM", "GET", "POST", "PUT", "AI", "PC", "TV", "IT", "II", "III", "IV", "VI", "VII", "VIII", "IX", "XI", "XII"}
+ABBREV = re.compile(r"(?<![\w-])([A-Z][A-Z0-9]{1,5})(?![\w-])")
+
+
+def abbrev_findings(lines, start=1):
+    """First use of each abbreviation in a chapter must carry its expansion (SK-10)."""
+    out, seen, in_code = [], set(), False
+    for off, line in enumerate(lines):
+        if line.startswith("```"):
+            in_code = not in_code
+            continue
+        if in_code or line.lstrip().startswith(("#", "|", "<", "!")):
+            continue
+        text = re.sub(r"`[^`]*`", "", line)
+        for m in ABBREV.finditer(text):
+            a = m.group(1)
+            if a in seen or a in KNOWN_ABBREV or a.isdigit() or re.match(r"[A-Z]\d", a):
+                continue
+            seen.add(a)
+            before, after = text[:m.start()], text[m.end():]
+            if before.rstrip().endswith("(") and after.startswith(")"):
+                continue  # 'long form (ABBR)'
+            if after.startswith(" (") or after.startswith("("):
+                continue  # 'ABBR (long form)'
+            out.append((start + off, "abbrev", f"abbreviation {a!r} is used before it is spelled out in this chapter"))
+    return out
 
 
 def norm(raw):
@@ -106,6 +141,7 @@ def run(paths, chapter_spec=None, gate=False, conv=None, glossary=GLOSSARY):
                 if t in bodies[plabel] and pat.search(bodies[plabel]):
                     found.append((n, "early", f"term {t!r} is used in chapter {plabel} before this chapter defines it"))
                     break
+        found.extend(abbrev_findings(lines, start))
         rows.append((label, isconv, found, f))
     if gloss is not None and want is None:
         for t, n in gloss.items():
