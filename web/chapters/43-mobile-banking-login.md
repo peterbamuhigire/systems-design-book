@@ -13,7 +13,7 @@ updated: 2026-12-21
 
 ## 43.1 The problem: Make a stolen database, phone, token or guessed PIN worth as little as possible
 
-A bank's app lets customers check balances, pay school fees and send money. They sign in with their phone number and a 4-digit PIN, on phones that are shared, lost and sometimes infected. The bank must make a stolen database, a stolen phone, a stolen token and a guessed PIN each worth as little as possible to a thief, without making the app tiresome to use.
+A bank's app lets customers check balances, pay school fees and send money. They sign in with their phone number and a 4-digit personal identification number (PIN), on phones that are shared, lost and sometimes infected. The bank must make a stolen database, a stolen phone, a stolen token and a guessed PIN each worth as little as possible to a thief, without making the app tiresome to use.
 
 This chapter designs the sign-in: how PINs are stored, what the app holds after signing in, how sessions are renewed and ended, and when to ask for more proof. The question: how do we make a stolen database, phone, token or guessed PIN worth little, without making sign-in tiresome?
 
@@ -39,7 +39,7 @@ By the end of this chapter you will be able to:
 
 **Token rotation.** With rotation, each refresh returns a new refresh token and retires the old one; if a retired token is ever presented again, two parties hold copies, and the bank revokes every token descended from it.
 
-**One-time code.** For large transfers and new payees, ask for a code from an authenticator app: HMAC of a shared secret and the current 30-second step, cut to 6 digits (TOTP, RFC 6238). Accept a step either side for clock drift, and limit attempts.
+**One-time code.** For large transfers and new payees, ask for a code from an authenticator app: hash-based message authentication code (HMAC) of a shared secret and the current 30-second step, cut to 6 digits (time-based one-time password (TOTP), RFC 6238). Accept a step either side for clock drift, and limit attempts.
 
 **OAuth 2.** A standard for letting one app act for a customer at another service without holding the customer's password; it grants authority (what the app may do), not identity (RFC 6749).
 
@@ -47,7 +47,7 @@ By the end of this chapter you will be able to:
 
 **PKCE.** On a mobile app the code that comes back from the sign-in page can be stolen by another app on the same phone, so the app uses Proof Key for Code Exchange (RFC 7636): it makes a random secret, sends only its hash when sign-in starts, and sends the secret itself when it swaps the code for a token, so a stolen code alone is useless.
 
-Every one of these exchanges runs over TLS (RFC 8446); the old name SSL is obsolete and its versions are retired.
+Every one of these exchanges runs over TLS (RFC 8446); the old name Secure Sockets Layer (SSL) is obsolete and its versions are retired.
 
 This is drawn in Figure 43.1.
 
@@ -163,7 +163,7 @@ The hash protects a stolen database for days, not for ever; the attempt limit, s
 
 *When your result differs.* Guess times in Part A depend on the machine, so only their order of size must match Table 43.2; the counts of shared hashes, rejected tokens and token minutes are fixed and must match exactly. If Part D differs, check `--window` against its default.
 
-*Limits of the lab.* Tokens and codes are built from the standard library and checked in one process. The lab has no secure phone storage, no SIM-swap check, no real SMS or authenticator app, and the attacker is a script, not a person.
+*Limits of the lab.* Tokens and codes are built from the standard library and checked in one process. The lab has no secure phone storage, no SIM-swap check, no real short message (SMS) or authenticator app, and the attacker is a script, not a person.
 
 *Check your work.*
 
@@ -236,7 +236,7 @@ Now do the same for your own system.
 
 *Failure stories.* In 2015 Tim McLean reported that several widely used libraries for signed tokens accepted a token whose header said "alg: none", so a forger could write any claims without a key. Source: Tim McLean, "Critical vulnerabilities in JSON Web Token libraries", 2015, recalled and not re-fetched in this run (December 2026); no numbers are taken from it.
 
-*Further reading.* RFC 6238, *TOTP: Time-Based One-Time Password Algorithm*, 2011. RFC 7519, *JSON Web Token (JWT)*, 2015. OWASP, *Password Storage Cheat Sheet* (cheatsheetseries.owasp.org).
+*Further reading.* RFC 6238, *TOTP: Time-Based One-Time Password Algorithm*, 2011. RFC 7519, *JSON Web Token (JWT)*, 2015. Open Worldwide Application Security Project (OWASP), *Password Storage Cheat Sheet* (cheatsheetseries.owasp.org).
 
 ## 43.11 Summary: Slow-hash the PIN, limit attempts, keep tokens short and rotate refresh tokens
 

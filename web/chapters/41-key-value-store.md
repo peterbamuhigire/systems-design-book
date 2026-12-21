@@ -9,11 +9,11 @@ lab_minutes: 60
 updated: 2026-12-21
 ---
 
-*Needs: [Chapter 3](ch:3) (consistency and the CAP theorem), [Chapter 7](ch:7) (replicas and quorums), [Chapter 19](ch:19) (replication) and [Chapter 21](ch:21) (key-value stores). You will meet: quorum, hinted handoff, read repair, anti-entropy, Merkle tree. Time: about 2 hours to read, 1 hour for the lab.*
+*Needs: [Chapter 3](ch:3) (the consistency, availability, partition tolerance (CAP) theorem), [Chapter 7](ch:7) (replicas and quorums), [Chapter 19](ch:19) (replication) and [Chapter 21](ch:21) (key-value stores). You will meet: quorum, hinted handoff, read repair, anti-entropy, Merkle tree. Time: about 2 hours to read, 1 hour for the lab.*
 
 ## 41.1 The problem: Keep every SIM registration readable and never lose one while machines fail
 
-Every SIM card must be registered to a national ID before it works. Agents in shops and markets register cards all day; fraud checks and the regulator read registrations back, by phone number. Each record is small, and the only question ever asked is "what is the registration for this number?": a key-value store. It must keep working when a machine fails, and never lose a registration.
+Every subscriber identity module (SIM) card must be registered to a national ID before it works. Agents in shops and markets register cards all day; fraud checks and the regulator read registrations back, by phone number. Each record is small, and the only question ever asked is "what is the registration for this number?": a key-value store. It must keep working when a machine fails, and never lose a registration.
 
 The design puts each record on three of six machines. The questions are how many of the three a write must reach and a read must ask, and how replicas that missed writes catch up. The question: how many replicas must a write reach, and how do the ones that missed it catch up?
 

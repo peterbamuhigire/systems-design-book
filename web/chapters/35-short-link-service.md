@@ -13,7 +13,7 @@ updated: 2026-12-21
 
 ## 35.1 The problem: A web address can use up most of one SMS
 
-An SMS carries 160 characters. A health campaign, a savings group or a school that wants to send a link to a form or a note cannot spend 90 of them on a web address. A short-link service turns a long link into a code of a few characters, sends readers on to the long link when they tap the code, and forgets the link when the campaign ends.
+A short message (SMS) carries 160 characters. A health campaign, a savings group or a school that wants to send a link to a form or a note cannot spend 90 of them on a web address. A short-link service turns a long link into a code of a few characters, sends readers on to the long link when they tap the code, and forgets the link when the campaign ends.
 
 The design questions are: how to make codes that are short, unique and hard to guess; how to answer millions of taps quickly when a few links get most of them; and how to clear out links nobody will open again. The question: how long must a code be to stay unique, cheap to serve and easy to clear out?
 
@@ -37,9 +37,9 @@ By the end of this chapter you will be able to:
 
 *Guessable codes.* Counter codes are consecutive, so anyone holding one can walk to the next thousand. If links lead to private notes, scramble the counter (a keyed permutation of it) or use random codes long enough that guessing is hopeless, and limit how fast anyone can try ([Chapter 5](ch:5)).
 
-*Read path.* Taps follow popularity: a few links take most of them. A cache in front of the store ([Chapter 14](ch:14)) that holds the hot links answers most taps without touching the database. Redirect with HTTP 302 if you want to count every tap; a 301 lets browsers skip the service next time.
+*Read path.* Taps follow popularity: a few links take most of them. A cache in front of the store ([Chapter 14](ch:14)) that holds the hot links answers most taps without touching the database. Redirect with Hypertext Transfer Protocol (HTTP) 302 if you want to count every tap; a 301 lets browsers skip the service next time.
 
-*Expiry.* Each link has a time to live (TTL, Chapter 14).
+*Expiry.* Each link has a time to live (TTL), as in Chapter 14.
 
 **Lazy expiry.** Lazy expiry deletes a link only when someone opens it after it has expired. Old campaign links are rarely opened, so most are never deleted.
 
@@ -96,7 +96,7 @@ At 330 taps a second, one database could cope, but a cache costs little and prot
 
 ## 35.7 The lab: Make codes three ways, cache the taps and expire old links
 
-*Goal.* Make 200,000 codes three ways and count collisions; serve 500,000 skewed taps through an LRU cache of three sizes; and run 90 days of campaigns with lazy expiry and with a daily sweep.
+*Goal.* Make 200,000 codes three ways and count collisions; serve 500,000 skewed taps through a least-recently-used (LRU) cache of three sizes; and run 90 days of campaigns with lazy expiry and with a daily sweep.
 
 *Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch35_short_links/short_link_lab.py` in the companion repository. Every random choice uses a fixed seed.
 
@@ -186,7 +186,7 @@ The answers are in `solutions/ch35_short_links/ANSWERS.md`.
 
 5. How many characters do random codes need for under one expected collision with 1 million, 10 million and 100 million links? How many retries does a check need for 1 million 6-character codes?
 6. Guess 1,000,000 random 5-character codes against 200,000 live ones, and walk forward 10,000 codes from one known counter code. How many live links does each find?
-7. A new link takes 30% of all taps from halfway through Part B's stream. Compare an LRU cache of 1% with an LFU cache (keep the links opened most often).
+7. A new link takes 30% of all taps from halfway through Part B's stream. Compare an LRU cache of 1% with a least-frequently-used (LFU) cache (keep the links opened most often).
 
 *Diagnose*
 

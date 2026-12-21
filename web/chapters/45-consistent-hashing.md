@@ -87,7 +87,7 @@ At 2 KB of state per meter, mod N copies 178 MB; the ring copies about 21 MB.
 
 *Goal.* Add a ninth server under mod N and under a ring; measure evenness with 1 to 1,000 virtual nodes; weight two servers double; and cap the busiest server with bounded loads.
 
-*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch45_token_hashing/hashing_lab.py` in the companion repository. Meter numbers are hashed with MD5; purchases are random with a fixed seed.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch45_token_hashing/hashing_lab.py` in the companion repository. Meter numbers are hashed with MD5 (Message-Digest algorithm 5); purchases are random with a fixed seed.
 
 The ring and the lookup:
 

@@ -24,7 +24,7 @@ Chapters 35 to 46 design whole services, one problem at a time.
 
 ### 35.1 The problem: A web address can use up most of one SMS
 
-An SMS carries 160 characters. A health campaign, a savings group or a school that wants to send a link to a form or a note cannot spend 90 of them on a web address. A short-link service turns a long link into a code of a few characters, sends readers on to the long link when they tap the code, and forgets the link when the campaign ends.
+A short message (SMS) carries 160 characters. A health campaign, a savings group or a school that wants to send a link to a form or a note cannot spend 90 of them on a web address. A short-link service turns a long link into a code of a few characters, sends readers on to the long link when they tap the code, and forgets the link when the campaign ends.
 
 The design questions are: how to make codes that are short, unique and hard to guess; how to answer millions of taps quickly when a few links get most of them; and how to clear out links nobody will open again. The question: how long must a code be to stay unique, cheap to serve and easy to clear out?
 
@@ -48,9 +48,9 @@ By the end of this chapter you will be able to:
 
 *Guessable codes.* Counter codes are consecutive, so anyone holding one can walk to the next thousand. If links lead to private notes, scramble the counter (a keyed permutation of it) or use random codes long enough that guessing is hopeless, and limit how fast anyone can try (Chapter 5).
 
-*Read path.* Taps follow popularity: a few links take most of them. A cache in front of the store (Chapter 14) that holds the hot links answers most taps without touching the database. Redirect with HTTP 302 if you want to count every tap; a 301 lets browsers skip the service next time.
+*Read path.* Taps follow popularity: a few links take most of them. A cache in front of the store (Chapter 14) that holds the hot links answers most taps without touching the database. Redirect with Hypertext Transfer Protocol (HTTP) 302 if you want to count every tap; a 301 lets browsers skip the service next time.
 
-*Expiry.* Each link has a time to live (TTL, Chapter 14).
+*Expiry.* Each link has a time to live (TTL), as in Chapter 14.
 
 **Lazy expiry.** Lazy expiry deletes a link only when someone opens it after it has expired. Old campaign links are rarely opened, so most are never deleted.
 
@@ -108,7 +108,7 @@ At 330 taps a second, one database could cope, but a cache costs little and prot
 
 ### 35.7 The lab: Make codes three ways, cache the taps and expire old links
 
-*Goal.* Make 200,000 codes three ways and count collisions; serve 500,000 skewed taps through an LRU cache of three sizes; and run 90 days of campaigns with lazy expiry and with a daily sweep.
+*Goal.* Make 200,000 codes three ways and count collisions; serve 500,000 skewed taps through a least-recently-used (LRU) cache of three sizes; and run 90 days of campaigns with lazy expiry and with a daily sweep.
 
 *Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch35_short_links/short_link_lab.py` in the companion repository. Every random choice uses a fixed seed.
 
@@ -200,7 +200,7 @@ The answers are in `solutions/ch35_short_links/ANSWERS.md`.
 
 5. How many characters do random codes need for under one expected collision with 1 million, 10 million and 100 million links? How many retries does a check need for 1 million 6-character codes?
 6. Guess 1,000,000 random 5-character codes against 200,000 live ones, and walk forward 10,000 codes from one known counter code. How many live links does each find?
-7. A new link takes 30% of all taps from halfway through Part B's stream. Compare an LRU cache of 1% with an LFU cache (keep the links opened most often).
+7. A new link takes 30% of all taps from halfway through Part B's stream. Compare an LRU cache of 1% with a least-frequently-used (LFU) cache (keep the links opened most often).
 
 *Diagnose*
 
@@ -263,7 +263,7 @@ Further reading: Alex Xu, *System Design Interview: An Insider's Guide*, 2020, t
 
 ### 36.1 The problem: A storm warning must overtake 100,000 prices, survive an outage and respect STOP
 
-Farmers subscribe by SMS to the alerts they want: rain and storm warnings for their district, and the day's prices for their crops at nearby markets. Every morning the system sends prices to 100,000 farmers. Some mornings the weather service issues a storm warning that must reach a district within minutes, while the prices are still going out. SMS providers accept a limited number of messages a second, fail some of them, and sometimes go down altogether.
+Farmers subscribe by short message (SMS) to the alerts they want: rain and storm warnings for their district, and the day's prices for their crops at nearby markets. Every morning the system sends prices to 100,000 farmers. Some mornings the weather service issues a storm warning that must reach a district within minutes, while the prices are still going out. SMS providers accept a limited number of messages a second, fail some of them, and sometimes go down altogether.
 
 The design has to decide what is sent first, what happens when sending fails, and how a farmer's "STOP" is honoured. The question: how do we get a storm warning out in minutes while 100,000 prices are still queued?
 
@@ -472,7 +472,7 @@ Now do the same for your own system.
 - Does every message have an idempotency key?
 - Do the measures count lost messages, not only delays?
 
-*Failure stories.* Retries that every client sends at the same moment can turn a short fault into a long one: the Google SRE book, in its chapter on cascading failures, describes retries multiplying the load on a service that is already struggling, and advises capped, randomised retries. Source: Beyer and others, *Site Reliability Engineering*, O'Reilly, 2016, chapter 22, recalled and not re-fetched in this run (December 2026); no numbers are taken from it.
+*Failure stories.* Retries that every client sends at the same moment can turn a short fault into a long one: the Google site reliability engineering (SRE) book, in its chapter on cascading failures, describes retries multiplying the load on a service that is already struggling, and advises capped, randomised retries. Source: Beyer and others, *Site Reliability Engineering*, O'Reilly, 2016, chapter 22, recalled and not re-fetched in this run (December 2026); no numbers are taken from it.
 
 *Further reading.* Marc Brooker, "Exponential Backoff And Jitter", AWS Architecture Blog, 2015. Michael T. Nygard, *Release It!*, second edition, 2018, on circuit breakers and timeouts.
 
@@ -491,7 +491,7 @@ Further reading: Michael T. Nygard, *Release It!*, second edition, Pragmatic Boo
 
 ### 37.1 The problem: Four gateway nodes must agree on one count without slowing every session
 
-A USSD gateway connects phones dialling a short code (balance checks, mobile-money menus, voting) to the services behind it. Scripts on a few phones can open sessions in a tight loop and starve everyone else, so the gateway allows each phone number 10 sessions a minute. The gateway runs on four nodes, and a request can land on any of them.
+An Unstructured Supplementary Service Data (USSD) gateway connects phones dialling a short code (balance checks, mobile-money menus, voting) to the services behind it. Scripts on a few phones can open sessions in a tight loop and starve everyone else, so the gateway allows each phone number 10 sessions a minute. The gateway runs on four nodes, and a request can land on any of them.
 
 Chapter 5 built rate limiters on one machine. Here the count must hold across machines: how do four nodes agree on a number that each of them changes, without a network round trip slowing every session?
 
@@ -933,7 +933,7 @@ Chapter 16 compared ways to choose a back end. This chapter builds a working bal
 
 By the end of this chapter you will be able to:
 
-- build a balancer with health checks and retries over real HTTP;
+- build a balancer with health checks and retries over real Hypertext Transfer Protocol (HTTP);
 - tell a refused connection from a timeout, and say which requests each lets you retry;
 - use an idempotency key so a resent filing is saved once;
 - explain why keeping connections alive matters, and the Nagle trap that can make it slower;
@@ -947,7 +947,7 @@ By the end of this chapter you will be able to:
 
 *Telling the truth after a timeout.* Not retrying is not safe either: the balancer tells the taxpayer "failed" while the return was saved, and the taxpayer files again. With an idempotency key, the second attempt finds the first and answers "already received".
 
-**Keep-alive.** Keep-alive means reusing one connection for many requests. Opening a TCP connection per request costs a handshake and leaves sockets waiting to close, so balancers keep connections to back ends open.
+**Keep-alive.** Keep-alive means reusing one connection for many requests. Opening a Transmission Control Protocol (TCP) connection per request costs a handshake and leaves sockets waiting to close, so balancers keep connections to back ends open.
 
 **Nagle's algorithm.** Nagle's algorithm holds back small pieces of data until the other side acknowledges the last one. On a kept-open connection, a reply sent in two small pieces can wait for the other side's delayed acknowledgement; servers that reuse connections turn the algorithm off with TCP\_NODELAY.
 
@@ -1048,7 +1048,7 @@ Retries handle a dead back end; only an idempotency key makes a slow one safe to
 
 *When your result differs.* Parts A and B use fixed counts, so the failures and filings in Table 39.2 must match exactly. If they differ, check `--requests` against its default of 600 for the main run. Only the times in Part C vary by machine.
 
-*Limits of the lab.* The back ends are functions in one process and failure is a scripted dead period. The lab has no real network, no half-open connections and no TLS; the 20 filers in Part B are a count chosen to show the effect, not a measured share.
+*Limits of the lab.* The back ends are functions in one process and failure is a scripted dead period. The lab has no real network, no half-open connections and no Transport Layer Security (TLS); the 20 filers in Part B are a count chosen to show the effect, not a measured share.
 
 *Check your work.*
 
@@ -1217,7 +1217,7 @@ The shield turns twenty copies of every fetch into one, and conditional re-check
 
 *Goal.* Serve a week of lesson views through district edges with and without a shield; re-check lessons hourly with and without stale-while-revalidate; and release a new lesson to every school at once.
 
-*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch40_lesson_cdn/cdn_lab.py` in the companion repository. The simulation uses 2,000 lessons with Zipf popularity and a fixed seed; edges and the shield are LRU caches.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch40_lesson_cdn/cdn_lab.py` in the companion repository. The simulation uses 2,000 lessons with Zipf popularity and a fixed seed; edges and the shield are least-recently-used (LRU) caches.
 
 What an edge does with a fresh, stale or missing lesson:
 
@@ -1333,7 +1333,7 @@ Now do the same for your own system.
 - Is the next week's popular content pre-loaded at night?
 - Is the shield's hit ratio measured?
 
-*Failure stories.* RFC 5861 exists because caches that had to wait for the origin on every expired copy made users wait for a check that usually found nothing changed; the stale-while-revalidate directive was written to remove that wait. Source: RFC 5861, *HTTP Cache-Control Extensions for Stale Content*, 2010, recalled and not re-fetched in this run (December 2026); no numbers are taken from it.
+*Failure stories.* RFC 5861 exists because caches that had to wait for the origin on every expired copy made users wait for a check that usually found nothing changed; the stale-while-revalidate directive was written to remove that wait. Source: RFC 5861, *Hypertext Transfer Protocol (HTTP) Cache-Control Extensions for Stale Content*, 2010, recalled and not re-fetched in this run (December 2026); no numbers are taken from it.
 
 *Further reading.* RFC 9111, *HTTP Caching*, 2022. RFC 5861, 2010.
 
@@ -1347,11 +1347,11 @@ Further reading: RFC 9111, *HTTP Caching*, 2022. RFC 5861, *HTTP Cache-Control E
 
 ## Chapter 41: A key-value store for SIM-card registrations
 
-*Needs: Chapter 3 (consistency and the CAP theorem), Chapter 7 (replicas and quorums), Chapter 19 (replication) and Chapter 21 (key-value stores). You will meet: quorum, hinted handoff, read repair, anti-entropy, Merkle tree. Time: about 2 hours to read, 1 hour for the lab.*
+*Needs: Chapter 3 (the consistency, availability, partition tolerance (CAP) theorem), Chapter 7 (replicas and quorums), Chapter 19 (replication) and Chapter 21 (key-value stores). You will meet: quorum, hinted handoff, read repair, anti-entropy, Merkle tree. Time: about 2 hours to read, 1 hour for the lab.*
 
 ### 41.1 The problem: Keep every SIM registration readable and never lose one while machines fail
 
-Every SIM card must be registered to a national ID before it works. Agents in shops and markets register cards all day; fraud checks and the regulator read registrations back, by phone number. Each record is small, and the only question ever asked is "what is the registration for this number?": a key-value store. It must keep working when a machine fails, and never lose a registration.
+Every subscriber identity module (SIM) card must be registered to a national ID before it works. Agents in shops and markets register cards all day; fraud checks and the regulator read registrations back, by phone number. Each record is small, and the only question ever asked is "what is the registration for this number?": a key-value store. It must keep working when a machine fails, and never lose a registration.
 
 The design puts each record on three of six machines. The questions are how many of the three a write must reach and a read must ask, and how replicas that missed writes catch up. The question: how many replicas must a write reach, and how do the ones that missed it catch up?
 
@@ -1782,7 +1782,7 @@ Further reading: Andrea Vattani, Flavio Chierichetti and Keegan Lowenstein, "Opt
 
 ### 43.1 The problem: Make a stolen database, phone, token or guessed PIN worth as little as possible
 
-A bank's app lets customers check balances, pay school fees and send money. They sign in with their phone number and a 4-digit PIN, on phones that are shared, lost and sometimes infected. The bank must make a stolen database, a stolen phone, a stolen token and a guessed PIN each worth as little as possible to a thief, without making the app tiresome to use.
+A bank's app lets customers check balances, pay school fees and send money. They sign in with their phone number and a 4-digit personal identification number (PIN), on phones that are shared, lost and sometimes infected. The bank must make a stolen database, a stolen phone, a stolen token and a guessed PIN each worth as little as possible to a thief, without making the app tiresome to use.
 
 This chapter designs the sign-in: how PINs are stored, what the app holds after signing in, how sessions are renewed and ended, and when to ask for more proof. The question: how do we make a stolen database, phone, token or guessed PIN worth little, without making sign-in tiresome?
 
@@ -1808,7 +1808,7 @@ By the end of this chapter you will be able to:
 
 **Token rotation.** With rotation, each refresh returns a new refresh token and retires the old one; if a retired token is ever presented again, two parties hold copies, and the bank revokes every token descended from it.
 
-**One-time code.** For large transfers and new payees, ask for a code from an authenticator app: HMAC of a shared secret and the current 30-second step, cut to 6 digits (TOTP, RFC 6238). Accept a step either side for clock drift, and limit attempts.
+**One-time code.** For large transfers and new payees, ask for a code from an authenticator app: hash-based message authentication code (HMAC) of a shared secret and the current 30-second step, cut to 6 digits (time-based one-time password (TOTP), RFC 6238). Accept a step either side for clock drift, and limit attempts.
 
 **OAuth 2.** A standard for letting one app act for a customer at another service without holding the customer's password; it grants authority (what the app may do), not identity (RFC 6749).
 
@@ -1816,7 +1816,7 @@ By the end of this chapter you will be able to:
 
 **PKCE.** On a mobile app the code that comes back from the sign-in page can be stolen by another app on the same phone, so the app uses Proof Key for Code Exchange (RFC 7636): it makes a random secret, sends only its hash when sign-in starts, and sends the secret itself when it swaps the code for a token, so a stolen code alone is useless.
 
-Every one of these exchanges runs over TLS (RFC 8446); the old name SSL is obsolete and its versions are retired.
+Every one of these exchanges runs over TLS (RFC 8446); the old name Secure Sockets Layer (SSL) is obsolete and its versions are retired.
 
 This is drawn in Figure 43.1.
 
@@ -1933,7 +1933,7 @@ The hash protects a stolen database for days, not for ever; the attempt limit, s
 
 *When your result differs.* Guess times in Part A depend on the machine, so only their order of size must match Table 43.2; the counts of shared hashes, rejected tokens and token minutes are fixed and must match exactly. If Part D differs, check `--window` against its default.
 
-*Limits of the lab.* Tokens and codes are built from the standard library and checked in one process. The lab has no secure phone storage, no SIM-swap check, no real SMS or authenticator app, and the attacker is a script, not a person.
+*Limits of the lab.* Tokens and codes are built from the standard library and checked in one process. The lab has no secure phone storage, no SIM-swap check, no real short message (SMS) or authenticator app, and the attacker is a script, not a person.
 
 *Check your work.*
 
@@ -2006,7 +2006,7 @@ Now do the same for your own system.
 
 *Failure stories.* In 2015 Tim McLean reported that several widely used libraries for signed tokens accepted a token whose header said "alg: none", so a forger could write any claims without a key. Source: Tim McLean, "Critical vulnerabilities in JSON Web Token libraries", 2015, recalled and not re-fetched in this run (December 2026); no numbers are taken from it.
 
-*Further reading.* RFC 6238, *TOTP: Time-Based One-Time Password Algorithm*, 2011. RFC 7519, *JSON Web Token (JWT)*, 2015. OWASP, *Password Storage Cheat Sheet* (cheatsheetseries.owasp.org).
+*Further reading.* RFC 6238, *TOTP: Time-Based One-Time Password Algorithm*, 2011. RFC 7519, *JSON Web Token (JWT)*, 2015. Open Worldwide Application Security Project (OWASP), *Password Storage Cheat Sheet* (cheatsheetseries.owasp.org).
 
 ### 43.11 Summary: Slow-hash the PIN, limit attempts, keep tokens short and rotate refresh tokens
 
@@ -2023,7 +2023,7 @@ Further reading: RFC 6238, *TOTP: Time-Based One-Time Password Algorithm*, 2011.
 
 ### 44.1 The problem: Four quiet failures can lose, repeat, stall or slow a money transaction
 
-Thousands of agents in shops take cash in and pay cash out for customers' mobile wallets. Each transaction is recorded in the ledger and announced to other systems: SMS receipts, agents' commissions, fraud checks. A settlement worker squares agents' accounts every half-minute. Notifications queue for an SMS gateway; balance lookups go to replicas.
+Thousands of agents in shops take cash in and pay cash out for customers' mobile wallets. Each transaction is recorded in the ledger and announced to other systems: short message (SMS) receipts, agents' commissions, fraud checks. A settlement worker squares agents' accounts every half-minute. Notifications queue for an SMS gateway; balance lookups go to replicas.
 
 Four things go wrong in such a network that ordinary designs miss: a crash between two writes, a worker that does not know it has lost its job, a queue that grows without limit, and the rare request that is a hundred times slower than the rest. Each has a known pattern. The question: how do we survive a crash between two writes, a lost lease, a growing queue and a slow request?
 
@@ -2314,7 +2314,7 @@ At 2 KB of state per meter, mod N copies 178 MB; the ring copies about 21 MB.
 
 *Goal.* Add a ninth server under mod N and under a ring; measure evenness with 1 to 1,000 virtual nodes; weight two servers double; and cap the busiest server with bounded loads.
 
-*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch45_token_hashing/hashing_lab.py` in the companion repository. Meter numbers are hashed with MD5; purchases are random with a fixed seed.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch45_token_hashing/hashing_lab.py` in the companion repository. Meter numbers are hashed with MD5 (Message-Digest algorithm 5); purchases are random with a fixed seed.
 
 The ring and the lookup:
 
@@ -2634,7 +2634,7 @@ Now do the same for your own system.
 
 *Skippable on a first reading.*
 
-*Production realities.* Lease each machine number with an expiry, and store the last millisecond used on disk so a restart cannot reuse it. Watch for clock steps in the time service's logs and alarm on any step larger than a few milliseconds. Refuse to start if the clock is behind the stored time. If a 64-bit ID is not required, UUID version 7 gives a time-ordered ID with random bits instead of a machine number. Print the ID with a check digit so that a typing error is caught, and remember that time-based IDs reveal when and how often a business sells.
+*Production realities.* Lease each machine number with an expiry, and store the last millisecond used on disk so a restart cannot reuse it. Watch for clock steps in the time service's logs and alarm on any step larger than a few milliseconds. Refuse to start if the clock is behind the stored time. If a 64-bit ID is not required, universally unique identifier (UUID) version 7 gives a time-ordered ID with random bits instead of a machine number. Print the ID with a check digit so that a typing error is caught, and remember that time-based IDs reveal when and how often a business sells.
 
 *Review checklist.*
 

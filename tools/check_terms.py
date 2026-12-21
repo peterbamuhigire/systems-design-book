@@ -42,7 +42,7 @@ KNOWN_ABBREV = {"UK", "US", "USA", "EU", "AM", "PM", "UTC", "GMT", "OK", "ID", "
                 "HTML", "CSS", "JSON", "PDF", "CSV", "SQL", "API", "APIS", "UTF", "ASCII", "TODO",
                 "KB", "MB", "GB", "TB", "MS", "FAQ", "CPU", "RAM", "USD", "UGX", "KES", "TZS", "ISO",
                 "SIGMOD", "USENIX", "AFIPS", "SIGACT", "SOSP", "PODC", "VLDB", "IETF", "ANSI", "CHECK", "BEGIN", "COMMIT", "PATCH", "ONE", "QUORUM", "ALL", "ATC", "UC", "IEEE", "ACM", "FIDE", "IBM", "NSDI", "STOC", "OSDI", "FAST", "RFC", "SCAN", "SEARCH", "USING", "INDEX", "QUERY", "PLAN", "LIKE", "UAB", "UAC",
-                "SELECT", "INSERT", "UPDATE", "DELETE", "JOIN", "NOT", "AND", "OR", "NULL", "WHERE", "FROM", "GET", "POST", "PUT", "AI", "PC", "TV", "IT", "II", "III", "IV", "VI", "VII", "VIII", "IX", "XI", "XII"}
+                "PKCE", "STOP", "INCR", "AWS", "IP", "CRYPTO", "SODA", "PVLDB", "SELECT", "INSERT", "UPDATE", "DELETE", "JOIN", "NOT", "AND", "OR", "NULL", "WHERE", "FROM", "GET", "POST", "PUT", "AI", "PC", "TV", "IT", "II", "III", "IV", "VI", "VII", "VIII", "IX", "XI", "XII"}
 ABBREV = re.compile(r"(?<![\w-])([A-Z][A-Z0-9]{1,5})(?![\w-])")
 
 

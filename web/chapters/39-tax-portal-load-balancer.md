@@ -21,7 +21,7 @@ On the last day for filing returns, a revenue authority's portal gets more traff
 
 By the end of this chapter you will be able to:
 
-- build a balancer with health checks and retries over real HTTP;
+- build a balancer with health checks and retries over real Hypertext Transfer Protocol (HTTP);
 - tell a refused connection from a timeout, and say which requests each lets you retry;
 - use an idempotency key so a resent filing is saved once;
 - explain why keeping connections alive matters, and the Nagle trap that can make it slower;
@@ -35,7 +35,7 @@ By the end of this chapter you will be able to:
 
 *Telling the truth after a timeout.* Not retrying is not safe either: the balancer tells the taxpayer "failed" while the return was saved, and the taxpayer files again. With an idempotency key, the second attempt finds the first and answers "already received".
 
-**Keep-alive.** Keep-alive means reusing one connection for many requests. Opening a TCP connection per request costs a handshake and leaves sockets waiting to close, so balancers keep connections to back ends open.
+**Keep-alive.** Keep-alive means reusing one connection for many requests. Opening a Transmission Control Protocol (TCP) connection per request costs a handshake and leaves sockets waiting to close, so balancers keep connections to back ends open.
 
 **Nagle's algorithm.** Nagle's algorithm holds back small pieces of data until the other side acknowledges the last one. On a kept-open connection, a reply sent in two small pieces can wait for the other side's delayed acknowledgement; servers that reuse connections turn the algorithm off with TCP\_NODELAY.
 
@@ -137,7 +137,7 @@ Retries handle a dead back end; only an idempotency key makes a slow one safe to
 
 *When your result differs.* Parts A and B use fixed counts, so the failures and filings in Table 39.2 must match exactly. If they differ, check `--requests` against its default of 600 for the main run. Only the times in Part C vary by machine.
 
-*Limits of the lab.* The back ends are functions in one process and failure is a scripted dead period. The lab has no real network, no half-open connections and no TLS; the 20 filers in Part B are a count chosen to show the effect, not a measured share.
+*Limits of the lab.* The back ends are functions in one process and failure is a scripted dead period. The lab has no real network, no half-open connections and no Transport Layer Security (TLS); the 20 filers in Part B are a count chosen to show the effect, not a measured share.
 
 *Check your work.*
 

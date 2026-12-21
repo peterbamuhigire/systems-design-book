@@ -202,7 +202,7 @@ Now do the same for your own system.
 
 *Skippable on a first reading.*
 
-*Production realities.* Lease each machine number with an expiry, and store the last millisecond used on disk so a restart cannot reuse it. Watch for clock steps in the time service's logs and alarm on any step larger than a few milliseconds. Refuse to start if the clock is behind the stored time. If a 64-bit ID is not required, UUID version 7 gives a time-ordered ID with random bits instead of a machine number. Print the ID with a check digit so that a typing error is caught, and remember that time-based IDs reveal when and how often a business sells.
+*Production realities.* Lease each machine number with an expiry, and store the last millisecond used on disk so a restart cannot reuse it. Watch for clock steps in the time service's logs and alarm on any step larger than a few milliseconds. Refuse to start if the clock is behind the stored time. If a 64-bit ID is not required, universally unique identifier (UUID) version 7 gives a time-ordered ID with random bits instead of a machine number. Print the ID with a check digit so that a typing error is caught, and remember that time-based IDs reveal when and how often a business sells.
 
 *Review checklist.*
 

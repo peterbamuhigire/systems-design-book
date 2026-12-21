@@ -93,7 +93,7 @@ The shield turns twenty copies of every fetch into one, and conditional re-check
 
 *Goal.* Serve a week of lesson views through district edges with and without a shield; re-check lessons hourly with and without stale-while-revalidate; and release a new lesson to every school at once.
 
-*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch40_lesson_cdn/cdn_lab.py` in the companion repository. The simulation uses 2,000 lessons with Zipf popularity and a fixed seed; edges and the shield are LRU caches.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch40_lesson_cdn/cdn_lab.py` in the companion repository. The simulation uses 2,000 lessons with Zipf popularity and a fixed seed; edges and the shield are least-recently-used (LRU) caches.
 
 What an edge does with a fresh, stale or missing lesson:
 
@@ -209,7 +209,7 @@ Now do the same for your own system.
 - Is the next week's popular content pre-loaded at night?
 - Is the shield's hit ratio measured?
 
-*Failure stories.* RFC 5861 exists because caches that had to wait for the origin on every expired copy made users wait for a check that usually found nothing changed; the stale-while-revalidate directive was written to remove that wait. Source: RFC 5861, *HTTP Cache-Control Extensions for Stale Content*, 2010, recalled and not re-fetched in this run (December 2026); no numbers are taken from it.
+*Failure stories.* RFC 5861 exists because caches that had to wait for the origin on every expired copy made users wait for a check that usually found nothing changed; the stale-while-revalidate directive was written to remove that wait. Source: RFC 5861, *Hypertext Transfer Protocol (HTTP) Cache-Control Extensions for Stale Content*, 2010, recalled and not re-fetched in this run (December 2026); no numbers are taken from it.
 
 *Further reading.* RFC 9111, *HTTP Caching*, 2022. RFC 5861, 2010.
 

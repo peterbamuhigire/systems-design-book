@@ -13,7 +13,7 @@ updated: 2026-12-21
 
 ## 36.1 The problem: A storm warning must overtake 100,000 prices, survive an outage and respect STOP
 
-Farmers subscribe by SMS to the alerts they want: rain and storm warnings for their district, and the day's prices for their crops at nearby markets. Every morning the system sends prices to 100,000 farmers. Some mornings the weather service issues a storm warning that must reach a district within minutes, while the prices are still going out. SMS providers accept a limited number of messages a second, fail some of them, and sometimes go down altogether.
+Farmers subscribe by short message (SMS) to the alerts they want: rain and storm warnings for their district, and the day's prices for their crops at nearby markets. Every morning the system sends prices to 100,000 farmers. Some mornings the weather service issues a storm warning that must reach a district within minutes, while the prices are still going out. SMS providers accept a limited number of messages a second, fail some of them, and sometimes go down altogether.
 
 The design has to decide what is sent first, what happens when sending fails, and how a farmer's "STOP" is honoured. The question: how do we get a storm warning out in minutes while 100,000 prices are still queued?
 
@@ -224,7 +224,7 @@ Now do the same for your own system.
 - Does every message have an idempotency key?
 - Do the measures count lost messages, not only delays?
 
-*Failure stories.* Retries that every client sends at the same moment can turn a short fault into a long one: the Google SRE book, in its chapter on cascading failures, describes retries multiplying the load on a service that is already struggling, and advises capped, randomised retries. Source: Beyer and others, *Site Reliability Engineering*, O'Reilly, 2016, chapter 22, recalled and not re-fetched in this run (December 2026); no numbers are taken from it.
+*Failure stories.* Retries that every client sends at the same moment can turn a short fault into a long one: the Google site reliability engineering (SRE) book, in its chapter on cascading failures, describes retries multiplying the load on a service that is already struggling, and advises capped, randomised retries. Source: Beyer and others, *Site Reliability Engineering*, O'Reilly, 2016, chapter 22, recalled and not re-fetched in this run (December 2026); no numbers are taken from it.
 
 *Further reading.* Marc Brooker, "Exponential Backoff And Jitter", AWS Architecture Blog, 2015. Michael T. Nygard, *Release It!*, second edition, 2018, on circuit breakers and timeouts.
 
