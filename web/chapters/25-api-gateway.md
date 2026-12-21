@@ -29,7 +29,7 @@ By the end of this chapter you will be able to:
 
 ## 25.3 Core ideas: A gateway does the shared work once, and each route gets its own limit
 
-**API gateway.** An API gateway is a reverse proxy ([Chapter 23](ch:23)) that knows about APIs: it terminates TLS, gives each request an ID that every service logs, authenticates the caller once, limits each caller's rate ([Chapter 5](ch:5)), routes by path or version, and records metrics. Services behind it trust the gateway's word about who is calling.
+**API gateway.** An API gateway is a reverse proxy ([Chapter 23](ch:23)) that knows about APIs: it terminates Transport Layer Security (TLS), gives each request an ID that every service logs, authenticates the caller once, limits each caller's rate ([Chapter 5](ch:5)), routes by path or version, and records metrics. Services behind it trust the gateway's word about who is calling.
 
 *Authentication at the door.* Callers present an API key or a signed token. The gateway checks the signature with a key only it and the issuer hold; services receive the caller's identity in a header the gateway sets and clients cannot.
 

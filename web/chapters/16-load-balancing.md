@@ -29,7 +29,7 @@ By the end of this chapter you will be able to:
 
 ## 16.3 Core ideas: Balance by work in progress, not by count
 
-**Load balancer.** A load balancer accepts connections or requests and forwards each one to a server in a pool, so that clients see one address and the pool can grow, shrink and lose members. Layer 4 balancers forward TCP connections; layer 7 balancers read HTTP and can route by path or header ([Chapter 25](ch:25)). Health checks remove dead servers; [Chapter 39](ch:39) builds one.
+**Load balancer.** A load balancer accepts connections or requests and forwards each one to a server in a pool, so that clients see one address and the pool can grow, shrink and lose members. Layer 4 balancers forward Transmission Control Protocol (TCP) connections; layer 7 balancers read Hypertext Transfer Protocol (HTTP) and can route by path or header ([Chapter 25](ch:25)). Health checks remove dead servers; [Chapter 39](ch:39) builds one.
 
 *Four ways to pick a server.*
 

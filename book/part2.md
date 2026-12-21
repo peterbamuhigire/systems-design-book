@@ -19,7 +19,7 @@ Chapters 12 to 26 apply the vocabulary of Part 1 to the parts every system is bu
 
 ## Chapter 12: Databases
 
-*Needs: Chapter 2 (latency is service time plus waiting) and Chapter 4 (a transaction is all or nothing). You will meet: database page, full table scan, B-tree index, query planner, selectivity, OLTP, OLAP, row store, column store, dictionary encoding. Time: about 2 hours to read, 1 hour for the lab.*
+*Needs: Chapter 2 (latency is service time plus waiting) and Chapter 4 (a transaction is all or nothing). You will meet: database page, full table scan, B-tree index, query planner, selectivity, online transaction processing (OLTP), online analytical processing (OLAP), row store, column store, dictionary encoding. Time: about 2 hours to read, 1 hour for the lab.*
 
 ### 12.1 The problem: One table serves a lookup and a report badly
 
@@ -480,7 +480,7 @@ Further reading: Luiz André Barroso, Urs Hölzle and Parthasarathy Ranganathan,
 
 ## Chapter 14: Caching
 
-*Needs: Chapter 2 (latency is service time plus waiting) and Chapter 12 (a database reads pages from disk). You will meet: hit ratio, popularity skew, eviction policy, LRU, LFU, FIFO eviction, OPT, scan pollution, TTL, invalidation, write-through, cache-aside. Time: about 2 hours to read, 1 hour for the lab.*
+*Needs: Chapter 2 (latency is service time plus waiting) and Chapter 12 (a database reads pages from disk). You will meet: hit ratio, popularity skew, eviction policy, least recently used (LRU), least frequently used (LFU), first in, first out (FIFO) eviction, the optimal policy (OPT), scan pollution, time to live (TTL), invalidation, write-through, cache-aside. Time: about 2 hours to read, 1 hour for the lab.*
 
 ### 14.1 The problem: Every fare search pays for a 20 ms database read
 
@@ -750,7 +750,7 @@ Further reading: László Bélády, "A study of replacement algorithms for a vir
 
 ### 15.1 The problem: Adding one cache server moves four keys in five
 
-Every time a SIM card is used to open a mobile-money wallet, the operator checks its registration record. The records are cached across four cache servers, and each server holds a quarter of them. To decide which server holds a SIM's record, the code takes a hash of the SIM number and divides by four: the remainder picks the server.
+Every time a subscriber identity module (SIM) card is used to open a mobile-money wallet, the operator checks its registration record. The records are cached across four cache servers, and each server holds a quarter of them. To decide which server holds a SIM's record, the code takes a hash of the SIM number and divides by four: the remainder picks the server.
 
 Traffic grows, so the team adds a fifth cache server one evening. Within seconds, the registration database is flooded: almost every lookup misses. The new server did not take a fifth of the keys; four-fifths of all keys moved. This chapter shows why, and how consistent hashing moves only the keys it has to. The question: how few keys can be forced to move when a node joins?
 
@@ -829,7 +829,7 @@ Follow the steps:
 
 ### 15.6 Common mistakes: Four ways to place keys badly
 
-- *Using the language's built-in hash.* Python's `hash()` of a string changes between runs; every client must compute the same hash. Use a stable one, such as MD5 or xxHash, truncated.
+- *Using the language's built-in hash.* Python's `hash()` of a string changes between runs; every client must compute the same hash. Use a stable one, such as Message Digest 5 (MD5) or xxHash, truncated.
 - *One point per node.* Load can be twice the average on one node.
 - *Hashing on a value that changes.* Hash the stable key (the SIM number), not a mutable field.
 - *Forgetting that a removed node's keys all move to one neighbour* when there are no virtual nodes, which can overload it.
@@ -997,7 +997,7 @@ By the end of this chapter you will be able to:
 
 ### 16.3 Core ideas: Balance by work in progress, not by count
 
-**Load balancer.** A load balancer accepts connections or requests and forwards each one to a server in a pool, so that clients see one address and the pool can grow, shrink and lose members. Layer 4 balancers forward TCP connections; layer 7 balancers read HTTP and can route by path or header (Chapter 25). Health checks remove dead servers; Chapter 39 builds one.
+**Load balancer.** A load balancer accepts connections or requests and forwards each one to a server in a pool, so that clients see one address and the pool can grow, shrink and lose members. Layer 4 balancers forward Transmission Control Protocol (TCP) connections; layer 7 balancers read Hypertext Transfer Protocol (HTTP) and can route by path or header (Chapter 25). Health checks remove dead servers; Chapter 39 builds one.
 
 *Four ways to pick a server.*
 
@@ -1894,7 +1894,7 @@ Further reading: Diego Ongaro and John Ousterhout, "In Search of an Understandab
 
 ## Chapter 20: Data redundancy
 
-*Needs: Chapter 11 (a part that fails must not stop the system) and Chapter 19 (a replica is a copy that follows a log). You will meet: backup, XOR parity, erasure coding, failure domain. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 11 (a part that fails must not stop the system) and Chapter 19 (a replica is a copy that follows a log). You will meet: backup, exclusive-or (XOR) parity, erasure coding, failure domain. Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ### 20.1 The problem: Disks fail every month, and no patient's history may go
 
@@ -1920,7 +1920,7 @@ By the end of this chapter you will be able to:
 
 *Replication.* Keeping full copies on different disks. Three copies survive any two failures and cost 200% extra storage. A repair copies one disk's worth of data from a surviving copy.
 
-**XOR parity.** Split the data into k blocks and store one more: their bytewise XOR. Since x XOR x = 0, the XOR of all the surviving blocks gives back any one missing block, data or parity. 4+1 parity costs 25% extra and survives one failure. RAID 5 works this way.
+**XOR parity.** Split the data into k blocks and store one more: their bytewise XOR. Since x XOR x = 0, the XOR of all the surviving blocks gives back any one missing block, data or parity. 4+1 parity costs 25% extra and survives one failure. Redundant array of independent disks (RAID) level 5 works this way.
 
 **Erasure coding.** Erasure coding generalises parity: k data blocks plus m coded blocks, any k of which rebuild the rest (Reed-Solomon codes do this). 6+3 survives any three failures for 50% extra. The cost moves to repairs: rebuilding one block reads k others, across the network.
 
@@ -2075,7 +2075,7 @@ The answers are in `solutions/ch20_data_redundancy/ANSWERS.md`.
 
 5. Halve the repair time from 24 to 12 hours. By what factor does each scheme's loss rate fall?
 6. How much data must be read to rebuild one failed 8 TB disk under each scheme, and from how many disks?
-7. Break the independence assumption: in a simulation of 4+1 parity at 30% AFR and 72-hour repairs, make the surviving disks fail ten times faster while a rebuild runs (same purchase batch, rebuild stress). How far off is the formula now?
+7. Break the independence assumption: in a simulation of 4+1 parity at 30% annual failure rate (AFR) and 72-hour repairs, make the surviving disks fail ten times faster while a rebuild runs (same purchase batch, rebuild stress). How far off is the formula now?
 
 *Diagnose*
 
@@ -2083,7 +2083,7 @@ The answers are in `solutions/ch20_data_redundancy/ANSWERS.md`.
 
 *Interview question*
 
-9. "A hospital stores 2 PB of patient records, scans and laboratory results. Design the storage so that no disk failure loses data, at a reasonable cost, and say how you would recover from ransomware."
+9. "A hospital stores 2 petabytes (PB) of patient records, scans and laboratory results. Design the storage so that no disk failure loses data, at a reasonable cost, and say how you would recover from ransomware."
 
 ### 20.9 Design record: A durability decision record for hospital records
 
@@ -2164,7 +2164,7 @@ By the end of this chapter you will be able to:
 
 **Compound key.** A compound key combines both: the first part (district) picks a group of shards, the second (a hash of the member) spreads rows within it.
 
-*Sequential keys make hot shards.* A key that grows in order, such as a date or a counter, sends every new write to the last range. SIM registrations keyed by `2026-12-20-0001` all land on one shard today, however many shards exist; a key that begins with a hash of the phone number spreads them, and the date moves to a second column. Hashing the key's front also removes range scans over it, so keep a separate index for the date queries.
+*Sequential keys make hot shards.* A key that grows in order, such as a date or a counter, sends every new write to the last range. Subscriber identity module (SIM) registrations keyed by `2026-12-20-0001` all land on one shard today, however many shards exist; a key that begins with a hash of the phone number spreads them, and the date moves to a second column. Hashing the key's front also removes range scans over it, so keep a separate index for the date queries.
 
 *The costs.* Joins and unique constraints stop at the shard boundary. A transaction touching two shards needs a distributed protocol or an idempotent workflow (Chapter 6). Moving data when shards are added must be planned (Chapter 15). Many systems therefore create many small logical shards and move them between machines, instead of rehashing.
 
@@ -2588,7 +2588,7 @@ By the end of this chapter you will be able to:
 
 **Reverse proxy.** A reverse proxy acts for servers: one address in front of the site, receiving every request and passing it to the servers behind.
 
-*What a reverse proxy does.* It terminates TLS, balances load across servers (Chapter 16), caches, compresses, limits request rates (Chapter 5), filters bad requests, and hides the servers' addresses. It also tells the servers who the client was: X-Forwarded-For (or the standard Forwarded header) carries the client's address, which the server would otherwise not see.
+*What a reverse proxy does.* It terminates Transport Layer Security (TLS), balances load across servers (Chapter 16), caches, compresses, limits request rates (Chapter 5), filters bad requests, and hides the servers' addresses. It also tells the servers who the client was: X-Forwarded-For (or the standard Forwarded header) carries the client's address, which the server would otherwise not see.
 
 **Cache-Control.** The origin says what may be cached with the Cache-Control header. `public, max-age=60`: any cache may keep it for 60 seconds. `private`: only the user's own browser may keep it. `no-store`: nobody keeps it. A shared cache that ignores these is a privacy bug, not an optimisation.
 
@@ -2781,7 +2781,7 @@ Now do the same for your own system.
 
 *Failure stories.* Web cache deception is a published attack in which a private page is requested under a URL that looks static, such as an account page with a style-sheet ending, so that a cache stores it and a stranger can fetch it. Source: Omer Gil, "Web Cache Deception Attack", 2017, recalled and not re-fetched in this run (December 2026).
 
-*Further reading.* RFC 9110 on HTTP semantics, for the Vary header and the forwarding headers.
+*Further reading.* RFC 9110 on Hypertext Transfer Protocol (HTTP) semantics, for the Vary header and the forwarding headers.
 
 ### 23.11 Summary: A proxy keeps what the origin marks public and nothing else
 
@@ -2816,13 +2816,13 @@ By the end of this chapter you will be able to:
 
 **Short polling.** The client asks every few seconds. Simple and stateless, but a change waits on average half a polling interval, and most requests return nothing new.
 
-**Long polling.** The client asks, and the server holds the request open until something changes (or a timeout passes), answers, and the client asks again at once. Updates arrive within one network trip, but each still costs a full HTTP request and response.
+**Long polling.** The client asks, and the server holds the request open until something changes (or a timeout passes), answers, and the client asks again at once. Updates arrive within one network trip, but each still costs a full Hypertext Transfer Protocol (HTTP) request and response.
 
 **Server-sent events.** Server-sent events (SSE) keep one HTTP response open and stream text events down it. One direction only, server to client, and simple.
 
-**WebSocket.** A WebSocket turns one HTTP connection into a two-way channel. The client sends a GET with `Upgrade: websocket` and a random `Sec-WebSocket-Key`; the server answers `101 Switching Protocols` with `Sec-WebSocket-Accept`, the base64 SHA-1 of the key joined to a fixed GUID, which proves it understood the request. After that, both sides send frames on the same TCP connection.
+**WebSocket.** A WebSocket turns one Hypertext Transfer Protocol (HTTP) connection into a two-way channel. The client sends a GET with `Upgrade: websocket` and a random `Sec-WebSocket-Key`; the server answers `101 Switching Protocols` with `Sec-WebSocket-Accept`, the base64 SHA-1 of the key joined to a fixed globally unique identifier (GUID), which proves it understood the request. After that, both sides send frames on the same Transmission Control Protocol (TCP) connection.
 
-**WebSocket frame.** A frame is one message on the connection. The first byte holds the FIN bit and an opcode (1 text, 2 binary, 8 close, 9 ping, 10 pong); the second holds a mask bit and the length, extended to 2 or 8 more bytes for longer payloads. A short server message costs 2 bytes of header. Clients must mask their frames with a random 4-byte key; servers must not.
+**WebSocket frame.** A frame is one message on the connection. The first byte holds the final-fragment (FIN) bit and an opcode (1 text, 2 binary, 8 close, 9 ping, 10 pong); the second holds a mask bit and the length, extended to 2 or 8 more bytes for longer payloads. A short server message costs 2 bytes of header. Clients must mask their frames with a random 4-byte key; servers must not.
 
 *The cost of connections.* Every open connection holds a socket and memory on a server, and a load balancer must keep it on that server. A client that stops reading fills its buffers, and a careless server blocks on it. Connections drop and must be resumed.
 
@@ -2935,7 +2935,7 @@ Push delivers every price within one network trip at a small fraction of polling
 
 *When your result differs.* Part A runs on your machine: the handshake and frame bytes must match the RFC examples exactly, while port numbers and times differ. Part B has fixed seeds, so its request counts must match the table.
 
-*Limits of the lab.* Part A uses five clients on one machine with no proxies and no dropped connections. Part B assumes 600 bytes of headers per request and no TLS cost. Real networks add both.
+*Limits of the lab.* Part A uses five clients on one machine with no proxies and no dropped connections. Part B assumes 600 bytes of headers per request and no Transport Layer Security (TLS) cost. Real networks add both.
 
 *Check your work.*
 
@@ -3039,7 +3039,7 @@ By the end of this chapter you will be able to:
 
 ### 25.3 Core ideas: A gateway does the shared work once, and each route gets its own limit
 
-**API gateway.** An API gateway is a reverse proxy (Chapter 23) that knows about APIs: it terminates TLS, gives each request an ID that every service logs, authenticates the caller once, limits each caller's rate (Chapter 5), routes by path or version, and records metrics. Services behind it trust the gateway's word about who is calling.
+**API gateway.** An API gateway is a reverse proxy (Chapter 23) that knows about APIs: it terminates Transport Layer Security (TLS), gives each request an ID that every service logs, authenticates the caller once, limits each caller's rate (Chapter 5), routes by path or version, and records metrics. Services behind it trust the gateway's word about who is calling.
 
 *Authentication at the door.* Callers present an API key or a signed token. The gateway checks the signature with a key only it and the issuer hold; services receive the caller's identity in a header the gateway sets and clients cannot.
 
@@ -3263,7 +3263,7 @@ Further reading: Sam Newman, *Building Microservices*, second edition, O'Reilly,
 
 ### 26.1 The problem: A reminder sent three times costs the clinics their patients' trust
 
-A network of clinics sends an SMS reminder the morning of every appointment. At 06:00 the scheduler puts 2,000 jobs on a queue, one per appointment, and a pool of workers sends them. Patients who forget appointments cost the clinics a slot each; patients who get the same reminder three times stop trusting the messages.
+A network of clinics sends a text-message (SMS) reminder the morning of every appointment. At 06:00 the scheduler puts 2,000 jobs on a queue, one per appointment, and a pool of workers sends them. Patients who forget appointments cost the clinics a slot each; patients who get the same reminder three times stop trusting the messages.
 
 Chapter 9 used a queue to survive an outage. This chapter opens the queue itself: how a job is handed to one worker, what happens when that worker crashes or is slow, why every job may arrive more than once, and what to do with a job that can never succeed. The question: how do you stop a slow or broken job from sending twice or blocking the queue?
 

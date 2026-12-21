@@ -13,7 +13,7 @@ updated: 2026-12-21
 
 ## 15.1 The problem: Adding one cache server moves four keys in five
 
-Every time a SIM card is used to open a mobile-money wallet, the operator checks its registration record. The records are cached across four cache servers, and each server holds a quarter of them. To decide which server holds a SIM's record, the code takes a hash of the SIM number and divides by four: the remainder picks the server.
+Every time a subscriber identity module (SIM) card is used to open a mobile-money wallet, the operator checks its registration record. The records are cached across four cache servers, and each server holds a quarter of them. To decide which server holds a SIM's record, the code takes a hash of the SIM number and divides by four: the remainder picks the server.
 
 Traffic grows, so the team adds a fifth cache server one evening. Within seconds, the registration database is flooded: almost every lookup misses. The new server did not take a fifth of the keys; four-fifths of all keys moved. This chapter shows why, and how consistent hashing moves only the keys it has to. The question: how few keys can be forced to move when a node joins?
 
@@ -92,7 +92,7 @@ Follow the steps:
 
 ## 15.6 Common mistakes: Four ways to place keys badly
 
-- *Using the language's built-in hash.* Python's `hash()` of a string changes between runs; every client must compute the same hash. Use a stable one, such as MD5 or xxHash, truncated.
+- *Using the language's built-in hash.* Python's `hash()` of a string changes between runs; every client must compute the same hash. Use a stable one, such as Message Digest 5 (MD5) or xxHash, truncated.
 - *One point per node.* Load can be twice the average on one node.
 - *Hashing on a value that changes.* Hash the stable key (the SIM number), not a mutable field.
 - *Forgetting that a removed node's keys all move to one neighbour* when there are no virtual nodes, which can overload it.

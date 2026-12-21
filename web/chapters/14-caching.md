@@ -9,7 +9,7 @@ lab_minutes: 60
 updated: 2026-12-21
 ---
 
-*Needs: [Chapter 2](ch:2) (latency is service time plus waiting) and [Chapter 12](ch:12) (a database reads pages from disk). You will meet: hit ratio, popularity skew, eviction policy, LRU, LFU, FIFO eviction, OPT, scan pollution, TTL, invalidation, write-through, cache-aside. Time: about 2 hours to read, 1 hour for the lab.*
+*Needs: [Chapter 2](ch:2) (latency is service time plus waiting) and [Chapter 12](ch:12) (a database reads pages from disk). You will meet: hit ratio, popularity skew, eviction policy, least recently used (LRU), least frequently used (LFU), first in, first out (FIFO) eviction, the optimal policy (OPT), scan pollution, time to live (TTL), invalidation, write-through, cache-aside. Time: about 2 hours to read, 1 hour for the lab.*
 
 ## 14.1 The problem: Every fare search pays for a 20 ms database read
 

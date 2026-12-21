@@ -9,7 +9,7 @@ lab_minutes: 60
 updated: 2026-12-21
 ---
 
-*Needs: [Chapter 11](ch:11) (a part that fails must not stop the system) and [Chapter 19](ch:19) (a replica is a copy that follows a log). You will meet: backup, XOR parity, erasure coding, failure domain. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: [Chapter 11](ch:11) (a part that fails must not stop the system) and [Chapter 19](ch:19) (a replica is a copy that follows a log). You will meet: backup, exclusive-or (XOR) parity, erasure coding, failure domain. Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ## 20.1 The problem: Disks fail every month, and no patient's history may go
 
@@ -35,7 +35,7 @@ By the end of this chapter you will be able to:
 
 *Replication.* Keeping full copies on different disks. Three copies survive any two failures and cost 200% extra storage. A repair copies one disk's worth of data from a surviving copy.
 
-**XOR parity.** Split the data into k blocks and store one more: their bytewise XOR. Since x XOR x = 0, the XOR of all the surviving blocks gives back any one missing block, data or parity. 4+1 parity costs 25% extra and survives one failure. RAID 5 works this way.
+**XOR parity.** Split the data into k blocks and store one more: their bytewise XOR. Since x XOR x = 0, the XOR of all the surviving blocks gives back any one missing block, data or parity. 4+1 parity costs 25% extra and survives one failure. Redundant array of independent disks (RAID) level 5 works this way.
 
 **Erasure coding.** Erasure coding generalises parity: k data blocks plus m coded blocks, any k of which rebuild the rest (Reed-Solomon codes do this). 6+3 survives any three failures for 50% extra. The cost moves to repairs: rebuilding one block reads k others, across the network.
 
@@ -190,7 +190,7 @@ The answers are in `solutions/ch20_data_redundancy/ANSWERS.md`.
 
 5. Halve the repair time from 24 to 12 hours. By what factor does each scheme's loss rate fall?
 6. How much data must be read to rebuild one failed 8 TB disk under each scheme, and from how many disks?
-7. Break the independence assumption: in a simulation of 4+1 parity at 30% AFR and 72-hour repairs, make the surviving disks fail ten times faster while a rebuild runs (same purchase batch, rebuild stress). How far off is the formula now?
+7. Break the independence assumption: in a simulation of 4+1 parity at 30% annual failure rate (AFR) and 72-hour repairs, make the surviving disks fail ten times faster while a rebuild runs (same purchase batch, rebuild stress). How far off is the formula now?
 
 *Diagnose*
 
@@ -198,7 +198,7 @@ The answers are in `solutions/ch20_data_redundancy/ANSWERS.md`.
 
 *Interview question*
 
-9. "A hospital stores 2 PB of patient records, scans and laboratory results. Design the storage so that no disk failure loses data, at a reasonable cost, and say how you would recover from ransomware."
+9. "A hospital stores 2 petabytes (PB) of patient records, scans and laboratory results. Design the storage so that no disk failure loses data, at a reasonable cost, and say how you would recover from ransomware."
 
 ## 20.9 Design record: A durability decision record for hospital records
 

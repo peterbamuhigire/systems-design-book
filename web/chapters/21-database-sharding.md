@@ -41,7 +41,7 @@ By the end of this chapter you will be able to:
 
 **Compound key.** A compound key combines both: the first part (district) picks a group of shards, the second (a hash of the member) spreads rows within it.
 
-*Sequential keys make hot shards.* A key that grows in order, such as a date or a counter, sends every new write to the last range. SIM registrations keyed by `2026-12-20-0001` all land on one shard today, however many shards exist; a key that begins with a hash of the phone number spreads them, and the date moves to a second column. Hashing the key's front also removes range scans over it, so keep a separate index for the date queries.
+*Sequential keys make hot shards.* A key that grows in order, such as a date or a counter, sends every new write to the last range. Subscriber identity module (SIM) registrations keyed by `2026-12-20-0001` all land on one shard today, however many shards exist; a key that begins with a hash of the phone number spreads them, and the date moves to a second column. Hashing the key's front also removes range scans over it, so keep a separate index for the date queries.
 
 *The costs.* Joins and unique constraints stop at the shard boundary. A transaction touching two shards needs a distributed protocol or an idempotent workflow ([Chapter 6](ch:6)). Moving data when shards are added must be planned (Chapter 15). Many systems therefore create many small logical shards and move them between machines, instead of rehashing.
 

@@ -31,13 +31,13 @@ By the end of this chapter you will be able to:
 
 **Short polling.** The client asks every few seconds. Simple and stateless, but a change waits on average half a polling interval, and most requests return nothing new.
 
-**Long polling.** The client asks, and the server holds the request open until something changes (or a timeout passes), answers, and the client asks again at once. Updates arrive within one network trip, but each still costs a full HTTP request and response.
+**Long polling.** The client asks, and the server holds the request open until something changes (or a timeout passes), answers, and the client asks again at once. Updates arrive within one network trip, but each still costs a full Hypertext Transfer Protocol (HTTP) request and response.
 
 **Server-sent events.** Server-sent events (SSE) keep one HTTP response open and stream text events down it. One direction only, server to client, and simple.
 
-**WebSocket.** A WebSocket turns one HTTP connection into a two-way channel. The client sends a GET with `Upgrade: websocket` and a random `Sec-WebSocket-Key`; the server answers `101 Switching Protocols` with `Sec-WebSocket-Accept`, the base64 SHA-1 of the key joined to a fixed GUID, which proves it understood the request. After that, both sides send frames on the same TCP connection.
+**WebSocket.** A WebSocket turns one Hypertext Transfer Protocol (HTTP) connection into a two-way channel. The client sends a GET with `Upgrade: websocket` and a random `Sec-WebSocket-Key`; the server answers `101 Switching Protocols` with `Sec-WebSocket-Accept`, the base64 SHA-1 of the key joined to a fixed globally unique identifier (GUID), which proves it understood the request. After that, both sides send frames on the same Transmission Control Protocol (TCP) connection.
 
-**WebSocket frame.** A frame is one message on the connection. The first byte holds the FIN bit and an opcode (1 text, 2 binary, 8 close, 9 ping, 10 pong); the second holds a mask bit and the length, extended to 2 or 8 more bytes for longer payloads. A short server message costs 2 bytes of header. Clients must mask their frames with a random 4-byte key; servers must not.
+**WebSocket frame.** A frame is one message on the connection. The first byte holds the final-fragment (FIN) bit and an opcode (1 text, 2 binary, 8 close, 9 ping, 10 pong); the second holds a mask bit and the length, extended to 2 or 8 more bytes for longer payloads. A short server message costs 2 bytes of header. Clients must mask their frames with a random 4-byte key; servers must not.
 
 *The cost of connections.* Every open connection holds a socket and memory on a server, and a load balancer must keep it on that server. A client that stops reading fills its buffers, and a careless server blocks on it. Connections drop and must be resumed.
 
@@ -150,7 +150,7 @@ Push delivers every price within one network trip at a small fraction of polling
 
 *When your result differs.* Part A runs on your machine: the handshake and frame bytes must match the RFC examples exactly, while port numbers and times differ. Part B has fixed seeds, so its request counts must match the table.
 
-*Limits of the lab.* Part A uses five clients on one machine with no proxies and no dropped connections. Part B assumes 600 bytes of headers per request and no TLS cost. Real networks add both.
+*Limits of the lab.* Part A uses five clients on one machine with no proxies and no dropped connections. Part B assumes 600 bytes of headers per request and no Transport Layer Security (TLS) cost. Real networks add both.
 
 *Check your work.*
 

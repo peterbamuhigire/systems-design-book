@@ -33,7 +33,7 @@ By the end of this chapter you will be able to:
 
 **Reverse proxy.** A reverse proxy acts for servers: one address in front of the site, receiving every request and passing it to the servers behind.
 
-*What a reverse proxy does.* It terminates TLS, balances load across servers ([Chapter 16](ch:16)), caches, compresses, limits request rates ([Chapter 5](ch:5)), filters bad requests, and hides the servers' addresses. It also tells the servers who the client was: X-Forwarded-For (or the standard Forwarded header) carries the client's address, which the server would otherwise not see.
+*What a reverse proxy does.* It terminates Transport Layer Security (TLS), balances load across servers ([Chapter 16](ch:16)), caches, compresses, limits request rates ([Chapter 5](ch:5)), filters bad requests, and hides the servers' addresses. It also tells the servers who the client was: X-Forwarded-For (or the standard Forwarded header) carries the client's address, which the server would otherwise not see.
 
 **Cache-Control.** The origin says what may be cached with the Cache-Control header. `public, max-age=60`: any cache may keep it for 60 seconds. `private`: only the user's own browser may keep it. `no-store`: nobody keeps it. A shared cache that ignores these is a privacy bug, not an optimisation.
 
@@ -226,7 +226,7 @@ Now do the same for your own system.
 
 *Failure stories.* Web cache deception is a published attack in which a private page is requested under a URL that looks static, such as an account page with a style-sheet ending, so that a cache stores it and a stranger can fetch it. Source: Omer Gil, "Web Cache Deception Attack", 2017, recalled and not re-fetched in this run (December 2026).
 
-*Further reading.* RFC 9110 on HTTP semantics, for the Vary header and the forwarding headers.
+*Further reading.* RFC 9110 on Hypertext Transfer Protocol (HTTP) semantics, for the Vary header and the forwarding headers.
 
 ## 23.11 Summary: A proxy keeps what the origin marks public and nothing else
 
