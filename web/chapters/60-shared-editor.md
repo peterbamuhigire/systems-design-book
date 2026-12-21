@@ -9,7 +9,7 @@ lab_minutes: 60
 updated: 2026-12-21
 ---
 
-*Needs: [Chapter 19](ch:19) (replication and conflicts), [Chapter 24](ch:24) (pushing updates to clients) and [Chapter 48](ch:48) (ordering messages from several senders). You will meet: operational transformation, sequence CRDT, tombstone. Time: about 2 hours to read, 1 hour for the lab.*
+*Needs: [Chapter 19](ch:19) (replication and conflicts), [Chapter 24](ch:24) (pushing updates to clients) and [Chapter 48](ch:48) (ordering messages from several senders). You will meet: operational transformation, sequence conflict-free replicated data type (CRDT), tombstone. Time: about 2 hours to read, 1 hour for the lab.*
 
 ## 60.1 The problem: Let officers edit one plan together, including offline, and end with the same text
 

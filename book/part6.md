@@ -635,7 +635,7 @@ Now do the same for your own system.
 
 *Failure stories.* The lab's own first upload started again after every drop: for a 600 MB file it sent 17,051 MB in the seeded run, and fixed 720p playback stalled for 1,246 s (from the lab, default seed). Source: the lab, not an outside incident.
 
-*Further reading.* R. Pantos and W. May, RFC 8216, *HTTP Live Streaming*, 2017 (renditions, segments and playlists). The tus resumable upload protocol, tus.io (offsets and resuming). Te-Yuan Huang, Ramesh Johari, Nick McKeown, Matthew Trunnell and Mark Watson, "A Buffer-Based Approach to Rate Adaptation: Evidence from a Large Video Streaming Service", SIGCOMM 2014.
+*Further reading.* R. Pantos and W. May, RFC 8216, on streaming over the Hypertext Transfer Protocol (HTTP), *HTTP Live Streaming*, 2017 (renditions, segments and playlists). The tus resumable upload protocol, tus.io (offsets and resuming). Te-Yuan Huang, Ramesh Johari, Nick McKeown, Matthew Trunnell and Mark Watson, "A Buffer-Based Approach to Rate Adaptation: Evidence from a Large Video Streaming Service", SIGCOMM 2014.
 
 ### 49.11 Summary: A task graph, resumable chunks and adaptive bitrate each remove one failure, and each has a price to measure
 
@@ -1478,7 +1478,7 @@ Now do the same for your own system.
 
 *Skippable on a first reading.*
 
-*Production realities.* Record each vote once per user and answer under a unique key, and count with sharded or batched counters (Chapter 51). Keep the path in an indexed text column and pad ids to a width that leaves room to grow. Rank per crop and region, so a maize question in one district does not compete with a coffee question in another, and cache each front page for a minute (Chapter 42). Votes attract abuse: limit votes per person per hour, discount new accounts and queue suspicious bursts for review. Show a badge on extension officers' answers, and give farmers without smartphones a way to ask by SMS or voice.
+*Production realities.* Record each vote once per user and answer under a unique key, and count with sharded or batched counters (Chapter 51). Keep the path in an indexed text column and pad ids to a width that leaves room to grow. Rank per crop and region, so a maize question in one district does not compete with a coffee question in another, and cache each front page for a minute (Chapter 42). Votes attract abuse: limit votes per person per hour, discount new accounts and queue suspicious bursts for review. Show a badge on extension officers' answers, and give farmers without smartphones a way to ask by short message service (SMS) or voice.
 
 *Review checklist.*
 
@@ -1909,7 +1909,7 @@ Now do the same for your own system.
 
 *Skippable on a first reading.*
 
-*Production realities.* Open the sale behind a waiting room and a rate limiter, so that only as many buyers reach checkout as there are bags plus a margin (Chapter 37). Store the saga's state after every step, so that a crash resumes it, and run a sweeper that returns expired holds to stock. Make every step safe to repeat (Chapter 44), and send the confirmation through a queue after the order is saved. Serve the product page and images from a cache or CDN so that the database sees only the Buy requests. Test with the mobile-money provider's sandbox, including timeouts after the charge, and reconcile the provider's statement against your orders each day.
+*Production realities.* Open the sale behind a waiting room and a rate limiter, so that only as many buyers reach checkout as there are bags plus a margin (Chapter 37). Store the saga's state after every step, so that a crash resumes it, and run a sweeper that returns expired holds to stock. Make every step safe to repeat (Chapter 44), and send the confirmation through a queue after the order is saved. Serve the product page and images from a cache or content delivery network (CDN) so that the database sees only the Buy requests. Test with the mobile-money provider's sandbox, including timeouts after the charge, and reconcile the provider's statement against your orders each day.
 
 *Review checklist.*
 
@@ -2557,7 +2557,7 @@ Now do the same for your own system.
 
 - Limit time, memory and output; enforce a wall-clock timeout as well.
 - Give the program its input and nothing else; compare outside.
-- Process limits stop accidents; a throwaway container or VM stops mischief.
+- Process limits stop accidents; a throwaway container or virtual machine (VM) stops mischief.
 - Queue fairly per student, and add workers before deadlines.
 
 Further reading: Szymon Wasik, Maciej Antczak, Jan Badura, Artur Laskowski and Tomasz Sternal, "A Survey on Online Judge Systems and Their Applications", ACM Computing Surveys 51(1), 2018.
@@ -2704,7 +2704,7 @@ The answers are in `solutions/ch59_community_news/ANSWERS.md`.
 
 1. How are revisions stored as differences, and why keep occasional full copies?
 2. Why must a renderer escape writers' text before adding its own markup, and why is filtering out bad HTML weaker than escaping everything?
-3. What do the TF and the IDF in TF-IDF each measure?
+3. What do the term frequency (TF) and the inverse document frequency (IDF) in TF-IDF each measure?
 
 *Apply*
 
@@ -2769,7 +2769,7 @@ Further reading: OWASP, "Cross Site Scripting Prevention Cheat Sheet", cheatshee
 
 ## Chapter 60: A shared editor for district planning documents
 
-*Needs: Chapter 19 (replication and conflicts), Chapter 24 (pushing updates to clients) and Chapter 48 (ordering messages from several senders). You will meet: operational transformation, sequence CRDT, tombstone. Time: about 2 hours to read, 1 hour for the lab.*
+*Needs: Chapter 19 (replication and conflicts), Chapter 24 (pushing updates to clients) and Chapter 48 (ordering messages from several senders). You will meet: operational transformation, sequence conflict-free replicated data type (CRDT), tombstone. Time: about 2 hours to read, 1 hour for the lab.*
 
 ### 60.1 The problem: Let officers edit one plan together, including offline, and end with the same text
 
@@ -3645,7 +3645,7 @@ That is 10,000 points a second, forever, and a stream of alerting decisions on n
 
 By the end of this chapter you will be able to:
 
-- compress a time series with delta-of-delta timestamps and XOR values;
+- compress a time series with delta-of-delta timestamps and values with exclusive-or (XOR);
 - explain why readings stored as scaled integers compress far better than decimal floats;
 - plan retention with raw points and rollups, and keep what alerts need;
 - write alert rules with a hold period and hysteresis;
@@ -4070,7 +4070,7 @@ Now do the same for your own system.
 
 *Failure stories.* The lab's gateways placed by room alone put 30,486 connections on one gateway built for 5,000 (from the lab, default seed). Source: the lab, not an outside incident.
 
-*Further reading.* Magnus Westerlund and Stephan Wenger, RFC 7667, *RTP Topologies*, 2015. Chapter 24 covers long-lived connections and Chapter 48 covers streaming.
+*Further reading.* Magnus Westerlund and Stephan Wenger, RFC 7667, on the Real-time Transport Protocol (RTP), *RTP Topologies*, 2015. Chapter 24 covers long-lived connections and Chapter 48 covers streaming.
 
 ### 65.11 Summary: Place by room with spill, use an SFU for group calls and size a show by listeners times streams
 

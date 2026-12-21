@@ -204,7 +204,7 @@ Now do the same for your own system.
 
 - Limit time, memory and output; enforce a wall-clock timeout as well.
 - Give the program its input and nothing else; compare outside.
-- Process limits stop accidents; a throwaway container or VM stops mischief.
+- Process limits stop accidents; a throwaway container or virtual machine (VM) stops mischief.
 - Queue fairly per student, and add workers before deadlines.
 
 Further reading: Szymon Wasik, Maciej Antczak, Jan Badura, Artur Laskowski and Tomasz Sternal, "A Survey on Online Judge Systems and Their Applications", ACM Computing Surveys 51(1), 2018.

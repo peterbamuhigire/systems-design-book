@@ -204,7 +204,7 @@ Now do the same for your own system.
 
 *Skippable on a first reading.*
 
-*Production realities.* Open the sale behind a waiting room and a rate limiter, so that only as many buyers reach checkout as there are bags plus a margin ([Chapter 37](ch:37)). Store the saga's state after every step, so that a crash resumes it, and run a sweeper that returns expired holds to stock. Make every step safe to repeat ([Chapter 44](ch:44)), and send the confirmation through a queue after the order is saved. Serve the product page and images from a cache or CDN so that the database sees only the Buy requests. Test with the mobile-money provider's sandbox, including timeouts after the charge, and reconcile the provider's statement against your orders each day.
+*Production realities.* Open the sale behind a waiting room and a rate limiter, so that only as many buyers reach checkout as there are bags plus a margin ([Chapter 37](ch:37)). Store the saga's state after every step, so that a crash resumes it, and run a sweeper that returns expired holds to stock. Make every step safe to repeat ([Chapter 44](ch:44)), and send the confirmation through a queue after the order is saved. Serve the product page and images from a cache or content delivery network (CDN) so that the database sees only the Buy requests. Test with the mobile-money provider's sandbox, including timeouts after the charge, and reconcile the provider's statement against your orders each day.
 
 *Review checklist.*
 

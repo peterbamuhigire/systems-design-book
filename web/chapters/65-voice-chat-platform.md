@@ -221,7 +221,7 @@ Now do the same for your own system.
 
 *Failure stories.* The lab's gateways placed by room alone put 30,486 connections on one gateway built for 5,000 (from the lab, default seed). Source: the lab, not an outside incident.
 
-*Further reading.* Magnus Westerlund and Stephan Wenger, RFC 7667, *RTP Topologies*, 2015. [Chapter 24](ch:24) covers long-lived connections and [Chapter 48](ch:48) covers streaming.
+*Further reading.* Magnus Westerlund and Stephan Wenger, RFC 7667, on the Real-time Transport Protocol (RTP), *RTP Topologies*, 2015. [Chapter 24](ch:24) covers long-lived connections and [Chapter 48](ch:48) covers streaming.
 
 ## 65.11 Summary: Place by room with spill, use an SFU for group calls and size a show by listeners times streams
 

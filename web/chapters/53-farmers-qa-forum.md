@@ -197,7 +197,7 @@ Now do the same for your own system.
 
 *Skippable on a first reading.*
 
-*Production realities.* Record each vote once per user and answer under a unique key, and count with sharded or batched counters ([Chapter 51](ch:51)). Keep the path in an indexed text column and pad ids to a width that leaves room to grow. Rank per crop and region, so a maize question in one district does not compete with a coffee question in another, and cache each front page for a minute ([Chapter 42](ch:42)). Votes attract abuse: limit votes per person per hour, discount new accounts and queue suspicious bursts for review. Show a badge on extension officers' answers, and give farmers without smartphones a way to ask by SMS or voice.
+*Production realities.* Record each vote once per user and answer under a unique key, and count with sharded or batched counters ([Chapter 51](ch:51)). Keep the path in an indexed text column and pad ids to a width that leaves room to grow. Rank per crop and region, so a maize question in one district does not compete with a coffee question in another, and cache each front page for a minute ([Chapter 42](ch:42)). Votes attract abuse: limit votes per person per hour, discount new accounts and queue suspicious bursts for review. Show a badge on extension officers' answers, and give farmers without smartphones a way to ask by short message service (SMS) or voice.
 
 *Review checklist.*
 

@@ -147,7 +147,7 @@ The answers are in `solutions/ch59_community_news/ANSWERS.md`.
 
 1. How are revisions stored as differences, and why keep occasional full copies?
 2. Why must a renderer escape writers' text before adding its own markup, and why is filtering out bad HTML weaker than escaping everything?
-3. What do the TF and the IDF in TF-IDF each measure?
+3. What do the term frequency (TF) and the inverse document frequency (IDF) in TF-IDF each measure?
 
 *Apply*
 

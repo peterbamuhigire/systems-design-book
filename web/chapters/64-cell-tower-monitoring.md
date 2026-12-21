@@ -21,7 +21,7 @@ That is 10,000 points a second, forever, and a stream of alerting decisions on n
 
 By the end of this chapter you will be able to:
 
-- compress a time series with delta-of-delta timestamps and XOR values;
+- compress a time series with delta-of-delta timestamps and values with exclusive-or (XOR);
 - explain why readings stored as scaled integers compress far better than decimal floats;
 - plan retention with raw points and rollups, and keep what alerts need;
 - write alert rules with a hold period and hysteresis;
