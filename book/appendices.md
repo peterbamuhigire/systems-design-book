@@ -240,6 +240,32 @@ Every chapter ends its lab with a design record. Each uses one template, adding 
 
 The definitions of ready and done (A.12) are not a design record. Use them with every row above.
 
+### A.15 Contributor style sheet
+
+Use it when you write or change a chapter. It repeats only rules the book already follows.
+
+- Write in British English, in plain words and short sentences. Cut filler phrases.
+- Follow the chapter template: the opening line, then the eleven sections in order. Each section heading states its point after the colon.
+- Put each new term in bold where it is defined, and add it to the glossary. Spell out an abbreviation the first time it appears in a chapter.
+- Give money in whole shillings, never decimals. Label every number you did not measure as an assumption. Give a source and an as-of date for any claim about law, prices or products.
+- Number every figure and table in its chapter, cite it in the text and give it a caption that says what to look at.
+- Write labs in the Python standard library only, with a fixed seed, so the same command gives the same output.
+- Write every exercise so the answer key can explain the common wrong answer.
+- Use the invented savings group and its mobile-money service for examples. Never put private data or real customer names in the book.
+
+### A.16 Review form
+
+Use it when you review a chapter or a part. Rate each quality from 1 (weak) to 5 (strong), then say which section is the weakest and why. A chapter passes only if the weakest section also passes.
+
+- **Accuracy.** Are the facts, arithmetic and sources right? Check the arithmetic again.
+- **Clarity.** Could a school leaver follow each step without help?
+- **Order.** Does each idea arrive after the ones it needs?
+- **Practice.** Can the reader do the lab and fill the design record?
+- **Examples.** Are the examples local, concrete and worked with every number shown?
+- **Fairness.** Does the chapter give each choice its honest cost and not push one answer?
+
+Before you rate accuracy, check the usual traps: a saga is not ACID; sharding is not bounded contexts; a token that is signed is not secret; OAuth gives authorisation, not identity; DNS TTL is how long a cached answer may be kept; defect-cost multipliers show direction only; and a quotation credited to a famous person needs a primary source.
+
 ## Appendix C: Symbols and formulas
 
 Each symbol is named, and each formula is given in words first. Chapter numbers show where the book first uses it.
