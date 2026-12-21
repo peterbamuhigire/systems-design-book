@@ -6738,8 +6738,11 @@
           "cwd": "."
         }
       ],
-      "state": "pending",
-      "evidence": []
+      "state": "complete",
+      "evidence": [
+        "docs/plans/kaizen/evidence/K25-07/sk40.log",
+        "docs/plans/kaizen/evidence/K25-07/gate-final.log"
+      ]
     },
     {
       "id": "K25-08",

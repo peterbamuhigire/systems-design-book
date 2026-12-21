@@ -1565,7 +1565,7 @@ The steps, times and the 2 per cent line are choices for this example, not rules
 
 ## Chapter 84: Testing a design
 
-*Needs: Chapter 77 (a fit criterion gives a number a test can check), Chapter 78 (a design traces back to the need it serves) and Chapter F9 (a test runs part of the code and checks the answer against a known value). You will meet: risk-based testing, test layer, independent expected value, stress test, volume test, golden set, test plan, test report. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 77 (a fit criterion gives a number a test can check), Chapter 78 (a design traces back to the need it serves) and Chapter F9 (a test runs part of the code and checks the answer against a known value). You will meet: risk-based testing, test layer, stub, driver, independent expected value, stress test, volume test, golden set, test plan, test report. Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ### 84.1 The problem: Every test passes and the shop still gives the wrong discount
 
@@ -1615,6 +1615,12 @@ A boundary fault in one function is cheapest to catch in a unit test. A mismatch
 **Volume test.** A test that raises the amount of stored data, to see what slows down or breaks as tables and files grow, with the user count held steady.
 
 **Golden set.** A fixed list of questions, each with properties the answer must have and must not have, used to check output that is not exactly the same each time, such as a text written by a model. The check looks for required and forbidden words, not for an exact sentence.
+
+**Stub.** A stand-in for a part that the code under test calls, which returns fixed answers so the test does not need the real part.
+
+**Driver.** A small piece of code that calls the part under test, in place of the caller that is not built yet.
+
+Stubs and drivers together let an integration test start before every part exists. A mobile-money adapter, for example, can be tested against a stub that returns "accepted", "declined" and "timed out" before the provider's sandbox is ready. The stub is only as true as its fixed answers, so a contract test against the real sandbox must follow once it opens.
 
 A change to a data format is tested too. A new field is safe, because old readers ignore it. A removed field or a changed type breaks them, so a schema check compares the old shape with the new one before release.
 

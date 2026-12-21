@@ -254,6 +254,8 @@
 
 **Double-entry.** Recording every movement of money twice, as an amount taken from one account and the same amount put into another, so the two sides always match (Chapter 81).
 
+**Driver.** A small piece of code that calls the part under test in place of a caller that is not built yet (Chapter 84).
+
 **Durability.** Once the database says a change is committed, it survives a crash or a power cut (Chapter 4).
 
 **Early refresh.** Rebuilding a cached page in the background shortly before it expires, with a chance that rises as expiry nears, so that nobody waits for a miss (Chapter 42).
@@ -903,6 +905,8 @@
 **Stream processing.** Running continuously over an unbounded flow of events and updating results as they arrive (Chapter 10).
 
 **Stress test.** A test that raises users or request rate past the design limit to see how the system fails and whether it recovers (Chapter 84).
+
+**Stub.** A stand-in for a part that the code under test calls, returning fixed answers so an integration test can run before the real part exists (Chapter 84).
 
 **Strong consistency.** Once a write is acknowledged, every later read sees it, as if there were one copy; also called linearisability (Chapter 7).
 
