@@ -66,7 +66,7 @@ check_craft: REPORT - 0 findings
 == AC-K25-05-2: python.exe -B -m pytest tests/test_book_structure.py
 ============================= test session starts =============================
 platform win32 -- Python 3.13.7, pytest-9.0.3, pluggy-1.6.0
-rootdir: C:\wamp64\www\systems-design-book-autorun\claude
+rootdir: (repository root)
 configfile: pyproject.toml
 plugins: cov-7.1.0, anyio-4.12.0
 collected 6 items
