@@ -1,0 +1,149 @@
+chapter F2 (book/part0.md, GATED): 1 finding(s)
+   book/part0.md:272: early: term 'target' is used in chapter F1 before this chapter defines it
+chapter F3 (book/part0.md, GATED): 2 finding(s)
+   book/part0.md:447: early: term 'core' is used in chapter F1 before this chapter defines it
+   book/part0.md:451: early: term 'disk' is used in chapter F1 before this chapter defines it
+chapter F4 (book/part0.md, GATED): 1 finding(s)
+   book/part0.md:679: early: term 'method' is used in chapter F2 before this chapter defines it
+chapter F5 (book/part0.md, GATED): 1 finding(s)
+   book/part0.md:881: early: term 'row' is used in chapter F1 before this chapter defines it
+chapter F6 (book/part0.md, GATED): 5 finding(s)
+   book/part0.md:1089: early: term 'terminal' is used in chapter F1 before this chapter defines it
+   book/part0.md:1091: early: term 'folder' is used in chapter F1 before this chapter defines it
+   book/part0.md:1093: early: term 'path' is used in chapter F2 before this chapter defines it
+   book/part0.md:1108: early: term 'git' is used in chapter F1 before this chapter defines it
+   book/part0.md:1110: early: term 'repository' is used in chapter F1 before this chapter defines it
+chapter F7 (book/part0.md, GATED): 5 finding(s)
+   book/part0.md:1291: early: term 'value' is used in chapter F2 before this chapter defines it
+   book/part0.md:1295: early: term 'type' is used in chapter F6 before this chapter defines it
+   book/part0.md:1309: early: term 'list' is used in chapter F1 before this chapter defines it
+   book/part0.md:1324: early: term 'loop' is used in chapter F1 before this chapter defines it
+   book/part0.md:1331: early: term 'function' is used in chapter F2 before this chapter defines it
+chapter F8 (book/part0.md, GATED): 2 finding(s)
+   book/part0.md:1565: early: term 'module' is used in chapter F6 before this chapter defines it
+   book/part0.md:1591: early: term 'queue' is used in chapter F1 before this chapter defines it
+chapter F9 (book/part0.md, GATED): 3 finding(s)
+   book/part0.md:1775: early: term 'option' is used in chapter F2 before this chapter defines it
+   book/part0.md:1777: early: term 'test' is used in chapter F1 before this chapter defines it
+   book/part0.md:1781: early: term 'reproducible' is used in chapter F6 before this chapter defines it
+chapter F10 (book/part0.md, GATED): 6 finding(s)
+   book/part0.md:1990: early: term 'average' is used in chapter F8 before this chapter defines it
+   book/part0.md:1992: early: term 'median' is used in chapter F3 before this chapter defines it
+   book/part0.md:1994: early: term 'percentile' is used in chapter F2 before this chapter defines it
+   book/part0.md:2002: early: term 'power' is used in chapter F3 before this chapter defines it
+   book/part0.md:2010: early: term 'rate' is used in chapter F4 before this chapter defines it
+   book/part0.md:2014: early: term 'estimate' is used in chapter F3 before this chapter defines it
+chapter 1 (book/part1.md, GATED): 1 finding(s)
+   book/part1.md:46: early: term 'contention' is used in chapter F10 before this chapter defines it
+chapter 2 (book/part1.md, GATED): 2 finding(s)
+   book/part1.md:320: early: term 'throughput' is used in chapter F10 before this chapter defines it
+   book/part1.md:322: early: term 'capacity' is used in chapter F3 before this chapter defines it
+chapter 3 (book/part1.md, GATED): 1 finding(s)
+   book/part1.md:643: early: term 'availability' is used in chapter F2 before this chapter defines it
+chapter 4 (book/part1.md, GATED): 1 finding(s)
+   book/part1.md:889: early: term 'acid' is used in chapter 3 before this chapter defines it
+chapter 5 (book/part1.md, GATED): 1 finding(s)
+   book/part1.md:1162: early: term 'rate limiting' is used in chapter F4 before this chapter defines it
+chapter 15 (book/part2.md, GATED): 1 finding(s)
+   book/part2.md:771: early: term 'hash function' is used in chapter F8 before this chapter defines it
+chapter 16 (book/part2.md, GATED): 1 finding(s)
+   book/part2.md:1000: early: term 'load balancer' is used in chapter 11 before this chapter defines it
+chapter 18 (book/part2.md, GATED): 1 finding(s)
+   book/part2.md:1459: early: term 'read-your-writes' is used in chapter 3 before this chapter defines it
+chapter 19 (book/part2.md, GATED): 4 finding(s)
+   book/part2.md:1675: early: term 'replication' is used in chapter F3 before this chapter defines it
+   book/part2.md:1677: early: term 'leader' is used in chapter 3 before this chapter defines it
+   book/part2.md:1689: early: term 'failover' is used in chapter 11 before this chapter defines it
+   book/part2.md:1697: early: term 'leaderless replication' is used in chapter 7 before this chapter defines it
+chapter 20 (book/part2.md, GATED): 1 finding(s)
+   book/part2.md:1919: early: term 'backup' is used in chapter F5 before this chapter defines it
+chapter 21 (book/part2.md, GATED): 1 finding(s)
+   book/part2.md:2155: early: term 'sharding' is used in chapter 1 before this chapter defines it
+chapter 22 (book/part2.md, GATED): 1 finding(s)
+   book/part2.md:2377: early: term 'covering index' is used in chapter 12 before this chapter defines it
+chapter 25 (book/part2.md, GATED): 1 finding(s)
+   book/part2.md:3042: early: term 'api gateway' is used in chapter 5 before this chapter defines it
+chapter 26 (book/part2.md, GATED): 2 finding(s)
+   book/part2.md:3284: early: term 'at-least-once delivery' is used in chapter 9 before this chapter defines it
+   book/part2.md:3292: early: term 'dead-letter queue' is used in chapter 9 before this chapter defines it
+chapter 27 (book/part3.md, GATED): 5 finding(s)
+   book/part3.md:42: early: term 'event' is used in chapter F1 before this chapter defines it
+   book/part3.md:44: early: term 'event log' is used in chapter 10 before this chapter defines it
+   book/part3.md:48: early: term 'saga' is used in chapter 4 before this chapter defines it
+   book/part3.md:58: early: term 'replay' is used in chapter F8 before this chapter defines it
+   book/part3.md:60: early: term 'snapshot' is used in chapter 4 before this chapter defines it
+chapter 28 (book/part3.md, GATED): 1 finding(s)
+   book/part3.md:282: early: term 'tier' is used in chapter 1 before this chapter defines it
+chapter 30 (book/part3.md, GATED): 1 finding(s)
+   book/part3.md:747: early: term 'fallback' is used in chapter 11 before this chapter defines it
+chapter 32 (book/part4.md, GATED): 1 finding(s)
+   book/part4.md:296: early: term 'invariant' is used in chapter 4 before this chapter defines it
+chapter 34 (book/part4.md, GATED): 4 finding(s)
+   book/part4.md:718: early: term 'offset' is used in chapter 6 before this chapter defines it
+   book/part4.md:720: early: term 'retention' is used in chapter 26 before this chapter defines it
+   book/part4.md:722: early: term 'partition' is used in chapter 1 before this chapter defines it
+   book/part4.md:724: early: term 'hot key' is used in chapter 15 before this chapter defines it
+chapter 36 (book/part5.md, GATED): 3 finding(s)
+   book/part5.md:284: early: term 'fan-out' is used in chapter 2 before this chapter defines it
+   book/part5.md:292: early: term 'circuit breaker' is used in chapter 11 before this chapter defines it
+   book/part5.md:333: early: term 'starvation' is used in chapter F3 before this chapter defines it
+chapter 37 (book/part5.md, GATED): 2 finding(s)
+   book/part5.md:510: early: term 'lost update' is used in chapter F3 before this chapter defines it
+   book/part5.md:512: early: term 'atomic increment' is used in chapter 5 before this chapter defines it
+chapter 39 (book/part5.md, GATED): 2 finding(s)
+   book/part5.md:944: early: term 'health check' is used in chapter 13 before this chapter defines it
+   book/part5.md:950: early: term 'keep-alive' is used in chapter 16 before this chapter defines it
+chapter 40 (book/part5.md, GATED): 1 finding(s)
+   book/part5.md:1162: early: term 'stale-while-revalidate' is used in chapter 23 before this chapter defines it
+chapter 41 (book/part5.md, GATED): 4 finding(s)
+   book/part5.md:1372: early: term 'quorum' is used in chapter 3 before this chapter defines it
+   book/part5.md:1378: early: term 'hinted handoff' is used in chapter 7 before this chapter defines it
+   book/part5.md:1380: early: term 'read repair' is used in chapter 7 before this chapter defines it
+   book/part5.md:1382: early: term 'anti-entropy' is used in chapter 3 before this chapter defines it
+chapter 43 (book/part5.md, GATED): 1 finding(s)
+   book/part5.md:1803: early: term 'salt' is used in chapter F7 before this chapter defines it
+chapter 44 (book/part5.md, GATED): 2 finding(s)
+   book/part5.md:2042: early: term 'outbox' is used in chapter 4 before this chapter defines it
+   book/part5.md:2046: early: term 'back-pressure' is used in chapter 9 before this chapter defines it
+chapter 48 (book/part6.md, GATED): 1 finding(s)
+   book/part6.md:252: early: term 'deduplication' is used in chapter 26 before this chapter defines it
+chapter 77 (book/part8.md, GATED): 2 finding(s)
+   book/part8.md:70: early: term 'assumption' is used in chapter F2 before this chapter defines it
+   book/part8.md:74: early: term 'business rule' is used in chapter 25 before this chapter defines it
+chapter 78 (book/part8.md, GATED): 2 finding(s)
+   book/part8.md:290: early: term 'design document' is used in chapter 34 before this chapter defines it
+   book/part8.md:298: early: term 'orphan' is used in chapter 57 before this chapter defines it
+chapter 79 (book/part8.md, GATED): 2 finding(s)
+   book/part8.md:512: early: term 'authentication' is used in chapter 24 before this chapter defines it
+   book/part8.md:514: early: term 'authorisation' is used in chapter 24 before this chapter defines it
+chapter 80 (book/part8.md, GATED): 3 finding(s)
+   book/part8.md:716: early: term 'personal data' is used in chapter 54 before this chapter defines it
+   book/part8.md:720: early: term 'consent' is used in chapter 65 before this chapter defines it
+   book/part8.md:726: early: term 'erasure' is used in chapter 20 before this chapter defines it
+chapter 81 (book/part8.md, GATED): 2 finding(s)
+   book/part8.md:941: early: term 'posting' is used in chapter 47 before this chapter defines it
+   book/part8.md:965: early: term 'reconciliation' is used in chapter 6 before this chapter defines it
+chapter 83 (book/part8.md, GATED): 2 finding(s)
+   book/part8.md:1385: early: term 'runbook' is used in chapter F6 before this chapter defines it
+   book/part8.md:1393: early: term 'rollback' is used in chapter F5 before this chapter defines it
+chapter 84 (book/part8.md, GATED): 3 finding(s)
+   book/part8.md:1621: early: term 'driver' is used in chapter F1 before this chapter defines it
+   book/part8.md:1627: early: term 'test plan' is used in chapter 33 before this chapter defines it
+   book/part8.md:1629: early: term 'test report' is used in chapter F9 before this chapter defines it
+chapter 85 (book/part8.md, GATED): 3 finding(s)
+   book/part8.md:1817: early: term 'design review' is used in chapter 3 before this chapter defines it
+   book/part8.md:1848: early: term 'firm decision' is used in chapter 78 before this chapter defines it
+   book/part8.md:1850: early: term 'technical debt' is used in chapter 66 before this chapter defines it
+chapter 86 (book/part8.md, GATED): 3 finding(s)
+   book/part8.md:2041: early: term 'ussd' is used in chapter 5 before this chapter defines it
+   book/part8.md:2043: early: term 'sms' is used in chapter F1 before this chapter defines it
+   book/part8.md:2069: early: term 'error message' is used in chapter F4 before this chapter defines it
+chapter 88 (book/part9.md, GATED): 2 finding(s)
+   book/part9.md:45: early: term 'unknown outcome' is used in chapter 19 before this chapter defines it
+   book/part9.md:47: early: term 'attempt limit' is used in chapter 43 before this chapter defines it
+chapter 89 (book/part9.md, GATED): 1 finding(s)
+   book/part9.md:288: early: term 'ranking' is used in chapter 47 before this chapter defines it
+chapter 90 (book/part9.md, GATED): 2 finding(s)
+   book/part9.md:492: early: term 'language model' is used in chapter 80 before this chapter defines it
+   book/part9.md:515: early: term 'prompt injection' is used in chapter 79 before this chapter defines it
+totals: {'early': 100}

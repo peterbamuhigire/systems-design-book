@@ -6742,16 +6742,13 @@
       "evidence": [
         {
           "criterion_id": "AC-K25-07-1",
-          "path": "docs/plans/kaizen/evidence/K25-07/sk40.log",
-          "tested_revision": "38db70f9e84b4b1a83a187c2e8f7acb54c58d92d",
-          "sha256": "032e7f6fcc8ac979a58f84c92273bb1236e1cf3c58d29437fac2d226e3de48e1",
+          "path": "docs/plans/kaizen/evidence/K25-07/terms-final.log",
+          "tested_revision": "67af6f0c7f37287570b0159a700be7fdd9742b3a",
+          "sha256": "cc56f3df4743cdb3cf24302e0aaa3fb3b71fc54e0a60c0ef7046235081c51d16",
           "command": [
             "python",
             "-B",
-            "-m",
-            "pytest",
-            "-q",
-            "tests/kaizen/test_stubs_drivers.py"
+            "tools/check_terms.py"
           ],
           "result": "PASS"
         },
