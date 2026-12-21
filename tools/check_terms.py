@@ -37,10 +37,11 @@ IGNORE = {"example", "exercise", "exercises", "note", "warning", "key point", "k
           "summary", "figure", "table", "why it matters", "worked example"}
 
 
-# Abbreviations that need no expansion (units, standards bodies, file types, places).
+# Abbreviations that need no expansion (units, standards bodies, publishers and venues in citations, file types, places).
 KNOWN_ABBREV = {"UK", "US", "USA", "EU", "AM", "PM", "UTC", "GMT", "OK", "ID", "IDS", "URL", "URLS",
                 "HTML", "CSS", "JSON", "PDF", "CSV", "SQL", "API", "APIS", "UTF", "ASCII", "TODO",
                 "KB", "MB", "GB", "TB", "MS", "FAQ", "CPU", "RAM", "USD", "UGX", "KES", "TZS", "ISO",
+                "SIGMOD", "USENIX", "ATC", "UC", "IEEE", "ACM", "FIDE",
                 "SELECT", "INSERT", "UPDATE", "DELETE", "JOIN", "NOT", "AND", "OR", "NULL", "WHERE", "FROM", "GET", "POST", "PUT", "AI", "PC", "TV", "IT", "II", "III", "IV", "VI", "VII", "VIII", "IX", "XI", "XII"}
 ABBREV = re.compile(r"(?<![\w-])([A-Z][A-Z0-9]{1,5})(?![\w-])")
 

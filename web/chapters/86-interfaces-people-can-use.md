@@ -9,7 +9,7 @@ lab_minutes: 60
 updated: 2026-12-21
 ---
 
-*Needs: Chapter F3 (text is bytes under an encoding), [Chapter 28](ch:28) (a client asks and a server answers) and [Chapter 77](ch:77) (a requirement names the real constraints of the user). You will meet: USSD, SMS, navigation map, input validation, error message, low literacy, step count, quick usability test. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter F3 (text is bytes under an encoding), [Chapter 28](ch:28) (a client asks and a server answers) and [Chapter 77](ch:77) (a requirement names the real constraints of the user). You will meet: Unstructured Supplementary Service Data (USSD), short message service (SMS), navigation map, input validation, error message, low literacy, step count, quick usability test. Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ## 86.1 The problem: Eleven key presses to send money, and a dead end
 
@@ -33,7 +33,7 @@ Think of a road sign. It is read at speed by someone who is tired and does not k
 
 **SMS.** Short Message Service: a text message sent over the mobile network. One message part holds a fixed number of characters, and a longer text is cut into several parts, each billed and delivered on its own. Unlike USSD, an SMS has no session: the user reads it later.
 
-The limits the lab uses are set out in Table 86.1. They differ by alphabet, because a letter outside the basic GSM set forces a wider encoding (Chapter F3).
+The limits the lab uses are set out in Table 86.1. They differ by alphabet, because a letter outside the basic Global System for Mobile Communications (GSM) set forces a wider encoding (Chapter F3).
 
 **Table 86.1.** Screen text limits for USSD and SMS, with source and as-of date
 
@@ -204,7 +204,7 @@ The entries are choices for this example, not rules from any operator or standar
 
 *Skippable on a first reading.*
 
-*Production realities.* Real menus are tested with real users on real handsets, because a lab script cannot find the screen that confuses people. Operators limit session time, and a session that times out loses the user's progress, so a long task is split. Languages multiply screens, and each needs its own length check. Teams track the share of users who finish each screen, because a drop at one screen points at the fault. Messages that carry money or a PIN need care, since an SMS can be read by anyone who holds the phone.
+*Production realities.* Real menus are tested with real users on real handsets, because a lab script cannot find the screen that confuses people. Operators limit session time, and a session that times out loses the user's progress, so a long task is split. Languages multiply screens, and each needs its own length check. Teams track the share of users who finish each screen, because a drop at one screen points at the fault. Messages that carry money or a personal identification number (PIN) need care, since an SMS can be read by anyone who holds the phone.
 
 *Review checklist.*
 

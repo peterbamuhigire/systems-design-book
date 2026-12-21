@@ -13,7 +13,7 @@ updated: 2026-12-21
 
 ## 85.1 The problem: The design looks fine to everyone and still has four holes
 
-A school asks for a service that sends fee reminders by SMS. The designer writes a one-page design: a nightly job, one SMS gateway, done. Three colleagues read it and say it looks good. Two months after launch, the bursar asks why parents who use a foreign number get nothing, why nobody planned for a gateway outage, and whether parents can reply. The design never said. The question this chapter answers is: how do you review a design so that the gaps are found before anyone writes code?
+A school asks for a service that sends fee reminders by short message service (SMS). The designer writes a one-page design: a nightly job, one SMS gateway, done. Three colleagues read it and say it looks good. Two months after launch, the bursar asks why parents who use a foreign number get nothing, why nobody planned for a gateway outage, and whether parents can reply. The design never said. The question this chapter answers is: how do you review a design so that the gaps are found before anyone writes code?
 
 ## 85.2 Learning goals: Review with a card, run a walkthrough, mark decisions, track debt
 

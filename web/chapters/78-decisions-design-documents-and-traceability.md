@@ -13,7 +13,7 @@ updated: 2026-12-21
 
 ## 78.1 The problem: Nobody remembers why the queue was chosen
 
-A school-fees team picks a managed queue to send SMS receipts. A year later a new developer finds the bill, sees a cheaper option and proposes a change. Nobody remembers what else was considered, what the team assumed about volume or who agreed. The old developer has left. The new one reverses the choice, the receipts stop for two days and the school owner asks who decided. The question this chapter answers is: how do you write a choice down so that it can be checked, revisited and traced to the need it serves?
+A school-fees team picks a managed queue to send short message service (SMS) receipts. A year later a new developer finds the bill, sees a cheaper option and proposes a change. Nobody remembers what else was considered, what the team assumed about volume or who agreed. The old developer has left. The new one reverses the choice, the receipts stop for two days and the school owner asks who decided. The question this chapter answers is: how do you write a choice down so that it can be checked, revisited and traced to the need it serves?
 
 ## 78.2 Learning goals: Record a decision, weigh options, trace a design and find the gaps
 

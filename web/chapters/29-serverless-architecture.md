@@ -13,7 +13,7 @@ updated: 2026-12-21
 
 ## 29.1 The problem: A member dialling at 3 a.m. waits almost a second
 
-A savings and loans cooperative lets members check balances and request loans by dialling a USSD code. The menu service is small, but its traffic is uneven: almost nothing at night, a morning rush, an evening rush, and sudden bursts when an SMS promotion tells every member to dial in at noon. Two always-on servers sit idle most of the day.
+A savings and loans cooperative lets members check balances and request loans by dialling an Unstructured Supplementary Service Data (USSD) code. The menu service is small, but its traffic is uneven: almost nothing at night, a morning rush, an evening rush, and sudden bursts when a short message service (SMS) promotion tells every member to dial in at noon. Two always-on servers sit idle most of the day.
 
 A serverless platform runs the code only when a request comes, and bills per request. That looks ideal, until a member dialling at 3 a.m. waits almost a second for the platform to start an instance. This chapter measures that wait and finds the point where always-on servers become cheaper. The question: when is paying per request the better deal, and who pays the cold-start wait?
 

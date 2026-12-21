@@ -9,7 +9,7 @@ lab_minutes: 90
 updated: 2026-12-21
 ---
 
-*Needs: nothing earlier; knowing how the chess pieces move helps. You will meet: FEN, pseudo-legal move, perft, perft divide. Time: about 1.5 hours to read, 1.5 hours for the lab.*
+*Needs: nothing earlier; knowing how the chess pieces move helps. You will meet: Forsyth-Edwards Notation (FEN), pseudo-legal move, perft, perft divide. Time: about 1.5 hours to read, 1.5 hours for the lab.*
 
 ## 33.1 The problem: One illegal move accepted can decide a game wrongly
 

@@ -13,7 +13,7 @@ updated: 2026-12-21
 
 ## 30.1 The problem: A farmer's question now crosses a dozen services
 
-A farm-advisory platform answers farmers' questions by SMS and app: when to plant, what the weather will do, which pest is eating the maize, what beans fetch at the nearest market. It began as one application. Now four teams want to release their parts on their own schedules, and the weather part needs ten times the machines of the rest during the planting season.
+A farm-advisory platform answers farmers' questions by short message service (SMS) and app: when to plant, what the weather will do, which pest is eating the maize, what beans fetch at the nearest market. It began as one application. Now four teams want to release their parts on their own schedules, and the weather part needs ten times the machines of the rest during the planting season.
 
 Splitting it into services solves that, and creates two new problems. Services must find each other while instances start, stop and crash. And a farmer's request now passes through several services, so it fails if any of them fails. The question: how do services find each other as instances come and go, and how does a request survive when one of them is down?
 

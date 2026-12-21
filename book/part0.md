@@ -96,7 +96,7 @@ Now break one part at a time. We switch off the app, then the network, then the 
 1. *App off.* The app will not open. Nothing was sent. No money moved.
 2. *Network off.* The request times out. Nothing reached the provider. No money moved.
 3. *Service off.* The provider answers "service unavailable". No money moved.
-4. *Ledger off.* The service has checked the PIN and the limit but cannot move the money. The payment is refused. No money moved.
+4. *Ledger off.* The service has checked the personal identification number (PIN) and the limit but cannot move the money. The payment is refused. No money moved.
 5. *Notification off.* The ledger moved 5,000 shillings. The receipt never arrived. Amina sees "paid, but no receipt".
 
 The result to remember is the last row. A failure before the ledger moves nothing. A failure after the ledger moves the money and hides the proof. This is why a designer makes the receipt a separate step that can be tried again, and why Amina should check her balance before she sends the money a second time.
@@ -630,7 +630,7 @@ Further reading: Chapter 4 on transactions and Chapter 14 on caching.
 
 ## Chapter F4: How the internet carries a request
 
-*Needs: Chapter F1 (a system has parts and flows); Chapter F3 (latency and bytes). You will meet: client, server, IP address, port, DNS, TCP, TLS, HTTP, method, header, status code, JSON. Time: about 2 hours to read, 1 hour for the lab.*
+*Needs: Chapter F1 (a system has parts and flows); Chapter F3 (latency and bytes). You will meet: client, server, Internet Protocol (IP) address, port, Domain Name System (DNS), Transmission Control Protocol (TCP), Transport Layer Security (TLS), Hypertext Transfer Protocol (HTTP), method, header, status code, JSON. Time: about 2 hours to read, 1 hour for the lab.*
 
 ### F4.1 The problem: A parent taps "check balance" and the page does not load
 

@@ -489,7 +489,7 @@ Further reading: James Kurose and Keith Ross, *Computer Networking: A Top-Down A
 
 ### 29.1 The problem: A member dialling at 3 a.m. waits almost a second
 
-A savings and loans cooperative lets members check balances and request loans by dialling a USSD code. The menu service is small, but its traffic is uneven: almost nothing at night, a morning rush, an evening rush, and sudden bursts when an SMS promotion tells every member to dial in at noon. Two always-on servers sit idle most of the day.
+A savings and loans cooperative lets members check balances and request loans by dialling an Unstructured Supplementary Service Data (USSD) code. The menu service is small, but its traffic is uneven: almost nothing at night, a morning rush, an evening rush, and sudden bursts when a short message service (SMS) promotion tells every member to dial in at noon. Two always-on servers sit idle most of the day.
 
 A serverless platform runs the code only when a request comes, and bills per request. That looks ideal, until a member dialling at 3 a.m. waits almost a second for the platform to start an instance. This chapter measures that wait and finds the point where always-on servers become cheaper. The question: when is paying per request the better deal, and who pays the cold-start wait?
 
@@ -716,7 +716,7 @@ Further reading: Eric Jonas et al., "Cloud Programming Simplified: A Berkeley Vi
 
 ### 30.1 The problem: A farmer's question now crosses a dozen services
 
-A farm-advisory platform answers farmers' questions by SMS and app: when to plant, what the weather will do, which pest is eating the maize, what beans fetch at the nearest market. It began as one application. Now four teams want to release their parts on their own schedules, and the weather part needs ten times the machines of the rest during the planting season.
+A farm-advisory platform answers farmers' questions by short message service (SMS) and app: when to plant, what the weather will do, which pest is eating the maize, what beans fetch at the nearest market. It began as one application. Now four teams want to release their parts on their own schedules, and the weather part needs ten times the machines of the rest during the planting season.
 
 Splitting it into services solves that, and creates two new problems. Services must find each other while instances start, stop and crash. And a farmer's request now passes through several services, so it fails if any of them fails. The question: how do services find each other as instances come and go, and how does a request survive when one of them is down?
 

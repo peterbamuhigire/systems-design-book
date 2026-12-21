@@ -73,9 +73,9 @@ Requirements come from three kinds of fieldwork. An *interview* asks people what
 
 **Business rule.** A statement of policy that the system must obey, given an ID and its values once: "BR-1: a patient may hold at most 2 future bookings." Requirements and tests point to BR-1 and never repeat the number, so a change is made in one place. Table 77.4 in section 77.9 shows a rule table.
 
-*Why before what.* Ask what problem a request solves, and check that it can be solved, before writing its requirements. A mobile-money operator asks for fraud scoring on every transfer. Asked why, the team learns the goal is to cut losses from stolen SIM cards. Asked whether it is feasible, they find 90 days of labelled fraud cases, too few to train a score. A simple rule, a daily limit on a new SIM (BR-3), meets the goal now, and scoring waits for data.
+*Why before what.* Ask what problem a request solves, and check that it can be solved, before writing its requirements. A mobile-money operator asks for fraud scoring on every transfer. Asked why, the team learns the goal is to cut losses from stolen subscriber identity module (SIM) cards. Asked whether it is feasible, they find 90 days of labelled fraud cases, too few to train a score. A simple rule, a daily limit on a new SIM (BR-3), meets the goal now, and scoring waits for data.
 
-*Flows.* For each use case write the *main flow* (the usual steps), the *alternative flows* (valid other routes, such as booking for a walk-in patient) and the *exception flows* (what happens when a step fails, such as the SMS gateway being down). Most missed requirements hide in the alternative and exception flows. Check size too: a use case that needs more than about ten steps is probably two, and one that is a single step is probably a field.
+*Flows.* For each use case write the *main flow* (the usual steps), the *alternative flows* (valid other routes, such as booking for a walk-in patient) and the *exception flows* (what happens when a step fails, such as the short message service (SMS) gateway being down). Most missed requirements hide in the alternative and exception flows. Check size too: a use case that needs more than about ten steps is probably two, and one that is a single step is probably a field.
 
 *Priority.* Rank each requirement by value and by difficulty. Build high value with low difficulty first, plan high value with high difficulty, and question low value at any difficulty. Treat a stakeholder who has said nothing as a risk, not as agreement: ask the quiet ones again before the design is fixed, because their needs arrive late and cost most then.
 
@@ -253,7 +253,7 @@ Now do the same for your own system.
 
 ### 78.1 The problem: Nobody remembers why the queue was chosen
 
-A school-fees team picks a managed queue to send SMS receipts. A year later a new developer finds the bill, sees a cheaper option and proposes a change. Nobody remembers what else was considered, what the team assumed about volume or who agreed. The old developer has left. The new one reverses the choice, the receipts stop for two days and the school owner asks who decided. The question this chapter answers is: how do you write a choice down so that it can be checked, revisited and traced to the need it serves?
+A school-fees team picks a managed queue to send short message service (SMS) receipts. A year later a new developer finds the bill, sees a cheaper option and proposes a change. Nobody remembers what else was considered, what the team assumed about volume or who agreed. The old developer has left. The new one reverses the choice, the receipts stop for two days and the school owner asks who decided. The question this chapter answers is: how do you write a choice down so that it can be checked, revisited and traced to the need it serves?
 
 ### 78.2 Learning goals: Record a decision, weigh options, trace a design and find the gaps
 
@@ -1798,7 +1798,7 @@ The scores, the tolerance and the exit rule are choices for this example, not ru
 
 ### 85.1 The problem: The design looks fine to everyone and still has four holes
 
-A school asks for a service that sends fee reminders by SMS. The designer writes a one-page design: a nightly job, one SMS gateway, done. Three colleagues read it and say it looks good. Two months after launch, the bursar asks why parents who use a foreign number get nothing, why nobody planned for a gateway outage, and whether parents can reply. The design never said. The question this chapter answers is: how do you review a design so that the gaps are found before anyone writes code?
+A school asks for a service that sends fee reminders by short message service (SMS). The designer writes a one-page design: a nightly job, one SMS gateway, done. Three colleagues read it and say it looks good. Two months after launch, the bursar asks why parents who use a foreign number get nothing, why nobody planned for a gateway outage, and whether parents can reply. The design never said. The question this chapter answers is: how do you review a design so that the gaps are found before anyone writes code?
 
 ### 85.2 Learning goals: Review with a card, run a walkthrough, mark decisions, track debt
 
@@ -2018,7 +2018,7 @@ The names, the costs and the not-covered list are choices for this example, not 
 
 ## Chapter 86: Interfaces people can use
 
-*Needs: Chapter F3 (text is bytes under an encoding), Chapter 28 (a client asks and a server answers) and Chapter 77 (a requirement names the real constraints of the user). You will meet: USSD, SMS, navigation map, input validation, error message, low literacy, step count, quick usability test. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter F3 (text is bytes under an encoding), Chapter 28 (a client asks and a server answers) and Chapter 77 (a requirement names the real constraints of the user). You will meet: Unstructured Supplementary Service Data (USSD), short message service (SMS), navigation map, input validation, error message, low literacy, step count, quick usability test. Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ### 86.1 The problem: Eleven key presses to send money, and a dead end
 
@@ -2042,7 +2042,7 @@ Think of a road sign. It is read at speed by someone who is tired and does not k
 
 **SMS.** Short Message Service: a text message sent over the mobile network. One message part holds a fixed number of characters, and a longer text is cut into several parts, each billed and delivered on its own. Unlike USSD, an SMS has no session: the user reads it later.
 
-The limits the lab uses are set out in Table 86.1. They differ by alphabet, because a letter outside the basic GSM set forces a wider encoding (Chapter F3).
+The limits the lab uses are set out in Table 86.1. They differ by alphabet, because a letter outside the basic Global System for Mobile Communications (GSM) set forces a wider encoding (Chapter F3).
 
 **Table 86.1.** Screen text limits for USSD and SMS, with source and as-of date
 
@@ -2213,7 +2213,7 @@ The entries are choices for this example, not rules from any operator or standar
 
 *Skippable on a first reading.*
 
-*Production realities.* Real menus are tested with real users on real handsets, because a lab script cannot find the screen that confuses people. Operators limit session time, and a session that times out loses the user's progress, so a long task is split. Languages multiply screens, and each needs its own length check. Teams track the share of users who finish each screen, because a drop at one screen points at the fault. Messages that carry money or a PIN need care, since an SMS can be read by anyone who holds the phone.
+*Production realities.* Real menus are tested with real users on real handsets, because a lab script cannot find the screen that confuses people. Operators limit session time, and a session that times out loses the user's progress, so a long task is split. Languages multiply screens, and each needs its own length check. Teams track the share of users who finish each screen, because a drop at one screen points at the fault. Messages that carry money or a personal identification number (PIN) need care, since an SMS can be read by anyone who holds the phone.
 
 *Review checklist.*
 
