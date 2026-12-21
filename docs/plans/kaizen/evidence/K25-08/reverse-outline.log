@@ -1,0 +1,1101 @@
+F1.1	Amina sends 5,000 shillings from her phone to a shop till.
+F1.2	By the end of this chapter you will be able to:
+F1.3	**System.** A set of parts that work together to do something that no part does alone.
+F1.4	Amina's 5,000-shilling transfer runs through five parts in a fixed order.
+F1.5	Drawing the boundary tightly gives you less to design and more to depend on.
+F1.6	*Goal.* Run a toy transfer, then switch off each part in turn and read what Amina sees.
+F1.7	*Goal.* Run a toy transfer, then switch off each part in turn and read what Amina sees.
+F1.8	*Recall*
+F1.9	The artefact is a **failure-mode table** (template in Appendix A).
+F1.10	Skippable on a first reading.
+F1.11	Further reading: Chapter 11 on fault tolerance and the second half of Chapter 9 on retries.
+F2.1	A school asks a small team to build a way for parents to pay fees by phone.
+F2.2	By the end of this chapter you will be able to:
+F2.3	**Lifecycle.** The series of stages that a piece of software passes through from idea to retirement.
+F2.4	The five wishes become five requirements.
+F2.5	
+F2.6	*Goal.* Run a checker that rejects a vague wish and accepts a testable requirement, then read a deci
+F2.7	*Goal.* Run a checker that rejects a vague wish and accepts a testable requirement, then read a deci
+F2.8	*Recall*
+F2.9	The artefact is a **requirements table** and a **decision record** (templates in Appendix A).
+F2.10	Skippable on a first reading.
+F2.11	Further reading: Chapters 77 and 78 for the full method, and the review checklist in F2.10.
+F3.1	Two cashiers share one till drawer.
+F3.2	By the end of this chapter you will be able to:
+F3.3	**Processor.** The part of a computer that carries out instructions.
+F3.4	Two threads each add 1 to a shared counter 100 times.
+F3.5	
+F3.6	*Goal.* Print the scaled access times, time memory, disk and a network round trip on your own machin
+F3.7	*Goal.* Print the scaled access times, time memory, disk and a network round trip on your own machin
+F3.8	*Recall*
+F3.9	The artefact is a **capacity estimate** (template in Appendix A), here in its smallest form: a cost 
+F3.10	Skippable on a first reading.
+F3.11	Further reading: Chapter 4 on transactions and Chapter 14 on caching.
+F4.1	A parent opens the school's app to see a child's fee balance.
+F4.2	By the end of this chapter you will be able to:
+F4.3	**Client and server.** A client is a program that asks for something.
+F4.4	The school keeps a fee balance for each student.
+F4.5	
+F4.6	*Goal.* Start a small web server and a client on your own machine, print each raw request and reply,
+F4.7	*Goal.* Start a small web server and a client on your own machine, print each raw request and reply,
+F4.8	*Recall*
+F4.9	The artefact is a **decision record** (template in Appendix A), here in its smallest form: a rule fo
+F4.10	Skippable on a first reading.
+F4.11	Further reading: Chapter 5 on rate limiting and Chapter 6 on API design.
+F5.1	A chama is a savings group.
+F5.2	By the end of this chapter you will be able to:
+F5.3	**Database table.** A set of records of one kind, laid out as a grid.
+F5.4	The group has five members and four weeks of deposits.
+F5.5	
+F5.6	*Goal.* Build the members and deposits database in SQLite, answer six questions in SQL and show that
+F5.7	*Goal.* Build the members and deposits database in SQLite, answer six questions in SQL and show that
+F5.8	*Recall*
+F5.9	The artefact is a **data model** (template in Appendix A), here in its smallest form: one line for e
+F5.10	Skippable on a first reading.
+F5.11	Further reading: Chapter 4 on transactions and Chapter 12 on databases.
+F6.1	You follow a book that has a lab.
+F6.2	By the end of this chapter you will be able to:
+F6.3	Think of a workshop.
+F6.4	Set up the bench in the order of the steps, and test each step before you go on.
+F6.5	
+F6.6	*Goal.* Run the check script on your own machine and read its pass or fail line.
+F6.7	*Goal.* Run the check script on your own machine and read its pass or fail line.
+F6.8	*Recall*
+F6.9	The artefact is a **runbook** (template in Appendix A), here in its smallest form: a record of what 
+F6.10	Skippable on a first reading.
+F6.11	Further reading: Chapter F7 on reading Python and Chapter F9 on running the labs.
+F7.1	A market trader keeps a notebook of goods and prices.
+F7.2	By the end of this chapter you will be able to:
+F7.3	Think of the trader's notebook.
+F7.4	The trader's list is `maize 2500`, `beans 4200`, `rice 5000` and `sugar 4800`, all in minor units.
+F7.5	
+F7.6	*Goal.* Run the trader's programs, then fix five faults, one of each kind.
+F7.7	*Goal.* Run the trader's programs, then fix five faults, one of each kind.
+F7.8	*Recall*
+F7.9	The artefact is a **specification** (template in Appendix A), here in its smallest form: a written c
+F7.10	Skippable on a first reading.
+F7.11	Further reading: Chapter F8 on the Python that the labs use.
+F8.1	You open a lab and the code has things you have not seen: a list built in one line, a line that begi
+F8.2	By the end of this chapter you will be able to:
+F8.3	Think of one till at the market.
+F8.4	Take one till, open for 60 minutes.
+F8.5	
+F8.6	*Goal.* Run a seeded queue simulation, confirm that no customer is lost and compare two containers.
+F8.7	*Goal.* Run a seeded queue simulation, confirm that no customer is lost and compare two containers.
+F8.8	*Recall*
+F8.9	The artefact is a **decision record** (template in Appendix A), here in its smallest form: one choic
+F8.10	Skippable on a first reading.
+F8.11	Further reading: Chapter F9 on running the labs and Chapter 2 on queues and load.
+F9.1	You run a lab.
+F9.2	By the end of this chapter you will be able to:
+F9.3	Think of a cook who follows a recipe twice.
+F9.4	Take the Chapter 1 lab, which fits a scaling curve and prints the number of workers at which adding 
+F9.5	
+F9.6	*Goal.* Run a lab and its tests end to end, then write an evidence record from what you see.
+F9.7	*Goal.* Run a lab and its tests end to end, then write an evidence record from what you see.
+F9.8	*Recall*
+F9.9	The artefact is an **evidence record**, here in its plainest form.
+F9.10	Skippable on a first reading.
+F9.11	Further reading: Chapter F10 on the maths that the book uses and Chapter 84 on designing tests.
+F10.1	A service answers 100 requests.
+F10.2	By the end of this chapter you will be able to:
+F10.3	Think of a queue at a clinic.
+F10.4	Take the 100 response times from the lab: 50 at 80 ms, 30 at 90, 15 at 100, 3 at 800 and 2 at 2,000.
+F10.5	
+F10.6	*Goal.* Work out p50 and p99 by hand and in Python, estimate a service's capacity, then check the es
+F10.7	*Goal.* Work out p50 and p99 by hand and in Python, estimate a service's capacity, then check the es
+F10.8	*Recall*
+F10.9	The artefact is an **estimate record**, here in its smallest form: the inputs, the arithmetic and th
+F10.10	Skippable on a first reading.
+F10.11	Further reading: Chapter 2 on latency and throughput, and Chapter 84 on designing tests.
+1.1	A national exam-results portal runs on one machine with 8 worker threads and serves 5,600 requests a
+1.2	By the end of this chapter you will be able to:
+1.3	**Performance** is how fast the system serves one unit of load.
+1.4	Take λ = 1,000 req/s, σ = 0.05 and κ = 0.001.
+1.5	
+1.6	*Goal.* Fit the USL to the results portal's load-test measurements, find the peak, then scale the po
+1.7	*Goal.* Fit the USL to the results portal's load-test measurements, find the peak, then scale the po
+1.8	*Recall*
+1.9	The artefact is a **capacity estimate** (template in Appendix A).
+1.10	Skippable on a first reading.
+1.11	Further reading: Neil J.
+2.1	Your team runs the service that confirms mobile-money payments to merchants.
+2.2	By the end of this chapter you will be able to:
+2.3	**Latency** is the time one request takes, from when it arrives until its response leaves.
+2.4	The confirmation server has S = 10 ms.
+2.5	
+2.6	*Goal.* Simulate one server under rising load, measure p50 and p99 at each utilisation, compare them
+2.7	*Goal.* Simulate one server under rising load, measure p50 and p99 at each utilisation, compare them
+2.8	*Recall*
+2.9	The artefact is a **capacity estimate** (template in Appendix A).
+2.10	Skippable on a first reading.
+2.11	Further reading: Jeffrey Dean and Luiz André Barroso, "The Tail at Scale", *Communications of the AC
+3.1	A boda-boda ride app stores each rider's status (available, on a trip, offline) on three servers in 
+3.2	By the end of this chapter you will be able to:
+3.3	*The three properties.* In the CAP theorem's precise sense:
+3.4	A 3-node cluster is split into {A} and {B, C}.
+3.5	
+3.6	*Goal.* Run the same traffic through a CP cluster and an AP cluster, before, during and after a part
+3.7	*Goal.* Run the same traffic through a CP cluster and an AP cluster, before, during and after a part
+3.8	*Recall*
+3.9	The artefact is a **decision record** (template in Appendix A).
+3.10	Skippable on a first reading.
+3.11	Further reading: Seth Gilbert and Nancy Lynch, "Brewer's conjecture and the feasibility of consisten
+4.1	A SACCO's app moves 30,000 shillings from a member's savings account to her loan account with two st
+4.2	By the end of this chapter you will be able to:
+4.3	A transaction (Chapter F5) is a group of operations that the database treats as one unit.
+4.4	From here on, amounts are in thousands of shillings.
+4.5	
+4.6	*Goal.* Use a real SQLite database to show a crashed transfer destroying money and a transaction pre
+4.7	*Goal.* Use a real SQLite database to show a crashed transfer destroying money and a transaction pre
+4.8	*Recall*
+4.9	The artefact is a **failure-mode table** (template in Appendix A).
+4.10	Skippable on a first reading.
+4.11	Further reading: Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, the chap
+5.1	A bulk SMS gateway lets schools send fee reminders to parents, and limits each school to 10 messages
+5.2	By the end of this chapter you will be able to:
+5.3	**Rate limiting** caps how many requests a client may make in a span of time.
+5.4	Limit: 10 per second.
+5.5	The five algorithms compare on memory, accuracy, bursts and delay as Table 5.2 shows.
+5.6	*Goal.* Implement the five algorithms, send each the same traffic (a burst across the 1-second bound
+5.7	*Goal.* Implement the five algorithms, send each the same traffic (a burst across the 1-second bound
+5.8	*Recall*
+5.9	The artefact is a **decision record** (template in Appendix A).
+5.10	Skippable on a first reading.
+5.11	Further reading: Cloudflare engineering blog, "How we built rate limiting capable of scaling to mill
+6.1	A parent pays 50,000 shillings of school fees from a mobile app.
+6.2	By the end of this chapter you will be able to:
+6.3	*Resources and methods.* A REST API names things (nouns) in URLs and uses HTTP methods as verbs: `GE
+6.4	There are 25 payments, newest first (ids 25 down to 1).
+6.5	
+6.6	*Goal.* Run a real HTTP server on your machine, show that retries with the same idempotency key char
+6.7	*Goal.* Run a real HTTP server on your machine, show that retries with the same idempotency key char
+6.8	The answers are in `solutions/ch06_api_design/ANSWERS.md`.
+6.9	A design record writes the decisions down so that the next engineer can see why.
+6.10	Skippable on a first reading.
+6.11	Further reading: Stripe API documentation, "Idempotent requests".
+7.1	A trader updates the price of a 100 kg bag of maize in a market-price app.
+7.2	By the end of this chapter you will be able to:
+7.3	*A spectrum, not a switch.*
+7.4	N = 3 replicas, mean replication delay 50 ms, a new version every 10 ms.
+7.5	
+7.6	*Goal.* Simulate three replicas receiving a stream of writes with random replication delays, measure
+7.7	*Goal.* Simulate three replicas receiving a stream of writes with random replication delays, measure
+7.8	The answers are in `solutions/ch07_consistency/ANSWERS.md`.
+7.9	The artefact here is a decision record (template in Appendix A).
+7.10	*Skippable on a first reading.*
+7.11	Further reading: Giuseppe DeCandia et al., "Dynamo: Amazon's highly available key-value store", SOSP
+8.1	Buying a prepaid electricity token with mobile money takes 412 ms, and the target is 250 ms.
+8.2	By the end of this chapter you will be able to:
+8.3	*Traces and spans.* A **trace** is the record of one request.
+8.4	The token-purchase trace in the lab is in Table 8.1.
+8.5	
+8.6	*Goal.* Build a trace from spans, draw it as a text waterfall, compute self times and the critical p
+8.7	*Goal.* Build a trace from spans, draw it as a text waterfall, compute self times and the critical p
+8.8	The answers are in `solutions/ch08_distributed_tracing/ANSWERS.md`.
+8.9	The artefact here is a decision record (template in Appendix A).
+8.10	*Skippable on a first reading.*
+8.11	Further reading: Benjamin Sigelman et al., "Dapper, a large-scale distributed systems tracing infras
+9.1	A bus company's booking service calls an SMS provider to send the ticket before it tells the passeng
+9.2	By the end of this chapter you will be able to:
+9.3	In **synchronous communication**, the caller sends a request and waits for the response before conti
+9.4	Bookings arrive at λ = 2 per second.
+9.5	
+9.6	*Goal.* Simulate 15 minutes of bookings with a 5-minute SMS-provider outage, first with a synchronou
+9.7	*Goal.* Simulate 15 minutes of bookings with a 5-minute SMS-provider outage, first with a synchronou
+9.8	The answers are in `solutions/ch09_sync_vs_async/ANSWERS.md`.
+9.9	The artefact here is a decision record (template in Appendix A).
+9.10	*Skippable on a first reading.*
+9.11	Further reading: Gregor Hohpe and Bobby Woolf, *Enterprise Integration Patterns*, Addison-Wesley, 20
+10.1	A boda-boda ride app shows dispatchers "trips started in the last 10 seconds" for each area of the c
+10.2	By the end of this chapter you will be able to:
+10.3	**Batch processing** runs over a bounded set of data that has already been collected (yesterday's lo
+10.4	Windows are 10 s long and allowed lateness is 5 s.
+10.5	
+10.6	*Goal.* Count 6,000 events in 10-second event-time windows as they arrive late and out of order, wit
+10.7	*Goal.* Count 6,000 events in 10-second event-time windows as they arrive late and out of order, wit
+10.8	The answers are in `solutions/ch10_batch_vs_stream/ANSWERS.md`.
+10.9	The artefact here is a decision record (template in Appendix A).
+10.10	*Skippable on a first reading.*
+10.11	Further reading: Tyler Akidau et al., "The Dataflow Model", *Proceedings of the VLDB Endowment*, 201
+11.1	The ledger database behind a mobile-money agent app fails over to its standby, and for three seconds
+11.2	By the end of this chapter you will be able to:
+11.3	A **fault** is one component misbehaving: a crashed process, a dropped packet, a slow disk.
+11.4	Each replica is down 2% of the time.
+11.5	
+11.6	*Goal.* Simulate a 3-second database outage under five client policies (no retry, immediate retry, e
+11.7	*Goal.* Simulate a 3-second database outage under five client policies (no retry, immediate retry, e
+11.8	The answers are in `solutions/ch11_fault_tolerance/ANSWERS.md`.
+11.9	The artefact here is a decision record (template in Appendix A).
+11.10	*Skippable on a first reading.*
+11.11	Further reading: Marc Brooker, "Exponential Backoff and Jitter", AWS Architecture Blog, 2015.
+12.1	A district land registry keeps 200,000 parcel records.
+12.2	By the end of this chapter you will be able to:
+12.3	**Database page.** A database stores a table in fixed-size pages, typically 4 to 16 KB, each holding
+12.4	The registry has N = 200,000 parcels, and each row takes about 48 bytes (parcel number 8, district 1
+12.5	
+12.6	*Goal.* Load 200,000 land parcels into SQLite, read the plan and time of a parcel lookup before and 
+12.7	*Goal.* Load 200,000 land parcels into SQLite, read the plan and time of a parcel lookup before and 
+12.8	The answers are in `solutions/ch12_databases/ANSWERS.md`.
+12.9	The artefact here is a decision record (template in Appendix A).
+12.10	*Skippable on a first reading.*
+12.11	Further reading: Patricia Selinger et al., "Access Path Selection in a Relational Database Managemen
+13.1	A mobile-money platform handles about 300 transactions a second at night and 1,500 through a normal 
+13.2	By the end of this chapter you will be able to:
+13.3	**Vertical scaling.** Also called scaling up, it means a bigger machine: more cores, memory and disk
+13.4	Words first: the fleet is the peak load divided by the load one machine may carry, rounded up, plus 
+13.5	
+13.6	*Goal.* Simulate salary day minute by minute and compare one big machine, a fixed fleet and an autos
+13.7	*Goal.* Simulate salary day minute by minute and compare one big machine, a fixed fleet and an autos
+13.8	The answers are in `solutions/ch13_scaling/ANSWERS.md`.
+13.9	The artefact here is a capacity estimate (template in Appendix A).
+13.10	*Skippable on a first reading.*
+13.11	Further reading: Luiz André Barroso, Urs Hölzle and Parthasarathy Ranganathan, *The Datacenter as a 
+14.1	A bus-booking app shows the fare for every search: Kampala to Gulu, Mbarara to Kabale, and 2,000 oth
+14.2	By the end of this chapter you will be able to:
+14.3	**Hit ratio.** The hit ratio is the share of lookups the cache answers.
+14.4	Cache lookups take 1 ms and database lookups 20 ms.
+14.5	
+14.6	*Goal.* Replay 200,000 fare searches over 2,000 routes with skewed popularity through five eviction 
+14.7	*Goal.* Replay 200,000 fare searches over 2,000 routes with skewed popularity through five eviction 
+14.8	The answers are in `solutions/ch14_caching/ANSWERS.md`.
+14.9	The artefact here is a decision record (template in Appendix A).
+14.10	*Skippable on a first reading.*
+14.11	Further reading: László Bélády, "A study of replacement algorithms for a virtual-storage computer", 
+15.1	Every time a SIM card is used to open a mobile-money wallet, the operator checks its registration re
+15.2	By the end of this chapter you will be able to:
+15.3	**Cache partitioning.** When one cache server is too small, keys are spread across several.
+15.4	Four cache nodes, one added.
+15.5	
+15.6	*Goal.* Place 100,000 SIM registration keys on four cache nodes, add a fifth, and count the keys tha
+15.7	*Goal.* Place 100,000 SIM registration keys on four cache nodes, add a fifth, and count the keys tha
+15.8	The answers are in `solutions/ch15_distributed_caching/ANSWERS.md`.
+15.9	The artefact here is a decision record (template in Appendix A).
+15.10	*Skippable on a first reading.*
+15.11	Further reading: David Karger et al., "Consistent Hashing and Random Trees: Distributed Caching Prot
+16.1	Banks, SIM-card shops and mobile-money agents verify national ID numbers against a fleet of ten serv
+16.2	By the end of this chapter you will be able to:
+16.3	**Load balancer.** A load balancer accepts connections or requests and forwards each one to a server
+16.4	Ten servers: nine handle 100 checks a second each at full speed; one runs at half speed.
+16.5	
+16.6	*Goal.* Send 200,000 ID checks to ten servers, one of them at half speed, at 80% of total capacity, 
+16.7	*Goal.* Send 200,000 ID checks to ten servers, one of them at half speed, at 80% of total capacity, 
+16.8	The answers are in `solutions/ch16_load_balancing/ANSWERS.md`.
+16.9	The artefact here is a decision record (template in Appendix A).
+16.10	*Skippable on a first reading.*
+16.11	Further reading: Michael Mitzenmacher, "The Power of Two Choices in Randomized Load Balancing", *IEE
+17.1	A produce marketplace lets farmers list maize, beans, coffee and matooke for buyers.
+17.2	By the end of this chapter you will be able to:
+17.3	**Relational model.** The relational model stores data in tables with a fixed set of columns and lin
+17.4	Cooperative 07 has 50 farmers with 4 listings each: 200 listings.
+17.5	
+17.6	*Goal.* Load the same marketplace into a relational schema and a document schema, compare a listing 
+17.7	*Goal.* Load the same marketplace into a relational schema and a document schema, compare a listing 
+17.8	The answers are in `solutions/ch17_sql_vs_nosql/ANSWERS.md`.
+17.9	The artefact here is a decision record (template in Appendix A).
+17.10	*Skippable on a first reading.*
+17.11	Further reading: E.
+18.1	A school-fees platform lets parents check what they owe and pay by mobile money.
+18.2	By the end of this chapter you will be able to:
+18.3	*Do less work first.* Before adding machines, remove work: an index that turns a scan into a lookup 
+18.4	R = 2,400 reads a second, W = 300 writes a second, C_r = 1,200 a second.
+18.5	
+18.6	*Goal.* Size a read-replica tier for the term-start peak, see why replicas cannot absorb a write-hea
+18.7	*Goal.* Size a read-replica tier for the term-start peak, see why replicas cannot absorb a write-hea
+18.8	The answers are in `solutions/ch18_database_scaling/ANSWERS.md`.
+18.9	The artefact here is a decision record (template in Appendix A).
+18.10	*Skippable on a first reading.*
+18.11	Further reading: Douglas Terry et al., "Session Guarantees for Weakly Consistent Replicated Data", P
+19.1	A savings and credit cooperative takes deposits and withdrawals at its branches.
+19.2	By the end of this chapter you will be able to:
+19.3	**Replication.** Replication keeps copies of the same data on several machines, so that losing one m
+19.4	At 50 deposits a second, an entry takes about 0.15 seconds on average to reach head office once queu
+19.5	
+19.6	*Goal.* Replicate a branch ledger to two followers, crash the leader after 30 seconds, promote the m
+19.7	*Goal.* Replicate a branch ledger to two followers, crash the leader after 30 seconds, promote the m
+19.8	The answers are in `solutions/ch19_data_replication/ANSWERS.md`.
+19.9	The artefact here is a decision record (template in Appendix A).
+19.10	*Skippable on a first reading.*
+19.11	Further reading: Diego Ongaro and John Ousterhout, "In Search of an Understandable Consensus Algorit
+20.1	A regional referral hospital keeps its patient records, scans and laboratory results on 1,800 disks.
+20.2	By the end of this chapter you will be able to:
+20.3	*Redundancy* (Chapter 11) stores extra information so that losing a part loses nothing.
+20.4	1,800 disks, each failing with probability 2% a year (an assumption; check your own fleet), replaced
+20.5	
+20.6	*Goal.* Store patient records across four data disks and one parity disk, delete a disk and rebuild 
+20.7	*Goal.* Store patient records across four data disks and one parity disk, delete a disk and rebuild 
+20.8	The answers are in `solutions/ch20_data_redundancy/ANSWERS.md`.
+20.9	The artefact here is a decision record (template in Appendix A).
+20.10	*Skippable on a first reading.*
+20.11	Further reading: David Patterson, Garth Gibson and Randy Katz, "A Case for Redundant Arrays of Inexp
+21.1	A national health-insurance scheme pays clinics for treating its members.
+21.2	By the end of this chapter you will be able to:
+21.3	**Sharding.** Sharding (horizontal partitioning) splits the rows of a table across several independe
+21.4	Kampala holds 25% of members and Wakiso 20%.
+21.5	
+21.6	*Goal.* Place 200,000 members on 8 shards by a hash of the member number and by district, then measu
+21.7	*Goal.* Place 200,000 members on 8 shards by a hash of the member number and by district, then measu
+21.8	The answers are in `solutions/ch21_sharding/ANSWERS.md`.
+21.9	The artefact here is a decision record (template in Appendix A).
+21.10	*Skippable on a first reading.*
+21.11	Further reading: Atul Adya et al., "Slicer: Auto-Sharding for Datacenter Applications", OSDI, 2016.
+22.1	A national vehicle register holds a million number plates.
+22.2	By the end of this chapter you will be able to:
+22.3	*B-tree.* A B-tree (the B-tree index of Chapter 12) keeps keys sorted in nodes that each hold many k
+22.4	N = 1,000,000 plates.
+22.5	
+22.6	*Goal.* Bulk-load a B-tree over one million plates at several node sizes and count the nodes each lo
+22.7	*Goal.* Bulk-load a B-tree over one million plates at several node sizes and count the nodes each lo
+22.8	The answers are in `solutions/ch22_indexing/ANSWERS.md`.
+22.9	The artefact here is a decision record (template in Appendix A).
+22.10	*Skippable on a first reading.*
+22.11	Further reading: Rudolf Bayer and Edward McCreight, the 1972 paper in *Acta Informatica* that introd
+23.1	On results day a university publishes its examination results online.
+23.2	By the end of this chapter you will be able to:
+23.3	**Forward proxy.** A forward proxy acts for clients: a campus proxy that every student's browser goe
+23.4	Twelve faculties' pass lists, each cached for 60 seconds, over five minutes of requests: at most 12 
+23.5	
+23.6	*Goal.* Run a small origin and a caching reverse proxy on your machine, replay a morning of requests
+23.7	*Goal.* Run a small origin and a caching reverse proxy on your machine, replay a morning of requests
+23.8	The answers are in `solutions/ch23_proxy/ANSWERS.md`.
+23.9	The artefact here is a decision record (template in Appendix A).
+23.10	*Skippable on a first reading.*
+23.11	Further reading: Roy Fielding, Mark Nottingham and Julian Reschke (eds.), RFC 9111, "HTTP Caching", 
+24.1	A coffee exchange runs its weekly auction online.
+24.2	By the end of this chapter you will be able to:
+24.3	**Short polling.** The client asks every few seconds.
+24.4	Five hundred buyers, a 10-minute auction, 104 price changes.
+24.5	
+24.6	*Goal.* Implement the WebSocket handshake and frame format from RFC 6455 with plain sockets, check t
+24.7	*Goal.* Implement the WebSocket handshake and frame format from RFC 6455 with plain sockets, check t
+24.8	The answers are in `solutions/ch24_websockets/ANSWERS.md`.
+24.9	The artefact here is a decision record (template in Appendix A).
+24.10	*Skippable on a first reading.*
+24.11	Further reading: Ian Fette and Alexey Melnikov, RFC 6455, "The WebSocket Protocol", IETF, 2011.
+25.1	A government offers its services online: business registration, land searches, building permits.
+25.2	By the end of this chapter you will be able to:
+25.3	**API gateway.** An API gateway is a reverse proxy (Chapter 23) that knows about APIs: it terminates
+25.4	The citizen dashboard needs business registration (median 80 ms), land search (150 ms) and permits (
+25.5	
+25.6	*Goal.* Send a morning's requests through a gateway pipeline and count what each step stops; build t
+25.7	*Goal.* Send a morning's requests through a gateway pipeline and count what each step stops; build t
+25.8	The answers are in `solutions/ch25_api_gateway/ANSWERS.md`.
+25.9	The artefact here is a decision record (template in Appendix A).
+25.10	*Skippable on a first reading.*
+25.11	Further reading: Sam Newman, *Building Microservices*, second edition, O'Reilly, 2021, the chapters 
+26.1	A network of clinics sends an SMS reminder the morning of every appointment.
+26.2	By the end of this chapter you will be able to:
+26.3	*Receive, hide, delete.* A worker receives a message; the queue does not remove it but hides it from
+26.4	Most reminders take about 2 seconds to send, but 3% take 40 to 90 seconds when the SMS gateway is sl
+26.5	
+26.6	*Goal.* Simulate the 06:00 batch with a queue that hides received jobs for a visibility timeout, wor
+26.7	*Goal.* Simulate the 06:00 batch with a queue that hides received jobs for a visibility timeout, wor
+26.8	The answers are in `solutions/ch26_message_queues/ANSWERS.md`.
+26.9	The artefact here is a decision record (template in Appendix A).
+26.10	*Skippable on a first reading.*
+26.11	Further reading: Gregor Hohpe and Bobby Woolf, *Enterprise Integration Patterns*, Addison-Wesley, 20
+27.1	A parcel-delivery service sends parcels across town on boda-bodas.
+27.2	By the end of this chapter you will be able to:
+27.3	**Event.** An event records a fact that happened: "PaymentCaptured for order 42, 7,000 shillings".
+27.4	Of 1,000 orders, 34 fail at payment and need nothing undone.
+27.5	
+27.6	*Goal.* Run 1,000 parcel orders through a three-step saga with compensations, deliver the resulting 
+27.7	*Goal.* Run 1,000 parcel orders through a three-step saga with compensations, deliver the resulting 
+27.8	The answers are in `solutions/ch27_event_driven/ANSWERS.md`.
+27.9	The artefact here is a failure-mode table (template in Appendix A).
+27.10	*Skippable on a first reading.*
+27.11	Further reading: Hector Garcia-Molina and Kenneth Salem, "Sagas", SIGMOD, 1987.
+28.1	A secondary school runs an e-library on one small server: students search the catalogue and open boo
+28.2	By the end of this chapter you will be able to:
+28.3	**Client and server.** Clients ask; a server answers, holds the shared data and enforces the rules.
+28.4	F = 200 MB = 1,600 megabits.
+28.5	
+28.6	*Goal.* Load-test four server concurrency models with I/O-bound requests, and one with CPU-bound req
+28.7	*Goal.* Load-test four server concurrency models with I/O-bound requests, and one with CPU-bound req
+28.8	The answers are in `solutions/ch28_client_server/ANSWERS.md`.
+28.9	The artefact here is a decision record (template in Appendix A).
+28.10	*Skippable on a first reading.*
+28.11	Further reading: James Kurose and Keith Ross, *Computer Networking: A Top-Down Approach*, eighth edi
+29.1	A savings and loans cooperative lets members check balances and request loans by dialling a USSD cod
+29.2	By the end of this chapter you will be able to:
+29.3	**Function as a service.** In a function-as-a-service platform you give the platform a function; it 
+29.4	The lab's day has 667,351 requests and only 57 cold starts, 0.009%, so the p99 is still 60 ms.
+29.5	
+29.6	*Goal.* Simulate a day of USSD menu requests on a platform that starts instances on demand and recla
+29.7	*Goal.* Simulate a day of USSD menu requests on a platform that starts instances on demand and recla
+29.8	The answers are in `solutions/ch29_serverless/ANSWERS.md`.
+29.9	The artefact here is a decision record (template in Appendix A).
+29.10	*Skippable on a first reading.*
+29.11	Further reading: Eric Jonas et al., "Cloud Programming Simplified: A Berkeley View on Serverless Com
+30.1	A farm-advisory platform answers farmers' questions by SMS and app: when to plant, what the weather 
+30.2	By the end of this chapter you will be able to:
+30.3	**Microservice.** A microservice is a small service that one team deploys on its own, scales separat
+30.4	The advice request needs farmer profile, weather and soil data (required), and market prices, a pest
+30.5	
+30.6	*Goal.* Simulate a registry with heartbeats and callers with cached lists, crash one of four weather
+30.7	*Goal.* Simulate a registry with heartbeats and callers with cached lists, crash one of four weather
+30.8	The answers are in `solutions/ch30_microservices/ANSWERS.md`.
+30.9	The artefact here is a failure-mode table (template in Appendix A).
+30.10	*Skippable on a first reading.*
+30.11	Further reading: Sam Newman, *Building Microservices*, second edition, O'Reilly, 2021.
+31.1	A town taxi park has bays of three sizes: large bays for buses, medium bays for minibus taxis and sm
+31.2	By the end of this chapter you will be able to:
+31.3	*Model the nouns, give each one job.* A `Bay` knows its number, size and current vehicle, and whethe
+31.4	Bays 0 to 5 are large and nearest the gate, 6 to 25 medium, 26 to 55 small.
+31.5	
+31.6	*Goal.* Run a 12-hour day at a park of 6 large, 20 medium and 30 small bays under first fit and best
+31.7	*Goal.* Run a 12-hour day at a park of 6 large, 20 medium and 30 small bays under first fit and best
+31.8	The answers are in `solutions/ch31_taxi_park/ANSWERS.md`.
+31.9	The artefact here is a decision record (template in Appendix A).
+31.10	*Skippable on a first reading.*
+31.11	Further reading: Erich Gamma, Richard Helm, Ralph Johnson and John Vlissides, *Design Patterns: Elem
+32.1	A savings group of eight members keeps its accounts in a phone app.
+32.2	By the end of this chapter you will be able to:
+32.3	*Money is an integer.* Floating-point numbers cannot hold most decimal fractions exactly, and roundi
+32.4	Five members end a season with the balances in Table 32.1 (positive means the group owes them).
+32.5	
+32.6	*Goal.* Split 500 random expenses among a group of eight members in whole shillings and in floats, c
+32.7	*Goal.* Split 500 random expenses among a group of eight members in whole shillings and in floats, c
+32.8	The answers are in `solutions/ch32_savings_splitter/ANSWERS.md`.
+32.9	The artefact here is a decision record (template in Appendix A).
+32.10	*Skippable on a first reading.*
+32.11	Further reading: Tom Verhoeff, "Settling Multiple Debts Efficiently: An Invitation to Computing Scie
+33.1	A schools' chess league runs its games through a phone app.
+33.2	By the end of this chapter you will be able to:
+33.3	*The state is more than the board.* Whether a move is legal depends on whose turn it is, whether eac
+33.4	From the starting position White has 20 legal moves: each of 8 pawns can move one or two squares (16
+33.5	
+33.6	*Goal.* Run a legal-move generator against published perft counts for four standard positions; then 
+33.7	*Goal.* Run a legal-move generator against published perft counts for four standard positions; then 
+33.8	The answers are in `solutions/ch33_chess_validator/ANSWERS.md`.
+33.9	The artefact here is a test plan (template in Appendix A).
+33.10	*Skippable on a first reading.*
+33.11	Further reading: Chess Programming Wiki, "Perft" and "Perft Results" (the published counts used in t
+34.1	A mobile-money platform records every deposit, withdrawal and transfer as an event.
+34.2	By the end of this chapter you will be able to:
+34.3	**Partitioned log.** A partitioned log is an append-only list of events, split into partitions, that
+34.4	20,000 transactions a day go into 6 partitions, keyed by account.
+34.5	
+34.6	*Goal.* Write 20,000 transactions from 500 accounts and one super agent to a partitioned log, crash 
+34.7	*Goal.* Write 20,000 transactions from 500 accounts and one super agent to a partitioned log, crash 
+34.8	The answers are in `solutions/ch34_distributed_log/ANSWERS.md`.
+34.9	The artefact here is a one-page design document (template in Appendix A).
+34.10	*Skippable on a first reading.*
+34.11	Further reading: Jay Kreps, Neha Narkhede and Jun Rao, "Kafka: a Distributed Messaging System for Lo
+35.1	An SMS carries 160 characters.
+35.2	By the end of this chapter you will be able to:
+35.3	*Requirements first.* Creating links is rare: a campaign makes a few thousand.
+35.4	A national campaign service expects 10 million links a year, kept for a year.
+35.5	
+35.6	*Goal.* Make 200,000 codes three ways and count collisions; serve 500,000 skewed taps through an LRU
+35.7	*Goal.* Make 200,000 codes three ways and count collisions; serve 500,000 skewed taps through an LRU
+35.8	The answers are in `solutions/ch35_short_links/ANSWERS.md`.
+35.9	The artefact here is a decision record (template in Appendix A).
+35.10	*Skippable on a first reading.*
+35.11	Further reading: Alex Xu, *System Design Interview: An Insider's Guide*, 2020, the chapter on design
+36.1	Farmers subscribe by SMS to the alerts they want: rain and storm warnings for their district, and th
+36.2	By the end of this chapter you will be able to:
+36.3	*Three parts.* Subscriptions record who wants what (district, crops, language, opt-outs).
+36.4	Providers take 100 messages a second in total (assumption).
+36.5	
+36.6	*Goal.* Send 100,000 price messages and 20,000 storm warnings through providers that take 100 messag
+36.7	*Goal.* Send 100,000 price messages and 20,000 storm warnings through providers that take 100 messag
+36.8	The answers are in `solutions/ch36_farm_alerts/ANSWERS.md`.
+36.9	The artefact here is a failure-mode table (template in Appendix A).
+36.10	*Skippable on a first reading.*
+36.11	Further reading: Michael T.
+37.1	A USSD gateway connects phones dialling a short code (balance checks, mobile-money menus, voting) to
+37.2	By the end of this chapter you will be able to:
+37.3	**Lost update.** A lost update happens when two nodes read the same count and both write back, so on
+37.4	The gateway handles 1,200 sessions a second at peak.
+37.5	
+37.6	*Goal.* Send 80 requests from one number at once through 8 nodes and count the sessions admitted wit
+37.7	*Goal.* Send 80 requests from one number at once through 8 nodes and count the sessions admitted wit
+37.8	The answers are in `solutions/ch37_ussd_rate_limiter/ANSWERS.md`.
+37.9	The artefact here is a decision record (template in Appendix A).
+37.10	*Skippable on a first reading.*
+37.11	Further reading: the Redis documentation for INCR, including its rate-limiter patterns (redis.io).
+38.1	A pharmacy app looks up medicines from the national list as the pharmacist types: after three or fou
+38.2	By the end of this chapter you will be able to:
+38.3	**Trie.** A trie is a tree with one letter per edge: every name that starts with "art" sits under th
+38.4	Take 3,000 names and lookups of three-letter prefixes.
+38.5	
+38.6	*Goal.* Answer 2,000 prefix lookups three ways and count the work; run 60 days of lookups with a mal
+38.7	*Goal.* Answer 2,000 prefix lookups three ways and count the work; run 60 days of lookups with a mal
+38.8	The answers are in `solutions/ch38_medicine_autocomplete/ANSWERS.md`.
+38.9	The artefact here is a decision record (template in Appendix A).
+38.10	*Skippable on a first reading.*
+38.11	Further reading: Donald E.
+39.1	On the last day for filing returns, a revenue authority's portal gets more traffic in a few hours th
+39.2	By the end of this chapter you will be able to:
+39.3	**Health check.** A health check is a cheap question the balancer asks each back end on a schedule.
+39.4	Take three back ends with round robin and 600 requests; back end B dies at request 200 and returns a
+39.5	
+39.6	*Goal.* Send 600 requests through a balancer to three real HTTP back ends while one dies and returns
+39.7	*Goal.* Send 600 requests through a balancer to three real HTTP back ends while one dies and returns
+39.8	The answers are in `solutions/ch39_tax_portal_lb/ANSWERS.md`.
+39.9	The artefact here is a decision record (template in Appendix A).
+39.10	*Skippable on a first reading.*
+39.11	Further reading: RFC 9110, *HTTP Semantics*, 2022, section 9.2.2 (idempotent methods).
+40.1	A ministry records lessons by its best teachers and streams them to 200 rural schools in 20 district
+40.2	By the end of this chapter you will be able to:
+40.3	**Edge cache.** An edge cache sits near the users and answers the popular lessons; its misses go up 
+40.4	A lesson is 300 MB.
+40.5	
+40.6	*Goal.* Serve a week of lesson views through district edges with and without a shield; re-check less
+40.7	*Goal.* Serve a week of lesson views through district edges with and without a shield; re-check less
+40.8	The answers are in `solutions/ch40_lesson_cdn/ANSWERS.md`.
+40.9	The artefact here is a decision record (template in Appendix A).
+40.10	*Skippable on a first reading.*
+40.11	Further reading: RFC 9111, *HTTP Caching*, 2022.
+41.1	Every SIM card must be registered to a national ID before it works.
+41.2	By the end of this chapter you will be able to:
+41.3	*A ring.* Hash each node (several times, as virtual nodes) and each key onto a circle.
+41.4	With N = 3 and each node down 5% of the time, independently, Table 41.1 gives the chance that an ope
+41.5	
+41.6	*Goal.* Run 20,000 registrations and lookups while nodes fail at random, with five W and R settings;
+41.7	*Goal.* Run 20,000 registrations and lookups while nodes fail at random, with five W and R settings;
+41.8	The answers are in `solutions/ch41_sim_kv_store/ANSWERS.md`.
+41.9	The artefact here is a decision record (template in Appendix A).
+41.10	*Skippable on a first reading.*
+41.11	Further reading: Giuseppe DeCandia et al., "Dynamo: Amazon's Highly Available Key-value Store", SOSP
+42.1	At 10:00 the examinations board publishes results for 600,000 candidates.
+42.2	By the end of this chapter you will be able to:
+42.3	**Cache stampede.** A hot page (the national summary) expires.
+42.4	Sizing a Bloom filter for 600,000 real candidate numbers with a 1% false-positive rate: Table 42.1 g
+42.5	
+42.6	*Goal.* Serve the summary page at 500 requests a second with no protection, one rebuild at a time, a
+42.7	*Goal.* Serve the summary page at 500 requests a second with no protection, one rebuild at a time, a
+42.8	The answers are in `solutions/ch42_results_cache/ANSWERS.md`.
+42.9	The artefact here is a decision record (template in Appendix A).
+42.10	*Skippable on a first reading.*
+42.11	Further reading: Andrea Vattani, Flavio Chierichetti and Keegan Lowenstein, "Optimal Probabilistic C
+43.1	A bank's app lets customers check balances, pay school fees and send money.
+43.2	By the end of this chapter you will be able to:
+43.3	*Storing PINs.* Never store the PIN.
+43.4	What a stolen PIN database is worth for each way of storing it is set out in Table 43.1.
+43.5	
+43.6	*Goal.* Compare unsalted, salted fast and slow PIN hashes and attempt limits for 10,000 customers; s
+43.7	*Goal.* Compare unsalted, salted fast and slow PIN hashes and attempt limits for 10,000 customers; s
+43.8	The answers are in `solutions/ch43_bank_login/ANSWERS.md`.
+43.9	The artefact here is a decision record (template in Appendix A).
+43.10	*Skippable on a first reading.*
+43.11	Further reading: RFC 6238, *TOTP: Time-Based One-Time Password Algorithm*, 2011.
+44.1	Thousands of agents in shops take cash in and pay cash out for customers' mobile wallets.
+44.2	By the end of this chapter you will be able to:
+44.3	**Outbox.** Saving a transaction and then publishing a message are two writes to two systems; a cras
+44.4	If 2% of lookups stall and the rest take about 10 ms, the chance that a hedged request is slow is th
+44.5	
+44.6	*Goal.* Record 10,000 cash-ins with and without an outbox while the process crashes; let a paused se
+44.7	*Goal.* Record 10,000 cash-ins with and without an outbox while the process crashes; let a paused se
+44.8	The answers are in `solutions/ch44_agent_patterns/ANSWERS.md`.
+44.9	The artefact here is a failure-mode table (template in Appendix A).
+44.10	*Skippable on a first reading.*
+44.11	Further reading: Chris Richardson, *Microservices Patterns*, Manning, 2018, on the transactional out
+45.1	Customers top up prepaid electricity meters by mobile money and receive a 20-digit token to type int
+45.2	By the end of this chapter you will be able to:
+45.3	*Mod N.* Taking a key's hash modulo the number of servers spreads keys evenly, but when N changes fr
+45.4	With 100,000 meters on 8 servers, adding a ninth moves the meters shown in Table 45.1.
+45.5	
+45.6	*Goal.* Add a ninth server under mod N and under a ring; measure evenness with 1 to 1,000 virtual no
+45.7	*Goal.* Add a ninth server under mod N and under a ring; measure evenness with 1 to 1,000 virtual no
+45.8	The answers are in `solutions/ch45_token_hashing/ANSWERS.md`.
+45.9	The artefact here is a decision record (template in Appendix A).
+45.10	*Skippable on a first reading.*
+45.11	Further reading: David Karger et al., "Consistent Hashing and Random Trees", STOC, 1997.
+46.1	Registered businesses issue electronic receipts that the tax authority can verify.
+46.2	By the end of this chapter you will be able to:
+46.3	**Time-based ID.** An ID made of three parts: milliseconds since a chosen epoch (41 bits), the machi
+46.4	The bit budget and two other splits are set out in Table 46.1, with what each allows and trades away
+46.5	
+46.6	*Goal.* Make 80,000 IDs from four threads with and without a lock; step the clock back during 60,000
+46.7	*Goal.* Make 80,000 IDs from four threads with and without a lock; step the clock back during 60,000
+46.8	The answers are in `solutions/ch46_receipt_ids/ANSWERS.md`.
+46.9	The artefact here is a decision record (template in Appendix A).
+46.10	*Skippable on a first reading.*
+46.11	Further reading: Twitter Engineering, "Announcing Snowflake", 2010.
+47.1	A district's noticeboard app lets residents follow the accounts they care about: neighbours, their c
+47.2	By the end of this chapter you will be able to:
+47.3	**Fan-out on write.** When an account posts, copy the notice's id into every follower's feed (push).
+47.4	One notice from the district office, with 49,696 followers, costs what Table 47.1 shows.
+47.5	
+47.6	*Goal.* Build a follow graph of 50,000 residents, and measure the daily work of push, pull and hybri
+47.7	*Goal.* Build a follow graph of 50,000 residents, and measure the daily work of push, pull and hybri
+47.8	The answers are in `solutions/ch47_noticeboard_feed/ANSWERS.md`.
+47.9	The artefact here is a decision record (template in Appendix A).
+47.10	*Skippable on a first reading.*
+47.11	Further reading: Adam Silberstein et al., "Feeding Frenzy: Selectively Materializing Users' Event Fe
+48.1	A market traders' association uses group chat to share prices, warn of inspections and organise deli
+48.2	By the end of this chapter you will be able to:
+48.3	*At least once.* The phone keeps each message in an outbox and resends it until the server acknowled
+48.4	With 10% of transmissions lost in each direction, how many transmissions does a message need on aver
+48.5	
+48.6	*Goal.* Send 1,000 messages from one phone over a lossy link three ways and count what the app shows
+48.7	*Goal.* Send 1,000 messages from one phone over a lossy link three ways and count what the app shows
+48.8	The answers are in `solutions/ch48_trader_chat/ANSWERS.md`.
+48.9	The artefact here is a decision record (template in Appendix A).
+48.10	*Skippable on a first reading.*
+48.11	Further reading: Leslie Lamport, "Time, Clocks, and the Ordering of Events in a Distributed System",
+49.1	A group of public universities wants one platform for recorded lectures.
+49.2	By the end of this chapter you will be able to:
+49.3	**Task graph.** Each task names the tasks it needs first.
+49.4	The connection drops on average every 150 MB, at random.
+49.5	
+49.6	*Goal.* Schedule a lecture's processing graph on several workers; upload 600 MB over a dropping conn
+49.7	*Goal.* Schedule a lecture's processing graph on several workers; upload 600 MB over a dropping conn
+49.8	The answers are in `solutions/ch49_lecture_video/ANSWERS.md`.
+49.9	The artefact here is a decision record (template in Appendix A).
+49.10	*Skippable on a first reading.*
+49.11	Further reading: R.
+50.1	A new service streams music by local artists: gospel, afrobeat, kadongo kamu, bongo flava, hip hop.
+50.2	By the end of this chapter you will be able to:
+50.3	**Item-to-item similarity.** Two songs are similar when the same listeners play both.
+50.4	How similar is a local gospel song A, played by 400 listeners, to two others?
+50.5	
+50.6	*Goal.* Recommend 10 songs to 2,000 listeners by popularity and by similarity, scored on hidden play
+50.7	*Goal.* Recommend 10 songs to 2,000 listeners by popularity and by similarity, scored on hidden play
+50.8	The answers are in `solutions/ch50_local_music/ANSWERS.md`.
+50.9	The artefact here is a decision record (template in Appendix A).
+50.10	*Skippable on a first reading.*
+50.11	Further reading: Badrul Sarwar, George Karypis, Joseph Konstan and John Riedl, "Item-based Collabora
+51.1	A marketplace lets people sell second-hand goods (phones, furniture, school uniforms, motorcycle par
+51.2	By the end of this chapter you will be able to:
+51.3	**Shard-aware id.** A listing id packs three fields into 64 bits: milliseconds since the service's o
+51.4	Build the id of a listing created 345 days and 37 seconds after the epoch, on logical shard 1234, as
+51.5	
+51.6	*Goal.* Build and decode shard-aware ids and measure how many rows move when a database is added; co
+51.7	*Goal.* Build and decode shard-aware ids and measure how many rows move when a database is added; co
+51.8	The answers are in `solutions/ch51_photo_marketplace/ANSWERS.md`.
+51.9	The artefact here is a decision record (template in Appendix A).
+51.10	*Skippable on a first reading.*
+51.11	Further reading: Instagram Engineering, "Sharding & IDs at Instagram", 2011 (41-bit time, 13-bit log
+52.1	A service connects households and small businesses with casual workers: a day of laundry, painting a
+52.2	By the end of this chapter you will be able to:
+52.3	**Geohash.** Halve the range of longitude, then latitude, then longitude, and so on; write 1 for the
+52.4	The steps in Table 52.1 build the first character of the geohash of a job at latitude 0.31, longitud
+52.5	
+52.6	*Goal.* For 200 jobs and 20,000 workers, find the workers within 3 km by scanning everyone, by the j
+52.7	*Goal.* For 200 jobs and 20,000 workers, find the workers within 3 km by scanning everyone, by the j
+52.8	The answers are in `solutions/ch52_job_matching/ANSWERS.md`.
+52.9	The artefact here is a decision record (template in Appendix A).
+52.10	*Skippable on a first reading.*
+52.11	Further reading: Gustavo Niemeyer, geohash.org, 2008 (the geohash and its base-32 alphabet).
+53.1	A forum lets farmers ask questions (why are the maize leaves yellow, which bean seed suits a short r
+53.2	By the end of this chapter you will be able to:
+53.3	*Ranking answers.* Net votes (helpful minus not) favours answers that happen to be seen most.
+53.4	The Wilson lower bound, with z = 1.96 for 95% confidence, is:
+53.5	
+53.6	*Goal.* Rank 8 answers on each of 1,000 questions by net votes, helpful share and Wilson bound and c
+53.7	*Goal.* Rank 8 answers on each of 1,000 questions by net votes, helpful share and Wilson bound and c
+53.8	The answers are in `solutions/ch53_farmers_forum/ANSWERS.md`.
+53.9	The artefact here is a decision record (template in Appendix A).
+53.10	*Skippable on a first reading.*
+53.11	Further reading: Edwin B.
+54.1	A city council runs a public board where residents report problems in a sentence or two: a burst pip
+54.2	By the end of this chapter you will be able to:
+54.3	*Inverted index.* For each word, keep the list of posts that contain it.
+54.4	Take a sketch of 2 rows by 5 counters.
+54.5	
+54.6	*Goal.* Search 48,000 posts by scanning and with an inverted index; count their words exactly and wi
+54.7	*Goal.* Search 48,000 posts by scanning and with an inverted index; count their words exactly and wi
+54.8	The answers are in `solutions/ch54_city_alerts/ANSWERS.md`.
+54.9	The artefact here is a decision record (template in Appendix A).
+54.10	*Skippable on a first reading.*
+54.11	Further reading: Graham Cormode and S.
+55.1	The week before term starts, an online shop announces 500 school bags at half price from 08:00.
+55.2	By the end of this chapter you will be able to:
+55.3	*Lost updates.* A buyer's request reads the stock, decides there is a bag and writes back one less.
+55.4	Two bags are left; three buyers A, B and C read the stock 1 ms apart and write 5 ms after reading.
+55.5	
+55.6	*Goal.* Sell 500 bags to 20,000 buyers in the first second with read-then-write and with a condition
+55.7	*Goal.* Sell 500 bags to 20,000 buyers in the first second with read-then-write and with a condition
+55.8	The answers are in `solutions/ch55_flash_sale/ANSWERS.md`.
+55.9	The artefact here is a decision record (template in Appendix A).
+55.10	*Skippable on a first reading.*
+55.11	Further reading: Hector Garcia-Molina and Kenneth Salem, "Sagas", SIGMOD 1987 (long-lived transactio
+56.1	A service streams films made in the region: dramas, comedies and series in five languages.
+56.2	By the end of this chapter you will be able to:
+56.3	**Predictive fill.** A nightly copy of the films a region is expected to watch onto its servers, cho
+56.4	How much load does the most popular film bring, if the 1,200 most watched films are split across 4 s
+56.5	
+56.6	*Goal.* Fill a region's servers four ways and measure the share of tomorrow's views they serve; stee
+56.7	*Goal.* Fill a region's servers four ways and measure the share of tomorrow's views they serve; stee
+56.8	The answers are in `solutions/ch56_film_streaming/ANSWERS.md`.
+56.9	The artefact here is a decision record (template in Appendix A).
+56.10	*Skippable on a first reading.*
+56.11	Further reading: Erik Nygren, Ramesh Sitaraman and Jennifer Sun, "The Akamai Network: A Platform for
+57.1	Family-run guesthouses near the national parks have a few rooms each and little time for paperwork.
+57.2	By the end of this chapter you will be able to:
+57.3	**Room-night row.** One row for one room on one night, keyed by (room, night) with a unique constrai
+57.4	A room's bitmap for nights 0 to 7, night 0 on the right; nights 1, 2 and 6 are taken.
+57.5	
+57.6	*Goal.* Take 1,000 booking requests for 10 rooms within one second three ways; search 1,800 rooms fo
+57.7	*Goal.* Take 1,000 booking requests for 10 rooms within one second three ways; search 1,800 rooms fo
+57.8	The answers are in `solutions/ch57_guesthouse_booking/ANSWERS.md`.
+57.9	The artefact here is a decision record (template in Appendix A).
+57.10	*Skippable on a first reading.*
+57.11	Further reading: Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, Chapter 
+58.1	A computer science department wants students to practise programming between lectures.
+58.2	By the end of this chapter you will be able to:
+58.3	**Verdict.** The result a judge returns for a submission.
+58.4	How many workers does the last quarter-hour before the deadline need?
+58.5	
+58.6	*Goal.* Run seven submissions for one problem under a naive judge and a careful one and compare verd
+58.7	*Goal.* Run seven submissions for one problem under a naive judge and a careful one and compare verd
+58.8	The answers are in `solutions/ch58_coding_judge/ANSWERS.md`.
+58.9	The artefact here is a decision record (template in Appendix A).
+58.10	*Skippable on a first reading.*
+58.11	Further reading: Szymon Wasik, Maciej Antczak, Jan Badura, Artur Laskowski and Tomasz Sternal, "A Su
+59.1	A platform helps community reporters (teachers, health workers, youth groups) publish local news: a 
+59.2	By the end of this chapter you will be able to:
+59.3	**Revision keyframe.** A full copy of a story kept every few revisions, so that rebuilding any revis
+59.4	The inverse document frequency of three words in the lab's 2,000 stories (idf = ln(2,000 / stories c
+59.5	
+59.6	*Goal.* Store 50 revisions of a story in full and as differences; render six pieces of writer text, 
+59.7	*Goal.* Store 50 revisions of a story in full and as differences; render six pieces of writer text, 
+59.8	The answers are in `solutions/ch59_community_news/ANSWERS.md`.
+59.9	The artefact here is a decision record (template in Appendix A).
+59.10	*Skippable on a first reading.*
+59.11	Further reading: OWASP, "Cross Site Scripting Prevention Cheat Sheet", cheatsheetseries.owasp.org (o
+60.1	A district's five-year development plan is written by officers from health, education, works and pla
+60.2	By the end of this chapter you will be able to:
+60.3	*Positions move.* An edit says "insert X at 1" or "delete at 3".
+60.4	The text is PLAN.
+60.5	
+60.6	*Goal.* Apply 1,000 pairs of concurrent edits as sent and transformed; run three replicas of a seque
+60.7	*Goal.* Apply 1,000 pairs of concurrent edits as sent and transformed; run three replicas of a seque
+60.8	The answers are in `solutions/ch60_shared_editor/ANSWERS.md`.
+60.9	The artefact here is a decision record (template in Appendix A).
+60.10	*Skippable on a first reading.*
+60.11	Further reading: C.
+61.1	Health centres in a district keep their registers, monthly reports and scanned forms in shared folde
+61.2	By the end of this chapter you will be able to:
+61.3	**Chunk hash.** A strong hash of one chunk of a file, used as the chunk's name.
+61.4	Insert 100 bytes at offset 10,000 of a 2,000,000-byte file cut into fixed 8,192-byte chunks.
+61.5	
+61.6	*Goal.* Insert 100 bytes into a 2 MB register and measure what fixed and content-defined chunks must
+61.7	*Goal.* Insert 100 bytes into a 2 MB register and measure what fixed and content-defined chunks must
+61.8	The answers are in `solutions/ch61_clinic_sync/ANSWERS.md`.
+61.9	The artefact here is a decision record (template in Appendix A).
+61.10	*Skippable on a first reading.*
+61.11	Further reading: Athicha Muthitacharoen, Benjie Chen and David Mazières, "A Low-bandwidth Network Fi
+62.1	A delivery service uses motorcycle taxis to carry parcels across a city: documents to offices, medic
+62.2	By the end of this chapter you will be able to:
+62.3	**Map tile.** One square of the world map.
+62.4	Find the tile at zoom 15 for a point at latitude 0.3136, longitude 32.5811 (n = 2^15 = 32,768 tiles 
+62.5	
+62.6	*Goal.* Count the tiles a city needs; route 100 trips on a 60 × 60 street grid with Dijkstra, A\* wi
+62.7	*Goal.* Count the tiles a city needs; route 100 trips on a 60 × 60 street grid with Dijkstra, A\* wi
+62.8	The answers are in `solutions/ch62_boda_routes/ANSWERS.md`.
+62.9	The artefact here is a decision record (template in Appendix A).
+62.10	*Skippable on a first reading.*
+62.11	Further reading: Peter Hart, Nils Nilsson and Bertram Raphael, "A Formal Basis for the Heuristic Det
+63.1	When a customer of one mobile-money provider sends money to a customer of another, the two providers
+63.2	By the end of this chapter you will be able to:
+63.3	*Leader and followers.* Producers write to a partition's leader; followers copy its log in order.
+63.4	One message a millisecond.
+63.5	
+63.6	*Goal.* Write one message a millisecond for 8 seconds, with follower B falling behind at 3 s and the
+63.7	*Goal.* Write one message a millisecond for 8 seconds, with follower B falling behind at 3 s and the
+63.8	The answers are in `solutions/ch63_settlement_queue/ANSWERS.md`.
+63.9	The artefact here is a decision record (template in Appendix A).
+63.10	*Skippable on a first reading.*
+63.11	Further reading: Apache Kafka documentation, "Replication" in the design section, kafka.apache.org (
+64.1	A mobile operator runs 5,000 cell towers, many on hilltops reached by a long drive.
+64.2	By the end of this chapter you will be able to:
+64.3	**Delta-of-delta timestamp.** Readings arrive every 10 seconds, so the gap between timestamps barely
+64.4	Timestamps 0, 10, 20, 31, 41 seconds, and two readings stored as floats and as tenths.
+64.5	
+64.6	*Goal.* Compress a day of one tower's temperature three ways and decode it; price two retention plan
+64.7	*Goal.* Compress a day of one tower's temperature three ways and decode it; price two retention plan
+64.8	The answers are in `solutions/ch64_tower_monitoring/ANSWERS.md`.
+64.9	The artefact here is a decision record (template in Appendix A).
+64.10	*Skippable on a first reading.*
+64.11	Further reading: Tuomas Pelkonen and others, "Gorilla: A Fast, Scalable, In-Memory Time Series Datab
+65.1	Community radio presenters want to host live voice rooms on phones: a morning show where listeners c
+65.2	By the end of this chapter you will be able to:
+65.3	*Gateways and rooms.* Each listener holds one connection to a gateway.
+65.4	A 10-person committee call at 32 kbit/s per voice, on phones with 250 kbit/s uplink and 1,000 kbit/s
+65.5	
+65.6	*Goal.* Place 200,000 listeners on 50 gateways three ways; compare mesh, SFU and MCU calls; size a 5
+65.7	*Goal.* Place 200,000 listeners on 50 gateways three ways; compare mesh, SFU and MCU calls; size a 5
+65.8	The answers are in `solutions/ch65_voice_rooms/ANSWERS.md`.
+65.9	The artefact here is a decision record (template in Appendix A).
+65.10	*Skippable on a first reading.*
+65.11	Further reading: Magnus Westerlund and Stephan Wenger, RFC 7667, *RTP Topologies*, 2015 (mixers and 
+66.1	A mobile-money service moves millions of shillings a day between customers, merchants and agents.
+66.2	By the end of this chapter you will be able to:
+66.3	*The decision.* For every transfer, cash-out and payment, before the money moves and within about 20
+66.4	Here is the policy "check when the SIM was swapped in the last 24 hours or the device is new", price
+66.5	
+66.6	*Goal.* Count transactions, frauds, losses and report delays in 60 days of a synthetic network; pric
+66.7	*Goal.* Count transactions, frauds, losses and report delays in 60 days of a synthetic network; pric
+66.8	The answers are in `solutions/ch66_fraud_problem/ANSWERS.md`.
+66.9	The artefact here is a decision record (template in Appendix A).
+66.10	*Skippable on a first reading.*
+66.11	Further reading: Chip Huyen, *Designing Machine Learning Systems*, O'Reilly, 2022, chapter 2 (framin
+67.1	The fraud team has a first model and a report that says it is 99.85% accurate with a ROC-AUC of 0.99
+67.2	By the end of this chapter you will be able to:
+67.3	*Precision and recall.* Of the transactions the model flags, precision is the share that are fraud; 
+67.4	The plain model on the test days is priced at two thresholds in Table 67.1, with friction 500 per ho
+67.5	
+67.6	*Goal.* Train on days 0 to 29 and test on days 30 to 44; compare accuracy, ROC-AUC and PR-AUC; train
+67.7	*Goal.* Train on days 0 to 29 and test on days 30 to 44; compare accuracy, ROC-AUC and PR-AUC; train
+67.8	The answers are in `solutions/ch67_fraud_metrics/ANSWERS.md`.
+67.9	The artefact here is a decision record (template in Appendix A).
+67.10	*Skippable on a first reading.*
+67.11	Further reading: Takaya Saito and Marc Rehmsmeier, "The Precision-Recall Plot Is More Informative th
+68.1	The data team extracts sixty days of transactions, joins on customer and complaint tables, labels ev
+68.2	By the end of this chapter you will be able to:
+68.3	**Point-in-time feature.** A feature computed for one transaction from only the events timestamped b
+68.4	One transaction at noon on day 20 comes from an account that will file a fraud complaint on day 23.
+68.5	
+68.6	*Goal.* Add a complaint feature computed point-in-time and from the extract, and compare offline and
+68.7	*Goal.* Add a complaint feature computed point-in-time and from the extract, and compare offline and
+68.8	The answers are in `solutions/ch68_fraud_dataset/ANSWERS.md`.
+68.9	The artefact here is a decision record (template in Appendix A).
+68.10	*Skippable on a first reading.*
+68.11	Further reading: Shachar Kaufman, Saharon Rosset and Claudia Perlich, "Leakage in Data Mining: Formu
+69.1	Before the fraud model goes live, the team must say how well it will work next month.
+69.2	By the end of this chapter you will be able to:
+69.3	*Validate the way you deploy.* In production the model is trained on the past and used on the future
+69.4	Each way of estimating assumes something different, and Table 69.1 sets that beside what each said f
+69.5	
+69.6	*Goal.* Estimate how a model trained on days 0 to 44 will do on days 45 to 59 with three splits and 
+69.7	*Goal.* Estimate how a model trained on days 0 to 44 will do on days 45 to 59 with three splits and 
+69.8	The answers are in `solutions/ch69_fraud_validation/ANSWERS.md`.
+69.9	The artefact here is a decision record (template in Appendix A).
+69.10	*Skippable on a first reading.*
+69.11	Further reading: Rob J.
+70.1	The fraud team now has a model with PR-AUC 0.561 on held-out days.
+70.2	By the end of this chapter you will be able to:
+70.3	**Baseline scorer.** A simple scorer that a model must beat to be worth its cost.
+70.4	Here is the weighted-loss model on days 38 to 44, before and after Platt scaling fitted on days 30 t
+70.5	
+70.6	*Goal.* Compare the model with two baselines, check and fix the calibration of a weighted model, and
+70.7	*Goal.* Compare the model with two baselines, check and fix the calibration of a weighted model, and
+70.8	The answers are in `solutions/ch70_fraud_baselines/ANSWERS.md`.
+70.9	The artefact here is a decision record (template in Appendix A).
+70.10	*Skippable on a first reading.*
+70.11	*Needs: Chapters 67 to 70.
+71.1	Three months after launch, an investigator asks why the model let a fraud through, and the team cann
+71.2	By the end of this chapter you will be able to:
+71.3	*A run is a function of its inputs.* The model depends on the config (loss, epochs, learning rate), 
+71.4	Here is the same logistic regression on the same data with five seeds (validation days 30 to 37, 54 
+71.5	
+71.6	*Goal.* Build a runs log and a registry; show what makes runs reproducible; promote and roll back mo
+71.7	*Goal.* Build a runs log and a registry; show what makes runs reproducible; promote and roll back mo
+71.8	The answers are in `solutions/ch71_fraud_pipeline/ANSWERS.md`.
+71.9	The artefact here is a decision record (template in Appendix A).
+71.10	*Skippable on a first reading.*
+71.11	*Needs: Chapters 66 to 71.
+72.1	The model was trained on features computed in batch from history.
+72.2	By the end of this chapter you will be able to:
+72.3	*A feature is a definition, not a column.* "Sender's transactions in the last 24 hours" fixes the wi
+72.4	Four plausible mistakes in the serving code, on days 30 to 44, with the model and threshold chosen b
+72.5	
+72.6	*Goal.* Compute features again in a serving service, introduce four mistakes, measure what each cost
+72.7	*Goal.* Compute features again in a serving service, introduce four mistakes, measure what each cost
+72.8	The answers are in `solutions/ch72_fraud_features/ANSWERS.md`.
+72.9	The artefact here is a decision record (template in Appendix A).
+72.10	*Skippable on a first reading.*
+72.11	*Needs: Chapters 67, 69 and 71.
+73.1	The team wants to replace the 3-epoch model with a 6-epoch one: its PR-AUC is 0.569 against 0.561.
+73.2	By the end of this chapter you will be able to:
+73.3	**Bootstrap interval.** Draw a new test set of the same size from the old one, with replacement; rec
+73.4	The 3-epoch and 6-epoch models on days 30 to 44 (103 frauds), 200 bootstrap resamples, in Table 73.1
+73.5	
+73.6	*Goal.* Put intervals on two models' PR-AUC and on their difference; work out how long an online tes
+73.7	*Goal.* Put intervals on two models' PR-AUC and on their difference; work out how long an online tes
+73.8	The answers are in `solutions/ch73_fraud_measurement/ANSWERS.md`.
+73.9	The artefact here is a decision record (template in Appendix A).
+73.10	*Skippable on a first reading.*
+73.11	*Needs: Chapters 67 to 73.
+74.1	The model is ready; now it must sit in the payment path.
+74.2	By the end of this chapter you will be able to:
+74.3	**Tail percentile.** The latency that the slowest few requests see, read as the 99th or 99.9th perce
+74.4	The check on days 30 to 44 with a 100 ms timeout: 1,799 of 54,246 checks (3.32%) are late, and 19 of
+74.5	
+74.6	*Goal.* Simulate the check's latency and compare fallbacks; catch a faulty version with a canary and
+74.7	*Goal.* Simulate the check's latency and compare fallbacks; catch a faulty version with a canary and
+74.8	The answers are in `solutions/ch74_fraud_integration/ANSWERS.md`.
+74.9	The artefact here is a decision record (template in Appendix A).
+74.10	*Skippable on a first reading.*
+74.11	*Needs: Chapters 66 to 74.
+75.1	The model went live on day 30 and worked.
+75.2	By the end of this chapter you will be able to:
+75.3	**Population stability index.** A score of how far the share of values in each bin today has moved f
+75.4	Version 1's recall by 5-day window, as known three days after the window ends and after all labels h
+75.5	
+75.6	*Goal.* Watch version 1 on days 30 to 59 by input drift and by delayed recall, and compare three ret
+75.7	*Goal.* Watch version 1 on days 30 to 59 by input drift and by delayed recall, and compare three ret
+75.8	The answers are in `solutions/ch75_fraud_monitoring/ANSWERS.md`.
+75.9	The artefact here is a decision record (template in Appendix A).
+75.10	*Skippable on a first reading.*
+75.11	*Needs: Chapters 66 to 75.
+76.1	The lab network has 3,240 customers; the real service has millions, and its busiest hour sets the bi
+76.2	By the end of this chapter you will be able to:
+76.3	*Capacity from the peak.* Requests per second at the busiest time, times the work per request, divid
+76.4	The busiest hour of the lab network has 404 checks.
+76.5	
+76.6	*Goal.* Size the fraud check for a national service, compare plain and batched serving, and measure 
+76.7	*Goal.* Size the fraud check for a national service, compare plain and batched serving, and measure 
+76.8	The answers are in `solutions/ch76_fraud_serving/ANSWERS.md`.
+76.9	The artefact here is a decision record (template in Appendix A).
+76.10	*Skippable on a first reading.*
+76.11	This part followed one system through every stage, and each stage could have failed on its own.
+77.1	A clinic asks for an appointment service.
+77.2	By the end of this chapter you will be able to:
+77.3	A **stakeholder** is a person or group who pays for, uses, runs, maintains or is bound by the system
+77.4	The nurse says the booking screen must be fast.
+77.5	
+77.6	*Goal.* Check a requirements table for untestable rows, then test the booking requirement against a 
+77.7	*Goal.* Check a requirements table for untestable rows, then test the booking requirement against a 
+77.8	The answers are in `labs/ch77_requirements/ANSWERS.md`.
+77.9	The artefact here is a requirements table (template in Appendix A).
+77.10	*Skippable on a first reading.*
+77.11	*Needs: Chapter 77 (requirements with identifiers, so that a design can point to each one).
+78.1	A school-fees team picks a managed queue to send SMS receipts.
+78.2	By the end of this chapter you will be able to:
+78.3	A **decision record** (Chapter F2) holds the choice, the options rejected and the reason.
+78.4	The team scores three options on cost, risk and skills, each from 1 (worst) to 5 (best).
+78.5	
+78.6	*Goal.* Score three options, test whether the winner is safe, check a decision record for missing fi
+78.7	*Goal.* Score three options, test whether the winner is safe, check a decision record for missing fi
+78.8	The answers are in `labs/ch78_decisions/ANSWERS.md`.
+78.9	The artefact here is a one-page design document, with a traceability table at its centre (template i
+78.10	*Skippable on a first reading.*
+78.11	*Needs: Chapter 6 (an API is a contract), Chapter 43 (a login proves who someone is) and Chapter 77 
+79.1	A school-results service lets a parent read a child's marks by sending the child's student number.
+79.2	By the end of this chapter you will be able to:
+79.3	Think of a school gate.
+79.4	List who touches what, then ask of each pair what could go wrong and how you would see it.
+79.5	
+79.6	*Goal.* Run four attacks against a weak build and a fixed build, and see that each fixed hole leaves
+79.7	*Goal.* Run four attacks against a weak build and a fixed build, and see that each fixed hole leaves
+79.8	The answers are in `labs/ch79_threats/ANSWERS.md`.
+79.9	The artefact here is a threat register with an owner and an audit event for each line (template in A
+79.10	*Skippable on a first reading.*
+79.11	*Needs: Chapter 79 (a mark, a code or a log is an asset behind a boundary) and Chapter 12 (a databas
+80.1	A small clinic keeps visit notes, phone numbers and invoices.
+80.2	By the end of this chapter you will be able to:
+80.3	Think of a filing cabinet with a label on every drawer.
+80.4	A patient, Grace, asks the clinic to erase her data.
+80.5	
+80.6	*Goal.* Remove what has expired or been erased, keep what a rule requires, and prove that the log ho
+80.7	*Goal.* Remove what has expired or been erased, keep what a rule requires, and prove that the log ho
+80.8	The answers are in `labs/ch80_personal_data/ANSWERS.md`.
+80.9	The artefact here is a retention schedule: for each kind of record, its purpose, period, steward and
+80.10	*Skippable on a first reading.*
+80.11	*Needs: Chapter 4 (a transaction happens fully or not at all), Chapter F5 (a database keeps records 
+81.1	A savings group collects 50,000 shillings from each member every month.
+81.2	By the end of this chapter you will be able to:
+81.3	Think of a cashbook where every line is two-sided: money leaves one place and arrives in another.
+81.4	Work through the month in order.
+81.5	
+81.6	*Goal.* Post a month, reverse the wrong posting, retry one safely and find the planted mismatch.
+81.7	*Goal.* Post a month, reverse the wrong posting, retry one safely and find the planted mismatch.
+81.8	The answers are in `labs/ch81_money/ANSWERS.md`.
+81.9	The artefact here is a posting contract: for each kind of posting, its entries, its idempotency key,
+81.10	*Skippable on a first reading.*
+81.11	*Needs: Chapter 14 (a cache keeps copies of recent answers), Chapter 81 (document numbers from one c
+82.1	A company sells one results system to many schools.
+82.2	By the end of this chapter you will be able to:
+82.3	Think of a block of flats.
+82.4	Work through the leak in order.
+82.5	
+82.6	*Goal.* See the leak on the cache path, prove the fix with an isolation test on every read path, and
+82.7	*Goal.* See the leak on the cache path, prove the fix with an isolation test on every read path, and
+82.8	The answers are in `labs/ch82_tenancy/ANSWERS.md`.
+82.9	The artefact here is a tenancy decision: the model chosen, how the tenant context is carried and tes
+82.10	*Skippable on a first reading.*
+82.11	*Needs: Chapter 8 (a trace shows where a request spent its time), Chapter 11 (a fault-tolerant syste
+83.1	A mobile-money company runs a payment API.
+83.2	By the end of this chapter you will be able to:
+83.3	Think of a hospital ward round.
+83.4	The payment API promises that 99.5 per cent of minutes are good each month.
+83.5	
+83.6	*Goal.* Work out an error budget, watch a planted fault burn it, follow a runbook to recover and che
+83.7	*Goal.* Work out an error budget, watch a planted fault burn it, follow a runbook to recover and che
+83.8	The answers are in `labs/ch83_operations/ANSWERS.md`.
+83.9	The artefact here is a runbook with a post-incident review beside it: for one failure, the symptom, 
+83.10	*Skippable on a first reading.*
+83.11	*Needs: Chapter 77 (a fit criterion gives a number a test can check), Chapter 78 (a design traces ba
+84.1	A shop gives a tenth off any order of ten or more items.
+84.2	By the end of this chapter you will be able to:
+84.3	Think of a pilot's pre-flight check.
+84.4	The shop's rule is ten per cent off when the order has ten items or more.
+84.5	
+84.6	*Goal.* Show that the original suite passes on a planted bug, catch the bug with a boundary test who
+84.7	*Goal.* Show that the original suite passes on a planted bug, catch the bug with a boundary test who
+84.8	The answers are in `labs/ch84_testing_design/ANSWERS.md`.
+84.9	The artefact here is a test plan with its report: scope, risks, tests and exit rule before testing, 
+84.10	*Skippable on a first reading.*
+84.11	*Needs: Chapter 77 (an assumption is written down so it can be tested), Chapter 78 (a decision recor
+85.1	A school asks for a service that sends fee reminders by SMS.
+85.2	By the end of this chapter you will be able to:
+85.3	Think of a building inspector.
+85.4	The design says: send fee reminders from a nightly job through one SMS gateway.
+85.5	
+85.6	*Goal.* Run the review card over a flawed design with four planted gaps, confirm that a clean versio
+85.7	*Goal.* Run the review card over a flawed design with four planted gaps, confirm that a clean versio
+85.8	The answers are in `labs/ch85_design_review/ANSWERS.md`.
+85.9	The artefact here is a completed review card with a walkthrough record: the gaps found, who held eac
+85.10	*Skippable on a first reading.*
+85.11	*Needs: Chapter F3 (text is bytes under an encoding), Chapter 28 (a client asks and a server answers
+86.1	A mobile-money menu takes eleven key presses to send a payment.
+86.2	By the end of this chapter you will be able to:
+86.3	Think of a road sign.
+86.4	The original menu asks several questions before the user reaches the money: the kind of transfer, th
+86.5	
+86.6	*Goal.* Check the screens of both menus, find the dead ends, replay scripted sessions and compare st
+86.7	*Goal.* Check the screens of both menus, find the dead ends, replay scripted sessions and compare st
+86.8	The answers are in `labs/ch86_interfaces/ANSWERS.md`.
+86.9	The artefact here is a screen specification: each screen with its text, its character count, its nex
+86.10	*Skippable on a first reading.*
+86.11	*Needs: Chapter 44 (an outbox saves a row and its message in one transaction), Chapter 78 (a diagram
+87.1	A school runs marks entry, report cards and transcripts on one shared table of results.
+87.2	By the end of this chapter you will be able to:
+87.3	Think of moving the pipes in an old house.
+87.4	The school has four programs: marks entry, report cards, transcripts and the fees report.
+87.5	
+87.6	*Goal.* Build the coupling map, find the hidden dependency, check the five recorded behaviours at ea
+87.7	*Goal.* Build the coupling map, find the hidden dependency, check the five recorded behaviours at ea
+87.8	The answers are in `labs/ch87_legacy_change/ANSWERS.md`.
+87.9	The artefact here is a migration plan: the coupling map, the recorded behaviours, the stages with th
+87.10	*Skippable on a first reading.*
+87.11	This part showed that method is what lets someone else trust your design.
+88.1	A lender pays out small loans by phone.
+88.2	By the end of this chapter you will be able to:
+88.3	Think of a courier delivering a parcel through three depots.
+88.4	The lender's flow has five steps and the pool holds 1,000,000, with all money in whole minor units.
+88.5	
+88.6	*Goal.* Run the five-step flow with a failure injected at every step, in three ways and for two leng
+88.7	*Goal.* Run the five-step flow with a failure injected at every step, in three ways and for two leng
+88.8	The answers are in `labs/ch88_sagas/ANSWERS.md`.
+88.9	The artefact here is a workflow record: the steps with their keys, effects and undos, the attempt li
+88.10	*Skippable on a first reading.*
+88.11	*Needs: Chapter 22 (an index trades space for speed), Chapter 38 (a trie answers prefix questions) a
+89.1	A pharmacy keeps a catalogue of 2,000 products.
+89.2	By the end of this chapter you will be able to:
+89.3	Think of the index at the back of a book.
+89.4	The catalogue holds 2,000 names built from 20 medicines, 5 forms and 10 strengths, and then a second
+89.5	
+89.6	*Goal.* Build the index, rank a query, answer a prefix, and measure recall at 5 and work for three m
+89.7	*Goal.* Build the index, rank a query, answer a prefix, and measure recall at 5 and work for three m
+89.8	The answers are in `labs/ch89_search/ANSWERS.md`.
+89.9	The artefact here is a search record: what is indexed, how a query is cut into words, how results ar
+89.10	*Skippable on a first reading.*
+89.11	*Needs: Chapter 79 (a program that reads text is an actor with limits), Chapter 84 (a golden set che
+90.1	A pharmacy adds an assistant that answers stock questions in plain words.
+90.2	By the end of this chapter you will be able to:
+90.3	Think of a clerk who can read any note handed over and follows what it says.
+90.4	The lab's assistant answers "How many Paracetamol 500 mg are in stock?" in two steps.
+90.5	
+90.6	*Goal.* See when a model is not needed, price a task, stop two runaways, meet an injected line in a 
+90.7	*Goal.* See when a model is not needed, price a task, stop two runaways, meet an injected line in a 
+90.8	The answers are in `labs/ch90_language_model/ANSWERS.md`.
+90.9	The artefact here is an assistant record: the task, why a model is needed for it, the sources it may
+90.10	*Skippable on a first reading.*
+90.11	This part showed that even the newest systems rest on the same few ideas: repeatable steps, honest s
+sections listed: 1100

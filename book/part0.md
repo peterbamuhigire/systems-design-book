@@ -263,7 +263,7 @@ By the end of this chapter you will be able to:
 | Maintainer | The developer who changes it later | Code and records they can read |
 | Regulator | The body that sets rules for money and data | Records that show who paid, and when |
 
-**Requirement.** A statement of what the system must do or be.
+**Requirement.** What the system must do or be, written as a testable sentence.
 
 **Testable requirement.** A requirement that a test can pass or fail. It needs two things: a verb that says what happens, and a number that says how much, how fast or how many. "Payment should be quick" has neither. "A parent completes a fee payment in under 30 seconds at the 95th percentile" has both.
 
@@ -1590,7 +1590,7 @@ Now the cost of a container. Each container makes one job cheap and another dear
 
 **Queue.** A line in which the first to arrive is the first to be served. The right container takes from the front without moving every other item. Python's `collections.deque` does. A plain list does not: removing the first item makes every other item shift one place.
 
-**Heap.** A structure that always gives you the smallest item first, and keeps that order cheaply as items come and go. Python's `heapq` module works on a list. A heap serves a priority lane: urgent customers first, and equal ones in arrival order.
+**Heap.** A structure whose next item out is always the smallest, and keeps that order cheaply as items come and go. Python's `heapq` module works on a list. A heap serves a priority lane: urgent customers first, and equal ones in arrival order.
 
 **Big-O.** A short way to say how the cost of a job grows with its size, written with a capital O. If a job takes `O(n)`, doubling the input doubles the work. If it takes `O(1)`, the work stays the same. If it takes `O(n squared)`, doubling the input makes four times the work. The letter n is the size of the input. Big-O ignores small constant costs, so it tells you the shape of the growth and not the exact time.
 

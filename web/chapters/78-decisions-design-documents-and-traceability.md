@@ -49,7 +49,7 @@ Always list *do nothing* among the options. It is the baseline: the cost of the 
 
 **Design document.** A short document, ideally one page, that says what will be built, why, which assumptions it rests on and what it will not do. It is written before the code so that a reader can disagree while changing the design is cheap.
 
-**Non-goal.** Something the design deliberately does not try to do, written down so that nobody expects it. "The queue does not retry across a provider outage longer than one hour" is a non-goal. It protects the team from a promise it never made.
+**Non-goal.** A thing the design chooses not to do, written down so that nobody expects it. "The queue does not retry across a provider outage longer than one hour" is a non-goal. It protects the team from a promise it never made.
 
 Options are compared with weights. Give each criterion a weight, score each option from 1 to 5 against each criterion and take the weighted average. The result is a number, but the weights are opinions. A **sensitivity test** moves each weight a little and checks whether the winner changes. If a small move flips the winner, the choice is a close call, and the decision record should say so.
 

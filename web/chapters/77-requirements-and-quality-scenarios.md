@@ -37,7 +37,7 @@ A **stakeholder** is a person or group who pays for, uses, runs, maintains or is
 
 Requirements come from three kinds of fieldwork. An *interview* asks people what they need; it finds the wishes people can say aloud. *Observation* watches people work; it finds what they do and never mention, such as the nurse who writes the booking on paper first because the screen is slow. *Document analysis* reads the forms, rules and reports already in use; it finds the fields and rules that must carry over. Use all three, because each finds what the others miss.
 
-**Functional requirement.** A statement of something the system must do: "A nurse can book an appointment for a patient."
+**Functional requirement.** A sentence that names one thing the system must do: "A nurse can book an appointment for a patient."
 
 **Non-functional requirement.** A statement of how well the system must do it, within what limits: speed, availability, security, usability and the like. Many teams call these *quality requirements*, and this book does too. Table 77.1 lists the families to ask about, including the local-context family that is easiest to forget.
 

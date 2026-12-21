@@ -72,3 +72,5 @@
 - **K23-D slice 3 (19 Dec 2026), provisional.** Web descriptions for chapters 2-5, 7-26, 28-90 are generated from each chapter's learning-goals subtitle plus a fixed closing phrase. They pass the length and uniqueness checks. Chosen so the export could run unattended; reverse by rewriting `tools/web_meta.csv` rows if you want hand-written descriptions.
 
 - 21 Dec 2026, K25-08 (part): SK-47 growth cap: all ten parts exceed 5% word growth since the tag before P25 (+8.8% Part 0 to +16.4% Part 5; `evidence/K25-08/growth.log`). Provisional: growth is kept for now because the additions are SK items; owner to agree or name cuts at K25-09. SK-48: `EDITION.md` records revision triggers, stable numbering after 1.0, concordance rule and errata route. Owner may reverse.
+
+- 21 Dec 2026, K25-08 (SK-44 to SK-46): owner to confirm any cause-and-effect claim an AI tool or editor added (SK-45; none marked so far, runner cannot confirm). Paraphrase check: 4 definitions reworded, 0 close paraphrases on a word-run test; structure-level paraphrase NOT_ASSESSED (`evidence/K25-08/rights-log.md`).

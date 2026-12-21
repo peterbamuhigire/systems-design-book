@@ -6810,7 +6810,11 @@
         }
       ],
       "state": "pending",
-      "evidence": []
+      "evidence": [
+        "docs/plans/kaizen/evidence/K25-08/rights-log.md",
+        "docs/plans/kaizen/evidence/K25-08/reverse-outline.log",
+        "docs/plans/kaizen/evidence/K25-08/paraphrase.log"
+      ]
     },
     {
       "id": "K25-09",
