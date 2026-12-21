@@ -24,7 +24,7 @@ By the end of this chapter you will be able to:
 - define latency, throughput, utilisation and percentiles, and explain why averages hide the problem;
 - use Little's Law to connect throughput, latency and the number of requests in flight;
 - predict how mean and p99 latency grow with utilisation for a single server;
-- choose a safe utilisation target from a latency SLO;
+- choose a safe utilisation target from a latency service level objective (SLO);
 - explain why tail latency gets worse when one request fans out to many servers;
 - build and run a queue simulation that confirms all of the above.
 
@@ -115,7 +115,7 @@ Applying the formulas to the confirmation server gives Table 2.1: latency stays 
 - *Latency against cost.* Running hot (ρ near 0.9) is cheap per request and slow at the tail. Latency-sensitive services usually run at 40 to 60%; batch systems run near 100% because nobody waits on a single job. Choose this when a low target: users wait on each answer. Aim high when nobody waits.
 - *Batching.* Grouping requests raises throughput (less overhead per item) and raises latency (items wait for the batch to fill). Use a maximum batch size *and* a maximum wait time. [Chapter 76](ch:76) applies this to model serving.
 - *More servers against faster servers.* One server twice as fast halves S and so halves every latency. Two servers sharing one queue keep S the same but absorb bursts better. [Chapter 13](ch:13) compares the costs.
-- **Load shedding.** Past a certain queue length, extra requests will miss their deadline anyway. Rejecting them early (HTTP 503 with retry-after) protects the requests that can still succeed. Chapters [5](ch:5) and [11](ch:11) build on this. Choose this when a late answer is worth nothing. Queue instead when every request must be served.
+- **Load shedding.** Past a certain queue length, extra requests will miss their deadline anyway. Rejecting them early (Hypertext Transfer Protocol (HTTP) 503 with retry-after) protects the requests that can still succeed. Chapters [5](ch:5) and [11](ch:11) build on this. Choose this when a late answer is worth nothing. Queue instead when every request must be served.
 
 ## 2.6 Common mistakes: Five ways to misread latency
 

@@ -309,7 +309,7 @@ By the end of this chapter you will be able to:
 - define latency, throughput, utilisation and percentiles, and explain why averages hide the problem;
 - use Little's Law to connect throughput, latency and the number of requests in flight;
 - predict how mean and p99 latency grow with utilisation for a single server;
-- choose a safe utilisation target from a latency SLO;
+- choose a safe utilisation target from a latency service level objective (SLO);
 - explain why tail latency gets worse when one request fans out to many servers;
 - build and run a queue simulation that confirms all of the above.
 
@@ -400,7 +400,7 @@ Applying the formulas to the confirmation server gives Table 2.1: latency stays 
 - *Latency against cost.* Running hot (ρ near 0.9) is cheap per request and slow at the tail. Latency-sensitive services usually run at 40 to 60%; batch systems run near 100% because nobody waits on a single job. Choose this when a low target: users wait on each answer. Aim high when nobody waits.
 - *Batching.* Grouping requests raises throughput (less overhead per item) and raises latency (items wait for the batch to fill). Use a maximum batch size *and* a maximum wait time. Chapter 76 applies this to model serving.
 - *More servers against faster servers.* One server twice as fast halves S and so halves every latency. Two servers sharing one queue keep S the same but absorb bursts better. Chapter 13 compares the costs.
-- **Load shedding.** Past a certain queue length, extra requests will miss their deadline anyway. Rejecting them early (HTTP 503 with retry-after) protects the requests that can still succeed. Chapters 5 and 11 build on this. Choose this when a late answer is worth nothing. Queue instead when every request must be served.
+- **Load shedding.** Past a certain queue length, extra requests will miss their deadline anyway. Rejecting them early (Hypertext Transfer Protocol (HTTP) 503 with retry-after) protects the requests that can still succeed. Chapters 5 and 11 build on this. Choose this when a late answer is worth nothing. Queue instead when every request must be served.
 
 ### 2.6 Common mistakes: Five ways to misread latency
 
@@ -616,7 +616,7 @@ Further reading: Jeffrey Dean and Luiz André Barroso, "The Tail at Scale", *Com
 
 ## Chapter 3: The CAP theorem
 
-*Needs: Chapter 1 (workers that must agree cost throughput). You will meet: the CAP theorem, consistency, availability, partition tolerance, CP systems, AP systems, majority quorum, last writer wins, PACELC. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 1 (workers that must agree cost throughput). You will meet: the CAP (consistency, availability, partition tolerance) theorem, consistency, availability, partition tolerance, CP (consistent under partition) systems, AP (available under partition) systems, majority quorum, last writer wins, PACELC (partition: availability or consistency; else latency or consistency). Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ### 3.1 The problem: A cut cable forces a choice between answering and being right
 
@@ -645,7 +645,7 @@ By the end of this chapter you will be able to:
 
 **CAP theorem.** When a partition happens, a system must give up either C or A. Eric Brewer stated this in 2000; Seth Gilbert and Nancy Lynch proved it in 2002. The proof fits in a paragraph: put nodes on both sides of a partition, write a value on one side, read on the other. The reader either answers (and may return an old value, losing C) or waits until the partition heals (losing A).
 
-*P is not optional.* Networks do partition: links fail, switches reboot, garbage-collection pauses make a node look dead. A distributed system cannot choose to be "CA". The real question is what it does *during* a partition.
+*P is not optional.* Networks do partition: links fail, switches reboot, garbage-collection pauses make a node look dead. A distributed system cannot choose to be CA (consistent and available at once). The real question is what it does *during* a partition.
 
 **CP systems** refuse requests they cannot make consistent. The usual tool is a majority quorum.
 
@@ -862,11 +862,11 @@ Further reading: Seth Gilbert and Nancy Lynch, "Brewer's conjecture and the feas
 
 ## Chapter 4: ACID transactions
 
-*Needs: Chapter F5 (tables, rows and basic SQL); Chapter 3 (nodes that must agree). You will meet: ACID, atomicity, ACID consistency, isolation, durability, write-ahead log. Time: about 2 hours to read, 1 hour for the lab.*
+*Needs: Chapter F5 (tables, rows and basic SQL); Chapter 3 (nodes that must agree). You will meet: ACID (four transaction guarantees), atomicity, ACID consistency, isolation, durability, write-ahead log. Time: about 2 hours to read, 1 hour for the lab.*
 
 ### 4.1 The problem: A crash or a race can destroy money in a bank app
 
-A SACCO's app moves 30,000 shillings from a member's savings account to her loan account with two statements: subtract 30,000 from savings, add 30,000 to the loan repayment. The server crashes between them. Her savings are 30,000 lower, the loan has received nothing, and the SACCO's books no longer balance.
+A savings and credit co-operative (SACCO)'s app moves 30,000 shillings from a member's savings account to her loan account with two statements: subtract 30,000 from savings, add 30,000 to the loan repayment. The server crashes between them. Her savings are 30,000 lower, the loan has received nothing, and the SACCO's books no longer balance.
 
 In another incident, two relatives send the same member 10,000 shillings by mobile money at the same moment. Each deposit reads her savings balance (100,000), adds 10,000 and writes 110,000. She should have 120,000. The second write erased the first.
 
@@ -1143,7 +1143,7 @@ Further reading: Martin Kleppmann, *Designing Data-Intensive Applications*, O'Re
 
 ### 5.1 The problem: One school's burst crowded out the others at a boundary
 
-A bulk SMS gateway lets schools send fee reminders to parents, and limits each school to 10 messages a second so that one school cannot crowd out the rest. The team implements it the obvious way: count messages per calendar second, and reset the count when the second changes. A school's batch job sends 10 messages at 12:00:00.95 and 10 more at 12:00:01.05. All 20 are accepted within a tenth of a second, double the promised rate, at exactly the moment the gateway is busiest.
+A bulk short message service (SMS) gateway lets schools send fee reminders to parents, and limits each school to 10 messages a second so that one school cannot crowd out the rest. The team implements it the obvious way: count messages per calendar second, and reset the count when the second changes. A school's batch job sends 10 messages at 12:00:00.95 and 10 more at 12:00:01.05. All 20 are accepted within a tenth of a second, double the promised rate, at exactly the moment the gateway is busiest.
 
 Rate limiting protects a service from overload, enforces fair use between customers, and controls cost. This chapter compares the five standard algorithms on exactly this kind of burst. The question: which algorithm keeps the promised rate at a boundary?
 
@@ -1161,7 +1161,7 @@ By the end of this chapter you will be able to:
 
 **Rate limiting** caps how many requests a client may make in a span of time. Every algorithm below enforces "L requests per window W". They differ in what they remember and how strictly they hold the line.
 
-Three kinds of limit work on two time scales. A **quota** caps total use over a long span, such as 100,000 checks a month. A rate limit caps requests per second or minute. **Spike arrest** caps a short burst, such as 50 requests in any 100 milliseconds, so a sudden crowd cannot reach the backend while the rate and the quota both still look fine. A USSD gateway for a national ID check needs all three on the day exam results are announced: a monthly quota for each partner, a rate for each partner, and a spike cap for the first minute, when every parent checks at once. The algorithms below enforce the rate and, with a small window, the spike cap.
+Three kinds of limit work on two time scales. A **quota** caps total use over a long span, such as 100,000 checks a month. A rate limit caps requests per second or minute. **Spike arrest** caps a short burst, such as 50 requests in any 100 milliseconds, so a sudden crowd cannot reach the backend while the rate and the quota both still look fine. A unstructured supplementary service data (USSD) gateway for a national ID check needs all three on the day exam results are announced: a monthly quota for each partner, a rate for each partner, and a spike cap for the first minute, when every parent checks at once. The algorithms below enforce the rate and, with a small window, the spike cap.
 
 **Fixed window counter.** Divide time into windows (each whole second), count requests in the current window, reject when the count reaches L. One integer per client. Its flaw is the boundary: L requests at the end of one window and L at the start of the next are 2L in a very short span.
 
@@ -1175,13 +1175,13 @@ Three kinds of limit work on two time scales. A **quota** caps total use over a 
 
 where f is how far we are into the current window (0 to 1). It assumes the previous window's requests were spread evenly.
 
-**Token bucket.** A bucket holds up to B tokens and refills at L/W tokens per second. Each request takes one token; with no token, it is rejected. A full bucket allows a burst of B at once, then the long-run rate settles at L/W. Storage is two numbers: tokens and the last refill time. AWS API Gateway, for example, throttles with a token bucket: its "rate" setting is the refill rate and its "burst" setting is the bucket's capacity.
+**Token bucket.** A bucket holds up to B tokens and refills at L/W tokens per second. Each request takes one token; with no token, it is rejected. A full bucket allows a burst of B at once, then the long-run rate settles at L/W. Storage is two numbers: tokens and the last refill time. Amazon Web Services (AWS) API Gateway, for example, throttles with a token bucket: its "rate" setting is the refill rate and its "burst" setting is the bucket's capacity.
 
 **Leaky bucket.** Requests join a queue of size B that drains at a constant L/W per second. The queue absorbs bursts, and the backend sees a perfectly steady rate, at the cost of added delay for queued requests. With a queue of zero it becomes a strict spacer: at most one request every W/L seconds.
 
 *Where limiters sit.* Usually in the API gateway (Chapter 25) or a shared store such as Redis, so every server sees the same counts. A limiter on each server separately allows L times the number of servers. Chapter 37 builds a distributed limiter.
 
-*What the client sees.* HTTP 429 Too Many Requests with a `Retry-After` header. Well-behaved clients wait that long, with a random extra delay (Chapter 11). Many APIs also send `RateLimit-Limit` and `RateLimit-Remaining` so clients can slow down before they hit the wall.
+*What the client sees.* Hypertext Transfer Protocol (HTTP) 429 Too Many Requests with a `Retry-After` header. Well-behaved clients wait that long, with a random extra delay (Chapter 11). Many APIs also send `RateLimit-Limit` and `RateLimit-Remaining` so clients can slow down before they hit the wall.
 
 *Diagram: A token bucket allows bursts up to its capacity, then the refill rate (token bucket · refill, take, allow or reject)*
 
@@ -1241,7 +1241,7 @@ The five algorithms compare on memory, accuracy, bursts and delay as Table 5.2 s
 - *Per-server limits behind a balancer.* Ten servers each allowing 10/s allow 100/s in total.
 - *Read-then-increment races.* Two servers read the count 9 from Redis and both allow. Use an atomic increment or a Lua script (the lost update from Chapter 4 again).
 - *Rejecting with 500 or 503.* Clients treat these as server faults and retry immediately. Send 429 with Retry-After.
-- *Limiting by IP only.* Many users share one IP behind a corporate proxy or mobile carrier. Limit by API key or account where you can.
+- *Limiting by Internet Protocol (IP) only.* Many users share one IP behind a corporate proxy or mobile carrier. Limit by API key or account where you can.
 
 ### 5.7 The lab: Race five algorithms through a boundary burst
 
@@ -1420,7 +1420,7 @@ Further reading: Cloudflare engineering blog, "How we built rate limiting capabl
 
 ## Chapter 6: API design
 
-*Needs: Chapter 4 (atomicity: a change happens fully or not at all); Chapter 5 (the rate-limit response and Retry-After). You should know what an HTTP request and response look like. You will meet: idempotency, idempotency key, offset pagination, cursor pagination. Time: about 2 hours to read, 1.5 hours for the lab.*
+*Needs: Chapter 4 (atomicity: a change happens fully or not at all); Chapter 5 (the rate-limit response and Retry-After). You should know what an Hypertext Transfer Protocol (HTTP) request and response look like. You will meet: idempotency, idempotency key, offset pagination, cursor pagination. Time: about 2 hours to read, 1.5 hours for the lab.*
 
 ### 6.1 The problem: A lost response charges a parent twice and paging shows the same payment twice
 
@@ -1442,7 +1442,7 @@ By the end of this chapter you will be able to:
 
 ### 6.3 Core ideas: A retry must repeat no side effect and a page must not shift
 
-*Resources and methods.* A REST API names things (nouns) in URLs and uses HTTP methods as verbs: `GET /payments` lists, `POST /payments` creates, `GET /payments/42` reads one, `PATCH /payments/42` changes part of it, `DELETE /payments/42` removes it. Plural nouns and no verbs in paths (`/payments`, not `/createPayment`) keep an API predictable.
+*Resources and methods.* A REST (representational state transfer) API names things (nouns) in URLs and uses HTTP methods as verbs: `GET /payments` lists, `POST /payments` creates, `GET /payments/42` reads one, `PATCH /payments/42` changes part of it, `DELETE /payments/42` removes it. Plural nouns and no verbs in paths (`/payments`, not `/createPayment`) keep an API predictable.
 
 *Status codes carry meaning that clients act on.* Table 6.1 lists the main codes and what a client should do.
 
@@ -1463,7 +1463,7 @@ By the end of this chapter you will be able to:
 
 The trouble is that a client cannot tell "the request never arrived" from "the request succeeded but the response was lost". Both look like a timeout. So the client must be able to retry safely, and for POST that needs help from the server.
 
-**Idempotency key.** The client generates a unique key (a UUID) for each logical operation and sends it in a header, `Idempotency-Key`. The server stores the key with the response the first time. If the same key arrives again, the server returns the stored response without repeating the side effect. Three rules make it correct:
+**Idempotency key.** The client generates a unique key (a universally unique identifier (UUID)) for each logical operation and sends it in a header, `Idempotency-Key`. The server stores the key with the response the first time. If the same key arrives again, the server returns the stored response without repeating the side effect. Three rules make it correct:
 
 1. Check for the key and perform the side effect atomically, so that two concurrent retries cannot both charge.
 2. If the same key arrives with a *different* body, reject it with 422: it is a client bug, not a retry.
@@ -1513,7 +1513,7 @@ The offset client sees three items twice. If three items had been *deleted* inst
 - *Cursors cannot jump to page 50.* If users need "go to page N", offset is the only simple option. Feeds, logs and APIs rarely need it. Choose this when offset: people must jump to a page number and the data barely changes.
 - *Cursors must be opaque.* Encode them (base64 JSON, or signed) so that clients do not build them by hand and you can change what they contain later.
 - *The idempotency store is a new dependency.* It must be as durable as the side effect it guards; keep it in the same database transaction as the payment when you can. Choose this when a repeated request would repeat money or messages.
-- *Version the API from day one, and change it in a way old clients survive.* A path prefix (`/v1/`) lets a new major version sit beside the old one. Inside a version, add only optional fields; renaming or removing a field is a breaking change. Suppose a SACCO member API renames `balance` to `balance_ugx` and three partner apps stop showing balances. The safe path is to send both fields for a while, mark the old one with a `Deprecation` header (RFC 9745) and a `Sunset` header carrying the retirement date (RFC 8594), and announce the date to partners. Each partner then keeps a *contract test* in its own build: it calls the API and checks the fields it reads, so a break fails a build, not a member's screen. Choose this when other teams or companies call your API.
+- *Version the API from day one, and change it in a way old clients survive.* A path prefix (`/v1/`) lets a new major version sit beside the old one. Inside a version, add only optional fields; renaming or removing a field is a breaking change. Suppose a savings and credit co-operative (SACCO) member API renames `balance` to `balance_ugx` and three partner apps stop showing balances. The safe path is to send both fields for a while, mark the old one with a `Deprecation` header (Request for Comments (RFC) 9745) and a `Sunset` header carrying the retirement date (RFC 8594), and announce the date to partners. Each partner then keeps a *contract test* in its own build: it calls the API and checks the fields it reads, so a break fails a build, not a member's screen. Choose this when other teams or companies call your API.
 - *Errors should be machine-readable.* A consistent error body (RFC 9457, "problem details") with a stable error code lets clients act without parsing English.
 
 ### 6.6 Common mistakes: Five habits that cause double charges, shifting pages and broken partners
@@ -1941,7 +1941,7 @@ By the end of this chapter you will be able to:
 
 ### 8.3 Core ideas: Spans joined by context show where the time went, and the critical path sets the latency
 
-*Traces and spans.* A **trace** is the record of one request. It is made of **spans**: one span per unit of work (an HTTP handler, a database query, a call to another service), each with a name, a start time, an end time and a parent. The spans form a tree whose root is the first service the request reached.
+*Traces and spans.* A **trace** is the record of one request. It is made of **spans**: one span per unit of work (an Hypertext Transfer Protocol (HTTP) handler, a database query, a call to another service), each with a name, a start time, an end time and a parent. The spans form a tree whose root is the first service the request reached.
 
 **Context propagation** carries the trace through every call. When service A calls service B, it passes the trace id and its own span id in a header. The W3C standard header is `traceparent`. B creates its spans as children of A's span. If any service in the chain drops the header, the trace breaks into pieces. OpenTelemetry is the common open-source toolkit that does this for most languages and frameworks.
 
@@ -2137,7 +2137,7 @@ The answers are in `solutions/ch08_distributed_tracing/ANSWERS.md`.
 
 5. Write a function that, given a trace, prints the top three spans by self time on the critical path. Test it on a trace where the slowest span is *not* on the critical path.
 6. Generate traces as JSON in the OpenTelemetry format (trace id, span id, parent span id, start and end in nanoseconds) and rebuild the tree from a flat list of spans.
-7. Add a "slow-endpoint" rule to tail sampling: keep 100% of traces for an endpoint whose p99 exceeds its SLO. Measure how many extra traces it keeps.
+7. Add a "slow-endpoint" rule to tail sampling: keep 100% of traces for an endpoint whose p99 exceeds its service level objective (SLO). Measure how many extra traces it keeps.
 
 *Diagnose*
 
@@ -2198,7 +2198,7 @@ Further reading: Benjamin Sigelman et al., "Dapper, a large-scale distributed sy
 
 ### 9.1 The problem: A five-minute SMS outage failed 600 bookings that did not need the SMS yet
 
-A bus company's booking service calls an SMS provider to send the ticket before it tells the passenger "booked". One evening the SMS provider goes down for five minutes. For those five minutes, every booking fails. The company loses 600 bookings because a ticket message could not be sent at that moment.
+A bus company's booking service calls an short message service (SMS) provider to send the ticket before it tells the passenger "booked". One evening the SMS provider goes down for five minutes. For those five minutes, every booking fails. The company loses 600 bookings because a ticket message could not be sent at that moment.
 
 The booking did not need the SMS to go out *now*. It needed the SMS to go out *eventually*. That difference is the difference between synchronous and asynchronous communication. The question: which steps must finish before the passenger sees "booked", and which can wait?
 
@@ -2214,7 +2214,7 @@ By the end of this chapter you will be able to:
 
 ### 9.3 Core ideas: Synchronous calls multiply failure, and a queue trades failure for delay
 
-In **synchronous communication**, the caller sends a request and waits for the response before continuing (HTTP, gRPC). It is simple, gives an immediate answer, and couples the caller to the callee in time: if the callee is slow, the caller is slow; if the callee is down, the caller fails.
+In **synchronous communication**, the caller sends a request and waits for the response before continuing (Hypertext Transfer Protocol (HTTP), gRPC). It is simple, gives an immediate answer, and couples the caller to the callee in time: if the callee is slow, the caller is slow; if the callee is down, the caller fails.
 
 *Availability multiplies.* If a request needs services A, B and C to all succeed, synchronously, its availability is the product of theirs:
 
@@ -2420,7 +2420,7 @@ Now do the same for your own system.
 
 *Skippable on a first reading.*
 
-*Production realities.* Standard queues in Amazon SQS deliver a message at least once and do not promise order, so consumers must handle duplicates. Kafka keeps messages in a log that consumers read at their own pace, which suits replay. Chris Richardson's outbox pattern, described on microservices.io, writes the message to the same database as the booking and publishes it afterwards.
+*Production realities.* Standard queues in Amazon Simple Queue Service (SQS) deliver a message at least once and do not promise order, so consumers must handle duplicates. Kafka keeps messages in a log that consumers read at their own pace, which suits replay. Chris Richardson's outbox pattern, described on microservices.io, writes the message to the same database as the booking and publishes it afterwards.
 
 *Review checklist.*
 
@@ -2974,7 +2974,7 @@ Now do the same for your own system.
 - Redundancy multiplies availability only for independent failures; shared failures set the ceiling.
 - Measure the trade-offs: requests saved, load added and recovery time pull in different directions.
 
-Further reading: Marc Brooker, "Exponential Backoff and Jitter", AWS Architecture Blog, 2015. Michael Nygard, *Release It!*, second edition, Pragmatic Bookshelf, 2018. Nathan Bronson et al., "Metastable Failures in Distributed Systems", HotOS, 2021.
+Further reading: Marc Brooker, "Exponential Backoff and Jitter", Amazon Web Services (AWS) Architecture Blog, 2015. Michael Nygard, *Release It!*, second edition, Pragmatic Bookshelf, 2018. Nathan Bronson et al., "Metastable Failures in Distributed Systems", HotOS, 2021.
 
 #### Part 1 closer: Looking back
 

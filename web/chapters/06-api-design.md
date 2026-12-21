@@ -9,7 +9,7 @@ lab_minutes: 90
 updated: 2026-12-21
 ---
 
-*Needs: [Chapter 4](ch:4) (atomicity: a change happens fully or not at all); [Chapter 5](ch:5) (the rate-limit response and Retry-After). You should know what an HTTP request and response look like. You will meet: idempotency, idempotency key, offset pagination, cursor pagination. Time: about 2 hours to read, 1.5 hours for the lab.*
+*Needs: [Chapter 4](ch:4) (atomicity: a change happens fully or not at all); [Chapter 5](ch:5) (the rate-limit response and Retry-After). You should know what an Hypertext Transfer Protocol (HTTP) request and response look like. You will meet: idempotency, idempotency key, offset pagination, cursor pagination. Time: about 2 hours to read, 1.5 hours for the lab.*
 
 ## 6.1 The problem: A lost response charges a parent twice and paging shows the same payment twice
 
@@ -31,7 +31,7 @@ By the end of this chapter you will be able to:
 
 ## 6.3 Core ideas: A retry must repeat no side effect and a page must not shift
 
-*Resources and methods.* A REST API names things (nouns) in URLs and uses HTTP methods as verbs: `GET /payments` lists, `POST /payments` creates, `GET /payments/42` reads one, `PATCH /payments/42` changes part of it, `DELETE /payments/42` removes it. Plural nouns and no verbs in paths (`/payments`, not `/createPayment`) keep an API predictable.
+*Resources and methods.* A REST (representational state transfer) API names things (nouns) in URLs and uses HTTP methods as verbs: `GET /payments` lists, `POST /payments` creates, `GET /payments/42` reads one, `PATCH /payments/42` changes part of it, `DELETE /payments/42` removes it. Plural nouns and no verbs in paths (`/payments`, not `/createPayment`) keep an API predictable.
 
 *Status codes carry meaning that clients act on.* Table 6.1 lists the main codes and what a client should do.
 
@@ -52,7 +52,7 @@ By the end of this chapter you will be able to:
 
 The trouble is that a client cannot tell "the request never arrived" from "the request succeeded but the response was lost". Both look like a timeout. So the client must be able to retry safely, and for POST that needs help from the server.
 
-**Idempotency key.** The client generates a unique key (a UUID) for each logical operation and sends it in a header, `Idempotency-Key`. The server stores the key with the response the first time. If the same key arrives again, the server returns the stored response without repeating the side effect. Three rules make it correct:
+**Idempotency key.** The client generates a unique key (a universally unique identifier (UUID)) for each logical operation and sends it in a header, `Idempotency-Key`. The server stores the key with the response the first time. If the same key arrives again, the server returns the stored response without repeating the side effect. Three rules make it correct:
 
 1. Check for the key and perform the side effect atomically, so that two concurrent retries cannot both charge.
 2. If the same key arrives with a *different* body, reject it with 422: it is a client bug, not a retry.
@@ -102,7 +102,7 @@ The offset client sees three items twice. If three items had been *deleted* inst
 - *Cursors cannot jump to page 50.* If users need "go to page N", offset is the only simple option. Feeds, logs and APIs rarely need it. Choose this when offset: people must jump to a page number and the data barely changes.
 - *Cursors must be opaque.* Encode them (base64 JSON, or signed) so that clients do not build them by hand and you can change what they contain later.
 - *The idempotency store is a new dependency.* It must be as durable as the side effect it guards; keep it in the same database transaction as the payment when you can. Choose this when a repeated request would repeat money or messages.
-- *Version the API from day one, and change it in a way old clients survive.* A path prefix (`/v1/`) lets a new major version sit beside the old one. Inside a version, add only optional fields; renaming or removing a field is a breaking change. Suppose a SACCO member API renames `balance` to `balance_ugx` and three partner apps stop showing balances. The safe path is to send both fields for a while, mark the old one with a `Deprecation` header (RFC 9745) and a `Sunset` header carrying the retirement date (RFC 8594), and announce the date to partners. Each partner then keeps a *contract test* in its own build: it calls the API and checks the fields it reads, so a break fails a build, not a member's screen. Choose this when other teams or companies call your API.
+- *Version the API from day one, and change it in a way old clients survive.* A path prefix (`/v1/`) lets a new major version sit beside the old one. Inside a version, add only optional fields; renaming or removing a field is a breaking change. Suppose a savings and credit co-operative (SACCO) member API renames `balance` to `balance_ugx` and three partner apps stop showing balances. The safe path is to send both fields for a while, mark the old one with a `Deprecation` header (Request for Comments (RFC) 9745) and a `Sunset` header carrying the retirement date (RFC 8594), and announce the date to partners. Each partner then keeps a *contract test* in its own build: it calls the API and checks the fields it reads, so a break fails a build, not a member's screen. Choose this when other teams or companies call your API.
 - *Errors should be machine-readable.* A consistent error body (RFC 9457, "problem details") with a stable error code lets clients act without parsing English.
 
 ## 6.6 Common mistakes: Five habits that cause double charges, shifting pages and broken partners

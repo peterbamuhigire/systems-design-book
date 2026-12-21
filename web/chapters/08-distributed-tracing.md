@@ -29,7 +29,7 @@ By the end of this chapter you will be able to:
 
 ## 8.3 Core ideas: Spans joined by context show where the time went, and the critical path sets the latency
 
-*Traces and spans.* A **trace** is the record of one request. It is made of **spans**: one span per unit of work (an HTTP handler, a database query, a call to another service), each with a name, a start time, an end time and a parent. The spans form a tree whose root is the first service the request reached.
+*Traces and spans.* A **trace** is the record of one request. It is made of **spans**: one span per unit of work (an Hypertext Transfer Protocol (HTTP) handler, a database query, a call to another service), each with a name, a start time, an end time and a parent. The spans form a tree whose root is the first service the request reached.
 
 **Context propagation** carries the trace through every call. When service A calls service B, it passes the trace id and its own span id in a header. The W3C standard header is `traceparent`. B creates its spans as children of A's span. If any service in the chain drops the header, the trace breaks into pieces. OpenTelemetry is the common open-source toolkit that does this for most languages and frameworks.
 
@@ -225,7 +225,7 @@ The answers are in `solutions/ch08_distributed_tracing/ANSWERS.md`.
 
 5. Write a function that, given a trace, prints the top three spans by self time on the critical path. Test it on a trace where the slowest span is *not* on the critical path.
 6. Generate traces as JSON in the OpenTelemetry format (trace id, span id, parent span id, start and end in nanoseconds) and rebuild the tree from a flat list of spans.
-7. Add a "slow-endpoint" rule to tail sampling: keep 100% of traces for an endpoint whose p99 exceeds its SLO. Measure how many extra traces it keeps.
+7. Add a "slow-endpoint" rule to tail sampling: keep 100% of traces for an endpoint whose p99 exceeds its service level objective (SLO). Measure how many extra traces it keeps.
 
 *Diagnose*
 

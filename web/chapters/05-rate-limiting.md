@@ -13,7 +13,7 @@ updated: 2026-12-21
 
 ## 5.1 The problem: One school's burst crowded out the others at a boundary
 
-A bulk SMS gateway lets schools send fee reminders to parents, and limits each school to 10 messages a second so that one school cannot crowd out the rest. The team implements it the obvious way: count messages per calendar second, and reset the count when the second changes. A school's batch job sends 10 messages at 12:00:00.95 and 10 more at 12:00:01.05. All 20 are accepted within a tenth of a second, double the promised rate, at exactly the moment the gateway is busiest.
+A bulk short message service (SMS) gateway lets schools send fee reminders to parents, and limits each school to 10 messages a second so that one school cannot crowd out the rest. The team implements it the obvious way: count messages per calendar second, and reset the count when the second changes. A school's batch job sends 10 messages at 12:00:00.95 and 10 more at 12:00:01.05. All 20 are accepted within a tenth of a second, double the promised rate, at exactly the moment the gateway is busiest.
 
 Rate limiting protects a service from overload, enforces fair use between customers, and controls cost. This chapter compares the five standard algorithms on exactly this kind of burst. The question: which algorithm keeps the promised rate at a boundary?
 
@@ -31,7 +31,7 @@ By the end of this chapter you will be able to:
 
 **Rate limiting** caps how many requests a client may make in a span of time. Every algorithm below enforces "L requests per window W". They differ in what they remember and how strictly they hold the line.
 
-Three kinds of limit work on two time scales. A **quota** caps total use over a long span, such as 100,000 checks a month. A rate limit caps requests per second or minute. **Spike arrest** caps a short burst, such as 50 requests in any 100 milliseconds, so a sudden crowd cannot reach the backend while the rate and the quota both still look fine. A USSD gateway for a national ID check needs all three on the day exam results are announced: a monthly quota for each partner, a rate for each partner, and a spike cap for the first minute, when every parent checks at once. The algorithms below enforce the rate and, with a small window, the spike cap.
+Three kinds of limit work on two time scales. A **quota** caps total use over a long span, such as 100,000 checks a month. A rate limit caps requests per second or minute. **Spike arrest** caps a short burst, such as 50 requests in any 100 milliseconds, so a sudden crowd cannot reach the backend while the rate and the quota both still look fine. A unstructured supplementary service data (USSD) gateway for a national ID check needs all three on the day exam results are announced: a monthly quota for each partner, a rate for each partner, and a spike cap for the first minute, when every parent checks at once. The algorithms below enforce the rate and, with a small window, the spike cap.
 
 **Fixed window counter.** Divide time into windows (each whole second), count requests in the current window, reject when the count reaches L. One integer per client. Its flaw is the boundary: L requests at the end of one window and L at the start of the next are 2L in a very short span.
 
@@ -45,13 +45,13 @@ $$
 
 where f is how far we are into the current window (0 to 1). It assumes the previous window's requests were spread evenly.
 
-**Token bucket.** A bucket holds up to B tokens and refills at L/W tokens per second. Each request takes one token; with no token, it is rejected. A full bucket allows a burst of B at once, then the long-run rate settles at L/W. Storage is two numbers: tokens and the last refill time. AWS API Gateway, for example, throttles with a token bucket: its "rate" setting is the refill rate and its "burst" setting is the bucket's capacity.
+**Token bucket.** A bucket holds up to B tokens and refills at L/W tokens per second. Each request takes one token; with no token, it is rejected. A full bucket allows a burst of B at once, then the long-run rate settles at L/W. Storage is two numbers: tokens and the last refill time. Amazon Web Services (AWS) API Gateway, for example, throttles with a token bucket: its "rate" setting is the refill rate and its "burst" setting is the bucket's capacity.
 
 **Leaky bucket.** Requests join a queue of size B that drains at a constant L/W per second. The queue absorbs bursts, and the backend sees a perfectly steady rate, at the cost of added delay for queued requests. With a queue of zero it becomes a strict spacer: at most one request every W/L seconds.
 
 *Where limiters sit.* Usually in the API gateway ([Chapter 25](ch:25)) or a shared store such as Redis, so every server sees the same counts. A limiter on each server separately allows L times the number of servers. [Chapter 37](ch:37) builds a distributed limiter.
 
-*What the client sees.* HTTP 429 Too Many Requests with a `Retry-After` header. Well-behaved clients wait that long, with a random extra delay ([Chapter 11](ch:11)). Many APIs also send `RateLimit-Limit` and `RateLimit-Remaining` so clients can slow down before they hit the wall.
+*What the client sees.* Hypertext Transfer Protocol (HTTP) 429 Too Many Requests with a `Retry-After` header. Well-behaved clients wait that long, with a random extra delay ([Chapter 11](ch:11)). Many APIs also send `RateLimit-Limit` and `RateLimit-Remaining` so clients can slow down before they hit the wall.
 
 *Diagram 5.1: A token bucket allows bursts up to its capacity, then the refill rate (token bucket · refill, take, allow or reject).*
 
@@ -111,7 +111,7 @@ The five algorithms compare on memory, accuracy, bursts and delay as Table 5.2 s
 - *Per-server limits behind a balancer.* Ten servers each allowing 10/s allow 100/s in total.
 - *Read-then-increment races.* Two servers read the count 9 from Redis and both allow. Use an atomic increment or a Lua script (the lost update from [Chapter 4](ch:4) again).
 - *Rejecting with 500 or 503.* Clients treat these as server faults and retry immediately. Send 429 with Retry-After.
-- *Limiting by IP only.* Many users share one IP behind a corporate proxy or mobile carrier. Limit by API key or account where you can.
+- *Limiting by Internet Protocol (IP) only.* Many users share one IP behind a corporate proxy or mobile carrier. Limit by API key or account where you can.
 
 ## 5.7 The lab: Race five algorithms through a boundary burst
 

@@ -9,11 +9,11 @@ lab_minutes: 60
 updated: 2026-12-21
 ---
 
-*Needs: Chapter F5 (tables, rows and basic SQL); [Chapter 3](ch:3) (nodes that must agree). You will meet: ACID, atomicity, ACID consistency, isolation, durability, write-ahead log. Time: about 2 hours to read, 1 hour for the lab.*
+*Needs: Chapter F5 (tables, rows and basic SQL); [Chapter 3](ch:3) (nodes that must agree). You will meet: ACID (four transaction guarantees), atomicity, ACID consistency, isolation, durability, write-ahead log. Time: about 2 hours to read, 1 hour for the lab.*
 
 ## 4.1 The problem: A crash or a race can destroy money in a bank app
 
-A SACCO's app moves 30,000 shillings from a member's savings account to her loan account with two statements: subtract 30,000 from savings, add 30,000 to the loan repayment. The server crashes between them. Her savings are 30,000 lower, the loan has received nothing, and the SACCO's books no longer balance.
+A savings and credit co-operative (SACCO)'s app moves 30,000 shillings from a member's savings account to her loan account with two statements: subtract 30,000 from savings, add 30,000 to the loan repayment. The server crashes between them. Her savings are 30,000 lower, the loan has received nothing, and the SACCO's books no longer balance.
 
 In another incident, two relatives send the same member 10,000 shillings by mobile money at the same moment. Each deposit reads her savings balance (100,000), adds 10,000 and writes 110,000. She should have 120,000. The second write erased the first.
 

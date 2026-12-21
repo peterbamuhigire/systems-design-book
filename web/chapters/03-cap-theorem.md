@@ -9,7 +9,7 @@ lab_minutes: 60
 updated: 2026-12-21
 ---
 
-*Needs: [Chapter 1](ch:1) (workers that must agree cost throughput). You will meet: the CAP theorem, consistency, availability, partition tolerance, CP systems, AP systems, majority quorum, last writer wins, PACELC. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: [Chapter 1](ch:1) (workers that must agree cost throughput). You will meet: the CAP (consistency, availability, partition tolerance) theorem, consistency, availability, partition tolerance, CP (consistent under partition) systems, AP (available under partition) systems, majority quorum, last writer wins, PACELC (partition: availability or consistency; else latency or consistency). Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ## 3.1 The problem: A cut cable forces a choice between answering and being right
 
@@ -38,7 +38,7 @@ By the end of this chapter you will be able to:
 
 **CAP theorem.** When a partition happens, a system must give up either C or A. Eric Brewer stated this in 2000; Seth Gilbert and Nancy Lynch proved it in 2002. The proof fits in a paragraph: put nodes on both sides of a partition, write a value on one side, read on the other. The reader either answers (and may return an old value, losing C) or waits until the partition heals (losing A).
 
-*P is not optional.* Networks do partition: links fail, switches reboot, garbage-collection pauses make a node look dead. A distributed system cannot choose to be "CA". The real question is what it does *during* a partition.
+*P is not optional.* Networks do partition: links fail, switches reboot, garbage-collection pauses make a node look dead. A distributed system cannot choose to be CA (consistent and available at once). The real question is what it does *during* a partition.
 
 **CP systems** refuse requests they cannot make consistent. The usual tool is a majority quorum.
 

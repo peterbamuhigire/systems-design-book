@@ -13,7 +13,7 @@ updated: 2026-12-21
 
 ## 9.1 The problem: A five-minute SMS outage failed 600 bookings that did not need the SMS yet
 
-A bus company's booking service calls an SMS provider to send the ticket before it tells the passenger "booked". One evening the SMS provider goes down for five minutes. For those five minutes, every booking fails. The company loses 600 bookings because a ticket message could not be sent at that moment.
+A bus company's booking service calls an short message service (SMS) provider to send the ticket before it tells the passenger "booked". One evening the SMS provider goes down for five minutes. For those five minutes, every booking fails. The company loses 600 bookings because a ticket message could not be sent at that moment.
 
 The booking did not need the SMS to go out *now*. It needed the SMS to go out *eventually*. That difference is the difference between synchronous and asynchronous communication. The question: which steps must finish before the passenger sees "booked", and which can wait?
 
@@ -29,7 +29,7 @@ By the end of this chapter you will be able to:
 
 ## 9.3 Core ideas: Synchronous calls multiply failure, and a queue trades failure for delay
 
-In **synchronous communication**, the caller sends a request and waits for the response before continuing (HTTP, gRPC). It is simple, gives an immediate answer, and couples the caller to the callee in time: if the callee is slow, the caller is slow; if the callee is down, the caller fails.
+In **synchronous communication**, the caller sends a request and waits for the response before continuing (Hypertext Transfer Protocol (HTTP), gRPC). It is simple, gives an immediate answer, and couples the caller to the callee in time: if the callee is slow, the caller is slow; if the callee is down, the caller fails.
 
 *Availability multiplies.* If a request needs services A, B and C to all succeed, synchronously, its availability is the product of theirs:
 
@@ -235,7 +235,7 @@ Now do the same for your own system.
 
 *Skippable on a first reading.*
 
-*Production realities.* Standard queues in Amazon SQS deliver a message at least once and do not promise order, so consumers must handle duplicates. Kafka keeps messages in a log that consumers read at their own pace, which suits replay. Chris Richardson's outbox pattern, described on microservices.io, writes the message to the same database as the booking and publishes it afterwards.
+*Production realities.* Standard queues in Amazon Simple Queue Service (SQS) deliver a message at least once and do not promise order, so consumers must handle duplicates. Kafka keeps messages in a log that consumers read at their own pace, which suits replay. Chris Richardson's outbox pattern, described on microservices.io, writes the message to the same database as the booking and publishes it afterwards.
 
 *Review checklist.*
 

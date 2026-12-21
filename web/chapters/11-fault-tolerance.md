@@ -293,4 +293,4 @@ Now do the same for your own system.
 - Redundancy multiplies availability only for independent failures; shared failures set the ceiling.
 - Measure the trade-offs: requests saved, load added and recovery time pull in different directions.
 
-Further reading: Marc Brooker, "Exponential Backoff and Jitter", AWS Architecture Blog, 2015. Michael Nygard, *Release It!*, second edition, Pragmatic Bookshelf, 2018. Nathan Bronson et al., "Metastable Failures in Distributed Systems", HotOS, 2021.
+Further reading: Marc Brooker, "Exponential Backoff and Jitter", Amazon Web Services (AWS) Architecture Blog, 2015. Michael Nygard, *Release It!*, second edition, Pragmatic Bookshelf, 2018. Nathan Bronson et al., "Metastable Failures in Distributed Systems", HotOS, 2021.
