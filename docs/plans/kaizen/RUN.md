@@ -1,4 +1,4 @@
-STATUS: IN PROGRESS - P25 super kaizen added 19 Dec 2026 (K25-01, K25-03, K25-04, K25-05 done); owner gates H-P09, H-ILLUS, H-SIGNOFF, H-P21 pending; H-P25 decided 19 Dec 2026 (`phase-status/H-P25.md`)
+STATUS: BLOCKED - awaiting H-P09, H-ILLUS, H-SIGNOFF, H-P21 (owner); K25-08 AC-2 and K25-09 depend on H-SIGNOFF
 # Kaizen run plan: Systems Design by Doing
 
 This is the runner's plan for the kaizen in `PLAN.md`. `PLAN.md` holds the
@@ -473,3 +473,4 @@ and in `REFERENCES.md` for its chapters.
   folder stays at `../systems-design-book-notes/`; the run is long, so the
   handoff is updated at the end of every task.
 - Repair attempt 2 (21 Dec 2026): the only failing check was check_private (absolute path in evidence/K25-08/gate-abbrev-fix.log line 69); redacted. Privacy check 0 hits, tests/test_check_private.py passes. Next action unchanged: continue K25-08.
+- Check 22 Dec 2026 (no slice): contract read; the only non-complete tasks are K25-08 (AC-2 needs H-SIGNOFF), K25-09, K22-01, K23-01 and the five human tasks. No independent work remains, so STATUS is BLOCKED. Next action: owner completes H-ILLUS then H-SIGNOFF; then run `python -B tools/check_figures.py --signed`, finish K25-08, recompute counts for K25-09.
