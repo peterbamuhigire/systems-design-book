@@ -472,3 +472,4 @@ and in `REFERENCES.md` for its chapters.
 - **Assumptions and risks.** Typst and pymupdf stay installed; the notes
   folder stays at `../systems-design-book-notes/`; the run is long, so the
   handoff is updated at the end of every task.
+- Repair attempt 2 (21 Dec 2026): the only failing check was check_private (absolute path in evidence/K25-08/gate-abbrev-fix.log line 69); redacted. Privacy check 0 hits, tests/test_check_private.py passes. Next action unchanged: continue K25-08.
