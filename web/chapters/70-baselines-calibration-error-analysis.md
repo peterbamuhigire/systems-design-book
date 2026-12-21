@@ -91,7 +91,7 @@ Before scaling, the model expected nearly four times the frauds that happened. A
 
 *Goal.* Compare the model with two baselines, check and fix the calibration of a weighted model, and find whom the model fails.
 
-*Setup.* Python 3.11 or later, standard library only. The lab is `labs/ch70_fraud_baselines/baseline_lab.py`. The models train on days 0 to 29 and are tested on days 30 to 44, as in [Chapter 67](ch:67). The rules flag a transaction within a day of a SIM swap, from a new device, or to a new recipient for over three times the sender's usual amount.
+*Setup.* Python 3.11 or later, standard library only. The lab is `labs/ch70_fraud_baselines/baseline_lab.py`. The models train on days 0 to 29 and are tested on days 30 to 44, as in [Chapter 67](ch:67). The rules flag a transaction within a day of a subscriber identity module (SIM) swap, from a new device, or to a new recipient for over three times the sender's usual amount.
 
 Platt scaling, fitted by Newton's method on the model's linear score:
 

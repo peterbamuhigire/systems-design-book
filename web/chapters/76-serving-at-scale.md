@@ -43,7 +43,7 @@ This is drawn in Figure 76.1.
 
 **Quantization.** Storing weights, and perhaps inputs, as 8-bit integers with a scale makes a model four times smaller than 32-bit floats and lets it use faster integer arithmetic. Each value is rounded, and values outside the chosen range are clipped; what matters is how many decisions change at the operating threshold.
 
-*Ranges and rare signals.* A range that covers 99% of values sounds safe, but in fraud the 1% beyond it holds the evidence: a SIM swap or a new device is rare by nature.
+*Ranges and rare signals.* A range that covers 99% of values sounds safe, but in fraud the 1% beyond it holds the evidence: a subscriber identity module (SIM) swap or a new device is rare by nature.
 
 *Takeaway.* Size from the peak with headroom and a spare, batch with a cap on the wait, and judge quantization by the decisions it changes at the threshold, not by the range it covers.
 

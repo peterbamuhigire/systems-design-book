@@ -13,7 +13,7 @@ updated: 2026-12-21
 
 ## 75.1 The problem: A model can lose recall while every dashboard stays green
 
-The model went live on day 30 and worked. On day 45 the takeover gangs changed their habits: instead of moving the money within hours of the SIM swap, they wait one or two days, so the swap is no longer "in the last 24 hours" when the money moves. Nothing breaks, no error is logged, and the dashboards stay green. This chapter asks which signals would have shown the change, how soon, and what retraining can and cannot fix. The question: which signal would have shown the change on day 45, and would retraining have fixed it?
+The model went live on day 30 and worked. On day 45 the takeover gangs changed their habits: instead of moving the money within hours of the subscriber identity module (SIM) swap, they wait one or two days, so the swap is no longer "in the last 24 hours" when the money moves. Nothing breaks, no error is logged, and the dashboards stay green. This chapter asks which signals would have shown the change, how soon, and what retraining can and cannot fix. The question: which signal would have shown the change on day 45, and would retraining have fixed it?
 
 ## 75.2 Learning goals: Choose signals, read delayed labels and retrain with care
 

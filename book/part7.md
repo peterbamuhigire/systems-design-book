@@ -25,7 +25,7 @@ All the labs share `labs/fraud` in the companion repository: 60 days of a seeded
 
 ### 66.1 The problem: Decide in 200 ms whether a transfer is fraud, and learn the truth days later
 
-A mobile-money service moves millions of shillings a day between customers, merchants and agents. Two kinds of fraud cost it and its customers: account takeover, where a criminal swaps the victim's SIM card and empties the wallet within hours, and scams, where a victim is talked into sending money to a criminal's account. The service wants a system that stops fraud without making honest customers wait or call in.
+A mobile-money service moves millions of shillings a day between customers, merchants and agents. Two kinds of fraud cost it and its customers: account takeover, where a criminal swaps the victim's subscriber identity module (SIM) card and empties the wallet within hours, and scams, where a victim is talked into sending money to a criminal's account. The service wants a system that stops fraud without making honest customers wait or call in.
 
 Before anyone trains a model, the problem has to be pinned down: what decision is made, when, with which actions, what each mistake costs, and how the truth becomes known. The question: what exactly is being decided, and how will anyone know the decision was right?
 
@@ -33,7 +33,7 @@ Before anyone trains a model, the problem has to be pinned down: what decision i
 
 By the end of this chapter you will be able to:
 
-- state an ML problem as a decision, with a time budget and a set of actions;
+- state a machine learning (ML) problem as a decision, with a time budget and a set of actions;
 - put a cost on each kind of mistake and compare policies by total cost;
 - explain why some fraud cannot be stopped by checking the customer;
 - describe how labels arrive, and how late;
@@ -41,7 +41,7 @@ By the end of this chapter you will be able to:
 
 ### 66.3 Core ideas: The decision, its costs, who is checked and when labels arrive
 
-*The decision.* For every transfer, cash-out and payment, before the money moves and within about 200 ms of the payment's time budget, choose an action: allow, hold for a check (a call or a PIN prompt), warn and delay, or block.
+*The decision.* For every transfer, cash-out and payment, before the money moves and within about 200 ms of the payment's time budget, choose an action: allow, hold for a check (a call or a personal identification number (PIN) prompt), warn and delay, or block.
 
 This is drawn in Figure 66.1.
 
@@ -216,7 +216,7 @@ Now do the same for your own system.
 
 *Skippable on a first reading.*
 
-*Production realities.* A real service has more actions than four: step-up checks by SMS, a call from an agent, a limit on the daily total, a hold for review by an analyst. Each has its own price and its own delay. Fraud rules and models are reviewed by risk and compliance staff, and a regulator may ask why a customer's payment was blocked, so record the reason for every action. Keep a rule-based policy running beside any model so that the service still works when the model is down (Chapter 74). Label delay never ends: chargebacks, customer complaints and agent reports keep arriving for weeks.
+*Production realities.* A real service has more actions than four: step-up checks by short message service (SMS), a call from an agent, a limit on the daily total, a hold for review by an analyst. Each has its own price and its own delay. Fraud rules and models are reviewed by risk and compliance staff, and a regulator may ask why a customer's payment was blocked, so record the reason for every action. Keep a rule-based policy running beside any model so that the service still works when the model is down (Chapter 74). Label delay never ends: chargebacks, customer complaints and agent reports keep arriving for weeks.
 
 *Review checklist.*
 
@@ -988,7 +988,7 @@ Before scaling, the model expected nearly four times the frauds that happened. A
 
 *Goal.* Compare the model with two baselines, check and fix the calibration of a weighted model, and find whom the model fails.
 
-*Setup.* Python 3.11 or later, standard library only. The lab is `labs/ch70_fraud_baselines/baseline_lab.py`. The models train on days 0 to 29 and are tested on days 30 to 44, as in Chapter 67. The rules flag a transaction within a day of a SIM swap, from a new device, or to a new recipient for over three times the sender's usual amount.
+*Setup.* Python 3.11 or later, standard library only. The lab is `labs/ch70_fraud_baselines/baseline_lab.py`. The models train on days 0 to 29 and are tested on days 30 to 44, as in Chapter 67. The rules flag a transaction within a day of a subscriber identity module (SIM) swap, from a new device, or to a new recipient for over three times the sender's usual amount.
 
 Platt scaling, fitted by Newton's method on the model's linear score:
 
@@ -1803,7 +1803,7 @@ By the end of this chapter you will be able to:
 - read a latency distribution by its tail, not its median;
 - choose a timeout and a fallback by what late requests actually are;
 - compare a canary with a shadow deployment for catching a faulty version;
-- set a latency SLO and read an error budget;
+- set a latency service level objective (SLO) and read an error budget;
 - explain why a new model version must ship with its own threshold.
 
 ### 74.3 Core ideas: Tail latency, timeouts and fallbacks, shadow rollout and error budgets
@@ -2012,7 +2012,7 @@ Now do the same for your own system.
 
 ### 75.1 The problem: A model can lose recall while every dashboard stays green
 
-The model went live on day 30 and worked. On day 45 the takeover gangs changed their habits: instead of moving the money within hours of the SIM swap, they wait one or two days, so the swap is no longer "in the last 24 hours" when the money moves. Nothing breaks, no error is logged, and the dashboards stay green. This chapter asks which signals would have shown the change, how soon, and what retraining can and cannot fix. The question: which signal would have shown the change on day 45, and would retraining have fixed it?
+The model went live on day 30 and worked. On day 45 the takeover gangs changed their habits: instead of moving the money within hours of the subscriber identity module (SIM) swap, they wait one or two days, so the swap is no longer "in the last 24 hours" when the money moves. Nothing breaks, no error is logged, and the dashboards stay green. This chapter asks which signals would have shown the change, how soon, and what retraining can and cannot fix. The question: which signal would have shown the change on day 45, and would retraining have fixed it?
 
 ### 75.2 Learning goals: Choose signals, read delayed labels and retrain with care
 
@@ -2258,7 +2258,7 @@ This is drawn in Figure 76.1.
 
 **Quantization.** Storing weights, and perhaps inputs, as 8-bit integers with a scale makes a model four times smaller than 32-bit floats and lets it use faster integer arithmetic. Each value is rounded, and values outside the chosen range are clipped; what matters is how many decisions change at the operating threshold.
 
-*Ranges and rare signals.* A range that covers 99% of values sounds safe, but in fraud the 1% beyond it holds the evidence: a SIM swap or a new device is rare by nature.
+*Ranges and rare signals.* A range that covers 99% of values sounds safe, but in fraud the 1% beyond it holds the evidence: a subscriber identity module (SIM) swap or a new device is rare by nature.
 
 *Takeaway.* Size from the peak with headroom and a spare, batch with a cap on the wait, and judge quantization by the decisions it changes at the threshold, not by the range it covers.
 

@@ -22,7 +22,7 @@ By the end of this chapter you will be able to:
 - read a latency distribution by its tail, not its median;
 - choose a timeout and a fallback by what late requests actually are;
 - compare a canary with a shadow deployment for catching a faulty version;
-- set a latency SLO and read an error budget;
+- set a latency service level objective (SLO) and read an error budget;
 - explain why a new model version must ship with its own threshold.
 
 ## 74.3 Core ideas: Tail latency, timeouts and fallbacks, shadow rollout and error budgets

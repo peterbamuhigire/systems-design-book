@@ -13,7 +13,7 @@ updated: 2026-12-21
 
 ## 66.1 The problem: Decide in 200 ms whether a transfer is fraud, and learn the truth days later
 
-A mobile-money service moves millions of shillings a day between customers, merchants and agents. Two kinds of fraud cost it and its customers: account takeover, where a criminal swaps the victim's SIM card and empties the wallet within hours, and scams, where a victim is talked into sending money to a criminal's account. The service wants a system that stops fraud without making honest customers wait or call in.
+A mobile-money service moves millions of shillings a day between customers, merchants and agents. Two kinds of fraud cost it and its customers: account takeover, where a criminal swaps the victim's subscriber identity module (SIM) card and empties the wallet within hours, and scams, where a victim is talked into sending money to a criminal's account. The service wants a system that stops fraud without making honest customers wait or call in.
 
 Before anyone trains a model, the problem has to be pinned down: what decision is made, when, with which actions, what each mistake costs, and how the truth becomes known. The question: what exactly is being decided, and how will anyone know the decision was right?
 
@@ -21,7 +21,7 @@ Before anyone trains a model, the problem has to be pinned down: what decision i
 
 By the end of this chapter you will be able to:
 
-- state an ML problem as a decision, with a time budget and a set of actions;
+- state a machine learning (ML) problem as a decision, with a time budget and a set of actions;
 - put a cost on each kind of mistake and compare policies by total cost;
 - explain why some fraud cannot be stopped by checking the customer;
 - describe how labels arrive, and how late;
@@ -29,7 +29,7 @@ By the end of this chapter you will be able to:
 
 ## 66.3 Core ideas: The decision, its costs, who is checked and when labels arrive
 
-*The decision.* For every transfer, cash-out and payment, before the money moves and within about 200 ms of the payment's time budget, choose an action: allow, hold for a check (a call or a PIN prompt), warn and delay, or block.
+*The decision.* For every transfer, cash-out and payment, before the money moves and within about 200 ms of the payment's time budget, choose an action: allow, hold for a check (a call or a personal identification number (PIN) prompt), warn and delay, or block.
 
 This is drawn in Figure 66.1.
 
@@ -203,7 +203,7 @@ Now do the same for your own system.
 
 *Skippable on a first reading.*
 
-*Production realities.* A real service has more actions than four: step-up checks by SMS, a call from an agent, a limit on the daily total, a hold for review by an analyst. Each has its own price and its own delay. Fraud rules and models are reviewed by risk and compliance staff, and a regulator may ask why a customer's payment was blocked, so record the reason for every action. Keep a rule-based policy running beside any model so that the service still works when the model is down ([Chapter 74](ch:74)). Label delay never ends: chargebacks, customer complaints and agent reports keep arriving for weeks.
+*Production realities.* A real service has more actions than four: step-up checks by short message service (SMS), a call from an agent, a limit on the daily total, a hold for review by an analyst. Each has its own price and its own delay. Fraud rules and models are reviewed by risk and compliance staff, and a regulator may ask why a customer's payment was blocked, so record the reason for every action. Keep a rule-based policy running beside any model so that the service still works when the model is down ([Chapter 74](ch:74)). Label delay never ends: chargebacks, customer complaints and agent reports keep arriving for weeks.
 
 *Review checklist.*
 
