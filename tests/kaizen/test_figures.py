@@ -161,3 +161,19 @@ def test_cli_draft_exit_codes_and_bad_range(tmp_path):
 def test_current_draft_passes():
     r = subprocess.run([sys.executable, "-B", str(ROOT / "tools/check_figures.py")], cwd=ROOT, capture_output=True, text=True)
     assert r.returncode == 0, r.stdout
+
+
+def test_pedagogy_option_reports_caption_axis_and_colour(tmp_path):
+    chart = row(kind="chart", status="made", caption="Latency", alt_text=ALT + " in red and green",
+                title="Latency of one tier")
+    k, failed = kinds(tmp_path, [chart], pedagogy=True)
+    assert {"caption", "axis", "colour"} <= set(k)
+    assert not failed  # report only: the finding never gates
+    good = row(kind="chart", status="made", title="Latency of one tier",
+               caption="Latency. Look at the tail.", alt_text="Line chart: the x axis shows workers, the y axis shows "
+               "p99 latency in ms; solid and dashed lines are labelled")
+    book = BOOK.replace("**Figure 1.1.** Throughput", "**Figure 1.1.** Throughput rises. Look at the knee.")
+    k, _ = kinds(tmp_path, [good], book, pedagogy=True)
+    assert not {"caption", "axis", "colour"} & set(k)
+    k, _ = kinds(tmp_path, [good], BOOK)
+    assert "caption" not in k  # off unless asked

@@ -176,6 +176,39 @@ def text_findings(label, lines, start):
     return found, captions, first_cite
 
 
+UNIT = re.compile(r"\b(req/s|ms|s|seconds?|milliseconds?|percent|per second|bytes?|kb|mb|gb|ugx|workers?|users?|requests?|"
+                  r"nodes?|replicas?|count|rate|ratio)\b|%", re.I)
+COLOUR = re.compile(r"\b(red|green|blue|amber|orange|yellow|purple|pink)\b", re.I)
+SHAPE = re.compile(r"\b(labell?ed|label|shape|marker|pattern|dashed|dotted|solid|hatch\w*|legend)\b", re.I)
+PCT = re.compile(r"\b(p50|p90|p95|p99|p99\.9|percentiles?|median)\b", re.I)
+
+
+def pedagogy_findings(rows, lines, start):
+    """SK-11, report-only: caption of 2+ sentences, units on chart axes, no colour-only code."""
+    out = []
+    for off, line in enumerate(lines):
+        m = CAPTION.match(line)
+        if not m or m.group(1) != "Figure":
+            continue
+        body = re.split(r"\bSource:", re.sub(r"^\**Figure [^ ]+\.?\**\s*", "", line))[0].strip()
+        if len([x for x in re.split(r"(?<=[.!?])\s+", body) if x.strip()]) < 2:
+            out.append((start + off, "caption", f"Figure {m.group(2)} caption has fewer than 2 sentences "
+                        "(say what to look at and what it means)"))
+    for r in rows:
+        label, kind = (r.get("label") or "").strip(), (r.get("kind") or "").strip()
+        if rank((r.get("status") or "").strip()) < 2:
+            continue
+        text = " ".join((r.get(c) or "") for c in ("caption", "alt_text", "long_description"))
+        if kind == "chart":
+            if not re.search(r"\b(axis|axes)\b", text, re.I) or not UNIT.search(text):
+                out.append((label, "axis", "chart text does not name its axes with units"))
+            if re.search(r"latenc", text + (r.get("title") or ""), re.I) and not PCT.search(text):
+                out.append((label, "axis", "latency chart does not say which percentile it shows"))
+        if kind in ("chart", "diagram") and COLOUR.search(text) and not SHAPE.search(text):
+            out.append((label, "colour", "colour used without a label, shape or line style"))
+    return out
+
+
 def sha(path):
     return hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
 
@@ -247,7 +280,7 @@ def checked_findings(row, signed):
 
 
 def run(paths, register=REGISTER, chapter_spec=None, kind=None, checked=False, signed=False,
-        register_only=False, conv=None, root=ROOT, words=WORDS):
+        register_only=False, pedagogy=False, conv=None, root=ROOT, words=WORDS):
     """Return (findings, failed). A finding is (where, kind, message, gating)."""
     want = cp.parse_range(chapter_spec)
     conv = cp.converted() if conv is None else conv
@@ -298,6 +331,13 @@ def run(paths, register=REGISTER, chapter_spec=None, kind=None, checked=False, s
                 found.append((lab, "unnumbered", f"made row has no caption in chapter {label}", True))
             elif lab not in cites:
                 found.append((lab, "uncited", f"made row is never cited in chapter {label}", True))
+    if pedagogy:
+        for label, (f, start, lines) in sorted(texts.items(), key=lambda kv: cp.order(kv[0])):
+            if want is not None and label not in want:
+                continue
+            mine = [r for r in rows if (r.get("chapter") or "").strip() == label]
+            for ln, k, msg in pedagogy_findings(mine, lines, start):
+                found.append((f"chapter {label} line {ln}" if isinstance(ln, int) else ln, k, msg, False))
     for r in rows:
         if (r.get("kind") or "").strip() == "chart" and rank((r.get("status") or "").strip()) >= 2:
             msg = hash_finding(r, root)
@@ -315,10 +355,11 @@ def main(argv=None):
     ap.add_argument("--kind", choices=sorted(KINDS))
     ap.add_argument("--checked", action="store_true", help="every selected row must be checked")
     ap.add_argument("--signed", action="store_true", help="every selected row must be signed off")
+    ap.add_argument("--pedagogy", action="store_true", help="SK-11 caption, axis and colour checks (report only)")
     ap.add_argument("--draft", action="store_true", help="report findings, always exit 0")
     a = ap.parse_args(argv)
     try:
-        found, failed = run(a.paths, a.register, a.chapter, a.kind, a.checked, a.signed, a.register_only)
+        found, failed = run(a.paths, a.register, a.chapter, a.kind, a.checked, a.signed, a.register_only, a.pedagogy)
     except ValueError as e:
         print(e, file=sys.stderr)
         return 2
