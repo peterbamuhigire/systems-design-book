@@ -1166,7 +1166,7 @@ Skippable on a first reading.
 - Lost updates come from read-modify-write split across statements; fix them with atomic updates, transactions with retries, or row locks.
 - Transactions end at the database boundary; across services you need sagas or an outbox.
 
-Further reading: Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, the chapter on transactions. Hal Berenson et al., "A Critique of ANSI SQL Isolation Levels", SIGMOD, 1995. The SQLite documentation on locking and on WAL mode.
+Further reading: Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, the chapter on transactions. The SQLite documentation on locking and on WAL mode.
 
 ## Chapter 5: Rate limiting
 

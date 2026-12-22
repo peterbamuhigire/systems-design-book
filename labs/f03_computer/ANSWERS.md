@@ -17,8 +17,11 @@ concurrency failure: starvation, where one thread never gets its turn.
 
 ## Exercises
 
-Exercise 1: it keeps a copy of data that was used lately, so that the next request for it is
-quick. Wrong answer: "it stores data for good". A cache may lose its copy at any time.
+Exercise 1: the processor carries out instructions, and each of its cores follows one stream of
+them. Memory holds the data in use now and forgets it when the power goes off. The disk keeps
+data for the long term. A cache keeps a copy of data that was used lately, so that the next
+request for it is quick. Wrong answer: "a cache stores data for good". A cache may lose its copy
+at any time.
 
 Exercise 2: 256, from 0 to 255. Wrong answer: 255, which forgets the zero.
 

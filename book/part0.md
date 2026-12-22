@@ -587,7 +587,7 @@ With a lock:    200
 
 *Recall*
 
-1. What does a cache do, in one sentence?
+1. Name the parts of a computer that this chapter describes, and say in a few words what each is for. What does a cache do?
 2. How many values can one byte hold?
 3. What is the difference between a deadlock and a livelock? Name one other concurrency failure in one line.
 

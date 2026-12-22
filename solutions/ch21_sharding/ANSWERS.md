@@ -10,7 +10,7 @@
 
 ## Recall
 
-1. Hash sharding spreads keys evenly and keeps one key's data on one shard, but scatters any range or group query across every shard. Range sharding keeps ranges and groups together, so such queries touch one shard, but its balance depends on how the data is distributed across the ranges.
+1. Sharding splits the rows, so each shard holds a different part and writes are divided. Replication keeps full copies of the same rows, which helps reads and survives a lost machine but does not divide the writes. Hash sharding spreads keys evenly and keeps one key's data on one shard, but scatters any range or group query across every shard. Range sharding keeps ranges and groups together, so such queries touch one shard, but its balance depends on how the data is distributed across the ranges.
 2. A key the application can name for nearly every query (here the member number), with many distinct values and no single value much hotter than the rest.
 3. Cross-shard queries (scatter-gather), cross-shard transactions, hot shards, resharding as data grows, and losing database-level joins and unique constraints across shards.
 

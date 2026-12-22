@@ -2057,13 +2057,13 @@ Now do the same for your own system.
 
 *Further reading.* Betsy Beyer, Chris Jones, Jennifer Petoff and Niall Richard Murphy (eds.), *Site Reliability Engineering*, O'Reilly, 2016, chapter 4 (service level objectives). Jeffrey Dean and Luiz André Barroso, "The Tail at Scale", *Communications of the ACM* 56(2), 2013.
 
-*Last checked.* December 2026. The authors, titles and years of both readings were checked, and so was the title of the book's chapter 4.
+*Last checked.* December 2026. Checked: authors, titles and years of both readings, and the title of chapter 4.
 
 ### 74.11 Summary: Budget for the tail, ship each model with its threshold and test new versions in shadow
 
 - Budget for tail latency; choose the timeout's fallback by measuring what late requests are.
 - Ship each model with its threshold; compare versions in shadow on the same traffic, then canary with automatic rollback.
-- Set SLOs with error budgets, and fix the chronic causes that spend them.
+- Set SLOs with error budgets, and fix what keeps spending them.
 
 ## Chapter 75: Monitoring and retraining
 

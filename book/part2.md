@@ -2338,7 +2338,7 @@ The answers are under Chapter 21 in the free answers book, *Systems Design by Do
 
 *Recall*
 
-1. Compare hash and range placement: what each keeps together, and what each makes expensive.
+1. Explain how sharding differs from replication. Then compare hash and range placement: what each keeps together, and what each makes expensive.
 2. What makes a good shard key?
 3. Name four things that become harder once data is sharded.
 
