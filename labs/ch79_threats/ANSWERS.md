@@ -22,3 +22,11 @@ Each fixed hole leaves one audit event with the event name and outcome, and neve
 9. Ask what the agent must change and why; refuse standing write access; give a narrow, short-lived token for one named action, require a person to approve it, log every call and add the case to the threat register.
 
 Lab step 5 (paper): the boundary is the service's front door. Outside: the parent, the teacher and the attacker with one valid token. Inside: the marks, the release code and the upload endpoint. The token and the student number arrive from outside, so both are untrusted until checked.
+
+## Write your own
+
+10. A good answer contains: (a) every actor that can open the record, including programs and shared logins; (b) three abuse cases, each with an actor, an asset and a wrong act; (c) a limit and an audit event for each, with the unseen ones marked.
+
+   *Sample, a shop cash book.* Actors: the owner, two cashiers sharing one password, and the nightly backup program. Abuse cases: a cashier lowers yesterday's total; a cashier opens the wages page; the backup is copied to a private phone. With one shared password, no log can say which cashier acted, so the first two go unseen today. The first limit is one login for each person.
+
+   *Common mistake:* listing only strangers. Most of the people who can open the record already work there.

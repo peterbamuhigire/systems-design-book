@@ -21,3 +21,11 @@ Query, job and export read with the tenant in the filter, so they do not leak. A
 8. `separate databases`. The `--high-risk` flag decided it: a high-risk customer gets its own database whatever the number of customers.
 9. The filter on database queries covers only one path. The cache key has no tenant, so a cache hit skips the database and serves another school's copy; jobs and exports can leak the same way. Put the tenant in every key and test every path as each tenant.
 10. Carry the tenant from the session to every query, cache key, job and export, put the tenant in each key, and consider row-level security in the database as a second lock. Check with an isolation test that reads every path as each tenant after the other has used it, in both directions, and keep it in the suite.
+
+## Write your own
+
+11. A good answer contains: (a) the shared thing and its tenants by name; (b) one way to see another's things and one way to starve the others; (c) a limit counted for each tenant, and a test that tries to cross the line and should fail.
+
+   *Sample, a school photocopier.* Four departments share 2,000 sheets a week. Last week one used 1,400 and left 600 for the other three. Give each department a code and a limit of 500 sheets. Test: scan a page under the science code, then sign in with the arts code and look for it. The page must not be there.
+
+   *Common mistake:* one limit of 2,000 for everyone, which is what let one department take 1,400.

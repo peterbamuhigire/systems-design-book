@@ -1,6 +1,6 @@
 """Chapter 86 lab: a USSD menu simulator; measure steps and errors before and after a redesign."""
 
-USSD_LIMIT = 182   # characters per screen; NOT_ASSESSED against 3GPP TS 22.090 (K16-03 checks)
+USSD_LIMIT = 182   # characters per screen; 160 bytes of 7-bit letters (3GPP TS 23.038)
 SMS_GSM, SMS_UCS2 = 160, 70
 # The GSM 7-bit basic set, simplified: ASCII letters, digits, space, common punctuation and a few accents.
 _GSM_EXTRA = set("@$_!\"#%&'()*+,-./:;<=>?\u00e8\u00e9\u00f9\u00ec\u00f2\u00c7\u00d8\u00f8\u00c5\u00e5\u00c6\u00e6\u00df\u00c9\u00c4\u00d6\u00d1\u00dc\u00e4\u00f6\u00f1\u00fc\u00e0\n")

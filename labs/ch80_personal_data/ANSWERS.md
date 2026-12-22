@@ -21,3 +21,11 @@ Before: 4 rows. After: 2 kept, 2 removed. The log holds row ids and reasons only
 8. The test adds a row with `shoe_size` and expects `[("r9", "shoe_size")]`. Either add the field to the inventory with a purpose and a period, or stop collecting it. Minimisation favours stopping.
 9. A hash of a phone number can be rebuilt by hashing every possible number and matching, and the same number always gives the same hash, so rows can still be linked to a person. That is pseudonymised data, still personal. Remove the field, or generalise it so that no one can be singled out.
 10. Delete the account and the personal fields no rule requires; keep the invoices for the tax period with the name removed where the law allows; tell the customer what was removed, what was kept and why. Ask a lawyer where the rule is unclear.
+
+## Write your own
+
+11. A good answer contains: (a) one row for each field, with purpose, place, period and steward; (b) at least one field struck out, or a reason why none was; (c) a reply that says what goes, what stays and which rule keeps it.
+
+   *Sample, a nursery school admission form.* It has 9 fields. Two, the parent's religion and employer, have no stated purpose and are struck out, which leaves 7. The emergency phone number is kept until 30 days after the child leaves, and the head teacher is its steward. The reply says that the phone number and health note are erased and the fee receipts are kept for the period the tax rule sets.
+
+   *Common mistake:* listing the form and forgetting its copies, such as the class list on a teacher's phone.

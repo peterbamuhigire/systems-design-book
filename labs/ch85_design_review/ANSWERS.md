@@ -23,3 +23,11 @@ Run `python -B -m labs.ch85_design_review.design_review`.
 8. It rejects the status with "status must be provisional or firm", because a decision must be one of the two.
 9. Agreement is not a fact. A decision is firm only when the fact that settles it is known (for example, a gateway test that reaches foreign numbers); until then it stays provisional, with that fact named and an owner and a date to find it.
 10. Run the card first on the decision, alternatives, assumptions, non-goals and failure plan; write each gap down; say what was not covered; mark the open decisions provisional.
+
+## Write your own
+
+11. A good answer contains: (a) ten answers of yes, no or unknown, with the noes and unknowns counted as gaps; (b) questions put to the plan and not to the person; (c) one shortcut with a cost score and an event that says when to repay it.
+
+   *Sample, a school trip.* Four yes, three no and three unknown make 6 gaps. The largest is no failure plan: nobody has said what happens if the bus does not come. Shortcut: permission slips are collected on paper; cost to repay 3; trigger, more than 60 pupils sign up.
+
+   *Common mistake:* writing yes because the answer was given aloud. If it is not written in the plan, the answer is no.

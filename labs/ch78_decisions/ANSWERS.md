@@ -21,3 +21,11 @@
 | 7. `--delta 0.05` | The winner is stable; a flip needs a larger move than 0.05, so the choice is less fragile than the default test suggests, but still not safe against a 0.1 move. |
 | 8. Diagnose | A gap of 0.02 is smaller than the change a small move in one weight makes, so the choice is a close call. Record it as provisional with a named event that reopens it, and say how close the scores were. |
 | 9. Inherited system | Search the repository and tickets for records, interview the longest-serving staff, write down what you find as provisional decisions with named owners, and leave a record for each choice you make. |
+
+## Write your own
+
+10. A good answer contains: (a) two real options and doing nothing, scored from 1 to 5; (b) weights written before the scores; (c) the effect of moving each weight by 0.1 both ways, and a status that fits it.
+
+   *Sample, a farm pump.* Weights: cost 0.4, reliability 0.4, ease of repair 0.2. The petrol pump (3, 3, 4) scores 3.2, the solar pump (2, 5, 3) scores 3.4 and doing nothing (5, 1, 1) scores 2.6. If the reliability weight falls to 0.3, both pumps total 2.9, and 2.9 / 0.9 = 3.22: a tie. No other move changes the winner. Record the solar pump as provisional.
+
+   *Common mistake:* scoring a cheap option low on cost. A higher score is better, so cheap scores high.
