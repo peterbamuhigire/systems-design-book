@@ -77,3 +77,11 @@ def test_template_findings(tmp_path):
 
 def test_report_mode_exits_zero():
     assert check_craft.main(["--report"]) == 0
+
+
+def test_a_picture_and_its_caption_do_not_count_as_opener_text(tmp_path):
+    picture = "![" + "seen " * 200 + "](x.svg)\n\n**Opening picture.** " + "caption " * 25 + "\n\n"
+    text = "# Part 1: X\n\n" + picture + "word " * 200
+    assert check_craft.words(text) == 3 + 2 + 25 + 200  # the hidden description is not counted
+    (tmp_path / "part1.md").write_text(text + "\n\n## Chapter 1: Y\n", encoding="utf-8")
+    assert not any("opener has" in x for x in map(str, check_craft.check_parts([tmp_path])))

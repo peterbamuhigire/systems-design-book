@@ -58,7 +58,8 @@ def chapters(paths):
 
 
 def words(text):
-    return len(re.findall(r"[A-Za-z0-9']+", text))
+    """Count the words a reader sees: a picture's hidden description and path are left out."""
+    return len(re.findall(r"[A-Za-z0-9']+", re.sub(r"(?m)^!\[.*\]\([^)]*\)\s*$", "", text)))
 
 
 def paragraphs(sec):
@@ -141,7 +142,7 @@ def check_parts(paths):
         for f in sorted(p.glob("part*.md")) if p.is_dir() else [p]:
             text = f.read_text(encoding="utf-8")
             opener = text.split("## Chapter", 1)[0]
-            n = words(opener)
+            n = words(re.sub(r"(?m)^\*\*Opening picture\.\*\*.*$", "", opener))
             if not 120 <= n <= 250:
                 out.append(f"{f.name}: opener has {n} words (target 120 to 250)")
             for lab in ("problem", "ordering", "map", "end"):
