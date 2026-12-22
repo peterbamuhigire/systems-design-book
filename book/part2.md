@@ -65,7 +65,7 @@ where N is the number of rows and f the fan-out. Chapter 22 builds a B-tree and 
 
 **Dictionary encoding.** Columns of similar values compress well: twelve district names can be stored as one-byte codes that point into a small table of names.
 
-Figure 12.1 sets the two layouts side by side and shows which bytes the district report reads from each.
+Figure 12.1 sets the two layouts one above the other and shows which bytes the district report reads from each.
 
 ![The same three parcels stored two ways, each with a parcel number, district, owner, area, value and year. Top, the row store: the six fields of a record sit side by side, and the report reads every field of all 200,000 rows, 9.6 MB. Bottom, the column store: each field has its own column, and the report reads only the district column, held as one-byte codes, and the area column, 1.8 MB, 5.3 times fewer bytes.](../figures/part2/figure_12_1.svg)
 
@@ -301,7 +301,7 @@ Figure 13.1 shows the loop that a reactive autoscaler repeats, and the ten overl
 
 ![Top, a loop of three steps that runs again every 5 minutes: measure the load, decide how many machines are needed and request them. The new machines then take 10 minutes to boot. Bottom, a chart from 16:50 to 17:20: the load jumps from 1,500 to 3,000 transactions a second at 17:00, but 9 machines can carry only 2,250 until 8 more are ready at 17:10 and capacity rises to 4,250. Between those times the machines are overloaded for 10 minutes, at 133% of capacity.](../figures/part2/figure_13_1.svg)
 
-**Figure 13.1.** The reactive autoscaling loop and its boot-time lag. The gap between the load and the capacity after 17:00 is the time the new machines take to boot. Source: section 13.4.
+**Figure 13.1.** The reactive autoscaling loop and its boot-time lag. The shaded gap after 17:00 lasts 10 minutes, the time the new machines take to boot. Source: section 13.7.
 
 Each pass round the loop takes at least the measurement interval, and new capacity arrives only after the boot step. A load that doubles faster than that is carried by the machines already running.
 
@@ -1022,9 +1022,9 @@ By the end of this chapter you will be able to:
 
 Figure 16.1 shows one decision made by power of two choices, with a slow server among the ten.
 
-![A bank's ID check reaches a load balancer in front of 10 servers. Step 1: it picks two servers at random, here 3 and 7, and reads their counts: server 3 has 2 requests in progress and server 7 has 9. Step 2: it sends the check to server 3, the less busy one. The other 8 counts are not read.](../figures/part2/figure_16_1.svg)
+![A bank's ID check reaches a load balancer in front of 10 servers. Step 1: it picks two servers at random, here 3 and 7, and reads their counts: server 3 has 2 requests in progress and server 7 has 9. Step 2: it sends the check to server 3, the less busy one, and avoids server 7, the slow one. The other 8 counts are not read.](../figures/part2/figure_16_1.svg)
 
-**Figure 16.1.** Power of two choices, one decision. Two counts are read and eight are not, yet the slow server is avoided. Source: section 16.3.
+**Figure 16.1.** Power of two choices, one decision. Two counts are read and eight are not, yet server 7, the slow one, is avoided. Source: section 16.3.
 
 Least connections compares all ten counts on every request; power of two compares two. Both read the same signal, requests in progress, which is what round robin ignores.
 
@@ -1247,7 +1247,7 @@ Figure 17.1 shows where a cooperative's name is stored in each model, and what a
 
 ![Top, the relational model: a row of listings points to a row of farmers, which points to one row of coops, where the name Cooperative 07 is stored once, so a rename changes 1 row. Bottom, the document model: each of the 200 listing documents holds its own copy of the name. The rename to Elgon Hills Growers rewrites them one by one and crashes after 80, so 80 documents show the new name and 120 still show the old one.](../figures/part2/figure_17_1.svg)
 
-**Figure 17.1.** Cooperative 07 in both models. The rename changes one row at the top; at the bottom a crash part of the way through leaves 120 old copies. Source: section 17.3.
+**Figure 17.1.** Cooperative 07 in both models. The rename changes one row at the top; at the bottom a crash part of the way through leaves 120 old copies. Source: sections 17.4 and 17.7.
 
 Both models answer a listing page correctly. They differ in where the cooperative's name lives, and so in what a rename costs.
 
@@ -1716,7 +1716,7 @@ Figure 19.1 follows one deposit through time and marks the moment at which each 
 
 ![Time runs left to right. A teller sends a deposit to the branch leader, which copies it to two followers, head office and the second site. Async answers the teller as soon as the leader has written, after 2.0 ms; when the leader crashes, 11 acknowledged deposits are lost. Semi-sync waits for the first follower, 266.5 ms, and loses 0. Sync waits for both followers, 561.1 ms, loses 0, and stops if either site is down.](../figures/part2/figure_19_1.svg)
 
-**Figure 19.1.** A branch leader and two followers: where each mode acknowledges. Each dashed arrow up to the teller is the moment the deposit is reported as done. Source: section 19.3.
+**Figure 19.1.** A branch leader and two followers: where each mode acknowledges. Each dashed arrow up to the teller is the moment the deposit is reported as done. Source: sections 19.3 and 19.4.
 
 Each mode moves the acknowledgement further right. The further right, the more copies exist when the teller hears "done", and the longer the teller waits.
 
@@ -1954,7 +1954,7 @@ Figure 20.1 rebuilds one byte of a failed disk from the four disks that are left
 
 ![Five disks: Data 1, Data 2, Data 3, Data 4 and Parity. Data 3 has failed. The first byte of each surviving disk is read into a column sum: Data 1 01011011, Data 2 00111010, Data 4 01110100, Parity 01111011. XOR gives 1 in each column that holds an odd number of 1s, so the result is 01101110, the byte Data 3 held. It is written to a new disk, Data 3 rebuilt.](../figures/part2/figure_20_1.svg)
 
-**Figure 20.1.** 4+1 XOR parity: rebuilding one failed disk. Any one column can be rebuilt from the other four, but two lost disks cannot. Source: section 20.3.
+**Figure 20.1.** 4+1 XOR parity: rebuilding one failed disk. Any one disk can be rebuilt from the other four, but two lost disks cannot. Source: section 20.3.
 
 The rebuild reads the four surviving blocks and XORs them. Until it finishes, the group has no protection left.
 
@@ -2192,7 +2192,7 @@ Figure 21.1 shows the share of members on each of the 8 shards, in percent, unde
 
 ![Two bar charts of the share of 200,000 members on each of 8 shards, on the same scale. Top, by a hash of the member number: 12.4, 12.4, 12.5, 12.5, 12.6, 12.6, 12.5, 12.5 percent, the busiest 1.01 times the average. Bottom, by whole districts, two to a shard: 44.8, 13.1, 10.0, 9.0, 8.0, 6.1, 4.9, 4.1 percent. Shard 0 holds Kampala and Wakiso and has 3.59 times the average, which is 12.5 percent.](../figures/part2/figure_21_1.svg)
 
-**Figure 21.1.** 200,000 members on 8 shards: two placements. The dashed line is the average, and shard 0 on the lower chart stands far above it. Source: section 21.3.
+**Figure 21.1.** 200,000 members on 8 shards: two placements. The dashed line is the average, and shard 0 on the lower chart stands far above it. Source: section 21.4.
 
 Dealing districts to shards two at a time gives every shard the same number of districts and very different amounts of data. Hashing ignores districts and divides the members evenly, at the price of reading every shard for a district report.
 
@@ -2628,7 +2628,7 @@ Figure 23.1 shows how many of 600 requests the proxy answers itself and how many
 
 ![600 requests from students meet a caching reverse proxy in front of the origin server; the height of each arrow is its share of the requests. Own results, marked private, no-store: 324 arrive, 0 are answered from the cache and 324 go on to the origin. Pass lists, marked public, max-age=60: 246 arrive, 198 are answered from the cache and 48 go on to the origin. Logo, marked public, max-age=86400: 30 arrive, 29 are answered from the cache and 1 goes on to the origin. In all, 227 are answered by the proxy and 373 reach the origin.](../figures/part2/figure_23_1.svg)
 
-**Figure 23.1.** A caching reverse proxy answers public pages and passes private ones through. The height of each arrow shows its number of requests. Source: section 23.3.
+**Figure 23.1.** A caching reverse proxy answers public pages and passes private ones through. The height of each arrow shows its number of requests. Source: sections 23.3 and 23.4.
 
 Of 600 requests, 373 reach the origin: every results page, 48 pass-list refreshes and one logo. The rest never leave the proxy.
 
@@ -3085,7 +3085,7 @@ Figure 25.1 follows 9,000 requests through the steps of the gateway and shows ho
 
 ![9,000 requests flow left to right through four steps of an API gateway; the height of the flow is the number of requests. Step 1 gives every request an ID. Step 2 checks the key and refuses 200 with status 401. Step 3 limits the rate and refuses 2,706 with status 429. Step 4 routes, and refuses 107 with status 404 because no such path exists. The other 5,987 reach a service: business registration 1,899, land search 1,884, permits 2,204. In all, 3,013 never reach one.](../figures/part2/figure_25_1.svg)
 
-**Figure 25.1.** One door: every request is identified, checked, limited and routed. The height of the flow shows the number of requests. Source: section 25.3.
+**Figure 25.1.** One door: every request gets an ID, then must pass the key check, the rate limit and the routing. The height of the flow shows the number of requests. Source: section 25.7, lab Part A.
 
 A third of the morning's requests never reach a service: forged or missing keys, a client in a retry loop, and paths that do not exist.
 
@@ -3320,7 +3320,7 @@ By the end of this chapter you will be able to:
 
 **Poison message.** A job that always fails, such as an invalid phone number, would be received forever.
 
-**Dead-letter queue.** A dead-letter queue is a side queue for messages received too many times. Count receives; after a maximum, move the message there, alert someone, and fix and redrive it.
+**Dead-letter queue.** A dead-letter queue is a side queue for messages received too many times. Count receives; after a maximum, move the message there, alert someone, and fix and redrive it. The lab hides a job for 30 seconds and allows 5 receives.
 
 *Ordering.* Most queues hand out visible messages in roughly arrival order, not exactly. When order matters, use a queue that keeps order within a group key (for example per patient), at the cost of throughput within each group.
 

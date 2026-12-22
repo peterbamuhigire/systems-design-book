@@ -28,3 +28,11 @@
 ## Interview question
 
 9. Each settlement stream is split into partitions by provider pair, each with a leader and two followers in different failure domains (one in a recovery site). Producers use acks=all, idempotent writes with sequence numbers, and retries; partitions require a minimum of 2 in-sync replicas and never elect an out-of-sync follower. Consumers (the settlement engine) commit offsets only after writing results with the offset in the same transaction, so a restart neither skips nor double-counts. Monitoring alerts on in-sync set shrinkage and consumer lag; daily totals are reconciled against both providers' records.
+
+## Write your own
+
+10. A good answer contains: (a) entries an hour and the age of the copy; (b) entries lost, the rate times the delay, for each copy that might take over; (c) the entries worth waiting for, with the cost of waiting.
+
+Sample: a shop records 30 sales an hour. A phone gets a copy every 20 minutes, and a memory stick gets one after a week of 60 working hours. Losing the book costs up to 10 sales if the phone takes over and up to 1,800 if the stick does. For credit sales the customer waits until the entry is on the phone, about 20 seconds; cash sales need not wait.
+
+The common mistake is to count the copies and not their age. Three copies that are a week old lose the same week of sales.

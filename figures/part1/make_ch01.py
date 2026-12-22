@@ -100,7 +100,7 @@ def fig_1_3():
         c.rect(sx(n) - 3, sy(v / xs[0]) - 3, 6, 6, "#FFFFFF", ORANGE, 1.8)
     x = sx(32)
     c.line(x, sy(32) + 3, x, sy(s32) - 6, 1.6, ORANGE, "3 3")
-    c.text(sx(46), sy(46) - 8, "ideal: 64 workers, 64 times", 11, "end", clear=True)
+    c.text(sx(46), sy(46) - 8, "ideal: N workers, N times", 11, "end", clear=True)
     c.text(x + 8, sy(24) + 4, "lost at 32 workers:", 11, bold=True)
     c.text(x + 8, sy(24) + 18, f"32 times hoped for, {s32:.0f} got", 11, clear=True)
     c.text(sx(64), sy(lab.usl(64, 1, sigma, kappa)) + 18, "fitted line, measured squares", 11, "end")

@@ -349,14 +349,14 @@ def fig_71_1():
     c.cross(264, 174, 5)
     c.text(287, 168, "fails", 10.5, "middle")
     c.request((run.cx, run.y + run.h), (run.cx, 188), label="every run", side="left")
-    c.rect(2, 188, 232, 134, LIGHT)
+    c.rect(2, 188, 284, 134, LIGHT)
     c.text(10, 204, "Runs log, append only", 11, bold=True)
-    for x, s in ((10, "run"), (54, "PR-AUC"), (112, f"frauds expected of {first['actual']}")):
-        c.text(x, 220, s, 10.5, colour=GREY)
-    c.line(2, 225, 234, 225, 0.6, GREY)
-    c.text(10, 240, f"runs 1 to {trials[0][0]['run'] - 1} not shown", 10.5, colour=GREY)
+    for x, s in ((10, "run"), (54, "PR-AUC"), (112, f"frauds expected ({first['actual']} happened)")):
+        c.text(x, 220, s, 10.5)
+    c.line(2, 225, 286, 225, 0.6, GREY)
+    c.text(10, 240, f"runs 1 to {trials[0][0]['run'] - 1} not shown", 10.5)
     for i, (t, _, _) in enumerate(trials):
-        c.line(2, 245 + i * 17, 234, 245 + i * 17, 0.9)
+        c.line(2, 245 + i * 17, 286, 245 + i * 17, 0.9)
         for x, s in ((10, t["run"]), (54, f"{t['pr_auc']:.4f}"), (112, f"{t['expected']:.1f}")):
             c.text(x, 257 + i * 17, str(s), 10.5)
     return c
@@ -626,7 +626,9 @@ def fig_76_1():
     def call(x, y, n):
         c.tile(x, y, fixed * ms, 28, f"fixed {fixed} ms", None, 10.5)
         for j in range(n):
-            c.tile(x + (fixed + j * item) * ms, y, item * ms, 28, "", "focus")
+            c.tile(x + (fixed + j * item) * ms, y, item * ms, 28, "", "plain")
+            for dy in (7, 14, 21):
+                c.circle(x + (fixed + (j + 0.5) * item) * ms, y + dy, 1, INK, None, 0)
         return x + (fixed + n * item) * ms
     c.text(2, 14, "One call for each request", 11, bold=True)
     c.queue(2, 32, 84, 28, 3, 3, ("3", "2", "1"))
@@ -644,7 +646,9 @@ def fig_76_1():
     c.text(27, 202, "arrived, or after 2 ms", 10.5)
     x = call(x0, 142, k)
     span(c, x0, x, 184, f"{fixed + k * item:.1f} ms of work", below=True)
-    c.key(272, 160, [("focus", "0.1 ms a request")])
+    c.key(272, 160, [("plain", "0.1 ms a request")])
+    for dx in (4, 8, 12):
+        c.circle(276 + dx, 156, 1, INK, None, 0)
     c.line(2, 222, 430, 222, 0.6, GREY)
     c.text(2, 241, f"Load on 2 cores at {rate:,.0f} checks a second", 11, bold=True)
     c.text(424, 241, "p99 latency", 11, "end", True)

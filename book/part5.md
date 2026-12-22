@@ -1179,7 +1179,7 @@ This is drawn in Figure 40.1.
 
 ![Four tiers, read from the bottom up. Schools ask the edge cache in their district; three of the 20 edges are drawn. The edges send their misses to one origin shield, and the shield sends its misses over the capital's link to the origin. Bars beside the tiers are drawn to one scale: 200,000 views in a week reach the edges, 99,209 go up to the shield and 42,388 go up to the origin. The edges answer 50.4% of views.](../figures/part5/figure_40_1.svg)
 
-**Figure 40.1.** Edges answer half the views and the shield halves what is left for the origin. The bars shrink on the way up, and only the shortest one crosses the capital's link. Source: section 40.3 and the lab in section 40.7.
+**Figure 40.1.** Edges answer half the views and the shield more than halves what is left for the origin. The bars shrink on the way up, and only the shortest one crosses the capital's link. Source: section 40.3 and the lab in section 40.7.
 
 Each tier answers what it can and sends the rest up; the shield is what keeps the capital's link quiet.
 
@@ -1838,7 +1838,7 @@ This is drawn in Figure 43.1.
 
 ![A thief at the top has four separate ways in, and one layer limits each. A guessed PIN: PINs are stored as slow, salted hashes and lock after 3 tries, so three random tries succeed 0.03% of the time and the three commonest PINs 8.1%. A stolen access token: it is signed and lives 15 minutes, so it is soon useless. A stolen refresh token: it is replaced at every use, so if the customer keeps using the app the stolen copy works for 15 minutes, against 42,600 without rotation. A signed-in phone: a one-time code of 6 digits, new every 30 seconds, is asked for before a large transfer or a new payee.](../figures/part5/figure_43_1.svg)
 
-**Figure 43.1.** Each layer limits what a stolen PIN, token or phone is worth. No layer stops everything, so each one is there to limit the harm when another fails. Source: section 43.3 and the lab in section 43.7.
+**Figure 43.1.** Each layer limits what a thief gains from a guessed PIN, a stolen token or a signed-in phone. No layer stops everything, so each one is there to limit the harm when another fails. Source: section 43.3 and the lab in section 43.7.
 
 No single layer is enough; each one limits what a thief gains from defeating another.
 
@@ -2285,7 +2285,7 @@ This is drawn in Figure 45.1.
 
 ![Left: a table of the lab's first seven meters with the server that hash mod 8 and then hash mod 9 gives each: 04230000000, s7 then s2; 04230000001, s2 then s8; 04230000002, s3 then s5; 04230000003, s1 then s2; 04230000004, s0 then s5; 04230000005, s7 then s6; 04230000006, s1 then s4. None of the seven keeps its server; in the lab 88.9% of meters move. Right: a ring of eight servers, s0 to s7. A ninth, s8, joins between s1 and s2 and takes only the arc between s1 and itself; in the lab, with 100 virtual nodes for each server, 10.3% of meters move.](../figures/part5/figure_45_1.svg)
 
-**Figure 45.1.** Mod N moves almost every meter when a server joins; a ring moves only one arc. Compare the two server columns on the left with the single short arc on the right. Source: sections 45.3 and 45.4.
+**Figure 45.1.** Mod N moves almost every meter when a server joins; a ring, drawn here with one point for each server, moves only one arc. Compare the two server columns on the left with the single short arc on the right. Source: sections 45.3 and 45.4.
 
 On the left almost every remainder changes; on the right the new server takes one arc, and the rest of the ring is untouched.
 
@@ -2494,7 +2494,7 @@ This is drawn in Figure 46.1.
 
 ![A strip of 64 cells, one for each bit of a receipt ID; a dark cell is 1 and a light cell is 0. From the left: 1 sign bit, always 0; 41 bits of time, enough for 69.7 years of milliseconds; 10 bits for the till, enough for 1,024 tills; and 12 bits for the sequence, enough for 4,096 IDs in a millisecond. The ID drawn holds time 123,456 ms, till 7 and sequence 0. Below, a time line shows a clock set back 5 ms: the till makes no IDs until the clock catches up with the last millisecond it used.](../figures/part5/figure_46_1.svg)
 
-**Figure 46.1.** A receipt ID packs time, till and sequence into 64 bits so a till can make it alone. The time bits come first, so IDs sort by the moment they were made. Source: sections 46.3 and 46.4, and the lab in section 46.7.
+**Figure 46.1.** A receipt ID packs time, till and sequence into 64 bits so a till can make it alone. The time bits come first, so IDs sort roughly by the moment they were made. Source: sections 46.3 and 46.4, and the lab in section 46.7.
 
 Uniqueness comes from the till number and the sequence; the clock rules stop the same millisecond being used twice.
 

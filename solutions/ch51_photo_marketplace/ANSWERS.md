@@ -28,3 +28,11 @@
 ## Interview question
 
 9. Listings and photos are stored in sharded databases keyed by shard-aware ids (Chapter 46), with a shard map so databases can be added. Sellers upload photos straight to object storage; a processing job makes thumbnail, feed and large variants and moves originals to cold storage. Buyers' feeds come from a search index by category and area (Chapter 54), served with photo URLs through a CDN (Chapter 40) at the size the phone needs. Likes go through a queue to sharded counters, with an approximate count shown and the exact one settled later. Chat between buyer and seller uses Chapter 48; reports and moderation queues catch stolen photos and scams.
+
+## Write your own
+
+10. A good answer contains: (a) a bit count and a largest value for each field, checked against real needs; (b) one id built by shifting and adding; (c) the place read back by shifting right and keeping the low bits.
+
+Sample: a farm labels harvest bags at up to 16 stores: 24 bits of minutes (almost 32 years), 4 bits of store and 8 bits of sequence (256 bags a minute in each store). Minute 10,000, store 3, sequence 12 gives 10,000 × 4,096 + 3 × 256 + 12 = 40,960,780. Shifting right by 8 gives 160,003, whose low 4 bits are 3, the store.
+
+The common mistake is to give a field only enough bits for today. With 2 bits for the store, the fifth store has no number.

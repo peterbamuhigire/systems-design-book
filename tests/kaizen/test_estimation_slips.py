@@ -16,7 +16,7 @@ def test_slips_recompute():
 
 
 def test_book_prints_them():
-    section = TEXT.split("**Table D.3.**", 1)[1]
+    section = TEXT.split("**Table D.4.**", 1)[1]
     for s in ("2.5 requests per second", "166.7", "200 requests per second",
               "1,000,000,000 bytes", "0.75 busy"):
         assert s in section, s

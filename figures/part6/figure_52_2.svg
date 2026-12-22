@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 170" width="432" height="170" role="img">
-<title>Distance calculations and workers missed by three searches</title>
-<desc>Three searches for the workers within 3 km of 200 jobs, each with two bars. Measuring every worker takes 4,000,000 distance calculations and misses none. The job's cell alone takes 111,109 but misses 52,346 of the 126,320 workers. The cell and its eight neighbours take 824,698 and miss none. Both scales start at zero.</desc>
-<rect width="432" height="170" fill="#FFFFFF"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 192" width="432" height="192" role="img">
+<title>Distance calculations and pairs missed by three searches</title>
+<desc>Three searches for the workers within 3 km of 200 jobs, each with two bars. Measuring every worker takes 4,000,000 distance calculations and misses none. The job's cell alone takes 111,109 but misses 52,346 of the 126,320 pairs of a job and a worker within 3 km of it. The cell and its eight neighbours take 824,698 and miss none. Both scales start at zero.</desc>
+<rect width="432" height="192" fill="#FFFFFF"/>
 <rect x="126" y="42" width="116" height="20" rx="0" fill="#D9D9D9"/>
 <rect x="126" y="42" width="116" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
 <line x1="2" y1="75" x2="430" y2="75" stroke="#6B6B6B" stroke-width="0.4"/>
@@ -24,8 +24,8 @@
 <text x="2" y="26" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Where it looks</text>
 <text x="126" y="12" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Distance</text>
 <text x="126" y="26" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">calculations</text>
-<text x="312" y="12" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Workers missed,</text>
-<text x="312" y="26" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">of 126,320</text>
+<text x="312" y="12" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Job-worker pairs</text>
+<text x="312" y="26" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">missed, of 126,320</text>
 <text x="2" y="55" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Every worker</text>
 <text x="247" y="55.78" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">4,000,000</text>
 <text x="312" y="56" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">none</text>
@@ -36,4 +36,5 @@
 <text x="2" y="153.97" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">neighbours</text>
 <text x="154.92" y="147.78" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">824,698</text>
 <text x="312" y="148" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">none</text>
+<text x="2" y="186" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">200 jobs and 20,000 workers; a pair is one job and one worker within 3 km of it.</text>
 </svg>

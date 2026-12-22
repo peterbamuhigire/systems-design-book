@@ -23,6 +23,7 @@ from xml.sax.saxutils import escape
 INK, GREY, LIGHT, BLUE, ORANGE, PBLUE, PORANGE, WHITE = (
     "#1A1A1A", "#6B6B6B", "#D9D9D9", "#0F3A66", "#C25A00", "#CFE2F3", "#F8DDC2", "#FFFFFF")
 FILL = {None: LIGHT, "focus": PBLUE, "bad": PORANGE, "plain": WHITE}
+HEAVY = 2.6  # outline of the highlighted part: pale blue and light grey print as one grey
 W = 432
 MAX_H = 576
 WIDTHS = json.loads((pathlib.Path(__file__).with_name("public_sans_widths.json")).read_text(encoding="utf-8"))
@@ -185,7 +186,7 @@ class Canvas:
         self.rect(x, y, w, h, FILL[state], None, r=5)
         if state == "bad":
             self.hatch(x + 1, y + 1, w - 2, h - 2)
-        s = self.rect(x, y, w, h, "none", r=5)
+        s = self.rect(x, y, w, h, "none", r=5, width=HEAVY if state == "focus" else 1.33)
         if label:
             self.label(s, label, size, behind=PORANGE if state == "bad" else None)
         return s
@@ -196,7 +197,7 @@ class Canvas:
         self.poly(pts, FILL[state], None)
         if state == "bad":
             self.hatch(x + k, y + 1, w - k - 1, h - 2)
-        self.poly(pts)
+        self.poly(pts, width=HEAVY if state == "focus" else 1.33)
         s = Shape(x, y, w, h)
         if label:
             self.label(s, label, size, behind=PORANGE if state == "bad" else None)
@@ -209,7 +210,7 @@ class Canvas:
         self.path(d, FILL[state], None)
         if state == "bad":
             self.hatch(x + 1, y + 2 * e, w - 2, h - 3 * e)
-        self.path(d)
+        self.path(d, width=HEAVY if state == "focus" else 1.33)
         self.path(f"M{f(x)} {f(y + e)} A{f(w / 2)} {f(e)} 0 0 0 {f(x + w)} {f(y + e)}")
         s = Shape(x, y, w, h)
         if label:
@@ -218,9 +219,10 @@ class Canvas:
         return s
 
     def queue(self, x, y, w, h, slots=5, filled=0, labels=(), state="focus", name="", size=11):
-        """A row of slots; the last `filled` slots (nearest the reader, on the right) are full."""
+        """A row of slots; the last `filled` slots (nearest the reader, on the right) are full.
+        Empty slots are white, so a full slot shows in greyscale too."""
         sw = w / slots
-        self.rect(x, y, w, h, LIGHT, None)
+        self.rect(x, y, w, h, WHITE, None)
         for i in range(slots):
             if i >= slots - filled:
                 self.rect(x + i * sw, y, sw, h, FILL[state], None)
@@ -236,7 +238,7 @@ class Canvas:
         return s
 
     def external(self, x, y, w, h, label="", state="plain", size=11):
-        self.rect(x, y, w, h, FILL[state])
+        self.rect(x, y, w, h, FILL[state], width=HEAVY if state == "focus" else 1.33)
         if state == "bad":
             self.hatch(x + 1, y + 1, w - 2, h - 2)
         self.rect(x + 3, y + 3, w - 6, h - 6, "none", width=0.9)
@@ -270,6 +272,8 @@ class Canvas:
         if state == "bad":
             self.hatch(x, y, w, h)
         r = self.rect(x, y, w, h, "none", width=1)
+        if state == "focus" and s:  # drawn over the neighbouring cells, so the whole outline shows
+            self.over.append(f'<rect x="{f(x)}" y="{f(y)}" width="{f(w)}" height="{f(h)}" fill="none" stroke="{INK}" stroke-width="2.2"/>')
         if s:
             self.label(r, s, size, 3, behind=PORANGE if state == "bad" else None)
         return r

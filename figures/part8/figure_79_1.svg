@@ -4,7 +4,7 @@
 <rect width="432" height="300" fill="#FFFFFF"/>
 <path d="M172 78 V12 Q172 8 176 8 H424 Q428 8 428 12 V288 Q428 292 424 292 H176 Q172 292 172 288 V212" fill="none" stroke="#6B6B6B" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5.3 4"/>
 <rect x="128" y="78" width="118" height="134" rx="5" fill="#CFE2F3"/>
-<rect x="128" y="78" width="118" height="134" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="128" y="78" width="118" height="134" rx="5" fill="none" stroke="#1A1A1A" stroke-width="2.6"/>
 <circle cx="142" cy="118" r="8" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
 <circle cx="142" cy="156" r="8" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
 <circle cx="34" cy="52" r="7" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33"/>
@@ -36,7 +36,7 @@
 <path d="M320 127 L312.8 123.52 L312.8 130.48 Z" fill="#1A1A1A"/>
 <path d="M283 182 L314 182" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M320 182 L312.8 178.52 L312.8 185.48 Z" fill="#1A1A1A"/>
-<rect x="262" y="244" width="154" height="26" rx="0" fill="#D9D9D9"/>
+<rect x="262" y="244" width="154" height="26" rx="0" fill="#FFFFFF"/>
 <line x1="287.67" y1="244" x2="287.67" y2="270" stroke="#1A1A1A" stroke-width="0.9"/>
 <line x1="313.33" y1="244" x2="313.33" y2="270" stroke="#1A1A1A" stroke-width="0.9"/>
 <line x1="339" y1="244" x2="339" y2="270" stroke="#1A1A1A" stroke-width="0.9"/>

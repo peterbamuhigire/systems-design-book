@@ -13,7 +13,7 @@
 
 ## Apply
 
-4. Two copies: 967 / 2 = 483.5, about 484 streams each; all four: 967 / 4 = 241.75, about 242 each. A server that carries 766 streams of other films (1,733 - 967) then carries 1,250 with two copies, which is over 1,000, and 1,008 with four, which is still 8 over. Copying the top film everywhere is not enough on its own here; the next hottest films must be copied too, which is why the lab's hot set is 60 films.
+4. Two copies: 967 / 2 = 483.5, about 484 streams each; all four: 967 / 4 = 241.75, about 242 each. A server that carries 766 streams of other films (1,733 - 967) then carries 1,250 with two copies, which is over 1,000, and 1,008 with four, which is still 8 over. Copying the top film everywhere is not enough on its own here; the next hottest films must be copied too (Extend 6 compares sets of 20, 60 and 150 films).
 
 ## Extend the lab
 
@@ -28,3 +28,11 @@
 ## Interview question
 
 9. Films are encoded once into a bitrate ladder (Chapter 49) and stored at the origin. Servers placed inside internet providers in each region are filled each night from a forecast of regional demand plus scheduled releases. A steering service answers each play request with a ranked list of servers that hold the film and have capacity, preferring the viewer's network; the player falls back down the list, then to the origin. Popular films are on every server in a city; the long tail is split across them. Viewing data feeds the next night's forecast and recommendations (Chapter 50), and downloads for offline viewing on Wi-Fi help viewers on expensive mobile data.
+
+## Write your own
+
+10. A good answer contains: (a) requests a day for the popular item, other requests at each branch and what a branch can serve; (b) the load of the busiest branch in both cases; (c) one known coming event that yesterday's figures do not show.
+
+Sample: a health network has 3 clinics, each able to serve 50 people a day. Tomorrow 60 people want a malaria test, and each clinic has 20 other visitors. With tests at one clinic, that clinic is asked for 60 + 20 = 80, which is 30 too many. With tests at all three, each is asked for 20 + 20 = 40. A school health day tomorrow would add requests that no past day shows.
+
+The common mistake is to copy everything to every branch. Only the item that overloads one branch needs copying; rarely wanted items can stay in one place.

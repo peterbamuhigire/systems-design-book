@@ -84,3 +84,17 @@ def test_check_book_accepts_front_back_glossary_and_appendices(tmp_path):
                        capture_output=True, text=True, encoding="utf-8")
     assert r.returncode == 0, r.stdout
     assert r.stdout.count("code blocks: 0 exact") == 4
+
+
+def test_every_captioned_table_and_figure_is_registered():
+    """A reader's table or figure that is not in the register is checked by nobody."""
+    import csv
+    import pathlib
+    import re
+    root = pathlib.Path(__file__).resolve().parents[2]
+    with open(root / "figures/register.csv", encoding="utf-8", newline="") as f:
+        known = {r["label"] for r in csv.DictReader(f)}
+    book = "\n".join(p.read_text(encoding="utf-8") for p in sorted((root / "book").glob("*.md")))
+    shown = re.findall(r"^\*\*((?:Table|Figure) [A-Z]?\d*\.\d+)\.\*\*", book, re.M)
+    assert len(shown) > 400
+    assert sorted(set(shown) - known) == []

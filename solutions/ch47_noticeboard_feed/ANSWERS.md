@@ -20,7 +20,7 @@
 ## Extend the lab
 
 5. Measured with `python -m solutions.ch47_noticeboard_feed.extensions`: pulling accounts with at least 2,000, 5,000, 10,000, 20,000 and 40,000 followers costs 3,895,632, 3,801,038, 4,393,473, 5,087,698 and 5,769,658 operations a day, merging up to 24, 20, 17, 9 and 4 accounts per open. The lowest total is near 5,000 followers; a slightly higher threshold keeps merges smaller for little extra work.
-6. Measured: of all-push's 6,198,233 feed writes a day, 3,715,898 (60%) go to residents who open the app less than once a week. Push only to active residents, and build an inactive resident's feed by pulling when they return. The saving is real but small beside the popular-account problem, so the threshold still does most of the work.
+6. Measured: of all-push's 6,198,233 feed writes a day, 3,715,898 (60%) go to residents who open the app less than once a week. Push only to active residents, and build an inactive resident's feed by pulling when they return. That is more than the hybrid's 10,000-follower threshold saves (2,054,760 operations a day), though rebuilding a feed on return adds some reads, so use both.
 7. Measured: 30 days of pushed notices make 185,946,993 feed entries; capping each feed at its newest 200 notices keeps 10,000,000.
 
 ## Diagnose
@@ -30,3 +30,11 @@
 ## Interview question
 
 9. Store notices by author; keep a feed (a capped list of notice ids) per active resident. When an ordinary account posts, a fan-out worker appends the id to its followers' feeds through a queue; accounts above a follower threshold (a few thousand, tuned from measurements) are not pushed. Opening the app reads the resident's feed and merges the newest notices of the popular accounts they follow, newest first, with a cursor for paging. Rebuild a returning inactive resident's feed by pulling. Cache popular accounts' recent notices; send urgent district notices by SMS as well.
+
+## Write your own
+
+10. A good answer contains: (a) followers, notices a day and opens a day for both accounts; (b) writes by push (followers × notices) and reads by pull (followers × opens); (c) a choice for each account that follows from the two figures.
+
+Sample: a head teacher's account has 800 parents and posts 5 notices a day. Push costs 800 × 5 = 4,000 writes; if each parent opens the app twice a day, pull costs 800 × 2 = 1,600 reads, so pull. A class representative has 40 parents and posts once a day: 40 writes by push against 80 reads by pull, so push.
+
+The common mistake is to compare followers only. How often people post and how often they open the app decide the answer as much as the number of followers does.

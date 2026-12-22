@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 324" width="432" height="324" role="img">
 <title>The steps of processing one lecture, minute by minute</title>
-<desc>Ten steps are bars on a time line from 0 to 29 minutes, each starting as soon as the steps it needs are done. The critical path is blue and joined by arrows: check upload 1 minute, transcode 720p 24, package for streaming 3 and publish 1. The other steps are grey and finish with time to spare: the 480p, 360p and 240p transcodes, extract audio, captions and thumbnails. One worker takes 74 minutes, two take 42 and four or more take 29.</desc>
+<desc>Ten steps are bars on a time line from 0 to 29 minutes, each starting as soon as the steps it needs are done. The critical path is blue, each bar starting where the one before it ends: check upload 1 minute, transcode 720p 24, package for streaming 3 and publish 1. The other steps are grey and finish with time to spare: the 480p, 360p and 240p transcodes, extract audio, captions and thumbnails. One worker takes 74 minutes, two take 42 and four or more take 29.</desc>
 <rect width="432" height="324" fill="#FFFFFF"/>
 <line x1="128" y1="2" x2="128" y2="236" stroke="#6B6B6B" stroke-width="0.4"/>
 <line x1="178.69" y1="2" x2="178.69" y2="236" stroke="#6B6B6B" stroke-width="0.4"/>
@@ -31,8 +31,6 @@
 <rect x="411.86" y="214" width="10.14" height="17" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
 <path d="M384.95 47 L384.95 185" fill="none" stroke="#0F3A66" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M384.95 191 L388.43 183.8 L381.47 183.8 Z" fill="#0F3A66"/>
-<path d="M415.36 208 L415.36 208" fill="none" stroke="#0F3A66" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M415.36 214 L418.84 206.8 L411.88 206.8 Z" fill="#0F3A66"/>
 <rect x="6" y="286" width="16" height="12" rx="0" fill="#CFE2F3"/>
 <rect x="6" y="286" width="16" height="12" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
 <rect x="181.24" y="286" width="16" height="12" rx="0" fill="#D9D9D9"/>

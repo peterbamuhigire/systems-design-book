@@ -29,7 +29,7 @@ def fig_3_1():
         a = c.store(104, ny, 58, 46, "A", "focus" if left_ok else "bad")
         b = c.store(234, ny, 40, 46, "B", "focus")
         d = c.store(292, ny, 40, 46, "C", "focus")
-        c.copy((d.x, ay + 5), (b.x + b.w, ay + 5))
+        c.copy((d.x - 2, ay + 5), (b.x + b.w, ay + 5))
         for x in (6, 392):
             c.icon("smartphone", x, top + 20, 38, None)
             c.text(x + 19, top + 14, "client", 10.5, "middle")

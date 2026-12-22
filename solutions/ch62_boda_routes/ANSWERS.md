@@ -28,3 +28,11 @@
 ## Interview question
 
 9. The phone keeps an offline map pack (vector or raster tiles at a few zooms) and a compact road graph for the city, so routes work without data. A routing service holds the full graph with live speeds from riders' anonymised GPS traces, updated every few minutes; it answers with A* (or contraction hierarchies for long trips) and pushes reroute suggestions when a jam on the current route costs more than a threshold. Deliveries are assigned by distance and rider status (Chapter 52), parcels are tracked with location pings batched on poor networks, and the customer sees an estimated arrival time.
+
+## Write your own
+
+10. A good answer contains: (a) a sketch or list of roads with minutes; (b) the junctions in order with their final times; (c) the new best time, the time of the old route in the jam and the difference.
+
+Sample: the roads are A–B 4, A–C 2, C–B 1, B–D 5, C–D 8 and D–E 3 minutes. The junctions leave the queue as A 0, C 2, B 3, D 8, E 11. When B–D doubles to 10, the old route takes 3 + 10 + 3 = 16 minutes. Going C to D directly takes 2 + 8 + 3 = 13, so rerouting saves 3 minutes.
+
+The common mistake is to fix a junction's time when it is first seen. B is first reached in 4 minutes from A, but the way through C takes 3.

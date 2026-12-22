@@ -66,7 +66,7 @@ The loan flow used in this chapter is drawn in Figure 88.1, with the effect, the
 
 ![Top row: five phone screens with the status the customer reads at each step: Checking eligibility; Reserving funds; Sending money; Recording the loan; Sending your notice. Middle row: the five steps, joined by arrows from left to right: check eligibility, reserve 500,000, send the money, record the loan, send one notice. Bottom row: under steps 2, 3 and 4 is an undo each: move it back, reversing entry, mark it void. Steps 1 and 5 have none. An orange arrow leads down from each of steps 2, 3 and 4, when it fails for good, to its own undo. The undos run from right to left and end at a phone that reads Loan cancelled, money returned, where a failed step 1 also leads. After step 5 a phone reads Loan paid out. If only the notice fails, it reads Loan paid out, notice will follow.](../figures/part9/figure_88_1.svg)
 
-**Figure 88.1.** Each step that moves money or changes the loan book has an undo, and the undos run in reverse order. Step 1 has nothing to undo, and step 5 is a notice that can be sent later. Source: section 88.3.
+**Figure 88.1.** Each step that moves money or changes the loan book has an undo, and the undos run in reverse order. Step 1 has nothing to undo, and step 5 is a notice that can be sent later. The lab shows the same line when step 1 fails, though no money has moved; section 88.4 gives a truer one. Source: section 88.4.
 
 A last point before the example. An undo must be safe to run when the effect never happened and safe to run twice, because the program often cannot tell which case it is in.
 
@@ -279,7 +279,7 @@ Think of the index at the back of a book. To find "paracetamol" you do not read 
 
 ![Left: three product cards, P1 Paracetamol tablets 500 mg; P2 Paracetamol syrup 250 mg; P3 Ibuprofen tablets 400 mg. An arrow marked cut into words, lower case leads to the index on the right, a table with one row for each word and one column for each product. 250 in P2; 400 in P3; 500 in P1; ibuprofen in P3; mg in P1, P2, P3; paracetamol in P1, P2; syrup in P2; tablets in P1, P3. The rows for paracetamol and 500, the words of the query paracetamol 500, are shaded, and the only product in both rows is P1, which is ringed. P1 holds both words, so it ranks first; P2 holds one and comes second.](../figures/part9/figure_89_1.svg)
 
-**Figure 89.1.** The index maps each word to the products that hold it. The two shaded rows share only P1, so the search never reads the other products' names. Source: section 89.3.
+**Figure 89.1.** The index maps each word to the products that hold it. The two shaded rows share only P1, so it comes first. The search reads those two rows and no product names. Source: section 89.3.
 
 A query is cut into words. For each word the index gives a list, and the lists are merged. The cost depends on the lists read and not on the 2,000 products.
 

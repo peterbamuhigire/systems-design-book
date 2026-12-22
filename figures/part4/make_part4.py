@@ -32,11 +32,11 @@ def fig_31_1():
                f"For the first boda-boda, first fit gives bay {first}, a large one, and best fit gives bay {best}, a small one.")
     for y in (18, 80):
         c.icon("smartphone", 2, y, 30)
-        c.request((32, y + 15), (112, y + 15))
+        c.request((32, y + 15), (124 if y == 18 else 112, y + 15))
     c.text(0, 126, "two attendants", 10.5)
     c.text(72, 28, "a bay?", 10.5, "middle")
-    c.text(72, 90, "a bay?", 10.5, "middle")
-    c.boundary(112, 4, 122, 124, "One lock: one at a time")
+    c.text(72, 90, "waits", 10.5, "middle")
+    c.boundary(112, 4, 122, 124, "One lock")
     one = c.service(124, 24, 98, 34, "1 Choose a bay", "focus")
     two = c.service(124, 82, 98, 34, "2 Mark it taken", "focus")
     c.request(one.bottom, two.top)
@@ -96,10 +96,11 @@ def fig_32_1():
     c.icon("receipt", 38, 94, 34)
     c.text(0, 146, f"{len(exp)} expenses", 11, bold=True)
     c.para(0, 166, 84, f"Share by share: {many:,} transfers", 10.5)
-    c.para(0, 200, 84, f"Netted to {len(bal)} balances: {len(moves)} transfers", 10.5)
+    for k, words in enumerate(("Netted to", f"{len(bal)} balances:", f"{len(moves)} transfers")):
+        c.text(0, 200 + 13 * k, words, 10.5)
     c.request((78, 108), (112, 108), width=1.8)
-    c.text(155, 11, "Four owe, UGX", 11, "middle", True)
-    c.text(388, 11, "Owed, UGX", 11, "middle", True)
+    c.text(155, 11, "Four owe, shillings", 11, "middle", True)
+    c.text(430, 11, "Four are owed, shillings", 11, "end", True)
     c.text(268, 11, f"{len(moves)} transfers", 11, "middle", True)
     y0, gap, h = 22, 54, 38
     left = {m: c.tile(116, y0 + i * gap, 78, h, f"{m}|{MINUS}{-bal[who.index(m)]:,}", None) for i, m in enumerate(debt)}
@@ -173,7 +174,7 @@ def fig_33_1():
     c.request((142, 88), gate.left)
     c.request(gate.right, (290, 88))
     c.text(216, 134, "if so, drop it", 10.5, "middle")
-    c.text(4, 172, "K king, N knight, R rook. White is to move; the orange pieces are black's.", 10.5)
+    c.text(4, 172, "K king, N knight, R rook. White is to move; the shaded pieces are Black's.", 10.5)
     c.line(0, 184, 432, 184, 1, GREY)
     c.text(4, 202, "The proof: count every line of play (perft)", 11, bold=True)
     c.text(292, 202, "Published", 11, "end", True)

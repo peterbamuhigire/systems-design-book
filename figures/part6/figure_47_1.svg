@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 368" width="432" height="368" role="img">
 <title>Push for a neighbour, pull for the district office</title>
-<desc>Two accounts post a notice and one resident who follows both opens the app. Above, a neighbour with 30 followers is pushed: 30 writes put the notice in each of the 30 followers' feeds, drawn as 30 small boxes. Below, the district office with 49,696 followers is stored once, in a store of notices by author. When the resident opens the app, dashed arrows read both: their own feed, and the district office's notice, which is pulled. Three bars give a day's work for 50,000 residents: all push 6,448,233 operations, pull above 10,000 followers 4,393,473, all pull 7,749,895.</desc>
+<desc>Two accounts post a notice and one resident who follows both opens the app. Above, a neighbour with 30 followers is pushed: 30 writes put the notice in each of the 30 followers' feeds, drawn as 30 small boxes. Below, the district office with 49,696 followers is stored once, in a store of notices by author. When the resident opens the app, dashed arrows read both: their own feed, and the district office's notice, which is pulled. Three bars give a day's work for 50,000 residents: all push 6,448,233 operations, pull from 10,000 followers up 4,393,473, all pull 7,749,895.</desc>
 <rect width="432" height="368" fill="#FFFFFF"/>
 <circle cx="36" cy="42" r="7" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33"/>
 <path d="M22 68 C22 48 50 48 50 68 Z" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
@@ -69,7 +69,7 @@
 <path d="M158 59.5 L150.8 56.02 L150.8 62.98 Z" fill="#1A1A1A"/>
 <g transform="translate(16 142) scale(1.2500)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.06" stroke-linejoin="round" stroke-linecap="round"><rect x="7" y="3" width="18" height="26" rx="0"/><rect x="10" y="6.5" width="3" height="3" rx="0"/><rect x="10" y="12" width="3" height="3" rx="0"/><rect x="10" y="17.5" width="3" height="3" rx="0"/><rect x="14.5" y="6.5" width="3" height="3" rx="0"/><rect x="14.5" y="12" width="3" height="3" rx="0"/><rect x="14.5" y="17.5" width="3" height="3" rx="0"/><rect x="19" y="6.5" width="3" height="3" rx="0"/><rect x="19" y="12" width="3" height="3" rx="0"/><rect x="19" y="17.5" width="3" height="3" rx="0"/><path d="M14 29V24H18V29"/></g>
 <path d="M158 144 A62 7 0 0 1 282 144 V180 A62 7 0 0 1 158 180 Z" fill="#CFE2F3"/>
-<path d="M158 144 A62 7 0 0 1 282 144 V180 A62 7 0 0 1 158 180 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M158 144 A62 7 0 0 1 282 144 V180 A62 7 0 0 1 158 180 Z" fill="none" stroke="#1A1A1A" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M158 144 A62 7 0 0 0 282 144" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M58 162 L152 162" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M158 162 L150.8 158.52 L150.8 165.48 Z" fill="#1A1A1A"/>
@@ -82,12 +82,12 @@
 <path d="M282 162 L330 162 L330 132 L361 132" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
 <path d="M354.8 128.52 L362 132 L354.8 135.48" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <line x1="2" y1="226" x2="430" y2="226" stroke="#6B6B6B" stroke-width="0.6"/>
-<rect x="124" y="256" width="174.73" height="18" rx="0" fill="#D9D9D9"/>
-<rect x="124" y="256" width="174.73" height="18" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
-<rect x="124" y="282" width="119.05" height="18" rx="0" fill="#CFE2F3"/>
-<rect x="124" y="282" width="119.05" height="18" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
-<rect x="124" y="308" width="210" height="18" rx="0" fill="#D9D9D9"/>
-<rect x="124" y="308" width="210" height="18" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="162" y="256" width="163.08" height="18" rx="0" fill="#D9D9D9"/>
+<rect x="162" y="256" width="163.08" height="18" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="162" y="282" width="111.11" height="18" rx="0" fill="#CFE2F3"/>
+<rect x="162" y="282" width="111.11" height="18" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="162" y="308" width="196" height="18" rx="0" fill="#D9D9D9"/>
+<rect x="162" y="308" width="196" height="18" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
 <path d="M2 350 L20 350" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M26 350 L18.8 346.52 L18.8 353.48 Z" fill="#1A1A1A"/>
 <path d="M195.69 350 L218.69 350" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
@@ -115,11 +115,11 @@
 <text x="294" y="192" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">at each open</text>
 <text x="2" y="244" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">A day's work for 50,000 residents, writes plus reads</text>
 <text x="2" y="269" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Push every account</text>
-<text x="303.73" y="268.78" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">6,448,233</text>
-<text x="2" y="295" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Pull above 10,000</text>
-<text x="248.05" y="294.78" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">4,393,473</text>
+<text x="330.08" y="268.78" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">6,448,233</text>
+<text x="2" y="295" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Pull from 10,000 followers up</text>
+<text x="278.11" y="294.78" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">4,393,473</text>
 <text x="2" y="321" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Pull every account</text>
-<text x="339" y="320.78" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">7,749,895</text>
+<text x="363" y="320.78" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">7,749,895</text>
 <text x="32" y="354" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">written when an account posts</text>
 <text x="225.69" y="354" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">read when the app opens</text>
 </svg>

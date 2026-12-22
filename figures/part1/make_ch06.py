@@ -12,7 +12,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parents[0])]
 from draw import GREY, Canvas  # noqa: E402
 
-ROWS = [("First use of the key", "key K, UGX 50,000", "look up K: new", "201 Created", ("One transaction: debit", "50,000, save K, reply"), "focus"),
+ROWS = [("First use of the key", "key K, UGX 50,000", "look up K: new", "201 Created", ("Debit 50,000, save K and", "the reply: one transaction"), "focus"),
         ("Retry: same key, same body", "key K, UGX 50,000", "look up K: stored", "201 Created, replayed", ("No debit",), "plain"),
         ("Same key, changed body", "key K, UGX 90,000", "look up K: other body", "422 Unprocessable", ("No debit",), "plain")]
 
@@ -37,7 +37,7 @@ def fig_6_1():
         c.text(26, y + 14, title, 11, bold=True)
         c.request((p, y + 44), (s, y + 44), "POST, " + req)
         c.request((s, y + 44), (d, y + 44), found)
-        t = c.tile(d - 62, y + 54, 124, 36, "\n".join(effect), state, 10.5)
+        t = c.tile(d - 76, y + 54, 140, 36, "\n".join(effect), state, 10.5)
         c.response((t.left[0], y + 72), (s, y + 72))
         if i == 0:
             c.response((s, y + 72), (p + 38, y + 72), reply)

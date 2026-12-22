@@ -13,7 +13,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "figures")]
 from draw import BLUE, GREY, INK, LIGHT, ORANGE, PBLUE, PORANGE, Canvas  # noqa: E402
 from labs.ch11_fault_tolerance import retry_lab as lab  # noqa: E402
 
-POLICIES = [("none", "No retries"), ("immediate", "Immediate retry"), ("backoff", "Backoff"),
+POLICIES = [("none", "No retry"), ("immediate", "Immediate retry"), ("backoff", "Backoff"),
             ("backoff+jitter", "Backoff with jitter"), ("breaker", "Circuit breaker")]
 FROM, TO = 8, 20
 
@@ -34,9 +34,6 @@ def fig_11_1():
         w, h = 150, 82
         fill, edge = {"ok": (LIGHT, INK), "open": (PORANGE, ORANGE), "half": (PBLUE, BLUE)}[kind]
         c.rect(x, y, w, h, fill, INK, 1.33, 6)
-        if kind == "open":  # slanting lines at the foot and head only, clear of the words
-            c.hatch(x + 2, y + 2, 38, 20)
-            c.hatch(x + w - 40, y + 2, 38, 20)
         c.text(x + 14, y + 40, "app", 10.5)
         c.text(x + w - 10, y + 40, "database", 10.5, "end")
         c.text(x + w / 2, y + 17, name, 11, "middle", True)

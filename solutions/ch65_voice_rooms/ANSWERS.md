@@ -29,3 +29,11 @@
 ## Interview question
 
 9. Listeners connect to gateways chosen by a placement service that keeps each room on as few gateways as capacity allows, with spill and room-level reservations for scheduled shows. Signalling (join, raise hand, speaker changes) goes over those connections (Chapter 24). Small group calls use SFUs in each region; big shows send speakers' audio to an SFU that mixes or picks the loudest few and fans out to listener-facing edge servers, so egress grows with listeners, not speakers × listeners. Callers on poor networks fall back to a phone-number dial-in bridged into the room; shows are recorded for replay, and moderation can mute or remove a caller at once.
+
+## Write your own
+
+10. A good answer contains: (a) the number of people and both link speeds; (b) the largest calls, whole streams in the uplink plus 1 for a mesh and whole streams in the downlink plus 1 for an SFU; (c) a choice and the megabytes in an hour, sent and received.
+
+Sample: a savings group has 12 members with 200 kbit/s up and 800 kbit/s down. A mesh holds 6 + 1 = 7 people and an SFU 25 + 1 = 26, so use an SFU. Each phone sends 32 and receives 11 × 32 = 352 kbit/s, 384 in all, which is 384 × 3,600 ÷ 8 ≈ 173 MB an hour. If the server forwards only the two loudest voices, it is 96 kbit/s, about 43 MB.
+
+The common mistake is to forget that a phone does not send to itself. The number of streams is one less than the number of people.

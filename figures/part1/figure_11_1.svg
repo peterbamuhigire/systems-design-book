@@ -9,18 +9,6 @@
 <circle cx="60" cy="66" r="3" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33"/>
 <circle cx="94" cy="66" r="3" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33"/>
 <rect x="280" y="20" width="150" height="82" rx="6" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1.33"/>
-<line x1="282" y1="26.5" x2="286.5" y2="22" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
-<line x1="282" y1="35.5" x2="295.5" y2="22" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
-<line x1="284.5" y1="42" x2="304.5" y2="22" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
-<line x1="293.5" y1="42" x2="313.5" y2="22" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
-<line x1="302.5" y1="42" x2="320" y2="24.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
-<line x1="311.5" y1="42" x2="320" y2="33.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
-<line x1="390" y1="26.5" x2="394.5" y2="22" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
-<line x1="390" y1="35.5" x2="403.5" y2="22" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
-<line x1="392.5" y1="42" x2="412.5" y2="22" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
-<line x1="401.5" y1="42" x2="421.5" y2="22" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
-<line x1="410.5" y1="42" x2="428" y2="24.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
-<line x1="419.5" y1="42" x2="428" y2="33.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
 <line x1="294" y1="66" x2="338" y2="66" stroke="#1A1A1A" stroke-width="2"/>
 <line x1="372" y1="66" x2="416" y2="66" stroke="#1A1A1A" stroke-width="2"/>
 <line x1="338" y1="66" x2="366" y2="46" stroke="#1A1A1A" stroke-width="2"/>

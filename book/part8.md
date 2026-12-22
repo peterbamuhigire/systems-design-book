@@ -154,9 +154,9 @@ good system: p95 494 ms against planned 800 ms -> PASS
 bad system: p95 581304 ms against planned 800 ms -> FAIL
 ```
 
-The good system passes with 306 ms to spare. The bad system's single slow worker takes 400 ms per booking while a booking arrives every 250 ms on average, so the queue grows without limit and the 95th percentile climbs far past the requirement. Figure 77.2 is drawn from the same run. Its horizontal axis is the 95th percentile response time in milliseconds, on a logarithmic scale; each row is one system, and the dashed lines mark the planned and least values.
+The good system passes with 306 ms to spare. The bad system's single slow worker takes 400 ms per booking while a booking arrives every 250 ms on average, so the queue grows without limit and the 95th percentile climbs far past the requirement. Figure 77.2 is drawn from the same run. Its horizontal axis is the 95th percentile response time in milliseconds, on a logarithmic scale; each row is one system, and the dashed line marks the planned value and the dotted line the least value.
 
-![A dot chart on a logarithmic axis of milliseconds from 10 to 1,000,000. Two dashed lines mark the planned value, 800 ms, and the least acceptable value, 1,200 ms. The good system, 4 workers at 60 ms a booking, sits left of the line at 494 ms. The bad system, 1 worker at 400 ms a booking, sits far to the right at 581,304 ms.](../figures/part8/figure_77_2.svg)
+![A dot chart on a logarithmic axis of milliseconds from 10 to 1,000,000. A dashed line marks the planned value, 800 ms, and a dotted line the least acceptable value, 1,200 ms. The good system, 4 workers at 60 ms a booking, sits left of the line at 494 ms. The bad system, 1 worker at 400 ms a booking, sits far to the right at 581,304 ms.](../figures/part8/figure_77_2.svg)
 
 **Figure 77.2.** At 40 users the good system meets the planned value and the bad one misses it by far. The axis is logarithmic: each step to the right is ten times longer. Source: section 77.7.
 
@@ -1894,7 +1894,7 @@ The cost scores are judgements for this example, not measurements.
 2. Sort from the largest: the hard-coded sender name (8), then no retry (3).
 3. Read each trigger and watch for it; the register is only useful if someone looks.
 
-*Cost drill.* A review also prices the design. A rural video service is quoted $40.48 a month, and every sum is right. The model is wrong: egress was priced on the 400 GB stored, not on the 3,000 GB watched, so the true bill is $248.48 (Table D.4). Ask what each cost line grows with.
+*Cost drill.* A review also prices the design. A rural video service is quoted $40.48 a month, and every sum is right. The model is wrong: egress was priced on the 400 GB stored, not on the 3,000 GB watched, so the true bill is $248.48 (Table D.3). Ask what each cost line grows with.
 
 *Try it with.* A third shortcut is a manual list of parents' numbers, cost 5, trigger "the list passes 200 names". Place it in the register and say which shortcut is now listed last.
 

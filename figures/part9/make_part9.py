@@ -49,7 +49,9 @@ def fig_88_1():
         boxes.append(c.service(xs[i], 104, w, 44, f"{i + 1} {DO[s]}", "focus"))
     for a, b in zip(boxes, boxes[1:]):
         c.request(a.right, b.left)
-    c.text(xs[0] + w / 2 + 8, 182, "fails for good", 10.5)
+    for x in xs[:4]:
+        c.text(x + w / 2 + 6, 176, "fails", 10.5)
+        c.text(x + w / 2 + 6, 189, "for good", 10.5)
     last = _phone(c, xs[0], 212, w, 76, bad)
     undo = {}
     for i, s in enumerate(steps):

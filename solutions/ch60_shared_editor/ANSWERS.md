@@ -2,7 +2,7 @@
 
 ## Lab steps
 
-- **Step 2.** Of 1,000 pairs of concurrent single-character edits, applying the other officer's edit exactly as sent leaves the two copies different in 853 pairs; transforming it first against the local edit (operational transformation) leaves none different. With three replicas editing for 200 rounds, five edits each per round, and other sites' edits arriving interleaved, inserting each new character straight after its left neighbour leaves the replicas disagreeing after all 200 rounds; ordering characters inserted after the same neighbour by their ids (RGA) leaves them agreeing after every round. The document ends with 1,242 visible characters, 876 tombstones and 2,118 ids kept.
+- **Step 2.** Of 1,000 pairs of concurrent single-character edits, applying the other officer's edit exactly as sent leaves the two copies different in 853 pairs; transforming it first against the local edit (operational transformation) leaves none different. With three replicas editing for 200 rounds, five edits each per round, and other sites' edits arriving interleaved, inserting each new character straight after its left neighbour leaves the replicas disagreeing after all 200 rounds; ordering characters inserted after the same neighbour by their ids (the rule of the replicated growable array, RGA) leaves them agreeing after every round. The document ends with 1,242 visible characters, 876 tombstones and 2,118 ids kept.
 - **Step 3.** With `--pairs 300 --replicas 5`: 250 of 300 pairs diverge without transformation and none with it; with five replicas the RGA rule still keeps every round in agreement, and the document keeps 1,479 tombstones beside 2,031 visible characters.
 
 ## Recall
@@ -28,3 +28,11 @@
 ## Interview question
 
 9. A central service keeps each document's authoritative history; clients edit locally, send operations with their last-seen version, and receive others' operations transformed or merged. For long offline work (field officers in sub-counties), a sequence CRDT lets each device merge any edits in any order and sync when connected; snapshots plus compaction remove tombstones that every replica has seen. Presence (who is editing where) and comments travel on a separate, lossy channel (Chapter 24); access control is per document and section, and every change is attributed for the plan's audit trail.
+
+## Write your own
+
+10. A good answer contains: (a) the word, both edits and their positions counted from 0; (b) both copies as sent and both transformed; (c) the same final word on both copies and one tombstone for the deleted letter.
+
+Sample: the word is RICE. A inserts S at 2 and gets RISCE; B deletes position 0 and gets ICE. As sent, A deletes position 0 and reads ISCE, while B inserts S at 2 and reads ICSE, so they differ. Transformed, the insert moves to position 1 on B's copy and both read ISCE. A CRDT keeps one tombstone, for the R.
+
+The common mistake is to shift both edits every time. Only an edit that falls after the other one moves; here the delete at 0 stays where it is.

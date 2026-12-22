@@ -35,7 +35,7 @@
 <path d="M301.5 64 L301.5 96" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M301.5 102 L304.98 94.8 L298.02 94.8 Z" fill="#1A1A1A"/>
 <path d="M350 13 A37 7 0 0 1 424 13 V57 A37 7 0 0 1 350 57 Z" fill="#CFE2F3"/>
-<path d="M350 13 A37 7 0 0 1 424 13 V57 A37 7 0 0 1 350 57 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M350 13 A37 7 0 0 1 424 13 V57 A37 7 0 0 1 350 57 Z" fill="none" stroke="#1A1A1A" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M350 13 A37 7 0 0 0 424 13" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M387 64 L387 96" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M387 102 L390.48 94.8 L383.52 94.8 Z" fill="#1A1A1A"/>
@@ -44,7 +44,7 @@
 <rect x="200" y="189" width="176" height="19" rx="0" fill="#CFE2F3"/>
 <line x1="202" y1="184" x2="377" y2="184" stroke="#1A1A1A" stroke-width="1.33"/>
 <path d="M165 265 A51 7 0 0 1 267 265 V309 A51 7 0 0 1 165 309 Z" fill="#CFE2F3"/>
-<path d="M165 265 A51 7 0 0 1 267 265 V309 A51 7 0 0 1 165 309 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M165 265 A51 7 0 0 1 267 265 V309 A51 7 0 0 1 165 309 Z" fill="none" stroke="#1A1A1A" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M165 265 A51 7 0 0 0 267 265" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M216 214 L216 252" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M216 258 L219.48 250.8 L212.52 250.8 Z" fill="#1A1A1A"/>

@@ -28,3 +28,11 @@
 ## Interview question
 
 9. Students submit through a web app; submissions are stored and queued per course with fair share and a per-student rate limit (Chapter 37). Judge workers pull jobs and run each program in a fresh, disposable sandbox (a container or microVM with no network, a read-only file system, CPU, memory, process and output limits) with tests streamed in by the judge and outputs compared outside the sandbox. Verdicts and run times are stored and pushed to the student (Chapter 24). Workers scale up before known deadlines; hidden tests live only in the judge service, and lecturers' reference solutions set the time limits.
+
+## Write your own
+
+10. A good answer contains: (a) jobs in the last hour and minutes for each; (b) total work divided by 60 minutes, rounded up; (c) a fair-share rule and its effect on the person with many jobs and on everyone else.
+
+Sample: in the last hour of fee payment 45 parents queue, one agent brings 15 more payments, and each takes 4 minutes. The work is 60 × 4 = 240 minutes, so 4 cashiers are needed to keep up. With 2 cashiers, 120 minutes of work remain at closing time. The agent makes one payment and then waits behind the parents who have made fewer.
+
+The common mistake is to divide the day's jobs by the day's hours. The average hides the last hour, which is the one that needs the staff.

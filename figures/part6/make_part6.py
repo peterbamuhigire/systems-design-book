@@ -58,7 +58,7 @@ def fig_47_1():
                "Above, a neighbour with 30 followers is pushed: 30 writes put the notice in each of the 30 followers' feeds, drawn as 30 small boxes. "
                f"Below, the district office with {big:,} followers is stored once, in a store of notices by author. "
                "When the resident opens the app, dashed arrows read both: their own feed, and the district office's notice, which is pulled. "
-               f"Three bars give a day's work for 50,000 residents: all push {work[0]:,} operations, pull above {threshold:,} followers {work[1]:,}, all pull {work[2]:,}.")
+               f"Three bars give a day's work for 50,000 residents: all push {work[0]:,} operations, pull from {threshold:,} followers up {work[1]:,}, all pull {work[2]:,}.")
     c.text(40, 14, "When an account posts", 11, bold=True)
     c.text(424, 14, "When a resident opens the app", 11, "end", True)
     c.person(36, 34)
@@ -85,11 +85,11 @@ def fig_47_1():
     c.text(294, 192, "at each open", 10.5)
     c.line(2, 226, 430, 226, 0.6, GREY)
     c.text(2, 244, "A day's work for 50,000 residents, writes plus reads", 11, bold=True)
-    k = 210 / max(work)
-    for i, (name, v) in enumerate(zip(("Push every account", f"Pull above {threshold:,}", "Pull every account"), work)):
+    k = 196 / max(work)
+    for i, (name, v) in enumerate(zip(("Push every account", f"Pull from {threshold:,} followers up", "Pull every account"), work)):
         y = 256 + i * 26
         c.text(2, y + 13, name, 10.5)
-        hbar(c, 124, y, v * k, 18, "focus" if i == 1 else None, f"{v:,}")
+        hbar(c, 162, y, v * k, 18, "focus" if i == 1 else None, f"{v:,}")
     c.key(2, 354, [("request", "written when an account posts"), ("response", "read when the app opens")])
     return c
 
@@ -152,7 +152,7 @@ def fig_49_1():
              "captions", "thumbnails", "package for streaming", "publish"]
     c = Canvas(324, "The steps of processing one lecture, minute by minute",
                f"Ten steps are bars on a time line from 0 to {total} minutes, each starting as soon as the steps it needs are done. "
-               "The critical path is blue and joined by arrows: check upload 1 minute, transcode 720p 24, package for streaming 3 and publish 1. "
+               "The critical path is blue, each bar starting where the one before it ends: check upload 1 minute, transcode 720p 24, package for streaming 3 and publish 1. "
                "The other steps are grey and finish with time to spare: the 480p, 360p and 240p transcodes, extract audio, captions and thumbnails. "
                f"One worker takes {serial} minutes, two take {two:g} and four or more take {total}.")
     x0, x1, y0 = 128, 422, 6
@@ -177,7 +177,7 @@ def fig_49_1():
             c.text(b.x + b.w + 5, y + 13.3, f"{d}", 10.5, bold=True)
     for a, b in zip(chain, chain[1:]):
         x = box[b].x + 3.5
-        if a != "check upload":                        # those two bars already touch
+        if b == "package for streaming":               # the other bars on the path touch
             c.request((x, box[a].y + box[a].h), (x, box[b].y), colour=BLUE, width=1.8)
     c.key(2, 296, [("focus", "critical path, names in bold"), ("normal", "time to spare")])
     c.text(2, 318, f"One worker takes {serial} minutes, two take {two:g} and four or more take {total}.", 11)
@@ -192,7 +192,7 @@ def fig_50_1():
                "A phone plays a song and has already fetched the first 15 seconds of the likely next song. "
                "Songs come from two storage tiers: a hot tier, fast and dear to store, which serves most plays, and a cold tier, slower and cheap to store with a charge for each read, which serves the rest. "
                "Every play is recorded. A nightly job finds similar songs from the plays and sends suggestions back to the phone, with a slot kept for new songs that nobody has played. "
-               f"Suggestions by similarity have a hit rate of {similar:.1%}, against {popular:.1%} for the most popular songs.")
+               f"Of the listeners given 10 suggestions, {similar:.1%} found at least one song they went on to play when the choice was by similarity, against {popular:.1%} with the most popular songs.")
     ph = phone(c, 2, 14, 118, 152)
     c.text(14, 42, "Now playing", 10.5, bold=True)
     c.rect(14, 50, 94, 8, WHITE, width=0.9)
@@ -204,11 +204,14 @@ def fig_50_1():
     c.text(14, 134, "ahead", 10.5)
     hot = c.store(288, 14, 142, 62, "Hot tier|fast, dear to store", "focus")
     cold = c.store(288, 102, 142, 66, "Cold tier|slower, cheap to store, a charge for each read")
-    c.request((hot.x, 34), (ph.x + ph.w, 34), "most plays", width=2.6)
-    c.request((hot.x, 60), (204, 60), (204, 102), (ph.x + ph.w, 102))
-    c.text(162, 80, "the next", 10.5, "middle")
-    c.text(162, 93, "song's start", 10.5, "middle")
-    c.request((cold.x, 144), (ph.x + ph.w, 144), "the rest")
+    c.response((hot.x, 34), (ph.x + ph.w, 34), "most plays", width=2.6)
+    c.response((hot.x, 60), (204, 60), (204, 102), (ph.x + ph.w, 102))
+    c.line(cold.x, 116, 204, 116, 1.33, INK, "4 3")
+    c.line(204, 116, 204, 102, 1.33, INK, "4 3")
+    c.text(162, 69, "the next song's", 10.5, "middle")
+    c.text(162, 82, "start, from", 10.5, "middle")
+    c.text(162, 95, "either tier", 10.5, "middle")
+    c.response((cold.x, 144), (ph.x + ph.w, 144), "the rest")
     job = c.service(170, 208, 118, 50, "Nightly job|finds similar songs", "focus")
     new = c.service(322, 208, 108, 50, "New songs|nobody has played")
     c.message((22, 166), (22, 246), (job.x, 246))
@@ -217,7 +220,7 @@ def fig_50_1():
     c.text(124, 202, "suggestions", 10.5, "middle", clear=True)
     c.request(new.left, job.right)
     c.text(305, 202, "a slot", 10.5, "middle", clear=True)
-    c.text(2, 292, f"Suggestions that hit: {similar:.1%} by similarity, {popular:.1%} by popularity alone.", 11)
+    c.text(2, 292, f"Listeners with a hit in 10 suggestions: {similar:.1%} by similarity, {popular:.1%} by popularity.", 10.5)
     return c
 
 
@@ -227,11 +230,11 @@ def fig_51_1():
     lid = m.make_id(m.EPOCH_MS + ms, shard, seq)
     assert m.parse_id(lid) == (m.EPOCH_MS + ms, shard, seq)
     by_mod, by_range, by_map = m.moved_on_growth()
-    before = {s: s % 4 for s in range(1232, 1236)}          # the lab's own rule for its shard map
+    before = {s: s % 4 for s in range(1232, 1235)}          # the lab's own rule for its shard map
     after = {s: 4 if s % 5 == 4 else db for s, db in before.items()}
     c = Canvas(306, "A listing id split into its fields, and the shard map",
                f"A bar of 64 bits is drawn to scale for the listing id {lid:,}: 1 bit that stays 0, 40 bits of time holding {ms:,} milliseconds, 13 bits of logical shard holding {shard} and 10 bits of sequence holding {seq}. "
-               f"The shard field leads down to the shard map, which sends each logical shard to a database. When a fifth database, number 4, is added, shard {shard} moves to it from database 2; the other three shards shown stay where they were. "
+               f"The shard field leads down to the shard map, which sends each logical shard to a database. When a fifth database, number 4, is added, shard {shard} moves to it from database 2; the other two shards shown stay where they were. "
                f"Bars give the rows that move when 4 databases become 5: {by_mod:.1%} with id mod databases, {by_range:.1%} with ranges of shards and {by_map:.1%} with the shard map.")
     c.text(2, 14, f"Listing id {lid:,}", 11, bold=True)
     x, k = 2, 428 / 64
@@ -296,7 +299,7 @@ def fig_52_1():
     mine = sum(m.encode(*p, 5) == own for p in near)
     c = Canvas(280, "One job, its geohash cell and the eight cells around it",
                f"A map of nine square geohash cells, each {side:.1f} km wide and labelled with its geohash, drawn from the lab's first job. The job stands near the left edge of the middle cell, {own}, which is shaded. "
-               f"A circle of 3 km around it crosses into the cells to its left. Dots are workers: of the {len(near)} inside the circle, only {mine} are in the job's own cell, and the other {len(near) - mine} are just across the edge. "
+               f"A circle of 3 km around it crosses into the cells to its left and below. Dots are workers: of the {len(near)} inside the circle, only {mine} are in the job's own cell, and the other {len(near) - mine} are just across the edge. "
                f"Looking in all nine cells finds all {len(near)}.")
     for r in range(3):
         for q in range(3):
@@ -342,14 +345,14 @@ def fig_52_2():
     rows = [("Every worker", scan, 0, None), ("The job's cell alone", wo, near - sum(map(len, own)), "bad"),
             ("The cell and its 8 neighbours", wn, near - sum(map(len, nine)), "focus")]
     assert rows[2][2] == 0
-    c = Canvas(170, "Distance calculations and workers missed by three searches",
+    c = Canvas(192, "Distance calculations and pairs missed by three searches",
                f"Three searches for the workers within 3 km of 200 jobs, each with two bars. Measuring every worker takes {scan:,} distance calculations and misses none. "
-               f"The job's cell alone takes {wo:,} but misses {rows[1][2]:,} of the {near:,} workers. The cell and its eight neighbours take {wn:,} and miss none. Both scales start at zero.")
+               f"The job's cell alone takes {wo:,} but misses {rows[1][2]:,} of the {near:,} pairs of a job and a worker within 3 km of it. The cell and its eight neighbours take {wn:,} and miss none. Both scales start at zero.")
     c.text(2, 26, "Where it looks", 11, bold=True)
     c.text(126, 12, "Distance", 11, bold=True)
     c.text(126, 26, "calculations", 11, bold=True)
-    c.text(312, 12, "Workers missed,", 11, bold=True)
-    c.text(312, 26, f"of {near:,}", 11, bold=True)
+    c.text(312, 12, "Job-worker pairs", 11, bold=True)
+    c.text(312, 26, f"missed, of {near:,}", 11, bold=True)
     for i, (name, w, miss, st) in enumerate(rows):
         y = 42 + i * 46
         c.para(2, y + (13 if text_width(name, 11) < 116 else 6), 112, name, 11)
@@ -359,6 +362,7 @@ def fig_52_2():
         else:
             c.text(312, y + 14, "none", 10.5)
         c.line(2, y + 33, 430, y + 33, 0.4, GREY) if i < 2 else None
+    c.text(2, 186, f"{len(posts)} jobs and {len(people):,} workers; a pair is one job and one worker within 3 km of it.", 10.5)
     return c
 
 
@@ -416,7 +420,7 @@ def fig_54_1():
                "Below, each word's two counters are read and the smaller is taken. Water has 7 and 9, so 7, its true count. "
                "Flood has 5 and 9, so 5, against a true count of 2: pipe shares its counter in row 1 and water its counter in row 2. "
                "Pipe has 5 and 3, so 3, its true count.")
-    x0, w, h = 72, 71, 46
+    x0, w, h = 72, 71, 52
     c.text(2, 13, "counter", 10.5)
     for q in range(5):
         c.text(x0 + (q + 0.5) * w, 13, str(q), 10.5, "middle")
@@ -431,7 +435,8 @@ def fig_54_1():
             if shared:
                 c.text(x0 + (q + 0.5) * w, y + 37, " + ".join(f"{wd} {said[wd]}" for wd in shared) if len(shared) == 1 else "", 10, "middle")
                 if len(shared) == 2:
-                    c.text(x0 + (q + 0.5) * w, y + 37, f"{shared[0]} {said[shared[0]]}, {shared[1]} {said[shared[1]]}", 9.4, "middle")
+                    c.text(x0 + (q + 0.5) * w, y + 34, f"{shared[0]} {said[shared[0]]},", 10, "middle")
+                    c.text(x0 + (q + 0.5) * w, y + 46, f"{shared[1]} {said[shared[1]]}", 10, "middle")
     y = 154
     cols = (2, 96, 168, 240, 336)
     for x, a, b in zip(cols, ("Word", "Row 1", "Row 2", "Estimate:", "True"), ("", "reads", "reads", "the smaller", "count")):
@@ -463,7 +468,7 @@ def fig_55_1():
                "Under each step stands its compensation: release stock, refund and cancel delivery. "
                "After the failure a dashed path runs back from right to left: first refund, then release stock. "
                "Cancel delivery is drawn in dashes and is not needed, because no delivery was booked.")
-    xs, w = (2, 151, 300), 130
+    xs, w = (2, 153, 304), 124
     c.text(2, 14, "The steps, in order", 11, bold=True)
     steps, undo = [], []
     for i, (x, ic, a, b) in enumerate(zip(xs, ("bag", "coins", "motorcycle"), ("Reserve stock", "Take payment", "Book delivery"),
@@ -489,7 +494,7 @@ def fig_55_1():
     c.text((steps[2].cx + undo[1].cx) / 2, 125, "step 3 fails: go back", 10.5, "middle")
     c.step(undo[1].cx + 16, 154, 1)
     c.response(undo[1].left, undo[0].right, width=1.8)
-    c.step(141.5, 183, 2)
+    c.step(139.5, 182, 2)
     c.text(undo[0].cx, 232, "the bag can be sold again", 10.5, "middle")
     c.text(undo[1].cx, 232, "the money goes back", 10.5, "middle")
     c.text(undo[2].cx, 232, "not needed: none booked", 10.5, "middle")
@@ -503,15 +508,17 @@ def fig_56_1():
     hot_origin, hot_films = film_lab.steer("hot-everywhere")
     cap, slots, hot, own = 300, 1000, 60, 240
     assert hot_films == hot + 4 * own
-    c = Canvas(396, "Steering a viewer among four servers in one city",
-               f"A viewer's phone asks the steering service, which picks a server that has the film and has room. Four servers each hold {cap} films: the same {hot} hottest films, shaded, and a different slice of {own} from the long tail. "
+    c = Canvas(424, "Steering a viewer among four servers in one city",
+               f"A viewer's phone asks the steering service, which picks a server that has the film and has room and answers with its name, Server 3; the phone then plays from Server 3. Four servers each hold {cap} films: the same {hot} hottest films, shaded, and a different slice of {own} from the long tail. "
                f"Below, four bars give the expected streams when films are only split by hash: {load[0]:,}, {load[1]}, {load[2]} and {load[3]}, against a line at the {slots:,} streams a server can carry; the server with the top film is over it. "
                f"With the split alone the city holds {split_films:,} films and {split_origin} streams go to the origin; with the hot set on every server it holds {hot_films:,} and {hot_origin} go to the origin.")
     c.icon("smartphone", 2, 8, 34)
     c.text(38, 22, "A viewer", 10.5)
     c.text(38, 35, "presses play", 10.5)
     st = c.service(178, 8, 130, 34, "Steering", "focus")
-    c.request((106, 25), st.left, "which server?")
+    c.request((106, 17), (st.x, 17), "which server?")
+    c.response((st.x, 32), (106, 32))
+    c.text(142, 45, "use Server 3", 10.5, "middle")
     x0, w, gap = 70, 78, 16
     top = 78
     tiles = []
@@ -526,8 +533,10 @@ def fig_56_1():
     c.text(2, 117, "on all", 10.5)
     c.text(2, 144, "Different", 10.5)
     c.text(2, 157, "on each", 10.5)
-    c.request((243, 42), (243, 60), (tiles[2].cx, 60), tiles[2].top)
-    c.text(236, 60, "one with the film and room", 10.5, "end")
+    c.request((19, 44), (19, 64), (tiles[2].cx, 64), tiles[2].top)
+    c.text(30, 59, "play from Server 3", 10.5)
+    c.text(314, 22, "picks one with the", 10.5)
+    c.text(314, 35, "film and with room", 10.5)
     y1, y0 = 226, 348
     c.text(2, 212, "Expected streams if films are only split by hash", 11, bold=True)
     k = (y0 - y1) / 2000
@@ -539,10 +548,12 @@ def fig_56_1():
     for i, v in enumerate(load):
         c.bar(tiles[i].x + 14, y0 - v * k, w - 28, v * k, "bad" if v > slots else "focus")
         c.text(tiles[i].cx, y0 - v * k + 13, f"{v:,}", 10.5, "middle", clear=v > slots)
+        c.text(tiles[i].cx, 362, f"Server {i + 1}", 10.5, "middle")
+    c.text(tiles[0].cx, 375, "has the top film", 10, "middle")
     c.line(66, y0 - slots * k, 430, y0 - slots * k, 1.6, ORANGE, "5 3")
     c.text(tiles[1].x, y0 - slots * k - 6, "a server's limit", 10.5)
-    c.text(2, 372, f"Split alone: {split_origin} streams go to the origin, and the city holds {split_films:,} films.", 11)
-    c.text(2, 388, f"Hot set on every server: {hot_origin} go to the origin, and it holds {hot_films:,} films.", 11)
+    c.text(2, 400, f"Split alone: {split_origin} streams go to the origin, and the city holds {split_films:,} films.", 11)
+    c.text(2, 416, f"Hot set on every server: {hot_origin} go to the origin, and it holds {hot_films:,} films.", 11)
     return c
 
 
@@ -592,7 +603,7 @@ def fig_58_1():
                "A student sends a program to the judge worker, a dashed box. Inside it a second dashed box, the sandbox, holds the program in an empty folder. "
                "The tests stay in the worker, outside the sandbox: only the input goes in to the program, and the expected outputs go down to a compare step. "
                "The program's output leaves the sandbox for the same compare step, which sends the verdict back to the student. "
-               "The sandbox has limits on CPU time, memory, output size and wall-clock time, and its way to the network is cut, marked with a cross.")
+               "The sandbox has limits on CPU time, memory and output size, set before the program starts; the judge stops it when its wall-clock time is up. The sandbox's way to the network is cut, marked with a cross.")
     c.person(32, 54)
     c.text(32, 104, "Student", 11, "middle", True)
     c.boundary(98, 4, 332, 282, "Judge worker")
@@ -601,20 +612,23 @@ def fig_58_1():
     c.label(Shape(276, 50, 132, 44), "The program|in an empty folder", 11)
     c.request((52, 72), (276, 72), "program", at=0)
     te = c.store(116, 100, 104, 50, "Tests", "focus")
-    c.request((220, 128), (276, 128), "input")
+    c.request((220, 128), (276, 128))
+    c.text(224, 122, "input", 10.5)
     co = c.service(116, 194, 104, 40, "Compare", "focus")
     c.request(te.bottom, co.top)
-    c.text(162, 176, "expected", 10.5, "end")
-    c.text(174, 176, "outputs", 10.5)
+    c.text(175, 168, "expected", 10.5)
+    c.text(175, 181, "outputs", 10.5)
     c.request((300, 188), (300, 206), (co.x + co.w, 206))
-    c.text(243, 200, "output", 10.5, "middle")
+    c.text(223, 200, "output", 10.5)
     c.request((co.x, 214), (32, 214), (32, 112), "verdict", at=0)
     c.icon("globe", 338, 132, 26)
     c.cross(351, 145, 13)
     c.text(351, 174, "no network", 10.5, "middle")
-    c.text(270, 230, "Limits set before it starts:", 10.5, bold=True)
-    c.text(270, 245, "CPU time, memory,", 10.5)
-    c.text(270, 260, "output size, wall clock", 10.5)
+    c.text(270, 219, "Limits set before it starts:", 10.5, bold=True)
+    c.text(270, 232, "CPU time, memory,", 10.5)
+    c.text(270, 245, "output size", 10.5)
+    c.text(270, 260, "The judge stops it", 10.5, bold=True)
+    c.text(270, 273, "on wall-clock time", 10.5)
     return c
 
 
@@ -635,7 +649,7 @@ def fig_59_1():
     c.text(12, 69, "Bytes stored", 11, "middle", rot=90)
     xs = [x0 + 4 + i * k for i in range(21)]
     for i, v in enumerate(sizes):
-        c.tile(xs[i], sy(v), 13, y0 - sy(v), "", "focus" if i % 10 == 0 else "bad")
+        c.tile(xs[i], sy(v), 13, y0 - sy(v), "", "focus" if i % 10 == 0 else None)
         c.text(xs[i] + 6.5, y0 + 14, str(i), 9.6, "middle", i in (0, 10, 15, 20))
     for i in (0, 10):
         c.text(xs[i] + 18, sy(15_500), "full copy", 10.5)
@@ -859,7 +873,7 @@ def fig_63_1():
         c.tile(x0, y + 27, held * k, 14, "", "focus")
         if lost > 100:
             c.tile(x0 + held * k, y + 27, lost * k, 14, "lost", "bad", 10)
-        c.text(x0 + (last if lost > 100 else held) * k + 5, y + 38, f"{held:,}", 10.5)
+        c.text(x0 + held * k + (-5 if lost > 100 else 5), y + 38, f"{held:,}", 10.5, "end" if lost > 100 else "start")
         y += 62
     c.line(x0, y - 4, x0 + crash * k, y - 4, 1, GREY)
     for t in range(0, crash + 1, 2000):
@@ -876,10 +890,10 @@ def fig_64_1():
     assert abs(sum(parts) - tiered) < 1e-6
     avg, top = monitor_lab.spike_hidden()
     c = Canvas(300, "How long each tier of tower readings is kept, and the space it takes",
-               "A telephone tower sends readings that are kept in three tiers, drawn as bars on a line of 730 days that starts at zero. "
+               "A telephone tower sends 20 metrics, one reading of each every 10 seconds. They are kept in three tiers, drawn as bars on a line of 730 days that starts at zero. "
                "Raw points, one every 10 seconds, are kept for 7 days, a sliver at the start. Rollups of 5 minutes are kept for 90 days, and hourly rollups for 2 years. "
                "Each rollup keeps the minimum, maximum, sum and count of its window. "
-               f"One 5-minute window with a short spike averages {avg:.1f}% but its maximum is {top:.1f}%. "
+               f"In a 5-minute window with a 30-second power spike the average load is {avg:.1f}% but the maximum is {top:.1f}%. "
                f"Two bars give the space for 5,000 towers over two years: {raw:,.0f} GB if every raw point is kept and {tiered:,.0f} GB with the three tiers.")
     c.icon("tower", 2, 2, 34)
     c.text(44, 14, "How long each tier is kept", 11, bold=True)
@@ -899,8 +913,9 @@ def fig_64_1():
     c.text(2, 168, "What one rollup keeps", 11, bold=True)
     for i, n in enumerate(("minimum", "maximum", "sum", "count")):
         c.tile(2 + i * 60, 176, 60, 22, n, "focus" if n == "maximum" else "plain", 10.5)
-    c.text(254, 183, "A short spike in 5 minutes:", 10.5)
-    c.text(254, 197, f"average {avg:.1f}%, maximum {top:.1f}%", 10.5)
+    c.text(254, 178, "A 30-second power spike in", 10.5)
+    c.text(254, 191, f"5 minutes: average load {avg:.1f}%,", 10.5)
+    c.text(254, 204, f"maximum {top:.1f}%", 10.5)
     c.line(2, 212, 430, 212, 0.6, GREY)
     c.text(2, 230, "Space for 5,000 towers over two years", 11, bold=True)
     for i, (n, v, st) in enumerate((("Raw for 2 years", raw, None), ("Three tiers", tiered, "focus"))):
@@ -912,11 +927,11 @@ def fig_64_1():
 
 def fig_65_1():
     n = 10
-    c = Canvas(312, "One phone's streams in a ten-person call, three ways",
+    c = Canvas(326, "One phone's streams in a ten-person call, three ways",
                "Three drawings of a call of ten people, each a ring of ten phones with one phone picked out. "
                "In a mesh, lines run from it to each of the other nine phones: it sends 9 streams and receives 9. "
                "With an SFU, a server in the middle that forwards, it sends 1 and receives 9. With an MCU, a server in the middle that mixes, it sends 1 and receives 1. "
-               "A table below gives, at 32 kilobits a second for each stream, what the phone sends and receives, the streams the server decodes or encodes and the largest call the phone can join: "
+               "A table below gives, at 32 kilobits a second for each stream, what the phone sends and receives, the streams the server decodes or encodes and the largest call a phone can join with 250 kilobits a second up and 1,000 down: "
                "mesh 288, 288, 0 and 8 people; SFU 32, 288, 0 and 32 people; MCU 32, 32, 20 and as many as the server can decode.")
     data = {t: (voice_lab.per_person(n, t), voice_lab.largest_call(t)) for t in ("mesh", "sfu", "mcu")}
     assert data == {"mesh": ((288, 288, 0), 8), "sfu": ((32, 288, 0), 32), "mcu": ((32, 32, 20), 500)}
@@ -944,6 +959,8 @@ def fig_65_1():
             c.service(cx - 19, cy - 11, 38, 22, t.upper(), "focus", 10.5)
             c.request((cx - 6, me[1] - 13), (cx - 6, cy + 11), colour=BLUE, width=1.5)
             c.request((cx + 6, cy + 11), (cx + 6, me[1] - 13), colour=BLUE, width=3.4 if t == "sfu" else 1.5)
+            c.text(cx - 13, 111, "1", 10.5, "end", clear=True)
+            c.text(cx + 14, 111, "9" if t == "sfu" else "1", 10.5, clear=True)
         out, back, _ = (v // 32 for v in data[t][0])
         c.text(cx, 160, f"sends {out}, receives {back}", 10.5, "middle")
     c.line(2, 170, 430, 170, 0.6, GREY)
@@ -951,14 +968,15 @@ def fig_65_1():
             ("The phone sends", [f"{data[t][0][0]} kbit/s" for t in data], False),
             ("The phone receives", [f"{data[t][0][1]} kbit/s" for t in data], False),
             ("Server decodes or encodes", [f"{data[t][0][2]} streams" if t != "mesh" else "no server" for t in data], False),
-            ("Largest call for the phone", ["8 people", "32 people", "any size*"], False))
+            ("Largest call, 250 kbit/s up,\n1,000 kbit/s down", ["8 people", "32 people", "any size*"], False))
     for i, (a, vals, bold) in enumerate(rows):
         y = 188 + i * 22
-        c.text(2, y, a, 10.5, bold=bold)
+        for j, line in enumerate(a.split("\n")):
+            c.text(2, y + 13 * j, line, 10.5, bold=bold)
         for v, x in zip(vals, (232, 316, 396)):
             c.text(x, y, v, 10.5, "middle", bold)
-        c.line(2, y + 7, 430, y + 7, 0.4, GREY)
-    c.text(2, 300, "* The phone sets no limit; the server's decoding does.", 10.5)
+        c.line(2, y + 7 + 13 * a.count("\n"), 430, y + 7 + 13 * a.count("\n"), 0.4, GREY)
+    c.text(2, 316, "* The phone sets no limit; the server's decoding does.", 10.5)
     return c
 
 

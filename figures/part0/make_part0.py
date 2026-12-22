@@ -114,7 +114,7 @@ def fig_f2_1():
         if i < 6:
             gx, gy = 352, y + 14
             c.request(b.right, (gx - 12, gy))
-            c.poly([(gx, gy - 12), (gx + 12, gy), (gx, gy + 12), (gx - 12, gy)], PORANGE)
+            c.poly([(gx, gy - 12), (gx + 12, gy), (gx, gy + 12), (gx - 12, gy)], WHITE)
             c.request((gx, gy + 12), (gx, y + 36), (68, y + 36), (68, y + 44))
     c.response((364, 46), (386, 46), (386, 21), (4, 21), (4, 46), (22, 46))
     c.text(392, 36, "refused", 10.5)
@@ -306,10 +306,11 @@ def fig_f6_1():
     work = c.service(20, 40, 116, 62, "Working folder|the files you edit and run", "focus")
     git = c.store(186, 36, 100, 70, "Repository|history in .git")
     env = c.service(20, 136, 116, 48, ".venv|the tools")
-    c.request(work.right, git.left, "commit")
+    c.copy(work.right, git.left, "commit")
     c.request(env.top, work.bottom, "run")
     host = c.external(352, 42, 78, 60, "Remote|a copy on a server")
-    c.copy((git.x + git.w, 60), (352, 60), "push")
+    c.copy((git.x + git.w, 60), (352, 60))
+    c.text(319, 51, "push", 10.5, "middle")
     c.copy((352, 86), (git.x + git.w, 86), "clone", side="below")
     c.para(146, 146, 146, "Delete .venv and you can build it again. Delete .git and the history on this disk is gone.", 10.5)
     return c
@@ -368,7 +369,7 @@ def fig_f8_2():
     c.text(sx(8000) + 10, sy(moves[3] / 1e6) + 18, f"{moves[3] / 1e6:.1f} million", 10.5)
     c.text(sx(8000) + 10, sy(0) - 12, "deque", 11, bold=True)
     c.text(sx(8000) + 10, sy(0) + 1, "none", 10.5)
-    c.text(sx(4000) - 8, sy(moves[2] / 1e6) - 6, f"{moves[2] / 1e6:.1f} million", 10.5, "end", clear=True)
+    c.text(sx(4000) + 10, sy(moves[2] / 1e6) + 12, f"{moves[2] / 1e6:.1f} million", 10.5)
     return c
 
 
@@ -377,20 +378,29 @@ def fig_f9_1():
                "On the left, three things stand in a column: the command you typed, the result it printed and the revision of the code. An arrow leads from each to its line in one evidence record on the right. "
                "Below stands a second record, for a check that was not run. It has the same three lines, and its result reads NOT ASSESSED (check not run).")
 
-    def record(y, name, lines):
-        c.path(f"M224 {y} H412 L430 {y + 18} V{y + 84} H224 Z", WHITE)
+    def record(y, name, command, result):
+        """One record sheet; returns the height of each line, for the arrows."""
+        rows = [("command", command), ("result", [result]), ("revision", ["abc1234"])]
+        h = 32 + 14 * sum(len(v) for _, v in rows) + 10
+        c.path(f"M170 {y} H412 L430 {y + 18} V{y + h} H170 Z", WHITE)
         c.path(f"M412 {y} V{y + 18} H430")
-        c.text(232, y + 17, name, 11, bold=True)
-        for k, (n, v) in enumerate(zip(("command", "result", "revision"), lines)):
-            c.text(232, y + 37 + k * 18, n, 10.5, bold=True)
-            c.text(286, y + 37 + k * 18, v, 10.5)
+        c.text(178, y + 17, name, 11, bold=True)
+        yy, at = y + 36, []
+        for n, v in rows:
+            c.text(178, yy, n, 10.5, bold=True)
+            at.append(yy - 4)
+            for part in v:
+                c.text(232, yy, part, 10.5)
+                yy += 14
+            yy += 3
+        return at
 
-    record(30, "A check you ran", ("the lab command", "peak at 31.8 workers", "abc1234"))
-    for (n, d, y), yy, turn in zip((("Command", "what you typed", 4), ("Result", "what it printed", 54), ("Revision", "which version of the code", 104)), (63, 81, 99), (180, 180, 180)):
-        a = c.service(2, y, 156, 40, f"{n}|{d}", "focus")
-        c.request(a.right, (turn, a.cy), (turn, yy), (224, yy))
-    record(166, "A check you did not run", ("the test command", "NOT ASSESSED (not run)", "abc1234"))
-    c.para(2, 196, 190, "A check that you did not run gets its own record. Nobody can then mistake it for a pass.", 11)
+    at = record(30, "A check you ran", ["python -B -m", "labs.ch01_scalability.usl_lab"], "peak at 31.8 workers, 9086 req/s")
+    for (n, d, y), yy in zip((("Command", "what you typed", 4), ("Result", "what it printed", 54), ("Revision", "the code version", 104)), at):
+        a = c.service(2, y, 140, 40, f"{n}|{d}", "focus")
+        c.request(a.right, (156, a.cy), (156, yy), (170, yy))
+    record(166, "A check you did not run", ["python -B -m pytest -q"], "NOT ASSESSED (check not run)")
+    c.para(2, 190, 150, "A check that you did not run gets its own record. Nobody can then mistake it for a pass.", 11)
     return c
 
 
@@ -433,24 +443,24 @@ def fig_f10_2():
 
 def fig_f10_3():
     groups = [("Group 1", (81, 87), (234, 270)), ("Group 2", (192, 263), (55, 80)), ("Added together", (273, 350), (289, 350))]
-    c = Canvas(276, "Simpson's paradox: two groups and the combined total",
+    c = Canvas(248, "Simpson's paradox: two groups and the combined total",
                "A chart of the share healed per 100 under treatments A and B. In group 1, A heals 93 and B 87. In group 2, A heals 73 and B 69. "
                "Added together, A heals 78 and B 83, so B is ahead in the total although A is ahead in each group. "
                "The counts under the bars give the cause: 263 of A's 350 patients were in group 2, where fewer people heal, and 270 of B's 350 were in group 1.")
-    _, sy = c.axes(52, 176, 424, 24, (0, 1), (0, 100), [], [0, 25, 50, 75, 100], "", "Healed per 100")
-    c.line(303, 14, 303, 232, 0.9, GREY, "3 3")
+    _, sy = c.axes(52, 148, 424, 24, (0, 1), (0, 100), [], [0, 25, 50, 75, 100], "", "Healed per 100")
+    c.line(303, 14, 303, 204, 0.9, GREY, "3 3")
     for i, (g, na, nb) in enumerate(groups):
         x = 72 + i * 124
         a, b = (round(100 * s / n) for s, n in (na, nb))
         for xx, (s, n) in ((x + 19, na), (x + 63, nb)):
-            c.text(xx, 190, str(s), 10.5, "middle")
-            c.text(xx, 203, f"of {n}", 10.5, "middle")
-        c.bar(x, sy(a), 38, 176 - sy(a), "focus", str(a))
-        c.bar(x + 44, sy(b), 38, 176 - sy(b), "bad", str(b))
-        c.text(x + 41, 221, g, 11, "middle", True)
-        c.text(x + 41, 235, "A wins" if a > b else "B wins", 11, "middle")
-    c.key(150, 250, [("focus", "treatment A"), ("bad", "treatment B")])
-    c.text(216, 270, "Most of A's patients were in group 2, where fewer people heal.", 11, "middle")
+            c.text(xx, 162, str(s), 10.5, "middle")
+            c.text(xx, 175, f"of {n}", 10.5, "middle")
+        c.bar(x, sy(a), 38, 148 - sy(a), "focus", str(a))
+        c.bar(x + 44, sy(b), 38, 148 - sy(b), "bad", str(b))
+        c.text(x + 41, 193, g, 11, "middle", True)
+        c.text(x + 41, 207, "A wins" if a > b else "B wins", 11, "middle")
+    c.key(150, 222, [("focus", "treatment A"), ("bad", "treatment B")])
+    c.text(216, 242, "Most of A's patients were in group 2, where fewer people heal.", 11, "middle")
     return c
 
 

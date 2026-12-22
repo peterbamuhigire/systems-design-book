@@ -445,3 +445,11 @@ def test_ch65_extensions():
     assert ex.big_rooms_first()[:2] == (5000, 5)
     assert [round(x) for x in ex.nat_relays()] == [178, 800]
     assert ex.listeners_per_server() == {"forward-all": 7812, "loudest-2": 15_625, "mix": 31_250}
+
+
+def test_ch58_line_endings_do_not_change_a_verdict():
+    """Windows prints \\r\\n; a correct program must be Accepted there too."""
+    code = ("import sys\ndata = sys.stdin.read()\nout = sys.stdout.buffer\n"
+            "out.write(b'one\\r\\ntwo\\r\\n')\n")
+    assert ch58.run_one(code, "", "one\ntwo\n", careful=True) == "Accepted"
+    assert ch58.run_one(code, "", "one\nthree\n", careful=True) == "Wrong Answer"

@@ -28,3 +28,11 @@
 ## Interview question
 
 9. The lecturer's browser asks for an upload session and sends the file in resumable chunks straight to object storage. When the last chunk lands, an event starts a processing graph run by a queue of workers: check, extract audio, transcode to a ladder of renditions in segments, captions from speech, thumbnails, package into a manifest, publish. Each task is idempotent and retried; the run's state is stored so a crashed worker's task is picked up by another. Students fetch the manifest and segments through a CDN (Chapter 40); the player adapts bitrate to the connection, and the app lets students download a low rendition on campus Wi-Fi to watch offline. Watch progress is written in batches.
+
+## Write your own
+
+10. A good answer contains: (a) the file size and the average megabytes between drops, with the way they were estimated; (b) both totals from the formula in section 49.4; (c) a decision based on the difference.
+
+Sample: a health worker sends a 90 MB training video on a link that drops every 40 MB. Starting again costs 40 × (e^(90/40) − 1) ≈ 340 MB. In 5 MB chunks each costs 40 × (e^(5/40) − 1) ≈ 5.33 MB, and 18 chunks cost about 96 MB. Resuming saves about 244 MB on each upload, so it is worth building.
+
+The common mistake is to use minutes between drops with a size in megabytes. Both figures in the exponent must be in the same unit.

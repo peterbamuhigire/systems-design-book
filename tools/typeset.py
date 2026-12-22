@@ -117,7 +117,7 @@ def latex_to_typst(s):
 
 
 # ---------------------------------------------------------------- inline text
-SPECIAL = re.compile(r"([\\#$@<>\[\]~*_`])")
+SPECIAL = re.compile(r"([\\#$@<>\[\]~*_`;])")  # a bare ";" after #raw(...) or #strong[...] would vanish
 INLINE = re.compile(r"`([^`]+)`|\*\*(.+?)\*\*|\*([^*\s][^*]*?)\*|\[([^\]]+)\]\(([^)\s]+)\)|\\(.)")
 
 

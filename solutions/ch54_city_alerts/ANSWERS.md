@@ -28,3 +28,11 @@
 ## Interview question
 
 9. Posts arrive through an API and an SMS short code, are stored with location and category, and published to a stream (Chapter 26). An indexer builds an inverted index with normalised tokens in English and local languages, partitioned by time so old partitions are read-only; search intersects posting lists and ranks by recency and distance. A stream job counts words per area per hour in Count-Min Sketches and flags words both frequent and well above their usual rate; trends go to city staff and to an alerts feed (Chapter 36). Duplicates of the same incident are grouped by place and words, and moderation hides abuse and personal data.
+
+## Write your own
+
+10. A good answer contains: (a) the true counts and the counters chosen for each item; (b) both rows after the day, with each estimate the smaller of its two counters; (c) the items whose estimate is too high, explained by the counters they share.
+
+Sample: a stall sells 9 bags of tomatoes, 4 of onions and 6 of beans. In row 1 tomatoes and onions share counter 1 (13) and beans use counter 2 (6). In row 2 tomatoes and beans share counter 3 (15) and onions use counter 0 (4). The estimates are tomatoes 13, onions 4 and beans 6. Only tomatoes are too high, by 4, because both their counters are shared.
+
+The common mistake is to add the two rows or take the larger counter. A counter can only be too high, so the smaller one is always closer to the truth.

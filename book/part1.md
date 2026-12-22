@@ -513,17 +513,19 @@ if __name__ == "__main__":
 | 0.95 | 0.95 | 94.8 | 135.7 | 1,194.3 | 21.10 | 20.89 |
 | 0.99 | 0.99 | 98.8 | 657.6 | 3,737.3 | 106.28 | 104.63 |
 
-Up to ρ = 0.9, the simulated p99 is within about 6% of theory (485.8 ms against 460.5 ms). At 0.95 and 0.99 it drifts further from theory, because near saturation the queue swings so widely that 200,000 requests are not enough for the tail to settle. That is the "measuring too briefly" mistake, visible in your own data. Figure 2.2 plots the mean and the p99, with the share of time the server is busy (%) across and latency (ms) up. Figure 2.3 shows how the latencies spread at two loads: latency (ms) across, and the share of requests (%) up. In step 6, fixed service times give a mean of 55.0 ms against 98.6 ms for exponential ones; the formula predicts 55 and 100.
+Up to ρ = 0.9, the simulated p99 is within about 6% of theory (485.8 ms against 460.5 ms). At 0.95 and 0.99 it drifts further from theory, because near saturation the queue swings so widely that 200,000 requests are not enough for the tail to settle. That is the "measuring too briefly" mistake, visible in your own data. Figure 2.2 plots the mean and the p99, with the share of time the server is busy (%) across and latency (ms) up.
 
 ![A chart of latency against how busy the server is. The mean and the p99 both stay low up to about 70% busy and then climb. At 90% busy the mean is 99 ms and the p99 is 486 ms; at 99% busy the mean is 1,059 ms and the p99 is 3,737 ms. The p99 is several times the mean at every load.](../figures/part1/figure_2_2.svg)
 
 **Figure 2.2.** Mean and p99 latency against utilisation for the 10 ms server. Both lines stay low until about 70% busy and then climb, the p99 far more steeply than the mean. Source: lab ch02_latency_vs_throughput, `python -m labs.ch02_latency_vs_throughput.queue_lab` (the same runs as Table 2.2, with extra loads at 10% and 30%).
 
+Figure 2.3 shows how the latencies spread at two loads: latency (ms) across, and the share of requests (%) up. In step 6, fixed service times give a mean of 55.0 ms against 98.6 ms for exponential ones; the formula predicts 55 and 100.
+
+*When your result differs.* The arrivals are seeded, so a rerun must give the same table. Compare with the sample within the stated bands and not to the last digit. A p99 outside 400 to 550 ms at ρ = 0.9 means the run was too short or the seed was changed.
+
 ![Two bar charts, one above the other, of the share of requests by latency in 25 ms steps up to 500 ms. At 50% busy, 71% finish within 25 ms, 92% within 50 ms, and the p99 is 92 ms. At 90% busy the bars are low and spread wide: 22% finish within 25 ms, the p99 is 486 ms, and 0.9% take longer than 500 ms.](../figures/part1/figure_2_3.svg)
 
 **Figure 2.3.** Latency distribution at 50% and 90% utilisation, in 25 ms bins. The same server gives most callers a quick answer at 50% and spreads them over a long tail at 90%. Source: lab ch02_latency_vs_throughput, 200,000 requests, seed 1; 0.9% of requests at 90% busy are slower than 500 ms.
-
-*When your result differs.* The arrivals are seeded, so a rerun must give the same table. Compare with the sample within the stated bands and not to the last digit. A p99 outside 400 to 550 ms at ρ = 0.9 means the run was too short or the seed was changed.
 
 *Limits of the lab.* It simulates one queue with random arrivals and random service times whose average never changes. Real services have bursts, several stages and varying work, so their tails are usually worse than this model's.
 
@@ -666,7 +668,7 @@ The same partition, two designs, is drawn in Figure 3.1. CP gives up availabilit
 
 ![The same cluster is drawn twice: node A alone in Mbarara, nodes B and C in Kampala, and the link between the two cities cut. A client writes on each side. In the CP design A sees 1 of 3 nodes and refuses, while C copies its write to B, a majority, and accepts. When the link heals there is no conflict: A copies the writes it missed. In the AP design both sides accept, so A holds one write and B and C hold another. When the link heals, last writer wins and the other side's writes are lost.](../figures/part1/figure_3_1.svg)
 
-**Figure 3.1.** A partition forces a choice in a three-node cluster split one against two. The CP side refuses one write and keeps one history; the AP side accepts both writes and later loses one. Source: sections 3.1 and 3.4.
+**Figure 3.1.** A partition forces a choice in a three-node cluster split one against two. The CP design refuses one write and keeps one history; the AP design accepts both writes and later loses one. Source: sections 3.1 and 3.4.
 
 *Takeaway.* When the network splits, a system must refuse some requests or answer with stale data. Choose which for each kind of data before it happens.
 
@@ -927,7 +929,7 @@ The interleaving is drawn in Figure 4.1. Each client's read and write are separa
 
 ![Three columns with time running down the page: client 1, the savings account and client 2. Savings starts at 100. Step 1, client 1 reads 100. Step 2, client 2 reads 100. Step 3, client 1 writes 100 + 10 and savings becomes 110. Step 4, client 2, still using the 100 it read, also writes 100 + 10, and savings stays at 110. Two deposits of 10 were made and savings ends at 110, not 120.](../figures/part1/figure_4_1.svg)
 
-**Figure 4.1.** Read-modify-write without a transaction loses a deposit: two deposits of 10, interleaved. Client 2 still holds the 100 it read before client 1 wrote, so savings end at 110 and not 120. Source: section 4.4.
+**Figure 4.1.** Read-modify-write without a transaction loses a deposit: two deposits of 10, interleaved. Client 2 still holds the 100 it read before client 1 wrote, so savings ends at 110 and not 120. Source: section 4.4.
 
 *Takeaway.* A transaction keeps related changes all-or-nothing, but only the isolation level you choose decides which races it still allows.
 
@@ -1307,7 +1309,7 @@ The measuring function slides a 1-second span across the accepted requests and r
 *Steps.*
 
 1. Run `python -m labs.ch05_rate_limiting.rate_limit_lab`.
-2. Confirm that only the fixed window exceeds 10 in any 1-second span, and by how much.
+2. Confirm that the fixed window lets through twice the limit, and see which others go over by one.
 3. Explain why the token bucket accepted 11 of the burst, not 10.
 4. Give both buckets a capacity of 20: add `--bucket-capacity 20`. What is the token bucket's worst 1-second span now, and is that acceptable? Why does the leaky bucket still deliver at most 10 a second?
 5. See how long messages wait in the leaky bucket: add `--show-waits`. What is the longest wait?
@@ -1328,17 +1330,19 @@ The measuring function slides a 1-second span across the accepted requests and r
 
 Every algorithm accepts all 40 steady requests. They differ only on the burst. The fixed window doubles the limit; the sliding log holds it exactly; the other three allow one extra request because of refill or overlap weighting, while the leaky bucket delivers it later so that the backend never sees more than 10 in a second.
 
-Figure 5.2 sets the worst 1-second spans against the limit: each box is one request let through. Figure 5.3 follows the token bucket through the burst, with the 20 requests in order across and the tokens left up.
+Figure 5.2 sets the worst 1-second spans against the limit: each box is one request let through.
 
 ![Five rows of boxes, one box for each request in the busiest 1-second span, with a dashed line after the limit of 10. The fixed window lets through 20, twice the limit. The sliding log lets through 10, the sliding window counter 11 and the token bucket 11. The leaky bucket sends 10 on to the backend.](../figures/part1/figure_5_2.svg)
 
 **Figure 5.2.** Most requests let through in any 1-second span by each algorithm, with the limit of 10. The leaky bucket's count is taken where the requests reach the backend. Source: lab ch05_rate_limiting, `python -m labs.ch05_rate_limiting.rate_limit_lab`.
 
+Figure 5.3 follows the token bucket through the burst, with the 20 requests in order across and the tokens left up.
+
+*When your result differs.* The burst times are fixed, so the table must match exactly. If the sliding window counter or token bucket accepts a different number, check how your clock rounds the 0.1 s gap.
+
 ![A bar chart of the tokens left after each of 20 requests, with a tick under each accepted request and a cross under each refused one. The bucket starts with 10 tokens. Requests 1 to 10, sent from 0.95 seconds, are accepted and the bars step down from 9 to almost 0. By 1.05 seconds the refill has added about one token. Request 11 finds a hair under one token and is refused, request 12 takes the token, and requests 13 to 20 are refused.](../figures/part1/figure_5_3.svg)
 
 **Figure 5.3.** Tokens left in the bucket after each burst request. The bucket starts full, with 10 tokens. Request 11 is refused because rounding in the computer's arithmetic leaves the bucket very slightly under one token. Source: lab ch05_rate_limiting, `python -m labs.ch05_rate_limiting.rate_limit_lab`.
-
-*When your result differs.* The burst times are fixed, so the table must match exactly. If the sliding window counter or token bucket accepts a different number, check how your clock rounds the 0.1 s gap.
 
 *Check your work.*
 
@@ -1842,9 +1846,9 @@ Figure 7.2 plots the stale-read rates: each bar is the share of reads that retur
 
 **Figure 7.2.** Stale reads for six settings of R and W with three replicas. The tiles show the worst case; each read in the lab picks its replicas at random. Source: lab ch07_consistency, `python -m labs.ch07_consistency.consistency_lab`.
 
-![A strip shows one lab run with 10 nodes. The nodes stand in a ring, and the ones that know the update are filled: 1, 2, 2, 4, 5, 9, 10 of 10 after rounds 0 to 6. Below it, a line chart of the mean rounds to reach every node over 20 runs: 6.5 for 10 nodes, 12.8 for 100 nodes, 18.0 for 1,000 nodes, 23.1 for 10,000 nodes. A dashed line for log2 N plus ln N runs just below. Each tenfold increase in nodes adds about five rounds.](../figures/part1/figure_7_3.svg)
+![A strip shows one lab run with 10 nodes. The nodes stand in a ring, and the ones that know the update are filled: 1, 2, 2, 4, 5, 9, 10 of 10 after rounds 0 to 6. Below it, a line chart of the mean rounds to reach every node over 20 runs: 6.5 for 10 nodes, 12.8 for 100 nodes, 18.0 for 1,000 nodes, 23.1 for 10,000 nodes. A dashed line for log2 N plus ln N runs just below. Each tenfold increase in nodes adds about five or six rounds.](../figures/part1/figure_7_3.svg)
 
-**Figure 7.3.** Gossip rounds against cluster size on a log axis. Ten times as many nodes adds only about five rounds. Source: lab ch07_consistency, `python -m labs.ch07_consistency.consistency_lab`.
+**Figure 7.3.** Gossip rounds against cluster size on a log axis. Ten times as many nodes adds only about five or six rounds. Source: lab ch07_consistency, `python -m labs.ch07_consistency.consistency_lab`.
 
 *When your result differs.* Delays are seeded, so a rerun gives the same table. Stale-read percentages vary with the delay you set, but the three overlapping rows must stay at 0.00% and the others must stay above zero. Gossip rounds for 10,000 nodes should be 21 to 26.
 
@@ -2263,11 +2267,11 @@ t_{\text{drain}} = \frac{\lambda T}{\mu - \lambda}
 
 If μ is barely above λ, draining takes a very long time: the same 1/(1 − ρ) effect as Chapter 2. A bounded queue that fills up must either block the producer (back-pressure) or drop messages.
 
-The same outage is drawn twice in Figure 9.1: once with the booking calling the SMS provider directly, once with a queue between them. The queue moves the failure from the passenger to the backlog: nothing is lost, and the cost is delay.
+The same outage is drawn twice in Figure 9.1: once with the booking calling the SMS provider directly, once with a queue between them. The provider is down for 300 seconds while 2 bookings arrive each second, which makes 600. The queue moves the failure from the passenger to the backlog: nothing is lost, and the cost is delay.
 
 ![Two rows during the same outage. Top, direct call: the passenger's request reaches the booking service, which calls the SMS provider; the call fails, so the passenger is told the booking failed. 600 bookings fail. Bottom, with a queue: the booking service puts the SMS in a queue and at once tells the passenger it is booked. An SMS worker takes from the queue, and only its call to the provider fails. No booking fails, and up to 600 SMS wait until the provider is back.](../figures/part1/figure_9_1.svg)
 
-**Figure 9.1.** A queue keeps bookings succeeding while the SMS provider is down. In the top row the passenger meets the failure; in the bottom row only the worker does. Source: section 9.3.
+**Figure 9.1.** A queue keeps bookings succeeding while the SMS provider is down. In the top row the passenger meets the failure; in the bottom row only the worker does. Source: sections 9.3 and 9.4.
 
 When the work is too slow to finish inside the request, answer `202 Accepted` at once, with a job id and a status link, and let the client ask again or receive a callback. A mobile-money payment shows why. The customer taps pay, the operator takes 40 seconds, and the customer gives up after 15 seconds. The callback then arrives for a request nobody is waiting on. The server must keep the job by its id, so a late callback still marks the fee as paid, and the status link tells a returning customer the truth. `202` means "received", not "done".
 
@@ -2514,7 +2518,7 @@ The loop is drawn in Figure 10.1. Every event runs through it. Allowed lateness 
 
 ![A loop, read from the top. A phone sends an event, a trip start. First question: is its window already closed? If yes, the event is late and is dropped, and the loop waits for the next one. If no, the event is added to its window and the watermark is set to the newest event time minus the allowed lateness. Second question: has the watermark passed the end of a window? If yes, that window's count is sent out and the window closes. Either way, the loop waits for the next event.](../figures/part1/figure_10_1.svg)
 
-**Figure 10.1.** A window closes when the watermark passes its end; later events are late. Allowed lateness holds the watermark back, which gives slow events more time to arrive. Source: section 10.3.
+**Figure 10.1.** A window closes when the watermark passes its end; an event that arrives for it after that is late. Allowed lateness holds the watermark back, which gives slow events more time to arrive. Source: section 10.3.
 
 *Takeaway.* A stream answers early by guessing when a window is complete, so set allowed lateness from the delay you measure and plan for corrections.
 
@@ -2618,7 +2622,7 @@ Each step up in lateness buys fewer dropped events with a matching delay: result
 
 ![Two bar charts side by side, sharing one row for each allowed lateness. Exact windows, as a share of 60: 2% at 0 seconds, 2% at 2 seconds, 8% at 5 seconds, 25% at 10 seconds, 63% at 30 seconds, 95% at 120 seconds. Median result delay: 0.4 seconds at 0, 2.4 seconds at 2, 5.5 seconds at 5, 10.4 seconds at 10, 30.4 seconds at 30, 120.5 seconds at 120. Both grow together: more exact results come later.](../figures/part1/figure_10_3.svg)
 
-**Figure 10.3.** Exact windows against allowed lateness, with the median result delay. Read across one row: the setting that makes more windows exact also makes every result later. Source: lab ch10_batch_vs_stream, `python -m labs.ch10_batch_vs_stream.watermark_lab`.
+**Figure 10.3.** Exact windows against allowed lateness, with the median result delay. Read down both charts: each setting that makes more windows exact also makes the results later. Source: lab ch10_batch_vs_stream, `python -m labs.ch10_batch_vs_stream.watermark_lab`.
 
 *When your result differs.* Event times and delays are seeded, so the table must match exactly. If the dropped count differs, check the allowed lateness you set; the median delay should rise with it.
 
@@ -2906,7 +2910,7 @@ The independent figures in Table 11.3 differ slightly from Table 11.1 because th
 
 Immediate retries quadrupled the load and saved only 6 requests, because all three retries fell inside the 3-second outage. Backoff saved more by retrying after the outage ended, but its delayed retries landed on a server already busy with new traffic, pushing load above capacity and delaying full recovery to 4 to 5 seconds. Jitter saved a further 30 requests. The breaker sent only 42 calls to the failing database instead of 240 to 912, and recovered in 2 seconds, at the cost of the most lost requests: users got fast errors. No single policy wins every column. Production systems combine them: jittered backoff with a retry budget, behind a breaker. Figure 11.2 plots the load each policy puts on the database through the outage, with time in seconds across and calls a second up.
 
-![Five small bar charts, one under another, of calls reaching the database in each second from 8 to 20 seconds. All use the same scale. The outage, 10 to 13 seconds, is shaded, and a dashed line marks the capacity of 100 calls a second. Peak load: no retries 80, immediate retry 320, backoff 240, backoff with jitter 246, circuit breaker 80. Bars above capacity are hatched. During the outage the breaker lets through 41, 0 and 1 calls a second. Backoff, with or without jitter, stays above capacity from second 10 to second 16.](../figures/part1/figure_11_2.svg)
+![Five small bar charts, one under another, of calls reaching the database in each second from 8 to 20 seconds. All use the same scale. The outage, 10 to 13 seconds, is shaded, and a dashed line marks the capacity of 100 calls a second. Peak load: no retry 80, immediate retry 320, backoff 240, backoff with jitter 246, circuit breaker 80. Bars above capacity are hatched. During the outage the breaker lets through 41, 0 and 1 calls a second. Backoff, with or without jitter, stays above capacity from second 10 to second 16.](../figures/part1/figure_11_2.svg)
 
 **Figure 11.2.** Load on the database each second through the outage, for five retry policies. Bars above the dashed line are more than the database can carry, and of the four policies that retry or react, only the breaker stays below it. Source: lab ch11_fault_tolerance, `python -m labs.ch11_fault_tolerance.retry_lab`.
 

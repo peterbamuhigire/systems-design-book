@@ -52,7 +52,7 @@ By the end of this chapter you will be able to:
 
 ![Four parts stand in a row: Amina's phone app, the mobile network, the mobile-money service and the ledger. Numbered arrows 1 to 3 join them. Arrow 4 leads from the ledger down to the fifth part, the notification, and arrow 5 carries its SMS to both phones. A request lost at arrow 1, 2 or 3 has moved no money. A failure at arrow 4 or 5 comes after the money has moved, and only the proof is lost.](../figures/part0/figure_f1_1.svg)
 
-**Figure F1.1.** Mobile-money transfer from phone to ledger. A failure at arrows 1 to 3 moves no money; a failure at arrows 4 and 5 loses only the proof. Source: section F1.4.
+**Figure F1.1.** Mobile-money transfer from phone to ledger. A failure at arrows 1 to 3 moves no money; a failure at arrows 4 and 5 loses only the proof. Figure G.1 explains the shapes and arrows. Source: section F1.4.
 
 **Interface.** The agreed way for one component to ask another for something. The ledger's interface might say: "give me two account numbers and an amount in whole shillings, and I will tell you whether the money moved". A component that follows its interface can be replaced by another one that follows the same interface, and the parts around it do not notice.
 
@@ -75,7 +75,7 @@ By the end of this chapter you will be able to:
 
 ### F1.4 Worked example: Five parts, five arrows and what each failure hides
 
-Amina's 5,000-shilling transfer runs through five parts in a fixed order. Figure F1.1 draws the chain: app, network, mobile-money service, ledger, notification. Read it left to right. Each arrow is a hand-off from one part to the next.
+Amina's 5,000-shilling transfer runs through five parts in a fixed order. Figure F1.1 draws the chain: app, network, mobile-money service, ledger, notification. Follow the numbers 1 to 5. Each arrow is a hand-off from one part to the next.
 
 An arrow is not one step. It hides a short chain of steps: connect, send, wait and confirm. Each of those four can fail on its own. Table F1.1 lists what each arrow hides.
 
@@ -707,7 +707,7 @@ The school keeps a fee balance for each student. The app asks for the balance of
 
 ![Two blocks of plain text, one above the other, with each line named on the right. The request holds the start line GET /balance/amina HTTP/1.1, two header lines and the blank line that ends the headers. The reply holds the status line HTTP/1.1 200 OK, two header lines, a blank line and a JSON body with the balance of 120000 minor units.](../figures/part0/figure_f4_2.svg)
 
-**Figure F4.2.** A raw HTTP request and response, labelled. The blank line is what tells the program reading the text that the headers have ended. Source: section F4.4.
+**Figure F4.2.** A raw HTTP request and reply, labelled. The blank line is what tells the program reading the text that the headers have ended. Source: section F4.4.
 
 The browser has the address `http://school.example/balance/amina`. The exchange goes like this:
 
@@ -931,7 +931,7 @@ The letters `m` and `d` are short names for the two tables. `group by m.name` ma
 
 ![Two panels show the same transfer of 1,000 from amina to juma, with a crash between its two updates. Both start with amina at 5,000 and juma at 2,000. Without a transaction, amina is left at 4,000 and juma at 2,000, so 1,000 has vanished. With a transaction, the database rolls back and the balances are 5,000 and 2,000 again. The balances are examples.](../figures/part0/figure_f5_2.svg)
 
-**Figure F5.2.** A transfer inside and outside a transaction. Compare the totals after the crash: 1,000 is missing on the left and nothing is missing on the right. Source: section F5.3.
+**Figure F5.2.** A transfer inside and outside a transaction. Compare the totals after the crash: 1,000 is missing on the left and nothing is missing on the right. The balances are examples. Source: section F5.3.
 
 **Minor unit.** The smallest whole piece of a currency, such as the cent or the shilling. The book stores every amount of money as a whole number of minor units. An amount of 1,200.00 is stored as 120000 if the minor unit is one hundredth. A decimal fraction cannot hold every amount exactly, because a computer stores it in binary. In a fraction, 0.1 plus 0.2 does not equal 0.3 exactly, and tiny errors add up in a ledger. Whole numbers have no such error.
 
@@ -1694,6 +1694,10 @@ python -m timeit -n 1 -r 3 -s "from labs.f08_python_labs.sim import simulate" "s
 
 6. Compare your two times with the shape in Figure F8.2. The axis across is the number of items in the line, and the axis up is the number of items moved, in millions. The figure counts moves because a count does not depend on your machine. The list moves more items as the line grows, and the deque moves none.
 
+![A line chart of items moved while serving a whole line from the front. For lines of 1,000, 2,000, 4,000 and 8,000 items a list moves 499,500, 1,999,000, 7,998,000 and 31,996,000 items, a curve that bends upward. A deque moves none, a flat line on the axis. Doubling the line makes the list do about four times the work.](../figures/part0/figure_f8_2.svg)
+
+**Figure F8.2.** Items moved when a line is served from the front, list against deque. When the line doubles, the list moves about four times as many items and the deque still moves none. Source: calculated, n(n - 1)/2 moves for a list of n items.
+
 *Results to expect.* The default run prints:
 
 ```
@@ -1714,10 +1718,6 @@ The two containers agree. Customers are conserved: 25 arrived, 24 served and 1 w
 - [ ] A different seed prints different numbers.
 - [ ] I can show that arrived equals served plus waiting.
 - [ ] I can say why the deque and the list agree on the answer but not on the cost.
-
-![A line chart of items moved while serving a whole line from the front. For lines of 1,000, 2,000, 4,000 and 8,000 items a list moves 499,500, 1,999,000, 7,998,000 and 31,996,000 items, a curve that bends upward. A deque moves none, a flat line on the axis. Doubling the line makes the list do about four times the work.](../figures/part0/figure_f8_2.svg)
-
-**Figure F8.2.** Items moved when a line is served from the front, list against deque. When the line doubles, the list moves about four times as many items and the deque still moves none. Source: calculated, n(n - 1)/2 moves for a list of n items.
 
 ### F8.8 Exercises: Recall the habits, pick a container, read a cost
 
@@ -2058,7 +2058,7 @@ Think of a queue at a clinic. The average wait looks fine, while the last patien
 
 **Estimate.** An estimate is a rough answer that you work out quickly, to the right size of number, before you build or measure. Eight workers that each take 40 milliseconds per request can do 25 requests per second each, so 200 in all. The estimate is not exact, because real times vary. So you check it by simulation, which is a program that mimics the system with chance in it and a fixed seed. If the two agree, you can trust the estimate. If they do not, the gap tells you something.
 
-A **cost sheet** is an estimate in money: count what the month brings (requests, gigabytes stored, gigabytes sent out), multiply each by its price, and add the lines. Take a rural video service whose 2,000 viewers each watch 30 videos of 50 MB. It sends out 3,000 GB. At an assumed $0.08 per GB, that one line is $240 of a $248.48 bill (Table D.4, `labs/f10_maths/cost_sheet.py`). Check the model as well as the sums: data sent out, also called egress, follows what is watched and not what is stored.
+A **cost sheet** is an estimate in money: count what the month brings (requests, gigabytes stored, gigabytes sent out), multiply each by its price, and add the lines. Take a rural video service whose 2,000 viewers each watch 30 videos of 50 MB. It sends out 3,000 GB. At an assumed $0.08 per GB, that one line is $240 of a $248.48 bill (Table D.3, `labs/f10_maths/cost_sheet.py`). Check the model as well as the sums: data sent out, also called egress, follows what is watched and not what is stored.
 
 You must also read formulas and charts without being fooled. A formula is a sentence in symbols. Greek letters are names for numbers: sigma, the contention in Chapter 1, and lambda, an arrival rate. Table F10.1 lists the symbols this book uses most.
 

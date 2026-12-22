@@ -29,3 +29,11 @@
 ## Interview question
 
 9. Towers (or their controllers) push metrics every 10 s to regional collectors that batch and forward them to a time-series store partitioned by tower and time. The store compresses each series with delta-of-delta timestamps and XOR values, keeps raw points for days and min/max/sum/count rollups for months and years. An alerting service evaluates rules over a sliding window, with hold periods and hysteresis, groups alerts by site and region, and suppresses child alerts when a whole site is down (power or backhaul). Dashboards query rollups chosen by time range; a missing-data alert catches towers that stop reporting.
+
+## Write your own
+
+10. A good answer contains: (a) ten readings with their times, and one bit for each zero change in the gap; (b) the mean and the maximum, and what the mean hides; (c) a threshold, a hold time and the result of the rule on the ten readings.
+
+Sample: a vaccine fridge is read every 30 minutes: 4, 4, 5, 4, 9, 4, 5, 4, 4, 5 °C. Ten times give nine equal gaps and eight changes of zero, so 8 bits after the first two times. The mean is 4.8 °C and the maximum is 9 °C, which the mean hides. The rule "above 8 °C for two readings in a row" does not fire, because the door was open for one reading only.
+
+The common mistake is to alert on a single reading. One open door then wakes someone at night, and after a few such nights nobody answers.

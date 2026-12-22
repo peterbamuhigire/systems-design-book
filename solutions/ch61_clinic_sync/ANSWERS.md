@@ -17,7 +17,7 @@
 
 ## Extend the lab
 
-5. Measured with `python -m solutions.ch61_clinic_sync.extensions`: average chunks of about 2, 8 and 32 KB upload 2,743, 15,017 and 14,623 bytes after the edit, with 776, 189 and 52 chunks to list. Small chunks send less after an edit but make longer chunk lists for every file; 8 KB to 32 KB is a common middle.
+5. Measured with `python -m solutions.ch61_clinic_sync.extensions`: average chunks of about 2, 8 and 32 KB upload 2,743, 15,017 and 14,623 bytes after the edit, with 776, 189 and 52 chunks to list. Small chunks usually send less after an edit but make longer chunk lists for every file. Here 32 KB chunks sent slightly less than 8 KB ones, because of where the boundaries fell; 8 KB to 32 KB is a common middle.
 6. Measured: 20 clinics' copies of the same 1 MB guideline, each with its own name stamped on the first page, take 20,000,663 bytes as whole files, 3,139,366 bytes with fixed 8 KB chunks (the stamps come in three lengths, so three alignments), and 1,126,652 bytes with content-defined chunks.
 7. Measured: with an allow rule on clinic 4 and a deny rule on one patient's folder, the nearest rule wins: the nurse can open 996 of the clinic's 1,000 files and none of clinic 5's.
 
@@ -28,3 +28,11 @@
 ## Interview question
 
 9. Each clinic runs a sync client that splits files into content-defined chunks, hashes them, and uploads only chunks the district lacks, resuming after drops (Chapter 49) and preferring night hours on metered links. Metadata (folder tree, versions, chunk lists) syncs first and is small; conflicting edits made offline become two versions for a person to reconcile. Permissions are rules on folders with inheritance and explicit deny, evaluated on the server and cached per user; patient files are encrypted at rest and in transit, and every open is logged for audit. Old versions are kept for a retention period, and deduplicated chunks are garbage-collected when no version refers to them.
+
+## Write your own
+
+10. A good answer contains: (a) the file size, the place of the insert and the edits in a month; (b) the fixed-chunk upload (new size less the whole chunks before the insert) and an estimate of one or two chunks for content-defined; (c) a folder, the group denied and the reason.
+
+Sample: a shop's stock file is 3,000,000 bytes, and 200 bytes are inserted at offset 20,000 on 26 days a month. Two chunks (16,384 bytes) still match, so a fixed-chunk upload is 3,000,200 − 16,384 = 2,983,816 bytes, or about 78 MB a month. Content-defined chunks send one or two chunks, say 16,000 bytes, each time, about 0.4 MB a month. The payroll folder denies sales staff, who can open the rest of the shop's files.
+
+The common mistake is to assume that fixed chunks send only the chunk that was edited. An insert moves every later byte, so every later chunk changes.

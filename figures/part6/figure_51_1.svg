@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 306" width="432" height="306" role="img">
 <title>A listing id split into its fields, and the shard map</title>
-<desc>A bar of 64 bits is drawn to scale for the listing id 250,047,937,643,759,623: 1 bit that stays 0, 40 bits of time holding 29,808,037,000 milliseconds, 13 bits of logical shard holding 1234 and 10 bits of sequence holding 7. The shard field leads down to the shard map, which sends each logical shard to a database. When a fifth database, number 4, is added, shard 1234 moves to it from database 2; the other three shards shown stay where they were. Bars give the rows that move when 4 databases become 5: 79.9% with id mod databases, 49.9% with ranges of shards and 20.0% with the shard map.</desc>
+<desc>A bar of 64 bits is drawn to scale for the listing id 250,047,937,643,759,623: 1 bit that stays 0, 40 bits of time holding 29,808,037,000 milliseconds, 13 bits of logical shard holding 1234 and 10 bits of sequence holding 7. The shard field leads down to the shard map, which sends each logical shard to a database. When a fifth database, number 4, is added, shard 1234 moves to it from database 2; the other two shards shown stay where they were. Bars give the rows that move when 4 databases become 5: 79.9% with id mod databases, 49.9% with ranges of shards and 20.0% with the shard map.</desc>
 <rect width="432" height="306" fill="#FFFFFF"/>
 <rect x="2" y="38" width="6.69" height="38" rx="0" fill="#FFFFFF"/>
 <rect x="2" y="38" width="6.69" height="38" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
@@ -84,10 +84,6 @@
 <rect x="226" y="204" width="74" height="26" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
 <rect x="300" y="204" width="56" height="26" rx="0" fill="#CFE2F3"/>
 <rect x="300" y="204" width="56" height="26" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
-<rect x="226" y="230" width="74" height="26" rx="0" fill="#FFFFFF"/>
-<rect x="226" y="230" width="74" height="26" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
-<rect x="300" y="230" width="56" height="26" rx="0" fill="#FFFFFF"/>
-<rect x="300" y="230" width="56" height="26" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
 <path d="M388 155.83 A21 3.83 0 0 1 430 155.83 V171.17 A21 3.83 0 0 1 388 171.17 Z" fill="#D9D9D9"/>
 <path d="M388 155.83 A21 3.83 0 0 1 430 155.83 V171.17 A21 3.83 0 0 1 388 171.17 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M388 155.83 A21 3.83 0 0 0 430 155.83" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
@@ -101,7 +97,7 @@
 <path d="M388 233.83 A21 3.83 0 0 1 430 233.83 V249.17 A21 3.83 0 0 1 388 249.17 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M388 233.83 A21 3.83 0 0 0 430 233.83" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M388 259.83 A21 3.83 0 0 1 430 259.83 V275.17 A21 3.83 0 0 1 388 275.17 Z" fill="#CFE2F3"/>
-<path d="M388 259.83 A21 3.83 0 0 1 430 259.83 V275.17 A21 3.83 0 0 1 388 275.17 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M388 259.83 A21 3.83 0 0 1 430 259.83 V275.17 A21 3.83 0 0 1 388 275.17 Z" fill="none" stroke="#1A1A1A" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M388 259.83 A21 3.83 0 0 0 430 259.83" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M356 165 L382 164.19" fill="none" stroke="#1A1A1A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M388 164 L380.69 160.75 L380.91 167.7 Z" fill="#1A1A1A"/>
@@ -109,8 +105,6 @@
 <path d="M388 190 L380.69 186.75 L380.91 193.7 Z" fill="#1A1A1A"/>
 <path d="M356 217 L384.81 262.92" fill="none" stroke="#0F3A66" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M388 268 L387.12 260.05 L381.22 263.75 Z" fill="#0F3A66"/>
-<path d="M356 243 L382 242.19" fill="none" stroke="#1A1A1A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M388 242 L380.69 238.75 L380.91 245.7 Z" fill="#1A1A1A"/>
 <rect x="2" y="174" width="143.78" height="17" rx="0" fill="#D9D9D9"/>
 <rect x="2" y="174" width="143.78" height="17" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
 <rect x="2" y="218" width="89.84" height="17" rx="0" fill="#D9D9D9"/>
@@ -121,6 +115,7 @@
 <text x="142.44" y="53.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Time</text>
 <text x="142.44" y="67.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">29,808,037,000 ms after the epoch</text>
 <text x="142.44" y="32" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">40 bits</text>
+<rect x="276.19" y="38" width="86.94" height="38" fill="none" stroke="#1A1A1A" stroke-width="2.2"/>
 <text x="319.66" y="53.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Logical shard</text>
 <text x="319.66" y="67.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">1234</text>
 <text x="319.66" y="32" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">13 bits</text>
@@ -138,10 +133,10 @@
 <text x="328" y="168.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">0</text>
 <text x="263" y="194.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">1233</text>
 <text x="328" y="194.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">1</text>
+<rect x="226" y="204" width="74" height="26" fill="none" stroke="#1A1A1A" stroke-width="2.2"/>
 <text x="263" y="220.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">1234</text>
+<rect x="300" y="204" width="56" height="26" fill="none" stroke="#1A1A1A" stroke-width="2.2"/>
 <text x="328" y="220.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">2, now 4</text>
-<text x="263" y="246.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">1235</text>
-<text x="328" y="246.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">3</text>
 <text x="409" y="170" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">0</text>
 <text x="409" y="196" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">1</text>
 <text x="409" y="222" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">2</text>

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 290" width="432" height="290" role="img">
 <title>A judge worker with the program shut in a sandbox</title>
-<desc>A student sends a program to the judge worker, a dashed box. Inside it a second dashed box, the sandbox, holds the program in an empty folder. The tests stay in the worker, outside the sandbox: only the input goes in to the program, and the expected outputs go down to a compare step. The program's output leaves the sandbox for the same compare step, which sends the verdict back to the student. The sandbox has limits on CPU time, memory, output size and wall-clock time, and its way to the network is cut, marked with a cross.</desc>
+<desc>A student sends a program to the judge worker, a dashed box. Inside it a second dashed box, the sandbox, holds the program in an empty folder. The tests stay in the worker, outside the sandbox: only the input goes in to the program, and the expected outputs go down to a compare step. The program's output leaves the sandbox for the same compare step, which sends the verdict back to the student. The sandbox has limits on CPU time, memory and output size, set before the program starts; the judge stops it when its wall-clock time is up. The sandbox's way to the network is cut, marked with a cross.</desc>
 <rect width="432" height="290" fill="#FFFFFF"/>
 <circle cx="32" cy="62" r="7" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33"/>
 <path d="M18 88 C18 68 46 68 46 88 Z" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
@@ -11,12 +11,12 @@
 <path d="M52 72 L270 72" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M276 72 L268.8 68.52 L268.8 75.48 Z" fill="#1A1A1A"/>
 <path d="M116 107 A52 7 0 0 1 220 107 V143 A52 7 0 0 1 116 143 Z" fill="#CFE2F3"/>
-<path d="M116 107 A52 7 0 0 1 220 107 V143 A52 7 0 0 1 116 143 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M116 107 A52 7 0 0 1 220 107 V143 A52 7 0 0 1 116 143 Z" fill="none" stroke="#1A1A1A" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M116 107 A52 7 0 0 0 220 107" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M220 128 L270 128" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M276 128 L268.8 124.52 L268.8 131.48 Z" fill="#1A1A1A"/>
 <rect x="116" y="194" width="104" height="40" rx="5" fill="#CFE2F3"/>
-<rect x="116" y="194" width="104" height="40" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="116" y="194" width="104" height="40" rx="5" fill="none" stroke="#1A1A1A" stroke-width="2.6"/>
 <path d="M168 150 L168 188" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M168 194 L171.48 186.8 L164.52 186.8 Z" fill="#1A1A1A"/>
 <path d="M300 188 L300 206 L226 206" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
@@ -34,16 +34,17 @@
 <rect x="141.09" y="58.23" width="45.83" height="12" fill="#FFFFFF"/>
 <text x="164" y="67" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">program</text>
 <text x="168" y="133.33" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Tests</text>
-<rect x="233.46" y="114.23" width="29.09" height="12" fill="#FFFFFF"/>
-<text x="248" y="123" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">input</text>
+<text x="224" y="122" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">input</text>
 <text x="168" y="217.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Compare</text>
-<text x="162" y="176" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">expected</text>
-<text x="174" y="176" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">outputs</text>
-<text x="243" y="200" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">output</text>
+<text x="175" y="168" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">expected</text>
+<text x="175" y="181" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">outputs</text>
+<text x="223" y="200" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">output</text>
 <rect x="55" y="200.23" width="38" height="12" fill="#FFFFFF"/>
 <text x="74" y="209" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">verdict</text>
 <text x="351" y="174" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">no network</text>
-<text x="270" y="230" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Limits set before it starts:</text>
-<text x="270" y="245" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">CPU time, memory,</text>
-<text x="270" y="260" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">output size, wall clock</text>
+<text x="270" y="219" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Limits set before it starts:</text>
+<text x="270" y="232" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">CPU time, memory,</text>
+<text x="270" y="245" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">output size</text>
+<text x="270" y="260" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">The judge stops it</text>
+<text x="270" y="273" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">on wall-clock time</text>
 </svg>

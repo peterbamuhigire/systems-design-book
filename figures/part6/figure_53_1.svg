@@ -88,6 +88,7 @@
 <text x="200" y="92" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="JetBrains Mono, monospace">001/002</text>
 <text x="180" y="127.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">C</text>
 <text x="200" y="128" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="JetBrains Mono, monospace">001/002/003</text>
+<rect x="168" y="146" width="24" height="28" fill="none" stroke="#1A1A1A" stroke-width="2.2"/>
 <text x="180" y="163.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">D</text>
 <text x="200" y="164" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="JetBrains Mono, monospace">001/010</text>
 <text x="180" y="199.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">E</text>

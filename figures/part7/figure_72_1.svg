@@ -6,7 +6,7 @@
 <path d="M2 9 A48 7 0 0 1 98 9 V57 A48 7 0 0 1 2 57 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M2 9 A48 7 0 0 0 98 9" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <rect x="140" y="10" width="172" height="46" rx="5" fill="#CFE2F3"/>
-<rect x="140" y="10" width="172" height="46" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="140" y="10" width="172" height="46" rx="5" fill="none" stroke="#1A1A1A" stroke-width="2.6"/>
 <path d="M98 33 L134 33" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M140 33 L132.8 29.52 L132.8 36.48 Z" fill="#1A1A1A"/>
 <rect x="372" y="16" width="34" height="34" rx="0" fill="#CFE2F3"/>
@@ -73,6 +73,7 @@
 <text x="50" y="48.31" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">past payments</text>
 <text x="226" y="29.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Training code</text>
 <text x="226" y="43.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">counts the last 24 hours</text>
+<rect x="372" y="16" width="34" height="34" fill="none" stroke="#1A1A1A" stroke-width="2.2"/>
 <text x="389" y="36.92" font-size="14" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">4</text>
 <text x="44" y="254" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">a live payment</text>
 <rect x="189.78" y="209.75" width="72.45" height="12.32" fill="#F8DDC2"/>

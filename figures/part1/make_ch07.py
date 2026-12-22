@@ -101,7 +101,7 @@ def fig_7_3():
     c = Canvas(330, "Gossip rounds against cluster size on a log axis, from the lab",
                f"A strip shows one lab run with 10 nodes. The nodes stand in a ring, and the ones that know the update are filled: {', '.join(map(str, counts))} of 10 after rounds 0 to {len(run) - 1}. "
                "Below it, a line chart of the mean rounds to reach every node over 20 runs: " + ", ".join(f"{m:.1f} for {n:,} nodes" for n, m in zip(ns, means)) +
-               ". A dashed line for log2 N plus ln N runs just below. Each tenfold increase in nodes adds about five rounds.")
+               ". A dashed line for log2 N plus ln N runs just below. Each tenfold increase in nodes adds about five or six rounds.")
     c.text(2, 12, "One run with 10 nodes: who knows the update after each round", 11, bold=True)
     pitch = 432 / len(run)
     for i, know in enumerate(run):
@@ -117,7 +117,7 @@ def fig_7_3():
     c.series([(sx(n), sy(f(n))) for n in ns], ORANGE, None, "6 3")
     c.series([(sx(n), sy(m)) for n, m in zip(ns, means)])
     for n, m in zip(ns, means):
-        c.text(sx(n) + (8 if n == 10 else 0), sy(m) - (14 if n == 10 else 9), f"{m:.1f}", 11, "middle", True, clear=True)
+        c.text(sx(n) + (16 if n == 10 else 0), sy(m) - (14 if n == 10 else 9), f"{m:.1f}", 11, "middle", True, clear=True)
     c.text(366, sy(means[-1]) + 1, "lab", 11, bold=True)
     y = sy(f(10000)) + 15
     c.text(366, y, "log", 10)

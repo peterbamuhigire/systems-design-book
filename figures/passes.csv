@@ -1,255 +1,392 @@
 label,pass,reviewer,date,sha256,found,open,notes
 Figure F1.1,1,"AI maker, part0",2026-12-22,fc97d5f2233f2b927a7fcf676851a2333e669f773f5769e0ad16ddbdb7e89554,2,0,cited before it appears; description now says four arrows
 Figure F1.1,2,"AI reviewer 2, part0",2026-12-22,3b9c4ef581c1e3fc696f13cf9c5633a95b85022c3de70ef8d88621e51267e9e0,3,0,"Parts, order, arrow kinds and lab trace checked; see findings on arrow count and failure lines"
+Figure F1.1,3,"AI reviewer 3, part0",2026-12-22,a5563767b148d8844246b72ace7c15db32b939e1ae85c37cbfbb4170d87222ec,2,0,"order, five parts, table match, legend, reading direction"
 Figure F1.2,1,"AI maker, part0",2026-12-22,c735b5256f6ba58bcd07558c48733bafd1b23beb68252d38424cec18f7344b3d,1,0,wording
 Figure F1.2,2,"AI reviewer 2, part0",2026-12-22,1c3c88d1567583cb66835cd9dd947c6511b594a1113419affc142394ab1a4929,1,0,"Boundary, input and output directions, environment list and desc checked"
+Figure F1.2,3,"AI reviewer 3, part0",2026-12-22,c2dbd1795364827c0bf2751c078a3f173ff8e01cb92a0b171eaaba82bc947723,0,0,"boundary, inside and outside parts, text match, greyscale"
 Figure F1.3,1,"AI maker, part0",2026-12-22,5f08706ae4dfed350d912861e97aa08580b2e5bd66d0b6437be519be270a96a9,0,0,values and labels checked against the chapter and its lab
 Figure F1.3,2,"AI reviewer 2, part0",2026-12-22,5f08706ae4dfed350d912861e97aa08580b2e5bd66d0b6437be519be270a96a9,0,0,"Both loops, clockwise order, words and hatch checked against F1.3; no defect found"
+Figure F1.3,3,"AI reviewer 3, part0",2026-12-22,6228c8aac70a099bf7037953316f0de65a67beff4d449cf9fcaa826eaffe9508,0,0,"both loops, arrow directions, text match, greyscale"
 Figure F2.1,1,"AI maker, part0",2026-12-22,cdecdb21013dee1bee95d79446f5740324cc1e6951dc8ce9d2b55b1dd69a7b59,1,0,return loop explained in the figure
 Figure F2.1,2,"AI reviewer 2, part0",2026-12-22,a3ceebafc25a96a3cf18077fd850c2e093dd3b1420ca97052233153a16304137,2,0,"Seven stages, seven deliverables, six gates and refusal path checked"
+Figure F2.1,3,"AI reviewer 3, part0",2026-12-22,f9b20d93f866fc6ac18ac9e6d5d1981b24c449dbd3ab8e9f893b2833ea4eee55,1,0,"seven stages, six gates, deliverables, meaning of fills"
 Figure F3.1,1,"AI maker, part0",2026-12-22,311065a6bda0e1110f99f86206dea289b4b50f6c3d611860dcdd9f5751c908d0,1,0,wording
 Figure F3.1,2,"AI reviewer 2, part0",2026-12-22,cad2315ff57daad715454231c3ff1bd447c1f5fd50cba9ac388c37c643a01f7a,1,0,"Order, 100, 100,000 and 500,000 ns and desk story checked against Table F3.1 and lab"
+Figure F3.1,3,"AI reviewer 3, part0",2026-12-22,f77e804f8f5f62580916e35bbff7aa5d6c1e325e1c460ebba4704c6ab0cc1d7a,0,0,distances and times against Table F3.1
 Figure F3.2,1,"AI maker, part0",2026-12-22,f0cd1f3380adc14aab6b3ac46213f04816fe544f686a8a056aca0299ecb524cd,0,0,values and labels checked against the chapter and its lab
 Figure F3.2,2,"AI reviewer 2, part0",2026-12-22,f0cd1f3380adc14aab6b3ac46213f04816fe544f686a8a056aca0299ecb524cd,1,0,"Log positions, 1,000 times and 5 times recomputed; drawing right, citing sentence in lab step 3 wrong"
+Figure F3.2,3,"AI reviewer 3, part0",2026-12-22,f0cd1f3380adc14aab6b3ac46213f04816fe544f686a8a056aca0299ecb524cd,0,0,"log positions, 1,000 times and 5 times recomputed"
 Figure F3.3,1,"AI maker, part0",2026-12-22,55391427b0978bce7cc89bf984f7528f1c63fef2f6f6acd4a640a74000f92e33,0,0,values and labels checked against the chapter and its lab
 Figure F3.3,2,"AI reviewer 2, part0",2026-12-22,a7a3a51a30e044427615e9300ee68f3148cd8778a2db14af3179b17c8f5cae7c,2,0,"Four steps, values, arrow directions and greyscale checked"
+Figure F3.3,3,"AI reviewer 3, part0",2026-12-22,fa6bb2182cec589f0c14ce1f966e0cd489e14eea0ae1b4d78b5a6513954a0f65,0,0,"order of reads and writes, lost addition"
 Figure F4.1,1,"AI maker, part0",2026-12-22,6bb60a81396722e5dbb95438688b691d0449f363d87e494560eb1e01e3d7fdb3,0,0,values and labels checked against the chapter and its lab
 Figure F4.1,2,"AI reviewer 2, part0",2026-12-22,6bb60a81396722e5dbb95438688b691d0449f363d87e494560eb1e01e3d7fdb3,0,0,"Four steps, directions, set-up band and round trips checked against F4.3; no defect found"
+Figure F4.1,3,"AI reviewer 3, part0",2026-12-22,6bb60a81396722e5dbb95438688b691d0449f363d87e494560eb1e01e3d7fdb3,0,0,"order of DNS, TCP, TLS and GET exchanges"
 Figure F4.2,1,"AI maker, part0",2026-12-22,6041a950825afbfa9ec7bc78c291182d5235df38a64eb4bb504595c5e3000fb2,0,0,values and labels checked against the chapter and its lab
 Figure F4.2,2,"AI reviewer 2, part0",2026-12-22,4b1bbec48bbfd45e736dbb9ed4e4d0c257cc2358a314eecc77dd50108adffeae,1,0,Every line compared with F4.4; body recounted as 45 bytes
+Figure F4.2,3,"AI reviewer 3, part0",2026-12-22,4b1bbec48bbfd45e736dbb9ed4e4d0c257cc2358a314eecc77dd50108adffeae,1,0,"message lines, Content-Length 45 recounted, wording"
 Figure F5.1,1,"AI maker, part0",2026-12-22,8e4e6e9bdd699059f9807855f6e75534084bbab8df53309483f75a69f8c522b6,2,0,rows now match the lab; week column added so the two rows for amina do not look alike
 Figure F5.1,2,"AI reviewer 2, part0",2026-12-22,ba417deea4f174ade5fc46407b43a08ba24d183bd801357117ebda0979582a84,3,0,"Row ids, weeks and amounts recomputed from savings.py"
+Figure F5.1,3,"AI reviewer 3, part0",2026-12-22,ba417deea4f174ade5fc46407b43a08ba24d183bd801357117ebda0979582a84,0,0,deposit ids and members against savings.py insertion order
 Figure F5.2,1,"AI maker, part0",2026-12-22,9516220f4c9ce9426482075cbd0bfd7cd3e7fba102aa8f4ecdfe916df570fe65,1,0,names match the text
 Figure F5.2,2,"AI reviewer 2, part0",2026-12-22,9516220f4c9ce9426482075cbd0bfd7cd3e7fba102aa8f4ecdfe916df570fe65,0,0,"Balances recomputed (7,000 becomes 6,000, or stays 7,000), rollback and desc checked; no defect found"
+Figure F5.2,3,"AI reviewer 3, part0",2026-12-22,2b6d17512a98df4c665b7c9335b577bb3d6607b0ac277b3a284d37e690bafe3b,1,0,"balances recomputed, both crash outcomes, source of numbers"
 Figure F6.1,1,"AI maker, part0",2026-12-22,4d821d9196d6756ca19887074e099e07d3661e03bee5ccd2e2564bacf68cafb7,1,0,wording
 Figure F6.1,2,"AI reviewer 2, part0",2026-12-22,caee5689c48004fdbede29ceb829f883c32f1aee9e1fda61b4930f8f0affa28b,2,0,"Places, commit, push and clone directions and desc checked against F6.3"
+Figure F6.1,3,"AI reviewer 3, part0",2026-12-22,cebc19eaa1ed0ceaf16b837e14aca0860f9fd2ecc4789dc3e1b4f7f0285603e9,2,0,"parts, link kinds, caption match, labels at 4 times"
 Figure F7.1,1,"AI maker, part0",2026-12-22,7f202b9d4bee2d955d40e396ee1b00201fa3f21b6b4828f3a8d15ac7b9b31556,0,0,values and labels checked against the chapter and its lab
 Figure F7.1,2,"AI reviewer 2, part0",2026-12-22,73df7d08802b3fc7a8d4babfc02b7d087a00e729546d9d590916bf3c8d05878c,2,0,Listing run in Python 3.13.7 and output compared line by line; reading order checked
+Figure F7.1,3,"AI reviewer 3, part0",2026-12-22,73df7d08802b3fc7a8d4babfc02b7d087a00e729546d9d590916bf3c8d05878c,0,0,six traceback lines and three marks against text
 Figure F8.1,1,"AI maker, part0",2026-12-22,121baa00a73af8a1a342d0000a5d7ad5ba6b051733a19e15777855a378c3c88a,0,0,values and labels checked against the chapter and its lab
 Figure F8.1,2,"AI reviewer 2, part0",2026-12-22,121baa00a73af8a1a342d0000a5d7ad5ba6b051733a19e15777855a378c3c88a,0,0,"Key, slot 3 of 0 to 5, value and arrow checked; collisions are left out, as in the text; no defect found"
+Figure F8.1,3,"AI reviewer 3, part0",2026-12-22,a042cf28c6d8fd0b331190fe87bb080d07388a9fa2066c06e94f83d80f323e56,0,0,"slot number, key, value, other slots, text match"
 Figure F8.2,1,"AI maker, part0",2026-12-22,b57efbebd71328455d008e36439b177a782006e0a2e33768d8a448fcafc6a231,0,0,values and labels checked against the chapter and its lab
 Figure F8.2,2,"AI reviewer 2, part0",2026-12-22,b57efbebd71328455d008e36439b177a782006e0a2e33768d8a448fcafc6a231,1,0,n(n-1)/2 recomputed for four sizes; both axes linear from zero; markers and greyscale checked
+Figure F8.2,3,"AI reviewer 3, part0",2026-12-22,7e37ec786aff520a12c808988645603940f27c9274678054d97f7e47190c257d,1,0,"n(n-1)/2 recomputed at each point, axes, labels, placement"
 Figure F9.1,1,"AI maker, part0",2026-12-22,042e3fc355c38ee659fa8dc74d480112152e3830839d6bbba20fcd93161fefd1,1,0,wording
 Figure F9.1,2,"AI reviewer 2, part0",2026-12-22,e0f588bbdbafee52a809502169df9416f7351206e73165956a63ca73adef7b73,2,0,"Three sources and record compared with F9.3, F9.4 and lab output"
+Figure F9.1,3,"AI reviewer 3, part0",2026-12-22,67629f21bcb7c83a21300ee89fc4520da3778598b3d6f15cc127cbeea341ecc9,1,0,"record lines against section F9.4, alt text, arrows"
 Figure F10.1,1,"AI maker, part0",2026-12-22,0f6a32ee492a3402109eaa073ef21bb2991dd015476f39fcac5edefb2ddc6d1c,0,0,values and labels checked against the chapter and its lab
 Figure F10.1,2,"AI reviewer 2, part0",2026-12-22,3c2d53dea8bd4d9e48bba8ec3d087cc9349da2cf3f1b1615f35731d488136c65,1,0,"100 bars, mean 146, p99 2,000, zero axis and greyscale checked against lab"
+Figure F10.1,3,"AI reviewer 3, part0",2026-12-22,3c2d53dea8bd4d9e48bba8ec3d087cc9349da2cf3f1b1615f35731d488136c65,0,0,"mean 146 and p99 2,000 recomputed, bars, axes"
 Figure F10.2,1,"AI maker, part0",2026-12-22,d088d95b8da09f7b2094079fa6bf7be11095aebb19347ae74e09fc318aa0de9f,0,0,values and labels checked against the chapter and its lab
 Figure F10.2,2,"AI reviewer 2, part0",2026-12-22,686d61267838ae3cad7181737e2da4ffd5b175adf081d68b0057cc5a3d273903,1,0,Ratios 9.0 and 1.04 recomputed and measured on the bars; the axis title was added afterwards and looked at by the maintainer
+Figure F10.2,3,"AI reviewer 3, part0",2026-12-22,686d61267838ae3cad7181737e2da4ffd5b175adf081d68b0057cc5a3d273903,0,0,"bar ratios 9 and 1.04 recomputed, both axes"
 Figure F10.3,1,"AI maker, part0",2026-12-22,177d4204d1dbb3f9a1a6aba0de57b45c0fd7d557cac706f245da377ddff18cfe,0,0,values and labels checked against the chapter and its lab
 Figure F10.3,2,"AI reviewer 2, part0",2026-12-22,9dc87f05a01aa21fd13ceef6b4f36d12bd110d76e06978fbb1cecf393d619f60,2,0,Six rates recomputed from the lab counts (0.78 and 0.826); zero axis and hatch checked
+Figure F10.3,3,"AI reviewer 3, part0",2026-12-22,c9a7d0f28bba86764984be68c5956ea5dc6e6533ea272a87a2546e5bde008040,1,0,"all six rates and totals recomputed, page placement"
 Figure F10.4,1,"AI maker, part0",2026-12-22,6c2091a3a54445f2bfea83f1362154c894a4cdfbff1bb5a9e38764252a7cb1d5,0,0,values and labels checked against the chapter and its lab
 Figure F10.4,2,"AI reviewer 2, part0",2026-12-22,3f8d7af31a7e38f53c52f20acfb5aeca963e1b8fdbb31849058bb9f9af42ba4d,1,0,"8 rows of 25 cells, 200 a second and equal bars checked against lab"
+Figure F10.4,3,"AI reviewer 3, part0",2026-12-22,3f8d7af31a7e38f53c52f20acfb5aeca963e1b8fdbb31849058bb9f9af42ba4d,0,0,"25 per worker and 200 recomputed, printed output"
 Figure 1.1,1,"AI maker, part1a",2026-12-22,c5cddf0f43710040f83805536d4d5848ba7693b5c0fae27b686cc018811b6a50,1,0,clients drawn as a phone and a laptop; capacity bars match Part B; sentence added about the bars
 Figure 1.1,2,"AI reviewer 2, part1a",2026-12-22,c5cddf0f43710040f83805536d4d5848ba7693b5c0fae27b686cc018811b6a50,1,0,"Capacities 4 x 800, 9 x 300, 1 x 2,500 and target 3,000 match lab Part B; bars to scale from zero; server icons counted (4 and 9); desc right; one register source error."
+Figure 1.1,3,"AI reviewer 3, part1",2026-12-22,c5cddf0f43710040f83805536d4d5848ba7693b5c0fae27b686cc018811b6a50,0,0,"tier capacities recomputed, minimum, caption, page, grey and phone views"
 Figure 1.2,1,"AI maker, part1a",2026-12-22,b56cbe0a67265be023c0499ee10597230d9392f90fea52d90f881f920e5bb112,0,0,nine points and fitted peak match Table 1.2
 Figure 1.2,2,"AI reviewer 2, part1a",2026-12-22,b56cbe0a67265be023c0499ee10597230d9392f90fea52d90f881f920e5bb112,0,0,"Nine points, fitted curve, peak 31.8 workers and 9,086 req/s match lab and Table 1.2; axis from zero; desc right."
+Figure 1.2,3,"AI reviewer 3, part1",2026-12-22,b56cbe0a67265be023c0499ee10597230d9392f90fea52d90f881f920e5bb112,0,0,"peak 31.8 and points against Table 1.2, caption, views"
 Figure 1.3,1,"AI maker, part1a",2026-12-22,14c004da52f8fd278e4771bdcd974013cb76212a758ea6a1a593bcaabef29485,0,0,32 and 64 worker values match the fit
 Figure 1.3,2,"AI reviewer 2, part1a",2026-12-22,14c004da52f8fd278e4771bdcd974013cb76212a758ea6a1a593bcaabef29485,0,0,"Speed-up recomputed: fitted 9.13 at 32 and 8.02 at 64, ideal 32 and 64; points match; desc right."
+Figure 1.3,3,"AI reviewer 3, part1",2026-12-22,30648c161e6bae254c7623a60be9ea1bd6aa8971e36ca0d15a4c1d107118399e,1,0,"points against table, label positions, caption, page, views"
 Figure 2.1,1,"AI maker, part1a",2026-12-22,7289ec4b6b17b36dfc928eae67d97f02ad5dbd437f50a0e0169a37195f96cbc8,2,0,grey meant both empty slot and service time; caption source and bars note added
 Figure 2.1,2,"AI reviewer 2, part1a",2026-12-22,7289ec4b6b17b36dfc928eae67d97f02ad5dbd437f50a0e0169a37195f96cbc8,0,0,"Bars recomputed from S/(1 - rho): 20 and 100 ms, split 10+10 and 90+10, to scale; arrows and order right; desc right."
+Figure 2.1,3,"AI reviewer 3, part1",2026-12-22,b8dd043a37eeb8c170457ce5dd57112aa7260a62ec79cd83d0e454ba20970432,0,0,"10+10 and 90+10 ms recomputed, caption, shapes, views"
 Figure 2.2,1,"AI maker, part1a",2026-12-22,78f1454db55c805cb8f46ea032db50ba10afbe95a5641580a44884acbfc2b5d7,1,0,values match Table 2.2; caption changed to % signs
 Figure 2.2,2,"AI reviewer 2, part1a",2026-12-22,78f1454db55c805cb8f46ea032db50ba10afbe95a5641580a44884acbfc2b5d7,0,0,"All eight loads rerun: 98.6 and 485.8 ms at 90%, 1,059 and 3,737 ms at 99%; p99 is 3.5 to 5.4 times the mean; axis from zero; desc right."
+Figure 2.2,3,"AI reviewer 3, part1",2026-12-22,78f1454db55c805cb8f46ea032db50ba10afbe95a5641580a44884acbfc2b5d7,1,0,"p99 and mean values recomputed, scale, caption, page layout, views"
 Figure 2.3,1,"AI maker, part1a",2026-12-22,c6f5c2a2abbd7e1c72604140bc3fb68e243877b1dac96189ce39aaa941c51282,2,0,last axis label ran off the page; caption changed to % signs
 Figure 2.3,2,"AI reviewer 2, part1a",2026-12-22,c6f5c2a2abbd7e1c72604140bc3fb68e243877b1dac96189ce39aaa941c51282,2,0,"Bins recomputed: 71.4% and 91.9% at 50% busy, 22.5% at 90%, 0.88% over 500 ms, p99 91.8 and 485.8; drawing right; one false register claim, one citing sentence."
+Figure 2.3,3,"AI reviewer 3, part1",2026-12-22,c6f5c2a2abbd7e1c72604140bc3fb68e243877b1dac96189ce39aaa941c51282,0,0,"shares within 25 ms against theory, scale, caption, views"
 Figure 3.1,1,"AI maker, part1a",2026-12-22,945a7b714c09665766b719f27464fc6eefadfeeed23ea1dc0832aecadc4905e7,2,0,client label crowded the replies; caption source widened
 Figure 3.1,2,"AI reviewer 2, part1a",2026-12-22,356e9353531be42c52e28ac1b2ee39259909219c617289e5fcb868a280b3c437,2,0,"Nodes, sides, arrow directions and replies match section 3.4 and Table 3.1; heal line and unlabelled copy arrow open."
+Figure 3.1,3,"AI reviewer 3, part1",2026-12-22,a8ed42f6c924123aa45bb382db0e64085c348897d6bc6f22a6cc16288afe03c3,2,0,"story against section 3.3, caption wording, arrow ends in zoom"
 Figure 3.2,1,"AI maker, part1a",2026-12-22,6d6e3cfe9984daf713f1f253b070d5503667b03c98675abf63283520201c510b,2,0,grids spaced too far apart; sentence in text now describes the grid
 Figure 3.2,2,"AI reviewer 2, part1a",2026-12-22,6d6e3cfe9984daf713f1f253b070d5503667b03c98675abf63283520201c510b,1,0,"Counts by phase and node match lab (500/100 and 600/0, 100 lost); told apart in greyscale; caption leaves out the lost writes."
+Figure 3.2,3,"AI reviewer 3, part1",2026-12-22,c237f7c92695e2c8796271a4c7e4aad98ed7996c3c40572d1f8c1dbf80d2f7fc,0,0,"500/100 and 600/0/100 counts against lab, caption, views"
 Figure 4.1,1,"AI maker, part1a",2026-12-22,f45b9d8d6d10e8858a9850415c9a3fbb4c70cea1b2b0732912fa84847df5a0b9,0,0,order and balances match section 4.4
 Figure 4.1,2,"AI reviewer 2, part1a",2026-12-22,f45b9d8d6d10e8858a9850415c9a3fbb4c70cea1b2b0732912fa84847df5a0b9,0,0,"Four steps, order, directions and balances match section 4.4 and Table 4.2; desc right."
+Figure 4.1,3,"AI reviewer 3, part1",2026-12-22,3471dde8482ad65a0cc624d006579addbf8029660b7d9a42f03c8f51b406cbda,1,0,"order of steps, balances, caption against figure words, views"
 Figure 4.2,1,"AI maker, part1a",2026-12-22,a5913348d611e5c6c18b10cba97e237f8e0fd24bba5b8f0ba10538b99f1fc53f,2,0,notes sat on the gridlines; unit added to caption
 Figure 4.2,2,"AI reviewer 2, part1a",2026-12-22,aee446f32d5f227c297eebb21162efaa15d02ca009b069a286145ece3f6c2ea9,2,0,"Balances match lab part B, None and BEGIN runs; axis start of 95 is in the caption; run not named and small notches in lines."
+Figure 4.2,3,"AI reviewer 3, part1",2026-12-22,aee446f32d5f227c297eebb21162efaa15d02ca009b069a286145ece3f6c2ea9,0,0,"order of refusal and retry against lab, balances, caption, views"
 Figure 5.1,1,"AI maker, part1a",2026-12-22,b7eacebfc75286a6185cd468b21f0e6d6216be9fa5dd42b1e8201619e48df033,0,0,L/W; B and 429 match section 5.3
 Figure 5.1,2,"AI reviewer 2, part1a",2026-12-22,b7eacebfc75286a6185cd468b21f0e6d6216be9fa5dd42b1e8201619e48df033,0,0,"Refill, take, allow and 429 match section 5.3; directions and arrow kinds right; desc right."
+Figure 5.1,3,"AI reviewer 3, part1",2026-12-22,80f1828b396ee3933a3799218a5ee42e0f9048b3fa6e51ed012f74b5329726e8,0,0,"flow against section 5.3, shapes, caption, page, views"
 Figure 5.2,1,"AI maker, part1a",2026-12-22,712228f29f8930bee733881bc6db3fe3eb4ea20dc155046f25db391105448bf0,1,0,longest name ran off the page; counts match the lab
 Figure 5.2,2,"AI reviewer 2, part1a",2026-12-22,f5884e457cef5be772277193eca9b8f3524d8e2b2aacd477890e2fe906204f41,2,0,"Counts 20, 10, 11, 11, 10 match lab and Table 5.3; limit line in the right place; caption wrong word for the leaky bucket."
+Figure 5.2,3,"AI reviewer 3, part1",2026-12-22,f5884e457cef5be772277193eca9b8f3524d8e2b2aacd477890e2fe906204f41,2,0,"counts against Table 5.3 and lab steps, page layout, views"
 Figure 5.3,1,"AI maker, part1a",2026-12-22,d82e5f179deac3f6555e7b45f778e2be67144e42f093c4f3bdad6472992bf9dd,2,0,refill arrow was taller than one token; caption now explains why request 11 is refused
 Figure 5.3,2,"AI reviewer 2, part1a",2026-12-22,d82e5f179deac3f6555e7b45f778e2be67144e42f093c4f3bdad6472992bf9dd,1,0,"Token trace rerun: 0.09 after request 10, 0.9999999999999991 at 11 refused, 12 accepted, 13 to 20 refused; desc right; full start not stated."
+Figure 5.3,3,"AI reviewer 3, part1",2026-12-22,d82e5f179deac3f6555e7b45f778e2be67144e42f093c4f3bdad6472992bf9dd,0,0,"refill 0.09 + 0.91 recomputed, accepted and refused requests, caption"
 Figure 6.1,1,"AI maker, part1b",2026-12-22,83b936502ee4df1d2742c3ef54d656151e76e77498b1af212f1b33990499cb74,4,0,icon for phone; answer drawn from the database; lost-reply label moved; checked against lab
 Figure 6.1,2,"AI reviewer 2, part1b",2026-12-22,156a1a77e85f157742712942958fa58d5c635fa4855950d9d6eea5f14e47bc2a,2,0,"Three outcomes, order, codes and debits match section 6.3 and lab part A (201, 201 replayed, 422, one debit). Amounts lack a currency; the single transaction is not stated in the drawing."
+Figure 6.1,3,"AI reviewer 3, part1",2026-12-22,9b8c2ee7a25378dbfc07f11459b1aa201a0c1904c97aec326e88589b7a3a6d01,1,0,"three cases against Chapter 6 text, box wording, views"
 Figure 7.1,1,"AI maker, part1b",2026-12-22,bad71072235a6c1d25e4bc584e65a553c9e70e2ae57c7a34ccdbe6558ff44e96,2,0,"reader is the trader, as in 7.1; outline tightened"
 Figure 7.1,2,"AI reviewer 2, part1b",2026-12-22,bad71072235a6c1d25e4bc584e65a553c9e70e2ae57c7a34ccdbe6558ff44e96,0,0,"Write set A and B, read set B and C, overlap on B, C still old, arrow directions, desc, caption and citing text all agree; no fault found."
+Figure 7.1,3,"AI reviewer 3, part1",2026-12-22,c116759a6e9ce3924c02765eca3b84e9d513de53e0fed7969c1bf0692255af80,0,0,"overlap of w and r, arrows, caption, page, views"
 Figure 7.2,1,"AI maker, part1b",2026-12-22,7ebf1572303e8a99da20b37cc8e8f3e21cabea825e760dd4504da3d0366d7781,1,0,rates from lab; replica placement is the widest apart
 Figure 7.2,2,"AI reviewer 2, part1b",2026-12-22,9495c28ca33dac5b6dea8866fe2e5baec409ea11d51d51995c035b3ac37d321e,1,0,Six rates match a lab rerun; bars to scale from zero; w and r counts right in every row. The worst-case placement is not stated for sighted readers.
+Figure 7.2,3,"AI reviewer 3, part1",2026-12-22,c023fd1aac7d5dcd372328d3c26c19b431840beea0016f25b59ad8f5d1ade8f2,0,0,"six stale rates against Table 7.2, order, caption, views"
 Figure 7.3,1,"AI maker, part1b",2026-12-22,55c582246fe2e11a3038124b2a54b538276236654f1ffa8ee5c2f07509c10f45,3,0,label collision and subscript fixed; ring strip explained in text
 Figure 7.3,2,"AI reviewer 2, part1b",2026-12-22,95c1368034d81e5b6ae630ce06fcafd3b95ecabe8c1109b34df5ad7cebb3042f,1,0,"Ring counts 1, 2, 2, 4, 5, 9, 10 counted and asserted against the lab; four means and the formula line recomputed; log axis stated. One label cuts the line."
+Figure 7.3,3,"AI reviewer 3, part1",2026-12-22,cfdaa4cd28660b1b665ede90187447bc75d14bfea9191e9ec3d5efc6357b283d,2,0,"round steps recomputed, formula, axis in zoom, caption, views"
 Figure 8.1,1,"AI maker, part1b",2026-12-22,a707047311a08c6fc772aabd8a2c04e63e6a85e635ea00e9ef486ca40bf718ec,4,0,crossed arrows removed; key wording; text sentence said same spans as table
 Figure 8.1,2,"AI reviewer 2, part1b",2026-12-22,421e54fb1264205bde64d3d10f5f6c7c1782a5f512bdc8f297656e2da67f5275,2,0,"Ten spans, times, parents and the nine on the critical path match the lab and Table 8.2. Reason auth is off the path is not drawn; source named wrongly."
+Figure 8.1,3,"AI reviewer 3, part1",2026-12-22,1d19f8eadfcbef20f442eb040db5aa54e211e5bcea37c03b0aec97e3ae3dcad1,0,0,"ten spans and critical path against lab rerun, caption, legend, views"
 Figure 8.2,1,"AI maker, part1b",2026-12-22,caf7fe082060792be361f26b6370ffa059588eb64ccae2a6eb72e05fe3f74c44,1,0,key shortened; times from lab
 Figure 8.2,2,"AI reviewer 2, part1b",2026-12-22,e67c39460d22e99cc225fbb1a52aa8f07fc919a1c5849cf9ec75e0c671c8b9af,2,0,"Starts, ends and bar scale match the lab; 238/412 = 58%. The key calls the debit the longest span, which is false; desc lacks times."
+Figure 8.2,3,"AI reviewer 3, part1",2026-12-22,e67c39460d22e99cc225fbb1a52aa8f07fc919a1c5849cf9ec75e0c671c8b9af,0,0,"starts, ends and 58% against Table 8.1 and lab rerun, views"
 Figure 8.3,1,"AI maker, part1b",2026-12-22,a5c49cf6c22bc2dc242ea244f885d4a62a0066caeb8e91e4cf035197389d0b86,1,0,rows spaced; counts from lab
 Figure 8.3,2,"AI reviewer 2, part1b",2026-12-22,a5c49cf6c22bc2dc242ea244f885d4a62a0066caeb8e91e4cf035197389d0b86,0,0,"Squares counted: 57 and 99 a row; filled 0 and 2, 2 and 8, 57 and 99; stored 119, 1,080 and 232 match a lab rerun; desc and caption right."
+Figure 8.3,3,"AI reviewer 3, part1",2026-12-22,a5c49cf6c22bc2dc242ea244f885d4a62a0066caeb8e91e4cf035197389d0b86,0,0,"kept counts against Table 8.3 and lab rerun, squares, views"
 Figure 9.1,1,"AI maker, part1b",2026-12-22,37231ff177a02e39012b612f1c773d6c93fd7b90de17336aaf3e219b8351e440,2,0,SMS now a message; spare space cut
 Figure 9.1,2,"AI reviewer 2, part1b",2026-12-22,0e10405e8f16079a7c20892338cf0537882280261d4a0706c075767a52b76dd7,1,0,"Parts, order, crosses, 600 failed and 600 waiting match the lab and Table 9.1; desc right. Queue-to-worker arrow uses the request form."
+Figure 9.1,3,"AI reviewer 3, part1",2026-12-22,503e1cf0e59cface452ad93669bf5f5a3fb0672792f7177ed50f9c8f45dbf5eb,1,0,"both rows against section 9.3, 600 recomputed, source, shapes, views"
 Figure 9.2,1,"AI maker, part1b",2026-12-22,a5c32a3456356788da4f18eeb9e5b815e2280ee96b17f8cf092545c61798df25,3,0,"label cut the line; wording now back to normal, as in table"
 Figure 9.2,2,"AI reviewer 2, part1b",2026-12-22,ec22ed80905f95b3c0b7f9868b4970a15a7fc5918f8578ebb37cfff605845067,1,0,"Peak 600 and 300, 302 dropped, 199 s and 98 s match a lab rerun; axis from zero, outage shaded 100 to 400. Bounded recovery time is not labelled."
+Figure 9.2,3,"AI reviewer 3, part1",2026-12-22,ec22ed80905f95b3c0b7f9868b4970a15a7fc5918f8578ebb37cfff605845067,0,0,"peaks, 302 dropped, 199 s and 98 s against lab rerun, views"
 Figure 10.1,1,"AI maker, part1b",2026-12-22,d2ff304dfefec15ceb146121c198db651e06454bec3f114d37ad52daa67be3d5,2,0,loop line touched the diamond; text too wide for diamond
 Figure 10.1,2,"AI reviewer 2, part1b",2026-12-22,c3bbc4ca9b0c91909105f688bf5c397efbe28d18f34752828a512bccf975eec6,2,0,Order of steps checked against the lab's stream loop; formula right. Late branch has no way back; section 10.4 defines late differently.
+Figure 10.1,3,"AI reviewer 3, part1",2026-12-22,6c9f21500d15cca77606bc86adea1a2ece9e4f0ce57702b91ec2c4ec9ee117dd,2,0,"loop against lab code and Table 10.1, caption, shapes, views"
 Figure 10.2,1,"AI maker, part1b",2026-12-22,27da4e3187e6aa30c8f68bd5227944bc7126ec103d9e3b0369073f9847b08150,0,0,values from lab
 Figure 10.2,2,"AI reviewer 2, part1b",2026-12-22,27da4e3187e6aa30c8f68bd5227944bc7126ec103d9e3b0369073f9847b08150,0,0,"Six shares match a lab rerun and Table 10.2; bars to scale from zero; desc, caption and citing text right."
+Figure 10.2,3,"AI reviewer 3, part1",2026-12-22,27da4e3187e6aa30c8f68bd5227944bc7126ec103d9e3b0369073f9847b08150,0,0,"six rates against lab rerun, 79% saved by 5 s, scale, views"
 Figure 10.3,1,"AI maker, part1b",2026-12-22,53cab5542660559e113c492b872386e0fedcafacc8795f4536ac8bee01fa55b3,1,0,value ran off page
 Figure 10.3,2,"AI reviewer 2, part1b",2026-12-22,ca2fa53303764959ec215dd4309d2f98091119f892dc4d3f21ebf255d622d1a3,2,0,"Six exact shares (1, 1, 5, 15, 38 and 57 of 60) and six delays match a lab rerun; both axes from zero. Row heading and register claim need changes."
+Figure 10.3,3,"AI reviewer 3, part1",2026-12-22,ca2fa53303764959ec215dd4309d2f98091119f892dc4d3f21ebf255d622d1a3,1,0,"both series against lab rerun, scales, caption, views"
 Figure 11.1,1,"AI maker, part1b",2026-12-22,bca1d9322159b6f330fd81dc903722fc352b3a8d1c203712efdc12edc028042c,1,0,trip rule reworded to two lines
 Figure 11.1,2,"AI reviewer 2, part1b",2026-12-22,5d10343b6dadf96906a59f54eed25de34628b939170dfb1904dfaf30a701f665,2,0,"States, thresholds, 2 s and all four transitions match section 11.3 and the Breaker class. Switch ends are not named; Open fill lacks slanting lines."
+Figure 11.1,3,"AI reviewer 3, part1",2026-12-22,0948b16d09addffc61ad72d88e7b83ba93b96a97fcdd55e115b7f66f61c51dd5,1,0,"states and thresholds against section 11.3 and lab code, views"
 Figure 11.2,1,"AI maker, part1b",2026-12-22,277164055eaf3e8a3705ed8ea71c1f5122c42240ff4e84150f4602fb87819896,2,0,"capacity label and key added; bars sum to 42, 912 as in text"
 Figure 11.2,2,"AI reviewer 2, part1b",2026-12-22,ea147f06ab2906d954247ee6d9f5a09435e20de1dd237b6389f6daf0e7dd4acc,2,0,"Per-second loads recomputed for all five policies; peaks 80, 320, 240, 246, 80; hatching right; one scale. Desc gives peaks only; jitter differs from the text's definition."
+Figure 11.2,3,"AI reviewer 3, part1",2026-12-22,6060979526a35420fa89fe37e7e012e8f0ce1e7b8279f74bbb84a3c0e25fab03,1,0,"all sixty bars recomputed from lab, peaks, caption, names, views"
 Figure 12.1,1,"AI maker, part2",2026-12-22,f411c556e09bbae02dbee0e3dd0e887ef9509e080dd7f4e3bbf04fd88ebc7140,1,0,real parcels from the lab; codes shown beside names
 Figure 12.1,2,"AI reviewer 2, part2",2026-12-22,f411c556e09bbae02dbee0e3dd0e887ef9509e080dd7f4e3bbf04fd88ebc7140,0,0,"Three parcels, codes 4, 8 and 6, 9.6 MB, 1.8 MB and 5.3 times match lab Part B and section 12.4; fills, key and desc right"
+Figure 12.1,3,"AI reviewer 3, part29",2026-12-22,b59d753774c3850c6ce478ec14fedd493005c5828b4b4613d9e404c113d10207,1,0,"rows, codes, byte sums, ratio 5.3 against the lab"
 Figure 13.1,1,"AI maker, part2",2026-12-22,da8b184bd4a1e5161a54ef1e831fbcd315d542328cf596fbdc9721789a153a6d,3,0,"return arrow left the boot step, but the lab measures every 5 min while machines boot; load label format; tight box text"
 Figure 13.1,2,"AI reviewer 2, part2",2026-12-22,da8b184bd4a1e5161a54ef1e831fbcd315d542328cf596fbdc9721789a153a6d,0,0,"Lab rerun: 133% for 10 min; 9 and 17 machines, 2,250 and 4,250 recomputed; chart positions, loop arrows and desc right"
+Figure 13.1,3,"AI reviewer 3, part29",2026-12-22,7479e3e0113eff612e2bbaf15113ae81d1e15cade451afbf60e397ade35c8aa6,2,0,"machine counts, capacities, 133%, times recomputed"
 Figure 14.1,1,"AI maker, part2",2026-12-22,e2a5c932bdf38dd9ac61fc5a2fc4309aad0bfb9468879c0f06e4030f3b2941a5,3,0,step labels collided; sentence under the figure named a diamond and a last box that no longer exist
 Figure 14.1,2,"AI reviewer 2, part2",2026-12-22,e2a5c932bdf38dd9ac61fc5a2fc4309aad0bfb9468879c0f06e4030f3b2941a5,1,0,"Hit and miss paths, step order, arrow kinds, 1 ms and 20 ms match 14.3; open: phone has no name"
+Figure 14.1,3,"AI reviewer 3, part29",2026-12-22,d70dc320b698680d75e808682a20e72f07dcd3bd6efaa3ec41358539c7e95e80,0,0,"steps, times and arrows against section 14.3"
 Figure 14.2,1,"AI maker, part2",2026-12-22,7f0ff7e197042e4b4b9f98181012cb116346e47a554f76bfbf1d303149672f95,2,0,description overstated the loss from reports; bar pairs not distinct in greyscale
 Figure 14.2,2,"AI reviewer 2, part2",2026-12-22,7f0ff7e197042e4b4b9f98181012cb116346e47a554f76bfbf1d303149672f95,0,0,All ten bars match lab Parts A and B; drops of 4.0 to 5.2 points recomputed; axis from zero; desc right
+Figure 14.2,3,"AI reviewer 3, part29",2026-12-22,7f0ff7e197042e4b4b9f98181012cb116346e47a554f76bfbf1d303149672f95,0,0,"all ten values against Table 14.2, zero-based bars"
 Figure 14.3,1,"AI maker, part2",2026-12-22,71bf26fa13ea5afb5889a816b327dda52218fa848026da531c6854ddb049f391,3,0,value labels cut the lines; caption now states the log scale
 Figure 14.3,2,"AI reviewer 2, part2",2026-12-22,71bf26fa13ea5afb5889a816b327dda52218fa848026da531c6854ddb049f391,0,0,"All ten points match lab Part C; stale share is of all searches in the lab, as the axis says; log scale stated in caption"
+Figure 14.3,3,"AI reviewer 3, part29",2026-12-22,71bf26fa13ea5afb5889a816b327dda52218fa848026da531c6854ddb049f391,0,0,"all values against Table 14.3, log axis positions"
 Figure 15.1,1,"AI maker, part2",2026-12-22,b02f6bf5ce24fc6eda7f6be7971ab26753e340f4bb3586b5ad1a1eb2536a91f5,2,0,key arrows did not reach their nodes; legend wording
 Figure 15.1,2,"AI reviewer 2, part2",2026-12-22,b02f6bf5ce24fc6eda7f6be7971ab26753e340f4bb3586b5ad1a1eb2536a91f5,0,0,"Node order, clockwise rule, the arc that moves from B to E and the three key arrows match 15.3; desc right"
+Figure 15.1,3,"AI reviewer 3, part29",2026-12-22,b02f6bf5ce24fc6eda7f6be7971ab26753e340f4bb3586b5ad1a1eb2536a91f5,0,0,"clockwise rule, moved arc and key owners"
 Figure 16.1,1,"AI maker, part2",2026-12-22,bc6d01bd258ab4eb7d9623952d88662b1279f2f3edeb9dd3b0c2aa317631deee,2,0,"steps crowded; stack too tall. Counts 2 and 9 are an illustrative example, not lab output"
 Figure 16.1,2,"AI reviewer 2, part2",2026-12-22,bc6d01bd258ab4eb7d9623952d88662b1279f2f3edeb9dd3b0c2aa317631deee,1,0,"10 servers, two picked, counts 2 and 9 drawn as counted, less busy one chosen; open: bank has no name"
+Figure 16.1,3,"AI reviewer 3, part29",2026-12-22,c4ad3f99cd9454a4c9cbc5d5ad8fca7c98990db38941e4e361a5e841ce1ba776,1,0,"stack counts 2 and 9, names, text match"
 Figure 16.2,1,"AI maker, part2",2026-12-22,861565c3f67154c7777417553fb1e86e43d99a1394b973fb56ead2f211c7b6bb,1,0,caption now states the log scale
 Figure 16.2,2,"AI reviewer 2, part2",2026-12-22,861565c3f67154c7777417553fb1e86e43d99a1394b973fb56ead2f211c7b6bb,0,0,Four p99 values match lab rerun; log positions recomputed; scale in caption; shape as well as colour separates the slow pair
+Figure 16.2,3,"AI reviewer 3, part29",2026-12-22,861565c3f67154c7777417553fb1e86e43d99a1394b973fb56ead2f211c7b6bb,0,0,"values against Table 16.2, log axis positions"
 Figure 17.1,1,"AI maker, part2",2026-12-22,7fc5ca2bb2e2a888c04c2e3a18920a5c599237b6db1d02f7fb2d4faf03b8d3b4,3,0,document now has the lab's nested fields; text ran out of its box; highlight too short
 Figure 17.1,2,"AI reviewer 2, part2",2026-12-22,7fc5ca2bb2e2a888c04c2e3a18920a5c599237b6db1d02f7fb2d4faf03b8d3b4,1,0,"200, 80 and 120 match lab Parts B and C; row links checked; open: pale blue means both old and new name"
+Figure 17.1,3,"AI reviewer 3, part29",2026-12-22,fa820b4a3cc4add886e978ba135f130f532c7bf96525172c16ea2f4a09c0d759,1,0,"grid counted, 80 plus 120, listing 1400 in lab"
 Figure 18.1,1,"AI maker, part2",2026-12-22,e3087b66ab3f00aa291c90e19dd6cd98d1fcc9e1226fbb7ada716d40bbe7de1e,1,0,"capacity line struck the 1,100 total"
 Figure 18.1,2,"AI reviewer 2, part2",2026-12-22,e3087b66ab3f00aa291c90e19dd6cd98d1fcc9e1226fbb7ada716d40bbe7de1e,1,0,"800, 1,100, 1,500 and 1,200 match lab Part A; bars to scale from zero; open: in all is ambiguous"
+Figure 18.1,3,"AI reviewer 3, part29",2026-12-22,c51859b2848cec092b54c44352b1401703d7dbe12e80e5bdfac675019fe2e0bb,0,0,"loads 800, 1,100, 1,500 recomputed, capacity line"
 Figure 19.1,1,"AI maker, part2",2026-12-22,e94eed867bdcad6eb7a87ec79948813c78b5b7103142502c6e741c3bff9ef0d4,2,0,"copy arrows overlapped; time axis now starts when the deposit reaches the leader, as in the lab. Follower arrival points are schematic"
 Figure 19.1,2,"AI reviewer 2, part2",2026-12-22,e94eed867bdcad6eb7a87ec79948813c78b5b7103142502c6e741c3bff9ef0d4,2,0,"2.0, 266.5 and 561.1 ms and losses 11, 0, 0 match lab rerun; time axis to scale; open: reply arrow kind and crash not named"
+Figure 19.1,3,"AI reviewer 3, part29",2026-12-22,891b30cf2a6d3009c33e434e545e0c6611db9fd2e16ad584682d23c3a7b3cede,3,0,"times, losses, axis positions against Table 19.1"
 Figure 20.1,1,"AI maker, part2",2026-12-22,a79f9d71b1efc6ce28a6d9764458dc696b59816b7834bf89833000ea1f88a23b,1,0,empty space in the XOR box
 Figure 20.1,2,"AI reviewer 2, part2",2026-12-22,a79f9d71b1efc6ce28a6d9764458dc696b59816b7834bf89833000ea1f88a23b,0,0,"Column XOR recomputed as 01101110; four survivors, failed disk, write arrow and desc right"
+Figure 20.1,3,"AI reviewer 3, part29",2026-12-22,9929f4f926dc51f122127410c6b40eb752906b3c4d832bf953189f77cd045165,1,0,"all eight XOR bits recomputed, labels, caption"
 Figure 21.1,1,"AI maker, part2",2026-12-22,cfbc8712b75dee249aa88b1d70351027aebec174e15463d04a6f08481bfbcada,1,0,axis and shard labels crowded
 Figure 21.1,2,"AI reviewer 2, part2",2026-12-22,cfbc8712b75dee249aa88b1d70351027aebec174e15463d04a6f08481bfbcada,1,0,"Shares sum to 100; 1.01, 3.59 and district pairs match lab; both axes from zero; open: labels on the average line"
+Figure 21.1,3,"AI reviewer 3, part29",2026-12-22,cfbc8712b75dee249aa88b1d70351027aebec174e15463d04a6f08481bfbcada,1,0,all 16 shares and district pairs recomputed from lab
 Figure 22.1,1,"AI maker, part2",2026-12-22,d0aaf95de5f49842555c42352e1856f92b7a442467caf5efc206857b4ffff9b3,2,0,key text wrapped; read column had no heading
 Figure 22.1,2,"AI reviewer 2, part2",2026-12-22,d0aaf95de5f49842555c42352e1856f92b7a442467caf5efc206857b4ffff9b3,1,0,"1, 4, 245, 15,625 and 4 reads match lab; path keys in order; open: row said to be found after 4 reads"
+Figure 22.1,3,"AI reviewer 3, part29",2026-12-22,b5bc6478caaeecc2c87ecf798b234b145743aa7f2f06ffb75dbb7eb9cc1d2d9e,0,0,"tree rebuilt from lab: node counts, all path keys"
 Figure 23.1,1,"AI maker, part2",2026-12-22,67b49cbd3978cc0f62e1ede9e7b5c0db6446ea353327c4320f5f70af7c7375b9,2,0,"logo icon struck its label; grammar in description. Counts replayed from the lab's rule, not its sockets"
 Figure 23.1,2,"AI reviewer 2, part2",2026-12-22,67b49cbd3978cc0f62e1ede9e7b5c0db6446ea353327c4320f5f70af7c7375b9,1,0,"324, 246, 30, 198, 29 and 373 match lab Part A; arrow heights to scale; open: height not explained"
+Figure 23.1,3,"AI reviewer 3, part29",2026-12-22,67b49cbd3978cc0f62e1ede9e7b5c0db6446ea353327c4320f5f70af7c7375b9,1,0,"all sums to 600, 227, 373 and arrow heights"
 Figure 24.1,1,"AI maker, part2",2026-12-22,9e4b71920a924498d8b8edb272fd3181803e0b5257bb5a79df7b1570dd2f3086,1,0,uneven spacing of price frames
 Figure 24.1,2,"AI reviewer 2, part2",2026-12-22,9e4b71920a924498d8b8edb272fd3181803e0b5257bb5a79df7b1570dd2f3086,1,0,"Handshake order, headers, arrow kinds and three prices match lab Part A; open: 30-byte frame against 42 in 24.4"
+Figure 24.1,3,"AI reviewer 3, part29",2026-12-22,9e4b71920a924498d8b8edb272fd3181803e0b5257bb5a79df7b1570dd2f3086,0,0,"handshake headers, arrow kinds, prices against the lab"
 Figure 25.1,1,"AI maker, part2",2026-12-22,0b687341d362c0eea08996acd6838737474805455a64af141b77edc412ed058b,3,0,text over the flow; gateway unlabelled; service name shortened
 Figure 25.1,2,"AI reviewer 2, part2",2026-12-22,0b687341d362c0eea08996acd6838737474805455a64af141b77edc412ed058b,2,0,"200, 2,706, 107 and the three service counts match lab Part A and sum to 9,000; order right; open: row heads and flow height"
+Figure 25.1,3,"AI reviewer 3, part29",2026-12-22,0b687341d362c0eea08996acd6838737474805455a64af141b77edc412ed058b,2,0,"lab Part A run, all sums, flow heights measured"
 Figure 26.1,1,"AI maker, part2",2026-12-22,8b9257f64422bcd74c3861619b2d8954bf191a5ba636fcaba406344a323bbb33,2,0,labels hidden by steps; dead-letter arrow did not touch the queue
 Figure 26.1,2,"AI reviewer 2, part2",2026-12-22,8b9257f64422bcd74c3861619b2d8954bf191a5ba636fcaba406344a323bbb33,2,0,"30 s and 5 receives match lab defaults; receive, send, delete order right; open: dead-letter arrow start and sender name"
+Figure 26.1,3,"AI reviewer 3, part29",2026-12-22,e80c20d662466314f644d66f54ab3a61728ab9d0ee19942e60633cf34e5d8d52,2,0,"steps, 30 s, limit of 5 against lab"
 Figure 27.1,1,"AI maker, part349",2026-12-22,787ddb8800b560ca608fc93efb42df396beb88efadd94a51e0d13ea9a17522a7,0,0,"all counts, log order and arrows match the lab"
 Figure 27.1,2,"AI reviewer 2, part349",2026-12-22,787ddb8800b560ca608fc93efb42df396beb88efadd94a51e0d13ea9a17522a7,1,0,"checked counts, wallet, log order and undo arrows against lab and text"
+Figure 27.1,3,"AI reviewer 3, part345",2026-12-22,e359a624cb4a49f88fbca934a4cc57e3f5d4b5e0dcb3da25f635ce3b1f68cb7b,0,0,"order counts and refunds recomputed, saga log order, page, greyscale and phone"
 Figure 28.1,1,"AI maker, part349",2026-12-22,9ec8160d0b08a1cc96e38592d58d0428859b861546446b1e3ac785d5d810fff0,2,0,"last piece label ran off the page; 'sends, 5 Mbit/s' reworded"
 Figure 28.1,2,"AI reviewer 2, part349",2026-12-22,9ec8160d0b08a1cc96e38592d58d0428859b861546446b1e3ac785d5d810fff0,1,0,checked times and bar lengths against lab Part B; Part A load test not run and not used here
+Figure 28.1,3,"AI reviewer 3, part345",2026-12-22,9ec8160d0b08a1cc96e38592d58d0428859b861546446b1e3ac785d5d810fff0,0,0,"both times recomputed, bar scale, arrows, page, greyscale and phone"
 Figure 29.1,1,"AI maker, part349",2026-12-22,9446e5ba09d8bd17a0a5788d1640f97229d4db622a4b4dc447442a7eeabbf78a,3,0,request label and end times off the page; 'warm one' reworded; empty top trimmed
 Figure 29.1,2,"AI reviewer 2, part349",2026-12-22,9446e5ba09d8bd17a0a5788d1640f97229d4db622a4b4dc447442a7eeabbf78a,2,0,"checked 60 and 860 ms, 18 night requests and 57 cold starts recomputed"
+Figure 29.1,3,"AI reviewer 3, part345",2026-12-22,9446e5ba09d8bd17a0a5788d1640f97229d4db622a4b4dc447442a7eeabbf78a,0,0,"cold and warm counts, 860 ms sum, bar scale, page and views"
 Figure 29.2,1,"AI maker, part349",2026-12-22,21dedc371a099333794bd6505d157f778c6bc63989082b51c9363ec8be1d9c00,3,0,server labels hid the lines; labels moved; caption now says first crosses
 Figure 29.2,2,"AI reviewer 2, part349",2026-12-22,21dedc371a099333794bd6505d157f778c6bc63989082b51c9363ec8be1d9c00,2,0,checked both cost lines and the crossing recomputed from the lab
+Figure 29.2,3,"AI reviewer 3, part345",2026-12-22,21dedc371a099333794bd6505d157f778c6bc63989082b51c9363ec8be1d9c00,0,0,"server steps, crossing at 16.5, both costs, axes, page and views"
 Figure 30.1,1,"AI maker, part349",2026-12-22,4b17985efdbdccc125ae1bde70868ffa61d59b7b0ad4337859a8f732cc69f753,2,0,"dashed line ran through a label; sentence after the figure said the two delays add up, corrected"
 Figure 30.1,2,"AI reviewer 2, part349",2026-12-22,4b17985efdbdccc125ae1bde70868ffa61d59b7b0ad4337859a8f732cc69f753,3,0,"checked timeline, 151 failures and 0 with retry recomputed"
+Figure 30.1,3,"AI reviewer 3, part345",2026-12-22,82c9bb2f972ef5d35e6c0d38f74c4e1564140f975113e80cb3fcdc2e3adf2323,1,0,"lab run; TTL, list age, 151 failures; caption against the time line"
 Figure 31.1,1,"AI maker, part349",2026-12-22,406385b59ea8c8cee70575b2a633799ca69be55baca5523fe4312e856698a9ad,3,0,gate label hit bay 0; arrow pointed at a medium bay; note folded into the arrows
 Figure 31.1,2,"AI reviewer 2, part349",2026-12-22,406385b59ea8c8cee70575b2a633799ca69be55baca5523fe4312e856698a9ad,3,0,"checked bay counts, bays 0 and 26, strategy orders and lock scope"
+Figure 31.1,3,"AI reviewer 3, part345",2026-12-22,21d9ef3f199db9cbc350ebe486d8f3c9f874c2321cc62a55ee337e34c40e9b5c,3,0,"bay counts, lock steps, arrows, caption against section, page and views"
 Figure 32.1,1,"AI maker, part349",2026-12-22,0bb6ed063adecba940cbc833fd2cd4f221bbcf66adb3a9002797cebc601580ff,2,0,transfer labels collided and arrows crossed; ends reordered
 Figure 32.1,2,"AI reviewer 2, part349",2026-12-22,0bb6ed063adecba940cbc833fd2cd4f221bbcf66adb3a9002797cebc601580ff,3,0,"checked all balances and transfers added up; 500 expenses, 7 transfers"
+Figure 32.1,3,"AI reviewer 3, part345",2026-12-22,07b65cfe296d488db60395d37233e298a03cf4c19804f56cfc21963866825a4c,2,0,"eight balances, seven transfers and both sums recomputed; wording, page and views"
 Figure 33.1,1,"AI maker, part349",2026-12-22,67bb12f7fb73fb2c3c8075e12d22d59cc05df27d3f50bc9783a09106453ae958,2,0,board squares printed black; sentence about the board added
 Figure 33.1,2,"AI reviewer 2, part349",2026-12-22,67bb12f7fb73fb2c3c8075e12d22d59cc05df27d3f50bc9783a09106453ae958,3,0,"checked squares, 10 and 4 moves, perft 8,902, 264 and 228 by running the lab"
+Figure 33.1,3,"AI reviewer 3, part345",2026-12-22,d6b334015930dfae07a78203e61ee89e19cd73fdd6f3031d025108bacec22465,1,0,"moves, squares, board colours, three counts against Table 33.1; greyscale"
 Figure 34.1,1,"AI maker, part349",2026-12-22,3852d83199ebea6284e7b00ab64a18779c8ab43f9398f4628f27ab8c66be3116,2,0,envelopes crowded the hash arrows; bars moved and rescaled
 Figure 34.1,2,"AI reviewer 2, part349",2026-12-22,3852d83199ebea6284e7b00ab64a18779c8ab43f9398f4628f27ab8c66be3116,2,0,"checked six partition counts, 2.01 ratio, consumer loads and batch of 100"
+Figure 34.1,3,"AI reviewer 3, part345",2026-12-22,3852d83199ebea6284e7b00ab64a18779c8ab43f9398f4628f27ab8c66be3116,0,0,"lab run; partition and consumer sums to 20,000, bar scale, views"
 Figure 35.1,1,"AI maker, part5",2026-12-22,986393d4b20ee7c63b5ba606784f689c253b0b9264b77a9db0944f424f201242,2,0,cache and store bars looked alike in grey; sentence said most taps but a 1% cache answers 47.4%
 Figure 35.1,2,"AI reviewer 2, part5",2026-12-22,986393d4b20ee7c63b5ba606784f689c253b0b9264b77a9db0944f424f201242,2,0,Counter code 6laZE and the three hit ratios match the lab; bar widths recomputed; arrows and <desc> right apart from the cache shape
+Figure 35.1,3,"AI reviewer 3, part345",2026-12-22,d14a24a2a2bc74300ed1e5270977ee942081be7911dbc19ea918fd935ecd8118,0,0,"three hit ratios against Table 35.2, arrow directions, page and views"
 Figure 36.1,1,"AI maker, part5",2026-12-22,9cc200d099bba6d5b0f96c3de8def99f5f1112a3936968147ed3d98136a09c38,1,0,arrow to subscriptions slanted
 Figure 36.1,2,"AI reviewer 2, part5",2026-12-22,9cc200d099bba6d5b0f96c3de8def99f5f1112a3936968147ed3d98136a09c38,1,0,"Queue order, breaker position, provider states and arrows match 36.3 and the lab; no numbers drawn; <desc> right"
+Figure 36.1,3,"AI reviewer 3, part345",2026-12-22,bc460a391bee42bdadf4ca5eb9b8bb2126929b4674e9d4d54b473578a762886d,1,0,"queue order, breaker, backup and crossed link against section 36.3; legend rule"
 Figure 37.1,1,"AI maker, part5",2026-12-22,e70511ad4e1ad3b04f8a83eacb888e773e514c3cbd5d7e2aad369d6f611f4137,1,0,lab total read as sessions from one number
 Figure 37.1,2,"AI reviewer 2, part5",2026-12-22,e70511ad4e1ad3b04f8a83eacb888e773e514c3cbd5d7e2aad369d6f611f4137,3,0,"39,332, 36,329 and 0 match the lab; arrows and <desc> checked"
+Figure 37.1,3,"AI reviewer 3, part345",2026-12-22,23c3a79b1be39d48231870fd72ce8903d037ade3fcbadb2a75f30f9388be49bc,0,0,"round trips and admissions against Table 37.2, node drawing, page and views"
 Figure 38.1,1,"AI maker, part5",2026-12-22,f3f507e54ec97728ffa10f2d3e8b9bf44df88e602dee05c8dca881f7f6f9e613,2,0,lists beside nodes not explained; box too tall
 Figure 38.1,2,"AI reviewer 2, part5",2026-12-22,f3f507e54ec97728ffa10f2d3e8b9bf44df88e602dee05c8dca881f7f6f9e613,2,0,"Letters, steps, stored list, 3,000, 497 and 3 match the lab; bar widths recomputed"
+Figure 38.1,3,"AI reviewer 3, part345",2026-12-22,f84f0f85e55e59858bc4b890ac73e51b1ea354bdafdca2f5f2e0ef45521baff0,1,0,"lab run; 3,000, 497 and 3, art walked alone, bar scale, views"
 Figure 39.1,1,"AI maker, part5",2026-12-22,9827a39a57d13d379a4c8518f2b04bc991310c9ac1b9207ea7c8a980b85c4dd8,2,0,arrows ran through step numbers; serial comma in caption
 Figure 39.1,2,"AI reviewer 2, part5",2026-12-22,9827a39a57d13d379a4c8518f2b04bc991310c9ac1b9207ea7c8a980b85c4dd8,1,0,"return-2 goes to C first and then A under round robin; steps 1 to 4, cross and <desc> match the text"
+Figure 39.1,3,"AI reviewer 3, part345",2026-12-22,64f205c612ef90b63bbd422698a57827c4031fe28c6a40152290b04748ecffa3,0,0,"steps 1 to 4, refused and slow back ends, one ledger row, views"
 Figure 40.1,1,"AI maker, part5",2026-12-22,b8a5919e26e9ba6f863a1e7a75e0e2da986eb18841d0f3f5c1616dc8621d8800,1,0,share answered by edges missing
 Figure 40.1,2,"AI reviewer 2, part5",2026-12-22,b8a5919e26e9ba6f863a1e7a75e0e2da986eb18841d0f3f5c1616dc8621d8800,4,0,"200,000, 99,209, 42,388 and 50.4% match the lab; bar widths recomputed; 3 of 20 edges drawn and stated in <desc>"
+Figure 40.1,3,"AI reviewer 3, part345",2026-12-22,447ce69c7a5480262bbd3123d646cbc4e43facb9a961166abc164d3daf03ab29,1,0,"lab run; three counts, shares recomputed, bar scale, page and views"
 Figure 41.1,1,"AI maker, part5",2026-12-22,658281ec5d6c7cb5bd8a4acd3424bb2dd22b71e727d934deb1702111fb398a1d,1,0,not asked label touched the overlap frame
 Figure 41.1,2,"AI reviewer 2, part5",2026-12-22,658281ec5d6c7cb5bd8a4acd3424bb2dd22b71e727d934deb1702111fb398a1d,1,0,"Clockwise order, three replicas, overlap at n3, 0 and 422 match the text and lab; <desc> right"
+Figure 41.1,3,"AI reviewer 3, part345",2026-12-22,e260d18505bdabc676bf221629b8a49761c5ca820e0ea89eb66de698b578b05f,1,0,"lab run; ring order, quorum overlap, stale counts and read totals, views"
 Figure 42.1,1,"AI maker, part5",2026-12-22,737834ff3d9c0af04ddb60d0b0e12ee6cef04484345622551f4cc3692537cbce,1,0,expiry marks not labelled
 Figure 42.1,2,"AI reviewer 2, part5",2026-12-22,737834ff3d9c0af04ddb60d0b0e12ee6cef04484345622551f4cc3692537cbce,3,0,All six numbers match the lab; expiry marks and <desc> checked
+Figure 42.1,3,"AI reviewer 3, part345",2026-12-22,737834ff3d9c0af04ddb60d0b0e12ee6cef04484345622551f4cc3692537cbce,0,0,"lab run; six counts, arrows, expiry bars, page and views"
 Figure 43.1,1,"AI maker, part5",2026-12-22,a525dfb155b83a4a8d8c9dafc984f2ee5d3710a75246653c2693b4e4f33f7990,2,0,"0.03% is for three tries, not one; refresh token wording unclear"
 Figure 43.1,2,"AI reviewer 2, part5",2026-12-22,a525dfb155b83a4a8d8c9dafc984f2ee5d3710a75246653c2693b4e4f33f7990,4,0,"0.03%, 8.1%, 15 and 42,600 match the lab; order of layers and arrow kinds checked"
+Figure 43.1,3,"AI reviewer 3, part345",2026-12-22,1e1f98b9dcd54572d96561c60044627c67e4d48911ebff5d92a5df76068bd0b5,1,0,"lab run; 0.03%, 8.1%, 15 and 42,600 minutes, caption against picture"
 Figure 44.1,1,"AI maker, part5",2026-12-22,f14ce9d6857107c8970ab254e4929406adb3248f33e87b3d584df8f931beaf1a,3,0,healthy bus drawn as failed; replica 2 touched the result line; SMS label too wide
 Figure 44.1,2,"AI reviewer 2, part5",2026-12-22,f14ce9d6857107c8970ab254e4929406adb3248f33e87b3d584df8f931beaf1a,4,0,All results match the lab; tokens 1 and 2 match the code; <desc> right
+Figure 44.1,3,"AI reviewer 3, part345",2026-12-22,e45008c958b1320bd7bdb5657d386a4c14e92d4340cc0602d0ab0d512e7d31c5,2,0,"lab run; all eight results, arrows, label spacing, legend rule, views"
 Figure 45.1,1,"AI maker, part5",2026-12-22,7b2676950eb978aa01c0939eede23ce27b9fd855faeef06343492fed89097d6b,3,0,arc hidden behind nodes; virtual nodes not stated; sentence said every remainder changes
 Figure 45.1,2,"AI reviewer 2, part5",2026-12-22,7b2676950eb978aa01c0939eede23ce27b9fd855faeef06343492fed89097d6b,2,0,Lab numbers and the clockwise arc rule checked; the ninth server takes the arc from s1 to itself; <desc> right
+Figure 45.1,3,"AI reviewer 3, part345",2026-12-22,caee1419004fc6d094d28aedee8e1cec83d117bb1bc23ccf66739937a7d61c4c,2,0,"lab run; seven meters rehashed, both shares, arc direction, greyscale key"
 Figure 46.1,1,"AI maker, part5",2026-12-22,55c57bc3df6c55e6887838a5ab26e065241cb3f33e8e71ed90e2685ef8aa8044,2,0,dark and light cells not explained; sequence label ran past the right edge
 Figure 46.1,2,"AI reviewer 2, part5",2026-12-22,55c57bc3df6c55e6887838a5ab26e065241cb3f33e8e71ed90e2685ef8aa8044,1,0,"Bits of 123,456, till 7 and sequence 0 recomputed; 69.7 years, 1,024, 4,096 and the 5 ms step right; <desc> right"
+Figure 46.1,3,"AI reviewer 3, part345",2026-12-22,55c57bc3df6c55e6887838a5ab26e065241cb3f33e8e71ed90e2685ef8aa8044,1,0,"lab run; 64 bits, encoded values, field capacities, 5 ms wait, caption"
 Figure 47.1,1,"AI maker, part6",2026-12-22,01c782b78a91988418691dfbcf070f44178d544cad9fd6ec55d0f607358b4663,2,0,long decimals; label crossing an arrow
+Figure 47.1,2,"AI reviewer 2, part6",2026-12-22,633c7d015b0ad3e1feb961bbabdd01baa84519de2a80ab37d9803300c0c8b96f,1,0,"All numbers match the lab; bar widths, arrows and desc checked"
 Figure 48.1,1,"AI maker, part6",2026-12-22,78cb4f3e25ffd8fd33911f47af2bb775c6aa1a0a6e651c39e451d499af4ec970,1,0,slanted arrows hard to follow
+Figure 48.1,2,"AI reviewer 2, part6",2026-12-22,b39b0059309191478cd0830df97bf857e9029af9b77b94eaced55607b460754f,1,0,"Message order, lost answer and repeat match 48.3; arrows and desc checked"
 Figure 49.1,1,"AI maker, part6",2026-12-22,0efa8879e3782284ea610b33e1f4959481f1fa5797b1f45c6a94ba19d45092e9,2,0,loose top margin; critical path not told apart in grey
+Figure 49.1,2,"AI reviewer 2, part6",2026-12-22,52be36e3640bf59e8e85f478a21f8559e0d576811f555f0ba7e1564ba2409596,1,0,"Durations, dependencies and schedules (74, 42, 31 for three workers, 29) recomputed"
 Figure 50.1,1,"AI maker, part6",2026-12-22,7229948343c9a0ca0b8b125a354d9eb35a54700b13e3c6e46e32b00f5550af28,1,0,caption said the similarity job fills the fast tier
+Figure 50.1,2,"AI reviewer 2, part6",2026-12-22,53d4cc58e40c163d322c87302ae4f27cf5bcee3d983bf7b196f526505ef25e75,3,0,Rates match the lab in value; tiers and arrows compared with 50.3
 Figure 51.1,1,"AI maker, part6",2026-12-22,ff310138f24d4460b578036c37c3e7e2bde1474b35897655f34cbd2e845f41eb,2,0,rerouted map arrow crossed others; label ran into heading
+Figure 51.1,2,"AI reviewer 2, part6",2026-12-22,4cbea06805f8049e9ee919cd3a8a653d27f4008c33ff1171e40b7d8125359d6f,1,0,"Id fields, shard map rule and 79.9, 49.9 and 20.0% match the lab"
 Figure 52.1,1,"AI maker, part6",2026-12-22,277272515514cc73d813f00ca5c804663c36cbf7ca3368ae29dd4840f6476da5,2,0,worker dots missing from legend; cell names broke the lines
+Figure 52.1,2,"AI reviewer 2, part6",2026-12-22,c1ce1bdbe7454f135ae33e56789691a605095d1df8fc9f0e49d7d1525a6cf191,1,0,"69, 2 and cell names recomputed; scale and circle checked"
 Figure 53.1,1,"AI maker, part6",2026-12-22,4c1b26caf564c9e2dd420dc2b2454588a7f8f4a0e646c0d65d14ca6f93661932,0,0,redrawn; no later finding
+Figure 53.1,2,"AI reviewer 2, part6",2026-12-22,dd3fbd3b83dd245e108cb63e5ebac7236f2eaf72cb1b2f9f0d4d99b8edd4cc11,0,0,"Tree, padded and unpadded sort orders recomputed; caption and desc right"
 Figure 54.1,1,"AI maker, part6",2026-12-22,4836991d8608c4ec8b4da6c9413925bb72ee89a3ab0180b99431eadbb3809265,0,0,redrawn; no later finding
+Figure 54.1,2,"AI reviewer 2, part6",2026-12-22,8997d373a3ed751641e9d070f84185a5a6ddf7bd9c6fa8f425cad3adf033d767,1,0,"Counters, estimates and true counts recomputed"
 Figure 52.2,1,"AI maker, part6",2026-12-22,a1c117774c3ff4bc90bb39098671f0536ab664f4b0cea95491a62e4dc4c699ff,1,0,loose foot
+Figure 52.2,2,"AI reviewer 2, part6",2026-12-22,4d3e405deb11b6c2603b47f8428f59f0a1c7e15f639657c26995bfc208cbc5e2,1,0,All counts match the lab; bar scales checked
 Figure 55.1,1,"AI maker, part6",2026-12-22,86a6c7113cdba463b912ee826123bb687a765107d16a7b485456f115818ce130,1,0,step 2 covered box corners
+Figure 55.1,2,"AI reviewer 2, part6",2026-12-22,2cd3042eb05d47f9157a80cc55378b6168d9c75436dae88b27eb4f4c0752e378,1,0,Step order and compensations match 55.3; no numbers drawn
 Figure 56.1,1,"AI maker, part6",2026-12-22,f8fc23bd170b4dee5e8e9ec773fa6a212452b336cd1ee2d612bdfc1bb890911d,2,0,label off the page; bar value on the limit line
+Figure 56.1,2,"AI reviewer 2, part6",2026-12-22,94540b8c982b1bd6510c866196a9f6c85ab416d02dc4404fd9e1283cafef6f00,2,0,"Loads, 900, 259, 1,200 and 1,020 match the lab"
 Figure 57.1,1,"AI maker, part6",2026-12-22,93b335821836d2ed1e236080d6d80454340b87e31b13fffe0a671d0e02a495c0,0,0,redrawn; no later finding
+Figure 57.1,2,"AI reviewer 2, part6",2026-12-22,93b335821836d2ed1e236080d6d80454340b87e31b13fffe0a671d0e02a495c0,0,0,"Both cases, 116 and 17, 123 and 0 match the lab; caption and desc right"
 Figure 58.1,1,"AI maker, part6",2026-12-22,8888e29cdfb6f1da334bab2740ba8ae5d242616ad906849a4e0ab9e6a8fd1aa7,1,0,output label crossed the sandbox line
+Figure 58.1,2,"AI reviewer 2, part6",2026-12-22,acc60bc976a0fdad2e5050130ce708d904b4aa8c1b5b641973fdae1a455672cc,2,0,Compared with 58.3 and lab code; lab 58 run NOT_ASSESSED (runs hostile programs and needs Linux limits)
 Figure 59.1,1,"AI maker, part6",2026-12-22,d0d37824b89c3835981c447ffbd23765dfaa40a4e6e677863e1cb306779c0dfd,2,0,full copy sizes misdescribed; loose foot
+Figure 59.1,2,"AI reviewer 2, part6",2026-12-22,9e21c258415175eee66ae81d58e053153d3565392f4845432d249a7b4dce4069,1,0,Revision sizes and both totals match the lab
 Figure 60.1,1,"AI maker, part6",2026-12-22,9cf5051703b7f80f146c2604ba312de9ca789ef1675c294e1f0e62202e158ae6,2,0,caption said both cases end the same; stray position 4
+Figure 60.1,2,"AI reviewer 2, part6",2026-12-22,94b0c43a65f8f26cb6c0f398bf3c69f0329e4207b0f0c2f657c70ba7b9e20fa4,1,0,All strings and positions reworked; 853 matches the lab
 Figure 61.1,1,"AI maker, part6",2026-12-22,5f96a7fae6ca13c0d11e23f62acd6ca9f7f070782f1450f563ff025c605e7110,1,0,strips did not say they show only the start of the file
+Figure 61.1,2,"AI reviewer 2, part6",2026-12-22,5f96a7fae6ca13c0d11e23f62acd6ca9f7f070782f1450f563ff025c605e7110,0,0,"Chunk boundaries, new chunks and both uploads recomputed; caption and desc right"
 Figure 62.1,1,"AI maker, part6",2026-12-22,b9b86817b62a61abe0cbb651aaf8e37ea63efc23213d65ed82907251ac2e70aa,1,0,caption did not say one trip is drawn
+Figure 62.1,2,"AI reviewer 2, part6",2026-12-22,b9b86817b62a61abe0cbb651aaf8e37ea63efc23213d65ed82907251ac2e70aa,0,0,"Trip is number 22 of the lab's 100; explored counts, minutes and averages match the lab"
 Figure 63.1,1,"AI maker, part6",2026-12-22,fced10fe920936df2717fc1ee6a0c54d148a9a68bf7cee1e79662ea51981d917,2,0,follower labels did not fit; caption said each replica
+Figure 63.1,2,"AI reviewer 2, part6",2026-12-22,34decf947cb2878709c97a0778465087070ab97559e80961459e741ceee242e1,1,0,"Losses 4, 0 and 1,995 recomputed; replication arrows checked"
 Figure 64.1,1,"AI maker, part6",2026-12-22,1eb3e5916faf92231e0b233edd4c18e9013fd9566ccc68c7333682a6d78466fd,0,0,redrawn; no later finding
+Figure 64.1,2,"AI reviewer 2, part6",2026-12-22,aa432ac6772e97aa23c610402213e335e4024b6176d7973f076d89ea3c0f763b,2,0,"Tier lengths, 883 and 33 GB and spike match the lab"
 Figure 65.1,1,"AI maker, part6",2026-12-22,b34a6ff1941277e39cc8a7924abf4881438112e16be4a8fdbffbe290eb7d5335,2,0,arrows missed the phone; unclear table row
+Figure 65.1,2,"AI reviewer 2, part6",2026-12-22,5b810473e2412d8570b56880531e13c200e39c193241b86473b3f80126f51e68,2,0,"Streams, rates and largest calls recomputed"
 Figure 66.1,1,"AI maker, part7",2026-12-22,76d3e8083444277d3d0c942673bef3f85723e950a0d52d0afb0066f507cd4a7b,2,0,reported wording; arrow start
 Figure 66.1,2,"AI reviewer 2, Part 7",2026-12-22,76d3e8083444277d3d0c942673bef3f85723e950a0d52d0afb0066f507cd4a7b,2,0,"200 ms, four actions and medians 2.0 and 8.2 days match the lab; desc equals the alt text."
+Figure 66.1,3,"AI reviewer 3, part78",2026-12-22,9cff3babda2136d0c78082d9d350484c8415710530311619b6fa23e07e7463f0,0,0,"200 ms, four actions, delay medians and bar scale checked"
 Figure 67.1,1,"AI maker, part7",2026-12-22,2c840ffd3403eb834063230b75588541d984417de6dfcfb0299f2b11bb2bc2d1,1,0,caption named the old drawing
 Figure 67.1,2,"AI reviewer 2, Part 7",2026-12-22,2c840ffd3403eb834063230b75588541d984417de6dfcfb0299f2b11bb2bc2d1,4,0,"All costs, counts and accuracies match the lab; accuracies recomputed; seen in greyscale; desc equals the alt text."
+Figure 67.1,3,"AI reviewer 3, part78",2026-12-22,2c840ffd3403eb834063230b75588541d984417de6dfcfb0299f2b11bb2bc2d1,0,0,All costs summed again and matched to the lab line
 Figure 68.1,1,"AI maker, part7",2026-12-22,9a587393e3bee97617284ffb6b6c66a1a69fb6ffcd6774e4bf5c38181d16d207,1,0,leak label struck by hatch
 Figure 68.1,2,"AI reviewer 2, Part 7",2026-12-22,9a587393e3bee97617284ffb6b6c66a1a69fb6ffcd6774e4bf5c38181d16d207,2,0,Both windows are 7 days; days and values match sections 68.3 and 68.4; desc equals the alt text.
+Figure 68.1,3,"AI reviewer 3, part78",2026-12-22,a18c1c3cb18cc797ec5541777f1d3b2f5e378e64b1cc2e936b4541377e93c9c4,0,0,"Window dates and values 0, 0, 1 match Table 68.1"
 Figure 69.1,1,"AI maker, part7",2026-12-22,dbc066433d20951e93aa3f0af6cc64e397308f6eed91620a4d4a60c43645fd72,2,0,day 45 line struck a label; heading
 Figure 69.1,2,"AI reviewer 2, Part 7",2026-12-22,dbc066433d20951e93aa3f0af6cc64e397308f6eed91620a4d4a60c43645fd72,2,0,"Six windows, PR-AUC values and fraud counts match the lab; desc equals the alt text."
+Figure 69.1,3,"AI reviewer 3, part78",2026-12-22,25e9187283ef183b2368bac6c8ca26018a4ffa7fa7f1c2659d6d0852fda9c81a,1,0,Text says test bar carries PR-AUC; it is a separate bar
 Figure 70.1,1,"AI maker, part7",2026-12-22,3a9587f90ded12d530d13b5e74ec262804f23c2047357cd3d4e42b3c38efe75d,2,0,value labels collided; caption omitted the band left out
 Figure 70.1,2,"AI reviewer 2, Part 7",2026-12-22,3a9587f90ded12d530d13b5e74ec262804f23c2047357cd3d4e42b3c38efe75d,4,0,Drawn values match the lab; expected and actual frauds recomputed by band; seen in greyscale; desc equals the alt text.
+Figure 70.1,3,"AI reviewer 3, part78",2026-12-22,3a9587f90ded12d530d13b5e74ec262804f23c2047357cd3d4e42b3c38efe75d,1,0,"Caption says bands miss, but the middle band matches"
 Figure 71.1,1,"AI maker, part7",2026-12-22,33b34edccc7bf88467c5ea559bb776dc8a39a4053b218c68ff637196580d01df,3,0,no failure path; runs log empty; hashes explained in caption
 Figure 71.1,2,"AI reviewer 2, Part 7",2026-12-22,33b34edccc7bf88467c5ea559bb776dc8a39a4053b218c68ff637196580d01df,2,0,"Hashes, runs 9 to 12, versions and the order of the checks match the lab; desc equals the alt text."
+Figure 71.1,3,"AI reviewer 3, part78",2026-12-22,2749d8164e65c82e46220eea5dd9595f5783cc980a7129dfdd9804eea63220c0,2,0,Log column head misleads; grey text on grey has low contrast
 Figure 71.2,1,"AI maker, part7",2026-12-22,193271106fd2a302f8c21dd50d771bd5fbb62ab1ef5c25edd52d03deb483b6c7,1,0,axis top too low
 Figure 71.2,2,"AI reviewer 2, Part 7",2026-12-22,193271106fd2a302f8c21dd50d771bd5fbb62ab1ef5c25edd52d03deb483b6c7,0,0,"Values match the lab; drawing, desc, caption and citation checked; desc equals the alt text."
+Figure 71.2,3,"AI reviewer 3, part78",2026-12-22,193271106fd2a302f8c21dd50d771bd5fbb62ab1ef5c25edd52d03deb483b6c7,0,0,Six seed scores and the spread 0.0619 checked
 Figure 72.1,1,"AI maker, part7",2026-12-22,78825da68684e0150de242ab351231cf3cb3104f1287ff3ce00c282089556bf3,2,0,store touched top edge; caption now says counts are an example
 Figure 72.1,2,"AI reviewer 2, Part 7",2026-12-22,78825da68684e0150de242ab351231cf3cb3104f1287ff3ce00c282089556bf3,1,0,Counts 4 and 1 recomputed from the drawn payment times; desc equals the alt text.
+Figure 72.1,3,"AI reviewer 3, part78",2026-12-22,52f2b086804195ac8490f3cc3fc281c72ed0acf23b2c82a454864441a42ab39a,0,0,Window lengths to scale; counts 4 and 1 checked
 Figure 72.2,1,"AI maker, part7",2026-12-22,d3b567163d7795a3e8c16615aeb7ae83b5ca2b412340df7af3463919e1a80e01,0,0,all values and labels checked
 Figure 72.2,2,"AI reviewer 2, Part 7",2026-12-22,d3b567163d7795a3e8c16615aeb7ae83b5ca2b412340df7af3463919e1a80e01,0,0,"Values match the lab; drawing, desc, caption and citation checked; desc equals the alt text."
+Figure 72.2,3,"AI reviewer 3, part78",2026-12-22,d3b567163d7795a3e8c16615aeb7ae83b5ca2b412340df7af3463919e1a80e01,0,0,Six costs and bar lengths match Table 72.2
 Figure 73.1,1,"AI maker, part7",2026-12-22,bb4e7d61dba03cbd7238a81effd8a5017d0610de8d1bb777dbded80dbf73193e,3,0,store text overflow; axis cut a value; stacked sheets
 Figure 73.1,2,"AI reviewer 2, Part 7",2026-12-22,bb4e7d61dba03cbd7238a81effd8a5017d0610de8d1bb777dbded80dbf73193e,2,0,Values match the lab; every bar height recomputed and right; desc equals the alt text.
+Figure 73.1,3,"AI reviewer 3, part78",2026-12-22,bb4e7d61dba03cbd7238a81effd8a5017d0610de8d1bb777dbded80dbf73193e,0,0,Histogram bars sum to 200 each; intervals match Table 73.1
 Figure 74.1,1,"AI maker, part7",2026-12-22,fea000d78d924522b7997f7f947b82f980df650a2448339e47f70a5d744e642d,2,0,branch line overran; box text tight
 Figure 74.1,2,"AI reviewer 2, Part 7",2026-12-22,fea000d78d924522b7997f7f947b82f980df650a2448339e47f70a5d744e642d,3,0,"Shares, 19 of 103 frauds and four costs match the lab; desc equals the alt text."
+Figure 74.1,3,"AI reviewer 3, part78",2026-12-22,11883216a40f324e51db471a68595f925bbd7476af8a6439cb0e59ce1fd990f2,0,0,"Late share 3.32%, 19 of 103 and four costs checked"
 Figure 74.2,1,"AI maker, part7",2026-12-22,52d94549993255abcb941173c5c53a4579abfbfe0c8ca47eabd9a16b3250d683,1,0,caption gave only the longest canary time
 Figure 74.2,2,"AI reviewer 2, Part 7",2026-12-22,52d94549993255abcb941173c5c53a4579abfbfe0c8ca47eabd9a16b3250d683,2,0,"13, 159, 88 and 63 hours match the lab; seen in greyscale; desc equals the alt text."
+Figure 74.2,3,"AI reviewer 3, part78",2026-12-22,52d94549993255abcb941173c5c53a4579abfbfe0c8ca47eabd9a16b3250d683,0,0,"Hours 13, 63, 88, 159 and the 5% dots checked"
 Figure 75.1,1,"AI maker, part7",2026-12-22,066821ca2b100e86946f3eabf14c5a5962caa37f23c29172d6ba2c09d873954c,3,0,"day 45 note detached; row spacing; caption named feature drift, not drawn"
 Figure 75.1,2,"AI reviewer 2, Part 7",2026-12-22,066821ca2b100e86946f3eabf14c5a5962caa37f23c29172d6ba2c09d873954c,2,0,"PSI, recall and known-on days match the lab; desc equals the alt text."
+Figure 75.1,3,"AI reviewer 3, part78",2026-12-22,066821ca2b100e86946f3eabf14c5a5962caa37f23c29172d6ba2c09d873954c,0,0,Six recalls worked out again; drift limit and days checked
 Figure 76.1,1,"AI maker, part7",2026-12-22,7d0cb18a54c6687dc229c8b3ee166cd19ababebf1c7559a5ac11f202aacf31de,2,0,fixed work unlabelled; example count differed from lab batch size
 Figure 76.1,2,"AI reviewer 2, Part 7",2026-12-22,7d0cb18a54c6687dc229c8b3ee166cd19ababebf1c7559a5ac11f202aacf31de,0,0,Costs and times match the lab; sums recomputed; desc equals the alt text.
+Figure 76.1,3,"AI reviewer 3, part78",2026-12-22,876ba2686adc6aab14b6ec51aa0dcae784b9553790325324abd70beb731e34b8,1,0,Times and loads right; request swatch lost in greyscale
 Figure 76.2,1,"AI maker, part7",2026-12-22,e03e106b88269616baa4561b65030dbb249ed9c5a5f924318b0d672d2d395283,0,0,all values and labels checked
 Figure 76.2,2,"AI reviewer 2, Part 7",2026-12-22,e03e106b88269616baa4561b65030dbb249ed9c5a5f924318b0d672d2d395283,0,0,Loads and latencies match the lab; desc equals the alt text.
+Figure 76.2,3,"AI reviewer 3, part78",2026-12-22,e03e106b88269616baa4561b65030dbb249ed9c5a5f924318b0d672d2d395283,0,0,Loads and 99th percentiles match Table 76.2
 Figure 77.1,1,"AI maker, part8",2026-12-22,74fc853d665ba7f618ba17eaa2eb520628587b01ce5e64a3704493713e88ba8c,2,0,label touched the service box; bubble too tight for three lines
 Figure 77.1,2,"AI reviewer 2, part8",2026-12-22,74fc853d665ba7f618ba17eaa2eb520628587b01ce5e64a3704493713e88ba8c,0,0,"Six stakeholders, wishes and sides match section 77.3 and the desc; payer and user conflict is in the text; caption right."
+Figure 77.1,3,"AI reviewer 3, part78",2026-12-22,8aa5589c55649d15c6f0f0a81014dd1ee5a9fb0b7c772e118700669e596d7213,0,0,"Six stakeholders, their wants and the conflict match the text"
 Figure 77.2,1,"AI maker, part8",2026-12-22,23ab79e07c7e9eb7d26a2a4b686edacbccbdef2656efed4d7871311389e69f4e,3,0,value label met the axis; bars on a log axis became a dot chart; caption named a different load
 Figure 77.2,2,"AI reviewer 2, part8",2026-12-22,944bef507e9379c63f08103c87e11410e67ad5ebb9db4bce151f94d308f04625,3,0,"494, 581,304 and 800 ms match a lab rerun; dot positions on the log axis recomputed and right; open: zone heading, stale register row, unlabelled 60 and 400 ms."
+Figure 77.2,3,"AI reviewer 3, part78",2026-12-22,8f40444189a71d023b0405a7a00dda2d3ff74c9014159d240076ebedb6ec3c6f,1,0,Values match lab; text calls the dotted least line dashed
 Figure 78.1,1,"AI maker, part8",2026-12-22,835393fb70133345bf62ad46f8a7279b69f768079ccb553e843c99ca4ddc45ef,1,0,caption left out design orphans
 Figure 78.1,2,"AI reviewer 2, part8",2026-12-22,38d181947bf7ccb5f1058a3be6b0bb67b91a6e398a6b5796ab6bcc29f7db2c9f,2,0,"All links and four orphans match PLANTED_TRACE and a lab rerun; desc right; open: D3 cross unexplained, stale register caption."
+Figure 78.1,3,"AI reviewer 3, part78",2026-12-22,38d181947bf7ccb5f1058a3be6b0bb67b91a6e398a6b5796ab6bcc29f7db2c9f,0,0,Every link and the four broken items match the lab data
 Figure 79.1,1,"AI maker, part8",2026-12-22,dd55089131348e61c60e79be9460e8d680648154761ecadc655da42596b78b23,3,0,refusal arrow slanted; boundary ran behind the door text; line break split a phrase
 Figure 79.1,2,"AI reviewer 2, part8",2026-12-22,56dc580814997a5ecc468cc3f7dd39f3f0c2629ba30d0cf4fe5c2ab0d061dd78,2,0,"Actors, assets, two checks and refusal logging match section 79.3, 79.4 and the lab; open: response arrow used for a log write, shapes off STYLE."
+Figure 79.1,3,"AI reviewer 3, part78",2026-12-22,effaa9120ee5f0bc11daf4928850ab4b2fc492a41bfdc1216ba9a27a43eed078,0,0,"Actors, two checks, assets, boundary and refusal log match text"
 Figure 80.1,1,"AI maker, part8",2026-12-22,e51d1b1e1b0f2fd8fa10d671f37957f79a9bec9e66ac91810f5d0851aefb11ba,3,0,decision arrow pointed at the log column; log text off the row line; use wording not in the chapter
 Figure 80.1,2,"AI reviewer 2, part8",2026-12-22,468a3354abf5fe42b622bf0e6dc1a1d60cdf8a2ac2c7f595f54d56ee3352ab7c,2,0,"Fields, 365 days and 7 years match Table 80.1 and the lab; open: outcomes true for one of two triggers, step numbers differ from the text."
+Figure 80.1,3,"AI reviewer 3, part78",2026-12-22,7b7a8df021d91d7bd91c90712ff6d06a6ccc9869207bf4af03ad499fa958b058,0,0,"Periods, erased fields, log words and step 4 match text"
 Figure 81.1,1,"AI maker, part8",2026-12-22,6756fe3eea66ce83ccee8059289f6bc85818ad9dc32ca4d5ea57c4fa470b0ea8,2,0,amounts met the column rule; old key K1 and r-01 replaced by the lab's keys
 Figure 81.1,2,"AI reviewer 2, part8",2026-12-22,bb6e71793559dc8e0ca2de613494a6501abecf1f3e26e7ff3a0e7ec8367324e5,1,0,"Debits, credits, 50,000 amounts, keys and sequence order match Table 81.1 and the lab; desc right; open: entry used for posting."
+Figure 81.1,3,"AI reviewer 3, part78",2026-12-22,bb6e71793559dc8e0ca2de613494a6501abecf1f3e26e7ff3a0e7ec8367324e5,0,0,"Debit and credit sides, sums to zero and retry order checked"
 Figure 82.1,1,"AI maker, part8",2026-12-22,5dff06a18144e1fba2004d23f2dce13e00e06b789cfc2cc64fdc7a82fd318a65,2,0,query was drawn as a store; cross with a continuing arrow replaced by a missing tag
 Figure 82.1,2,"AI reviewer 2, part8",2026-12-22,eff71beffb42d76e234165f0b1cc2c2e0d38e69115ead0a4d14e5c9a50898e48,1,0,"Four reads, order and cache key match section 82.3 and line 1195; desc right; open: sets it once has no meaning on its own."
+Figure 82.1,3,"AI reviewer 3, part78",2026-12-22,266bd60022ae50124e2770fb31480badafdaa47cb0b2955ecc65cfe6d4b9d930,0,0,"Four numbered reads, tag names and cache key match the text"
 Figure 83.1,1,"AI maker, part8",2026-12-22,c9ae87c02ba2269213fc02b89cd494251044eb57fac5bbd7a90862873ccfe851,3,0,scribe missing from figure and caption; fixer not defined in the text; columns not level
 Figure 83.1,2,"AI reviewer 2, part8",2026-12-22,c9ae87c02ba2269213fc02b89cd494251044eb57fac5bbd7a90862873ccfe851,1,0,"Five steps, four roles and their duties match section 83.3; desc right; open: stale register caption without the scribe."
+Figure 83.1,3,"AI reviewer 3, part78",2026-12-22,f820f5bf1db1f083c22c16fc31a213659c754579483a1cbf5517541b7bedaf06,0,0,"Five steps, four roles, jobs and time direction match text"
 Figure 84.1,1,"AI maker, part8",2026-12-22,d6044c05f786469aba4ea9411476ad12453ddee0dc26b16b4973a1cb09e7b64e,2,0,invented timings removed; long note shortened; price service and store names are illustrative
 Figure 84.1,2,"AI reviewer 2, part8",2026-12-22,d6044c05f786469aba4ea9411476ad12453ddee0dc26b16b4973a1cb09e7b64e,0,0,"Three spans, faults found and speed direction match section 84.3 and Table 84.1; no invented numbers; desc right."
+Figure 84.1,3,"AI reviewer 3, part78",2026-12-22,d70c1964464821068e0d1c21ee3d087fe6d497cb68f06911288d13cfc35f22d9,0,0,Each test span and its fault match text and Table 84.1
 Figure 85.1,1,"AI maker, part8",2026-12-22,10b2b157017fb4bd384791bd417f1dfc3452400c0c26352939f793aed878c841,2,0,empty band at the top; record contents now follow section 85.9
 Figure 85.1,2,"AI reviewer 2, part8",2026-12-22,10b2b157017fb4bd384791bd417f1dfc3452400c0c26352939f793aed878c841,0,0,"Four roles, their duties and the review record match sections 85.3 and 85.9; desc right."
+Figure 85.1,3,"AI reviewer 3, part78",2026-12-22,10b2b157017fb4bd384791bd417f1dfc3452400c0c26352939f793aed878c841,0,0,"Four roles, their duties and the scribe arrow match text"
 Figure 86.1,1,"AI maker, part8",2026-12-22,5f75a177edc9b92e1d43871fbe6c0a33e2fae962079cb65586e1576d3c15b01b,2,0,goal screen not distinct in grey; no label misplaced
 Figure 86.1,2,"AI reviewer 2, part8",2026-12-22,ac8a1a131673382a6697bb92f3cb7c33ac530f3385759f7b945a390bc1c33346,1,0,"13 and 6 screens, 11 and 5 steps, dead end and loops recounted from the lab menus; open: desc omits the original's two loops."
+Figure 86.1,3,"AI reviewer 3, part78",2026-12-22,0fd2ea4f95a484e27d52de979f5fe95aebff43e3e5b7fe752c28faad15c8537b,0,0,"Screens, steps, loops and dead end match the lab menus"
 Figure 87.1,1,"AI maker, part8",2026-12-22,a529d484819ac8ed1c8dfb8d0d480e4ed8bf0db0913e3b5bfdaac5a964f54cfc,1,0,column headings unclear
 Figure 87.1,2,"AI reviewer 2, part8",2026-12-22,980b2ccfb286145c8a8502e1d7461cc9e1489d13c6d3ac09655400603df5572f,1,0,"Writer, readers and hidden read match PROGRAMS and a lab rerun; desc right; open: failed fill on a working program."
+Figure 87.1,3,"AI reviewer 3, part78",2026-12-22,43bb39ba7de202ec81771b1a8278d79083973b789014783ad1f1690304fa3c87,0,0,"Writers, readers and hidden read match text and Table 87.2"
 Figure 88.1,1,"AI maker, part349",2026-12-22,e0eaceb4d95f6e119894e15181c7972dcd2671846a16fba50d355fc36a9bda46,3,0,outer strokes clipped; step 2 arrow off centre; caption claimed an undo for all five steps
 Figure 88.1,2,"AI reviewer 2, part349",2026-12-22,e0eaceb4d95f6e119894e15181c7972dcd2671846a16fba50d355fc36a9bda46,2,0,checked step and undo order and statuses against lab and Table 88.2
+Figure 88.1,3,"AI reviewer 3, part29",2026-12-22,87c300dcb8f79369a0569a29b64c573be4ecebc0c7dfdc65d920b53b7461cf28,3,0,"statuses against Table 88.2, undos, order, greyscale"
 Figure 89.1,1,"AI maker, part349",2026-12-22,6e1ff09f06d6636ac6498c26bc82e65a875f84b2f6696682c714deee3f8fea21,1,0,outer strokes clipped
 Figure 89.1,2,"AI reviewer 2, part349",2026-12-22,6e1ff09f06d6636ac6498c26bc82e65a875f84b2f6696682c714deee3f8fea21,2,0,checked all postings and the query against the lab index
+Figure 89.1,3,"AI reviewer 3, part29",2026-12-22,6e1ff09f06d6636ac6498c26bc82e65a875f84b2f6696682c714deee3f8fea21,1,0,"all index cells rebuilt from three names, caption"
 Figure 90.1,1,"AI maker, part349",2026-12-22,ef8c76fe1d16d67b2e5c3d5707341e2f948b69560de098855ef811088d7e0950,3,0,"only the rules part seemed to reach the model, bracket added; note touched its frame; slanted arrow"
 Figure 90.1,2,"AI reviewer 2, part349",2026-12-22,ef8c76fe1d16d67b2e5c3d5707341e2f948b69560de098855ef811088d7e0950,1,0,"checked supplier's note, flagging and flow against lab and text"
+Figure 90.1,3,"AI reviewer 3, part29",2026-12-22,ca273ce3634463ec779132f661137c3ac90ddb922eb4aefc65923a27a7783a19,0,0,"parts, arrows, tick and cross against section 90.3"
 Figure G.1,1,"AI maker, part0",2026-12-22,45d1bde9749e57a8018ec67787293eb22c8af6cf3312d55abd11dad8c6015c3d,0,0,values and labels checked against the chapter and its lab
 Figure G.1,2,"AI reviewer 2, part0",2026-12-22,6cb2d685998e5ffd88e54ef82982f446cc6fa01445ea5888c66e363e5a742d34,3,0,"Every shape and arrow compared with STYLE.md section 7, Tables G.2 and G.3 and draw.py"
+Figure G.1,3,"AI reviewer 3, part0",2026-12-22,faac45625c436328ae967494c288ffd5eb78707b5721a3d4a0e20df3db31bbd0,2,0,"shapes against STYLE section 7, tables, greyscale values"

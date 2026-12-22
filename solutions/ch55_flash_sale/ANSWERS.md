@@ -28,3 +28,11 @@
 ## Interview question
 
 9. Before the sale, the bag's stock is loaded into a store that supports atomic conditional decrements, split into a few buckets if one key is too hot (Chapter 51). Arriving buyers pass a waiting room and rate limiter (Chapter 37) so only as many as there are bags (plus a margin) reach checkout. Checkout is a saga run by an orchestrator: reserve with a 10-minute hold, charge mobile money with an idempotency key, book delivery; each step has a compensation, and the saga's state is stored so a crash resumes it. Expired holds return bags to stock; static pages and images come from a CDN, and the order confirmation goes out through a queue.
+
+## Write your own
+
+10. A good answer contains: (a) a trace with times that shows who reads and who writes; (b) the number promised and the stock shown at the end for both methods; (c) a hold time based on how long buyers take to pay.
+
+Sample: a taxi has 2 seats left and agents at three stages read "2" within the same minute. With read-then-write all three write 1, so 3 seats are promised and one passenger is left behind. With the conditional update the stock goes 2, 1, 0 and the third agent is refused. Most passengers pay within 10 minutes, so an unpaid seat is released after 15.
+
+The common mistake is to have the agents check the stock a second time before writing. That makes the gap shorter but does not close it; the check and the write must be one step.

@@ -28,3 +28,11 @@
 ## Interview question
 
 9. Writers edit in the browser; drafts autosave as differences with periodic full copies, so every revision can be restored and compared. Publishing renders a restricted markup on the server, escaping first and allowing a short list of tags and http(s) links, with a content security policy as a second line of defence; images go through the upload pipeline (Chapter 51). Published stories are served as cached pages through a CDN (Chapter 40). Related stories come from a nightly TF-IDF (or embedding) job; claps are capped per reader and counted with batched counters; editors review stories from new writers before they publish.
+
+## Write your own
+
+10. A good answer contains: (a) ten notices and three counts of notices, not of uses; (b) three idf values; (c) a pair of notices joined by a word with a high idf, and a remark on a word that shows nothing.
+
+Sample: of ten clinic notices, all 10 contain "the", 5 contain "patients" and 2 contain "vaccine". The idf values are ln(10 ÷ 10) = 0, ln(10 ÷ 5) ≈ 0.69 and ln(10 ÷ 2) ≈ 1.61. The two vaccine notices belong together; sharing "the" says nothing.
+
+The common mistake is to count how many times a word is used. The idf needs the number of notices that contain it, however often each one repeats it.

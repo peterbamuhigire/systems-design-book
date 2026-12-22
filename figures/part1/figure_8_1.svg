@@ -3,42 +3,42 @@
 <desc>A tree of 10 spans, read from left to right, each with its time. The gateway, 412 ms, calls auth.verify_token, 18 ms; meter.lookup, 54 ms, which calls redis GET meter:42, 3 ms and postgres SELECT meter, 45 ms; tariff.quote, 58 ms, which calls subsidy.lookup, 46 ms; payment.collect, 284 ms, which calls fraud.score, 36 ms and mobile_money.debit, 238 ms. Blue spans with heavy arrows are on the critical path. Only auth.verify_token is white: it ran alongside meter.lookup and finished first.</desc>
 <rect width="432" height="350" fill="#FFFFFF"/>
 <rect x="2" y="128" width="84" height="52" rx="5" fill="#CFE2F3"/>
-<rect x="2" y="128" width="84" height="52" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="2" y="128" width="84" height="52" rx="5" fill="none" stroke="#1A1A1A" stroke-width="2.6"/>
 <rect x="134" y="4" width="112" height="46" rx="5" fill="#FFFFFF"/>
 <rect x="134" y="4" width="112" height="46" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
 <path d="M86 138.4 L100 138.4 L100 27 L128 27" fill="none" stroke="#6B6B6B" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M134 27 L126.8 23.52 L126.8 30.48 Z" fill="#6B6B6B"/>
 <rect x="134" y="85" width="112" height="46" rx="5" fill="#CFE2F3"/>
-<rect x="134" y="85" width="112" height="46" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="134" y="85" width="112" height="46" rx="5" fill="none" stroke="#1A1A1A" stroke-width="2.6"/>
 <path d="M86 148.8 L112 148.8 L112 108 L128 108" fill="none" stroke="#0F3A66" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M134 108 L126.8 104.52 L126.8 111.48 Z" fill="#0F3A66"/>
 <path d="M294 65 A68 7 0 0 1 430 65 V97 A68 7 0 0 1 294 97 Z" fill="#CFE2F3"/>
-<path d="M294 65 A68 7 0 0 1 430 65 V97 A68 7 0 0 1 294 97 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M294 65 A68 7 0 0 1 430 65 V97 A68 7 0 0 1 294 97 Z" fill="none" stroke="#1A1A1A" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M294 65 A68 7 0 0 0 430 65" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M246 108 L270 108 L270 81 L288 81" fill="none" stroke="#0F3A66" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M294 81 L286.8 77.52 L286.8 84.48 Z" fill="#0F3A66"/>
 <path d="M294 119 A68 7 0 0 1 430 119 V151 A68 7 0 0 1 294 151 Z" fill="#CFE2F3"/>
-<path d="M294 119 A68 7 0 0 1 430 119 V151 A68 7 0 0 1 294 151 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M294 119 A68 7 0 0 1 430 119 V151 A68 7 0 0 1 294 151 Z" fill="none" stroke="#1A1A1A" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M294 119 A68 7 0 0 0 430 119" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M246 108 L270 108 L270 135 L288 135" fill="none" stroke="#0F3A66" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M294 135 L286.8 131.52 L286.8 138.48 Z" fill="#0F3A66"/>
 <rect x="134" y="166" width="112" height="46" rx="5" fill="#CFE2F3"/>
-<rect x="134" y="166" width="112" height="46" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="134" y="166" width="112" height="46" rx="5" fill="none" stroke="#1A1A1A" stroke-width="2.6"/>
 <path d="M86 159.2 L112 159.2 L112 189 L128 189" fill="none" stroke="#0F3A66" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M134 189 L126.8 185.52 L126.8 192.48 Z" fill="#0F3A66"/>
 <rect x="294" y="166" width="136" height="46" rx="5" fill="#CFE2F3"/>
-<rect x="294" y="166" width="136" height="46" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="294" y="166" width="136" height="46" rx="5" fill="none" stroke="#1A1A1A" stroke-width="2.6"/>
 <path d="M246 189 L288 189" fill="none" stroke="#0F3A66" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M294 189 L286.8 185.52 L286.8 192.48 Z" fill="#0F3A66"/>
 <rect x="134" y="247" width="112" height="46" rx="5" fill="#CFE2F3"/>
-<rect x="134" y="247" width="112" height="46" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="134" y="247" width="112" height="46" rx="5" fill="none" stroke="#1A1A1A" stroke-width="2.6"/>
 <path d="M86 169.6 L100 169.6 L100 270 L128 270" fill="none" stroke="#0F3A66" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M134 270 L126.8 266.52 L126.8 273.48 Z" fill="#0F3A66"/>
 <rect x="294" y="220" width="136" height="46" rx="5" fill="#CFE2F3"/>
-<rect x="294" y="220" width="136" height="46" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="294" y="220" width="136" height="46" rx="5" fill="none" stroke="#1A1A1A" stroke-width="2.6"/>
 <path d="M246 270 L270 270 L270 243 L288 243" fill="none" stroke="#0F3A66" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M294 243 L286.8 239.52 L286.8 246.48 Z" fill="#0F3A66"/>
-<rect x="294" y="274" width="136" height="46" rx="0" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="294" y="274" width="136" height="46" rx="0" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="2.6"/>
 <rect x="297" y="277" width="130" height="40" rx="0" fill="none" stroke="#1A1A1A" stroke-width="0.9"/>
 <path d="M246 270 L270 270 L270 297 L288 297" fill="none" stroke="#0F3A66" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M294 297 L286.8 293.52 L286.8 300.48 Z" fill="#0F3A66"/>

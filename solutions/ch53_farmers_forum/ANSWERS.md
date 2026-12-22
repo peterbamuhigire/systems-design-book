@@ -28,3 +28,11 @@
 ## Interview question
 
 9. Questions, answers and comments are rows keyed by time-ordered ids; comments carry a materialised path. Votes are recorded once per user per item (a unique key) and counted with sharded or batched counters (Chapter 51); answer order uses the Wilson bound or a prior, recomputed when votes change. The front page ranks by a gravity formula per crop and region, cached for a minute (Chapter 42). Search uses an inverted index over questions in several languages (Chapter 54), and questions can arrive by SMS or voice for farmers without smartphones; extension officers' answers get a badge. Moderation queues handle spam and harmful advice.
+
+## Write your own
+
+10. A good answer contains: (a) the good votes and all votes for both items; (b) both shares and both Wilson bounds, with z = 1.96; (c) the two orders and the reason if they differ.
+
+Sample: 3 of 3 neighbours recommend mechanic A, and 18 of 20 recommend mechanic B. By share, A leads with 1.00 against 0.90. The Wilson bounds are 0.44 for A and 0.70 for B, so B leads. Three votes cannot rule out that A pleases fewer than half of the customers.
+
+The common mistake is to read the bound as the item's true share. It is a cautious lower figure, and A may turn out better than B once more people have voted.

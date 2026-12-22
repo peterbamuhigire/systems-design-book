@@ -111,7 +111,7 @@ def fig_35_1():
 
 # -- Chapter 36 ----------------------------------------------------------------
 def fig_36_1():
-    c = Canvas(318, "A farm alert system with a priority queue and a breaker",
+    c = Canvas(338, "A farm alert system with a priority queue and a breaker",
                "A storm warning and market prices enter fan-out, which asks subscriptions who wants what and makes one message per farmer. The messages wait in a priority queue. "
                "Two warnings stand at the front, next to the sender, and four prices wait behind them. The sender checks for STOP, sends and retries with backoff. "
                "Below it a circuit breaker has switched away from the main provider, which is failing and crossed out, to the backup provider, which sends the SMS to the farmer's phone.")
@@ -148,6 +148,7 @@ def fig_36_1():
     c.message(back.left, (52, 269), label="SMS")
     c.text(33, 303, "Farmer", 11, "middle")
     assert main.y == back.y
+    c.key(4, 332, [("request", "request"), ("response", "reply"), ("message", "message")])
     return c
 
 
@@ -247,7 +248,7 @@ def fig_38_1():
     c.line(px + 5, 265, px + 18, 280, 1, GREY)
     c.text(px, 294, "names below", 10.5, "middle")
     c.text(228, 174, "Every node stores its top five", 10.5)
-    c.text(244, 16, "Work for one lookup", 11, bold=True)
+    c.text(244, 16, "Average work for one lookup", 11, bold=True)
     for i, (words, v) in enumerate(((f"Scan the list: {scan:,} names", scan), (f"Walk below art: {walk} nodes", walk), (f"Read the stored list: {stored} nodes", stored))):
         y = 34 + i * 46
         c.text(244, y, words.replace("below art", "below the prefix"), 10.5)
@@ -357,7 +358,7 @@ def fig_41_1():
     c.rect(326, 66, 52, 116, "none", BLUE, 2, 5)
     c.text(352, 176, "in both", 10.5, "middle")
     c.line(234, 196, 430, 196, 0.6, GREY)
-    c.text(234, 212, "Stale reads in the lab", 11, bold=True)
+    c.text(234, 212, "Stale reads in about 10,000", 11, bold=True)
     c.text(234, 228, "W = 2, R = 2", 10.5)
     c.text(430, 228, f"{strong}", 11, "end", True)
     c.text(234, 243, "W = 1, R = 1", 10.5)
@@ -457,13 +458,13 @@ def fig_44_1():
     twice, fenced = patterns.settlement(False)[1], patterns.settlement(True)[1]
     (_, _, wait), (_, refused, short) = patterns.queue_run(), patterns.queue_run(1000)
     p99, (_, hedged, _, extra) = patterns.hedging()[1], patterns.hedging(30)
-    c = Canvas(452, "Four failures and the pattern for each",
+    c = Canvas(474, "Four failures and the pattern for each",
                "Four rows, each with a failure on the left and its pattern on the right. "
                f"Lost message: a service saves in the ledger and crashes before it publishes to the message bus, so the message is lost; {lost['lost']} were never announced. An outbox row saved with the ledger row, and a relay that sends it, lose {box['lost']} and announce {box['duplicates']} twice. "
                f"Stale worker: worker A wakes after its lease has passed to B and both write, so {twice} period is settled twice. With fencing tokens the ledger has seen 2 and refuses A's 1, so {fenced} are. "
                f"Overload: an unbounded queue fills and the longest wait is {wait:.0f} seconds. A bounded queue refuses {refused:,} for a later retry and the longest wait is {short:.0f} second. "
                f"Slow reply: one lookup waits for a stalled replica and p99 is {p99:.1f} ms. A hedged request asks a second replica after 30 ms and p99 is {hedged:.1f} ms, for {100 * extra:.1f}% extra requests.")
-    text = (("Lost message", "Outbox", f"{lost['lost']} never announced", f"{box['lost']} lost; {box['duplicates']} announced twice"),
+    text = (("Lost message", "Outbox", f"Crash: {lost['lost']} never announced", f"{box['lost']} lost; {box['duplicates']} announced twice"),
             ("Stale worker", "Fencing token", f"{twice} period settled twice", f"{fenced} settled twice"),
             ("Overload", "Bounded queue", f"Longest wait {wait:.0f} s", f"Longest wait {short:.0f} s; {refused:,} to retry"),
             ("Slow reply", "Hedged request", f"p99 is {p99:.1f} ms", f"p99 is {hedged:.1f} ms; {100 * extra:.1f}% extra requests"))
@@ -482,7 +483,6 @@ def fig_44_1():
     c.message((60, 75), (140, 75))
     c.cross(76, 75)
     c.text(100, 65, "2 publish", 10.5, "middle")
-    c.text(76, 91, "crash", 10.5, "middle")
     box_ = c.boundary(226, 26, 84, 62)
     c.tile(232, 32, 72, 23, "ledger row", size=10.5)
     c.tile(232, 59, 72, 23, "outbox row", "focus", 10.5)
@@ -528,6 +528,7 @@ def fig_44_1():
     c.request((280, y + 55), (290, y + 55), (290, y + 66), (366, y + 66), label="after 30 ms")
     c.response((366, y + 80), (253, y + 80), (253, y + 70))
     assert slow.w and one.w and two.w
+    c.key(4, 468, [("request", "request"), ("response", "reply"), ("message", "message")])
     return c
 
 
@@ -563,7 +564,7 @@ def fig_45_1():
         t = c.tile(160, y, 40, 21, new[k], None if same else "focus")
         c.request((136, t.cy), (160, t.cy), width=1.33)
     c.text(2, 256, f"{mod:.1f}% of meters move", 11.5, bold=True)
-    c.text(2, 271, "blue: the meter has a new server", 10.5)
+    c.text(2, 271, "all seven meters get a new server" if stay == 0 else "blue: the meter has a new server", 10.5)
     cx, cy, r = 324, 132, 78
     c.circle(cx, cy, r, "none", GREY, 1.33)
     arc(c, cx, cy, r, 40, 80, BLUE, 6)
@@ -574,7 +575,7 @@ def fig_45_1():
     c.text(cx, cy + 9, "one arc", 10.5, "middle")
     c.request((cx + 24, cy - 12), polar(cx, cy, r - 4, 58))
     c.text(226, 256, f"{ring:.1f}% of meters move", 11.5, bold=True)
-    c.text(226, 271, "with 100 virtual nodes for each server", 10.5)
+    c.text(226, 271, "in the lab: 100 small arcs for each server", 10.5)
     return c
 
 

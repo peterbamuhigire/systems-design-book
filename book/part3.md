@@ -760,7 +760,7 @@ This is drawn in Figure 30.1.
 
 ![A timeline in seconds after weather-2, one of four instances, crashes at 0. Its last heartbeat came 3.6 seconds before the crash. The registry goes on listing it for the TTL of 15 seconds after that heartbeat, until 11.4 seconds. The callers copied the registry's list just as the crash happened and keep that copy for 30 seconds. Calls therefore go to the dead instance until 30 seconds, when the callers copy a new list without it. In the lab 151 of 3,600 calls in the whole run fail, all of them in those 30 seconds, which hold about 600 calls; when callers retry on the next instance, 0 fail.](../figures/part3/figure_30_1.svg)
 
-**Figure 30.1.** A dead instance keeps getting calls until the registry notices and callers refresh. Two delays follow one another here: the registry's TTL, then the age of the list each caller keeps. Source: section 30.3.
+**Figure 30.1.** A dead instance keeps getting calls until the registry notices and callers refresh. Two delays overlap here: the registry drops the dead copy after 11.4 seconds, but the callers keep their old list for 30, so the longer delay decides. Source: section 30.3.
 
 Two delays can add up after a crash: the registry's TTL and the caller's cache. In the lab each instance sends a heartbeat every 5 seconds. Here the callers copied the list just as weather-2 crashed, so they kept it for the full 30 seconds. Calls in that window go to the dead instance, unless the caller retries them elsewhere.
 

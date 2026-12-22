@@ -288,7 +288,7 @@ def fig_16_1():
     c = Canvas(292, "One choice between two servers picked at random",
                f"A bank's ID check reaches a load balancer in front of {n} servers. Step 1: it picks two servers at random, here {best} and "
                f"{lose}, and reads their counts: server {best} has {pick[best]} requests in progress and server {lose} has "
-               f"{pick[lose]}. Step 2: it sends the check to server {best}, the less busy one. The other {n - 2} counts are not read.")
+               f"{pick[lose]}. Step 2: it sends the check to server {best}, the less busy one, and avoids server {lose}, the slow one. The other {n - 2} counts are not read.")
     c.icon("bank", 6, 12, 34)
     c.text(23, 60, "Bank", 10.5, "middle")
     lb = c.service(156, 8, 120, 42, "Load balancer")
@@ -296,8 +296,8 @@ def fig_16_1():
     pos = {}
     for i in range(1, n + 1):
         x = 8 + (i - 1) * 42.2
-        s = c.icon("server", x, 132, 34, "focus" if i in pick else "plain")
-        c.text(s.cx, 180, str(i), 11, "middle", i in pick)
+        s = c.icon("server", x, 132, 34, "focus" if i == best else "bad" if i == lose else "plain")
+        c.text(s.cx, 180, f"{i}, slow" if i == lose else str(i), 11, "middle", i in pick)
         pos[i] = s
         for k in range(pick.get(i, 0)):
             c.tile(x + 2, 188 + 9 * k, 30, 9, "", "focus" if i == best else "bad")
@@ -464,7 +464,7 @@ def fig_19_1():
     for y, name in ((ty, "Teller"), (ly, "Branch leader"), (hy, "Head office"), (sy_, "Second site")):
         c.line(84, y, 426, y, 0.9, GREY)
         c.text(4, y + 4, name, 11, bold=True)
-    for y, s in ((14, "Mode"), (30, "Teller waits"), (46, "Lost in a crash")):
+    for y, s in ((14, "Mode"), (30, "Teller waits"), (46, "Deposits lost"), (58, "in a crash")):
         c.text(4, y, s, 10.5, colour=GREY)
     for m, anc, x in (("async", "start", X["async"] - 12), ("semi-sync", "middle", X["semi-sync"]), ("sync", "middle", X["sync"])):
         c.text(x, 14, m.capitalize(), 11, anc, True)
@@ -475,7 +475,7 @@ def fig_19_1():
     c.text(88, (ty + ly) / 2 + 4, "deposit", 10.5, "end")
     mid1, mid2 = (x0 + X["semi-sync"]) / 2, (x0 + X["sync"]) / 2
     c.copy((x0 + 2, ly), (mid1, hy))
-    c.copy((x0 + 2, ly), (mid2, sy_))
+    c.copy((x0 + 14, ly), (mid2, sy_))
     c.response((mid1, hy), (X["semi-sync"], ly))
     c.response((mid2, sy_), (X["sync"], ly))
     for m in t:
@@ -806,6 +806,8 @@ def fig_26_1():
         c.icon("envelope", qx + i * sw + 7, qy + 7, 20) if i < 3 else c.icon("clock", qx + i * sw + 8, qy + 8, 18)
     c.rect(qx, qy, 4 * sw, h, "none")
     q = Shape(qx, qy, 4 * sw, h)
+    c.text(138, 60, "Reminder", 10.5, "end", True)
+    c.text(138, 72, "queue", 10.5, "end", True)
     c.text(qx + 1.5 * sw - 6, qy + h + 14, "visible jobs", 10.5, "end")
     c.text(qx + 3.5 * sw + 3, qy + h + 14, "hidden", 10.5, "middle")
     c.request((42, 95), q.left, "add")

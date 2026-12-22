@@ -42,11 +42,11 @@
 <text x="0" y="146" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">500 expenses</text>
 <text x="0" y="166" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Share by share:</text>
 <text x="0" y="179.34" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">2,137 transfers</text>
-<text x="0" y="200" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Netted to 8</text>
-<text x="0" y="213.34" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">balances: 7</text>
-<text x="0" y="226.67" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">transfers</text>
-<text x="155" y="11" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Four owe, UGX</text>
-<text x="388" y="11" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Owed, UGX</text>
+<text x="0" y="200" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Netted to</text>
+<text x="0" y="213" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">8 balances:</text>
+<text x="0" y="226" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">7 transfers</text>
+<text x="155" y="11" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Four owe, shillings</text>
+<text x="430" y="11" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Four are owed, shillings</text>
 <text x="268" y="11" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">7 transfers</text>
 <text x="155" y="37.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Draru</text>
 <text x="155" y="51.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">−450,984</text>
@@ -56,12 +56,16 @@
 <text x="155" y="159.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">−37,532</text>
 <text x="155" y="199.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Gimei</text>
 <text x="155" y="213.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">−64,472</text>
+<rect x="347" y="22" width="83" height="38" fill="none" stroke="#1A1A1A" stroke-width="2.2"/>
 <text x="388.5" y="37.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Faraja</text>
 <text x="388.5" y="51.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">+259,052</text>
+<rect x="347" y="76" width="83" height="38" fill="none" stroke="#1A1A1A" stroke-width="2.2"/>
 <text x="388.5" y="91.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Hadijah</text>
 <text x="388.5" y="105.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">+225,907</text>
+<rect x="347" y="130" width="83" height="38" fill="none" stroke="#1A1A1A" stroke-width="2.2"/>
 <text x="388.5" y="145.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Byaruhanga</text>
 <text x="388.5" y="159.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">+28,297</text>
+<rect x="347" y="184" width="83" height="38" fill="none" stroke="#1A1A1A" stroke-width="2.2"/>
 <text x="388.5" y="199.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Akello</text>
 <text x="388.5" y="213.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">+96,775</text>
 <rect x="247.76" y="36.23" width="45.49" height="12" fill="#FFFFFF"/>

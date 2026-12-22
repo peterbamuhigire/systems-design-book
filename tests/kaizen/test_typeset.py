@@ -111,6 +111,17 @@ def test_inline_code_stays_in_its_sentence(tmp_path):
     assert max(w[3] for w in words) - min(w[3] for w in words) < 6
 
 
+def test_semicolon_after_code_or_bold_is_printed(tmp_path):
+    """Typst ends an expression such as #raw("x") at a semicolon and drops it."""
+    if not HAVE_TYPST:
+        pytest.skip("typst not installed")
+    fitz = pytest.importorskip("fitz")
+    src = tmp_path / "x.typ"
+    src.write_text(T.preamble("T", "T") + T.Converter().convert("Use `code`; or **bold**; or *slant*; now."), encoding="utf-8")
+    T.compile_typst(src, tmp_path / "x.pdf")
+    assert "Use code; or bold; or slant; now." in " ".join(fitz.open(tmp_path / "x.pdf")[0].get_text().split())
+
+
 def test_checklist_items_are_boxes():
     out = T.Converter().convert("Before.\n\n- [ ] one\n- [ ] two\n  more\n\n- three\n")
     assert "\\[" not in out and out.count("marker: checkbox") == 1 and "[two more]" in out and "- three" in out

@@ -85,7 +85,7 @@ def fig_77_2():
     planned = 800
     g, b = r77.GOOD_SYSTEM, r77.BAD_SYSTEM
     c = Canvas(208, "Simulated 95th percentile of two systems against the planned value",
-               f"A dot chart on a logarithmic axis of milliseconds from 10 to 1,000,000. Two dashed lines mark the planned value, {planned} ms, and the least acceptable value, 1,200 ms. "
+               f"A dot chart on a logarithmic axis of milliseconds from 10 to 1,000,000. A dashed line marks the planned value, {planned} ms, and a dotted line the least acceptable value, 1,200 ms. "
                f"The good system, {g['workers']} workers at {g['service_ms']} ms a booking, sits left of the line at {good:,.0f} ms. "
                f"The bad system, {b['workers']} worker at {b['service_ms']} ms a booking, sits far to the right at {bad:,.0f} ms.")
     x0, x1, y0, y1 = 112, 406, 158, 42

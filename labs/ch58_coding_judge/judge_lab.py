@@ -86,7 +86,8 @@ def run_one(code, stdin_text, expected, careful, time_s=2.0, mem_mb=256, out_lim
             return "Runtime Error"
         with open(out_path, "rb") as f:
             out = f.read()
-        return "Accepted" if out.decode(errors="replace") == expected else "Wrong Answer"
+        printed = out.decode(errors="replace").replace("\r\n", "\n")    # Windows ends lines with \r\n
+        return "Accepted" if printed == expected else "Wrong Answer"
 
 
 def judge(code, careful=True):

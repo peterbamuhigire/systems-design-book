@@ -110,9 +110,11 @@ is: a phone, a shop, a bus. They never replace the name.
 | Client (browser, phone, device) | Rectangle with a slanted top-left corner | Light grey |
 | Service or process | Rounded rectangle | Light grey |
 | Data store (database, file, cache) | Cylinder | Light grey |
-| Queue or log | Wide rectangle divided into slots | Light grey |
+| Queue or log | Wide rectangle divided into slots | Light grey when full, white when empty |
 | External system (not owned by us) | Rectangle with a double outline | White |
-| The highlighted component | As its kind | Pale blue |
+| Gate or decision | Diamond | White |
+| Document | Page with a folded corner | White |
+| The highlighted component | As its kind | Pale blue, with a heavier outline |
 | The failed or slow component | As its kind | Pale orange with slanting lines |
 
 | Link | Arrow |

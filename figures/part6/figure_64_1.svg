@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 300" width="432" height="300" role="img">
 <title>How long each tier of tower readings is kept, and the space it takes</title>
-<desc>A telephone tower sends readings that are kept in three tiers, drawn as bars on a line of 730 days that starts at zero. Raw points, one every 10 seconds, are kept for 7 days, a sliver at the start. Rollups of 5 minutes are kept for 90 days, and hourly rollups for 2 years. Each rollup keeps the minimum, maximum, sum and count of its window. One 5-minute window with a short spike averages 46.4% but its maximum is 96.0%. Two bars give the space for 5,000 towers over two years: 883 GB if every raw point is kept and 33 GB with the three tiers.</desc>
+<desc>A telephone tower sends 20 metrics, one reading of each every 10 seconds. They are kept in three tiers, drawn as bars on a line of 730 days that starts at zero. Raw points, one every 10 seconds, are kept for 7 days, a sliver at the start. Rollups of 5 minutes are kept for 90 days, and hourly rollups for 2 years. Each rollup keeps the minimum, maximum, sum and count of its window. In a 5-minute window with a 30-second power spike the average load is 46.4% but the maximum is 96.0%. Two bars give the space for 5,000 towers over two years: 883 GB if every raw point is kept and 33 GB with the three tiers.</desc>
 <rect width="432" height="300" fill="#FFFFFF"/>
 <g transform="translate(2 2) scale(1.0625)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round"><path d="M16 9L8 30 M16 9L24 30 M12.3 19H19.7 M10.2 25H21.8 M12.3 19L21.8 25 M10.2 25L19.7 19" fill="none"/><circle cx="16" cy="7" r="1.9" fill="#1A1A1A" stroke="none"/><path d="M11 11.5C8.5 9 8.5 5 11 2.5 M21 11.5C23.5 9 23.5 5 21 2.5 M7.5 14C3.5 10 3.5 4 7.5 0.8 M24.5 14C28.5 10 28.5 4 24.5 0.8" fill="none"/></g>
 <line x1="132" y1="40" x2="132" y2="128" stroke="#6B6B6B" stroke-width="0.4"/>
@@ -44,11 +44,13 @@
 <text x="277" y="116" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">2 years</text>
 <text x="2" y="168" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">What one rollup keeps</text>
 <text x="32" y="189.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">minimum</text>
+<rect x="62" y="176" width="60" height="22" fill="none" stroke="#1A1A1A" stroke-width="2.2"/>
 <text x="92" y="189.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">maximum</text>
 <text x="152" y="189.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">sum</text>
 <text x="212" y="189.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">count</text>
-<text x="254" y="183" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">A short spike in 5 minutes:</text>
-<text x="254" y="197" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">average 46.4%, maximum 96.0%</text>
+<text x="254" y="178" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">A 30-second power spike in</text>
+<text x="254" y="191" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">5 minutes: average load 46.4%,</text>
+<text x="254" y="204" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">maximum 96.0%</text>
 <text x="2" y="230" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Space for 5,000 towers over two years</text>
 <text x="2" y="254" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Raw for 2 years</text>
 <text x="381" y="253.78" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">883 GB</text>

@@ -28,3 +28,11 @@
 ## Interview question
 
 9. Guesthouses manage rooms and rates; availability is held as one row per (room, night) with a unique key, and a booking inserts all its rows in one transaction, with a hold that expires if payment does not complete (Chapter 55). A search index per park area holds bitmaps per room, updated from booking events, so searches never touch the booking database; results are re-checked at booking time. Payments go through mobile money or cards with idempotency keys; confirmations go by SMS and email. Guesthouses with poor internet can confirm bookings from a phone, and a calendar sync with other sites prevents double booking across channels.
+
+## Write your own
+
+10. A good answer contains: (a) an eight-bit bitmap with day 0 on the right; (b) two masks, two ANDs and the day of any clash; (c) a no-show rate from past bookings and a decision that weighs an empty day against a customer turned away.
+
+Sample: a church hall is taken on days 0 and 4: 0001 0001. Days 1 to 3 have the mask 0000 1110 and the AND is zero, so they are free. Days 3 to 5 have the mask 0011 1000 and the AND is 0001 0000, so day 4 clashes. Of the last 40 bookings, 2 did not come (5%). With one hall there is no other room to offer, so do not overbook.
+
+The common mistake is to shift the mask by the wrong number of days. Day 0 is the bit on the right, so a stay that starts on day 3 is shifted by 3.

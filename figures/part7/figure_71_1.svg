@@ -12,7 +12,7 @@
 <path d="M2 123 A59 7 0 0 1 120 123 V173 A59 7 0 0 1 2 173 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M2 123 A59 7 0 0 0 120 123" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <rect x="172" y="60" width="92" height="56" rx="5" fill="#CFE2F3"/>
-<rect x="172" y="60" width="92" height="56" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="172" y="60" width="92" height="56" rx="5" fill="none" stroke="#1A1A1A" stroke-width="2.6"/>
 <path d="M120 31 L146 31 L146 73 L166 73" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M172 73 L164.8 69.52 L164.8 76.48 Z" fill="#1A1A1A"/>
 <path d="M120 87 L166 87" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
@@ -25,11 +25,11 @@
 <path d="M264 88 L316 88" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M322 88 L314.8 84.52 L314.8 91.48 Z" fill="#1A1A1A"/>
 <rect x="302" y="146" width="126" height="56" rx="5" fill="#CFE2F3"/>
-<rect x="302" y="146" width="126" height="56" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="302" y="146" width="126" height="56" rx="5" fill="none" stroke="#1A1A1A" stroke-width="2.6"/>
 <path d="M375 114 L375 140" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M375 146 L378.48 138.8 L371.52 138.8 Z" fill="#1A1A1A"/>
 <path d="M302 245 A63 7 0 0 1 428 245 V293 A63 7 0 0 1 302 293 Z" fill="#CFE2F3"/>
-<path d="M302 245 A63 7 0 0 1 428 245 V293 A63 7 0 0 1 302 293 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M302 245 A63 7 0 0 1 428 245 V293 A63 7 0 0 1 302 293 Z" fill="none" stroke="#1A1A1A" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M302 245 A63 7 0 0 0 428 245" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M375 202 L375 232" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M375 238 L378.48 230.8 L371.52 230.8 Z" fill="#1A1A1A"/>
@@ -39,12 +39,12 @@
 <line x1="259" y1="179" x2="269" y2="169" stroke="#C25A00" stroke-width="2.6"/>
 <path d="M218 116 L218 182" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M218 188 L221.48 180.8 L214.52 180.8 Z" fill="#1A1A1A"/>
-<rect x="2" y="188" width="232" height="134" rx="0" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1.33"/>
-<line x1="2" y1="225" x2="234" y2="225" stroke="#6B6B6B" stroke-width="0.6"/>
-<line x1="2" y1="245" x2="234" y2="245" stroke="#1A1A1A" stroke-width="0.9"/>
-<line x1="2" y1="262" x2="234" y2="262" stroke="#1A1A1A" stroke-width="0.9"/>
-<line x1="2" y1="279" x2="234" y2="279" stroke="#1A1A1A" stroke-width="0.9"/>
-<line x1="2" y1="296" x2="234" y2="296" stroke="#1A1A1A" stroke-width="0.9"/>
+<rect x="2" y="188" width="284" height="134" rx="0" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1.33"/>
+<line x1="2" y1="225" x2="286" y2="225" stroke="#6B6B6B" stroke-width="0.6"/>
+<line x1="2" y1="245" x2="286" y2="245" stroke="#1A1A1A" stroke-width="0.9"/>
+<line x1="2" y1="262" x2="286" y2="262" stroke="#1A1A1A" stroke-width="0.9"/>
+<line x1="2" y1="279" x2="286" y2="279" stroke="#1A1A1A" stroke-width="0.9"/>
+<line x1="2" y1="296" x2="286" y2="296" stroke="#1A1A1A" stroke-width="0.9"/>
 <text x="61" y="32.34" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Data, in order</text>
 <text x="61" y="46.31" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">da821f22</text>
 <text x="61" y="88.34" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Code</text>
@@ -66,10 +66,10 @@
 <rect x="164.27" y="146.38" width="49.73" height="12" fill="#FFFFFF"/>
 <text x="212" y="155.15" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">every run</text>
 <text x="10" y="204" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Runs log, append only</text>
-<text x="10" y="220" font-size="10.5" text-anchor="start" fill="#6B6B6B" font-family="Public Sans, sans-serif">run</text>
-<text x="54" y="220" font-size="10.5" text-anchor="start" fill="#6B6B6B" font-family="Public Sans, sans-serif">PR-AUC</text>
-<text x="112" y="220" font-size="10.5" text-anchor="start" fill="#6B6B6B" font-family="Public Sans, sans-serif">frauds expected of 54</text>
-<text x="10" y="240" font-size="10.5" text-anchor="start" fill="#6B6B6B" font-family="Public Sans, sans-serif">runs 1 to 8 not shown</text>
+<text x="10" y="220" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">run</text>
+<text x="54" y="220" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">PR-AUC</text>
+<text x="112" y="220" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">frauds expected (54 happened)</text>
+<text x="10" y="240" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">runs 1 to 8 not shown</text>
 <text x="10" y="257" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">9</text>
 <text x="54" y="257" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">0.5579</text>
 <text x="112" y="257" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">52.6</text>

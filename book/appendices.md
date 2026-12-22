@@ -371,7 +371,7 @@ Every number has a basis and a date. The basis says whether it was measured, der
 
 The parallel row holds only if the two servers fail independently. A shared power supply, a shared fault in the software or one operator error takes both down together, and then the gain stops near the availability of the shared part (Chapter 11). A clinic that needs power, a link and a server in series is less available than its weakest part. `tests/kaizen/test_availability_table.py` recomputes every cell of this table.
 
-**Table D.4.** A monthly cost sheet for a rural video service (prices assumed)
+**Table D.3.** A monthly cost sheet for a rural video service (prices assumed)
 
 | Line | Quantity | Assumed price (20 Dec 2026) | Month |
 | --- | --- | --- | --- |
@@ -390,7 +390,7 @@ The prices are round figures for teaching, not a provider's list; check the curr
 4. *"2,000,000 candidate records of 500 bytes each need 10 gigabytes."* (One gigabyte is 1,000,000,000 bytes.)
 5. *"150 requests per second at 20 ms each: 150 x 20 = 3,000, so four workers are far too few."*
 
-**Table D.3.** Answers to the slips
+**Table D.4.** Answers to the slips
 
 | Slip | What went wrong | Corrected line |
 | --- | --- | --- |
@@ -562,7 +562,7 @@ Recheck rule: a number rechecked on a date gets a new date. A source whose detai
 
 Every diagram in the book uses the same few shapes and arrows. Figure G.1 is the key to all of them. Learn the first row and the request arrow, and you can read most of the diagrams in the book. The full rules are in `figures/STYLE.md` section 7.
 
-![A key in three groups. Things: a person is a head and shoulders, a client is a box with a slanted top-left corner, a service is a rounded box, a data store is a cylinder, a queue is a row of slots and an external system is a box with a double outline. States: a highlighted part is pale blue, a failed or slow part is pale orange with slanting lines and a boundary is a dashed box. Links: a request is a solid line with a filled head, a response a dashed line with an open head, an asynchronous message a solid line with an envelope, a data copy a double line, a failed link carries a cross, a tick marks something accepted and a numbered circle marks a step. A dashed line down from a box means that time runs down the page.](../figures/appendix/figure_g_1.svg)
+![A key in three groups. Things: a person is a head and shoulders, a client is a box with a slanted top-left corner, a service is a rounded box, a data store is a cylinder, a queue is a row of slots, shaded when full, an external system is a box with a double outline, a gate or decision is a diamond and a document is a page with a folded corner. States: a highlighted part is pale blue with a heavy outline, a failed or slow part is pale orange with slanting lines and a boundary is a dashed box. Links: a request is a solid line with a filled head, a response a dashed line with an open head, an asynchronous message a solid line with an envelope, a data copy a double line, a failed link carries a cross, a tick marks something accepted and a numbered circle marks a step. A dashed line down from a box means that time runs down the page.](../figures/appendix/figure_g_1.svg)
 
 **Figure G.1.** The shapes and arrows of the book's diagrams. Return to this key whenever a shape or an arrow is not familiar. Source: `figures/STYLE.md` section 7.
 
@@ -586,9 +586,11 @@ Every diagram in the book uses the same few shapes and arrows. Figure G.1 is the
 | Client (browser, phone, device) | Rectangle with a slanted top-left corner | Light grey |
 | Service or process | Rounded rectangle | Light grey |
 | Data store (database, file, cache) | Cylinder | Light grey |
-| Queue or log | Wide rectangle divided into slots | Light grey |
+| Queue or log | Wide rectangle divided into slots | Light grey when full, white when empty |
 | External system (not owned by us) | Rectangle with a double outline | White |
-| The highlighted component | As its kind | Pale blue |
+| Gate or decision | Diamond | White |
+| Document | Page with a folded corner | White |
+| The highlighted component | As its kind | Pale blue, with a heavier outline |
 | The failed or slow component | As its kind | Pale orange with slanting lines |
 
 **Table G.3.** Links and their arrows

@@ -49,7 +49,7 @@
 <path d="M54 339.5 L54 343" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M54 349 L57.48 341.8 L50.52 341.8 Z" fill="#1A1A1A"/>
 <rect x="8" y="379.5" width="92" height="21" rx="5" fill="#CFE2F3"/>
-<rect x="8" y="379.5" width="92" height="21" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="8" y="379.5" width="92" height="21" rx="5" fill="none" stroke="#1A1A1A" stroke-width="2.6"/>
 <path d="M108 390 L112 394.2 L120 385.2" fill="none" stroke="#0F3A66" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M54 370 L54 373.5" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M54 379.5 L57.48 372.3 L50.52 372.3 Z" fill="#1A1A1A"/>
@@ -78,7 +78,7 @@
 <path d="M366 170 L379 170 L379 183 L372 183" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M366 183 L373.2 186.48 L373.2 179.52 Z" fill="#1A1A1A"/>
 <rect x="274" y="196.5" width="92" height="21" rx="5" fill="#CFE2F3"/>
-<rect x="274" y="196.5" width="92" height="21" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="274" y="196.5" width="92" height="21" rx="5" fill="none" stroke="#1A1A1A" stroke-width="2.6"/>
 <path d="M374 207 L378 211.2 L386 202.2" fill="none" stroke="#0F3A66" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M320 187 L320 190.5" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M320 196.5 L323.48 189.3 L316.52 189.3 Z" fill="#1A1A1A"/>

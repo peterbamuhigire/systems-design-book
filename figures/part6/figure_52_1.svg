@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 280" width="432" height="280" role="img">
 <title>One job, its geohash cell and the eight cells around it</title>
-<desc>A map of nine square geohash cells, each 4.9 km wide and labelled with its geohash, drawn from the lab's first job. The job stands near the left edge of the middle cell, s8p1w, which is shaded. A circle of 3 km around it crosses into the cells to its left. Dots are workers: of the 69 inside the circle, only 2 are in the job's own cell, and the other 67 are just across the edge. Looking in all nine cells finds all 69.</desc>
+<desc>A map of nine square geohash cells, each 4.9 km wide and labelled with its geohash, drawn from the lab's first job. The job stands near the left edge of the middle cell, s8p1w, which is shaded. A circle of 3 km around it crosses into the cells to its left and below. Dots are workers: of the 69 inside the circle, only 2 are in the job's own cell, and the other 67 are just across the edge. Looking in all nine cells finds all 69.</desc>
 <rect width="432" height="280" fill="#FFFFFF"/>
 <rect x="2" y="184" width="90" height="90" rx="0" fill="#FFFFFF"/>
 <rect x="92" y="184" width="90" height="90" rx="0" fill="#FFFFFF"/>

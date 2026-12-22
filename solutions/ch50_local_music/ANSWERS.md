@@ -28,3 +28,11 @@
 ## Interview question
 
 9. Songs are stored once per bitrate in object storage, the popular ones also in a hot tier, and served through a CDN (Chapter 40). The app streams in segments, adapts bitrate (Chapter 49), prefetches the start of the next song and lets listeners download for offline play on Wi-Fi. Plays are logged as events (batched on poor networks) and feed a nightly job that computes item-to-item similarity; new releases get a slot by genre and artist until they have plays. Royalties are counted from the same play log, deduplicated by play id. Search uses an index of titles, artists and lyrics in several local languages.
+
+## Write your own
+
+10. A good answer contains: (a) the number of users of each item and the number shared by each pair; (b) two cosines, shared ÷ √(users of one × users of the other); (c) a recommendation that follows the higher cosine, with a remark on any item nearly everyone uses.
+
+Sample: of 12 classmates, 4 listen to show A, 4 to show B and 11 to show C. A and B share 3 listeners: 3 ÷ √(4 × 4) = 0.75. A and C share 4: 4 ÷ √(4 × 11) ≈ 0.60. Recommend B to someone who likes A, although C shares more listeners with it.
+
+The common mistake is to recommend the item with the most shared users. An item that everyone uses shares many users with every other item.

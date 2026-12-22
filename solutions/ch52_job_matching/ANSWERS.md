@@ -23,8 +23,16 @@
 
 ## Diagnose
 
-8. Nine cells cover the radius only when a cell side is at least as long as the radius. At precision 6 the cells are 0.61 km by 1.22 km, smaller than 3 km, so nine cells reach about 1.8 km at best and miss most pairs in range (Lab step 3: 95,648 missed). Pick the finest precision whose cell is at least the radius (Extend 5), or search more rings of cells.
+8. Nine cells cover the radius only when a cell side is at least as long as the radius. At precision 6 the cells are 0.61 km by 1.22 km, smaller than 3 km, so from the middle of a cell nine cells reach only 0.92 km one way and 1.83 km the other, and miss most pairs in range (Lab step 3: 95,648 missed). Pick the finest precision whose cell is at least the radius (Extend 5), or search more rings of cells.
 
 ## Interview question
 
 9. Workers share their location (approximately, for privacy) and skills; employers post jobs with a place, pay and time. Workers and jobs are indexed by geohash and skill; a worker's feed is the nearby open jobs from the cell and its neighbours, ranked by distance, pay and fit. A yes from either side is recorded idempotently; a match is a row keyed by (job, worker) created once, which triggers notifications and opens a chat (Chapter 48). Jobs close when filled, so the search excludes them. Ratings after each job feed ranking, and payment can go through mobile money with the job id as the idempotency key.
+
+## Write your own
+
+10. A good answer contains: (a) a radius, the number of providers and the area, which give providers per square kilometre; (b) a cell whose shorter side is at least the radius; (c) the area of nine cells times the density, compared with measuring everyone.
+
+Sample: 400 riders work in a town of 20 km by 20 km, which is 1 rider per square kilometre, and customers accept a rider within 3 km. A precision 5 cell is 4.89 km square, larger than the radius. Nine cells cover 9 × 4.89 × 4.89 ≈ 215 km², so a search measures about 215 riders instead of 400. Precision 6 cells are 0.61 km on their shorter side and would miss riders in range.
+
+The common mistake is to choose the smaller cells because they look more precise. Cells smaller than the radius lose people who should be found.

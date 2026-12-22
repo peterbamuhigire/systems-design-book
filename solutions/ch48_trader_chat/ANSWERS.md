@@ -29,3 +29,11 @@
 ## Interview question
 
 9. Each phone gives every message a client id and a per-conversation sequence number and keeps it in a local outbox until the server acknowledges it. The server stores the message once (deduplicating by client id), assigns the group's next sequence number, and acknowledges. Members' apps receive messages pushed over a long-lived connection (Chapter 24), or fetch from their last group sequence number when they reconnect, and show them in sequence order. Large groups fan out on read (Chapter 47); delivery and read receipts are separate, smaller messages. Retry with backoff on poor networks, and let traders send by SMS when data is down.
+
+## Write your own
+
+10. A good answer contains: (a) a loss figure for each direction and how it was estimated; (b) attempts per message, 1 ÷ (chance the message gets through × chance the acknowledgement does), times the messages in a day; (c) a duplicate dropped by its message id and acknowledged again.
+
+Sample: in a covered market about 15% is lost each way, so both get through with chance 0.85 × 0.85 = 0.7225 and a message needs 1 ÷ 0.7225 ≈ 1.38 attempts. A group that sends 60 messages a day makes about 83 transmissions. When a second copy arrives, the phone finds the id in its list, shows nothing new and sends the acknowledgement again.
+
+The common mistake is to count only the lost messages. A lost acknowledgement also causes a resend, so leaving it out gives 1 ÷ 0.85 ≈ 1.18 attempts, which is too low.
