@@ -32,3 +32,11 @@
 ## Interview question
 
 9. Measure the read/write mix and its peak first (here 8:1 at term start). Put a connection pool between the application and the database so thousands of app workers share a bounded number of connections. Serve balance checks from read replicas sized with n = reads / (replica capacity minus write rate), plus one spare, and cache school and fee-structure data that rarely changes. Route a parent's reads to the primary for a few seconds after they pay (read-your-writes), and show "payment received, updating" rather than an old balance. Monitor replication lag and take a replica out of rotation when it falls behind. Because replicas do nothing for writes, plan the step after that: queue payment confirmations (Chapter 9) and, if writes keep growing, shard by school (Chapter 21).
+
+## Write your own
+
+10. A good answer adds the full write rate to every replica, rounds up, and checks how close to its limit each replica runs.
+
+    Sample: a savings group's app peaks at 500 reads and 60 writes a second, and one server handles 250. The formula gives 500 / (250 − 60) = 2.63, so 3 replicas, each carrying 500 / 3 + 60 = 227 queries a second. That is 91% of capacity, so the group runs 4, at 185 each, or 74%. A member's own balance just after a deposit must be read from the primary.
+
+    The common mistake is 500 / 250 = 2 replicas. Each would carry 250 + 60 = 310, more than it can handle.

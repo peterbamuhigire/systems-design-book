@@ -4,7 +4,7 @@ Code for step 6 and exercise 5 is in `scheduled.py`; run `python -m solutions.ch
 
 ## Lab steps
 
-- **Step 2.** n = ceil(3000 / (250 x 0.75)) + 1 = 16 + 1 = 17 machines; 17 x 24 = 408 units.
+- **Step 2.** n = ceil(3000 / (250 × 0.75)) + 1 = 16 + 1 = 17 machines; 17 × 24 = 408 units.
 - **Step 3.** At 16:55 the autoscaler sizes the fleet for 1,500 tx/s: ceil(1500 / 187.5) + 1 = 9 machines, 2,250 tx/s of capacity. At 17:00 load jumps to 3,000. The 17:00 decision asks for 8 more, which start serving at 17:10, so the fleet is overloaded from 17:00 to 17:09: 10 minutes, at a worst utilisation of 3000 / 2250 = 133%.
 - **Step 4.** With `--boot-min 2` the overload lasts 2 minutes; with `--boot-min 5`, 5 minutes. The overload is exactly the boot time, because the decision happens at the moment of the jump.
 - **Step 5.** With `--target-util 0.6` the overload still lasts 10 minutes and cost rises to 235 units. Running cooler adds headroom (worst utilisation 109% instead of 133%), but a fleet sized at 60% for 1,500 tx/s cannot carry 3,000. A step change needs capacity added before it.
@@ -13,12 +13,12 @@ Code for step 6 and exercise 5 is in `scheduled.py`; run `python -m solutions.ch
 ## Recall
 
 1. 1 / 25 = 4%.
-2. ceil(8000 / (400 x 0.7)) + 1 = ceil(28.6) + 1 = 30 machines.
+2. ceil(8000 / (400 × 0.7)) + 1 = ceil(28.6) + 1 = 30 machines.
 3. The measurement interval (up to 5 minutes here) and the boot time (10 minutes here). The decision itself is quick.
 
 ## Apply
 
-4. ceil(5000 / (250 x 0.8)) + 1 = 25 + 1 = 26 machines. At a 60% target: ceil(5000 / 150) + 1 = 34 + 1 = 35 machines. The common wrong answer is to leave out the spare, or to divide by the capacity without the utilisation target, which gives 20 and an overloaded fleet.
+4. ceil(5000 / (250 × 0.8)) + 1 = 25 + 1 = 26 machines. At a 60% target: ceil(5000 / 150) + 1 = 34 + 1 = 35 machines. The common wrong answer is to leave out the spare, or to divide by the capacity without the utilisation target, which gives 20 and an overloaded fleet.
 
 ## Extend the lab
 
@@ -29,8 +29,16 @@ Code for step 6 and exercise 5 is in `scheduled.py`; run `python -m solutions.ch
 
 ## Diagnose
 
-9. The sum plans for 100% utilisation, so queues grow without limit, and one failure leaves 11 machines facing 3,000 tx/s. It ignores the target utilisation (75%) and the spare. Right size: 3,000 / (250 x 0.75) = 16, plus one spare = 17 machines, as in the worked example.
+9. The sum plans for 100% utilisation, so queues grow without limit, and one failure leaves 11 machines facing 3,000 tx/s. It ignores the target utilisation (75%) and the spare. Right size: 3,000 / (250 × 0.75) = 16, plus one spare = 17 machines, as in the worked example.
 
 ## Interview question
 
-10. Plan for the first three days of term at ten times normal load: scheduled scale-out the evening before, sized with n = ceil(peak / (c x u)) + 1 and one extra spare for the first morning; reactive autoscaling on top for surprises; a load test at the planned peak a week before. Make sure the database and the mobile-money integrations can take the peak too, or queue payments (Chapter 9). If a machine fails on the first morning, the spare absorbs it and the autoscaler replaces it within its boot time.
+10. Plan for the first three days of term at ten times normal load: scheduled scale-out the evening before, sized with n = ceil(peak / (c × u)) + 1 and one extra spare for the first morning; reactive autoscaling on top for surprises; a load test at the planned peak a week before. Make sure the database and the mobile-money integrations can take the peak too, or queue payments (Chapter 9). If a machine fails on the first morning, the spare absorbs it and the autoscaler replaces it within its boot time.
+
+## Write your own
+
+11. A good answer uses the peak hour, applies the target utilisation before rounding up, and adds the spare after rounding.
+
+    Sample: 90 customers arrive in the busiest hour, one attendant serves 20 an hour and the target is 75%. The kiosk needs 90 / (20 × 0.75) = 6 attendants, plus 1 spare: 7. If one leaves, 1/7 = 14% of the service goes, and the other six are exactly at the target. The rest of the day may need only two or three, which is the case for scheduled scaling.
+
+    The common mistake is to divide by the full rate, 90 / 20 = 4.5, and call 5 attendants enough. They would be busy 90% of the time, and the queue would be long.

@@ -22,7 +22,7 @@
 
 5. Giving cache-0 200 points and the others 100 gave it 36.2% of keys, against 33.3% expected (200 of 600 points). Weights shift load roughly in proportion to points.
 6. Measured with `python -m solutions.ch15_distributed_caching.hot_keys`: with 1% of SIMs making half the lookups, the busiest node (cache-4) owns 22.5% of keys and receives 22.1% of lookups. With 100 virtual nodes, 1% of 100,000 keys is still 1,000 hot keys, and they spread as evenly as the rest. Hot keys overload one node only when a handful of keys dominate: with only 10 hot keys taking half the traffic, the busiest node (cache-0) owns 21.6% of keys but receives 30.7% of lookups. Key count and request load are different things; for a truly hot key, replicate it or cache it locally.
-7. Rendezvous hashing (each key goes to the node with the highest hash of node and key) moved 19.9% of keys when the fifth node was added, almost exactly the ideal, with a spread of 1.03. Its cost: each lookup computes one hash per node, which is fine for tens of nodes.
+7. Rendezvous hashing (each key goes to the node with the highest hash of node and key) moved 19.9% of keys when the fifth node was added, almost exactly the ideal, with the busiest node within about 1% of the average. Its cost: each lookup computes one hash per node, which is fine for tens of nodes.
 
 ## Diagnose
 
@@ -31,3 +31,11 @@
 ## Interview question
 
 9. A ring with 100 to 200 virtual nodes per server, using a stable hash every client shares. When a node fails, its keys spread across all 11 survivors (thanks to the virtual nodes), so each takes about 1/11 more load and the database sees misses only for the failed node's twelfth of the keys. Protect the database with request coalescing or a rate limit on misses (Chapter 42), and alert on the miss rate.
+
+## Write your own
+
+10. A good answer uses N / (N + 1) for modulo and 1 / (N + 1) for consistent hashing, with N the cabinets before the change, and ends with a choice.
+
+    Sample: a clinic has 3,000 patient files in 5 cabinets and buys a sixth. Modulo moves about 5/6 of them, 2,500 files; consistent hashing moves about 1/6, 500 files. At 10 seconds a file, that is 6.9 hours against 1.4. The clinic chooses consistent hashing, and labels many small ranges per cabinet so that the load stays even.
+
+    The common mistake is to give 1/6 for both. That is the new cabinet's fair share, and modulo hashing moves far more than that.

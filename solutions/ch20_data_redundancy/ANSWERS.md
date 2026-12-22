@@ -17,7 +17,7 @@
 
 ## Apply
 
-4. Raw disk: three copies need 10 + 200% of 10 = 30 TB and survive 2 failures; 4+1 parity needs 10 x 5 / 4 = 12.5 TB and survives 1; 6+3 erasure coding needs 10 x 9 / 6 = 15 TB and survives 3. The common wrong answer reads "200% extra" as 200% in total and gives 20 TB for three copies; extra storage is added to the original.
+4. Raw disk: three copies need 10 + 200% of 10 = 30 TB and survive 2 failures; 4+1 parity needs 10 × 5 / 4 = 12.5 TB and survives 1; 6+3 erasure coding needs 10 × 9 / 6 = 15 TB and survives 3. The common wrong answer reads "200% extra" as 200% in total and gives 20 TB for three copies; extra storage is added to the original.
 
 ## Extend the lab
 
@@ -32,3 +32,11 @@
 ## Interview question
 
 9. Separate the two jobs: redundancy keeps the service running through disk failures; backups recover from deletion, corruption and ransomware, which redundancy copies faithfully. For the records store, use erasure coding such as 6+3 across at least nine failure domains (disks in different enclosures or racks), which beats three copies on durability at a quarter of the extra storage, and keep a small, hot set (recent admissions) as three copies for fast reads. Keep repair time short with automatic rebuilds and spare capacity, and run a scrubber that reads every block regularly so silent errors are found while redundancy remains. Take daily immutable backups to a second site, encrypt everything (patient data), and test a restore every quarter. Report durability as the formula's estimate with its assumptions stated, not as a guarantee.
+
+## Write your own
+
+10. A good answer adds the overhead to the original size, puts no two copies where one event can take both, and knows that copies are not backups.
+
+    Sample: a small clinic has 80 GB. Three copies need 240 GB, and 4+1 parity needs 80 × 5 / 4 = 100 GB. The clinic keeps one copy on the office computer, one on a disk at the district office and one with a cloud provider. A fire takes only one of them. If the copies follow every change at once, a file deleted by mistake disappears from all three, so the clinic also keeps a weekly backup that is never overwritten for a month.
+
+    The common mistake is three copies in one building: three disks, but a single failure domain.

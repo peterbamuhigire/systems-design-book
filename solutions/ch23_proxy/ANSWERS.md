@@ -16,7 +16,7 @@
 
 ## Apply
 
-4. Each pass list can be refreshed at most once per 120 seconds, so over 10 minutes (600 seconds) at most 600 / 120 = 5 times. For 12 lists that is 12 x 5 = 60 refreshes, however many students ask. The common wrong answer is 12 x 10 = 120, which counts one refresh per minute and forgets that the rule keeps each list for two.
+4. Each pass list can be refreshed at most once per 120 seconds, so over 10 minutes (600 seconds) at most 600 / 120 = 5 times. For 12 lists that is 12 × 5 = 60 refreshes, however many students ask. The common wrong answer is 12 × 10 = 120, which counts one refresh per minute and forgets that the rule keeps each list for two.
 
 ## Extend the lab
 
@@ -31,3 +31,11 @@
 ## Interview question
 
 9. Put a reverse proxy tier in front of the results site: it terminates TLS, rate-limits per client, and caches everything public. Publish pass lists and course pages as public with a short max-age, and serve them stale if the origin fails; precompute them as static files on release so the origin barely sees them. Mark each student's results private and no-store so no shared cache keeps them, and protect the origin from the per-student load with a read replica or cache inside the application (Chapter 14), keyed by student. Turn on request coalescing so the release minute does not send thousands of identical misses to the origin, and warm the cache just before release. Watch the proxy's hit ratio and the origin's load during the first hour.
+
+## Write your own
+
+10. A good answer keeps anything personal out of the shared cache, sets max-age from how long an old page does no harm, and counts refreshes by time and not by readers.
+
+    Sample: a clinic's logo gets `public, max-age=86400`; the opening hours `public, max-age=3600`; the queue page `public, max-age=300`; a patient's results `private, no-store`. In the busiest hour 900 people open the queue page. It is refreshed at most 60 / 5 = 12 times, so the proxy answers 888 of 900, or 98.7%.
+
+    The common mistake is to cache a page behind a login because it is slow. The first patient's results would then be shown to the next.

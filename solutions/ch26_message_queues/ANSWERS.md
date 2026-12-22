@@ -17,7 +17,7 @@
 
 ## Apply
 
-4. The backlog drains in about N x S / W = 1,200 x 6 / 8 = 900 seconds, or 15 minutes. The common wrong answer is 1,200 / 8 = 150 seconds, which forgets that each job takes 6 seconds.
+4. The backlog drains in about N × S / W = 1,200 × 6 / 8 = 900 seconds, or 15 minutes. The common wrong answer is 1,200 / 8 = 150 seconds, which forgets that each job takes 6 seconds.
 
 ## Extend the lab
 
@@ -27,8 +27,16 @@
 
 ## Diagnose
 
-8. At-least-once promises the job is never lost, not that it is processed once. The crashed worker never deleted the message, so the visibility timeout expired and it reappeared (the lab shows duplicates at a 30 s timeout). Make the send idempotent: record "sent" for the appointment ID before deleting, and skip appointments already recorded.
+8. At-least-once promises the job is never lost, not that it is processed once. The crashed worker never deleted the message, so the visibility timeout expired and it reappeared (the lab shows duplicates at a 30 s timeout). Make the send idempotent: record "sent" for the appointment ID before deleting, and skip appointments already recorded. A crash between the send and the record can still give a second SMS, but that gap is far shorter than the whole job.
 
 ## Interview question
 
 9. Producers put one job per appointment on a queue, with the appointment ID as the message's deduplication key. A pool of workers receives jobs, keeps each hidden with heartbeats while sending, records "sent" for the appointment in a table before deleting the message, and skips appointments already recorded, so redelivery never sends two SMS. A job that fails five times goes to a dead-letter queue with an alert; after the number is fixed, it is redriven. Size the workers from jobs per hour times the time per job, with headroom for the morning batch, and autoscale on queue depth and the age of the oldest message. Reminders whose appointment has passed are dropped rather than sent late.
+
+## Write your own
+
+10. A good answer uses the mean job for the drain time and the slowest job for the timeout, and names a key that is the same on both attempts.
+
+    Sample: a school sends 900 fee reminders at 4 seconds each with 3 workers, so the pile drains in 900 × 4 / 3 = 1,200 seconds, or 20 minutes. The slowest send seen took 60 seconds, so the timeout is 120 seconds; a job whose worker crashes waits up to two minutes for its retry. Each worker records the pupil number and term before it deletes the job, and skips a pair already recorded.
+
+    The common mistake is to set the timeout from the mean, say 10 seconds. Every slow send may then go out twice.

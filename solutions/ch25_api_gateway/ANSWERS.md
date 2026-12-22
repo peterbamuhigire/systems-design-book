@@ -17,7 +17,7 @@
 
 ## Apply
 
-4. Workers in use = rate x latency = 40 x 0.25 = 10 (Little's Law). With half again as much headroom the limit is 10 x 1.5 = 15. The common wrong answer is a limit of 40, which counts one worker per request in each second; a worker is held only for the 0.25 seconds each request takes.
+4. Workers in use = rate × latency = 40 × 0.25 = 10 (Little's Law). With half again as much headroom the limit is 10 × 1.5 = 15. The common wrong answer is a limit of 40, which counts one worker per request in each second; a worker is held only for the 0.25 seconds each request takes.
 
 ## Extend the lab
 
@@ -34,3 +34,11 @@
 ## Interview question
 
 10. Put a gateway tier (at least two instances, in more than one zone) in front of the e-services. It terminates TLS, authenticates each calling system with keys or signed tokens, rate-limits per client from a shared counter store, adds a request ID that every service logs, and routes by path to each ministry's service. Give each route a timeout set from that service's p99 and a bulkhead sized from its rate times its latency, so one slow registry cannot take down the others. Build the citizen dashboard as a parallel fan-out with per-service timeouts and partial results clearly marked. Keep business rules out of the gateway. Rotate keys with an overlap period. Watch per-route latency, errors, 429s and rejections.
+
+## Write your own
+
+11. A good answer converts rate and time to the same unit, adds headroom before rounding up, and tests the limits against one slow service.
+
+    Sample: a clinic reception handles 30 registrations an hour at 4 minutes, 12 insurance checks at 10 minutes and 20 result collections at 1.5 minutes. In hours, they keep 30 × 4 / 60 = 2, 12 × 10 / 60 = 2 and 20 × 1.5 / 60 = 0.5 staff busy. With half as much again for headroom, the limits are 3, 3 and 1. When the insurer's line slows to 30 minutes a check, that service wants 6 staff but is held at 3, and the other two carry on.
+
+    The common mistake is to multiply 30 an hour by 4 minutes and get 120 staff.

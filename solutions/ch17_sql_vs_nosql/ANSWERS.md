@@ -16,7 +16,7 @@
 
 ## Apply
 
-4. Cooperative 12 has 30 x 5 = 150 listings. Relational rename: 1 write (one row). Document rename: 150 writes. After a crash at 60 documents, 60 listings show the new name and 90 the old one. The common wrong answer is 60 old and 90 new, which reverses the count of finished and unfinished documents.
+4. Cooperative 12 has 30 × 5 = 150 listings. Relational rename: 1 write (one row). Document rename: 150 writes. After a crash at 60 documents, 60 listings show the new name and 90 the old one. The common wrong answer is 60 old and 90 new, which reverses the count of finished and unfinished documents.
 
 ## Extend the lab
 
@@ -33,3 +33,11 @@
 ## Interview question
 
 11. Embed what belongs to one listing and changes with it: crop, quantity, price and price history, photos. Reference what is shared and changes rarely but everywhere: the farmer and the cooperative, by id, looked up with a cache (Chapter 14). Prices change daily on one listing, which embedding handles well. Renames and merges then touch one cooperative record. If pages must be one read, embed a copy of the name too, and run renames and merges as resumable, idempotent jobs that readers tolerate while they run.
+
+## Write your own
+
+12. A good answer names the shared fact, counts how many records carry it, and weighs that against the most common read.
+
+    Sample: one teacher's name appears on the report cards of 8 classes of 40 pupils, 320 cards. In the relational model the name is one row, so a change is 1 write, and showing a card joins pupil, class and teacher. In the document model the change is 320 writes, and a stop after 100 leaves 220 cards with the old name. The school chooses the relational model for live data. A card already printed keeps the name it had on that day, so a copy in the archive is right.
+
+    The common mistake is to treat every copy as wrong. A record of what was true on a date should not change later.

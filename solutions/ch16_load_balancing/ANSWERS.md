@@ -10,18 +10,18 @@
 
 ## Recall
 
-1. Capacity 7 x 200 + 100 = 1,500; at 70%, 1,050 a second; round robin sends each server 131.25 a second; the slow server's utilisation is 131.25 / 100 = 131%, so it falls further behind for as long as this lasts.
+1. Capacity 7 × 200 + 100 = 1,500; at 70%, 1,050 a second; round robin sends each server 131.25 a second; the slow server's utilisation is 131.25 / 100 = 131%, so it falls further behind for as long as this lasts.
 2. A slow server finishes requests later, so more of its requests are in progress at any moment; least connections sees the higher count and sends it fewer new ones.
 3. When several balancers make decisions independently, or when checking every server's count on every request is too expensive.
 
 ## Apply
 
-4. Capacity is 3 x 100 + 50 = 350 a second; at 60% that is 210 a second. Round robin sends each of the four servers 52.5, so the slow server runs at 52.5 / 50 = 105% of its capacity and its queue grows without limit even at 60% load. The common wrong answer is to compare 60% with the slow server's own capacity and call it safe; the share each server receives does not depend on its speed.
+4. Capacity is 3 × 100 + 50 = 350 a second; at 60% that is 210 a second. Round robin sends each of the four servers 52.5, so the slow server runs at 52.5 / 50 = 105% of its capacity and its queue grows without limit even at 60% load. The common wrong answer is to compare 60% with the slow server's own capacity and call it safe; the share each server receives does not depend on its speed.
 
 ## Extend the lab
 
 5. Measured with `python -m solutions.ch16_load_balancing.extensions` (server 0 recovers halfway through): weighted round robin with the slow server at weight 0.5 gives p50 20.4 ms and p99 145.3 ms, against least connections' 9.6 and 64.5 ms. The weight helps while the server is slow, but after it recovers it stays underused and the others stay busier: weights are set by people, counts react by themselves.
-6. Measured: least connections goes from p99 72.9 ms with one balancer to 114.9 ms with three that each see only their own requests (+58%); power of two goes from 101.7 to 130.0 ms (+28%). Power of two degrades less in relative terms, but least connections is still faster in absolute terms at three balancers.
+6. Measured in a separate simulation with its own random arrivals, so the one-balancer figures differ a little from Table 16.2: least connections goes from p99 72.9 ms with one balancer to 114.9 ms with three that each see only their own requests (+58%); power of two goes from 101.7 to 130.0 ms (+28%). Power of two degrades less in relative terms, but least connections is still faster in absolute terms at three balancers.
 7. Measured: plain round robin gives p50 20.3 ms and p99 74,721.0 ms. Ejecting any server whose recent mean latency is over three times the fleet median, for 30 seconds and at most one server at a time, gives p50 28.2 ms and p99 16,278.1 ms: about 4.6 times better at the tail, but nowhere near least connections (72.4 ms). The slow server still gets an equal share between ejections, and each return rebuilds its queue. Ejection is a safety net for broken servers, not a substitute for a load-aware algorithm. Keep the cap: our first version had none, ejected every server at once, and had nowhere left to send traffic.
 
 ## Diagnose
@@ -31,3 +31,11 @@
 ## Interview question
 
 9. Use least outstanding requests where one balancer sees all traffic, or power of two choices across the four balancers. Add active health checks (a real ID lookup, not just a ping) and passive outlier detection on latency and errors, ejecting a server for a short period and re-admitting it gradually. Alert on per-server p99, not only the fleet average, so a slow disk shows up before agents notice.
+
+## Write your own
+
+10. A good answer gives every server the same share, divides that share by the slow server's own rate, and finds the limit from the slowest server.
+
+    Sample: three tills serve 30 customers an hour and a trainee's serves 15, so the total is 105. With 72 arrivals an hour, each till gets 18. The trainee runs at 18 / 15 = 120%, and that queue grows all day. The slow till reaches 100% when each gets 15, at 4 × 15 = 60 arrivals an hour, which is 57% of the total capacity. Letting customers join the shortest queue removes the problem.
+
+    The common mistake is to compare 72 with 105, get 69%, and call the shop safe.

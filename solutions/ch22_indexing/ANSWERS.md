@@ -31,3 +31,11 @@
 ## Interview question
 
 9. The plate lookup is an exact match on a unique key: a unique B-tree index on the plate, stored in one normalised form (upper case, one space), so every lookup is a few page reads. For "plates starting UAB" searches the same index serves prefix ranges. Searches by suffix or digits only are rare; serve them from a reversed-plate index or a search service rather than scanning. Add (district, make) or (make, district) only if those reports run often enough to repay the write cost, and check every new index with the query plan before and after. On writes, every extra index slows registration, so drop indexes no plan uses.
+
+## Write your own
+
+10. A good answer matches the first column of each index to what the question fixes, admits a question that no ordinary index serves, and counts the table itself among the writes.
+
+    Sample: a pharmacy lists 30,000 batches. "Where is batch K-2207?" uses an index on batch number. "Which batches of amoxicillin expire first?" uses (drug, expiry). "Which drugs have a name ending in cillin?" starts with a wildcard, so it scans. "What expires this month, in any drug?" does not fix the first column of (drug, expiry), so it scans too, which is fine for a report run once a month. Two levels reach 100 × 100 = 10,000 keys and three reach a million, so the height is 3. Each new batch costs 3 writes: the table and two indexes.
+
+    The common mistake is to expect (drug, expiry) to answer a question about expiry alone.

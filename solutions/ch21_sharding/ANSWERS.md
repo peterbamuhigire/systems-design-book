@@ -26,10 +26,18 @@
 
 ## Diagnose
 
-8. Equal numbers of districts do not give equal load. Districts differ in size (Kampala alone holds 25% of members), and a surge lands on whichever shard holds that district. In the lab the busiest shard carries 2.98 times the average during the Gulu outbreak, even with load-aware placement. Keep a district whole and its surge stays on one shard; only a key that spreads members (a hash of the member) spreads it.
+8. Equal numbers of districts do not give equal load. Districts differ in size (Kampala alone holds 25% of members), and a surge lands on whichever shard holds that district. Even with the load-aware placement of exercise 5, the busiest shard carries 2.98 times the average during the Gulu outbreak. Keep a district whole and its surge stays on one shard; only a key that spreads members (a hash of the member) spreads it.
 
 9. The key grows in order, so range placement sends every new registration to the last shard, which takes all the writes while seven sit idle; testing with a small, spread-out sample hid it. Fix: begin the key with a hash of the phone number (or use hash placement), and keep the date in a second column with its own index for date queries. The cost is that a range scan over dates no longer reads one shard.
 
 ## Interview question
 
 10. Shard claims by a hash of the member number: claims are written and read per member, the key is in every request, and hashing keeps both data and outbreaks spread. Use many logical shards (say 256) mapped to fewer machines, so moving a logical shard rebalances without rehashing (Chapter 15). District reports become scatter-gather queries; serve them from a separate reporting store fed by a change stream (Chapter 10), not from the shards. Keep reference data (clinics, tariffs) replicated to every shard. Avoid cross-shard transactions by keeping each claim's writes on its member's shard; where two shards must change together, use an idempotent, resumable workflow (Chapter 6). Watch per-shard load, not just the total.
+
+## Write your own
+
+11. A good answer finds a new average after the surge, compares each placement with it, and says how reports by area will still be made.
+
+    Sample: a health centre has 2,000 patients in four parishes: 900, 500, 400 and 200. The average is 500, so the busiest shard by parish is 900 / 500 = 1.8 times the average. If demand from the largest parish doubles, the loads are 1,800, 500, 400 and 200; the average is 725 and the ratio 2.5. Hashing the patient number gives close to 1.0 both times. The centre chooses the patient number and builds the parish report from a nightly summary.
+
+    The common mistake is to keep the old average after the surge, which gives 1,800 / 500 = 3.6.

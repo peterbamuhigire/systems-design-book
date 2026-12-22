@@ -16,7 +16,7 @@
 
 ## Apply
 
-4. Short polling: 2,000 buyers x (300 s / 5 s) = 2,000 x 60 = 120,000 requests. WebSocket: 2,000 handshakes, then 60 changes x 2,000 buyers = 120,000 frames. The counts are alike. The bytes are not: 120,000 polls x 600 bytes of headers = 72 MB, against 120,000 frames x 42 bytes = 5.04 MB (the 42 bytes is the chapter's assumption for a frame). The common wrong answer is that a WebSocket sends fewer messages; with these numbers it sends as many, and the saving is in the headers and in the delay.
+4. Short polling: 2,000 buyers × (300 s / 5 s) = 2,000 × 60 = 120,000 requests. WebSocket: 2,000 handshakes, then 60 changes × 2,000 buyers = 120,000 frames. The counts are alike. The bytes are not: 120,000 polls × 600 bytes of headers = 72 MB, against 120,000 frames × 42 bytes = 5.04 MB (the 42 bytes is the chapter's assumption for a frame). The common wrong answer is that a WebSocket sends fewer messages; with these numbers it sends as many, and the saving is in the headers and in the delay.
 
 ## Extend the lab
 
@@ -31,3 +31,11 @@
 ## Interview question
 
 9. Buyers open a WebSocket to a fleet of connection servers behind a load balancer that supports long-lived connections. Bids go in as ordinary HTTP requests to the auction service, which records each accepted bid with a sequence number per lot and publishes it on a message bus (Chapter 26); every connection server subscribes and pushes the new price to its buyers. Each server keeps a bounded queue per buyer and drops buyers who fall behind. Clients send the last sequence number they saw when they reconnect, and the server replays from a short per-lot buffer or sends the current price. Heartbeats detect dead connections. A buyer whose network blocks WebSockets falls back to long polling. Measure connections per server, fan-out latency from bid to screen, and reconnect rate.
+
+## Write your own
+
+10. A good answer sends each change to every watcher, states the average delay of polling (half the interval), and lets the harm done by that delay decide.
+
+    Sample: 60 patients watch a queue number that changes 20 times an hour, and each phone polls every 30 seconds. Polling makes 60 × 120 = 7,200 requests an hour, or 2 a second, and a change is seen 15 seconds late on average. A WebSocket needs 60 handshakes and 20 × 60 = 1,200 frames. The clinic chooses polling: two requests a second is a tiny load, 15 seconds does no harm, and there are no connections to keep alive.
+
+    The common mistake is to choose the WebSocket because its count is lower, without asking whether anybody needs the change sooner.

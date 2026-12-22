@@ -18,13 +18,13 @@ Times below come from the test machine; yours will differ. Plans and byte counts
 
 ## Apply
 
-4. Pages read = ceil(log base 100 of 1,000,000) + 1 = 3 + 1 = 4. A full scan reads 1,000,000 x 48 bytes = 48,000,000 bytes, 48 MB. The common wrong answer is 3 pages, which forgets the page that holds the row itself; another is to use log base 2 and get 20 levels, which ignores the wide fan-out that makes B-trees shallow.
+4. Pages read = ceil(log base 100 of 1,000,000) + 1 = 3 + 1 = 4. A full scan reads 1,000,000 × 48 bytes = 48,000,000 bytes, 48 MB. The common wrong answer is 3 pages, which forgets the page that holds the row itself; another is to use log base 2 and get 20 levels, which ignores the wide fan-out that makes B-trees shallow.
 
 ## Extend the lab
 
 5. Measured with `python -m solutions.ch12_databases.extensions` (plans exact; times from the build machine). Before the index: SCAN, about 10 ms. After: `SEARCH parcels USING COVERING INDEX idx_d (district=?)`, about 0.5 ms. It helps here because `COUNT(*)` can be answered from the index alone, without visiting the table: the index is *covering* for this query. A query that also needs `owner_id` would have to visit each matching row, and the planner may then prefer a scan.
 6. `SCAN parcels USING COVERING INDEX idx_cov`: the report now reads the smaller index, already sorted by district, instead of the table, and no temporary B-tree is needed. On the test machine it fell from about 66 ms to about 11 ms.
-7. Inserting 10,000 parcels took about 9 to 11 ms with no index, 15 to 21 ms with one and 28 to 34 ms with three over two runs on the build machine: the values vary, the order does not. Every index adds work to every insert.
+7. Inserting 10,000 parcels took about 9 to 11 ms with no index, 15 to 21 ms with one and 28 to 34 ms with three over two runs on the build machine: the times vary, but the order is normally the same. On a busy machine one index and three can come out level; run it again. Every index adds work to every insert.
 
 ## Diagnose
 
@@ -33,3 +33,11 @@ Times below come from the test machine; yours will differ. Plans and byte counts
 ## Interview question
 
 9. Two stores. Title checks are OLTP: a row store (a relational database) with a unique index on parcel number, sized so the hot index pages stay in memory; one indexed lookup is well under 50 ms. District statistics are OLAP: copy each night's changes to a column store or analytics replica (Chapter 19) and run the reports there, so a heavy report never slows a bank's title check. Record when the copy was last updated, so the ministry knows how fresh its figures are.
+
+## Write your own
+
+10. A good answer states the bytes per field and adds them up, uses the logarithm of the row count plus one page for the row, and lets the size decide.
+
+    Sample: a school of 1,200 pupils keeps an admission number (8 bytes), name (30), class (4), guardian's phone (12) and balance (8), 62 bytes in all. A full scan reads 1,200 × 62 = 74,400 bytes, about 74 KB. An indexed lookup reads 2 index levels, because 200 < 1,200 < 200 × 200, plus 1 data page: 3 pages. A scan of 74 KB is about 19 pages of 4 KB, so the index saves little time. It is still worth having on the admission number, because a unique index also stops two pupils sharing one.
+
+    The common mistake is to add an index to every column without asking how big the table is.

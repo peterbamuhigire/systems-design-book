@@ -10,13 +10,13 @@
 
 ## Recall
 
-1. 0.8 x 2 + 0.2 x 40 = 9.6 ms.
+1. 0.8 × 2 + 0.2 × 40 = 9.6 ms.
 2. Scan pollution: LRU treats a one-off lookup as the most recent use, so it keeps it and evicts something popular. LFU gives it a count of 1, so it is the first to go.
 3. Invalidate (delete) the entry when the source changes, or write through the cache so it is updated with every write.
 
 ## Apply
 
-4. At 70%: 0.7 x 1 + 0.3 x 30 = 9.7 ms. At 85%: 0.85 x 1 + 0.15 x 30 = 5.35 ms. The extra 15 points remove 4.35 ms, a drop of 45%. The common wrong answer is to average the two times (15.5 ms) or to ignore the miss share; the misses set the average, so a small gain in hit ratio moves it a lot.
+4. At 70%: 0.7 × 1 + 0.3 × 30 = 9.7 ms. At 85%: 0.85 × 1 + 0.15 × 30 = 5.35 ms. The extra 15 points remove 4.35 ms, a drop of 45%. The common wrong answer is to average the two times (15.5 ms) or to ignore the miss share; the misses set the average, so a small gain in hit ratio moves it a lot.
 
 ## Extend the lab
 
@@ -26,8 +26,16 @@
 
 ## Diagnose
 
-8. The claim treats a hit as free. Every hit still costs 2 ms: 0.95 x 2 + 0.05 x 40 = 1.9 + 2.0 = 3.9 ms, about 10% of the database's 40 ms, twice the claimed 2 ms. The misses carry half the average even at 95%.
+8. The claim treats a hit as free. Every hit still costs 2 ms: 0.95 × 2 + 0.05 × 40 = 1.9 + 2.0 = 3.9 ms, about 10% of the database's 40 ms, twice the claimed 2 ms. The misses carry half the average even at 95%.
 
 ## Interview question
 
-9. Cache-aside in front of the fares table, keyed by route. Size: enough entries for the popular set; measure the hit-ratio curve and stop where it flattens (here 100 to 200 routes give 50 to 78%). Policy: LFU or an LRU with scan resistance, since popularity is stable. Freshness: invalidate the entry whenever a fare changes, plus a short TTL (5 to 10 minutes) as a safety net; re-check the price from the database at the payment step. Watch the hit ratio and the database's CPU after launch.
+9. Cache-aside in front of the fares table, keyed by route. Size: enough entries for the popular set; measure the hit-ratio curve and stop where it flattens (here 51% with LRU at 100 routes, up to 72% with LFU at 200). Policy: LFU or an LRU with scan resistance, since popularity is stable. Freshness: invalidate the entry whenever a fare changes, plus a short TTL (5 to 10 minutes) as a safety net; re-check the price from the database at the payment step. Watch the hit ratio and the database's CPU after launch.
+
+## Write your own
+
+10. A good answer counts questions, not topics; weighs the hit and miss times by the hit ratio; and sets the TTL from how often the fact changes and what a wrong answer costs.
+
+    Sample: of 100 questions at a pharmacy, the three on the card are asked 30, 20 and 12 times, so the hit ratio is 62%. Reading the card takes 5 seconds and asking the storekeeper 90. The mean is 0.62 × 5 + 0.38 × 90 = 37.3 seconds, against 90 without the card. The price of paracetamol changes about once a month, so the card is checked each morning: a price can be wrong for one day at most.
+
+    The common mistake is to take 3 cards out of 10 questions as a hit ratio of 30%. The hit ratio depends on how often each question is asked.

@@ -16,7 +16,7 @@
 
 ## Apply
 
-4. Deposits in flight: about 80 x 0.15 = 12 at risk under async; at 0.5 seconds, about 80 x 0.5 = 40. The loss is the rate times the delay, so it grows with a slower link. The common wrong answer is that nothing is at risk because the leader wrote every deposit: the leader's write is the only copy until the follower has it.
+4. Deposits in flight: about 80 × 0.15 = 12 at risk under async; at 0.5 seconds, about 80 × 0.5 = 40. The loss is the rate times the delay, so it grows with a slower link. The common wrong answer is that nothing is at risk because the leader wrote every deposit: the leader's write is the only copy until the follower has it.
 
 ## Extend the lab
 
@@ -31,3 +31,11 @@
 ## Interview question
 
 9. Each branch runs a local leader so tellers keep working when the link to head office is down. Replicate semi-synchronously to the nearest second site so an acknowledged deposit survives the loss of the branch server, and asynchronously to head office for reporting. If the second site is unreachable, fall back to async and tell tellers that receipts are provisional, or cap withdrawal amounts until it returns: that is a business decision, so offer it as an option. Failover promotes the replica with the longest log, behind a fencing token so the old leader cannot write after it returns. Every transaction carries an idempotency key and a branch sequence number, so retries and catch-up after an outage never double-post. Reconcile branch and head-office ledgers daily.
+
+## Write your own
+
+10. A good answer multiplies a rate by a delay in the same unit of time, and says what the clerk does when the second copy cannot be reached.
+
+    Sample: a bursar issues 6 receipts a minute on the first day of term, 0.1 a second, and the office computer copies its records every 5 minutes. A crash loses up to 0.1 × 300 = 30 receipts that parents already hold. If each receipt waited for a copy on a second machine, half a second away, a crash would lose none of the receipts already given, at a cost of half a second each. The school chooses semi-synchronous. When the second machine is down, the bursar writes a numbered paper receipt as well.
+
+    The common mistake is to mix units: 6 a minute times 300 seconds gives 1,800 receipts, more than the bursar writes in a day.

@@ -492,7 +492,7 @@ Some words keep one meaning throughout this book. *Must*, *should* and *may* fol
 
 **Leader.** The one node in a replicated group that accepts writes and ships its log, in order, to the followers (Chapter 19).
 
-**Leaderless replication.** The client writes to several nodes and reads from several, using quorums, and trades conflicts for availability (Chapter 19).
+**Leaderless replication.** The client writes to several nodes and reads from several, using quorums, and accepts conflicts in return for availability (Chapter 19).
 
 **Leaky bucket.** A limiter that queues requests and releases them at a constant rate, which smooths bursts at the cost of delay (Chapter 5).
 
