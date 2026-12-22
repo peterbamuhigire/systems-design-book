@@ -226,3 +226,31 @@ def test_opening_picture_is_rebuilt_and_its_hash_compared(tmp_path):
     (tmp_path / "gen.py").write_text("open('1.svg', 'w').write('new')", encoding="utf-8")
     k, failed = kinds(tmp_path, [opener(generator="python gen.py", output_files="1.svg", output_sha256="0" * 64)], register_only=False, book=OPEN_BOOK)
     assert "hash" in k and failed
+
+
+SVG = '<svg width="432"><path d="M1.25 2L3 4.1Z" fill="#00A1FF"/><text x="9.5">0.5 s</text></svg>'
+
+
+def test_a_rebuild_may_differ_only_by_the_last_decimal_of_a_coordinate():
+    same = cf.same_drawing
+    assert same(SVG, SVG)
+    assert same(SVG, SVG.replace("1.25", "1.26").replace("9.5", "9.51"))     # another machine rounds a tie the other way
+    assert same(SVG, SVG.replace("4.1Z", "4Z"))
+    assert not same(SVG, SVG.replace("1.25", "1.28"))                         # a real move
+    assert not same(SVG, SVG.replace("L3 ", "L4 "))                           # whole numbers must agree
+    assert not same(SVG, SVG.replace("0.5 s", "0.6 s"))                       # words are compared exactly
+    assert not same(SVG, SVG.replace("#00A1FF", "#00A2FF"))                   # so are colours
+    assert not same(SVG, SVG.replace("L3", "M3"))
+    assert not same(SVG, SVG.replace("L3 4.1", "L3 4.1 5 6"))
+
+
+def test_a_rebuild_within_rounding_passes_and_leaves_the_stored_file(tmp_path):
+    (tmp_path / "gen.py").write_text("open('a.svg','w').write(%r)" % SVG.replace("1.25", "1.26"), encoding="utf-8")
+    good = hashlib.sha256(SVG.encode()).hexdigest()
+    r = row(kind="chart", generator="python gen.py", source_file="gen.py", output_sha256=good, status="made")
+    (tmp_path / "a.svg").write_bytes(SVG.encode())
+    k, _ = kinds(tmp_path, [r])
+    assert "hash" not in k and (tmp_path / "a.svg").read_bytes() == SVG.encode()
+    (tmp_path / "a.svg").write_bytes(SVG.replace("1.25", "1.24").encode())    # the stored file itself must match its hash
+    k, failed = kinds(tmp_path, [r])
+    assert "hash" in k and failed

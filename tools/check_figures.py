@@ -234,7 +234,49 @@ def rebuild(rows, root):
         return dict(zip(gens, pool.map(lambda g: run_generator(g, root), gens)))
 
 
-def hash_finding(row, root, codes):
+NUMBER = re.compile(r"-?(?:\d+\.?\d*|\.\d+)")
+GEOMETRY = re.compile(r' (d|points|transform|x|y|x1|y1|x2|y2|cx|cy|r|rx|ry|width|height)="([^"]*)"')
+
+
+def close(a, b):
+    """The same number, or two numbers one step apart in the last decimal printed."""
+    places = max(len(n.partition(".")[2]) for n in (a, b))
+    return a == b or places > 0 and abs(Decimal(a) - Decimal(b)) <= Decimal(1).scaleb(-places)
+
+
+def same_drawing(a, b):
+    """True if two SVG texts differ only by rounding in the last decimal of a coordinate.
+
+    Python 3.11 adds decimals in a slightly different way from 3.12 and later, and sin and cos
+    can differ in their last bit between systems. Either can turn a tie the other way when a
+    coordinate is printed. Words, colours and shapes must be identical."""
+    if a == b:
+        return True
+    if GEOMETRY.sub(r' \1=""', a) != GEOMETRY.sub(r' \1=""', b):
+        return False
+    for (_, u), (_, v) in zip(GEOMETRY.findall(a), GEOMETRY.findall(b)):
+        m, n = NUMBER.findall(u), NUMBER.findall(v)
+        if len(m) != len(n) or re.sub(r"[\s,]", "", NUMBER.sub("", u)) != re.sub(r"[\s,]", "", NUMBER.sub("", v)):
+            return False
+        if not all(map(close, m, n)):
+            return False
+    return True
+
+
+def first_change(old, new):
+    """Where a rebuilt drawing first leaves the stored one, for the report."""
+    a, b = (x.decode("utf-8", "replace") for x in (old, new))
+    at = next((i for i, (p, q) in enumerate(zip(a, b)) if p != q), min(len(a), len(b)))
+    return "" if a == b else f"; first change at character {at}: {a[max(0, at - 30):at + 40]!r} became {b[max(0, at - 30):at + 40]!r}"
+
+
+def stored_files(rows, root):
+    """The bytes of every drawing before its generator runs again."""
+    names = {x.strip() for r in rows for x in (r.get("output_files") or "").split(";") if x.strip()}
+    return {n: p.read_bytes() for n in names if n.endswith(".svg") and (p := pathlib.Path(root) / n).is_file()}
+
+
+def hash_finding(row, root, codes, stored=None):
     gen = (row.get("generator") or "").strip()
     outs = [x.strip() for x in (row.get("output_files") or "").split(";") if x.strip()]
     want = [x.strip() for x in (row.get("output_sha256") or "").split(";") if x.strip()]
@@ -251,7 +293,11 @@ def hash_finding(row, root, codes):
         if not p.exists():
             return f"output {o} missing after rebuild"
         if sha(p) != w:
-            return f"output {o} rebuilt to a different hash"
+            old = (stored or {}).get(o)
+            if old and hashlib.sha256(old).hexdigest() == w and same_drawing(old.decode("utf-8"), p.read_text(encoding="utf-8")):
+                p.write_bytes(old)      # the stored file is the approved one
+                continue
+            return f"output {o} rebuilt to a different hash" + (first_change(old, p.read_bytes()) if old else "")
     return None
 
 
@@ -361,9 +407,10 @@ def run(paths, register=REGISTER, chapter_spec=None, kind=None, checked=False, s
             for ln, k, msg in pedagogy_findings(mine, lines, start):
                 found.append((f"chapter {label} line {ln}" if isinstance(ln, int) else ln, k, msg, False))
     charts = [r for r in rows if (r.get("kind") or "").strip() in ("chart", "diagram", "illustration") and rank((r.get("status") or "").strip()) >= 2]
+    stored = stored_files(charts, root)
     codes = rebuild(charts, root)
     for r in charts:
-        msg = hash_finding(r, root, codes)
+        msg = hash_finding(r, root, codes, stored)
         if msg:
             found.append(((r.get("label") or "").strip(), "hash", msg, True))
     return found, any(f[3] for f in found)
