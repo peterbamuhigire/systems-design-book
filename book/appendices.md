@@ -547,9 +547,9 @@ Recheck rule: a number rechecked on a date gets a new date. A source whose detai
 
 Every diagram in the book uses the same few shapes and arrows. Figure G.1 is the key to all of them. Learn the first row and the request arrow, and you can read most of the diagrams in the book. The full rules are in `figures/STYLE.md` section 7.
 
-![A key in three groups. Things: a person is a head and shoulders, a client is a rounded box with a slanted top-left corner, a service is a rounded box, a data store is a cylinder, a queue is a row of slots and an external system is a box with a double outline. States: a highlighted part is pale blue, a failed or slow part is pale orange with slanting lines and a boundary is a dashed box. Links: a request is a solid line with a filled head, a response a dashed line with an open head, an asynchronous message a solid line with an envelope, a data copy a double line, a failed link carries a cross, and a numbered circle marks a step.](../figures/appendix/figure_g_1.svg)
+![A key in three groups. Things: a person is a head and shoulders, a client is a box with a slanted top-left corner, a service is a rounded box, a data store is a cylinder, a queue is a row of slots and an external system is a box with a double outline. States: a highlighted part is pale blue, a failed or slow part is pale orange with slanting lines and a boundary is a dashed box. Links: a request is a solid line with a filled head, a response a dashed line with an open head, an asynchronous message a solid line with an envelope, a data copy a double line, a failed link carries a cross, a tick marks something accepted and a numbered circle marks a step. A dashed line down from a box means that time runs down the page.](../figures/appendix/figure_g_1.svg)
 
-**Figure G.1.** The shapes and arrows of the book's diagrams. Source: `figures/STYLE.md` section 7.
+**Figure G.1.** The shapes and arrows of the book's diagrams. Return to this key whenever a shape or an arrow is not familiar. Source: `figures/STYLE.md` section 7.
 
 **Table G.1.** Which diagram answers which question
 
@@ -568,7 +568,7 @@ Every diagram in the book uses the same few shapes and arrows. Figure G.1 is the
 | Thing | Shape | Fill |
 | --- | --- | --- |
 | Person or user | Head and shoulders | White |
-| Client (browser, phone, device) | Rounded rectangle with a slanted top-left corner | Light grey |
+| Client (browser, phone, device) | Rectangle with a slanted top-left corner | Light grey |
 | Service or process | Rounded rectangle | Light grey |
 | Data store (database, file, cache) | Cylinder | Light grey |
 | Queue or log | Wide rectangle divided into slots | Light grey |
@@ -585,5 +585,7 @@ Every diagram in the book uses the same few shapes and arrows. Figure G.1 is the
 | Asynchronous message | Solid line, open head, small envelope mark at the middle |
 | Data copy or replication | Double line, filled head |
 | Time or order (sequence) | Vertical lifelines; numbered steps in a circle |
+| Failed link | A cross on the line |
+| Accepted | A tick |
 
 Rules: a legend appears when more than three kinds of thing or link appear; a component has one name in the diagram, the text and the glossary; the level (context, container, component) is stated in the caption; time flows left to right, or top to bottom in a sequence; a trust boundary, network boundary or region is a dashed outline with its name at top left. A small line picture, such as a phone, a shop or a bus, says what kind of place or thing a part is. It never replaces the name.

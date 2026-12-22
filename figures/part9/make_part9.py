@@ -1,110 +1,168 @@
-"""Build the Part 9 figures (88.1 the loan saga, 89.1 the inverted index, 90.1 where untrusted text enters) as SVG, standard library only.
+"""Build the Part 9 figures 88.1, 89.1 and 90.1 as SVG, standard library only.
 
 Run from the repository root: python figures/part9/make_part9.py
-Data comes from labs/ch88_sagas/sagas.py and labs/ch89_search/search.py (step names, undo list, status text, postings).
-Style follows figures/STYLE.md (greyscale-safe palette, direct labels, SVG title and desc).
+Steps, undo list, status text, postings and the supplier's note come from the chapter labs, which this script imports.
+Drawn with figures/draw.py; see figures/DRAWING.md.
 """
 import pathlib
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "figures" / "part1"))
+sys.path[:0] = [str(ROOT), str(ROOT / "figures")]
+from draw import BLUE, GREY, INK, ORANGE, PBLUE, WHITE, Canvas  # noqa: E402
 from labs.ch88_sagas import sagas  # noqa: E402
 from labs.ch89_search import search  # noqa: E402
-from make_ch01 import INK, GREY, BLUE, ORANGE, PBLUE, PORANGE, LIGHT, svg, text, box, head  # noqa: E402
-from make_ch02 import line  # noqa: E402
+from labs.ch90_language_model import assistant  # noqa: E402
 
-OUT = HERE
-EFFECT = {"eligibility": ["Check the", "customer;", "no money moves"], "reserve": ["Pool to reserved,", "500,000, key", "L1:reserve"],
-          "send": ["Reserved to out-", "bound, provider", "sends, key L1:send"], "record": ["Mark loan L1", "active"],
-          "notify": ["One notice,", "key L1:notice"]}
-UNDO = {"reserve": ["Move it back"], "send": ["Reversing entry"], "record": ["Mark loan void"]}
-NAME = {"eligibility": "1 Check eligibility", "reserve": "2 Reserve funds", "send": "3 Send the money",
-        "record": "4 Record the loan", "notify": "5 Send the notice"}
+DO = {"eligibility": "Check eligibility", "reserve": "Reserve 500,000", "send": "Send the money",
+      "record": "Record the loan", "notify": "Send one notice"}
+UNDO = {"reserve": "Move it back", "send": "Reversing entry", "record": "Mark it void"}
 
 
-def lines(x, y, rows, size=11, anchor="middle", fill=INK):
-    return "".join(text(x, y + i * 14, r, size, anchor, fill) for i, r in enumerate(rows))
+def _phone(c, x, y, w, h, words, state="plain"):
+    """A phone screen that shows one status line."""
+    c.rect(x, y, w, h, WHITE, INK, 1.4, 7)
+    c.line(x + w / 2 - 6, y + 5, x + w / 2 + 6, y + 5, 1.4, INK)
+    return c.tile(x + 4, y + 10, w - 8, h - 16, words, state, 10.5)
 
 
 def fig_88_1():
-    w, step = 120, 108
-    b = text(20, 20, "Loan L1: five steps, what each does, how it is undone and what the user reads", 11)
-    for i, s in enumerate(sagas.STEPS):
-        x = 20 + i * step
-        undo = s in sagas.COMPENSATED_STEPS
-        b += box(x, 36, 100, 30, "", PBLUE) + text(x + 50, 56, NAME[s], 11, "middle", BLUE)
-        b += text(x + 50, 84, "Effect", 11, "middle", GREY) + lines(x + 50, 98, EFFECT[s])
-        b += text(x + 50, 150, "Undo", 11, "middle", GREY)
-        b += (box(x, 156, 100, 26, "", PORANGE) + text(x + 50, 173, UNDO[s][0], 11, "middle", ORANGE)) if undo \
-            else (box(x, 156, 100, 26, "", "#FFFFFF") + text(x + 50, 173, "no undo", 11, "middle", GREY))
-        b += text(x + 50, 204, "User reads", 11, "middle", GREY)
-        b += lines(x + 50, 218, [sagas.STATUS_TEXT[sagas.STEP_STATUS[s]]], 11, "middle", INK)
-        if i < 4:
-            b += line(x + 100, 51, x + step - 2, 51, 1.5) + head(x + step, 51, "r")
-    b += line(20, 240, 520, 240, 1, ORANGE, "5 3")
-    b += text(20, 258, "If a step fails for good: undo it and every step before it, in reverse order.", 11, "start", ORANGE)
-    b += text(20, 274, "The user then reads: " + sagas.STATUS_TEXT["cancelled"] + ".", 11, "start", ORANGE)
-    return svg(560, 290, "A loan flow of five steps, each with an effect, an undo and a status",
-               "Five boxes in a row, joined by arrows. Step 1 checks eligibility and has no undo. Step 2 reserves 500,000 from the pool and its undo moves it back. "
-               "Step 3 sends the money and its undo is a reversing entry. Step 4 records the loan and its undo marks it void. Step 5 sends one notice and has no undo. "
-               "Under each step is the status the user reads. If a step fails for good, the failed step and the steps before it are undone in reverse order and the user reads "
-               "Loan cancelled, money returned.", b)
+    steps = list(sagas.STEP_STATUS)
+    assert set(sagas.COMPENSATED_STEPS) == set(UNDO)
+    says = [sagas.STATUS_TEXT[sagas.STEP_STATUS[s]] for s in steps]
+    end, bad = sagas.STATUS_TEXT["done"], sagas.STATUS_TEXT["cancelled"]
+    c = Canvas(300, "The loan as a saga: five steps, three undos and the status the customer reads",
+               "Top row: five phone screens with the status the customer reads at each step: " + "; ".join(says) + ". "
+               "Middle row: the five steps, joined by arrows from left to right: check eligibility, reserve 500,000, send the money, record the loan, send one notice. "
+               "Bottom row: under steps 2, 3 and 4 is an undo each: move it back, reversing entry, mark it void. Steps 1 and 5 have none. "
+               "An orange arrow leads down from each of steps 2, 3 and 4, when it fails for good, to its own undo. The undos run from right to left and end at a phone that reads "
+               f"{bad}, where a failed step 1 also leads. After step 5 a phone reads {end}. If only the notice fails, it reads {sagas.STATUS_TEXT['done_notice_pending']}.")
+    assert sagas.STATUS_TEXT["done_notice_pending"] == "Loan paid out, notice will follow"
+    w, gap, top = 77.6, 10.5, 18
+    xs = [1 + i * (w + gap) for i in range(5)]
+    c.text(0, 11, "What the customer reads", 11, bold=True)
+    boxes = []
+    for i, s in enumerate(steps):
+        _phone(c, xs[i], top, w, 58, says[i])
+        c.line(xs[i] + w / 2, top + 58, xs[i] + w / 2, 104, 1, GREY, "3 3")
+        boxes.append(c.service(xs[i], 104, w, 44, f"{i + 1} {DO[s]}", "focus"))
+    for a, b in zip(boxes, boxes[1:]):
+        c.request(a.right, b.left)
+    c.text(xs[0] + w / 2 + 8, 182, "fails for good", 10.5)
+    last = _phone(c, xs[0], 212, w, 76, bad)
+    undo = {}
+    for i, s in enumerate(steps):
+        if s in UNDO:
+            undo[i] = c.service(xs[i], 228, w, 44, UNDO[s], "plain")
+            c.request((xs[i] + w / 2, 148), (xs[i] + w / 2, 228), colour=ORANGE)
+    c.request((xs[0] + w / 2, 148), (xs[0] + w / 2, 212), colour=ORANGE)
+    c.request(undo[3].left, undo[2].right, colour=ORANGE)
+    c.request(undo[2].left, undo[1].right, colour=ORANGE)
+    c.request(undo[1].left, (xs[0] + w, 250), colour=ORANGE)
+    c.request((xs[4] + w / 2, 148), (xs[4] + w / 2, 212))
+    _phone(c, xs[4], 212, w, 58, end)
+    c.text(xs[4] + w, 283, "if it fails: Loan paid", 10.5, "end")
+    c.text(xs[4] + w, 296, "out, notice will follow", 10.5, "end")
+    c.text(xs[1], 288, "Undo, last step first", 11, bold=True)
+    return c
 
 
-DOCS = ["Paracetamol tablets 500 mg", "Paracetamol syrup 250 mg", "Ibuprofen tablets 400 mg"]
+DOCS = {"P1": "Paracetamol tablets 500 mg", "P2": "Paracetamol syrup 250 mg", "P3": "Ibuprofen tablets 400 mg"}
+QUERY = "paracetamol 500"
 
 
 def fig_89_1():
-    idx = search.InvertedIndex(DOCS)
-    words = sorted(idx.post)
-    b = text(20, 20, "Three product names", 11) + text(250, 20, "Inverted index: word to products", 11)
-    for i, d in enumerate(DOCS):
-        y = 34 + i * 60
-        b += box(20, y, 190, 40, "", LIGHT) + text(115, y + 17, f"P{i + 1}", 11, "middle", GREY) + text(115, y + 33, d, 11, "middle")
-    rowh = 20
-    top = 34
-    pos = {}
-    for k, wd in enumerate(words):
-        y = top + k * rowh
-        pos[wd] = y + 10
-        docs = sorted(idx.post[wd])
-        label = ", ".join(f"P{d + 1}" for d in docs)
-        b += box(250, y, 90, 17, "", PBLUE) + text(295, y + 13, wd, 11, "middle", BLUE) + text(350, y + 13, label, 11, "start", ORANGE if len(docs) > 1 else INK)
-    desc_rows = "; ".join(f"{wd} in {', '.join('P' + str(d + 1) for d in sorted(idx.post[wd]))}" for wd in words)
-    h = max(top + len(words) * rowh, 34 + 2 * 60 + 40) + 52
-    b += text(20, h - 20, "A query reads only the lists for its own words.", 11, "start", GREY)
-    b += text(20, h - 4, "Stop words such as 'of' and 'the' are dropped before the index is built.", 11, "start", GREY)
-    return svg(470, h + 8, "An inverted index built from three product names",
-               "Three product names, P1 Paracetamol tablets 500 mg, P2 Paracetamol syrup 250 mg and P3 Ibuprofen tablets 400 mg, and the index built from them. "
-               f"Each word points to the products that hold it: {desc_rows}.", b)
+    post = search.InvertedIndex(list(DOCS.values())).post
+    ids = list(DOCS)
+    rows = {word: [ids[d] for d in sorted(post[word])] for word in sorted(post)}
+    asked = search.tokenise(QUERY)
+    both = [p for p in ids if all(p in rows[t] for t in asked)]
+    assert both == ["P1"]
+    c = Canvas(240, "An inverted index built from three product names",
+               "Left: three product cards, " + "; ".join(f"{p} {n}" for p, n in DOCS.items()) + ". An arrow marked cut into words, lower case leads to the index on the right, "
+               "a table with one row for each word and one column for each product. " + "; ".join(f"{word} in {', '.join(ps)}" for word, ps in rows.items()) + ". "
+               f"The rows for paracetamol and 500, the words of the query {QUERY}, are shaded, and the only product in both rows is {both[0]}, which is ringed. P1 holds both words, so it ranks first; P2 holds one and comes second.")
+    c.text(0, 12, "Three products", 11, bold=True)
+    for i, (p, name) in enumerate(DOCS.items()):
+        y = 24 + i * 62
+        c.rect(1, y, 121, 48, WHITE, INK, 1.4, 4)
+        c.rect(1, y, 27, 48, "#e4e4e4", INK, 1.4, 4)
+        c.text(14, y + 28, p, 11, "middle", True)
+        first, rest = name.split(" ", 1)
+        c.text(36, y + 21, first, 11)
+        c.text(36, y + 36, rest, 11)
+    c.request((130, 110), (206, 110), width=1.8)
+    c.text(168, 88, "cut into", 10.5, "middle")
+    c.text(168, 101, "words,", 10.5, "middle")
+    c.text(168, 127, "lower case", 10.5, "middle")
+    x0, col, y0, rh = 214, [326, 366, 406], 24, 22
+    c.text(x0 + 6, 12, "Word", 11, bold=True)
+    c.text(366, 12, "Products that hold it", 11, "middle", True)
+    for i, (word, ps) in enumerate(rows.items()):
+        y = y0 + i * rh
+        hit = word in asked
+        c.rect(x0, y, 218, rh, PBLUE if hit else WHITE, None, 0)
+        c.line(x0, y + rh, 432, y + rh, 0.7, GREY)
+        c.text(x0 + 6, y + 15, word, 11, bold=hit)
+        for p in ps:
+            x = col[ids.index(p)]
+            if hit and p in both:
+                c.rect(x - 14, y + 2.5, 28, rh - 5, WHITE, BLUE, 1.8, 8)
+            c.text(x, y + 15, p, 11, "middle", hit and p in both)
+    c.line(x0, y0, 432, y0, 1.2, INK)
+    c.text(x0 + 6, y0 + 8 * rh + 20, f"Query: {QUERY}", 11, bold=True)
+    c.text(x0 + 6, y0 + 8 * rh + 35, f"{both[0]} has both, so comes first; P2 has one.", 10.5)
+    return c
 
 
 def fig_90_1():
-    b = text(20, 20, "One request, one stream of words: the model cannot tell data from orders", 11)
-    b += box(20, 40, 170, 50, "", PBLUE) + text(105, 60, "Program's own rules", 11, "middle", BLUE) + text(105, 78, "instructions: trusted", 11, "middle", BLUE)
-    b += box(20, 110, 170, 50, "", PORANGE) + text(105, 130, "User's question", 11, "middle", ORANGE) + text(105, 148, "data: untrusted", 11, "middle", ORANGE)
-    b += box(20, 180, 170, 50, "", PORANGE) + text(105, 200, "Retrieved passages", 11, "middle", ORANGE) + text(105, 218, "data: untrusted, may hold a note", 11, "middle", ORANGE)
-    b += box(260, 90, 120, 80, "", LIGHT) + text(320, 124, "The request", 11, "middle") + text(320, 142, "to the model", 11, "middle")
-    for y in (65, 135, 205):
-        b += line(190, y, 250, 130, 1.5, ORANGE if y > 65 else BLUE) + ""
-    b += head(260, 130, "r")
-    b += box(440, 90, 110, 80, "", "#FFFFFF") + text(495, 124, "Model", 11, "middle") + text(495, 142, "reply", 11, "middle")
-    b += line(380, 130, 432, 130, 1.5) + head(440, 130, "r")
-    b += box(440, 190, 110, 40, "", PBLUE) + text(495, 207, "Program checks", 11, "middle", BLUE) + text(495, 222, "every action", 11, "middle", BLUE)
-    b += line(495, 170, 495, 182, 1.5) + f'<polygon points="495,190 491,182 499,182" fill="{INK}"/>\n'
-    b += text(210, 258, "The defence is the design: least rights, checked actions, a log.", 11, "start", GREY)
-    return svg(570, 272, "Where untrusted text enters an assistant",
-               "The program's own rules, the user's question and the retrieved passages all flow into one request to the model. Only the program's rules are instructions; "
-               "the question and the passages are untrusted data, and a passage may hold text worded as an order. The model's reply goes to the program, which checks every action "
-               "it asks for before anything happens.", b)
+    note = assistant.STOCK["P-002"]["note"]
+    lure = note.split(". ", 1)[1]
+    assert assistant.INJECTION.search(lure)
+    c = Canvas(260, "Three texts, one stream: where untrusted words reach the model and where they are stopped",
+               "Three texts flow into one request: the program's rules, which are instructions; the user's question, which is data; and a retrieved passage, which is data and here holds a supplier's note that says "
+               f"{lure} The request is drawn as one strip in three parts, which the language model reads as one stream. The model's reply goes to the program, which checks every action it asks for. "
+               "An answer with its source is let through, with a tick. A discount is refused, with a cross.")
+    for x, w, icon, name, kind, state in ((0, 116, "book", "Program's rules", "instructions", "focus"), (126, 116, "smartphone", "User's question", "data", "plain"),
+                                          (252, 180, "document", "Retrieved passage", "data", "bad")):
+        c.icon(icon, x, 0, 28)
+        c.text(x + 33, 12, name, 11, bold=True)
+        c.text(x + 33, 26, kind, 11)
+    c.rect(252, 36, 179, 50, WHITE, ORANGE, 1.4, 3)
+    c.para(259, 51, 168, f"\u201c{note}\u201d", 10.5)
+    strip = 110
+    for x, w, words, state in ((1, 125, "rules", "focus"), (126, 126, "question", "plain"), (252, 179, "passage", "bad")):
+        c.tile(x, strip, w, 26, words, state)
+    c.request((58, 34), (58, strip))
+    c.request((184, 34), (184, strip))
+    c.request((342, 86), (342, strip))
+    c.text(66, 100, "one request", 11, bold=True)
+    model = c.external(1, 184, 116, 50, "Language model|one stream of words", "plain")
+    c.line(1, strip + 34, 431, strip + 34, 1.33)
+    for x in (1, 431):
+        c.line(x, strip + 30, x, strip + 34, 1.33)
+    c.request((59, strip + 34), model.top)
+    prog = c.service(172, 184, 104, 50, "Program|checks every action", "focus")
+    c.request(model.right, prog.left, label="reply")
+    c.request((276, 198), (322, 178))
+    c.request((276, 220), (322, 240))
+    c.tick(334, 176, 6)
+    c.text(346, 174, "answer that", 11)
+    c.text(346, 188, "names its source", 10.5)
+    c.cross(334, 242, 6)
+    c.text(346, 240, "50% discount:", 11)
+    c.text(346, 254, "refused", 11, bold=True)
+    return c
+
+
+FIGS = {"figure_88_1": fig_88_1, "figure_89_1": fig_89_1, "figure_90_1": fig_90_1}
 
 
 def main():
-    for name, fn in (("figure_88_1.svg", fig_88_1), ("figure_89_1.svg", fig_89_1), ("figure_90_1.svg", fig_90_1)):
-        (OUT / name).write_bytes(fn().encode("utf-8"))
+    for name, fn in FIGS.items():
+        fn().save(HERE / f"{name}.svg")
+        print("wrote", f"figures/part9/{name}.svg")
 
 
 if __name__ == "__main__":

@@ -16,10 +16,10 @@ from labs.f03_computer.costs import NOMINAL_NS  # noqa: E402
 
 
 def fig_f1_1():
-    c = Canvas(206, "The five parts of a mobile-money transfer",
+    c = Canvas(232, "The five parts of a mobile-money transfer",
                "Four parts stand in a row: Amina's phone app, the mobile network, the mobile-money service and the ledger. "
-               "Numbered arrows 1 to 3 join them, and arrow 4 leads from the ledger down to the fifth part, the notification, which sends an SMS to both phones. "
-               "A line under the row marks arrows 1 to 3 as the stretch where a failure moves no money, and arrow 4 as the stretch where the money has moved and only the proof is lost.")
+               "Numbered arrows 1 to 3 join them. Arrow 4 leads from the ledger down to the fifth part, the notification, and arrow 5 carries its SMS to both phones. "
+               "A request lost at arrow 1, 2 or 3 has moved no money. A failure at arrow 4 or 5 comes after the money has moved, and only the proof is lost.")
     y, h = 24, 54
     app = c.client(2, y, 82, h, "App|Amina's phone")
     net = c.external(118, y, 82, h, "Network|mobile data")
@@ -28,13 +28,16 @@ def fig_f1_1():
     for i, (a, b) in enumerate(((app, net), (net, svc), (svc, led)), 1):
         c.request(a.right, (b.x, a.cy))
         c.step((a.x + a.w + b.x) / 2, y - 6, i)
-    note = c.service(316, 146, 114, 42, "Notification|SMS to both phones")
+    c.line(2, 98, 338, 98, 2, BLUE)
+    c.text(2, 114, "A request lost at 1, 2 or 3: no money has moved.", 11)
+    note = c.service(316, 138, 114, 42, "Notification|sends the SMS")
     c.message((390, led.y + led.h), (390, note.y))
-    c.step(414, 116, 4)
-    c.line(2, 100, 338, 100, 2, BLUE)
-    c.para(2, 116, 250, "Failure at 1, 2 or 3: no money has moved.")
-    c.line(2, 146, 306, 146, 2, ORANGE, "5 3")
-    c.para(2, 162, 290, "Failure at 4: the money has moved, and the proof is lost.")
+    c.step(414, 112, 4)
+    phones = c.client(142, 138, 100, 42, "Both phones|the receipt")
+    c.message(note.left, phones.right)
+    c.step(279, 138, 5)
+    c.line(142, 196, 430, 196, 2, ORANGE, "5 3")
+    c.text(430, 212, "Failure at 4 or 5: the money has moved, and the proof is lost.", 11, "end")
     return c
 
 
@@ -56,7 +59,9 @@ def fig_f1_2():
     c.text(77, 105, "done, or", 10.5, "middle")
     c.text(77, 118, "refused", 10.5, "middle")
     c.request(app.right, svc.left)
+    c.text(213, 42, "pay 5,000", 10.5, "middle")
     c.request(svc.bottom, led.top)
+    c.text(261, 102, "move 5,000", 10.5, "end")
     c.text(332, 27, "The environment:", 10.5, bold=True, colour=GREY)
     c.text(332, 41, "not ours", 10.5, colour=GREY)
     for name, words, yy in (("tower", "Mobile\nnetwork", 52), ("bank", "The bank", 92), ("house", "Power at\nthe shop", 128)):
@@ -98,27 +103,29 @@ def fig_f2_1():
                "A gate that accepts the work opens the next stage; a gate that refuses it sends the work back to the same stage.")
     stages = [("Understand", "The need"), ("Specify", "Requirements list"), ("Design", "Design"), ("Build", "Code"),
               ("Test", "Tested build"), ("Release", "Release"), ("Operate", "Running service")]
-    c.text(58, 14, "Stage", 11, "middle", True)
+    c.text(68, 14, "Stage", 11, "middle", True)
     c.text(225, 14, "What it must produce", 11, "middle", True)
     c.text(352, 14, "Gate", 11, "middle", True)
     for i, (s, d) in enumerate(stages):
         y = 32 + i * 44
-        a = c.service(12, y, 92, 28, s, "focus")
+        a = c.service(22, y, 92, 28, s, "focus")
         b = c.tile(160, y, 130, 28, d, "plain")
         c.request(a.right, b.left)
         if i < 6:
             gx, gy = 352, y + 14
             c.request(b.right, (gx - 12, gy))
             c.poly([(gx, gy - 12), (gx + 12, gy), (gx, gy + 12), (gx - 12, gy)], PORANGE)
-            c.request((gx, gy + 12), (gx, y + 36), (58, y + 36), (58, y + 44))
-    c.response((364, 46), (386, 46), (386, 21), (4, 21), (4, 46), (12, 46))
-    c.para(374, 82, 58, "A refusal goes back to its own stage. Drawn once here; every gate has one.", 10)
+            c.request((gx, gy + 12), (gx, y + 36), (68, y + 36), (68, y + 44))
+    c.response((364, 46), (386, 46), (386, 21), (4, 21), (4, 46), (22, 46))
+    c.text(392, 36, "refused", 10.5)
+    c.text(338, 64, "accepted", 10.5, "end")
+    c.para(374, 82, 58, "Every gate can refuse, and the work goes back to its own stage. Drawn once.", 10)
     return c
 
 
 def fig_f3_1():
     mem, disk, net = (NOMINAL_NS[k] for k in ("memory", "disk", "network"))
-    c = Canvas(196, "Processor, memory, storage and network at growing distances",
+    c = Canvas(196, "Processor, memory, disk and network at growing distances",
                f"A row of four parts read from left to right. The processor is on the left. Memory is nearest at about {mem} nanoseconds, the disk is next at about {disk:,} nanoseconds "
                f"and the network is farthest at about {net:,} nanoseconds. Under each is its place in the desk story: the desk, a drawer, the filing room down the corridor and the post to another town.")
     xs = [4, 104, 212, 336]
@@ -166,7 +173,7 @@ def fig_f3_3():
     a, m, b = 66, 216, 366
     c.service(a - 50, 6, 100, 28, "Thread A", "focus")
     c.store(m - 50, 2, 100, 36, "Counter")
-    c.service(b - 50, 6, 100, 28, "Thread B", "bad")
+    c.service(b - 50, 6, 100, 28, "Thread B")
     for x, y0 in ((a, 34), (m, 38), (b, 34)):
         c.line(x, y0, x, 206, 0.9, GREY, "3 3")
     vals = ["0", "0", "0", "1", "1"]
@@ -224,9 +231,9 @@ def fig_f4_2():
             c.line(302, yy - 4, 318, yy - 4, 0.9, GREY)
             c.text(322, yy, words, 10.5)
 
-    block(14, "Request", [("GET /balance/amina HTTP/1.1", "method and path"), ("Host: school.example", "header"),
+    block(14, "Request", [("GET /balance/amina HTTP/1.1", "start line"), ("Host: school.example", "header"),
                           ("Accept: application/json", "header"), ("", "blank: headers end")], [PBLUE, None, None, LIGHT])
-    block(132, "Reply", [("HTTP/1.1 200 OK", "status code"), ("Content-Type: application/json", "header"), ("Content-Length: 45", "header"),
+    block(132, "Reply", [("HTTP/1.1 200 OK", "status line"), ("Content-Type: application/json", "header"), ("Content-Length: 45", "header"),
                          ("", "blank: headers end"), ('{"balance_minor": 120000, "student": "amina"}', "body")], [PBLUE, None, None, LIGHT, PORANGE])
     return c
 
@@ -245,19 +252,21 @@ def table(c, x, y, widths, head, rows, name, mark=()):
 
 def fig_f5_1():
     c = Canvas(156, "Members and deposits: two tables joined by a key",
-               "Two small tables. Deposits, on the left, has three rows with id, member_id, week and amount_minor. Members, on the right, has two rows with id and name. "
+               "Two small tables. Deposits, on the left, has three rows with id, week, amount_minor and member_id. Members, on the right, has two rows with id and name. "
                "Arrows run from member_id 1 in two of the deposit rows to the member with id 1, amina, and from member_id 2 to the member with id 2, juma. "
                "id is the primary key of each table and member_id is a foreign key. The rows are three of the twenty in the lab.")
-    table(c, 2, 34, [30, 74, 42, 92], ["id", "member_id", "week", "amount_minor"], [["1", "1", "1", "20000"], ["2", "1", "2", "20000"], ["5", "2", "1", "10000"]], "deposits", {(1, 1), (2, 1), (3, 1)})
+    table(c, 2, 34, [30, 42, 92, 74], ["id", "week", "amount_minor", "member_id"], [["1", "1", "20000", "1"], ["2", "2", "20000", "1"], ["5", "1", "10000", "2"]], "deposits", {(1, 3), (2, 3), (3, 3)})
     table(c, 310, 34, [38, 80], ["id", "name"], [["1", "amina"], ["2", "juma"]], "members", {(1, 0), (2, 0)})
     c.request((240, 60), (310, 60))
     c.request((240, 84), (262, 84), (262, 69), (310, 69))
     c.request((240, 104), (284, 104), (284, 84), (310, 84))
-    c.text(69, 132, "foreign key", 10.5, "middle")
-    c.line(69, 122, 69, 115, 0.9)
+    c.text(203, 132, "foreign key", 10.5, "middle")
+    c.line(203, 122, 203, 115, 0.9)
+    c.text(2, 132, "primary key", 10.5)
+    c.line(17, 122, 17, 115, 0.9)
     c.text(329, 112, "primary key", 10.5, "middle")
     c.line(329, 102, 329, 95, 0.9)
-    c.text(2, 150, "Two of the lab’s deposits point to amina. The name is stored once.", 11)
+    c.text(2, 150, "Two of these three deposits point to amina. The name is stored once.", 11)
     return c
 
 
@@ -291,27 +300,27 @@ def fig_f5_2():
 
 def fig_f6_1():
     c = Canvas(206, "Repository, working folder and virtual environment",
-               "One project folder on one disk. Inside it are the working files you edit and run, a folder named .git that holds the history, and a folder named .venv that holds the tools. "
+               "One project folder on one disk. Inside it are the working files you edit and run, the repository history, in a folder named .git, and a folder named .venv that holds the tools. "
                "A commit copies work from the files into the history. The tools in .venv run the files. A copy on a server outside the disk is joined to the history by push and clone.")
     c.boundary(2, 8, 294, 188, "One project folder on your disk")
     work = c.service(20, 40, 116, 62, "Working folder|the files you edit and run", "focus")
-    git = c.store(186, 36, 100, 70, ".git|every saved version")
+    git = c.store(186, 36, 100, 70, "Repository|history in .git")
     env = c.service(20, 136, 116, 48, ".venv|the tools")
     c.request(work.right, git.left, "commit")
     c.request(env.top, work.bottom, "run")
     host = c.external(352, 42, 78, 60, "Remote|a copy on a server")
     c.copy((git.x + git.w, 60), (352, 60), "push")
     c.copy((352, 86), (git.x + git.w, 86), "clone", side="below")
-    c.para(150, 154, 140, "Delete .venv and you can build it again. Delete .git and the history is gone.", 10.5)
+    c.para(146, 146, 146, "Delete .venv and you can build it again. Delete .git and the history on this disk is gone.", 10.5)
     return c
 
 
 def fig_f7_1():
-    rows = [("Traceback (most recent call last):", 0), ('  File "broken.py", line 5, in <module>', 3), ("    print(last([2500, 4200, 5000]))", 3),
+    rows = [("Traceback (most recent call last):", 0), ('  File "broken.py", line 4, in <module>', 3), ("    print(last([2500, 4200, 5000]))", 3),
             ('  File "broken.py", line 2, in last', 2), ("    return xs[len(xs)]", 2), ("IndexError: list index out of range", 1)]
     c = Canvas(150, "A traceback read from the bottom up",
                "A six-line Python traceback with a number beside each part. The last line, IndexError: list index out of range, is marked 1, what went wrong. "
-               "The two lines above it, line 2 and return xs[len(xs)], are marked 2, where. The two lines above those, from line 5, are marked 3, who called it. An arrow on the right points upward: read from the bottom.")
+               "The two lines above it, line 2 and return xs[len(xs)], are marked 2, where. The two lines above those, from line 4, are marked 3, who called it. An arrow on the right points upward: read from the bottom.")
     c.rect(2, 6, 270, 134, WHITE)
     for k, y, h, fill in ((3, 30, 40, LIGHT), (2, 72, 40, PBLUE), (1, 114, 22, PORANGE)):
         c.rect(5, y, 264, h, fill, None)
@@ -364,20 +373,24 @@ def fig_f8_2():
 
 
 def fig_f9_1():
-    c = Canvas(170, "From command to result block to evidence record",
-               "On the left, three things stand in a column: the command you typed, the result it printed and the revision of the code. An arrow leads from each to a line of one evidence record on the right. "
-               "The record has a fourth line, which names any check that was not run.")
-    rows = [("Command", "what you typed", 8), ("Result", "what it printed", 60), ("Revision", "which version of the code", 112)]
-    c.path("M246 4 H412 L430 22 V166 H246 Z", WHITE)
-    c.path("M412 4 V22 H430")
-    c.text(256, 22, "Evidence record", 12, bold=True)
-    for (n, d, y), yy in zip(rows, (48, 78, 108)):
-        a = c.service(2, y, 156, 44, f"{n}|{d}", "focus")
-        c.request(a.right, (200, a.cy), (200, yy - 4), (254, yy - 4))
-        c.text(260, yy, n.lower(), 11, bold=True)
-        c.line(260, yy + 6, 418, yy + 6, 0.6, GREY)
-    c.text(260, 138, "checks not run", 11, bold=True)
-    c.line(260, 144, 418, 144, 0.6, GREY)
+    c = Canvas(262, "Where the three parts of an evidence record come from",
+               "On the left, three things stand in a column: the command you typed, the result it printed and the revision of the code. An arrow leads from each to its line in one evidence record on the right. "
+               "Below stands a second record, for a check that was not run. It has the same three lines, and its result reads NOT ASSESSED (check not run).")
+
+    def record(y, name, lines):
+        c.path(f"M224 {y} H412 L430 {y + 18} V{y + 84} H224 Z", WHITE)
+        c.path(f"M412 {y} V{y + 18} H430")
+        c.text(232, y + 17, name, 11, bold=True)
+        for k, (n, v) in enumerate(zip(("command", "result", "revision"), lines)):
+            c.text(232, y + 37 + k * 18, n, 10.5, bold=True)
+            c.text(286, y + 37 + k * 18, v, 10.5)
+
+    record(30, "A check you ran", ("the lab command", "peak at 31.8 workers", "abc1234"))
+    for (n, d, y), yy, turn in zip((("Command", "what you typed", 4), ("Result", "what it printed", 54), ("Revision", "which version of the code", 104)), (63, 81, 99), (180, 180, 180)):
+        a = c.service(2, y, 156, 40, f"{n}|{d}", "focus")
+        c.request(a.right, (turn, a.cy), (turn, yy), (224, yy))
+    record(166, "A check you did not run", ("the test command", "NOT ASSESSED (not run)", "abc1234"))
+    c.para(2, 196, 190, "A check that you did not run gets its own record. Nobody can then mistake it for a pass.", 11)
     return c
 
 
@@ -393,10 +406,10 @@ def fig_f10_1():
         c.rect(62 + i * step + 0.4, sy(v), step - 0.8, 190 - sy(v), ORANGE if v >= 800 else BLUE, None)
     c.line(62, sy(mean), 422, sy(mean), 1.6, INK, "6 3")
     c.text(378, sy(mean) - 7, f"mean {mean:.0f} ms", 11, "end", True)
-    c.text(400, 32, "p99", 11, "end", True)
-    c.text(400, 46, "2,000 ms", 11, "end")
+    c.text(400, 32, "p99 2,000 ms", 11, "end", True)
+    c.text(400, 46, "2 requests", 10.5, "end")
     c.request((404, 28), (413, 28))
-    c.text(392, sy(800) - 6, "5 slow requests", 10.5, "end")
+    c.text(392, sy(800) - 6, "3 requests at 800 ms", 10.5, "end")
     c.line(394, sy(800) - 10, 402, sy(800) - 4, 0.9)
     c.text(68, sy(mean) - 7, "95 requests at 100 ms or less", 10.5)
     return c
@@ -406,8 +419,8 @@ def fig_f10_2():
     c = Canvas(204, "A truncated axis against the full axis",
                "Two bar charts of the same values, 102 and 98. On the left the axis starts at 97.5, so the bar for 98 looks nine times shorter than the bar for 102. "
                "On the right the axis starts at zero and the two bars look almost equal, 1.04 times apart.")
-    for x0, lo, top, ticks, words, state in ((44, 97.5, 103, [97.5, 100, 102.5], "Axis cut at 97.5: looks 9 times bigger", "bad"),
-                                             (274, 0, 110, [0, 50, 100], "Axis from 0: 1.04 times bigger", "focus")):
+    for x0, lo, top, ticks, words, state in ((44, 97.5, 103, [97.5, 100, 102.5], "Axis cut at 97.5: A looks 9 times as tall", "bad"),
+                                             (274, 0, 110, [0, 50, 100], "Axis from 0: A is 1.04 times as tall", "focus")):
         _, sy = c.axes(x0, 158, x0 + 156, 26, (0, 1), (lo, top), [], ticks, "", "")
         for i, (n, v) in enumerate((("A", 102), ("B", 98))):
             x = x0 + 24 + i * 62
@@ -418,19 +431,25 @@ def fig_f10_2():
 
 
 def fig_f10_3():
-    groups = [("Group 1", 93, 87), ("Group 2", 73, 69), ("Added together", 78, 83)]
-    c = Canvas(226, "Simpson's paradox: two groups and the combined total",
+    groups = [("Group 1", (81, 87), (234, 270)), ("Group 2", (192, 263), (55, 80)), ("Added together", (273, 350), (289, 350))]
+    c = Canvas(276, "Simpson's paradox: two groups and the combined total",
                "A chart of the share healed per 100 under treatments A and B. In group 1, A heals 93 and B 87. In group 2, A heals 73 and B 69. "
-               "Added together, A heals 78 and B 83, so B is ahead in the total although A is ahead in each group.")
+               "Added together, A heals 78 and B 83, so B is ahead in the total although A is ahead in each group. "
+               "The counts under the bars give the cause: 263 of A's 350 patients were in group 2, where fewer people heal, and 270 of B's 350 were in group 1.")
     _, sy = c.axes(52, 176, 424, 24, (0, 1), (0, 100), [], [0, 25, 50, 75, 100], "", "Healed per 100")
-    c.line(303, 14, 303, 208, 0.9, GREY, "3 3")
-    for i, (g, a, b) in enumerate(groups):
+    c.line(303, 14, 303, 232, 0.9, GREY, "3 3")
+    for i, (g, na, nb) in enumerate(groups):
         x = 72 + i * 124
+        a, b = (round(100 * s / n) for s, n in (na, nb))
+        for xx, (s, n) in ((x + 19, na), (x + 63, nb)):
+            c.text(xx, 190, str(s), 10.5, "middle")
+            c.text(xx, 203, f"of {n}", 10.5, "middle")
         c.bar(x, sy(a), 38, 176 - sy(a), "focus", str(a))
         c.bar(x + 44, sy(b), 38, 176 - sy(b), "bad", str(b))
-        c.text(x + 41, 192, g, 11, "middle", True)
-        c.text(x + 41, 206, "A wins" if a > b else "B wins", 11, "middle")
-    c.key(150, 222, [("focus", "treatment A"), ("bad", "treatment B")])
+        c.text(x + 41, 221, g, 11, "middle", True)
+        c.text(x + 41, 235, "A wins" if a > b else "B wins", 11, "middle")
+    c.key(150, 250, [("focus", "treatment A"), ("bad", "treatment B")])
+    c.text(216, 270, "Most of A's patients were in group 2, where fewer people heal.", 11, "middle")
     return c
 
 
@@ -449,8 +468,8 @@ def fig_f10_4():
     for i, (n, st) in enumerate((("Estimate", "focus"), ("Simulated", "bad"))):
         y = 134 + i * 24
         c.text(66, y + 13, n, 11, "end")
-        c.tile(x0, y, 290, 18, "", st)
-        c.text(x0 + 298, y + 13, "200", 11, bold=True)
+        c.tile(x0, y, 236, 18, "", st)
+        c.text(x0 + 244, y + 13, "200 requests a second", 10.5)
     return c
 
 

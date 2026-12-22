@@ -86,9 +86,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     def do_POST(self):
         body = self.rfile.read(int(self.headers["Content-Length"])).decode()
+        self.server.ledger.file(body, self.headers.get("Idempotency-Key", body + str(time.time())))
         if self.server.slow:
             time.sleep(self.server.slow)       # the filing is saved, but the answer is late
-        self.server.ledger.file(body, self.headers.get("Idempotency-Key", body + str(time.time())))
         self.reply(200, "filed")
 
 

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 206" width="432" height="206" role="img">
 <title>Repository, working folder and virtual environment</title>
-<desc>One project folder on one disk. Inside it are the working files you edit and run, a folder named .git that holds the history, and a folder named .venv that holds the tools. A commit copies work from the files into the history. The tools in .venv run the files. A copy on a server outside the disk is joined to the history by push and clone.</desc>
+<desc>One project folder on one disk. Inside it are the working files you edit and run, the repository history, in a folder named .git, and a folder named .venv that holds the tools. A commit copies work from the files into the history. The tools in .venv run the files. A copy on a server outside the disk is joined to the history by push and clone.</desc>
 <rect width="432" height="206" fill="#FFFFFF"/>
 <rect x="2" y="8" width="294" height="188" rx="4" fill="none" stroke="#6B6B6B" stroke-width="1.33" stroke-dasharray="5.3 4"/>
 <rect x="20" y="40" width="116" height="62" rx="5" fill="#CFE2F3"/>
@@ -26,9 +26,8 @@
 <text x="78" y="60.11" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Working folder</text>
 <text x="78" y="74.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">the files you edit</text>
 <text x="78" y="88.05" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">and run</text>
-<text x="236" y="65.36" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">.git</text>
-<text x="236" y="79.33" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">every saved</text>
-<text x="236" y="93.3" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">version</text>
+<text x="236" y="72.34" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Repository</text>
+<text x="236" y="86.31" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">history in .git</text>
 <text x="78" y="156.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">.venv</text>
 <text x="78" y="170.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">the tools</text>
 <rect x="140.75" y="57.23" width="40.49" height="12" fill="#FFFFFF"/>
@@ -42,7 +41,8 @@
 <text x="319" y="55" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">push</text>
 <rect x="303.58" y="89.73" width="30.83" height="12" fill="#FFFFFF"/>
 <text x="319" y="98.5" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">clone</text>
-<text x="150" y="154" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Delete .venv and you can</text>
-<text x="150" y="167.34" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">build it again. Delete .git and</text>
-<text x="150" y="180.67" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">the history is gone.</text>
+<text x="146" y="146" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Delete .venv and you can</text>
+<text x="146" y="159.34" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">build it again. Delete .git and</text>
+<text x="146" y="172.67" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">the history on this disk is</text>
+<text x="146" y="186.01" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">gone.</text>
 </svg>

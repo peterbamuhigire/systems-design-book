@@ -1,26 +1,84 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 228" width="540" height="228" role="img">
-<title>From 500 expenses to 8 balances to 7 transfers</title>
-<desc>Three boxes joined by arrows. Five hundred expenses, split in whole shillings, give 8 balances, one per member, which sum to zero. Seven transfers bring every balance to zero. Settling share by share would need 2,137 transfers; greedy settlement on the balances needs 7 and the fewest possible is also 7.</desc>
-<rect width="540" height="228" fill="#FFFFFF"/>
-<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Netting turns many expense shares into one balance per member, and a few transfers settle them</text>
-<rect x="20" y="60" width="130" height="60" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="85.0" y="80.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">500 expenses</text>
-<text x="85.0" y="94.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">split into whole</text>
-<text x="85.0" y="108.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">shillings</text>
-<line x1="150" y1="90" x2="192" y2="90" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="200,90 192,86 192,94" fill="#1A1A1A"/>
-<rect x="202" y="60" width="130" height="60" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="267.0" y="80.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">8 balances</text>
-<text x="267.0" y="94.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">one per member</text>
-<text x="267.0" y="108.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">sum to zero</text>
-<line x1="332" y1="90" x2="374" y2="90" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="382,90 374,86 374,94" fill="#1A1A1A"/>
-<rect x="384" y="60" width="130" height="60" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="449.0" y="80.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">7 transfers</text>
-<text x="449.0" y="94.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">bring every</text>
-<text x="449.0" y="108.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">balance to zero</text>
-<line x1="20" y1="150" x2="514" y2="150" stroke="#6B6B6B" stroke-width="1"/>
-<text x="20.0" y="172.0" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">Share by share: 2,137 transfers.</text>
-<text x="20.0" y="190.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">Greedy on balances: 7 transfers. Fewest possible: 7.</text>
-<text x="20.0" y="214.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">At most n − 1 transfers for n members; groups that sum to zero settle among themselves.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 250" width="432" height="250" role="img">
+<title>A season of expenses netted to eight balances and settled in seven transfers</title>
+<desc>Left: 500 expenses, which would take 2,137 transfers to settle share by share. An arrow leads to eight members' balances. Four members owe 610,031 shillings in all and stand on the left; four are owed the same 610,031 and stand on the right, so the balances sum to zero. 7 arrows from the first four to the others are the transfers: Draru pays Faraja 259,052; Draru pays Hadijah 191,932; Ekwaro pays Hadijah 33,975; Ekwaro pays Byaruhanga 23,068; Chebet pays Byaruhanga 5,229; Chebet pays Akello 32,303; Gimei pays Akello 64,472.</desc>
+<rect width="432" height="250" fill="#FFFFFF"/>
+<g transform="translate(6 74) scale(1.0625)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round"><path d="M7 2H25V30L22 27.5L19 30L16 27.5L13 30L10 27.5L7 30Z"/><path d="M11 8H21 M11 13H21 M11 18H17" fill="none"/></g>
+<g transform="translate(22 84) scale(1.0625)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round"><path d="M7 2H25V30L22 27.5L19 30L16 27.5L13 30L10 27.5L7 30Z"/><path d="M11 8H21 M11 13H21 M11 18H17" fill="none"/></g>
+<g transform="translate(38 94) scale(1.0625)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round"><path d="M7 2H25V30L22 27.5L19 30L16 27.5L13 30L10 27.5L7 30Z"/><path d="M11 8H21 M11 13H21 M11 18H17" fill="none"/></g>
+<path d="M78 108 L106 108" fill="none" stroke="#1A1A1A" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M112 108 L104.8 104.52 L104.8 111.48 Z" fill="#1A1A1A"/>
+<rect x="116" y="22" width="78" height="38" rx="0" fill="#D9D9D9"/>
+<rect x="116" y="22" width="78" height="38" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="116" y="76" width="78" height="38" rx="0" fill="#D9D9D9"/>
+<rect x="116" y="76" width="78" height="38" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="116" y="130" width="78" height="38" rx="0" fill="#D9D9D9"/>
+<rect x="116" y="130" width="78" height="38" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="116" y="184" width="78" height="38" rx="0" fill="#D9D9D9"/>
+<rect x="116" y="184" width="78" height="38" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="347" y="22" width="83" height="38" rx="0" fill="#CFE2F3"/>
+<rect x="347" y="22" width="83" height="38" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="347" y="76" width="83" height="38" rx="0" fill="#CFE2F3"/>
+<rect x="347" y="76" width="83" height="38" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="347" y="130" width="83" height="38" rx="0" fill="#CFE2F3"/>
+<rect x="347" y="130" width="83" height="38" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="347" y="184" width="83" height="38" rx="0" fill="#CFE2F3"/>
+<rect x="347" y="184" width="83" height="38" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M194 33.4 L341.03 48.01" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M347 48.6 L340.18 44.43 L339.49 51.35 Z" fill="#1A1A1A"/>
+<path d="M194 48.6 L341.18 85.93" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M347 87.4 L340.87 82.26 L339.16 89 Z" fill="#1A1A1A"/>
+<path d="M194 210.6 L341 210.6" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M347 210.6 L339.8 207.12 L339.8 214.08 Z" fill="#1A1A1A"/>
+<path d="M194 87.4 L341.03 102.01" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M347 102.6 L340.18 98.43 L339.49 105.35 Z" fill="#1A1A1A"/>
+<path d="M194 156.6 L341.18 193.93" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M347 195.4 L340.87 190.26 L339.16 197 Z" fill="#1A1A1A"/>
+<path d="M194 102.6 L341.18 139.93" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M347 141.4 L340.87 136.26 L339.16 143 Z" fill="#1A1A1A"/>
+<path d="M194 141.4 L341.03 156.01" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M347 156.6 L340.18 152.43 L339.49 159.35 Z" fill="#1A1A1A"/>
+<line x1="116" y1="228" x2="194" y2="228" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="347" y1="228" x2="430" y2="228" stroke="#1A1A1A" stroke-width="1"/>
+<text x="0" y="146" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">500 expenses</text>
+<text x="0" y="166" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Share by share:</text>
+<text x="0" y="179.34" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">2,137 transfers</text>
+<text x="0" y="200" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Netted to 8</text>
+<text x="0" y="213.34" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">balances: 7</text>
+<text x="0" y="226.67" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">transfers</text>
+<text x="155" y="11" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Four owe, UGX</text>
+<text x="388" y="11" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Owed, UGX</text>
+<text x="268" y="11" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">7 transfers</text>
+<text x="155" y="37.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Draru</text>
+<text x="155" y="51.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">−450,984</text>
+<text x="155" y="91.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Ekwaro</text>
+<text x="155" y="105.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">−57,043</text>
+<text x="155" y="145.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Chebet</text>
+<text x="155" y="159.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">−37,532</text>
+<text x="155" y="199.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Gimei</text>
+<text x="155" y="213.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">−64,472</text>
+<text x="388.5" y="37.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Faraja</text>
+<text x="388.5" y="51.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">+259,052</text>
+<text x="388.5" y="91.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Hadijah</text>
+<text x="388.5" y="105.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">+225,907</text>
+<text x="388.5" y="145.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Byaruhanga</text>
+<text x="388.5" y="159.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">+28,297</text>
+<text x="388.5" y="199.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Akello</text>
+<text x="388.5" y="213.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">+96,775</text>
+<rect x="247.76" y="36.23" width="45.49" height="12" fill="#FFFFFF"/>
+<text x="270.5" y="45" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">259,052</text>
+<rect x="249.96" y="63.23" width="41.07" height="12" fill="#FFFFFF"/>
+<text x="270.5" y="72" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">191,932</text>
+<rect x="251.08" y="205.83" width="38.83" height="12" fill="#FFFFFF"/>
+<text x="270.5" y="214.6" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">64,472</text>
+<rect x="250.82" y="90.23" width="39.35" height="12" fill="#FFFFFF"/>
+<text x="270.5" y="99" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">33,975</text>
+<rect x="250.97" y="171.23" width="39.06" height="12" fill="#FFFFFF"/>
+<text x="270.5" y="180" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">32,303</text>
+<rect x="250.92" y="117.23" width="39.17" height="12" fill="#FFFFFF"/>
+<text x="270.5" y="126" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">23,068</text>
+<rect x="254.33" y="144.23" width="32.33" height="12" fill="#FFFFFF"/>
+<text x="270.5" y="153" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">5,229</text>
+<text x="155" y="242" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">−610,031</text>
+<text x="388" y="242" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">+610,031</text>
+<text x="268" y="242" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">sum: 0</text>
 </svg>

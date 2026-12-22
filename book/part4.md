@@ -51,11 +51,11 @@ By the end of this chapter you will be able to:
 
 **Check-then-act.** A check-then-act race happens when a program checks a fact, then acts on it, and the fact changes in between. Assigning a bay is two steps: find a free bay, then mark it taken. If two attendants find the same free bay before either marks it, both send a vehicle there. A lock around both steps, or a conditional write that only succeeds if the bay is still free (Chapter 4), makes them one step. Races like this show up rarely, so tests pass and the bug ships.
 
-This is drawn in Figure 31.1.
+Figure 31.1 draws the park. Follow steps 1 and 2: both are inside the one lock.
 
-![An arrival goes to the Park. Inside one lock the Park chooses a bay and takes it from the Bays, which hold number, size and vehicle. The Park asks a Strategy interface with two methods, choose and released, and two classes share it: first fit, which costs order n, and best fit, which costs order log n.](../figures/part4/figure_31_1.svg)
+![Two attendants with phones ask the park for a bay for a boda-boda. Inside the park a dashed line marked one lock holds two steps, and the second attendant waits until the first has finished both: 1, choose a bay, and 2, mark it taken. Step 1 calls the Strategy interface, which has two methods, choose and released, and gets a bay back. Two classes fit behind the interface: first fit, order n, and best fit, order log n. Step 2 leads to one bay, which one depending on the strategy, in the row at the bottom: 56 bays, 6 large, 20 medium and 30 small, with the large ones nearest the gate. For the first boda-boda, first fit gives bay 0, a large one, and best fit gives bay 26, a small one.](../figures/part4/figure_31_1.svg)
 
-**Figure 31.1.** The choice and the taking of a bay happen under one lock, behind one interface that two strategies share. Source: section 31.3.
+**Figure 31.1.** The choice and the taking of a bay happen under one lock, behind one interface that two strategies share. The second attendant waits outside the lock, so two people can never be given the same bay. Source: section 31.3.
 
 *Takeaway.* Put the rule that will change behind an interface, and make check and act one locked step, so a new policy is a new class and two attendants cannot take one bay.
 
@@ -293,11 +293,11 @@ By the end of this chapter you will be able to:
 
 **Invariant.** An invariant is a fact that must be true after every change. Shares sum to the amount; balances sum to zero; transfers bring every balance to zero. Tests that check these over thousands of random splits catch more than a few examples chosen by hand.
 
-This is drawn in Figure 32.1.
+Figure 32.1 draws the whole season. Check one member: their transfers add up to their balance.
 
-![Three boxes joined by arrows. Five hundred expenses, split in whole shillings, give 8 balances, one per member, which sum to zero. Seven transfers bring every balance to zero. Settling share by share would need 2,137 transfers; greedy settlement on the balances needs 7 and the fewest possible is also 7.](../figures/part4/figure_32_1.svg)
+![Left: 500 expenses, which would take 2,137 transfers to settle share by share. An arrow leads to eight members' balances. Four members owe 610,031 shillings in all and stand on the left; four are owed the same 610,031 and stand on the right, so the balances sum to zero. 7 arrows from the first four to the others are the transfers: Draru pays Faraja 259,052; Draru pays Hadijah 191,932; Ekwaro pays Hadijah 33,975; Ekwaro pays Byaruhanga 23,068; Chebet pays Byaruhanga 5,229; Chebet pays Akello 32,303; Gimei pays Akello 64,472.](../figures/part4/figure_32_1.svg)
 
-**Figure 32.1.** Netting reduces many expense shares to one balance per member, and a few transfers settle the balances. Source: section 32.3.
+**Figure 32.1.** Netting reduces many expense shares to one balance per member, and a few transfers settle the balances. The two sides add up to the same amount, so a few arrows can bring every balance to zero. Source: section 32.3.
 
 *Takeaway.* Keep money in whole units and split with a remainder rule, then check the invariant that balances sum to zero after every change.
 
@@ -517,11 +517,11 @@ By the end of this chapter you will be able to:
 
 **Perft divide.** Perft divide splits a count by first move. When a count is wrong, compare the split with a trusted program, then go down one level under the move that differs, until the wrong move is found.
 
-This is drawn in Figure 33.1.
+This is drawn in Figure 33.1. The knight stands between its king and a rook, so the generator makes every knight move and the filter rejects them all.
 
-![A position goes to a generator that makes pseudo-legal moves. A filter plays each move and rejects it if the mover's own king is attacked. Perft counts the legal move sequences at depth d, and the count is compared with published values such as 20, 400 and 8,902 from the starting position. Removing the promotion rule changes the count for position 4 from 264 to 228.](../figures/part4/figure_33_1.svg)
+![Two chessboards show the same position: a white king on e1, a white knight in front of it on e2 and a black rook on e8 that attacks down the file; the black king is on h8. On the left, dots mark the 10 pseudo-legal moves, 6 for the knight and 4 for the king. Between the boards is the filter: play each move and ask whether the king is attacked. On the right, crosses mark the 6 knight moves, which leave the king open to the rook, and dots mark the 4 legal moves. Below, three perft counts are set beside the published ones: 8,902 from the start position at depth 3 and 264 from position 4 at depth 2 both match, but position 4 with the promotion rule left out gives 228, not 264.](../figures/part4/figure_33_1.svg)
 
-**Figure 33.1.** One filter on generated moves catches pins and checks, and counting against published values catches a missing rule. Source: section 33.3.
+**Figure 33.1.** One filter on generated moves catches pins and checks, and counting against published values catches a missing rule. All six knight moves fall to the same question, which needs no special rule for pins. Source: section 33.3.
 
 *Takeaway.* Generate every move the piece allows, filter out those that leave the king attacked, and test the generator by counting against published perft values from positions that reach the rules.
 
@@ -725,9 +725,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 34.1.
 
-![Six bars give the events in partitions 0 to 5: 2,961, 2,606, 6,688, 2,825, 2,557 and 2,363. Partition 2 holds the super agent's account and is marked; it is 2.01 times the average. Three consumers each read two partitions: c1 reads partitions 0 and 1, c2 reads 2 and 3 and carries the most, and c3 reads 4 and 5.](../figures/part4/figure_34_1.svg)
+![Left: one super agent and 500 other accounts send events, and a hash of the account picks the partition. The super agent's events all go to partition p2. Middle: six bars, one per partition, drawn to scale: p0 2,961, p1 2,606, p2 6,688, p3 2,825, p4 2,557, p5 2,363 events. In p2 a hatched part of 3,903 events is the super agent's, and the bar is 2.01 times the average. Right: three consumers read two partitions each: c1 reads p0 and p1, 5,567 events; c2 reads p2 and p3, 9,513 events; c3 reads p4 and p5, 4,920 events. A note under the bars says that if c2 dies before it commits, the last 100 events are read again.](../figures/part4/figure_34_1.svg)
 
-**Figure 34.1.** All of one account's events land in one partition, so one consumer works hardest and its crash causes a repeat. Source: section 34.3.
+**Figure 34.1.** All of one account's events land in one partition, so one consumer works hardest. If a consumer dies before it commits, its last batch is read again. Source: section 34.3.
 
 
 c2 owns the hot partition, so it does the most work; if c2 dies after processing a batch but before committing it, a survivor reads that batch again.

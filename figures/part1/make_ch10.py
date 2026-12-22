@@ -26,7 +26,7 @@ def decision(c, x, y, w, h, words):
 
 def fig_10_1():
     c = Canvas(400, "A window closes when the watermark passes its end; later events are late",
-               "A loop, read from the top. A phone sends an event, a trip start. First question: is its window already closed? If yes, the event is late and is dropped. "
+               "A loop, read from the top. A phone sends an event, a trip start. First question: is its window already closed? If yes, the event is late and is dropped, and the loop waits for the next one. "
                "If no, the event is added to its window and the watermark is set to the newest event time minus the allowed lateness. "
                "Second question: has the watermark passed the end of a window? If yes, that window's count is sent out and the window closes. Either way, the loop waits for the next event.")
     m = 190
@@ -38,6 +38,7 @@ def fig_10_1():
     c.request(e.bottom, top)
     late = c.tile(330, 85, 100, 36, "Late: dropped", "bad")
     c.request(right, late.left, "yes")
+    c.request((380, 85), (380, 23), e.right)
     add = c.service(m - 80, 160, 160, 34, "Add it to its window")
     c.request(foot, add.top, "no", side="right")
     wm = c.service(m - 100, 214, 200, 48, "Move the watermark|newest event time − allowed lateness", "focus", 10.5)
@@ -82,7 +83,8 @@ def fig_10_3():
                f"Two bar charts side by side, sharing one row for each allowed lateness. Exact windows, as a share of {n}: " + ", ".join(f"{r['exact_windows']:.0%} at {s} seconds" for s, r in zip(LATENESS, res)) +
                ". Median result delay: " + ", ".join(f"{r['median_delay']:.1f} seconds at {s}" for s, r in zip(LATENESS, res)) + ". Both grow together: more exact results come later.")
     top, foot = 36, 186
-    c.text(2, 26, "Lateness", 10.5, bold=True)
+    c.text(2, 14, "Allowed", 10.5, bold=True)
+    c.text(2, 27, "lateness", 10.5, bold=True)
     for x0, k, ticks, unit, head, get, fmt, state in (
             (60, 1.25, (0, 50, 100), "% of windows", "Exact windows", lambda r: r["exact_windows"] * 100, "{:.0f}%", "focus"),
             (252, 1.1, (0, 60, 120), "seconds", "Median result delay", lambda r: r["median_delay"], "{:.1f} s", None)):

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 312" width="432" height="312" role="img">
 <title>Three-node cluster split into one node and two nodes</title>
-<desc>The same cluster is drawn twice: node A alone in Mbarara, nodes B and C in Kampala, and the link between the two cities cut. A client writes on each side. In the CP design A sees 1 of 3 nodes and refuses, while C copies its write to B, a majority, and accepts. When the link heals there is nothing to repair. In the AP design both sides accept, so A holds one write and B and C hold another. When the link heals, last writer wins and the other side's writes are lost.</desc>
+<desc>The same cluster is drawn twice: node A alone in Mbarara, nodes B and C in Kampala, and the link between the two cities cut. A client writes on each side. In the CP design A sees 1 of 3 nodes and refuses, while C copies its write to B, a majority, and accepts. When the link heals there is no conflict: A copies the writes it missed. In the AP design both sides accept, so A holds one write and B and C hold another. When the link heals, last writer wins and the other side's writes are lost.</desc>
 <rect width="432" height="312" fill="#FFFFFF"/>
 <rect x="92" y="24" width="82" height="78" rx="4" fill="none" stroke="#6B6B6B" stroke-width="1.33" stroke-dasharray="5.3 4"/>
 <rect x="226" y="24" width="114" height="78" rx="4" fill="none" stroke="#6B6B6B" stroke-width="1.33" stroke-dasharray="5.3 4"/>
@@ -81,9 +81,9 @@
 <text x="369" y="92" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">accepted</text>
 <text x="200" y="52" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">link cut</text>
 <text x="133" y="117" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">1 of 3 nodes</text>
-<text x="283" y="117" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">2 of 3 nodes, a majority</text>
+<text x="283" y="117" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">C copies to B: a majority</text>
 <text x="2" y="138" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">After the link heals:</text>
-<text x="118" y="138" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">nothing to repair.</text>
+<text x="118" y="138" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">no conflict; A copies the writes it missed.</text>
 <text x="2" y="176" font-size="11.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">AP: accept on every side, reconcile later</text>
 <text x="99" y="201" font-size="10.5" text-anchor="start" fill="#6B6B6B" font-family="Public Sans, sans-serif" font-weight="700">Mbarara</text>
 <text x="233" y="201" font-size="10.5" text-anchor="start" fill="#6B6B6B" font-family="Public Sans, sans-serif" font-weight="700">Kampala</text>
@@ -98,7 +98,7 @@
 <text x="369" y="256" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">accepted</text>
 <text x="200" y="216" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">link cut</text>
 <text x="133" y="281" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">holds A's write only</text>
-<text x="283" y="281" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">hold C's write only</text>
+<text x="283" y="281" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">C copies to B: C's write only</text>
 <text x="2" y="302" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">After the link heals:</text>
 <text x="118" y="302" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">last writer wins; the other side's writes are lost.</text>
 </svg>

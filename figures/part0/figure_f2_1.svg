@@ -2,103 +2,104 @@
 <title>The lifecycle and its gates</title>
 <desc>Seven stages run down the left: understand, specify, design, build, test, release and operate. An arrow leads from each to the deliverable it must produce: the need, a requirements list, a design, code, a tested build, a release and a running service. After each of the first six deliverables a diamond marks a gate. A gate that accepts the work opens the next stage; a gate that refuses it sends the work back to the same stage.</desc>
 <rect width="432" height="340" fill="#FFFFFF"/>
-<rect x="12" y="32" width="92" height="28" rx="5" fill="#CFE2F3"/>
-<rect x="12" y="32" width="92" height="28" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="22" y="32" width="92" height="28" rx="5" fill="#CFE2F3"/>
+<rect x="22" y="32" width="92" height="28" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
 <rect x="160" y="32" width="130" height="28" rx="0" fill="#FFFFFF"/>
 <rect x="160" y="32" width="130" height="28" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
-<path d="M104 46 L154 46" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M114 46 L154 46" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M160 46 L152.8 42.52 L152.8 49.48 Z" fill="#1A1A1A"/>
 <path d="M290 46 L334 46" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M340 46 L332.8 42.52 L332.8 49.48 Z" fill="#1A1A1A"/>
 <path d="M352 34 L364 46 L352 58 L340 46 Z" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M352 58 L352 68 L58 68 L58 70" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M58 76 L61.48 68.8 L54.52 68.8 Z" fill="#1A1A1A"/>
-<rect x="12" y="76" width="92" height="28" rx="5" fill="#CFE2F3"/>
-<rect x="12" y="76" width="92" height="28" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M352 58 L352 68 L68 68 L68 70" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M68 76 L71.48 68.8 L64.52 68.8 Z" fill="#1A1A1A"/>
+<rect x="22" y="76" width="92" height="28" rx="5" fill="#CFE2F3"/>
+<rect x="22" y="76" width="92" height="28" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
 <rect x="160" y="76" width="130" height="28" rx="0" fill="#FFFFFF"/>
 <rect x="160" y="76" width="130" height="28" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
-<path d="M104 90 L154 90" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M114 90 L154 90" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M160 90 L152.8 86.52 L152.8 93.48 Z" fill="#1A1A1A"/>
 <path d="M290 90 L334 90" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M340 90 L332.8 86.52 L332.8 93.48 Z" fill="#1A1A1A"/>
 <path d="M352 78 L364 90 L352 102 L340 90 Z" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M352 102 L352 112 L58 112 L58 114" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M58 120 L61.48 112.8 L54.52 112.8 Z" fill="#1A1A1A"/>
-<rect x="12" y="120" width="92" height="28" rx="5" fill="#CFE2F3"/>
-<rect x="12" y="120" width="92" height="28" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M352 102 L352 112 L68 112 L68 114" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M68 120 L71.48 112.8 L64.52 112.8 Z" fill="#1A1A1A"/>
+<rect x="22" y="120" width="92" height="28" rx="5" fill="#CFE2F3"/>
+<rect x="22" y="120" width="92" height="28" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
 <rect x="160" y="120" width="130" height="28" rx="0" fill="#FFFFFF"/>
 <rect x="160" y="120" width="130" height="28" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
-<path d="M104 134 L154 134" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M114 134 L154 134" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M160 134 L152.8 130.52 L152.8 137.48 Z" fill="#1A1A1A"/>
 <path d="M290 134 L334 134" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M340 134 L332.8 130.52 L332.8 137.48 Z" fill="#1A1A1A"/>
 <path d="M352 122 L364 134 L352 146 L340 134 Z" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M352 146 L352 156 L58 156 L58 158" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M58 164 L61.48 156.8 L54.52 156.8 Z" fill="#1A1A1A"/>
-<rect x="12" y="164" width="92" height="28" rx="5" fill="#CFE2F3"/>
-<rect x="12" y="164" width="92" height="28" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M352 146 L352 156 L68 156 L68 158" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M68 164 L71.48 156.8 L64.52 156.8 Z" fill="#1A1A1A"/>
+<rect x="22" y="164" width="92" height="28" rx="5" fill="#CFE2F3"/>
+<rect x="22" y="164" width="92" height="28" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
 <rect x="160" y="164" width="130" height="28" rx="0" fill="#FFFFFF"/>
 <rect x="160" y="164" width="130" height="28" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
-<path d="M104 178 L154 178" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M114 178 L154 178" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M160 178 L152.8 174.52 L152.8 181.48 Z" fill="#1A1A1A"/>
 <path d="M290 178 L334 178" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M340 178 L332.8 174.52 L332.8 181.48 Z" fill="#1A1A1A"/>
 <path d="M352 166 L364 178 L352 190 L340 178 Z" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M352 190 L352 200 L58 200 L58 202" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M58 208 L61.48 200.8 L54.52 200.8 Z" fill="#1A1A1A"/>
-<rect x="12" y="208" width="92" height="28" rx="5" fill="#CFE2F3"/>
-<rect x="12" y="208" width="92" height="28" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M352 190 L352 200 L68 200 L68 202" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M68 208 L71.48 200.8 L64.52 200.8 Z" fill="#1A1A1A"/>
+<rect x="22" y="208" width="92" height="28" rx="5" fill="#CFE2F3"/>
+<rect x="22" y="208" width="92" height="28" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
 <rect x="160" y="208" width="130" height="28" rx="0" fill="#FFFFFF"/>
 <rect x="160" y="208" width="130" height="28" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
-<path d="M104 222 L154 222" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M114 222 L154 222" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M160 222 L152.8 218.52 L152.8 225.48 Z" fill="#1A1A1A"/>
 <path d="M290 222 L334 222" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M340 222 L332.8 218.52 L332.8 225.48 Z" fill="#1A1A1A"/>
 <path d="M352 210 L364 222 L352 234 L340 222 Z" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M352 234 L352 244 L58 244 L58 246" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M58 252 L61.48 244.8 L54.52 244.8 Z" fill="#1A1A1A"/>
-<rect x="12" y="252" width="92" height="28" rx="5" fill="#CFE2F3"/>
-<rect x="12" y="252" width="92" height="28" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M352 234 L352 244 L68 244 L68 246" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M68 252 L71.48 244.8 L64.52 244.8 Z" fill="#1A1A1A"/>
+<rect x="22" y="252" width="92" height="28" rx="5" fill="#CFE2F3"/>
+<rect x="22" y="252" width="92" height="28" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
 <rect x="160" y="252" width="130" height="28" rx="0" fill="#FFFFFF"/>
 <rect x="160" y="252" width="130" height="28" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
-<path d="M104 266 L154 266" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M114 266 L154 266" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M160 266 L152.8 262.52 L152.8 269.48 Z" fill="#1A1A1A"/>
 <path d="M290 266 L334 266" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M340 266 L332.8 262.52 L332.8 269.48 Z" fill="#1A1A1A"/>
 <path d="M352 254 L364 266 L352 278 L340 266 Z" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M352 278 L352 288 L58 288 L58 290" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M58 296 L61.48 288.8 L54.52 288.8 Z" fill="#1A1A1A"/>
-<rect x="12" y="296" width="92" height="28" rx="5" fill="#CFE2F3"/>
-<rect x="12" y="296" width="92" height="28" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M352 278 L352 288 L68 288 L68 290" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M68 296 L71.48 288.8 L64.52 288.8 Z" fill="#1A1A1A"/>
+<rect x="22" y="296" width="92" height="28" rx="5" fill="#CFE2F3"/>
+<rect x="22" y="296" width="92" height="28" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
 <rect x="160" y="296" width="130" height="28" rx="0" fill="#FFFFFF"/>
 <rect x="160" y="296" width="130" height="28" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
-<path d="M104 310 L154 310" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M114 310 L154 310" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M160 310 L152.8 306.52 L152.8 313.48 Z" fill="#1A1A1A"/>
-<path d="M364 46 L386 46 L386 21 L4 21 L4 46 L11 46" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
-<path d="M4.8 42.52 L12 46 L4.8 49.48" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="58" y="14" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Stage</text>
+<path d="M364 46 L386 46 L386 21 L4 21 L4 46 L21 46" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+<path d="M14.8 42.52 L22 46 L14.8 49.48" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="68" y="14" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Stage</text>
 <text x="225" y="14" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">What it must produce</text>
 <text x="352" y="14" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Gate</text>
-<text x="58" y="49.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Understand</text>
+<text x="68" y="49.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Understand</text>
 <text x="225" y="49.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">The need</text>
-<text x="58" y="93.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Specify</text>
+<text x="68" y="93.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Specify</text>
 <text x="225" y="93.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Requirements list</text>
-<text x="58" y="137.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Design</text>
+<text x="68" y="137.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Design</text>
 <text x="225" y="137.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Design</text>
-<text x="58" y="181.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Build</text>
+<text x="68" y="181.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Build</text>
 <text x="225" y="181.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Code</text>
-<text x="58" y="225.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Test</text>
+<text x="68" y="225.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Test</text>
 <text x="225" y="225.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Tested build</text>
-<text x="58" y="269.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Release</text>
+<text x="68" y="269.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Release</text>
 <text x="225" y="269.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Release</text>
-<text x="58" y="313.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Operate</text>
+<text x="68" y="313.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Operate</text>
 <text x="225" y="313.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Running service</text>
-<text x="374" y="82" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">A refusal</text>
-<text x="374" y="94.7" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">goes back</text>
-<text x="374" y="107.4" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">to its own</text>
-<text x="374" y="120.1" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">stage.</text>
-<text x="374" y="132.8" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Drawn once</text>
-<text x="374" y="145.5" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">here; every</text>
-<text x="374" y="158.2" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">gate has</text>
-<text x="374" y="170.9" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">one.</text>
+<text x="392" y="36" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">refused</text>
+<text x="338" y="64" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">accepted</text>
+<text x="374" y="82" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Every gate</text>
+<text x="374" y="94.7" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">can refuse,</text>
+<text x="374" y="107.4" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">and the</text>
+<text x="374" y="120.1" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">work goes</text>
+<text x="374" y="132.8" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">back to its</text>
+<text x="374" y="145.5" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">own stage.</text>
+<text x="374" y="158.2" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Drawn once.</text>
 </svg>

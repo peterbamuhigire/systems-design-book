@@ -89,7 +89,7 @@ def fig_4_2():
         c.series(pts, colour, mark, dash)
         for (x, y), words, v in zip(pts, steps, vals):
             c.para(x, y0 + 14, 70, words, 10.5, "middle")
-            c.text(x, y - 8, str(v), 11, "middle", True, clear=True)
+            c.text(x, y - 8, str(v), 11, "middle", True)
         for k, words in enumerate(end.split("\n")):
             c.text(354, pts[-1][1] - 3 + 14 * k, words, 11)
     return c

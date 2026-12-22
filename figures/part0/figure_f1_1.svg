@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 206" width="432" height="206" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 232" width="432" height="232" role="img">
 <title>The five parts of a mobile-money transfer</title>
-<desc>Four parts stand in a row: Amina's phone app, the mobile network, the mobile-money service and the ledger. Numbered arrows 1 to 3 join them, and arrow 4 leads from the ledger down to the fifth part, the notification, which sends an SMS to both phones. A line under the row marks arrows 1 to 3 as the stretch where a failure moves no money, and arrow 4 as the stretch where the money has moved and only the proof is lost.</desc>
-<rect width="432" height="206" fill="#FFFFFF"/>
+<desc>Four parts stand in a row: Amina's phone app, the mobile network, the mobile-money service and the ledger. Numbered arrows 1 to 3 join them. Arrow 4 leads from the ledger down to the fifth part, the notification, and arrow 5 carries its SMS to both phones. A request lost at arrow 1, 2 or 3 has moved no money. A failure at arrow 4 or 5 comes after the money has moved, and only the proof is lost.</desc>
+<rect width="432" height="232" fill="#FFFFFF"/>
 <path d="M12 24 L84 24 L84 78 L2 78 L2 34 Z" fill="#D9D9D9"/>
 <path d="M12 24 L84 24 L84 78 L2 78 L2 34 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <rect x="118" y="24" width="82" height="54" rx="0" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33"/>
@@ -20,15 +20,22 @@
 <path d="M316 51 L344 51" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M350 51 L342.8 47.52 L342.8 54.48 Z" fill="#1A1A1A"/>
 <circle cx="333" cy="18" r="8" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
-<rect x="316" y="146" width="114" height="42" rx="5" fill="#D9D9D9"/>
-<rect x="316" y="146" width="114" height="42" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
-<path d="M390 84 L390 145" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M393.48 138.8 L390 146 L386.52 138.8" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
-<rect x="383.5" y="110.5" width="13" height="9" rx="0" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
-<path d="M383.5 110.5 L390 115.8 L396.5 110.5" fill="none" stroke="#1A1A1A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="414" cy="116" r="8" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
-<line x1="2" y1="100" x2="338" y2="100" stroke="#0F3A66" stroke-width="2"/>
-<line x1="2" y1="146" x2="306" y2="146" stroke="#C25A00" stroke-width="2" stroke-dasharray="5 3"/>
+<line x1="2" y1="98" x2="338" y2="98" stroke="#0F3A66" stroke-width="2"/>
+<rect x="316" y="138" width="114" height="42" rx="5" fill="#D9D9D9"/>
+<rect x="316" y="138" width="114" height="42" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M390 84 L390 137" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M393.48 130.8 L390 138 L386.52 130.8" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="383.5" y="106.5" width="13" height="9" rx="0" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M383.5 106.5 L390 111.8 L396.5 106.5" fill="none" stroke="#1A1A1A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="414" cy="112" r="8" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M152 138 L242 138 L242 180 L142 180 L142 148 Z" fill="#D9D9D9"/>
+<path d="M152 138 L242 138 L242 180 L142 180 L142 148 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M316 159 L243 159" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M249.2 162.48 L242 159 L249.2 155.52" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="272.5" y="154.5" width="13" height="9" rx="0" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M272.5 154.5 L279 159.8 L285.5 154.5" fill="none" stroke="#1A1A1A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="279" cy="138" r="8" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="142" y1="196" x2="430" y2="196" stroke="#C25A00" stroke-width="2" stroke-dasharray="5 3"/>
 <text x="43" y="40.11" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">App</text>
 <text x="43" y="54.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Amina's</text>
 <text x="43" y="68.05" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">phone</text>
@@ -41,9 +48,12 @@
 <text x="101" y="21.7" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">1</text>
 <text x="217" y="21.7" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">2</text>
 <text x="333" y="21.7" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">3</text>
-<text x="373" y="163.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Notification</text>
-<text x="373" y="177.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">SMS to both phones</text>
-<text x="414" y="119.7" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">4</text>
-<text x="2" y="116" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Failure at 1, 2 or 3: no money has moved.</text>
-<text x="2" y="162" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Failure at 4: the money has moved, and the proof is lost.</text>
+<text x="2" y="114" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">A request lost at 1, 2 or 3: no money has moved.</text>
+<text x="373" y="155.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Notification</text>
+<text x="373" y="169.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">sends the SMS</text>
+<text x="414" y="115.7" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">4</text>
+<text x="192" y="155.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Both phones</text>
+<text x="192" y="169.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">the receipt</text>
+<text x="279" y="141.7" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">5</text>
+<text x="430" y="212" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">Failure at 4 or 5: the money has moved, and the proof is lost.</text>
 </svg>

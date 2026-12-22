@@ -46,8 +46,10 @@
 <text x="152.78" y="16" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">SMS provider down</text>
 <rect x="230.44" y="26.86" width="119.3" height="12.5" fill="#FFFFFF"/>
 <text x="232.44" y="36" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Unbounded: peak 600</text>
-<rect x="230.44" y="40.86" width="155.1" height="12.5" fill="#FFFFFF"/>
-<text x="232.44" y="50" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">normal 199 s after the outage</text>
+<rect x="230.44" y="40.86" width="195.74" height="12.5" fill="#FFFFFF"/>
+<text x="232.44" y="50" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">back to normal 199 s after the outage</text>
 <text x="148.67" y="97" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Bounded at 300:</text>
 <text x="148.67" y="110" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">302 SMS dropped</text>
+<text x="224.72" y="160.5" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">back to normal</text>
+<text x="224.72" y="173.5" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">98 s after it</text>
 </svg>

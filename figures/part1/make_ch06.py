@@ -12,17 +12,17 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parents[0])]
 from draw import GREY, Canvas  # noqa: E402
 
-ROWS = [("First use of the key", "key K, 50,000", "look up K: new", "201 Created", ("Debit 50,000 and", "save K with the reply"), "focus"),
-        ("Retry: same key, same body", "key K, 50,000", "look up K: stored", "201 Created, replayed", ("No debit",), "plain"),
-        ("Same key, changed body", "key K, 90,000", "look up K: other body", "422 Unprocessable", ("No debit",), "plain")]
+ROWS = [("First use of the key", "key K, UGX 50,000", "look up K: new", "201 Created", ("One transaction: debit", "50,000, save K, reply"), "focus"),
+        ("Retry: same key, same body", "key K, UGX 50,000", "look up K: stored", "201 Created, replayed", ("No debit",), "plain"),
+        ("Same key, changed body", "key K, UGX 90,000", "look up K: other body", "422 Unprocessable", ("No debit",), "plain")]
 
 
 def fig_6_1():
     c = Canvas(344, "An idempotency key turns a retry into a replay, not a second debit",
-               "Three columns with time running down the page: a parent's phone, the payments API and its database. "
-               "1, the phone sends POST /payments with key K and 50,000. K is new, so the database debits 50,000 and saves K with the reply in one transaction. The reply, 201 Created, is lost on its way back. "
+               "Three columns with time running down the page: a parent's phone, the payments API and its database, which holds the keys and the wallet. "
+               "1, the phone sends POST /payments with key K and UGX 50,000. K is new, so the database debits UGX 50,000 and saves K with the reply in one transaction. The reply, 201 Created, is lost on its way back. "
                "2, the phone retries with the same key and body. K is stored, so the saved 201 reply is replayed and nothing is debited. "
-               "3, the same key arrives with 90,000. The body differs, so the reply is 422 and nothing is debited.")
+               "3, the same key arrives with UGX 90,000. The body differs, so the reply is 422 and nothing is debited.")
     p, s, d = 46, 222, 366
     c.icon("smartphone", p - 16, 0, 32)
     c.text(p, 45, "Parent's phone", 11, "middle")
@@ -37,7 +37,7 @@ def fig_6_1():
         c.text(26, y + 14, title, 11, bold=True)
         c.request((p, y + 44), (s, y + 44), "POST, " + req)
         c.request((s, y + 44), (d, y + 44), found)
-        t = c.tile(d - 62, y + 54, 124, 32, "\n".join(effect), state, 10.5)
+        t = c.tile(d - 62, y + 54, 124, 36, "\n".join(effect), state, 10.5)
         c.response((t.left[0], y + 72), (s, y + 72))
         if i == 0:
             c.response((s, y + 72), (p + 38, y + 72), reply)

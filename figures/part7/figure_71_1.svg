@@ -1,38 +1,77 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 238" width="590" height="238" role="img">
-<title>From data to a promoted model with hashes at each step</title>
-<desc>Data, code and seed with its settings are each recorded by hash and feed one training run. The run produces a model whose hash is recorded. The model must pass the checks on PR-AUC and calibration before it is promoted into the registry as a numbered version; a run that fails is logged but not promoted.</desc>
-<rect width="590" height="238" fill="#FFFFFF"/>
-<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Every input is recorded; only a model that passes the checks is promoted</text>
-<rect x="20" y="40" width="110" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="75.0" y="57.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Data</text>
-<text x="75.0" y="71.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">hash recorded</text>
-<rect x="20" y="96" width="110" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="75.0" y="113.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Code</text>
-<text x="75.0" y="127.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">hash recorded</text>
-<rect x="20" y="152" width="110" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="75.0" y="169.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Seed and</text>
-<text x="75.0" y="183.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">settings recorded</text>
-<line x1="130" y1="60" x2="180" y2="116" stroke="#1A1A1A" stroke-width="1.5"/>
-<line x1="130" y1="116" x2="180" y2="116" stroke="#1A1A1A" stroke-width="1.5"/>
-<line x1="130" y1="172" x2="180" y2="116" stroke="#1A1A1A" stroke-width="1.5"/>
-<rect x="180" y="90" width="100" height="50" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="230.0" y="112.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Train</text>
-<text x="230.0" y="126.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">one run</text>
-<line x1="280" y1="115" x2="312" y2="115" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="320,115 312,111 312,119" fill="#1A1A1A"/>
-<rect x="322" y="90" width="110" height="50" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="377.0" y="112.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Model</text>
-<text x="377.0" y="126.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">hash recorded</text>
-<line x1="432" y1="115" x2="460" y2="115" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="468,115 460,111 460,119" fill="#1A1A1A"/>
-<rect x="470" y="60" width="100" height="40" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="520.0" y="77.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Checks:</text>
-<text x="520.0" y="91.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">PR-AUC, calibration</text>
-<line x1="380" y1="90" x2="470" y2="80" stroke="#6B6B6B" stroke-width="1.2"/>
-<rect x="470" y="130" width="100" height="40" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="520.0" y="147.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Registry:</text>
-<text x="520.0" y="161.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">version 1, 2...</text>
-<line x1="520" y1="100" x2="520" y2="122" stroke="#C25A00" stroke-width="1.5"/>
-<polygon points="520,130 516,122 524,122" fill="#C25A00"/>
-<text x="20.0" y="222.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">A run that fails the check is logged but never promoted; rollback is a move back to an earlier version.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 312" width="432" height="312" role="img">
+<title>From recorded inputs to a promoted model</title>
+<desc>Data, code, and the config with its seed are each recorded by hash and feed one training run, which produces a model with a hash of its own. Every run adds a line to an append-only runs log. The model then goes through the promotion checks on calibration and PR-AUC. One that passes enters the model registry as the next version: version 1 is run 9 and version 2 is run 12. One that fails is not promoted, as with runs 10 and 11. The log's last lines read: run 9, PR-AUC 0.5579, expects 52.6 of 54 frauds; run 10, PR-AUC 0.4954, expects 245.6 of 54 frauds; run 11, PR-AUC 0.5637, expects 33.6 of 54 frauds; run 12, PR-AUC 0.5702, expects 46.5 of 54 frauds.</desc>
+<rect width="432" height="312" fill="#FFFFFF"/>
+<path d="M2 13 A59 7 0 0 1 120 13 V49 A59 7 0 0 1 2 49 Z" fill="#D9D9D9"/>
+<path d="M2 13 A59 7 0 0 1 120 13 V49 A59 7 0 0 1 2 49 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M2 13 A59 7 0 0 0 120 13" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="2" y="68" width="118" height="40" rx="5" fill="#D9D9D9"/>
+<rect x="2" y="68" width="118" height="40" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="2" y="120" width="118" height="54" rx="5" fill="#D9D9D9"/>
+<rect x="2" y="120" width="118" height="54" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="172" y="60" width="92" height="56" rx="5" fill="#CFE2F3"/>
+<rect x="172" y="60" width="92" height="56" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M120 31 L146 31 L146 73 L166 73" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M172 73 L164.8 69.52 L164.8 76.48 Z" fill="#1A1A1A"/>
+<path d="M120 88 L166 88" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M172 88 L164.8 84.52 L164.8 91.48 Z" fill="#1A1A1A"/>
+<path d="M120 147 L146 147 L146 103 L166 103" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M172 103 L164.8 99.52 L164.8 106.48 Z" fill="#1A1A1A"/>
+<rect x="322" y="62" width="106" height="52" rx="5" fill="#D9D9D9"/>
+<rect x="322" y="62" width="106" height="52" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M264 88 L316 88" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M322 88 L314.8 84.52 L314.8 91.48 Z" fill="#1A1A1A"/>
+<rect x="302" y="146" width="126" height="56" rx="5" fill="#CFE2F3"/>
+<rect x="302" y="146" width="126" height="56" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M375 114 L375 140" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M375 146 L378.48 138.8 L371.52 138.8 Z" fill="#1A1A1A"/>
+<path d="M302 245 A63 7 0 0 1 428 245 V293 A63 7 0 0 1 302 293 Z" fill="#CFE2F3"/>
+<path d="M302 245 A63 7 0 0 1 428 245 V293 A63 7 0 0 1 302 293 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M302 245 A63 7 0 0 0 428 245" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M375 202 L375 232" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M375 238 L378.48 230.8 L371.52 230.8 Z" fill="#1A1A1A"/>
+<path d="M302 174 L278 174" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M272 174 L279.2 177.48 L279.2 170.52 Z" fill="#1A1A1A"/>
+<line x1="259" y1="169" x2="269" y2="179" stroke="#C25A00" stroke-width="2.6"/>
+<line x1="259" y1="179" x2="269" y2="169" stroke="#C25A00" stroke-width="2.6"/>
+<path d="M218 116 L218 182" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M218 188 L221.48 180.8 L214.52 180.8 Z" fill="#1A1A1A"/>
+<rect x="2" y="188" width="232" height="112" rx="0" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33"/>
+<line x1="2" y1="225" x2="234" y2="225" stroke="#6B6B6B" stroke-width="0.6"/>
+<text x="61" y="32.34" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Data, in order</text>
+<text x="61" y="46.31" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">da821f22</text>
+<text x="61" y="84.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Code</text>
+<text x="61" y="98.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">2c31c4c6</text>
+<text x="61" y="136.11" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Config and seed</text>
+<text x="61" y="150.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">log loss, 3 epochs,</text>
+<text x="61" y="164.05" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">seed 0</text>
+<text x="218" y="84.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Training run</text>
+<text x="218" y="98.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">run 9</text>
+<text x="375" y="84.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Model</text>
+<text x="375" y="98.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">fc9e1280</text>
+<text x="365" y="163.11" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Promotion checks</text>
+<text x="365" y="177.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">calibration, then</text>
+<text x="365" y="191.05" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">PR-AUC</text>
+<text x="365" y="270.34" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Model registry</text>
+<text x="365" y="284.31" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">v1 = run 9, v2 = run 12</text>
+<text x="382" y="222" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">passes</text>
+<text x="287" y="168" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">fails</text>
+<rect x="164.27" y="146.38" width="49.73" height="12" fill="#FFFFFF"/>
+<text x="212" y="155.15" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">every run</text>
+<text x="10" y="204" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Runs log, append only</text>
+<text x="10" y="220" font-size="10.5" text-anchor="start" fill="#6B6B6B" font-family="Public Sans, sans-serif">run</text>
+<text x="54" y="220" font-size="10.5" text-anchor="start" fill="#6B6B6B" font-family="Public Sans, sans-serif">PR-AUC</text>
+<text x="112" y="220" font-size="10.5" text-anchor="start" fill="#6B6B6B" font-family="Public Sans, sans-serif">frauds expected of 54</text>
+<text x="10" y="240" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">9</text>
+<text x="54" y="240" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">0.5579</text>
+<text x="112" y="240" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">52.6</text>
+<text x="10" y="257" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">10</text>
+<text x="54" y="257" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">0.4954</text>
+<text x="112" y="257" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">245.6</text>
+<text x="10" y="274" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">11</text>
+<text x="54" y="274" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">0.5637</text>
+<text x="112" y="274" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">33.6</text>
+<text x="10" y="291" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">12</text>
+<text x="54" y="291" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">0.5702</text>
+<text x="112" y="291" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">46.5</text>
 </svg>

@@ -58,7 +58,7 @@ def fig_9_1():
     c.text(308, 160, "SMS queue", 11, "middle")
     c.message(s.right, q.left)
     w = c.service(258, 246, 100, 28, "SMS worker")
-    c.request((308, 204), w.top)
+    c.message((308, 204), w.top)
     p = c.external(12, 238, 100, 44, "SMS provider|down", "bad")
     c.request(w.left, p.right, "send SMS")
     c.cross(p.right[0] + 14, p.cy)
@@ -86,9 +86,11 @@ def fig_9_2():
     c.series([(sx(t), sy(d)) for t, d in enumerate(free)], BLUE, None)
     c.series([(sx(t), sy(d)) for t, d in enumerate(bounded)], ORANGE, None, "6 3")
     c.text(sx(t1) + 18, sy(a["max_queue_depth"]) + 12, f"Unbounded: peak {a['max_queue_depth']}", 11, bold=True, clear=True)
-    c.text(sx(t1) + 18, sy(a["max_queue_depth"]) + 26, f"normal {after[0]} s after the outage", 11, clear=True)
+    c.text(sx(t1) + 18, sy(a["max_queue_depth"]) + 26, f"back to normal {after[0]} s after the outage", 11, clear=True)
     c.text(sx(240), sy(cap) - 18, f"Bounded at {cap}:", 11, "end", True)
     c.text(sx(240), sy(cap) - 5, f"{dropped} SMS dropped", 11, "end")
+    c.text(sx(t1 + 25), sy(150), "back to normal", 10.5, "end")
+    c.text(sx(t1 + 25), sy(150) + 13, f"{after[1]} s after it", 10.5, "end")
     return c
 
 

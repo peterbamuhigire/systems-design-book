@@ -1,28 +1,100 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 196" width="640" height="196" role="img">
-<title>How a serverless platform answers one request</title>
-<desc>A request arrives. If a warm instance is idle it runs at once, with a median of 60 milliseconds. If none is idle the platform starts an instance, which adds a cold start of 800 milliseconds. In the lab's day there are 57 cold starts in 667,351 requests; seven of the 18 night requests wait 860 milliseconds.</desc>
-<rect width="640" height="196" fill="#FFFFFF"/>
-<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">A request waits for a cold start only when no warm instance is idle</text>
-<rect x="20" y="70" width="100" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="70.0" y="87.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Request</text>
-<text x="70.0" y="101.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">arrives</text>
-<line x1="120" y1="90" x2="152" y2="90" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="160,90 152,86 152,94" fill="#1A1A1A"/>
-<rect x="162" y="62" width="130" height="56" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="227.0" y="87.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Is a warm instance</text>
-<text x="227.0" y="101.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">idle?</text>
-<line x1="292" y1="78" x2="332" y2="78" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="340,78 332,74 332,82" fill="#1A1A1A"/>
-<text x="316.0" y="72.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">yes</text>
-<rect x="342" y="50" width="200" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="442.0" y="67.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Run now</text>
-<text x="442.0" y="81.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">p50 60 ms</text>
-<line x1="292" y1="104" x2="332" y2="104" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="340,104 332,100 332,108" fill="#1A1A1A"/>
-<text x="316.0" y="118.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">no</text>
-<rect x="342" y="96" width="200" height="40" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="442.0" y="113.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Platform starts an instance</text>
-<text x="442.0" y="127.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">cold start +800 ms</text>
-<text x="20.0" y="164.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Day: 667,351 requests, 57 cold starts (0.009%); noon burst of 200: 181. Night: 7 of 18 requests wait 860 ms.</text>
-<text x="20.0" y="182.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Idle instances are reclaimed after the keep-warm time, so quiet hours and bursts pay in waiting.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 236" width="432" height="236" role="img">
+<title>A warm start, a cold start and the night's requests</title>
+<desc>Two time bars on one scale. When a warm instance is idle, a request is answered in 60 ms. When none is idle, the platform first starts an instance for 800 ms and then answers, 860 ms in all. Below, a line from 00:00 to 05:00 marks the night's 18 requests; 7 of them, drawn as orange squares, had no request in the 10 minutes before them and were cold. The other 11, drawn as blue circles, found the instance still warm. Over the whole day 57 of 667,351 requests were cold.</desc>
+<rect width="432" height="236" fill="#FFFFFF"/>
+<g transform="translate(3 20) scale(1.0625)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round"><rect x="9" y="2" width="14" height="28" rx="3"/><rect x="11.5" y="5" width="9" height="8" rx="0"/><circle cx="12.8" cy="17" r="1.1" fill="#1A1A1A" stroke="none"/><circle cx="12.8" cy="20.5" r="1.1" fill="#1A1A1A" stroke="none"/><circle cx="12.8" cy="24" r="1.1" fill="#1A1A1A" stroke="none"/><circle cx="16" cy="17" r="1.1" fill="#1A1A1A" stroke="none"/><circle cx="16" cy="20.5" r="1.1" fill="#1A1A1A" stroke="none"/><circle cx="16" cy="24" r="1.1" fill="#1A1A1A" stroke="none"/><circle cx="19.2" cy="17" r="1.1" fill="#1A1A1A" stroke="none"/><circle cx="19.2" cy="20.5" r="1.1" fill="#1A1A1A" stroke="none"/><circle cx="19.2" cy="24" r="1.1" fill="#1A1A1A" stroke="none"/></g>
+<path d="M34 30 L52.91 18.18" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M58 15 L50.05 15.87 L53.74 21.77 Z" fill="#1A1A1A"/>
+<path d="M34 44 L53.3 59.28" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M58 63 L54.51 55.8 L50.19 61.26 Z" fill="#1A1A1A"/>
+<rect x="152" y="4" width="19.26" height="24" rx="0" fill="#CFE2F3"/>
+<rect x="152" y="4" width="19.26" height="24" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="152" y="52" width="256.74" height="24" rx="0" fill="#F8DDC2"/>
+<line x1="152" y1="56.5" x2="156.5" y2="52" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="152" y1="65.5" x2="165.5" y2="52" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="152" y1="74.5" x2="174.5" y2="52" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="159.5" y1="76" x2="183.5" y2="52" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="168.5" y1="76" x2="192.5" y2="52" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="177.5" y1="76" x2="201.5" y2="52" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="186.5" y1="76" x2="210.5" y2="52" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="195.5" y1="76" x2="219.5" y2="52" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="204.5" y1="76" x2="228.5" y2="52" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="213.5" y1="76" x2="237.5" y2="52" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="222.5" y1="76" x2="246.5" y2="52" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="231.5" y1="76" x2="255.5" y2="52" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="240.5" y1="76" x2="264.5" y2="52" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="249.5" y1="76" x2="273.5" y2="52" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="258.5" y1="76" x2="282.5" y2="52" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="267.5" y1="76" x2="291.5" y2="52" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="276.5" y1="76" x2="300.5" y2="52" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="285.5" y1="76" x2="309.5" y2="52" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="294.5" y1="76" x2="318.5" y2="52" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="303.5" y1="76" x2="327.5" y2="52" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="312.5" y1="76" x2="336.5" y2="52" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="321.5" y1="76" x2="345.5" y2="52" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="330.5" y1="76" x2="354.5" y2="52" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="339.5" y1="76" x2="363.5" y2="52" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="348.5" y1="76" x2="372.5" y2="52" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="357.5" y1="76" x2="381.5" y2="52" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="366.5" y1="76" x2="390.5" y2="52" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="375.5" y1="76" x2="399.5" y2="52" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="384.5" y1="76" x2="408.5" y2="52" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="393.5" y1="76" x2="408.74" y2="60.76" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="402.5" y1="76" x2="408.74" y2="69.76" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="152" y="52" width="256.74" height="24" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="408.74" y="52" width="19.26" height="24" rx="0" fill="#CFE2F3"/>
+<rect x="408.74" y="52" width="19.26" height="24" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="17" y1="158" x2="415" y2="158" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="17" y1="158" x2="17" y2="168" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="96.6" y1="158" x2="96.6" y2="168" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="176.2" y1="158" x2="176.2" y2="168" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="255.8" y1="158" x2="255.8" y2="168" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="335.4" y1="158" x2="335.4" y2="168" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="415" y1="158" x2="415" y2="168" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="31.56" y="141" width="6" height="6" rx="0" fill="#FFFFFF" stroke="#C25A00" stroke-width="1.8"/>
+<line x1="34.56" y1="148" x2="34.56" y2="158" stroke="#C25A00" stroke-width="1"/>
+<circle cx="43.95" cy="158" r="3.2" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.8"/>
+<rect x="82.15" y="141" width="6" height="6" rx="0" fill="#FFFFFF" stroke="#C25A00" stroke-width="1.8"/>
+<line x1="85.15" y1="148" x2="85.15" y2="158" stroke="#C25A00" stroke-width="1"/>
+<circle cx="92.68" cy="158" r="3.2" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.8"/>
+<circle cx="105.92" cy="158" r="3.2" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.8"/>
+<circle cx="117.79" cy="158" r="3.2" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.8"/>
+<rect x="175.62" y="141" width="6" height="6" rx="0" fill="#FFFFFF" stroke="#C25A00" stroke-width="1.8"/>
+<line x1="178.62" y1="148" x2="178.62" y2="158" stroke="#C25A00" stroke-width="1"/>
+<circle cx="191.63" cy="158" r="3.2" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.8"/>
+<circle cx="197.26" cy="158" r="3.2" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.8"/>
+<circle cx="206.77" cy="158" r="3.2" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.8"/>
+<rect x="261.63" y="141" width="6" height="6" rx="0" fill="#FFFFFF" stroke="#C25A00" stroke-width="1.8"/>
+<line x1="264.63" y1="148" x2="264.63" y2="158" stroke="#C25A00" stroke-width="1"/>
+<rect x="282.33" y="141" width="6" height="6" rx="0" fill="#FFFFFF" stroke="#C25A00" stroke-width="1.8"/>
+<line x1="285.33" y1="148" x2="285.33" y2="158" stroke="#C25A00" stroke-width="1"/>
+<circle cx="297.36" cy="158" r="3.2" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.8"/>
+<rect x="323.34" y="141" width="6" height="6" rx="0" fill="#FFFFFF" stroke="#C25A00" stroke-width="1.8"/>
+<line x1="326.34" y1="148" x2="326.34" y2="158" stroke="#C25A00" stroke-width="1"/>
+<circle cx="339.53" cy="158" r="3.2" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.8"/>
+<circle cx="352.11" cy="158" r="3.2" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.8"/>
+<circle cx="363.71" cy="158" r="3.2" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.8"/>
+<rect x="395.5" y="141" width="6" height="6" rx="0" fill="#FFFFFF" stroke="#C25A00" stroke-width="1.8"/>
+<line x1="398.5" y1="148" x2="398.5" y2="158" stroke="#C25A00" stroke-width="1"/>
+<rect x="5" y="199" width="6" height="6" rx="0" fill="#FFFFFF" stroke="#C25A00" stroke-width="1.8"/>
+<circle cx="290" cy="202" r="3.2" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.8"/>
+<text x="20" y="68" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">request</text>
+<text x="64" y="13" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">A warm</text>
+<text x="64" y="26" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">instance is idle</text>
+<text x="64" y="61" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">None is</text>
+<text x="64" y="74" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">idle</text>
+<text x="177.26" y="20" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">answered in 60 ms</text>
+<rect x="204.88" y="57.73" width="150.99" height="12.32" fill="#F8DDC2"/>
+<text x="280.37" y="67.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">start a new instance, 800 ms</text>
+<text x="428" y="92" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">answered in 860 ms</text>
+<text x="0" y="124" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">One night: 18 requests, 7 of them cold</text>
+<text x="17" y="181" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">00:00</text>
+<text x="96.6" y="181" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">01:00</text>
+<text x="176.2" y="181" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">02:00</text>
+<text x="255.8" y="181" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">03:00</text>
+<text x="335.4" y="181" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">04:00</text>
+<text x="415" y="181" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">05:00</text>
+<text x="18" y="206" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">cold: no request in the 10 minutes before</text>
+<text x="300" y="206" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">warm</text>
+<text x="0" y="231" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">The whole day: 57 cold starts in 667,351 requests</text>
 </svg>

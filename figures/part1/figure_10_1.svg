@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 400" width="432" height="400" role="img">
 <title>A window closes when the watermark passes its end; later events are late</title>
-<desc>A loop, read from the top. A phone sends an event, a trip start. First question: is its window already closed? If yes, the event is late and is dropped. If no, the event is added to its window and the watermark is set to the newest event time minus the allowed lateness. Second question: has the watermark passed the end of a window? If yes, that window's count is sent out and the window closes. Either way, the loop waits for the next event.</desc>
+<desc>A loop, read from the top. A phone sends an event, a trip start. First question: is its window already closed? If yes, the event is late and is dropped, and the loop waits for the next one. If no, the event is added to its window and the watermark is set to the newest event time minus the allowed lateness. Second question: has the watermark passed the end of a window? If yes, that window's count is sent out and the window closes. Either way, the loop waits for the next event.</desc>
 <rect width="432" height="400" fill="#FFFFFF"/>
 <g transform="translate(19 6) scale(1.0625)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round"><rect x="9" y="2" width="14" height="28" rx="2.5"/><path d="M9 6.5H23 M9 25H23" fill="none"/><circle cx="16" cy="27.5" r="0.9" fill="#1A1A1A" stroke="none"/></g>
 <rect x="128" y="6" width="124" height="34" rx="5" fill="#D9D9D9"/>
@@ -31,6 +31,8 @@
 <rect x="330" y="85" width="100" height="36" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
 <path d="M275 103 L324 103" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M330 103 L322.8 99.52 L322.8 106.48 Z" fill="#1A1A1A"/>
+<path d="M380 85 L380 23 L258 23" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M252 23 L259.2 26.48 L259.2 19.52 Z" fill="#1A1A1A"/>
 <rect x="110" y="160" width="160" height="34" rx="5" fill="#D9D9D9"/>
 <rect x="110" y="160" width="160" height="34" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
 <path d="M190 136 L190 154" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>

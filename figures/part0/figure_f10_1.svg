@@ -121,8 +121,8 @@
 <text x="242" y="221" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">100 requests, fastest on the left, slowest on the right</text>
 <text x="19.93" y="104" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" transform="rotate(-90 19.93 104)">Milliseconds</text>
 <text x="378" y="170.44" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">mean 146 ms</text>
-<text x="400" y="32" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">p99</text>
-<text x="400" y="46" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">2,000 ms</text>
-<text x="392" y="115.2" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">5 slow requests</text>
+<text x="400" y="32" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">p99 2,000 ms</text>
+<text x="400" y="46" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">2 requests</text>
+<text x="392" y="115.2" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">3 requests at 800 ms</text>
 <text x="68" y="170.44" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">95 requests at 100 ms or less</text>
 </svg>

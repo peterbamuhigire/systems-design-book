@@ -23,7 +23,7 @@ def policy_delay(name, attempt, rng):
     if name == "backoff":
         return base
     if name in ("backoff+jitter", "breaker"):
-        return rng.uniform(0, base * 2)      # "full jitter"
+        return rng.uniform(0, base * 2)      # jitter: the mean wait is still base
     raise ValueError(name)
 
 

@@ -34,6 +34,11 @@ def fig_11_1():
         w, h = 150, 82
         fill, edge = {"ok": (LIGHT, INK), "open": (PORANGE, ORANGE), "half": (PBLUE, BLUE)}[kind]
         c.rect(x, y, w, h, fill, INK, 1.33, 6)
+        if kind == "open":  # slanting lines at the foot and head only, clear of the words
+            c.hatch(x + 2, y + 2, 38, 20)
+            c.hatch(x + w - 40, y + 2, 38, 20)
+        c.text(x + 14, y + 40, "app", 10.5)
+        c.text(x + w - 10, y + 40, "database", 10.5, "end")
         c.text(x + w / 2, y + 17, name, 11, "middle", True)
         yy = y + 46
         a, b = x + 58, x + 92
@@ -72,7 +77,9 @@ def fig_11_2():
     t0, t1 = lab.OUTAGE
     c = Canvas(438, "Load on the database each second through the outage, for five retry policies, from the lab",
                f"Five small bar charts, one under another, of calls reaching the database in each second from {FROM} to {TO} seconds. All use the same scale. The outage, {t0:.0f} to {t1:.0f} seconds, is shaded, and a dashed line marks the capacity of {lab.CAPACITY} calls a second. "
-               "Peak load: " + ", ".join(f"{name.lower()} {max(v)}" for _, name, v in data) + ". Bars above capacity are hatched.")
+               "Peak load: " + ", ".join(f"{name.lower()} {max(v)}" for _, name, v in data) + ". Bars above capacity are hatched. "
+               "During the outage the breaker lets through " + ", ".join(map(str, data[4][2][10:12])) + f" and {data[4][2][12]} calls a second. Backoff, with or without jitter, stays above capacity from second 10 to second 16.")
+    assert all([s for s in range(FROM, TO) if data[i][2][s] > lab.CAPACITY] == list(range(10, 17)) for i in (2, 3))
     x0, x1, pitch, k = 150, 428, 78, 0.19
     w = (x1 - x0) / (TO - FROM)
     base = [92 + i * pitch for i in range(5)]

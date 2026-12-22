@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 290" width="432" height="290" role="img">
 <title>Waterfall of the token-purchase trace from the lab, critical path highlighted</title>
-<desc>Ten spans as bars on one time axis from 0 to 412 ms, each indented under its parent. auth.verify_token, off the critical path, and meter.lookup overlap at the start; tariff.quote follows, then payment.collect. Inside payment, fraud.score runs first and then mobile_money.debit, hatched, takes 238 ms, 58% of the request.</desc>
+<desc>Ten spans as bars on one time axis from 0 to 412 ms, each indented under its parent. auth.verify_token, off the critical path, and meter.lookup overlap at the start; tariff.quote follows, then payment.collect. Inside payment, fraud.score runs first and then mobile_money.debit, hatched, takes 238 ms, 58% of the request and the most self time of any span. Start and end of each, in ms: gateway POST /tokens 0 to 412; auth.verify_token 3 to 21; meter.lookup 4 to 58; redis GET meter:42 6 to 9; postgres SELECT meter 10 to 55; tariff.quote 60 to 118; subsidy.lookup 64 to 110; payment.collect 121 to 405; fraud.score 124 to 160; mobile_money.debit 163 to 401.</desc>
 <rect width="432" height="290" fill="#FFFFFF"/>
 <line x1="142" y1="20" x2="142" y2="256" stroke="#6B6B6B" stroke-width="0.4"/>
 <line x1="204.62" y1="20" x2="204.62" y2="256" stroke="#6B6B6B" stroke-width="0.4"/>
@@ -54,8 +54,8 @@
 <line x1="110.04" y1="284" x2="122.04" y2="272" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
 <line x1="119.04" y1="284" x2="124.54" y2="278.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
 <rect x="108.54" y="272" width="16" height="12" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
-<rect x="289.12" y="272" width="16" height="12" rx="0" fill="#FFFFFF"/>
-<rect x="289.12" y="272" width="16" height="12" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="313.93" y="272" width="16" height="12" rx="0" fill="#FFFFFF"/>
+<rect x="313.93" y="272" width="16" height="12" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
 <text x="142" y="13" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">0</text>
 <text x="204.62" y="13" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">100</text>
 <text x="267.24" y="13" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">200</text>
@@ -91,6 +91,6 @@
 <rect x="199.07" y="236.23" width="42" height="12" fill="#FFFFFF"/>
 <text x="239.07" y="245" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">238 ms</text>
 <text x="32" y="282" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">critical path</text>
-<text x="134.54" y="282" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">longest: 58% of the request</text>
-<text x="315.12" y="282" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">off the path</text>
+<text x="134.54" y="282" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">critical path, most self time: 58%</text>
+<text x="339.93" y="282" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">off the path</text>
 </svg>

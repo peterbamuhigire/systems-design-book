@@ -20,7 +20,7 @@
 <line x1="302" y1="222" x2="318" y2="222" stroke="#6B6B6B" stroke-width="0.9"/>
 <text x="2" y="14" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Request</text>
 <text x="8" y="36" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="JetBrains Mono, monospace">GET /balance/amina HTTP/1.1</text>
-<text x="322" y="36" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">method and path</text>
+<text x="322" y="36" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">start line</text>
 <text x="8" y="54" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="JetBrains Mono, monospace">Host: school.example</text>
 <text x="322" y="54" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">header</text>
 <text x="8" y="72" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="JetBrains Mono, monospace">Accept: application/json</text>
@@ -29,7 +29,7 @@
 <text x="322" y="90" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">blank: headers end</text>
 <text x="2" y="132" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Reply</text>
 <text x="8" y="154" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="JetBrains Mono, monospace">HTTP/1.1 200 OK</text>
-<text x="322" y="154" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">status code</text>
+<text x="322" y="154" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">status line</text>
 <text x="8" y="172" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="JetBrains Mono, monospace">Content-Type: application/json</text>
 <text x="322" y="172" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">header</text>
 <text x="8" y="190" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="JetBrains Mono, monospace">Content-Length: 45</text>

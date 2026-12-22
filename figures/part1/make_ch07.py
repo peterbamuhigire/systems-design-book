@@ -47,7 +47,7 @@ def fig_7_1():
 def fig_7_2():
     vals = [(r, w, lab.experiment(r, w)[0] * 100) for r, w in SETTINGS]
     said = ", ".join(f"R = {r} and W = {w} gives {v:.2f} percent" for r, w, v in vals)
-    c = Canvas(236, "Stale reads for six settings of R and W with three replicas, from the lab",
+    c = Canvas(250, "Stale reads for six settings of R and W with three replicas, from the lab",
                f"Six rows, one for each setting. Each row shows three replicas with w on those written and r on those read, placed as far apart as they can be, then a bar for the share of reads that were stale. {said}. "
                "In the first three rows no replica carries both letters; in the last three, where R + W is more than 3, one always does.")
     c.text(2, 13, "Setting", 10.5, bold=True)
@@ -71,6 +71,7 @@ def fig_7_2():
         c.text(x0 + k * v + 6, y + 13, f"{v:.2f}%", 11, bold=True, clear=True)
     c.text(238, 148, "R + W is more than 3:", 11, clear=True)
     c.text(238, 163, "one replica is always in both sets", 11, clear=True)
+    c.text(2, 244, "The tiles show the worst case: w and r as far apart as they can be.", 10.5)
     c.text(2, 228, "w  written before the write was acknowledged     r  asked by the read", 10.5)
     return c
 
@@ -116,7 +117,7 @@ def fig_7_3():
     c.series([(sx(n), sy(f(n))) for n in ns], ORANGE, None, "6 3")
     c.series([(sx(n), sy(m)) for n, m in zip(ns, means)])
     for n, m in zip(ns, means):
-        c.text(sx(n) + (8 if n == 10 else 0), sy(m) - 9, f"{m:.1f}", 11, "middle", True, clear=True)
+        c.text(sx(n) + (8 if n == 10 else 0), sy(m) - (14 if n == 10 else 9), f"{m:.1f}", 11, "middle", True, clear=True)
     c.text(366, sy(means[-1]) + 1, "lab", 11, bold=True)
     y = sy(f(10000)) + 15
     c.text(366, y, "log", 10)

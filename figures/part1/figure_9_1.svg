@@ -68,8 +68,10 @@
 <path d="M227.5 181.5 L234 186.8 L240.5 181.5" fill="none" stroke="#1A1A1A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
 <rect x="258" y="246" width="100" height="28" rx="5" fill="#D9D9D9"/>
 <rect x="258" y="246" width="100" height="28" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
-<path d="M308 204 L308 240" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M308 246 L311.48 238.8 L304.52 238.8 Z" fill="#1A1A1A"/>
+<path d="M308 204 L308 245" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M311.48 238.8 L308 246 L304.52 238.8" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="301.5" y="220.5" width="13" height="9" rx="0" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M301.5 220.5 L308 225.8 L314.5 220.5" fill="none" stroke="#1A1A1A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
 <rect x="12" y="238" width="100" height="44" rx="0" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1.33"/>
 <line x1="13" y1="243.5" x2="17.5" y2="239" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
 <line x1="13" y1="252.5" x2="26.5" y2="239" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>

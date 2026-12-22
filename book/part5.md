@@ -58,11 +58,11 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 35.1.
 
-![Two paths. On the write path a campaign adds a long link, the service makes a five-character counter code and stores the code with the link. On the read path a tap checks a small cache of hot links first and goes to the store only on a miss. Caches of 1, 5 and 20 percent of the links answer 47.4, 64.3 and 79.5 percent of taps. A daily sweep keeps 60,000 links stored; lazy expiry alone keeps 179,651.](../figures/part5/figure_35_1.svg)
+![Two paths share one store of codes and long links. On the write path, once per link, a campaign gives a long link to the link service, which makes the code 6laZE and stores both. On the read path, once per tap, a reader's phone asks the link service for 6laZE. The service looks in a small cache of hot links first and asks the store only on a miss, then answers with a 302 redirect to the long link. A daily sweep deletes expired links from the store. Bars below show the share of taps the cache answers: 47.4% when it holds 1% of links, 64.3% when it holds 5% of links, 79.5% when it holds 20% of links.](../figures/part5/figure_35_1.svg)
 
-**Figure 35.1.** The write path makes and stores a code once, and the read path checks a small cache before the store. Source: section 35.3.
+**Figure 35.1.** The write path makes and stores a code once, and the read path checks a small cache before the store. Follow the two paths separately: a link is written once and may be read many times. Source: section 35.3 and the lab in section 35.7.
 
-The write path runs once per link; the read path runs once per tap, and the cache keeps most taps away from the store.
+The write path runs once per link; the read path runs once per tap, and a cache holding 5% of links keeps most taps away from the store.
 
 *Takeaway.* Size the code for the number of links with the birthday estimate, cache the few hot links that take most taps, and sweep expired links because lazy expiry never reaches the ones nobody opens.
 
@@ -293,9 +293,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 36.1.
 
-![Weather warnings and price updates enter a priority queue that sends warnings first. A sender retries with backoff and uses the main route; when failures trip a breaker it moves sending to the backup route. The last warning goes out after about 1,140 seconds in one queue and about 200 seconds in a priority queue. Retry with failover loses no warnings, against 14,129 with neither.](../figures/part5/figure_36_1.svg)
+![A storm warning and market prices enter fan-out, which asks subscriptions who wants what and makes one message per farmer. The messages wait in a priority queue. Two warnings stand at the front, next to the sender, and four prices wait behind them. The sender checks for STOP, sends and retries with backoff. Below it a circuit breaker has switched away from the main provider, which is failing and crossed out, to the backup provider, which sends the SMS to the farmer's phone.](../figures/part5/figure_36_1.svg)
 
-**Figure 36.1.** Warnings jump the queue, and a breaker moves sending to the backup sender. Source: section 36.3.
+**Figure 36.1.** Warnings jump the queue, and a breaker moves sending to the backup provider. The market prices wait behind the two warnings, and no message goes to the crossed-out provider while the breaker is open. Source: section 36.3.
 
 Each part has one job; the breaker on the sender decides which provider gets the traffic.
 
@@ -521,9 +521,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 37.1.
 
-![Top: four gateway nodes all call one store that counts in an atomic step; the lab needs 39,332 round trips, and a read-then-write count admits 80 where the atomic count admits 10. Bottom: each subscriber number is counted on one home node, with no round trips, 36,329 admitted and none refused under the limit. Counting alone on each node refuses 7,504 sessions that were under the limit.](../figures/part5/figure_37_1.svg)
+![Two ways for four gateway nodes to count one phone number's sessions. Left: the sessions reach all four nodes, and every node calls one store that adds one and reads the count in one step. The lab's 39,332 sessions, from all numbers, cost 39,332 round trips and 36,329 are admitted. Right: a router uses the phone number to choose node 2, the home node, which keeps the count inside itself; the other three are idle for this number. The same sessions cost 0 round trips and 36,329 are admitted.](../figures/part5/figure_37_1.svg)
 
-**Figure 37.1.** A shared count needs an atomic step per request, while a home node per number needs none. Source: section 37.3.
+**Figure 37.1.** A shared count needs an atomic step per request, while a home node per number needs none. Both designs admit the same 36,329 sessions; only the number of round trips differs. Source: section 37.3 and the lab in section 37.7.
 
 On the left every request crosses the network to one counter; on the right the router does the work once, by choosing the node.
 
@@ -733,9 +733,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 38.1.
 
-![A trie with the nodes root, a, ar and art. Each node stores its top five names, so typing three letters costs three steps and the list is read at once. The lab compares 3,000 names scanned, 497 nodes walked below the prefix and 3 nodes with the stored top five. With a 7-day half-life the season's medicines reach the top five 62.1 percent of the time, against 46.4 percent with counts kept for ever.](../figures/part5/figure_38_1.svg)
+![A trie drawn from the top down: the root, then the nodes a, ar and art, joined by the letters a, r and t that a pharmacist types, numbered 1 to 3. Other branches lead to c and p from the root and to am and at from a. Each node on the path has a stored list of five names beside it. The list at art is opened: artmimimether, artzosartan, artcelone, artlostatin, artfefemol; the lab makes these names up. Bars compare the average work for one lookup of three letters: scanning the whole list reads 3,000 names, walking the trie below the prefix visits 497 nodes and reading the stored top five visits 3.](../figures/part5/figure_38_1.svg)
 
-**Figure 38.1.** Each node keeps its top five, so a lookup costs one step per letter typed. Source: section 38.3.
+**Figure 38.1.** Each node keeps its top five, so a lookup costs one step per letter typed. The list beside art was worked out before anyone typed, so the lookup only reads it. Source: section 38.3 and the lab in section 38.7.
 
 A lookup walks three edges and reads a stored list; the heavy work happens when the trie is rebuilt from the log.
 
@@ -945,9 +945,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 39.1.
 
-![A filer's request reaches a balancer that runs health checks, retries and uses an idempotency key. Of three back ends, A is healthy, B is dead and is skipped after a check, and C is slow. Of 200 requests, 66 fail with no checks or retries, 8 with checks only and none with retries. Resending without a key saves 20 returns twice; with an idempotency key none are saved twice.](../figures/part5/figure_39_1.svg)
+![A filer sends a tax return, return-2, to a balancer in front of three back ends that share one ledger. Back end B refuses connections; it fails its health check and is skipped, shown by a cross. Step 1, the balancer sends the return to C. Step 2, C saves it in the ledger, but its answer comes too late. Step 3, the balancer sends the return again, to A. Step 4, A offers the ledger the same id, return-2, and the ledger keeps its one row.](../figures/part5/figure_39_1.svg)
 
-**Figure 39.1.** The balancer skips the dead back end, retries safe requests, and files each return once. Source: section 39.3.
+**Figure 39.1.** The balancer skips the dead back end, retries safe requests and files each return once. Follow steps 1 to 4: the return is sent twice, and the ledger still holds one row. Source: section 39.3.
 
 The balancer works around B, which refuses connections, and C, which saves filings but answers too late; the ledger's return id keeps a resent filing from counting twice.
 
@@ -1157,9 +1157,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 40.1.
 
-![Three school edges send misses to a regional shield, which keeps each lesson and coalesces repeated misses, and the shield sends few fetches to the origin in the capital. Edges answer 50.4 percent of views, and origin fetches fall from 99,209 to 42,388 with the shield. Data over the link falls from 900 GB to 45 GB, or 9 GB pre-loaded at night.](../figures/part5/figure_40_1.svg)
+![Four tiers, read from the bottom up. Schools ask the edge cache in their district; three of the 20 edges are drawn. The edges send their misses to one origin shield, and the shield sends its misses over the capital's link to the origin. Bars beside the tiers are drawn to one scale: 200,000 views in a week reach the edges, 99,209 go up to the shield and 42,388 go up to the origin. The edges answer 50.4% of views.](../figures/part5/figure_40_1.svg)
 
-**Figure 40.1.** Edges answer half the views and the shield halves what is left for the origin. Source: section 40.3.
+**Figure 40.1.** Edges answer half the views and the shield halves what is left for the origin. The bars shrink on the way up, and only the shortest one crosses the capital's link. Source: section 40.3 and the lab in section 40.7.
 
 Each tier answers what it can and sends the rest up; the shield is what keeps the capital's link quiet.
 
@@ -1373,9 +1373,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 41.1.
 
-![Six nodes n0 to n5 sit on a ring. A record that hashes to n2 is stored on n2, n3 and n4, the next three nodes clockwise. A write succeeds with two acknowledgements and a read asks two replicas, so one of them has the write. With W=2 and R=2 the lab shows 0 stale reads, against 422 with W=1 and R=1. Hinted handoff cuts out-of-date records on a returning node from 4,018 to 0.](../figures/part5/figure_41_1.svg)
+![Left: six nodes, n1 to n6, stand clockwise on a ring. A record falls between n1 and n2, and an arc runs clockwise from it through n2, n3 and n4, the three nodes that store it. Right: the same three nodes in a row. A write reaches n2 and n3, which hold the new version, and misses n4, which holds the old one; two acknowledgements are enough. A read asks n3 and n4 and takes the newest answer, so it gets the new version from n3. In the lab, W=2 with R=2 gives 0 stale reads and W=1 with R=1 gives 422.](../figures/part5/figure_41_1.svg)
 
-**Figure 41.1.** A record lives on the next three nodes clockwise, and quorums of two overlap. Source: section 41.3.
+**Figure 41.1.** A record lives on the next three nodes clockwise, and quorums of two overlap. Node n3 belongs to both the write and the read, and it holds the new version. Source: section 41.3 and the lab in section 41.7.
 
 A write to n2, n3 and n4 succeeds with two acknowledgements; a read asks two of them, and at least one has the write.
 
@@ -1579,9 +1579,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 42.1.
 
-![Three rows. A stampede on one hot key is fixed by rebuilding one at a time: 4,000 rebuilds become 4. Penetration by numbers that do not exist is fixed by a Bloom filter: 40,719 database queries become 805. An avalanche of keys that expire together is fixed by jittering expiry: the busiest second falls from 1,074 rebuilds to 138.](../figures/part5/figure_42_1.svg)
+![Three rows, each with a failure on the left and its fix on the right. Stampede: a hot page expires, so every request passes the cache and goes to the database to rebuild it; with one rebuild at a time, a lock lets one request through and the rest wait. Rebuilds fall from 4,000 to 4. Penetration: lookups of wrong numbers pass the cache and reach the database; a Bloom filter turns nearly all of them away. Queries fall from 40,719 to 805. Avalanche: pages cached together all expire together; with jitter each lives a little longer by a random amount, so the expiries spread out. The busiest second falls from 1,074 rebuilds to 138.](../figures/part5/figure_42_1.svg)
 
-**Figure 42.1.** Stampede, penetration and avalanche each have a separate fix: one rebuild at a time, a Bloom filter and jitter. Source: section 42.3.
+**Figure 42.1.** Stampede, penetration and avalanche each have a separate fix: one rebuild at a time, a Bloom filter and jitter. Read each row from the failure on the left to its fix on the right. Source: section 42.3 and the lab in section 42.7.
 
 Each failure sends a flood to the database at the busiest time; each fix is small and cheap.
 
@@ -1677,7 +1677,7 @@ The 1,000 waits left under early refresh are the very first build, before anythi
 
 *When your result differs.* Each part uses a fixed seed, so the counts in Table 42.2 must match exactly. If they differ, check `--rps`, `--invalid` and `--jitter-min` against their defaults for the main run. The Bloom filter's false positives depend on the number of bits and hash functions chosen.
 
-*Limits of the lab.* The database is a counter, and a rebuild is instant and has no cost in time. The lab does not model a slow database under load, a cache server that restarts, or the page content, only how many rebuilds and queries happen.
+*Limits of the lab.* The database is a counter: in Part A a rebuild takes a fixed two seconds, however many run at once, and in the other parts it takes no time. The lab does not model a slow database under load, a cache server that restarts, or the page content, only how many rebuilds and queries happen.
 
 *Check your work.*
 
@@ -1804,9 +1804,9 @@ Every one of these exchanges runs over TLS (RFC 8446); the old name Secure Socke
 
 This is drawn in Figure 43.1.
 
-![Four layers in order: a PIN stored with scrypt and a salt, which takes about 40 days to crack for all customers; a signed access token that lives minutes; a refresh token that rotates, where rotation with reuse detection cuts the exposure from 42,600 minutes to 15; and a one-time code for large transfers. Plain SHA-256 falls in under a second.](../figures/part5/figure_43_1.svg)
+![A thief at the top has four separate ways in, and one layer limits each. A guessed PIN: PINs are stored as slow, salted hashes and lock after 3 tries, so three random tries succeed 0.03% of the time and the three commonest PINs 8.1%. A stolen access token: it is signed and lives 15 minutes, so it is soon useless. A stolen refresh token: it is replaced at every use, so if the customer keeps using the app the stolen copy works for 15 minutes, against 42,600 without rotation. A signed-in phone: a one-time code of 6 digits, new every 30 seconds, is asked for before a large transfer or a new payee.](../figures/part5/figure_43_1.svg)
 
-**Figure 43.1.** Each layer limits what a stolen PIN, token or phone is worth. Source: section 43.3.
+**Figure 43.1.** Each layer limits what a stolen PIN, token or phone is worth. No layer stops everything, so each one is there to limit the harm when another fails. Source: section 43.3 and the lab in section 43.7.
 
 No single layer is enough; each one limits what a thief gains from defeating another.
 
@@ -2031,9 +2031,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 44.1.
 
-![Four rows of failure, pattern and result. Write then publish, with a crash, is fixed by an outbox: 109 never announced become 0, at the cost of 107 announced twice. A stale lease holder is fixed by a fencing token: a period settled twice falls from 1 to 0. Overload is fixed by a bounded queue: the longest wait falls from 13 seconds to 1. A stalled lookup is fixed by a hedged request: p99 falls from 509.2 to 39.2 milliseconds with 2.1 percent extra load.](../figures/part5/figure_44_1.svg)
+![Four rows, each with a failure on the left and its pattern on the right. Lost message: a service saves in the ledger and crashes before it publishes to the message bus, so the message is lost; 109 were never announced. An outbox row saved with the ledger row, and a relay that sends it, lose 0 and announce 107 twice. Stale worker: worker A wakes after its lease has passed to B and both write, so 1 period is settled twice. With fencing tokens the ledger has seen 2 and refuses A's 1, so 0 are. Overload: an unbounded queue fills and the longest wait is 13 seconds. A bounded queue refuses 12,000 for a later retry and the longest wait is 1 second. Slow reply: one lookup waits for a stalled replica and p99 is 509.2 ms. A hedged request asks a second replica after 30 ms and p99 is 39.2 ms, for 2.1% extra requests.](../figures/part5/figure_44_1.svg)
 
-**Figure 44.1.** Each of four failures (lost message, stale worker, overload, slow reply) has its own pattern. Source: section 44.3.
+**Figure 44.1.** Each of four failures (lost message, stale worker, overload, slow reply) has its own pattern. Read each row from the failure on the left to the pattern that contains it on the right. Source: section 44.3 and the lab in section 44.7.
 
 Each pattern turns an occasional, silent failure into something bounded and visible.
 
@@ -2244,11 +2244,11 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 45.1.
 
-![Bars for the share of meters that move when a ninth server joins: hash mod N moves 88.9 percent, an ideal ring 11.1 percent and a ring with 100 virtual nodes 10.3 percent measured. The busiest server holds 2.15, 1.47, 1.09 and 1.04 times its share with 1, 10, 100 and 1,000 virtual nodes.](../figures/part5/figure_45_1.svg)
+![Left: a table of the lab's first seven meters with the server that hash mod 8 and then hash mod 9 gives each: 04230000000, s7 then s2; 04230000001, s2 then s8; 04230000002, s3 then s5; 04230000003, s1 then s2; 04230000004, s0 then s5; 04230000005, s7 then s6; 04230000006, s1 then s4. None of the seven keeps its server; in the lab 88.9% of meters move. Right: a ring of eight servers, s0 to s7. A ninth, s8, joins between s1 and s2 and takes only the arc between s1 and itself; in the lab, with 100 virtual nodes for each server, 10.3% of meters move.](../figures/part5/figure_45_1.svg)
 
-**Figure 45.1.** Mod N moves almost every meter when a server joins; a ring moves only one arc. Source: section 45.3.
+**Figure 45.1.** Mod N moves almost every meter when a server joins; a ring moves only one arc. Compare the two server columns on the left with the single short arc on the right. Source: sections 45.3 and 45.4.
 
-On the left every remainder changes; on the right the new server takes one arc, and the rest of the ring is untouched.
+On the left almost every remainder changes; on the right the new server takes one arc, and the rest of the ring is untouched.
 
 *Takeaway.* Use a ring so a change moves about 1/N of the keys, add virtual nodes to even the load, and bound loads when one server still runs hot.
 
@@ -2449,9 +2449,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 46.1.
 
-![A 64-bit number split into a sign bit, 41 bits of time in milliseconds since an epoch, 10 bits for the till and 12 bits for the sequence. This split lasts about 69.7 years, allows 1,024 tills and 4,096 IDs per millisecond per till. Without a lock 58,208 of 80,000 IDs were duplicates in one run; with a lock none were.](../figures/part5/figure_46_1.svg)
+![A strip of 64 cells, one for each bit of a receipt ID; a dark cell is 1 and a light cell is 0. From the left: 1 sign bit, always 0; 41 bits of time, enough for 69.7 years of milliseconds; 10 bits for the till, enough for 1,024 tills; and 12 bits for the sequence, enough for 4,096 IDs in a millisecond. The ID drawn holds time 123,456 ms, till 7 and sequence 0. Below, a time line shows a clock set back 5 ms: the till makes no IDs until the clock catches up with the last millisecond it used.](../figures/part5/figure_46_1.svg)
 
-**Figure 46.1.** A receipt ID packs time, till and sequence into 64 bits so a till can make it alone. Source: section 46.3.
+**Figure 46.1.** A receipt ID packs time, till and sequence into 64 bits so a till can make it alone. The time bits come first, so IDs sort by the moment they were made. Source: sections 46.3 and 46.4, and the lab in section 46.7.
 
 Uniqueness comes from the till number and the sequence; the clock rules stop the same millisecond being used twice.
 

@@ -1,18 +1,102 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 200" width="590" height="200" role="img">
-<title>Adding a ninth server with mod N and with a ring</title>
-<desc>Bars for the share of meters that move when a ninth server joins: hash mod N moves 88.9 percent, an ideal ring 11.1 percent and a ring with 100 virtual nodes 10.3 percent measured. The busiest server holds 2.15, 1.47, 1.09 and 1.04 times its share with 1, 10, 100 and 1,000 virtual nodes.</desc>
-<rect width="590" height="200" fill="#FFFFFF"/>
-<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Adding a ninth server: mod N against a ring</text>
-<text x="20.0" y="46.0" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">Hash mod N</text>
-<rect x="120" y="32" width="337.82" height="20" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="463.8" y="47.0" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">88.9% of meters move</text>
-<text x="20.0" y="82.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">Ring, ideal</text>
-<rect x="120" y="68" width="42.18" height="20" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="168.2" y="83.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">11.1%</text>
-<text x="20.0" y="118.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">Ring, 100 vnodes</text>
-<rect x="120" y="104" width="39.14" height="20" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="165.1" y="119.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">10.3% (measured)</text>
-<text x="20.0" y="154.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Mod N keeps a key only if hash mod 8 = hash mod 9; a ring moves only the new server's arcs.</text>
-<text x="20.0" y="170.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Busiest server: 2.15, 1.47, 1.09, 1.04 times its share with 1, 10, 100, 1,000 virtual nodes.</text>
-<text x="20.0" y="186.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">A bound of 1.25 keeps the busiest at 1.25 times average and sends 2.6% of requests elsewhere.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 276" width="432" height="276" role="img">
+<title>Meters that move when a ninth server joins</title>
+<desc>Left: a table of the lab's first seven meters with the server that hash mod 8 and then hash mod 9 gives each: 04230000000, s7 then s2; 04230000001, s2 then s8; 04230000002, s3 then s5; 04230000003, s1 then s2; 04230000004, s0 then s5; 04230000005, s7 then s6; 04230000006, s1 then s4. None of the seven keeps its server; in the lab 88.9% of meters move. Right: a ring of eight servers, s0 to s7. A ninth, s8, joins between s1 and s2 and takes only the arc between s1 and itself; in the lab, with 100 virtual nodes for each server, 10.3% of meters move.</desc>
+<rect width="432" height="276" fill="#FFFFFF"/>
+<line x1="216" y1="4" x2="216" y2="266" stroke="#6B6B6B" stroke-width="0.6"/>
+<rect x="96" y="46" width="40" height="21" rx="0" fill="#D9D9D9"/>
+<rect x="96" y="46" width="40" height="21" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="160" y="46" width="40" height="21" rx="0" fill="#CFE2F3"/>
+<rect x="160" y="46" width="40" height="21" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M136 56.5 L154 56.5" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M160 56.5 L152.8 53.02 L152.8 59.98 Z" fill="#1A1A1A"/>
+<rect x="96" y="72" width="40" height="21" rx="0" fill="#D9D9D9"/>
+<rect x="96" y="72" width="40" height="21" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="160" y="72" width="40" height="21" rx="0" fill="#CFE2F3"/>
+<rect x="160" y="72" width="40" height="21" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M136 82.5 L154 82.5" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M160 82.5 L152.8 79.02 L152.8 85.98 Z" fill="#1A1A1A"/>
+<rect x="96" y="98" width="40" height="21" rx="0" fill="#D9D9D9"/>
+<rect x="96" y="98" width="40" height="21" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="160" y="98" width="40" height="21" rx="0" fill="#CFE2F3"/>
+<rect x="160" y="98" width="40" height="21" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M136 108.5 L154 108.5" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M160 108.5 L152.8 105.02 L152.8 111.98 Z" fill="#1A1A1A"/>
+<rect x="96" y="124" width="40" height="21" rx="0" fill="#D9D9D9"/>
+<rect x="96" y="124" width="40" height="21" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="160" y="124" width="40" height="21" rx="0" fill="#CFE2F3"/>
+<rect x="160" y="124" width="40" height="21" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M136 134.5 L154 134.5" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M160 134.5 L152.8 131.02 L152.8 137.98 Z" fill="#1A1A1A"/>
+<rect x="96" y="150" width="40" height="21" rx="0" fill="#D9D9D9"/>
+<rect x="96" y="150" width="40" height="21" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="160" y="150" width="40" height="21" rx="0" fill="#CFE2F3"/>
+<rect x="160" y="150" width="40" height="21" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M136 160.5 L154 160.5" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M160 160.5 L152.8 157.02 L152.8 163.98 Z" fill="#1A1A1A"/>
+<rect x="96" y="176" width="40" height="21" rx="0" fill="#D9D9D9"/>
+<rect x="96" y="176" width="40" height="21" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="160" y="176" width="40" height="21" rx="0" fill="#CFE2F3"/>
+<rect x="160" y="176" width="40" height="21" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M136 186.5 L154 186.5" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M160 186.5 L152.8 183.02 L152.8 189.98 Z" fill="#1A1A1A"/>
+<rect x="96" y="202" width="40" height="21" rx="0" fill="#D9D9D9"/>
+<rect x="96" y="202" width="40" height="21" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="160" y="202" width="40" height="21" rx="0" fill="#CFE2F3"/>
+<rect x="160" y="202" width="40" height="21" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M136 212.5 L154 212.5" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M160 212.5 L152.8 209.02 L152.8 215.98 Z" fill="#1A1A1A"/>
+<circle cx="324" cy="132" r="78" fill="none" stroke="#6B6B6B" stroke-width="1.33"/>
+<path d="M374.14 72.25 A78 78 0 0 1 400.82 118.46" fill="none" stroke="#0F3A66" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="324" cy="54" r="13" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1.33"/>
+<circle cx="374.14" cy="72.25" r="13" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1.33"/>
+<circle cx="392.87" cy="168.62" r="13" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1.33"/>
+<circle cx="355.73" cy="203.26" r="13" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1.33"/>
+<circle cx="305.13" cy="207.68" r="13" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1.33"/>
+<circle cx="262.54" cy="180.02" r="13" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1.33"/>
+<circle cx="246" cy="132" r="13" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1.33"/>
+<circle cx="268.85" cy="76.85" r="13" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1.33"/>
+<circle cx="400.82" cy="118.46" r="13" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M348 120 L381.85 96.23" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M386.76 92.79 L378.86 94.08 L382.86 99.77 Z" fill="#1A1A1A"/>
+<text x="2" y="14" font-size="11.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Hash mod N</text>
+<text x="226" y="14" font-size="11.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Consistent-hash ring</text>
+<text x="2" y="38" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Meter</text>
+<text x="116" y="38" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">mod 8</text>
+<text x="180" y="38" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">mod 9</text>
+<text x="2" y="60.5" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">04230000000</text>
+<text x="116" y="59.58" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">s7</text>
+<text x="180" y="59.58" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">s2</text>
+<text x="2" y="86.5" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">04230000001</text>
+<text x="116" y="85.58" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">s2</text>
+<text x="180" y="85.58" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">s8</text>
+<text x="2" y="112.5" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">04230000002</text>
+<text x="116" y="111.58" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">s3</text>
+<text x="180" y="111.58" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">s5</text>
+<text x="2" y="138.5" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">04230000003</text>
+<text x="116" y="137.58" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">s1</text>
+<text x="180" y="137.58" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">s2</text>
+<text x="2" y="164.5" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">04230000004</text>
+<text x="116" y="163.58" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">s0</text>
+<text x="180" y="163.58" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">s5</text>
+<text x="2" y="190.5" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">04230000005</text>
+<text x="116" y="189.58" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">s7</text>
+<text x="180" y="189.58" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">s6</text>
+<text x="2" y="216.5" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">04230000006</text>
+<text x="116" y="215.58" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">s1</text>
+<text x="180" y="215.58" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">s4</text>
+<text x="2" y="256" font-size="11.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">88.9% of meters move</text>
+<text x="2" y="271" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">blue: the meter has a new server</text>
+<text x="324" y="57.8" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">s0</text>
+<text x="374.14" y="76.05" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">s1</text>
+<text x="392.87" y="172.42" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">s2</text>
+<text x="355.73" y="207.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">s3</text>
+<text x="305.13" y="211.48" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">s4</text>
+<text x="262.54" y="183.82" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">s5</text>
+<text x="246" y="135.8" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">s6</text>
+<text x="268.85" y="80.65" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">s7</text>
+<text x="400.82" y="122.26" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">s8</text>
+<text x="324" y="128" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">s8 takes</text>
+<text x="324" y="141" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">one arc</text>
+<text x="226" y="256" font-size="11.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">10.3% of meters move</text>
+<text x="226" y="271" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">with 100 virtual nodes for each server</text>
 </svg>

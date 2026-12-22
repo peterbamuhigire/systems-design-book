@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 216" width="432" height="216" role="img">
 <title>Most requests accepted in any one second by each algorithm, from the lab</title>
-<desc>Five rows of squares, one square for each request in the busiest 1-second span, with a dashed line after the limit of 10. The fixed window lets through 20, twice the limit. The sliding log lets through 10, the sliding window counter 11 and the token bucket 11. The leaky bucket sends 10 on to the backend.</desc>
+<desc>Five rows of boxes, one box for each request in the busiest 1-second span, with a dashed line after the limit of 10. The fixed window lets through 20, twice the limit. The sliding log lets through 10, the sliding window counter 11 and the token bucket 11. The leaky bucket sends 10 on to the backend.</desc>
 <rect width="432" height="216" fill="#FFFFFF"/>
 <rect x="136" y="34" width="13.2" height="18" rx="0" fill="#CFE2F3"/>
 <rect x="136" y="34" width="13.2" height="18" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
@@ -175,5 +175,5 @@
 <text x="128" y="190" font-size="10" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">as the backend sees it</text>
 <text x="276" y="183.5" font-size="12" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">10</text>
 <text x="268" y="17" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">limit: 10</text>
-<text x="136" y="212" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">One square is one request.</text>
+<text x="136" y="212" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">One box is one request.</text>
 </svg>

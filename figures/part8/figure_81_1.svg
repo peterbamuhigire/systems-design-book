@@ -37,7 +37,7 @@
 <path d="M390 182 L382.8 178.52 L382.8 185.48 Z" fill="#1A1A1A"/>
 <path d="M390 226 L253 226" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
 <path d="M259.2 229.48 L252 226 L259.2 222.52" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="4" y="14" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Reversal: adds a new entry</text>
+<text x="4" y="14" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Reversal: adds a new posting</text>
 <text x="232" y="14" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Retry: adds nothing</text>
 <text x="133" y="36" font-size="10.5" text-anchor="end" fill="#6B6B6B" font-family="Public Sans, sans-serif">debit</text>
 <text x="178" y="36" font-size="10.5" text-anchor="end" fill="#6B6B6B" font-family="Public Sans, sans-serif">credit</text>

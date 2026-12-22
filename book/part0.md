@@ -48,17 +48,17 @@ By the end of this chapter you will be able to:
 
 **Input and output.** An input is something that crosses the boundary into the system. An output is something that crosses it going out. For the mobile-money service, an input is "send 5,000 shillings from this phone to that till". An output is "payment done" or "payment refused". Figure F1.2 draws one system with its boundary, its inputs and its outputs. In words: the components stand inside a dashed line, which is the boundary. An arrow that crosses the line on its way in is an input, and an arrow that crosses it on its way out is an output.
 
-**Flow.** The movement of something between two components: a message, a sum of money or a file. Every arrow in a diagram of a system is a flow. Each arrow also needs a name for what it carries and a direction. Figure F1.1 draws the four flows of Amina's payment.
+**Flow.** The movement of something between two components: a message, a sum of money or a file. Every arrow in a diagram of a system is a flow. Each arrow also needs a name for what it carries and a direction. Figure F1.1 draws the five flows of Amina's payment.
 
-![Four parts stand in a row: Amina's phone app, the mobile network, the mobile-money service and the ledger. Numbered arrows 1 to 3 join them, and arrow 4 leads from the ledger down to the fifth part, the notification, which sends an SMS to both phones. A line under the row marks arrows 1 to 3 as the stretch where a failure moves no money, and arrow 4 as the stretch where the money has moved and only the proof is lost.](../figures/part0/figure_f1_1.svg)
+![Four parts stand in a row: Amina's phone app, the mobile network, the mobile-money service and the ledger. Numbered arrows 1 to 3 join them. Arrow 4 leads from the ledger down to the fifth part, the notification, and arrow 5 carries its SMS to both phones. A request lost at arrow 1, 2 or 3 has moved no money. A failure at arrow 4 or 5 comes after the money has moved, and only the proof is lost.](../figures/part0/figure_f1_1.svg)
 
-**Figure F1.1.** Mobile-money transfer from phone to ledger. Source: section F1.4.
+**Figure F1.1.** Mobile-money transfer from phone to ledger. A failure at arrows 1 to 3 moves no money; a failure at arrows 4 and 5 loses only the proof. Source: section F1.4.
 
 **Interface.** The agreed way for one component to ask another for something. The ledger's interface might say: "give me two account numbers and an amount in whole shillings, and I will tell you whether the money moved". A component that follows its interface can be replaced by another one that follows the same interface, and the parts around it do not notice.
 
 ![A dashed boundary holds three components: the app, the payment service and the ledger, joined by arrows. An arrow labelled input, send 5,000, enters from a customer on the left. An arrow labelled output, done or refused, goes back to the customer. The mobile network, the bank and the power supply stand outside the boundary: they are the environment.](../figures/part0/figure_f1_2.svg)
 
-**Figure F1.2.** A system, its boundary, inputs and outputs. Source: section F1.3.
+**Figure F1.2.** A system, its boundary, inputs and outputs. Everything inside the dashed line is ours to change; everything outside it can fail without asking us. Source: section F1.3.
 
 **Feedback loop.** A chain in which the output of a system comes back to change its input. There are two kinds, and the difference matters. A loop that shrinks a gap steadies the system. A loop that widens a gap makes it run away. Figure F1.3 shows both with the same shape of drawing. In words:
 
@@ -67,7 +67,7 @@ By the end of this chapter you will be able to:
 
 ![Two rings of four boxes, each read clockwise. Left, a thermostat: the room is too hot, the heater goes off, the room cools, the heater comes on, and back to the start; the gap to the target stays small. Right, a payment service: the service slows, users press Send again, more requests arrive, the queue grows, and the service slows further; each turn is worse.](../figures/part0/figure_f1_3.svg)
 
-**Figure F1.3.** A feedback loop that steadies and one that runs away. Source: section F1.3.
+**Figure F1.3.** A feedback loop that steadies and one that runs away. Follow each ring round once: on the left the gap closes, and on the right each turn makes the next one worse. Source: section F1.3.
 
 **Failure.** The moment a component stops doing what its interface promises. A failure is not the same as a mistake: a disk that wears out and a network cable that someone cuts are failures that nobody made on purpose. Designers expect failures. The skill is to know in advance what each failure looks like from the outside.
 
@@ -245,7 +245,7 @@ By the end of this chapter you will be able to:
 
 ![Seven stages run down the left: understand, specify, design, build, test, release and operate. An arrow leads from each to the deliverable it must produce: the need, a requirements list, a design, code, a tested build, a release and a running service. After each of the first six deliverables a diamond marks a gate. A gate that accepts the work opens the next stage; a gate that refuses it sends the work back to the same stage.](../figures/part0/figure_f2_1.svg)
 
-**Figure F2.1.** The lifecycle and its gates. Source: section F2.3.
+**Figure F2.1.** The lifecycle and its gates. A gate either opens the next stage or sends the work back to the stage it came from. Source: section F2.3.
 
 **Stakeholder.** Anybody who is affected by the system or who can affect it. The user is one stakeholder. There are others, and Table F2.1 lists the five you will meet most often.
 
@@ -464,13 +464,13 @@ Memory is a thousand times faster than disk in this table, and disk is five time
 
 ![A row of four parts read from left to right. The processor is on the left. Memory is nearest at about 100 nanoseconds, the disk is next at about 100,000 nanoseconds and the network is farthest at about 500,000 nanoseconds. Under each is its place in the desk story: the desk, a drawer, the filing room down the corridor and the post to another town.](../figures/part0/figure_f3_1.svg)
 
-**Figure F3.1.** Processor, memory, storage and network. Source: section F3.3.
+**Figure F3.1.** Processor, memory, disk and network. Each step to the right costs far more time than the one before it, which is why programs keep what they need close by. Source: section F3.3.
 
 The three times are drawn on a log scale in Figure F3.2, so the jumps are easy to see.
 
 ![A dot chart on a log scale of nominal times in nanoseconds: memory 100, disk 100,000 and network 500,000. Disk is 1,000 times slower than memory and the network is 5 times slower than disk. These are the lab's nominal values, not a measurement of the reader's machine.](../figures/part0/figure_f3_2.svg)
 
-**Figure F3.2.** Access times for memory, disk and network on a log scale (nominal lab values). Source: section F3.7.
+**Figure F3.2.** Access times for memory, disk and network on a log scale (nominal lab values). Each mark on the axis is ten times the one before it, so a small gap in the drawing is a large gap in time. Source: section F3.7.
 
 **Bit and byte.** A bit is one binary digit, a 0 or a 1. A byte is eight bits. A byte can hold 256 different values, from 0 to 255.
 
@@ -482,11 +482,11 @@ Units of bytes come in two families. A kilobyte (KB) is 1,000 bytes. A kibibyte 
 
 **Thread.** One stream of work inside a running program. A program with two threads does two things at the same time, or seems to. Threads share the program's memory, and that is where the trouble starts.
 
-**Race condition.** A fault in which the result depends on which thread runs first. In the till story, two cashiers read the same total, each adds one sale and writes it back. The first write is erased by the second. This is a lost update, and it gives no error. Figure F3.3 shows the interleaving in words: thread A reads 0, thread B reads 0, A writes 1, B writes 1, and the counter reads 1 after two additions.
+**Race condition.** A fault in which the result depends on which thread runs first. In the till story, two cashiers read the same total, each adds one sale and writes it back. The first write is erased by the second. This is a lost update, and it gives no error. Figure F3.3 draws the interleaving. In words: thread A reads 0, thread B reads 0, A writes 1, B writes 1, and the counter reads 1 after two additions.
 
 ![Three columns with time running down the page: thread A, the shared counter and thread B. The counter starts at 0. Step 1, A reads 0. Step 2, B reads 0. Step 3, A writes 1. Step 4, B also writes 1, over the top of A's. The counter ends at 1 after two additions, and no error is raised.](../figures/part0/figure_f3_3.svg)
 
-**Figure F3.3.** Two threads, one counter: a lost update. Source: section F3.4.
+**Figure F3.3.** Two threads, one counter: a lost update. Both threads read 0 before either writes, so two additions leave the counter at 1. Source: section F3.4.
 
 **Lock.** A device that lets one thread at a time work on a shared number. A lock fixes the race. Thread A takes the lock, reads, writes and releases it. Thread B waits for the lock and then does the same. The count ends at 2.
 
@@ -533,7 +533,7 @@ The lab forces the bad interleaving with a barrier, so the unsafe run gives 100 
 
 1. Run `python -m labs.f03_computer.costs`. Read the scaled table.
 2. Run `python -m labs.f03_computer.costs --measure`. Read the median time of each part on your machine.
-3. Divide the disk time by the memory time. Write the answer down. Figure F3.2 plots these three times on a log scale.
+3. Divide the disk time by the memory time. Write the answer down. Figure F3.2 plots the book's nominal times on a log scale. Compare its shape with yours, and expect your loopback network time to be shorter.
 4. Run `python -m labs.f03_computer.races`. Read the total without a lock and with a lock.
 5. Run the race again. The unsafe total is the same, because the lab forces the bad order.
 6. Convert 200 to binary and hexadecimal by hand, then check it with `python -c "print(bin(200), hex(200))"`.
@@ -664,7 +664,7 @@ Put the four steps in order. The browser asks DNS for the address. It opens a TC
 
 ![Three columns with time running down the page: the browser, the DNS server and the web server. Step 1, the browser asks DNS for the address of school.example and gets an IP address. Step 2, it opens a TCP connection to the web server. Step 3, the two agree keys in the TLS handshake. Step 4, it sends GET /balance/amina and the reply comes back. Steps 1 to 3 are set-up; no part of the page moves until step 4.](../figures/part0/figure_f4_1.svg)
 
-**Figure F4.1.** Path of one request from browser to server and back. Source: section F4.3.
+**Figure F4.1.** Path of one request from browser to server and back. The first three steps only prepare the way; the page itself moves in step 4. Source: section F4.3.
 
 **HTTP.** The HyperText Transfer Protocol, the set of rules for the request and the reply that cross the connection. Both are plain text with a fixed shape. A request has a start line, some header lines, a blank line and sometimes a body. A reply has a status line, header lines, a blank line and a body.
 
@@ -693,7 +693,7 @@ The school keeps a fee balance for each student. The app asks for the balance of
 
 ![Two blocks of plain text, one above the other, with each line named on the right. The request holds the start line GET /balance/amina HTTP/1.1, two header lines and the blank line that ends the headers. The reply holds the status line HTTP/1.1 200 OK, two header lines, a blank line and a JSON body with the balance of 120000 minor units.](../figures/part0/figure_f4_2.svg)
 
-**Figure F4.2.** A raw HTTP request and response, labelled. Source: section F4.4.
+**Figure F4.2.** A raw HTTP request and response, labelled. The blank line is what tells the program reading the text that the headers have ended. Source: section F4.4.
 
 The browser has the address `http://school.example/balance/amina`. Follow the four steps in order:
 
@@ -878,9 +878,9 @@ By the end of this chapter you will be able to:
 
 **Foreign key.** A column that holds the primary key of a row in another table. Each deposit has a `member_id` that points to one member. The deposit does not repeat the member's name. It points to it. Figure F5.1 shows the two tables and the pointer between them.
 
-![Two small tables. Deposits, on the left, has three rows with id, member_id, week and amount_minor. Members, on the right, has two rows with id and name. Arrows run from member_id 1 in two of the deposit rows to the member with id 1, amina, and from member_id 2 to the member with id 2, juma. id is the primary key of each table and member_id is a foreign key. The rows are three of the twenty in the lab.](../figures/part0/figure_f5_1.svg)
+![Two small tables. Deposits, on the left, has three rows with id, week, amount_minor and member_id. Members, on the right, has two rows with id and name. Arrows run from member_id 1 in two of the deposit rows to the member with id 1, amina, and from member_id 2 to the member with id 2, juma. id is the primary key of each table and member_id is a foreign key. The rows are three of the twenty in the lab.](../figures/part0/figure_f5_1.svg)
 
-**Figure F5.1.** Members and deposits: two tables joined by a key. Source: section F5.3.
+**Figure F5.1.** Members and deposits: two tables joined by a key. Each arrow starts at a member_id and ends at the one row whose id it repeats. Source: section F5.3.
 
 **Source of record.** The one place whose value wins when two copies disagree. A school holds a pupil's fee balance, and the bank holds a copy from the last payment file. If they differ, the school's ledger is the source of record and the bank's copy is a copy. "One source of truth" is a goal that you work towards, not a fact: copies are made all the time, so name the source of record and check the copies against it (Chapter 81).
 
@@ -904,7 +904,7 @@ select m.name, sum(d.amount_minor) from members m join deposits d on d.member_id
 
 ![Two panels show the same transfer of 1,000 from amina to juma, with a crash between its two updates. Both start with amina at 5,000 and juma at 2,000. Without a transaction, amina is left at 4,000 and juma at 2,000, so 1,000 has vanished. With a transaction, the database rolls back and the balances are 5,000 and 2,000 again. The balances are examples.](../figures/part0/figure_f5_2.svg)
 
-**Figure F5.2.** A transfer inside and outside a transaction. Source: section F5.3.
+**Figure F5.2.** A transfer inside and outside a transaction. Compare the totals after the crash: 1,000 is missing on the left and nothing is missing on the right. Source: section F5.3.
 
 **Minor unit.** The smallest whole piece of a currency, such as the cent or the shilling. The book stores every amount of money as a whole number of minor units. An amount of 1,200.00 is stored as 120000 if the minor unit is one hundredth. A decimal fraction cannot hold every amount exactly, because a computer stores it in binary. In a fraction, 0.1 plus 0.2 does not equal 0.3 exactly, and tiny errors add up in a ledger. Whole numbers have no such error.
 
@@ -1101,11 +1101,11 @@ The paths differ a little: Windows paths use a backslash and a drive letter, and
 
 **Virtual environment.** A private folder of tools for one project, so that its packages do not mix with those of another project. It is the clean tray. You make one with `python -m venv .venv` and switch it on, which is called activating it, so that the terminal uses its copy of Python. On Windows the activation command is `.venv\Scripts\Activate.ps1`. On macOS and Linux it is `source .venv/bin/activate`. The prompt then shows `(.venv)`.
 
-Where each thing sits on the disk is drawn in Figure F6.1: the repository, with its history, holds the files of the book; the working folder is the copy that you edit and run; and the virtual environment sits beside it with the tools.
+Where each thing sits on the disk is drawn in Figure F6.1: the repository, with its history, holds the files of the book; the working folder is the copy that you edit and run; and the virtual environment sits beside it with the tools. The history is a folder named `.git` inside the project folder. A push sends your commits to a copy on a server, which the figure calls the remote. A clone brings the whole repository from there to a new disk.
 
-![One project folder on one disk. Inside it are the working files you edit and run, a folder named .git that holds the history, and a folder named .venv that holds the tools. A commit copies work from the files into the history. The tools in .venv run the files. A copy on a server outside the disk is joined to the history by push and clone.](../figures/part0/figure_f6_1.svg)
+![One project folder on one disk. Inside it are the working files you edit and run, the repository history, in a folder named .git, and a folder named .venv that holds the tools. A commit copies work from the files into the history. The tools in .venv run the files. A copy on a server outside the disk is joined to the history by push and clone.](../figures/part0/figure_f6_1.svg)
 
-**Figure F6.1.** Repository, working folder and virtual environment. Source: section F6.3.
+**Figure F6.1.** Repository, working folder and virtual environment. A commit copies work into the history, and only a push sends that history to another machine. Source: section F6.3.
 
 *Takeaway.* Set up the tools in order, keep each project in its own folder and environment, and test every step before you move on.
 
@@ -1367,20 +1367,22 @@ Python prints this, with the folder of your file in the quoted file name:
 
 ```
 Traceback (most recent call last):
-  File "broken.py", line 5, in <module>
+  File "broken.py", line 4, in <module>
     print(last([2500, 4200, 5000]))
   File "broken.py", line 2, in last
     return xs[len(xs)]
 IndexError: list index out of range
 ```
 
+Newer versions of Python also print a row of `~` and `^` marks under the exact part that failed. We leave them out here.
+
 The order of reading is drawn in Figure F7.1: the last line first, the failing line second and the calls above them third.
 
-![A six-line Python traceback with a number beside each part. The last line, IndexError: list index out of range, is marked 1, what went wrong. The two lines above it, line 2 and return xs[len(xs)], are marked 2, where. The two lines above those, from line 5, are marked 3, who called it. An arrow on the right points upward: read from the bottom.](../figures/part0/figure_f7_1.svg)
+![A six-line Python traceback with a number beside each part. The last line, IndexError: list index out of range, is marked 1, what went wrong. The two lines above it, line 2 and return xs[len(xs)], are marked 2, where. The two lines above those, from line 4, are marked 3, who called it. An arrow on the right points upward: read from the bottom.](../figures/part0/figure_f7_1.svg)
 
-**Figure F7.1.** Reading a traceback from the bottom up. Source: section F7.4.
+**Figure F7.1.** Reading a traceback from the bottom up. Start at mark 1 for what went wrong, then climb to find where and who called it. Source: section F7.4.
 
-Start at the bottom. `IndexError: list index out of range` says a position does not exist. The line above it, `return xs[len(xs)]`, is the line that asked. A list of three has positions 0, 1 and 2, and `len(xs)` is 3. The fix is `xs[len(xs) - 1]`, or simply `xs[-1]`. The lines above show that the call came from line 5. Often you need only the last two lines.
+Start at the bottom. `IndexError: list index out of range` says a position does not exist. The line above it, `return xs[len(xs)]`, is the line that asked. A list of three has positions 0, 1 and 2, and `len(xs)` is 3. The fix is `xs[len(xs) - 1]`, or simply `xs[-1]`. The lines above show that the call came from line 4. Often you need only the last two lines.
 
 *Try it with.* Add `tea 3000` to the list. Which good is now the cheapest, and what is the basket total of tea twice and rice once?
 
@@ -1568,7 +1570,7 @@ Now the cost of a container. Each container makes one job cheap and another dear
 
 ![The key amina goes into a hash function, which gives a slot number, shown as 3 in this example. An arrow goes straight to slot 3 of six numbered slots, which holds the key amina and the value 120000. The other slots are never looked at.](../figures/part0/figure_f8_1.svg)
 
-**Figure F8.1.** A dictionary as a hash table. Source: section F8.3.
+**Figure F8.1.** A dictionary as a hash table. The arrow goes straight to one slot, so the other five are never searched. Source: section F8.3.
 
 **Queue.** A line in which the first to arrive is the first to be served. The right container takes from the front without moving every other item. Python's `collections.deque` does. A plain list does not: removing the first item makes every other item shift one place.
 
@@ -1656,7 +1658,7 @@ The two containers agree. Customers are conserved: 25 arrived, 24 served and 1 w
 
 ![A line chart of items moved while serving a whole line from the front. For lines of 1,000, 2,000, 4,000 and 8,000 items a list moves 499,500, 1,999,000, 7,998,000 and 31,996,000 items, a curve that bends upward. A deque moves none, a flat line on the axis. Doubling the line makes the list do about four times the work.](../figures/part0/figure_f8_2.svg)
 
-**Figure F8.2.** Items moved when a line is served from the front, list against deque. Source: section F8.7.
+**Figure F8.2.** Items moved when a line is served from the front, list against deque. When the line doubles, the list moves about four times as many items and the deque still moves none. Source: calculated, n(n - 1)/2 moves for a list of n items.
 
 ### F8.8 Exercises: Recall the habits, pick a container, read a cost
 
@@ -1774,11 +1776,11 @@ When a number should match and does not, you have found something worth a note. 
 
 Now the record.
 
-**Evidence record.** An evidence record states what you ran, what you saw and on which version of the code. It has three parts, and Figure F9.1 shows where each comes from. The last line of the record in the figure is for checks that you did not run, which this section explains below.
+**Evidence record.** An evidence record states what you ran, what you saw and on which version of the code. It has three parts, and Figure F9.1 shows where each comes from. The second record in the figure is for a check that nobody ran, which this section explains below.
 
-![On the left, three things stand in a column: the command you typed, the result it printed and the revision of the code. An arrow leads from each to a line of one evidence record on the right. The record has a fourth line, which names any check that was not run.](../figures/part0/figure_f9_1.svg)
+![On the left, three things stand in a column: the command you typed, the result it printed and the revision of the code. An arrow leads from each to its line in one evidence record on the right. Below stands a second record, for a check that was not run. It has the same three lines, and its result reads NOT ASSESSED (check not run).](../figures/part0/figure_f9_1.svg)
 
-**Figure F9.1.** From command to result block to evidence record. Source: section F9.3.
+**Figure F9.1.** Where the three parts of an evidence record come from. The second record keeps the same three lines, so a check that was not run is stated and not hidden. Source: section F9.3.
 
 1. The *command*: the exact text that you typed, so that anyone can type it again.
 2. The *result*: the line or lines that came out, or the number that you read from them.
@@ -1973,7 +1975,7 @@ Think of a queue at a clinic. The average wait looks fine, while the last patien
 
 ![A bar chart of 100 response times sorted from fastest to slowest: 50 at 80 milliseconds, 30 at 90, 15 at 100, 3 at 800 and 2 at 2,000. A line marks the mean at 146 milliseconds, just above the 95 short bars. A marker shows the 99th percentile at 2,000 milliseconds, among the last two bars.](../figures/part0/figure_f10_1.svg)
 
-**Figure F10.1.** Mean and p99 of 100 response times. Source: section F10.3.
+**Figure F10.1.** Mean and p99 of 100 response times. The mean of 146 ms describes no request at all, while the p99 of 2,000 ms shows what the slowest callers met. Source: section F10.3.
 
 **Power.** A power says how many times to multiply a number by itself: two to the power 10, written 2^10, is 1,024. Memory sizes and the number of nodes in a tree grow like this. 
 
@@ -2009,13 +2011,13 @@ Two traps catch careful readers. The first is the truncated axis. Two bars of 10
 
 ![Two bar charts of the same values, 102 and 98. On the left the axis starts at 97.5, so the bar for 98 looks nine times shorter than the bar for 102. On the right the axis starts at zero and the two bars look almost equal, 1.04 times apart.](../figures/part0/figure_f10_2.svg)
 
-**Figure F10.2.** A truncated axis against the full axis. Source: section F10.3.
+**Figure F10.2.** A truncated axis against the full axis. Read where each axis starts before you compare the heights of the bars. Source: section F10.3.
 
-The second is Simpson's paradox: a result can hold in every group and reverse when the groups are added together. Treatment A heals 93 in 100 in the first group against 87 for B, and 73 against 69 in the second. A wins both. Yet added together, A heals 78 in 100 and B heals 83. The groups are not the same size, so the totals tell a different story. Figure F10.3 draws the groups and the total.
+The second is Simpson's paradox: a result can hold in every group and reverse when the groups are added together. Treatment A heals 93 in 100 in the first group against 87 for B, and 73 against 69 in the second. A wins both. Yet added together, A heals 78 in 100 and B heals 83. The groups are not the same size. Of A's 350 patients, 263 were in the second group, where fewer people heal, and of B's 350 only 80 were. That mix pulls A's total down. Figure F10.3 draws the groups and the total.
 
-![A chart of the share healed per 100 under treatments A and B. In group 1, A heals 93 and B 87. In group 2, A heals 73 and B 69. Added together, A heals 78 and B 83, so B is ahead in the total although A is ahead in each group.](../figures/part0/figure_f10_3.svg)
+![A chart of the share healed per 100 under treatments A and B. In group 1, A heals 93 and B 87. In group 2, A heals 73 and B 69. Added together, A heals 78 and B 83, so B is ahead in the total although A is ahead in each group. The counts under the bars give the cause: 263 of A's 350 patients were in group 2, where fewer people heal, and 270 of B's 350 were in group 1.](../figures/part0/figure_f10_3.svg)
 
-**Figure F10.3.** Simpson's paradox: two groups and the combined total. Source: section F10.3.
+**Figure F10.3.** Simpson's paradox: two groups and the combined total. The counts under the bars explain the reversal: most patients given A were in the group that heals less often. Source: section F10.3.
 
 The cure for both traps is the same: ask what the numbers are counted from, and look at the full scale.
 
@@ -2085,7 +2087,7 @@ In Figure F10.4 the estimate and the simulated capacity sit side by side.
 
 ![Eight rows, one for each worker, over one second. Each row is filled with 25 requests of 40 milliseconds, one after another. Eight rows of 25 make 200 requests in a second. Below, two bars of equal length show the estimate, 200 requests per second, and the simulated capacity, 200.](../figures/part0/figure_f10_4.svg)
 
-**Figure F10.4.** Estimated and simulated capacity of an eight-worker service. Source: section F10.7.
+**Figure F10.4.** Estimated and simulated capacity of an eight-worker service. Each worker fits 25 requests of 40 ms into one second, so eight workers finish 200. Source: section F10.7.
 
 *When your result differs.* The mean, p50 and p99 must match exactly, because the values are fixed. The simulated capacity should sit within the 5% tolerance of the estimate. If it does not, check that you used eight workers and 40 ms.
 

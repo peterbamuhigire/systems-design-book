@@ -122,13 +122,14 @@ def fig_77_2():
     good, bad = r77.simulate_p95(r77.GOOD_SYSTEM), r77.simulate_p95(r77.BAD_SYSTEM)
     planned = 800
     g, b = r77.GOOD_SYSTEM, r77.BAD_SYSTEM
-    c = Canvas(196, "Simulated 95th percentile of two systems against the planned value",
-               f"A dot chart on a logarithmic axis of milliseconds from 10 to 1,000,000. A dashed line marks the planned value, {planned} ms. "
+    c = Canvas(208, "Simulated 95th percentile of two systems against the planned value",
+               f"A dot chart on a logarithmic axis of milliseconds from 10 to 1,000,000. Two dashed lines mark the planned value, {planned} ms, and the least acceptable value, 1,200 ms. "
                f"The good system, {g['workers']} workers at {g['service_ms']} ms a booking, sits left of the line at {good:,.0f} ms. "
                f"The bad system, {b['workers']} worker at {b['service_ms']} ms a booking, sits far to the right at {bad:,.0f} ms.")
-    x0, x1, y0, y1 = 112, 406, 146, 30
+    x0, x1, y0, y1 = 112, 406, 158, 42
     lo, hi = 10, 1_000_000
     sx = lambda v: x0 + (x1 - x0) * math.log10(v / lo) / math.log10(hi / lo)  # noqa: E731
+    least = 1200
     c.rect(x0, y1, sx(planned) - x0, y0 - y1, PBLUE, None)
     for t in (10, 100, 1000, 10_000, 100_000, 1_000_000):
         c.line(sx(t), y1, sx(t), y0, 0.4, GREY)
@@ -136,13 +137,16 @@ def fig_77_2():
         c.text(sx(t), y0 + 15, f"{t:,}", 10.5, "middle")
     c.line(x0, y0, x1, y0, 1, GREY)
     c.line(sx(planned), y1 - 8, sx(planned), y0, 1.6, INK, "5 3")
-    c.text(sx(planned) + 5, y1 - 6, f"planned value, {planned} ms", 11, bold=True)
+    c.line(sx(least), y1 - 8, sx(least), y0, 1.6, INK, "2 3")
+    c.text(sx(planned) - 2, y1 - 12, f"planned, {planned} ms", 11, "end", True)
+    c.text(sx(least) + 2, y1 - 12, f"least, {least:,} ms", 11, bold=True)
     c.text(x0 + 4, y1 + 14, "passes", 10.5)
-    c.text(sx(planned) + 24, y1 + 14, "fails", 10.5, clear=True)
-    for y, name, s, v, bad_one in ((74, "Good system", g, good, 0), (118, "Bad system", b, bad, 1)):
+    c.text(sx(least) + 24, y1 + 14, "fails", 10.5, clear=True)
+    for y, name, s, v, bad_one in ((82, "Good system", g, good, 0), (124, "Bad system", b, bad, 1)):
         c.text(104, y, name, 11, "end", True)
         n = s["workers"]
-        c.text(104, y + 13, f"{n} worker{'s' if n > 1 else ''}, {s['service_ms']} ms", 10.5, "end")
+        c.text(104, y + 13, f"{n} worker{'s' if n > 1 else ''}, ", 10.5, "end")
+        c.text(104, y + 26, f"{s['service_ms']} ms a booking", 10.5, "end")
         if bad_one:
             c.rect(sx(v) - 5, y - 1, 10, 10, PORANGE, ORANGE, 2.4)
             c.text(sx(v) - 12, y + 8, f"{v:,.0f} ms", 11, "end", True, clear=True)
@@ -187,6 +191,7 @@ def fig_78_1():
         c.request(a.top, (x, b.y + b.h))
     c.cross(col["gap"], (ry + h + dy) / 2)
     c.cross(col["D3"], dy - 14)
+    c.text(col["D3"], dy - 24, "no link", 10.5, "middle")
     c.text(145, ry - 7, "no such R9", 10.5, "middle")
     c.text(396, ry - 7, "no such R7", 10.5, "middle")
     c.line(74, 206, 216, 206, 1, GREY)
@@ -194,6 +199,8 @@ def fig_78_1():
     c.text(145, 220, "Design items", 11, "middle", True)
     c.text(322, 220, "Tests", 11, "middle", True)
     c.key(112, 256, [("request", "traces to"), ("bad", "orphan"), ])
+    c.cross(300, 252)
+    c.text(312, 256, "missing link", 10.5)
     return c
 
 
@@ -204,7 +211,7 @@ def fig_79_1():
                "A refused request goes to the audit log, which never holds the mark.")
     # the boundary stops at the front door, which stands in it
     c.path("M172 78 V12 Q172 8 176 8 H424 Q428 8 428 12 V288 Q428 292 424 292 H176 Q172 292 172 288 V212", "none", GREY, 1.33, "5.3 4")
-    c.text(296, 25, "Trust boundary: the results service", 10.5, "middle", True, GREY)
+    c.text(184, 25, "Trust boundary: the results service", 10.5, "start", True, GREY)
     c.text(8, 25, "Outside: untrusted", 10.5, colour=GREY, bold=True)
     door = c.service(128, 78, 118, 134, "", "focus")
     c.text(187, 95, "Front door", 11, "middle", True)
@@ -220,15 +227,17 @@ def fig_79_1():
     c.icon("key", 58, 222, 24)
     c.para(86, 239, 80, "one valid token", 10.5)
     m = c.store(320, 40, 96, 48, "Marks")
-    o = c.service(320, 108, 96, 36, "One-time code")
+    o = c.store(320, 104, 96, 46, "One-time code")
     u = c.service(320, 164, 96, 36, "Upload endpoint")
     c.line(246, 126, 283, 126, 1.33)
     c.line(283, 64, 283, 182, 1.33)
     c.text(280, 60, "checked", 10.5, "middle")
     for s in (m, o, u):
         c.request((283, s.cy), s.left)
-    log = c.store(262, 236, 154, 46, "Audit log|never holds the mark", None, 10.5)
-    c.response((187, 212), (187, log.cy), log.left)
+    log = c.queue(262, 244, 154, 26, 6)
+    c.text(339, 240, "Audit log", 11, "middle", True, clear=True)
+    c.text(339, 284, "never holds the mark", 10.5, "middle")
+    c.request((187, 212), (187, log.cy), log.left)
     c.text(193, 230, "refused", 10.5)
     return c
 
@@ -237,12 +246,12 @@ def fig_80_1():
     v, inv = p80.RULES["visit"]["days"], p80.RULES["invoice"]["days"]
     years = inv // 365
     c = Canvas(326, "The life of a patient's record",
-               f"Four numbered steps run left to right: collect Grace's name, phone and note; use them for the stated purpose; keep the record for a stated period; decide when the period ends or Grace asks. "
+               f"Four numbered steps run left to right: collect Grace's name, phone and note; use them for the stated purpose; keep the record for a stated period; decide, when Grace asks for erasure. "
                f"The decision splits into two rows. The visit row, kept {v} days, is erased whole and the log says erased. "
                f"The invoice, kept {years} years for tax, loses the name and keeps the amount, and the log says kept: legal retention. The log never holds the name or the phone number.")
     xs = [54, 162, 270, 378]
     parts = [("document", "Collect", "name, phone, note"), ("clinic", "Use", "for the stated purpose"),
-             ("calendar", "Keep", "for a stated period"), ("person", "Decide", "period ends or Grace asks")]
+             ("calendar", "Keep", "for a stated period"), ("person", "Decide", "Grace asks for erasure")]
     for i, (x, (ic, head, sub)) in enumerate(zip(xs, parts)):
         if ic == "person":
             c.person(x, 8, scale=1.05)
@@ -288,7 +297,7 @@ def fig_81_1():
     c = Canvas(300, "A reversal and a retry on the same posting",
                "Two panels. Left, a reversal: posting m-01 debits cash 50,000 and credits contributions 50,000. Below it, posting m-01-rev has the opposite entries, contributions debited and cash credited, and an arrow points back to m-01, which stays. "
                "Right, a retry: 1, a phone sends key m-01 and the ledger stores the posting; 2, the reply is lost; 3, the phone sends the same key again; 4, the ledger returns the first posting and adds nothing.")
-    c.text(4, 14, "Reversal: adds a new entry", 11, bold=True)
+    c.text(4, 14, "Reversal: adds a new posting", 11, bold=True)
     c.text(232, 14, "Retry: adds nothing", 11, bold=True)
     c.line(216, 4, 216, 292, 0.8, GREY)
 
@@ -343,7 +352,7 @@ def fig_82_1():
                f"1, the query, where it is the filter; 2, the cache, where it is part of the key, {key}; 3, the background job, where it is in the payload; 4, the export, where it sets the scope. "
                "Last, a path that arrives with the tag missing fails and does not guess.")
     c.person(38, 104, "User")
-    door = c.service(84, 92, 74, 58, "Sign-in|sets it once", "focus", 10.5)
+    door = c.service(84, 92, 74, 58, "Sign-in|sets the tenant once", "focus", 10.5)
     c.request((54, 121), door.left)
     c.line(158, 121, 176, 121)
     ys = [30, 90, 150, 210]
@@ -486,7 +495,7 @@ def fig_86_1():
     dead = i86.dead_ends(old)
     c = Canvas(420, "Navigation maps of the original and the redesigned menu",
                f"Two maps side by side, each read from the top. The original menu has {len(old)} screens and needs {len(a) - 1} steps to send money: {', '.join(a)}. "
-               f"From amount, a bad amount leads to {dead[0]}, a dead end with no way forward or back. "
+               f"From amount, a bad amount leads to {dead[0]}, a dead end with no way forward or back. A wrong entry at phone or pin shows the same screen again. "
                f"The redesigned menu has {len(new)} screens and needs {len(b) - 1} steps: {', '.join(b)}. A wrong entry at phone, amount or pin shows the same screen again with a message, and answering no at confirm goes back to start. A tick marks the last screen of each map, sent.")
     pitch, h, w, top = 30.5, 21, 92, 44
     box = {}
@@ -539,7 +548,7 @@ def fig_87_1():
     fee = c.store(150, 170, 92, 50, "fees", None)
     rc = c.service(310, 28, 112, 40, "report_cards")
     tr = c.service(310, 92, 112, 40, "transcripts")
-    fr = c.service(310, 164, 112, 56, "fees_report", "bad")
+    fr = c.service(310, 164, 112, 56, "fees_report")
     c.request(me.right, res.left)
     c.request((242, 82), (276, 82), (276, rc.cy), rc.left)
     c.request((242, 100), (276, 100), (276, tr.cy), tr.left)

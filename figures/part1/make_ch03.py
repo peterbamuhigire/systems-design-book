@@ -17,7 +17,7 @@ from labs.ch03_cap_theorem import cap_lab as lab  # noqa: E402
 def fig_3_1():
     c = Canvas(312, "Three-node cluster split into one node and two nodes",
                "The same cluster is drawn twice: node A alone in Mbarara, nodes B and C in Kampala, and the link between the two cities cut. A client writes on each side. "
-               "In the CP design A sees 1 of 3 nodes and refuses, while C copies its write to B, a majority, and accepts. When the link heals there is nothing to repair. "
+               "In the CP design A sees 1 of 3 nodes and refuses, while C copies its write to B, a majority, and accepts. When the link heals there is no conflict: A copies the writes it missed. "
                "In the AP design both sides accept, so A holds one write and B and C hold another. When the link heals, last writer wins and the other side's writes are lost.")
 
     def panel(y, title, left_ok, left, right, heal):
@@ -49,9 +49,9 @@ def fig_3_1():
         c.text(2, top + 114, "After the link heals:", 11, bold=True)
         c.text(118, top + 114, heal, 11)
 
-    panel(0, "CP: refuse what cannot be made consistent", False, "1 of 3 nodes", "2 of 3 nodes, a majority", "nothing to repair.")
+    panel(0, "CP: refuse what cannot be made consistent", False, "1 of 3 nodes", "C copies to B: a majority", "no conflict; A copies the writes it missed.")
     c.line(2, 152, 430, 152, 0.9, GREY)
-    panel(164, "AP: accept on every side, reconcile later", True, "holds A's write only", "hold C's write only", "last writer wins; the other side's writes are lost.")
+    panel(164, "AP: accept on every side, reconcile later", True, "holds A's write only", "C copies to B: C's write only", "last writer wins; the other side's writes are lost.")
     return c
 
 

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 150" width="432" height="150" role="img">
 <title>A traceback read from the bottom up</title>
-<desc>A six-line Python traceback with a number beside each part. The last line, IndexError: list index out of range, is marked 1, what went wrong. The two lines above it, line 2 and return xs[len(xs)], are marked 2, where. The two lines above those, from line 5, are marked 3, who called it. An arrow on the right points upward: read from the bottom.</desc>
+<desc>A six-line Python traceback with a number beside each part. The last line, IndexError: list index out of range, is marked 1, what went wrong. The two lines above it, line 2 and return xs[len(xs)], are marked 2, where. The two lines above those, from line 4, are marked 3, who called it. An arrow on the right points upward: read from the bottom.</desc>
 <rect width="432" height="150" fill="#FFFFFF"/>
 <rect x="2" y="6" width="270" height="134" rx="0" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33"/>
 <rect x="5" y="30" width="264" height="40" rx="0" fill="#D9D9D9"/>
@@ -15,7 +15,7 @@
 <path d="M424 134 L424 40" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M424 34 L420.52 41.2 L427.48 41.2 Z" fill="#1A1A1A"/>
 <text x="10" y="23" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="JetBrains Mono, monospace">Traceback (most recent call last):</text>
-<text x="10" y="45" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="JetBrains Mono, monospace" xml:space="preserve">  File "broken.py", line 5, in &lt;module&gt;</text>
+<text x="10" y="45" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="JetBrains Mono, monospace" xml:space="preserve">  File "broken.py", line 4, in &lt;module&gt;</text>
 <text x="10" y="66" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="JetBrains Mono, monospace" xml:space="preserve">    print(last([2500, 4200, 5000]))</text>
 <text x="10" y="87" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="JetBrains Mono, monospace" xml:space="preserve">  File "broken.py", line 2, in last</text>
 <text x="10" y="108" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="JetBrains Mono, monospace" xml:space="preserve">    return xs[len(xs)]</text>

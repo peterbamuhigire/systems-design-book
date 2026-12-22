@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 236" width="432" height="236" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 250" width="432" height="250" role="img">
 <title>Stale reads for six settings of R and W with three replicas, from the lab</title>
 <desc>Six rows, one for each setting. Each row shows three replicas with w on those written and r on those read, placed as far apart as they can be, then a bar for the share of reads that were stale. R = 1 and W = 1 gives 55.41 percent, R = 1 and W = 2 gives 18.05 percent, R = 2 and W = 1 gives 23.63 percent, R = 2 and W = 2 gives 0.00 percent, R = 1 and W = 3 gives 0.00 percent, R = 3 and W = 1 gives 0.00 percent. In the first three rows no replica carries both letters; in the last three, where R + W is more than 3, one always does.</desc>
-<rect width="432" height="236" fill="#FFFFFF"/>
+<rect width="432" height="250" fill="#FFFFFF"/>
 <line x1="190" y1="24" x2="190" y2="188" stroke="#6B6B6B" stroke-width="0.4"/>
 <line x1="256" y1="24" x2="256" y2="188" stroke="#6B6B6B" stroke-width="0.4"/>
 <line x1="322" y1="24" x2="322" y2="188" stroke="#6B6B6B" stroke-width="0.4"/>
@@ -137,5 +137,6 @@
 <text x="238" y="148" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">R + W is more than 3:</text>
 <rect x="236" y="153.86" width="171.97" height="12.5" fill="#FFFFFF"/>
 <text x="238" y="163" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">one replica is always in both sets</text>
+<text x="2" y="244" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">The tiles show the worst case: w and r as far apart as they can be.</text>
 <text x="2" y="228" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" xml:space="preserve">w  written before the write was acknowledged     r  asked by the read</text>
 </svg>

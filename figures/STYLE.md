@@ -107,7 +107,7 @@ is: a phone, a shop, a bus. They never replace the name.
 | Thing | Shape | Fill |
 | --- | --- | --- |
 | Person or user | Head and shoulders | White |
-| Client (browser, phone, device) | Rounded rectangle with a slanted top-left corner | Light grey |
+| Client (browser, phone, device) | Rectangle with a slanted top-left corner | Light grey |
 | Service or process | Rounded rectangle | Light grey |
 | Data store (database, file, cache) | Cylinder | Light grey |
 | Queue or log | Wide rectangle divided into slots | Light grey |
@@ -122,6 +122,8 @@ is: a phone, a shop, a bus. They never replace the name.
 | Asynchronous message | Solid line, open head, small envelope mark at the middle |
 | Data copy or replication | Double line, filled head |
 | Time or order (sequence) | Vertical lifelines; numbered steps in a circle |
+| Failed link | A cross on the line |
+| Accepted | A tick |
 
 Rules:
 

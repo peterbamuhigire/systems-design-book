@@ -46,7 +46,7 @@ def fig_5_2():
     res = lab.race(lab.boundary_burst())
     worst = {k: res[k]["worst_1s"] for k, _ in NAMES}
     c = Canvas(216, "Most requests accepted in any one second by each algorithm, from the lab",
-               f"Five rows of squares, one square for each request in the busiest 1-second span, with a dashed line after the limit of {lab.LIMIT}. The fixed window lets through {worst['FixedWindow']}, twice the limit. "
+               f"Five rows of boxes, one box for each request in the busiest 1-second span, with a dashed line after the limit of {lab.LIMIT}. The fixed window lets through {worst['FixedWindow']}, twice the limit. "
                f"The sliding log lets through {worst['SlidingLog']}, the sliding window counter {worst['SlidingWindowCounter']} and the token bucket {worst['TokenBucket']}. "
                f"The leaky bucket sends {worst['LeakyBucket']} on to the backend.")
     x0, k = 136, 13.2
@@ -63,7 +63,7 @@ def fig_5_2():
     xl = x0 + lab.LIMIT * k
     c.line(xl, 24, xl, 198, 1.8, INK, "6 3")
     c.text(xl, 17, f"limit: {lab.LIMIT}", 11, "middle", True)
-    c.text(x0, 212, "One square is one request.", 10.5)
+    c.text(x0, 212, "One box is one request.", 10.5)
     return c
 
 

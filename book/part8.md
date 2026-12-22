@@ -41,7 +41,7 @@ A **stakeholder** is a person or group who pays for, uses, runs, maintains or is
 
 ![The clinic appointment service stands in the middle with three people on each side, each saying what they want. Left, from the top: the payer, the clinic owner, wants low cost; the user, the nurse, wants a fast screen; the patient wants the reminder to arrive. Right: the operator wants few night calls; the maintainer wants easy changes; the regulator wants health records protected. The payer and the user are marked as two different people whose wishes can conflict.](../figures/part8/figure_77_1.svg)
 
-**Figure 77.1.** Each stakeholder wants something different, and the payer is not always the user. Source: section 77.3.
+**Figure 77.1.** Each stakeholder wants something different, and the payer is not always the user. The payer and the user are marked because they are two people here, and their wishes can pull apart. Source: section 77.3.
 
 
 Requirements come from three kinds of fieldwork. An *interview* asks people what they need; it finds the wishes people can say aloud. *Observation* watches people work; it finds what they do and never mention, such as the nurse who writes the booking on paper first because the screen is slow. *Document analysis* reads the forms, rules and reports already in use; it finds the fields and rules that must carry over. Use all three, because each finds what the others miss.
@@ -156,7 +156,7 @@ bad system: p95 581304 ms against planned 800 ms -> FAIL
 
 The good system passes with 306 ms to spare. The bad system's single slow worker takes 400 ms per booking while a booking arrives every 250 ms on average, so the queue grows without limit and the 95th percentile climbs far past the requirement. Figure 77.2 is drawn from the same run, as a chart of the two 95th percentiles against the planned value.
 
-![A dot chart on a logarithmic axis of milliseconds from 10 to 1,000,000. A dashed line marks the planned value, 800 ms. The good system, 4 workers at 60 ms a booking, sits left of the line at 494 ms. The bad system, 1 worker at 400 ms a booking, sits far to the right at 581,304 ms.](../figures/part8/figure_77_2.svg)
+![A dot chart on a logarithmic axis of milliseconds from 10 to 1,000,000. Two dashed lines mark the planned value, 800 ms, and the least acceptable value, 1,200 ms. The good system, 4 workers at 60 ms a booking, sits left of the line at 494 ms. The bad system, 1 worker at 400 ms a booking, sits far to the right at 581,304 ms.](../figures/part8/figure_77_2.svg)
 
 **Figure 77.2.** At 40 users the good system meets the planned value and the bad one misses it by far. The axis is logarithmic: each step to the right is ten times longer. Source: section 77.7.
 
@@ -301,7 +301,7 @@ Options are compared with weights. Give each criterion a weight, score each opti
 
 ![Three rows joined by upward arrows. Top: needs N1 and N2. Middle: requirements R1, R2 and R3, with dashed empty places for R9 and R7, which do not exist. Bottom: design items D1 to D3 and tests T1 to T3. R1 traces to N1; R2 and R3 trace to N2. D1 and T1 trace to R1, and T2 to R2. The orphans are hatched: R3 has no test, T3 points to the missing R7, D2 points to the missing R9 and D3 points to nothing.](../figures/part8/figure_78_1.svg)
 
-**Figure 78.1.** An orphan is a gap: a requirement with no test, a test with no requirement or a design item with no need. Source: section 78.7.
+**Figure 78.1.** An orphan is a gap: a requirement with no test, a test with no requirement or a design item with no need. Follow the arrows upward, and any hatched box is a question to answer before release. Source: section 78.7.
 
 Last, choose the diagram by the question. Table 78.2 lists the common ones. A diagram that does not answer a question the reader has is decoration.
 
@@ -497,7 +497,7 @@ Think of a school gate. A guard decides who may enter, a second check decides wh
 
 ![Three actors stand outside a dashed trust boundary: a parent, a teacher and an attacker holding one valid token. Each sends a request with a token and an identifier to one front door on the boundary. The front door checks two things: who are you, and may you do this, to this one. Only a checked request goes on to the three assets inside: the marks, the one-time code and the upload endpoint. A refused request goes to the audit log, which never holds the mark.](../figures/part8/figure_79_1.svg)
 
-**Figure 79.1.** Anything that crosses the boundary is untrusted until checked. Source: section 79.3.
+**Figure 79.1.** Anything that crosses the boundary is untrusted until checked. Every request passes the same two checks at the front door, whoever sent it. Source: section 79.3.
 
 **Actor.** Anyone or anything that acts on the system: a parent, a teacher, an office clerk, another service, a scheduled job, an attacker. An actor is named by what it is allowed to do, not by who it is.
 
@@ -759,11 +759,11 @@ A patient, Grace, asks the clinic to erase her data. Work through it in order.
 4. *Write the reason down.* Log the row identifier and the reason, such as "erased" or "kept: legal retention". Never log the name or the phone number.
 5. *Tell Grace.* Say what was removed and what was kept, and cite the rule that required it.
 
-One record's path through these steps, from collection to erasure, is drawn in Figure 80.1.
+Figure 80.1 draws the whole life of Grace's data, from collection to erasure. The five steps above happen inside its step 4.
 
-![Four numbered steps run left to right: collect Grace's name, phone and note; use them for the stated purpose; keep the record for a stated period; decide when the period ends or Grace asks. The decision splits into two rows. The visit row, kept 365 days, is erased whole and the log says erased. The invoice, kept 7 years for tax, loses the name and keeps the amount, and the log says kept: legal retention. The log never holds the name or the phone number.](../figures/part8/figure_80_1.svg)
+![Four numbered steps run left to right: collect Grace's name, phone and note; use them for the stated purpose; keep the record for a stated period; decide, when Grace asks for erasure. The decision splits into two rows. The visit row, kept 365 days, is erased whole and the log says erased. The invoice, kept 7 years for tax, loses the name and keeps the amount, and the log says kept: legal retention. The log never holds the name or the phone number.](../figures/part8/figure_80_1.svg)
 
-**Figure 80.1.** Data has a life: collected, used, kept, then erased or archived with a reason. Source: section 80.4.
+**Figure 80.1.** Data has a life: collected, used, kept, then erased or archived with a reason. The same request to erase ends in two ways, because the invoice has a legal reason to stay and the visit does not. Source: section 80.4.
 
 The same life applies to a copy. A copy in an export or a backup follows the same retention rule, and the steward must know it exists.
 
@@ -950,7 +950,7 @@ A posting call can be sent twice: a phone loses signal, the client retries and t
 
 ![Two panels. Left, a reversal: posting m-01 debits cash 50,000 and credits contributions 50,000. Below it, posting m-01-rev has the opposite entries, contributions debited and cash credited, and an arrow points back to m-01, which stays. Right, a retry: 1, a phone sends key m-01 and the ledger stores the posting; 2, the reply is lost; 3, the phone sends the same key again; 4, the ledger returns the first posting and adds nothing.](../figures/part8/figure_81_1.svg)
 
-**Figure 81.1.** A reversal adds a new entry and a retry with the same key adds nothing. Source: section 81.3.
+**Figure 81.1.** A reversal adds a new posting and a retry with the same key adds nothing. Nothing is rubbed out in either panel: the first posting stays where it was written. Source: section 81.3.
 
 **Reconciliation.** Matching the ledger line by line against an outside record, such as a mobile-money statement, and listing every line that is missing from one side or differs in amount. The ledger and the statement are two witnesses to the same facts. A line one holds and the other lacks is a question to answer, not an error to bury.
 
@@ -1156,7 +1156,7 @@ The path of the tenant context through four reads is drawn in Figure 82.1.
 
 ![A user signs in and the tenant context, school_a, is set once at the door. The same school_a tag then travels to four reads in order: 1, the query, where it is the filter; 2, the cache, where it is part of the key, school_a:pupil_list; 3, the background job, where it is in the payload; 4, the export, where it sets the scope. Last, a path that arrives with the tag missing fails and does not guess.](../figures/part8/figure_82_1.svg)
 
-**Figure 82.1.** The tenant identifier must travel with every request or the boundary leaks. Source: section 82.3.
+**Figure 82.1.** The tenant identifier must travel with every request or the boundary leaks. Follow the tag through the four reads; the path that arrives without it is refused. Source: section 82.3.
 
 A cache is the place the context is most often lost, because a cache key is only a string. A key such as `pupil_list` describes the list but not whose it is. The key must carry the tenant, as in `school_a:pupil_list`. A background job and an export lose it for a different reason: they run later, outside the request, so the tenant has to be handed to them with the work.
 
@@ -1366,7 +1366,7 @@ An alert should fire on a symptom a user feels, such as the error rate, and not 
 
 ![Time runs from left to right in five numbered steps across four lanes, one for each role. 1, an alert fires on a symptom users feel. 2, an incident commander is named. 3, the roles are split: a communicator, a scribe and a fixer. 4, during the incident the commander decides what is tried next, the communicator updates the status page, the scribe writes the timeline and the fixer follows the runbook and rolls back if needed. 5, after recovery all four join a review that blames no one.](../figures/part8/figure_83_1.svg)
 
-**Figure 83.1.** A named lead, a communicator, a scribe and a fixer stop everyone fixing and nobody talking. Source: section 83.3.
+**Figure 83.1.** A named lead, a communicator, a scribe and a fixer stop everyone fixing and nobody talking. Read down the fourth step to see four people busy with four different jobs. Source: section 83.3.
 
 **Runbook.** A written list of steps for one known kind of failure, in the order to do them, short enough to follow when tired. Each step says what to check or do, so that the person on call does not have to think of it under pressure.
 
@@ -1588,7 +1588,7 @@ The scores are judgements made for this example, not measurements.
 
 ![A shop's order path runs left to right: the customer's phone, the checkout, which holds the discount function, the price service and the store of prices. Three spans below show what each test layer covers. The end-to-end test, highest, spans the whole path and catches a slow checkout at peak. The integration test spans the checkout and the price service and catches a price that changes type. The unit test, lowest, spans the discount function alone and catches a wrong discount at 10 items. An arrow at the side runs from slow and wide at the top to fast and narrow at the bottom.](../figures/part8/figure_84_1.svg)
 
-**Figure 84.1.** Low layers are fast and narrow; high layers are slow and wide. Source: section 84.3.
+**Figure 84.1.** Low layers are fast and narrow; high layers are slow and wide. Each layer catches a fault that the others would miss or would find later. Source: section 84.3.
 
 A boundary fault in one function is cheapest to catch in a unit test. A mismatch between two services needs an integration test, because neither service shows it alone. A slow checkout needs an end-to-end test, because the delay may sit anywhere on the path. Tests also come from the design itself: each step of a use-case flow gives a case, and each precondition and postcondition of a contract gives a check, as in Chapter 6.
 
@@ -1823,7 +1823,7 @@ The lab checks the first five rows by script. The other five need a person.
 
 ![Four people sit round a table with the design in the middle. Top left, the author explains the design step by step and does not defend it. Top right, the reader asks the questions on the ten-question card. Bottom left, the chair keeps the time and keeps the talk on the design. Bottom right, the scribe writes every gap down and does not fix it. An arrow leads from the scribe to the review record, which holds the gaps found, the four roles and the decisions.](../figures/part8/figure_85_1.svg)
 
-**Figure 85.1.** Four named roles keep a review on the design and off the author. Source: section 85.3.
+**Figure 85.1.** Four named roles keep a review on the design and off the author. The arrow leaves from the scribe, because a gap that is not written down is soon lost. Source: section 85.3.
 
 The author explains and does not defend. The reader works through the card and asks the questions. The scribe writes every gap down, so that nothing depends on memory. The chair keeps to the time and stops an argument that has left the design. If one person holds two roles, the review gets weaker: an author who is also the scribe records only the gaps that feel fair.
 
@@ -2038,9 +2038,9 @@ The figures are the commonly cited limits. They were not re-checked against the 
 
 **Navigation map.** A drawing of every screen of a menu and every move between screens. It shows how many steps a goal takes and where a user can get stuck. Figure 86.1 draws the original and the redesigned menu side by side.
 
-![Two maps side by side, each read from the top. The original menu has 13 screens and needs 11 steps to send money: start, type, network, phone, confirm_phone, amount, confirm_amount, pin, fee, reason, receipt, sent. From amount, a bad amount leads to bad_amount, a dead end with no way forward or back. The redesigned menu has 6 screens and needs 5 steps: start, phone, amount, confirm, pin, sent. A wrong entry at phone, amount or pin shows the same screen again with a message, and answering no at confirm goes back to start. A tick marks the last screen of each map, sent.](../figures/part8/figure_86_1.svg)
+![Two maps side by side, each read from the top. The original menu has 13 screens and needs 11 steps to send money: start, type, network, phone, confirm_phone, amount, confirm_amount, pin, fee, reason, receipt, sent. From amount, a bad amount leads to bad_amount, a dead end with no way forward or back. A wrong entry at phone or pin shows the same screen again. The redesigned menu has 6 screens and needs 5 steps: start, phone, amount, confirm, pin, sent. A wrong entry at phone, amount or pin shows the same screen again with a message, and answering no at confirm goes back to start. A tick marks the last screen of each map, sent.](../figures/part8/figure_86_1.svg)
 
-**Figure 86.1.** A map shows dead ends and long paths at a glance. Source: section 86.3.
+**Figure 86.1.** A map shows dead ends and long paths at a glance. The old menu has a screen with no way out, and the new one has none. Source: section 86.3.
 
 A dead end is a screen that is not final and offers no way forward or back. The map makes it visible at once, and a script can find it.
 
@@ -2244,7 +2244,7 @@ Think of moving the pipes in an old house. You do not know where every pipe runs
 
 ![Data flows left to right. On the left marks_entry writes the results table. Arrows run from results to three programs on the right: report_cards and transcripts, whose reads are in the documents, and fees_report, whose read is drawn as a thick dashed orange line because the documents do not mention it. The fees table, below results, is also read by fees_report, and that read is documented.](../figures/part8/figure_87_1.svg)
 
-**Figure 87.1.** Shared data is the strongest coupling and the hardest to see. Source: section 87.3.
+**Figure 87.1.** Shared data is the strongest coupling and the hardest to see. The dashed orange line is the read that no document mentions, so a change to the results table would break it without warning. Source: section 87.3.
 
 **Hidden dependency.** A read or write that the code makes and the documents do not mention. In the lab it is the fees report reading `results`. A hidden dependency is found by comparing what the documents declare with what the code touches, and the lab does exactly that.
 

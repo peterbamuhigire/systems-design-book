@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 344" width="432" height="344" role="img">
 <title>An idempotency key turns a retry into a replay, not a second debit</title>
-<desc>Three columns with time running down the page: a parent's phone, the payments API and its database. 1, the phone sends POST /payments with key K and 50,000. K is new, so the database debits 50,000 and saves K with the reply in one transaction. The reply, 201 Created, is lost on its way back. 2, the phone retries with the same key and body. K is stored, so the saved 201 reply is replayed and nothing is debited. 3, the same key arrives with 90,000. The body differs, so the reply is 422 and nothing is debited.</desc>
+<desc>Three columns with time running down the page: a parent's phone, the payments API and its database, which holds the keys and the wallet. 1, the phone sends POST /payments with key K and UGX 50,000. K is new, so the database debits UGX 50,000 and saves K with the reply in one transaction. The reply, 201 Created, is lost on its way back. 2, the phone retries with the same key and body. K is stored, so the saved 201 reply is replayed and nothing is debited. 3, the same key arrives with UGX 90,000. The body differs, so the reply is 422 and nothing is debited.</desc>
 <rect width="432" height="344" fill="#FFFFFF"/>
 <g transform="translate(30 0) scale(1.0000)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"><rect x="9" y="2" width="14" height="28" rx="2.5"/><path d="M9 6.5H23 M9 25H23" fill="none"/><circle cx="16" cy="27.5" r="0.9" fill="#1A1A1A" stroke="none"/></g>
 <rect x="174" y="12" width="96" height="34" rx="5" fill="#D9D9D9"/>
@@ -17,8 +17,8 @@
 <path d="M222 104 L214.8 100.52 L214.8 107.48 Z" fill="#1A1A1A"/>
 <path d="M222 104 L360 104" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M366 104 L358.8 100.52 L358.8 107.48 Z" fill="#1A1A1A"/>
-<rect x="304" y="114" width="124" height="32" rx="0" fill="#CFE2F3"/>
-<rect x="304" y="114" width="124" height="32" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="304" y="114" width="124" height="36" rx="0" fill="#CFE2F3"/>
+<rect x="304" y="114" width="124" height="36" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
 <path d="M304 132 L223 132" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
 <path d="M229.2 135.48 L222 132 L229.2 128.52" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M222 132 L85 132" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
@@ -31,8 +31,8 @@
 <path d="M222 198 L214.8 194.52 L214.8 201.48 Z" fill="#1A1A1A"/>
 <path d="M222 198 L360 198" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M366 198 L358.8 194.52 L358.8 201.48 Z" fill="#1A1A1A"/>
-<rect x="304" y="208" width="124" height="32" rx="0" fill="#FFFFFF"/>
-<rect x="304" y="208" width="124" height="32" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="304" y="208" width="124" height="36" rx="0" fill="#FFFFFF"/>
+<rect x="304" y="208" width="124" height="36" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
 <path d="M304 226 L223 226" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
 <path d="M229.2 229.48 L222 226 L229.2 222.52" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M222 226 L47 226" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
@@ -43,8 +43,8 @@
 <path d="M222 292 L214.8 288.52 L214.8 295.48 Z" fill="#1A1A1A"/>
 <path d="M222 292 L360 292" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M366 292 L358.8 288.52 L358.8 295.48 Z" fill="#1A1A1A"/>
-<rect x="304" y="302" width="124" height="32" rx="0" fill="#FFFFFF"/>
-<rect x="304" y="302" width="124" height="32" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="304" y="302" width="124" height="36" rx="0" fill="#FFFFFF"/>
+<rect x="304" y="302" width="124" height="36" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
 <path d="M304 320 L223 320" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
 <path d="M229.2 323.48 L222 320 L229.2 316.52" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M222 320 L47 320" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
@@ -54,32 +54,32 @@
 <text x="366" y="36.83" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Keys and wallet</text>
 <text x="12" y="73.7" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">1</text>
 <text x="26" y="74" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">First use of the key</text>
-<rect x="82.01" y="90.23" width="103.97" height="12" fill="#FFFFFF"/>
-<text x="134" y="99" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">POST, key K, 50,000</text>
+<rect x="69.6" y="90.23" width="128.8" height="12" fill="#FFFFFF"/>
+<text x="134" y="99" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">POST, key K, UGX 50,000</text>
 <rect x="256.66" y="90.23" width="74.68" height="12" fill="#FFFFFF"/>
 <text x="294" y="99" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">look up K: new</text>
-<text x="366" y="126.27" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Debit 50,000 and</text>
-<text x="366" y="139.61" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">save K with the reply</text>
+<text x="366" y="128.27" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">One transaction: debit</text>
+<text x="366" y="141.61" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">50,000, save K, reply</text>
 <rect x="121.55" y="118.23" width="62.89" height="12" fill="#FFFFFF"/>
 <text x="153" y="127" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">201 Created</text>
 <rect x="48.91" y="111.23" width="50.17" height="12" fill="#FFFFFF"/>
 <text x="74" y="120" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">reply lost</text>
 <text x="12" y="167.7" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">2</text>
 <text x="26" y="168" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Retry: same key, same body</text>
-<rect x="82.01" y="184.23" width="103.97" height="12" fill="#FFFFFF"/>
-<text x="134" y="193" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">POST, key K, 50,000</text>
+<rect x="69.6" y="184.23" width="128.8" height="12" fill="#FFFFFF"/>
+<text x="134" y="193" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">POST, key K, UGX 50,000</text>
 <rect x="250.93" y="184.23" width="86.14" height="12" fill="#FFFFFF"/>
 <text x="294" y="193" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">look up K: stored</text>
-<text x="366" y="226.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">No debit</text>
+<text x="366" y="228.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">No debit</text>
 <rect x="78.45" y="212.23" width="111.11" height="12" fill="#FFFFFF"/>
 <text x="134" y="221" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">201 Created, replayed</text>
 <text x="12" y="261.7" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">3</text>
 <text x="26" y="262" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Same key, changed body</text>
-<rect x="82.1" y="278.23" width="103.8" height="12" fill="#FFFFFF"/>
-<text x="134" y="287" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">POST, key K, 90,000</text>
+<rect x="69.69" y="278.23" width="128.63" height="12" fill="#FFFFFF"/>
+<text x="134" y="287" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">POST, key K, UGX 90,000</text>
 <rect x="240.38" y="278.23" width="107.25" height="12" fill="#FFFFFF"/>
 <text x="294" y="287" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">look up K: other body</text>
-<text x="366" y="320.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">No debit</text>
+<text x="366" y="322.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">No debit</text>
 <rect x="84.57" y="306.23" width="98.86" height="12" fill="#FFFFFF"/>
 <text x="134" y="315" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">422 Unprocessable</text>
 </svg>

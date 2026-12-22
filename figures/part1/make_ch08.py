@@ -51,6 +51,7 @@ def fig_8_1():
             b = draw(g, 294, y2, 136)
             pts = [a.right, b.left] if abs(a.cy - b.cy) < 1 else [a.right, (270, a.cy), (270, b.cy), b.left]
             c.request(*pts, width=2, colour=BLUE)
+    c.para(256, 18, 172, "ran beside meter.lookup and finished first: nothing waited for it", 10.5)
     c.key(2, 344, [("focus", "critical path"), ("plain", "off the path"), ("store", "data store")])
     c.rect(312, 334, 18, 12, WHITE)
     c.rect(314, 336, 14, 8, "none", width=0.9)
@@ -63,7 +64,8 @@ def fig_8_2():
     pay = max((s for s, _ in rows if id(s) in on_path), key=lambda s: s.self_time())
     c = Canvas(290, "Waterfall of the token-purchase trace from the lab, critical path highlighted",
                f"Ten spans as bars on one time axis from 0 to {root.duration:.0f} ms, each indented under its parent. auth.verify_token, off the critical path, and meter.lookup overlap at the start; "
-               f"tariff.quote follows, then payment.collect. Inside payment, fraud.score runs first and then {pay.name}, hatched, takes {pay.duration:.0f} ms, {pay.duration / root.duration:.0%} of the request.")
+               f"tariff.quote follows, then payment.collect. Inside payment, fraud.score runs first and then {pay.name}, hatched, takes {pay.duration:.0f} ms, {pay.duration / root.duration:.0%} of the request and the most self time of any span. "
+               "Start and end of each, in ms: " + "; ".join(f"{s.name} {s.start:.0f} to {s.end:.0f}" for s, _ in rows) + ".")
     x0, x1, top, rh = 142, 400, 24, 23
     foot = top + len(rows) * rh + 2
 
@@ -85,7 +87,7 @@ def fig_8_2():
             c.label(c.rect(sx(s.start), y + 2, sx(s.end) - sx(s.start), 16, "none", None), f"{s.duration:.0f} ms", 10.5)
         else:
             c.text(sx(s.end) + 5, y + 14, f"{s.duration:.0f} ms", 10.5, clear=True)
-    c.key(2, 282, [("focus", "critical path"), ("bad", f"longest: {pay.duration / root.duration:.0%} of the request"), ("plain", "off the path")])
+    c.key(2, 282, [("focus", "critical path"), ("bad", f"critical path, most self time: {pay.duration / root.duration:.0%}"), ("plain", "off the path")])
     return c
 
 

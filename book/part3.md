@@ -61,9 +61,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 27.1.
 
-![A saga has three local steps: charge, assign a rider and deliver. Of 1,000 orders, 966 are charged, 862 get a rider and 834 are delivered. If assigning a rider fails, the charge is refunded; if delivery fails, the rider is released and the sender refunded. Every step and every compensation is recorded as an event in the log. The wallet should hold 5,838,000 shillings.](../figures/part3/figure_27_1.svg)
+![Top row, left to right: the wallet service charges 7,000 shillings, the dispatch service assigns a rider and the rider delivers. Of 1,000 orders, 966 are charged; the other 34 fail to pay and need no undo. After that, 862 get a rider and 834 are delivered. Second row, right to left: the undo steps. In 104 orders no rider is found, so the charge is refunded. In 28 orders the delivery fails, so the rider is released and then the charge is refunded. Bottom: the log of one order whose delivery failed, seven events in order: order placed, payment captured, rider assigned, delivery failed, rider released, payment refunded, order cancelled.](../figures/part3/figure_27_1.svg)
 
-**Figure 27.1.** Each failed step undoes the ones before it, and every step is an event in the log. Source: section 27.3.
+**Figure 27.1.** Each failed step undoes the ones before it, and every step is an event in the log. The undo steps run from right to left, and the log at the bottom records them like any other step. Source: section 27.3.
 
 No order ends half done: a failed step triggers the compensations for every step before it, and the log holds both the steps and their reversals.
 
@@ -295,9 +295,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 28.1.
 
-![Top: one server with a 20 megabit-a-second upload link sends a copy of the 200 MB pack to each of 40 laptops, which takes 53.3 minutes. Bottom: the server sends each piece once and laptops pass pieces to one another, so every new laptop adds upload capacity; the lab's simulation takes about 4.9 minutes.](../figures/part3/figure_28_1.svg)
+![Left: one server with a 20 Mbit/s upload link sends the whole 200 MB pack to every laptop, so 40 copies cross the one link. Right: the same server on the same 20 Mbit/s link sends each laptop a different piece, and the laptops, each with 5 Mbit/s of upload, pass the pieces to one another. Two bars below compare the time until all 40 laptops have the pack: 53.3 minutes from the server and 4.9 minutes peer to peer.](../figures/part3/figure_28_1.svg)
 
-**Figure 28.1.** From one server every copy crosses its link; peer to peer, laptops pass pieces on. Source: section 28.3.
+**Figure 28.1.** From one server every copy crosses its link; peer to peer, laptops pass pieces on. The server's link is the same in both drawings; what changes is how many times each piece crosses it. Source: section 28.3.
 
 From the server, the time grows with every laptop. Peer to peer, each new laptop also adds upload, so the time barely grows.
 
@@ -505,7 +505,7 @@ By the end of this chapter you will be able to:
 
 **Cold start.** A cold start is the wait of a request that finds no idle instance while the platform starts one: it loads the runtime and your code and runs your start-up (opening connections, reading configuration). That can take from a fraction of a second to several seconds.
 
-**Warm instance.** A warm instance is an idle instance the platform keeps for a while after its last request, so the next request skips the cold start. Idle instances are reclaimed after that time.
+**Warm instance.** A warm instance is an idle instance the platform keeps for a while after its last request (10 minutes in the lab), so the next request skips the cold start. Idle instances are reclaimed after that time.
 
 *When cold starts happen.* When traffic is so sparse that instances are reclaimed between requests (nights), and when traffic rises faster than warm instances free up (bursts). Steady traffic keeps instances warm.
 
@@ -517,9 +517,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 29.1.
 
-![A request arrives. If a warm instance is idle it runs at once, with a median of 60 milliseconds. If none is idle the platform starts an instance, which adds a cold start of 800 milliseconds. In the lab's day there are 57 cold starts in 667,351 requests; seven of the 18 night requests wait 860 milliseconds.](../figures/part3/figure_29_1.svg)
+![Two time bars on one scale. When a warm instance is idle, a request is answered in 60 ms. When none is idle, the platform first starts an instance for 800 ms and then answers, 860 ms in all. Below, a line from 00:00 to 05:00 marks the night's 18 requests; 7 of them, drawn as orange squares, had no request in the 10 minutes before them and were cold. The other 11, drawn as blue circles, found the instance still warm. Over the whole day 57 of 667,351 requests were cold.](../figures/part3/figure_29_1.svg)
 
-**Figure 29.1.** A request waits for a cold start only when no warm instance is idle. Source: section 29.3.
+**Figure 29.1.** A request waits for a cold start only when no warm instance is idle. Most requests at night still find a warm instance, and a gap of more than 10 minutes is what makes one cold. Source: section 29.3.
 
 The same rule makes daytime fast and night-time slow: a warm instance is waiting only if requests come often enough to keep one.
 
@@ -609,14 +609,14 @@ For each request, the platform reclaims instances idle too long, then reuses the
 | Default | 667,351 requests; 57 cold starts (0.009%); p50 and p99 60 ms; 12:00 to 13:00: 3 cold; night: 18 requests, 39% cold |
 | `--burst 200` | 181 cold starts, 127 of them between 12:00 and 13:00 |
 | `--keep-warm-min 1` | 563 cold starts; 25 at noon; every night request cold |
-| Part B | $0.29 against $2.40 today; serverless dearer from 16.5 times today's traffic |
+| Part B | $0.29 against $2.40 today; serverless first dearer at 16.5 times today's traffic |
 | `--cold-ms 3000` | 58 cold starts, each now 3 seconds |
 
 The cost of both options as traffic grows is drawn in Figure 29.2.
 
-![A chart of dollars per day against traffic as a multiple of today's, from 0 to 30 times. The serverless cost is a straight line rising from $0.29 at today's traffic to $8.79 at 30 times. The always-on servers cost is a step line, $2.40 for two servers today, $3.60 at 10 times and $7.20 at 30 times. The serverless line crosses above the step line at 16.5 times today's traffic.](../figures/part3/figure_29_2.svg)
+![A line chart of dollars a day, from 0 to 9, against traffic as a multiple of today's, from 1 to 30 times. The serverless line is straight and rises from $0.29 at today's traffic to $8.79 at 30 times. The always-on servers' line is a staircase: $2.40 for 2 servers today, $3.60 for 3 at 10 times and $7.20 for 6 at 30 times. The serverless line first passes above the staircase at 16.5 times today's traffic. A fifth and a sixth server each lift the staircase back above it for a short stretch, and from 25 to 30 times serverless costs more.](../figures/part3/figure_29_2.svg)
 
-**Figure 29.2.** The serverless line crosses the servers' step line at 16.5 times today's traffic. Source: section 29.7.
+**Figure 29.2.** The serverless line first crosses the servers' step line at about 16.5 times today's traffic. The servers' line rises in steps because servers are bought whole, so the two lines cross more than once. Source: section 29.7.
 
 Cold starts are rare by count and concentrated by time: they fall on the night's few users and on everyone in a burst. And serverless is several times cheaper for this service until its traffic grows more than tenfold.
 
@@ -744,11 +744,11 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 30.1.
 
-![A timeline from 0 to 45 seconds after a crash. The registry keeps the instance for its TTL of 15 seconds, then callers keep a cached list for 30 seconds, so calls go to the dead instance for 30 seconds. In the lab, 151 of 3,600 calls fail; with a retry on the next instance none fail.](../figures/part3/figure_30_1.svg)
+![A timeline in seconds after weather-2, one of four instances, crashes at 0. Its last heartbeat came 3.6 seconds before the crash. The registry goes on listing it for the TTL of 15 seconds after that heartbeat, until 11.4 seconds. The callers copied the registry's list just as the crash happened and keep that copy for 30 seconds. Calls therefore go to the dead instance until 30 seconds, when the callers copy a new list without it. In the lab 151 of 3,600 calls in the whole run fail, all of them in those 30 seconds, which hold about 600 calls; when callers retry on the next instance, 0 fail.](../figures/part3/figure_30_1.svg)
 
-**Figure 30.1.** A dead instance keeps getting calls until the registry notices and callers refresh. Source: section 30.3.
+**Figure 30.1.** A dead instance keeps getting calls until the registry notices and callers refresh. Two delays follow one another here: the registry's TTL, then the age of the list each caller keeps. Source: section 30.3.
 
-Two delays add up after a crash: the registry's TTL and the caller's cache. Calls in that window go to the dead instance, unless the caller retries them elsewhere.
+Two delays can add up after a crash: the registry's TTL and the caller's cache. Here the callers copied the list just as weather-2 crashed, so they kept it for the full 30 seconds. Calls in that window go to the dead instance, unless the caller retries them elsewhere.
 
 *Takeaway.* Every service on the synchronous path multiplies the failure odds, so keep that path short, time out every call and give optional services a fallback.
 
@@ -830,7 +830,7 @@ The caller refreshes its cached list when it is older than the cache time, and c
 *Steps.*
 
 1. Run `python -m labs.ch30_microservices.advisory_registry_lab`.
-2. In Part A, record the failed calls and how long failures lasted. Which two delays add up to it?
+2. In Part A, record the failed calls and how long failures lasted. Which delay sets it here, and when would the other one add to it?
 3. Retry failed calls on the next instance: `--retry`.
 4. Shorten both delays: `--ttl 6 --cache 5`.
 5. In Part B, compare the chains, and the effect of fallbacks.
@@ -855,7 +855,7 @@ A crash costs every call made between the crash and the moment callers learn of 
 *Check your work.*
 
 - [ ] My numbers match the table.
-- [ ] I can explain the 30 seconds of failures from the TTL and the cache.
+- [ ] I can explain why the failures last 30 seconds here, and when the TTL adds to the cache.
 - [ ] I can compute a chain's availability by hand.
 - [ ] I can say which of the advice request's services could be optional.
 

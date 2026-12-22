@@ -9,14 +9,14 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
-from draw import Canvas  # noqa: E402
+from draw import GREY, Canvas  # noqa: E402
 
 
 def fig_g_1():
-    c = Canvas(342, "The shapes and arrows of the book's diagrams",
-               "A key in three groups. Things: a person is a head and shoulders, a client is a rounded box with a slanted top-left corner, a service is a rounded box, a data store is a cylinder, "
+    c = Canvas(346, "The shapes and arrows of the book's diagrams",
+               "A key in three groups. Things: a person is a head and shoulders, a client is a box with a slanted top-left corner, a service is a rounded box, a data store is a cylinder, "
                "a queue is a row of slots and an external system is a box with a double outline. States: a highlighted part is pale blue, a failed or slow part is pale orange with slanting lines and a boundary is a dashed box. "
-               "Links: a request is a solid line with a filled head, a response a dashed line with an open head, an asynchronous message a solid line with an envelope, a data copy a double line, a failed link carries a cross, and a numbered circle marks a step.")
+               "Links: a request is a solid line with a filled head, a response a dashed line with an open head, an asynchronous message a solid line with an envelope, a data copy a double line, a failed link carries a cross, a tick marks something accepted and a numbered circle marks a step. A dashed line down from a box means that time runs down the page.")
     c.text(2, 12, "Things", 12, bold=True)
     c.person(36, 24)
     c.client(84, 26, 56, 30)
@@ -47,7 +47,10 @@ def fig_g_1():
     c.text(344, 254, "step 1", 10.5)
     c.tick(290, 278)
     c.text(344, 282, "accepted", 10.5)
-    c.text(2, 336, "A label on the line says what travels along it.", 11)
+    c.service(384, 212, 46, 20, "part")
+    c.line(407, 232, 407, 300, 0.9, GREY, "3 3")
+    c.text(430, 316, "time runs down", 10.5, "end")
+    c.text(2, 340, "A label on the line says what travels along it.", 11)
     return c
 
 

@@ -1,34 +1,112 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 288" width="580" height="288" role="img">
-<title>4+1 XOR parity: rebuilding one failed disk</title>
-<desc>Four data disks and one parity disk. Data 3 has failed. The rebuild reads the four survivors, Data 1, Data 2, Data 4 and Parity, combines them with XOR and writes back an exact copy of Data 3. A second failure at the same time cannot be rebuilt. The scheme costs 25 percent extra storage.</desc>
-<rect width="580" height="288" fill="#FFFFFF"/>
-<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">4+1 XOR parity: one lost disk is the XOR of the four that survive</text>
-<rect x="20" y="40" width="100" height="44" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="70.0" y="66.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Data 1</text>
-<line x1="70" y1="84" x2="70" y2="112" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="70,120 66,112 74,112" fill="#1A1A1A"/>
-<rect x="130" y="40" width="100" height="44" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="180.0" y="66.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Data 2</text>
-<line x1="180" y1="84" x2="180" y2="112" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="180,120 176,112 184,112" fill="#1A1A1A"/>
-<rect x="240" y="40" width="100" height="44" rx="2" fill="white" stroke="#1A1A1A" stroke-width="1"/>
-<text x="290.0" y="58.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">Data 3</text>
-<text x="290.0" y="74.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">FAILED</text>
-<rect x="350" y="40" width="100" height="44" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="400.0" y="66.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Data 4</text>
-<line x1="400" y1="84" x2="400" y2="112" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="400,120 396,112 404,112" fill="#1A1A1A"/>
-<rect x="460" y="40" width="100" height="44" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="510.0" y="66.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Parity</text>
-<line x1="510" y1="84" x2="510" y2="112" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="510,120 506,112 514,112" fill="#1A1A1A"/>
-<rect x="20" y="122" width="540" height="36" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="290.0" y="144.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Data 1 XOR Data 2 XOR Data 4 XOR Parity</text>
-<rect x="190" y="190" width="120" height="40" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="250.0" y="207.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Rebuilt Data 3</text>
-<text x="250.0" y="221.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">exact copy</text>
-<line x1="250" y1="158" x2="250" y2="182" stroke="#C25A00" stroke-width="1.5"/>
-<polygon points="250,190 246,182 254,182" fill="#C25A00"/>
-<text x="20.0" y="254.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">A second failure leaves two unknowns and one equation: nothing can be rebuilt.</text>
-<text x="20.0" y="272.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">4+1 costs 25% extra storage.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 322" width="432" height="322" role="img">
+<title>Rebuilding a failed disk from the four that survive</title>
+<desc>Five disks: Data 1, Data 2, Data 3, Data 4 and Parity. Data 3 has failed. The first byte of each surviving disk is read into a column sum: Data 1 01011011, Data 2 00111010, Data 4 01110100, Parity 01111011. XOR gives 1 in each column that holds an odd number of 1s, so the result is 01101110, the byte Data 3 held. It is written to a new disk, Data 3 rebuilt.</desc>
+<rect width="432" height="322" fill="#FFFFFF"/>
+<path d="M8 13 A37 7 0 0 1 82 13 V57 A37 7 0 0 1 8 57 Z" fill="#D9D9D9"/>
+<path d="M8 13 A37 7 0 0 1 82 13 V57 A37 7 0 0 1 8 57 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M8 13 A37 7 0 0 0 82 13" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M45 64 L45 96" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M45 102 L48.48 94.8 L41.52 94.8 Z" fill="#1A1A1A"/>
+<path d="M93.5 13 A37 7 0 0 1 167.5 13 V57 A37 7 0 0 1 93.5 57 Z" fill="#D9D9D9"/>
+<path d="M93.5 13 A37 7 0 0 1 167.5 13 V57 A37 7 0 0 1 93.5 57 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M93.5 13 A37 7 0 0 0 167.5 13" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M130.5 64 L130.5 96" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M130.5 102 L133.98 94.8 L127.02 94.8 Z" fill="#1A1A1A"/>
+<path d="M179 13 A37 7 0 0 1 253 13 V57 A37 7 0 0 1 179 57 Z" fill="#F8DDC2"/>
+<line x1="180" y1="24.5" x2="184.5" y2="20" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="180" y1="33.5" x2="193.5" y2="20" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="180" y1="42.5" x2="202.5" y2="20" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="180" y1="51.5" x2="211.5" y2="20" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="183.5" y1="57" x2="220.5" y2="20" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="192.5" y1="57" x2="229.5" y2="20" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="201.5" y1="57" x2="238.5" y2="20" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="210.5" y1="57" x2="247.5" y2="20" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="219.5" y1="57" x2="252" y2="24.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="228.5" y1="57" x2="252" y2="33.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="237.5" y1="57" x2="252" y2="42.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="246.5" y1="57" x2="252" y2="51.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<path d="M179 13 A37 7 0 0 1 253 13 V57 A37 7 0 0 1 179 57 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M179 13 A37 7 0 0 0 253 13" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="203" y1="27" x2="229" y2="53" stroke="#C25A00" stroke-width="2.6"/>
+<line x1="203" y1="53" x2="229" y2="27" stroke="#C25A00" stroke-width="2.6"/>
+<path d="M264.5 13 A37 7 0 0 1 338.5 13 V57 A37 7 0 0 1 264.5 57 Z" fill="#D9D9D9"/>
+<path d="M264.5 13 A37 7 0 0 1 338.5 13 V57 A37 7 0 0 1 264.5 57 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M264.5 13 A37 7 0 0 0 338.5 13" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M301.5 64 L301.5 96" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M301.5 102 L304.98 94.8 L298.02 94.8 Z" fill="#1A1A1A"/>
+<path d="M350 13 A37 7 0 0 1 424 13 V57 A37 7 0 0 1 350 57 Z" fill="#CFE2F3"/>
+<path d="M350 13 A37 7 0 0 1 424 13 V57 A37 7 0 0 1 350 57 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M350 13 A37 7 0 0 0 424 13" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M387 64 L387 96" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M387 102 L390.48 94.8 L383.52 94.8 Z" fill="#1A1A1A"/>
+<rect x="8" y="102" width="416" height="112" rx="5" fill="#FFFFFF"/>
+<rect x="8" y="102" width="416" height="112" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="200" y="189" width="176" height="19" rx="0" fill="#CFE2F3"/>
+<line x1="202" y1="184" x2="377" y2="184" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M165 265 A51 7 0 0 1 267 265 V309 A51 7 0 0 1 165 309 Z" fill="#CFE2F3"/>
+<path d="M165 265 A51 7 0 0 1 267 265 V309 A51 7 0 0 1 165 309 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M165 265 A51 7 0 0 0 267 265" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M216 214 L216 252" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M216 258 L219.48 250.8 L212.52 250.8 Z" fill="#1A1A1A"/>
+<text x="45" y="34" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Data 1</text>
+<text x="45" y="50" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace">01011011</text>
+<text x="130.5" y="34" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Data 2</text>
+<text x="130.5" y="50" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace">00111010</text>
+<text x="216" y="80" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Data 3 failed</text>
+<text x="301.5" y="34" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Data 4</text>
+<text x="301.5" y="50" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace">01110100</text>
+<text x="387" y="34" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Parity</text>
+<text x="387" y="50" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace">01111011</text>
+<text x="20" y="142" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">XOR, column by column</text>
+<text x="20" y="157" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">an odd number of 1s gives 1,</text>
+<text x="20" y="171" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">an even number gives 0</text>
+<text x="248" y="122" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">Data 1</text>
+<text x="262" y="122" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace">0</text>
+<text x="277" y="122" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace">1</text>
+<text x="292" y="122" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace">0</text>
+<text x="307" y="122" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace">1</text>
+<text x="322" y="122" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace">1</text>
+<text x="337" y="122" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace">0</text>
+<text x="352" y="122" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace">1</text>
+<text x="367" y="122" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace">1</text>
+<text x="248" y="140" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">Data 2</text>
+<text x="262" y="140" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace">0</text>
+<text x="277" y="140" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace">0</text>
+<text x="292" y="140" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace">1</text>
+<text x="307" y="140" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace">1</text>
+<text x="322" y="140" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace">1</text>
+<text x="337" y="140" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace">0</text>
+<text x="352" y="140" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace">1</text>
+<text x="367" y="140" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace">0</text>
+<text x="248" y="158" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">Data 4</text>
+<text x="262" y="158" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace">0</text>
+<text x="277" y="158" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace">1</text>
+<text x="292" y="158" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace">1</text>
+<text x="307" y="158" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace">1</text>
+<text x="322" y="158" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace">0</text>
+<text x="337" y="158" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace">1</text>
+<text x="352" y="158" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace">0</text>
+<text x="367" y="158" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace">0</text>
+<text x="248" y="176" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">Parity</text>
+<text x="262" y="176" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace">0</text>
+<text x="277" y="176" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace">1</text>
+<text x="292" y="176" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace">1</text>
+<text x="307" y="176" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace">1</text>
+<text x="322" y="176" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace">1</text>
+<text x="337" y="176" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace">0</text>
+<text x="352" y="176" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace">1</text>
+<text x="367" y="176" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace">1</text>
+<text x="248" y="202" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Data 3</text>
+<text x="262" y="202" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace" font-weight="700">0</text>
+<text x="277" y="202" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace" font-weight="700">1</text>
+<text x="292" y="202" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace" font-weight="700">1</text>
+<text x="307" y="202" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace" font-weight="700">0</text>
+<text x="322" y="202" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace" font-weight="700">1</text>
+<text x="337" y="202" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace" font-weight="700">1</text>
+<text x="352" y="202" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace" font-weight="700">1</text>
+<text x="367" y="202" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace" font-weight="700">0</text>
+<text x="216" y="286" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Data 3 rebuilt</text>
+<text x="216" y="302" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="JetBrains Mono, monospace">01101110</text>
+<rect x="220" y="230.38" width="95.23" height="12" fill="#FFFFFF"/>
+<text x="222" y="239.15" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">write to a new disk</text>
 </svg>

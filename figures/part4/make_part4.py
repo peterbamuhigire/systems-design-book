@@ -1,99 +1,245 @@
-"""Build the Part 4 figures (31.1, 32.1, 33.1, 34.1) as SVG, standard library only.
+"""Build the Part 4 figures 31.1 to 34.1 as SVG, standard library only.
 
 Run from the repository root: python figures/part4/make_part4.py
-The numbers are the lab results printed in sections 31.7, 32.7, 33.7 and 34.7 of book/part4.md
-(default seeds); the diagrams are drawn from the core-ideas sections named in figures/register.csv.
-Style follows figures/STYLE.md (greyscale-safe palette, direct labels, SVG title and desc).
+Every number comes from the chapter labs, which this script imports and runs with their default seeds.
+Drawn with figures/draw.py; see figures/DRAWING.md.
 """
+import collections
 import pathlib
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-for p in ("figures/part1", "figures/part8"):
-    sys.path.insert(0, str(ROOT / p))
-from make_ch01 import INK, GREY, BLUE, ORANGE, PBLUE, PORANGE, LIGHT, svg, text, box  # noqa: E402
-from make_ch02 import line  # noqa: E402
-from make_part8 import node, down, arrow  # noqa: E402
+sys.path[:0] = [str(ROOT), str(ROOT / "figures")]
+from draw import BLUE, GREY, INK, ORANGE, PORANGE, WHITE, Canvas  # noqa: E402
+from labs.ch31_taxi_park import taxi_park_lab as park  # noqa: E402
+from labs.ch32_savings_splitter import splitter_lab as splitter  # noqa: E402
+from labs.ch33_chess_validator import chess_lab as chess  # noqa: E402
+from labs.ch34_distributed_log import momo_log_lab as momo  # noqa: E402
 
-OUT = HERE
+MINUS = "\u2212"
+SQUARE = "#e4e4e4"  # the dark squares of a chessboard
 
 
 def fig_31_1():
-    b = text(20, 20, "The park never asks which strategy it has; choosing and taking a bay happen under one lock", 11)
-    b += node(20, 60, 120, 50, ["Attendant", "arrival of a vehicle"], PBLUE, BLUE) + arrow(140, 85, 190)
-    b += f'<rect x="190" y="40" width="190" height="130" fill="none" stroke="{ORANGE}" stroke-width="1.5" stroke-dasharray="6 4"/>\n'
-    b += text(285, 58, "one lock around both steps", 11, "middle", ORANGE)
-    b += node(205, 70, 160, 40, ["Park", "choose a bay, then take it"], LIGHT, INK)
-    b += node(205, 118, 160, 40, ["Bays", "number, size, vehicle"], PBLUE, BLUE)
-    b += down(285, 110, 118)
-    b += arrow(380, 90, 430)
-    b += node(432, 62, 140, 36, ["Strategy interface", "choose, released"], PORANGE, ORANGE)
-    b += down(502, 98, 120)
-    b += node(432, 120, 66, 44, ["First fit", "O(n)"], LIGHT, INK) + node(506, 120, 66, 44, ["Best fit", "O(log n)"], LIGHT, INK)
-    b += text(20, 196, "A new rule is a new class behind the interface; the park and its callers do not change.", 11, "start", GREY)
-    return svg(590, 210, "The taxi park's classes with one lock and two strategies",
-               "An arrival goes to the Park. Inside one lock the Park chooses a bay and takes it from the Bays, which hold number, size and vehicle. "
-               "The Park asks a Strategy interface with two methods, choose and released, and two classes share it: first fit, which costs order n, and best fit, which costs order log n.", b)
+    first = park.Park(strategy=park.FirstFit).arrive("boda-1").number
+    best = park.Park(strategy=park.BestFit).arrive("boda-1").number
+    bays = park.Park().bays
+    c = Canvas(270, "The taxi park: one lock round choose and take, and a strategy that can be swapped",
+               "Two attendants with phones ask the park for a bay for a boda-boda. Inside the park a dashed line marked one lock holds two steps, and the second attendant waits until the first has finished both: 1, choose a bay, and 2, mark it taken. "
+               "Step 1 calls the Strategy interface, which has two methods, choose and released, and gets a bay back. Two classes fit behind the interface: first fit, order n, and best fit, order log n. "
+               f"Step 2 leads to one bay, which one depending on the strategy, in the row at the bottom: {len(bays)} bays, 6 large, 20 medium and 30 small, with the large ones nearest the gate. "
+               f"For the first boda-boda, first fit gives bay {first}, a large one, and best fit gives bay {best}, a small one.")
+    for y in (18, 80):
+        c.icon("smartphone", 2, y, 30)
+        c.request((32, y + 15), (112, y + 15))
+    c.text(0, 126, "two attendants", 10.5)
+    c.text(72, 28, "a bay?", 10.5, "middle")
+    c.text(72, 90, "a bay?", 10.5, "middle")
+    c.boundary(112, 4, 122, 124, "One lock: one at a time")
+    one = c.service(124, 24, 98, 34, "1 Choose a bay", "focus")
+    two = c.service(124, 82, 98, 34, "2 Mark it taken", "focus")
+    c.request(one.bottom, two.top)
+    strat = c.service(302, 12, 128, 52, "Strategy|choose(size) released(bay)", "plain")
+    c.request((222, 34), (302, 34), label="size")
+    c.response((302, 50), (222, 50), label="bay", side="below")
+    ff = c.service(290, 90, 66, 44, "First fit|O(n)")
+    bf = c.service(364, 90, 66, 44, "Best fit|O(log n)")
+    c.line(ff.cx, 90, ff.cx, 64)
+    c.line(bf.cx, 90, bf.cx, 64)
+    c.text(360, 81, "or", 10.5, "middle")
+    width = {park.Size.LARGE: 17, park.Size.MEDIUM: 7.2, park.Size.SMALL: 4.6}
+    x, y, mid = 28, 206, {}
+    groups = collections.OrderedDict()
+    for b in bays:
+        w = width[b.size]
+        hot = b.number in (first, best)
+        c.tile(x, y, w, 28, "", "focus" if hot else "plain")
+        mid[b.number] = x + w / 2
+        groups.setdefault(b.size, [x, x, b.number, b.number])
+        groups[b.size][1], groups[b.size][3] = x + w, b.number
+        x += w + (0 if b.number + 1 < len(bays) and bays[b.number + 1].size == b.size else 8)
+    c.line(173, 116, 173, 172, 1.4)
+    c.circle(173, 172, 2.4, INK, None, 0)
+    c.request((173, 172), (mid[first], 172), (mid[first], 206))
+    c.request((173, 172), (mid[best], 172), (mid[best], 206))
+    c.text(180, 150, "for the first boda-boda of the day", 10.5)
+    c.text(mid[first] + 8, 190, f"first fit: bay {first}", 11, "start", True)
+    c.text(mid[best] + 8, 190, f"best fit: bay {best}", 11, "start", True)
+    c.text(187, 169, "or", 10.5)
+    c.text(0, 224, "gate", 10.5)
+    for size, words in ((park.Size.LARGE, "large"), (park.Size.MEDIUM, "medium"), (park.Size.SMALL, "small")):
+        a, b, lo, hi = groups[size]
+        c.line(a, 239, b, 239, 1, GREY)
+        c.text((a + b) / 2, 252, f"{hi - lo + 1} {words}", 11, "middle", True)
+        c.text((a + b) / 2, 266, f"bays {lo} to {hi}", 10.5, "middle")
+    return c
 
 
 def fig_32_1():
-    b = text(20, 20, "Netting turns many expense shares into one balance per member, and a few transfers settle them", 11)
-    b += node(20, 60, 130, 60, ["500 expenses", "split into whole", "shillings"], PBLUE, BLUE) + arrow(150, 90, 200)
-    b += node(202, 60, 130, 60, ["8 balances", "one per member", "sum to zero"], LIGHT, INK) + arrow(332, 90, 382)
-    b += node(384, 60, 130, 60, ["7 transfers", "bring every", "balance to zero"], PORANGE, ORANGE)
-    b += line(20, 150, 514, 150, 1, GREY)
-    b += text(20, 172, "Share by share: 2,137 transfers.", 11, "start", BLUE)
-    b += text(20, 190, "Greedy on balances: 7 transfers. Fewest possible: 7.", 11, "start", ORANGE)
-    b += text(20, 214, "At most n \u2212 1 transfers for n members; groups that sum to zero settle among themselves.", 11, "start", GREY)
-    return svg(540, 228, "From 500 expenses to 8 balances to 7 transfers",
-               "Three boxes joined by arrows. Five hundred expenses, split in whole shillings, give 8 balances, one per member, which sum to zero. "
-               "Seven transfers bring every balance to zero. Settling share by share would need 2,137 transfers; greedy settlement on the balances needs 7 and the fewest possible is also 7.", b)
+    exp = splitter.season()
+    bal, wrong = splitter.balances(exp)
+    moves = splitter.greedy_settle(bal)
+    many = splitter.naive_count(exp)
+    assert sum(bal) == 0 and wrong == 0 and splitter.optimal_count(bal) == len(moves)
+    who = splitter.MEMBERS
+    debt = ["Draru", "Ekwaro", "Chebet", "Gimei"]
+    owed = ["Faraja", "Hadijah", "Byaruhanga", "Akello"]
+    owe = -sum(b for b in bal if b < 0)
+    said = "; ".join(f"{who[d]} pays {who[k]} {x:,}" for d, k, x in sorted(moves, key=lambda m: (debt.index(who[m[0]]), owed.index(who[m[1]]))))
+    c = Canvas(250, "A season of expenses netted to eight balances and settled in seven transfers",
+               f"Left: {len(exp)} expenses, which would take {many:,} transfers to settle share by share. An arrow leads to eight members' balances. "
+               f"Four members owe {owe:,} shillings in all and stand on the left; four are owed the same {owe:,} and stand on the right, so the balances sum to zero. "
+               f"{len(moves)} arrows from the first four to the others are the transfers: {said}.")
+    c.icon("receipt", 6, 74, 34)
+    c.icon("receipt", 22, 84, 34)
+    c.icon("receipt", 38, 94, 34)
+    c.text(0, 146, f"{len(exp)} expenses", 11, bold=True)
+    c.para(0, 166, 84, f"Share by share: {many:,} transfers", 10.5)
+    c.para(0, 200, 84, f"Netted to {len(bal)} balances: {len(moves)} transfers", 10.5)
+    c.request((78, 108), (112, 108), width=1.8)
+    c.text(155, 11, "Four owe, UGX", 11, "middle", True)
+    c.text(388, 11, "Owed, UGX", 11, "middle", True)
+    c.text(268, 11, f"{len(moves)} transfers", 11, "middle", True)
+    y0, gap, h = 22, 54, 38
+    left = {m: c.tile(116, y0 + i * gap, 78, h, f"{m}|{MINUS}{-bal[who.index(m)]:,}", None) for i, m in enumerate(debt)}
+    right = {m: c.tile(347, y0 + i * gap, 83, h, f"{m}|+{bal[who.index(m)]:,}", "focus") for i, m in enumerate(owed)}
+    for d, k, x in moves:
+        a, b = left[who[d]], right[who[k]]
+        i, j = debt.index(who[d]), owed.index(who[k])
+        assert j - i in (0, 1) or (i, j) == (3, 3), (d, k)
+        p = a.at("right", 0.3 if i == j else 0.7) if i < 3 else a.at("right", 0.7)
+        q = b.at("left", 0.7 if i == j else 0.3)
+        c.request(p, (q[0], q[1]))
+        c.text((p[0] + q[0]) / 2, (p[1] + q[1]) / 2 + 4, f"{x:,}", 10.5, "middle", clear=True)
+    y = y0 + 3 * gap + h + 20
+    c.text(155, y, f"{MINUS}{owe:,}", 11, "middle", True)
+    c.text(388, y, f"+{owe:,}", 11, "middle", True)
+    c.text(268, y, "sum: 0", 11, "middle", True)
+    c.line(116, y - 14, 194, y - 14, 1, INK)
+    c.line(347, y - 14, 430, y - 14, 1, INK)
+    return c
+
+
+PIN = "4r2k/8/8/8/8/8/4N3/4K3 w - - 0 1"  # a knight pinned to its king by a rook
 
 
 def fig_33_1():
-    b = text(20, 20, "Generate every move the piece allows, filter by king safety, then count against published values", 11)
-    b += node(20, 60, 130, 60, ["Position", "board, side to move,", "castling, en passant"], PBLUE, BLUE) + arrow(150, 90, 190)
-    b += node(192, 60, 130, 60, ["Generate", "pseudo-legal moves"], LIGHT, INK) + arrow(322, 90, 362)
-    b += node(364, 60, 130, 60, ["Filter", "play the move; reject", "if own king attacked"], PORANGE, ORANGE) + arrow(494, 90, 524)
-    b += node(526, 60, 90, 60, ["Perft", "count at depth d"], PBLUE, BLUE)
-    b += down(571, 120, 156)
-    b += node(456, 158, 160, 44, ["Compare with published", "counts: 20, 400, 8,902 ..."], LIGHT, INK)
-    b += text(20, 224, "One filter catches pins and checks. A missing rule changes a count: without promotion, position 4 gives 228 not 264.", 11, "start", GREY)
-    return svg(640, 238, "The move validator: generate, filter, count",
-               "A position goes to a generator that makes pseudo-legal moves. A filter plays each move and rejects it if the mover's own king is attacked. Perft counts the legal move sequences at depth d, "
-               "and the count is compared with published values such as 20, 400 and 8,902 from the starting position. Removing the promotion rule changes the count for position 4 from 264 to 228.", b)
+    pos = chess.Position(PIN)
+    pseudo, legal = pos.pseudo_moves(), pos.legal_moves()
+    start, pub = chess.EXPECTED["start"]
+    p4, pub4 = chess.EXPECTED["position 4"]
+    got = [chess.perft(chess.Position(start), d) for d in (1, 2, 3)]
+    full = chess.perft(chess.Position(p4), 2)
+    cut = chess.perft(chess.Position(p4, rules=frozenset(["promotion"])), 2)
+    assert got == pub[:3] and full == pub4[1]
+    by = collections.Counter(pos.board[m[0]] for m in pseudo)
+    assert {pos.board[m[0]] for m in legal} == {"K"} and len(legal) == by["K"]
+    c = Canvas(284, "One filter for legal moves, and perft counts as the proof",
+               "Two chessboards show the same position: a white king on e1, a white knight in front of it on e2 and a black rook on e8 that attacks down the file; the black king is on h8. "
+               f"On the left, dots mark the {len(pseudo)} pseudo-legal moves, {by['N']} for the knight and {by['K']} for the king. Between the boards is the filter: play each move and ask whether the king is attacked. "
+               f"On the right, crosses mark the {by['N']} knight moves, which leave the king open to the rook, and dots mark the {len(legal)} legal moves. "
+               f"Below, three perft counts are set beside the published ones: {got[2]:,} from the start position at depth 3 and {full} from position 4 at depth 2 both match, "
+               f"but position 4 with the promotion rule left out gives {cut}, not {pub4[1]}.")
+    cell = 17
+    fails = {m[1] for m in pseudo} - {m[1] for m in legal}
+
+    def board(x0, y0, after):
+        for r in range(8):
+            for f in range(8):
+                if (r + f) % 2:
+                    c.rect(x0 + f * cell, y0 + r * cell, cell, cell, SQUARE, None, 0)
+        c.rect(x0, y0, 8 * cell, 8 * cell, "none", INK, 1.2)
+
+        def at(q):
+            return x0 + (q % 8 + 0.5) * cell, y0 + (7 - q // 8 + 0.5) * cell
+        rook, knight = at(60), at(12)
+        c.request((rook[0], rook[1] + 7), (knight[0], knight[1] - 7), colour=ORANGE)
+        for q, pc in enumerate(pos.board):
+            if pc in "KNrk":
+                x, y = at(q)
+                c.circle(x, y, 7.2, PORANGE if pc in "rk" else WHITE, INK, 1.2)
+                c.text(x, y + 3.8, pc.upper(), 10.5, "middle", True)
+        for q in sorted({m[1] for m in pseudo}):
+            if after and q in fails:
+                c.cross(*at(q), 4)
+            else:
+                c.circle(*at(q), 3.6, BLUE, None, 0)
+    board(4, 20, False)
+    board(292, 20, True)
+    c.text(72, 12, f"{len(pseudo)} pseudo-legal moves", 11, "middle", True)
+    c.text(360, 12, f"{len(legal)} legal moves", 11, "middle", True)
+    gate = c.service(166, 58, 100, 60, "Play the move.|Is the king attacked?", "focus")
+    c.request((142, 88), gate.left)
+    c.request(gate.right, (290, 88))
+    c.text(216, 134, "if so, drop it", 10.5, "middle")
+    c.text(4, 172, "K king, N knight, R rook. White is to move; the orange pieces are black's.", 10.5)
+    c.line(0, 184, 432, 184, 1, GREY)
+    c.text(4, 202, "The proof: count every line of play (perft)", 11, bold=True)
+    c.text(292, 202, "Published", 11, "end", True)
+    c.text(362, 202, "Ours", 11, "end", True)
+    for y, words, want, ours in ((221, "Start position, depth 3", pub[2], got[2]), (240, "Position 4, depth 2", pub4[1], full),
+                                 (259, "Position 4, depth 2, no promotion rule", pub4[1], cut)):
+        c.text(4, y, words, 11)
+        c.text(292, y, f"{want:,}", 11, "end")
+        c.text(362, y, f"{ours:,}", 11, "end", True)
+        (c.tick if want == ours else c.cross)(384, y - 4, 5)
+    return c
 
 
 def fig_34_1():
-    parts = [("p0", 2961, 0), ("p1", 2606, 0), ("p2", 6688, 1), ("p3", 2825, 1), ("p4", 2557, 2), ("p5", 2363, 2)]
-    b = text(20, 20, "One account, one partition: the super agent's partition holds 2.01 times the average", 11)
-    x0, y0, h, vmax, step = 60, 150, 100, 7000, 70
-    for i, (name, v, c) in enumerate(parts):
-        x = x0 + i * step
-        bh = h * v / vmax
-        hot = name == "p2"
-        b += box(x, y0 - bh, 44, bh, "", PORANGE if hot else PBLUE)
-        b += text(x + 22, y0 - bh - 5, f"{v:,}", 11, "middle", ORANGE if hot else BLUE)
-        b += text(x + 22, y0 + 16, name, 11, "middle")
-    b += line(x0 - 8, y0, x0 + 6 * step, y0, 1, INK) + line(x0 - 8, y0 - h - 10, x0 - 8, y0, 1, INK)
-    b += text(14, y0 - h - 4, "events per partition", 11, "start", GREY)
-    for c in range(3):
-        xa = x0 + c * 2 * step
-        b += line(xa, y0 + 28, xa + 2 * step - 26, y0 + 28, 2, ORANGE if c == 1 else BLUE)
-        b += text(xa + step - 13, y0 + 46, f"c{c + 1}", 11, "middle", ORANGE if c == 1 else BLUE)
-    b += text(20, y0 + 70, "c2 does the most work; if it dies before committing a batch, a survivor repeats it.", 11, "start", GREY)
-    return svg(540, y0 + 84, "Events per partition in a log keyed by account with three consumers",
-               "Six bars give the events in partitions 0 to 5: 2,961, 2,606, 6,688, 2,825, 2,557 and 2,363. Partition 2 holds the super agent's account and is marked; it is 2.01 times the average. "
-               "Three consumers each read two partitions: c1 reads partitions 0 and 1, c2 reads 2 and 3 and carries the most, and c3 reads 4 and 5.", b)
+    log = momo.produce()
+    sizes = [len(p) for p in log.parts]
+    hot = sizes.index(max(sizes))
+    agent = sum(1 for k, _ in log.parts[hot] if k == "agent-0001")
+    owner = momo.assign(len(sizes), ["c1", "c2", "c3"])
+    work = {m: sum(sizes[p] for p in ps) for m, ps in owner.items()}
+    again = momo.check(momo.consume(log), sum(sizes))["repeated"]
+    times = max(sizes) / (sum(sizes) / len(sizes))
+    c = Canvas(242, "A log in six partitions, one of them hot, read by three consumers",
+               f"Left: one super agent and 500 other accounts send events, and a hash of the account picks the partition. The super agent's events all go to partition p{hot}. "
+               f"Middle: six bars, one per partition, drawn to scale: {', '.join(f'p{i} {s:,}' for i, s in enumerate(sizes))} events. "
+               f"In p{hot} a hatched part of {agent:,} events is the super agent's, and the bar is {times:.2f} times the average. "
+               f"Right: three consumers read two partitions each: {'; '.join(f'{m} reads ' + ' and '.join(f'p{p}' for p in ps) + f', {work[m]:,} events' for m, ps in owner.items())}. "
+               f"A note under the bars says that if c2 dies before it commits, the last {again} events are read again.")
+    k = 168 / max(sizes)
+    x0, y0, gap, h = 184, 22, 34, 24
+    c.icon("shop", 14, 28, 32)
+    c.text(0, 74, "super agent", 11, bold=True)
+    c.icon("smartphone", 14, 122, 32)
+    c.text(0, 168, "500 other", 11, bold=True)
+    c.text(0, 182, "accounts", 11, bold=True)
+    pick = c.service(76, 74, 56, 62, "Hash the account", "plain")
+    c.message((48, 46), (80, 74), colour=ORANGE)
+    c.message((46, 140), (76, 122))
+    c.text(76, 152, "every account", 10.5)
+    c.text(x0, 12, "Partitions, and events in each", 11, bold=True)
+    c.text(430, 12, "Consumers", 11, "end", True)
+    mid = [y0 + i * gap + h / 2 for i in range(len(sizes))]
+    for i, n in enumerate(sizes):
+        y = y0 + i * gap
+        extra = agent if i == hot else 0
+        c.tile(x0, y, (n - extra) * k, h, "", "focus")
+        if extra:
+            c.tile(x0 + (n - extra) * k, y, extra * k, h, f"{extra:,} super agent", "bad", 10.5)
+        c.text(x0 + 6, y + 16, f"p{i}", 11, bold=True)
+        c.text(x0 + (n - extra) * k - 6, y + 16, f"{n - extra:,}", 11, "end")
+        c.message((132, 105 + (i - 2.5) * 5), (x0, mid[i]), at=0.66, colour=ORANGE if i == hot else INK)
+    for m, ps in owner.items():
+        box = c.service(382, (mid[ps[0]] + mid[ps[1]]) / 2 - 21, 48, 42, f"{m}|{work[m]:,}", "plain")
+        for p, dy in zip(ps, (-9, 9)):
+            c.message((x0 + sizes[p] * k, mid[p]), (box.x, box.cy + dy))
+    c.text(430, y0 + 6 * gap + 10, f"If c2 dies before it commits, {again} events are read again.", 10.5, "end")
+    return c
 
 
-FIGS = [("31_1", fig_31_1), ("32_1", fig_32_1), ("33_1", fig_33_1), ("34_1", fig_34_1)]
+FIGS = {"figure_31_1": fig_31_1, "figure_32_1": fig_32_1, "figure_33_1": fig_33_1, "figure_34_1": fig_34_1}
 
 
 def main():
-    for name, fn in FIGS:
-        (OUT / f"figure_{name}.svg").write_bytes(fn().encode("utf-8"))
+    for name, fn in FIGS.items():
+        fn().save(HERE / f"{name}.svg")
+        print("wrote", f"figures/part4/{name}.svg")
 
 
 if __name__ == "__main__":
