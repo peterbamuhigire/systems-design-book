@@ -435,7 +435,7 @@ Keyword search missed one query of 12, because the misspelling "cetirizin" is no
 
 ```python
     def next(self, now):
-        """Take a page from the site that has been ready longest, or None if every site must rest."""
+        """Take a page from the site ready longest, or None if every site must rest."""
         ready = [s for s, q in self.queues.items() if q and self.ready_at[s] <= now]
         if not ready:
             return None

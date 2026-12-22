@@ -41,7 +41,7 @@ STYLE = '''#show heading.where(level: 2): it => block(sticky: true, breakable: f
 '''
 
 # Parts set a little tighter, so that their last page carries more than a few lines.
-COPYFIT = {5: 0.59, 6: 0.60, 8: 0.61}
+COPYFIT = {5: 0.59, 6: 0.59, 8: 0.61}
 
 
 def answer_files():

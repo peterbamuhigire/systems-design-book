@@ -48,12 +48,15 @@ def test_section_heads_sit_below_the_chapter(source):
 
 
 def test_the_answers_never_mention_their_own_files_or_the_books_drafts():
+    # A heading is either one of the usual ones or an exercise label printed in the book.
+    printed = {label for part in (ROOT / "book").glob("part*.md")
+               for label in re.findall(r"(?m)^\*([^*\n]+)\*$", part.read_text(encoding="utf-8"))}
     for f in A.answer_files().values():
         text = f.read_text(encoding="utf-8")
         assert not re.search(r"ANSWERS\.md|book/part|first edition|as written\)|template form", text), f
         for head in re.findall(r"(?m)^## (.*)$", text):
             assert head in {"Lab steps", "Recall", "Apply", "Extend the lab", "Diagnose", "Interview question",
-                            "Write your own", "Repair an estimate", "Exercises"}, (f, head)
+                            "Write your own", "Exercises"} | printed, (f, head)
 
 
 def test_readers_are_sent_to_the_answers_book_not_to_a_file():
