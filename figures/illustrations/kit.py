@@ -732,9 +732,24 @@ class Head:
         if len(q) > 1:
             s.c.ink(q, w, col=col, end=end)
 
+    def bun(s, big):
+        """A bun or puff: behind the head when the face shows, over the hair when the back shows."""
+        P, c, w, kind = s.P, s.c, s.w, s.P.hair
+        if kind not in ('bun', 'puff') or P.hat:
+            return
+        hc, hi = P.hair_col, '#8C7768' if P.hair_col == HAIR else '#7D766C'
+        r, z, y = (33, -118, -10) if kind == 'bun' else (47, -88, -84)
+        p = s.pt(0, y, z)
+        c.shape(oval(*p, r * s.k, n=9), hc, w * .9)
+        if big:
+            for t in (.7, .4):
+                c.ink([(p[0] + u * r * s.k * t, p[1] + v * r * s.k * t) for u, v in ((-.9, .4), (-.6, -.7), (.3, -.95), (.95, -.1))], w * .4, col=hi)
+
     def back_hair(s):
         """Hair that falls behind the neck: call before the torso."""
         P, c = s.P, s.c
+        if s.ca > .05:
+            s.bun(s.hp > 62)
         if P.hair == 'braids' and P.hat not in HATS:
             for i in range(7):
                 p = (i - 3) * 24 + 180
@@ -949,22 +964,22 @@ class Head:
         if P.hat:
             g = min(g, 4)
         hc, hi = P.hair_col, '#8C7768' if P.hair_col == HAIR else '#7D766C'
-        if kind in ('bun', 'puff') and not P.hat:
-            r, z, y = (33, -118, -10) if kind == 'bun' else (47, -88, -84)
-            p = s.pt(0, y, z)
-            c.shape(oval(*p, r * s.k, n=9), hc, w * .9)
-            if big:
-                for t in (.7, .4):
-                    c.ink([(p[0] + u * r * s.k * t, p[1] + v * r * s.k * t) for u, v in ((-.9, .4), (-.6, -.7), (.3, -.95), (.95, -.1))], w * .4, col=hi)
+        if s.ca <= .05:
+            s.bun(big)
         s.region(line, hc, g, 'top', w * .95, kind != 'balding' or big)
         if not big or P.hat:
             return
         if kind in ('braids', 'bun', 'puff'):
-            for x in range(-5, 6):
-                p0 = x * 15
-                y0 = _table([(abs(p), y) for p, y in _HAIRLINE['f'][:7]], abs(p0))[0]
-                tgt = (180 - abs(p0) * .25) * (1 if p0 >= 0 else -1)
-                s.line([(p0 + (tgt - p0) * t ** 1.15, y0 - 4 + (-104 + abs(p0) * .62 - y0) * math.sin(math.pi * min(1, t * 1.08)) * .86 + t * (-6 - y0)) for t in (0.02, .12, .25, .4, .55, .7, .85, .98)], w * .42, hi, .5, g)
+            for x in (-58, -45, -31, -16, 0, 16, 31, 45, 58):  # rows run side by side from the hairline over the crown to the nape
+                up = []
+                for y in range(-106, 40, 6):
+                    wd = s.L.dims(y)[0]
+                    if abs(x) < wd * .985:
+                        up.append((math.degrees(math.asin(x / wd)), y))
+                low = lambda q: q[1] < _table([(a, b) for a, b in line], abs(q[0]))[0] - 5
+                row = [q for q in up[::-1] if low(q)]
+                row += [(q[0], q[1]) for q in ((math.copysign(180 - abs(p), p or 1), y) for p, y in up) if low(q)]
+                s.line(row, w * .4, hi, .5, g)
         elif kind != 'afro':
             for i in range(70):
                 p, y = (i * 47) % 360 - 180, -98 + (i * 29) % 135
@@ -1278,7 +1293,8 @@ class Person:
             hh = math.sqrt(max(0, a1 * a1 - e * e))
             ux, uy = (W[0] - S[0]) / d, (W[1] - S[1]) / d
             c1, c2 = [(S[0] + ux * e - uy * hh * q, S[1] + uy * e + ux * hh * q) for q in (1, -1)]
-            ox = -s.fd * abs(s.sa) + out * (1 - abs(s.sa)) * .8
+            # side views send the elbow back; front and three-quarter views send it outwards, clear of the chest
+            ox = -s.fd * abs(s.sa) + out * (1 - abs(s.sa)) * .8 if abs(s.sa) > .85 else out * abs(s.ca) * 1.3 - s.fd * abs(s.sa) * .6
             sc = lambda p: p[1] + ox * .75 * p[0]
             E = (c1 if sc(c1) > sc(c2) else c2) if not t['elbow'] else (c1 if t['elbow'] > 0 else c2)
             if t['angle'] is None:
@@ -1407,7 +1423,11 @@ class Person:
         sit = s.pose in ('sit', 'ride')
         if sit and abs(s.sa) > .4:
             r1, r2 = 66 * k * s.b, 58 * k
-            c.limbs([(P, N, [(-.1, r1, r1 * 1.1), (.5, 62 * k * s.b, 62 * k), (1, 52 * k, 52 * k)]), curve(oval(*N, 52 * k, n=9), loop=True),
+            h0, h1 = ([s.on(u, s.L.edge(u, sd), 5) for sd in (1, -1)] for u in (.16, .04))  # the seat of the skirt, rounded on to the bench
+            m0, m1, b0, b1 = mid(h0), mid(h1), math.dist(*h0) / 2, math.dist(*h1) / 2
+            m2 = (m1[0], P[1] + r1 - b1 * .9)
+            c.limbs([(m0, m2, [(0, b0, b0), (.6, b1, b1), (1, b1 * .9, b1 * .9)]), curve(oval(*m2, b1 * .9, n=9), loop=True),
+                     (P, N, [(-.1, r1, r1 * 1.1), (.5, 62 * k * s.b, 62 * k), (1, 52 * k, 52 * k)]), curve(oval(*N, 52 * k, n=9), loop=True),
                      (N, E, [(0, 52 * k, 52 * k), (.5, r2, r2), (1, r2 * fl, r2 * fl)])], col, w)
             f1 = [lerp(P, N, .7), lerp(P, N, .98), lerp(N, E, .5), lerp(N, E, .95)]
         else:
@@ -1436,10 +1456,11 @@ class Person:
         if s.pose in ('sit', 'ride') and u0 < 0:
             u0 = -.02
         if tuck:
-            R, L, low = s.outline(-.08, .36, 5 if s.bottom in ('trousers', 'shorts') else 0)
+            seated = s.pose == 'sit' and abs(s.sa) > .4 and s.bottom not in ('trousers', 'shorts')
+            R, L, low = s.outline(.12 if seated else -.08, .36, 5 if s.bottom in ('trousers', 'shorts') else 0)
             c.path([curve(low) + curve(R) + curve(L)], s.bottom_col)
             if s.bottom not in ('trousers', 'shorts'):  # a skirt draws its own hip line
-                R, L, _ = s.outline(.05, .36, 5)
+                R, L, _ = s.outline(.14 if seated else .05, .36, 5)
                 c.path([curve(R) + curve(L)], s.bottom_col)
             c.ribbon(curve(R), w, INK, .8)
             c.ribbon(curve(L), w, INK, .8)
@@ -1472,6 +1493,20 @@ class Person:
             if abs(s.sa) < .9:
                 r = s.nr * .9 * k
                 c.path([bone(s.tp(.965, 0, 0), lerp(s.tp(.93, 0, 0), s.neck_top, .7), [(0, r * 1.05, r * 1.05), (.6, r, r), (1, r, r)])], s.sk[0])
+                if s.ca > .3 and top != 'gomesi':  # carry the sides of the neck down to the collar, over the top edge of the cloth
+                    p0, p1 = s.tp(.93, 0, 0), s.neck_top
+                    d = math.dist(p0, p1) or 1
+                    ux, uy, v = (p1[0] - p0[0]) / d, (p1[1] - p0[1]) / d, s.nr * k + w * .55
+                    top_y = max(nk[0][1], nk[-1][1])
+                    sd = []
+                    for e in (1, -1):
+                        ts = [t / 20 for t in range(4, 17)]
+                        pts = [(p0[0] + ux * d * t - uy * e * v * _table([(0, 1.25), (.35, 1.06), (.65, 1), (1, 1)], t)[0], p0[1] + uy * d * t + ux * e * v * _table([(0, 1.25), (.35, 1.06), (.65, 1), (1, 1)], t)[0]) for t in ts]
+                        sd.append([q for q in pts if q[1] < top_y + 2 * k])
+                    if min(map(len, sd)) > 1:
+                        c.path([sd[0] + sd[1][::-1]], s.sk[0])
+                        for q in sd:
+                            c.ribbon(q, w, INK, .8)
             c.ink(nk if top != 'gomesi' else sharp(nk), w * .75, end=.8)
             if top in ('tshirt', 'kanzu') and big:
                 c.ink([s.on(u - .02, p) for u, p in ((.985, 72), (.96, 48), ((V + .97) / 2, 24), (V, 0), ((V + .97) / 2, -24), (.96, -48), (.985, -72))], w * .45, col=ln)
@@ -1658,12 +1693,12 @@ CLOTHES = [PALE, CREAM, OLIVE, SAND, MAROON, DUST, STONE, NAVY]
 
 def someone(i, **kw):
     """Person arguments for the i-th of many different people (pass kw to override); person i is always the same."""
-    f = i % 2
+    f = kw.get('sex', 'f' if i % 2 else 'm') == 'f'
     k = dict(who=i, sex='f' if f else 'm', skin=(i * 3 + 1) % 5, mood=('neutral', 'pleased', 'concentrating', 'neutral')[i // 2 % 4],
              age=('adult', 'young', 'adult', 'old', 'adult')[i // 3 % 5], build=('medium', 'slim', 'medium', 'heavy')[i // 2 % 4],
              hair=('braids', 'bun', 'cropped', 'puff')[i // 2 % 4] if f else ('cropped', 'cropped', 'balding')[i // 6 % 3],
              top=('blouse', 'dress', 'tshirt', 'gomesi', 'shirt')[i // 2 % 5] if f else ('shirt', 'tshirt', 'sweater', 'shirt', 'jacket')[i // 2 % 5],
-             top_col=CLOTHES[(i * 3) % 7], bottom_col=(NAVY, GREY, BROWN, DARK)[i % 4], beard='full' if i % 7 == 4 else None,
+             top_col=CLOTHES[(i * 3) % 7], bottom_col=(NAVY, GREY, BROWN, DARK)[i % 4], beard='full' if i % 7 == 4 and not f else None,
              hat='wrap' if i % 10 == 3 else 'hijab' if i % 10 == 7 else 'kufi' if i % 10 == 6 else None)
     k['hat_col'] = WHITE if k['hat'] == 'kufi' else CLOTHES[(i * 5 + 2) % 8]
     k.update(kw)
@@ -2164,10 +2199,11 @@ def with_screen(c, T, x, y, W, H, kind='rows', w=1, col=NAVY):
             for j in range(3):
                 R(.03 + j * .33, .2 + i * .135, .03 + j * .33 + (.27, .2, .16)[(i + j) % 3], .25 + i * .135, [STONE, PALE][j == 0])
     elif kind in ('tick', 'cross', 'pay'):
-        q = [T((x + W * .5 + .3 * W * math.cos(t * math.tau / 16), y + H * .4 + .3 * W * math.sin(t * math.tau / 16))) for t in range(16)]
+        D = min(W, H * 1.1)  # keeps the disc inside a wide screen
+        q = [T((x + W * .5 + .3 * D * math.cos(t * math.tau / 16), y + H * .4 + .3 * D * math.sin(t * math.tau / 16))) for t in range(16)]
         c.path([q], col)
         for k in ([[(-.15, 0), (-.04, .12), (.17, -.12)]] if kind != 'cross' else [[(-.12, -.12), (.12, .12)], [(.12, -.12), (-.12, .12)]]):
-            c.ribbon([T((x + W * (.5 + a), y + H * .4 + W * b)) for a, b in k], max(1.2, math.dist(T((0, 0)), T((W, 0))) * .07), WHITE, .9)
+            c.ribbon([T((x + W * .5 + D * a, y + H * .4 + D * b)) for a, b in k], max(1.2, math.dist(T((0, 0)), T((D, 0))) * .07), WHITE, .9)
         R(.2, .76, .8, .82, STONE)
     elif kind == 'chat':
         for i in range(4):
