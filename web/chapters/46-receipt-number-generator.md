@@ -41,7 +41,7 @@ This is drawn in Figure 46.1.
 
 ![A strip of 64 cells, one for each bit of a receipt ID; a dark cell is 1 and a light cell is 0. From the left: 1 sign bit, always 0; 41 bits of time, enough for 69.7 years of milliseconds; 10 bits for the till, enough for 1,024 tills; and 12 bits for the sequence, enough for 4,096 IDs in a millisecond. The ID drawn holds time 123,456 ms, till 7 and sequence 0. Below, a time line shows a clock set back 5 ms: the till makes no IDs until the clock catches up with the last millisecond it used.](../images/ch46-figure-46-1.svg)
 
-**Figure 46.1.** A receipt ID packs time, till and sequence into 64 bits so a till can make it alone. The time bits come first, so IDs sort by the moment they were made. Source: sections 46.3 and 46.4, and the lab in section 46.7.
+**Figure 46.1.** A receipt ID packs time, till and sequence into 64 bits so a till can make it alone. The time bits come first, so IDs sort roughly by the moment they were made. Source: sections 46.3 and 46.4, and the lab in section 46.7.
 
 Uniqueness comes from the till number and the sequence; the clock rules stop the same millisecond being used twice.
 
@@ -71,9 +71,9 @@ A national system with 50,000 tills does not fit 10 or even 14 machine bits; it 
 
 ## 46.5 Trade-offs: Local generation is fast and offline-safe, but only roughly ordered
 
-- *Local against central.* Local generation needs no network; a central counter gives gapless, strictly ordered numbers and is a bottleneck and a single point of failure. Choose this when tills must sell with the network down (local generation); choose a central counter when numbers must be gapless and ordered, and the network can be trusted.
+- *Local against central.* Local generation needs no network; a central counter gives gapless, strictly ordered numbers and is a bottleneck and a single point of failure. Choose local generation when tills must sell with the network down; choose a central counter when numbers must be gapless and ordered, and the network can be trusted.
 - *Roughly sorted.* IDs sort by time only to within the clocks' disagreement; use the ID for identity, a recorded time for ordering.
-- *Gapless numbering.* Some tax rules require each business's receipts numbered without gaps; that needs a per-till counter, reserved in blocks, with voids recorded. Choose this when tax rules require no gaps (a per-till counter reserved in blocks, with voids recorded); skip it when uniqueness is all that is needed.
+- *Gapless numbering.* Some tax rules require each business's receipts numbered without gaps; that needs a per-till counter, reserved in blocks, with voids recorded. Choose a per-till counter reserved in blocks, with voids recorded, when tax rules require no gaps; skip it when uniqueness is all that is needed.
 - *Guessability.* Time-based IDs reveal when and roughly how many receipts were issued.
 
 ## 46.6 Common mistakes: Four ways a generator quietly repeats or misorders numbers

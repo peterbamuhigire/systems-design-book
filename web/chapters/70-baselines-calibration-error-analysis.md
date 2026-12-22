@@ -41,7 +41,7 @@ Figure 70.1 shows the same model before and after Platt scaling. For each band o
 
 ![Two bar charts side by side, one for the model with a weighted loss and one for the same model after Platt scaling. In each of three score bands one bar is the mean score and the bar beside it the share that turned out to be fraud. Weighted loss: for scores of 0.01 to 0.05 the mean score is 0.024 and the fraud rate 0.000; for scores of 0.05 to 0.2 the mean score is 0.117 and the fraud rate 0.042; for scores of 0.2 to 1 the mean score is 0.813 and the fraud rate 0.222; all scores add up to 180.1 expected frauds and 49 happened. After Platt scaling: for scores of 0.01 to 0.05 the mean score is 0.018 and the fraud rate 0.088; for scores of 0.05 to 0.2 the mean score is 0.087 and the fraud rate 0.088; for scores of 0.2 to 1 the mean score is 0.669 and the fraud rate 0.525; all scores add up to 46.7 expected frauds and 49 happened.](../images/ch70-figure-70-1.svg)
 
-**Figure 70.1.** Before scaling, the model expects 180.1 frauds and 49 happen; after Platt scaling the total is close, at 46.7, but the bands still miss. Scores of 0.01 to 0.05 are about five times too low even after scaling. Scores below 0.01 are left out of the bars. Source: lab ch70_fraud_baselines, `python -m labs.ch70_fraud_baselines.baseline_lab`, default seed.
+**Figure 70.1.** Before scaling, the model expects 180.1 frauds and 49 happen; after Platt scaling the total is close, at 46.7, but two of the three bands still miss. Scores of 0.01 to 0.05 are about five times too low even after scaling. Scores below 0.01 are left out of the bars. Source: lab ch70_fraud_baselines, `python -m labs.ch70_fraud_baselines.baseline_lab`, default seed.
 
 *Error analysis.* Averages hide who the model fails. Slice results by fraud kind, channel and customer group, then read the misses and the false alarms individually: they show which feature is missing.
 
@@ -72,9 +72,9 @@ Before scaling, the model expected nearly four times the frauds that happened. A
 
 ## 70.5 Trade-offs in practice: Scaling method, calibration data, rules and slice size
 
-- *Platt or isotonic scaling.* Platt fits two numbers and needs little data; isotonic regression fits any increasing curve and needs many frauds to avoid overfitting. Choose this when labelled frauds are few (Platt); choose isotonic when thousands of frauds are available.
+- *Platt or isotonic scaling.* Platt fits two numbers and needs little data; isotonic regression fits any increasing curve and needs many frauds to avoid overfitting. Choose Platt scaling when labelled frauds are few; choose isotonic when thousands of frauds are available.
 - *Calibration data.* It must come after the training days and before the test days; using the test days to calibrate makes the check meaningless.
-- *Rules beside the model.* A rule the model cannot learn yet (a new scam pattern) is worth keeping; a rule for a signal the model already uses only adds false alarms. Choose this when a new pattern has too few labels to learn (keep the rule); drop it when the model already scores that signal.
+- *Rules beside the model.* A rule the model cannot learn yet (a new scam pattern) is worth keeping; a rule for a signal the model already uses only adds false alarms. Keep the rule when a new pattern has too few labels to learn; drop it when the model already scores that signal.
 - *Slice size.* A slice with ten frauds cannot show a difference of a few points; report counts, not just percentages.
 
 ## 70.6 Common mistakes: Five ways to trust a score too soon

@@ -74,10 +74,10 @@ Flagging 273 more honest transactions costs 136,500 and saves 4.9 million of fra
 
 ## 67.5 Trade-offs in practice: One number or several, weighting, calibration and moving thresholds
 
-- *One number or several.* PR-AUC compares models; expected cost at a threshold decides deployment; per-type recall shows who is protected. Choose this when ranking candidate models (PR-AUC); choose expected cost when deciding whether to ship.
+- *One number or several.* PR-AUC compares models; expected cost at a threshold decides deployment; per-type recall shows who is protected. Choose PR-AUC when ranking candidate models; choose expected cost when deciding whether to ship.
 - *Weighting.* Mild weighting can help; heavy weighting hurts ranking and calibration.
 - *Calibrated scores.* Plain log loss gives scores that can be read as probabilities, so a threshold has a meaning; weighted losses need recalibrating ([Chapter 70](ch:70)).
-- *Fixed or moving thresholds.* Costs and fraud rates change; re-tune the threshold before retraining. Choose this when the cost of a check or the fraud rate has moved (re-tune now); keep the threshold when neither has changed.
+- *Fixed or moving thresholds.* Costs and fraud rates change; re-tune the threshold before retraining. Re-tune now when the cost of a check or the fraud rate has moved; keep the threshold when neither has changed.
 
 ## 67.6 Common mistakes: Four ways to flatter a fraud model
 

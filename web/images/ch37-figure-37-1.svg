@@ -13,7 +13,7 @@
 <rect x="158" y="112" width="47" height="28" rx="5" fill="#D9D9D9"/>
 <rect x="158" y="112" width="47" height="28" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
 <path d="M44 185 A60 7 0 0 1 164 185 V219 A60 7 0 0 1 44 219 Z" fill="#CFE2F3"/>
-<path d="M44 185 A60 7 0 0 1 164 185 V219 A60 7 0 0 1 44 219 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M44 185 A60 7 0 0 1 164 185 V219 A60 7 0 0 1 44 219 Z" fill="none" stroke="#1A1A1A" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M44 185 A60 7 0 0 0 164 185" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M104 58 L30.44 108.6" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M25.5 112 L33.41 110.78 L29.46 105.05 Z" fill="#1A1A1A"/>
@@ -35,7 +35,7 @@
 <rect x="226" y="112" width="47" height="28" rx="5" fill="#D9D9D9"/>
 <rect x="226" y="112" width="47" height="28" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
 <rect x="278" y="112" width="47" height="114" rx="5" fill="#CFE2F3"/>
-<rect x="278" y="112" width="47" height="114" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="278" y="112" width="47" height="114" rx="5" fill="none" stroke="#1A1A1A" stroke-width="2.6"/>
 <rect x="330" y="112" width="47" height="28" rx="5" fill="#D9D9D9"/>
 <rect x="330" y="112" width="47" height="28" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
 <rect x="382" y="112" width="47" height="28" rx="5" fill="#D9D9D9"/>

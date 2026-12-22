@@ -46,9 +46,9 @@ By the end of this chapter you will be able to:
 
 Figure 16.1 shows one decision made by power of two choices, with a slow server among the ten.
 
-![A bank's ID check reaches a load balancer in front of 10 servers. Step 1: it picks two servers at random, here 3 and 7, and reads their counts: server 3 has 2 requests in progress and server 7 has 9. Step 2: it sends the check to server 3, the less busy one. The other 8 counts are not read.](../images/ch16-figure-16-1.svg)
+![A bank's ID check reaches a load balancer in front of 10 servers. Step 1: it picks two servers at random, here 3 and 7, and reads their counts: server 3 has 2 requests in progress and server 7 has 9. Step 2: it sends the check to server 3, the less busy one, and avoids server 7, the slow one. The other 8 counts are not read.](../images/ch16-figure-16-1.svg)
 
-**Figure 16.1.** Power of two choices, one decision. Two counts are read and eight are not, yet the slow server is avoided. Source: section 16.3.
+**Figure 16.1.** Power of two choices, one decision. Two counts are read and eight are not, yet server 7, the slow one, is avoided. Source: section 16.3.
 
 Least connections compares all ten counts on every request; power of two compares two. Both read the same signal, requests in progress, which is what round robin ignores.
 
@@ -221,7 +221,7 @@ Now do the same for your own system.
 
 ## 16.11 Summary: Balance by work in progress and watch p99
 
-- Balancing by count ignores speed; a slow server under round robin can be overloaded while the rest are idle.
+- Balancing by count ignores speed; a slow server under round robin can be overloaded while the rest have capacity to spare.
 - Least connections adapts to slow servers but needs fresh counts for every server.
 - Power of two choices gets most of that benefit from two samples.
 - Watch p99, and pair balancing with health checks and outlier ejection.

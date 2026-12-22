@@ -1,15 +1,15 @@
 ---
 title: "File sync for clinics with poor connectivity"
-description: "Cut at content boundaries, deduplicate by hash and inherit permissions, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "Sync files over a metered link: cut at content boundaries, store shared content once and inherit permissions, then measure the bytes in a lab."
 chapter: 61
 part: 6
-needs: [20, 43, 49]
+needs: [21, 43, 49]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
-*Needs: [Chapter 20](ch:20) (partitioning data), [Chapter 43](ch:43) (who may do what) and [Chapter 49](ch:49) (resuming transfers). You will meet: content-defined chunking, chunk hash, inherited permission. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: [Chapter 21](ch:21) (splitting data by key), [Chapter 43](ch:43) (who may do what) and [Chapter 49](ch:49) (resuming transfers). You will meet: content-defined chunking, chunk hash, inherited permission. Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ## 61.1 The problem: Send little over a metered link, store shared content once and change access safely
 
@@ -31,13 +31,13 @@ By the end of this chapter you will be able to:
 
 **Chunk hash.** A strong hash of one chunk of a file, used as the chunk's name. The client splits each file into chunks and hashes each one. It sends the list of hashes; the server answers with the hashes it lacks, and only those chunks travel.
 
-**Content-defined chunking.** Ending a chunk wherever a rolling hash of the last few bytes matches a pattern, so that boundaries move with the content. If chunks are cut every 8 KB, inserting 100 bytes shifts every later chunk, and none of them match any more. If chunks end wherever a rolling hash of the last few bytes matches a pattern, boundaries move with the content: only the chunk with the insert changes.
+**Content-defined chunking.** Ending a chunk wherever a rolling hash of the last few bytes matches a pattern, so that boundaries move with the content. If chunks are cut every 8 KB, inserting 100 bytes shifts every later chunk, and none of them match any more. With content-defined chunks, usually only the chunk that holds the insert changes.
 
 This is drawn in Figure 61.1.
 
-![Two rows of chunks after a 100-byte insert in chunk 2. With fixed chunks every chunk from chunk 2 onwards is new, because each shifts by 100 bytes. With content-defined chunks only the chunk that holds the insert is new. The upload is 1,991,908 bytes with fixed chunks and 15,017 bytes with content-defined chunks.](../images/ch61-figure-61-1.svg)
+![Four strips show the start of one file, about 57,000 bytes, cut into chunks and drawn to scale. With fixed 8 KB chunks, 100 bytes inserted at byte 10,000 fall in chunk 2, and chunk 2 and every chunk after it are new. With content-defined chunks the same insert falls in chunk 3, and only chunk 3 is new; the boundaries after it move with the content and the chunks match. Two bars give the upload for the whole file of 2,000,100 bytes: 1,991,908 with fixed chunks and 15,017 with content-defined chunks.](../images/ch61-figure-61-1.svg)
 
-**Figure 61.1.** Fixed and content-defined chunks before and after an insert: fixed chunks all change after it, content-defined chunks change only the one that holds it. Source: section 61.3.
+**Figure 61.1.** Inserting 100 bytes changes every later fixed chunk but only one content-defined chunk. The hatched chunks are the ones that must be uploaded. Source: section 61.3 and the lab in section 61.7.
 
 **Inherited permission.** Access to a file taken from the nearest rule on a folder above it, instead of from a copy stored on the file. Rules live on folders (allow this group, deny that person); a file's access comes from the nearest rule on the way up. Changing a folder's rule changes access for everything below at once. Copying rules onto every file makes checks one lookup, but every change becomes a job over thousands of files, and a job that stops half way leaves access wrong.
 
@@ -70,9 +70,9 @@ With content-defined chunks, the chunk holding the insert changes and the bounda
 
 ## 61.5 Trade-offs in practice: Chunk size, deduplication, inherited or copied permissions and offline conflicts
 
-- *Chunk size.* Smaller chunks send less after an edit but make longer chunk lists for every file and every sync. Choose this when the link is metered and edits are small (smaller chunks); choose larger chunks when the link is fast and files rarely change.
+- *Chunk size.* Smaller chunks send less after an edit but make longer chunk lists for every file and every sync. Choose smaller chunks when the link is metered and edits are small; choose larger chunks when the link is fast and files rarely change.
 - *Deduplication.* Storing chunks once saves storage across sites; deleting a file means counting which chunks are still referenced.
-- *Inherited or copied permissions.* Inheritance makes changes atomic and checks a short walk; copies make checks one lookup and changes a risky job. Choose this when roles change often (inheritance); choose copies only when checks are far more frequent than changes and a half-finished job can be detected and repaired.
+- *Inherited or copied permissions.* Inheritance makes changes atomic and checks a short walk; copies make checks one lookup and changes a risky job. Choose inheritance when roles change often; choose copies only when checks are far more frequent than changes and a half-finished job can be detected and repaired.
 - *Offline conflicts.* Two centres editing the same file offline produce two versions; merging spreadsheets automatically is rarely safe.
 
 ## 61.6 Common mistakes: Four ways a sync service wastes a slow link or leaves access open
@@ -86,7 +86,7 @@ With content-defined chunks, the chunk holding the insert changes and the bounda
 
 *Goal.* Insert 100 bytes into a 2 MB register and measure what fixed and content-defined chunks must upload; revoke a nurse's access to a clinic's 1,000 files with copied and with inherited permissions, when the copy job stops at 60%.
 
-*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch61_clinic_sync/sync_lab.py` in the companion repository. Chunks are hashed with SHA-256; the rolling hash is a gear hash with a seeded table. The folder tree has 20 clinics, 5 departments, 50 patients and 4 files per patient.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch61_clinic_sync/sync_lab.py` in the companion repository. Chunks are hashed with SHA-256; the rolling hash is a gear hash with a seeded table. The folder tree has 20 clinics, 5 departments, 50 patients and 4 files per patient. Part B makes 10,000 access checks.
 
 The content-defined chunker:
 
@@ -167,6 +167,10 @@ The answers are in `solutions/ch61_clinic_sync/ANSWERS.md`.
 
 9. "Design file sync for health centres on slow, metered links, with patient files that only the right staff may open."
 
+*Write your own*
+
+10. Take a file that you edit often. Note its size and add 200 bytes near the start on paper. Work out the upload with fixed 8,192-byte chunks and with content-defined chunks, for a month of edits. Then name one folder that needs a deny rule.
+
 ## 61.9 Design record: A decision record for file sync
 
 The artefact here is a decision record (template in Appendix A). Table 61.3 fills one from the lab results and the answer-key extensions.
@@ -177,7 +181,7 @@ The artefact here is a decision record (template in Appendix A). Table 61.3 fill
 | --- | --- | --- | --- |
 | Chunking | Content-defined chunks of about 8 KB | 15,017 bytes upload after a 100-byte insert, against 1,991,908 with fixed chunks (from the lab) | Files are mostly replaced whole, not edited |
 | Chunk size | About 8 KB to 32 KB | Chunks of about 2, 8 and 32 KB upload 2,743, 15,017 and 14,623 bytes, with 776, 189 and 52 chunks to list (from the answer-key extensions) | The link gets much faster or slower |
-| Deduplication | Store each chunk once, named by its hash | 20 clinics' copies of a 1 MB guideline take 20,000,663 bytes as whole files, 3,139,366 as fixed chunks and 1,126,652 as content-defined chunks (from the answer-key extensions) | Deleting a file means counting which chunks are still referenced |
+| Deduplication | Store each chunk once, named by its hash | 20 clinics' copies of a 1 MB guideline take 20,000,663 bytes as whole files, 3,139,366 as fixed chunks and 1,126,652 as content-defined chunks (from the answer-key extensions) | Counting which chunks are still referenced, so that unused ones can be deleted, becomes slow or unreliable |
 | Permissions | Rules on folders, inherited, with explicit deny | 1 record changed and 0 files still open, against 600 changed and 400 still open when copied and the job stops at 60%; 50,000 lookups against 10,000 (from the lab) | Checks are too slow even with a cache |
 | Exceptions | The nearest rule wins, so a deny on one folder overrides the clinic's allow | The nurse opens 996 of the clinic's 1,000 files with one patient folder denied (from the answer-key extensions) | Many exceptions make the rules hard to read |
 

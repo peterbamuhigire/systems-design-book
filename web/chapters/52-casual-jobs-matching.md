@@ -6,7 +6,7 @@ part: 6
 needs: [22, 44]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 22](ch:22) (an index turns a search into a lookup) and [Chapter 44](ch:44) (a retried action must be safe to repeat). You will meet: geohash, mutual match. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -35,9 +35,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 52.1.
 
-![A three by three grid of geohash cells with the job in the centre cell and workers in neighbouring cells just across the edge. Searching the job's cell alone costs 111,109 distance calculations and misses 52,346 workers; the cell with its eight neighbours costs 824,698 and misses none of the 126,320 workers.](../images/ch52-figure-52-1.svg)
+![A map of nine square geohash cells, each 4.9 km wide and labelled with its geohash, drawn from the lab's first job. The job stands near the left edge of the middle cell, s8p1w, which is shaded. A circle of 3 km around it crosses into the cells to its left and below. Dots are workers: of the 69 inside the circle, only 2 are in the job's own cell, and the other 67 are just across the edge. Looking in all nine cells finds all 69.](../images/ch52-figure-52-1.svg)
 
-**Figure 52.1.** A geohash nine-cell search around a job covers workers just across a cell edge. Source: section 52.3.
+**Figure 52.1.** Searching nine cells finds workers just across a cell edge. The job sits near the left edge of its own cell, which holds only 2 of the 69 workers within 3 km. Source: section 52.3 and the lab in section 52.7.
 
 **Mutual match.** A match needs two yeses. Each side's action has two steps: record my yes, and look for the other's. If both sides look before either records, neither sees the other and the match is lost; if both record first, both see the other and the match is announced twice. A match row with a unique key, created by an insert that fails if the row exists, makes it happen once.
 
@@ -70,9 +70,9 @@ The bits 11000 are 24, and character 24 of the alphabet `0123456789bcdefghjkmnpq
 
 ## 52.5 Trade-offs in practice: Precision, geohash or tree, live locations and exact or rounded places
 
-- *Precision.* Larger cells mean more candidates to measure; cells smaller than the radius miss workers. Choose this when the search radius is a few kilometres (cells about as large as the radius, searched with their neighbours); choose smaller cells only for a dense city and a small radius.
+- *Precision.* Larger cells mean more candidates to measure; cells smaller than the radius miss workers. Choose cells at least as wide as the radius, searched with their neighbours, when the search radius is a few kilometres; choose smaller cells only when the radius is smaller too.
 - *Geohash or a tree.* Geohash works with any ordered key index; a spatial tree (an R-tree or a quadtree) handles any radius but needs its own index.
-- *Live locations.* Frequent location reports keep results fresh but cost index updates; update when the cell changes. Choose this when workers move often and jobs are urgent (update when the cell changes); choose a slower update when jobs are planned a day ahead.
+- *Live locations.* Frequent location reports keep results fresh but cost index updates; update when the cell changes. Update on every change of cell when workers move often and jobs are urgent; choose a slower update when jobs are planned a day ahead.
 - *Exact or approximate location.* Workers' homes should not be shown exactly; a rounded location is enough to rank by distance.
 
 ## 52.6 Common mistakes: Four ways a matching service misses workers or announces a match twice
@@ -132,11 +132,11 @@ def search(people, posts, radius_km=3.0, precision=5, cells="nine"):
 
 Nine cells find everyone with a fifth of the work; one cell misses 41% of the pairs; and of the three ways to record a yes, only the unique match row is both complete and single.
 
-This is drawn in Figure 52.2.
+This is drawn in Figure 52.2. Each search has two measures: the number of distance calculations it makes, and the number of job-worker pairs it misses out of the 126,320 within 3 km.
 
-![Three horizontal bars on a logarithmic axis: measuring every worker takes 4,000,000 calculations, the job's cell with its neighbours 824,698 and the cell alone 111,109. The cell with neighbours is marked as the safe choice.](../images/ch52-figure-52-2.svg)
+![Three searches for the workers within 3 km of 200 jobs, each with two bars. Measuring every worker takes 4,000,000 distance calculations and misses none. The job's cell alone takes 111,109 but misses 52,346 of the 126,320 pairs of a job and a worker within 3 km of it. The cell and its eight neighbours take 824,698 and miss none. Both scales start at zero.](../images/ch52-figure-52-2.svg)
 
-**Figure 52.2.** Measuring every worker takes 4,000,000 calculations, the cell alone 111,109 and the cell with neighbours 824,698. Source: section 52.7.
+**Figure 52.2.** Searching the cell and its neighbours misses nobody for about a fifth of the work. The job's cell alone is cheaper still, but it misses 52,346 of the 126,320 job-worker pairs. Source: the lab in section 52.7.
 
 *When your result differs.* The workers are placed with a fixed seed, so Table 52.2 must match exactly. If it differs, check that you left `--precision` at its default; `--precision 6` should give the last row's 95,648 misses.
 
@@ -176,6 +176,10 @@ The answers are in `solutions/ch52_job_matching/ANSWERS.md`.
 *Interview question*
 
 9. "Design a service that matches casual workers with short jobs near them, where both sides must accept."
+
+*Write your own*
+
+10. Choose a town where people look for someone nearby: a plumber, a rider or a tutor. Set a search radius and estimate the providers and the area. Pick geohash precision 5 or 6, then estimate how many providers a nine-cell search measures.
 
 ## 52.9 Design record: A decision record for the matching service
 

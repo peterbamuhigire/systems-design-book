@@ -77,7 +77,7 @@ The lab measures 1,134 s and 193 s for the 95th percentile, close to this arithm
 ## 36.5 Trade-offs: Faster warnings cost more and can starve bulk messages
 
 - *Speed against cost.* The backup provider is dearer; failing over sooner and to a bigger backup delivers warnings faster and costs more. Choose this when a late warning costs more than the dearer provider; with a smaller backup, a delay of a few minutes is accepted.
-- *Breaker threshold.* A low threshold reacts quickly to an outage and also trips on an ordinary bad day, moving traffic to the dearer provider when retries would have done. Choose this when outages are long and the backup is cheap (a low threshold); raise it when ordinary bad days are common.
+- *Breaker threshold.* A low threshold reacts quickly to an outage and also trips on an ordinary bad day, moving traffic to the dearer provider when retries would have done. Set a low threshold when outages are long and the backup is cheap; raise it when ordinary bad days are common.
 - **Starvation.** Starvation is bulk messages that never go because urgent traffic never stops; reserve a share of capacity for them, or raise their priority as they age.
 - *At least once.* A retry after a lost acknowledgement can send a message twice; an idempotency key per message lets providers and the sender drop duplicates.
 

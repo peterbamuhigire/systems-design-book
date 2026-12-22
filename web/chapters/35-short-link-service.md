@@ -82,7 +82,7 @@ At 330 taps a second, one database could cope, but a cache costs little and prot
 
 - *Counter against random codes.* Counters are short and never collide, but need one source of numbers (hand out blocks of numbers to each server) and are guessable unless scrambled. Random codes need no coordination but must be longer or checked. Choose this when you can run one source of numbers and guessing is no harm; choose random codes when many servers must issue codes with no coordination.
 - *Hash codes.* The same long link gets the same code, which saves storage when many people shorten the same link, but two campaigns can no longer track their taps separately.
-- *301 against 302.* A permanent redirect is cached by browsers and saves load; a temporary one lets you count taps and change the target. Choose this when load matters more than counts (301); choose 302 when the campaign must count taps or change a target.
+- *301 against 302.* A permanent redirect is cached by browsers and saves load; a temporary one lets you count taps and change the target. Choose 301 when load matters more than counts; choose 302 when the campaign must count taps or change a target.
 - *Lazy expiry against a sweep.* Lazy expiry costs nothing extra on reads; a sweep costs a scan but frees the storage.
 
 ## 35.6 Common mistakes: Four ways a short-link service loses, leaks or hoards links

@@ -5,7 +5,7 @@
 <rect x="66" y="18" width="122" height="46" rx="5" fill="#D9D9D9"/>
 <rect x="66" y="18" width="122" height="46" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
 <path d="M66 117 A61 7 0 0 1 188 117 V155 A61 7 0 0 1 66 155 Z" fill="#CFE2F3"/>
-<path d="M66 117 A61 7 0 0 1 188 117 V155 A61 7 0 0 1 66 155 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M66 117 A61 7 0 0 1 188 117 V155 A61 7 0 0 1 66 155 Z" fill="none" stroke="#1A1A1A" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M66 117 A61 7 0 0 0 188 117" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M127 110 L127 70" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M127 64 L123.52 71.2 L130.48 71.2 Z" fill="#1A1A1A"/>

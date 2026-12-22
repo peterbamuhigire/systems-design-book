@@ -11,9 +11,9 @@
 <path d="M114 154 L174.74 225.43" fill="none" stroke="#1A1A1A" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M114 154 L174.74 225.43" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M178.63 230 L176.11 220.32 L169.48 225.96 Z" fill="#1A1A1A"/>
-<path d="M114 154 L247.77 272.03" fill="none" stroke="#1A1A1A" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M114 154 L247.77 272.03" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M252.26 276 L248.39 266.78 L242.63 273.3 Z" fill="#1A1A1A"/>
+<path d="M126 154 L247.95 271.83" fill="none" stroke="#1A1A1A" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M126 154 L247.95 271.83" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M252.26 276 L248.81 266.62 L242.77 272.87 Z" fill="#1A1A1A"/>
 <path d="M178.63 230 L244.59 154.75" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
 <path d="M237.89 157.12 L245.25 154 L243.12 161.71" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M252.26 276 L391.77 154.66" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
@@ -38,7 +38,8 @@
 <text x="4" y="280" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Second site</text>
 <text x="4" y="14" font-size="10.5" text-anchor="start" fill="#6B6B6B" font-family="Public Sans, sans-serif">Mode</text>
 <text x="4" y="30" font-size="10.5" text-anchor="start" fill="#6B6B6B" font-family="Public Sans, sans-serif">Teller waits</text>
-<text x="4" y="46" font-size="10.5" text-anchor="start" fill="#6B6B6B" font-family="Public Sans, sans-serif">Lost in a crash</text>
+<text x="4" y="46" font-size="10.5" text-anchor="start" fill="#6B6B6B" font-family="Public Sans, sans-serif">Deposits lost</text>
+<text x="4" y="58" font-size="10.5" text-anchor="start" fill="#6B6B6B" font-family="Public Sans, sans-serif">in a crash</text>
 <text x="101" y="14" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Async</text>
 <text x="101" y="30" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">2.0 ms</text>
 <text x="101" y="46" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">11</text>

@@ -61,11 +61,11 @@ $$
 
 If μ is barely above λ, draining takes a very long time: the same 1/(1 − ρ) effect as [Chapter 2](ch:2). A bounded queue that fills up must either block the producer (back-pressure) or drop messages.
 
-The same outage is drawn twice in Figure 9.1: once with the booking calling the SMS provider directly, once with a queue between them. The queue moves the failure from the passenger to the backlog: nothing is lost, and the cost is delay.
+The same outage is drawn twice in Figure 9.1: once with the booking calling the SMS provider directly, once with a queue between them. The provider is down for 300 seconds while 2 bookings arrive each second, which makes 600. The queue moves the failure from the passenger to the backlog: nothing is lost, and the cost is delay.
 
 ![Two rows during the same outage. Top, direct call: the passenger's request reaches the booking service, which calls the SMS provider; the call fails, so the passenger is told the booking failed. 600 bookings fail. Bottom, with a queue: the booking service puts the SMS in a queue and at once tells the passenger it is booked. An SMS worker takes from the queue, and only its call to the provider fails. No booking fails, and up to 600 SMS wait until the provider is back.](../images/ch09-figure-9-1.svg)
 
-**Figure 9.1.** A queue keeps bookings succeeding while the SMS provider is down. In the top row the passenger meets the failure; in the bottom row only the worker does. Source: section 9.3.
+**Figure 9.1.** A queue keeps bookings succeeding while the SMS provider is down. In the top row the passenger meets the failure; in the bottom row only the worker does. Source: sections 9.3 and 9.4.
 
 When the work is too slow to finish inside the request, answer `202 Accepted` at once, with a job id and a status link, and let the client ask again or receive a callback. A mobile-money payment shows why. The customer taps pay, the operator takes 40 seconds, and the customer gives up after 15 seconds. The callback then arrives for a request nobody is waiting on. The server must keep the job by its id, so a late callback still marks the fee as paid, and the status link tells a returning customer the truth. `202` means "received", not "done".
 
@@ -229,7 +229,7 @@ The artefact here is a decision record (template in Appendix A). Table 9.3 fills
 | Queue bound | 700 messages (300 s at 2 a second is 600, plus a margin) | Covers the 5-minute outage we want to absorb, with room for uneven arrivals | Outages grow beyond 5 minutes |
 | Queue full | Drop the SMS, raise an alert, keep the booking | A lost SMS costs less than a failed booking | Tickets can never be re-sent |
 | Consumer | Idempotent, keyed by booking id | Most queues deliver at least once | The queue gives exactly-once delivery |
-| Alert | Age of the oldest message over 120 s (assumption) | Depth alone hides a queue that keeps growing | Drain time is measured in production |
+| Alert | Age of the oldest message over 120 s (assumption) | Depth alone does not say how long people wait | Drain time is measured in production |
 
 Now do the same for your own system.
 

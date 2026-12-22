@@ -79,8 +79,8 @@ The 99.5% is a value chosen for this example, not a standard.
 
 ## 83.5 Trade-offs in practice: Every safeguard costs attention or speed
 
-- *A tight target or a loose one.* A tight target leaves little budget and slows releases. A loose one lets users suffer before anyone acts. Choose this when users lose money or safety for each bad minute (tight); choose a loose target when a short outage costs little.
-- *Alert on symptoms or on causes.* Symptom alerts are few and always matter. Cause alerts catch some faults earlier and wake people for faults that do no harm. Choose this when a person is paged at night (symptom); add a cause alert only for a fault that is certain to reach users later.
+- *A tight target or a loose one.* A tight target leaves little budget and slows releases. A loose one lets users suffer before anyone acts. Choose a tight target when users lose money or safety for each bad minute; choose a loose target when a short outage costs little.
+- *Alert on symptoms or on causes.* Symptom alerts are few and always matter. Cause alerts catch some faults earlier and wake people for faults that do no harm. Alert on the symptom when a person is paged at night; add a cause alert only for a fault that is certain to reach users later.
 - *A short alert window or a long one.* A short window finds a fault sooner and fires on noise. A long window is calm and slow.
 - *Rollback or fix forward.* Rolling back is fast and safe when the old version still works. A fix forward is needed when the data has already changed shape.
 - *Big-bang or phased conversion.* Switching everyone at once is quick and risks everyone. A phased move costs longer and risks one group at a time.

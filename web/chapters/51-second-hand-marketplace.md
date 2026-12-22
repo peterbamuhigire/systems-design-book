@@ -6,7 +6,7 @@ part: 6
 needs: [45, 46, 50]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 45](ch:45) (a ring places keys on nodes), [Chapter 46](ch:46) (an id generator packs time, node and sequence) and [Chapter 50](ch:50) (storage tiers hold what is rarely read). You will meet: shard-aware id, shard map, image variant, hot counter. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -35,9 +35,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 51.1.
 
-![A 64-bit listing id has three fields: 40 bits of time (the 64th bit stays 0), 13 bits of logical shard and 10 bits of sequence. The shard is read back by shifting right 10 and keeping 13 bits. A shard map sends each of 8,192 logical shards to a database. Growing from 4 to 5 databases moves 79.9 percent of rows by id mod databases but 20.0 percent with a shard map.](../images/ch51-figure-51-1.svg)
+![A bar of 64 bits is drawn to scale for the listing id 250,047,937,643,759,623: 1 bit that stays 0, 40 bits of time holding 29,808,037,000 milliseconds, 13 bits of logical shard holding 1234 and 10 bits of sequence holding 7. The shard field leads down to the shard map, which sends each logical shard to a database. When a fifth database, number 4, is added, shard 1234 moves to it from database 2; the other two shards shown stay where they were. Bars give the rows that move when 4 databases become 5: 79.9% with id mod databases, 49.9% with ranges of shards and 20.0% with the shard map.](../images/ch51-figure-51-1.svg)
 
-**Figure 51.1.** A 64-bit listing id holds time, logical shard and sequence; the shard map sends a logical shard to a database, so growth moves few rows. Source: section 51.3.
+**Figure 51.1.** A listing id holds a time, a logical shard and a sequence number. The shard map turns the logical shard into a database, so adding a database moves few rows. Source: section 51.3 and the lab in section 51.7.
 
 **Image variant.** Each photo is stored in a few sizes (thumbnail, feed, large). A client asks for the smallest that fills its screen.
 
@@ -71,8 +71,8 @@ To read the shard back, shift right by 10 and keep the low 13 bits: 1234.
 ## 51.5 Trade-offs in practice: Id bits, eager or lazy variants, counter rows and buffered likes
 
 - *Bits for time, shard and sequence.* More shard bits allow more logical shards; fewer time bits run out sooner.
-- *Eager or lazy variants.* Making every size at upload costs storage for photos nobody opens; making them on demand slows the first view. Choose this when storage is cheap and first views must be fast (eager); choose lazy when most photos are never opened.
-- *Counter rows.* More rows take more writes a second but make every read add more rows up. Choose this when a few listings go viral (more rows); one row is enough while no listing gets more than a few likes a second.
+- *Eager or lazy variants.* Making every size at upload costs storage for photos nobody opens; making them on demand slows the first view. Choose eager when storage is cheap and first views must be fast; choose lazy when most photos are never opened.
+- *Counter rows.* More rows take more writes a second but make every read add more rows up. Choose more rows when a few listings go viral; one row is enough while no listing gets more than a few likes a second.
 - *Buffering likes.* Adding likes up in memory cuts writes to a few a second but loses the buffer in a crash.
 
 ## 51.6 Common mistakes: Four ways a marketplace moves too many rows, sends too many bytes or queues likes
@@ -172,6 +172,10 @@ The answers are in `solutions/ch51_photo_marketplace/ANSWERS.md`.
 *Interview question*
 
 9. "Design a marketplace where people sell second-hand goods with photos, and buyers browse and like listings on their phones."
+
+*Write your own*
+
+10. Design a number for labelling things made at several places, such as harvest bags, photos or samples. Give bits to time, place and sequence, and state the largest value each field holds. Build one id, then read the place back out of it.
 
 ## 51.9 Design record: A decision record for the marketplace
 

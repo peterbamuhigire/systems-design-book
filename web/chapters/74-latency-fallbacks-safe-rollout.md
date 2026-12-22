@@ -72,9 +72,9 @@ Failing open looks harmless because only 3% of checks are late, but those 3% hol
 
 ## 74.5 Trade-offs in practice: Timeout length, fallback, canary or shadow, SLO strictness
 
-- *Timeout length.* A longer timeout means fewer fallbacks and slower payments; the product decides how long a customer will wait. Choose this when customers tolerate a wait (a longer timeout); choose a short one when payments must feel instant and the fallback is cheap.
+- *Timeout length.* A longer timeout means fewer fallbacks and slower payments; the product decides how long a customer will wait. Choose a longer timeout when customers tolerate a wait; choose a short one when payments must feel instant and the fallback is cheap.
 - *Fallback.* Rules are cheap and always available; holding is safe but costly in customer friction. Allowing adds no friction, but it loses the most money here and rewards fraudsters who learn to make checks slow.
-- *Canary or shadow.* A canary tests the real effect on customers; shadow mode finds differences quickly but needs double the scoring capacity. Choose this when capacity allows double scoring (shadow first); choose a canary alone when it does not, and accept days of waiting.
+- *Canary or shadow.* A canary tests the real effect on customers; shadow mode finds differences quickly but needs double the scoring capacity. Run a shadow first when capacity allows double scoring; choose a canary alone when it does not, and accept days of waiting.
 - *SLO strictness.* A tighter SLO forces more reliability work; a looser one lets problems hide.
 
 ## 74.6 Common mistakes: Five ways to hurt customers or miss a faulty version

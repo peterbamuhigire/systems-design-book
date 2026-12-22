@@ -93,10 +93,10 @@ The group now shares the 1,500 shilling fee over three members. The shares must 
 
 ## 81.5 Trade-offs in practice: Strictness costs a little and saves the audit
 
-- *Reverse or edit.* Editing is shorter to code and leaves no trail. A reversal costs one more row and keeps every state the books have been in. Choose this when anyone may later audit the books (reverse); choose an edit only for a draft that has not been posted.
+- *Reverse or edit.* Editing is shorter to code and leaves no trail. A reversal costs one more row and keeps every state the books have been in. Reverse the entry when anyone may later audit the books; choose an edit only for a draft that has not been posted.
 - *One posting or two calls.* Writing both sides as one posting keeps them from ever being out of step. Two separate writes can fail half way.
 - *Key per call or per business event.* A key for each business event, such as a member's contribution for a month, stops a double payment even if the client builds a new request. A key made fresh for each try does nothing.
-- *Reconcile daily or monthly.* A daily check finds a 2,500 shilling gap while people still remember it. A monthly check finds it after the trail has gone cold. Choose this when many payments arrive each day (daily); choose monthly only when the statement itself comes once a month.
+- *Reconcile daily or monthly.* A daily check finds a 2,500 shilling gap while people still remember it. A monthly check finds it after the trail has gone cold. Reconcile daily when many payments arrive each day; choose monthly only when the statement itself comes once a month.
 - *Round at the end or at each step.* Rounding each step can drift away from the total. Fix the rule, apply it where the total is split and test it on ties.
 
 ## 81.6 Common mistakes: Five ways money stops adding up

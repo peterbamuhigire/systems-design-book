@@ -6,7 +6,7 @@ part: 6
 needs: [9, 24, 44]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 9](ch:9) (a message can be sent now and acknowledged later), [Chapter 24](ch:24) (a WebSocket keeps a live connection) and [Chapter 44](ch:44) (an outbox keeps a message until it is sent). You will meet: deduplication, head-of-line blocking, group sequence. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -41,9 +41,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 48.1.
 
-![A phone keeps each message in an outbox and resends it with its id until the server acknowledges it. The server stores each id once and gives the group the next number. Every app sorts by that number and ignores repeats. With 10 percent loss each way 1,000 messages need about 1,230 transmissions.](../images/ch48-figure-48-1.svg)
+![Time runs down three lanes: the sender's phone, the server and the group's phones. The phone keeps the message in its outbox and sends it with its id. The server stores it, gives it the group's next number and passes it to every member's phone. The acknowledgement is lost, marked with a cross. The phone sends the same message again with the same id; the server sees the id, stores nothing new and acknowledges again, and the message leaves the outbox. Every app sorts by the group's number and ignores repeats. With one in ten lost each way, 1,000 messages need about 1,230 transmissions.](../images/ch48-figure-48-1.svg)
 
-**Figure 48.1.** Resend until acknowledged, drop repeats, and let the server number the group. Source: section 48.3.
+**Figure 48.1.** A phone resends until the server answers, and the server drops repeats and numbers the group. The first answer is lost, so the same message goes twice but is stored once. Source: section 48.3, the worked example in section 48.4 and the lab in section 48.7.
 
 The phone guarantees delivery, the server guarantees one copy and one order, and the apps show that order.
 
@@ -75,7 +75,7 @@ The lab measures 1,273, a little more because some acknowledgements arrive after
 
 - *Order against latency.* Holding messages until gaps fill delays everything behind a loss. Choose this when the order carries meaning, such as prices and inspection warnings; accept display on arrival when messages stand alone and speed matters more.
 - *Resend timeout.* Short wastes data on poor networks; long makes lost messages late.
-- *Who orders.* A server sequence is simple and gives one order; it needs every message to pass through one place per group. Choose this when one server can see every message of a group (a server sequence); choose another way only if no single place can number them.
+- *Who orders.* A server sequence is simple and gives one order; it needs every message to pass through one place per group. Choose a server sequence when one server can see every message of a group; choose an order agreed between phones only when no single place can number the messages.
 - *Ids on the phone.* Client-generated ids let the server deduplicate resends; they must be unique per phone.
 
 ## 48.6 Common mistakes: Four ways a chat shows the wrong conversation
@@ -124,13 +124,13 @@ The receiver with sequence numbers:
 | Part A, resend until acknowledged | 0 missing, 172 twice, 454 out of order; p99 3,799 ms |
 | Part A, + sequence numbers | 0 missing, 0 twice, 0 out of order; p50 906 ms, p99 3,385 ms |
 | `--loss 0.3 --dup 0.1` | 288 missing; resending: 536 twice; sequenced: 0, 0, 0 at p99 7,789 ms |
-| Part B | by arrival: 4 of 4 members see a different order; server sequence: 0 |
+| Part B | by arrival: all 4 other members see an order different from the first member's; server sequence: 0 |
 
 Resends remove losses and add duplicates; ids and sequence numbers remove both, at the cost of waiting for gaps.
 
 *When your result differs.* The loss and duplicate draws use a fixed seed, so Table 48.2 must match exactly. If it differs, check that you left `--loss` and `--dup` at their defaults; the times are simulated milliseconds and do not depend on your computer.
 
-*Limits of the lab.* The link is simulated, with independent losses and a fixed delay. There is no phone that loses signal for minutes, no real server, no storage of old messages and no group larger than the lab's five members.
+*Limits of the lab.* The link is simulated, with independent losses and delays drawn evenly from 50 to 900 ms. There is no phone that loses signal for minutes, no real server, no storage of old messages and no group larger than the lab's five members.
 
 *Check your work.*
 
@@ -167,6 +167,10 @@ The answers are in `solutions/ch48_trader_chat/ANSWERS.md`.
 
 9. "Design group chat for traders on unreliable mobile networks so that every member sees every message once, in the same order."
 
+*Write your own*
+
+10. Pick a place where your phone signal is weak and estimate the share of messages lost in each direction. For the messages your group sends there in a day, work out the attempts per message and total transmissions. Say how the app should treat a duplicate.
+
 ## 48.9 Design record: A decision record for the traders' chat
 
 The artefact here is a decision record (template in Appendix A). Table 48.3 fills one from the lab results and the answer-key extensions.
@@ -177,7 +181,7 @@ The artefact here is a decision record (template in Appendix A). Table 48.3 fill
 | --- | --- | --- | --- |
 | Delivery | The phone keeps each message in an outbox and resends until acknowledged | 0 messages missing against 99 when each is sent once; the price is 172 repeats (from the lab, default seed) | Losing a message is acceptable, for example a typing signal |
 | Repeats | Ids chosen by the phone; the server and the app drop repeats | 0 shown twice against 172 with resends alone (from the lab) | A phone cannot keep ids unique, for example after a reinstall |
-| Order for the group | The server gives every message the group's next number | Ordered by arrival, 4 of 4 members saw a different order; with a server sequence, 0 (from the lab) | The group must work with no server, for example peer to peer |
+| Order for the group | The server gives every message the group's next number | Ordered by arrival, all 4 other members saw an order different from the first member's; with a server sequence, 0 (from the lab) | The group must work with no server, for example peer to peer |
 | Resend timeout | 1,500 ms | 500, 1,500 and 5,000 ms took 2,561, 1,273 and 1,222 transmissions for 1,000 messages, with p99 delay 1,628, 3,385 and 14,595 ms (from `solutions/ch48_trader_chat/extensions.py`) | The network gets much faster or slower than the lab link |
 | Phone with no signal | Stop resending at full speed; back off and resume on reconnect | A phone offline from 60 s to 180 s sent 25,928 transmissions and its p99 delay reached 120,336 ms (from the answer-key extensions) | Never; every phone goes offline sometimes |
 

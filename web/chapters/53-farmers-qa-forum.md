@@ -1,12 +1,12 @@
 ---
 title: "A question-and-answer forum for farmers"
-description: "Rank by confidence, decay with age and store a comment tree as paths, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "Rank answers by merit, not luck, with a confidence bound and a decay with age, then store a long thread as paths and test it all in a lab."
 chapter: 53
 part: 6
 needs: [22, 42]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 22](ch:22) (an index turns a search into a lookup) and [Chapter 42](ch:42) (a cached answer can be a little old). You will meet: Wilson lower bound, gravity formula, materialised path. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -43,9 +43,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 53.1.
 
-![Five comments in display order: A, B reply to A, C reply to B, D reply to A, and E. Each has a padded path such as 001.001.001 and an unpadded path such as 1.1.1. Sorted as text, padded paths return the thread in display order with one query, while unpadded paths misorder it past nine replies.](../images/ch53-figure-53-1.svg)
+![Left, five comments as the reader should see them: A, B replying to A, C replying to B, D replying to A and then E. Their ids are 1, 2, 3, 10 and 11. Middle, the same comments sorted by padded path, from 001, 001/002, 001/002/003 and 001/010 to 011: the order matches the page. Right, sorted by unpadded path, 1, 1/10, 1/2, 1/2/3 and 11: comment D, whose path is 1/10, jumps above B, because text is compared one character at a time.](../images/ch53-figure-53-1.svg)
 
-**Figure 53.1.** A five-comment thread and its materialised paths, padded and unpadded. Source: section 53.3.
+**Figure 53.1.** Padded paths sort comments into the order of the page. Without padding, comment D jumps above B because text is compared one character at a time. Source: section 53.3.
 
 *Takeaway.* Rank by a lower bound on the helpful share, decay votes with age, and pad every path id so one sorted query returns the thread.
 
@@ -55,7 +55,7 @@ The Wilson lower bound, with z = 1.96 for 95% confidence, is:
 
 (p + z²/2n − z √(p(1 − p)/n + z²/4n²)) / (1 + z²/n)
 
-The table below applies it to two answers (see Table 53.1).
+Table 53.1 applies it to two answers.
 
 **Table 53.1.** Ranking answers by the Wilson lower bound
 
@@ -76,8 +76,8 @@ One helpful vote says little: the true share could be as low as 21%. B's hundred
 
 ## 53.5 Trade-offs in practice: Caution or exposure, gravity, paths or parents and exact or cached ranks
 
-- *Caution or exposure.* Wilson buries new answers with no votes; a prior (start every answer at 2 helpful and 2 not) gives them a middle place. Choose this when new answers must be seen (a prior); choose the plain Wilson bound when the forum is busy enough that every answer soon collects votes.
-- *Gravity.* Strong gravity keeps the page fresh; weak gravity keeps good questions longer. Questions about planting matter for weeks. Choose this when topics go stale in days (strong gravity); choose weak gravity for seasonal advice that stays useful for weeks.
+- *Caution or exposure.* Wilson buries new answers with no votes; a Bayesian average, which starts every answer at 2 helpful votes and 2 not (its prior), gives them a middle place. Choose a prior when new answers must be seen; choose the plain Wilson bound when the forum is busy enough that every answer soon collects votes.
+- *Gravity.* Strong gravity keeps the page fresh; weak gravity keeps good questions longer. Questions about planting matter for weeks. Choose strong gravity when topics go stale in days; choose weak gravity for seasonal advice that stays useful for weeks.
 - *Paths or parents.* Paths make reading a thread cheap and moving a comment expensive; parent ids make moves cheap and reads expensive.
 - *Exact or cached ranks.* Recomputing on every vote is exact; recomputing every minute is cheaper and rarely noticed.
 
@@ -137,7 +137,7 @@ def score(up, down, method):
 
 Wilson puts the best answer first more often than either naive score; gravity keeps the front page about five times fresher; and a padded path reads the whole thread in one query.
 
-*When your result differs.* The votes, ages and thread use fixed seeds, so Table 53.2 must match exactly. If it differs, check that you left `--questions` and `--path-width` at their defaults; only the third run should change the last row.
+*When your result differs.* The votes, ages and thread use fixed seeds, so Table 53.2 must match exactly. If it differs, check that you left `--questions` and `--path-width` at their defaults; the last row comes from the run in step 3.
 
 *Limits of the lab.* The votes, true helpfulness and thread are made up, and queries are counted, not timed. The lab has no real database, no vote fraud, no edited or deleted answers and no moving of a comment to a new parent.
 
@@ -176,6 +176,10 @@ The answers are in `solutions/ch53_farmers_forum/ANSWERS.md`.
 
 9. "Design a question-and-answer forum for farmers, with voting, ranked answers and threaded comments."
 
+*Write your own*
+
+10. Find two things near you that people have judged good or bad, one by a few people and one by many: a mechanic, a seed variety, a teacher. Work out the helpful share and the Wilson lower bound for each. Which ranks first by each method?
+
 ## 53.9 Design record: A decision record for the forum
 
 The artefact here is a decision record (template in Appendix A). Table 53.3 fills one from the lab results and the answer-key extensions.
@@ -206,7 +210,7 @@ Now do the same for your own system.
 - Are ranks cached for a short time, not recomputed on every request?
 - Can a moderator hide spam and harmful advice?
 
-*Failure stories.* The lab's own naive ranking used the helpful share and put the best answer first for only 37.9% of questions, because an answer with one lucky vote beat one with 95 of 100 (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* The lab's own naive ranking used the helpful share and put the best answer first for only 37.9% of questions (from the lab, default seed). By that measure, an answer with one lucky vote can beat one with many votes, most of them helpful. Source: the lab, not an outside incident.
 
 *Further reading.* Edwin B. Wilson, "Probable Inference, the Law of Succession, and Statistical Inference", Journal of the American Statistical Association 22(158), 1927 (the interval). Evan Miller, "How Not To Sort By Average Rating", evanmiller.org, 2009 (why the lower bound ranks better).
 

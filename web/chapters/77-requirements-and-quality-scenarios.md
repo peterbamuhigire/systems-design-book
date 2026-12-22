@@ -107,8 +107,8 @@ The statement is now testable: run 40 simulated users, take the 95th percentile 
 
 ## 77.5 Trade-offs in practice: Precision, cost and how many requirements
 
-- *Precise or flexible.* A single number is easy to test and hard to renegotiate. Least, planned and best values give room: meeting the planned value is a pass, falling between planned and least is a conversation and doing worse than least is a failure. Choose this when the number may need to be renegotiated with the payer (three values); choose one number when a rule or a contract fixes it.
-- *Many requirements or few.* Every quality statement costs a test and a design choice. Write fit criteria for the four or five qualities that decide whether the clinic succeeds, and leave the rest as short notes until they matter. Choose this when the team is small and each test costs a day (few); choose more when a failure would harm people or break a law.
+- *Precise or flexible.* A single number is easy to test and hard to renegotiate. Least, planned and best values give room: meeting the planned value is a pass, falling between planned and least is a conversation and doing worse than least is a failure. Choose three values when the number may need to be renegotiated with the payer; choose one number when a rule or a contract fixes it.
+- *Many requirements or few.* Every quality statement costs a test and a design choice. Write fit criteria for the four or five qualities that decide whether the clinic succeeds, and leave the rest as short notes until they matter. Keep the list short when the team is small and each test costs a day; choose more when a failure would harm people or break a law.
 - *Ask early or build early.* Fieldwork takes days and a mistake found at that stage costs a conversation. The same mistake found after launch costs a rebuild. Ask first, but stop when new interviews stop finding new needs.
 - *Percentile choice.* The 95th percentile suits a screen that people use every few seconds. A payment that must never be slow may need the 99th; a report run once a day may need only the median.
 
@@ -143,9 +143,9 @@ good system: p95 494 ms against planned 800 ms -> PASS
 bad system: p95 581304 ms against planned 800 ms -> FAIL
 ```
 
-The good system passes with 306 ms to spare. The bad system's single slow worker takes 400 ms per booking while a booking arrives every 250 ms on average, so the queue grows without limit and the 95th percentile climbs far past the requirement. Figure 77.2 is drawn from the same run. Its horizontal axis is the 95th percentile response time in milliseconds, on a logarithmic scale; each row is one system, and the dashed lines mark the planned and least values.
+The good system passes with 306 ms to spare. The bad system's single slow worker takes 400 ms per booking while a booking arrives every 250 ms on average, so the queue grows without limit and the 95th percentile climbs far past the requirement. Figure 77.2 is drawn from the same run. Its horizontal axis is the 95th percentile response time in milliseconds, on a logarithmic scale; each row is one system, and the dashed line marks the planned value and the dotted line the least value.
 
-![A dot chart on a logarithmic axis of milliseconds from 10 to 1,000,000. Two dashed lines mark the planned value, 800 ms, and the least acceptable value, 1,200 ms. The good system, 4 workers at 60 ms a booking, sits left of the line at 494 ms. The bad system, 1 worker at 400 ms a booking, sits far to the right at 581,304 ms.](../images/ch77-figure-77-2.svg)
+![A dot chart on a logarithmic axis of milliseconds from 10 to 1,000,000. A dashed line marks the planned value, 800 ms, and a dotted line the least acceptable value, 1,200 ms. The good system, 4 workers at 60 ms a booking, sits left of the line at 494 ms. The bad system, 1 worker at 400 ms a booking, sits far to the right at 581,304 ms.](../images/ch77-figure-77-2.svg)
 
 **Figure 77.2.** At 40 users the good system meets the planned value and the bad one misses it by far. The axis is logarithmic: each step to the right is ten times longer. Source: section 77.7.
 

@@ -1,12 +1,12 @@
 ---
 title: "A publishing platform for community journalists"
-description: "Store differences, escape first, weigh rare words and cap applause, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "Keep every revision, publish safely and suggest related stories. Store differences, escape first, weigh rare words and cap applause, then test it in a lab."
 chapter: 59
 part: 6
 needs: [40, 51, 54]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 40](ch:40) (caching and stale copies), [Chapter 51](ch:51) (user uploads) and [Chapter 54](ch:54) (a ranking built from many small counts). You will meet: revision keyframe, escape-first rendering, TF-IDF, capped applause. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -29,15 +29,15 @@ By the end of this chapter you will be able to:
 
 ## 59.3 Core ideas: Differences between keyframes, escaped text, rare-word weights and capped applause
 
-**Revision keyframe.** A full copy of a story kept every few revisions, so that rebuilding any revision applies only the differences since the nearest keyframe. Most edits change a paragraph or two, so storing each revision as the operations that turn the previous one into it (keep these paragraphs, insert those) is small; rebuilding a late revision means applying many of them. A keyframe every few revisions bounds the work.
+**Revision keyframe.** A full copy of a story kept every few revisions, so that rebuilding any revision applies only the differences since the nearest earlier keyframe. Most edits change a paragraph or two, so a revision stored as the operations that turn the previous one into it (keep these paragraphs, insert those) is small. Without keyframes, rebuilding a late revision would mean applying many of them.
 
 This is drawn in Figure 59.1.
 
-![Revisions 0 to 20 in a row. Revisions 0, 10 and 20 are stored as full copies; every other revision is stored as the differences from the one before. Rebuilding revision 15 starts at the copy of revision 10 and applies five differences. The lab uses 119,343 bytes against 923,980 for full copies.](../images/ch59-figure-59-1.svg)
+![A bar for each of revisions 0 to 20 gives the bytes stored for it, on a scale that starts at zero. Revisions 0, 10 and 20 are full copies of about 17,000 to 19,200 bytes; every other revision is only the differences from the one before, 47 to 930 bytes, a sliver beside a full copy. Below, revision 15 is rebuilt: start from the full copy of revision 10 and apply five differences, 11 to 15. Two bars compare all 50 revisions: 923,980 bytes as full copies and 119,343 with a full copy every 10.](../images/ch59-figure-59-1.svg)
 
-**Figure 59.1.** Revision storage: full copies every 10 revisions with differences between. Source: section 59.3.
+**Figure 59.1.** A full copy every 10 revisions, with only the differences between, saves most of the space. Rebuilding revision 15 needs one copy and five differences. Source: section 59.3 and the lab in section 59.7.
 
-**Escape-first rendering.** Turning every <, >, & and quote in a writer's text into characters the browser shows instead of runs, before the renderer adds any markup of its own. A writer's text is untrusted. If the renderer passes HTML through, a story can carry a script that runs in every reader's browser (stored cross-site scripting). Escaping every <, >, & and quote first makes any HTML in the text show as text; the renderer then adds only its own tags, and only http and https links.
+**Escape-first rendering.** Turning every <, >, & and quote in a writer's text into characters the browser shows instead of runs, before the renderer adds any markup of its own. A writer's text is untrusted. If the renderer passes HTML through, a story can carry a script that runs in every reader's browser (stored cross-site scripting). Filtering out bad HTML is weaker than escaping everything, because one trick the filter misses gets through. Once escaped, any HTML in the text shows as text; the renderer then adds only its own tags, and only http and https links.
 
 **TF-IDF.** A word's weight in a story is how often it appears there times the logarithm of how rare it is across all stories (its inverse document frequency). Words in every story weigh nothing; words specific to a topic weigh a lot. Two stories are related when the cosine of their weight vectors is high.
 
@@ -71,8 +71,8 @@ A story that says "the" ten times and "water7" once still gets almost all its we
 
 - *Keyframe interval.* More full copies cost storage; fewer make old revisions slower to rebuild.
 - *Markup language.* A small markup (bold, links, headings) is easy to render safely; accepting HTML means writing or trusting a sanitiser.
-- *TF-IDF or embeddings.* TF-IDF is cheap and explainable; learned embeddings also match synonyms and other languages. Choose this when stories share their words and you must explain why one is suggested (TF-IDF); choose embeddings when stories use several languages or many synonyms and you can run a model.
-- *Claps or readers.* Claps show depth of feeling; readers resist manipulation. Choose this when one reader could sway the ranking (count readers, or cap claps for each reader); choose raw claps when you trust the audience and want to show strength of feeling.
+- *TF-IDF or embeddings.* TF-IDF is cheap and explainable; learned embeddings also match synonyms and other languages. Choose TF-IDF when stories share their words and you must explain why one is suggested; choose embeddings when stories use several languages or many synonyms and you can run a model.
+- *Claps or readers.* Claps show depth of feeling; readers resist manipulation. Count readers, or cap claps for each reader, when one reader could sway the ranking; choose raw claps when you trust the audience and want to show strength of feeling.
 
 ## 59.6 Common mistakes: Four ways a publishing platform lets in code, bloats history or crowns the wrong story
 
@@ -128,7 +128,7 @@ Differences store the history in an eighth of the space; escaping first stops al
 
 *When your result differs.* The revisions, texts and stories use a fixed seed, so Table 59.2 must match exactly. If it differs, check that you left `--keyframe-every` and `--queries` at their defaults; only the last row changes them.
 
-*Limits of the lab.* The stories are made-up words in 60% everyday words, with one topic each, and the attacks are six fixed texts. The lab has no real writers, no images or links to check, no other languages and no reader trying to game the claps.
+*Limits of the lab.* The stories are made-up text, 60% everyday words, with one topic each, and the attacks are five fixed texts. The lab has no real writers, no images or links to check, no other languages and no reader trying to game the claps.
 
 *Check your work.*
 
@@ -165,6 +165,10 @@ The answers are in `solutions/ch59_community_news/ANSWERS.md`.
 
 9. "Design a publishing platform for community journalists with revision history, safe rich text, related stories and reader applause."
 
+*Write your own*
+
+10. Collect ten short notices or messages from your school, clinic or trade. Choose three words, count the notices that contain each, and compute idf = ln(10 / count). Then name two notices that belong together and the word that shows it.
+
 ## 59.9 Design record: A decision record for the publishing platform
 
 The artefact here is a decision record (template in Appendix A). Table 59.3 fills one from the lab results and the answer-key extensions.
@@ -174,7 +178,7 @@ The artefact here is a decision record (template in Appendix A). Table 59.3 fill
 | Decision | Choice | Cost and evidence | Revisit when |
 | --- | --- | --- | --- |
 | Revisions | Differences between revisions, with a full copy every 10 | 119,343 bytes against 923,980 for full copies, and 9 differences to rebuild the latest revision (from the lab) | Rebuilding is slow, or storage is cheap enough to copy every revision |
-| Rendering | Escape first, then add only the platform's own tags and http or https links | 5 of 6 attack pages carry markup the browser would run with the naive renderer, and 0 of 6 with the safe one (from the lab) | Writers need markup the short list lacks |
+| Rendering | Escape first, then add only the platform's own tags and http or https links | 5 of 6 test pages carry markup the browser would run with the naive renderer, and 0 of 6 with the safe one (from the lab) | Writers need markup the short list lacks |
 | Related stories | TF-IDF weights compared by cosine | 82.0% of the top 5 on topic, against 52.7% for shared words (from the lab) | Stories come in several languages, or synonyms matter |
 | Reactions | Cap claps per reader, or count readers | One superfan's 5,000 claps lift the least-read story to number 3 of 50 by total claps, number 30 capped at 50 and number 33 by readers (from the answer-key extensions) | One person can open many accounts |
 

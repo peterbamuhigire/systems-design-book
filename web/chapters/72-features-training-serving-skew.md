@@ -21,7 +21,7 @@ By the end of this chapter you will be able to:
 
 - describe a feature by its definition, window, owner and version in a registry;
 - find training-serving skew by comparing served values with a batch recomputation;
-- measure what a skew costs at the threshold chosen before launch;
+- measure what a skew costs when the threshold was chosen on clean features;
 - explain why a skew that touches few transactions can cost the most;
 - refuse to serve a model whose feature versions do not match.
 
@@ -47,7 +47,7 @@ This is drawn in Figure 72.1.
 
 ## 72.4 Worked example: The stale copy touches 1.5% of transactions and costs four times as much as no skew
 
-Four plausible mistakes in the serving code, on days 30 to 44, with the model and threshold chosen before launch (no skew: 97 frauds caught, cost 234,800), in Table 72.1:
+Four plausible mistakes in the serving code, on days 30 to 44, with the model trained and the threshold chosen on clean features (no skew: 97 frauds caught, cost 234,800), in Table 72.1:
 
 **Table 72.1.** Four serving mistakes and their cost
 
@@ -70,8 +70,8 @@ The stale copy changes only 838 transactions, but 11 of the 103 frauds are among
 
 ## 72.5 Trade-offs in practice: Shared code or logs, exact or approximate, fresh or cached, sample size
 
-- *Shared code or logged features.* Shared code keeps definitions identical but ties batch and online systems to one language. Logging the served features is exact, but the history begins only on the day logging starts. Choose this when both systems can run one language (shared code); choose logging when they cannot, and accept the wait for history.
-- *Exact or approximate features.* Online systems may approximate (a sketch for distinct counts); then train on the same approximation. Choose this when exact counts are too slow online (approximate, and train on it); choose exact when the data is small enough.
+- *Shared code or logged features.* Shared code keeps definitions identical but ties batch and online systems to one language. Logging the served features is exact, but the history begins only on the day logging starts. Choose shared code when both systems can run one language; choose logging when they cannot, and accept the wait for history.
+- *Exact or approximate features.* Online systems may approximate (a sketch for distinct counts); then train on the same approximation. Choose approximate counts, and train on them, when exact counts are too slow online; choose exact when the data is small enough.
 - *Freshness of reference data.* A copy is fast and cheap; a live lookup is fresh but adds latency ([Chapter 74](ch:74)).
 - *Check size and tolerance.* A larger sample finds rare mismatches; deterministic features should have zero tolerance.
 
@@ -87,7 +87,7 @@ The stale copy changes only 838 transactions, but 11 of the 103 frauds are among
 
 *Goal.* Compute features again in a serving service, introduce four mistakes, measure what each costs, and catch them with a skew check and a feature registry.
 
-*Setup.* Python 3.11 or later, standard library only. The lab is `labs/ch72_fraud_features/feature_lab.py`. Batch features come from `labs/fraud/data.py`; the serving service keeps its own state in memory and sees one transaction at a time. The model trains on days 0 to 29 and its threshold is chosen on days 30 to 44 with clean features.
+*Setup.* Python 3.11 or later, standard library only. The lab is `labs/ch72_fraud_features/feature_lab.py`. Batch features come from `labs/fraud/data.py`; the serving service keeps its own state in memory and sees one transaction at a time. The model trains on days 0 to 29 and its threshold is chosen on days 30 to 44 with clean features. For simplicity these are the same days that the lab measures, so the cost without a skew looks slightly better than it would in practice. A real team chooses the threshold on earlier days.
 
 The serving code, with the switches for the four mistakes:
 

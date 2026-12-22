@@ -73,9 +73,9 @@ Retries hide the failure from users; health checks stop the balancer wasting att
 
 ## 39.5 Trade-offs: Check interval, timeout length, retry budget and balancer layer
 
-- *Check interval.* Frequent checks find failures sooner and add load; retries cover the gap. Choose this when failures are rare and checks cost load (a longer interval, with retries to cover the gap); check often when a failed attempt is costly.
+- *Check interval.* Frequent checks find failures sooner and add load; retries cover the gap. Choose a longer interval, with retries to cover the gap, when failures are rare and checks cost load; check often when a failed attempt is costly.
 - *Timeout length.* A short timeout gives up on a slow back end quickly, and turns more filings into "did it work?".
-- *Retry budget.* Retrying everything during an overload multiplies the load ([Chapter 11](ch:11)); cap retries. Choose this when requests are safe to repeat (reads, or writes with an idempotency key); cap retries, or send none, when the back ends are already overloaded.
+- *Retry budget.* Retrying everything during an overload multiplies the load ([Chapter 11](ch:11)); cap retries. Retry when requests are safe to repeat (reads, or writes with an idempotency key); cap retries, or send none, when the back ends are already overloaded.
 - *Layer 4 or layer 7.* A TCP balancer is faster and sees less; an HTTP balancer can read paths, retry per request and add headers.
 
 ## 39.6 Common mistakes: Four ways a balancer loses or doubles a filing

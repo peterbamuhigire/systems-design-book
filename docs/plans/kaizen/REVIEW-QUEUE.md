@@ -86,3 +86,8 @@
   8. Two timing tests accept a wider range, because a busy computer gives fewer duplicate debits in Chapter 6 and fewer requests a second in Chapter 28. The labs are unchanged.
   9. "Try it with" prompts stay without printed answers. They are self-checks.
   10. Each figure is checked three times by three different reviewers (`figures/passes.csv`), the third time on typeset pages. AI tools ran these checks. They do not replace the owner's sign-off.
+  11. The 76 figures that changed after pass 2 were seen again on finished pages by a fourth reviewer. None was wrong; one caption (Figure 58.1) was corrected. Small cosmetic notes on 11 figures are left for the next edition (`figures/passes.csv`).
+  12. Trade-off lines in Parts 3 to 9 now name the option first ("Choose X when ..."); `tools/check_craft.py` accepts any sentence that says when to choose.
+  13. Chapters 72 and 75 use the same days to choose the threshold and to measure cost. The text of Chapter 72 now says so; the labs are unchanged.
+  14. British "quantisation" is used in prose. The title of a cited paper and names in the code keep their own spelling.
+  15. No illustration has been drawn. The image service refuses to generate until its last payment is settled. `figures/illustrations/SCENES.md` holds the 100 planned scenes.

@@ -54,7 +54,7 @@ The same partition, two designs, is drawn in Figure 3.1. CP gives up availabilit
 
 ![The same cluster is drawn twice: node A alone in Mbarara, nodes B and C in Kampala, and the link between the two cities cut. A client writes on each side. In the CP design A sees 1 of 3 nodes and refuses, while C copies its write to B, a majority, and accepts. When the link heals there is no conflict: A copies the writes it missed. In the AP design both sides accept, so A holds one write and B and C hold another. When the link heals, last writer wins and the other side's writes are lost.](../images/ch03-figure-3-1.svg)
 
-**Figure 3.1.** A partition forces a choice in a three-node cluster split one against two. The CP side refuses one write and keeps one history; the AP side accepts both writes and later loses one. Source: sections 3.1 and 3.4.
+**Figure 3.1.** A partition forces a choice in a three-node cluster split one against two. The CP design refuses one write and keeps one history; the AP design accepts both writes and later loses one. Source: sections 3.1 and 3.4.
 
 *Takeaway.* When the network splits, a system must refuse some requests or answer with stale data. Choose which for each kind of data before it happens.
 

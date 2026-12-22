@@ -47,7 +47,7 @@ Figure 25.1 follows 9,000 requests through the steps of the gateway and shows ho
 
 ![9,000 requests flow left to right through four steps of an API gateway; the height of the flow is the number of requests. Step 1 gives every request an ID. Step 2 checks the key and refuses 200 with status 401. Step 3 limits the rate and refuses 2,706 with status 429. Step 4 routes, and refuses 107 with status 404 because no such path exists. The other 5,987 reach a service: business registration 1,899, land search 1,884, permits 2,204. In all, 3,013 never reach one.](../images/ch25-figure-25-1.svg)
 
-**Figure 25.1.** One door: every request is identified, checked, limited and routed. The height of the flow shows the number of requests. Source: section 25.3.
+**Figure 25.1.** One door: every request gets an ID, then must pass the key check, the rate limit and the routing. The height of the flow shows the number of requests. Source: section 25.7, lab Part A.
 
 A third of the morning's requests never reach a service: forged or missing keys, a client in a retry loop, and paths that do not exist.
 

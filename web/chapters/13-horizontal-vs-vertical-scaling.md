@@ -50,7 +50,7 @@ Figure 13.1 shows the loop that a reactive autoscaler repeats, and the ten overl
 
 ![Top, a loop of three steps that runs again every 5 minutes: measure the load, decide how many machines are needed and request them. The new machines then take 10 minutes to boot. Bottom, a chart from 16:50 to 17:20: the load jumps from 1,500 to 3,000 transactions a second at 17:00, but 9 machines can carry only 2,250 until 8 more are ready at 17:10 and capacity rises to 4,250. Between those times the machines are overloaded for 10 minutes, at 133% of capacity.](../images/ch13-figure-13-1.svg)
 
-**Figure 13.1.** The reactive autoscaling loop and its boot-time lag. The gap between the load and the capacity after 17:00 is the time the new machines take to boot. Source: section 13.4.
+**Figure 13.1.** The reactive autoscaling loop and its boot-time lag. The shaded gap after 17:00 lasts 10 minutes, the time the new machines take to boot. Source: section 13.7.
 
 Each pass round the loop takes at least the measurement interval, and new capacity arrives only after the boot step. A load that doubles faster than that is carried by the machines already running.
 
@@ -136,7 +136,7 @@ for m in range(1440):
 | Horizontal, 17 small machines all day | 408 | 0 min | 6% |
 | Horizontal, autoscaling | 194 | 10 min | one small machine |
 
-The autoscaling fleet's worst utilisation is 133%: from 17:00 to 17:09, nine machines sized for 1,500 tx/s carry 3,000 while eight more boot. With `--boot-min 2` the overload lasts 2 minutes, and with `--boot-min 5` it lasts 5. With `--target-util 0.6` it still lasts 10 minutes and costs 235 units, because a cooler fleet sized for 1,500 tx/s is still far too small for 3,000.
+The autoscaling fleet's worst utilisation is 133%: from 17:00 to 17:09, nine machines sized for 1,500 tx/s carry 3,000 while eight more boot. With `--boot-min 2` the overload lasts 2 minutes, and with `--boot-min 5` it lasts 5. With `--target-util 0.6` it still lasts 10 minutes and costs 235 units, because a cooler fleet sized for 1,500 tx/s carries only 2,750 tx/s, still less than the 3,000 that arrive.
 
 *When your result differs.* The model is deterministic, so Table 13.1 must match to the unit. If the overload minutes differ, check that `--boot-min` and `--target-util` are at their defaults.
 

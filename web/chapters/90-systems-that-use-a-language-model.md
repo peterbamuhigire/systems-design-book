@@ -90,10 +90,10 @@ At 10,000 questions a month the first row costs 40,000 minor units and the secon
 ## 90.5 Trade-offs in practice: A model buys flexibility and costs checkability
 
 - *Model or code.* A model handles wording you cannot list in advance. Code is cheaper, faster and checkable. Use code for anything with one right answer.
-- *Short context or long.* More retrieved text can improve an answer and raises the cost and the room for an injected line. Retrieve fewer, better passages. Choose this when each passage adds cost and a chance of an injected line (short); choose a longer context only when answers fail for lack of text.
+- *Short context or long.* More retrieved text can improve an answer and raises the cost and the room for an injected line. Retrieve fewer, better passages. Choose a short context when each passage adds cost and a chance of an injected line; choose a longer context only when answers fail for lack of text.
 - *Tight caps or loose.* A tight cap stops a loop early and may cut a legitimate long task. Set the cap from the longest normal run and look at the runs it stops.
 - *Cite or not.* Asking for a source costs a few tokens and lets you check the claim. Refusing to answer when no source is found is safer than a fluent guess.
-- *Check by person or by golden set.* A person reads the odd case. The golden set runs on every change and covers the common ones. Choose this when the assistant changes weekly (a golden set); choose a person to read the rare, costly case.
+- *Check by person or by golden set.* A person reads the odd case. The golden set runs on every change and covers the common ones. Choose a golden set when the assistant changes weekly; choose a person to read the rare, costly case.
 
 ## 90.6 Common mistakes: Five ways an assistant goes wrong
 

@@ -53,7 +53,7 @@ Figure 20.1 rebuilds one byte of a failed disk from the four disks that are left
 
 ![Five disks: Data 1, Data 2, Data 3, Data 4 and Parity. Data 3 has failed. The first byte of each surviving disk is read into a column sum: Data 1 01011011, Data 2 00111010, Data 4 01110100, Parity 01111011. XOR gives 1 in each column that holds an odd number of 1s, so the result is 01101110, the byte Data 3 held. It is written to a new disk, Data 3 rebuilt.](../images/ch20-figure-20-1.svg)
 
-**Figure 20.1.** 4+1 XOR parity: rebuilding one failed disk. Any one column can be rebuilt from the other four, but two lost disks cannot. Source: section 20.3.
+**Figure 20.1.** 4+1 XOR parity: rebuilding one failed disk. Any one disk can be rebuilt from the other four, but two lost disks cannot. Source: section 20.3.
 
 The rebuild reads the four surviving blocks and XORs them. Until it finishes, the group has no protection left.
 

@@ -3,7 +3,7 @@
 <desc>A row of four parts read from left to right. The processor is on the left. Memory is nearest at about 100 nanoseconds, the disk is next at about 100,000 nanoseconds and the network is farthest at about 500,000 nanoseconds. Under each is its place in the desk story: the desk, a drawer, the filing room down the corridor and the post to another town.</desc>
 <rect width="432" height="196" fill="#FFFFFF"/>
 <rect x="4" y="34" width="76" height="50" rx="5" fill="#CFE2F3"/>
-<rect x="4" y="34" width="76" height="50" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="4" y="34" width="76" height="50" rx="5" fill="none" stroke="#1A1A1A" stroke-width="2.6"/>
 <path d="M104 37 A36 7 0 0 1 176 37 V81 A36 7 0 0 1 104 81 Z" fill="#D9D9D9"/>
 <path d="M104 37 A36 7 0 0 1 176 37 V81 A36 7 0 0 1 104 81 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M104 37 A36 7 0 0 0 176 37" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>

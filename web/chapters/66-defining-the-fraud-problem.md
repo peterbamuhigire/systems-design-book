@@ -74,8 +74,8 @@ It saves about 7.2 million against doing nothing, about nine tenths of it from t
 
 ## 66.5 Trade-offs in practice: Fraud caught, friction, action strength and label delay
 
-- *Catching fraud or bothering customers.* Every action has a price on both sides. Choose this when checks are cheap and fraud is costly (check more); choose fewer checks when friction drives honest customers away.
-- *Soft or hard actions.* A warning costs little and stops some scams; a block stops everything and costs the most when wrong. Choose this when the transfer is large and the signs are strong (block); choose a warning when the signs are weak.
+- *Catching fraud or bothering customers.* Every action has a price on both sides. Check more payments when checks are cheap and fraud is costly; choose fewer checks when friction drives honest customers away.
+- *Soft or hard actions.* A warning costs little and stops some scams; a block stops everything and costs the most when wrong. Block the transfer when the transfer is large and the signs are strong; choose a warning when the signs are weak.
 - *Speed or information.* More data improves the decision but must arrive within the payment's time budget.
 - *Waiting for labels.* Training on recent data catches new tricks but includes unreported fraud labelled as honest.
 

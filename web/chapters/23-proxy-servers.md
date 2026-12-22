@@ -49,7 +49,7 @@ Figure 23.1 shows how many of 600 requests the proxy answers itself and how many
 
 ![600 requests from students meet a caching reverse proxy in front of the origin server; the height of each arrow is its share of the requests. Own results, marked private, no-store: 324 arrive, 0 are answered from the cache and 324 go on to the origin. Pass lists, marked public, max-age=60: 246 arrive, 198 are answered from the cache and 48 go on to the origin. Logo, marked public, max-age=86400: 30 arrive, 29 are answered from the cache and 1 goes on to the origin. In all, 227 are answered by the proxy and 373 reach the origin.](../images/ch23-figure-23-1.svg)
 
-**Figure 23.1.** A caching reverse proxy answers public pages and passes private ones through. The height of each arrow shows its number of requests. Source: section 23.3.
+**Figure 23.1.** A caching reverse proxy answers public pages and passes private ones through. The height of each arrow shows its number of requests. Source: sections 23.3 and 23.4.
 
 Of 600 requests, 373 reach the origin: every results page, 48 pass-list refreshes and one logo. The rest never leave the proxy.
 

@@ -93,15 +93,15 @@ The cost scores are judgements for this example, not measurements.
 2. Sort from the largest: the hard-coded sender name (8), then no retry (3).
 3. Read each trigger and watch for it; the register is only useful if someone looks.
 
-*Cost drill.* A review also prices the design. A rural video service is quoted \$40.48 a month, and every sum is right. The model is wrong: egress was priced on the 400 GB stored, not on the 3,000 GB watched, so the true bill is \$248.48 (Table D.4). Ask what each cost line grows with.
+*Cost drill.* A review also prices the design. A rural video service is quoted \$40.48 a month, and every sum is right. The model is wrong: egress was priced on the 400 GB stored, not on the 3,000 GB watched, so the true bill is \$248.48 (Table D.3). Ask what each cost line grows with.
 
 *Try it with.* A third shortcut is a manual list of parents' numbers, cost 5, trigger "the list passes 200 names". Place it in the register and say which shortcut is now listed last.
 
 ## 85.5 Trade-offs in practice: A review costs time and cannot find everything
 
-- *Early or late.* An early review of a rough design finds big gaps and misses detail. A late review of a detailed design finds detail and costs more to act on. Choose this when the design is still a sketch (early); choose a late review once the interfaces and data are written down.
+- *Early or late.* An early review of a rough design finds big gaps and misses detail. A late review of a detailed design finds detail and costs more to act on. Review early when the design is still a sketch; choose a late review once the interfaces and data are written down.
 - *A fixed card or open reading.* A card finds the gaps it lists and misses the rest. An open reading finds the unexpected and misses the familiar. A good review uses the card first and then reads freely.
-- *Big meeting or small.* More readers find more gaps, up to a point. As a rule of thumb, past about six the talk spreads thin and the chair loses grip. Choose this when the design touches several teams (more readers, up to six); choose a small review of two or three when one team owns the whole design.
+- *Big meeting or small.* More readers find more gaps, up to a point. As a rule of thumb, past about six the talk spreads thin and the chair loses grip. Invite more readers, up to six, when the design touches several teams; choose a small review of two or three when one team owns the whole design.
 - *Pay debt now or later.* Repaying at once costs time now. Waiting costs more if the trigger is missed. The trigger exists so that the choice is made on purpose.
 - *Firm early or provisional long.* A firm decision lets others build. A provisional one keeps options open and leaves others unsure what to rely on.
 

@@ -80,7 +80,7 @@
 <text x="226" y="283" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" xml:space="preserve">5  artfefemol</text>
 <text x="142" y="294" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">names below</text>
 <text x="228" y="174" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Every node stores its top five</text>
-<text x="244" y="16" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Work for one lookup</text>
+<text x="244" y="16" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Average work for one lookup</text>
 <text x="244" y="34" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Scan the list: 3,000 names</text>
 <text x="244" y="80" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Walk below the prefix: 497 nodes</text>
 <text x="244" y="126" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Read the stored list: 3 nodes</text>

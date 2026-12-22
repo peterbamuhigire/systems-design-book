@@ -33,7 +33,7 @@ By the end of this chapter you will be able to:
 
 **Walk-forward validation.** Repeating the train-then-test step at several dates: train on everything before each date, test on the following week. The series shows how stable the model is and when it starts to fail.
 
-This is drawn in Figure 69.1, where days run across. In each row the first bar covers the training days and the second the test days, and the test bar is labelled with its PR-AUC (no unit, 0 to 1).
+This is drawn in Figure 69.1, where days run across. In each row the first bar covers the training days and the second the test days. To the right stand the number of frauds in the test days and a bar for the PR-AUC (no unit, 0 to 1).
 
 ![Six rows on a scale of days 0 to 60. In each, a bar for the training days starts at day 0 and ends where the test days begin; each row trains on more days than the one above. Tested on days 21 to 27, PR-AUC is 0.296 on 54 frauds. Tested on days 28 to 34, PR-AUC is 0.632 on 61 frauds. Tested on days 35 to 41, PR-AUC is 0.461 on 42 frauds. Tested on days 42 to 48, PR-AUC is 0.495 on 70 frauds. Tested on days 49 to 55, PR-AUC is 0.281 on 75 frauds. Tested on days 56 to 59, PR-AUC is 0.186 on 20 frauds. A dashed line marks day 45, when the takeover gangs change their habits.](../images/ch69-figure-69-1.svg)
 
@@ -69,8 +69,8 @@ All three were optimistic by about 0.2, because the fraud changed.
 
 ## 69.5 Trade-offs in practice: Window size, training history, gaps and precision
 
-- *More windows or bigger windows.* More windows show stability; bigger ones hold more frauds and less noise. Choose this when the series jumps from week to week (bigger windows); choose more windows when you need to see when the model starts to fail.
-- *Expanding or sliding training.* All history gives more examples; recent history follows change, if its labels have matured. Choose this when tactics change often (sliding window); choose all history when fraud is stable and examples are scarce.
+- *More windows or bigger windows.* More windows show stability; bigger ones hold more frauds and less noise. Choose bigger windows when the series jumps from week to week; choose more windows when you need to see when the model starts to fail.
+- *Expanding or sliding training.* All history gives more examples; recent history follows change, if its labels have matured. Choose a sliding window when tactics change often; choose all history when fraud is stable and examples are scarce.
 - *Gap or no gap.* Leaving out immature days ([Chapter 68](ch:68)) avoids wrong labels and makes the test week further from training.
 - *Precision of the estimate.* Report a range, not a point ([Chapter 73](ch:73)).
 

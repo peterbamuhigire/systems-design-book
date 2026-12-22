@@ -76,7 +76,9 @@
 <text x="396" y="43.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">2,000</text>
 <text x="320" y="87.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">4,000</text>
 <text x="396" y="87.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">2,000</text>
+<rect x="286" y="162" width="68" height="20" fill="none" stroke="#1A1A1A" stroke-width="2.2"/>
 <text x="320" y="175.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">5,000</text>
+<rect x="362" y="162" width="68" height="20" fill="none" stroke="#1A1A1A" stroke-width="2.2"/>
 <text x="396" y="175.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">2,000</text>
 <rect x="324" y="56.38" width="35.91" height="12" fill="#FFFFFF"/>
 <text x="326" y="65.15" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">−1,000</text>

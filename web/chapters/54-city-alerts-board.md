@@ -6,7 +6,7 @@ part: 6
 needs: [22, 26]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 22](ch:22) (an index turns a search into a lookup) and [Chapter 26](ch:26) (a stream carries events to a counting job). You will meet: posting list, Count-Min Sketch, trending word. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -39,9 +39,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 54.1.
 
-![Two rows of five counters. Row 1 reads 7, 0, 0, 5, 0 and row 2 reads 0, 0, 9, 0, 3. Water reads the smaller of 7 and 9, which is 7, its true count. Flood shares both counters, reads 5 against a true 2. Pipe reads 3, its true count. An estimate can be too high, never too low.](../images/ch54-figure-54-1.svg)
+![Two rows of five counters, numbered 0 to 4. Row 1 reads 7, 0, 0, 5, 0 and row 2 reads 0, 0, 9, 0, 3; under each total are the words that added to it. Below, each word's two counters are read and the smaller is taken. Water has 7 and 9, so 7, its true count. Flood has 5 and 9, so 5, against a true count of 2: pipe shares its counter in row 1 and water its counter in row 2. Pipe has 5 and 3, so 3, its true count.](../images/ch54-figure-54-1.svg)
 
-**Figure 54.1.** A 2 × 5 Count-Min Sketch after three words, from the worked example. Source: section 54.3.
+**Figure 54.1.** A Count-Min Sketch of two rows and five counters, after three words. Each estimate is the smaller of two counters, and only "flood" shares both of its counters. Source: section 54.3 and the worked example in section 54.4.
 
 *Takeaway.* Index each word's posting list, count with a small fixed grid that never reads low, and call a word trending only against its own usual rate.
 
@@ -69,9 +69,9 @@ Flood shares both its counters, so its estimate is too high; pipe shares one but
 
 ## 54.5 Trade-offs in practice: Exact or sketched counts, width and depth, floor and ratio and index freshness
 
-- *Exact or sketched counts.* Exact counts grow with every new word; a sketch is fixed in size and wrong by a bounded amount. Choose this when many distinct words arrive and only the common ones matter (a sketch); keep exact counts for the few words the council names.
+- *Exact or sketched counts.* Exact counts grow with every new word; a sketch is fixed in size and wrong by a bounded amount. Choose a sketch when many distinct words arrive and only the common ones matter; keep exact counts for the few words the council names.
 - *Width and depth.* Width sets the size of the error; depth sets how likely the error is to be that small.
-- *Floor and ratio.* A low floor catches trends early and also catches noise; a high floor misses small local incidents. Choose this when staff can check many alerts (a low floor); choose a high floor when they cannot follow up noise.
+- *Floor and ratio.* A low floor catches trends early and also catches noise; a high floor misses small local incidents. Choose a low floor when staff can check many alerts; choose a high floor when they cannot follow up noise.
 - *Index freshness.* Adding posts to the index at once costs writes; batching makes new posts searchable a little later.
 
 ## 54.6 Common mistakes: Four ways a board misses posts or calls a common word news
@@ -166,11 +166,15 @@ The answers are in `solutions/ch54_city_alerts/ANSWERS.md`.
 
 *Diagnose*
 
-8. A team sizes the Count-Min Sketch at 1 row of 8,000 counters and says an estimate may be a little high but is useless to worry about for rare words. Find the error.
+8. A team sizes the Count-Min Sketch at 1 row of 8,000 counters and says the estimates may be a little high, but not enough to matter for rare words. Find the error.
 
 *Interview question*
 
 9. "Design a city board where residents report problems, staff search the reports, and the council sees emerging incidents as they happen."
+
+*Write your own*
+
+10. Tally one day of repeated items by hand, such as products sold or complaints heard. Keep a paper Count-Min Sketch of 2 rows by 5 counters beside the true counts, choosing each item's counters yourself. Which estimates are too high, and by how much?
 
 ## 54.9 Design record: A decision record for the alerts board
 

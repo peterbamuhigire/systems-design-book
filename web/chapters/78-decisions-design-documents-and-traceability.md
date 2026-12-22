@@ -112,7 +112,7 @@ The choice is a close call. The decision record says so, marks the status provis
 
 - *Short or complete.* A record with six fields is read; a record with twenty is skipped. Keep the fields that a stranger needs a year later and drop the rest.
 - *Score or discuss.* Scoring forces the criteria into the open, but it gives false precision. Use it to find the disagreement, not to end it. Choose this when the team disagrees about the criteria and needs them in the open; choose a short discussion when the options are few and the cost of a wrong choice is small.
-- *Trace everything or the risky parts.* A full traceability table costs upkeep. Trace the requirements whose failure would hurt most, and widen the table when changes start to surprise you. Choose this when a change in one place has hurt another before (trace more); choose the risky parts only when the team is small and requirements are stable.
+- *Trace everything or the risky parts.* A full traceability table costs upkeep. Trace the requirements whose failure would hurt most, and widen the table when changes start to surprise you. Trace more when a change in one place has hurt another before; choose the risky parts only when the team is small and requirements are stable.
 - *Decide now or wait.* Waiting costs time and deciding early can cost a rebuild. Decide provisionally, name the fact you wait for and set the trigger.
 
 ## 78.6 Common mistakes: Five ways a record or a trace fails

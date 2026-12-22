@@ -17,7 +17,7 @@
 <path d="M216 8 L216 56" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M216 62 L219.48 54.8 L212.52 54.8 Z" fill="#1A1A1A"/>
 <rect x="158" y="162" width="116" height="50" rx="5" fill="#CFE2F3"/>
-<rect x="158" y="162" width="116" height="50" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="158" y="162" width="116" height="50" rx="5" fill="none" stroke="#1A1A1A" stroke-width="2.6"/>
 <path d="M216 122 L216 156" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M216 162 L219.48 154.8 L212.52 154.8 Z" fill="#1A1A1A"/>
 <path d="M12 162 L72 162 L72 212 L2 212 L2 172 Z" fill="#D9D9D9"/>

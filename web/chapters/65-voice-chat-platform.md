@@ -1,15 +1,15 @@
 ---
 title: "A community voice-chat and call-in platform"
-description: "Place connections, choose a call topology and size a show, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "Carry live voice to thousands of listeners without a runaway bill: place connections, choose a call topology and size a show in a lab."
 chapter: 65
 part: 6
-needs: [24, 45, 48]
+needs: [24, 45, 49]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
-*Needs: [Chapter 24](ch:24) (real-time connections), [Chapter 45](ch:45) (placement) and [Chapter 48](ch:48) (streaming). You will meet: spill placement, selective forwarding unit, mixing server, mesh call. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: [Chapter 24](ch:24) (real-time connections), [Chapter 45](ch:45) (placement) and [Chapter 49](ch:49) (streaming). You will meet: spill placement, selective forwarding unit, mixing server, mesh call. Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ## 65.1 The problem: Carry live voice to thousands of listeners without a bill that grows with speakers times listeners
 
@@ -41,13 +41,13 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 65.1.
 
-![Three columns. In a mesh each phone sends 9 streams and receives 9, 288 kilobits a second each way, and joins calls of up to 8. With an SFU a phone sends 1 and receives 9 and joins calls of up to 32. With an MCU a phone sends 1 and receives 1 and the server's decoding is the limit.](../images/ch65-figure-65-1.svg)
+![Three drawings of a call of ten people, each a ring of ten phones with one phone picked out. In a mesh, lines run from it to each of the other nine phones: it sends 9 streams and receives 9. With an SFU, a server in the middle that forwards, it sends 1 and receives 9. With an MCU, a server in the middle that mixes, it sends 1 and receives 1. A table below gives, at 32 kilobits a second for each stream, what the phone sends and receives, the streams the server decodes or encodes and the largest call a phone can join with 250 kilobits a second up and 1,000 down: mesh 288, 288, 0 and 8 people; SFU 32, 288, 0 and 32 people; MCU 32, 32, 20 and as many as the server can decode.](../images/ch65-figure-65-1.svg)
 
-**Figure 65.1.** Streams sent and received per phone in a mesh, an SFU and an MCU. Source: section 65.3.
+**Figure 65.1.** The shape of a group call decides how much each phone sends and receives. Follow the picked-out phone: only in the mesh does it send a stream to everyone. Source: section 65.3 and the lab in section 65.7.
 
 *Big shows.* Listeners only receive. Sending every listener every speaker multiplies egress by the number of speakers; sending only the loudest one or two, or one mixed stream, keeps it close to one stream per listener.
 
-*Relays.* Phones behind strict NATs cannot receive a direct connection; in a mesh their streams must go through a relay server. With an SFU every phone already connects to the server.
+*Relays.* A router that hides many phones behind one shared address uses network address translation (NAT). Phones behind strict NATs cannot receive a direct connection, so in a mesh their streams must go through a relay server. With an SFU every phone already connects to the server.
 
 *Takeaway.* Place listeners by room and spill when full, use an SFU for group calls, and size a show by listeners times the streams each one receives.
 
@@ -69,15 +69,15 @@ A 10-person committee call at 32 kbit/s per voice, on phones with 250 kbit/s upl
 2. The mesh uplink limit is 250 kbit/s: 7 other people cost 224, and 8 others would cost 256, so the largest call is 8 people.
 3. The SFU downlink limit is 1,000 kbit/s: 31 others cost 992, so the largest call is 32 people.
 
-*Try it with.* Phones have a 150 kbit/s uplink and a 600 kbit/s downlink. What is the largest call in a mesh, and in an SFU, at 32 kbit/s a voice?
-
 The mesh fails first on the uplink; the SFU on the downlink; the MCU on the server's CPU.
+
+*Try it with.* Phones have a 150 kbit/s uplink and a 600 kbit/s downlink. What is the largest call in a mesh, and in an SFU, at 32 kbit/s a voice?
 
 ## 65.5 Trade-offs in practice: Placement, SFU or MCU, loudest speakers or a mix, and latency
 
 - *Placement.* Spread connections and room messages go everywhere; pack them and hot rooms overload one server.
-- *SFU or MCU.* Forwarding is cheap for servers and keeps voices separate (clients can adjust volumes); mixing is cheap for phones. Choose this when phones are capable and servers cost money (SFU); choose mixing when phones or links are very weak and the server can afford the decoding.
-- *Loudest speakers or a mix.* Forwarding the loudest keeps quality and lets clients mute; a mix is the smallest stream. Choose this when listeners need to mute or adjust a speaker (forward the loudest); choose a mix when egress cost is the main limit.
+- *SFU or MCU.* Forwarding is cheap for servers and keeps voices separate (clients can adjust volumes); mixing is cheap for phones. Choose SFU when phones are capable and servers cost money; choose mixing when phones or links are very weak and the server can afford the decoding.
+- *Loudest speakers or a mix.* Forwarding the loudest keeps quality and lets clients mute; a mix is the smallest stream. Forward the loudest speakers when listeners need to mute or adjust a speaker; choose a mix when egress cost is the main limit.
 - *Latency.* Each server hop adds delay; callers on a show need under a few hundred milliseconds to talk naturally.
 
 ## 65.6 Common mistakes: Four ways a voice platform overloads a gateway or a phone
@@ -151,6 +151,8 @@ Spill placement keeps every gateway within capacity while room messages touch a 
 
 *When your result differs.* Room sizes use a fixed seed, so Table 65.2 must match exactly. If it differs, check that you left `--gateways` and `--uplink-kbps` at their defaults; only the last row changes them.
 
+*Limits of the lab.* Placement is counted and Parts B and C are arithmetic, so no audio is sent. The lab has no lost packets, no delay, no listeners who reconnect and no relay server.
+
 *Check your work.*
 
 - [ ] My numbers match the table.
@@ -186,6 +188,10 @@ The answers are in `solutions/ch65_voice_rooms/ANSWERS.md`.
 
 9. "Design a voice platform where community radio presenters host live shows with call-in listeners, and small groups hold voice meetings."
 
+*Write your own*
+
+10. Think of a meeting that your group could hold by phone. Count the people and estimate each phone's uplink and downlink. At 32 kbit/s a voice, work out the largest mesh and SFU calls, choose one, and find the data each phone uses in an hour.
+
 ## 65.9 Design record: A decision record for the voice platform
 
 The artefact here is a decision record (template in Appendix A). Table 65.3 fills one from the lab results and the answer-key extensions.
@@ -198,7 +204,7 @@ The artefact here is a decision record (template in Appendix A). Table 65.3 fill
 | Group call | An SFU | A phone sends 32 kbit/s and joins calls of up to 32, against 8 in a mesh (from the lab) | Calls grow past what a phone's downlink carries |
 | Big show | One mixed stream, or the loudest two speakers | 160 or 320 Mbit/s for 5,000 listeners, against 640 forwarding all four speakers (from the lab) | Listeners need to mute or balance speakers themselves |
 | Server size | Plan egress as listeners times streams each | One server with 1 Gbit/s feeds 31,250 listeners with a mix and 7,812 with all four speakers (from the answer-key extensions) | Listener counts or bit rates change |
-| Relays | None for SFU calls | 1,000 five-person mesh calls with 15% of people behind strict NATs push 178 Mbit/s through relays (from the answer-key extensions) | A mesh is used for any call |
+| Relays | None for SFU calls, as long as every phone can reach the SFU | 1,000 five-person mesh calls with 15% of people behind strict NATs push 178 Mbit/s through relays (from the answer-key extensions) | A mesh is used for any call |
 
 Now do the same for your own system.
 
@@ -219,7 +225,7 @@ Now do the same for your own system.
 
 *Failure stories.* The lab's gateways placed by room alone put 30,486 connections on one gateway built for 5,000 (from the lab, default seed). Source: the lab, not an outside incident.
 
-*Further reading.* Magnus Westerlund and Stephan Wenger, RFC 7667, on the Real-time Transport Protocol (RTP), *RTP Topologies*, 2015. [Chapter 24](ch:24) covers long-lived connections and [Chapter 48](ch:48) covers streaming.
+*Further reading.* Magnus Westerlund and Stephan Wenger, RFC 7667, on the Real-time Transport Protocol (RTP), *RTP Topologies*, 2015. [Chapter 24](ch:24) covers long-lived connections and [Chapter 49](ch:49) covers streaming.
 
 ## 65.11 Summary: Place by room with spill, use an SFU for group calls and size a show by listeners times streams
 

@@ -1,12 +1,12 @@
 ---
 title: "An online shop's back-to-school flash sale"
-description: "Decrement stock atomically, expire holds and run checkout as a saga, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "Sell 500 bags to thousands of buyers in one second without overselling or charging twice: atomic stock, expiring holds and a checkout saga."
 chapter: 55
 part: 6
 needs: [37, 44, 51]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 37](ch:37) (a rate limiter protects a hot path), [Chapter 44](ch:44) (a retried action must be safe to repeat) and [Chapter 51](ch:51) (one hot row can be split into several). You will meet: cart hold. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -37,9 +37,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 55.1.
 
-![Three checkout steps run in order: reserve stock, take payment and book delivery. Each has a compensating step below it: release stock, refund and cancel delivery. When step 3 fails, the compensations of the steps already done run in reverse order. A conditional update sells exactly 500 bags where read-then-write promises 20,000.](../images/ch55-figure-55-1.svg)
+![Three checkout steps run from left to right: reserve stock and take payment succeed, and book delivery fails, marked with a cross. Under each step stands its compensation: release stock, refund and cancel delivery. After the failure a dashed path runs back from right to left: first refund, then release stock. Cancel delivery is drawn in dashes and is not needed, because no delivery was booked.](../images/ch55-figure-55-1.svg)
 
-**Figure 55.1.** A checkout saga with three steps and their compensations. Source: section 55.3.
+**Figure 55.1.** When a step of a checkout saga fails, the finished steps are undone in reverse order. No delivery was booked, so only the payment and the stock need undoing. Source: section 55.3.
 
 *Idempotent retries.* A payment request can time out after the money has moved. Retrying with the same idempotency key lets the provider recognise the retry and not charge again ([Chapter 44](ch:44)).
 
@@ -71,8 +71,8 @@ Read-then-write promised three bags and still shows one left. The conditional up
 
 ## 55.5 Trade-offs in practice: Atomic update or lock, hold length, orchestrated or choreographed saga and step order
 
-- *Atomic update or lock.* A conditional update is short; a lock held during payment would serialise every buyer. Choose this when the check and the change touch one row (a conditional update); use a lock only when several rows must change together.
-- *Hold length.* Long enough for the slowest normal payment; any longer keeps abandoned bags off sale. Choose this when most payments finish within minutes (a hold just past the slowest normal one); lengthen it only if payers on slow networks need more time.
+- *Atomic update or lock.* A conditional update is short; a lock held during payment would serialise every buyer. Choose a conditional update when the check and the change touch one row; use a lock only when several rows must change together.
+- *Hold length.* Long enough for the slowest normal payment; any longer keeps abandoned bags off sale. When most payments finish within minutes, set the hold just past the slowest normal one; lengthen it only if payers on slow networks need more time.
 - *Orchestrated or choreographed saga.* One orchestrator that calls each step is easy to follow and to resume; services reacting to each other's events have no centre but are harder to trace.
 - *Step order.* Put the step most likely to fail and cheapest to undo first.
 
@@ -181,6 +181,10 @@ The answers are in `solutions/ch55_flash_sale/ANSWERS.md`.
 *Interview question*
 
 9. "Design the checkout for a flash sale of 500 discounted items to tens of thousands of buyers paying by mobile money."
+
+*Write your own*
+
+10. Name something scarce that several people sell at the same time: taxi seats, exam places, concert tickets. Trace three sellers and two remaining items, first with read-then-write and then with a conditional update. State the oversell, then set a hold time and justify it.
 
 ## 55.9 Design record: A decision record for the flash sale
 

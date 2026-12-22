@@ -3,13 +3,13 @@
 <desc>Two rings of four boxes, each read clockwise. Left, a thermostat: the room is too hot, the heater goes off, the room cools, the heater comes on, and back to the start; the gap to the target stays small. Right, a payment service: the service slows, users press Send again, more requests arrive, the queue grows, and the service slows further; each turn is worse.</desc>
 <rect width="432" height="188" fill="#FFFFFF"/>
 <rect x="2" y="40" width="88" height="40" rx="5" fill="#CFE2F3"/>
-<rect x="2" y="40" width="88" height="40" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="2" y="40" width="88" height="40" rx="5" fill="none" stroke="#1A1A1A" stroke-width="2.6"/>
 <rect x="116" y="40" width="88" height="40" rx="5" fill="#CFE2F3"/>
-<rect x="116" y="40" width="88" height="40" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="116" y="40" width="88" height="40" rx="5" fill="none" stroke="#1A1A1A" stroke-width="2.6"/>
 <rect x="116" y="118" width="88" height="40" rx="5" fill="#CFE2F3"/>
-<rect x="116" y="118" width="88" height="40" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="116" y="118" width="88" height="40" rx="5" fill="none" stroke="#1A1A1A" stroke-width="2.6"/>
 <rect x="2" y="118" width="88" height="40" rx="5" fill="#CFE2F3"/>
-<rect x="2" y="118" width="88" height="40" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="2" y="118" width="88" height="40" rx="5" fill="none" stroke="#1A1A1A" stroke-width="2.6"/>
 <path d="M90 60 L110 60" fill="none" stroke="#0F3A66" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M116 60 L108.8 56.52 L108.8 63.48 Z" fill="#0F3A66"/>
 <path d="M160 80 L160 112" fill="none" stroke="#0F3A66" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>

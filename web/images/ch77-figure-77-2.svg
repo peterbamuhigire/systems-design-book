@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 208" width="432" height="208" role="img">
 <title>Simulated 95th percentile of two systems against the planned value</title>
-<desc>A dot chart on a logarithmic axis of milliseconds from 10 to 1,000,000. Two dashed lines mark the planned value, 800 ms, and the least acceptable value, 1,200 ms. The good system, 4 workers at 60 ms a booking, sits left of the line at 494 ms. The bad system, 1 worker at 400 ms a booking, sits far to the right at 581,304 ms.</desc>
+<desc>A dot chart on a logarithmic axis of milliseconds from 10 to 1,000,000. A dashed line marks the planned value, 800 ms, and a dotted line the least acceptable value, 1,200 ms. The good system, 4 workers at 60 ms a booking, sits left of the line at 494 ms. The bad system, 1 worker at 400 ms a booking, sits far to the right at 581,304 ms.</desc>
 <rect width="432" height="208" fill="#FFFFFF"/>
 <rect x="112" y="42" width="111.9" height="116" rx="0" fill="#CFE2F3"/>
 <line x1="112" y1="42" x2="112" y2="158" stroke="#6B6B6B" stroke-width="0.4"/>

@@ -166,7 +166,7 @@ The measuring function slides a 1-second span across the accepted requests and r
 *Steps.*
 
 1. Run `python -m labs.ch05_rate_limiting.rate_limit_lab`.
-2. Confirm that only the fixed window exceeds 10 in any 1-second span, and by how much.
+2. Confirm that the fixed window lets through twice the limit, and see which others go over by one.
 3. Explain why the token bucket accepted 11 of the burst, not 10.
 4. Give both buckets a capacity of 20: add `--bucket-capacity 20`. What is the token bucket's worst 1-second span now, and is that acceptable? Why does the leaky bucket still deliver at most 10 a second?
 5. See how long messages wait in the leaky bucket: add `--show-waits`. What is the longest wait?
@@ -187,17 +187,19 @@ The measuring function slides a 1-second span across the accepted requests and r
 
 Every algorithm accepts all 40 steady requests. They differ only on the burst. The fixed window doubles the limit; the sliding log holds it exactly; the other three allow one extra request because of refill or overlap weighting, while the leaky bucket delivers it later so that the backend never sees more than 10 in a second.
 
-Figure 5.2 sets the worst 1-second spans against the limit: each box is one request let through. Figure 5.3 follows the token bucket through the burst, with the 20 requests in order across and the tokens left up.
+Figure 5.2 sets the worst 1-second spans against the limit: each box is one request let through.
 
 ![Five rows of boxes, one box for each request in the busiest 1-second span, with a dashed line after the limit of 10. The fixed window lets through 20, twice the limit. The sliding log lets through 10, the sliding window counter 11 and the token bucket 11. The leaky bucket sends 10 on to the backend.](../images/ch05-figure-5-2.svg)
 
 **Figure 5.2.** Most requests let through in any 1-second span by each algorithm, with the limit of 10. The leaky bucket's count is taken where the requests reach the backend. Source: lab ch05_rate_limiting, `python -m labs.ch05_rate_limiting.rate_limit_lab`.
 
+Figure 5.3 follows the token bucket through the burst, with the 20 requests in order across and the tokens left up.
+
+*When your result differs.* The burst times are fixed, so the table must match exactly. If the sliding window counter or token bucket accepts a different number, check how your clock rounds the 0.1 s gap.
+
 ![A bar chart of the tokens left after each of 20 requests, with a tick under each accepted request and a cross under each refused one. The bucket starts with 10 tokens. Requests 1 to 10, sent from 0.95 seconds, are accepted and the bars step down from 9 to almost 0. By 1.05 seconds the refill has added about one token. Request 11 finds a hair under one token and is refused, request 12 takes the token, and requests 13 to 20 are refused.](../images/ch05-figure-5-3.svg)
 
 **Figure 5.3.** Tokens left in the bucket after each burst request. The bucket starts full, with 10 tokens. Request 11 is refused because rounding in the computer's arithmetic leaves the bucket very slightly under one token. Source: lab ch05_rate_limiting, `python -m labs.ch05_rate_limiting.rate_limit_lab`.
-
-*When your result differs.* The burst times are fixed, so the table must match exactly. If the sliding window counter or token bucket accepts a different number, check how your clock rounds the 0.1 s gap.
 
 *Check your work.*
 

@@ -75,7 +75,7 @@ One entry sits on the edge: 20/32 is exactly 62.5%, which the lab prints as 62%.
 ## 75.5 Trade-offs in practice: Drift alarms, label freshness, retraining schedule, retrain or redesign
 
 - *Drift alarms.* Cheap and immediate, but they alarm on harmless changes and miss rare-class changes; use them to investigate, not to page someone. Choose this when you need a cheap early look at inputs; do not choose it to catch a change in a rare class.
-- *Fresh or mature labels.* Fresh labels show new patterns sooner; mature labels are complete. The best choice depends on how fast fraud changes and how late it is reported. Choose this when fraud changes faster than reports arrive (fresh labels); choose mature labels when reports arrive quickly and patterns are stable.
+- *Fresh or mature labels.* Fresh labels show new patterns sooner; mature labels are complete. The best choice depends on how fast fraud changes and how late it is reported. Choose fresh labels when fraud changes faster than reports arrive; choose mature labels when reports arrive quickly and patterns are stable.
 - *Scheduled or triggered retraining.* A schedule is predictable; triggers react faster but need trustworthy signals.
 - *Retrain or redesign.* More data cannot teach a model a pattern its features cannot express.
 

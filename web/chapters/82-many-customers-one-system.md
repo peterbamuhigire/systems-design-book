@@ -90,9 +90,9 @@ The test finds the leak only on the paths it covers. A new path that nobody adds
 
 ## 82.5 Trade-offs in practice: A stronger wall costs money and effort
 
-- *Shared tables or separate databases.* Shared tables are cheapest to run and easiest to change for everyone at once, and they depend on every query carrying the filter. Separate databases make a missing filter harmless and cost far more to run, upgrade and back up. Choose this when customers are many and small (shared tables); choose separate databases when one customer's rules or risk demand a hard wall.
+- *Shared tables or separate databases.* Shared tables are cheapest to run and easiest to change for everyone at once, and they depend on every query carrying the filter. Separate databases make a missing filter harmless and cost far more to run, upgrade and back up. Choose shared tables when customers are many and small; choose separate databases when one customer's rules or risk demand a hard wall.
 - *Filter in each query or in one place.* A filter written in every query is easy to forget once. A filter applied in one shared data layer is forgotten once for everyone, so it is tested more and missed less.
-- *One limit or a limit for each tenant.* One shared limit lets one tenant use all of it. A limit for each tenant protects the rest and needs the context at the door. Choose this when one tenant's burst could starve the rest (a limit for each); choose one shared limit only when there is a single tenant.
+- *One limit or a limit for each tenant.* One shared limit lets one tenant use all of it. A limit for each tenant protects the rest and needs the context at the door. Choose a limit for each when one tenant's burst could starve the rest; choose one shared limit only when there is a single tenant.
 - *Cache shared or keyed.* A shared cache is simple and leaks. A keyed cache holds a copy for each tenant and uses more memory.
 - *One model or a mix.* Most customers fit shared tables. A bank or a hospital may need its own database. Offering both costs a second way of working to maintain.
 

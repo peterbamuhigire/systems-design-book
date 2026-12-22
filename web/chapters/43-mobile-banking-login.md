@@ -53,7 +53,7 @@ This is drawn in Figure 43.1.
 
 ![A thief at the top has four separate ways in, and one layer limits each. A guessed PIN: PINs are stored as slow, salted hashes and lock after 3 tries, so three random tries succeed 0.03% of the time and the three commonest PINs 8.1%. A stolen access token: it is signed and lives 15 minutes, so it is soon useless. A stolen refresh token: it is replaced at every use, so if the customer keeps using the app the stolen copy works for 15 minutes, against 42,600 without rotation. A signed-in phone: a one-time code of 6 digits, new every 30 seconds, is asked for before a large transfer or a new payee.](../images/ch43-figure-43-1.svg)
 
-**Figure 43.1.** Each layer limits what a stolen PIN, token or phone is worth. No layer stops everything, so each one is there to limit the harm when another fails. Source: section 43.3 and the lab in section 43.7.
+**Figure 43.1.** Each layer limits what a thief gains from a guessed PIN, a stolen token or a signed-in phone. No layer stops everything, so each one is there to limit the harm when another fails. Source: section 43.3 and the lab in section 43.7.
 
 No single layer is enough; each one limits what a thief gains from defeating another.
 
@@ -83,8 +83,8 @@ Slow hashing turns seconds into weeks, which matters for passwords; for 4-digit 
 
 ## 43.5 Trade-offs: Hash cost, lock-outs, token lifetimes and stateless checks
 
-- *Hash cost.* Slower hashes protect stolen data and cost the bank CPU at every sign-in. Choose this when a stolen database is the main risk (a slower hash); choose a cheaper one when sign-in volume is high and the attempt limit already blocks guessing.
-- *Lock-outs.* Few attempts stop guessing and let an attacker lock customers out on purpose; restore access through a second channel. Choose this when guessing is the main risk (few attempts); choose more attempts, with a second channel to restore access, when attackers could lock real customers out on purpose.
+- *Hash cost.* Slower hashes protect stolen data and cost the bank CPU at every sign-in. Choose a slower hash when a stolen database is the main risk; choose a cheaper one when sign-in volume is high and the attempt limit already blocks guessing.
+- *Lock-outs.* Few attempts stop guessing and let an attacker lock customers out on purpose; restore access through a second channel. Allow few attempts when guessing is the main risk; choose more attempts, with a second channel to restore access, when attackers could lock real customers out on purpose.
 - *Token lifetimes.* Short access tokens limit a theft and cost refreshes; long refresh tokens are convenient and widen the window when rotation cannot help.
 - *Stateless tokens.* Signed tokens need no lookup but cannot be revoked before they expire; keep them short, or keep a revocation list.
 

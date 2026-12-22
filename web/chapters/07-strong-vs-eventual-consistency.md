@@ -49,7 +49,7 @@ Quorums trade latency for freshness. A write must wait for the W-th fastest repl
 
 *Limits of quorums.* R + W > N closes the gap in the simple model this chapter uses. Real systems have edge cases: a write that fails after reaching fewer than W replicas may still be visible on some, and "sloppy quorums" during failures ([Chapter 41](ch:41)) write to stand-in nodes outside the usual N. Linearisable reads need extra mechanisms such as read repair before returning, or a consensus protocol.
 
-**Gossip** lets replicas, or the nodes of a large cluster, learn about changes without a central coordinator. In each round, every node that knows an update tells one random other node. The number of informed nodes roughly doubles each round until most know, then the last few are found slowly. The expected number of rounds to reach all N nodes is about:
+**Gossip** lets replicas, or the nodes of a large cluster, learn about changes without a central coordinator. In each round, every node that knows an update tells one node picked at random. In the lab a node may even pick itself, which wastes that message. The number of informed nodes roughly doubles each round until most know, then the last few are found slowly. The expected number of rounds to reach all N nodes is about:
 
 $$
 \log_2 N + \ln N
@@ -164,7 +164,7 @@ def gossip_rounds(n, seed):
 | 1,000 | 18.0 | 16.9 |
 | 10,000 | 23.1 | 22.5 |
 
-With writes every 10 ms and 50 ms of lag, reading one replica after a one-replica write is stale more than half the time. Every overlapping setting removes stale reads entirely; they differ only in who pays the latency. The gossip rounds track the formula closely and grow by only about 5 rounds for each tenfold increase in cluster size.
+With writes every 10 ms and 50 ms of lag, reading one replica after a one-replica write is stale more than half the time. Every overlapping setting removes stale reads entirely; they differ only in who pays the latency. The gossip rounds track the formula closely and grow by only about five or six rounds for each tenfold increase in cluster size.
 
 Figure 7.2 plots the stale-read rates: each bar is the share of reads that returned an old version (%). Figure 7.3 plots the gossip rounds: the number of nodes runs across, ten times more at each step, and the mean number of rounds runs up. The rings at the top of Figure 7.3 follow one run with 10 nodes: a filled dot is a node that knows the update.
 
@@ -172,9 +172,9 @@ Figure 7.2 plots the stale-read rates: each bar is the share of reads that retur
 
 **Figure 7.2.** Stale reads for six settings of R and W with three replicas. The tiles show the worst case; each read in the lab picks its replicas at random. Source: lab ch07_consistency, `python -m labs.ch07_consistency.consistency_lab`.
 
-![A strip shows one lab run with 10 nodes. The nodes stand in a ring, and the ones that know the update are filled: 1, 2, 2, 4, 5, 9, 10 of 10 after rounds 0 to 6. Below it, a line chart of the mean rounds to reach every node over 20 runs: 6.5 for 10 nodes, 12.8 for 100 nodes, 18.0 for 1,000 nodes, 23.1 for 10,000 nodes. A dashed line for log2 N plus ln N runs just below. Each tenfold increase in nodes adds about five rounds.](../images/ch07-figure-7-3.svg)
+![A strip shows one lab run with 10 nodes. The nodes stand in a ring, and the ones that know the update are filled: 1, 2, 2, 4, 5, 9, 10 of 10 after rounds 0 to 6. Below it, a line chart of the mean rounds to reach every node over 20 runs: 6.5 for 10 nodes, 12.8 for 100 nodes, 18.0 for 1,000 nodes, 23.1 for 10,000 nodes. A dashed line for log2 N plus ln N runs just below. Each tenfold increase in nodes adds about five or six rounds.](../images/ch07-figure-7-3.svg)
 
-**Figure 7.3.** Gossip rounds against cluster size on a log axis. Ten times as many nodes adds only about five rounds. Source: lab ch07_consistency, `python -m labs.ch07_consistency.consistency_lab`.
+**Figure 7.3.** Gossip rounds against cluster size on a log axis. Ten times as many nodes adds only about five or six rounds. Source: lab ch07_consistency, `python -m labs.ch07_consistency.consistency_lab`.
 
 *When your result differs.* Delays are seeded, so a rerun gives the same table. Stale-read percentages vary with the delay you set, but the three overlapping rows must stay at 0.00% and the others must stay above zero. Gossip rounds for 10,000 nodes should be 21 to 26.
 

@@ -6,7 +6,7 @@ part: 6
 needs: [26, 37]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 26](ch:26) (a queue carries work to background workers) and [Chapter 37](ch:37) (a rate limit caps what one client may send). You will meet: verdict, resource limit, fair-share queue. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -31,23 +31,23 @@ By the end of this chapter you will be able to:
 
 **Verdict.** The result a judge returns for a submission. Accepted: every test's output matches. Wrong Answer: some output differs. Time Limit Exceeded: the program ran too long. Runtime Error: it crashed, or a limit stopped it. Many judges add Memory Limit and Output Limit Exceeded.
 
-**Resource limit.** A cap on a program's CPU time, memory or output, set by the operating system before the program starts. The operating system can cap a process's CPU time, address space and file size before it starts (`setrlimit` on Unix). The judge also enforces a wall-clock timeout, because a program blocked on input uses no CPU.
+**Resource limit.** A cap on a program's CPU time, memory or output, set by the operating system before the program starts. On Unix the call is `setrlimit`, which covers CPU time, address space and file size. The judge also enforces a wall-clock timeout, because a program blocked on input uses no CPU.
 
 *Nothing worth reading.* The program runs in an empty folder and receives its input on standard input; the expected outputs stay with the judge, which compares outside. Process limits do not stop a program from opening other files or the network; production judges run each program in a throwaway container or virtual machine with no network and a read-only file system.
 
 This is drawn in Figure 58.1.
 
-![A student's submission goes to a judge worker. The program runs inside a sandbox in an empty folder with no network and limits on CPU time, memory, output size and wall clock. Its output leaves the sandbox and the judge compares it with the expected outputs, which stay outside. The careful judge stops a program that reads the answers.](../images/ch58-figure-58-1.svg)
+![A student sends a program to the judge worker, a dashed box. Inside it a second dashed box, the sandbox, holds the program in an empty folder. The tests stay in the worker, outside the sandbox: only the input goes in to the program, and the expected outputs go down to a compare step. The program's output leaves the sandbox for the same compare step, which sends the verdict back to the student. The sandbox has limits on CPU time, memory and output size, set before the program starts; the judge stops it when its wall-clock time is up. The sandbox's way to the network is cut, marked with a cross.](../images/ch58-figure-58-1.svg)
 
-**Figure 58.1.** A judge worker keeps the tests outside; the program runs inside a sandbox with limits. Source: section 58.3.
+**Figure 58.1.** A judge worker keeps the tests outside, and the program runs inside a sandbox with limits. The program and the test input go in, and only the output comes out. Source: section 58.3.
 
-**Fair-share queue.** Taking the next run from the student with the fewest runs waiting, instead of the oldest run. Taking runs first come, first served lets one student's many resubmissions delay everyone else. Taking the next run from the student with the fewest runs waiting, and limiting each student to a run a minute, keeps the queue fair.
+**Fair-share queue.** Taking the next run from the student with the fewest runs waiting, instead of the oldest run. Taking runs first come, first served lets one student's many resubmissions delay everyone else. Limiting each student to a run a minute as well stops one student filling the queue.
 
 *Takeaway.* Cap CPU, memory and output before the program starts, keep the expected outputs outside the sandbox, and serve the student with fewest waiting runs first.
 
 ## 58.4 Worked example: The last quarter-hour before a deadline needs about 5.1 workers
 
-How many workers does the last quarter-hour before the deadline need? 300 students submit 3 runs each, at times before the deadline that are exponential with a mean of 15 minutes; one student adds 200 runs; each run takes 6 s. Table 58.1 gives the figures.
+How many workers does the last quarter-hour before the deadline need? 300 students submit 3 runs each, at times before the deadline that are exponential with a mean of 15 minutes; one student adds 200 runs, all in that quarter-hour; each run takes 6 s. Table 58.1 gives the figures.
 
 **Table 58.1.** Workers needed for the last quarter-hour before a deadline
 
@@ -58,7 +58,7 @@ How many workers does the last quarter-hour before the deadline need? 300 studen
 | Worker-seconds needed | 769 × 6 ≈ 4,613 |
 | Workers needed to keep up | 4,613 / 900 ≈ 5.1 |
 
-With 4 workers the queue grows for the whole quarter-hour; with 6 it does not (exercise 5).
+With 4 workers some of the work is still waiting at the deadline; 6 can keep up (exercises 4 and 6).
 
 *Steps to check the table.*
 
@@ -70,14 +70,14 @@ With 4 workers the queue grows for the whole quarter-hour; with 6 it does not (e
 
 ## 58.5 Trade-offs in practice: Limits or isolation, strict or generous time, stopping early and fair share
 
-- *Process limits or full isolation.* Limits are cheap and stop accidents; only a container or virtual machine stops deliberate mischief. Choose this when the submitters are your own students and the machine holds nothing private (limits); choose a container or virtual machine when anyone outside the course can submit.
+- *Process limits or full isolation.* Limits are cheap and stop accidents; only a container or virtual machine stops deliberate mischief. Choose limits when the submitters are your own students and the machine holds nothing private; choose a container or virtual machine when anyone outside the course can submit.
 - *Strict or generous time limits.* Strict limits separate fast from slow algorithms but punish slow machines; set them from the reference solution, measured on the judge.
 - *Stop at the first failure.* Faster, and tells the student less about later tests.
-- *Fair share or first come.* Fair share protects most students; a heavy user waits longer. Choose this when a few users can send many runs at once (fair share); choose first come when load is light and every user sends about the same.
+- *Fair share or first come.* Fair share protects most students; a heavy user waits longer. Choose fair share when a few users can send many runs at once; choose first come when load is light and every user sends about the same.
 
 ## 58.6 Common mistakes: Four ways a judge lets a program cheat, hang or crowd out others
 
-- *Writing expected outputs where the program can read them.** It prints them back.
+- *Writing expected outputs where the program can read them.* It prints them back.
 - *Only a wall-clock timeout.* Memory and output are not limited.
 - *Trusting process limits as a sandbox.* The program can still read files and reach the network.
 - *One queue, first come, first served.* One student's resubmissions delay a whole class.
@@ -126,7 +126,9 @@ def limits(cpu_s, mem_mb, out_bytes):
 
 The naive judge gave Accepted to a program that solved nothing, and a misleading verdict to the memory hog and the output flood; only the lab's own safety cap stopped the flood at all. Fair share cuts the typical wait eightfold when workers are short; more workers fix the rest.
 
-*When your result differs.* The queue part uses a fixed seed, so Part B and the last row must match exactly. Part A really runs the seven programs with operating-system limits, so on Windows, where the lab cannot set those limits, the memory and output rows can differ.
+*When your result differs.* The queue part uses a fixed seed, so Part B and the last row must match exactly. Part A really runs the seven programs with operating-system limits, so run it on Linux. Windows cannot set those limits, so there the programs that use too much memory or print too much can get a different verdict.
+
+*Limits of the lab.* Arrivals in Part B are simulated and every run takes 6 s. Part A handles one language and uses process limits only: it has no container and does not block files or the network.
 
 *Check your work.*
 
@@ -162,6 +164,10 @@ The answers are in `solutions/ch58_coding_judge/ANSWERS.md`.
 *Interview question*
 
 9. "Design an online judge for university programming courses that runs untrusted student code safely and gives verdicts within seconds."
+
+*Write your own*
+
+10. Find a queue near you that swells before a deadline: fees, registrations, tax returns. Estimate the jobs in the last hour and the minutes each takes. How many servers are needed to keep up, and what rule stops one person with many jobs delaying everyone?
 
 ## 58.9 Design record: A decision record for the judge
 

@@ -1,30 +1,57 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 182" width="590" height="182" role="img">
-<title>Outbox, deduplication and group sequence</title>
-<desc>A phone keeps each message in an outbox and resends it with its id until the server acknowledges it. The server stores each id once and gives the group the next number. Every app sorts by that number and ignores repeats. With 10 percent loss each way 1,000 messages need about 1,230 transmissions.</desc>
-<rect width="590" height="182" fill="#FFFFFF"/>
-<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Exactly once and in order: outbox, deduplication and a group sequence</text>
-<rect x="20" y="50" width="110" height="60" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="75.0" y="70.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Phone outbox</text>
-<text x="75.0" y="84.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">resends until</text>
-<text x="75.0" y="98.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">acknowledged</text>
-<line x1="130" y1="70" x2="192" y2="70" stroke="#0F3A66" stroke-width="1.5"/>
-<polygon points="200,70 192,66 192,74" fill="#1A1A1A"/>
-<text x="165.0" y="62.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">message + id</text>
-<line x1="200" y1="98" x2="138" y2="98" stroke="#6B6B6B" stroke-width="1.5"/>
-<polygon points="130,98 138,94 138,102" fill="#6B6B6B"/>
-<text x="165.0" y="114.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">acknowledgement</text>
-<rect x="202" y="40" width="170" height="80" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="287.0" y="63.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Server</text>
-<text x="287.0" y="77.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">stores each id once,</text>
-<text x="287.0" y="91.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">gives the group</text>
-<text x="287.0" y="105.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">the next number</text>
-<line x1="372" y1="80" x2="432" y2="80" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="440,80 432,76 432,84" fill="#1A1A1A"/>
-<text x="406.0" y="72.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">n, n+1, ...</text>
-<rect x="442" y="50" width="130" height="60" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="507.0" y="70.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Every app sorts</text>
-<text x="507.0" y="84.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">by group number,</text>
-<text x="507.0" y="98.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">ignores repeats</text>
-<text x="20.0" y="150.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">10% lost each way: a message and its acknowledgement both arrive 81% of the time,</text>
-<text x="20.0" y="166.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">so 1,000 messages need about 1,230 transmissions. Resends add 172 repeats; ids and numbers remove them.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 352" width="432" height="352" role="img">
+<title>A message resent until it is acknowledged</title>
+<desc>Time runs down three lanes: the sender's phone, the server and the group's phones. The phone keeps the message in its outbox and sends it with its id. The server stores it, gives it the group's next number and passes it to every member's phone. The acknowledgement is lost, marked with a cross. The phone sends the same message again with the same id; the server sees the id, stores nothing new and acknowledges again, and the message leaves the outbox. Every app sorts by the group's number and ignores repeats. With one in ten lost each way, 1,000 messages need about 1,230 transmissions.</desc>
+<rect width="432" height="352" fill="#FFFFFF"/>
+<g transform="translate(37 2) scale(0.9375)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.42" stroke-linejoin="round" stroke-linecap="round"><rect x="9" y="2" width="14" height="28" rx="2.5"/><path d="M9 6.5H23 M9 25H23" fill="none"/><circle cx="16" cy="27.5" r="0.9" fill="#1A1A1A" stroke="none"/></g>
+<g transform="translate(201 2) scale(0.9375)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.42" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="3" width="22" height="8" rx="1.5"/><rect x="5" y="12" width="22" height="8" rx="1.5"/><rect x="5" y="21" width="22" height="8" rx="1.5"/><circle cx="9" cy="7" r="1.1" fill="#1A1A1A" stroke="none"/><path d="M17 7H24" fill="none"/><circle cx="9" cy="16" r="1.1" fill="#1A1A1A" stroke="none"/><path d="M17 16H24" fill="none"/><circle cx="9" cy="25" r="1.1" fill="#1A1A1A" stroke="none"/><path d="M17 25H24" fill="none"/></g>
+<g transform="translate(335 5) scale(0.8125)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.64" stroke-linejoin="round" stroke-linecap="round"><rect x="9" y="2" width="14" height="28" rx="2.5"/><path d="M9 6.5H23 M9 25H23" fill="none"/><circle cx="16" cy="27.5" r="0.9" fill="#1A1A1A" stroke="none"/></g>
+<g transform="translate(367 5) scale(0.8125)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.64" stroke-linejoin="round" stroke-linecap="round"><rect x="9" y="2" width="14" height="28" rx="2.5"/><path d="M9 6.5H23 M9 25H23" fill="none"/><circle cx="16" cy="27.5" r="0.9" fill="#1A1A1A" stroke="none"/></g>
+<g transform="translate(399 5) scale(0.8125)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.64" stroke-linejoin="round" stroke-linecap="round"><rect x="9" y="2" width="14" height="28" rx="2.5"/><path d="M9 6.5H23 M9 25H23" fill="none"/><circle cx="16" cy="27.5" r="0.9" fill="#1A1A1A" stroke="none"/></g>
+<line x1="52" y1="52" x2="52" y2="290" stroke="#6B6B6B" stroke-width="1" stroke-dasharray="3 3"/>
+<line x1="216" y1="52" x2="216" y2="290" stroke="#6B6B6B" stroke-width="1" stroke-dasharray="3 3"/>
+<line x1="380" y1="52" x2="380" y2="290" stroke="#6B6B6B" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="48" y="66" width="8" height="194" rx="0" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M56 74 L210 74" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M216 74 L208.8 70.52 L208.8 77.48 Z" fill="#1A1A1A"/>
+<rect x="154" y="82" width="124" height="50" rx="5" fill="#CFE2F3"/>
+<rect x="154" y="82" width="124" height="50" rx="5" fill="none" stroke="#1A1A1A" stroke-width="2.6"/>
+<path d="M278 107 L374 107" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M380 107 L372.8 103.52 L372.8 110.48 Z" fill="#1A1A1A"/>
+<path d="M216 156 L113 156" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+<path d="M119.2 159.48 L112 156 L119.2 152.52" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="98" y1="150" x2="110" y2="162" stroke="#C25A00" stroke-width="2.6"/>
+<line x1="98" y1="162" x2="110" y2="150" stroke="#C25A00" stroke-width="2.6"/>
+<path d="M56 206 L210 206" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M216 206 L208.8 202.52 L208.8 209.48 Z" fill="#1A1A1A"/>
+<rect x="154" y="214" width="124" height="30" rx="5" fill="#D9D9D9"/>
+<rect x="154" y="214" width="124" height="30" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M216 260 L57 260" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+<path d="M63.2 263.48 L56 260 L63.2 256.52" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="52" y="46" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Sender's phone</text>
+<text x="216" y="46" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Server</text>
+<text x="380" y="46" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">The group's phones</text>
+<text x="42" y="163" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" transform="rotate(-90 42 163)">in the outbox</text>
+<rect x="101.64" y="60.23" width="68.72" height="12" fill="#FFFFFF"/>
+<text x="136" y="69" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">message, id 1</text>
+<text x="216" y="96.6" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">New id: store it, give</text>
+<text x="216" y="109.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">the group's next</text>
+<text x="216" y="123.28" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">number</text>
+<rect x="303.76" y="79.89" width="50.48" height="12" fill="#FFFFFF"/>
+<text x="329" y="88.66" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">message,</text>
+<rect x="300.95" y="93.23" width="56.1" height="12" fill="#FFFFFF"/>
+<text x="329" y="102" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">its number</text>
+<text x="166" y="150" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">acknowledged</text>
+<text x="64" y="176" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">no answer: wait</text>
+<rect x="87.29" y="192.23" width="97.42" height="12" fill="#FFFFFF"/>
+<text x="136" y="201" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">same message, id 1</text>
+<text x="216" y="231.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Id 1 seen: drop it</text>
+<rect x="66.13" y="245.23" width="75.74" height="12" fill="#FFFFFF"/>
+<text x="104" y="254" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">acknowledged</text>
+<text x="52" y="304" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Keeps it until</text>
+<text x="52" y="317" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">acknowledged</text>
+<text x="216" y="304" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Keeps one copy,</text>
+<text x="216" y="317" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">in one order</text>
+<text x="380" y="304" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Sort by number,</text>
+<text x="380" y="317" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">ignore repeats</text>
+<text x="216" y="345" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">With one in ten lost each way, 1,000 messages need about 1,230 transmissions.</text>
 </svg>

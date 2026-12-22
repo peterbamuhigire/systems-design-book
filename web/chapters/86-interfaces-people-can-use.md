@@ -98,11 +98,11 @@ The minimum and maximum amount here, 500 and 500000 shillings, are values for th
 
 ## 86.5 Trade-offs in practice: Short screens cost clarity, and clever ones cost trust
 
-- *Few steps or confirmation.* A confirm screen costs one step and prevents a wrong payment. The redesign keeps one, and drops the ones that confirm what the user has just typed. Choose this when a mistake moves money and cannot be undone (confirm); drop a confirm screen that only repeats what the user typed a moment ago.
+- *Few steps or confirmation.* A confirm screen costs one step and prevents a wrong payment. The redesign keeps one, and drops the ones that confirm what the user has just typed. Ask for confirmation when a mistake moves money and cannot be undone; drop a confirm screen that only repeats what the user typed a moment ago.
 - *Short or complete.* A screen near the limit says everything and is hard to read. A shorter one needs a second screen. Choose by the user's task.
 - *One language or several.* One language is cheaper to build and test. Several widen the reach and multiply every screen, and a wider alphabet may cut the SMS limit from 160 to 70.
 - *Free text or choices.* Numbered choices are hard to mistype. Free text, such as an amount, is needed sometimes and needs the strongest validation.
-- *Strict or forgiving.* Strict validation protects the system. Forgiving validation accepts 5,000 as 5000 and spares the user. Decide on purpose which each field is. Choose this when a wrong value is costly, such as a phone number (strict); choose forgiving for formatting that cannot change the meaning.
+- *Strict or forgiving.* Strict validation protects the system. Forgiving validation accepts 5,000 as 5000 and spares the user. Decide on purpose which each field is. Validate strictly when a wrong value is costly, such as a phone number; choose forgiving for formatting that cannot change the meaning.
 
 ## 86.6 Common mistakes: Five ways a menu loses its users
 

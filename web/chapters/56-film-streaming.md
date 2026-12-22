@@ -1,12 +1,12 @@
 ---
 title: "A streaming service for local films"
-description: "Fill servers from a forecast, steer viewers and split the catalogue, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "Decide what each region's servers hold tonight and which server each viewer uses. Fill servers from a forecast, steer viewers and split the catalogue."
 chapter: 56
 part: 6
 needs: [40, 45, 49]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 40](ch:40) (caches near the viewer), [Chapter 45](ch:45) (placing data across servers) and [Chapter 49](ch:49) (a film stored once in several bitrates). You will meet: predictive fill, steering, shared hot set. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -29,19 +29,19 @@ By the end of this chapter you will be able to:
 
 ## 56.3 Core ideas: A forecast fill, steering that checks room and a shared hot set
 
-**Predictive fill.** A nightly copy of the films a region is expected to watch onto its servers, chosen from yesterday's regional views and scheduled releases. At night the links into each provider are idle. The service decides which films a region will watch tomorrow, using yesterday's regional views plus scheduled releases, and copies them to the region's servers then. On-demand caching copies a film on its first miss instead, at peak time, and evicts something that may be wanted again.
+**Predictive fill.** A nightly copy of the films a region is expected to watch onto its servers, chosen from yesterday's regional views and scheduled releases. At night the links into each provider are idle. On-demand caching instead copies a film on its first miss, at peak time, and evicts something that may be wanted again.
 
-**Steering.** The choice, at the moment a viewer presses play, of the server that will stream the film. When a viewer presses play, a steering service returns a server that has the film and spare capacity, preferring one close to the viewer; the player falls back to others, then to the origin.
+**Steering.** The choice, at the moment a viewer presses play, of the server that will stream the film. A steering service returns a server that has the film and spare capacity, preferring one close to the viewer; the player falls back to others, then to the origin.
 
 **Shared hot set.** The few films that would overload one server, copied to every server in a city so that their viewers spread across all of them.
 
-*Long tail.* Servers in one city can hold the same films (simple, but the city then has only 300 films) or different ones (more films, but a hit film's viewers all land on one server). Copying the few films that would overload a server to every server and splitting the rest gets most of both.
+*Long tail.* Servers in one city can hold the same films or different ones. The same films are simple, but the city then holds no more films than one server; different films give more choice, but a hit film's viewers all land on one server. Copying the few films that would overload a server to every server and splitting the rest gets most of both.
 
 This is drawn in Figure 56.1.
 
-![Four servers in one city. Each holds a copy of the shared hot set and one slice of the long tail, split by hash. A hash split alone puts 1,733 expected streams on the server with the top film against a capacity of 1,000. Hot set plus split sends 259 streams to the origin and holds 1,020 films against 900.](../images/ch56-figure-56-1.svg)
+![A viewer's phone asks the steering service, which picks a server that has the film and has room and answers with its name, Server 3; the phone then plays from Server 3. Four servers each hold 300 films: the same 60 hottest films, shaded, and a different slice of 240 from the long tail. Below, four bars give the expected streams when films are only split by hash: 1,733, 432, 444 and 775, against a line at the 1,000 streams a server can carry; the server with the top film is over it. With the split alone the city holds 1,200 films and 900 streams go to the origin; with the hot set on every server it holds 1,020 and 259 go to the origin.](../images/ch56-figure-56-1.svg)
 
-**Figure 56.1.** Steering in one city: four servers, a shared hot set and a split long tail. Source: section 56.3.
+**Figure 56.1.** Every server in the city holds the hottest films, and the rest are split between them. The bars show why: with a split alone, one server is asked for far more than its limit. Source: section 56.3 and the lab in section 56.7.
 
 *Takeaway.* Fill servers overnight from a forecast, steer each viewer to a server with room, and copy only the hottest films everywhere, so peak traffic stays off the origin.
 
@@ -59,7 +59,7 @@ How much load does the most popular film bring, if the 1,200 most watched films 
 | Expected streams on the other three | 432, 444 and 775 |
 | Capacity per server | 1,000 |
 
-The server with the top film is asked for 733 more streams than it can carry while the others have room (the lab's expected\_load function computes these figures). Put the top film on every server and its 967 streams spread over all four.
+The server with the top film is asked for 733 more streams than it can carry while the others have room (the lab's expected\_load function computes these figures). The four servers' figures add up to 3,384; the other 216 streams are for films that no server holds. Put the top film on every server and its 967 streams spread over all four.
 
 *Steps to check the table.*
 
@@ -71,8 +71,8 @@ The server with the top film is asked for 733 more streams than it can carry whi
 
 ## 56.5 Trade-offs in practice: Forecast or reaction, copies or a split, and how precisely to steer
 
-- *Forecast or react.* A forecast fills at night and can include releases; reacting needs no forecast but copies at peak. Choose this when new releases take a large share of views (a forecast that includes them); choose reacting when you have no forecast you trust.
-- *Replicate or split.* Copies everywhere spread load; splitting stores more distinct films. Choose this when a few films take most of the load (copy those everywhere); split the long tail of less-watched films by hash.
+- *Forecast or react.* A forecast fills at night and can include releases; reacting needs no forecast but copies at peak. Choose a forecast that includes new releases when they take a large share of views; choose reacting when you have no forecast you trust.
+- *Replicate or split.* Copies everywhere spread load; splitting stores more distinct films. Copy a few films everywhere when they take most of the load; split the long tail of less-watched films by hash.
 - *Steering precision.* Steering on live load needs fresh reports from every server; steering on location alone is simple and overloads.
 - *Disk or forecast.* A better forecast can be worth as much as a bigger disk.
 
@@ -173,6 +173,10 @@ The answers are in `solutions/ch56_film_streaming/ANSWERS.md`.
 
 9. "Design a film-streaming service for viewers across several regions, with servers inside internet providers."
 
+*Write your own*
+
+10. Take a business or service with several branches, such as a pharmacy or library. Estimate tomorrow's requests for its most wanted item and one branch's limit. Compare keeping that item at one branch with keeping it at all. Which known event would change your forecast?
+
 ## 56.9 Design record: A decision record for the film service
 
 The artefact here is a decision record (template in Appendix A). Table 56.3 fills one from the lab results and the answer-key extensions.
@@ -184,7 +188,7 @@ The artefact here is a decision record (template in Appendix A). Table 56.3 fill
 | Fill | Overnight, from the region's top 290 films plus the 10 scheduled releases | Serves 81.8% of views locally, against 74.8% for on-demand caching and 54.6% for a national top 300 (from the lab) | Releases are not known a day ahead |
 | Copy volume | Fill at night, when links are idle | Copies 200 GB at night, against 252,112 GB at peak time for on-demand caching (from the answer-key extensions) | Night links are no longer idle |
 | Steering | A server that has the film and room, preferring a near one | Sends 690 streams to the origin, against 851 for nearest-only (from the lab) | Servers cannot report their load in time |
-| Placement | Top 60 films on every server, the rest split | 259 streams to the origin with 1,020 films, against 900 and 1,200 films for a hash split; a top 20 sends 219 and a top 150 sends 372 (from the lab and the answer-key extensions) | A new hit overloads one server, or disks change size |
+| Placement | Top 20 films on every server, the rest split | 219 streams to the origin with 1,140 films, against 900 with 1,200 films for a hash split; the lab's top 60 sends 259 and a top 150 sends 372 (from the lab and the answer-key extensions) | A new hit overloads one server, or disks change size |
 | Disk | Improve the forecast before buying bigger disks | A forecast fill at 150 films a server serves 75.4%, as much as on-demand caching at 300 films (74.8%), on half the disk (from the answer-key extensions) | The forecast stops improving the hit rate |
 
 Now do the same for your own system.

@@ -9,7 +9,7 @@ lab_minutes: 60
 updated: 2026-12-22
 ---
 
-*Needs: Chapters [66](ch:66) to [75](ch:75). You will meet: offered load, micro-batching, quantization. Time: about 1 hour to read, 1 hour for the lab.*
+*Needs: Chapters [66](ch:66) to [75](ch:75). You will meet: offered load, micro-batching, quantisation. Time: about 1 hour to read, 1 hour for the lab.*
 
 ## 76.1 The problem: A service that is fine at the average can be slow at the peak
 
@@ -22,10 +22,10 @@ By the end of this chapter you will be able to:
 - size a service from its peak request rate and the work per request;
 - explain why latency rises steeply as load nears capacity;
 - use micro-batching to share fixed per-call work, and cap the wait it adds;
-- quantize a model to 8-bit integers and count the decisions that change;
-- choose quantization ranges that keep rare, strong signals.
+- quantise a model to 8-bit integers and count the decisions that change;
+- choose quantisation ranges that keep rare, strong signals.
 
-## 76.3 Core ideas: Capacity from the peak, micro-batching, quantization and rare signals
+## 76.3 Core ideas: Capacity from the peak, micro-batching, quantisation and rare signals
 
 *Capacity from the peak.* Requests per second at the busiest time, times the work per request, divided by what one core can do, gives the share of the cores kept busy. The tail latency climbs steeply as that share nears 100%. Plan for the peak with headroom, plus a spare for a failed machine.
 
@@ -39,11 +39,11 @@ This is drawn in Figure 76.1.
 
 **Figure 76.1.** Waiting up to a short window lets requests share the fixed cost of one model call. The upper part is an example with three requests; the loads are from the lab. Source: lab ch76_fraud_serving, `python -m labs.ch76_fraud_serving.serving_lab`, default seed.
 
-**Quantization.** Storing weights, and perhaps inputs, as 8-bit integers with a scale makes a model four times smaller than 32-bit floats and lets it use faster integer arithmetic. Each value is rounded, and values outside the chosen range are clipped; what matters is how many decisions change at the operating threshold.
+**Quantisation.** Storing weights, and perhaps inputs, as 8-bit integers with a scale makes a model four times smaller than 32-bit floats and lets it use faster integer arithmetic. Each value is rounded, and values outside the chosen range are clipped; what matters is how many decisions change at the operating threshold.
 
 *Ranges and rare signals.* A range that covers 99% of values sounds safe, but in fraud the 1% beyond it holds the evidence. A subscriber identity module (SIM) swap or a new device is rare by nature.
 
-*Takeaway.* Size from the peak with headroom and a spare, batch with a cap on the wait, and judge quantization by the decisions it changes at the threshold, not by the range it covers.
+*Takeaway.* Size from the peak with headroom and a spare, batch with a cap on the wait, and judge quantisation by the decisions it changes at the threshold, not by the range it covers.
 
 ## 76.4 Worked example: Two cores are enough on paper and comfortable only with batching
 
@@ -70,9 +70,9 @@ Two cores are enough on paper but slow at the tail; batching makes them comforta
 
 ## 76.5 Trade-offs in practice: Headroom, batch size, smaller models, scale up or out
 
-- *Headroom against cost.* Spare capacity absorbs peaks and failures; it costs money every hour it is idle. Choose this when a missed payment is costly or a machine can fail at the peak (more headroom); choose less when traffic is steady and a short slowdown is cheap.
-- *Batch size and wait.* Bigger batches save more work at high traffic; the wait cap bounds what a request pays at low traffic. Choose this when traffic is heavy and the fixed cost of a call is large (batch); choose single calls when traffic is light or latency is tight.
-- *Smaller models.* Quantization saves memory and time; it must be checked at the threshold, on recent traffic, in shadow ([Chapter 74](ch:74)).
+- *Headroom against cost.* Spare capacity absorbs peaks and failures; it costs money every hour it is idle. Choose more headroom when a missed payment is costly or a machine can fail at the peak; choose less when traffic is steady and a short slowdown is cheap.
+- *Batch size and wait.* Bigger batches save more work at high traffic; the wait cap bounds what a request pays at low traffic. Batch the calls when traffic is heavy and the fixed cost of a call is large; choose single calls when traffic is light or latency is tight.
+- *Smaller models.* Quantisation saves memory and time; it must be checked at the threshold, on recent traffic, in shadow ([Chapter 74](ch:74)).
 - *Scale up or out.* Bigger machines are simple; more machines add resilience and need load balancing.
 
 ## 76.6 Common mistakes: Five ways to size or shrink a service wrongly
@@ -80,14 +80,14 @@ Two cores are enough on paper but slow at the tail; batching makes them comforta
 - *Sizing from the average.* The busiest hour, salary days and holidays decide.
 - *Reading utilisation without latency.* At 80% the tail can already be several times the service time.
 - *Batching without a wait cap.* At quiet times requests wait for company that never comes.
-- *Judging quantization by average error.* Count changed decisions at the threshold.
+- *Judging quantisation by average error.* Count changed decisions at the threshold.
 - *Percentile ranges for rare flags.* They clip exactly the values that mark fraud.
 
 ## 76.7 The lab: Size the service, batch the calls, shrink the model
 
-*Goal.* Size the fraud check for a national service, compare plain and batched serving, and measure what 8-bit quantization does to decisions.
+*Goal.* Size the fraud check for a national service, compare plain and batched serving, and measure what 8-bit quantisation does to decisions.
 
-*Setup.* Python 3.11 or later, standard library only. The lab is `labs/ch76_fraud_serving/serving_lab.py`. Requests arrive at random (Poisson) at the peak rate for 30 simulated seconds and share one queue in front of the cores. The cost per call (1.5 ms fixed, 0.1 ms per request) is an assumption, not a measurement. Part C quantizes the [Chapter 67](ch:67) model and scores days 30 to 44 at its threshold, 0.030.
+*Setup.* Python 3.11 or later, standard library only. The lab is `labs/ch76_fraud_serving/serving_lab.py`. Requests arrive at random (Poisson) at the peak rate for 30 simulated seconds and share one queue in front of the cores. The cost per call (1.5 ms fixed, 0.1 ms per request) is an assumption, not a measurement. Part C quantises the [Chapter 67](ch:67) model and scores days 30 to 44 at its threshold, 0.030.
 
 The serving simulation:
 
@@ -174,7 +174,7 @@ The answers are in `solutions/ch76_fraud_serving/ANSWERS.md`.
 
 1. How do you work out how many cores a service needs?
 2. What does micro-batching save, and what does it cost?
-3. What does quantization change in a model, and how should you check it?
+3. What does quantisation change in a model, and how should you check it?
 
 *Apply*
 
@@ -208,7 +208,7 @@ The artefact here is a decision record (template in Appendix A). Table 76.3 fill
 | --- | --- | --- | --- |
 | Capacity | Size for the busiest hour with headroom: 3 cores, one request a call | 2 cores carried 82.9% load with p99 11.2 ms; 3 cores 55.3% and 3.5 ms (from the lab) | Traffic grows; at 60,000,000 customers (2,078 checks a second) 2 and 3 cores were overloaded and 4 cores reached 83.0% (from the lab) |
 | Batching | Up to 8 requests within a 2 ms wait | On 2 cores the load fell to 30.5% and the p99 to 4.1 ms; a 10 ms wait raised the p99 to 13.1 ms (from the lab) | Quiet-hour latency matters more than cost |
-| Quantization | 8-bit weights and inputs with largest-value ranges, switched on only after a shadow check at the threshold | 13 of 54,246 decisions changed; cost 241,300 against 234,800 for the float model (from the lab) | A feature is added or the threshold moves |
+| Quantisation | 8-bit weights and inputs with largest-value ranges, switched on only after a shadow check at the threshold | 13 of 54,246 decisions changed; cost 241,300 against 234,800 for the float model (from the lab) | A feature is added or the threshold moves |
 | Ranges | Cover every training value, never a percentile | 99th-percentile ranges changed 85 decisions and cost 817,600; swap\_24h was clipped for 34 of 103 frauds (from the lab and the answer-key extensions) | Training data holds values beyond today's largest |
 
 Now do the same for your own system.
@@ -217,7 +217,7 @@ Now do the same for your own system.
 
 *Skippable on a first reading.*
 
-*Production realities.* Real traffic is bursty, not smooth: salary days, holidays and retries after an outage arrive together, and a retry storm can lift the load above 100% within seconds. Autoscaling reacts in minutes, so keep headroom for the burst and scale on queue length and latency, not on processor use alone. The cost per call in the lab is an assumption; measure it on the real hardware, with real feature fetches, before sizing anything. Record the quantization check, the ranges chosen and the decisions changed in the runs log, and promote the smaller model only through the promotion check ([Chapter 71](ch:71)) and a shadow run ([Chapter 74](ch:74)).
+*Production realities.* Real traffic is bursty, not smooth: salary days, holidays and retries after an outage arrive together, and a retry storm can lift the load above 100% within seconds. Autoscaling reacts in minutes, so keep headroom for the burst and scale on queue length and latency, not on processor use alone. The cost per call in the lab is an assumption; measure it on the real hardware, with real feature fetches, before sizing anything. Record the quantisation check, the ranges chosen and the decisions changed in the runs log, and promote the smaller model only through the promotion check ([Chapter 71](ch:71)) and a shadow run ([Chapter 74](ch:74)).
 
 *Review checklist.*
 
@@ -225,17 +225,17 @@ Now do the same for your own system.
 - Is the p99 latency measured at that load, not only the average?
 - Does batching have a cap on the wait, and is the quiet-hour latency checked?
 - Is the cost per call measured, not assumed?
-- Are quantization ranges set to cover rare, strong values?
+- Are quantisation ranges set to cover rare, strong values?
 - Are decisions changed at the threshold counted on recent traffic, in shadow, before switching?
 
-*Failure stories.* In the lab, 2 cores ran at 82.9% offered load and the p99 latency was 11.2 ms, although the service time is 1.6 ms. Quantizing with 99th-percentile ranges clipped swap\_24h for 34 of 103 frauds and more than tripled the cost (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* In the lab, 2 cores ran at 82.9% offered load and the p99 latency was 11.2 ms, although the service time is 1.6 ms. Quantising with 99th-percentile ranges clipped swap\_24h for 34 of 103 frauds and more than tripled the cost (from the lab, default seed). Source: the lab, not an outside incident.
 
 *Last checked.* December 2026. The authors, titles and years of both readings were checked.
 
 *Further reading.* Mor Harchol-Balter, the 2013 Cambridge University Press book on queueing theory applied to computer systems. Benoit Jacob and others, "Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference", CVPR 2018.
 
-## 76.11 Summary: Size from the peak, batch with a cap and quantize without clipping the evidence
+## 76.11 Summary: Size from the peak, batch with a cap and quantise without clipping the evidence
 
 - Size from the peak with headroom and redundancy, and check the tail latency at that load.
 - Batch to share fixed work, with a cap on the wait.
-- Quantize with ranges that keep rare signals, and count changed decisions at the threshold before switching.
+- Quantise with ranges that keep rare signals, and count changed decisions at the threshold before switching.

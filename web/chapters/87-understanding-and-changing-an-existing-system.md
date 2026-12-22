@@ -103,10 +103,10 @@ The stages of the move are set out in Table 87.3.
 
 ## 87.5 Trade-offs in practice: Safe moves cost time, fast ones cost nerve
 
-- *Parallel run or big bang.* A parallel run catches differences before users do and costs two systems at once. A big bang is cheap and puts every user at risk at once. Use it only for a small, low-risk change. Choose this when a wrong answer would reach users or money (a parallel run); choose a big bang only for a change you can reverse in minutes.
+- *Parallel run or big bang.* A parallel run catches differences before users do and costs two systems at once. A big bang is cheap and puts every user at risk at once. Use it only for a small, low-risk change. Choose a parallel run when a wrong answer would reach users or money; choose a big bang only for a change you can reverse in minutes.
 - *Poll or capture.* Polling is simple and is enough when a late or merged view does not matter. Capture is exact and needs the log.
 - *Change the old program or leave it alone.* An outbox needs a change to code you do not trust. Capture reads from outside.
-- *Few big stages or many small ones.* Small stages are easier to test and undo and take longer. Choose the size you can undo. Choose this when the data is shared by many programs (small stages); choose one stage only for a table with a single reader.
+- *Few big stages or many small ones.* Small stages are easier to test and undo and take longer. Choose the size you can undo. Choose small stages when the data is shared by many programs; choose one stage only for a table with a single reader.
 - *Record behaviour first or fix first.* A bug you find while recording is tempting to fix at once. Record it, and fix it as a separate change, so that a failing check always means that something moved.
 
 ## 87.6 Common mistakes: Five ways to break what you could not see

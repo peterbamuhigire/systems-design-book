@@ -79,7 +79,7 @@ But Akello and Chebet form a group that sums to zero, and so do Draru, Byaruhang
 
 - *Fewest transfers against who pays whom.* The fewest transfers may ask a member to pay someone they never shared an expense with. Some groups prefer that each debt goes back to the member who paid. Choose this when transfer fees are high and members trust the treasurer; choose pay-back-the-payer when members want to see who owes whom.
 - *Fewest transfers against smallest amounts.* Fewer transfers can mean larger ones; with a fee per transfer, fewer usually wins.
-- *Exact search against a rule of thumb.* The exact search is fine for a group; for a market of thousands of traders, use the greedy rule and accept a few extra transfers. Choose this when the group is small (eight members here); choose greedy when it has hundreds.
+- *Exact search against a rule of thumb.* The exact search is fine for a group; for a market of thousands of traders, use the greedy rule and accept a few extra transfers. Search for the exact answer when the group is small; choose greedy when it has hundreds.
 - *Rounding rules are a policy.* Who pays the extra shilling is a decision for the group, written down and applied the same way every time.
 
 ## 32.6 Common mistakes: Four ways the books stop adding up

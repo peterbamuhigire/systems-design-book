@@ -45,7 +45,7 @@ Figure 31.1 draws the park. Follow steps 1 and 2: both are inside the one lock.
 
 ![Two attendants with phones ask the park for a bay for a boda-boda. Inside the park a dashed line marked one lock holds two steps, and the second attendant waits until the first has finished both: 1, choose a bay, and 2, mark it taken. Step 1 calls the Strategy interface, which has two methods, choose and released, and gets a bay back. Two classes fit behind the interface: first fit, order n, and best fit, order log n. Step 2 leads to one bay, which one depending on the strategy, in the row at the bottom: 56 bays, 6 large, 20 medium and 30 small, with the large ones nearest the gate. For the first boda-boda, first fit gives bay 0, a large one, and best fit gives bay 26, a small one.](../images/ch31-figure-31-1.svg)
 
-**Figure 31.1.** The choice and the taking of a bay happen under one lock, behind one interface that two strategies share. The second attendant waits outside the lock, so two people can never be given the same bay. Source: section 31.3.
+**Figure 31.1.** The park chooses a bay and marks it taken under one lock, and asks one interface, shared by two strategies, which bay to give. The second attendant waits outside the lock, so two people can never be given the same bay. Source: section 31.3.
 
 *Takeaway.* Put the rule that will change behind an interface, and make check and act one locked step, so a new policy is a new class and two attendants cannot take one bay.
 

@@ -12,7 +12,7 @@
 <circle cx="112" cy="70" r="7" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1.33"/>
 <path d="M98 96 C98 76 126 76 126 96 Z" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <rect x="242" y="58" width="102" height="48" rx="5" fill="#CFE2F3"/>
-<rect x="242" y="58" width="102" height="48" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="242" y="58" width="102" height="48" rx="5" fill="none" stroke="#1A1A1A" stroke-width="2.6"/>
 <path d="M130 82 L236 82" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M242 82 L234.8 78.52 L234.8 85.48 Z" fill="#1A1A1A"/>
 <path d="M344 82 L356 82" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>

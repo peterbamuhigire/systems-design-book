@@ -6,7 +6,7 @@ part: 6
 needs: [4, 52]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 4](ch:4) (graphs and indexes) and [Chapter 52](ch:52) (matching riders to jobs). You will meet: map tile, Dijkstra's algorithm, A\* search, admissible estimate. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -31,7 +31,7 @@ By the end of this chapter you will be able to:
 
 **Map tile.** One square of the world map. The world map is cut into square tiles: 1 at zoom 0, 4 at zoom 1, 4^z at zoom z. A tile's x comes from longitude, its y from latitude through the Web Mercator projection. A phone fetches only the tiles on screen, and can keep a city's tiles for offline use.
 
-**Dijkstra's algorithm.** Treat junctions as nodes and street segments as edges weighted by travel time. Repeatedly take the junction with the smallest time from the start and relax its neighbours; when the goal comes off the queue, its time is the fastest.
+**Dijkstra's algorithm.** Treat junctions as nodes and street segments as edges weighted by travel time. Repeatedly take the junction with the smallest time from the start and update the time to each neighbour if going through it is faster. When the goal comes off the queue, its time is the fastest.
 
 **A\* search.** Dijkstra's algorithm with the queue ordered by time so far plus an estimate of the time left, so that the search heads towards the goal and explores far fewer junctions.
 
@@ -39,9 +39,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 62.1.
 
-![Three bars give junctions explored: Dijkstra 1,624, A-star with an honest 40 kilometres an hour estimate 727, and A-star with a 20 kilometres an hour overestimate 161. The overestimate sends 74 trips the slow way; the honest estimate loses nothing.](../images/ch62-figure-62-1.svg)
+![Three maps of the same city of 60 by 60 junctions show one trip from a start near the lower right to a goal up and to the left; shaded junctions are the ones the search explored, and a blue line is the route it found. Dijkstra explores 1,537 junctions, most of the area around the start in every direction. A-star with an honest estimate at 40 km/h explores 860, mostly towards the goal, and finds a route just as fast, 18.5 minutes. A-star with an estimate at 20 km/h, so that the time left looks longer than it is, explores only 166 but its route takes 19.4 minutes. Averages over 100 trips: 1,624, 727 and 161 junctions, with 0, 0 and 74 trips slower than the fastest.](../images/ch62-figure-62-1.svg)
 
-**Figure 62.1.** What Dijkstra and A* explore, with an honest and an overestimating heuristic: a good estimate narrows the search without missing the fastest route. Source: section 62.3.
+**Figure 62.1.** A good estimate narrows the search without missing the fastest route. Assuming a slow 20 km/h makes the time left look longer than it is; the search explores even less, but can return a slower route. Source: section 62.3 and the lab in section 62.7.
 
 *Rerouting.* Live speeds change: a lorry blocks a lane, a market day fills a street. When the road ahead slows, search again from where the rider is, and suggest the new route if it saves enough to be worth turning.
 
@@ -72,15 +72,15 @@ Near the equator a zoom-15 tile is about 1.2 km across, so a 28 km by 33 km city
 ## 62.5 Trade-offs in practice: Zoom levels, estimate strength, live speeds and the reroute threshold
 
 - *Zoom levels offline.* Each zoom costs four times the last; keep high zoom only where riders need detail.
-- *Estimate strength.* A higher admissible estimate explores less; a too-high one returns slower routes. Choose this when every trip must be the fastest (an honest estimate at the top speed); choose a stronger estimate only when a slightly slower route is acceptable and servers are scarce.
+- *Estimate strength.* A higher admissible estimate explores less; a too-high one returns slower routes. Choose an honest estimate at the top speed when every trip must be the fastest; choose a stronger estimate only when a slightly slower route is acceptable and servers are scarce.
 - *Live speeds.* Fresh speeds make better routes but need location reports from many riders and a graph that updates.
-- *Reroute threshold.* Rerouting for tiny gains makes riders distrust the app; for big ones it saves real time. Choose this when a jam is bad (reroute at a low threshold); choose a higher threshold when the jam is mild and turning costs the rider more than it saves.
+- *Reroute threshold.* Rerouting for tiny gains makes riders distrust the app; for big ones it saves real time. Reroute at a low threshold when a jam is bad; choose a higher threshold when the jam is mild and turning costs the rider more than it saves.
 
 ## 62.6 Common mistakes: Four ways a route planner sends riders the slow way or wastes their data
 
 - *Shortest distance instead of fastest time.* A short market lane can be the slowest way.
 - *An estimate at an average speed.* It overestimates on fast roads and misses the best route.
-- *Downloading every zoom.* An offline map at zoom 17 is 200 MB.
+- *Downloading every zoom.* An offline map at zoom 17 is about 200 MB.
 - *Rerouting from the start of the trip.* Search from where the rider is now.
 
 ## 62.7 The lab: Count tiles, route 100 trips and jam a road
@@ -183,6 +183,10 @@ The answers are in `solutions/ch62_boda_routes/ANSWERS.md`.
 *Interview question*
 
 9. "Design a routing app for motorcycle-taxi riders on cheap phones with little data."
+
+*Write your own*
+
+10. Sketch five junctions near you with the travel minutes between them. Run Dijkstra's algorithm by hand and list the junctions in the order they leave the queue. Then double the time on one road, run it again and say how many minutes rerouting saves.
 
 ## 62.9 Design record: A decision record for the route planner
 

@@ -67,7 +67,7 @@ The interleaving is drawn in Figure 4.1. Each client's read and write are separa
 
 ![Three columns with time running down the page: client 1, the savings account and client 2. Savings starts at 100. Step 1, client 1 reads 100. Step 2, client 2 reads 100. Step 3, client 1 writes 100 + 10 and savings becomes 110. Step 4, client 2, still using the 100 it read, also writes 100 + 10, and savings stays at 110. Two deposits of 10 were made and savings ends at 110, not 120.](../images/ch04-figure-4-1.svg)
 
-**Figure 4.1.** Read-modify-write without a transaction loses a deposit: two deposits of 10, interleaved. Client 2 still holds the 100 it read before client 1 wrote, so savings end at 110 and not 120. Source: section 4.4.
+**Figure 4.1.** Read-modify-write without a transaction loses a deposit: two deposits of 10, interleaved. Client 2 still holds the 100 it read before client 1 wrote, so savings ends at 110 and not 120. Source: section 4.4.
 
 *Takeaway.* A transaction keeps related changes all-or-nothing, but only the isolation level you choose decides which races it still allows.
 

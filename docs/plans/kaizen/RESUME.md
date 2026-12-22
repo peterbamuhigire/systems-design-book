@@ -41,9 +41,12 @@ Plan: `docs/plans/kaizen/PLAN.md` (phases in section 10). Charter:
 
 ## Next task
 
-The V1.0 work continues on branch `v1.0-kaizen`: finish the figure passes
-(`figures/passes.csv`), the final edit (K22-01) and the production build
-(`python -B tools/build_all.py --final`). The JAD run is stopped at the human
+The V1.0 work continues on branch `v1.0-kaizen`: all three figure
+passes are clean for the 137 drawn figures (`figures/passes.csv`) and
+`python -B tools/build_all.py --final` builds 111 PDFs with no findings. Still
+open: the illustrations (H-ILLUS; none drawn), the owner's figure sign-off
+(H-SIGNOFF), the reader pilot (H-P09) and the practitioner review (H-P21).
+K22-01, K26-03 and K23-01 stay pending in `RUN.md` until those are done. The JAD run is stopped at the human
 steps; `python auto-agents/driver.py status` shows them. The release and its
 tag (H-P24) stay with the owner.
 

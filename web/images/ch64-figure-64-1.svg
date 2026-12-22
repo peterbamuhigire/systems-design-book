@@ -1,18 +1,59 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 216" width="590" height="216" role="img">
-<title>Retention tiers for tower metrics</title>
-<desc>Three bars on a logarithmic time scale: raw 10-second points are kept for 7 days, 5-minute rollups for 90 days and hourly rollups for 2 years. Tiered retention takes 33 gigabytes against 883 gigabytes for raw points kept two years.</desc>
-<rect width="590" height="216" fill="#FFFFFF"/>
-<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Retention tiers for tower metrics: raw, 5-minute and hourly</text>
-<text x="200.0" y="64.0" font-size="11" text-anchor="end" fill="#C25A00" font-family="sans-serif">raw points (10 s)</text>
-<rect x="210" y="48" width="97.39815131883961" height="22" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="313.4" y="64.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">7 days</text>
-<text x="200.0" y="104.0" font-size="11" text-anchor="end" fill="#0F3A66" font-family="sans-serif">5-minute rollups</text>
-<rect x="210" y="88" width="225.22784178374047" height="22" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="441.2" y="104.0" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">90 days</text>
-<text x="200.0" y="144.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">hourly rollups</text>
-<rect x="210" y="128" width="330.0" height="22" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="546.0" y="144.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">2 years</text>
-<text x="210.0" y="40.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">time kept (log scale)</text>
-<text x="20.0" y="186.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Rollups keep minimum, maximum, sum and count: an average hides a short spike.</text>
-<text x="20.0" y="202.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Tiered: 33 GB for two years. Raw for two years: 883 GB.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 300" width="432" height="300" role="img">
+<title>How long each tier of tower readings is kept, and the space it takes</title>
+<desc>A telephone tower sends 20 metrics, one reading of each every 10 seconds. They are kept in three tiers, drawn as bars on a line of 730 days that starts at zero. Raw points, one every 10 seconds, are kept for 7 days, a sliver at the start. Rollups of 5 minutes are kept for 90 days, and hourly rollups for 2 years. Each rollup keeps the minimum, maximum, sum and count of its window. In a 5-minute window with a 30-second power spike the average load is 46.4% but the maximum is 96.0%. Two bars give the space for 5,000 towers over two years: 883 GB if every raw point is kept and 33 GB with the three tiers.</desc>
+<rect width="432" height="300" fill="#FFFFFF"/>
+<g transform="translate(2 2) scale(1.0625)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round"><path d="M16 9L8 30 M16 9L24 30 M12.3 19H19.7 M10.2 25H21.8 M12.3 19L21.8 25 M10.2 25L19.7 19" fill="none"/><circle cx="16" cy="7" r="1.9" fill="#1A1A1A" stroke="none"/><path d="M11 11.5C8.5 9 8.5 5 11 2.5 M21 11.5C23.5 9 23.5 5 21 2.5 M7.5 14C3.5 10 3.5 4 7.5 0.8 M24.5 14C28.5 10 28.5 4 24.5 0.8" fill="none"/></g>
+<line x1="132" y1="40" x2="132" y2="128" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="204.5" y1="40" x2="204.5" y2="128" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="277" y1="40" x2="277" y2="128" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="349.5" y1="40" x2="349.5" y2="128" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="422" y1="40" x2="422" y2="128" stroke="#6B6B6B" stroke-width="0.4"/>
+<rect x="132" y="46" width="2.78" height="20" rx="0" fill="#CFE2F3"/>
+<rect x="132" y="46" width="2.78" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="132" y="74" width="35.75" height="20" rx="0" fill="#CFE2F3"/>
+<rect x="132" y="74" width="35.75" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="132" y="102" width="290" height="20" rx="0" fill="#CFE2F3"/>
+<rect x="132" y="102" width="290" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="2" y="176" width="60" height="22" rx="0" fill="#FFFFFF"/>
+<rect x="2" y="176" width="60" height="22" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="62" y="176" width="60" height="22" rx="0" fill="#CFE2F3"/>
+<rect x="62" y="176" width="60" height="22" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="122" y="176" width="60" height="22" rx="0" fill="#FFFFFF"/>
+<rect x="122" y="176" width="60" height="22" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="182" y="176" width="60" height="22" rx="0" fill="#FFFFFF"/>
+<rect x="182" y="176" width="60" height="22" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="2" y1="212" x2="430" y2="212" stroke="#6B6B6B" stroke-width="0.6"/>
+<rect x="100" y="240" width="276" height="20" rx="0" fill="#D9D9D9"/>
+<rect x="100" y="240" width="276" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="100" y="268" width="10.25" height="20" rx="0" fill="#CFE2F3"/>
+<rect x="100" y="268" width="10.25" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<text x="44" y="14" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">How long each tier is kept</text>
+<text x="44" y="28" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Each tower sends 20 metrics, one reading every 10 seconds.</text>
+<text x="132" y="142" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">0</text>
+<text x="204.5" y="142" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">6 months</text>
+<text x="277" y="142" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">1 year</text>
+<text x="349.5" y="142" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">18 months</text>
+<text x="430" y="142" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">2 years</text>
+<text x="2" y="60" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Raw points</text>
+<rect x="138.78" y="51.23" width="35.86" height="12" fill="#FFFFFF"/>
+<text x="140.78" y="60" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">7 days</text>
+<text x="2" y="88" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">5-minute rollups</text>
+<rect x="171.75" y="79.23" width="42.53" height="12" fill="#FFFFFF"/>
+<text x="173.75" y="88" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">90 days</text>
+<text x="2" y="116" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Hourly rollups</text>
+<text x="277" y="116" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">2 years</text>
+<text x="2" y="168" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">What one rollup keeps</text>
+<text x="32" y="189.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">minimum</text>
+<rect x="62" y="176" width="60" height="22" fill="none" stroke="#1A1A1A" stroke-width="2.2"/>
+<text x="92" y="189.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">maximum</text>
+<text x="152" y="189.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">sum</text>
+<text x="212" y="189.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">count</text>
+<text x="254" y="178" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">A 30-second power spike in</text>
+<text x="254" y="191" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">5 minutes: average load 46.4%,</text>
+<text x="254" y="204" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">maximum 96.0%</text>
+<text x="2" y="230" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Space for 5,000 towers over two years</text>
+<text x="2" y="254" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Raw for 2 years</text>
+<text x="381" y="253.78" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">883 GB</text>
+<text x="2" y="282" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Three tiers</text>
+<text x="115.25" y="281.78" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">33 GB</text>
 </svg>

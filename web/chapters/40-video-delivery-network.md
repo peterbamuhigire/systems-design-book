@@ -45,7 +45,7 @@ This is drawn in Figure 40.1.
 
 ![Four tiers, read from the bottom up. Schools ask the edge cache in their district; three of the 20 edges are drawn. The edges send their misses to one origin shield, and the shield sends its misses over the capital's link to the origin. Bars beside the tiers are drawn to one scale: 200,000 views in a week reach the edges, 99,209 go up to the shield and 42,388 go up to the origin. The edges answer 50.4% of views.](../images/ch40-figure-40-1.svg)
 
-**Figure 40.1.** Edges answer half the views and the shield halves what is left for the origin. The bars shrink on the way up, and only the shortest one crosses the capital's link. Source: section 40.3 and the lab in section 40.7.
+**Figure 40.1.** Edges answer half the views and the shield more than halves what is left for the origin. The bars shrink on the way up, and only the shortest one crosses the capital's link. Source: section 40.3 and the lab in section 40.7.
 
 Each tier answers what it can and sends the rest up; the shield is what keeps the capital's link quiet.
 
@@ -75,10 +75,10 @@ The shield turns twenty copies of every fetch into one, and conditional re-check
 
 ## 40.5 Trade-offs: Freshness against load, stale serving, cache size and push or pull
 
-- *Freshness against load.* Short freshness times spread corrections quickly and cause more re-checks. Choose this when corrections must reach schools within hours (short freshness times); choose long ones when lessons rarely change.
+- *Freshness against load.* Short freshness times spread corrections quickly and cause more re-checks. Choose short freshness times when corrections must reach schools within hours; choose long ones when lessons rarely change.
 - *Stale serving.* Stale-while-revalidate hides latency and may show a version one re-check old; set a limit on how stale.
 - *Cache size.* Bigger edges answer more views; the origin only notices once edges hold more than the shield already covers.
-- *Push or pull.* Pre-loading popular lessons at night uses idle links; pulling on demand needs no forecast. Choose this when the popular lessons are known in advance and the link is idle at night (push); choose pull when demand is hard to forecast.
+- *Push or pull.* Pre-loading popular lessons at night uses idle links; pulling on demand needs no forecast. Choose push when the popular lessons are known in advance and the link is idle at night; choose pull when demand is hard to forecast.
 
 ## 40.6 Common mistakes: Four ways a lesson network wastes its slow link
 

@@ -59,7 +59,7 @@ Figure 19.1 follows one deposit through time and marks the moment at which each 
 
 ![Time runs left to right. A teller sends a deposit to the branch leader, which copies it to two followers, head office and the second site. Async answers the teller as soon as the leader has written, after 2.0 ms; when the leader crashes, 11 acknowledged deposits are lost. Semi-sync waits for the first follower, 266.5 ms, and loses 0. Sync waits for both followers, 561.1 ms, loses 0, and stops if either site is down.](../images/ch19-figure-19-1.svg)
 
-**Figure 19.1.** A branch leader and two followers: where each mode acknowledges. Each dashed arrow up to the teller is the moment the deposit is reported as done. Source: section 19.3.
+**Figure 19.1.** A branch leader and two followers: where each mode acknowledges. Each dashed arrow up to the teller is the moment the deposit is reported as done. Source: sections 19.3 and 19.4.
 
 Each mode moves the acknowledgement further right. The further right, the more copies exist when the teller hears "done", and the longer the teller waits.
 

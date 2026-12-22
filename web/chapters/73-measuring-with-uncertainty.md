@@ -69,9 +69,9 @@ The difference is less than a twentieth of the width of either interval, and its
 
 ## 73.5 Trade-offs in practice: Offline or online, which metric, fixed or sequential, which unit
 
-- *Offline or online.* Offline comparisons on long held-out periods use every fraud at once; online tests measure real effects (customer behaviour, latency) but see frauds slowly. Choose this when the question is about ranking quality (offline); choose online when the effect depends on customer behaviour or latency.
+- *Offline or online.* Offline comparisons on long held-out periods use every fraud at once; online tests measure real effects (customer behaviour, latency) but see frauds slowly. Compare offline when the question is about ranking quality; choose online when the effect depends on customer behaviour or latency.
 - *Metric choice.* Catch rate needs frauds; the false-alarm rate uses every honest transaction and reaches significance much faster, which makes it a good guardrail.
-- *Fixed horizon or sequential.* A fixed horizon is simple; a sequential design allows early stopping with a stricter bar at each look. Choose this when nobody will look early (fixed horizon); choose sequential when a bad model must be stopped quickly.
+- *Fixed horizon or sequential.* A fixed horizon is simple; a sequential design allows early stopping with a stricter bar at each look. Choose a fixed horizon when nobody will look early; choose sequential when a bad model must be stopped quickly.
 - *Unit of randomisation.* Splitting by customer avoids one customer seeing both models; then analyse by customer.
 
 ## 73.6 Common mistakes: Five ways to read noise as a result

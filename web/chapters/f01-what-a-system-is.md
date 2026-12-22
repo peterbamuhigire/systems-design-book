@@ -42,7 +42,7 @@ By the end of this chapter you will be able to:
 
 ![Four parts stand in a row: Amina's phone app, the mobile network, the mobile-money service and the ledger. Numbered arrows 1 to 3 join them. Arrow 4 leads from the ledger down to the fifth part, the notification, and arrow 5 carries its SMS to both phones. A request lost at arrow 1, 2 or 3 has moved no money. A failure at arrow 4 or 5 comes after the money has moved, and only the proof is lost.](../images/chf01-figure-1-1.svg)
 
-**Figure F1.1.** Mobile-money transfer from phone to ledger. A failure at arrows 1 to 3 moves no money; a failure at arrows 4 and 5 loses only the proof. Source: section F1.4.
+**Figure F1.1.** Mobile-money transfer from phone to ledger. A failure at arrows 1 to 3 moves no money; a failure at arrows 4 and 5 loses only the proof. Figure G.1 explains the shapes and arrows. Source: section F1.4.
 
 **Interface.** The agreed way for one component to ask another for something. The ledger's interface might say: "give me two account numbers and an amount in whole shillings, and I will tell you whether the money moved". A component that follows its interface can be replaced by another one that follows the same interface, and the parts around it do not notice.
 
@@ -65,7 +65,7 @@ By the end of this chapter you will be able to:
 
 ## F1.4 Worked example: Five parts, five arrows and what each failure hides
 
-Amina's 5,000-shilling transfer runs through five parts in a fixed order. Figure F1.1 draws the chain: app, network, mobile-money service, ledger, notification. Read it left to right. Each arrow is a hand-off from one part to the next.
+Amina's 5,000-shilling transfer runs through five parts in a fixed order. Figure F1.1 draws the chain: app, network, mobile-money service, ledger, notification. Follow the numbers 1 to 5. Each arrow is a hand-off from one part to the next.
 
 An arrow is not one step. It hides a short chain of steps: connect, send, wait and confirm. Each of those four can fail on its own. Table F1.1 lists what each arrow hides.
 

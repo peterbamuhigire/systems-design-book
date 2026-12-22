@@ -102,8 +102,8 @@ Money is in minor units throughout, so every figure is a whole number.
 
 ## 84.5 Trade-offs in practice: Every test costs time and tells you only part
 
-- *Many fast tests or few slow ones.* Unit tests run in milliseconds and see little. End-to-end tests see everything and take minutes. Most suites hold many of the first and a few of the second. Choose this when a fault would show in one function (a fast unit test); choose a slow end-to-end test only for a journey that crosses services.
-- *Test everything or test by risk.* Testing everything is never finished. Testing by risk leaves the low risks untested on purpose, and the plan should say so. Choose this when time is short, as it always is (by risk); choose to test everything only for a small part where a fault costs a life or a large sum.
+- *Many fast tests or few slow ones.* Unit tests run in milliseconds and see little. End-to-end tests see everything and take minutes. Most suites hold many of the first and a few of the second. Choose a fast unit test when a fault would show in one function; choose a slow end-to-end test only for a journey that crosses services.
+- *Test everything or test by risk.* Testing everything is never finished. Testing by risk leaves the low risks untested on purpose, and the plan should say so. Test by risk when time is short, as it always is; choose to test everything only for a small part where a fault costs a life or a large sum.
 - *A tight tolerance or a loose one.* A tight tolerance on a load test finds small slowdowns and fails on noise. A loose one is calm and misses them.
 - *Exact text or properties.* An exact-text check breaks on every harmless rewording. A property check survives rewording and can miss a subtle error.
 - *Test before release or watch after it.* Tests catch the faults you thought of. Monitoring catches the rest, as in [Chapter 83](ch:83).

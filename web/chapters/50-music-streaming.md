@@ -6,7 +6,7 @@ part: 6
 needs: [40, 49]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 40](ch:40) (a delivery network serves files near the listener) and [Chapter 49](ch:49) (media is cut into segments and the player adapts its quality). You will meet: item-to-item similarity, prefetch, storage tiers. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -39,9 +39,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 50.1.
 
-![A phone plays songs and prefetches the first 15 seconds of the likely next song. Songs sit in a hot tier that is fast and dear or a cold tier that is cheap with a per-read charge. A nightly job computes similar songs from plays and reserves a slot for new songs. Suggestions reach a 78.1 percent hit rate against 46.5 percent for the most popular.](../images/ch50-figure-50-1.svg)
+![A phone plays a song and has already fetched the first 15 seconds of the likely next song. Songs come from two storage tiers: a hot tier, fast and dear to store, which serves most plays, and a cold tier, slower and cheap to store with a charge for each read, which serves the rest. Every play is recorded. A nightly job finds similar songs from the plays and sends suggestions back to the phone. New songs, which nobody has played, join the suggestions through a reserved slot, not through the job. Of the listeners given 10 suggestions, 78.1% found at least one song they went on to play when the choice was by similarity, against 46.5% with the most popular songs.](../images/ch50-figure-50-1.svg)
 
-**Figure 50.1.** Two storage tiers and a nightly similarity job keep songs a listener will play next in the fast tier. Source: section 50.3.
+**Figure 50.1.** Two storage tiers hold the songs, and a nightly job chooses what to suggest. While one song plays, the phone fetches the start of the likely next one. Source: section 50.3 and the lab in section 50.7.
 
 *Takeaway.* Score songs by shared listeners, give new songs a route in, prefetch only the likely next song, and keep a song hot only while its reads cost more than its storage.
 
@@ -68,9 +68,9 @@ C shares more listeners with A but is less similar: almost everyone plays C, so 
 
 ## 50.5 Trade-offs in practice: Popular or personal, exploring or exploiting, prefetch depth and hot tier size
 
-- *Popular or personal.* Popularity is simple and works for new listeners; similarity is better once a listener has history. Choose this when the listener is new (popularity); choose similarity once there is history to compare.
+- *Popular or personal.* Popularity is simple and works for new listeners; similarity is better once a listener has history. Choose popularity when the listener is new; choose similarity once there is history to compare.
 - *Exploring or exploiting.* Slots for new releases cost a little accuracy today and give new artists a chance.
-- *Prefetch depth.* Whole songs waste data on wrong guesses; the first seconds hide the delay almost as well. Choose this when data is metered (the first seconds); prefetch whole songs only when data is cheap and wrong guesses are rare.
+- *Prefetch depth.* Whole songs waste data on wrong guesses; the first seconds hide the delay as well. Prefetch only the first seconds when data is metered; prefetch whole songs only when data is cheap and wrong guesses are rare.
 - *Hot tier size.* Too small pays for slow, metered reads; too large pays for storing songs nobody plays.
 
 ## 50.6 Common mistakes: Four ways a music service recommends the wrong songs or wastes data
@@ -174,6 +174,10 @@ The answers are in `solutions/ch50_local_music/ANSWERS.md`.
 *Interview question*
 
 9. "Design a music streaming service for local artists whose listeners are mostly on mobile data."
+
+*Write your own*
+
+10. Ask ten or more people which of three things they use: songs, radio shows or dishes on a menu. Compute the cosine similarity of the first with each of the others. Which one would you recommend to someone who likes the first, and why?
 
 ## 50.9 Design record: A decision record for the music service
 

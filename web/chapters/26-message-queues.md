@@ -39,7 +39,7 @@ By the end of this chapter you will be able to:
 
 **Poison message.** A job that always fails, such as an invalid phone number, would be received forever.
 
-**Dead-letter queue.** A dead-letter queue is a side queue for messages received too many times. Count receives; after a maximum, move the message there, alert someone, and fix and redrive it.
+**Dead-letter queue.** A dead-letter queue is a side queue for messages received too many times. Count receives; after a maximum, move the message there, alert someone, and fix and redrive it. The lab hides a job for 30 seconds and allows 5 receives.
 
 *Ordering.* Most queues hand out visible messages in roughly arrival order, not exactly. When order matters, use a queue that keeps order within a group key (for example per patient), at the cost of throughput within each group.
 

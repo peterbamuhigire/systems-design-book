@@ -57,7 +57,7 @@ The loan flow used in this chapter is drawn in Figure 88.1, with the effect, the
 
 ![Top row: five phone screens with the status the customer reads at each step: Checking eligibility; Reserving funds; Sending money; Recording the loan; Sending your notice. Middle row: the five steps, joined by arrows from left to right: check eligibility, reserve 500,000, send the money, record the loan, send one notice. Bottom row: under steps 2, 3 and 4 is an undo each: move it back, reversing entry, mark it void. Steps 1 and 5 have none. An orange arrow leads down from each of steps 2, 3 and 4, when it fails for good, to its own undo. The undos run from right to left and end at a phone that reads Loan cancelled, money returned, where a failed step 1 also leads. After step 5 a phone reads Loan paid out. If only the notice fails, it reads Loan paid out, notice will follow.](../images/ch88-figure-88-1.svg)
 
-**Figure 88.1.** Each step that moves money or changes the loan book has an undo, and the undos run in reverse order. Step 1 has nothing to undo, and step 5 is a notice that can be sent later. Source: section 88.3.
+**Figure 88.1.** Each step that moves money or changes the loan book has an undo, and the undos run in reverse order. Step 1 has nothing to undo, and step 5 is a notice that can be sent later. The lab shows the same line when step 1 fails, though no money has moved; section 88.4 gives a truer one. Source: section 88.4.
 
 A last point before the example. An undo must be safe to run when the effect never happened and safe to run twice, because the program often cannot tell which case it is in.
 
@@ -108,9 +108,9 @@ The undo runs for the step that failed as well as for the steps before it. A tim
 
 - *Attempt limit.* A high limit absorbs short faults and holds the customer's money and the pool's reserve for longer. A low limit cancels sooner and cancels loans that would have worked.
 - *Undo or forward repair.* Undoing is simple to reason about. Pushing on with a repair is better when the step before cannot be undone, such as a message already sent.
-- *Orchestration or choreography.* One conductor is easy to read and is one more thing to run and to keep up. Events only has no centre and no single picture of the flow. Choose this when the flow has many steps and one team (orchestration); choose events only for a few steps owned by several teams.
+- *Orchestration or choreography.* One conductor is easy to read and is one more thing to run and to keep up. Events only has no centre and no single picture of the flow. Choose orchestration when the flow has many steps and one team; choose events only for a few steps owned by several teams.
 - *Status detail.* A detailed status helps the customer and the support desk and commits you to keeping it true.
-- *Step keys kept for how long.* A key that is kept for a short time lets a late retry repeat the effect. A key kept for ever fills storage. Keep it longer than the longest retry. Choose this when a retry can arrive hours late (a long key life); choose a short life only when every retry is over within minutes.
+- *Step keys kept for how long.* A key that is kept for a short time lets a late retry repeat the effect. A key kept for ever fills storage. Keep it longer than the longest retry. Choose a long key life when a retry can arrive hours late; choose a short life only when every retry is over within minutes.
 
 ## 88.6 Common mistakes: Five ways a flow ends in a state nobody can explain
 

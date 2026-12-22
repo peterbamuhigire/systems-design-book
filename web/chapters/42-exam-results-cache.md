@@ -71,7 +71,7 @@ Under a megabyte of memory turns 40,000 wasted database queries into a few hundr
 
 ## 42.5 Trade-offs: Waiting against rebuilds, and memory against false alarms
 
-- *Waiting or stale.* One rebuild at a time protects the database but makes requests wait; early refresh avoids the wait at the cost of a few extra rebuilds. Choose this when the database is the weak point (one rebuild at a time); choose early refresh when a wait of several seconds is not acceptable.
+- *Waiting or stale.* One rebuild at a time protects the database but makes requests wait; early refresh avoids the wait at the cost of a few extra rebuilds. Allow one rebuild at a time when the database is the weak point; choose early refresh when a wait of several seconds is not acceptable.
 - *Negative caching.* Helps with repeated wrong keys; must expire quickly, in case the key is created.
 - *Bloom filters.* Cannot delete entries (a counting filter can) and must be rebuilt when the set of real keys changes. Choose this when many lookups are for numbers that do not exist and the set of real keys is fixed for the day; skip it when keys change all the time.
 - *Jitter.* Spreads expiries; some pages are refreshed sooner than needed.

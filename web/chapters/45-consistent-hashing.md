@@ -39,7 +39,7 @@ This is drawn in Figure 45.1.
 
 ![Left: a table of the lab's first seven meters with the server that hash mod 8 and then hash mod 9 gives each: 04230000000, s7 then s2; 04230000001, s2 then s8; 04230000002, s3 then s5; 04230000003, s1 then s2; 04230000004, s0 then s5; 04230000005, s7 then s6; 04230000006, s1 then s4. None of the seven keeps its server; in the lab 88.9% of meters move. Right: a ring of eight servers, s0 to s7. A ninth, s8, joins between s1 and s2 and takes only the arc between s1 and itself; in the lab, with 100 virtual nodes for each server, 10.3% of meters move.](../images/ch45-figure-45-1.svg)
 
-**Figure 45.1.** Mod N moves almost every meter when a server joins; a ring moves only one arc. Compare the two server columns on the left with the single short arc on the right. Source: sections 45.3 and 45.4.
+**Figure 45.1.** Mod N moves almost every meter when a server joins; a ring, drawn here with one point for each server, moves only one arc. Compare the two server columns on the left with the single short arc on the right. Source: sections 45.3 and 45.4.
 
 On the left almost every remainder changes; on the right the new server takes one arc, and the rest of the ring is untouched.
 
@@ -69,7 +69,7 @@ At 2 KB of state per meter, mod N copies 178 MB; the ring copies about 21 MB.
 
 ## 45.5 Trade-offs: Evenness, bounded loads and ring changes each have a price
 
-- *Points against evenness.* More virtual nodes even the load and make the ring larger for every client to hold and update. Choose this when load must be even (more virtual nodes); choose fewer when every client must hold and update the ring cheaply.
+- *Points against evenness.* More virtual nodes even the load and make the ring larger for every client to hold and update. Choose more virtual nodes when load must be even; choose fewer when every client must hold and update the ring cheaply.
 - *Bounded loads.* Even load, but some requests go to a server that does not hold the meter's state and must fetch it. Choose this when one hot server would fail the day; choose the plain ring when a meter's state is costly to fetch from another server.
 - *Ring changes.* Clients must agree on the ring; push changes from one place, versioned.
 - *Other schemes.* Rendezvous (highest random weight) hashing and jump consistent hashing need no ring at all, with other trade-offs.

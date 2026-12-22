@@ -36,6 +36,7 @@
 <path d="M26 233 L29.48 225.8 L22.52 225.8 Z" fill="#1A1A1A"/>
 <text x="95" y="53.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Phone</text>
 <text x="206" y="26" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Checkout</text>
+<rect x="162" y="38" width="88" height="38" fill="none" stroke="#1A1A1A" stroke-width="2.2"/>
 <text x="206" y="53.27" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">discount</text>
 <text x="206" y="66.61" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">function</text>
 <text x="317" y="46.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Price</text>
@@ -45,6 +46,7 @@
 <text x="247" y="150" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">finds: a slow checkout at peak</text>
 <text x="248" y="188.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Integration test</text>
 <text x="248" y="212" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">finds: a price that changes type</text>
+<rect x="162" y="236" width="88" height="22" fill="none" stroke="#1A1A1A" stroke-width="2.2"/>
 <text x="206" y="250.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Unit test</text>
 <text x="206" y="274" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">finds: a wrong discount at 10 items</text>
 <text x="4" y="118" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">slow</text>

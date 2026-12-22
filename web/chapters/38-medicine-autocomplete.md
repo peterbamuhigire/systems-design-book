@@ -71,9 +71,9 @@ The scan grows with the whole list; the stored lists grow only with the letters 
 
 ## 38.5 Trade-offs: Freshness, half-life, debounce delay and where the index lives
 
-- *Freshness against cost.* Rebuilding the lists often keeps them current and costs CPU; a few minutes is fresh enough for medicines. Choose this when seasons change quickly and CPU is cheap (rebuild often); choose a slower rebuild when the list is large and changes little.
+- *Freshness against cost.* Rebuilding the lists often keeps them current and costs CPU; a few minutes is fresh enough for medicines. Rebuild often when seasons change quickly and CPU is cheap; choose a slower rebuild when the list is large and changes little.
 - *Half-life.* A short half-life follows a season fast and forgets steady favourites; a long one is stable and slow.
-- *Debounce delay.* Too short saves little; too long makes the pharmacist wait. Choose this when the connection is slow and the server is shared (a longer delay); choose a shorter one when pharmacists type fast on a good line.
+- *Debounce delay.* Too short saves little; too long makes the pharmacist wait. Choose a longer delay when the connection is slow and the server is shared; choose a shorter one when pharmacists type fast on a good line.
 - *Server or phone.* A few thousand names fit on the phone; sending the index once avoids requests altogether on poor connections.
 
 ## 38.6 Common mistakes: Four ways autocomplete is slow, stale or misleading

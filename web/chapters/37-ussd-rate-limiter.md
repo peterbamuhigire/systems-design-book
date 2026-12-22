@@ -79,9 +79,9 @@ The delay is small either way; the real differences are what breaks and what is 
 
 ## 37.5 Trade-offs: Exactness, round trips and what breaks when something fails
 
-- *Exactness against dependence.* A shared store is exact while it is up; a home node is exact while nodes stay up. Choose this when you can keep one store running and want exact counts (shared store); choose a home node when store calls would slow every session.
+- *Exactness against dependence.* A shared store is exact while it is up; a home node is exact while nodes stay up. Choose the shared store when you can keep one store running and want exact counts; choose a home node when store calls would slow every session.
 - *Batches.* Good for busy keys, wasteful for quiet ones.
-- *Fail open or closed.* For a gateway, failing open for a short time usually hurts less than refusing every session. Choose this when a short gap in limiting hurts less than refusing every session (fail open); fail closed when the limit protects money.
+- *Fail open or closed.* For a gateway, failing open for a short time usually hurts less than refusing every session. Fail open when a short gap in limiting hurts less than refusing every session; fail closed when the limit protects money.
 - *Window shape.* Fixed windows are cheapest to store; sliding windows and buckets treat edges fairly.
 
 ## 37.6 Common mistakes: Four ways a shared limiter lets bursts through or refuses honest people

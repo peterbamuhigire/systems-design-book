@@ -75,7 +75,7 @@ The letters `m` and `d` are short names for the two tables. `group by m.name` ma
 
 ![Two panels show the same transfer of 1,000 from amina to juma, with a crash between its two updates. Both start with amina at 5,000 and juma at 2,000. Without a transaction, amina is left at 4,000 and juma at 2,000, so 1,000 has vanished. With a transaction, the database rolls back and the balances are 5,000 and 2,000 again. The balances are examples.](../images/chf05-figure-5-2.svg)
 
-**Figure F5.2.** A transfer inside and outside a transaction. Compare the totals after the crash: 1,000 is missing on the left and nothing is missing on the right. Source: section F5.3.
+**Figure F5.2.** A transfer inside and outside a transaction. Compare the totals after the crash: 1,000 is missing on the left and nothing is missing on the right. The balances are examples. Source: section F5.3.
 
 **Minor unit.** The smallest whole piece of a currency, such as the cent or the shilling. The book stores every amount of money as a whole number of minor units. An amount of 1,200.00 is stored as 120000 if the minor unit is one hundredth. A decimal fraction cannot hold every amount exactly, because a computer stores it in binary. In a fraction, 0.1 plus 0.2 does not equal 0.3 exactly, and tiny errors add up in a ledger. Whole numbers have no such error.
 

@@ -8,7 +8,7 @@
 <circle cx="34" cy="22" r="7" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1.33"/>
 <path d="M20 48 C20 28 48 28 48 48 Z" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <rect x="66" y="9" width="84" height="48" rx="5" fill="#CFE2F3"/>
-<rect x="66" y="9" width="84" height="48" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="66" y="9" width="84" height="48" rx="5" fill="none" stroke="#1A1A1A" stroke-width="2.6"/>
 <path d="M66 28.0 L58 35.0 L66 38.0" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <line x1="66" y1="29" x2="66" y2="37" stroke="#CFE2F3" stroke-width="2.4"/>
 <path d="M150 33 L164 33" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
@@ -24,7 +24,7 @@
 <circle cx="34" cy="120" r="7" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1.33"/>
 <path d="M20 146 C20 126 48 126 48 146 Z" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <rect x="66" y="107" width="84" height="48" rx="5" fill="#CFE2F3"/>
-<rect x="66" y="107" width="84" height="48" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="66" y="107" width="84" height="48" rx="5" fill="none" stroke="#1A1A1A" stroke-width="2.6"/>
 <path d="M66 126.0 L58 133.0 L66 136.0" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <line x1="66" y1="127" x2="66" y2="135" stroke="#CFE2F3" stroke-width="2.4"/>
 <path d="M150 131 L164 131" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>

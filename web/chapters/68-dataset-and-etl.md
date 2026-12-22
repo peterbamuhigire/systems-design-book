@@ -69,8 +69,8 @@ The leaky model learns that this feature is a strong sign of fraud, then never s
 
 ## 68.5 Trade-offs in practice: Fresh labels, rich features, snapshots and leak fixes
 
-- *Fresh or mature labels.* Recent data catches new tricks; mature labels are correct. A maturity window trades one for the other. Choose this when fraud tricks change fast (a short window); choose a long window when reports arrive slowly and wrong labels hurt more.
-- *Rich or safe features.* Fields from other systems are tempting; each needs a timestamp to be joined point-in-time. Choose this when a field carries a reliable event time (use it); choose to leave it out when its time is the date of the extract.
+- *Fresh or mature labels.* Recent data catches new tricks; mature labels are correct. A maturity window trades one for the other. Choose a short window when fraud tricks change fast; choose a long window when reports arrive slowly and wrong labels hurt more.
+- *Rich or safe features.* Fields from other systems are tempting; each needs a timestamp to be joined point-in-time. Use a field when it carries a reliable event time; choose to leave it out when its time is the date of the extract.
 - *Batch or event log.* Snapshots of current tables leak; an append-only event history makes point-in-time joins possible.
 - *Fixing leaks.* Removing a leaky feature lowers the offline number to the truth; that is the point.
 

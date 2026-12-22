@@ -99,8 +99,8 @@ The same life applies to a copy. A copy in an export or a backup follows the sam
 
 ## 80.5 Trade-offs in practice: Keep enough to serve, and no more
 
-- *Collect more or collect less.* A new field might be useful one day. Each field is also a duty to protect, find and remove. Collect for a stated purpose today. Choose this when a field has no use you can name (collect less); choose to collect it only when a stated purpose needs it now.
-- *Keep for long or short.* A long period helps analysis and disputes. It also lengthens the time an attacker can find old data. Choose the shortest period that meets the purpose and any rule. Choose this when no rule sets a period (short); choose a longer one only when a law or a dispute window requires it.
+- *Collect more or collect less.* A new field might be useful one day. Each field is also a duty to protect, find and remove. Collect for a stated purpose today. Collect less when a field has no use you can name; choose to collect it only when a stated purpose needs it now.
+- *Keep for long or short.* A long period helps analysis and disputes. It also lengthens the time an attacker can find old data. Choose the shortest period that meets the purpose and any rule. Keep data for a short period when no rule sets one; choose a longer one only when a law or a dispute window requires it.
 - *Erase or anonymise.* Removing the person's fields keeps the row for counting. It works only if the remaining fields cannot identify the person. A rare diagnosis with a date and a village can do so.
 - *Backups.* A backup cannot be edited row by row. Set a backup life shorter than the retention period, and re-apply the erasure when a backup is restored.
 - *Ask or rely on another basis.* Consent can be withdrawn, so a system that depends on it must stop using the data when it is. If another basis applies, do not call it consent.

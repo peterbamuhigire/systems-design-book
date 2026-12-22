@@ -31,7 +31,7 @@ Think of the index at the back of a book. To find "paracetamol" you do not read 
 
 ![Left: three product cards, P1 Paracetamol tablets 500 mg; P2 Paracetamol syrup 250 mg; P3 Ibuprofen tablets 400 mg. An arrow marked cut into words, lower case leads to the index on the right, a table with one row for each word and one column for each product. 250 in P2; 400 in P3; 500 in P1; ibuprofen in P3; mg in P1, P2, P3; paracetamol in P1, P2; syrup in P2; tablets in P1, P3. The rows for paracetamol and 500, the words of the query paracetamol 500, are shaded, and the only product in both rows is P1, which is ringed. P1 holds both words, so it ranks first; P2 holds one and comes second.](../images/ch89-figure-89-1.svg)
 
-**Figure 89.1.** The index maps each word to the products that hold it. The two shaded rows share only P1, so the search never reads the other products' names. Source: section 89.3.
+**Figure 89.1.** The index maps each word to the products that hold it. The two shaded rows share only P1, so it comes first. The search reads those two rows and no product names. Source: section 89.3.
 
 A query is cut into words. For each word the index gives a list, and the lists are merged. The cost depends on the lists read and not on the 2,000 products.
 
@@ -92,7 +92,7 @@ For a search box the trie of [Chapter 38](ch:38) answers a prefix. In the lab th
 
 ## 89.5 Trade-offs in practice: Each method wins on some queries
 
-- *Keyword or vector.* Keyword search is exact and explainable and misses typos. Vector search forgives typos and is harder to explain. Choose this when users type exact names and need to know why a result is first (keyword); choose vector when typos and loose wording are common.
+- *Keyword or vector.* Keyword search is exact and explainable and misses typos. Vector search forgives typos and is harder to explain. Choose keyword when users type exact names and need to know why a result is first; choose vector when typos and loose wording are common.
 - *Recall or time.* Reading more lists or comparing more products finds more and costs more. Set the target recall first and then choose the cheapest method that meets it.
 - *Hybrid.* It keeps the best recall of the two and costs the work of both and a merge rule to maintain. Choose this when a missed product costs sales and the budget allows both lists; choose one method when the catalogue is small and queries are clean.
 - *Stop words.* Dropping them shrinks the index and fails a query made only of stop words.

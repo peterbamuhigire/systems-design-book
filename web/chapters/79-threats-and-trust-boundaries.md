@@ -92,10 +92,10 @@ Each row names the audit event that would show the attempt. The first three try 
 
 ## 79.5 Trade-offs in practice: How much to check and how much to log
 
-- *Strict or usable.* Every check can refuse a real user. Check ownership on every read, but give the refusal a plain message that does not say whether the record exists. Choose this when the data is private (strict checks); choose lighter checks only for public data.
+- *Strict or usable.* Every check can refuse a real user. Check ownership on every read, but give the refusal a plain message that does not say whether the record exists. Choose strict checks when the data is private; choose lighter checks only for public data.
 - *Log more or log less.* More events find more attacks. They also cost storage and can leak data if a mark slips in. Log the event, the actor and the outcome, and never the mark.
 - *Check at the edge or at the data.* An edge check is cheap and catches the obvious. A check at the data protects against a bug in the edge. Do both for anything that matters.
-- *Trust an agent or limit it.* An agent that can do everything is easy to build and impossible to defend. Start with the smallest token and widen it when a need is shown. Choose this when an agent acts for many users (a small token); choose a wider one only for a task that needs it, and review it at each release.
+- *Trust an agent or limit it.* An agent that can do everything is easy to build and impossible to defend. Start with the smallest token and widen it when a need is shown. Choose a small token when an agent acts for many users; choose a wider one only for a task that needs it, and review it at each release.
 
 ## 79.6 Common mistakes: Five ways a design trusts too much
 

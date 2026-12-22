@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 318" width="432" height="318" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 338" width="432" height="338" role="img">
 <title>A farm alert system with a priority queue and a breaker</title>
 <desc>A storm warning and market prices enter fan-out, which asks subscriptions who wants what and makes one message per farmer. The messages wait in a priority queue. Two warnings stand at the front, next to the sender, and four prices wait behind them. The sender checks for STOP, sends and retries with backoff. Below it a circuit breaker has switched away from the main provider, which is failing and crossed out, to the backup provider, which sends the SMS to the farmer's phone.</desc>
-<rect width="432" height="318" fill="#FFFFFF"/>
+<rect width="432" height="338" fill="#FFFFFF"/>
 <g transform="translate(4 16) scale(0.8125)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.64" stroke-linejoin="round" stroke-linecap="round"><path d="M5 24C8 21 8 18 8 14C8 4 24 4 24 14C24 18 24 21 27 24Z"/><path d="M13 27.5C14 30 18 30 19 27.5 M16 6.5V3.5" fill="none"/></g>
 <path d="M116 29 L150 29" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M156 29 L148.8 25.52 L148.8 32.48 Z" fill="#1A1A1A"/>
@@ -40,7 +40,7 @@
 <rect x="211" y="124" width="37" height="36" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
 <g transform="translate(218.5 131) scale(0.6875)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.93" stroke-linejoin="round" stroke-linecap="round"><path d="M5 24C8 21 8 18 8 14C8 4 24 4 24 14C24 18 24 21 27 24Z"/><path d="M13 27.5C14 30 18 30 19 27.5 M16 6.5V3.5" fill="none"/></g>
 <rect x="296" y="118" width="132" height="48" rx="5" fill="#CFE2F3"/>
-<rect x="296" y="118" width="132" height="48" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="296" y="118" width="132" height="48" rx="5" fill="none" stroke="#1A1A1A" stroke-width="2.6"/>
 <path d="M248 142 L290 142" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M296 142 L288.8 138.52 L288.8 145.48 Z" fill="#1A1A1A"/>
 <line x1="362" y1="166" x2="362" y2="192" stroke="#1A1A1A" stroke-width="2"/>
@@ -72,7 +72,7 @@
 <line x1="403.5" y1="293" x2="421" y2="275.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
 <line x1="412.5" y1="293" x2="421" y2="284.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
 <rect x="305" y="247" width="114" height="44" rx="0" fill="none" stroke="#1A1A1A" stroke-width="0.9"/>
-<rect x="136" y="244" width="120" height="50" rx="0" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="136" y="244" width="120" height="50" rx="0" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="2.6"/>
 <rect x="139" y="247" width="114" height="44" rx="0" fill="none" stroke="#1A1A1A" stroke-width="0.9"/>
 <line x1="356" y1="227" x2="368" y2="239" stroke="#C25A00" stroke-width="2.6"/>
 <line x1="356" y1="239" x2="368" y2="227" stroke="#C25A00" stroke-width="2.6"/>
@@ -81,6 +81,14 @@
 <path d="M59.2 272.48 L52 269 L59.2 265.52" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <rect x="87.5" y="264.5" width="13" height="9" rx="0" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
 <path d="M87.5 264.5 L94 269.8 L100.5 264.5" fill="none" stroke="#1A1A1A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M4 328 L22 328" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M28 328 L20.8 324.52 L20.8 331.48 Z" fill="#1A1A1A"/>
+<path d="M85.75 328 L108.75 328" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+<path d="M102.54 324.52 L109.75 328 L102.54 331.48" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="154.85" y1="328" x2="178.85" y2="328" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M173.65 324.52 L180.85 328 L173.65 331.48" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="158.85" y="324" width="11" height="8" rx="0" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M158.85 324 L164.35 328.5 L169.85 324" fill="none" stroke="#1A1A1A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="36" y="33" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Storm warning</text>
 <text x="36" y="75" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Market prices</text>
 <text x="212" y="39.11" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Fan-out</text>
@@ -103,4 +111,7 @@
 <rect x="80.32" y="251.23" width="27.37" height="12" fill="#FFFFFF"/>
 <text x="94" y="260" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">SMS</text>
 <text x="33" y="303" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Farmer</text>
+<text x="34" y="332" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">request</text>
+<text x="115.75" y="332" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">reply</text>
+<text x="184.85" y="332" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">message</text>
 </svg>

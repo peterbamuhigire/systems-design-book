@@ -133,6 +133,10 @@ python -m timeit -n 1 -r 3 -s "from labs.f08_python_labs.sim import simulate" "s
 
 6. Compare your two times with the shape in Figure F8.2. The axis across is the number of items in the line, and the axis up is the number of items moved, in millions. The figure counts moves because a count does not depend on your machine. The list moves more items as the line grows, and the deque moves none.
 
+![A line chart of items moved while serving a whole line from the front. For lines of 1,000, 2,000, 4,000 and 8,000 items a list moves 499,500, 1,999,000, 7,998,000 and 31,996,000 items, a curve that bends upward. A deque moves none, a flat line on the axis. Doubling the line makes the list do about four times the work.](../images/chf08-figure-8-2.svg)
+
+**Figure F8.2.** Items moved when a line is served from the front, list against deque. When the line doubles, the list moves about four times as many items and the deque still moves none. Source: calculated, n(n - 1)/2 moves for a list of n items.
+
 *Results to expect.* The default run prints:
 
 ```text
@@ -153,10 +157,6 @@ The two containers agree. Customers are conserved: 25 arrived, 24 served and 1 w
 - [ ] A different seed prints different numbers.
 - [ ] I can show that arrived equals served plus waiting.
 - [ ] I can say why the deque and the list agree on the answer but not on the cost.
-
-![A line chart of items moved while serving a whole line from the front. For lines of 1,000, 2,000, 4,000 and 8,000 items a list moves 499,500, 1,999,000, 7,998,000 and 31,996,000 items, a curve that bends upward. A deque moves none, a flat line on the axis. Doubling the line makes the list do about four times the work.](../images/chf08-figure-8-2.svg)
-
-**Figure F8.2.** Items moved when a line is served from the front, list against deque. When the line doubles, the list moves about four times as many items and the deque still moves none. Source: calculated, n(n - 1)/2 moves for a list of n items.
 
 ## F8.8 Exercises: Recall the habits, pick a container, read a cost
 

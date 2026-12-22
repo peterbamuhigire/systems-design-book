@@ -50,7 +50,7 @@ Figure 17.1 shows where a cooperative's name is stored in each model, and what a
 
 ![Top, the relational model: a row of listings points to a row of farmers, which points to one row of coops, where the name Cooperative 07 is stored once, so a rename changes 1 row. Bottom, the document model: each of the 200 listing documents holds its own copy of the name. The rename to Elgon Hills Growers rewrites them one by one and crashes after 80, so 80 documents show the new name and 120 still show the old one.](../images/ch17-figure-17-1.svg)
 
-**Figure 17.1.** Cooperative 07 in both models. The rename changes one row at the top; at the bottom a crash part of the way through leaves 120 old copies. Source: section 17.3.
+**Figure 17.1.** Cooperative 07 in both models. The rename changes one row at the top; at the bottom a crash part of the way through leaves 120 old copies. Source: sections 17.4 and 17.7.
 
 Both models answer a listing page correctly. They differ in where the cooperative's name lives, and so in what a rename costs.
 

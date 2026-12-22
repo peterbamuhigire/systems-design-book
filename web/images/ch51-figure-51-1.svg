@@ -1,33 +1,154 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 260" width="590" height="260" role="img">
-<title>A listing id carries its shard and a shard map places it</title>
-<desc>A 64-bit listing id has three fields: 40 bits of time (the 64th bit stays 0), 13 bits of logical shard and 10 bits of sequence. The shard is read back by shifting right 10 and keeping 13 bits. A shard map sends each of 8,192 logical shards to a database. Growing from 4 to 5 databases moves 79.9 percent of rows by id mod databases but 20.0 percent with a shard map.</desc>
-<rect width="590" height="260" fill="#FFFFFF"/>
-<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">A 64-bit id carries its shard; the shard map says where the shard lives</text>
-<rect x="20" y="40" width="250" height="30" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="145.0" y="60.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">time: 40 bits (plus a sign bit)</text>
-<rect x="270" y="40" width="130" height="30" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="335.0" y="60.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">shard: 13 bits</text>
-<rect x="400" y="40" width="80" height="30" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="440.0" y="60.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">seq: 10 bits</text>
-<line x1="335" y1="70" x2="335" y2="102" stroke="#C25A00" stroke-width="1.5"/>
-<polygon points="335,110 331,102 339,102" fill="#C25A00"/>
-<text x="345.0" y="98.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">shift right 10, keep 13 bits</text>
-<rect x="260" y="112" width="150" height="34" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="335.0" y="133.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Shard map: 8,192 shards</text>
-<rect x="20" y="190" width="88" height="30" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="64.0" y="209.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">database 1</text>
-<line x1="335" y1="146" x2="64" y2="190" stroke="#6B6B6B" stroke-width="1"/>
-<rect x="120" y="190" width="88" height="30" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="164.0" y="209.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">database 2</text>
-<line x1="335" y1="146" x2="164" y2="190" stroke="#6B6B6B" stroke-width="1"/>
-<rect x="220" y="190" width="88" height="30" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="264.0" y="209.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">database 3</text>
-<line x1="335" y1="146" x2="264" y2="190" stroke="#6B6B6B" stroke-width="1"/>
-<rect x="320" y="190" width="88" height="30" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="364.0" y="209.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">database 4</text>
-<line x1="335" y1="146" x2="364" y2="190" stroke="#6B6B6B" stroke-width="1"/>
-<rect x="430" y="190" width="100" height="30" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="480.0" y="209.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">database 5</text>
-<line x1="335" y1="146" x2="480" y2="190" stroke="#C25A00" stroke-width="1.5" stroke-dasharray="5 3"/>
-<text x="20.0" y="246.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Growing from 4 to 5 databases moves 79.9% of rows by id mod databases but 20.0% with a shard map.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 306" width="432" height="306" role="img">
+<title>A listing id split into its fields, and the shard map</title>
+<desc>A bar of 64 bits is drawn to scale for the listing id 250,047,937,643,759,623: 1 bit that stays 0, 40 bits of time holding 29,808,037,000 milliseconds, 13 bits of logical shard holding 1234 and 10 bits of sequence holding 7. The shard field leads down to the shard map, which sends each logical shard to a database. When a fifth database, number 4, is added, shard 1234 moves to it from database 2; the other two shards shown stay where they were. Bars give the rows that move when 4 databases become 5: 79.9% with id mod databases, 49.9% with ranges of shards and 20.0% with the shard map.</desc>
+<rect width="432" height="306" fill="#FFFFFF"/>
+<rect x="2" y="38" width="6.69" height="38" rx="0" fill="#FFFFFF"/>
+<rect x="2" y="38" width="6.69" height="38" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="8.69" y="38" width="267.5" height="38" rx="0" fill="#D9D9D9"/>
+<rect x="8.69" y="38" width="267.5" height="38" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="15.38" y1="72" x2="15.38" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="22.06" y1="72" x2="22.06" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="28.75" y1="72" x2="28.75" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="35.44" y1="72" x2="35.44" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="42.12" y1="72" x2="42.12" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="48.81" y1="72" x2="48.81" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="55.5" y1="72" x2="55.5" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="62.19" y1="72" x2="62.19" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="68.88" y1="72" x2="68.88" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="75.56" y1="72" x2="75.56" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="82.25" y1="72" x2="82.25" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="88.94" y1="72" x2="88.94" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="95.62" y1="72" x2="95.62" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="102.31" y1="72" x2="102.31" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="109" y1="72" x2="109" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="115.69" y1="72" x2="115.69" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="122.38" y1="72" x2="122.38" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="129.06" y1="72" x2="129.06" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="135.75" y1="72" x2="135.75" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="142.44" y1="72" x2="142.44" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="149.12" y1="72" x2="149.12" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="155.81" y1="72" x2="155.81" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="162.5" y1="72" x2="162.5" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="169.19" y1="72" x2="169.19" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="175.88" y1="72" x2="175.88" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="182.56" y1="72" x2="182.56" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="189.25" y1="72" x2="189.25" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="195.94" y1="72" x2="195.94" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="202.62" y1="72" x2="202.62" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="209.31" y1="72" x2="209.31" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="216" y1="72" x2="216" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="222.69" y1="72" x2="222.69" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="229.38" y1="72" x2="229.38" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="236.06" y1="72" x2="236.06" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="242.75" y1="72" x2="242.75" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="249.44" y1="72" x2="249.44" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="256.12" y1="72" x2="256.12" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="262.81" y1="72" x2="262.81" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="269.5" y1="72" x2="269.5" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<rect x="276.19" y="38" width="86.94" height="38" rx="0" fill="#CFE2F3"/>
+<rect x="276.19" y="38" width="86.94" height="38" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="282.88" y1="72" x2="282.88" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="289.56" y1="72" x2="289.56" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="296.25" y1="72" x2="296.25" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="302.94" y1="72" x2="302.94" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="309.62" y1="72" x2="309.62" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="316.31" y1="72" x2="316.31" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="323" y1="72" x2="323" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="329.69" y1="72" x2="329.69" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="336.38" y1="72" x2="336.38" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="343.06" y1="72" x2="343.06" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="349.75" y1="72" x2="349.75" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="356.44" y1="72" x2="356.44" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<rect x="363.12" y="38" width="66.88" height="38" rx="0" fill="#D9D9D9"/>
+<rect x="363.12" y="38" width="66.88" height="38" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="369.81" y1="72" x2="369.81" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="376.5" y1="72" x2="376.5" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="383.19" y1="72" x2="383.19" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="389.88" y1="72" x2="389.88" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="396.56" y1="72" x2="396.56" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="403.25" y1="72" x2="403.25" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="409.94" y1="72" x2="409.94" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="416.62" y1="72" x2="416.62" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<line x1="423.31" y1="72" x2="423.31" y2="76" stroke="#6B6B6B" stroke-width="0.5"/>
+<path d="M319.66 76 L319.66 102 L263 102 L263 111" fill="none" stroke="#0F3A66" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M263 117 L266.48 109.8 L259.52 109.8 Z" fill="#0F3A66"/>
+<rect x="226" y="152" width="74" height="26" rx="0" fill="#FFFFFF"/>
+<rect x="226" y="152" width="74" height="26" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="300" y="152" width="56" height="26" rx="0" fill="#FFFFFF"/>
+<rect x="300" y="152" width="56" height="26" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="226" y="178" width="74" height="26" rx="0" fill="#FFFFFF"/>
+<rect x="226" y="178" width="74" height="26" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="300" y="178" width="56" height="26" rx="0" fill="#FFFFFF"/>
+<rect x="300" y="178" width="56" height="26" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="226" y="204" width="74" height="26" rx="0" fill="#CFE2F3"/>
+<rect x="226" y="204" width="74" height="26" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="300" y="204" width="56" height="26" rx="0" fill="#CFE2F3"/>
+<rect x="300" y="204" width="56" height="26" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M388 155.83 A21 3.83 0 0 1 430 155.83 V171.17 A21 3.83 0 0 1 388 171.17 Z" fill="#D9D9D9"/>
+<path d="M388 155.83 A21 3.83 0 0 1 430 155.83 V171.17 A21 3.83 0 0 1 388 171.17 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M388 155.83 A21 3.83 0 0 0 430 155.83" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M388 181.83 A21 3.83 0 0 1 430 181.83 V197.17 A21 3.83 0 0 1 388 197.17 Z" fill="#D9D9D9"/>
+<path d="M388 181.83 A21 3.83 0 0 1 430 181.83 V197.17 A21 3.83 0 0 1 388 197.17 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M388 181.83 A21 3.83 0 0 0 430 181.83" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M388 207.83 A21 3.83 0 0 1 430 207.83 V223.17 A21 3.83 0 0 1 388 223.17 Z" fill="#D9D9D9"/>
+<path d="M388 207.83 A21 3.83 0 0 1 430 207.83 V223.17 A21 3.83 0 0 1 388 223.17 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M388 207.83 A21 3.83 0 0 0 430 207.83" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M388 233.83 A21 3.83 0 0 1 430 233.83 V249.17 A21 3.83 0 0 1 388 249.17 Z" fill="#D9D9D9"/>
+<path d="M388 233.83 A21 3.83 0 0 1 430 233.83 V249.17 A21 3.83 0 0 1 388 249.17 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M388 233.83 A21 3.83 0 0 0 430 233.83" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M388 259.83 A21 3.83 0 0 1 430 259.83 V275.17 A21 3.83 0 0 1 388 275.17 Z" fill="#CFE2F3"/>
+<path d="M388 259.83 A21 3.83 0 0 1 430 259.83 V275.17 A21 3.83 0 0 1 388 275.17 Z" fill="none" stroke="#1A1A1A" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M388 259.83 A21 3.83 0 0 0 430 259.83" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M356 165 L382 164.19" fill="none" stroke="#1A1A1A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M388 164 L380.69 160.75 L380.91 167.7 Z" fill="#1A1A1A"/>
+<path d="M356 191 L382 190.19" fill="none" stroke="#1A1A1A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M388 190 L380.69 186.75 L380.91 193.7 Z" fill="#1A1A1A"/>
+<path d="M356 217 L384.81 262.92" fill="none" stroke="#0F3A66" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M388 268 L387.12 260.05 L381.22 263.75 Z" fill="#0F3A66"/>
+<rect x="2" y="174" width="143.78" height="17" rx="0" fill="#D9D9D9"/>
+<rect x="2" y="174" width="143.78" height="17" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="2" y="218" width="89.84" height="17" rx="0" fill="#D9D9D9"/>
+<rect x="2" y="218" width="89.84" height="17" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="2" y="262" width="36.05" height="17" rx="0" fill="#CFE2F3"/>
+<rect x="2" y="262" width="36.05" height="17" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<text x="2" y="14" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Listing id 250,047,937,643,759,623</text>
+<text x="142.44" y="53.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Time</text>
+<text x="142.44" y="67.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">29,808,037,000 ms after the epoch</text>
+<text x="142.44" y="32" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">40 bits</text>
+<rect x="276.19" y="38" width="86.94" height="38" fill="none" stroke="#1A1A1A" stroke-width="2.2"/>
+<text x="319.66" y="53.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Logical shard</text>
+<text x="319.66" y="67.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">1234</text>
+<text x="319.66" y="32" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">13 bits</text>
+<text x="396.56" y="53.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Sequence</text>
+<text x="396.56" y="67.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">7</text>
+<text x="396.56" y="32" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">10 bits</text>
+<text x="2" y="90" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">1 bit, always 0</text>
+<text x="263" y="128" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">logical</text>
+<text x="263" y="141" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">shard</text>
+<text x="328" y="128" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">shard map:</text>
+<text x="328" y="141" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">database</text>
+<text x="430" y="141" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">databases</text>
+<text x="313.66" y="92" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">shift right 10, keep 13 bits</text>
+<text x="263" y="168.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">1232</text>
+<text x="328" y="168.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">0</text>
+<text x="263" y="194.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">1233</text>
+<text x="328" y="194.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">1</text>
+<rect x="226" y="204" width="74" height="26" fill="none" stroke="#1A1A1A" stroke-width="2.2"/>
+<text x="263" y="220.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">1234</text>
+<rect x="300" y="204" width="56" height="26" fill="none" stroke="#1A1A1A" stroke-width="2.2"/>
+<text x="328" y="220.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">2, now 4</text>
+<text x="409" y="170" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">0</text>
+<text x="409" y="196" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">1</text>
+<text x="409" y="222" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">2</text>
+<text x="409" y="248" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">3</text>
+<text x="409" y="274" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">4</text>
+<text x="430" y="300" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">Database 4 is new</text>
+<text x="2" y="128" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Rows that move when</text>
+<text x="2" y="142" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">4 databases become 5</text>
+<text x="2" y="168" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Id mod databases</text>
+<text x="150.78" y="186.28" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">79.9%</text>
+<text x="2" y="212" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Ranges of shards</text>
+<text x="96.84" y="230.28" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">49.9%</text>
+<text x="2" y="256" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Shard map</text>
+<text x="43.05" y="274.28" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">20.0%</text>
 </svg>

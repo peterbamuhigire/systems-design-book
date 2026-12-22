@@ -71,9 +71,9 @@ The seed alone moves PR-AUC by 0.06, six times a 0.01 promotion margin. Any comp
 
 ## 71.5 Trade-offs in practice: Exact or statistical, snapshot or query, automatic or human, strict or loose
 
-- *Bit-for-bit or statistically reproducible.* Fixed seeds and single-threaded training give identical weights; parallel training on GPUs often cannot, so record the spread instead. Even the language version matters: Python 3.12 made sum() of floats more exact, so the same code trained different weights on 3.11 and on 3.13. The shared model code now adds floats in a plain loop, which gives the same weights on both. Record the environment with the run. Choose this when bit-for-bit identity is cheap (single-threaded, fixed seed); choose the recorded spread when training is parallel.
+- *Bit-for-bit or statistically reproducible.* Fixed seeds and single-threaded training give identical weights; parallel training on GPUs often cannot, so record the spread instead. Even the language version matters: Python 3.12 made sum() of floats more exact, so the same code trained different weights on 3.11 and on 3.13. The shared model code now adds floats in a plain loop, which gives the same weights on both. Record the environment with the run. Ask for bit-for-bit identity when it is cheap (one thread and a fixed seed); choose the recorded spread when training is parallel.
 - *Snapshot or query.* Copying the training data costs storage; re-running a query is cheap but returns whatever the tables hold today.
-- *Automatic or human promotion.* Checks catch the known failures; a person signs off the change that reaches customers. Choose this when a release touches customers directly (add a person); choose automatic promotion for low-risk retraining that passed every check.
+- *Automatic or human promotion.* Checks catch the known failures; a person signs off the change that reaches customers. Add a person when a release touches customers directly; choose automatic promotion for low-risk retraining that passed every check.
 - *Strict or loose margin.* A strict margin rejects real gains; a loose one promotes luck. Judge on several seeds or with a confidence interval ([Chapter 73](ch:73)).
 
 ## 71.6 Common mistakes: Five ways to lose track of a model

@@ -1,12 +1,12 @@
 ---
 title: "A district community noticeboard feed"
-description: "Cost both designs, choose a threshold and avoid wasted work, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "Each resident's feed must be built when a notice is posted or when the app is opened. Cost both designs, choose a threshold and avoid wasted work."
 chapter: 47
 part: 6
 needs: [14, 26, 45]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 14](ch:14) (a cache keeps work close to the reader), [Chapter 26](ch:26) (a queue carries work to background workers) and [Chapter 45](ch:45) (one busy key can overload one server). You will meet: fan-out on write, fan-out on read, hybrid feed. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -39,9 +39,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 47.1.
 
-![Two accounts post. A neighbour with 30 followers is pushed: 30 writes put the notice in each follower's feed. The district office with 49,696 followers is stored once by author and pulled when a resident opens the app. With the threshold at 10,000 followers the lab's work falls from 6,448,233 to 4,393,473 operations.](../images/ch47-figure-47-1.svg)
+![Two accounts post a notice and one resident who follows both opens the app. Above, a neighbour with 30 followers is pushed: 30 writes put the notice in each of the 30 followers' feeds, drawn as 30 small boxes. Below, the district office with 49,696 followers is stored once, in a store of notices by author. When the resident opens the app, dashed arrows read both: their own feed, and the district office's notice, which is pulled. Three bars give a day's work for 50,000 residents: all push 6,448,233 operations, pull from 10,000 followers up 4,393,473, all pull 7,749,895.](../images/ch47-figure-47-1.svg)
 
-**Figure 47.1.** Ordinary accounts are pushed into feeds; popular accounts are pulled when a feed opens. Source: section 47.3.
+**Figure 47.1.** Ordinary accounts are pushed into feeds; popular accounts are pulled when a feed opens. Compare the 30 writes for a neighbour with the single notice stored for the district office. Source: section 47.3 and the lab in section 47.7.
 
 The district office's notice is stored once; residents pick it up when they open the app.
 
@@ -70,8 +70,8 @@ A neighbour's notice to 30 followers costs 30 writes by push, which is cheaper t
 
 ## 47.5 Trade-offs in practice: The read-to-write ratio, the threshold, freshness and storage each have a price
 
-- *Read-to-write ratio.* The more often people open the app, the more push pays. Choose this when residents open the app often (push); choose pull when most followers rarely open it.
-- *Threshold.* Lower thresholds pull more accounts and make merges bigger; higher ones make popular posts expensive. Choose this when a few accounts have far more followers than the rest (pull only those); a single design suits a district where followers are spread evenly.
+- *Read-to-write ratio.* The more often people open the app, the more push pays. Choose push when residents open the app often; choose pull when most followers rarely open it.
+- *Threshold.* Lower thresholds pull more accounts and make merges bigger; higher ones make popular posts expensive. When a few accounts have far more followers than the rest, pull only those; a single design suits a district where followers are spread evenly.
 - *Freshness.* Push delivers within the fan-out time; pull is always current.
 - *Storage.* Pushed feeds store a copy of each id per follower; cap them.
 
@@ -125,7 +125,7 @@ def costs(following, followers, threshold, opens_per_day=5):
 | `--opens 20` | all push 7,198,233; pull at 10,000 11,307,753; all pull 30,999,580 |
 | Part C | push: 49,696 writes, 5.0 s for the last follower; pull: none |
 
-The hybrid does about a third less work than either pure design at five opens a day.
+At five opens a day the hybrid does 32% less work than all push and 43% less than all pull.
 
 *When your result differs.* The follow graph uses a fixed seed, so the counts in Table 47.2 must match exactly. If they differ, check that you left `--opens` and the threshold at their defaults; only `--opens 20` should change the totals.
 
@@ -166,6 +166,10 @@ The answers are in `solutions/ch47_noticeboard_feed/ANSWERS.md`.
 
 9. "Design the feed for a district noticeboard app where the district office has every resident as a follower."
 
+*Write your own*
+
+10. Choose a school, church or association you know. Estimate the followers, daily notices and daily opens of its busiest account and of one ordinary member. Work out writes by push and reads by pull for each, then choose push or pull for each account.
+
 ## 47.9 Design record: A decision record for the noticeboard feed
 
 The artefact here is a decision record (template in Appendix A). Table 47.3 fills one from the lab results and the answer-key extensions.
@@ -174,7 +178,7 @@ The artefact here is a decision record (template in Appendix A). Table 47.3 fill
 
 | Decision | Choice | Cost and evidence | Revisit when |
 | --- | --- | --- | --- |
-| Design | A hybrid feed: push ordinary accounts, pull popular ones | 4,393,473 operations a day against 6,448,233 for all push and 7,749,895 for all pull, at five opens a day (from the lab, default seed) | Few accounts are popular, so the follow graph is no longer skewed |
+| Design | A hybrid feed: push ordinary accounts, pull popular ones | 4,393,473 operations a day against 6,448,233 for all push and 7,749,895 for all pull, at five opens a day (from the lab, default seed) | No account stands out in followers, so the follow graph is no longer skewed |
 | Threshold | Pull accounts with 5,000 or more followers | 3,801,038 operations a day, the lowest of five thresholds tried, with up to 20 accounts merged at an open; 10,000 gives 4,393,473 and up to 17 (from `solutions/ch47_noticeboard_feed/extensions.py`) | Residents open the app far more often: at 20 opens a day, pull at 10,000 costs 11,307,753 against 7,198,233 for all push |
 | Inactive residents | Do not push to them; build their feed when they return | 3,715,898 of the 6,198,233 daily feed writes (60%) go to residents who open the app less than once a week (from the answer-key extensions) | Returning residents wait too long for a first feed |
 | Feed size | Keep only the newest 200 notices in each feed | 30 days of pushing make 185,946,993 feed entries; the cap keeps 10,000,000 (from the answer-key extensions) | Residents scroll back further than 200 notices |

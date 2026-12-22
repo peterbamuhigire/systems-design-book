@@ -1,12 +1,12 @@
 ---
 title: "A replicated queue for mobile-money settlement"
-description: "Acknowledge safely, elect cleanly and set the minimum in-sync size, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "Never lose a settlement message that the queue has acknowledged. Acknowledge safely, elect cleanly and set the minimum in-sync size, then test it in a lab."
 chapter: 63
 part: 6
 needs: [19, 26, 34]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 19](ch:19) (replication), [Chapter 26](ch:26) (queues) and [Chapter 34](ch:34) (logs and partitions). You will meet: in-sync replica set, clean election, minimum in-sync size. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -37,9 +37,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 63.1.
 
-![Three bars show what the new leader holds against what was acknowledged when the leader dies at 8,000 milliseconds. With acks=1 and follower A, 4 acknowledged messages are lost. With acks=all and A, none are lost. With acks=all and the lagging follower B, 1,995 are lost.](../images/ch63-figure-63-1.svg)
+![Above, the leader dies at 8,000 milliseconds. It copies its log to follower A, in sync and 5 milliseconds behind, and to follower B, out of sync and 2,000 milliseconds behind. One message is written each millisecond. Below, three cases compare the messages acknowledged with the messages the new leader holds, on a scale from 0 to 8,000. With acks=1 and A as the new leader, messages to 7,999 were acknowledged, A holds up to 7,995 and 4 are lost. With acks=all and A, both reach 7,995 and none are lost. With acks=all and B, an unclean election, B holds up to 6,000 and 1,995 acknowledged messages are lost.](../images/ch63-figure-63-1.svg)
 
-**Figure 63.1.** What each replica holds when the leader dies under acks=1, acks=all and an unclean election. Source: section 63.3.
+**Figure 63.1.** What the new leader holds decides what is lost when the old one dies. Compare each pair of bars: messages acknowledged against messages the new leader has. Source: section 63.3 and the lab in section 63.7.
 
 **Clean election.** Choosing a new leader only from the in-sync replica set when the leader dies, so that the new leader holds every acknowledged message. Electing a follower that was out of sync (an unclean election) keeps the partition available but throws away everything it had not copied, including acknowledged messages.
 
@@ -65,15 +65,15 @@ One message a millisecond. Follower A copies each message 5 ms after the leader 
 2. A copies each message 5 ms after the leader, so it holds messages up to 7,995. With acks=1 the leader had already answered for 7,996 to 7,999, so those 4 are lost; with acks=all it waited for A, so none are.
 3. B is 2,000 ms behind, so it holds only up to 6,000, and electing it loses 7,995 − 6,000 = 1,995 acknowledged messages.
 
-*Try it with.* Let the leader die at 5,000 ms instead, with the same copy delay for A. How many acknowledged messages does acks=1 lose with A, and how many does an unclean election of B lose?
-
 The only safe pairing is acknowledging after the in-sync followers and electing only an in-sync follower.
+
+*Try it with.* Let the leader die at 5,000 ms instead, with the same copy delay for A. How many acknowledged messages does acks=1 lose with A, and how many does an unclean election of B lose?
 
 ## 63.5 Trade-offs in practice: Acknowledgement mode, lag limit, minimum in-sync size and distant followers
 
-- *acks=1 or acks=all.* One write's latency against waiting for the slowest in-sync follower. Choose this when a lost message costs money (acks=all); choose acks=1 only for data that can be resent, such as heartbeats.
+- *acks=1 or acks=all.* One write's latency against waiting for the slowest in-sync follower. Choose acks=all when a lost message costs money; choose acks=1 only for data that can be resent, such as heartbeats.
 - *Lag limit.* Tight: slow followers drop out and writes stay fast; loose: every write waits for them.
-- *Minimum in-sync size.* Higher protects acknowledged data and refuses writes sooner when replicas fail. Choose this when producers can wait and retry (a minimum of 2); choose 1 only when accepting every write matters more than keeping each one.
+- *Minimum in-sync size.* Higher protects acknowledged data and refuses writes sooner when replicas fail. Choose a minimum of 2 when producers can wait and retry; choose 1 only when accepting every write matters more than keeping each one.
 - *Distant followers.* A replica in another site survives a site loss and adds its round trip to every acknowledgement.
 
 ## 63.6 Common mistakes: Four ways a queue loses acknowledged settlement messages
@@ -85,7 +85,7 @@ The only safe pairing is acknowledging after the in-sync followers and electing 
 
 ## 63.7 The lab: Acknowledge, crash the leader and elect a new one
 
-*Goal.* Write one message a millisecond for 8 seconds, with follower B falling behind at 3 s and the leader dying at 8 s; compare acks=1, acks=all with a clean election and acks=all with an unclean one; then let both followers fall behind and compare minimum in-sync sizes of 1 and 2.
+*Goal.* Write one message a millisecond for 8 seconds, with follower B falling behind at 3 s and the leader dying at 8 s; compare acks=1, acks=all with a clean election and acks=all with an unclean one; then let both followers fall behind from 5 s and compare minimum in-sync sizes of 1 and 2.
 
 *Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch63_settlement_queue/queue_lab.py` in the companion repository. Each follower's lag is a function of time; a follower more than 500 ms behind is out of sync. The model is deterministic.
 
@@ -125,7 +125,7 @@ The heart of the simulation:
 2. Compare acknowledged and lost messages, and acknowledgement times, in Part A; compare lost and refused writes in Part B.
 3. Crash earlier, with a smaller lag: `--crash-ms 6000 --slow-lag-ms 800`.
 
-*Results to expect.* Table 63.2 gives the results (from the lab, default seed).
+*Results to expect.* Table 63.2 gives the results (from the lab).
 
 **Table 63.2.** Lab results: acknowledgement, election and minimum in-sync size
 
@@ -140,9 +140,9 @@ The heart of the simulation:
 
 acks=all with clean elections loses nothing for 5 ms per message. Unclean elections and a minimum in-sync size of 1 both trade acknowledged money for availability; a minimum of 2 trades availability instead.
 
-*When your result differs.* The message times and follower delays use a fixed seed, so Table 63.2 must match exactly. If it differs, check that you left `--crash-ms` and `--slow-lag-ms` at their defaults; only the last row changes them.
+*When your result differs.* The model uses no random numbers, so Table 63.2 must match exactly. If it differs, check that you left `--crash-ms` and `--slow-lag-ms` at their defaults; only the last row changes them.
 
-*Limits of the lab.* Follower delays are drawn from a simple model, and there is one partition and one crash. The lab has no network partitions, no leader election protocol and no producer retry logic.
+*Limits of the lab.* Each follower's delay is a fixed figure that changes at most once, and there is one partition and one crash. The lab has no network partitions, no leader election protocol and no producer retry logic.
 
 *Check your work.*
 
@@ -179,6 +179,10 @@ The answers are in `solutions/ch63_settlement_queue/ANSWERS.md`.
 
 9. "Design the queue that carries settlement messages between mobile-money providers so that no acknowledged message is ever lost."
 
+*Write your own*
+
+10. Choose a record that your shop, clinic or group copies to a second place. Note how many entries are made an hour and how far behind the copy runs. How many entries vanish if the original is lost, and when would you wait for the copy?
+
 ## 63.9 Design record: A decision record for the settlement queue
 
 The artefact here is a decision record (template in Appendix A). Table 63.3 fills one from the lab results and the answer-key extensions.
@@ -210,7 +214,7 @@ Now do the same for your own system.
 - Are producer writes idempotent, with a place to hold messages while writes are refused?
 - Is one replica in another site?
 
-*Failure stories.* The lab's acks=all queue with an unclean election lost 1,995 acknowledged messages when a lagging follower became the leader (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* The lab's acks=all queue with an unclean election lost 1,995 acknowledged messages when a lagging follower became the leader (from the lab). Source: the lab, not an outside incident.
 
 *Further reading.* Apache Kafka documentation, "Replication" in the design section, kafka.apache.org (in-sync replicas, acks and unclean leader election). [Chapter 19](ch:19) covers replication and [Chapter 34](ch:34) covers logs.
 
@@ -220,4 +224,4 @@ Now do the same for your own system.
 - Require at least two in-sync replicas; prefer refusing writes to trusting one copy.
 - Keep the lag limit tight, alert when the in-sync set shrinks, and place one replica in another site.
 
-Further reading: Apache Kafka documentation, "Replication" in the design section, kafka.apache.org (in-sync replicas, acks and unclean leader election). Jay Kreps, Neha Narkhede and Jun Rao, "Kafka: a Distributed Messaging System for Log Processing", NetDB 2011.
+Further reading: Apache Kafka documentation, "Replication" in the design section, kafka.apache.org (in-sync replicas, acks and unclean leader election). Jay Kreps, Neha Narkhede and Jun Rao, "Kafka: a Distributed Messaging System for Log Processing", NetDB 2011 (the log design; it leaves replication to later work).

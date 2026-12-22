@@ -78,7 +78,7 @@ The school keeps a fee balance for each student. The app asks for the balance of
 
 ![Two blocks of plain text, one above the other, with each line named on the right. The request holds the start line GET /balance/amina HTTP/1.1, two header lines and the blank line that ends the headers. The reply holds the status line HTTP/1.1 200 OK, two header lines, a blank line and a JSON body with the balance of 120000 minor units.](../images/chf04-figure-4-2.svg)
 
-**Figure F4.2.** A raw HTTP request and response, labelled. The blank line is what tells the program reading the text that the headers have ended. Source: section F4.4.
+**Figure F4.2.** A raw HTTP request and reply, labelled. The blank line is what tells the program reading the text that the headers have ended. Source: section F4.4.
 
 The browser has the address `http://school.example/balance/amina`. The exchange goes like this:
 

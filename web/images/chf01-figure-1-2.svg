@@ -6,11 +6,11 @@
 <circle cx="27" cy="60" r="7" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33"/>
 <path d="M13 86 C13 66 41 66 41 86 Z" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M134 48 L194 48 L194 88 L124 88 L124 58 Z" fill="#CFE2F3"/>
-<path d="M134 48 L194 48 L194 88 L124 88 L124 58 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M134 48 L194 48 L194 88 L124 88 L124 58 Z" fill="none" stroke="#1A1A1A" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 <rect x="232" y="48" width="74" height="40" rx="5" fill="#CFE2F3"/>
-<rect x="232" y="48" width="74" height="40" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="232" y="48" width="74" height="40" rx="5" fill="none" stroke="#1A1A1A" stroke-width="2.6"/>
 <path d="M232 115 A37 7 0 0 1 306 115 V145 A37 7 0 0 1 232 145 Z" fill="#CFE2F3"/>
-<path d="M232 115 A37 7 0 0 1 306 115 V145 A37 7 0 0 1 232 145 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M232 115 A37 7 0 0 1 306 115 V145 A37 7 0 0 1 232 145 Z" fill="none" stroke="#1A1A1A" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M232 115 A37 7 0 0 0 306 115" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M45 60 L118 60" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M124 60 L116.8 56.52 L116.8 63.48 Z" fill="#1A1A1A"/>

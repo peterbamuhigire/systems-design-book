@@ -57,7 +57,7 @@ The loop is drawn in Figure 10.1. Every event runs through it. Allowed lateness 
 
 ![A loop, read from the top. A phone sends an event, a trip start. First question: is its window already closed? If yes, the event is late and is dropped, and the loop waits for the next one. If no, the event is added to its window and the watermark is set to the newest event time minus the allowed lateness. Second question: has the watermark passed the end of a window? If yes, that window's count is sent out and the window closes. Either way, the loop waits for the next event.](../images/ch10-figure-10-1.svg)
 
-**Figure 10.1.** A window closes when the watermark passes its end; later events are late. Allowed lateness holds the watermark back, which gives slow events more time to arrive. Source: section 10.3.
+**Figure 10.1.** A window closes when the watermark passes its end; an event that arrives for it after that is late. Allowed lateness holds the watermark back, which gives slow events more time to arrive. Source: section 10.3.
 
 *Takeaway.* A stream answers early by guessing when a window is complete, so set allowed lateness from the delay you measure and plan for corrections.
 
@@ -161,7 +161,7 @@ Each step up in lateness buys fewer dropped events with a matching delay: result
 
 ![Two bar charts side by side, sharing one row for each allowed lateness. Exact windows, as a share of 60: 2% at 0 seconds, 2% at 2 seconds, 8% at 5 seconds, 25% at 10 seconds, 63% at 30 seconds, 95% at 120 seconds. Median result delay: 0.4 seconds at 0, 2.4 seconds at 2, 5.5 seconds at 5, 10.4 seconds at 10, 30.4 seconds at 30, 120.5 seconds at 120. Both grow together: more exact results come later.](../images/ch10-figure-10-3.svg)
 
-**Figure 10.3.** Exact windows against allowed lateness, with the median result delay. Read across one row: the setting that makes more windows exact also makes every result later. Source: lab ch10_batch_vs_stream, `python -m labs.ch10_batch_vs_stream.watermark_lab`.
+**Figure 10.3.** Exact windows against allowed lateness, with the median result delay. Read down both charts: each setting that makes more windows exact also makes the results later. Source: lab ch10_batch_vs_stream, `python -m labs.ch10_batch_vs_stream.watermark_lab`.
 
 *When your result differs.* Event times and delays are seeded, so the table must match exactly. If the dropped count differs, check the allowed lateness you set; the median delay should rise with it.
 
@@ -227,7 +227,7 @@ Now do the same for your own system.
 
 *Skippable on a first reading.*
 
-*Production realities.* Apache Flink and Apache Beam both let you set allowed lateness and a side output for late events, and both generate watermarks from the event times they see. A watermark that waits for the slowest source holds back every result, so production jobs watch watermark lag as a metric.
+*Production realities.* Apache Flink and Apache Beam both work out watermarks from event times, but they use the words of this chapter differently. In both, *allowed lateness* is extra time after the watermark has passed the end of a window, during which a late event still updates the result. The delay that this chapter subtracts from the newest event time is called *bounded out-of-orderness* in Flink. Flink can also send events that are later still to a side output. A watermark that waits for the slowest source holds back every result, so production jobs watch watermark lag as a metric.
 
 *Review checklist.*
 

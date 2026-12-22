@@ -1,12 +1,12 @@
 ---
 title: "Monitoring and alerting for a mobile network's cell towers"
-description: "Compress, roll up, retain and alert without noise, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "Keep ten thousand readings a second and alert only on real faults. Compress, roll up, retain and alert without noise, then test it in a lab."
 chapter: 64
 part: 6
 needs: [10]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: Chapters [10](ch:10) (windows), 26 (queues) and 36 (time-series storage). You will meet: delta-of-delta timestamp, rollup, hold period, alert hysteresis. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -29,17 +29,17 @@ By the end of this chapter you will be able to:
 
 ## 64.3 Core ideas: Delta-of-delta timestamps, XOR values, rollups and alert rules
 
-**Delta-of-delta timestamp.** Readings arrive every 10 seconds, so the gap between timestamps barely changes. Storing the change in the gap costs one bit when it is zero and a few bits when the clock jitters.
+**Delta-of-delta timestamp.** Readings arrive every 10 seconds, so the gap between timestamps barely changes. Storing the change in the gap costs one bit when it is zero and nine bits when the clock is off by a second.
 
-**XOR values.** Consecutive readings are close. The XOR of their 64-bit patterns has long runs of zeros at both ends; storing only the bits between them, and reusing the previous window when it fits, makes most values a few bits. Decimal readings such as 38.3 have long, messy binary fractions, so the same readings stored as whole tenths (383) compress much better.
+**XOR values.** Consecutive readings are close. The XOR of their 64-bit patterns has long runs of zeros at both ends. Storing only the bits between them, and reusing the previous window when it fits, costs only a few bits when two readings have similar patterns. Decimal readings such as 38.3 have long, messy binary fractions, so the same readings stored as whole tenths (383) compress much better.
 
 **Rollup.** Old raw points are replaced by per-window summaries (minimum, maximum, sum and count), which still draw averages and extremes. The maximum matters: an average hides short spikes.
 
 This is drawn in Figure 64.1.
 
-![Three bars on a logarithmic time scale: raw 10-second points are kept for 7 days, 5-minute rollups for 90 days and hourly rollups for 2 years. Tiered retention takes 33 gigabytes against 883 gigabytes for raw points kept two years.](../images/ch64-figure-64-1.svg)
+![A telephone tower sends 20 metrics, one reading of each every 10 seconds. They are kept in three tiers, drawn as bars on a line of 730 days that starts at zero. Raw points, one every 10 seconds, are kept for 7 days, a sliver at the start. Rollups of 5 minutes are kept for 90 days, and hourly rollups for 2 years. Each rollup keeps the minimum, maximum, sum and count of its window. In a 5-minute window with a 30-second power spike the average load is 46.4% but the maximum is 96.0%. Two bars give the space for 5,000 towers over two years: 883 GB if every raw point is kept and 33 GB with the three tiers.](../images/ch64-figure-64-1.svg)
 
-**Figure 64.1.** Retention tiers for tower metrics: raw, 5-minute and hourly. Source: section 64.3.
+**Figure 64.1.** Fine detail is kept for days and summaries for years. Each rollup keeps the maximum, so a short spike that the average hides can still be seen. Source: section 64.3 and the lab in section 64.7.
 
 **Usage metrics.** A system you run needs four layers of numbers, from the outside in: traffic (how many requests), errors (how many failed), latency (how long they took) and business use (what customers did with it). A tax portal that counts only traffic cannot tell a busy filing day from one where every paid-tier filing fails. The same alert rules below apply to each layer.
 
@@ -69,15 +69,15 @@ The same reading costs about a sixth as many bits when it is stored as a whole n
 
 1. The timestamps 0, 10, 20, 31, 41 give gaps 10, 10, 11, 10, so the changes in the gap are 0, +1 and −1.
 2. A change of zero costs 1 bit; each non-zero change costs a 2-bit marker plus 7 bits of value, as the table shows.
-3. For the readings, the XOR of the float patterns leaves 45 meaningful bits between its zero runs, and the XOR of the whole tenths 383 and 384 leaves 8, so 45 ÷ 8 is about a sixth.
+3. For the readings, the XOR of the float patterns leaves 45 meaningful bits between its zero runs. The XOR of the whole tenths 383 and 384 leaves 8, so they need about a sixth as many. The few marker bits for each XOR value are not counted.
 
 *Try it with.* Take the timestamps 0, 10, 20, 30, 40, 50. What are the changes in the gap, and how many bits does the table's rule give for them?
 
 ## 64.5 Trade-offs in practice: Raw retention, rollup windows, hold period and hysteresis gap
 
-- *Raw retention.* Longer raw history helps investigations and costs storage linearly. Choose this when engineers often investigate old faults at full detail (keep raw longer); choose short raw retention with rollups when only trends are needed for older data.
+- *Raw retention.* Longer raw history helps investigations and costs storage linearly. Keep raw data longer when engineers often investigate old faults at full detail; choose short raw retention with rollups when only trends are needed for older data.
 - *Rollup windows.* Finer windows draw better charts and cost more.
-- *Hold period.* Longer holds mean fewer false alerts and later true ones. Choose this when readings are noisy and a late alert is acceptable (a long hold); choose a short hold when a fault such as a dead battery must be caught within minutes.
+- *Hold period.* Longer holds mean fewer false alerts and later true ones. Choose a long hold when readings are noisy and a late alert is acceptable; choose a short hold when a fault such as a dead battery must be caught within minutes.
 - *Hysteresis gap.* Wider gaps stop flapping and can keep a recovered tower in alert for longer.
 
 ## 64.6 Common mistakes: Four ways a monitoring system hides faults or cries wolf
@@ -91,7 +91,7 @@ The same reading costs about a sixth as many bits when it is stored as a whole n
 
 *Goal.* Compress a day of one tower's temperature three ways and decode it; price two retention plans and look inside one 5-minute window; run three alert rules over a day in which a cooling fan fails.
 
-*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch64_tower_monitoring/monitor_lab.py` in the companion repository. The encoder follows the delta-of-delta and XOR scheme bit for bit, and the decoder reverses it. The fan failure leaves the temperature hovering just above the 70-degree threshold. Random choices use a fixed seed.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch64_tower_monitoring/monitor_lab.py` in the companion repository. The encoder packs delta-of-delta times and XOR values bit by bit, and the decoder reverses it. Part B prices every stored point at 1.4 bytes. The fan failure leaves the temperature hovering just above the 70-degree threshold. Random choices use a fixed seed.
 
 The heart of the simulation, the alert rules:
 
@@ -152,7 +152,7 @@ Whole tenths compress to about a byte a point; tiered retention keeps two years 
 
 - [ ] My numbers match the table.
 - [ ] I can count the bits for the worked example's timestamps.
-- [ ] I can explain why random numbers barely compress.
+- [ ] I can explain why random values do not compress, although their timestamps do.
 - [ ] I can say why the instant rule alerts 296 times for one fault.
 
 ## 64.8 Exercises and review questions: Recall monitoring terms, count bits, extend the lab
@@ -183,6 +183,10 @@ The answers are in `solutions/ch64_tower_monitoring/ANSWERS.md`.
 
 9. "Design monitoring and alerting for 5,000 cell towers reporting 20 metrics every 10 seconds."
 
+*Write your own*
+
+10. Take ten readings that someone records at a regular interval, such as a fridge temperature or a water level. Count the bits their timestamps need as changes in the gap. Then compute the mean and maximum, and write an alert rule with a hold time.
+
 ## 64.9 Design record: A decision record for tower monitoring
 
 The artefact here is a decision record (template in Appendix A). Table 64.3 fills one from the lab results and the answer-key extensions.
@@ -193,7 +197,7 @@ The artefact here is a decision record (template in Appendix A). Table 64.3 fill
 | --- | --- | --- | --- |
 | Encoding | Delta-of-delta timestamps and XOR values, with readings stored as whole tenths | 1.32 bytes a point, against 6.34 as floats and 8.29 for random numbers (from the lab) | A reading cannot be scaled to a whole number |
 | Retention | Raw points for 7 days, 5-minute rollups for 90 days, hourly rollups for 2 years | 33 GB, against 883 GB for raw points for 2 years (from the lab) | Investigations need raw points older than 7 days |
-| Rollup contents | Minimum, maximum, sum and count | A 30-second spike to 96.0% shows as a window average of 46.4%; only the maximum shows it (from the lab) | Never drop the maximum |
+| Rollup contents | Minimum, maximum, sum and count | A 30-second spike to 96.0% shows as a window average of 46.4%; only the maximum shows it (from the lab) | Never for the maximum |
 | Alert rule | A 5-minute hold with hysteresis, clearing below 66 | 0 false alerts and 2 after the fault, against 7 and 296 for the instant rule; the first alert comes 30.7 minutes after the fault (from the lab) | Engineers must hear of a fault sooner than that |
 | Charts | Read the rollup that gives hundreds to thousands of points | A 30-day chart reads 720 hourly points, against 259,200 raw ones (from the answer-key extensions) | Charts need a finer window than the rollups keep |
 

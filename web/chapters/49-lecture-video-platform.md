@@ -6,7 +6,7 @@ part: 6
 needs: [26, 40, 44]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 26](ch:26) (a queue feeds workers), [Chapter 40](ch:40) (a delivery network serves video segments near the viewer) and [Chapter 44](ch:44) (a retried task must be safe to repeat). You will meet: task graph, resumable upload, adaptive bitrate. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -33,9 +33,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 49.1.
 
-![A task graph of ten tasks. Check upload takes 1 minute and leads to four transcodes of 24, 14, 9 and 6 minutes, extract audio, and thumbnails. Package takes 3 minutes after the transcodes. Captions take 12 minutes after audio. Publish takes 1 minute at the end. The critical path through the 24-minute transcode is 29 minutes, however many workers.](../images/ch49-figure-49-1.svg)
+![Ten steps are bars on a time line from 0 to 29 minutes, each starting as soon as the steps it needs are done. The critical path is blue, each bar starting where the one before it ends: check upload 1 minute, transcode 720p 24, package for streaming 3 and publish 1. The other steps are grey and finish with time to spare: the 480p, 360p and 240p transcodes, extract audio, captions and thumbnails. One worker takes 74 minutes, two take 42 and four or more take 29.](../images/ch49-figure-49-1.svg)
 
-**Figure 49.1.** The critical path sets the floor at 29 minutes, however many workers. Source: section 49.3.
+**Figure 49.1.** The critical path sets the floor at 29 minutes, however many workers there are. Follow the pale blue bars: each one starts only when the one before it ends. Source: section 49.3 and the lab in section 49.7.
 
 **Resumable upload.** The client asks the server for an upload session, then sends the file in chunks. The server records how much it holds. After a drop, the client asks for the offset and sends only what is missing, so a drop costs one chunk, not the whole file.
 
@@ -67,8 +67,8 @@ Starting again grows exponentially with file size: one 600 MB upload must surviv
 
 ## 49.5 Trade-offs in practice: Chunk size, the rendition ladder, segment length and the upward rule each have a price
 
-- *Chunk size.* Small chunks waste little on a drop but pay a request's overhead each; large chunks lose more per drop. Choose this when the link drops often (small chunks); choose large chunks when drops are rare and each request carries a cost.
-- *Rendition ladder.* More renditions fit more connections but cost transcoding time and storage. Choose this when viewers range from phones on mobile data to campus Wi-Fi (more renditions); keep the ladder short when transcoding time or storage is tight.
+- *Chunk size.* Small chunks waste little on a drop but pay a request's overhead each; large chunks lose more per drop. Choose small chunks when the link drops often; choose large chunks when drops are rare and each request carries a cost.
+- *Rendition ladder.* More renditions fit more connections but cost transcoding time and storage. Choose more renditions when viewers range from phones on mobile data to campus Wi-Fi; keep the ladder short when transcoding time or storage is tight.
 - *Segment length.* Short segments let the player adapt quickly; long ones compress better and need fewer requests.
 - *Adapting fast or smoothly.* Moving up at the first good segment raises quality but makes the picture jump; waiting for several good segments before moving up (hysteresis) is calmer.
 
@@ -170,6 +170,10 @@ The answers are in `solutions/ch49_lecture_video/ANSWERS.md`.
 
 9. "Design a lecture-video platform for universities: lecturers upload from campus, students watch on Wi-Fi and on mobile data."
 
+*Write your own*
+
+10. Find a large file that you or a colleague sends over a poor link. Note its size and roughly how many megabytes pass between drops. Work out the data sent if each drop restarts the upload, and with resumable 5 MB chunks. Is resuming worth building?
+
 ## 49.9 Design record: A decision record for the lecture platform
 
 The artefact here is a decision record (template in Appendix A). Table 49.3 fills one from the lab results and the answer-key extensions.
@@ -204,7 +208,7 @@ Now do the same for your own system.
 
 *Failure stories.* The lab's own first upload started again after every drop: for a 600 MB file it sent 17,051 MB in the seeded run, and fixed 720p playback stalled for 1,246 s (from the lab, default seed). Source: the lab, not an outside incident.
 
-*Further reading.* R. Pantos and W. May, RFC 8216, on streaming over the Hypertext Transfer Protocol (HTTP), *HTTP Live Streaming*, 2017 (renditions, segments and playlists). The tus resumable upload protocol, tus.io (offsets and resuming). Te-Yuan Huang, Ramesh Johari, Nick McKeown, Matthew Trunnell and Mark Watson, "A Buffer-Based Approach to Rate Adaptation: Evidence from a Large Video Streaming Service", SIGCOMM 2014.
+*Further reading.* R. Pantos and W. May, RFC 8216, 2017, which defines streaming over the Hypertext Transfer Protocol (HTTP) under the title *HTTP Live Streaming* (renditions, segments and playlists). The tus resumable upload protocol, tus.io (offsets and resuming). Te-Yuan Huang, Ramesh Johari, Nick McKeown, Matthew Trunnell and Mark Watson, "A Buffer-Based Approach to Rate Adaptation: Evidence from a Large Video Streaming Service", SIGCOMM 2014.
 
 ## 49.11 Summary: A task graph, resumable chunks and adaptive bitrate each remove one failure, and each has a price to measure
 

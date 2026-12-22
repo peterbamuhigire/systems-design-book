@@ -6,7 +6,7 @@ part: 6
 needs: [12, 22, 55]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 12](ch:12) (a unique key and a transaction), [Chapter 22](ch:22) (an index finds rows without reading them all) and [Chapter 55](ch:55) (a hold that expires, and a checkout in steps). You will meet: room-night row, availability bitmap, overbooking. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -35,11 +35,11 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 57.1.
 
-![Two columns. Night by night, guest 1 takes nights 3 and 4 and then clashes on night 5, leaving two orphan nights that block other guests. In one transaction, the three nights are inserted together, night 5 clashes, all are rolled back and no orphan remains. The lab gives 123 bookings with no doubles and no orphans.](../images/ch57-figure-57-1.svg)
+![Two columns show the same room on nights 2 to 6. Guest 2 already holds night 5 and guest 1 asks for nights 3 to 5. Left, night by night: night 3 is taken, night 4 is taken, and night 5 clashes, marked with a cross. Nights 3 and 4 stay taken with no guest coming, two orphans that block other guests. Right, in one transaction: the three nights are inserted together, night 5 clashes and all three are undone, so nights 3 and 4 are free again. In the lab, night by night makes 116 bookings and leaves 17 orphan room-nights; one transaction makes 123 and leaves none.](../images/ch57-figure-57-1.svg)
 
-**Figure 57.1.** Two guests booking the same room, night by night and in one transaction. Source: section 57.3.
+**Figure 57.1.** Two guests want the same room on night 5. Taken night by night, the failed booking leaves two nights blocked; in one transaction it leaves none. Source: section 57.3 and the lab in section 57.7.
 
-**Availability bitmap.** One bit per room per night (1 = taken), kept for search. For search, keep one bit per room per night (1 = taken). A stay is free when the room's bitmap AND a mask of the stay's nights is zero. A year for 12,000 rooms fits in about half a megabyte. To find every possible stay of k nights in a room's year, shift the bitmap by 0 to k − 1 nights and OR the shifts together; any night still 0 is a night a stay can start.
+**Availability bitmap.** One bit per room per night (1 = taken), kept for search. A stay is free when the room's bitmap AND a mask of the stay's nights is zero. A year for 12,000 rooms fits in about half a megabyte. To find every possible stay of k nights in a room's year, shift the bitmap right by 0 to k − 1 nights and OR the shifts together. Any night still 0 is a night on which a stay can start.
 
 **Overbooking.** Accepting more bookings than there are rooms, because some guests never arrive. If a tenth of guests never arrive, a full house leaves rooms empty. Accepting a few more bookings fills them, at the risk of turning away a guest who arrives to no room.
 
@@ -72,7 +72,7 @@ The mask for k nights from night f is ((1 << k) − 1) << f; one AND answers for
 ## 57.5 Trade-offs in practice: Rows or bitmaps, holding or refusing, how much to overbook and one site or many
 
 - *Rows or bitmaps.* Rows with a unique key are the truth; bitmaps are a fast copy for search, rebuilt from booking events and re-checked at booking time.
-- *Holding or refusing.* A hold during payment avoids losing the room but blocks it; refusing a clashing request and retrying another room is simpler. Choose this when payment is slow and rooms are scarce (a hold that expires); choose refusing when payment is quick or rooms are plentiful.
+- *Holding or refusing.* A hold during payment avoids losing the room but blocks it; refusing a clashing request and retrying another room is simpler. Choose a hold that expires when payment is slow and rooms are scarce; choose refusing when payment is quick or rooms are plentiful.
 - *Overbooking.* Fewer empty rooms against angry guests; set it from the measured no-show rate. Choose this when the site has a measured no-show rate and a plan for the guest turned away; choose to book exactly to capacity when no-shows are rare or a turned-away guest is costly.
 - *One site or many.* Guesthouses list on several sites; without a shared calendar, two sites can sell the same night.
 
@@ -136,7 +136,7 @@ def search(lists, bitmaps, first, k, room_ids, method):
 | Part C, 20 / 22 / 24 bookings | empty 2.00 / 0.64 / 0.12; turned away 0.00 / 0.44 / 1.72 |
 | `--requests 3000 --no-show 0.2` | 247 sold twice; 49 orphans; 134 clean bookings; 24 bookings: 1.22 empty, 0.42 turned away |
 
-Only the transaction is both safe and clean; bitmaps answer the search with 60 times fewer comparisons; and two extra bookings on 20 rooms cut empty rooms by two-thirds at the cost of turning away fewer than one guest in two nights.
+Only the transaction is both safe and clean; bitmaps answer the search with 60 times fewer comparisons. Two extra bookings on 20 rooms cut empty rooms by two-thirds at the cost of turning away about 0.44 guests a night.
 
 *When your result differs.* Requests and inventory use fixed seeds, so Table 57.2 must match exactly. If it differs, check that you left `--requests` and `--no-show` at their defaults; only the last row changes them.
 
@@ -176,6 +176,10 @@ The answers are in `solutions/ch57_guesthouse_booking/ANSWERS.md`.
 *Interview question*
 
 9. "Design a booking site for small guesthouses near national parks that never double-books a room."
+
+*Write your own*
+
+10. Choose a room, hall or vehicle that is booked by the day. Write its next eight days as a bitmap and test two three-day requests with a mask and one AND. Then find its no-show rate and say whether you would overbook.
 
 ## 57.9 Design record: A decision record for the booking site
 
