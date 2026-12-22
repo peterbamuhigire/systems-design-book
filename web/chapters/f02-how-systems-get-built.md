@@ -6,7 +6,7 @@ part: 0
 needs: [F1]
 read_minutes: 90
 lab_minutes: 45
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter F1](ch:F1) (a system has parts, a boundary and failures). You will meet: lifecycle, stakeholder, requirement, testable requirement, quality attribute, target, decision record, essential complexity, accidental complexity. Time: about 1.5 hours to read, 45 minutes for the lab.*
@@ -21,7 +21,7 @@ A school asks a small team to build a way for parents to pay fees by phone. The 
 
 The team builds for six weeks. On the last day of term, 600 parents try to pay in one hour. The page is slow, a few payments are missing from the list and the bursar says it is not what she asked for. The team says it is quick. She says it is not. Nobody can settle the argument, because "quick" never had a number.
 
-This chapter answers one question. How do you turn a wish into something that a test can pass or fail?
+How do you turn a wish like "quick" into a sentence that a test can pass or fail? This chapter does it for all five.
 
 ## F2.2 Learning goals: Turn wishes into tests and record the choices
 
@@ -72,7 +72,7 @@ Designers also separate two kinds of difficulty.
 
 Remove accidental complexity. Respect the essential kind.
 
-Last, a word on how to read this book and any code. Read the code before you trust it. Run it, change one number and check that the output changes in the way you predicted. This rule applies to code that you write, code in this book and code produced by a tool that writes code for you. Make it run, make it right, then make it fast, and check each step.
+Read code before you trust it. Run it, change one number and check that the output changes in the way you predicted. This rule applies to code that you write, code in this book and code produced by a tool that writes code for you. Make it run, make it right, then make it fast, and check each step.
 
 *Takeaway.* Turn each wish into a test with a number, record each choice with its reason, and run the code before you trust it.
 
@@ -169,7 +169,7 @@ The answers are under Chapter F2 in the free answers book, *Systems Design by Do
 
 ## F2.9 Design record: A requirements table and a decision record
 
-The artefact is a **requirements table** and a **decision record** (templates in Appendix A). Table F2.3 shows the decision record from the lab.
+The school keeps two records (templates in Appendix A). Its **requirements table** is Table F2.2, which says when the work is done. Its **decision record** is Table F2.3, which says why the team left cards out. The figure that can reopen the choice is in the last row: more than 10 parents in 100 who cannot pay.
 
 **Table F2.3.** Decision record for the school-fees payment channels
 
@@ -182,7 +182,7 @@ The artefact is a **requirements table** and a **decision record** (templates in
 | Why | It meets R1 to R5 at the lowest cost; cards wait until a term of data exists |
 | Revisit | After one term, if more than 10 parents in 100 cannot pay |
 
-Now do the same for your own system.
+For your own system, write the last row first. Choose a number that you can count without extra work, as the bursar can count the parents who still come to the office with cash.
 
 ## F2.10 Notes for practitioners: Requirements, gates and decisions in production
 
@@ -199,9 +199,9 @@ Skippable on a first reading.
 - Does each important decision have a record with a "do nothing" option?
 - Does each record say what would reverse it?
 
-*Failure stories.* No sourced failure story is cited here yet. The school-fees case is a teaching example. [Chapter 77](ch:77) on requirements and [Chapter 78](ch:78) on decisions cite real cases with sources and dates.
+*Failure stories.* The school-fees case is a teaching example. Its failure is six weeks of work with no agreed number for "quick". The lab's checker would have refused that wish on the first day.
 
-*Further reading.* Chapter 77 on writing requirements and Chapter 78 on decision records. Appendix A holds the templates used in this chapter.
+*Further reading.* [Chapter 77](ch:77) on writing requirements and [Chapter 78](ch:78) on decision records. Appendix A holds the templates used in this chapter.
 
 ## F2.11 Summary: Give every wish a number and every choice a record
 
@@ -210,5 +210,3 @@ Skippable on a first reading.
 - A testable requirement has a verb and a number.
 - A quality is a number with a target and a way to measure it.
 - Write down what you chose, what else you considered and what would change your mind.
-
-Further reading: Chapters [77](ch:77) and [78](ch:78) for the full method, and the review checklist in F2.10.

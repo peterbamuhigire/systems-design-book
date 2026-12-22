@@ -6,7 +6,7 @@ part: 5
 needs: [5, 25]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 5](ch:5) (a limiter caps how often one caller may try) and [Chapter 25](ch:25) (a gateway checks a signed token). You will meet: salt, access token, refresh token, token rotation, one-time code. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -43,7 +43,7 @@ By the end of this chapter you will be able to:
 
 **Token rotation.** With rotation, each refresh returns a new refresh token and retires the old one; if a retired token is ever presented again, two parties hold copies, and the bank revokes every token descended from it.
 
-**One-time code.** For large transfers and new payees, ask for a code from an authenticator app: hash-based message authentication code (HMAC) of a shared secret and the current 30-second step, cut to 6 digits (time-based one-time password (TOTP), RFC 6238). Accept a step either side for clock drift, and limit attempts.
+**One-time code.** For large transfers and new payees, ask for a code from an authenticator app: hash-based message authentication code (HMAC) of a shared secret and the current 30-second step, cut to 6 digits (time-based one-time password (TOTP), RFC 6238). Accept a step either side for clock drift, accept each code only once, and limit attempts.
 
 **OAuth 2.** A standard for letting one app act for a customer at another service without holding the customer's password; it grants authority (what the app may do), not identity (RFC 6749).
 
@@ -51,15 +51,21 @@ By the end of this chapter you will be able to:
 
 **PKCE.** On a mobile app the code that comes back from the sign-in page can be stolen by another app on the same phone, so the app uses Proof Key for Code Exchange (RFC 7636): it makes a random secret, sends only its hash when sign-in starts, and sends the secret itself when it swaps the code for a token, so a stolen code alone is useless.
 
+*One sign-in, step by step.* A parent opens the school-fees app and chooses to pay from a bank account.
+
+1. The app makes three random values and keeps them for this one sign-in: the PKCE secret; a *state*, which must come back unchanged; and a *nonce*, a value used once, which must appear inside the identity token. It opens the bank's sign-in page in the phone's browser and sends its own name, its return address, the state, the nonce and the hash of the secret. Someone who copies this message has a hash, not the secret.
+2. The bank checks that the return address is exactly the one the app registered. The parent types the PIN on the bank's page, so the school-fees app never sees it. The bank stores the hash beside a new code that works once and lives a few minutes.
+3. The browser returns to the app with the code and the state. If the state is not the one it kept, the app stops, because it did not start this sign-in. Someone who copies the code cannot use it without the secret.
+4. The app sends the code and the secret straight to the bank. The bank hashes the secret, compares it with the stored hash, checks that the code was issued to this app for this return address and is fresh and unused, and marks it used. A copy of this message now holds a spent code.
+5. The bank returns an access token, a refresh token and an identity token. The app checks that the identity token is signed by the bank, was made for this app, has not expired and carries the nonce. It keeps the refresh token in the phone's secure store. Someone who copies the access token can use it until it expires, in minutes; a copied refresh token works until its reuse is detected.
+
 Every one of these exchanges runs over TLS (RFC 8446); the old name Secure Sockets Layer (SSL) is obsolete and its versions are retired.
 
-This is drawn in Figure 43.1.
+Figure 43.1 sets four ways in beside the layer that limits each.
 
 ![A thief at the top has four separate ways in, and one layer limits each. A guessed PIN: PINs are stored as slow, salted hashes and lock after 3 tries, so three random tries succeed 0.03% of the time and the three commonest PINs 8.1%. A stolen access token: it is signed and lives 15 minutes, so it is soon useless. A stolen refresh token: it is replaced at every use, so if the customer keeps using the app the stolen copy works for 15 minutes, against 42,600 without rotation. A signed-in phone: a one-time code of 6 digits, new every 30 seconds, is asked for before a large transfer or a new payee.](../images/ch43-figure-43-1.svg)
 
 **Figure 43.1.** Each layer limits what a thief gains from a guessed PIN, a stolen token or a signed-in phone. No layer stops everything, so each one is there to limit the harm when another fails. Source: section 43.3 and the lab in section 43.7.
-
-No single layer is enough; each one limits what a thief gains from defeating another.
 
 *Takeaway.* Never store the PIN itself, slow-hash it and limit attempts, keep access tokens short, rotate refresh tokens so a replayed one reveals a thief, and add a one-time code for big transfers.
 
@@ -87,7 +93,7 @@ Slow hashing turns seconds into weeks, which matters for passwords; for 4-digit 
 
 ## 43.5 Trade-offs: Hash cost, lock-outs, token lifetimes and stateless checks
 
-- *Hash cost.* Slower hashes protect stolen data and cost the bank CPU at every sign-in. Choose a slower hash when a stolen database is the main risk; choose a cheaper one when sign-in volume is high and the attempt limit already blocks guessing.
+- *Hash cost.* Slower hashes protect stolen data and cost the bank CPU at every sign-in. Choose a slower hash when a stolen database is the main risk; choose a cheaper one when sign-in volume is high and the attempt limit already blocks guessing. The lab's setting (N = 16,384, one pass) is below the minimum of the Open Worldwide Application Security Project (OWASP), which asks for five passes at that N; that costs about five times the 35 ms.
 - *Lock-outs.* Few attempts stop guessing and let an attacker lock customers out on purpose; restore access through a second channel. Allow few attempts when guessing is the main risk; choose more attempts, with a second channel to restore access, when attackers could lock real customers out on purpose.
 - *Token lifetimes.* Short access tokens limit a theft and cost refreshes; long refresh tokens are convenient and widen the window when rotation cannot help.
 - *Stateless tokens.* Signed tokens need no lookup but cannot be revoked before they expire; keep them short, or keep a revocation list.
@@ -95,15 +101,15 @@ Slow hashing turns seconds into weeks, which matters for passwords; for 4-digit 
 ## 43.6 Common mistakes: Four ways a sign-in lets a thief keep access
 
 - *Unsalted or fast hashes.* One table cracks everyone. Fix: a salt for each customer and a slow hash.
-- *Trusting the token header's algorithm.* "alg: none" tokens have been accepted by real libraries.
+- *Trusting the token header's algorithm.* "alg: none" tokens have been accepted by real libraries. Fix: name the one allowed algorithm in the server's own code.
 - *Refresh tokens that never rotate.* A copy works for a month. Fix: rotate at every refresh.
-- *Thinking rotation ends every theft.* If the customer stops using the app, nobody reuses the token, and nothing is detected; customers need "sign out everywhere".
+- *Thinking rotation ends every theft.* If the customer stops using the app, nobody reuses the token, and nothing is detected. Fix: give customers "sign out everywhere", and revoke tokens when a phone is reported lost.
 
 ## 43.7 The lab: Hash PINs, check tokens, follow a stolen refresh token and test one-time codes
 
 *Goal.* Compare unsalted, salted fast and slow PIN hashes and attempt limits for 10,000 customers; sign and check access tokens, including forged ones; follow a stolen refresh token with and without rotation; and check one-time codes against RFC 6238.
 
-*Setup.* Python 3.11 or later, standard library only (hashlib.scrypt, hmac). The full file is `labs/ch43_bank_login/login_lab.py` in the companion repository. Hash timings in Part A vary by machine; everything else is deterministic.
+*Setup.* Python 3.11 or later, standard library only (hashlib.scrypt, hmac). The full file is `labs/ch43_bank_login/login_lab.py` in the companion repository. The PINs are an assumed mix, not real ones: one customer in four picks from ten favourites. Hash timings in Part A vary by machine; everything else is deterministic.
 
 Checking a token: the server fixes the algorithm, compares signatures in constant time, and checks expiry:
 
@@ -161,11 +167,9 @@ def totp(secret, unix_time, step=30, digits=6):
 | Part D | 6 of 6 RFC 6238 values; drift 20 s and 45 s accepted, 100 s rejected |
 | `--window 0` | only the 20 s drift accepted |
 
-The hash protects a stolen database for days, not for ever; the attempt limit, short tokens and rotation are what limit a thief day to day.
-
 *When your result differs.* Guess times in Part A depend on the machine, so only their order of size must match Table 43.2; the counts of shared hashes, rejected tokens and token minutes are fixed and must match exactly. If Part D differs, check `--window` against its default.
 
-*Limits of the lab.* Tokens and codes are built from the standard library and checked in one process. The lab has no secure phone storage, no SIM-swap check, no real short message (SMS) or authenticator app, and the attacker is a script, not a person.
+*Limits of the lab.* The 8.1% depends on the assumed mix of PINs. Part C counts only how long the stolen refresh token works; an access token obtained just before the family is revoked still works until it expires, up to 15 minutes more. Tokens and codes are built from the standard library and checked in one process. The lab has no secure phone storage, no SIM-swap check, no real short message (SMS) or authenticator app, and the attacker is a script, not a person.
 
 *Check your work.*
 
@@ -208,20 +212,20 @@ The answers are under Chapter 43 in the free answers book, *Systems Design by Do
 
 ## 43.9 Design record: A decision record for the banking sign-in
 
-The artefact here is a decision record (template in Appendix A). Table 43.3 fills one from the lab results and the answer-key extensions.
+Table 43.3 records how much a thief gains at each layer, so that a later change to one layer can be judged against the rest. The attempts row matters most: ten tries instead of three would open 25.3% of accounts instead of 8.1%. The columns follow the decision record in Appendix A.
 
 **Table 43.3.** Decision record for the banking sign-in
 
 | Decision | Choice | Cost and evidence | Revisit when |
 | --- | --- | --- | --- |
-| PIN storage | Salted scrypt (N = 16,384) | About 35 ms a guess, so about 40 days to recover 10,000 PINs; unsalted, 280 customers shared one hash (from the lab; times vary by machine) | Guess hardware gets much faster, or sign-in CPU cost becomes a limit |
+| PIN storage | Salted scrypt (N = 16,384 in the lab; at least the OWASP minimum in service) | About 35 ms a guess, so about 40 days to recover 10,000 PINs; unsalted, 280 customers shared one hash (from the lab; times vary by machine) | Guess hardware gets much faster, or sign-in CPU cost becomes a limit |
 | Attempts | Three, then a cooling-off lock | Random guessing opens 0.03% of accounts; the three most common PINs open 8.1% with 3 attempts, 13.3% with 5 and 25.3% with 10 (from the lab and `solutions/ch43_bank_login/extensions.py`) | Lock-outs are used against customers on purpose |
 | Weak PINs | Refuse the 20 most common | The same attacks open 0.2%, 0.3% and 0.5% (from the extensions) | Customers cannot remember a PIN that is not common |
 | Access token | Signed, minutes of life, algorithm fixed by the server | A changed payload, "alg: none" and an expired token were all rejected (from the lab) | A token must be revoked before it expires |
-| Refresh token | Rotating, with reuse detection | A thief kept access for 42,600 minutes without rotation and 15 with it, when the customer kept using the app (from the lab) | Customers use the app rarely, so reuse is rarely seen |
+| Refresh token | Rotating, with reuse detection | A stolen copy worked for 42,600 minutes without rotation and 15 with it, when the customer kept using the app (from the lab) | Customers use the app rarely, so reuse is rarely seen |
 | Large transfers | One-time code, one step either side | All 6 RFC 6238 test values matched; with three codes accepted, 5 guesses every 30 seconds for a day hit 4.2% and 100 hit 57.9% (from the lab and the extensions) | Attempts for each account cannot be limited |
 
-Now do the same for your own system.
+For your own sign-in, put in your own attempt limit, token lifetimes and usual time between refreshes. Then add the row this table lacks: what happens in the first hour after a customer reports a lost phone, and who does it.
 
 ## 43.10 Notes for practitioners: What production adds to this chapter
 
@@ -242,8 +246,6 @@ Now do the same for your own system.
 
 *Failure stories.* In 2015 Tim McLean reported that several widely used libraries for signed tokens accepted a token whose header said "alg: none", so a forger could write any claims without a key. Source: Tim McLean, "Critical vulnerabilities in JSON Web Token libraries", 2015, details checked in December 2026; no numbers are taken from it.
 
-*Further reading.* RFC 6238, *TOTP: Time-Based One-Time Password Algorithm*, 2011. RFC 7519, *JSON Web Token (JWT)*, 2015. Open Worldwide Application Security Project (OWASP), *Password Storage Cheat Sheet* (cheatsheetseries.owasp.org).
-
 ## 43.11 Summary: Slow-hash the PIN, limit attempts, keep tokens short and rotate refresh tokens
 
 - Salt and slow-hash every PIN and password; protect short PINs with attempt limits and device binding.
@@ -251,4 +253,4 @@ Now do the same for your own system.
 - Rotate refresh tokens with reuse detection, and let customers revoke every session.
 - One-time codes for risky actions, with a narrow window and attempt limits.
 
-Further reading: RFC 6238, *TOTP: Time-Based One-Time Password Algorithm*, 2011. RFC 7519, *JSON Web Token (JWT)*, 2015. OWASP, *Password Storage Cheat Sheet* (cheatsheetseries.owasp.org).
+Further reading: RFC 6238, *TOTP: Time-Based One-Time Password Algorithm*, 2011. RFC 7519, *JSON Web Token (JWT)*, 2015. RFC 9700, *Best Current Practice for OAuth 2.0 Security*, 2025. OWASP, *Password Storage Cheat Sheet* (cheatsheetseries.owasp.org).

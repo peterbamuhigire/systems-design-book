@@ -6,7 +6,7 @@ part: 2
 needs: [15, 18]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 15](ch:15) (a hash ring places keys on nodes) and [Chapter 18](ch:18) (replicas divide reads, never writes). You will meet: sharding, shard key, hash placement, range placement, scatter-gather, compound key. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -55,7 +55,7 @@ Figure 21.1 shows the share of members on each of the 8 shards, in percent, unde
 
 **Figure 21.1.** 200,000 members on 8 shards: two placements. The dashed line is the average, and shard 0 on the lower chart stands far above it. Source: section 21.4.
 
-Dealing districts to shards two at a time gives every shard the same number of districts and very different amounts of data. Hashing ignores districts and divides the members evenly, at the price of reading every shard for a district report.
+Every shard on the lower chart holds the same number of districts, and still the amounts of data differ widely.
 
 *Takeaway.* Pick the shard key the requests carry and hash it, because placing whole districts together lets one surge land on a single shard.
 
@@ -70,7 +70,7 @@ Kampala holds 25% of members and Wakiso 20%. Dealt in order, they share shard 0:
 | Hash of member | 1.01 | 1.01 | 8 shards | 1 shard |
 | By district | 3.59 | 6.66 | 1 shard | 1 shard, after a directory lookup |
 
-Follow the steps:
+Set each shard's share beside an even one:
 
 1. *Fair share.* Eight shards: 1/8 = 12.5% each.
 2. *District placement.* Kampala (25%) and Wakiso (20%) share shard 0: 45%.
@@ -82,9 +82,9 @@ Follow the steps:
 ## 21.5 Trade-offs: Hash for balance, ranges for locality, and shard late
 
 - *Pick the key the requests carry.* Claims are written and read per member; the member number is in almost every request.
-- *Hash for balance, ranges for locality.* Hash placement survives skew and surges. Choose this when load is uneven or comes in surges. Ranges make range queries cheap and hot spots likely, so use them when range queries matter more than balance.
+- *Hash for balance, ranges for locality.* Hash placement survives skew and surges. Ranges make range queries cheap and hot spots likely. Use them when range queries matter more than balance.
 - *Serve cross-shard reports elsewhere.* Feed a reporting store from the shards ([Chapter 10](ch:10)) instead of scatter-gathering on the live database.
-- *Shard late.* Sharding takes away joins, constraints and simple transactions. Exhaust indexes, caching, replicas and a bigger machine first. Choose this when indexes, caching, replicas and a bigger machine no longer fit.
+- *Shard late.* Sharding takes away joins, constraints and simple transactions. Do it only when indexes, caching, replicas and a bigger machine no longer carry the load.
 
 ## 21.6 Common mistakes: Four ways a shard key goes wrong
 
@@ -124,7 +124,7 @@ Balance is reported as the busiest shard's load divided by the average shard's: 
 5. Read the last two columns. Which placement makes a district report cheap, and what does district placement need before it can find one member's history?
 6. Use fewer, larger shards: `--shards 4`. Does the skew go away?
 
-*Results to expect.* Table 21.2 gives the results (from the lab, seed 1).
+*Results to expect.* Table 21.2 gives the results (from the lab, default seed).
 
 **Table 21.2.** Lab results: placement balance across four runs
 
@@ -135,7 +135,7 @@ Balance is reported as the busiest shard's load divided by the average shard's: 
 | `--surge 30` | outbreak 1.04 | outbreak 5.06 |
 | `--shards 4` | 1.00 / 1.01 / 1.01 | 2.32 / 2.33 / 1.76 |
 
-Hashing stays within a few percent of even whatever happens. District placement is uneven from the start and gets worse exactly when an outbreak lands on a big district, the moment the scheme most needs its claims system.
+Hashing stays within a few percent of even in every run. District placement is uneven from the start and gets worse exactly when an outbreak lands on a big district, the moment the scheme most needs its claims system.
 
 *When your result differs.* Placement is seeded, so shares must match. Hash shares stay within a few percent of even; if district placement looks even, the district map has changed. With `--shards 4` every figure changes, so compare with the fair share and not with the table.
 
@@ -183,20 +183,18 @@ The answers are under Chapter 21 in the free answers book, *Systems Design by Do
 
 ## 21.9 Design record: A shard-key decision record for the claims database
 
-The artefact here is a decision record (template in Appendix A). Table 21.3 fills one from the lab results.
+Changing a shard key later means moving every row, so the reason for it should be written down. Table 21.3 (template in Appendix A) hashes the member number: the busiest shard then held at most 1.04 times the average, where district placement reached 6.66 in an outbreak. For your own data, find the largest single value of each candidate key. If one district, shop or customer is bigger than a fair share, that key cannot be balanced.
 
 **Table 21.3.** Shard-key decision record for the claims database
 
 | Decision | Choice | Reason | Revisit when |
 | --- | --- | --- | --- |
-| Shard key | Hash of the member number | Busiest shard 1.01 to 1.04 times the average in every run (from the lab, seed 1) | Most requests stop carrying the member number |
+| Shard key | Hash of the member number | Busiest shard 1.01 to 1.04 times the average in every run (from the lab) | Most requests stop carrying the member number |
 | Number of shards | 256 logical shards on 8 machines | Moving a logical shard rebalances without rehashing ([Chapter 15](ch:15)) | Machines pass 64 logical shards each (assumption) |
 | District reports | Reporting store fed by a change stream | Hashing makes each report read all 8 shards (from the lab) | Reports must be live to the second |
 | Reference data (clinics, tariffs) | Copied to every shard | Joins stop at the shard boundary | A copy cannot be kept current |
 | Cross-shard writes | Idempotent, resumable workflow | A claim's writes stay on its member's shard where possible | A new feature needs atomic two-shard updates |
 | Monitoring | Load per shard, not the total | District placement reached 6.66 times average in an outbreak (from the lab) | Any shard passes 1.5 times average (assumption) |
-
-Now do the same for your own system.
 
 ## 21.10 Notes for practitioners: What production adds to this chapter
 

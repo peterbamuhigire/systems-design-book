@@ -6,7 +6,7 @@ part: 1
 needs: [2, 9]
 read_minutes: 120
 lab_minutes: 90
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 2](ch:2) (load and waiting); [Chapter 9](ch:9) (queues and timeouts). You will meet: fault, failure, exponential backoff, jitter, circuit breaker, redundancy. Time: about 2 hours to read, 1.5 hours for the lab.*
@@ -17,9 +17,9 @@ updated: 2026-12-22
 
 ## 11.1 The problem: Retries turned a three-second blip into a long outage
 
-The ledger database behind a mobile-money agent app fails over to its standby, and for three seconds every query fails. Every agent's app was written to be resilient: on error, retry. Within a second the database, now back, is receiving four times its normal traffic: every original request plus three retries. It slows down, more requests time out, and those retry too. A three-second blip has become an outage that lasts long after the database is healthy again.
+The ledger database behind a mobile-money agent app fails over to its standby, and for three seconds every query fails. Every agent's app was written to be resilient: on error, retry. Within a second the failing database is receiving four times its normal traffic: every original request plus three retries. When it comes back it must serve that crowd as well. It slows down, more requests time out, and those retry too. A three-second blip has become a long outage.
 
-Retries are the most common fault-tolerance tool, and the most common way to turn a small failure into a large one. This chapter compares retry strategies, circuit breakers and redundancy, and shows the cost of each. The question: which protection stops a small failure from growing?
+A retry can rescue a request, and thousands of retries can turn a small failure into a large one. What does each protection (retry strategies, circuit breakers and redundancy) save, and what does it cost?
 
 ## 11.2 Learning goals: Choose retry, breaker and redundancy policies and measure their cost
 
@@ -59,7 +59,7 @@ $$
 
 The word *independently* carries the weight. Replicas that share a power supply, a network, a region or a deploy pipeline can fail together. If a shared fault takes everything down a fraction s of the time, availability can never exceed 1 − s, however many replicas you add.
 
-The breaker is drawn in Figure 11.1. The thresholds shown are the lab's: trip when over half of at least 20 calls in the last second failed, stay open for 2 seconds, then send one probe.
+Figure 11.1 shows the breaker with the lab's thresholds. Notice that the only way back to closed is through one successful probe.
 
 ![Three states, each drawn as a switch between the app and the database. Closed: the switch is shut and calls pass. When over half of at least 20 calls in the last second fail, it trips to open: the switch is up and every call fails at once. After 2 seconds it moves to half-open, where exactly one probe goes through. If the probe succeeds, the breaker returns to closed; if it fails, it goes back to open.](../images/ch11-figure-11-1.svg)
 
@@ -76,7 +76,7 @@ Each replica is down 2% of the time.
 3. *Three.* 1 − 0.02³ = 99.9992%.
 4. *Shared failure.* Add a 0.5% fault that takes all replicas down together, and the gain stops near 99.5%.
 
-The details are in Table 11.1.
+Compare the two right-hand columns of Table 11.1 row by row.
 
 **Table 11.1.** Availability of one, two and three replicas with and without a shared failure
 
@@ -94,8 +94,8 @@ Going from 2 to 3 replicas buys almost nothing once the shared failure dominates
 
 ## 11.5 Trade-offs: Every protection buys safety with load, errors or cost
 
-- *Retries trade load for success.* Backoff with jitter wins back requests that would otherwise be lost, and pays for it with extra load after the outage. Cap the extra load with a *retry budget*: retries may add at most 10% to normal traffic. Choose this when failures are brief and the dependency can take the extra load.
-- *Breakers trade errors for protection.* An open breaker gives users fast errors, so more requests fail outright, but it keeps a struggling dependency from being buried. Pair it with a fallback (a cached result, a default) where one exists. Choose this when a dependency may stay down for minutes.
+- *Retries trade load for success.* Backoff with jitter wins back requests only when the outage ends before the last retry, and pays for them with extra load afterwards. Cap the extra load with a *retry budget*: retries may add at most 10% to normal traffic. In a full outage the budget gives up most retries, so more requests are lost.
+- *Breakers trade errors for protection.* An open breaker gives users fast errors, so more requests fail outright, but it keeps a struggling dependency from being buried. It earns its place when outages outlast your retries, and more so with a fallback (a cached result, a default).
 - *Timeouts come first.* Without a timeout, a slow dependency holds your threads until you run out. Every network call needs one, shorter than the caller's own deadline.
 - *Keep the control path apart from the data path.* A service that hands out configuration, leaders or routes is the control path; the requests it helps route are the data path. Let the data path keep working from its last known answer when the control path is down, as a till keeps selling when the head office is unreachable.
 - *Redundancy needs independence.* Spread replicas across failure domains: racks, zones, regions. Each step costs more and protects against a rarer, larger fault.
@@ -258,7 +258,7 @@ The answers are under Chapter 11 in the free answers book, *Systems Design by Do
 
 ## 11.9 Design record: A fault-tolerance decision record for the ledger client
 
-The artefact here is a decision record (template in Appendix A). Table 11.4 fills one from the lab results and the worked example, so that the next engineer can see why each choice was made.
+No policy in the lab won every column, so the ledger client combines several, and each one costs something. Table 11.4, a **decision record** (template in Appendix A), sets the price beside the gain: jittered retries cut lost requests from 240 to 140, and the breaker cuts calls to the failing database to 42 but fails more users fast.
 
 **Table 11.4.** Fault-tolerance decision record for the ledger client
 
@@ -266,12 +266,12 @@ The artefact here is a decision record (template in Appendix A). Table 11.4 fill
 | --- | --- | --- | --- |
 | Timeout | On every call, shorter than the caller's deadline | A slow dependency must not hold threads | Calls often finish just after the timeout |
 | Retries | Up to 3, exponential backoff with jitter, in one layer only | From the lab, 140 requests lost against 240 with no retry | A dependency is down for longer than the retries last |
-| Retry budget | Retries add at most 10% to normal traffic (assumption) | Caps the load added after an outage | Capacity changes |
+| Retry budget | Retries add at most 10% to normal traffic (assumption) | Caps the load added after an outage, at the price of more lost requests | Capacity changes |
 | Circuit breaker | Trip when over half of at least 20 calls in a second fail; open 2 s; refused calls are not retried | From the lab, 42 calls reached the failing database instead of 240 to 912 | Fast errors cost more than slow ones |
 | Replicas | Two, in separate zones | From the lab, 99.96% independent and 99.46% with a 0.5% shared failure | The shared failure is removed |
 | Fallback | Show the last known balance, marked stale (assumption) | Users prefer a flagged old answer to an error | The ledger is the only source of truth for a decision |
 
-Now do the same for your own system.
+The 2 seconds, the 20 calls and the 3 retries suit a three-second failover. Put the length of your own usual outage into the lab with `--outage`, and write down the shared failure that could take both your replicas away.
 
 ## 11.10 Notes for practitioners: What production adds to this chapter
 

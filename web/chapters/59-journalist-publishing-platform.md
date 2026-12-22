@@ -6,7 +6,7 @@ part: 6
 needs: [40, 51, 54]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 40](ch:40) (caching and stale copies), [Chapter 51](ch:51) (user uploads) and [Chapter 54](ch:54) (a ranking built from many small counts). You will meet: revision keyframe, escape-first rendering, TF-IDF, capped applause. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -33,9 +33,7 @@ By the end of this chapter you will be able to:
 
 ## 59.3 Core ideas: Differences between keyframes, escaped text, rare-word weights and capped applause
 
-**Revision keyframe.** A full copy of a story kept every few revisions, so that rebuilding any revision applies only the differences since the nearest earlier keyframe. Most edits change a paragraph or two, so a revision stored as the operations that turn the previous one into it (keep these paragraphs, insert those) is small. Without keyframes, rebuilding a late revision would mean applying many of them.
-
-This is drawn in Figure 59.1.
+**Revision keyframe.** A full copy of a story kept every few revisions, so that rebuilding any revision applies only the differences since the nearest earlier keyframe. Most edits change a paragraph or two, so a revision stored as the operations that turn the previous one into it (keep these paragraphs, insert those) is small (Figure 59.1). Without keyframes, rebuilding a late revision would mean applying many of them.
 
 ![A bar for each of revisions 0 to 20 gives the bytes stored for it, on a scale that starts at zero. Revisions 0, 10 and 20 are full copies of about 17,000 to 19,200 bytes; every other revision is only the differences from the one before, 47 to 930 bytes, a sliver beside a full copy. Below, revision 15 is rebuilt: start from the full copy of revision 10 and apply five differences, 11 to 15. Two bars compare all 50 revisions: 923,980 bytes as full copies and 119,343 with a full copy every 10.](../images/ch59-figure-59-1.svg)
 
@@ -132,7 +130,7 @@ Differences store the history in an eighth of the space; escaping first stops al
 
 *When your result differs.* The revisions, texts and stories use a fixed seed, so Table 59.2 must match exactly. If it differs, check that you left `--keyframe-every` and `--queries` at their defaults; only the last row changes them.
 
-*Limits of the lab.* The stories are made-up text, 60% everyday words, with one topic each, and the attacks are five fixed texts. The lab has no real writers, no images or links to check, no other languages and no reader trying to game the claps.
+*Limits of the lab.* The stories are made-up text, 60% everyday words, with one topic each, and the attacks are five fixed texts. Images, other languages and readers who try to inflate the claps are left out.
 
 *Check your work.*
 
@@ -175,7 +173,7 @@ The answers are under Chapter 59 in the free answers book, *Systems Design by Do
 
 ## 59.9 Design record: A decision record for the publishing platform
 
-The artefact here is a decision record (template in Appendix A). Table 59.3 fills one from the lab results and the answer-key extensions.
+Writers will ask for more formatting than the platform allows, so the rendering row of Table 59.3 has to explain the refusal: 5 of the 6 test pages carried markup the browser would run when writers' text went through as typed, and none did once it was escaped first. The record uses the template in Appendix A.
 
 **Table 59.3.** Decision record for the publishing platform
 
@@ -186,7 +184,7 @@ The artefact here is a decision record (template in Appendix A). Table 59.3 fill
 | Related stories | TF-IDF weights compared by cosine | 82.0% of the top 5 on topic, against 52.7% for shared words (from the lab) | Stories come in several languages, or synonyms matter |
 | Reactions | Cap claps per reader, or count readers | One superfan's 5,000 claps lift the least-read story to number 3 of 50 by total claps, number 30 capped at 50 and number 33 by readers (from the answer-key extensions) | One person can open many accounts |
 
-Now do the same for your own system.
+List the few tags your own writers need. Each tag added later deserves its own row, with the attack it was tested against.
 
 ## 59.10 Notes for practitioners: What production adds to this chapter
 
@@ -203,7 +201,7 @@ Now do the same for your own system.
 - Does one reader's reactions count only up to a cap?
 - Is the related-stories job run on a schedule, not on every request?
 
-*Failure stories.* The lab's own naive renderer let 5 of 6 test pages carry markup the browser would run, and the lab's safe renderer stopped all five attacks while keeping bold text and the real link (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* The naive renderer let 5 of 6 test pages carry markup the browser would run. The safe one stopped all five attacks and kept the bold text and the real link (from the lab, default seed).
 
 *Further reading.* OWASP, "Cross Site Scripting Prevention Cheat Sheet", cheatsheetseries.owasp.org. Gerard Salton and Christopher Buckley, "Term-weighting Approaches in Automatic Text Retrieval", Information Processing & Management 24(5), 1988. Chapter 40 covers caching and Chapter 51 uploads.
 
@@ -213,5 +211,3 @@ Now do the same for your own system.
 - Escape everything the writer typed, then add only your own markup and safe links.
 - Weight words by rarity before comparing stories.
 - Cap reactions per reader.
-
-Further reading: OWASP, "Cross Site Scripting Prevention Cheat Sheet", cheatsheetseries.owasp.org (output encoding and safe sinks). Gerard Salton and Christopher Buckley, "Term-weighting Approaches in Automatic Text Retrieval", Information Processing & Management 24(5), 1988.

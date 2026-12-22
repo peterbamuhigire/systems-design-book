@@ -6,7 +6,7 @@ part: 6
 needs: [24, 45, 49]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 24](ch:24) (real-time connections), [Chapter 45](ch:45) (placement) and [Chapter 49](ch:49) (streaming). You will meet: spill placement, selective forwarding unit, mixing server, mesh call. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -19,7 +19,7 @@ updated: 2026-12-22
 
 Community radio presenters want to host live voice rooms on phones: a morning show where listeners call in about farming prices, a youth debate, a church choir rehearsal. A popular show has tens of thousands of listeners and a handful of speakers; a committee meeting has ten people who all speak. Most people join on mobile data with a weak uplink.
 
-The platform must decide where each listener's connection lives, how audio travels between speakers, and how to send a show to thousands of listeners without its bill growing with speakers times listeners. The question: how can live voice reach thousands of listeners without the bill growing with speakers times listeners?
+The platform must decide where each listener's connection lives, how audio travels between speakers, and what each extra speaker adds to the cost of a show. The question: how can live voice reach thousands of listeners without the bill growing with speakers times listeners?
 
 ## 65.2 Learning goals: Place connections, choose a call topology and size a show
 
@@ -35,15 +35,13 @@ By the end of this chapter you will be able to:
 
 *Gateways and rooms.* Each listener holds one connection to a gateway. A message to a room ("Speaker 3 is live") must reach every gateway with one of the room's listeners. Hashing users spreads load evenly but puts every big room on every gateway; hashing rooms keeps a room on one gateway until a hit show overloads it. Placing by room and spilling to the next gateway when one is full gets close to both.
 
-**Spill placement.** Keeping each room on one gateway until that gateway is full, then continuing on the next. A room that outgrows one gateway is a hot room; spill gives it the fewest gateways that hold it.
+**Spill placement.** Keeping each room on one gateway until that gateway is full, then continuing on the next. A room that outgrows one gateway is a hot room. How far it spreads depends on the order of placing: the biggest room in the lab lands on 16 gateways, or on 5 when the biggest rooms are placed first.
 
 **Mesh call.** A group call in which every phone sends its audio to every other, so each phone's uplink grows with the size of the call.
 
 **Selective forwarding unit (SFU).** A server that receives one stream from each phone and forwards copies, so each uplink stays at one stream and the server never decodes.
 
-**Mixing server (MCU).** A server that decodes everyone and sends each phone one mix: cheap for phones, expensive for the server.
-
-This is drawn in Figure 65.1.
+**Mixing server (MCU).** A server that decodes everyone and sends each phone one mix: cheap for phones, expensive for the server. Figure 65.1 compares the three.
 
 ![Three drawings of a call of ten people, each a ring of ten phones with one phone picked out. In a mesh, lines run from it to each of the other nine phones: it sends 9 streams and receives 9. With an SFU, a server in the middle that forwards, it sends 1 and receives 9. With an MCU, a server in the middle that mixes, it sends 1 and receives 1. A table below gives, at 32 kilobits a second for each stream, what the phone sends and receives, the streams the server decodes or encodes and the largest call a phone can join with 250 kilobits a second up and 1,000 down: mesh 288, 288, 0 and 8 people; SFU 32, 288, 0 and 32 people; MCU 32, 32, 20 and as many as the server can decode.](../images/ch65-figure-65-1.svg)
 
@@ -155,7 +153,7 @@ Spill placement keeps every gateway within capacity while room messages touch a 
 
 *When your result differs.* Room sizes use a fixed seed, so Table 65.2 must match exactly. If it differs, check that you left `--gateways` and `--uplink-kbps` at their defaults; only the last row changes them.
 
-*Limits of the lab.* Placement is counted and Parts B and C are arithmetic, so no audio is sent. The lab has no lost packets, no delay, no listeners who reconnect and no relay server.
+*Limits of the lab.* Placement is counted and Parts B and C are arithmetic, so no audio is sent. Lost packets, delay, reconnecting listeners and relay servers are left out.
 
 *Check your work.*
 
@@ -198,7 +196,7 @@ The answers are under Chapter 65 in the free answers book, *Systems Design by Do
 
 ## 65.9 Design record: A decision record for the voice platform
 
-The artefact here is a decision record (template in Appendix A). Table 65.3 fills one from the lab results and the answer-key extensions.
+Two limits decide most of Table 65.3. A gateway holds 5,000 connections, so big rooms spill, and a room message touches 6.6 gateways on average instead of 43.7. A phone uploads 250 kbit/s, so a mesh stops at 8 people and group calls go through an SFU. The record uses the template in Appendix A.
 
 **Table 65.3.** Decision record for the voice platform
 
@@ -210,7 +208,7 @@ The artefact here is a decision record (template in Appendix A). Table 65.3 fill
 | Server size | Plan egress as listeners times streams each | One server with 1 Gbit/s feeds 31,250 listeners with a mix and 7,812 with all four speakers (from the answer-key extensions) | Listener counts or bit rates change |
 | Relays | None for SFU calls, as long as every phone can reach the SFU | 1,000 five-person mesh calls with 15% of people behind strict NATs push 178 Mbit/s through relays (from the answer-key extensions) | A mesh is used for any call |
 
-Now do the same for your own system.
+Both limits are the lab's assumptions. Measure your own gateways and your listeners' uplinks, then work the rows again.
 
 ## 65.10 Notes for practitioners: What production adds to this chapter
 
@@ -227,14 +225,12 @@ Now do the same for your own system.
 - Can a caller be muted or removed at once?
 - Can a listener on a weak connection join by dial-in?
 
-*Failure stories.* The lab's gateways placed by room alone put 30,486 connections on one gateway built for 5,000 (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* Placing listeners by room with no spill put 30,486 connections on one gateway built for 5,000 (from the lab, default seed).
 
-*Further reading.* Magnus Westerlund and Stephan Wenger, RFC 7667, on the Real-time Transport Protocol (RTP), *RTP Topologies*, 2015. [Chapter 24](ch:24) covers long-lived connections and [Chapter 49](ch:49) covers streaming.
+*Further reading.* Magnus Westerlund and Stephan Wenger, RFC 7667, on the Real-time Transport Protocol (RTP), *RTP Topologies*, 2015 (mixers and selective forwarding middleboxes). [Chapter 24](ch:24) covers long-lived connections and [Chapter 49](ch:49) covers streaming.
 
 ## 65.11 Summary: Place by room with spill, use an SFU for group calls and size a show by listeners times streams
 
 - Place connections by room, with spill and room for big shows, so room messages touch few gateways.
 - Use an SFU for group calls on mobile data; mix or pick the loudest speakers for large audiences.
 - Size a show by listeners × streams per listener.
-
-Further reading: Magnus Westerlund and Stephan Wenger, RFC 7667, *RTP Topologies*, 2015 (mixers and selective forwarding middleboxes).

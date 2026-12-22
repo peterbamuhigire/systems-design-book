@@ -6,18 +6,18 @@ part: 5
 needs: [3, 7, 17, 19]
 read_minutes: 120
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 3](ch:3) (the consistency, availability, partition tolerance (CAP) theorem), [Chapter 7](ch:7) (replicas and quorums), [Chapter 17](ch:17) (key-value databases) and [Chapter 19](ch:19) (replication). You will meet: quorum, hinted handoff, read repair, anti-entropy, Merkle tree. Time: about 2 hours to read, 1 hour for the lab.*
 
 ![At a market table under an umbrella a registration agent holds up an identity card with no words in one hand and a small orange SIM card in the other. The customer stands at the end of the table and watches. A phone lies between them.](../images/ch41-opening.svg)
 
-**Opening picture.** The agent ties one tiny SIM card to one identity card. That small record must survive even when a machine fails.
+**Opening picture.** The agent ties one tiny subscriber identity module (SIM) card to one identity card. That small record must survive even when a machine fails.
 
 ## 41.1 The problem: Keep every SIM registration readable and never lose one while machines fail
 
-Every subscriber identity module (SIM) card must be registered to a national ID before it works. Agents in shops and markets register cards all day; fraud checks and the regulator read registrations back, by phone number. Each record is small, and the only question ever asked is "what is the registration for this number?": a key-value store. It must keep working when a machine fails, and never lose a registration.
+Every SIM card must be registered to a national ID before it works. Agents in shops and markets register cards all day; fraud checks and the regulator read registrations back, by phone number. Each record is small, and the only question ever asked is "what is the registration for this number?": a key-value store. It must keep working when a machine fails, and never lose a registration.
 
 The design puts each record on three of six machines. The question: how many of the three must a write reach and a read ask, and how do the ones that missed a write catch up?
 
@@ -49,13 +49,11 @@ By the end of this chapter you will be able to:
 
 **Merkle tree.** Comparing every record between two replicas sends everything. A Merkle tree hashes records into leaves and each pair of hashes into a parent; two replicas compare roots, and open only the branches whose hashes differ, down to the few leaves where records differ.
 
-This is drawn in Figure 41.1.
+Figure 41.1 places one record on the ring, then shows why a write to two nodes and a read from two must meet.
 
 ![Left: six nodes, n1 to n6, stand clockwise on a ring. A record falls between n1 and n2, and an arc runs clockwise from it through n2, n3 and n4, the three nodes that store it. Right: the same three nodes in a row. A write reaches n2 and n3, which hold the new version, and misses n4, which holds the old one; two acknowledgements are enough. A read asks n3 and n4 and takes the newest answer, so it gets the new version from n3. In the lab, W=2 with R=2 gives 0 stale reads and W=1 with R=1 gives 422.](../images/ch41-figure-41-1.svg)
 
 **Figure 41.1.** A record lives on the next three nodes clockwise, and quorums of two overlap. Node n3 belongs to both the write and the read, and it holds the new version. Source: section 41.3 and the lab in section 41.7.
-
-A write to n2, n3 and n4 succeeds with two acknowledgements; a read asks two of them, and at least one has the write.
 
 *Takeaway.* Pick read and write quorums that overlap so a read meets the latest write, and close the gaps with hinted handoff, read repair and anti-entropy.
 
@@ -83,8 +81,8 @@ Of the lab's 10,000 or so writes, that predicts about 1, 73 and 1,430 failures; 
 
 ## 41.5 Trade-offs: W and R against failed operations, and availability against overlap
 
-- *W and R.* Registrations must not fail: favour a low W. Fraud checks must see the latest record: then R must be high enough that R + W > N. Choose this when registrations must not fail (a low W) and fraud checks may read a slightly old record; choose R + W > N when every read must see the latest record.
-- *Sloppy quorums.* Counting a hint-holding stand-in towards W keeps writes available during outages, and weakens the overlap guarantee until hints are delivered. Choose this when refusing a write costs more than a brief gap in the overlap guarantee; choose strict quorums when a stale read is worse than a refused write.
+- *W and R.* Choose a low W when registrations must not fail and fraud checks may read a slightly old record; choose R + W > N when every read must see the latest one.
+- *Sloppy quorums.* Counting a hint-holding stand-in towards W keeps writes available during outages, and weakens the overlap guarantee until hints are delivered. Choose strict quorums when a stale read is worse than a refused write.
 - *Conflicts.* Two agents updating one number at once need versions and a rule (last writer wins, or keep both and decide later).
 - *Tree size.* More Merkle leaves mean more hashes to keep and fewer records to send when they differ.
 
@@ -92,8 +90,8 @@ Of the lab's 10,000 or so writes, that predicts about 1, 73 and 1,430 failures; 
 
 - *R + W ≤ N, expecting fresh reads.* Reads can miss the latest write. Fix: choose R + W > N, such as 2 and 2 of 3.
 - *Replicas on the same rack.* One power failure takes all three. Fix: spread them over racks or sites.
-- *No anti-entropy.* Hints are lost if the stand-in fails; something must repair what is left.
-- *Last writer wins with unsynchronised clocks.* A machine with a fast clock wins every conflict.
+- *No anti-entropy.* Hints are lost if the stand-in fails, and nobody notices. Fix: compare replicas in the background with Merkle trees.
+- *Last writer wins with unsynchronised clocks.* A machine with a fast clock wins every conflict. Fix: give each record a version number, or measure and bound the clock error.
 
 ## 41.7 The lab: Run quorums, take a node down for a third of a day and compare two replicas
 
@@ -133,21 +131,21 @@ A read asks R replicas that are up and keeps the newest version:
 | Part A, W=3 R=1 / W=1 R=3 | 1,443 writes failed / 1,421 reads failed; 0 stale |
 | `--p-down 0.2` | W=1 R=1: 1,618 stale; W=2 R=2: 988 writes and 1,102 reads failed, 0 stale |
 | Part B | n3 holds 12,285 records; 4,018 out of date without hinted handoff, 0 with it |
-| Part C | all 50,000 records compared; or 379 hashes and 3,574 records with 1,024 leaves, finding all 37 |
+| Part C | 100,000 records read (50,000 on each replica); or 379 hashes and 3,574 records with 1,024 leaves, finding all 37 |
 | `--leaves 64` | 113 hashes, 45,304 records |
 
-R + W > N removes stale reads, at a price in failed operations that grows as nodes fail more often.
+Record counts in Part C include both replicas' copies.
 
 *When your result differs.* The store is simulated with a fixed seed, so every count in Table 41.2 must match exactly. Failure counts in Part A are random draws, so a changed `--p-down` or a different seed moves them; compare them with the estimates in Table 41.1 and expect the same order of size.
 
-*Limits of the lab.* All nodes are objects in one process, and a node is either up or down. There is no network partition, slow node, disk fault or clock error, and the records are small and fixed in number.
+*Limits of the lab.* All nodes are objects in one process, and a node is either up or down. There is no network partition, slow node, disk fault or clock error, and the records are small and fixed in number. A write that fails leaves nothing behind here; in a real store it may already have reached one replica, and a later read can return it.
 
 *Check your work.*
 
 - [ ] My numbers match the table.
 - [ ] I can say which settings give fresh reads, and why.
 - [ ] I can predict W=3's failures from the chance a node is down.
-- [ ] I can explain how a Merkle tree narrows 50,000 records to a few thousand.
+- [ ] I can explain how a Merkle tree narrows 100,000 records to a few thousand.
 
 ## 41.8 Exercises: Recall the pieces, choose a quorum, extend the lab
 
@@ -183,7 +181,7 @@ The answers are under Chapter 41 in the free answers book, *Systems Design by Do
 
 ## 41.9 Design record: A decision record for the registration store
 
-The artefact here is a decision record (template in Appendix A). Table 41.3 fills one from the lab results and the answer-key extensions.
+Table 41.3 fixes how many replicas a registration must reach before the agent is told "done". Two of three is the answer: 81 failed writes in about 10,000, and 0 stale reads against 422 with one replica. Use the decision record in Appendix A for your own version.
 
 **Table 41.3.** Decision record for the registration store
 
@@ -193,10 +191,10 @@ The artefact here is a decision record (template in Appendix A). Table 41.3 fill
 | Quorum | W = 2, R = 2 | 81 writes and 67 reads failed of about 20,000, with 0 stale reads; W = 1, R = 1 failed 3 writes but returned 422 stale reads (from the lab) | Nodes fail more often: at 20% down, W = 2, R = 2 failed 988 writes and 1,102 reads |
 | Short outage | Hinted handoff | A node down a third of the day came back with 4,018 of 12,285 records out of date, and 0 with hints (from the lab) | Outages outlast the time a stand-in keeps its hints |
 | Reads | Read repair | With W = 1, R = 2, stale reads fell from 26 to 17 (from `solutions/ch41_sim_kv_store/extensions.py`) | Most keys are read rarely, so reads repair little |
-| Background repair | Merkle trees of about 1,024 leaves | 379 hashes and 3,574 records found all 37 differences among 50,000; 64 leaves needed 45,304 records (from the lab) | Leaves hold many records each, so the tree is too shallow |
-| Conflicts | A version on each record and a stated rule | A choice, not a measurement: last writer wins is simple and depends on trusted clocks | Two agents often update one number at once |
+| Background repair | Merkle trees of about 1,024 leaves | 379 hashes and 3,574 records found all 37 differences between two replicas of 50,000; 64 leaves needed 45,304 records (from the lab) | Leaves hold many records each, so the tree is too shallow |
+| Conflicts | A version on each record and a stated rule | Judgement, not measured: last writer wins is simple and depends on trusted clocks | Two agents often update one number at once |
 
-Now do the same for your own system.
+Before you copy W = 2 and R = 2, find out how often your own machines are down and put that figure into Table 41.1. Then name one read in your system that may be old and one that may not, because they need not share the same R.
 
 ## 41.10 Notes for practitioners: What production adds to this chapter
 
@@ -216,8 +214,6 @@ Now do the same for your own system.
 - Is a rack failure tested?
 
 *Failure stories.* The Dynamo paper describes a store built for shopping carts, where refusing a write cost more than showing an old cart. Its designers accepted writes during failures with hinted handoff and repaired differences later with Merkle trees. Source: DeCandia and others, "Dynamo: Amazon's Highly Available Key-value Store", SOSP, 2007, details checked in December 2026; no numbers are taken from it.
-
-*Further reading.* DeCandia and others (2007) above. Ralph C. Merkle, "A Digital Signature Based on a Conventional Encryption Function", CRYPTO, 1987.
 
 *Last checked.* December 2026. The Dynamo paper's details were checked, but the paper was not read again; check any product that claims the same features against its current documentation.
 

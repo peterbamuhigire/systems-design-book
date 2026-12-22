@@ -6,7 +6,7 @@ part: 7
 needs: [67, 68, 69, 70, 71, 72, 73]
 read_minutes: 60
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: Chapters [67](ch:67) to [73](ch:73). You will meet: tail percentile, shadow deployment, error budget. Time: about 1 hour to read, 1 hour for the lab.*
@@ -17,7 +17,7 @@ updated: 2026-12-22
 
 ## 74.1 The problem: A check that runs late must still be answered
 
-The model is ready; now it must sit in the payment path. A customer sending money waits while the fraud check fetches features and scores the transaction. Most checks take milliseconds; some take far longer. The team must decide how long a payment waits, what happens when the check is late, how to replace the model without hurting customers, and how to promise a level of service. Each decision has a cost that can be measured before launch. The question: what should happen to a check that runs late, and how do you replace the model without finding out from customers?
+The model is ready; now it must sit in the payment path. A customer sending money waits while the fraud check fetches features and scores the transaction. Most checks take milliseconds; some take far longer. The team must decide how long a payment waits, what happens when the check is late, how to replace the model without hurting customers, and how to promise a level of service. Each decision has a cost that can be measured before launch. What should happen to a check that runs late, and how can a faulty new version be caught before customers find it?
 
 ## 74.2 Learning goals: Read the tail, choose a fallback and roll out safely
 
@@ -35,7 +35,7 @@ By the end of this chapter you will be able to:
 
 *Timeouts and fallbacks.* A payment cannot wait forever: after a timeout it must be allowed, held, or decided another way, such as by rules. Which is best depends on what the late requests are. Here they are first payments to new recipients, whose features are not cached yet, and that is where fraud concentrates.
 
-This is drawn in Figure 74.1.
+Figure 74.1 gives the price of each choice for the 3.3% of checks that are late.
 
 ![A payment from a phone reaches the payment service, which asks the fraud model and waits at most 100 milliseconds. In 96.7% of checks the score comes in time and decides. In the 3.3% that are late, which hold 19 of the 103 frauds, a stated fallback decides. Total cost: no timeout, so wait 234,800, decide by the rules 597,800, hold 1,078,800, allow 2,236,600 shillings.](../images/ch74-figure-74-1.svg)
 
@@ -142,7 +142,7 @@ The late checks are the risky ones, so what happens to them matters as much as h
 
 *Limits of the lab.* Latency is simulated from a simple cache-miss rule on one machine, and one incident on day 37 is built in. Real services have queues, retries, several dependencies and traffic that changes by the hour.
 
-The same run is charted in Figure 74.2, with one bar for the shadow run and one for each canary split; a bar's length is the hours until the check stopped version 2.
+Figure 74.2 compares the shadow run with three canary splits; a bar's length is the hours until the check stopped version 2.
 
 ![On the left, twenty customers in each of two panels: in shadow, version 2 scores payments from all twenty without acting; in a 5% canary it serves one of the twenty. On the right, bars from zero show how long each took to stop the faulty version 2: shadow 13 hours; the canary 159, 88 and 63 hours with three different splits of the customers.](../images/ch74-figure-74-2.svg)
 
@@ -189,7 +189,7 @@ The answers are under Chapter 74 in the free answers book, *Systems Design by Do
 
 ## 74.9 Design record: A decision record for the check in the payment path
 
-The artefact here is a decision record (template in Appendix A). Table 74.3 fills one from the lab results and the answer-key extensions.
+Late checks go to the rules in Table 74.3, at 597,800 against 2,236,600 for allowing them. Repeat that comparison with your own timeout and your own price for a held payment; the template is in Appendix A.
 
 **Table 74.3.** Decision record for the check in the payment path
 
@@ -200,8 +200,6 @@ The artefact here is a decision record (template in Appendix A). Table 74.3 fill
 | Rollout | Shadow first, then a canary with automatic rollback | Shadow stopped version 2 after 13 hours; a 5% canary took 159, 88 and 63 hours (from the lab) | Scoring capacity cannot be doubled for shadow mode |
 | Threshold | Ship every model version with its own threshold | Version 2 on version 1's threshold raised 661 alerts against 377; on its own threshold of 0.628 it raised as many and caught 99 frauds (from the lab and the answer-key extensions) | The model's score scale changes |
 | Service level | 95% of checks answered by the model within 100 ms, with the budget watched | Day 37 reached 85.702%; 81% of the budget went, most of it on everyday cache misses (from the lab) | The chronic causes are fixed and the objective can tighten |
-
-Now do the same for your own system.
 
 ## 74.10 Notes for practitioners: What production adds to this chapter
 
@@ -218,7 +216,7 @@ Now do the same for your own system.
 - Is there a service level objective, and does an empty error budget change priorities?
 - Does the fallback keep working when the model service is down?
 
-*Failure stories.* In the lab, 3.32% of checks were late at a 100 ms timeout, yet they held 19 of the 103 frauds. Allowing them through cost 2,236,600 against 234,800 for waiting (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* In the lab, 3.32% of checks were late at a 100 ms timeout, yet they held 19 of the 103 frauds. Allowing them through cost 2,236,600 against 234,800 for waiting (from the lab, default seed).
 
 *Further reading.* Betsy Beyer, Chris Jones, Jennifer Petoff and Niall Richard Murphy (eds.), *Site Reliability Engineering*, O'Reilly, 2016, chapter 4 (service level objectives). Jeffrey Dean and Luiz André Barroso, "The Tail at Scale", *Communications of the ACM* 56(2), 2013.
 

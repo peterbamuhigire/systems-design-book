@@ -6,7 +6,7 @@ part: 8
 needs: [F9, 77, 78]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 77](ch:77) (a fit criterion gives a number a test can check), [Chapter 78](ch:78) (a design traces back to the need it serves) and [Chapter F9](ch:F9) (a test runs part of the code and checks the answer against a known value). You will meet: risk-based testing, test layer, stub, driver, independent expected value, stress test, volume test, golden set, test plan, test report. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -17,7 +17,7 @@ updated: 2026-12-22
 
 ## 84.1 The problem: Every test passes and the shop still gives the wrong discount
 
-A shop gives a tenth off any order of ten or more items. The suite has three tests and all three pass. Yet a customer who buys exactly ten items pays full price, and the shop learns of it from a complaint. The tests were not wrong. They were all chosen by whoever found them easiest to write, and none sits on the line where the rule changes. The question this chapter answers is: how do you choose tests so that they find the faults that would hurt most?
+A shop gives a tenth off any order of ten or more items. The suite has three tests and all three pass. Yet a customer who buys exactly ten items pays full price, and the shop learns of it from a complaint. The tests were not wrong. They were all chosen by whoever found them easiest to write, and none sits on the line where the rule changes. Which tests would have found the faults that hurt most?
 
 ## 84.2 Learning goals: Rank the risks, pick the layer, check by hand, plan and report
 
@@ -46,7 +46,7 @@ Think of a pilot's pre-flight check. The pilot does not tick the easy items firs
 
 The scores are judgements made for this example, not measurements.
 
-**Test layer.** One of the three levels at which a test can run: a unit test checks one function alone, an integration test checks that two parts work together, and an end-to-end test drives the whole system as a user would. Each layer is drawn in Figure 84.1.
+**Test layer.** One of the three levels at which a test can run: a unit test checks one function alone, an integration test checks that two parts work together, and an end-to-end test drives the whole system as a user would. Figure 84.1 shows how much of the shop each layer covers.
 
 ![A shop's order path runs left to right: the customer's phone, the checkout, which holds the discount function, the price service and the store of prices. Three spans below show what each test layer covers. The end-to-end test, highest, spans the whole path and catches a slow checkout at peak. The integration test spans the checkout and the price service and catches a price that changes type. The unit test, lowest, spans the discount function alone and catches a wrong discount at 10 items. An arrow at the side runs from slow and wide at the top to fast and narrow at the bottom.](../images/ch84-figure-84-1.svg)
 
@@ -96,18 +96,18 @@ The shop's rule is 10% off when the order has ten items or more. The code says `
 
 Money is in minor units throughout, so every figure is a whole number.
 
-*Steps to check the new test.*
+*Steps to check why the old tests pass.*
 
-1. Take 10 items at a unit price of 100: 10 × 100 = 1,000.
-2. One tenth of 1,000 is 100, the expected discount.
-3. The buggy code, `qty > 10`, returns 0 at 10 items, so the test fails on it.
+1. Take the old test at 11 items: 11 × 100 = 1,100, and one tenth is 110.
+2. Both `11 > 10` and `11 >= 10` are true, so both versions return 110.
+3. At 10 items only `>=` is true, so 10 is the one count where the versions differ.
 
 *Try it with.* Add a test at 9 items and price 100. Say the expected discount, and say whether it passes on the buggy code and on the fixed code.
 
 ## 84.5 Trade-offs in practice: Every test costs time and tells you only part
 
 - *Many fast tests or few slow ones.* Unit tests run in milliseconds and see little. End-to-end tests see everything and take minutes. Most suites hold many of the first and a few of the second. Choose a fast unit test when a fault would show in one function; choose a slow end-to-end test only for a journey that crosses services.
-- *Test everything or test by risk.* Testing everything is never finished. Testing by risk leaves the low risks untested on purpose, and the plan should say so. Test by risk when time is short, as it always is; choose to test everything only for a small part where a fault costs a life or a large sum.
+- *Test everything or test by risk.* Testing everything is never finished. Testing by risk leaves the low risks untested on purpose, and the plan should say so. Test by risk when time is short; choose to test everything only for a small part where a fault costs a life or a large sum.
 - *A tight tolerance or a loose one.* A tight tolerance on a load test finds small slowdowns and fails on noise. A loose one is calm and misses them.
 - *Exact text or properties.* An exact-text check breaks on every harmless rewording. A property check survives rewording and can miss a subtle error.
 - *Test before release or watch after it.* Tests catch the faults you thought of. Monitoring catches the rest, as in [Chapter 83](ch:83).
@@ -147,7 +147,7 @@ load test p95 (ms): 202.5 expected 200.0 +/- 10.0
 golden set problems: none
 ```
 
-The results before and after the new test are set out in Table 84.3.
+Table 84.3 runs both suites on both versions of the code.
 
 **Table 84.3.** Test results before and after the new tests
 
@@ -197,7 +197,7 @@ The answers are under Chapter 84 in the free answers book, *Systems Design by Do
 
 ## 84.9 Design record: A test plan and report for an earlier lab
 
-The artefact here is a test plan with its report: scope, risks, tests and exit rule before testing, and results after it (template in Appendix A). Table 84.4 fills one for the shop.
+May the shop release? Table 84.4 puts the test plan, written before, beside the report, written after (template in Appendix A), so the answer rests on an agreed exit rule. Here the new suite passes on the fixed build and the load test gives 202.5 ms, inside its tolerance.
 
 **Table 84.4.** Test plan and report for the shop's discount and checkout
 
@@ -210,7 +210,7 @@ The artefact here is a test plan with its report: scope, risks, tests and exit r
 | Report | New suite fails once on the buggy build and passes on the fixed build; load test inside tolerance | Report check in the lab |
 | Not run | Failure test of the payment link | Listed, not hidden |
 
-The scores, the tolerance and the exit rule are choices for this example, not rules from any standard.
+The scores, the tolerance and the exit rule are this shop's choices. In your plan, score the risks with the people who would bear them, and fill the "Not run" row last; an empty one deserves a second look.
 
 ## 84.10 Notes for practitioners: What production adds to this chapter
 
@@ -230,7 +230,7 @@ The scores, the tolerance and the exit rule are choices for this example, not ru
 - Does each load test state its expected figure, tolerance and seed?
 - Does the report list what did not run?
 
-*Failure stories.* In the lab, a suite of three passing tests hides a comparison that is wrong at exactly ten items, and the fault is found only by a test on the boundary (from the lab, not an outside incident).
+*Failure stories.* In the lab, a suite of three passing tests hides a comparison that is wrong at exactly ten items, and the fault is found only by a test on the boundary.
 
 *Further reading.* Dennis and others on tests drawn from use-case flows and design contracts; Osmani and Djirdeh on independent expected values and golden sets; and Bellemare on schema-compatibility checks.
 

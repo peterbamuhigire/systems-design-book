@@ -6,7 +6,7 @@ part: 5
 needs: [11, 26, 27]
 read_minutes: 120
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 11](ch:11) (a failure can be retried or routed around), [Chapter 26](ch:26) (a queue holds messages until a worker takes them) and [Chapter 27](ch:27) (events tell other services that something happened). You will meet: outbox, fencing token, back-pressure, hedged request. Time: about 2 hours to read, 1 hour for the lab.*
@@ -19,7 +19,7 @@ updated: 2026-12-22
 
 Thousands of agents in shops take cash in and pay cash out for customers' mobile wallets. Each transaction is recorded in the ledger and announced to other systems: short message (SMS) receipts, agents' commissions, fraud checks. A settlement worker squares agents' accounts every half-minute. Notifications queue for an SMS gateway; balance lookups go to replicas.
 
-Four things go wrong in such a network that ordinary designs miss: a crash between two writes, a worker that does not know it has lost its job, a queue that grows without limit, and the rare request that is tens of times slower than the rest. Each has a known pattern. The question: how do we survive a crash between two writes, a lost lease, a growing queue and a slow request?
+Four things can go wrong in such a network without an error message: a crash between two writes, a worker that does not know it has lost its job, a queue that grows without limit, and the rare request that is tens of times slower than the rest. The question: how do we survive a crash between two writes, a lost lease, a growing queue and a slow request?
 
 ## 44.2 Learning goals: Fix a lost message, a stale worker, a growing queue and a slow tail
 
@@ -41,13 +41,11 @@ By the end of this chapter you will be able to:
 
 **Hedged request.** Most balance lookups take 10 ms; a few stall for hundreds of milliseconds. Sending the same read to a second replica if the first has not answered after about the 95th-percentile time, and taking the first reply, cuts the slow tail for a few percent more load. Only for reads, or requests that are safe to do twice.
 
-This is drawn in Figure 44.1.
+Figure 44.1 puts each failure beside its pattern, with the lab's count before and after.
 
 ![Four rows, each with a failure on the left and its pattern on the right. Lost message: a service saves in the ledger and crashes before it publishes to the message bus, so the message is lost; 109 were never announced. An outbox row saved with the ledger row, and a relay that sends it, lose 0 and announce 107 twice. Stale worker: worker A wakes after its lease has passed to B and both write, so 1 period is settled twice. With fencing tokens the ledger has seen 2 and refuses A's 1, so 0 are. Overload: an unbounded queue fills and the longest wait is 13 seconds. A bounded queue refuses 12,000 for a later retry and the longest wait is 1 second. Slow reply: one lookup waits for a stalled replica and p99 is 509.2 ms. A hedged request asks a second replica after 30 ms and p99 is 39.2 ms, for 2.1% extra requests.](../images/ch44-figure-44-1.svg)
 
-**Figure 44.1.** Each of four failures (lost message, stale worker, overload, slow reply) has its own pattern. Read each row from the failure on the left to the pattern that contains it on the right. Source: section 44.3 and the lab in section 44.7.
-
-Each pattern turns an occasional, silent failure into something bounded and visible.
+**Figure 44.1.** Each of four failures (lost message, stale worker, overload, slow reply) has its own pattern. The counts are from the lab. Source: section 44.3 and the lab in section 44.7.
 
 *Takeaway.* Write the message with the data, let the store refuse stale lease holders, bound every queue, and hedge only reads that are safe to do twice.
 
@@ -74,16 +72,16 @@ The lab measures p99 falling from 509 ms to 39 ms for 2.1% more requests.
 
 ## 44.5 Trade-offs: Each pattern trades a rare loss for a duplicate, a wait, a refusal or extra load
 
-- *At least once.* The outbox never loses a message and sometimes sends one twice; consumers must deduplicate. Choose this when losing an announcement costs more than sending one twice and consumers can deduplicate; choose at most once only when a repeat is harmful and a loss is not.
+- *At least once.* The outbox never loses a message and sometimes sends one twice; consumers must deduplicate. Choose the outbox when losing an announcement costs more than sending one twice and consumers can deduplicate; choose at most once only when a repeat is harmful and a loss is not.
 - *Lease length.* Longer leases survive longer pauses and delay takeover after a real crash; fencing makes the length a question of speed, not safety.
-- *Refusing work.* Back-pressure moves the problem to the producer, which must be able to wait or retry. Choose this when a long queue is worse than a refused request and producers can wait or retry; choose an unbounded queue only for work that can wait.
+- *Refusing work.* Back-pressure moves the problem to the producer, which must be able to wait or retry. Choose a bound when a long queue is worse than a refused request; choose an unbounded queue only for work that can wait.
 - *Hedging.* Too early adds load (38.1% more requests at 10 ms in the lab's extension); never hedge writes that are not idempotent.
 
 ## 44.6 Common mistakes: Four ways the patterns are applied wrongly
 
-- *Publishing from inside the database transaction.* The message goes out, then the transaction rolls back.
-- *Trusting a lease check made before a pause.* The fix is the fencing token, checked by the store at the write.
-- *Unbounded queues as a buffer for overload.* They turn overload into delay and memory exhaustion.
+- *Publishing from inside the database transaction.* The message goes out, then the transaction rolls back, and customers hear of a cash-in that does not exist. Fix: write an outbox row in the transaction and let the relay publish it.
+- *Trusting a lease check made before a pause.* The lease may have passed on by the time the write lands. Fix: a fencing token, checked by the store at the write.
+- *Unbounded queues as a buffer for overload.* They turn overload into delay and, in the end, exhausted memory. Fix: set a bound from the longest wait you accept; at 1,000 messages a second, a bound of 1,000 means a wait of 1 second.
 - *Hedging everything at the median.* Half of all requests are sent twice, and the extra load can make the stalls worse. Fix: hedge after the 95th percentile.
 
 ## 44.7 The lab: Crash a ledger, pause a worker, flood a queue and hedge a lookup
@@ -137,8 +135,6 @@ The outbox and its relay:
 | Part D | one request: p99 509.2 ms, p99.9 770.4 ms; hedge after 30 ms: 39.2 and 46.0 ms, 2.1% extra |
 | `--hedge-ms 15` | p99 24.1 ms, 6.6% extra |
 
-The outbox trades lost messages for duplicates, which an idempotent consumer absorbs.
-
 *When your result differs.* The seed is fixed, so the counts in Table 44.2 must match exactly. If they differ, check `--crash`, `--bound` and `--hedge-ms` against their defaults for the main run; the latencies in Part D are generated, not measured on your machine.
 
 *Limits of the lab.* Crashes, pauses and stalls are drawn at random in one process, and latencies are made up from a stated model. There is no real ledger, queue broker or clock skew, so the lab shows the pattern, not production numbers.
@@ -185,7 +181,7 @@ The answers are under Chapter 44 in the free answers book, *Systems Design by Do
 
 ## 44.9 Design record: A failure-mode table for the agent network
 
-The artefact here is a failure-mode table (template in Appendix A). Table 44.3 fills one from the lab results and the answer-key extensions.
+Table 44.3 is a failure-mode table: one row for each thing that breaks, not one for each choice. Read the third column for what the pattern still leaves behind, such as the 107 announcements the outbox sends twice; someone has to handle those. Appendix A has a blank one.
 
 **Table 44.3.** Failure-mode table for the agent network
 
@@ -196,7 +192,7 @@ The artefact here is a failure-mode table (template in Appendix A). Table 44.3 f
 | Notifications arrive faster than the gateway sends | Bounded queue with back-pressure | Unbounded: 12,000 queued and a 13 s wait; bounded at 1,000: 12,000 refused and a wait of at most 1 s (from the lab) | Producers cannot wait or retry |
 | A few lookups stall for hundreds of milliseconds | Hedge reads after about the 95th percentile | p99 fell from 509.2 ms to 39.2 ms for 2.1% extra requests; hedging at 10 ms cost 38.1% extra (from the lab and the extensions) | The stall rate changes, or a request is not safe to repeat |
 
-Now do the same for your own system.
+To write one for your own system, follow one transaction from start to finish and stop it after each write in turn. Each stop that leaves two systems disagreeing is a row. Put your own crash rate and daily volume into the third column.
 
 ## 44.10 Notes for practitioners: What production adds to this chapter
 
@@ -215,8 +211,6 @@ Now do the same for your own system.
 - Is the oldest outbox row's age on a dashboard with an alert?
 
 *Failure stories.* In 2016 Martin Kleppmann analysed a lease-based lock. In his example a client pauses for a long garbage collection, then writes to storage after its lease has passed to another client; his fix is the fencing token. His account is an analysis of a design, not an incident report. Source: Martin Kleppmann, "How to do distributed locking", 2016, details checked in December 2026; no numbers are taken from it. Jeffrey Dean and Luiz André Barroso described hedged requests as a way to cut tail latency in large services. Source: "The Tail at Scale", Communications of the ACM 56(2), 2013, details checked in December 2026; no numbers are taken from it.
-
-*Further reading.* Chris Richardson, *Microservices Patterns*, Manning, 2018, on the transactional outbox. The sources named above.
 
 *Last checked.* December 2026. The details of the cited articles were checked, but they were not read again in full; check them before quoting a figure or a date.
 

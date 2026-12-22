@@ -6,7 +6,7 @@ part: 8
 needs: [F5, F10, 4]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 4](ch:4) (a transaction happens fully or not at all), [Chapter F5](ch:F5) (a database keeps records you can look up) and [Chapter F10](ch:F10) (arithmetic and estimates). You will meet: double-entry, posting, reversal, ledger invariant, reconciliation, rounding rule, document number. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -17,7 +17,7 @@ updated: 2026-12-22
 
 ## 81.1 The problem: A savings group cannot say where 2,500 shillings went
 
-A savings group collects 50,000 shillings from each member every month. It lends 200,000 shillings to one member and pays a 1,500 shilling mobile-money fee. The treasurer types a contribution as 5,000 instead of 50,000, notices, and deletes the line. At month end the mobile-money statement shows 2,500 shillings that the book does not. Nobody can say whether the line was deleted, never typed or typed twice. The question this chapter answers is: how do you record money so that every shilling has a trail, a mistake can be undone without hiding it, a retry cannot pay twice and the books can be checked against the bank?
+A savings group collects 50,000 shillings from each member every month. It lends 200,000 shillings to one member and pays a 1,500 shilling mobile-money fee. The treasurer types a contribution as 5,000 instead of 50,000, notices, and deletes the line. At month end the mobile-money statement shows 2,500 shillings that the book does not. Nobody can say whether the line was deleted, never typed or typed twice. How can the group undo a mistake without hiding it, stop a retry from paying twice and check its book against the statement?
 
 ## 81.2 Learning goals: Post, reverse, retry and reconcile
 
@@ -51,7 +51,7 @@ Money is an integer in minor units. In this book that means whole shillings, nev
 
 **Reversal.** A new posting that has the opposite entries of an earlier one, so that the two cancel. The original stays and the reversal points to it. A reversal cannot itself be reversed, because that would hide the trail in a loop. To correct the amount, reverse the wrong posting and post the right one.
 
-A posting call can be sent twice: a phone loses signal, the client retries and the server cannot tell. An idempotency key ([Chapter 6](ch:6)) lets it tell. The caller sends the same key with each try; the ledger stores the first posting under that key and, on a repeat, returns it and adds nothing. Figure 81.1 shows a reversal and a retry side by side on the same posting.
+A posting call can be sent twice: a phone loses signal, the client retries and the server cannot tell. An idempotency key ([Chapter 6](ch:6)) lets it tell. The caller sends the same key with each try; the ledger stores the first posting under that key and, on a repeat, returns it and adds nothing. A used key that arrives with different entries is an error, and the ledger refuses it. Figure 81.1 shows a reversal and a retry side by side on the same posting.
 
 ![Two panels. Left, a reversal: posting m-01 debits cash 50,000 and credits contributions 50,000. Below it, posting m-01-rev has the opposite entries, contributions debited and cash credited, and an arrow points back to m-01, which stays. Right, a retry: 1, a phone sends key m-01 and the ledger stores the posting; 2, the reply is lost; 3, the phone sends the same key again; 4, the ledger returns the first posting and adds nothing.](../images/ch81-figure-81-1.svg)
 
@@ -138,7 +138,7 @@ split 1000 3 ways: [334, 333, 333]
 ties to even: [0, 2, 2, 4]
 ```
 
-The reconciliation is set out in Table 81.3.
+Table 81.3 pairs every cash line; only `m-07` has no partner.
 
 **Table 81.3.** Reconciliation of the ledger against the statement
 
@@ -194,7 +194,7 @@ The answers are under Chapter 81 in the free answers book, *Systems Design by Do
 
 ## 81.9 Design record: A posting contract for each kind of posting
 
-The artefact here is a posting contract: for each kind of posting, its entries, its idempotency key, what reverses it and who may post it (template in Appendix A). Table 81.4 fills one for the savings group.
+Two treasurers must post the same event in the same way. The posting contract in Table 81.4 (template in Appendix A) fixes the entries, the key, the way back and the person allowed for each kind. The key column is what holds the lab at seven postings when `m-03` is sent twice.
 
 **Table 81.4.** Posting rules for the savings group
 
@@ -205,13 +205,13 @@ The artefact here is a posting contract: for each kind of posting, its entries, 
 | Fee | Debit fees, credit cash | Fee kind and month | A reversal | Treasurer |
 | Reversal | The opposite of the original | The original's key plus a suffix | Not reversible | Treasurer |
 
-Each document, such as a receipt, takes its number from one counter for its type. A void stays on record and leaves no gap. The posting kinds and keys in the table are choices for this example, not rules from any standard.
+Each document, such as a receipt, takes its number from one counter for its type. A void stays on record and leaves no gap. The kinds and keys are this group's choices. A group that collects weekly must change the contribution key to member and week, or the second week's payment will be taken for a repeat.
 
 ## 81.10 Notes for practitioners: What production adds to this chapter
 
 *Skippable on a first reading.*
 
-*Production realities.* A real ledger sits in a database, where the idempotency key carries a unique constraint and the posting and its entries are written in one transaction ([Chapter 4](ch:4)). Contiguous document numbers come from a counter row locked inside that transaction, never from a count of rows plus one, which breaks under two writers. Statements arrive late and in other formats, so reconciliation needs a clear owner and a daily job. Multi-step payments across services are often written as sagas, in which a failed step is undone by a compensating posting. Currencies other than shillings need their own minor unit and rate rules; keep each currency in its own accounts.
+*Production realities.* A real ledger sits in a database, where the idempotency key carries a unique constraint and the posting and its entries are written in one transaction ([Chapter 4](ch:4)). Contiguous document numbers come from a counter row locked inside that transaction, never from a count of rows plus one, which breaks under two writers. Statements arrive late and in other formats, so reconciliation needs a clear owner and a daily job. Payments that cross several services need an undo for each step ([Chapter 88](ch:88)). Currencies other than shillings need their own minor unit and rate rules; keep each currency in its own accounts.
 
 *Review checklist.*
 
@@ -223,7 +223,7 @@ Each document, such as a receipt, takes its number from one counter for its type
 - Are document numbers contiguous per type, with voids kept?
 - Does a reconciliation run on a schedule and have an owner?
 
-*Failure stories.* In the lab, the wrong contribution is crossed out by a reversal, so the books stay balanced and the trail stays whole. The 2,500 shilling gap is found only because the ledger and the statement are matched by reference (from the lab, not an outside incident).
+*Failure stories.* In the lab, the wrong contribution is crossed out by a reversal, so the books stay balanced and the trail stays whole. The 2,500 shilling gap is found only because the ledger and the statement are matched by reference.
 
 *Further reading.* Bellemare on compensating postings and idempotent calls; Rawat and Pathak on idempotent tool calls; and Dennis and others on design by contract, with its preconditions and invariants.
 

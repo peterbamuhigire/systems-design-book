@@ -6,7 +6,7 @@ part: 2
 needs: [5, 11, 23]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 5](ch:5) (a rate limiter protects a service from one caller), [Chapter 11](ch:11) (timeouts and isolation limit a failure) and [Chapter 23](ch:23) (a reverse proxy is one front door). You will meet: API gateway, gateway aggregation, bulkhead. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -70,7 +70,7 @@ Now land search slows to 5 seconds. At 50 requests a second, it would need 50 ×
 | One shared pool of 60 | 77.9% | 76.3% | 74.1% |
 | At most 20 per route | 0.0% | 92.1% | 0.0% |
 
-Follow the steps:
+Two sums explain the example, one for waiting and one for workers:
 
 1. *Sequential.* The dashboard waits for the sum of three calls: 355 ms at p50 and 835 ms at p99.
 2. *Parallel.* It waits for the slowest: 174 ms and 603 ms.
@@ -81,9 +81,9 @@ Follow the steps:
 
 ## 25.5 Trade-offs: The gateway centralises control and becomes a thing that can fail
 
-- *One gateway or one per client type.* A gateway per front end (backend for frontend) lets each app get the shapes it needs, at the cost of more gateways to run. Choose this when each app needs its own response shapes.
+- *One gateway or one per client type.* A gateway per front end (backend for frontend) means more gateways to run. Choose it when each app needs its own response shapes.
 - *Tight timeouts against complete answers.* A timeout below a service's p99 cuts off normal responses; set each from its own service.
-- *Bulkheads cost capacity.* A route limit too small rejects healthy traffic; size it from rate times latency. Choose this when one slow service must not hold up the rest.
+- *Bulkheads cost capacity.* Size each limit from rate times latency. A limit of 20 rejects healthy traffic when the route needs 25 workers.
 - *Central control against a bottleneck.* The gateway is where policy is enforced and where an outage stops everything.
 
 ## 25.6 Common mistakes: Four ways a gateway becomes the outage
@@ -208,7 +208,7 @@ The answers are under Chapter 25 in the free answers book, *Systems Design by Do
 
 ## 25.9 Design record: A route policy record for the e-services gateway
 
-The artefact here is a decision record (template in Appendix A). Table 25.3 fills one from the lab results.
+Table 25.3 (template in Appendix A) is the policy an operator would read when land search slows down at nine in the morning. Its main row, 20 workers per route, comes from Part C: with that limit the other two routes lost 0.0% of their requests, where a shared pool lost about three quarters. Do not copy the 20. Multiply each of your own routes' requests a second by its seconds per request, add headroom, and enter that.
 
 **Table 25.3.** Route policy record for the e-services gateway
 
@@ -220,13 +220,11 @@ The artefact here is a decision record (template in Appendix A). Table 25.3 fill
 | Rate limits | Counters in a shared store | Two instances with their own buckets let 618 requests through against 309 (from the extensions) | The store becomes the bottleneck |
 | Key rotation | Accept old and new keys for an overlap | 812 of 4,000 requests rejected without an overlap, none with one (from the extensions) | Clients cannot update inside the overlap |
 
-Now do the same for your own system.
-
 ## 25.10 Notes for practitioners: What production adds to this chapter
 
 *Skippable on a first reading.*
 
-*Last checked.* December 2026. The product features named here were written from memory of the vendors' documentation; check the version you run.
+*Last checked.* December 2026. Gateway products differ in the features listed below, so read the documentation of the version you run.
 
 *Production realities.* Real gateways add API versioning, request and response transformation, quotas per plan, developer portals, mutual TLS between gateway and services, and canary routing. Most teams adopt a product rather than write one; the lab shows what to ask of it. Keep gateway configuration in version control and review changes as code.
 

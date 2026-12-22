@@ -6,7 +6,7 @@ part: 2
 needs: [2, 4]
 read_minutes: 120
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 2](ch:2) (latency is service time plus waiting) and [Chapter 4](ch:4) (a transaction is all or nothing). You will meet: database page, full table scan, B-tree index, query planner, selectivity, online transaction processing (OLTP), online analytical processing (OLAP), row store, column store, dictionary encoding. Time: about 2 hours to read, 1 hour for the lab.*
@@ -65,8 +65,6 @@ Figure 12.1 sets the two layouts one above the other and shows which bytes the d
 
 **Figure 12.1.** The same records in two layouts and what the district report reads. The row store reads all six fields of every record, and the column store reads only the two columns that the report needs. Source: section 12.4.
 
-The report needs district and area. In a row store those fields sit among four others in every record, so the whole record is read. In a column store they are read on their own, and districts shrink to one-byte codes.
-
 *Takeaway.* Query cost is the pages touched, so read the plan, add an index for selective lookups and choose the layout for the question you ask most.
 
 ## 12.4 Worked example: An index cuts the lookup to four pages, and two columns cut the report fivefold
@@ -82,9 +80,9 @@ The registry has N = 200,000 parcels, and each row takes about 48 bytes (parcel 
 | Area by district, row store | Scan | every field of every row: 48 × 200,000 = 9.6 MB |
 | Area by district, column store | Scan of 2 columns | district code (1 byte) + area (8 bytes) per row: 1.8 MB |
 
-The index turns a full scan into four page reads. The column layout cuts the report's reading by a factor of 9.6 / 1.8 = 5.3. Neither helps the other's question: an index does nothing for a report that needs every row, and a column store makes single-row updates slower.
+The index turns a full scan into four page reads. The column layout cuts the report's reading by a factor of 9.6 / 1.8 = 5.3. Neither helps the other's question: the parcel-number index does nothing for a report that needs every row, and a column store makes single-row updates slower.
 
-Follow the steps:
+The sums behind Table 12.1:
 
 1. *Row size.* Add the fields: 8 + 12 + 8 + 8 + 8 + 4 = 48 bytes, so 200,000 rows are 9.6 MB.
 2. *Lookup.* With a fan-out of about 200, three index levels reach any of 200,000 rows, then one data page: four reads.
@@ -95,8 +93,8 @@ Follow the steps:
 
 ## 12.5 Trade-offs: Every index and layout speeds one question and slows another
 
-- *Indexes are not free.* Each index adds a write to every insert and update, and takes space. Index the columns your frequent queries filter or join on, not every column. Choose this when a query runs often and filters on that column. Skip the index when the table is small or the column is rarely used.
-- *Separate the workloads.* Many systems run OLTP on a row store and copy data to a column store (a data warehouse) for reports, so a monthly report cannot slow down loan checks. [Chapter 19](ch:19) covers the copying. Choose this when large reports would otherwise slow urgent lookups.
+- *Indexes are not free.* Each index adds a write to every insert and update, and takes space. Index the columns your frequent queries filter or join on, not every column. Skip the index when the table is small or the column is rarely used.
+- *Separate the workloads.* Many systems run OLTP on a row store and copy data to a column store (a data warehouse) for reports, so a monthly report cannot slow down loan checks. The copy earns its cost once reports hold up the daily work. [Chapter 19](ch:19) covers the copying.
 - *Know your access patterns first.* The right indexes and layout follow from the questions the system must answer, how often, and how fast.
 - *Trust, then verify the planner.* Planners use statistics that can go stale after big data changes. When a query is slow, read its plan before adding hardware.
 
@@ -105,7 +103,7 @@ Follow the steps:
 - *Never reading the plan.* A missing index looks exactly like a slow server until you run EXPLAIN.
 - *Indexing a low-selectivity column alone.* An index on a yes/no column rarely helps.
 - *Running reports on the transactional database at peak time.* One large scan can push hot pages out of memory and slow every small query.
-- *Choosing a column store for a workload of single-row updates.* Writes become many times slower.
+- *Choosing a column store for a workload of single-row updates.* Replacing one parcel row then touches six column files instead of one page.
 
 ## 12.7 The lab: Read query plans, and race row and column storage
 
@@ -166,7 +164,7 @@ The index made the lookup over a thousand times faster by replacing a scan of 20
 
 *When your result differs.* Times vary by machine, so compare ratios and not milliseconds. The plans must read SCAN before the index and SEARCH ... USING INDEX after it, and the byte counts must be exactly 9,600,000 and 1,800,000. If not, the generated registry or the column list changed; restore the file and run again.
 
-*Limits of the lab.* SQLite runs in memory on one machine with a warm cache, and the column store is a simplified model that reads two arrays. Real warehouses compress data and real disks add seek time, so their gap can differ from this one.
+*Limits of the lab.* The byte counts are worked out from the field sizes; the lab does not measure disk reads. The SQLite file is small enough for the operating system to keep in memory, and the column store is a simplified model that reads two arrays. Real warehouses compress data and real disks add seek time, so their gap can differ from this one.
 
 *Check your work.*
 
@@ -209,7 +207,7 @@ The answers are under Chapter 12 in the free answers book, *Systems Design by Do
 
 ## 12.9 Design record: A storage decision record for the land registry
 
-The artefact here is a decision record (template in Appendix A). Table 12.4 fills one from the lab results and the worked example.
+The registry keeps two layouts because it has two questions. Table 12.4, a decision record (template in Appendix A), rests the first on the lookup times, 0.006 ms against 8.5 ms, and the second on the bytes a report reads. For your own database, start by replacing the two questions in the first column. Then read the plan of each before you choose an index.
 
 **Table 12.4.** Storage decision record for the land registry
 
@@ -220,8 +218,6 @@ The artefact here is a decision record (template in Appendix A). Table 12.4 fill
 | Index on `district` | Not on its own | Kampala is about one row in twelve; a scan can win | A covering index answers the common report |
 | Number of indexes | One per frequent filter | Each extra index slows every insert (lab exercise 7) | Insert time passes its budget |
 | Plan check | Read EXPLAIN before adding hardware | A missing index looks like a slow server | Table size grows tenfold |
-
-Now do the same for your own system.
 
 ## 12.10 Notes for practitioners: What production adds to this chapter
 

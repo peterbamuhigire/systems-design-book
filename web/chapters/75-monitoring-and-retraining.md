@@ -6,7 +6,7 @@ part: 7
 needs: [66, 67, 68, 69, 70, 71, 72, 73, 74]
 read_minutes: 60
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: Chapters [66](ch:66) to [74](ch:74). You will meet: population stability index, label maturity. Time: about 1 hour to read, 1 hour for the lab.*
@@ -17,7 +17,7 @@ updated: 2026-12-22
 
 ## 75.1 The problem: A model can lose recall while every dashboard stays green
 
-The model went live on day 30 and worked. On day 45 the takeover gangs changed their habits. Instead of moving the money within hours of the subscriber identity module (SIM) swap, they wait between half a day and two days. Often the swap is no longer "in the last 24 hours" when the money moves. Nothing breaks, no error is logged, and the dashboards stay green. This chapter asks which signals would have shown the change, how soon, and what retraining can and cannot fix. The question: which signal would have shown the change on day 45, and would retraining have fixed it?
+The model went live on day 30 and worked. On day 45 the takeover gangs changed their habits. Instead of moving the money within hours of the subscriber identity module (SIM) swap, they wait between half a day and two days. Often the swap is no longer "in the last 24 hours" when the money moves. Nothing breaks, no error is logged, and the dashboards stay green. Which signal would have shown the change, how soon, and would retraining have fixed it?
 
 ## 75.2 Learning goals: Choose signals, read delayed labels and retrain with care
 
@@ -39,7 +39,7 @@ By the end of this chapter you will be able to:
 
 **Label maturity.** The share of a period's frauds that have been reported so far; show each recall figure with it and revise the figure as labels arrive.
 
-This is drawn in Figure 75.1, where days run across; the upper chart gives the score's daily PSI (no unit) and the lower one recall in %.
+Figure 75.1 sets the early signal above the late one. Days run across; the upper chart gives the score's daily PSI (no unit) and the lower one recall in %.
 
 ![Two charts share a scale of days 30 to 60. The upper one shows the daily drift of the score, known the same day: it never passes 0.068, far below the 0.2 that is commonly read as a large shift. The lower one shows recall for each 5-day window of transactions, counting only the frauds reported within 3 days of its end: 95% for days 30 to 34, when 20 of 39 frauds were reported, 100% for days 35 to 39, when 12 of 24 frauds were reported, 100% for days 40 to 44, when 21 of 40 frauds were reported, 58% for days 45 to 49, when 26 of 52 frauds were reported, 62% for days 50 to 54, when 32 of 46 frauds were reported, 32% for days 55 to 59, when 31 of 45 frauds were reported. A dotted line marks day 45, when the gangs changed their habits.](../images/ch75-figure-75-1.svg)
 
@@ -140,7 +140,7 @@ def part_b(window=5, lag=3):
 | Part C, retrain + swap\_72h | cost 1,216,700; 100 caught, 327 honest flagged; takeovers 41 of 70 |
 | `--alarm 0.1 --lag 7 --every 15` | new\_recipient alarms on 29 of 30 days; retraining once costs 1,174,800; with swap\_72h 1,779,500 (15 takeovers) |
 
-The only drift alarm is about a harmless change; recall, even read early, shows the real one. Retraining helps a little; the new feature helps more, once the new pattern is in the training data.
+The only drift alarm is about a harmless change; recall, even read early, shows the real one. Retraining helps a little; the new feature helps more, once the new pattern is in the training data. Yet one retraining on day 45, without the new feature, cost least of all: 1,174,800. On 15 days of fraud such gaps may be luck, so compare policies over a longer period, with intervals ([Chapter 73](ch:73)).
 
 *When your result differs.* The data and models use fixed seeds, so Table 75.2 must match exactly. If it differs, check that Chapter 67's threshold of 0.030 is unchanged; if only the last row differs, check `--alarm 0.1 --lag 7 --every 15`.
 
@@ -187,7 +187,7 @@ The answers are under Chapter 75 in the free answers book, *Systems Design by Do
 
 ## 75.9 Design record: A decision record for monitoring and retraining
 
-The artefact here is a decision record (template in Appendix A). Table 75.3 fills one from the lab results and the answer-key extensions.
+Retraining only on mature labels cost 1,835,800, more than never retraining at all (1,492,300), so Table 75.3 accepts fresh labels that are incomplete. Where reports arrive within hours the choice may differ: write your own reporting delay beside that row (template in Appendix A).
 
 **Table 75.3.** Decision record for monitoring and retraining
 
@@ -195,10 +195,8 @@ The artefact here is a decision record (template in Appendix A). Table 75.3 fill
 | --- | --- | --- | --- |
 | Drift alarms | Use PSI to start an investigation, never to page someone | At 0.2 the only alarm was new\_recipient on 4 days, a harmless change; at 0.1 it fired on 29 of 30 days (from the lab) | A drift measure is shown to track loss for this model |
 | Performance report | Recall by fraud kind, shown with its label maturity | Recall known after 3 days read 58%, 62% and 32% against final 75%, 67% and 38% (from the lab) | The reporting delay changes |
-| Retraining | Retrain on fresh labels through the registry and a shadow check | Keeping version 1 cost 1,492,300; retraining every 5 days cost 1,446,500; retraining only on mature labels cost 1,835,800 (from the lab and the answer-key extensions) | Fraud changes faster or slower than reports arrive |
+| Retraining | Retrain on fresh labels through the registry and a shadow check | Keeping version 1 cost 1,492,300; retraining once, on day 45, cost 1,174,800; retraining every 5 days cost 1,446,500; retraining only on mature labels cost 1,835,800 (from the lab and the answer-key extensions) | Fraud changes faster or slower than reports arrive |
 | Feature fix | When one kind of fraud slips, look for the feature that changed meaning | Retraining with swap\_72h cost 1,216,700 and caught 41 of 70 takeovers against 29 (from the lab) | The new pattern is not yet in the training data |
-
-Now do the same for your own system.
 
 ## 75.10 Notes for practitioners: What production adds to this chapter
 
@@ -215,7 +213,7 @@ Now do the same for your own system.
 - Is a retrained model checked like any new version, in shadow, before it serves?
 - When one kind of fraud slips, is there a step that asks which feature changed meaning?
 
-*Failure stories.* In the lab, the only drift alarm was about a harmless change (new\_recipient), while the PSI of swap\_24h never passed 0.004. Meanwhile fewer takeovers were caught, until the final recall for days 55 to 59 was 38% (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* In the lab, the only drift alarm was about a harmless change (new\_recipient), while the PSI of swap\_24h never passed 0.004. Meanwhile fewer takeovers were caught, until the final recall for days 55 to 59 was 38% (from the lab, default seed).
 
 *Last checked.* December 2026. The authors, titles, journals and years of both papers were checked. This chapter names no tool version or price.
 

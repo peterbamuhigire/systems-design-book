@@ -6,7 +6,7 @@ part: 3
 needs: [8, 11, 16, 25]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 8](ch:8) (a trace follows one request across services), [Chapter 11](ch:11) (a circuit breaker stops calls to a failing service), [Chapter 16](ch:16) (a load balancer spreads requests over instances) and [Chapter 25](ch:25) (a bulkhead limits what one dependency can use). You will meet: microservice, service registry, service discovery, fallback, failure isolation. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -49,13 +49,13 @@ By the end of this chapter you will be able to:
 
 **Failure isolation.** Failure isolation is the set of measures that keep one service's trouble from spreading: timeouts on every call, circuit breakers ([Chapter 11](ch:11)), bulkheads ([Chapter 25](ch:25)) and fallbacks.
 
-This is drawn in Figure 30.1.
+Figure 30.1 times one crash, from the last heartbeat to the last failed call.
 
 ![A timeline in seconds after weather-2, one of four instances, crashes at 0. Its last heartbeat came 3.6 seconds before the crash. The registry goes on listing it for the TTL of 15 seconds after that heartbeat, until 11.4 seconds. The callers copied the registry's list just as the crash happened and keep that copy for 30 seconds. Calls therefore go to the dead instance until 30 seconds, when the callers copy a new list without it. In the lab 151 of 3,600 calls in the whole run fail, all of them in those 30 seconds, which hold about 600 calls; when callers retry on the next instance, 0 fail.](../images/ch30-figure-30-1.svg)
 
 **Figure 30.1.** A dead instance keeps getting calls until the registry notices and callers refresh. Two delays overlap here: the registry drops the dead copy after 11.4 seconds, but the callers keep their old list for 30, so the longer delay decides. Source: section 30.3.
 
-Two delays can add up after a crash: the registry's TTL and the caller's cache. In the lab each instance sends a heartbeat every 5 seconds. Here the callers copied the list just as weather-2 crashed, so they kept it for the full 30 seconds. Calls in that window go to the dead instance, unless the caller retries them elsewhere.
+In the lab each instance sends a heartbeat every 5 seconds. With other timing the two delays can add up; step 2 of the lab asks when.
 
 *Takeaway.* Every service on the synchronous path multiplies the failure odds, so keep that path short, time out every call and give optional services a fallback.
 
@@ -153,7 +153,7 @@ The caller refreshes its cached list when it is older than the cache time, and c
 | `--ttl 6 --cache 5` | 27 failed, over 5.2 s |
 | Part B | 99.50%; 98.51%; 97.04%, or 98.51% with fallbacks; 96.07% |
 
-A crash costs every call made between the crash and the moment callers learn of it, unless they retry elsewhere. And every service added to the synchronous path takes its share off the success rate.
+A crash costs every call made between the crash and the moment callers learn of it, unless they retry elsewhere.
 
 *When your result differs.* Part A uses a fixed seed and Part B is exact arithmetic, so every number must match Table 30.2. If the failures differ, check that `--ttl`, `--cache` and `--retry` are at their defaults for the default run.
 
@@ -201,7 +201,7 @@ The answers are under Chapter 30 in the free answers book, *Systems Design by Do
 
 ## 30.9 Design record: A discovery and dependency record for the advice service
 
-The artefact here is a failure-mode table (template in Appendix A). Table 30.3 fills one from the lab results and the answer-key extensions.
+For the advice service the main risk is another service being down, so its choices go in a failure-mode table (template in Appendix A). The row to argue over in Table 30.3 is which services are required: three give 98.51%, and eight would give 96.07%. List every service that your own request calls, mark each one required or optional, and write the reduced answer that stands in for each optional one.
 
 **Table 30.3.** Discovery and dependency record for the advice request
 
@@ -212,8 +212,6 @@ The artefact here is a failure-mode table (template in Appendix A). Table 30.3 f
 | Lost heartbeats | Do not use a TTL of one interval | With 5% lost, a 6 s TTL wrongly drops a healthy instance 129 times an hour, 11 s 7 times (from `solutions/ch30_microservices/extensions.py`) | The network gets worse |
 | Required services | Profile, weather and soil only | 98.51% success with three; 96.07% with eight (from the lab, Part B) | A fourth service becomes essential |
 | Optional services | Market prices, pest photo, officer notes behind fallbacks | 98.51% with fallbacks against 97.04% without (from the lab, Part B) | A fallback hides stale data too long |
-
-Now do the same for your own system.
 
 ## 30.10 Notes for practitioners: What production adds to this chapter
 

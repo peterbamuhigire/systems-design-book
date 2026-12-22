@@ -6,7 +6,7 @@ part: 8
 needs: [77, 78, 84]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 77](ch:77) (an assumption is written down so it can be tested), [Chapter 78](ch:78) (a decision records its alternatives, and a non-goal is stated) and [Chapter 84](ch:84) (a plan names what was not covered). You will meet: design review, review card, walkthrough, firm decision, technical debt, debt register. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -17,7 +17,7 @@ updated: 2026-12-22
 
 ## 85.1 The problem: The design looks fine to everyone and still has four holes
 
-A school asks for a service that sends fee reminders by short message service (SMS). The designer writes a one-page design: a nightly job, one SMS gateway, done. Three colleagues read it and say it looks good. Two months after launch, the bursar asks why parents who use a foreign number get nothing, why nobody planned for a gateway outage, and whether parents can reply. The design never said. The question this chapter answers is: how do you review a design so that the gaps are found before anyone writes code?
+A school asks for a service that sends fee reminders by short message service (SMS). The designer writes a one-page design: a nightly job, one SMS gateway, done. Three colleagues read it and say it looks good. Two months after launch, the bursar asks why parents who use a foreign number get nothing, why nobody planned for a gateway outage, and whether parents can reply. The design never said. How could three readers have found those gaps, and a fourth, before anyone wrote code?
 
 ## 85.2 Learning goals: Review with a card, run a walkthrough, mark decisions, track debt
 
@@ -54,7 +54,7 @@ Think of a building inspector. The inspector does not wander round and say it lo
 
 The lab checks the first five rows by script. The other five need a person.
 
-**Walkthrough.** A meeting in which the author presents a design step by step and the others look for gaps with the card. It has four roles, each held by a different person, drawn in Figure 85.1.
+**Walkthrough.** A meeting in which the author presents a design step by step and the others look for gaps with the card. It has four roles, each held by a different person (Figure 85.1).
 
 ![Four people sit round a table with the design in the middle. Top left, the author explains the design step by step and does not defend it. Top right, the reader asks the questions on the ten-question card. Bottom left, the chair keeps the time and keeps the talk on the design. Bottom right, the scribe writes every gap down and does not fix it. An arrow leads from the scribe to the review record, which holds the gaps found, the four roles and the decisions.](../images/ch85-figure-85-1.svg)
 
@@ -66,7 +66,7 @@ The author explains and does not defend. The reader works through the card and a
 
 **Technical debt.** A shortcut taken on purpose that makes the design cheaper today and dearer later. It is not a mistake: a mistake is unplanned, and a debt is chosen with the cost in view.
 
-**Debt register.** A list of the shortcuts a team chose, each with its cost to repay and a trigger, the event that says it is now time to repay. A debt with no trigger is never repaid, because nothing tells anyone when.
+**Debt register.** A list of the shortcuts a team chose, each with its cost to repay and a trigger, the event that says it is now time to repay. Without a trigger, nothing tells anyone when to repay.
 
 *Takeaway.* Ask every design the same questions in a room with four roles, settle provisional decisions, and keep each shortcut in a debt register with a trigger to repay it.
 
@@ -95,7 +95,7 @@ The cost scores are judgements for this example, not measurements.
 
 1. Read the cost to repay for each shortcut: 8 and 3.
 2. Sort from the largest: the hard-coded sender name (8), then no retry (3).
-3. Read each trigger and watch for it; the register is only useful if someone looks.
+3. Read each trigger and give someone the job of watching for it.
 
 *Cost drill.* A review also prices the design. A rural video service is quoted \$40.48 a month, and every sum is right. The model is wrong: egress was priced on the 400 GB stored, not on the 3,000 GB watched, so the true bill is \$248.48 (Table D.3). Ask what each cost line grows with.
 
@@ -142,7 +142,7 @@ walkthrough: ok
 debt, costliest first: ['hard-coded sender', 'no retry']
 ```
 
-The planted gaps and the sample reader's result are set out in Table 85.3.
+Table 85.3 compares the sample reader's card with the planted gaps.
 
 **Table 85.3.** Planted gaps and which the sample reader found
 
@@ -195,7 +195,7 @@ The answers are under Chapter 85 in the free answers book, *Systems Design by Do
 
 ## 85.9 Design record: A completed review card and walkthrough record
 
-The artefact here is a completed review card with a walkthrough record: the gaps found, who held each role and what was decided (template in Appendix A). Table 85.4 fills one for the school reminder service.
+Two months later, when the bursar asks what was checked, Table 85.4 has the answer. It is the completed review record (template in Appendix A) for the reminder service, and it lists all four gaps the lab's card finds, not only the two the sample reader saw.
 
 **Table 85.4.** Review record for the school reminder service
 
@@ -208,13 +208,13 @@ The artefact here is a completed review card with a walkthrough record: the gaps
 | Debt | Table 85.2 rows | Each has a cost and trigger |
 | Not covered | Security view and ten-minute read | Listed, not hidden |
 
-The names, the costs and the not-covered list are choices for this example, not rules from any standard.
+The names and costs belong to this example. In yours, give each gap an owner and a date, and write what the review left out while everyone is still in the room.
 
 ## 85.10 Notes for practitioners: What production adds to this chapter
 
 *Skippable on a first reading.*
 
-*Production realities.* Real reviews are short and regular, not rare and long. Many teams review a design in writing first and meet only for the gaps that need talk. A card grows with each real failure: when a gap slips past, a row is added so that it is asked next time. Debt registers are read at planning meetings, and the trigger is checked then. A review record is kept with the design, so that a later reader sees what was asked and what was left open.
+*Production realities.* Real reviews are short and regular. Many teams review a design in writing first and meet only for the gaps that need talk. A card grows with each real failure: when a gap slips past, a row is added so that it is asked next time. Debt registers are read at planning meetings, and the trigger is checked then. A review record is kept with the design, so that a later reader sees what was asked and what was left open.
 
 *Review checklist.*
 
@@ -225,7 +225,7 @@ The names, the costs and the not-covered list are choices for this example, not 
 - Does every debt row have a cost and a trigger?
 - Does the record list what the review did not cover?
 
-*Failure stories.* In the lab, a one-page design that three readers call fine hides four gaps, and the sample reader's card finds only two of them (from the lab, not an outside incident).
+*Failure stories.* In the lab, a one-page design that three readers call fine hides four gaps, and the sample reader's card finds only two of them.
 
 *Further reading.* Petre and van der Hoek on how expert designers weigh alternatives and hold decisions open; the essays collected by Monson-Haefel for practitioners' views on design judgement; and Dennis and others on structured walkthroughs.
 

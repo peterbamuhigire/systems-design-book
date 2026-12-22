@@ -6,10 +6,10 @@ part: 8
 needs: [F5, 14, 81]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
-*Needs: [Chapter 14](ch:14) (a cache keeps copies of recent answers), [Chapter 81](ch:81) (document numbers from one counter) and [Chapter F5](ch:F5) (a database keeps records you can look up). You will meet: tenant, tenant context, tenancy model, noisy neighbour. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: [Chapter 14](ch:14) (a cache keeps copies of recent answers), [Chapter 81](ch:81) (document numbers from one counter) and [Chapter F5](ch:F5) (a database keeps records you can look up). You will meet: tenant, tenant context, tenancy model, noisy neighbour, entitlement. Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ![A head teacher sits at her desk and stares, surprised, at a computer screen filled with small portraits of pupils in orange uniforms. Through the window behind the desk, the pupils of her own school stand in the yard in pale blue shirts.](../images/ch82-opening.svg)
 
@@ -17,7 +17,7 @@ updated: 2026-12-22
 
 ## 82.1 The problem: School B opens the results page and sees School A's pupils
 
-A company sells one results system to many schools. The code is shared, the servers are shared and the database is shared. A head teacher at School B opens the pupil list and sees the names of pupils from School A. The database was right: every query filtered by school. The fault was a cache that stored the list under the name `pupil_list`, so the first school to ask filled it and the next school was served that copy. The question this chapter answers is: how do you serve many customers from one system so that none of them can see another's data, slow another down or take another's document numbers?
+A company sells one results system to many schools. The code is shared, the servers are shared and the database is shared. A head teacher at School B opens the pupil list and sees the names of pupils from School A. The database was right: every query filtered by school. The fault was a cache that stored the list under the name `pupil_list`, so the first school to ask filled it and the next school was served that copy. How can the schools share one system without seeing each other's data, slowing each other down or taking each other's document numbers?
 
 ## 82.2 Learning goals: Carry the tenant everywhere, test the wall, choose a model
 
@@ -37,7 +37,7 @@ Think of a block of flats. The roof, the lift and the water tank are shared, and
 
 **Tenant context.** The identity of the tenant for the request in hand, set once at the door and carried to every read, write, cache, background job and export. A path that runs without it must fail, not guess.
 
-The path of the tenant context through four reads is drawn in Figure 82.1.
+Figure 82.1 shows the four reads the tenant must reach: query, cache, job and export.
 
 ![A user signs in and the tenant context, school_a, is set once at the door. The same school_a tag then travels to four reads in order: 1, the query, where it is the filter; 2, the cache, where it is part of the key, school_a:pupil_list; 3, the background job, where it is in the payload; 4, the export, where it sets the scope. Last, a path that arrives with the tag missing fails and does not guess.](../images/ch82-figure-82-1.svg)
 
@@ -134,7 +134,7 @@ numbers: [1, 2, 3] [1, 2]
 advice for 500 customers, normal risk: shared tables
 ```
 
-The isolation results are set out in Table 82.3.
+Table 82.3 gives the result for each read path.
 
 **Table 82.3.** Isolation test results before and after the fix
 
@@ -184,7 +184,7 @@ The answers are under Chapter 82 in the free answers book, *Systems Design by Do
 
 ## 82.9 Design record: A tenancy decision for the system you design
 
-The artefact here is a tenancy decision: the model chosen, how the tenant context is carried and tested, how each shared resource is limited and which customers need more (template in Appendix A). Table 82.4 fills one for the results system.
+A school that asks "who else can see our marks?" deserves a written answer. Table 82.4 is that tenancy decision (template in Appendix A): shared tables for 500 schools, a separate database for a school that asks for one, and a check beside each choice. The lab's fixed build, with no isolation failures, backs the rows on keys, jobs and exports.
 
 **Table 82.4.** Tenancy decision for the school results system
 
@@ -197,7 +197,7 @@ The artefact here is a tenancy decision: the model chosen, how the tenant contex
 | Limits | A calls limit for each tenant | Noisy-tenant run in the lab |
 | Document numbers | A counter for each tenant and type, with no reset | Numbers run in the lab |
 
-The model and limits in the table are choices for this example, not rules from any standard.
+Shared tables suit this example because the schools are many and small. If you serve a few customers with a high risk, start from the lab's advice for `--customers 30 --high-risk`, and set each limit from measured use.
 
 ## 82.10 Notes for practitioners: What production adds to this chapter
 
@@ -215,7 +215,7 @@ The model and limits in the table are choices for this example, not rules from a
 - Are document numbers counted for each tenant and type?
 - Is the model chosen written down with the reason?
 
-*Failure stories.* In the lab, the leaky build passes on the query, the job and the export and fails on the cache path alone. A team that tested only the database filter would have shipped it (from the lab, not an outside incident).
+*Failure stories.* In the lab, the leaky build passes on the query, the job and the export and fails on the cache path alone. A team that tested only the database filter would have shipped it.
 
 *Further reading.* Bezemer and Zaidman on multi-tenant software and its isolation; Krebs and others on performance isolation between tenants; and Dennis and others on design by contract, which states what each path must guarantee.
 

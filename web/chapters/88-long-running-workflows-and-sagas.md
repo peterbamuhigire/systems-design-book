@@ -6,7 +6,7 @@ part: 9
 needs: [6, 11, 27]
 read_minutes: 120
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 6](ch:6) (an idempotency key makes a retry safe), [Chapter 11](ch:11) (a retry needs a limit) and [Chapter 27](ch:27) (a saga is a business action in local steps with an undo for each). You will meet: long-running workflow, visible status, step key, unknown outcome, attempt limit, reversing entry. Time: about 2 hours to read, 1 hour for the lab.*
@@ -17,7 +17,7 @@ updated: 2026-12-22
 
 ## 88.1 The problem: The loan is paid out and the customer is told it failed
 
-A lender pays out small loans by phone. One request checks the customer, reserves money in the pool, sends the money, records the loan and sends a notice. The sending step times out. The program cannot tell whether the money went. It shows "Failed", and the customer applies again. The money had gone, so the customer now holds two loans and the lender has paid twice. The question this chapter answers is: how do you run a flow of many steps, over seconds or days, so that every failure ends in a state you can explain?
+A lender pays out small loans by phone. One request checks the customer, reserves money in the pool, sends the money, records the loan and sends a notice. The sending step times out. The program cannot tell whether the money went. It shows "Failed", and the customer applies again. The money had gone, so the customer now holds two loans and the lender has paid twice. How can a flow of many steps, over seconds or days, end every failure in a state someone can explain?
 
 ## 88.2 Learning goals: Name the steps, keep the status true, undo by reversal, set the limits
 
@@ -39,13 +39,13 @@ Think of a courier delivering a parcel through three depots. At each depot the p
 
 **Unknown outcome.** What a caller knows after a timeout: the work may have been done, may not, or may be half done. The step cannot be treated as failed or as done. The safe response is to ask again with the same step key, which reports the result without repeating the effect, and to undo only if the answer is a refusal.
 
-**Attempt limit.** The number of tries a step gets before the flow gives up and undoes what it did. Without a limit a failing step retries for ever and holds the customer's money. The limit is a choice of cost: a higher one absorbs more short faults and holds money longer.
+**Attempt limit.** The number of tries a step gets before the flow gives up and undoes what it did. Without a limit a failing step retries for ever and holds the customer's money. The limit is a choice of cost: a higher one absorbs more short faults and holds money longer. If every try at a payment timed out, a real flow must not cancel yet: it shows "pending" and asks the provider until it knows. The lab cancels at once because its undo always works.
 
 **Reversing entry.** A new record that cancels an earlier one, such as a posting of equal size in the opposite direction. The old record stays, because it is true history, and the pair shows both what happened and what was undone ([Chapter 81](ch:81)). This is how a step is compensated.
 
 **Visible status.** A line the user can read at any moment that says what is happening and is true. It must include the awkward states, such as "pending" and "cancelled, money returned". A status that says "Failed" while the money is on its way is worse than none.
 
-Two shapes can run the flow, set out in Table 88.1.
+Either one conductor runs the flow, or the services pass it along by events. Table 88.1 compares the two.
 
 **Table 88.1.** Orchestration and choreography compared
 
@@ -57,13 +57,13 @@ Two shapes can run the flow, set out in Table 88.1.
 | Failure handling | The conductor calls each undo in reverse order | Each service must listen for a failure event |
 | Fits | Four steps or more, or one team | Three steps or fewer, across three teams or more |
 
-The loan flow used in this chapter is drawn in Figure 88.1, with the effect, the undo and the status of each step.
+Figure 88.1 sets three things side by side for each step of the loan: what the customer reads, what the program does and what would undo it.
 
 ![Top row: five phone screens with the status the customer reads at each step: Checking eligibility; Reserving funds; Sending money; Recording the loan; Sending your notice. Middle row: the five steps, joined by arrows from left to right: check eligibility, reserve 500,000, send the money, record the loan, send one notice. Bottom row: under steps 2, 3 and 4 is an undo each: move it back, reversing entry, mark it void. Steps 1 and 5 have none. An orange arrow leads down from each of steps 2, 3 and 4, when it fails for good, to its own undo. The undos run from right to left and end at a phone that reads Loan cancelled, money returned, where a failed step 1 also leads. After step 5 a phone reads Loan paid out. If only the notice fails, it reads Loan paid out, notice will follow.](../images/ch88-figure-88-1.svg)
 
-**Figure 88.1.** Each step that moves money or changes the loan book has an undo, and the undos run in reverse order. Step 1 has nothing to undo, and step 5 is a notice that can be sent later. The lab shows the same line when step 1 fails, though no money has moved; section 88.4 gives a truer one. Source: section 88.4.
+**Figure 88.1.** Each step that moves money or changes the loan book has an undo, and the undos run in reverse order. Step 1 has nothing to undo, and step 5 is a notice that can be sent later. Source: section 88.4.
 
-A last point before the example. An undo must be safe to run when the effect never happened and safe to run twice, because the program often cannot tell which case it is in.
+An undo must be safe to run when the effect never happened and safe to run twice, because the program often cannot tell which case it is in.
 
 *Two-phase commit and the saga.* One way to keep several systems in step is two-phase commit: a coordinator asks every party to prepare, and only when all say yes does it tell them all to commit. It gives the same all-or-nothing result as one transaction, but each party holds its locks from the prepare to the final word. If the coordinator fails in between, the parties are blocked, unable to commit or to roll back, until it returns. That is tolerable inside one database and wrong across a bank, a provider and a phone, which may be slow or offline for hours. A saga takes the other trade. Each step commits at once, so nothing blocks, and a failure is answered with an undo. The price is isolation, not durability: while the flow runs, other readers can see the half-done state, such as money reserved but not yet sent. Every committed step is still permanent, which is why the undo must be a new reversing entry. Take a savings-group payout split across two mobile-money providers. If the second send fails, the first send stays in the record, and a reversing entry returns the money.
 
@@ -152,7 +152,7 @@ status: cancelled | attempts at send: 3 | compensated: send,reserve
 accounts: {'pool': 1000000, 'reserved': 0, 'outbound': 0} | problems: none
 ```
 
-The 30 cases are summed up by step in Table 88.3.
+Table 88.3 groups the 30 cases by the step that failed.
 
 **Table 88.3.** Injected failures and final states
 
@@ -208,7 +208,7 @@ The answers are under Chapter 88 in the free answers book, *Systems Design by Do
 
 ## 88.9 Design record: A workflow record for a flow you design
 
-The artefact here is a workflow record: the steps with their keys, effects and undos, the attempt limit, the status for each state, the style chosen and what is not known (template in Appendix A). Table 88.4 fills one for the loan flow.
+A support clerk with a worried customer on the line needs to know where a loan can stop and what the customer was told. The workflow record in Table 88.4 (template in Appendix A) fixes both. Its undo rule rests on the lab's count: 30 injected failures and no inconsistent end state.
 
 **Table 88.4.** Workflow record for the loan flow
 
@@ -221,7 +221,7 @@ The artefact here is a workflow record: the steps with their keys, effects and u
 | Style | Orchestration (five steps, one team) | Lab's style function |
 | Not known | Real provider timing, daily retry volume | Listed, not hidden |
 
-The entries are choices for this example, not rules.
+Three attempts is the lab's default, not a recommendation. Set your own limit from how long a customer can wait with the money held, and ask your provider first whether a sent payment can be taken back at all.
 
 ## 88.10 Notes for practitioners: What production adds to this chapter
 
@@ -238,9 +238,9 @@ The entries are choices for this example, not rules.
 - Is every status text true, including pending and cancelled?
 - Can support see where each flow stands?
 
-*Failure stories.* In the lab, a timeout at the send step is the case that would pay twice without a step key, and the lab's keys make the retry safe (from the lab, not an outside incident).
+*Failure stories.* In the lab, a timeout at the send step is the case that would pay twice without a step key, and the lab's keys make the retry safe.
 
-*Further reading.* Bellemare on sagas, orchestration and choreography, and on duplicate handling in event-driven systems, treated as ideas only.
+*Further reading.* Bellemare on sagas, orchestration and choreography, and on duplicate handling in event-driven systems.
 
 ## 88.11 Summary: Key every step, undo by reversal, show the truth, stop retrying
 

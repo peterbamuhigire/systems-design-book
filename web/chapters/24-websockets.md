@@ -6,7 +6,7 @@ part: 2
 needs: [2, 16]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 2](ch:2) (latency and throughput are measured, and a percentile describes the slow end) and [Chapter 16](ch:16) (a load balancer decides which server takes a connection). You will meet: short polling, long polling, server-sent events, WebSocket, WebSocket frame, heartbeat. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -59,7 +59,7 @@ After one round trip of HTTP, each price costs one short frame and arrives as so
 
 ## 24.4 Worked example: Five hundred buyers need 150,000 polls or 500 handshakes
 
-Five hundred buyers, a 10-minute auction, 104 price changes. Short polling every 2 seconds: 500 × 300 = 150,000 requests, of which only a small fraction carry a new price, and each price is seen on average 1 second late. A WebSocket: 500 handshakes, then 104 × 500 = 52,000 frames of about 42 bytes, and each price arrives within one network trip. The 42 bytes are an assumed 40-byte price message and its 2-byte header; the message in the live lab is shorter, so its frame is 30 bytes. Table 24.1 sets the three methods side by side.
+Five hundred buyers, a 10-minute auction, 104 price changes. Short polling every 2 seconds: 500 × 300 = 150,000 requests, of which about three in ten bring a new price, and each price is seen on average 1 second late. A WebSocket: 500 handshakes, then 104 × 500 = 52,000 frames of about 42 bytes, and each price arrives within one network trip. The 42 bytes are an assumed 40-byte price message and its 2-byte header; the message in the live lab is shorter, so its frame is 30 bytes. Table 24.1 sets the three methods side by side.
 
 **Table 24.1.** Short polling, long polling and WebSocket for 500 buyers: requests, megabytes and delay
 
@@ -69,7 +69,7 @@ Five hundred buyers, a 10-minute auction, 104 price changes. Short polling every
 | Long polling | 53,000 | 33.88 | 0.04 s / 0.06 s |
 | WebSocket | 500 | 2.48 | 0.04 s / 0.06 s |
 
-Follow the steps:
+Count messages first, then waiting time:
 
 1. *Polling.* 500 buyers × 300 polls (10 minutes at one every 2 seconds) = 150,000 requests.
 2. *Lateness.* Each price is seen about 1 second late on average.
@@ -80,9 +80,9 @@ Follow the steps:
 
 ## 24.5 Trade-offs: Polling is simple, push is fast, and connections change how you scale
 
-- *Poll when updates are rare or delay does not matter.* A dashboard refreshed every minute needs nothing more. Choose this when updates are rare or a delay of one polling interval is fine.
-- *SSE when only the server talks.* It is plain HTTP, passes most proxies, and reconnects by itself.
-- *WebSockets when both sides talk often*, or when latency matters, as in an auction. Choose this when both sides talk often or latency matters.
+- *Poll when updates are rare or delay does not matter.* A dashboard refreshed every minute needs nothing more.
+- *SSE when only the server talks.* It is plain HTTP, passes most proxies, and reconnects by itself. Choose it when the client has nothing to send.
+- *WebSockets for fast, two-way traffic.* Each open connection holds memory on a server. That is worth paying when both sides talk often or latency matters, as in an auction.
 - *Connections change how you scale.* Plan for connections per server, sticky routing, draining connections before a deploy, and a reconnect storm when a server restarts.
 
 ## 24.6 Common mistakes: Four ways a live connection fails its users
@@ -195,7 +195,7 @@ The answers are under Chapter 24 in the free answers book, *Systems Design by Do
 
 ## 24.9 Design record: A delivery method record for the auction
 
-The artefact here is a decision record (template in Appendix A). Table 24.3 fills one from the lab results.
+For the auction, lateness decides. Polling every 2 s showed a price 1.00 s late at the median, and push took 0.04 s for a fraction of the bytes, so Table 24.3 (template in Appendix A) chooses a WebSocket. Its other four rows deal with what an open connection adds: slow readers, drops, dead links and networks that block it. In your own record, first write how late an update may be. If the answer is a minute, keep polling, and those four rows disappear.
 
 **Table 24.3.** Delivery method record for the coffee auction
 
@@ -206,8 +206,6 @@ The artefact here is a decision record (template in Appendix A). Table 24.3 fill
 | Slow clients | A bounded queue per buyer; disconnect when it fills | One client that never read stalled the broadcast once its socket buffers filled: after 2,854 updates on the author's machine, fewer on others (from `solutions/ch24_websockets/extensions.py`) | Queue limits drop honest buyers |
 | Reconnect | Resume from the last sequence number, 10 updates kept | 0.5% of updates missed against 16.6% for a fresh start (from the extensions) | Drops last longer than the buffer |
 | Dead connections | Heartbeat, with a reconnect delay that varies at random | Not measured in the lab (assumption) | Restarts cause a reconnect storm |
-
-Now do the same for your own system.
 
 ## 24.10 Notes for practitioners: What production adds to this chapter
 

@@ -6,7 +6,7 @@ part: 8
 needs: [12, 79]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 79](ch:79) (a mark, a code or a log is an asset behind a boundary) and [Chapter 12](ch:12) (a database keeps rows you can find and remove). You will meet: personal data, data subject, consent, minimisation, retention, erasure, data steward, data quality dimension. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -17,7 +17,7 @@ updated: 2026-12-22
 
 ## 80.1 The problem: A clinic cannot say what it holds or when it will let go
 
-A small clinic keeps visit notes, phone numbers and invoices. A patient writes: "Please delete everything you hold about me." The clinic does not know where the phone number is stored. It is in the visit table, in a nightly export, in a spreadsheet the receptionist made and in the log files. The invoice must stay because the tax rules say so. The question this chapter answers is: how do you design a system so that you know what personal data it holds, why, for how long and what to do when someone asks you to remove it?
+A small clinic keeps visit notes, phone numbers and invoices. A patient writes: "Please delete everything you hold about me." The clinic does not know where the phone number is stored. It is in the visit table, in a nightly export, in a spreadsheet the receptionist made and in the log files. The invoice must stay because the tax rules say so. What must be rubbed out, what must stay, and how would the clinic know?
 
 ## 80.2 Learning goals: Make an inventory, set the limits, handle a request and name the duties
 
@@ -45,7 +45,7 @@ Think of a filing cabinet with a label on every drawer. The label says what is i
 
 **Erasure.** Removing a person's data on their request, or when the purpose has ended, so that the system can no longer use it. Erasure has limits. A rule that says an invoice must be kept for seven years outranks a request to remove it, so the clinic keeps the invoice and removes the fields it does not need.
 
-**Data steward.** The named person responsible for one set of data: what it holds, who may use it, how long it is kept and how its quality is checked. A drawer with no steward is a drawer nobody empties.
+**Data steward.** The named person responsible for one set of data: what it holds, who may use it, how long it is kept and how its quality is checked. Without a steward, nobody empties the drawer.
 
 **Data quality dimension.** One way to say how good a set of data is. Common ones are accuracy (it matches the real person), completeness (nothing needed is missing), timeliness (it is current enough) and consistency (two copies do not disagree). A steward picks the dimensions that matter and checks them on a schedule.
 
@@ -85,7 +85,7 @@ A patient, Grace, asks the clinic to erase her data. Work through it in order.
 4. *Write the reason down.* Log the row identifier and the reason, such as "erased" or "kept: legal retention". Never log the name or the phone number.
 5. *Tell Grace.* Say what was removed and what was kept, and cite the rule that required it.
 
-Figure 80.1 draws the whole life of Grace's data, from collection to erasure. The five steps above happen inside its step 4.
+The five steps above all happen inside step 4 of Figure 80.1, which follows Grace's data from collection to erasure.
 
 ![Four numbered steps run left to right: collect Grace's name, phone and note; use them for the stated purpose; keep the record for a stated period; decide, when Grace asks for erasure. The decision splits into two rows. The visit row, kept 365 days, is erased whole and the log says erased. The invoice, kept 7 years for tax, loses the name and keeps the amount, and the log says kept: legal retention. The log never holds the name or the phone number.](../images/ch80-figure-80-1.svg)
 
@@ -97,7 +97,7 @@ The same life applies to a copy. A copy in an export or a backup follows the sam
 
 1. Take the invoice's retention period, 2,555 days, and divide by 365: 7 years.
 2. Compare with the visit row, 365 days, which is 1 year.
-3. The invoice is held 7 times as long, so Grace's erasure request cannot remove it; it removes only her name.
+3. Until those 7 years are over, the tax rule keeps the invoice, and Grace's request removes only her name. After that the invoice goes too.
 
 *Try it with.* A second patient, Daniel, asks for erasure 400 days after his visit. Say whether his visit row has already expired, and whether his invoice is kept.
 
@@ -146,7 +146,7 @@ personal data found in log: none
 unlisted fields: none
 ```
 
-The rows and what happened to each are set out in Table 80.3.
+Table 80.3 gives the rule behind each line.
 
 **Table 80.3.** Rows before and after the retention and erasure job
 
@@ -196,7 +196,7 @@ The answers are under Chapter 80 in the free answers book, *Systems Design by Do
 
 ## 80.9 Design record: A retention schedule with a steward and an erasure rule
 
-The artefact here is a retention schedule: for each kind of record, its purpose, period, steward and what happens on an erasure request (template in Appendix A). Table 80.4 fills one for the clinic.
+When the next patient writes in, the clerk should not have to decide alone. A retention schedule (template in Appendix A) has decided already: Table 80.4 gives each kind of record a period, a steward and an answer to an erasure request. The lab applies its first two rows, erasing r2 and keeping r3 without the name.
 
 **Table 80.4.** Retention schedule for the clinic
 
@@ -207,7 +207,7 @@ The artefact here is a retention schedule: for each kind of record, its purpose,
 | Log line | Show what the job did | 90 days | Platform lead | Erase | Holds no personal data, so nothing to remove |
 | Export | Monthly report for the manager | 30 days | Clinic manager | Erase | Erase the subject's rows |
 
-The log period of 90 days and the export period of 30 days are choices made for this example, not figures from any law. The steward in each row is the person who answers for the period and who is asked first when the rule must change.
+The 90 days for logs and 30 days for exports are choices made for this example, not figures from any law. Replace every period with one your own law or purpose supports, and put a real person's name under Steward.
 
 ## 80.10 Notes for practitioners: What production adds to this chapter
 
@@ -224,7 +224,7 @@ The log period of 90 days and the export period of 30 days are choices made for 
 - Are prompts and exports limited to the fields they need?
 - Is each country's law named, with the date you checked it and a lawyer's name for questions?
 
-*Failure stories.* In the lab, a log line that holds a name is found by the scan, and a field that nobody listed is reported only because the inventory exists to compare with. Without the inventory and the scan, both would pass unseen (from the lab, not an outside incident).
+*Failure stories.* In the lab, a log line that holds a name is found by the scan, and a field that nobody listed is reported only because the inventory exists to compare with. Without the inventory and the scan, both would pass unseen.
 
 *Further reading.* Carter on separating the system of record from its copies; Taulli and others on data stewardship and data quality dimensions; and Rawat and Pathak on keeping personal data out of prompts and logs.
 

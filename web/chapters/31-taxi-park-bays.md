@@ -6,7 +6,7 @@ part: 4
 needs: [F3, F8, 4]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 4](ch:4) (a conditional write makes check and act one step), [Chapter F3](ch:F3) (a race and a lock) and [Chapter F8](ch:F8) (classes and heaps). You will meet: strategy pattern, first fit, best fit, check-then-act. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -41,7 +41,7 @@ By the end of this chapter you will be able to:
 
 **First fit.** First fit gives every vehicle the nearest bay that fits. The large bays are nearest, so small vehicles fill them and a bus finds none.
 
-**Best fit.** Best fit gives the smallest free bay that fits, and the nearest of that size, so large bays stay free for large vehicles. Memory allocators face the same choice between first fit and best fit for the same reason.
+**Best fit.** Best fit gives the smallest free bay that fits, and the nearest of that size, so large bays stay free for large vehicles. Programs that hand out computer memory choose between the same two rules.
 
 **Check-then-act.** A check-then-act race happens when a program checks a fact, then acts on it, and the fact changes in between. Assigning a bay is two steps: find a free bay, then mark it taken. If two attendants find the same free bay before either marks it, both send a vehicle there. A lock around both steps, or a conditional write that only succeeds if the bay is still free ([Chapter 4](ch:4)), makes them one step. Races like this show up rarely, so tests pass and the bug ships.
 
@@ -71,7 +71,7 @@ The bay that each strategy gives to each arrival is in Table 31.1.
 | Boda-boda 4 | bay 5 (large) | bay 29 (small) |
 | Bus | turned away | bay 0 (large) |
 
-Six arrivals of any kind use up every bus bay under first fit, though 50 smaller bays stand empty. Best fit gives a large bay only when nothing smaller fits.
+Six arrivals of any kind use up every bus bay under first fit, though 50 smaller bays stand empty.
 
 *Steps to check the table.*
 
@@ -84,7 +84,7 @@ Six arrivals of any kind use up every bus bay under first fit, though 50 smaller
 ## 31.5 Trade-offs: Best fit saves large bays and costs convenience
 
 - *Best fit against convenience.* Riders want bays near the gate. Best fit sends a boda-boda to the far end while a bus bay by the gate stands empty; a park may accept that, or reserve only some large bays. Choose this when large bays are scarce and turning away a bus costs more than a longer walk.
-- *One lock against many.* A single lock is simple and correct, and makes every assignment wait for the one before it. That is fine at a gate that handles a few vehicles a minute, not for a system serving thousands of parks at once. Choose this when one gate handles a few vehicles a minute; move to a conditional update when many writers share a database.
+- *One lock against many.* A single lock is simple and correct, and makes every assignment wait for the one before it. Choose this when one gate handles a few vehicles a minute; move to a conditional update when many writers share a database.
 - *In memory against in a database.* A real system keeps bays in a database shared by every attendant's phone. Then the lock becomes a transaction or a conditional update that sets the vehicle only where the bay is still empty ([Chapter 4](ch:4)).
 - *A general strategy against a special case.* Adding reserved bays to first fit moves the problem rather than removing it (exercise 5); changing the strategy removes it.
 
@@ -92,7 +92,7 @@ Six arrivals of any kind use up every bus bay under first fit, though 50 smaller
 
 - *One class that does everything.* Bay choice, pricing and printing in one place means every change touches all of them. Fix: one job per class.
 - *Size tests scattered through the code.* A test such as `if vehicle == "bus"` repeated everywhere breaks when a size is added. Fix: put sizes in one type and compare them.
-- *Check-then-act without making it atomic.* Two vehicles in one bay is a design bug, not bad luck. Fix: take a lock around both steps, or use a conditional write.
+- *Check-then-act without making it atomic.* Two attendants both see bay 0 free, and both send a vehicle there. Fix: take a lock around both steps, or use a conditional write.
 - *Testing concurrency with one thread.* A race needs several threads and a gap between check and act. Fix: use several threads and widen the gap, as the lab does, so that the race happens every run.
 
 ## 31.7 The lab: Compare two strategies, then force the race
@@ -168,9 +168,9 @@ The park asks its strategy for a bay, then takes it. Without the lock, nothing s
 | Part B, lock | 24 vehicles in 24 bays |
 | `--threads 2` | no lock: 6 vehicles in 3 bays; lock: 6 in 6 |
 
-Best fit serves 20 more buses and 22 more minibuses than first fit with the same bays. Without the lock, attendants who choose at the same moment choose the same bay.
+Best fit serves 20 more buses and 22 more minibuses than first fit with the same bays.
 
-*When your result differs.* Part A has a fixed seed, so its counts must match Table 31.2 exactly. Part B depends on thread timing, so the number of bays the 24 vehicles end up in may vary a little between runs; what must hold is that it is below 24 without the lock and exactly 24 with it. If Part A differs, check that you did not change `--threads` or the file.
+*When your result differs.* Part A has a fixed seed, so its counts must match Table 31.2 exactly. Part B depends on thread timing, so the number of bays the 24 vehicles end up in may vary a little between runs; what must hold is that it is below 24 without the lock and exactly 24 with it. `--threads` changes only Part B. If Part A differs, the file has been changed.
 
 *Limits of the lab.* The bays are a list in one process and the attendants are threads, not phones. A real park keeps bays in a shared database, where the lock becomes a conditional write, and a lock in one process does not protect two servers.
 
@@ -215,7 +215,7 @@ The answers are under Chapter 31 in the free answers book, *Systems Design by Do
 
 ## 31.9 Design record: An assignment record for the taxi park
 
-The artefact here is a decision record (template in Appendix A). Table 31.3 fills one from the lab results and the answer-key extensions.
+Table 31.3 is a decision record (template in Appendix A) for two separate choices: which bay to give, and how to give it only once. The first is settled by the buses turned away, 4 under best fit against 24 under first fit. In your own system, find the scarce space that plays the part of the bus bay, and count how often each rule refuses someone who needed it.
 
 **Table 31.3.** Assignment record for the taxi park
 
@@ -223,17 +223,15 @@ The artefact here is a decision record (template in Appendix A). Table 31.3 fill
 | --- | --- | --- | --- |
 | Allocation rule | Best fit | 4 buses turned away against 24 for first fit, and no minibus turned away against 22 (from the lab, default seed) | Riders insist on bays near the gate |
 | Reserved large bays | Not under first fit | Keeping 2 large bays for buses turns away 5 buses but 42 minibuses (from `solutions/ch31_taxi_park/extensions.py`) | Buses must have a guaranteed bay |
-| Data structure | One min-heap of free bays per size | First fit examines 1,000 bays per choice in a park of 5,000 small bays; a heap pop takes about 27 comparisons (from the extensions) | The park grows past a few thousand bays |
+| Data structure | One min-heap of free bays per size | First fit examines 1,000 bays per choice in a park of 5,000 small bays; a heap pop takes at most about 27 comparisons (from the extensions) | The park grows past a few thousand bays |
 | Atomic assignment | One lock around choosing and taking a bay | 24 vehicles in 24 bays with the lock; 24 in 3 bays without it (from the lab, 8 attendants) | One lock becomes the bottleneck |
-| Finer locks | Considered, not adopted | A lock per bay gives 24 in 24 bays and attendants pass over 276 busy bays (from the extensions) | Many attendants wait on the one lock |
-
-Now do the same for your own system.
+| Finer locks | Considered, not adopted | A lock per bay gives 24 in 24 bays and attendants pass over 276 taken or locked bays (from the extensions) | Many attendants wait on the one lock |
 
 ## 31.10 Notes for practitioners: What production adds to this chapter
 
 *Skippable on a first reading.*
 
-*Production realities.* A real park keeps its bays in a shared database, so the lock becomes a transaction or a conditional update. Record every assignment as a ticket with an entry time, so a lost ticket can be found by plate. Plan for a gate that loses its connection: decide whether it may keep assigning from a local copy of free bays, and how conflicts are settled on reconnecting. Log every refusal with the vehicle's size, since refusals show when the bay mix is wrong.
+*Production realities.* Record every assignment as a ticket with an entry time, so a lost ticket can be found by plate. Plan for a gate that loses its connection: decide whether it may keep assigning from a local copy of free bays, and how conflicts are settled on reconnecting. Log every refusal with the vehicle's size, since refusals show when the bay mix is wrong.
 
 *Review checklist.*
 

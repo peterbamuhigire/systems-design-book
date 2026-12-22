@@ -6,7 +6,7 @@ part: 1
 needs: [4, 5]
 read_minutes: 120
 lab_minutes: 90
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 4](ch:4) (atomicity: a change happens fully or not at all); [Chapter 5](ch:5) (the rate-limit response and Retry-After). You should know what a Hypertext Transfer Protocol (HTTP) request and response look like. You will meet: idempotency, idempotency key, offset pagination, cursor pagination. Time: about 2 hours to read, 1.5 hours for the lab.*
@@ -21,7 +21,7 @@ A parent pays 50,000 shillings of school fees from a mobile app. The request rea
 
 In the same app, the school bursar scrolls through the fee-payment history, 10 at a time. While she reads page 1, three new payments arrive. Page 2 now starts three items earlier, and she sees three payments twice.
 
-Both bugs come from API design, not from the code behind it. This chapter shows how to design an API that is safe to retry and stable to page through. The question: what must the API promise so that a retry or a new page changes nothing it should not?
+Both bugs come from what the API promises, so no fix inside the server alone will remove them. What must it promise so that a retry charges nothing and a new payment moves nothing?
 
 ## 6.2 Learning goals: Design an API that is safe to retry and stable to page through
 
@@ -66,11 +66,11 @@ The trouble is that a client cannot tell "the request never arrived" from "the r
 
 **Cursor (keyset) pagination** asks for "the next 10 items after the last one I saw". The server returns an opaque `next_cursor` that encodes the last item's sort key, here its id. New inserts cannot shift a position that is defined by a key, not a count. The query is `WHERE id < :last_id ORDER BY id DESC LIMIT 10`, which an index answers in about the same time at any depth.
 
-Figure 6.1 draws the three outcomes of a `POST` that carries a key. Only a new key reaches the charge, and the charge and the stored key commit together, so a crash cannot leave one without the other.
+In Figure 6.1 the parent's phone sends the same key three times. Only the first reaches the charge, and the charge and the stored key commit together, so a crash cannot leave one without the other.
 
 ![Three columns with time running down the page: a parent's phone, the payments API and its database, which holds the keys and the wallet. 1, the phone sends POST /payments with key K and UGX 50,000. K is new, so the database debits UGX 50,000 and saves K with the reply in one transaction. The reply, 201 Created, is lost on its way back. 2, the phone retries with the same key and body. K is stored, so the saved 201 reply is replayed and nothing is debited. 3, the same key arrives with UGX 90,000. The body differs, so the reply is 422 and nothing is debited.](../images/ch06-figure-6-1.svg)
 
-**Figure 6.1.** POST with an idempotency key showing three outcomes. Only the first outcome moves money; the other two answer from the stored key. Source: section 6.3.
+**Figure 6.1.** POST with an idempotency key showing three outcomes: charged, replayed and refused. Only the first moves money. Source: section 6.3.
 
 For work that outlasts the request, return `202 Accepted` with a status link and finish the job later ([Chapter 9](ch:9)). For a large upload, let the client ask how many bytes arrived and resume from there ([Chapter 61](ch:61)).
 
@@ -84,7 +84,7 @@ There are 25 payments, newest first (ids 25 down to 1). A client reads 10 per pa
 2. *Inserts.* Three new payments (26, 27, 28) arrive.
 3. *Page 2.* Offset skips ten rows of the new list. The cursor asks for ids below 16.
 
-The details are in Table 6.2.
+Table 6.2 sets the two pages side by side.
 
 **Table 6.2.** Offset against cursor pagination while rows are added
 
@@ -101,10 +101,10 @@ The offset client sees three items twice. If three items had been *deleted* inst
 
 ## 6.5 Trade-offs: Cursors and keys add safety and cost a new store and no page jumps
 
-- *Cursors cannot jump to page 50.* If users need "go to page N", offset is the only simple option. Feeds, logs and APIs rarely need it. Use offset instead only when people must jump to a page number and the data barely changes.
+- *Cursors cannot jump to page 50.* Use offset when people must go to a page number and the data barely changes.
 - *Cursors must be opaque.* Encode them (base64 JSON, or signed) so that clients do not build them by hand and you can change what they contain later.
-- *The idempotency store is a new dependency.* It must be as durable as the side effect it guards; keep it in the same database transaction as the payment when you can. Choose this when a repeated request would repeat money or messages.
-- *Version the API from day one, and change it in a way old clients survive.* A path prefix (`/v1/`) lets a new major version sit beside the old one. Inside a version, add only optional fields; renaming or removing a field is a breaking change. Suppose a savings and credit co-operative (SACCO) member API renames `balance` to `balance_ugx` and three partner apps stop showing balances. The safe path starts by sending both fields for a while. Mark the old one with a `Deprecation` header (Request for Comments (RFC) 9745) and a `Sunset` header carrying the retirement date (RFC 8594), and tell partners the date. Each partner then keeps a *contract test* in its own build: it calls the API and checks the fields it reads, so a break fails a build, not a member's screen. Choose this when other teams or companies call your API.
+- *The idempotency store is a new dependency.* It must be as durable as the side effect it guards; keep it in the same database transaction as the payment when you can. It is worth the cost when a repeated request would repeat money or messages.
+- *Version the API from day one, and change it in a way old clients survive.* A path prefix (`/v1/`) lets a new major version sit beside the old one. Inside a version, add only optional fields; renaming or removing a field is a breaking change. Suppose a savings and credit co-operative (SACCO) member API renames `balance` to `balance_ugx` and three partner apps stop showing balances. The safe path starts by sending both fields for a while. Mark the old one with a `Deprecation` header (Request for Comments (RFC) 9745) and a `Sunset` header carrying the retirement date (RFC 8594), and tell partners the date. Each partner then keeps a *contract test* in its own build: it calls the API and checks the fields it reads, so a break stops a build before it reaches a member's screen.
 - *Errors should be machine-readable.* A consistent error body (RFC 9457, "problem details") with a stable error code lets clients act without parsing English.
 
 ## 6.6 Common mistakes: Five habits that cause double charges, shifting pages and broken partners
@@ -112,7 +112,7 @@ The offset client sees three items twice. If three items had been *deleted* inst
 - *Using 200 for errors* with `{"success": false}` in the body. Proxies, retries and monitoring all rely on the status code.
 - *Retrying POST without a key.* Every retry layer (the app, a proxy, a gateway) multiplies the risk of a double charge.
 - *Storing the key after the side effect, outside a transaction.* A crash between the two leaves the charge done and the key missing, so the retry charges again.
-- *Exposing database offsets or ids as cursors* that clients can tamper with.
+- *Trusting a cursor because it looks scrambled.* Base64 hides nothing: anyone can decode the lab's cursor and change the id inside. Check on every page that the caller may see those rows, and sign the cursor if a changed one could do harm.
 - *Accepting raw queries through the API.* A school-fees endpoint that takes SQL, or exposes its tables, from a bank partner ties every client to the table layout, so renaming one column breaks the bank. Offer named resources and filters, and keep the tables private.
 
 ## 6.7 The lab: Build a real HTTP API with idempotency keys and cursors
@@ -155,7 +155,7 @@ self.send_json(200, {"items": items, "next_cursor": nxt})
 2. In Part A, check that the retry returned the same payment id and the header `Idempotent-Replayed: true`, and that the wallet was debited once.
 3. In Part B, compare the duplicates for offset and cursor paging, and match them to the worked example.
 4. Run with `--serve`: the server starts, prints its address and two example `curl` commands, and waits until you press Enter. From another terminal, try a POST with no key, with a key, and with a reused key and a new amount.
-5. Run `python -m labs.ch06_api_design.api_lab --race 20`. Part C sends the same key from 20 clients at once, first to the server above and then to a broken copy. The broken copy checks the key, waits 200 ms (as if calling a slow wallet service) and only then charges. How many debits happen on each?
+5. Run `python -m labs.ch06_api_design.api_lab --race 20`. Part C sends the same key from 20 clients at once, first to the server above and then to a broken copy. The broken copy checks the key, calls a slow wallet service and only then charges. The lab holds that service until all the requests have passed the check, so you see the worst case on every run. How many debits happen on each?
 6. Run with `--change delete`: Part B now deletes the three newest payments after page 1. What does each paging method miss?
 
 *Results to expect.* The lab prints what Table 6.3, Table 6.4 and Table 6.5 show.
@@ -185,7 +185,7 @@ Wallets debited: 1.
 | `--race 20` | with the lock: wallet debited 1 time; check, then charge: 20 times |
 | `--change delete` | offset: read 22 items, missed payments 13, 14 and 15; cursor: missed none |
 
-*When your result differs.* The server is local and the payments are fixed, so the counts must match: one debit, three duplicates with offsets and none with cursors. A different count means the key was not stored with the charge or the cursor was built from an offset. The one exception is the broken copy in the last run: a busy computer can print fewer than 20 debits, because some requests then arrive after the first charge is stored. Any number above 1 shows the fault.
+*When your result differs.* The server is local and the payments are fixed, so the counts must match: one debit, three duplicates with offsets and none with cursors. A different count means the key was not stored with the charge or the cursor was built from an offset. In the last run the broken copy must show 20 debits, however busy the computer is, because the lab holds the wallet service until all 20 requests have passed the check.
 
 *Check your work.*
 
@@ -230,7 +230,7 @@ The answers are under Chapter 6 in the free answers book, *Systems Design by Doi
 
 ## 6.9 Design record: An API decision record for the ride-request endpoint
 
-A design record writes the decisions down so that the next engineer can see why. Table 6.6 does it for the boda-boda "request a ride" endpoint from the interview question.
+A rider who taps twice must get one ride. The **decision record** in Table 6.6 (template in Appendix A) rests that promise on where the key is stored, because in the lab the server that checked the key first and charged later debited the wallet 20 times for one key, against once for the locked one.
 
 **Table 6.6.** API decision record for the ride-request endpoint
 
@@ -242,6 +242,8 @@ A design record writes the decisions down so that the next engineer can see why.
 | Reused key, new body | 422 with a problem-details body | It is a client bug, not a retry | Never; this is the rule |
 | Second ride for one rider | 409 from a unique constraint on active rides | A second line of defence behind the key | Riders may book for others |
 | Listing rides | Cursor pagination on (created_at, id), opaque cursor | Inserts never shift a page | A screen needs "go to page N" |
+
+For an endpoint of your own, begin with the action that must not happen twice. Then name the moment the key is made and the transaction that stores it.
 
 ## 6.10 Notes for practitioners: Stripe's keys and the cost of a store
 

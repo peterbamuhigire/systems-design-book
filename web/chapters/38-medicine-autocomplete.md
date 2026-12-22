@@ -6,7 +6,7 @@ part: 5
 needs: [F8, 14]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 14](ch:14) (a cache keeps answers close to where they are asked) and [Chapter F8](ch:F8) (big-O: how work grows with the size of a list). You will meet: trie, decay, half-life, debouncing. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -41,13 +41,11 @@ By the end of this chapter you will be able to:
 
 **Debouncing.** Debouncing waits for a pause in typing before sending a request. A phone that asks after every keystroke sends a request per letter, most of them for prefixes the pharmacist has already typed past. Waiting until typing pauses for a short time sends far fewer requests, at the cost of that wait.
 
-This is drawn in Figure 38.1.
+In Figure 38.1 a pharmacist types a, r, t, and the lookup ends at a list that is already waiting.
 
 ![A trie drawn from the top down: the root, then the nodes a, ar and art, joined by the letters a, r and t that a pharmacist types, numbered 1 to 3. Other branches lead to c and p from the root and to am and at from a. Each node on the path has a stored list of five names beside it. The list at art is opened: artmimimether, artzosartan, artcelone, artlostatin, artfefemol; the lab makes these names up. Bars compare the average work for one lookup of three letters: scanning the whole list reads 3,000 names, walking the trie below the prefix visits 497 nodes and reading the stored top five visits 3.](../images/ch38-figure-38-1.svg)
 
-**Figure 38.1.** Each node keeps its top five, so a lookup costs one step per letter typed. The list beside art was worked out before anyone typed, so the lookup only reads it. Source: section 38.3 and the lab in section 38.7.
-
-A lookup walks three edges and reads a stored list; the heavy work happens when the trie is rebuilt from the log.
+**Figure 38.1.** Each node keeps its top five, so a lookup costs one step per letter typed. The bars compare that with a scan and a walk. Source: section 38.3 and the lab in section 38.7.
 
 *Takeaway.* Store the top few names at every trie node so a lookup costs one step per letter, decay old counts so recent lookups win, and debounce so the phone asks less often.
 
@@ -63,7 +61,7 @@ Take 3,000 names and lookups of three-letter prefixes. The three methods are com
 | Walk the trie below the prefix | about 500 nodes | the names under the prefix |
 | Read the stored top 5 | 3 nodes | the letters typed |
 
-The scan grows with the whole list; the stored lists grow only with the letters typed. At 2 lookups a second for each pharmacy (an assumption: about one person typing) and 2,000 pharmacies, the scan would examine 12 million names a second. The stored lists would take 12,000 node steps.
+At 2 lookups a second for each pharmacy (an assumption: about one person typing) and 2,000 pharmacies, the scan would examine 12 million names a second. The stored lists would take 12,000 node steps.
 
 *Steps to check the table.*
 
@@ -75,7 +73,7 @@ The scan grows with the whole list; the stored lists grow only with the letters 
 
 ## 38.5 Trade-offs: Freshness, half-life, debounce delay and where the index lives
 
-- *Freshness against cost.* Rebuilding the lists often keeps them current and costs CPU; a few minutes is fresh enough for medicines. Rebuild often when seasons change quickly and CPU is cheap; choose a slower rebuild when the list is large and changes little.
+- *Freshness against cost.* Rebuilding the lists often keeps them current and costs CPU; a few minutes is fresh enough for medicines. Choose a slower rebuild when the list is large and changes little.
 - *Half-life.* A short half-life follows a season fast and forgets steady favourites; a long one is stable and slow.
 - *Debounce delay.* Too short saves little; too long makes the pharmacist wait. Choose a longer delay when the connection is slow and the server is shared; choose a shorter one when pharmacists type fast on a good line.
 - *Server or phone.* A few thousand names fit on the phone; sending the index once avoids requests altogether on poor connections.
@@ -84,7 +82,7 @@ The scan grows with the whole list; the stored lists grow only with the letters 
 
 - *Walking the subtree on every keystroke.* Fine for a hundred names, slow for a national list with brand names. Fix: store the top answers at each node.
 - *Counting for ever.* Suggestions lag the season. Fix: decay the counts.
-- *Testing with different popularity in different data sets.* The lab's first version reshuffled which medicines were popular in each stream, so counts and lookups disagreed and the top five looked useless (6% coverage instead of 65%).
+- *Testing with different popularity in different data sets.* Good counts then look useless, because they predict a different set of lookups. Fix: draw the history and the test lookups from the same popularity order.
 - *Hiding an exact match.* If the pharmacist typed a full name, show it, whatever its popularity.
 
 ## 38.7 The lab: Answer a prefix three ways, run a season and count a typist's requests
@@ -132,7 +130,7 @@ The top 5 are computed bottom-up once, then read in one step per letter:
 | `--half-life 2` | season's medicines 64.3%; all lookups 62.1% |
 | Part C | 14 requests without debouncing, 13 at 100 ms, 2 at 300 ms |
 
-The stored lists make lookups cost the same for any list size; decay lifts the season's medicines into view; a 300 ms debounce sends a seventh of the requests.
+A list twice as long doubles the scan and the walk, and leaves the stored lookup at 3 nodes.
 
 *When your result differs.* The seed is fixed, so every count in Table 38.2 must match exactly. If they differ, check `--names` and `--half-life` against their defaults; the work per lookup changes only with `--names`.
 
@@ -179,7 +177,7 @@ The answers are under Chapter 38 in the free answers book, *Systems Design by Do
 
 ## 38.9 Design record: A decision record for the autocomplete index
 
-The artefact here is a decision record (template in Appendix A). Table 38.3 fills one from the lab results and the answer-key extensions.
+The pharmacy app spends memory to save time on every lookup: 3 node visits instead of 497. Table 38.3 records that decision, then the two waiting times it depends on, the half-life and the debounce. Appendix A has the empty record.
 
 **Table 38.3.** Decision record for the medicine autocomplete index
 
@@ -189,10 +187,10 @@ The artefact here is a decision record (template in Appendix A). Table 38.3 fill
 | Memory | Accept it | 15,485 nodes plus 17,361 stored entries for 3,000 names (from `solutions/ch38_medicine_autocomplete/extensions.py`) | The list grows to hundreds of thousands of names |
 | Popularity | Decay with a 7-day half-life | Season's medicines in the top 5: 46.4% with counts kept for ever, 62.1% with a 7-day half-life, 64.3% with 2 days (from the lab) | A steady favourite drops out of view too often |
 | Debounce | 300 ms on the phone | 14 requests for one name become 2; 100 ms sends 13 (from the lab) | Pharmacists report that suggestions feel slow |
-| Index location | Serve from memory, and consider shipping it to the phone | A few thousand names are small; this is a choice, not a measurement | Connections stay poor and the list outgrows the phone |
-| Exact match | Always show it | Popularity must not hide a name typed in full (a rule, not a measurement) | Never |
+| Index location | Serve from memory, and consider shipping it to the phone | A few thousand names are small (judgement, not measured) | Connections stay poor and the list outgrows the phone |
+| Exact match | Always show it | Popularity must not hide a name typed in full (a rule, not a measurement) | Two medicines share one name |
 
-Now do the same for your own system.
+For your own search box, begin with the half-life. Ask how fast your users' favourites change: airtime bundles may change in days, textbook titles once a year. Then time a few people typing before you accept 300 ms.
 
 ## 38.10 Notes for practitioners: What production adds to this chapter
 
@@ -211,9 +209,7 @@ Now do the same for your own system.
 - Is the lookup log free of patient identities?
 - Does a test compare the fast index with the slow one?
 
-*Failure stories.* The lab's own first version gave the popular medicines a different order in each data stream, so counts and lookups disagreed and the top five covered 6% of lookups instead of 65%. The check that the fast and slow methods agree is what exposed it; no outside incident is quoted here.
-
-*Further reading.* Donald E. Knuth, *The Art of Computer Programming, Volume 3*, second edition, 1998, section 6.3. Alex Xu, *System Design Interview*, 2020, the chapter on search autocomplete.
+*Failure stories.* The lab's own first version gave the popular medicines a different order in each data stream, so counts and lookups disagreed and the top five covered 6% of lookups instead of 65%. The fast and slow methods still agreed with each other, because both read the same wrong counts. No outside incident is quoted here.
 
 *Last checked.* December 2026. The details of the cited books (author, title, edition) were checked, but the books were not opened; check the specific edition and section before relying on a page number.
 

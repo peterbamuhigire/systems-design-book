@@ -6,7 +6,7 @@ part: 1
 needs: [F5, 3]
 read_minutes: 120
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter F5](ch:F5) (tables, rows and basic SQL); [Chapter 3](ch:3) (nodes that must agree). You will meet: ACID (four transaction guarantees), atomicity, ACID consistency, isolation, durability, write-ahead log. Time: about 2 hours to read, 1 hour for the lab.*
@@ -21,7 +21,7 @@ The app of a savings and credit co-operative (SACCO) moves 30,000 shillings from
 
 In another incident, two relatives send the same member 10,000 shillings by mobile money at the same moment. Each deposit reads her savings balance (100,000), adds 10,000 and writes 110,000. She should have 120,000. The second write erased the first.
 
-Neither bug shows up in testing with one user and no crashes. Both are fixed by transactions, used correctly. The question: what must a transaction guarantee to stop both bugs?
+Neither bug shows up in testing with one user and no crashes. Both are fixed by transactions, used correctly. What must a transaction guarantee to stop them?
 
 ## 4.2 Learning goals: Name the guarantees, name the anomalies and fix both
 
@@ -67,7 +67,7 @@ PostgreSQL defaults to read committed and MySQL InnoDB to repeatable read. SQLit
 2. *Put the read and write in one transaction* with enough isolation. The database then detects the conflict and makes one client wait or fail, and that client retries.
 3. *Lock the row on read:* `SELECT ... FOR UPDATE` in PostgreSQL and MySQL, or `BEGIN IMMEDIATE` in SQLite, which takes the write lock at the start.
 
-The interleaving is drawn in Figure 4.1. Each client's read and write are separate statements, so the database cannot tell that client 2's write depends on a value that changed after it read.
+Read Figure 4.1 from top to bottom. At step 4 the database cannot tell that client 2's write depends on a value that has changed since it was read, because the read and the write are separate statements.
 
 ![Three columns with time running down the page: client 1, the savings account and client 2. Savings starts at 100. Step 1, client 1 reads 100. Step 2, client 2 reads 100. Step 3, client 1 writes 100 + 10 and savings becomes 110. Step 4, client 2, still using the 100 it read, also writes 100 + 10, and savings stays at 110. Two deposits of 10 were made and savings ends at 110, not 120.](../images/ch04-figure-4-1.svg)
 
@@ -84,7 +84,7 @@ From here on, amounts are in thousands of shillings. The savings and loan accoun
 3. *Client 1 writes.* The balance becomes 110.
 4. *Client 2 writes.* It adds to the 100 it read, so the balance is 110 again and one deposit is gone.
 
-The details are in Table 4.2.
+Table 4.2 sets this run beside the three fixes.
 
 **Table 4.2.** Four ways to make two deposits of 10
 
@@ -101,15 +101,15 @@ The second and third rows are both correct, but the work moves to the applicatio
 
 ## 4.5 Trade-offs: Stronger isolation costs throughput and retries
 
-- *Isolation costs throughput.* Serialisable isolation means more waiting and more retries. Most applications run at read committed and fix specific hot spots with atomic updates or row locks. Go up to serialisable, and choose this when a wrong total costs more than slower writes.
-- *Keep transactions short.* A transaction that holds locks while it calls an external API blocks everyone else. Gather the data first, then open the transaction, write and commit. Choose this when others wait on the same rows.
-- *Durability has a price per commit.* Each fsync takes 0.1 to 10 ms depending on the disk. Batching commits (group commit) raises throughput at the cost of latency, the trade-off from [Chapter 2](ch:2).
+- *Isolation costs throughput.* Serialisable isolation means more waiting and more retries. Most applications run at read committed and fix specific hot spots with atomic updates or row locks. Go up to serialisable when a wrong total costs more than slower writes.
+- *Keep transactions short.* A transaction that holds locks while it calls an external API blocks everyone else. Open the transaction only when all the data is ready, then write and commit.
+- *Durability has a price per commit.* A commit waits for an fsync, whose time depends on the disk, so measure it on yours. If one takes 5 ms (an assumption), commits made one after another cannot pass 200 a second. Batching commits (group commit) raises throughput at the cost of latency, the trade-off from [Chapter 2](ch:2).
 - *Transactions stop at the database boundary.* Moving money between two services, each with its own database, needs a saga ([Chapter 27](ch:27)) or an outbox ([Chapter 44](ch:44)), not an ACID transaction.
 
 ## 4.6 Common mistakes: Five ways transactions are used wrongly
 
 - *Autocommit by accident.* Many drivers commit each statement on its own unless you open a transaction. Two statements are then two transactions.
-- *Read-modify-write in application code.* The most common source of lost updates. Prefer atomic SQL updates.
+- *Read-modify-write in application code.* It loses a deposit in the lab with only two clients. Prefer atomic SQL updates.
 - *Not retrying on serialisation failures.* A serialisable database will abort some transactions. Code that does not retry turns correctness into errors for users.
 - *Assuming "repeatable read" means serialisable.* It does not prevent write skew in PostgreSQL or MySQL.
 - *Storing money as floating point.* 0.1 + 0.2 is not 0.3 in binary floating point. Store whole numbers of the smallest unit, such as shillings ([Chapter 32](ch:32)).
@@ -140,13 +140,13 @@ def transfer(path, amount, use_transaction, crash_midway):
         db.close()      # closing without COMMIT discards an open transaction
 ```
 
-Part B, the deposits. Each client reads and writes in separate steps so that the lab can interleave two clients by hand. `timeout=0` makes SQLite report a lock conflict at once instead of waiting.
+Part B, the deposits. Each client reads and writes in separate steps so that the lab can interleave two clients by hand. `begin` is `None`, `"BEGIN"` or `"BEGIN IMMEDIATE"`, and `timeout=0` makes SQLite report a lock conflict at once instead of waiting.
 
 ```python
 class Client:
     def __init__(self, path, begin=None):
         self.db = sqlite3.connect(path, isolation_level=None, timeout=0)
-        self.begin = begin              # None, "BEGIN" or "BEGIN IMMEDIATE"
+        self.begin = begin
 
     def read(self):
         if self.begin:
@@ -243,7 +243,7 @@ The answers are under Chapter 4 in the free answers book, *Systems Design by Doi
 
 ## 4.9 Design record: A failure-mode table for the SACCO transfer
 
-The artefact is a **failure-mode table** (template in Appendix A). Table 4.5 records what each failure does to the SACCO's transfer of 30 from savings to loan, using the lab results in 4.7.
+The SACCO decides here that no transfer runs outside a transaction. Its reason is the first row of Table 4.5, a **failure-mode table** (template in Appendix A): a crash takes the total from 200 to 170 without a transaction and leaves it at 200 with one. The last row marks where that protection stops.
 
 **Table 4.5.** Failure-mode table for the SACCO transfer
 
@@ -255,13 +255,13 @@ The artefact is a **failure-mode table** (template in Appendix A). Table 4.5 rec
 | Power cut after commit | Each finished statement is kept, so half a transfer can be kept | The whole committed transfer is kept | Durability, 4.3 |
 | Transfer across two services | Not applicable | A transaction cannot span them; use a saga | [Chapter 27](ch:27) |
 
-Now do the same for your own system.
+For your own system, name a total that must not change, as the SACCO's 200 must not, and write what each failure does to it. Any row you cannot fill from a test is a test to write.
 
 ## 4.10 Notes for practitioners: Isolation levels, retries and the limits of a transaction
 
 Skippable on a first reading.
 
-*Production realities.* Know your database's default isolation level, because the same code behaves differently on PostgreSQL and MySQL. Retries must replay the whole transaction, and the operation must be safe to repeat. Long transactions hold locks and slow everyone, so external calls belong outside them.
+*Production realities.* Know your database's default isolation level: the read-modify-write that PostgreSQL refuses at repeatable read passes silently at the same level in MySQL InnoDB (Table 4.1). A retry must replay the whole transaction, starting with the read, because the value read the first time is now old.
 
 *Review checklist.*
 

@@ -6,7 +6,7 @@ part: 4
 needs: [4]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 4](ch:4) (a transaction moves data from one valid state to another). You will meet: net balance, largest-remainder method, greedy settlement, invariant. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -33,7 +33,7 @@ By the end of this chapter you will be able to:
 
 ## 32.3 Core ideas: Integers, remainders and balances keep the books exact
 
-*Money is an integer.* Floating-point numbers cannot hold most decimal fractions exactly, and rounding each share on its own loses or invents units: 10,000 shillings split three ways and rounded is 3,333 three times, one shilling short. Store amounts as whole shillings (or cents, where cents exist) and never let a share be computed in floating point.
+*Money is an integer.* Floating-point numbers cannot hold most decimal fractions exactly, which tempts a programmer to round. Rounding each share on its own then loses or invents units: 10,000 shillings split three ways and rounded is 3,333 three times, one shilling short. Store amounts as whole shillings (or cents, where cents exist) and never let a share be computed in floating point.
 
 *Splits must account for the remainder.* Divide with remainder: each share gets the quotient, and the remainder goes one unit at a time to some members. Over a season the same members should not always pay the extra unit, so rotate where the extras start.
 
@@ -83,7 +83,7 @@ But Akello and Chebet form a group that sums to zero, and so do Draru, Byaruhang
 
 - *Fewest transfers against who pays whom.* The fewest transfers may ask a member to pay someone they never shared an expense with. Some groups prefer that each debt goes back to the member who paid. Choose this when transfer fees are high and members trust the treasurer; choose pay-back-the-payer when members want to see who owes whom.
 - *Fewest transfers against smallest amounts.* Fewer transfers can mean larger ones; with a fee per transfer, fewer usually wins.
-- *Exact search against a rule of thumb.* The exact search is fine for a group; for a market of thousands of traders, use the greedy rule and accept a few extra transfers. Search for the exact answer when the group is small; choose greedy when it has hundreds.
+- *Exact search against a rule of thumb.* Choose the exact search when the group is small; choose the greedy rule when it has hundreds of members, and accept a few extra transfers.
 - *Rounding rules are a policy.* Who pays the extra shilling is a decision for the group, written down and applied the same way every time.
 
 ## 32.6 Common mistakes: Four ways the books stop adding up
@@ -149,7 +149,7 @@ def greedy_settle(bal):
 | Part C | greedy 4 transfers; fewest 3 |
 | `--expenses 50` | floats: 39 splits wrong, balances sum to +11; share by share 214; greedy 7; fewest 7 |
 
-Integer splits never lose a shilling; float splits lose or invent 36 over a season. Netting balances turns 2,137 transfers into 7.
+The whole-shilling splits lose nothing. The float splits, each share rounded on its own, sometimes lose a shilling and sometimes invent one, and end the season 36 out. Netting balances turns 2,137 transfers into 7.
 
 *When your result differs.* The seed is fixed, so every count must match Table 32.2 exactly. If the numbers differ, check that `--expenses` is at its default of 500 for the main run, and that the file is unchanged.
 
@@ -196,7 +196,7 @@ The answers are under Chapter 32 in the free answers book, *Systems Design by Do
 
 ## 32.9 Design record: A money-module record for the savings group
 
-The artefact here is a decision record (template in Appendix A). Table 32.3 fills one from the lab results and the answer-key extensions.
+Members will ask the treasurer why each rule exists, so this decision record (template in Appendix A) puts a count beside every rule. The one that rules out floats in Table 32.3 is 381 of 500 splits that do not add up. For your own group, change the currency and its smallest unit, and agree who pays the extra unit before anyone writes code.
 
 **Table 32.3.** Money-module record for the savings group
 
@@ -207,8 +207,6 @@ The artefact here is a decision record (template in Appendix A). Table 32.3 fill
 | Weighted splits | Largest-remainder method | Rounding each share misses the total in 4,318 of 10,000 random splits; largest remainder never does (from the extensions) | Weights change during a season |
 | Balances | Derived from the expense entries, checked to sum to zero | Floats left the balances summing to −36 over a season (from the lab) | Never; keep deriving them |
 | Settlement | Greedy for large groups, exact search up to about 14 members | 2,137 transfers share by share against 7; greedy needs 10 against 9 at 12 members (from the lab and the extensions) | Members refuse transfers to people they never shared with |
-
-Now do the same for your own system.
 
 ## 32.10 Notes for practitioners: What production adds to this chapter
 
@@ -227,8 +225,6 @@ Now do the same for your own system.
 - Can a member see which expenses make up their balance?
 
 *Failure stories.* In February 1991 a Patriot missile battery at Dhahran failed to intercept a missile. The US General Accounting Office found that the system's clock counted tenths of a second in a fixed-point number that cut off the repeating binary fraction. After about 100 hours of running, the error was about a third of a second, enough to look in the wrong place. Source: US General Accounting Office, report IMTEC-92-26, February 1992, read in December 2026. A small rounding error that is never corrected can add up, as the lab's float splits show over a season.
-
-*Further reading.* Martin Fowler, *Patterns of Enterprise Application Architecture*, Addison-Wesley, 2002, on the Money pattern.
 
 ## 32.11 Summary: Keep money whole, derive balances and test the invariants
 

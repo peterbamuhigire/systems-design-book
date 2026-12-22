@@ -6,7 +6,7 @@ part: 1
 needs: [1]
 read_minutes: 120
 lab_minutes: 120
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 1](ch:1) (the idea of a bottleneck: the weakest tier sets throughput). You will meet: latency, throughput, capacity, utilisation, percentile, Little's Law, tail amplification, coordinated omission, load shedding. Time: about 2 hours to read, 1 to 2 hours for the lab.*
@@ -19,7 +19,7 @@ updated: 2026-12-22
 
 Your team runs the service that confirms mobile-money payments to merchants. Each request takes about 10 ms of CPU, so one server can handle 100 requests a second. On salary day, traffic grows from 50 to 90 requests a second. The server is still below its limit, yet merchants complain that customers are left waiting at the till for confirmation. The dashboard shows average latency up from 20 ms to 100 ms, and the slowest 1% of requests now take almost half a second.
 
-Nothing is broken. The server is doing exactly what queueing theory predicts. This chapter explains that prediction, so that you can see the slowdown coming and plan for it. The question: how busy can a server be before the slowest requests become too slow?
+Nothing is broken. The server is doing exactly what queueing theory predicts. How busy, then, may a server be before its slowest requests become too slow?
 
 ## 2.2 Learning goals: Predict, size and measure waiting time
 
@@ -42,15 +42,13 @@ By the end of this chapter you will be able to:
 
 **Utilisation** (ρ, rho) is the fraction of time the server is busy: throughput divided by capacity. At 90 requests a second on a 100-a-second server, ρ = 0.9.
 
-The two parts of latency are drawn in Figure 2.1.
+As load rises, only one of latency's two parts grows. In Figure 2.1 the service time is 10 ms at both loads, while the waiting time goes from 10 ms to 90 ms.
 
 ![A client sends a request, which joins a queue of waiting requests and then reaches the server; the reply goes back to the client. A bracket over the queue reads waiting time and a bracket over the server reads service time. Below, two bars split the mean latency: at 50% busy, 10 ms of waiting and 10 ms of service make 20 ms; at 90% busy, 90 ms of waiting and the same 10 ms of service make 100 ms.](../images/ch02-figure-2-1.svg)
 
 **Figure 2.1.** Latency is waiting time plus service time in a single-server queue. The bars show the mean for the 10 ms server. Source: sections 2.3 and 2.4.
 
-Every request passes through the queue and then the server. Service time stays the same as load rises. Waiting time is what grows.
-
-**Percentile.** The p50 (median) latency is the value that half of requests do not exceed; p99 is the value that 99% of requests do not exceed. Users notice the slow ones, and a page that makes 20 requests meets the p99 of at least one of them on 18% of page loads (1 − 0.99^20). That is why SLOs are written in percentiles, never in averages.
+**Percentile.** The p50 (median) latency is the value that half of requests do not exceed; p99 is the value that 99% of requests do not exceed. Users notice the slow ones, and a page that makes 20 requests meets the p99 of at least one of them on 18% of page loads (1 − 0.99^20). That is why SLOs are written in percentiles and not in averages.
 
 **Little's Law.** In any stable system, the average number of requests inside it (L) equals the arrival rate (λ, lambda) times the average time each spends inside (W):
 
@@ -91,7 +89,7 @@ The confirmation server has S = 10 ms. Work in order:
 3. *Target.* Solve the p99 formula for the SLO.
 4. *Servers.* Divide the peak load by what one server may carry.
 
-Applying the formulas to the confirmation server gives Table 2.1: latency stays near the service time at low utilisation and climbs steeply as utilisation nears 1. Source: M/M/1 formulas in 2.3.
+In Table 2.1 the mean is 20 ms at half load and fifty times that at 99%. Source: M/M/1 formulas in 2.3.
 
 **Table 2.1.** Utilisation against throughput and latency for a 10 ms server
 
@@ -106,16 +104,16 @@ Applying the formulas to the confirmation server gives Table 2.1: latency stays 
 
 *Choosing a utilisation target from an SLO.* Suppose the SLO is p99 ≤ 100 ms. Solve 4.6 × 10 / (1 − ρ) ≤ 100: then 1 − ρ ≥ 0.46, so ρ ≤ 0.54. Each server should carry at most 54 requests a second, not 100. At a peak of 900 requests a second you need 900 / 54 = 16.7, so 17 servers, plus headroom for losing one.
 
-*Checking with Little's Law.* At ρ = 0.9, λ = 90 per second and W = 0.1 s, so on average L = 9 requests are in the system. If your monitoring shows 30 in flight at that throughput, something other than queueing (a slow dependency, a lock) is adding latency.
+*Checking with Little's Law.* At ρ = 0.9, λ = 90 per second and W = 0.1 s, so on average L = 9 requests are in the system. If your monitoring shows 30 in flight at that throughput, mean latency is really 30 / 90 = 333 ms, and something outside this model, such as a lock or a slow dependency, is adding the rest.
 
 *Try it with.* The SLO is p99 ≤ 200 ms. What is the largest ρ, and how many servers carry 900 requests a second?
 
 ## 2.5 Trade-offs: Running hot is cheap per request and slow at the tail
 
-- *Latency against cost.* Running hot (ρ near 0.9) is cheap per request and slow at the tail. Latency-sensitive services usually run at 40 to 60%; batch systems run near 100% because nobody waits on a single job. Aim low when users wait on each answer. Choose this when a slow answer costs more than an extra server.
+- *Latency against cost.* Running hot (ρ near 0.9) is cheap per request and slow at the tail. Run low when users wait on each answer: the 10 ms server meets its 100 ms target only up to 54%. A batch system can run near 100%, because nobody waits on a single job.
 - *Batching.* Grouping requests raises throughput (less overhead per item) and raises latency (items wait for the batch to fill). Use a maximum batch size *and* a maximum wait time. [Chapter 76](ch:76) applies this to model serving.
 - *More servers against faster servers.* One server twice as fast halves S and so halves every latency. Two servers sharing one queue keep S the same but absorb bursts better. [Chapter 13](ch:13) compares the costs.
-- **Load shedding.** Past a certain queue length, extra requests will miss their deadline anyway. Rejecting them early, with the Hypertext Transfer Protocol (HTTP) status 503 and a `Retry-After` header, protects the requests that can still succeed. Chapters [5](ch:5) and [11](ch:11) build on this. Choose this when a late answer is worth nothing. Queue instead when every request must be served.
+- **Load shedding.** Past a certain queue length, extra requests will miss their deadline anyway. Rejecting them early, with the Hypertext Transfer Protocol (HTTP) status 503 and a `Retry-After` header, protects the requests that can still succeed. Shed when a late answer is worth nothing; queue when every request must be served. Chapters [5](ch:5) and [11](ch:11) build on this.
 
 ## 2.6 Common mistakes: Five ways to misread latency
 
@@ -284,7 +282,7 @@ The answers are under Chapter 2 in the free answers book, *Systems Design by Doi
 
 ## 2.9 Design record: A capacity estimate you can defend
 
-The artefact is a **capacity estimate** (template in Appendix A). Table 2.3 comes from the worked example in 2.4 and the lab result in 2.7.
+The team must justify 18 servers to someone who sees that 9 could carry 900 requests a second. The **capacity estimate** in Table 2.3 (template in Appendix A) does it by starting from the latency target; the lab's p99 of 91.8 ms at half load supports the formula behind it.
 
 **Table 2.3.** Capacity estimate for the payment-confirmation service
 
@@ -299,13 +297,13 @@ The artefact is a **capacity estimate** (template in Appendix A). Table 2.3 come
 | Requests in flight per server | 1.2 | Little's Law: 54 × 21.7 ms |
 | Check against the lab | p99 of 91.8 ms at ρ = 0.5 | from the lab, seed 1 |
 
-Now do the same for your own system.
+The two rows to replace first are the service time, measured on your own server at low load, and the latency target, agreed with whoever owns the product. The rest is arithmetic.
 
 ## 2.10 Notes for practitioners: Percentiles, load tests and fan-out in production
 
 Skippable on a first reading.
 
-*Production realities.* Latency dashboards must keep histograms, not only averages, so that percentiles can be merged across servers. Measure service time at low load and treat it as an assumption until you have done so. Load tests need an open-loop generator and a run long enough for the queue to settle.
+*Production realities.* Latency dashboards must keep histograms as well as averages, so that percentiles can be merged across servers. Load tests need a run long enough for the queue to settle: at 95% busy, even the lab's 200,000 requests gave a p99 of 1,194 ms where the formula says 921.
 
 *Review checklist.*
 

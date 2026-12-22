@@ -6,7 +6,7 @@ part: 0
 needs: []
 read_minutes: 60
 lab_minutes: 30
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: nothing. You will meet: system, boundary, component, input, output, flow, interface, feedback loop, failure. Time: about 1 hour to read, 30 minutes for the lab.*
@@ -21,7 +21,7 @@ Amina sends 5,000 shillings from her phone to a shop till. She taps "Send" and w
 
 Behind that one tap sit several parts that pass the request along: the app, the network, the mobile-money service, the ledger that keeps the balances, and the service that sends the receipt. If any one of them stops, Amina sees something different. Four of those five failures leave her money safe. The fifth takes her money and hides the proof.
 
-This chapter answers one question. What is a system, and how do you find the place where it can break?
+This chapter names those parts, follows the payment through them and then breaks each one in turn. What does Amina see each time, and has her money moved?
 
 ## F1.2 Learning goals: Name the parts of a system and predict what a failure looks like
 
@@ -126,7 +126,7 @@ Drawing the boundary tightly gives you less to design and more to depend on. Dra
 5. For each failed part, write down what Amina sees and whether money moved. Check your answers against the output below.
 6. Run the command a second time. The output is the same, because the lab has no randomness.
 
-*Results to expect.* With every part working, the outcome is `ok` and the ledger change is 5000. With one part switched off, the lab prints:
+*Results to expect.* With every part working, the outcome is `ok` and the ledger change is 5000. The other five traces each end in an outcome line. Side by side, the five outcomes are:
 
 ```text
 app                    app_will_not_open                 ledger change 0
@@ -136,9 +136,9 @@ ledger                 payment_refused_no_money_moved    ledger change 0
 notification           paid_but_no_receipt               ledger change 5000
 ```
 
-*When your result differs.* The five lines should match exactly, because the lab has no randomness and no clock. If a line differs, you most likely edited the file or run an older copy of the repository. Run `git status` to see which files changed, and restore the file (Chapter F6 explains Git). A Python older than 3.11 can also fail to start.
+*When your result differs.* The five outcomes should match exactly, because the lab has no randomness and no clock. If one differs, you most likely edited the file or run an older copy of the repository. Run `git status` to see which files changed, and restore the file (Chapter F6 explains Git). A Python older than 3.11 can also fail to start.
 
-*Limits of the lab.* It is a toy chain in one process. It cannot show a real delay, a partly delivered message or two parts that disagree, which only a network and separate programs produce.
+*Limits of the lab.* It is a toy chain in one process, so it cannot show a real delay or two parts that disagree. Its network also fails only on the way in. On a real network the reply can be the part that is lost, and then the sender sees the same timeout although the money has moved.
 
 *Check your work.* You have finished the lab when you can answer yes to each:
 
@@ -171,7 +171,7 @@ The answers are under Chapter F1 in the free answers book, *Systems Design by Do
 
 ## F1.9 Design record: A failure-mode table for the transfer
 
-The artefact is a **failure-mode table** (template in Appendix A). Table F1.2 comes straight from the lab result in F1.7.
+A **failure-mode table** (template in Appendix A) decides which failures need work of their own. Table F1.2 takes one row from each outcome that the lab printed. The last row settles the decision. It is the only one with a ledger change of 5000, so the receipt gets a retry and a place in the history, while the other four need only a clear answer.
 
 **Table F1.2.** Failure-mode table for the five-part transfer
 
@@ -183,7 +183,7 @@ The artefact is a **failure-mode table** (template in Appendix A). Table F1.2 co
 | Ledger | Payment refused | No | Refuse cleanly; keep no half-finished record |
 | Notification | Paid, no receipt | Yes | Retry the receipt; show the transfer in history |
 
-Now do the same for your own system.
+For your own system, put your parts in the first column and rename the third. A clinic would ask "Medicine given?" and a bus company "Seat taken?". Start with the rows where the answer is yes.
 
 ## F1.10 Notes for practitioners: Hand-offs, timeouts and receipts in production
 
@@ -200,9 +200,9 @@ Skippable on a first reading.
 - Is the receipt step separate and repeatable?
 - Does a failure after the ledger leave a record that someone can find?
 
-*Failure stories.* No sourced failure story is cited here yet. The chapter's story, Amina's payment, is a teaching case and not a report of a real event. Later chapters cite real incidents with sources and dates (Chapters [9](ch:9) and [11](ch:11)).
+*Failure stories.* Amina's payment is a teaching case and not a report of a real event. In the lab, the one failure that moves money, `paid_but_no_receipt`, is also the one most likely to make her pay twice.
 
-*Further reading.* Chapter 9 on messages between components, Chapter 11 on failure, and the glossary at the back of the book for the terms in this chapter.
+*Further reading.* [Chapter 9](ch:9) on messages between components and on retries, [Chapter 11](ch:11) on fault tolerance, and the glossary at the back of the book.
 
 ## F1.11 Summary: Draw the boundary, name every flow, expect every failure
 
@@ -211,5 +211,3 @@ Skippable on a first reading.
 - Every arrow hides a chain of steps, and each step can fail.
 - A feedback loop steadies a system when it shrinks a gap and runs away when it widens one.
 - A failure after the money moves is worse than one before, because it hides the proof.
-
-Further reading: [Chapter 11](ch:11) on fault tolerance and the second half of [Chapter 9](ch:9) on retries.

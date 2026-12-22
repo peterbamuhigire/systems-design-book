@@ -6,7 +6,7 @@ part: 0
 needs: [F1, F3]
 read_minutes: 120
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter F1](ch:F1) (a system has parts and flows); [Chapter F3](ch:F3) (latency and bytes). You will meet: client, server, Internet Protocol (IP) address, port, Domain Name System (DNS), Transmission Control Protocol (TCP), Transport Layer Security (TLS), HyperText Transfer Protocol (HTTP), method, header, status code, JSON. Time: about 2 hours to read, 1 hour for the lab.*
@@ -21,7 +21,7 @@ A parent opens the school's app to see a child's fee balance. The screen spins f
 
 Each of those causes needs a different reaction. A parent with no signal should move to a better spot. A school with a crashed computer should be told. An app that is being turned away should wait and ask again. To react well, you must know the steps that one request goes through and what each step can say back.
 
-This chapter answers two questions. What happens between a tap and a page? And what do the short codes at the top of a reply mean?
+What happens between the tap and the page, and which code in the reply tells the app to wait, to ask again or to stop?
 
 ## F4.2 Learning goals: Follow a request, read an address and read the reply
 
@@ -55,7 +55,7 @@ Put the four steps in order. The browser asks DNS for the address. It opens a TC
 
 **Figure F4.1.** Path of one request from browser to server and back. The first three steps only prepare the way; the page itself moves in step 4. Source: section F4.3.
 
-**HTTP.** The HyperText Transfer Protocol, the set of rules for the request and the reply that cross the connection. Both are plain text with a fixed shape. A request has a start line, some header lines, a blank line and sometimes a body. A reply has a status line, header lines, a blank line and a body.
+**HTTP.** The HyperText Transfer Protocol, the set of rules for the request and the reply that cross the connection. In version 1.1, which this chapter uses, both are plain text with a fixed shape. A request has a start line, some header lines, a blank line and sometimes a body. A reply has a status line, header lines, a blank line and a body.
 
 **Method.** The first word of a request, which says what the client wants done. `GET` means read this. `POST` means create or send this. `PUT` replaces something and `DELETE` removes it. A `GET` must not change anything on the server, so it is safe to repeat.
 
@@ -72,7 +72,7 @@ Put the four steps in order. The browser asks DNS for the address. It opens a TC
 | 429 | Too Many Requests | You are asking too often | Wait as long as `Retry-After` says, then retry |
 | 503 | Service Unavailable | The server cannot answer now | Retry later, with longer waits each time |
 
-**JSON.** JavaScript Object Notation, a text format for data. It writes a set of named values inside curly braces, as in `{"student": "amina", "balance_minor": 120000}`. Almost every web service sends its data this way, because people and programs can both read it. The name `balance_minor` follows the book's rule that money is a whole number in minor units, so 120000 is 1,200.00 when the minor unit is one hundredth of the currency.
+**JSON.** JavaScript Object Notation, a text format for data. It writes a set of named values inside curly braces, as in `{"student": "amina", "balance_minor": 120000}`. Many web services send their data this way, because people and programs can both read it. The name `balance_minor` follows the book's rule that money is a whole number in minor units, so 120000 is 1,200.00 when the minor unit is one hundredth of the currency.
 
 *Takeaway.* A request crosses four steps before it is read, so read the status code first and retry only when the code says the fault may pass.
 
@@ -131,7 +131,7 @@ Now ask for a student who does not exist. The server answers `404 Not Found`. Th
 
 ## F4.7 The lab: Run a local server and read four raw exchanges
 
-*Goal.* Start a small web server and a client on your own machine, print each raw request and reply, and provoke a 404, a 429 and a 503 on purpose.
+*Goal.* Start a small web server and a client on your own machine, print each request and reply, and provoke a 404, a 429 and a 503 on purpose.
 
 *Setup.* Python 3.11 or later, no extra packages, no internet. The code is `labs/f04_internet/exchange.py`. The server listens only on `127.0.0.1`, and the operating system picks a free port, so the lab never touches a real network and never clashes with another program.
 
@@ -158,7 +158,7 @@ Now ask for a student who does not exist. The server answers `404 Not Found`. Th
   {"error": "service unavailable"}
 ```
 
-The 429 reply carries `Retry-After: 30` and the 503 reply carries `Retry-After: 60`. The program prints each full request and reply too, and the text is the same on every run.
+The 429 reply carries `Retry-After: 30` and the 503 reply carries `Retry-After: 60`. The program also prints the lines of each request and reply. It leaves out three headers that the library adds, `Accept-Encoding`, `Server` and `Date`, because they change with the day or with your version of Python. The rest is the same on every run.
 
 *When your result differs.* The four statuses and the two `Retry-After` values must match on every run. The operating system picks a free port, so a clash is unlikely. If a reply differs, you most likely edited the server file; restore it.
 
@@ -196,7 +196,7 @@ The answers are under Chapter F4 in the free answers book, *Systems Design by Do
 
 ## F4.9 Design record: A retry rule for each status code
 
-The artefact is a **decision record** (template in Appendix A), here in its smallest form: a rule for what the school's app does with each reply. Table F4.2 states the choice and the reason.
+This **decision record** (template in Appendix A) fixes what the school's app does with each reply, so that no developer has to guess during an outage. In the lab the 429 came with a wait of 30 seconds and the 503 with 60. The 404 came with none, and so Table F4.2 tells the app to stop.
 
 **Table F4.2.** Retry rule for the fee-balance app
 
@@ -207,13 +207,13 @@ The artefact is a **decision record** (template in Appendix A), here in its smal
 | 429 | Wait `Retry-After` seconds, then retry once | The server asked us to slow down | The server's limit changes |
 | 503 | Retry after `Retry-After` seconds, doubling the wait up to three tries | The server is down and may return | Outages last longer than one minute |
 
-Now do the same for your own system.
+For your own client, list the codes that your service returns and set the number of tries by how long your user will wait. Three retries that start at 60 seconds and double each time take 60 + 120 + 240 = 420 seconds. A report that runs at night can wait seven minutes; a parent at a school gate will not.
 
 ## F4.10 Notes for practitioners: Timeouts, retries and certificates in production
 
 Skippable on a first reading.
 
-*Production realities.* Real requests also fail with no status code at all: the name does not resolve, the connection is refused or the reply never comes. Set a timeout on every call, because a call with no timeout can wait for ever. Certificates for TLS expire, and an expired certificate stops every client at once. Many clients retrying together after an outage can knock the server down again, so add a small random delay to each wait.
+*Production realities.* Real requests also fail with no status code at all: the name does not resolve, the connection is refused or the reply never comes. Set a timeout on every call, because a call with no timeout can wait for ever. Certificates for TLS expire, and an expired one stops every client that checks it, all on the same day. Many clients retrying together after an outage can knock the server down again, so add a small random delay to each wait.
 
 *Review checklist.*
 
@@ -224,16 +224,14 @@ Skippable on a first reading.
 - Is any money sent as a decimal fraction rather than a whole number in minor units?
 - Does anyone watch the expiry date of each certificate?
 
-*Failure stories.* No sourced failure story is cited here yet. The unclear "Something went wrong" screen is a teaching case. [Chapter 5](ch:5) on rate limiting and [Chapter 11](ch:11) on fault tolerance cite sourced cases.
+*Failure stories.* The "Something went wrong" screen is a teaching case: it hid a 404, a 429 and a 503 behind the same words. [Chapter 5](ch:5) cites published accounts from two companies of how they turn callers away under load.
 
 *Further reading.* Chapter 5 on rate limiting, [Chapter 6](ch:6) on API design and [Chapter 23](ch:23) on proxies.
 
 ## F4.11 Summary: Know the four steps and read the code before you retry
 
-- A request goes through a name lookup, a connection and a handshake before any data moves.
+- A first request goes through a name lookup, a connection and a handshake before any part of the page moves.
 - An IP address picks a machine and a port picks a program on it.
-- A request and a reply are plain text: start line, headers, a blank line and a body.
+- In HTTP version 1.1 a request and a reply are plain text: start line, headers, a blank line and a body.
 - The first digit of a status code says who must act: 4 means fix the request (except 429, which means slow down), 5 means wait.
 - Honour `Retry-After` and never retry a 404 unchanged.
-
-Further reading: [Chapter 5](ch:5) on rate limiting and [Chapter 6](ch:6) on API design.

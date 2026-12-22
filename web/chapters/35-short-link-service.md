@@ -6,7 +6,7 @@ part: 5
 needs: [5, 14]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 5](ch:5) (a limiter slows anyone who tries many guesses) and [Chapter 14](ch:14) (a cache keeps the hot items and evicts the rest). You will meet: Base62, birthday estimate, lazy expiry, sweep. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -49,17 +49,15 @@ By the end of this chapter you will be able to:
 
 **Sweep.** A sweep is a periodic scan that deletes every expired link, whether or not anyone opens it.
 
-This is drawn in Figure 35.1.
+Figure 35.1 shows why the two paths are designed apart: a link is written once and may be read many times.
 
 ![Two paths share one store of codes and long links. On the write path, once per link, a campaign gives a long link to the link service, which makes the code 6laZE and stores both. On the read path, once per tap, a reader's phone asks the link service for 6laZE. The service looks in a small cache of hot links first and asks the store only on a miss, then answers with a 302 redirect to the long link. A daily sweep deletes expired links from the store. Bars below show the share of taps the cache answers: 47.4% when it holds 1% of links, 64.3% when it holds 5% of links, 79.5% when it holds 20% of links.](../images/ch35-figure-35-1.svg)
 
-**Figure 35.1.** The write path makes and stores a code once, and the read path checks a small cache before the store. Follow the two paths separately: a link is written once and may be read many times. Source: section 35.3 and the lab in section 35.7.
-
-The write path runs once per link; the read path runs once per tap, and a cache holding 5% of links keeps most taps away from the store.
+**Figure 35.1.** The write path makes and stores a code once, and the read path checks a small cache before the store. The bars give the share of taps the cache answers at three sizes. Source: section 35.3 and the lab in section 35.7.
 
 *Takeaway.* Size the code for the number of links with the birthday estimate, cache the few hot links that take most taps, and sweep expired links because lazy expiry never reaches the ones nobody opens.
 
-## 35.4 Worked example: Ten million links need a five-character counter or an eight-character random code
+## 35.4 Worked example: Ten million links fit a four-character counter but need an eight-character random code
 
 A national campaign service expects 10 million links a year, kept for a year. The sizes are worked out in Table 35.1.
 
@@ -67,7 +65,7 @@ A national campaign service expects 10 million links a year, kept for a year. Th
 
 | Question | Working | Answer |
 | --- | --- | --- |
-| Counter code length | 62⁴ = 14.8 million covers a year; 62⁵ = 916 million covers decades | 5 characters |
+| Counter code length | 62⁴ = 14.8 million covers a year; 62⁵ = 916 million covers decades | 4 characters; 5 for decades |
 | Random code length for under 1 expected collision | n²/2N < 1 with n = 10 million: 62⁷ gives 14, 62⁸ gives 0.23 | 8 characters, or 7 with a check |
 | Storage | 10 million × about 300 bytes (assumption) | about 3 GB |
 | Peak taps | 2 million SMS sent in an hour, 10% tapped in the first 10 minutes (assumption) | about 330 taps a second |
@@ -84,7 +82,7 @@ At 330 taps a second, one database could cope, but a cache costs little and prot
 
 ## 35.5 Trade-offs: Short and coordinated against long and independent
 
-- *Counter against random codes.* Counters are short and never collide, but need one source of numbers (hand out blocks of numbers to each server) and are guessable unless scrambled. Random codes need no coordination but must be longer or checked. Choose this when you can run one source of numbers and guessing is no harm; choose random codes when many servers must issue codes with no coordination.
+- *Counter against random codes.* Counters are short and never collide, but need one source of numbers (hand out blocks of numbers to each server) and are guessable unless scrambled. Random codes need no coordination but must be longer or checked. Choose a counter when guessing does no harm; choose random codes when many servers must issue codes alone.
 - *Hash codes.* The same long link gets the same code, which saves storage when many people shorten the same link, but two campaigns can no longer track their taps separately.
 - *301 against 302.* A permanent redirect is cached by browsers and saves load; a temporary one lets you count taps and change the target. Choose 301 when load matters more than counts; choose 302 when the campaign must count taps or change a target.
 - *Lazy expiry against a sweep.* Lazy expiry costs nothing extra on reads; a sweep costs a scan but frees the storage.
@@ -150,14 +148,14 @@ def random_codes(n, length, rng, retry):
 
 | Run | Result |
 | --- | --- |
-| Part A (5 characters) | counter 0; random unchecked 20 collisions (estimate 21.8); checked 0 lost, 20 retries; hash prefix 27 |
-| `--length 4` | random 1,327 collisions (estimate 1,353.5); hash prefix 1,329 |
-| `--length 6` | random 0 (estimate 0.4); hash prefix 0 |
+| Part A (5 characters) | counter 0; random unchecked 20 collisions (estimate 21.8); checked 0 lost, 20 retries; hash of the link 27 |
+| `--length 4` | random 1,327 collisions (estimate 1,353.5); hash 1,329 |
+| `--length 6` | random 0 (estimate 0.4); hash 0 |
 | Part B | cache of 1%, 5%, 20% of links: hit ratio 47.4%, 64.3%, 79.5% |
 | `--skew 0.7` | hit ratio 10.3%, 24.3%, 47.4% |
 | Part C | lazy only: 179,651 links stored, 119,651 expired; daily sweep: 60,000 stored, 0 expired |
 
-Collisions follow the birthday estimate, a cache's value follows how concentrated taps are, and lazy expiry alone keeps two dead links for every live one.
+Lazy expiry alone keeps two dead links for every live one.
 
 *When your result differs.* The seeds are fixed, so the counts in Table 35.2 must match exactly. If they differ, check that you left `--length` and `--skew` at their defaults for the main run; the hit ratios change only with `--skew` or the cache sizes.
 
@@ -204,7 +202,7 @@ The answers are under Chapter 35 in the free answers book, *Systems Design by Do
 
 ## 35.9 Design record: A decision record for the short-link service
 
-The artefact here is a decision record (template in Appendix A). Table 35.3 fills one from the lab results and the answer-key extensions.
+Table 35.3 records how the campaign service makes its codes and when it forgets them. The 20 links lost without a check settle the first row. It uses the decision record template in Appendix A.
 
 **Table 35.3.** Decision record for the short-link service
 
@@ -218,7 +216,7 @@ The artefact here is a decision record (template in Appendix A). Table 35.3 fill
 | Redirect | 302 | Counts every tap and lets a link change target; the cost is a request for every tap | Counting stops mattering, so 301 saves load |
 | Expiry | Daily sweep as well as lazy | 60,000 links stored after 90 days, against 179,651 with lazy expiry alone, 119,651 of them dead (from the lab) | Storage is free and records must be kept |
 
-Now do the same for your own system.
+For your own service, change the number of links first, because the code length follows from it. Then measure how your taps are spread before you copy the 5% cache.
 
 ## 35.10 Notes for practitioners: What production adds to this chapter
 
@@ -239,11 +237,9 @@ Now do the same for your own system.
 
 *Failure stories.* In 2016 Martin Georgiev and Vitaly Shmatikov studied the short links that two large cloud services used for shared files and maps. The codes were short enough to be guessed by scanning, and scans found private documents. Source: Georgiev and Shmatikov, "Gone in Six Characters: Short URLs Considered Harmful for Cloud Services", 2016, abstract read in December 2026; no numbers are taken from it. The Archive Team's URLTeam project exists because shortening services close and every link that used them stops working (the project's own description; details checked in December 2026).
 
-*Further reading.* Georgiev and Shmatikov (2016) above. Alex Xu, *System Design Interview: An Insider's Guide*, 2020, the chapter on a URL shortener.
-
 ## 35.11 Summary: Read-heavy, birthday-sized and swept
 
-- Read-heavy: optimise the read path, cache hot links.
+- Links are opened far more often than they are made: cache the hot ones.
 - Size codes with the birthday estimate; check random codes; never expose a plain counter.
 - Expire with a time to live, and sweep: lazy expiry alone keeps dead links.
 

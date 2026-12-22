@@ -6,7 +6,7 @@ part: 6
 needs: [14, 26, 45]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 14](ch:14) (a cache keeps work close to the reader), [Chapter 26](ch:26) (a queue carries work to background workers) and [Chapter 45](ch:45) (one busy key can overload one server). You will meet: fan-out on write, fan-out on read, hybrid feed. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -37,17 +37,13 @@ By the end of this chapter you will be able to:
 
 **Fan-out on read.** Store notices by author only (pull). Opening the app reads the newest notices of every account the resident follows and merges them. Posting is free; every open is as many reads as accounts followed.
 
-**Hybrid feed.** Push for accounts with fewer followers than a threshold, pull for the rest. A resident's feed holds pushed notices; opening it adds the few popular accounts they follow. The threshold is chosen by measuring total work and the size of the merge. Push work is wasted on residents who rarely open the app, so a hybrid can skip them and build their feed when they return.
+**Hybrid feed.** Push for accounts with fewer followers than a threshold, pull for the rest. A resident's feed holds pushed notices; opening it adds the few popular accounts they follow (Figure 47.1). The threshold is chosen by measuring total work and the size of the merge. Push work is wasted on residents who rarely open the app, so a hybrid can skip them and build their feed when they return.
 
-*Skew.* Follower counts follow a power law: a handful of accounts have most of the followers. That skew is why neither pure design works well.
-
-This is drawn in Figure 47.1.
+*Skew.* The lab assumes that follower counts follow a power law: a few accounts have tens of thousands of followers, while the median account has 4. All push pays too much for the few, and all pull pays too much for the rest.
 
 ![Two accounts post a notice and one resident who follows both opens the app. Above, a neighbour with 30 followers is pushed: 30 writes put the notice in each of the 30 followers' feeds, drawn as 30 small boxes. Below, the district office with 49,696 followers is stored once, in a store of notices by author. When the resident opens the app, dashed arrows read both: their own feed, and the district office's notice, which is pulled. Three bars give a day's work for 50,000 residents: all push 6,448,233 operations, pull from 10,000 followers up 4,393,473, all pull 7,749,895.](../images/ch47-figure-47-1.svg)
 
 **Figure 47.1.** Ordinary accounts are pushed into feeds; popular accounts are pulled when a feed opens. Compare the 30 writes for a neighbour with the single notice stored for the district office. Source: section 47.3 and the lab in section 47.7.
-
-The district office's notice is stored once; residents pick it up when they open the app.
 
 *Takeaway.* Push ordinary accounts so opening the app is one read, pull popular accounts so one post is not tens of thousands of writes, and set the threshold by measuring total work.
 
@@ -86,7 +82,7 @@ A neighbour's notice to 30 followers costs 30 writes by push, which is cheaper t
 - *Pushing to inactive users.* Most of the writes are never read.
 - *Uncapped feeds.* Storage grows with every post, for ever.
 
-## 47.7 The lab: push, pull and the threshold between: Compare push, pull and hybrids at several thresholds
+## 47.7 The lab: Compare push, pull and hybrids at several thresholds
 
 *Goal.* Build a follow graph of 50,000 residents, and measure the daily work of push, pull and hybrids at several thresholds.
 
@@ -133,7 +129,7 @@ At five opens a day the hybrid does 32% less work than all push and 43% less tha
 
 *When your result differs.* The follow graph uses a fixed seed, so the counts in Table 47.2 must match exactly. If they differ, check that you left `--opens` and the threshold at their defaults; only `--opens 20` should change the totals.
 
-*Limits of the lab.* The follow graph and posting rates are made up, and work is counted in writes and reads, not timed. The lab has no real database, no deleted notices, no followers who join mid-day and no ranking of the feed.
+*Limits of the lab.* The follow graph and posting rates are made up, and work is counted in writes and reads, not timed. Nobody deletes a notice, starts following an account during the day or sees a ranked feed. Every open is charged one read of the pushed feed, even when that feed is empty, so the all-pull total includes 250,000 reads that a real design would skip.
 
 *Check your work.*
 
@@ -176,7 +172,7 @@ The answers are under Chapter 47 in the free answers book, *Systems Design by Do
 
 ## 47.9 Design record: A decision record for the noticeboard feed
 
-The artefact here is a decision record (template in Appendix A). Table 47.3 fills one from the lab results and the answer-key extensions.
+What this record must settle is how many followers make an account too popular to push. Pulling from 10,000 followers up costs 4,393,473 operations a day, against 6,448,233 for pushing everything, and a threshold of 5,000 saves another 592,435. Table 47.3 sets that out in the template from Appendix A.
 
 **Table 47.3.** Decision record for the noticeboard feed
 
@@ -188,7 +184,7 @@ The artefact here is a decision record (template in Appendix A). Table 47.3 fill
 | Feed size | Keep only the newest 200 notices in each feed | 30 days of pushing make 185,946,993 feed entries; the cap keeps 10,000,000 (from the answer-key extensions) | Residents scroll back further than 200 notices |
 | Popular accounts | Never push them | Pushing one notice from the largest account takes 49,696 writes and about 5 s for the last follower at 10,000 writes a second (from the lab) | A queue that fans out faster makes the delay acceptable |
 
-Now do the same for your own system.
+Your own threshold depends on your follower counts and on how often people open the app, so measure both before copying either number.
 
 ## 47.10 Notes for practitioners: What production adds to this chapter
 
@@ -206,7 +202,7 @@ Now do the same for your own system.
 - Can a deleted notice be removed from feeds?
 - Is a delay for the last follower measured and accepted?
 
-*Failure stories.* The lab's own first design pushed every post: the largest account's one notice took 49,696 writes and about 5 s to reach its last follower, and 60% of all feed writes went to residents who hardly ever open the app (from the lab and the extensions, default seed). Source: the lab, not an outside incident.
+*Failure stories.* When every post was pushed, the largest account's one notice took 49,696 writes and about 5 s to reach its last follower, and 60% of all feed writes went to residents who open the app less than once a week (from the lab and the extensions, default seed).
 
 *Further reading.* Adam Silberstein et al., "Feeding Frenzy: Selectively Materializing Users' Event Feeds", SIGMOD, 2010. Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, chapter 1 (the home-timeline example).
 
@@ -215,5 +211,3 @@ Now do the same for your own system.
 - Push makes reads cheap and popular posts expensive; pull does the opposite.
 - A hybrid pushes ordinary accounts and pulls popular ones; measure to set the threshold.
 - Do not push to people who are not reading; cap what you store.
-
-Further reading: Adam Silberstein et al., "Feeding Frenzy: Selectively Materializing Users' Event Feeds", SIGMOD, 2010. Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, chapter 1 (the home-timeline example).

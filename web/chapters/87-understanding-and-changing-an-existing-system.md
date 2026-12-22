@@ -6,7 +6,7 @@ part: 8
 needs: [44, 78, 84]
 read_minutes: 120
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 44](ch:44) (an outbox saves a row and its message in one transaction), [Chapter 78](ch:78) (a diagram answers one question) and [Chapter 84](ch:84) (a test needs an expected value that does not come from the code). You will meet: legacy system, coupling map, hidden dependency, characterisation test, staged migration, strangler approach, change data capture, parallel run. Time: about 2 hours to read, 1 hour for the lab.*
@@ -17,7 +17,7 @@ updated: 2026-12-22
 
 ## 87.1 The problem: Nobody knows who reads the results table
 
-A school runs marks entry, report cards and transcripts on one shared table of results. Its owner wants to move that table to a new store. The documents say that one program writes to it and two read it. A week before the move, someone finds that the fees report reads it too, to hold back pupils who failed, and nobody wrote that down. The move would have broken the fees report on the first day. The question this chapter answers is: how do you change a system you did not build, without breaking what you cannot see?
+A school runs marks entry, report cards and transcripts on one shared table of results. Its owner wants to move that table to a new store. The documents say that one program writes to it and two read it. A week before the move, someone finds that the fees report reads it too, to hold back pupils who failed, and nobody wrote that down. The move would have broken the fees report on the first day. How do you change a system you did not build, without breaking what you cannot see?
 
 ## 87.2 Learning goals: Map it, pin it, move it in steps, get the data out
 
@@ -35,7 +35,7 @@ Think of moving the pipes in an old house. You do not know where every pipe runs
 
 **Legacy system.** A system that is in use and that matters, but that its current team did not build and does not fully understand. It is called legacy because of what the team knows about it, not because of its age. It earns money or serves pupils today, so it cannot simply be stopped.
 
-**Coupling map.** A drawing of which programs read and write which shared data, built from what the code does. The documents say what was meant. The code says what happens. The map is built from the code. Figure 87.1 draws the school's map.
+**Coupling map.** A drawing of which programs read and write which shared data, built from what the code does, because the documents say only what was meant. Figure 87.1 draws the school's map.
 
 ![Data flows left to right. On the left marks_entry writes the results table. Arrows run from results to three programs on the right: report_cards and transcripts, whose reads are in the documents, and fees_report, whose read is drawn as a thick dashed orange line because the documents do not mention it. The fees table, below results, is also read by fees_report, and that read is documented.](../images/ch87-figure-87-1.svg)
 
@@ -47,7 +47,7 @@ Think of moving the pipes in an old house. You do not know where every pipe runs
 
 **Staged migration.** A move made in small steps, each of which leaves the system working and can be undone. First an interface goes in front of the data. Then each program is moved onto the interface, one at a time. Last the data is moved behind it. At every stage the characterisation tests must pass.
 
-The three ways to get data out of an old system are set out in Table 87.1.
+There are three ways to get data out of an old system, and Table 87.1 gives the weakness of each.
 
 **Table 87.1.** Ways to get data out of a legacy system
 
@@ -62,8 +62,6 @@ The three ways to get data out of an old system are set out in Table 87.1.
 **Parallel run.** Running the old and new systems together on the same input and comparing their answers, before anyone relies on the new one. It is the safest way to move and the costliest, and it is possible only when both can run at once.
 
 **Strangler approach.** A staged migration in which a thin layer in front of the old system sends each piece of work to the old or the new code. Pieces move to the new code one at a time, and the old code shrinks until nothing is sent to it and it is switched off. The name comes from a vine that grows around a tree. In the school's case, one results interface routes reads of the old table or the new store, and the fees report moves last.
-
-A last point before the example. A migration that goes wrong usually goes wrong at the edge of what was known. The tools above exist to shrink that edge.
 
 *Takeaway.* Map the system from what the code does, record today's answers before you change anything, move in stages that can be undone, and choose the way to get data out by what you can change.
 
@@ -95,7 +93,7 @@ Had the map missed the fees report, stage 2 would have broken it, and the fees c
 | Transcripts | results | results | none |
 | Fees report | fees | fees and results | hidden read of results |
 
-The stages of the move are set out in Table 87.3.
+Table 87.3 adds the way back from each stage.
 
 **Table 87.3.** The three stages: current picture, target picture and the checks at each step
 
@@ -107,10 +105,10 @@ The stages of the move are set out in Table 87.3.
 
 ## 87.5 Trade-offs in practice: Safe moves cost time, fast ones cost nerve
 
-- *Parallel run or big bang.* A parallel run catches differences before users do and costs two systems at once. A big bang is cheap and puts every user at risk at once. Use it only for a small, low-risk change. Choose a parallel run when a wrong answer would reach users or money; choose a big bang only for a change you can reverse in minutes.
+- *Parallel run or big bang.* A parallel run catches differences before users do and costs two systems at once. A big bang is cheap and puts every user at risk at once. Choose a parallel run when a wrong answer would reach users or money; choose a big bang only for a change you can reverse in minutes.
 - *Poll or capture.* Polling is simple and is enough when a late or merged view does not matter. Capture is exact and needs the log.
 - *Change the old program or leave it alone.* An outbox needs a change to code you do not trust. Capture reads from outside.
-- *Few big stages or many small ones.* Small stages are easier to test and undo and take longer. Choose the size you can undo. Choose small stages when the data is shared by many programs; choose one stage only for a table with a single reader.
+- *Few big stages or many small ones.* Small stages are easier to test and undo and take longer. Choose small stages when the data is shared by many programs; choose one stage only for a table with a single reader.
 - *Record behaviour first or fix first.* A bug you find while recording is tempting to fix at once. Record it, and fix it as a separate change, so that a failing check always means that something moved.
 
 ## 87.6 Common mistakes: Five ways to break what you could not see
@@ -119,7 +117,7 @@ The stages of the move are set out in Table 87.3.
 - *Changing before recording.* Without a recorded behaviour, nobody can say what the change altered.
 - *Moving everything at once.* A failure then has no obvious cause and no way back.
 - *Recording the answers from the new code.* The expected values must come from the old data and by hand, or the test proves nothing ([Chapter 84](ch:84)).
-- *Forgetting the quiet readers.* A monthly job that reads the table is found only by reading the code, or on the day it fails. A partner querying the tables directly is one; give it an API instead ([Chapter 6](ch:6)).
+- *Forgetting the quiet readers.* A monthly job that reads the table is found only by reading the code, or on the day it fails. A partner who queries the tables directly is another; give them an API instead ([Chapter 6](ch:6)).
 
 ## 87.7 The lab: Map, record, move, and send events safely
 
@@ -141,7 +139,9 @@ The stages of the move are set out in Table 87.3.
 
 ```text
 results: read by fees_report, report_cards, transcripts; written by marks_entry
+fees: read by fees_report; written by no program here
 hidden dependencies: [('fees_report', 'results')]
+stage | passed | direct readers of the table
 0 | 5/5 | 3
 1 | 5/5 | 1
 2 | 5/5 | 0
@@ -202,7 +202,7 @@ The answers are under Chapter 87 in the free answers book, *Systems Design by Do
 
 ## 87.9 Design record: A migration plan with its recorded behaviour
 
-The artefact here is a migration plan: the coupling map, the recorded behaviours, the stages with their checks and way back, the method for getting data out, and what is not known (template in Appendix A). Table 87.5 fills one for the results table.
+The school's owner has to agree to the move, and will ask what happens if it fails. The migration plan in Table 87.5 (template in Appendix A) answers with three stages, a way back from each, and five recorded answers that the lab finds unchanged at every stage.
 
 **Table 87.5.** Migration plan for the results table
 
@@ -216,7 +216,7 @@ The artefact here is a migration plan: the coupling map, the recorded behaviours
 | Strategy | Pilot (30 users, high risk, cannot run both) | Lab's strategy function |
 | Not known | Monthly and yearly jobs, real data volume | Listed, not hidden |
 
-The entries are choices for this example, not rules.
+The pilot is chosen because this school has 30 users, a high risk and no way to run both systems. Your own facts may point to another strategy. Fill the "Not known" row first: it tells you what to look for before stage 1.
 
 ## 87.10 Notes for practitioners: What production adds to this chapter
 
@@ -233,9 +233,9 @@ The entries are choices for this example, not rules.
 - Is there a period for which the old store is kept?
 - Does the plan list what was not known?
 
-*Failure stories.* In the lab, the fees report reads the results table without the documents saying so, and a move that followed the documents would have broken it (from the lab, not an outside incident).
+*Failure stories.* In the lab, the fees report reads the results table without the documents saying so, and a move that followed the documents would have broken it.
 
-*Further reading.* Carter on staged migration and source of record, treated as ideas only. Bellemare on outbox, change capture and duplicate handling in event-driven systems.
+*Further reading.* Carter on staged migration and source of record. Bellemare on outbox, change capture and duplicate handling in event-driven systems.
 
 ## 87.11 Summary: Map from the code, pin the behaviour, move in stages
 

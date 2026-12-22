@@ -6,7 +6,7 @@ part: 0
 needs: [F1, F2]
 read_minutes: 120
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter F1](ch:F1) (a system has parts, flows and failures); [Chapter F2](ch:F2) (a quality is a number with a target). You will meet: processor, core, memory, disk, cache, bit, byte, hexadecimal, latency, UTF-8, thread, race condition, lock. Time: about 2 hours to read, 1 hour for the lab.*
@@ -21,7 +21,7 @@ Two cashiers share one till drawer. The shop counts 200 sales in a morning, 100 
 
 The same thing happens inside a computer. Two parts of one program can read the same number, change it and write it back at the same moment, so one change erases the other. A second problem is the time that each step takes. Reading a number from memory takes about a hundred nanoseconds, and a nanosecond is a billionth of a second. Reading it from a disk takes a thousand times longer, and reading it over a network takes longer still.
 
-This chapter answers two questions. What does each part of a computer cost in time? And how do two workers sharing one number lose an update?
+How long does each part of a computer take, and how do two workers who share one number lose an update? This chapter measures the first and replays the second step by step.
 
 ## F3.2 Learning goals: Name the parts, count in bytes, order the costs and show a race
 
@@ -147,7 +147,7 @@ With a lock:    200
 
 *When your result differs.* Times in seconds depend on your machine, so trust the ratios and not the digits. If memory does not beat disk by at least ten times, close other programs and run again. The race lines must match exactly, because the lab forces the order.
 
-*Limits of the lab.* It times a small local file, which the system may serve from memory, and a loopback connection that never leaves your machine. It cannot show a real wire, many cores under load or a cold read, which is a disk read of data that memory does not already hold. Two threads show that a race can happen, but not how often one strikes a real service.
+*Limits of the lab.* It times a small local file and a loopback connection that never leaves your machine. The write is forced out to the drive, but the read that follows may still come from memory. It cannot show a real wire, many cores under load or a cold read, which is a disk read of data that memory does not already hold. Two threads show that a race can happen, but not how often one strikes a real service.
 
 *Check your work.* You have finished the lab when you can answer yes to each:
 
@@ -181,7 +181,7 @@ The answers are under Chapter F3 in the free answers book, *Systems Design by Do
 
 ## F3.9 Design record: A cost table for one machine
 
-The artefact is a **capacity estimate** (template in Appendix A), here in its smallest form: a cost table. Table F3.2 uses the nominal figures and the lab's race result.
+This record decides what to keep in memory and what to guard with a lock. It is a **capacity estimate** (template in Appendix A) cut down to one machine. Two rows of Table F3.2 settle it: one disk access costs as much as 1,000 memory accesses, and the unguarded counter kept only 100 of 200 updates.
 
 **Table F3.2.** Cost table and race result for one machine
 
@@ -194,7 +194,7 @@ The artefact is a **capacity estimate** (template in Appendix A), here in its sm
 | Counter without a lock | 100 of 200 | from the lab, forced interleaving |
 | Counter with a lock | 200 of 200 | from the lab |
 
-Now do the same for your own system.
+For your own machine, replace the first three values with the medians that `--measure` printed. Change their basis to "measured", with the date and the name of the machine. Then work out the fourth row again, because your ratio will differ.
 
 ## F3.10 Notes for practitioners: Cache levels, encodings and locks in production
 
@@ -211,9 +211,9 @@ Skippable on a first reading.
 - Does any text handling assume one byte per character?
 - Is the unit stated whenever a size is given, KB or KiB?
 
-*Failure stories.* No sourced failure story is cited here yet. The two-cashier story is a teaching case. [Chapter 4](ch:4) and [Chapter 81](ch:81) cite real concurrency faults with sources and dates.
+*Failure stories.* The two-cashier story is a teaching case. [Chapter 4](ch:4) cites a published study of the same fault in real web applications, where a check and a write that are not one step let two requests through together.
 
-*Further reading.* Chapter 4 on transactions, [Chapter 14](ch:14) on caching and Chapter 81 on money. Appendix D lists the numbers every designer carries.
+*Further reading.* Chapter 4 on transactions, [Chapter 14](ch:14) on caching and [Chapter 81](ch:81) on money. Appendix D lists the numbers every designer carries.
 
 ## F3.11 Summary: Keep data close and guard what threads share
 
@@ -222,5 +222,3 @@ Skippable on a first reading.
 - Check whether KB or KiB is meant.
 - Two threads that share a number can lose an update without any error.
 - A lock makes the updates happen one at a time.
-
-Further reading: [Chapter 4](ch:4) on transactions and [Chapter 14](ch:14) on caching.

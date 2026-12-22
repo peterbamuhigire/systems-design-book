@@ -1,10 +1,10 @@
 # Resume: two more kaizens before v1.0
 
-Read this, then `PLAN.md`. Status 22 December 2026: Tasks 1 to 4 done, Task 5 (build) running.
+Read this, then `PLAN.md`. Status 23 December 2026: Tasks 1 to 5 done: 112 PDFs built, every build check passes, `web/` regenerated.
 
 - Only the coordinator commits. Check `git status` before editing: a part file
   with changes has an owner.
-- Next: Task 5 (build, push, CI), then Tasks 6 to 8 (website, review, handoff).
+- Next: confirm CI on `main`, then Tasks 6 to 8 (website, review, handoff).
 - Open with the owner: sign-off, reader pilot, practitioner review, release.
 
 ## Rulings (what was decided, and the cost if wrong)
@@ -32,3 +32,4 @@ Read this, then `PLAN.md`. Status 22 December 2026: Tasks 1 to 4 done, Task 5 (b
 
 Ruling 8: small factual errors that a reader would see were corrected as text edits, not deferred (cost if wrong: little).
 Deferred minor: sections N.10 and N.11 repeat some further reading.
+Layout: nine chapters gained and three lost a copyfit setting, so no PDF ends on a nearly empty page. The edition line reads 1.0.0; never print "draft".

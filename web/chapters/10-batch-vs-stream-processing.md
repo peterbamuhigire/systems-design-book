@@ -6,7 +6,7 @@ part: 1
 needs: [9]
 read_minutes: 120
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 9](ch:9) (a queue holds a backlog while a consumer is slow or down). You will meet: batch processing, stream processing, event time, processing time, tumbling window, sliding window, session window, watermark, late event, allowed lateness, Lambda architecture, Kappa architecture. Time: about 2 hours to read, 1 hour for the lab.*
@@ -19,7 +19,7 @@ updated: 2026-12-22
 
 A boda-boda ride app shows dispatchers "trips started in the last 10 seconds" for each area of the city, counted from events sent by riders' phones. Some phones are on slow networks; a few lose coverage and send their events a minute later. The dashboard must decide, for each 10-second window, when to stop waiting and publish the count.
 
-Publish too early and late events are missed, so counts are wrong. Wait too long and the "live" dashboard is a minute behind. A nightly batch job would count every event exactly, a day late. This chapter is about that trade-off between completeness and freshness, and the tool stream processors use to manage it: the watermark. The question: how long should a window wait for late events?
+Publish too early and late events are missed, so counts are wrong. Wait too long and the "live" dashboard is a minute behind. A nightly batch job would count every event exactly, a day late. How long should a window wait? Stream processors manage this trade-off between completeness and freshness with a tool called the watermark.
 
 ## 10.2 Learning goals: Compare batch and stream and tune allowed lateness
 
@@ -57,7 +57,7 @@ When the watermark passes the end of a window, the window is emitted. An event t
 
 *Lambda and Kappa.* The **Lambda architecture** runs both a fast, approximate stream job and a slow, exact batch job, and merges their outputs. The **Kappa architecture** uses only a stream processor, and recomputes by replaying the event log ([Chapter 34](ch:34)) when logic changes. Kappa avoids keeping two implementations in step; Lambda keeps batch's simplicity for the exact numbers.
 
-The loop is drawn in Figure 10.1. Every event runs through it. Allowed lateness is the one dial: it decides how far the watermark trails the newest event, and so how many events take the "late" branch.
+Every event runs through the loop in Figure 10.1. Follow one late event first: it leaves at the first question and is never counted. A larger allowed lateness sends fewer events that way.
 
 ![A loop, read from the top. A phone sends an event, a trip start. First question: is its window already closed? If yes, the event is late and is dropped, and the loop waits for the next one. If no, the event is added to its window and the watermark is set to the newest event time minus the allowed lateness. Second question: has the watermark passed the end of a window? If yes, that window's count is sent out and the window closes. Either way, the loop waits for the next event.](../images/ch10-figure-10-1.svg)
 
@@ -74,7 +74,7 @@ Windows are 10 s long and allowed lateness is 5 s. Consider the window \[20 s, 3
 3. *Close.* When the watermark passes 30, emit the window.
 4. *Drop or correct.* An event whose window has already been sent out, such as the one at 27.1, is late.
 
-The details are in Table 10.1.
+Read Table 10.1 from the top; the third event is the one that moves the watermark past 30.
 
 **Table 10.1.** Four events against the watermark in the worked example
 
@@ -91,9 +91,9 @@ With allowed lateness 10 s, the window would stay open until an event with event
 
 ## 10.5 Trade-offs: More lateness buys completeness and costs freshness and memory
 
-- *Choose lateness from the delay distribution.* If 99% of events arrive within 5 s, lateness of 5 s drops about 1% and costs 5 s of freshness. Choose this when you can measure how late events really arrive.
-- *Late data has to go somewhere.* Dropping is simplest. Billing and reporting usually send late events to a correction path, so that daily totals still balance.
-- *Batch is still the right tool for exact history.* Invoices, payroll and monthly reports do not need second-by-second freshness. Choose this when exact totals matter more than speed.
+- *Choose lateness from the delay distribution.* If 99% of events arrive within 5 s, lateness of 5 s drops at most about 1%, because a late event is lost only if its window has already closed, and it costs 5 s of freshness.
+- *Late data has to go somewhere.* Dropping is simplest. Choose it only when a slightly low count does no harm. Billing and reporting usually send late events to a correction path, so that daily totals still balance.
+- *Batch is still the right tool for exact history.* Invoices, payroll and monthly reports are examples. Run a batch job when an exact total can wait for a day.
 - *State costs memory.* Every open window is state held by the stream processor. Long lateness on many keys needs much more memory.
 
 ## 10.6 Common mistakes: Four ways to get event time wrong
@@ -212,7 +212,7 @@ The answers are under Chapter 10 in the free answers book, *Systems Design by Do
 
 ## 10.9 Design record: A windowing decision record for the dispatcher dashboard
 
-The artefact here is a decision record (template in Appendix A). Table 10.3 fills one from the lab results and the worked example, so that the next engineer can see why each choice was made.
+Dispatchers get a count that is 5.5 seconds old and misses 2.10% of trips. The **decision record** in Table 10.3 (template in Appendix A) accepts that error on the screen and names the two places that repair it: a correction table and a nightly recount.
 
 **Table 10.3.** Windowing decision record for the dispatcher dashboard
 
@@ -225,7 +225,7 @@ The artefact here is a decision record (template in Appendix A). Table 10.3 fill
 | Exact figures | A nightly batch recount | From the lab, only 8% of windows are exact at 5 s | Billing needs fresher exact figures |
 | Dashboard label | "Live, approximate" | A stream result with lateness is an estimate | The numbers become exact |
 
-Now do the same for your own system.
+Do not copy the 5 seconds. Record for a week when your own events happen and when they arrive, and pick the lateness from that list. Then name who must have the exact figure.
 
 ## 10.10 Notes for practitioners: What production adds to this chapter
 

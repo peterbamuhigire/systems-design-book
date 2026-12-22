@@ -6,7 +6,7 @@ part: 4
 needs: [19, 21, 26, 27]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 19](ch:19) (a partition is replicated on several brokers), [Chapter 21](ch:21) (a key decides which shard holds a record), [Chapter 26](ch:26) (a queue deletes a message once it is consumed) and [Chapter 27](ch:27) (an event log keeps events and can replay them). You will meet: partitioned log, partition, offset, retention, consumer group, rebalance, hot key. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -49,13 +49,11 @@ By the end of this chapter you will be able to:
 
 *When to commit decides what a crash costs.* Committing after processing means a crash between the two repeats the batch: at-least-once. Committing before processing means a crash between the two skips the batch: at-most-once. Payments need at-least-once delivery plus an idempotent consumer, for example one that applies an event only if its per-account sequence number is higher than the last one it applied. That gives exactly-once effects.
 
-This is drawn in Figure 34.1.
+Figure 34.1 follows the events from account to partition to consumer.
 
 ![Left: one super agent and 500 other accounts send events, and a hash of the account picks the partition. The super agent's events all go to partition p2. Middle: six bars, one per partition, drawn to scale: p0 2,961, p1 2,606, p2 6,688, p3 2,825, p4 2,557, p5 2,363 events. In p2 a hatched part of 3,903 events is the super agent's, and the bar is 2.01 times the average. Right: three consumers read two partitions each: c1 reads p0 and p1, 5,567 events; c2 reads p2 and p3, 9,513 events; c3 reads p4 and p5, 4,920 events. A note under the bars says that if c2 dies before it commits, the last 100 events are read again.](../images/ch34-figure-34-1.svg)
 
 **Figure 34.1.** All of one account's events land in one partition, so one consumer works hardest. If a consumer dies before it commits, its last batch is read again. Source: section 34.3.
-
-c2 owns the hot partition, so it does the most work; if c2 dies after processing a batch but before committing it, a survivor reads that batch again.
 
 *Takeaway.* Key by account to keep each account's events in order, and commit after processing with an idempotent consumer so a crash repeats work but never loses it.
 
@@ -193,7 +191,7 @@ The answers are under Chapter 34 in the free answers book, *Systems Design by Do
 
 ## 34.9 Design record: A log design record for the transaction events
 
-The artefact here is a one-page design document (template in Appendix A). Table 34.2 fills one from the lab results and the answer-key extensions.
+A new engineer should be able to read this one-page design document (template in Appendix A) and see what each choice about the log costs. The commit policy in Table 34.2 rests on one comparison: 100 events repeated, or 100 lost. Begin your own page with the records that must stay in order, because they fix the key, and then measure the share of your busiest key.
 
 **Table 34.2.** Log design record for the transaction events
 
@@ -205,8 +203,6 @@ The artefact here is a one-page design document (template in Appendix A). Table 
 | Consumer | Idempotent by account sequence number | Repeats fall from 100 to 0 and account-order breaks from 63 to 0, with none missing (from the extensions) | The sequence number cannot be trusted |
 | Group size | Six consumers for six partitions | The busiest member holds 6,688 events with 6 and with 8 consumers; two of the 8 sit idle (from the lab) | The hot key is split |
 | Rebalance | Sticky assignment | Moves only the dead member's 2 partitions, against 3 to 8 when recomputing (from the extensions) | The group is small enough that a pause does not matter |
-
-Now do the same for your own system.
 
 ## 34.10 Notes for practitioners: What production adds to this chapter
 
@@ -226,8 +222,6 @@ Now do the same for your own system.
 - Does a rebalance avoid moving partitions that did not need to move?
 
 *Failure stories.* Early Kafka consumer groups stopped every member during a rebalance, so a single restart paused the whole group. The Kafka project later added incremental, cooperative rebalancing, so that only the partitions that must move are paused. Source: KIP-429, "Kafka Consumer Incremental Rebalance Protocol", Apache Kafka, 2019, details checked in December 2026.
-
-*Further reading.* Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, chapter 11 on stream processing; Jay Kreps, "The Log", LinkedIn Engineering, 2013.
 
 ## 34.11 Summary: Commit after processing, keep consumers idempotent and watch the hot key
 

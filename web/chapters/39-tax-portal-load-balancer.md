@@ -6,7 +6,7 @@ part: 5
 needs: [6, 11, 16]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 6](ch:6) (an idempotency key makes a request safe to resend), [Chapter 11](ch:11) (retries can multiply load) and [Chapter 16](ch:16) (ways to choose a back end). You will meet: health check, keep-alive, Nagle's algorithm. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -43,13 +43,11 @@ By the end of this chapter you will be able to:
 
 **Nagle's algorithm.** Nagle's algorithm holds back small pieces of data until the other side acknowledges the last one. On a kept-open connection, a reply sent in two small pieces can wait for the other side's delayed acknowledgement; servers that reuse connections turn the algorithm off with TCP\_NODELAY.
 
-This is drawn in Figure 39.1.
+Figure 39.1 follows one return through the worst case: the first back end saves it, but the answer comes too late.
 
 ![A filer sends a tax return, return-2, to a balancer in front of three back ends that share one ledger. Back end B refuses connections; it fails its health check and is skipped, shown by a cross. Step 1, the balancer sends the return to C. Step 2, C saves it in the ledger, but its answer comes too late. Step 3, the balancer sends the return again, to A. Step 4, A offers the ledger the same id, return-2, and the ledger keeps its one row.](../images/ch39-figure-39-1.svg)
 
-**Figure 39.1.** The balancer skips the dead back end, retries safe requests and files each return once. Follow steps 1 to 4: the return is sent twice, and the ledger still holds one row. Source: section 39.3.
-
-The balancer works around B, which refuses connections, and C, which saves filings but answers too late; the ledger's return id keeps a resent filing from counting twice.
+**Figure 39.1.** The balancer skips the dead back end, retries safe requests and files each return once. The return is sent twice, and the ledger still holds one row. Source: section 39.3.
 
 *Takeaway.* Skip back ends that fail their check, retry only what the back end cannot have finished, and give every filing an idempotency key so a resend is recognised.
 
@@ -77,9 +75,9 @@ Retries hide the failure from users; health checks stop the balancer wasting att
 
 ## 39.5 Trade-offs: Check interval, timeout length, retry budget and balancer layer
 
-- *Check interval.* Frequent checks find failures sooner and add load; retries cover the gap. Choose a longer interval, with retries to cover the gap, when failures are rare and checks cost load; check often when a failed attempt is costly.
+- *Check interval.* Frequent checks find failures sooner and add load; retries cover the gap. Choose a longer interval when failures are rare; check often when a failed attempt is costly.
 - *Timeout length.* A short timeout gives up on a slow back end quickly, and turns more filings into "did it work?".
-- *Retry budget.* Retrying everything during an overload multiplies the load ([Chapter 11](ch:11)); cap retries. Retry when requests are safe to repeat (reads, or writes with an idempotency key); cap retries, or send none, when the back ends are already overloaded.
+- *Retry budget.* Retrying everything during an overload multiplies the load ([Chapter 11](ch:11)). Cap retries as a share of traffic, and send none when the back ends are already overloaded.
 - *Layer 4 or layer 7.* A TCP balancer is faster and sees less; an HTTP balancer can read paths, retry per request and add headers.
 
 ## 39.6 Common mistakes: Four ways a balancer loses or doubles a filing
@@ -135,11 +133,9 @@ The balancer's retry decision:
 | Part B, resend with idempotency key | 0 told it failed; 60 saved; 0 twice |
 | Part C | 600 connections without keep-alive, 3 with; times vary by machine |
 
-Retries handle a dead back end; only an idempotency key makes a slow one safe to retry for writes.
-
 *When your result differs.* Parts A and B use fixed counts, so the failures and filings in Table 39.2 must match exactly. If they differ, check `--requests` against its default of 600 for the main run. Only the times in Part C vary by machine.
 
-*Limits of the lab.* The back ends are functions in one process and failure is a scripted dead period. The lab has no real network, no half-open connections and no Transport Layer Security (TLS); the 20 filers in Part B are a count chosen to show the effect, not a measured share.
+*Limits of the lab.* The three back ends are real HTTP servers, but all run on one machine, and the failure is a scripted dead period. The lab has no network between machines, no half-open connections and no Transport Layer Security (TLS); the 20 filers in Part B are a count chosen to show the effect, not a measured share.
 
 *Check your work.*
 
@@ -182,20 +178,20 @@ The answers are under Chapter 39 in the free answers book, *Systems Design by Do
 
 ## 39.9 Design record: A decision record for the deadline-day balancer
 
-The artefact here is a decision record (template in Appendix A). Table 39.3 fills one from the lab results and the answer-key extensions.
+Table 39.3 settles, for each way a request can fail, whether the balancer may send it again. Resending timed-out filings blindly saved 20 of 60 returns twice, so filings carry the return's id. The layout follows the decision record in Appendix A.
 
 **Table 39.3.** Decision record for the deadline-day balancer
 
 | Decision | Choice | Cost and evidence | Revisit when |
 | --- | --- | --- | --- |
 | Health checks | Every few seconds, counting slow answers as failures | Checks every 5, 25 and 100 requests fail 1, 8 and 33 requests and send 360, 72 and 18 checks (from `solutions/ch39_tax_portal_lb/extensions.py`) | Check traffic itself becomes a load |
-| Refused connections | Retry on another back end, for any request | 66 failures without defences fall to 0 with retries (from the lab) | Never; nothing was sent |
+| Refused connections | Retry on another back end, for any request | 66 failures without defences fall to 0 with retries (from the lab) | Something between the balancer and the back end can refuse after the request is sent |
 | Timed-out reads | Retry | With C slow, no read fails, but 40 of 120 wait for a timeout without health checks and 8 with them (from the extensions) | Reads stop being idempotent |
 | Timed-out filings | Retry with the return's id as idempotency key | 60 saved, 0 twice, 0 told it failed; not resending tells 20 filers it failed, blind resending saves 20 twice (from the lab) | The store cannot check a key atomically |
 | Connections | Keep alive, with TCP_NODELAY | 3 connections instead of 600; with Nagle's algorithm left on, 14.6 ms a request against 0.19 ms on the machine that produced these figures; another run showed 0.5 ms against 0.35 ms, so measure it on yours (from the lab and the extensions; times vary by machine) | A back end cannot hold many connections open |
-| Overload | Cap retries and queue or limit by taxpayer | A choice, not a measurement: retrying everything during overload multiplies load ([Chapter 11](ch:11)) | Retries exceed a set share of traffic |
+| Overload | Cap retries and queue or limit by taxpayer | Judgement, not measured here: retrying everything during overload multiplies load ([Chapter 11](ch:11)) | Retries exceed a set share of traffic |
 
-Now do the same for your own system.
+List the requests your own balancer carries and mark each one as safe or unsafe to repeat. For every unsafe one, name the id that lets the store recognise it. Set your check interval last, from the number of failures you can accept between two checks.
 
 ## 39.10 Notes for practitioners: What production adds to this chapter
 
@@ -215,8 +211,6 @@ Now do the same for your own system.
 - Is capacity added before the deadline?
 
 *Failure stories.* Stripe's engineering account of idempotency keys explains that a client which retries a payment after a network error could charge the customer twice unless the server recognises the repeat. It gives this as a hazard, not as a recorded incident. Source: Brandur Leach, post on idempotency keys, Stripe engineering blog, 2017, stripe.com/blog/idempotency; read in December 2026; no numbers are taken from it.
-
-*Further reading.* RFC 9110, *HTTP Semantics*, 2022, section 9.2.2. John Nagle, RFC 896, 1984.
 
 ## 39.11 Summary: Check health, retry only what is safe and keep connections open
 

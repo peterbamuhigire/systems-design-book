@@ -6,10 +6,10 @@ part: 9
 needs: [F10, 22, 38]
 read_minutes: 120
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
-*Needs: [Chapter 22](ch:22) (an index trades space for speed), [Chapter 38](ch:38) (a trie answers prefix questions) and [Chapter F10](ch:F10) (arithmetic and estimates). You will meet: ranking, stop word, recall at k, precision at k, vector search, hybrid search. Time: about 2 hours to read, 1 hour for the lab.*
+*Needs: [Chapter 22](ch:22) (an index trades space for speed), [Chapter 38](ch:38) (a trie answers prefix questions) and [Chapter F10](ch:F10) (arithmetic and estimates). You will meet: ranking, stop word, recall at k, precision at k, vector search, hybrid search, re-ranking, frontier, robots.txt, content fingerprint, crawl trap. Time: about 2 hours to read, 1 hour for the lab.*
 
 ![A pharmacist in a white coat stands at a counter and frowns at a laptop whose search page shows a cross and no result. Behind him tall shelves hold rows of medicine boxes with blank labels, and the one orange box stands just behind his shoulder.](../images/ch89-opening.svg)
 
@@ -17,7 +17,7 @@ updated: 2026-12-22
 
 ## 89.1 The problem: The pharmacist types the name and the product is not found
 
-A pharmacy keeps a catalogue of 2,000 products. A pharmacist types "paracetamol 500" and expects "Paracetamol tablets 500 mg" at the top. A slow search reads all 2,000 names for every query. A bare search that shows any product with either word returns 290 products and leaves the right one among them. Another pharmacist makes a typo, "paracetmol", and the search shows nothing, so the pharmacist thinks the product is out of stock. The question this chapter answers is: how do you find what a person meant, fast, and how do you measure that you did?
+A pharmacy keeps a catalogue of 2,000 products. A pharmacist types "paracetamol 500" and expects "Paracetamol tablets 500 mg" at the top. A slow search reads all 2,000 names for every query. A bare search that shows any product with either word returns 290 products and leaves the right one among them. Another pharmacist makes a typo, "paracetmol", and the search shows nothing, so the pharmacist thinks the product is out of stock. How can a search find what the pharmacist meant, quickly, and what figure would show that it does?
 
 ## 89.2 Learning goals: Index, rank, measure and choose a search method
 
@@ -27,7 +27,8 @@ By the end of this chapter you will be able to:
 - rank results with a simple score and say why one result is first;
 - answer a prefix query for a search box;
 - explain meaning-based search in plain words and build a toy one;
-- measure recall at k and the work done, and choose between keyword, vector and hybrid search.
+- measure recall at k and the work done, and choose between keyword, vector and hybrid search;
+- collect public pages for an index without overloading or offending the sites that hold them.
 
 ## 89.3 Core ideas: Look the word up instead of reading every page
 
@@ -55,7 +56,7 @@ Keyword search fails when the words differ from the index, as in a typo or a syn
 
 **Hybrid search.** Running both methods and merging the two lists, so that a product high in either list rises.
 
-The three methods are set out in Table 89.1.
+Table 89.1 shows what each method finds and what it must keep.
 
 **Table 89.1.** Keyword, vector and hybrid search compared
 
@@ -67,7 +68,21 @@ The three methods are set out in Table 89.1.
 | Work for a query | Postings of the query words | Compare with every product | Both |
 | Extra to keep | The index | The vectors | Both and the merge rule |
 
-*Takeaway.* Look words up in an index, rank with a score you can take apart, measure recall on a fixed set of queries, and add vectors only for the misses that keywords cannot fix.
+**Re-ranking.** Scoring a short list a second time with a slower, better method. Suppose a careful scorer takes 5 ms for each product (assumed). Over 2,000 products that is 10 seconds; over the 20 best from a first search it is 0.1 seconds. The second look can only reorder what it is given. If the wanted product is not among the 20, no re-ranking brings it back, so measure the recall at 20 of the first search before you pay for a second.
+
+*Where the pages come from.* The pharmacy owns its catalogue. A town that wants one search over all its public notices must first fetch them from district and parish websites. Ask each office for a file or a feed, and for permission. A program that visits the pages, a collector, is for the sites that agree and have neither.
+
+**Frontier.** The list of addresses found but not yet visited. Keep one queue for each site, and pause between two visits to the same site, because a small office server also has people to serve. The pause need not slow the whole job. At 10 seconds a page, a site of 60 pages takes about 10 minutes. Three such sites take 30 minutes one after another, and still about 10 if the collector visits one while the others rest.
+
+**robots.txt.** A file in which a site says which paths programs should leave alone. It is a request, not a lock, and it does not grant permission (RFC 9309). If the file cannot be read because the server fails, stay away until it can. A site with no such file has set no rules, but you still need its permission.
+
+**Content fingerprint.** A short value worked out from a page's words. One page may have several addresses, so first bring each address to one spelling. Two sites may also post the same notice, and there the matching fingerprint shows the copy. One changed word gives a different value, so this finds exact copies only.
+
+**Crawl trap.** A part of a site that makes new addresses without end, such as a calendar whose every month links to the next. Repeat checks do not help, because each page is new. A limit on links followed from the first page, and another on pages for each site, stop it.
+
+A notice also changes after it is fetched. Halve the wait before the next visit when a page has changed, and double it when it has not. Keep only what the search needs: a notice may name people, and [Chapter 80](ch:80) then applies.
+
+*Takeaway.* Look words up in an index, rank with a score you can take apart, measure recall on a fixed set of queries, and add vectors only for the misses that keywords cannot fix. Collect pages with permission, a pause and a limit.
 
 ## 89.4 Worked example: Why this product is first
 
@@ -92,6 +107,14 @@ For a search box the trie of [Chapter 38](ch:38) answers a prefix. In the lab th
 2. Add the weights: 3.045 + 2.398 = 5.443.
 3. Divide by the length divisor 2: 5.443 / 2 is about 2.721.
 
+*Steps to follow the collector.* The lab's collector starts at a made-up district site with a 10-second pause.
+
+1. At 0 s it reads the front page, which links to notices, a calendar and the parish site.
+2. At 1 s the district site is resting, so it reads the parish front page.
+3. At 10 s and 11 s it returns to each site in turn. The parish notice at 11 s says the water will be off.
+4. At 20 s the district's second notice has the same words. The fingerprint matches, so the collector does not keep it again.
+5. From 40 s only the calendar is left. It reads months 1 to 4, and the limit of four links stops it at 70 s.
+
 *Try it with.* For "Paracetamol tablets 500 mg pack of 30" the score is 2.222. Say what the length divisor must be, and why the product ranks lower.
 
 ## 89.5 Trade-offs in practice: Each method wins on some queries
@@ -101,6 +124,7 @@ For a search box the trie of [Chapter 38](ch:38) answers a prefix. In the lab th
 - *Hybrid.* It keeps the best recall of the two and costs the work of both and a merge rule to maintain. Choose this when a missed product costs sales and the budget allows both lists; choose one method when the catalogue is small and queries are clean.
 - *Stop words.* Dropping them shrinks the index and fails a query made only of stop words.
 - *Keeping the index fresh.* A new product must reach the index. A late update hides it and an early one shows a product that is not ready.
+- *Revisit often or seldom.* Frequent visits catch a change early and load a site that may not have changed. Choose a short wait for a busy notice board and a long one for old minutes.
 
 ## 89.6 Common mistakes: Five ways a search finds the wrong thing
 
@@ -137,7 +161,7 @@ hybrid | 1.00 | both
 typo query 'paracetmol': keyword finds 0 | vector top: Paracetamol syrup 250 mg
 ```
 
-The three methods are set side by side in Table 89.3.
+Table 89.3 adds the one query that keyword search missed.
 
 **Table 89.3.** Recall at 5 and work for 12 labelled queries
 
@@ -150,6 +174,32 @@ The three methods are set side by side in Table 89.3.
 Keyword search missed one query of 12, because the misspelling "cetirizin" is not in the index and the word "5" alone is too common to put the product in the top five. Vector search found all 12 for a cost of 2,000 comparisons for each query. Keyword search read 6,700 postings for the same queries, about a quarter of the work. On the author's machine one query took about four times longer by full scan than by index; the lab's test only needs the index to be faster. The typo "paracetmol" alone shows the limit: keyword finds nothing, and the vector search returns a Paracetamol product that is not the right strength. The lab shows the method on a toy catalogue and does not show how a real model or a real catalogue behaves.
 
 *When your result differs.* The lab is deterministic, so the output must match exactly. If it differs, check that you ran it from the repository root with no option; if only the typo line differs, check the query you passed.
+
+*The collector.* A second file, `labs/ch89_search/collector.py`, holds a few made-up sites in memory and visits them on a pretend clock, so it needs no network and no waiting. Run `python -m labs.ch89_search.collector`, or `python -m labs.ch89_search.collector --visits` to list every visit. This part of its frontier chooses the next page:
+
+```python
+    def next(self, now):
+        """Take a page from the site ready longest, or None if every site must rest."""
+        ready = [s for s, q in self.queues.items() if q and self.ready_at[s] <= now]
+        if not ready:
+            return None
+        site = min(ready, key=self.ready_at.get)
+        self.ready_at[site] = now + self.pause
+        return self.queues[site].popleft()
+```
+
+```text
+pages fetched: district.example 8, parish.example 3
+last visit at 70 s | shortest gap at one site: 10 s
+links left out: not permitted 2, repeat address 5, too deep 1
+copy: district.example/notices/2 repeats parish.example/news/water
+calendar pages fetched: 4
+revisits over 60 days | visits | mean days a change waits | longest
+daily | 180 | 0.0 | 0
+fitted | 54 | 1.1 | 5
+```
+
+The two links not permitted are the staff pages, which the district's file closes, and the clinic site, whose file could not be read. In the last lines the lab watches three pages for 60 days, with assumed chances of change. Fitting the wait to each page cuts the visits from 180 to 54, and a change then waits 1.1 days on average and 5 at worst. That worst case is a lucky one. Over seeds 0 to 299 the longest wait averages about 9 days, and with `python -m labs.ch89_search.collector --seed 2` it is 14.
 
 ## 89.8 Exercises and review questions: Recall the terms, score a query, run the lab
 
@@ -185,9 +235,13 @@ The answers are under Chapter 89 in the free answers book, *Systems Design by Do
 
 12. Write a list of ten items from a shop, a library or a clinic store. Ask people for five searches they would type, and keep their spelling. Build the inverted index on paper, answer each search from it, and report recall at 3.
 
+*Extend the collector*
+
+13. Run `python -m labs.ch89_search.collector --max-depth 1000`. How many calendar pages are fetched, and which limit stops them?
+
 ## 89.9 Design record: A search record for a catalogue you search
 
-The artefact here is a search record: what is indexed, how a query is cut into words, how results are scored and ordered, the methods used, the recall target with the query set that measures it, and what is not known (template in Appendix A). Table 89.4 fills one for the pharmacy catalogue.
+When someone says the search has got worse, the pharmacy needs a figure to compare with. The search record in Table 89.4 (template in Appendix A) sets it: recall of at least 0.90 at 5. Keyword search passes narrowly at 0.92, and hybrid search reaches 1.00, which is why the record keeps both.
 
 **Table 89.4.** Search record for the pharmacy catalogue
 
@@ -200,7 +254,7 @@ The artefact here is a search record: what is indexed, how a query is cut into w
 | Recall target | At least 0.90 at 5 on a labelled set that includes typos | Lab: keyword 0.92, hybrid 1.00 |
 | Not known | Real queries, real synonyms, real catalogue growth | Listed, not hidden |
 
-The entries are choices for this example, not rules.
+Twelve queries are too few to defend 0.90 in a real shop, so collect your own from what people type and set the target again. If you index other people's pages, add three rows: who gave permission, the pause for each site, and the limits on depth and pages. The lab's collector uses 10 seconds, 4 links and 20 pages.
 
 ## 89.10 Notes for practitioners: What production adds to this chapter
 
@@ -216,15 +270,16 @@ The entries are choices for this example, not rules.
 - Can you say why a result is first?
 - Is the search tested on an empty query and a query of stop words only?
 - Is the vector method described honestly for what it handles?
+- For collected pages, is there permission, a pause for each site and a limit that stops an endless calendar?
 
-*Failure stories.* In the lab, keyword search finds nothing for a typo, and a pharmacist reads that as no stock (from the lab, not an outside incident).
+*Failure stories.* In the lab, keyword search finds nothing for a typo, and a pharmacist reads that as no stock.
 
-*Further reading.* Taulli and colleagues on retrieval and meaning-based search, and Rawat and Pathak on embeddings and retrieval in plain words, treated as ideas only.
+*Further reading.* Taulli and colleagues on retrieval and meaning-based search, and Rawat and Pathak on embeddings and retrieval in plain words. RFC 9309 sets out the rules of robots.txt.
 
 ## 89.11 Summary: Index first, rank with a score you can explain, measure recall
 
 - Look words up in an inverted index and do not read every record.
 - Rank with a score you can take apart, and fix the tie rule.
-- Keyword search misses typos; vector search forgives them and is harder to explain.
-- Hybrid search keeps the better recall at the cost of both methods' work.
-- Measure recall at k on labelled queries, typos included, and write the target down.
+- Keyword search misses typos and vector search forgives them; hybrid search keeps the better recall and does the work of both.
+- Measure recall at k on labelled queries, typos included, before you pay to re-rank a short list.
+- Collect other people's pages with permission, one queue and one pause for each site, and limits on depth and pages.

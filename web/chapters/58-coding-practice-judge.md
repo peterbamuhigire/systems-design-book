@@ -6,7 +6,7 @@ part: 6
 needs: [26, 37]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 26](ch:26) (a queue carries work to background workers) and [Chapter 37](ch:37) (a rate limit caps what one client may send). You will meet: verdict, resource limit, fair-share queue. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -37,9 +37,7 @@ By the end of this chapter you will be able to:
 
 **Resource limit.** A cap on a program's CPU time, memory or output, set by the operating system before the program starts. On Unix the call is `setrlimit`, which covers CPU time, address space and file size. The judge also enforces a wall-clock timeout, because a program blocked on input uses no CPU.
 
-*Nothing worth reading.* The program runs in an empty folder and receives its input on standard input; the expected outputs stay with the judge, which compares outside. Process limits do not stop a program from opening other files or the network; production judges run each program in a throwaway container or virtual machine with no network and a read-only file system.
-
-This is drawn in Figure 58.1.
+*Nothing worth reading.* The program runs in an empty folder and receives its input on standard input; the expected outputs stay with the judge, which compares outside (Figure 58.1). Process limits do not stop a program from opening other files or the network; production judges run each program in a throwaway container or virtual machine with no network and a read-only file system.
 
 ![A student sends a program to the judge worker, a dashed box. Inside it a second dashed box, the sandbox, holds the program in an empty folder. The tests stay in the worker, outside the sandbox: only the input goes in to the program, and the expected outputs go down to a compare step. The program's output leaves the sandbox for the same compare step, which sends the verdict back to the student. The sandbox has limits on CPU time, memory and output size, set before the program starts; the judge stops it when its wall-clock time is up. The sandbox's way to the network is cut, marked with a cross.](../images/ch58-figure-58-1.svg)
 
@@ -175,7 +173,7 @@ The answers are under Chapter 58 in the free answers book, *Systems Design by Do
 
 ## 58.9 Design record: A decision record for the judge
 
-The artefact here is a decision record (template in Appendix A). Table 58.3 fills one from the lab results and the answer-key extensions.
+A record should also admit what was not tested. The lab measured the queue, where fair share cut the median wait from 24 s to 3 s, and it caught the program that read the answers. It has no container, so the isolation row of Table 58.3 rests on reasoning alone. The template is in Appendix A.
 
 **Table 58.3.** Decision record for the coding judge
 
@@ -187,7 +185,7 @@ The artefact here is a decision record (template in Appendix A). Table 58.3 fill
 | Test set | Edge cases and large inputs, not only small ones | A program that reads only the first 10 numbers passes 3 of 5 tests and fails only the two large ones (from the answer-key extensions) | A lecturer adds a problem |
 | Queue | Fair share per student, a run a minute for each, and more workers before known deadlines | With 4 workers the median wait falls from 24 s to 3 s with fair share; a run a minute leaves 15 of 200 resubmissions, with a median wait of 1 s and a worst of 89 s; 6 workers clear the queue (from the lab and the answer-key extensions) | Deadlines cluster, or the worst wait grows |
 
-Now do the same for your own system.
+Mark the untested rows in your own record just as plainly, and rework the queue row with your course's student numbers and run time.
 
 ## 58.10 Notes for practitioners: What production adds to this chapter
 
@@ -204,7 +202,7 @@ Now do the same for your own system.
 - Do the hidden tests include edge cases and large inputs?
 - Are workers added before a known deadline?
 
-*Failure stories.* The lab's own naive judge gave Accepted to a program that solved nothing and only read the expected answers from its own folder (from the lab, default seed; Part A on Linux). Source: the lab, not an outside incident.
+*Failure stories.* The naive judge gave Accepted to a program that solved nothing and only read the expected answers from its own folder (from the lab, default seed; Part A on Linux).
 
 *Further reading.* Szymon Wasik, Maciej Antczak, Jan Badura, Artur Laskowski and Tomasz Sternal, "A Survey on Online Judge Systems and Their Applications", ACM Computing Surveys 51(1), 2018. Chapter 26 covers the queue and Chapter 37 the rate limit.
 
@@ -214,5 +212,3 @@ Now do the same for your own system.
 - Give the program its input and nothing else; compare outside.
 - Process limits stop accidents; a throwaway container or virtual machine (VM) stops mischief.
 - Queue fairly per student, and add workers before deadlines.
-
-Further reading: Szymon Wasik, Maciej Antczak, Jan Badura, Artur Laskowski and Tomasz Sternal, "A Survey on Online Judge Systems and Their Applications", ACM Computing Surveys 51(1), 2018.

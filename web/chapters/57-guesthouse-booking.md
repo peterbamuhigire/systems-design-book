@@ -6,7 +6,7 @@ part: 6
 needs: [12, 22, 55]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 12](ch:12) (a unique key and a transaction), [Chapter 22](ch:22) (an index finds rows without reading them all) and [Chapter 55](ch:55) (a hold that expires, and a checkout in steps). You will meet: room-night row, availability bitmap, overbooking. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -35,9 +35,7 @@ By the end of this chapter you will be able to:
 
 **Room-night row.** One row for one room on one night, keyed by (room, night) with a unique constraint. Store availability as these rows. A second insert for the same room-night fails instead of silently overwriting.
 
-*All nights or none.* A three-night booking inserts three rows. If the third clashes, the first two must be undone; inserting them in one transaction does that automatically. Inserting them one at a time leaves orphan nights that block other guests.
-
-This is drawn in Figure 57.1.
+*All nights or none.* A three-night booking inserts three rows. If the third clashes, the first two must be undone; inserting them in one transaction does that automatically. Inserting them one at a time leaves orphan nights that block other guests (Figure 57.1).
 
 ![Two columns show the same room on nights 2 to 6. Guest 2 already holds night 5 and guest 1 asks for nights 3 to 5. Left, night by night: night 3 is taken, night 4 is taken, and night 5 clashes, marked with a cross. Nights 3 and 4 stay taken with no guest coming, two orphans that block other guests. Right, in one transaction: the three nights are inserted together, night 5 clashes and all three are undone, so nights 3 and 4 are free again. In the lab, night by night makes 116 bookings and leaves 17 orphan room-nights; one transaction makes 123 and leaves none.](../images/ch57-figure-57-1.svg)
 
@@ -144,7 +142,7 @@ Only the transaction is both safe and clean; bitmaps answer the search with 60 t
 
 *When your result differs.* Requests and inventory use fixed seeds, so Table 57.2 must match exactly. If it differs, check that you left `--requests` and `--no-show` at their defaults; only the last row changes them.
 
-*Limits of the lab.* The requests, rooms and no-shows are made up, and the 5 ms gap stands in for a real database. The lab has no payment step, no cancellations, no several-site calendars and no guest who arrives to a full house.
+*Limits of the lab.* The requests, rooms and no-shows are made up, and the 5 ms gap stands in for a real database. Payment, cancellations and rooms listed on several sites at once are left out.
 
 *Check your work.*
 
@@ -187,7 +185,7 @@ The answers are under Chapter 57 in the free answers book, *Systems Design by Do
 
 ## 57.9 Design record: A decision record for the booking site
 
-The artefact here is a decision record (template in Appendix A). Table 57.3 fills one from the lab results and the answer-key extensions.
+Two rows of Table 57.3 behave differently. The unique key is permanent, because without it the lab sold 90 room-nights twice. The overbooking level is reviewed each season: with 10% no-shows, taking 21 bookings for 20 rooms cost 89 on average, against 120 for taking 20. Appendix A has the template.
 
 **Table 57.3.** Decision record for the booking site
 
@@ -198,7 +196,7 @@ The artefact here is a decision record (template in Appendix A). Table 57.3 fill
 | Search | A bitmap per room, rebuilt from booking events and re-checked against the rows at booking time | 1,800 comparisons against 107,345 for 1,800 rooms, and 535 KB for 12,000 rooms (from the lab) | The bitmap drifts from the rows, or rooms outgrow memory |
 | Overbooking | 21 bookings on 20 rooms at 10% no-shows; 23 at 20% | With an empty room at 60 and a turned-away guest at 150, the average cost is 89 at 21 bookings against 120 at 20, and 134 at 23 against 240 at 20 (from the answer-key extensions) | The measured no-show rate or either cost changes |
 
-Now do the same for your own system.
+Ask your guesthouses what an empty room and a turned-away guest cost them. Those two amounts, with the no-show rate, decide the overbooking row.
 
 ## 57.10 Notes for practitioners: What production adds to this chapter
 
@@ -214,7 +212,7 @@ Now do the same for your own system.
 - Is overbooking set from the measured no-show rate and the two costs?
 - Is there a plan for a guest who arrives to no room?
 
-*Failure stories.* The lab's own check-then-insert sold 90 room-nights twice in one second, and inserting night by night left 17 orphan room-nights holding rooms for bookings that never completed (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* Check-then-insert sold 90 room-nights twice in one second, and inserting night by night left 17 orphan room-nights holding rooms for bookings that never completed (from the lab, default seed).
 
 *Further reading.* Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, [Chapter 7](ch:7) (transactions and atomicity). Chapter 55 covers holds that expire and checkout sagas.
 
@@ -223,5 +221,3 @@ Now do the same for your own system.
 - Key availability by (room, night) and take a booking's nights in one transaction.
 - Search with bitmaps; book against the rows.
 - Overbook from measured no-shows and the costs of each kind of mistake.
-
-Further reading: Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, [Chapter 7](ch:7) (transactions and atomicity). [Chapter 55](ch:55) covers holds that expire and checkout sagas.

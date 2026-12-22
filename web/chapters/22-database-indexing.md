@@ -6,7 +6,7 @@ part: 2
 needs: [12]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 12](ch:12) (an index turns a scan into a search). You will meet: composite index, covering index, hash index, inverted index. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -76,7 +76,7 @@ N = 1,000,000 plates. At b = 64, log base 64 of 10^6 = 6 / log10(64) = 6 / 1.81 
 | district = 'Gulu' AND make = 'tractor' | (not used) | search |
 | make = 'tractor' | (not used) | scan |
 
-Follow the steps:
+The number of reads comes from how many keys fit on a page:
 
 1. *Height.* The height is log base b of N.
 2. *b = 64.* log₆₄ 10⁶ = 6 / 1.81 = 3.3, so height 4.
@@ -87,10 +87,10 @@ Follow the steps:
 
 ## 22.5 Trade-offs: Each index speeds some reads and slows every write
 
-- *Index for the queries you run.* Each index speeds some reads and slows every write; check each one with the query plan. Choose this when a frequent query filters on the column and the table is large.
-- *Order composite columns by use.* Put first the column that queries filter on alone, or by equality. Choose this when queries filter on the first column alone or by equality.
+- *Index for the queries you run.* Check each one with the query plan. An index earns its place when a frequent query filters on the column and the table is large.
+- *Order composite columns by use.* Put first the column that queries filter on alone, or by equality.
 - *Normalise instead of indexing a function.* Store plates in one case and spacing, and compare directly.
-- *Covering indexes trade space for reads.* Worth it for hot queries, not for every query.
+- *Covering indexes trade space for reads.* The index then holds every column the query reads. Add one only when that query runs often.
 
 ## 22.6 Common mistakes: Four ways an index is built and never used
 
@@ -129,7 +129,7 @@ The tree is built from sorted keys, one level at a time, and a lookup descends o
 5. Compare "district and make" with "make only". Why does SQLite scan for the second, though it uses the index to do it?
 6. In Part C, how much slower are inserts with each extra index?
 
-*Results to expect.* Table 22.2 gives the results (from the lab, seed 1; Part C times depend on the machine).
+*Results to expect.* Table 22.2 gives the results (from the lab, default seed; Part C times depend on the machine).
 
 **Table 22.2.** Lab results: tree height, query plans and write cost of indexes
 
@@ -189,7 +189,7 @@ The answers are under Chapter 22 in the free answers book, *Systems Design by Do
 
 ## 22.9 Design record: An index decision record for the vehicle register
 
-The artefact here is a decision record (template in Appendix A). Table 22.3 fills one from the lab results.
+Each row of Table 22.3 pairs an index with the query that pays for it, and names what has no index and why. It is a decision record (template in Appendix A). The 4 reads per lookup justify the plate index, and the scan that lower(plate) forced explains the rule about storing plates in one form. Start your own from the queries, not the columns: list the ten that run most often, read the plan of each, and question any index that no plan uses.
 
 **Table 22.3.** Index decision record for the vehicle register
 
@@ -200,8 +200,6 @@ The artefact here is a decision record (template in Appendix A). Table 22.3 fill
 | Plate in one case and spacing | Avoids lower(plate) scans | lower(plate) forced a scan (from the lab) | Plates arrive in many formats |
 | Not indexed: owner name, colour | Rare queries | Each index slows every registration (from the lab) | A query on them runs often enough to repay the cost |
 | Plan check | Before and after each new index | An index that is not used only costs | A plan changes after a data growth step |
-
-Now do the same for your own system.
 
 ## 22.10 Notes for practitioners: What production adds to this chapter
 

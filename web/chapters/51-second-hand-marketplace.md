@@ -6,7 +6,7 @@ part: 6
 needs: [45, 46, 50]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 45](ch:45) (a ring places keys on nodes), [Chapter 46](ch:46) (an id generator packs time, node and sequence) and [Chapter 50](ch:50) (storage tiers hold what is rarely read). You will meet: shard-aware id, shard map, image variant, hot counter. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -35,9 +35,7 @@ By the end of this chapter you will be able to:
 
 **Shard-aware id.** A listing id packs three fields into 64 bits: milliseconds since the service's own epoch, a logical shard number and a sequence within that millisecond. Ids sort by time, and the shard can be read from the id itself.
 
-**Shard map.** There are many more logical shards (8,192) than databases. A small shard map says which database holds each logical shard. Adding a database moves whole logical shards and updates the map; no id changes.
-
-This is drawn in Figure 51.1.
+**Shard map.** There are many more logical shards (8,192) than databases. A small shard map says which database holds each logical shard. Adding a database moves whole logical shards and updates the map; no id changes (Figure 51.1).
 
 ![A bar of 64 bits is drawn to scale for the listing id 250,047,937,643,759,623: 1 bit that stays 0, 40 bits of time holding 29,808,037,000 milliseconds, 13 bits of logical shard holding 1234 and 10 bits of sequence holding 7. The shard field leads down to the shard map, which sends each logical shard to a database. When a fifth database, number 4, is added, shard 1234 moves to it from database 2; the other two shards shown stay where they were. Bars give the rows that move when 4 databases become 5: 79.9% with id mod databases, 49.9% with ranges of shards and 20.0% with the shard map.](../images/ch51-figure-51-1.svg)
 
@@ -183,7 +181,7 @@ The answers are under Chapter 51 in the free answers book, *Systems Design by Do
 
 ## 51.9 Design record: A decision record for the marketplace
 
-The artefact here is a decision record (template in Appendix A). Table 51.3 fills one from the lab results and the answer-key extensions.
+Of all the choices here, the layout of the id is the hardest to undo, because every listing keeps its id for life. The number that supports it is 20.0% of rows moved when a fifth database joins, against 79.9% with id mod databases. Table 51.3 follows the template in Appendix A.
 
 **Table 51.3.** Decision record for the marketplace
 
@@ -194,7 +192,7 @@ The artefact here is a decision record (template in Appendix A). Table 51.3 fill
 | Photos | Thumbnail, feed and large variants; originals moved to a cold tier | A feed of 30 listings costs 2.3 MB at 640 px against 90.0 MB as originals; originals are 88% of storage, 13,566 GB against 1,566 GB for variants only (from the lab and the answer-key extensions) | Buyers ask for zoom beyond the largest variant |
 | Likes | A counter spread over 8 rows | At 3,000 likes a second the p99 wait is 2 ms against 20,010 ms for one row, and a view reads 8 rows; at 6,000 a second 4 rows wait 5,052 ms and 8 rows wait 8 ms (from the lab and the answer-key extensions) | The like rate doubles, or a lost like starts to matter |
 
-Now do the same for your own system.
+For your own ids, estimate how many databases you could need in ten years, and choose many more logical shards than that before the first id is issued.
 
 ## 51.10 Notes for practitioners: What production adds to this chapter
 
@@ -211,7 +209,7 @@ Now do the same for your own system.
 - Is any counter written by many users at once split or buffered?
 - Is a lost like acceptable, and is that written down?
 
-*Failure stories.* The lab's own first design kept every like in one counter row: at 3,000 likes a second the p99 wait was 20,010 ms and 20,214 likes were still queued after 10 s (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* One counter row took every like on the viral listing. At 3,000 likes a second the p99 wait was 20,010 ms, and 20,214 likes were still queued after 10 s (from the lab, default seed).
 
 *Further reading.* Instagram Engineering, "Sharding & IDs at Instagram", 2011 (41-bit time, 13-bit logical shard and 10-bit sequence, and thousands of logical shards on few databases). Chapter 46 builds a time-ordered id generator; [Chapter 45](ch:45) compares ways to place keys on nodes.
 
@@ -220,5 +218,3 @@ Now do the same for your own system.
 - Put the time and the logical shard in the id; keep a shard map from logical shards to databases.
 - Store a few photo sizes and serve the smallest that fills the screen.
 - One row takes one write at a time: shard hot counters or buffer them, and choose by what a loss would cost.
-
-Further reading: Instagram Engineering, "Sharding & IDs at Instagram", 2011 (41-bit time, 13-bit logical shard and 10-bit sequence, and thousands of logical shards on few databases). [Chapter 46](ch:46) builds a time-ordered id generator; [Chapter 45](ch:45) compares ways to place keys on nodes.

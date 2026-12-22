@@ -6,7 +6,7 @@ part: 7
 needs: [10, 66, 67]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: Chapters [10](ch:10), [66](ch:66) and [67](ch:67). You will meet: point-in-time feature, target leakage, maturity window. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -19,7 +19,7 @@ updated: 2026-12-22
 
 The data team extracts sixty days of transactions, joins on customer and complaint tables, labels every transaction reported as fraud, and hands over a training set. The model trained on it looks excellent. In production it is worse than the old rules.
 
-Two things usually cause this. Some feature used information that did not exist when the transaction happened (leakage), and some labels were wrong because fraud had not been reported yet when the data was taken (label delay). The question: what did the data team know at the moment of each decision, and does the training set show only that?
+This chapter measures two causes. Some feature used information that did not exist when the transaction happened (leakage), and some labels were wrong because fraud had not been reported yet when the data was taken (label delay). What was known at the moment of each decision, and does the training set show only that?
 
 ## 68.2 Learning goals: Build features and labels as they were known at the time
 
@@ -35,7 +35,7 @@ By the end of this chapter you will be able to:
 
 **Point-in-time feature.** A feature computed for one transaction from only the events timestamped before it. Joining against a table as it is today (an account status, a complaint log, a customer's median over all their history) brings the future into the past.
 
-This is drawn in Figure 68.1.
+In Figure 68.1 one feature is read from two places, and only the later one can see the complaint.
 
 ![The feature asks whether the account filed a complaint within 7 days. On a day scale from 10 to 30, a transaction happens at noon on day 20 and the account's complaint is filed on day 23. In training data built point in time, and in production on day 20, the feature looks at days 13 to 20 and reads 0. In an extract taken on day 60 it looks forward at days 20 to 27, takes in the complaint and reads 1. That forward window is marked as the leak.](../images/ch68-figure-68-1.svg)
 
@@ -43,7 +43,7 @@ This is drawn in Figure 68.1.
 
 **Target leakage.** A feature that carries the answer because the fraud itself changed it: a complaint, a frozen account, a refund. Such fields make offline metrics excellent and production poor, and a model that relied on them can do worse than one that never saw them.
 
-*Late labels.* On the day the data is taken, fraud from the last week or two is mostly unreported and labelled honest. Training on it teaches the model that recent fraud patterns are honest.
+*Late labels.* On the day the data is taken, much of the fraud from the last week or two is still unreported and labelled honest. Training on it teaches the model that recent fraud patterns are honest.
 
 **Maturity window.** The number of most recent days left out of training, about as long as the typical report delay, so that the labels kept are nearly final; it removes most wrong labels at the cost of fewer rows.
 
@@ -76,7 +76,7 @@ The leaky model learns that this feature is a strong sign of fraud, then never s
 - *Fresh or mature labels.* Recent data catches new tricks; mature labels are correct. A maturity window trades one for the other. Choose a short window when fraud tricks change fast; choose a long window when reports arrive slowly and wrong labels hurt more.
 - *Rich or safe features.* Fields from other systems are tempting; each needs a timestamp to be joined point-in-time. Use a field when it carries a reliable event time; choose to leave it out when its time is the date of the extract.
 - *Batch or event log.* Snapshots of current tables leak; an append-only event history makes point-in-time joins possible.
-- *Fixing leaks.* Removing a leaky feature lowers the offline number to the truth; that is the point.
+- *Fixing leaks.* Removing a leaky feature lowers the offline number to what production will show.
 
 ## 68.6 Common mistakes: Four ways to build a training set that lies
 
@@ -138,7 +138,7 @@ def complaint_7d(leaky, seed=68):
 | Part B, as known, last 14 days left out | 55,791 rows, 127 labelled, 0 hidden; PR-AUC 0.536 |
 | `--snapshot-day 40 --maturity-days 7` | 39 hidden on day 40; 7-day window leaves 11 hidden |
 
-The leak promised a jump from 0.559 to 0.638 and delivered a fall to 0.431. A fifth of the training frauds were labelled honest on the snapshot day; leaving out the immature fortnight removes all of them. PR-AUC hardly moves, from 0.535 to 0.536, because about half the training rows go too.
+The leak promised a jump from 0.559 to 0.638 and delivered a fall to 0.431. A fifth of the training frauds were labelled honest on the snapshot day; leaving out the immature fortnight removes all of them. PR-AUC hardly moves, from 0.535 to 0.536: about half the training rows go too, and on 103 test frauds a small gain could not be told from luck ([Chapter 73](ch:73)).
 
 *When your result differs.* The network and the reports use a fixed seed, so Table 68.2 must match exactly. If it differs, check that you left `--snapshot-day` and `--maturity-days` at their defaults; only the last row changes them.
 
@@ -185,7 +185,7 @@ The answers are under Chapter 68 in the free answers book, *Systems Design by Do
 
 ## 68.9 Design record: A decision record for the training set
 
-The artefact here is a decision record (template in Appendix A). Table 68.3 fills one from the lab results and the answer-key extensions.
+With 48 of 243 frauds still labelled honest on day 30, Table 68.3 leaves the newest 14 days out of training. Measure your own report delay before you write that row in the Appendix A template.
 
 **Table 68.3.** Decision record for the training set
 
@@ -196,8 +196,6 @@ The artefact here is a decision record (template in Appendix A). Table 68.3 fill
 | Label cut | Label as known on the snapshot day and drop immature days | On day 30, 48 of 243 training frauds were labelled honest and PR-AUC fell to 0.535 (from the lab) | The report delay changes |
 | Maturity window | 14 days | Leaving out 7, 14 and 21 days gives PR-AUC 0.475, 0.536 and 0.489 on 80,640, 55,791 and 31,244 rows (from the answer-key extensions) | Report delays are re-measured ([Chapter 66](ch:66)) |
 | Snapshot day | Record it with every dataset | On day 45, 40 of 346 frauds were unreported; a 14-day gap leaves none (from the answer-key extensions) | Retraining runs more often |
-
-Now do the same for your own system.
 
 ## 68.10 Notes for practitioners: What production adds to this chapter
 
@@ -214,7 +212,7 @@ Now do the same for your own system.
 - Is the offline metric compared with one measured on production's own features?
 - Is the dataset stored with its snapshot day and code version?
 
-*Failure stories.* In the lab, a complaint feature promised PR-AUC 0.638 offline and delivered 0.431 in production, worse than the 0.559 of the point-in-time feature (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* In the lab, a complaint feature promised PR-AUC 0.638 offline and delivered 0.431 in production, worse than the 0.559 of the point-in-time feature (from the lab, default seed).
 
 *Last checked.* December 2026. The authors, title, venue and year of the cited paper were checked; its text was not reread, so check any page before quoting it.
 

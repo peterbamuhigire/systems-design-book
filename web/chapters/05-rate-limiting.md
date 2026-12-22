@@ -6,7 +6,7 @@ part: 1
 needs: [2, 4]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 2](ch:2) (latency and throughput limits); [Chapter 4](ch:4) (a read then a write loses updates). You will meet: rate limiting, quota, spike arrest, fixed window counter, sliding log, sliding window counter, token bucket, leaky bucket. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -19,7 +19,7 @@ updated: 2026-12-22
 
 A bulk short message service (SMS) gateway lets schools send fee reminders to parents, and limits each school to 10 messages a second so that one school cannot crowd out the rest. The team implements it the obvious way: count messages per calendar second, and reset the count when the second changes. A school's batch job sends 10 messages at 12:00:00.95 and 10 more at 12:00:01.05. All 20 are accepted within a tenth of a second, double the promised rate.
 
-Rate limiting protects a service from overload, enforces fair use between customers, and controls cost. This chapter compares the five standard algorithms on exactly this kind of burst. The question: which algorithm keeps the promised rate at a boundary?
+Rate limiting protects a service from overload, enforces fair use between customers, and controls cost. Which algorithm keeps the promised rate at a boundary? This chapter sends exactly this burst through the five standard ones.
 
 ## 5.2 Learning goals: Implement five limiters and choose one for the traffic
 
@@ -57,11 +57,11 @@ where f is how far we are into the current window (0 to 1). It assumes the previ
 
 *What the client sees.* Hypertext Transfer Protocol (HTTP) 429 Too Many Requests with a `Retry-After` header. Well-behaved clients wait that long, with a random extra delay ([Chapter 11](ch:11)). Many APIs also send `RateLimit-Limit` and `RateLimit-Remaining` so clients can slow down before they reach the limit.
 
-The token bucket is drawn in Figure 5.1. The bucket's capacity B sets the largest burst; the refill rate sets the long-run limit. Every other algorithm in this chapter answers the same question, "allow this request?", with different memory.
+Figure 5.1 shows why a token bucket has two settings to choose. The capacity B decides the largest burst, and the refill rate decides the long-run limit.
 
 ![A bucket with round tokens in it stands above the limiter. An arrow into the top of the bucket is the refill, L/W tokens a second; the bucket holds B tokens at most. A client sends a request to the limiter, which asks whether a token is left. If yes, it takes one token from the bucket and passes the request on to the service. If no, it sends the client the reply 429 and the request goes no further.](../images/ch05-figure-5-1.svg)
 
-**Figure 5.1.** Token bucket with refill, take, allow and reject. The bucket's size sets the largest burst, and the refill sets the rate that can last. Source: section 5.3.
+**Figure 5.1.** Token bucket with refill, take, allow and reject. A request that finds no token gets a 429 and never reaches the service. Source: section 5.3.
 
 *Takeaway.* Every limiter trades memory for strictness. Pick the algorithm by how much of a burst you can bear at the boundary.
 
@@ -73,7 +73,7 @@ Limit: 10 per second. Ten requests arrive at 0.95 s and ten more at 1.05 s.
 2. *Sliding log.* It still holds ten timestamps from the last second, so none of the second ten pass.
 3. *Buckets and counter.* By 1.05 s each has room for one more request, so one more passes.
 
-The details are in Table 5.1.
+Table 5.1 gives the state that each algorithm holds when the second ten arrive.
 
 **Table 5.1.** Five algorithms at a window boundary
 
@@ -91,7 +91,7 @@ Only the fixed window lets 20 requests through in 0.1 s. The other four stay at 
 
 ## 5.5 Trade-offs: No algorithm wins on every column, so choose by the failure that matters
 
-The five algorithms compare on memory, accuracy, bursts and delay as Table 5.2 shows.
+In Table 5.2, only the sliding log is exact without adding delay, and it pays for that with the most memory.
 
 **Table 5.2.** Five algorithms compared on memory, accuracy, bursts and delay
 
@@ -103,10 +103,10 @@ The five algorithms compare on memory, accuracy, bursts and delay as Table 5.2 s
 | Token bucket | 2 numbers | Up to B plus the refill | Yes, up to B, by design | No |
 | Leaky bucket | Queue of B | Exact output rate | Absorbed in the queue | Yes |
 
-- *Token bucket* is the usual default for public APIs: cheap, and it allows short bursts that real clients produce. Choose this when clients send short bursts.
-- *Sliding window counter* suits per-minute or per-hour quotas where a sliding log would hold too many timestamps.
-- *Leaky bucket* fits when the downstream needs a steady rate, such as handing messages to a mobile network's SMS centre that throttles you. Choose this when the next system cannot absorb bursts.
-- *Fixed window* is acceptable only where a brief double rate is harmless, such as daily quotas.
+- *Token bucket* is the usual default for public APIs: it is cheap, and it lets a client that has been idle send a short burst. Avoid it when the service behind cannot take that burst.
+- *Sliding window counter* suits per-minute or per-hour quotas when a sliding log would hold too many timestamps.
+- *Leaky bucket* fits when the downstream needs a steady rate, such as handing messages to a mobile network's SMS centre that throttles you.
+- *Fixed window* is the simplest. Accept it only when a brief double rate is harmless, as with daily quotas.
 
 ## 5.6 Common mistakes: Four ways a limiter lets traffic through or blocks the wrong clients
 
@@ -246,7 +246,7 @@ The answers are under Chapter 5 in the free answers book, *Systems Design by Doi
 
 ## 5.9 Design record: A rate-limit decision record for the SMS gateway
 
-The artefact is a **decision record** (template in Appendix A). Table 5.4 records the rate limit for the school SMS gateway, using the lab result in 5.7.
+The gateway needs two limiters, because it makes two promises: schools may send short bursts, and the SMS centre must never see one. In Table 5.4, a **decision record** (template in Appendix A), the lab's worst seconds settle both: 11 for the token bucket facing the schools and 10 for the leaky bucket facing the SMS centre.
 
 **Table 5.4.** Rate-limit decision record for the school SMS gateway
 
@@ -260,13 +260,13 @@ The artefact is a **decision record** (template in Appendix A). Table 5.4 record
 | Response | 429 with Retry-After | clients back off instead of retrying at once |
 | Revisit when | Complaints about refused bursts, or worst second above 12 | from the lab, the fixed window reached 20 |
 
-Now do the same for your own system.
+The rule and the key are the rows to rethink for your own service: who shares one limit, and how large a burst does an honest customer send? Set the bucket's capacity from the second answer.
 
 ## 5.10 Notes for practitioners: Where the state lives and what clients should see
 
 Skippable on a first reading.
 
-*Production realities.* A limiter needs shared state, so it adds a call to a store on every request; keep that call fast and decide what happens when the store is down (allow or refuse). Limits are usually set per key and per route, with a higher limit for trusted clients. Send the headers that tell a client how much is left.
+*Production realities.* A shared limiter adds a call to a store on every request, so decide what happens when the store is down: allow everything, or refuse everything. Step 6 shows a smaller trap. A school that sends at exactly its limit has some messages refused by the sliding log and the sliding window counter, because of rounding, so set limits with a little headroom.
 
 *Review checklist.*
 
@@ -289,7 +289,7 @@ Skippable on a first reading.
 - Fixed windows are cheap but allow double the limit at boundaries.
 - Sliding logs are exact but cost memory proportional to the limit.
 - Sliding window counters approximate the log with two integers.
-- Token buckets allow controlled bursts and are the common default; leaky buckets smooth output.
+- Token buckets allow bursts up to their capacity; leaky buckets smooth output.
 - Limit centrally, increment atomically, and answer with 429 and Retry-After.
 
 Further reading: Cloudflare engineering blog, "How we built rate limiting capable of scaling to millions of domains", 2017. Stripe engineering blog, "Scaling your API with rate limiters", 2017. IETF draft "RateLimit header fields for HTTP".

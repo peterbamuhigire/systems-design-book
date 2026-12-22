@@ -6,7 +6,7 @@ part: 2
 needs: [6, 9, 11]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 6](ch:6) (a repeated request must be safe), [Chapter 9](ch:9) (a queue lets work wait for a slow or failed consumer) and [Chapter 11](ch:11) (a failure must be contained). You will meet: visibility timeout, at-least-once delivery, idempotent consumer, poison message, dead-letter queue. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -74,7 +74,7 @@ With a 30-second visibility timeout, every slow job outlives its timeout and bec
 | 120 s | 0 | 16.4 min |
 | 30 s, deduplicated | 0 | 17.7 min |
 
-Follow the steps:
+Drain time needs only the mean job; duplicates need the slowest one:
 
 1. *Mean job.* About 4.1 seconds, because 3% of jobs take 40 to 90 seconds.
 2. *Rate.* Ten workers finish 10 / 4.1 = 2.4 jobs a second.
@@ -85,17 +85,17 @@ Follow the steps:
 
 ## 26.5 Trade-offs: Fast retries duplicate slow jobs, and strict order costs throughput
 
-- *Short against long visibility timeouts.* A short timeout retries crashed jobs fast and duplicates slow ones. Choose this when jobs are fast and crashes are common. A long timeout does the opposite. Use a long one, or heartbeats, when job times vary widely.
-- *At-least-once and idempotent, or exactly-once.* Few systems offer exactly-once delivery, and those that do limit it to their own boundary; the SMS gateway is outside it. Make the effect idempotent. Choose this when the effect can be made idempotent.
-- *Strict order costs throughput.* Order within a group key, not across the whole queue.
+- *Short against long visibility timeouts.* A short timeout retries crashed jobs fast and duplicates slow ones. A long timeout does the opposite. Use a long one, or heartbeats, when job times vary widely.
+- *At-least-once and idempotent, or exactly-once.* Few systems offer exactly-once delivery, and those that do limit it to their own boundary; the SMS gateway is outside it. Make the effect idempotent.
+- *Strict order costs throughput.* Jobs that must run in turn cannot run side by side. Ask for order only when a later job depends on an earlier one, and then only within a group key.
 - *More workers drain faster* but raise the load on the SMS gateway and the database; size from the deadline.
 
 ## 26.6 Common mistakes: Four ways a queue loses or repeats work
 
-- *A visibility timeout shorter than the slowest normal job.* Every slow job is done twice.
+- *A visibility timeout shorter than the slowest normal job.* Slow jobs are handed out again while they are still running.
 - *Deleting before the work is done.* A crash then loses the job.
 - *No maximum receive count.* One poison message cycles forever.
-- *Recording "done" after acknowledging.* The window for a duplicate stays open.
+- *Recording "done" after acknowledging.* A second copy that is already out finds no record and repeats the work.
 
 ## 26.7 The lab: Send the morning's reminders through a queue
 
@@ -158,7 +158,7 @@ Every good reminder goes out in every run: the queue loses nothing. What changes
 
 *When your result differs.* Fixed seeds mean a rerun must give the same table. Every good reminder must go out in every run. If a run loses reminders, the receive limit or the dead-letter setting was changed.
 
-*Limits of the lab.* The lab is a simulation of one morning, with invented rates for crashes, slow jobs and bad numbers. No SMS is sent, and the queue itself never fails.
+*Limits of the lab.* The lab is a simulation of one morning, with invented rates for crashes, slow jobs and bad numbers. No SMS is sent, and the queue itself never fails. With `--dedupe` it treats checking, sending and recording as one instant at the end of a job, so its 0 duplicates follow from that rule. In every duplicate of the default run, the second worker started before the first had finished. A real worker that checks before sending would find no record yet. It must claim the appointment before it starts, or pass the appointment's ID to the gateway as an idempotency key ([Chapter 6](ch:6)).
 
 *Check your work.*
 
@@ -201,19 +201,17 @@ The answers are under Chapter 26 in the free answers book, *Systems Design by Do
 
 ## 26.9 Design record: A queue settings record for the reminder system
 
-The artefact here is a decision record (template in Appendix A). Table 26.3 fills one from the lab results.
+Two worries shape this record: a patient texted twice and a batch that finishes late. Table 26.3 (template in Appendix A) answers the first with heartbeats, which cut duplicates from 12 to 0, and an idempotent consumer. It answers the second with 20 workers. Together, 20 workers and heartbeats send the last reminder at 8.1 min with no duplicates (from `solutions/ch26_message_queues/extensions.py`). For your own queue, start from the slowest normal job and the deadline. The timeout follows from the one and the number of workers from the other.
 
 **Table 26.3.** Queue settings record for the reminder system
 
 | Setting | Choice | Cost and evidence | Revisit when |
 | --- | --- | --- | --- |
-| Workers | 20 for the morning batch | Last reminder at 9.9 min against 17.7 with 10 workers (from the lab, Part A) | The SMS gateway slows under the load |
-| Visibility timeout | Heartbeats with a 30 s timeout | Duplicates fall from 12 to 0 and the batch finishes at 15.6 min (from `solutions/ch26_message_queues/extensions.py`) | Heartbeats fail while a worker lives |
+| Workers | 20 for the morning batch | Last reminder at 9.9 min against 17.7 with 10 workers, both without heartbeats (from the lab, Part A) | The SMS gateway slows under the load |
+| Visibility timeout | Heartbeats with a 30 s timeout | Duplicates fall from 12 to 0 and, with 10 workers, the batch finishes at 15.6 min instead of 17.7 (from `solutions/ch26_message_queues/extensions.py`) | Heartbeats fail while a worker lives |
 | Consumer | Idempotent, keyed by appointment | 0 duplicates at every timeout, receives unchanged (from the lab) | The key is not unique |
 | Receive limit | A dead-letter queue after a set number of receives | 6 bad numbers set aside; without a limit, 4,018 receives and a queue that never empties (from the lab) | Dead letters pile up unread |
 | Late jobs | Drop reminders whose appointment has passed | Not measured in the lab (assumption) | Patients need late notices |
-
-Now do the same for your own system.
 
 ## 26.10 Notes for practitioners: What production adds to this chapter
 

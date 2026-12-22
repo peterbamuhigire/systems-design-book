@@ -6,7 +6,7 @@ part: 0
 needs: [F6, F7, F8]
 read_minutes: 120
 lab_minutes: 30
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: Chapters [F6](ch:F6), [F7](ch:F7) and [F8](ch:F8). You will meet: option, reproducible, test, evidence record, NOT ASSESSED. Time: about 2 hours to read and practise, 30 minutes for the lab.*
@@ -21,7 +21,7 @@ You run a lab. A page of numbers scrolls past, and you think it worked. A week l
 
 That note is worth nothing. A claim that a check passed is only as good as the record of what was run, what came out and which code it ran on. In this book every lab ends with a result that you can compare with the book's, and every chapter asks you to keep a short record of your own.
 
-This chapter answers two questions. How do you run a lab and its tests, and read what they print? And how do you write down what you did so that someone else can trust it?
+What is the least you must write down so that someone else can check your claim? The answer is three lines, and this chapter shows how to run a lab and its tests to get them.
 
 ## F9.2 Learning goals: Run a lab, read its output and write the record
 
@@ -186,7 +186,7 @@ The answers are under Chapter F9 in the free answers book, *Systems Design by Do
 
 ## F9.9 Design record: An evidence record for one run
 
-The artefact is an **evidence record**, here in its plainest form. Table F9.2 holds the record for the [Chapter 1](ch:1) run in the worked example.
+This **evidence record** (template in Appendix A) lets a reader decide how far to rely on the [Chapter 1](ch:1) result. The peak of 31.8 workers can be relied on, because anyone can run the command and compare. Nothing is claimed for the tests, and Table F9.2 says so in its own row.
 
 **Table F9.2.** Evidence record for the Chapter 1 lab run
 
@@ -198,7 +198,7 @@ The artefact is an **evidence record**, here in its plainest form. Table F9.2 ho
 | Not run | The tests: NOT ASSESSED |
 | Matches the book | Yes; the result is computed from fixed input |
 
-Now write the same record for a lab of your own.
+When you write one for another lab, look first at the last row. If the lab uses chance, record the seed there. If the result is a time, write that it depends on the machine, and name the machine.
 
 ## F9.10 Notes for practitioners: Evidence in production
 
@@ -216,9 +216,9 @@ Skippable on a first reading.
 - Is the seed recorded with every result that uses chance?
 - Does the record hold only repository paths, with no names or machine paths?
 
-*Failure stories.* No sourced failure story is cited here yet. A release approved on a note that said "tested" while the tests had not run is a teaching case. [Chapter 84](ch:84) on testing cites sourced cases.
+*Failure stories.* The third record in the lab says only `it worked`. As a teaching case, picture a release approved on that note. When it fails, nobody can say which version was tested, or whether any test ran.
 
-*Further reading.* [Chapter F10](ch:F10) on the maths that the book uses and Chapter 84 on designing tests.
+*Further reading.* [Chapter F10](ch:F10) on the maths that the book uses and [Chapter 84](ch:84) on designing tests.
 
 ## F9.11 Summary: Command, result, revision, and say what you did not run
 
@@ -226,5 +226,3 @@ Skippable on a first reading.
 - A fixed seed makes counts and computed results reproducible; timings and ports vary by machine.
 - An evidence record holds the command, the result and the revision.
 - A check that you did not run is marked NOT ASSESSED and never left out or guessed.
-
-Further reading: [Chapter F10](ch:F10) on the maths that the book uses and [Chapter 84](ch:84) on designing tests.

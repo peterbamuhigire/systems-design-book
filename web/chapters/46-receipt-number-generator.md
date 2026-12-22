@@ -6,7 +6,7 @@ part: 5
 needs: [4, 37]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 4](ch:4) (a transaction makes a read and a write one step) and [Chapter 37](ch:37) (an atomic increment stops two callers taking one number). You will meet: time-based ID, machine number, clock step. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -41,13 +41,13 @@ By the end of this chapter you will be able to:
 
 **Clock step.** Time synchronisation sometimes sets a clock back. A generator that does not notice reuses milliseconds it has already used, and the sequence restarts at zero: duplicates. It must wait until the clock passes the last millisecond used (or refuse to issue until then), and remember that millisecond across restarts. When a till uses all 4,096 numbers in one millisecond, it waits for the next.
 
-This is drawn in Figure 46.1.
+*Gapless numbers.* These IDs leave gaps, because a millisecond with no sale uses no number. A tax rule that forbids gaps needs a counter for each till instead (section 46.5).
+
+Figure 46.1 shows one real ID bit by bit, and what the till does when its clock is set back.
 
 ![A strip of 64 cells, one for each bit of a receipt ID; a dark cell is 1 and a light cell is 0. From the left: 1 sign bit, always 0; 41 bits of time, enough for 69.7 years of milliseconds; 10 bits for the till, enough for 1,024 tills; and 12 bits for the sequence, enough for 4,096 IDs in a millisecond. The ID drawn holds time 123,456 ms, till 7 and sequence 0. Below, a time line shows a clock set back 5 ms: the till makes no IDs until the clock catches up with the last millisecond it used.](../images/ch46-figure-46-1.svg)
 
 **Figure 46.1.** A receipt ID packs time, till and sequence into 64 bits so a till can make it alone. The time bits come first, so IDs sort roughly by the moment they were made. Source: sections 46.3 and 46.4, and the lab in section 46.7.
-
-Uniqueness comes from the till number and the sequence; the clock rules stop the same millisecond being used twice.
 
 *Takeaway.* Keep each till's number unique, lock the generator, make it wait out a clock that steps back, and remember that the order is only rough.
 
@@ -83,15 +83,15 @@ A national system with 50,000 tills does not fit 10 or even 14 machine bits; it 
 ## 46.6 Common mistakes: Four ways a generator quietly repeats or misorders numbers
 
 - *No lock.* Duplicates appear only under load. Fix: lock the read and the update together.
-- *Ignoring clock steps.* A synchronisation correction duplicates IDs.
+- *Ignoring clock steps.* A correction from the time service makes the till use the same milliseconds twice. Fix: remember the last millisecond used, and wait until the clock passes it.
 - *Machine numbers typed into configuration.* Two tills with the same number duplicate everything. Fix: hand the numbers out from one register.
-- *Assuming IDs give exact order across tills.* The fix is a recorded time for ordering.
+- *Assuming IDs give exact order across tills.* Tills' clocks disagree. Fix: record the time of sale in its own field and sort on that, and treat the order of two sales closer together than the clock error as unknown.
 
 ## 46.7 The lab: Make IDs from four threads, step the clock back and sort receipts from 20 tills
 
 *Goal.* Make 80,000 IDs from four threads with and without a lock; step the clock back during 60,000 IDs and compare ignoring, refusing and waiting; and sort receipts from 20 tills whose clocks disagree.
 
-*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch46_receipt_ids/receipt_id_lab.py` in the companion repository. Part A uses real threads, so its duplicate count varies from run to run; Parts B and C use a simulated clock and a fixed seed.
+*Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch46_receipt_ids/receipt_id_lab.py` in the companion repository. Part A uses real threads, so its duplicate count varies from run to run. Its generator without a lock also pauses on purpose between the read and the update (`time.sleep(0)`), so that the fault shows in a short run; Parts B and C use a simulated clock and a fixed seed.
 
 The generator's core:
 
@@ -112,7 +112,10 @@ The generator's core:
             if not self.lock:
                 time.sleep(0)  # another thread may run here (Part A)
             if seq > MAX_SEQ:  # 4,096 IDs already used this millisecond:
-                now, seq = now + 1, 0  # use the next one; the next call waits for it
+                while now <= self.last_ms:              # wait for the next one
+                    now = self.clock()
+                self.waited_ms += now - self.last_ms
+                seq = 0
             self.seq = seq
         else:
             self.seq = 0
@@ -141,11 +144,9 @@ The generator's core:
 | Part C | clocks exact: 16.9% out of order by at most 1 ms; ±20 ms: 79.1%, up to 39 ms; ±500 ms: 93.7%, up to 943 ms |
 | Decode | time 123,456 ms, machine 7, sequence 0 |
 
-The lock and the clock rules make IDs unique; nothing makes them sort better than the clocks agree.
-
 *When your result differs.* Part A uses real threads, so the number of duplicates without a lock varies from run to run; what must hold is that it is above zero and that the locked run has none. The other parts are fixed and must match Table 46.2.
 
-*Limits of the lab.* The clock is simulated and the tills are objects in one process. There is no real clock synchronisation, no till that restarts with a reused machine number, and no offline period of hours.
+*Limits of the lab.* The deliberate pause makes duplicates far more common than in ordinary code without a lock, so 58,208 shows that the fault exists, not how often it happens. The clock in Parts B and C is simulated and the tills are objects in one process. There is no real clock synchronisation, no till that restarts with a reused machine number, no offline period of hours, and no gapless counter of the kind a regulator's rules may need.
 
 *Check your work.*
 
@@ -189,7 +190,7 @@ The answers are under Chapter 46 in the free answers book, *Systems Design by Do
 
 ## 46.9 Design record: A decision record for the receipt-ID generator
 
-The artefact here is a decision record (template in Appendix A). Table 46.3 fills one from the lab results and the answer-key extensions.
+Table 46.3 records the rules that keep a receipt number unique, and one rule about what the number must not be used for. The clock-step row is the one to defend in a review: waiting cost 4 ms, and ignoring the step cost 15 repeated receipts. The last row is still open, and the record says so. Appendix A gives the form.
 
 **Table 46.3.** Decision record for the receipt-ID generator
 
@@ -202,7 +203,7 @@ The artefact here is a decision record (template in Appendix A). Table 46.3 fill
 | Ordering | Use a recorded time, not the ID | With clocks within 20 ms, 79.1% of receipts sorted out of order, by up to 39 ms (from the lab) | Clocks are held to a millisecond |
 | Gapless numbers | A counter for each till, reserved in blocks, with voids recorded | Not measured here; depends on the tax authority's rules (assumption) | The regulator requires numbers without gaps |
 
-Now do the same for your own system.
+Before you copy the layout, count your own tills or servers ten years from now and your busiest millisecond, and check both against the bits. Then read your tax authority's rule on gaps and settle the last row first, because a rule against gaps changes the whole design.
 
 ## 46.10 Notes for practitioners: What production adds to this chapter
 
@@ -221,8 +222,6 @@ Now do the same for your own system.
 - If the law needs gapless numbers, is there a counter for each till with voids recorded?
 
 *Failure stories.* Twitter's Snowflake, announced in 2010 to make IDs without a central counter, refuses to issue IDs when it sees the clock move backwards. Source: Twitter, Snowflake project README (snowflake-2010 branch), github.com/twitter-archive/snowflake; read in December 2026; no numbers are taken from it.
-
-*Further reading.* Twitter Engineering, "Announcing Snowflake", 2010. RFC 9562, *Universally Unique IDentifiers (UUIDs)*, 2024.
 
 *Last checked.* December 2026. The Snowflake README was read; the 2010 announcement could not be opened. The details of RFC 9562 were checked, not its full text; check the RFC text before citing a layout.
 

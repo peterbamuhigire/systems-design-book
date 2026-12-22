@@ -6,7 +6,7 @@ part: 2
 needs: [14]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 14](ch:14) (a cache keeps hot data in memory and its hit ratio sets latency). You will meet: cache partitioning, hash function, modulo hashing, consistent hashing, virtual node. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -43,8 +43,6 @@ $$
 \text{moved share (modulo)} \approx \frac{N}{N + 1} \qquad \text{moved share (ideal)} = \frac{1}{N + 1}
 $$
 
-Going from 4 to 5 servers moves about 80% of keys when only 20% had to move: the new server's fair share.
-
 **Consistent hashing.** Place the nodes on a ring of hash values by hashing their names. A key belongs to the first node clockwise from the key's own hash. Adding a node inserts one point on the ring; it takes over only the keys between its point and the previous node's, and every other key stays where it was. Removing a node hands its keys to the next node clockwise.
 
 **Virtual node.** With one point per node, the arcs between points are uneven: one node may own twice the average share, and a new node takes whatever arc it happens to land in. Giving each node many points (virtual nodes, often 100 to 200) averages out the arcs. Each node owns many small arcs scattered round the ring, so load is close to even, and a new node takes a small slice from every other node.
@@ -56,8 +54,6 @@ Figure 15.1 shows a ring of four cache nodes and what happens to three keys when
 ![A ring of hash values with four cache nodes at the quarter points, clockwise from the top: A, B, C and D. A SIM record's key belongs to the first node clockwise from its hash. A fifth node, E, joins just after A. The key between A and E moves from B to E. The key between E and B stays with B, and the key between C and D stays with D.](../images/ch15-figure-15-1.svg)
 
 **Figure 15.1.** Four cache nodes on a ring and a fifth added. Only the key between A and E changes its node; the other two keys stay where they were. Source: section 15.3.
-
-With one point per node, the new node takes whatever arc it lands in. Virtual nodes give each node many small arcs, so the arc taken is close to the fair share.
 
 *Takeaway.* Modulo hashing moves nearly every key when N changes, so use a ring with many points per node and a new node takes only its fair share.
 
@@ -76,7 +72,7 @@ Four cache nodes, one added. Table 15.1 compares the schemes.
 
 With 10 nodes the gap widens: modulo moves about 10/11 = 91% of keys, the ideal is 1/11 = 9%.
 
-Follow the steps:
+The shares in Table 15.1 come from one question, asked of each scheme: which keys keep their node?
 
 1. *Modulo.* A key stays only if hash mod 4 equals hash mod 5, which holds for about one key in five, so about 80% move.
 2. *Ideal.* The new node's fair share is 1/5 = 20%, and nothing else should move.
@@ -87,8 +83,8 @@ Follow the steps:
 
 ## 15.5 Trade-offs: Stable placement costs memory and a lookup
 
-- *Modulo is fine for a fixed number of nodes.* If the cluster never changes size, its perfect spread and simplicity win. Choose this when the number of nodes never changes.
-- *Use a ring when nodes come and go.* Autoscaling ([Chapter 13](ch:13)) and failures both change the node count. Choose this when nodes join or fail and a burst of misses would hurt.
+- *Modulo is fine for a fixed number of nodes.* It spreads keys evenly and needs no table of points. Choose it when the number of nodes never changes.
+- *Use a ring when nodes come and go.* Autoscaling ([Chapter 13](ch:13)) and failures both change the node count. The ring pays off when a burst of misses would hurt the database.
 - *More virtual nodes cost memory and lookup time.* The ring has N × V points; a lookup is a binary search, so even 100,000 points are cheap.
 - *Moving keys still costs misses.* Even 20% moved is a burst of misses for the database; add nodes at quiet times, or warm the new node first.
 
@@ -154,7 +150,7 @@ Modulo hashing spreads load almost perfectly and moves four-fifths of the keys w
 
 With `--remove cache-2`, the ring with one point per node moves 16.6% of keys, all of them to cache-4. With 100 points per node it moves 18.1%, spread over the four remaining nodes (25%, 25%, 20% and 30%).
 
-*When your result differs.* Keys are placed by the first 8 bytes of MD5, so every machine gets the same counts. A modulo figure far from 80% means the key list or hash changed. The ring with one point per node swings widely by design; that is the point of the chapter, not an error.
+*When your result differs.* Keys are placed by the first 8 bytes of MD5, so every machine gets the same counts. A modulo figure far from 80% means the key list or hash changed. The ring with one point per node gives very different shares if you change the node names or their number.
 
 *Limits of the lab.* The lab counts moved keys and load share only. It does not model cache contents, the misses that reach the database, or a node failing in the middle of a move.
 
@@ -199,7 +195,7 @@ The answers are under Chapter 15 in the free answers book, *Systems Design by Do
 
 ## 15.9 Design record: A key-placement decision record for the SIM registry cache
 
-The artefact here is a decision record (template in Appendix A). Table 15.4 fills one from the lab results.
+Adding a cache node should not empty the cache. Table 15.4, a decision record (template in Appendix A), keeps the choice that prevents it: a ring with 100 points per node, which moved 22.5% of the keys where modulo moved 80.2%. For your own cache, change the points per node first and measure the busiest node again. Then ask whether the value you hash can ever change.
 
 **Table 15.4.** Key-placement decision record for the SIM registry cache
 
@@ -211,8 +207,6 @@ The artefact here is a decision record (template in Appendix A). Table 15.4 fill
 | Key hashed | The SIM number | It never changes | The key format changes |
 | Adding a node | At a quiet hour, after warming the new node | About 20% of keys will miss once | The database cannot take the misses |
 | Node failure | Its keys spread over the others (100 points: 18.1% moved) | No single neighbour is overloaded (from the lab) | A hot key overloads one node |
-
-Now do the same for your own system.
 
 ## 15.10 Notes for practitioners: What production adds to this chapter
 

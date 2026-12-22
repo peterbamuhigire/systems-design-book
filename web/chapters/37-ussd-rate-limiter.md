@@ -6,7 +6,7 @@ part: 5
 needs: [4, 5]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 4](ch:4) (a lock or a transaction makes a read and a write one step) and [Chapter 5](ch:5) (a limiter counts requests per key in a window). You will meet: quota, spike arrest, lost update, atomic increment, home node, fail open. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -49,13 +49,11 @@ By the end of this chapter you will be able to:
 
 *Windows.* A counter that resets each minute admits a burst just before the minute and another just after. A sliding window (the last 60 seconds) or a token bucket smooths the edge.
 
-This is drawn in Figure 37.1.
+Figure 37.1 follows one phone number through the shared store and through a home node.
 
 ![Two ways for four gateway nodes to count one phone number's sessions. Left: the sessions reach all four nodes, and every node calls one store that adds one and reads the count in one step. The lab's 39,332 sessions, from all numbers, cost 39,332 round trips and 36,329 are admitted. Right: a router uses the phone number to choose node 2, the home node, which keeps the count inside itself; the other three are idle for this number. The same sessions cost 0 round trips and 36,329 are admitted.](../images/ch37-figure-37-1.svg)
 
 **Figure 37.1.** A shared count needs an atomic step per request, while a home node per number needs none. Both designs admit the same 36,329 sessions; only the number of round trips differs. Source: section 37.3 and the lab in section 37.7.
-
-On the left every request crosses the network to one counter; on the right the router does the work once, by choosing the node.
 
 *Takeaway.* Make read-and-increment one indivisible step, or route each subscriber to a home node that counts alone, and decide in advance whether the gateway fails open or closed.
 
@@ -84,8 +82,8 @@ The delay is small either way; the real differences are what breaks and what is 
 ## 37.5 Trade-offs: Exactness, round trips and what breaks when something fails
 
 - *Exactness against dependence.* A shared store is exact while it is up; a home node is exact while nodes stay up. Choose the shared store when you can keep one store running and want exact counts; choose a home node when store calls would slow every session.
-- *Batches.* Good for busy keys, wasteful for quiet ones.
-- *Fail open or closed.* For a gateway, failing open for a short time usually hurts less than refusing every session. Fail open when a short gap in limiting hurts less than refusing every session; fail closed when the limit protects money.
+- *Batches.* Choose batches for a busy key, such as a partner application; for a person with a limit of 10 they leave tokens stranded.
+- *Fail open or closed.* For a gateway, failing open for a short time usually hurts less than refusing every session. Fail closed when the limit protects money.
 - *Window shape.* Fixed windows are cheapest to store; sliding windows and buckets treat edges fairly.
 
 ## 37.6 Common mistakes: Four ways a shared limiter lets bursts through or refuses honest people
@@ -129,7 +127,7 @@ def allow_atomic(store, key):
 
 *Results to expect.* Table 37.2 gives the results (from the lab, default seeds).
 
-**Table 37.2.** Lab results: atomic counting and four counting designs
+**Table 37.2.** Lab results: the race for one number, and five ways to count a minute of traffic
 
 | Run | Result |
 | --- | --- |
@@ -188,27 +186,27 @@ The answers are under Chapter 37 in the free answers book, *Systems Design by Do
 
 ## 37.9 Design record: A decision record for the gateway limiter
 
-The artefact here is a decision record (template in Appendix A). Table 37.3 fills one from the lab results and the answer-key extensions.
+Where should the count live? Table 37.3 answers with a home node, because it admitted the same 36,329 sessions as the shared store with no round trips. The rows after it say what that choice costs when a node fails. The template is in Appendix A.
 
 **Table 37.3.** Decision record for the gateway limiter
 
 | Decision | Choice | Cost and evidence | Revisit when |
 | --- | --- | --- | --- |
-| Shared count | One atomic increment | Eight racing nodes admit 80 sessions with read-then-write and 10 with an atomic increment; with two nodes, 20 against 10 (from the lab) | Never; keep the atomic step |
+| Shared count | One atomic increment | Eight racing nodes admit 80 sessions with read-then-write and 10 with an atomic increment; with two nodes, 20 against 10 (from the lab) | One thread does all the counting for a number |
 | Where to count | A home node per phone number | 0 round trips, 36,329 admitted, 0 refused under the limit, against 39,332 round trips for a store on every request (from the lab) | Nodes fail often enough to matter |
 | Node failure | Accept the risk, and alarm | When one node fails halfway through the minute, 104 subscribers get 377 sessions over the limit (from `solutions/ch37_ussd_rate_limiter/extensions.py`) | Extra sessions cost money, so copy the counts |
 | Token batches | Only for busy partner keys | A partner at 5,000 requests a minute needs 5,000 round trips one by one, 502 with batches of 10 and 53 with 100; for subscribers, batches of 5 refuse 10,287 under the limit (from the extensions and the lab) | A subscriber's limit rises far above one node's share |
-| Per-node limits | Rejected | 7,504 sessions refused under the limit (from the lab) | Never for small limits |
+| Per-node limits | Rejected | 7,504 sessions refused under the limit (from the lab) | The limit is many times the number of nodes |
 | Window | Sliding, not fixed | A fixed minute admits 20 sessions in two seconds across a boundary; a sliding window admits 10 (from the extensions) | A token bucket is easier to run |
-| Store down | Fail open for a short time, with an alarm | A choice, not a measurement: refusing every session costs more than admitting a few extra | The gateway guards something costly per session |
+| Store down | Fail open for a short time, with an alarm | Judgement, not measured: refusing every session costs more than admitting a few extra | The gateway guards something costly per session |
 
-Now do the same for your own system.
+If your limiter guards money, start your record from the last row, and write down who may switch the limiter to fail closed. Then rework the node-failure row with your own limit and number of nodes.
 
 ## 37.10 Notes for practitioners: What production adds to this chapter
 
 *Skippable on a first reading.*
 
-*Production realities.* Set the expiry in the same atomic step as the increment, so a counter can never outlive its window. Turn phone numbers into keys with a hash that also takes a secret key; a plain hash can be reversed by trying every number. Return a clear USSD message when a session is refused, and measure refusals per subscriber, because a rising count of refusals under the limit means the design is wrong, not that users are abusing it. Keep node clocks synchronised, since windows depend on them.
+*Production realities.* Set the expiry in the same atomic step as the increment, so a counter can never outlive its window. Turn phone numbers into store keys with a hash that also takes a secret key; a plain hash can be reversed by trying every number. Return a clear USSD message when a session is refused, and measure refusals per subscriber, because a rising count of refusals under the limit means the design is wrong, not that users are abusing it. Keep node clocks synchronised, since windows depend on them.
 
 *Review checklist.*
 
@@ -222,8 +220,6 @@ Now do the same for your own system.
 - Is there a test that races several nodes at once?
 
 *Failure stories.* The Redis documentation for INCR describes a simple limiter that increments a counter and then sets its expiry. It warns that if the client fails between the two calls, the counter never expires and the key stays blocked. It also gives a way to make the two steps one. Source: Redis documentation, INCR, pattern "rate limiter", details checked in December 2026; no numbers are taken from it.
-
-*Further reading.* Stripe, "Scaling your API with rate limiters", Stripe engineering blog, 2017. The Redis documentation for INCR (redis.io).
 
 ## 37.11 Summary: Count atomically, route by key and prefer sliding windows
 

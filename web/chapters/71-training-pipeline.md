@@ -6,7 +6,7 @@ part: 7
 needs: [67, 68, 69, 70]
 read_minutes: 60
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: Chapters [67](ch:67) to [70](ch:70). You will meet: runs log, model registry, promotion check. Time: about 1 hour to read, 1 hour for the lab.*
@@ -17,7 +17,7 @@ updated: 2026-12-22
 
 ## 71.1 The problem: Nobody can say which model was running
 
-Three months after launch, an investigator asks why the model let a fraud through, and the team cannot say which model was running. A notebook trained it on someone's laptop; the data has since been refreshed; retraining gives a different model. A training pipeline fixes this by making every model a recorded function of its inputs, and by letting a model into production only through a registry that checks it. The question: can anyone say which model was running, rebuild it and show why it was allowed in?
+Three months after launch, an investigator asks why the model let a fraud through, and the team cannot say which model was running. A notebook trained it on someone's laptop; the data has since been refreshed; retraining gives a different model. A training pipeline fixes this by making every model a recorded function of its inputs, and by letting a model into production only through a registry that checks it. What must be written down so that anyone can rebuild that model and show why it was allowed in?
 
 ## 71.2 Learning goals: Record, reproduce and promote with checks
 
@@ -35,7 +35,7 @@ By the end of this chapter you will be able to:
 
 *Data includes its order.* Stochastic gradient descent visits rows in a shuffled order that starts from the order it is given. A query without an ORDER BY can return the same rows in a different order and give a different model. Hash the rows in the order training sees them.
 
-This is drawn in Figure 71.1.
+Figure 71.1 follows four runs from their hashed inputs to the registry, which two of them never reach.
 
 ![Data, code, and the config with its seed are each recorded by hash and feed one training run, which produces a model with a hash of its own. Every run adds a line to an append-only runs log. The model then goes through the promotion checks on calibration and PR-AUC. One that passes enters the model registry as the next version: version 1 is run 9 and version 2 is run 12. One that fails is not promoted, as with runs 10 and 11. Four of the log's lines read: run 9, PR-AUC 0.5579, expects 52.6 of 54 frauds; run 10, PR-AUC 0.4954, expects 245.6 of 54 frauds; run 11, PR-AUC 0.5637, expects 33.6 of 54 frauds; run 12, PR-AUC 0.5702, expects 46.5 of 54 frauds.](../images/ch71-figure-71-1.svg)
 
@@ -146,7 +146,7 @@ def run(config, runs_path, order="time"):
 
 Recording the inputs makes a model reproducible. The registry's checks stop the weighted model, but they also stop the 6-epoch model, which beats version 1 but happened to be badly calibrated with seed 0. They let in a challenger whose only change is its seed.
 
-The same run is charted in Figure 71.2, with one bar for each seed from 0 to 5; a bar's length is the PR-AUC, which has no unit.
+How far apart the seeds are shows in Figure 71.2, with one bar for each seed from 0 to 5; a bar's length is the PR-AUC, which has no unit.
 
 ![Six bars from zero give the PR-AUC of the same model, data and code under seeds 0 to 5: 0.5579, 0.4960, 0.5297, 0.5150, 0.5337, 0.4987. Seed 0 is marked. The highest and the lowest are 0.06 apart.](../images/ch71-figure-71-2.svg)
 
@@ -197,7 +197,7 @@ The answers are under Chapter 71 in the free answers book, *Systems Design by Do
 
 ## 71.9 Design record: A decision record for the release process
 
-The artefact here is a decision record (template in Appendix A). Table 71.3 fills one from the lab results and the answer-key extensions.
+A promotion margin of 0.01 looks strict until the seeds are run: the same model scores anywhere from 0.4960 to 0.5712. Table 71.3 therefore asks for several seeds. Measure the spread of your own model first, then set the margin in your copy of the Appendix A template.
 
 **Table 71.3.** Decision record for the release process
 
@@ -208,13 +208,11 @@ The artefact here is a decision record (template in Appendix A). Table 71.3 fill
 | Calibration check | Expected frauds within reach of those labelled, on matured labels | The weighted run expected 245.6 of 54 and was rejected; with labels known by day 38 only 20 frauds were labelled and all four runs were rejected (from the lab) | Labels mature faster or slower ([Chapter 68](ch:68)) |
 | Registry | Append-only history; rollback moves the current pointer | After a rollback the history reads 1, 2, 1, with 13 runs logged (from the lab) | Promotion needs a human sign-off |
 
-Now do the same for your own system.
-
 ## 71.10 Notes for practitioners: What production adds to this chapter
 
 *Skippable on a first reading.*
 
-*Production realities.* Real pipelines add a feature store, a scheduler and a model server, and each is another input to record. Parallel training on several processors or GPUs often cannot give identical weights, so record the spread of several runs and judge a challenger against it. Keep the environment with the run: even the language version changed the weights in the lab until the shared model code added floats in a plain loop. A person should still sign off the release that reaches customers.
+*Production realities.* Real pipelines add a feature store, a scheduler and a model server, and each is another input to record. Parallel training on several processors or GPUs often cannot give identical weights, so record the spread of several runs and judge a challenger against it. Keep the environment with the run (section 71.5). A person should still sign off the release that reaches customers.
 
 *Review checklist.*
 
@@ -227,7 +225,7 @@ Now do the same for your own system.
 
 *Last checked.* December 2026. The language-version note (Python 3.11 and 3.13 float sums) was checked against the lab, not a vendor page; recheck it on your own versions. The authors, titles, venues and years of the cited papers were checked.
 
-*Failure stories.* In the lab, version 2 was promoted although the only change from version 1 was the seed. A better 6-epoch model was rejected because seed 0 happened to expect only 33.6 of 54 frauds (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* In the lab, version 2 was promoted although the only change from version 1 was the seed. A better 6-epoch model was rejected because seed 0 happened to expect only 33.6 of 54 frauds (from the lab, default seed).
 
 *Further reading.* D. Sculley and others, "Hidden Technical Debt in Machine Learning Systems", NIPS 2015, pages 2503 to 2511. Eric Breck, Shanqing Cai, Eric Nielsen, Michael Salib and D. Sculley, "The ML Test Score: A Rubric for ML Production Readiness and Technical Debt Reduction", IEEE Big Data 2017. [Chapter 73](ch:73) gives the confidence intervals that the promotion margin needs.
 

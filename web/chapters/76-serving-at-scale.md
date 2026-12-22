@@ -6,7 +6,7 @@ part: 7
 needs: [66, 67, 68, 69, 70, 71, 72, 73, 74, 75]
 read_minutes: 60
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: Chapters [66](ch:66) to [75](ch:75). You will meet: offered load, micro-batching, quantisation. Time: about 1 hour to read, 1 hour for the lab.*
@@ -17,7 +17,7 @@ updated: 2026-12-22
 
 ## 76.1 The problem: A service that is fine at the average can be slow at the peak
 
-The lab network has 3,240 customers (3,200 ordinary ones and 40 mule accounts); the real service has millions, and its busiest hour sets the bill. The team must decide how many machines the fraud check needs, whether to score requests one at a time or in batches, and whether a smaller, 8-bit version of the model is safe to run. Each choice trades cost against latency or accuracy, and each can be measured before it reaches customers. The question: how many machines does the check need at the busiest hour, and can batching and an 8-bit model cut that safely?
+The lab network has 3,240 customers (3,200 ordinary ones and 40 mule accounts); the real service has millions, and its busiest hour sets the bill. The team must decide how many machines the fraud check needs, whether to score requests one at a time or in batches, and whether a smaller, 8-bit version of the model is safe to run. How many machines does the busiest hour need, and can batching and an 8-bit model cut that safely?
 
 ## 76.2 Learning goals: Size a service, batch its calls and shrink its model with care
 
@@ -37,7 +37,7 @@ By the end of this chapter you will be able to:
 
 **Micro-batching.** Scoring several waiting requests in one call, with a cap on how long the first one waits, so that they share the fixed cost of the call. Parsing, fetching features and setting up the model are paid once per call, not once per request. A request may wait for company, so batching needs a cap on the wait.
 
-This is drawn in Figure 76.1.
+Figure 76.1 counts the fixed work for three requests, first apart and then together.
 
 ![An example with 3 requests. Scored one call each, every call pays 1.5 ms of fixed work and 0.1 ms for its request, 4.8 ms in all. Held in a queue until 8 have arrived or 2 ms have passed, the 3 go in one call that pays the fixed work once, 1.8 ms in all. In the lab, on 2 cores at 1,039 checks a second, the load falls from 82.9% to 30.5% and the 99th-percentile latency from 11.2 to 4.1 ms.](../images/ch76-figure-76-1.svg)
 
@@ -153,7 +153,7 @@ def simulate(rate, cores, batch=1, wait_ms=0.0, per_call_ms=1.5, per_item_ms=0.1
 
 Latency stays near the service time until the load is high, then climbs fast; batching cuts the work per request by more than half. An 8-bit model with ranges that cover every training value changes about a dozen of 54,246 decisions; ranges cut at the 99th percentile change 85 and more than triple the cost.
 
-The same run is charted in Figure 76.2, with one bar for each number of cores; a bar's length is the offered load in %.
+In Figure 76.2 each bar is a number of cores and its length is the offered load in %.
 
 ![Five bars from zero to 100% give the offered load at 1,039 checks a second: 82.9% on 2 cores, 55.3% on 3 cores, 41.4% on 4 cores, 27.6% on 6 cores, 20.7% on 8 cores. Under each bar stand its cores and the 99th-percentile latency: 11.2, 3.5, 2.5, 1.6, 1.6 ms. The load on 2 cores is marked as the highest.](../images/ch76-figure-76-2.svg)
 
@@ -204,24 +204,22 @@ The answers are under Chapter 76 in the free answers book, *Systems Design by Do
 
 ## 76.9 Design record: A decision record for serving at scale
 
-The artefact here is a decision record (template in Appendix A). Table 76.3 fills one from the lab results and the answer-key extensions.
+Table 76.3 pays for a third core, which takes the load from 82.9% to 55.3%, and accepts 13 changed decisions for a smaller model. The first choice rests on an assumed 1.6 ms a call. Time a call on your own machine before you fill in the Appendix A template.
 
 **Table 76.3.** Decision record for serving at scale
 
 | Decision | Choice | Cost and evidence | Revisit when |
 | --- | --- | --- | --- |
 | Capacity | Size for the busiest hour with headroom: 3 cores, one request a call | 2 cores carried 82.9% load with p99 11.2 ms; 3 cores 55.3% and 3.5 ms (from the lab) | Traffic grows; at 60,000,000 customers (2,078 checks a second) 2 and 3 cores were overloaded and 4 cores reached 83.0% (from the lab) |
-| Batching | Up to 8 requests within a 2 ms wait | On 2 cores the load fell to 30.5% and the p99 to 4.1 ms; a 10 ms wait raised the p99 to 13.1 ms (from the lab) | Quiet-hour latency matters more than cost |
+| Batching | Not yet; if traffic grows, up to 8 requests within a 2 ms wait | On 2 cores the load fell to 30.5% and the p99 to 4.1 ms; a 10 ms wait raised the p99 to 13.1 ms (from the lab) | Quiet-hour latency matters more than cost |
 | Quantisation | 8-bit weights and inputs with largest-value ranges, switched on only after a shadow check at the threshold | 13 of 54,246 decisions changed; cost 241,300 against 234,800 for the float model (from the lab) | A feature is added or the threshold moves |
 | Ranges | Cover every training value, never a percentile | 99th-percentile ranges changed 85 decisions and cost 817,600; swap\_24h was clipped for 34 of 103 frauds (from the lab and the answer-key extensions) | Training data holds values beyond today's largest |
-
-Now do the same for your own system.
 
 ## 76.10 Notes for practitioners: What production adds to this chapter
 
 *Skippable on a first reading.*
 
-*Production realities.* Real traffic is bursty, not smooth: salary days, holidays and retries after an outage arrive together, and a retry storm can lift the load above 100% within seconds. Autoscaling reacts in minutes, so keep headroom for the burst and scale on queue length and latency, not on processor use alone. The cost per call in the lab is an assumption; measure it on the real hardware, with real feature fetches, before sizing anything. Record the quantisation check, the ranges chosen and the decisions changed in the runs log, and promote the smaller model only through the promotion check ([Chapter 71](ch:71)) and a shadow run ([Chapter 74](ch:74)).
+*Production realities.* Real traffic is bursty, not smooth: salary days, holidays and retries after an outage arrive together, and a retry storm can lift the load above 100% before autoscaling has started a new machine. Keep headroom for the burst and scale on queue length and latency, not on processor use alone. The cost per call in the lab is an assumption; measure it on the real hardware, with real feature fetches, before sizing anything. Record the quantisation check, the ranges chosen and the decisions changed in the runs log, and promote the smaller model only through the promotion check ([Chapter 71](ch:71)) and a shadow run ([Chapter 74](ch:74)).
 
 *Review checklist.*
 
@@ -232,7 +230,7 @@ Now do the same for your own system.
 - Are quantisation ranges set to cover rare, strong values?
 - Are decisions changed at the threshold counted on recent traffic, in shadow, before switching?
 
-*Failure stories.* In the lab, 2 cores ran at 82.9% offered load and the p99 latency was 11.2 ms, although the service time is 1.6 ms. Quantising with 99th-percentile ranges clipped swap\_24h for 34 of 103 frauds and more than tripled the cost (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* In the lab, 2 cores ran at 82.9% offered load and the p99 latency was 11.2 ms, although the service time is 1.6 ms. Quantising with 99th-percentile ranges clipped swap\_24h for 34 of 103 frauds and more than tripled the cost (from the lab, default seed).
 
 *Last checked.* December 2026. The authors, titles and years of both readings were checked.
 

@@ -6,7 +6,7 @@ part: 3
 needs: [4, 6, 26]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 4](ch:4) (a log keeps changes in order and can be replayed), [Chapter 6](ch:6) (a repeated request must be safe) and [Chapter 26](ch:26) (a queue delivers at least once). You will meet: event, event log, read model, saga, compensating step, orchestration, choreography, replay, snapshot. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -53,13 +53,11 @@ By the end of this chapter you will be able to:
 
 **Snapshot.** A snapshot is a saved copy of a read model's state, so a restart replays only the events since the snapshot.
 
-This is drawn in Figure 27.1.
+Figure 27.1 follows 1,000 orders through the three steps, with the undo steps running back underneath.
 
 ![Top row, left to right: the wallet service charges 7,000 shillings, the dispatch service assigns a rider and the rider delivers. Of 1,000 orders, 966 are charged; the other 34 fail to pay and need no undo. After that, 862 get a rider and 834 are delivered. Second row, right to left: the undo steps. In 104 orders no rider is found, so the charge is refunded. In 28 orders the delivery fails, so the rider is released and then the charge is refunded. Bottom: the log of one order whose delivery failed, seven events in order: order placed, payment captured, rider assigned, delivery failed, rider released, payment refunded, order cancelled.](../images/ch27-figure-27-1.svg)
 
 **Figure 27.1.** Each failed step undoes the ones before it, and every step is an event in the log. The undo steps run from right to left, and the log at the bottom records them like any other step. Source: section 27.3.
-
-No order ends half done: a failed step triggers the compensations for every step before it, and the log holds both the steps and their reversals.
 
 *Takeaway.* Record facts as events and undo a failed step with a new compensating fact, because a saga cannot roll back, and make every read model safe to replay.
 
@@ -159,7 +157,7 @@ The read model skips any event it has already applied:
 | `--duplicate-rate 0.05 --no-dedupe` | wrong by 245,000; 28 riders wrong (deduplicated: correct, 211 duplicates) |
 | `--rider-availability 0.6` | 391 no rider, 402 refunds, 562 delivered |
 
-The saga never leaves money taken without a delivery, and the log never lies. What goes wrong goes wrong in the read models, and replaying the log puts it right.
+In every run each refund has its cause in the log, and no sender is left paying for a parcel that did not arrive. The wrong totals are all in the read models, and a replay corrects them.
 
 *When your result differs.* The bus and the riders use fixed seeds, so every count must match Table 27.2 exactly. If the event count differs, check that you did not change `--duplicate-rate` or `--rider-availability` in the default run, and that the file is unchanged.
 
@@ -206,7 +204,7 @@ The answers are under Chapter 27 in the free answers book, *Systems Design by Do
 
 ## 27.9 Design record: A saga step record for the parcel flow
 
-The artefact here is a failure-mode table (template in Appendix A). Table 27.3 fills one from the lab results and the answer-key extensions.
+A saga is only as good as its undo steps, so this failure-mode table (template in Appendix A) sets each step, and each view built from the log, beside its failure and the response. The first row of Table 27.3 decides most: a single try pays back only 122 of 132 senders, so refunds are retried until they succeed. For your own system, replace the parcel steps with yours and begin with the step whose undo moves money.
 
 **Table 27.3.** Saga step and read-model record for the parcel service
 
@@ -217,8 +215,6 @@ The artefact here is a failure-mode table (template in Appendix A). Table 27.3 f
 | Wallet read model | Redelivery: skip event IDs already applied | Wallet 5,838,000; without it 5,866,000, wrong by 28,000 (from the lab) | Event IDs are not unique |
 | Order status view | Reordering: ignore older versions per order | Wrong status for 14 orders with last-event-wins, 0 with versions (from the extensions) | Events cross regions |
 | Restart | Replay from a snapshot every 1,000 events | 154 of 4,154 events replayed, same state (from the extensions) | The log grows fast |
-
-Now do the same for your own system.
 
 ## 27.10 Notes for practitioners: What production adds to this chapter
 
@@ -240,8 +236,6 @@ Now do the same for your own system.
 
 *Failure stories.* Chris Richardson's account of the saga pattern points out that sagas lack the isolation of a database transaction, so concurrent requests can see or act on half-finished work. He recommends countermeasures such as semantic locks (marking a record as still in progress) and version checks. Source: Richardson, *Microservices Patterns*, Manning, 2018, the chapter on transactions with sagas, details checked in December 2026.
 
-*Further reading.* Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, the chapters on derived data and stream processing.
-
 ## 27.11 Summary: Events record facts, and compensations undo steps by adding new facts
 
 - Events record facts; the log keeps them in order; read models are derived and can be rebuilt.
@@ -249,4 +243,4 @@ Now do the same for your own system.
 - Delivery is at least once and sometimes out of order: deduplicate by event ID and version per entity.
 - Replay fixes read models; snapshots keep replay short.
 
-Further reading: Hector Garcia-Molina and Kenneth Salem, "Sagas", SIGMOD, 1987. Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, the chapter on stream processing.
+Further reading: Hector Garcia-Molina and Kenneth Salem, "Sagas", SIGMOD, 1987. Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, the chapters on derived data and stream processing.

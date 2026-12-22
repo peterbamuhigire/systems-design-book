@@ -6,10 +6,10 @@ part: 6
 needs: [26, 40, 44]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
-*Needs: [Chapter 26](ch:26) (a queue feeds workers), [Chapter 40](ch:40) (a delivery network serves video segments near the viewer) and [Chapter 44](ch:44) (a retried task must be safe to repeat). You will meet: task graph, resumable upload, adaptive bitrate. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: [Chapter 26](ch:26) (a queue feeds workers), [Chapter 40](ch:40) (a delivery network serves video segments near the viewer) and [Chapter 44](ch:44) (a retried task must be safe to repeat). You will meet: task graph, resumable upload, signed upload link, adaptive bitrate. Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ![Two rooms side by side. On the left a lecturer talks beside a blackboard while a phone on a tripod films. On the right, at night, a student sits by a bunk bed in a hostel and watches the same lecturer on a small phone propped against books.](../images/ch49-opening.svg)
 
@@ -33,9 +33,7 @@ By the end of this chapter you will be able to:
 
 ## 49.3 Core ideas: A task graph, resumable chunks and adaptive bitrate answer the three failures
 
-**Task graph.** Each task names the tasks it needs first. A scheduler runs every task whose inputs are ready on any free worker, so the four transcodes, the thumbnails and the captions run side by side. The longest chain of dependent tasks, the *critical path*, is the shortest time the whole graph can take, however many workers there are.
-
-This is drawn in Figure 49.1.
+**Task graph.** Each task names the tasks it needs first. A scheduler runs every task whose inputs are ready on any free worker, so the four transcodes, the thumbnails and the captions run side by side. The longest chain of dependent tasks, the *critical path*, is the shortest time the whole graph can take, however many workers there are (Figure 49.1).
 
 ![Ten steps are bars on a time line from 0 to 29 minutes, each starting as soon as the steps it needs are done. The critical path is blue, each bar starting where the one before it ends: check upload 1 minute, transcode 720p 24, package for streaming 3 and publish 1. The other steps are grey and finish with time to spare: the 480p, 360p and 240p transcodes, extract audio, captions and thumbnails. One worker takes 74 minutes, two take 42 and four or more take 29.](../images/ch49-figure-49-1.svg)
 
@@ -43,7 +41,11 @@ This is drawn in Figure 49.1.
 
 **Resumable upload.** The client asks the server for an upload session, then sends the file in chunks. The server records how much it holds. After a drop, the client asks for the offset and sends only what is missing, so a drop costs one chunk, not the whole file.
 
-**Adaptive bitrate.** The lecture is encoded as a ladder of renditions (here 240p at 0.4 Mbit/s up to 720p at 2.8 Mbit/s), each cut into short segments listed in a manifest. The player fetches one segment at a time and picks the rendition for each from the throughput it measured and how much video it has buffered. To reduce quality jumps it moves up only after several good segments in a row, which costs a little quality but causes no stalls, because moving down stays immediate.
+**Signed upload link.** A web address that lets its holder upload one named file, for a short time, without logging in to the storage. The app server checks that the lecturer may upload, then signs the file's name, the allowed action, a size limit and an expiry time with a secret key it shares with the object storage. The storage checks the signature itself. If anyone changes the name or the time, the signature no longer matches and the upload is refused.
+
+The app server therefore never carries the video. Suppose 200 lectures of 600 MB arrive in a day. Passed through the app server, that is 120 GB in and 120 GB out again to storage, 240 GB in all; with signed links it handles only small requests for links. At 4 Mbit/s a whole lecture takes 20 minutes to send, but a 5 MB chunk takes 10 s, so sign one link for each chunk just before it is sent, and let it expire after a few minutes. Anyone who copies a link can use it until then, but only for that one chunk. Check the finished file's size and type before processing it, because the link proves who asked, not what was sent.
+
+**Adaptive bitrate.** The lecture is encoded as a ladder of renditions (here 240p at 0.4 Mbit/s up to 720p at 2.8 Mbit/s), each cut into short segments listed in a manifest. The player fetches one segment at a time and picks the rendition for each from the throughput it measured and how much video it has buffered. To reduce quality jumps it moves up only after several good segments in a row, which costs a little quality; it still moves down at once, to avoid a stall.
 
 *Takeaway.* Find the critical path before adding workers, resume uploads from the server's offset, and move quality up slowly but down at once.
 
@@ -83,7 +85,7 @@ Starting again grows exponentially with file size: one 600 MB upload must surviv
 - *Choosing quality from screen size alone.* A large phone on weak data still stalls at 720p.
 - *Non-idempotent tasks.* A retried transcode must overwrite its output, not add a second copy.
 
-## 49.7 The lab: process, upload and play a lecture: Process, upload and play a lecture
+## 49.7 The lab: Process, upload and play a lecture
 
 *Goal.* Schedule a lecture's processing graph on several workers; upload 600 MB over a dropping connection with and without resumable chunks; play a 29-minute lecture over a changing mobile connection at fixed qualities and with adaptive bitrate.
 
@@ -133,7 +135,7 @@ def schedule(workers):
 | Part C, adaptive | no stalls; average 1.09 Mbit/s; 75 quality changes |
 | `--workers 2 --chunk-mb 50` | 42 minutes; 764 MB sent |
 
-The graph cuts processing from 74 to 29 minutes, resuming cuts the upload from 17,051 MB to 619 MB, and adaptive bitrate gives more than twice the quality of 240p without a single stall.
+The graph cuts processing from 74 to 29 minutes, resuming cuts the upload from 17,051 MB to 619 MB, and adaptive bitrate plays at 1.09 Mbit/s on average, against 0.40 for fixed 240p, without a single stall.
 
 *When your result differs.* The drops and the bandwidth trace use fixed seeds, so Table 49.2 must match exactly, including the unlucky 17,051 MB. If it differs, check `--workers` and `--chunk-mb`; only your own changes to them should move the numbers.
 
@@ -180,7 +182,7 @@ The answers are under Chapter 49 in the free answers book, *Systems Design by Do
 
 ## 49.9 Design record: A decision record for the lecture platform
 
-The artefact here is a decision record (template in Appendix A). Table 49.3 fills one from the lab results and the answer-key extensions.
+Why pay for four workers and not eight? Table 49.3 (template in Appendix A) keeps the answer: both publish the lecture after 29 minutes, because the critical path sets the limit. It also keeps the reason for 5 MB chunks, which sent 619 MB for a 600 MB file.
 
 **Table 49.3.** Decision record for the lecture platform
 
@@ -192,13 +194,13 @@ The artefact here is a decision record (template in Appendix A). Table 49.3 fill
 | Playback | Adaptive bitrate over a ladder of renditions | No stalls at 1.09 Mbit/s on average; fixed 480p stalled 30 s and fixed 720p stalled 1,246 s (from the lab) | Every viewer is on a steady campus connection |
 | Moving up a quality | Wait for 3 good segments in a row | 1, 3 and 6 good segments gave 75, 60 and 39 quality changes at 1.09, 1.06 and 1.01 Mbit/s, with no stalls (from the answer-key extensions) | Viewers complain of low quality more than of jumps |
 
-Now do the same for your own system.
+Draw your own task graph and time each task first. A different longest chain gives a different number of workers worth paying for.
 
 ## 49.10 Notes for practitioners: What production adds to this chapter
 
 *Skippable on a first reading.*
 
-*Production realities.* Send uploads straight from the lecturer's browser to object storage with a resumable protocol such as tus, and start processing from the completion event rather than from a poll. Run each task so that a retry overwrites its own output ([Chapter 44](ch:44)), and scale transcode workers on the depth of the queue ([Chapter 26](ch:26)). Set the ladder from the content: a lecture of slides needs far fewer bits than sport, and a phone on mobile data needs a low rung that still reads. Serve the segments from a delivery network ([Chapter 40](ch:40)). Captions, access rules, retention and deleting a recording are part of the product, not extras.
+*Production realities.* Send uploads straight from the lecturer's browser to object storage, with signed links or a resumable protocol such as tus, and start processing from the completion event rather than from a poll. Run each task so that a retry overwrites its own output ([Chapter 44](ch:44)), and scale transcode workers on the depth of the queue ([Chapter 26](ch:26)). Set the ladder from the content: a lecture of slides needs far fewer bits than sport, and a phone on mobile data needs a low rung that still reads. Serve the segments from a delivery network ([Chapter 40](ch:40)). Captions, access rules, retention and deleting a recording are part of the product, not extras.
 
 *Review checklist.*
 
@@ -210,7 +212,7 @@ Now do the same for your own system.
 - Does the player wait for several good segments before moving up?
 - Are segments served from a cache near the viewer?
 
-*Failure stories.* The lab's own first upload started again after every drop: for a 600 MB file it sent 17,051 MB in the seeded run, and fixed 720p playback stalled for 1,246 s (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* The upload that started again after every drop sent 17,051 MB for a 600 MB file, and playback fixed at 720p stalled for 1,246 s (from the lab, default seed).
 
 *Further reading.* R. Pantos and W. May, RFC 8216, 2017, which defines streaming over the Hypertext Transfer Protocol (HTTP) under the title *HTTP Live Streaming* (renditions, segments and playlists). The tus resumable upload protocol, tus.io (offsets and resuming). Te-Yuan Huang, Ramesh Johari, Nick McKeown, Matthew Trunnell and Mark Watson, "A Buffer-Based Approach to Rate Adaptation: Evidence from a Large Video Streaming Service", SIGCOMM 2014.
 
@@ -219,5 +221,3 @@ Now do the same for your own system.
 - Model processing as a graph; the critical path is its floor.
 - Resumable uploads turn a drop into the cost of one chunk.
 - Adaptive bitrate trades a little quality for no stalls; hysteresis trades a little more for fewer jumps.
-
-Further reading: R. Pantos and W. May, RFC 8216, *HTTP Live Streaming*, 2017 (renditions, segments and playlists). The tus resumable upload protocol, tus.io (offsets and resuming). Te-Yuan Huang, Ramesh Johari, Nick McKeown, Matthew Trunnell and Mark Watson, "A Buffer-Based Approach to Rate Adaptation: Evidence from a Large Video Streaming Service", SIGCOMM 2014.

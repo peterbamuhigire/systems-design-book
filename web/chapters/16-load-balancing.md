@@ -6,7 +6,7 @@ part: 2
 needs: [2, 13]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 2](ch:2) (queues grow without limit as load reaches full capacity) and [Chapter 13](ch:13) (a fleet of machines shares the load). You will meet: load balancer, round robin, least connections, power of two choices, sticky routing. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -17,9 +17,9 @@ updated: 2026-12-22
 
 ## 16.1 The problem: A fair balancer sends a failing server its full share
 
-Banks, SIM-card shops and mobile-money agents verify national ID numbers against a fleet of ten servers. A load balancer in front hands each check to a server, in turn. One morning a disk starts failing on one server, and it slows to half speed. Its dashboard still shows it as healthy. Within an hour, one check in ten takes over a minute, and agents queue customers out of the door.
+Banks, SIM-card shops and mobile-money agents verify national ID numbers against a fleet of ten servers. A load balancer in front hands each check to a server, in turn. One morning a disk starts failing on one server, and it slows to half speed. Its dashboard still shows it as healthy. Within minutes, one check in ten waits longer than a minute, and agents queue customers out of the door.
 
-The balancer was fair: every server got the same number of requests. That was the problem. This chapter compares four ways of choosing a server and shows which ones notice that a server is struggling. The question: which way of choosing a server notices that one server is struggling?
+The balancer was fair: every server got the same number of requests. That was the problem. This chapter compares four ways of choosing a server. The question: which way of choosing a server notices that one server is struggling?
 
 ## 16.2 Learning goals: Compute a slow server's load and compare four algorithms at p99
 
@@ -54,8 +54,6 @@ Figure 16.1 shows one decision made by power of two choices, with a slow server 
 
 **Figure 16.1.** Power of two choices, one decision. Two counts are read and eight are not, yet server 7, the slow one, is avoided. Source: section 16.3.
 
-Least connections compares all ten counts on every request; power of two compares two. Both read the same signal, requests in progress, which is what round robin ignores.
-
 *Takeaway.* Balance on work in progress, not on request counts, because a slow server holds its requests longer and so its count tells you to avoid it.
 
 ## 16.4 Worked example: Round robin sends a half-speed server 152% of its capacity
@@ -71,7 +69,7 @@ Ten servers: nine handle 100 checks a second each at full speed; one runs at hal
 
 With round robin, 10% of all checks land on a server that can never catch up. Their wait grows for as long as the overload lasts, so the fleet's p99 is set by how long the morning has been running, not by the servers.
 
-Follow the steps:
+Compare what arrives at the slow server with what it can finish:
 
 1. *Capacity.* Nine servers at 100 checks a second plus one at 50: 950.
 2. *Load.* At 80%, 760 checks a second arrive.
@@ -82,9 +80,9 @@ Follow the steps:
 
 ## 16.5 Trade-offs: The more a balancer knows, the better it chooses and the more it must track
 
-- *Least connections when one balancer sees everything.* It is the best of the four, but needs exact counts. Choose this when one balancer sees every connection.
-- *Power of two with many balancers.* Each balancer keeps its own counts; sampling two copes with counts that are a little out of date. Choose this when several balancers each keep their own counts.
-- *Round robin only for identical servers and identical requests.* Any difference in speed or request size breaks it.
+- *Least connections when one balancer sees everything.* It is the best of the four, but needs exact counts. Choose it when every connection passes through the same balancer.
+- *Power of two with many balancers.* Each balancer keeps its own counts. Sampling two still works when those counts are a little out of date.
+- *Round robin only for identical servers and identical requests.* It counts requests and never looks at how long they take.
 - *Weight by capacity when servers differ by design.* A server with twice the cores gets twice the weight, but weights do not fix a server that slows down unexpectedly.
 - *Combine with health checks and outlier detection.* Remove servers whose error rate or latency is far above their peers'.
 
@@ -188,7 +186,7 @@ The answers are under Chapter 16 in the free answers book, *Systems Design by Do
 
 ## 16.9 Design record: A balancing decision record for the ID-check fleet
 
-The artefact here is a decision record (template in Appendix A). Table 16.3 fills one from the lab results.
+This record has to survive two facts about the fleet: one server may slow down without failing, and four balancers cannot share exact counts. Table 16.3 (template in Appendix A) therefore chooses power of two choices, on the evidence of a p99 of 99.9 ms against 122,843.9 ms for round robin. In your own record, write down how many balancers you run before you name an algorithm. With only one, least connections is the better first line.
 
 **Table 16.3.** Balancing decision record for the ID-check fleet
 
@@ -200,8 +198,6 @@ The artefact here is a decision record (template in Appendix A). Table 16.3 fill
 | Outlier ejection | Remove a server for 30 seconds at three times the fleet median latency | A slow server must leave rotation even if it is "healthy" | Ejection removes more than one server at a time |
 | Alert | p99 latency per server | The p50 hid a two-minute p99 (from the lab) | Never relax this |
 | Weights | Equal | The servers are the same size | Mixed sizes are bought |
-
-Now do the same for your own system.
 
 ## 16.10 Notes for practitioners: What production adds to this chapter
 
@@ -219,7 +215,7 @@ Now do the same for your own system.
 - Do several balancers share counts, or sample independently?
 - Is a server's weight right after a hardware change?
 
-*Failure stories.* Mitzenmacher's paper (2001) records that two random choices cut the longest queue from about log n / log log n to about log log n, which is why the method appears in proxies. The details of the named works were checked in December 2026; the passages themselves were not read again.
+*Failure stories.* No outage is described here, only the theory behind the choice. Mitzenmacher's paper (2001) records that two random choices cut the longest queue from about log n / log log n to about log log n, which is why the method appears in proxies. The details of the named works were checked in December 2026; the passages themselves were not read again.
 
 *Further reading.* Michael Mitzenmacher, "The Power of Two Choices in Randomized Load Balancing", *IEEE Transactions on Parallel and Distributed Systems*, 2001. Betsy Beyer et al. (eds.), *Site Reliability Engineering*, O'Reilly, 2016, the chapters on load balancing in the datacenter.
 

@@ -6,7 +6,7 @@ part: 1
 needs: []
 read_minutes: 120
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: nothing (Part 0 helps if a word below is new). You will meet: performance, scalability, contention, coherence, the Universal Scalability Law, bottleneck. Time: about 2 hours to read, 1 hour for the lab.*
@@ -19,7 +19,7 @@ updated: 2026-12-22
 
 A national exam-results portal runs on one machine with 8 worker threads and serves 5,600 requests a second (its throughput; [Chapter 2](ch:2) defines the word). On results day, traffic will triple, so the team asks for 32 threads. With 32 threads, throughput rises to about 9,000, not 22,000. A colleague suggests 64 threads. Throughput falls to 8,000.
 
-Adding resources made the system slower. This chapter explains why, and gives you a formula that predicts the turning point from a handful of measurements. The question: at how many workers does throughput peak, and what limits it?
+Adding resources made the system slower. At how many workers does throughput peak, and what limits it? A formula in this chapter predicts the turning point from a handful of measurements.
 
 ## 1.2 Learning goals: Fit the law, find the peak and find the bottleneck
 
@@ -63,13 +63,13 @@ Ordinary least squares finds σ and κ from as few as five points.
 
 **Bottleneck.** The tier that limits the whole system's throughput. A real system is a chain: balancer ([Chapter 16](ch:16)), web servers, application servers, database. Its throughput is the throughput of its weakest tier. Scaling any other tier does nothing. When you scale the bottleneck, the bottleneck moves to the next weakest tier. Eventually it lands on a tier that cannot be scaled out simply, usually the primary database, which accepts every write.
 
-The three tiers of the results portal are drawn in Figure 1.1.
+In the results portal that tier is the database: Figure 1.1 shows why its 2,500 requests a second hold the whole chain down.
 
 ![Requests pass from the clients through the web tier, drawn as 4 servers, and the app tier, drawn as 9 servers, to one primary database. A column under each tier shows what it can carry: web 3,200 requests a second, app 2,700 and database 2,500. A dashed line marks the target of 3,000. The database column is the shortest and is marked as the bottleneck.](../images/ch01-figure-1-1.svg)
 
 **Figure 1.1.** The three tiers of the results portal, with the database as the bottleneck. The database column is the shortest, so adding web or app servers would not reach the target. Source: section 1.3 and Part B of the lab, target 3,000 req/s.
 
-Every request passes through all three tiers, so the slowest tier sets the throughput. Web and app tiers scale out; the primary database does not. The bars show the lab's last step: with 4 web servers and 9 app servers, the one database is the lowest.
+The bars show the lab's last step, with 4 web servers and 9 app servers. Web and app tiers scale out; the primary database does not.
 
 *Takeaway.* Scaling stops paying when workers wait on each other or on one shared tier. Measure σ and κ, cap the workers below the peak and expect the bottleneck to move to the next tier.
 
@@ -86,14 +86,12 @@ Take λ = 1,000 req/s, σ = 0.05 and κ = 0.001. Table 1.1 gives the throughput 
 | 32 | 3.542 | 9,034 |
 | 64 | 8.182 | 7,822 |
 
-Follow the steps:
-
 1. *Denominator.* For each N compute 1 + σ(N−1) + κN(N−1). At N = 32 it is 1 + 0.05 × 31 + 0.001 × 32 × 31 = 3.542.
 2. *Throughput.* Divide: X(N) = λN / denominator, which is 1,000 × 32 / 3.542 = 9,034.
 3. *Peak.* The peak is at N\* = √((1 − σ) / κ).
-4. *Compare.* Set κ to 0 and see that the fall disappears.
+4. *Compare.* Set κ to 0 and the fall disappears.
 
-The peak is at N\* = √(0.95 / 0.001) = 30.8 workers. Going from 32 to 64 workers costs 1,200 req/s. Under Amdahl's Law alone (κ = 0), throughput would approach 1,000 / 0.05 = 20,000 req/s and never fall. Coherence is what turns the curve down.
+The peak is at N\* = √(0.95 / 0.001) = 30.8 workers. Going from 32 to 64 workers costs 1,200 req/s. Under Amdahl's Law alone (κ = 0), throughput would approach 1,000 / 0.05 = 20,000 req/s and never fall.
 
 *What σ and κ tell you to fix.* A large σ says "remove serial work": split a global lock, shard a counter, batch log writes. A large κ says "stop workers from talking": partition data so each worker owns its own keys, cut cross-node consensus. The fix is different for each, which is why measuring both matters.
 
@@ -101,10 +99,10 @@ The peak is at N\* = √(0.95 / 0.001) = 30.8 workers. Going from 32 to 64 worke
 
 ## 1.5 Trade-offs: Scaling up is simple until it hits a ceiling, and scaling out needs partitions
 
-- *Scale up or scale out.* A bigger machine (scale up) avoids coherence between machines but hits a price and size ceiling. More machines (scale out) need the work to be partitionable. [Chapter 13](ch:13) models the cost of each. Scaling up: choose this when the work cannot be split yet and one machine still has room. Scaling out: choose this when the work splits by key.
+- *Scale up or scale out.* A bigger machine (scale up) avoids coherence between machines but hits a price and size ceiling. More machines (scale out) need the work to be partitionable. Scale up while the work cannot be split and one machine still has room; scale out once it splits by key. [Chapter 13](ch:13) models the cost of each.
 - *Partitioning removes coherence.* If each worker owns a disjoint slice of the data, workers rarely need to agree, and κ falls towards zero. This is why sharding ([Chapter 21](ch:21)) and stable key placement ([Chapter 15](ch:15)) matter.
 - *Stateless tiers are easy.* Web and application servers that keep no state between requests scale out almost linearly behind a balancer ([Chapter 16](ch:16)). State (the database) is where scaling gets hard.
-- *Measure before you buy.* A load test at 5 to 10 levels of N takes an afternoon. It tells you whether the next server will help or hurt. Choose this when the next purchase costs more than the afternoon. A quick estimate from σ and κ will do when the change is small.
+- *Measure before you buy.* A load test at 5 to 10 levels of N tells you whether the next server will help or hurt. It is worth running when the purchase costs more than the test. For a small change, an estimate from the σ and κ you already have will do.
 
 ## 1.6 Common mistakes: Four ways to misread a scaling curve
 
@@ -243,7 +241,7 @@ The answers are under Chapter 1 in the free answers book, *Systems Design by Doi
 
 ## 1.9 Design record: A capacity estimate for one machine
 
-The artefact is a **capacity estimate** (template in Appendix A). Table 1.3 records the estimate for the results portal, from the fit in 1.7 and the traffic in 1.1.
+How many machines does the portal need on results day, and how many workers on each? The **capacity estimate** in Table 1.3 (template in Appendix A) answers both from one number, the fitted peak of 9,086 requests a second.
 
 **Table 1.3.** Capacity estimate for the results portal's web machine
 
@@ -257,13 +255,13 @@ The artefact is a **capacity estimate** (template in Appendix A). Table 1.3 reco
 | Worker limit per machine | 24 | below the peak, 8,893 requests a second in the fit |
 | Limit outside this model | the database | Part B of the lab: 2,500 requests a second, one primary |
 
-Now do the same for your own system.
+For a system of your own, replace σ and κ with a fit to your own load test before you change any other row, because every machine count depends on them.
 
 ## 1.10 Notes for practitioners: Load tests, thread pools and the one primary database
 
 Skippable on a first reading.
 
-*Production realities.* More threads are not free: each one holds memory and adds switching. Connection pools to the database add coherence cost as servers are added, because every server opens its own pool. Load tests must run past the planned load, or the fit cannot see the peak.
+*Production realities.* Each extra thread holds memory and adds switching. Every server opens its own pool of database connections, so adding app servers also adds connections to the one primary. A load test must run past the planned load, or the fit cannot see the peak: step 6 of the lab shows how far off it lands.
 
 *Review checklist.*
 
@@ -274,7 +272,7 @@ Skippable on a first reading.
 - Does the plan say how the stateful tier grows?
 - Is the worker count capped below the fitted peak?
 
-*Failure stories.* No sourced failure story is cited here yet. A team that doubled its servers and gained 10% is a teaching case, set as exercise 10. [Chapter 2](ch:2) cites sourced cases on tail latency.
+*Failure stories.* This chapter cites no real incident. The team in exercise 10, which doubled its servers and gained 10%, is a teaching case.
 
 *Further reading.* Gunther and Amdahl, as in 1.11, and [Chapter 13](ch:13) on scaling policies.
 

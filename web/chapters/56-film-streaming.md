@@ -6,7 +6,7 @@ part: 6
 needs: [40, 45, 49]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 40](ch:40) (caches near the viewer), [Chapter 45](ch:45) (placing data across servers) and [Chapter 49](ch:49) (a film stored once in several bitrates). You will meet: predictive fill, steering, shared hot set. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -39,9 +39,7 @@ By the end of this chapter you will be able to:
 
 **Shared hot set.** The few films that would overload one server, copied to every server in a city so that their viewers spread across all of them.
 
-*Long tail.* Servers in one city can hold the same films or different ones. The same films are simple, but the city then holds no more films than one server; different films give more choice, but a hit film's viewers all land on one server. Copying the few films that would overload a server to every server and splitting the rest gets most of both.
-
-This is drawn in Figure 56.1.
+*Long tail.* Servers in one city can hold the same films or different ones. The same films are simple, but the city then holds no more films than one server; different films give more choice, but a hit film's viewers all land on one server. Copying the few films that would overload a server to every server and splitting the rest gets most of both (Figure 56.1).
 
 ![A viewer's phone asks the steering service, which picks a server that has the film and has room and answers with its name, Server 3; the phone then plays from Server 3. Four servers each hold 300 films: the same 60 hottest films, shaded, and a different slice of 240 from the long tail. Below, four bars give the expected streams when films are only split by hash: 1,733, 432, 444 and 775, against a line at the 1,000 streams a server can carry; the server with the top film is over it. With the split alone the city holds 1,200 films and 900 streams go to the origin; with the hot set on every server it holds 1,020 and 259 go to the origin.](../images/ch56-figure-56-1.svg)
 
@@ -140,7 +138,7 @@ Releases make the difference in Part A: without them, a forecast is worse than r
 
 *When your result differs.* The catalogue, views and releases use a fixed seed, so Table 56.2 must match exactly. If it differs, check that you left `--capacity` and `--streams` at their defaults; only the last row changes them.
 
-*Limits of the lab.* The films, languages and views are made up, and streams are counted, not played. The lab has no real network, no film sizes or bit rates, no time to fill a disk overnight and no server that fails.
+*Limits of the lab.* The films, languages and views are made up, and streams are counted, not played. Every film takes the same space, the overnight copy is assumed to finish, and no server fails. On-demand caching starts the day with yesterday's films already on the servers; reversing their starting order changes its share only from 74.8% to 74.9%.
 
 *Check your work.*
 
@@ -183,7 +181,7 @@ The answers are under Chapter 56 in the free answers book, *Systems Design by Do
 
 ## 56.9 Design record: A decision record for the film service
 
-The artefact here is a decision record (template in Appendix A). Table 56.3 fills one from the lab results and the answer-key extensions.
+The record for this service is an order for tonight's copy job. It says what each region's servers receive and which films go to all of them. Filling from regional views plus scheduled releases served 81.8% of views locally, against 74.8% for copying on demand. Table 56.3 gives the evidence in the Appendix A template.
 
 **Table 56.3.** Decision record for the film service
 
@@ -195,7 +193,7 @@ The artefact here is a decision record (template in Appendix A). Table 56.3 fill
 | Placement | Start with the top 60 films on every server, as in Figure 56.1, and split the rest | 259 streams to the origin with 1,020 films, against 900 with 1,200 films for a hash split (from the lab) | The next fill: a top 20 sent only 219 and a top 150 sent 372 (from the answer-key extensions). Also when a new hit overloads one server |
 | Disk | Improve the forecast before buying bigger disks | A forecast fill at 150 films a server serves 75.4%, as much as on-demand caching at 300 films (74.8%), on half the disk (from the answer-key extensions) | The forecast stops improving the hit rate |
 
-Now do the same for your own system.
+Work out which films would overload one of your own servers and copy only those everywhere. Of the three sizes tried here, 20 films did better than 60.
 
 ## 56.10 Notes for practitioners: What production adds to this chapter
 
@@ -212,7 +210,7 @@ Now do the same for your own system.
 - Can the origin serve a film no server holds?
 - Is the share of views served locally measured every day?
 
-*Failure stories.* The lab's own national top 300 filled every region with the same films and served 54.6% of views locally, below the 74.8% of plain on-demand caching (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* Filling every region with the same national top 300 served 54.6% of views locally, below the 74.8% of plain on-demand caching (from the lab, default seed).
 
 *Further reading.* Erik Nygren, Ramesh Sitaraman and Jennifer Sun, "The Akamai Network: A Platform for High-Performance Internet Applications", ACM SIGOPS Operating Systems Review 44(3), 2010 (mapping users to servers). Chapter 40 covers caches, shields and revalidation.
 
@@ -221,5 +219,3 @@ Now do the same for your own system.
 - Fill regional servers overnight from regional views plus known releases.
 - Steer each viewer to a server that has the film and room, not just the nearest.
 - Replicate the few films that would overload one server; split the long tail.
-
-Further reading: Erik Nygren, Ramesh Sitaraman and Jennifer Sun, "The Akamai Network: A Platform for High-Performance Internet Applications", ACM SIGOPS Operating Systems Review 44(3), 2010 (mapping users to servers). [Chapter 40](ch:40) covers caches, shields and revalidation.

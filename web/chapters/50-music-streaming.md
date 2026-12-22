@@ -6,7 +6,7 @@ part: 6
 needs: [40, 49]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 40](ch:40) (a delivery network serves files near the listener) and [Chapter 49](ch:49) (media is cut into segments and the player adapts its quality). You will meet: item-to-item similarity, prefetch, storage tiers. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -39,9 +39,7 @@ By the end of this chapter you will be able to:
 
 **Prefetch.** While a song plays, the app fetches the start of the song most likely to come next, so it can begin at once. A wrong guess wastes the data fetched.
 
-**Storage tiers.** A hot tier is fast and dear to store; a cold tier is cheap to store but slower and charges per read. Plays follow Zipf's law, so a few thousand songs carry most of the plays.
-
-This is drawn in Figure 50.1.
+**Storage tiers.** A hot tier is fast and dear to store; a cold tier is cheap to store but slower and charges per read. Plays follow Zipf's law, so a few thousand songs carry most of the plays (Figure 50.1).
 
 ![A phone plays a song and has already fetched the first 15 seconds of the likely next song. Songs come from two storage tiers: a hot tier, fast and dear to store, which serves most plays, and a cold tier, slower and cheap to store with a charge for each read, which serves the rest. Every play is recorded. A nightly job finds similar songs from the plays and sends suggestions back to the phone. New songs, which nobody has played, join the suggestions through a reserved slot, not through the job. Of the listeners given 10 suggestions, 78.1% found at least one song they went on to play when the choice was by similarity, against 46.5% with the most popular songs.](../images/ch50-figure-50-1.svg)
 
@@ -142,7 +140,7 @@ Similarity beats popularity by about 32 points but cannot see a song without pla
 
 *When your result differs.* The listening history is generated with a fixed seed, so Table 50.2 must match exactly. If it differs, check `--listeners` and `--hot-songs`; the second run in the table changes both on purpose.
 
-*Limits of the lab.* The plays are made up and the storage cost is in units, not money. There is no real audio, no licensing or royalties, no skipped songs and no listener who changes taste during the run.
+*Limits of the lab.* The plays are made up and the storage cost is in units, not money. There is no real audio, no licensing or royalties, no skipped songs and no listener who changes taste during the run. A right guess always starts at once, because the lab assumes the prefetch finished in time.
 
 *Check your work.*
 
@@ -185,7 +183,7 @@ The answers are under Chapter 50 in the free answers book, *Systems Design by Do
 
 ## 50.9 Design record: A decision record for the music service
 
-The artefact here is a decision record (template in Appendix A). Table 50.3 fills one from the lab results and the answer-key extensions.
+Storage is the only monthly bill the lab prices, so start the record there: 2,398 units with the 2,000 most played songs hot, 4,800 with every song cold and 16,000 with every song hot. Table 50.3 adds the choices for suggestions, new releases and prefetch, in the Appendix A template.
 
 **Table 50.3.** Decision record for the music service
 
@@ -196,7 +194,7 @@ The artefact here is a decision record (template in Appendix A). Table 50.3 fill
 | Prefetch | The first 15 s of the likely next song | Average start 0.39 s against 1.96 s with none; waste 454 MB against 7,258 MB for whole songs (from the lab) | Listeners pick something else half the time: waste rises to 1,130 MB and the start to 0.97 s |
 | Hot tier | The 2,000 to 2,200 most played songs | 2,398 units a month against 4,800 with every song cold and 16,000 with every song hot; 10,000 hot songs cost 3,082 (from the lab and the answer-key extensions) | Each month, as popularity moves |
 
-Now do the same for your own system.
+Count your own plays for a month before fixing the size of the hot tier. The number of songs worth keeping there depends on how your plays are spread, so work it out again from your own counts.
 
 ## 50.10 Notes for practitioners: What production adds to this chapter
 
@@ -213,7 +211,7 @@ Now do the same for your own system.
 - Are songs moved between tiers as their plays change?
 - Are royalties counted once per play?
 
-*Failure stories.* The lab's own first prefetch fetched whole songs: on the seeded run it wasted 7,258 MB to start songs 0.39 s after the previous one, and the first recommender, the most popular songs, found a hidden play for only 46.5% of listeners (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* Prefetching whole songs wasted 7,258 MB on the seeded run and started the next song no sooner than prefetching 15 s of it. Recommending the most popular songs to everyone found a hidden play for only 46.5% of listeners (from the lab, default seed).
 
 *Further reading.* Badrul Sarwar, George Karypis, Joseph Konstan and John Riedl, "Item-based Collaborative Filtering Recommendation Algorithms", WWW 2001. Greg Linden, Brent Smith and Jeremy York, "Amazon.com Recommendations: Item-to-Item Collaborative Filtering", IEEE Internet Computing 7(1), 2003.
 
@@ -223,5 +221,3 @@ Now do the same for your own system.
 - New songs need a route in that does not depend on plays.
 - Prefetch the start of the likely next song, not all of it.
 - Put a song in the hot tier while its reads cost more than its storage, and recheck as tastes change.
-
-Further reading: Badrul Sarwar, George Karypis, Joseph Konstan and John Riedl, "Item-based Collaborative Filtering Recommendation Algorithms", WWW 2001. Greg Linden, Brent Smith and Jeremy York, "Amazon.com Recommendations: Item-to-Item Collaborative Filtering", IEEE Internet Computing 7(1), 2003.

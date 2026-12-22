@@ -6,7 +6,7 @@ part: 6
 needs: [22, 44]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 22](ch:22) (an index turns a search into a lookup) and [Chapter 44](ch:44) (a retried action must be safe to repeat). You will meet: geohash, mutual match. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -35,9 +35,7 @@ By the end of this chapter you will be able to:
 
 **Geohash.** Halve the range of longitude, then latitude, then longitude, and so on; write 1 for the upper half and 0 for the lower. Every 5 bits become one base-32 character. Each character added shrinks the cell, and points that share a prefix lie in the same cell, so a plain text index on the geohash becomes a location index.
 
-*Neighbours.* A job near the edge of its cell has workers just across the edge. Looking in the job's cell and its 8 neighbours finds every worker within one cell side of the job, so the cell must be at least as large as the search radius.
-
-This is drawn in Figure 52.1.
+*Neighbours.* A job near the edge of its cell has workers just across the edge (Figure 52.1). Looking in the job's cell and its 8 neighbours finds every worker within one cell side of the job, so the cell must be at least as large as the search radius.
 
 ![A map of nine square geohash cells, each 4.9 km wide and labelled with its geohash, drawn from the lab's first job. The job stands near the left edge of the middle cell, s8p1w, which is shaded. A circle of 3 km around it crosses into the cells to its left and below. Dots are workers: of the 69 inside the circle, only 2 are in the job's own cell, and the other 67 are just across the edge. Looking in all nine cells finds all 69.](../images/ch52-figure-52-1.svg)
 
@@ -136,7 +134,7 @@ def search(people, posts, radius_km=3.0, precision=5, cells="nine"):
 
 Nine cells find everyone with a fifth of the work; one cell misses 41% of the pairs; and of the three ways to record a yes, only the unique match row is both complete and single.
 
-This is drawn in Figure 52.2. Each search has two measures: the number of distance calculations it makes, and the number of job-worker pairs it misses out of the 126,320 within 3 km.
+Figure 52.2 compares the distance calculations each search makes with the pairs it misses, out of the 126,320 within 3 km.
 
 ![Three searches for the workers within 3 km of 200 jobs, each with two bars. Measuring every worker takes 4,000,000 distance calculations and misses none. The job's cell alone takes 111,109 but misses 52,346 of the 126,320 pairs of a job and a worker within 3 km of it. The cell and its eight neighbours take 824,698 and miss none. Both scales start at zero.](../images/ch52-figure-52-2.svg)
 
@@ -144,7 +142,7 @@ This is drawn in Figure 52.2. Each search has two measures: the number of distan
 
 *When your result differs.* The workers are placed with a fixed seed, so Table 52.2 must match exactly. If it differs, check that you left `--precision` at its default; `--precision 6` should give the last row's 95,648 misses.
 
-*Limits of the lab.* Distances are measured on a flat grid near the equator, and the two answers of a match are simulated in one process. The lab has no real database with a unique key, no workers who move and no cells near the poles or the date line.
+*Limits of the lab.* The city lies near the equator, the Earth is taken as a perfect sphere, and the two answers of a match are simulated in one process. Workers stay still, a set in memory stands in for a unique key, and cells near the poles or the date line are not tested.
 
 *Check your work.*
 
@@ -187,7 +185,7 @@ The answers are under Chapter 52 in the free answers book, *Systems Design by Do
 
 ## 52.9 Design record: A decision record for the matching service
 
-The artefact here is a decision record (template in Appendix A). Table 52.3 fills one from the lab results and the answer-key extensions.
+Cell size and search radius have to be chosen together, and Table 52.3 keeps them side by side. At precision 5 the nine cells found all 126,320 pairs within 3 km, while the job's cell alone missed 52,346. The blank template is in Appendix A.
 
 **Table 52.3.** Decision record for the matching service
 
@@ -198,13 +196,13 @@ The artefact here is a decision record (template in Appendix A). Table 52.3 fill
 | Location updates | Update a worker's index entry only when the cell changes | A walker changes cell in 4.8% of minutes at precision 5, 29.5% at precision 6 and 100% at precision 7 (from the answer-key extensions) | Workers move much faster, for example on motorcycles |
 | Match record | Record the yes first, then insert the match under a key that can exist once | Check-then-write misses 683 of 1,000 matches; write-then-check announces 683 twice; the unique match row misses none and doubles none (from the lab) | Matches span more than one database |
 
-Now do the same for your own system.
+Begin with the distance your workers will really travel, then take the finest precision whose cells are at least that wide.
 
 ## 52.10 Notes for practitioners: What production adds to this chapter
 
 *Skippable on a first reading.*
 
-*Production realities.* Keep the geohash in an ordered index, such as the primary key of a table of workers by cell, so that a cell lookup is a range read ([Chapter 22](ch:22)). Round the stored location so that a worker's home is not exposed, and show distance bands, not points. Make each yes a request that is safe to repeat ([Chapter 44](ch:44)), and create the match in the same transaction as the second yes. Close a job when it is filled so that searches skip it. Notifications and the chat follow from the match event. Identity checks, ratings and a way to report a job are part of the product, and payment can use the job id as its idempotency key.
+*Production realities.* Keep the geohash in an ordered index, such as the primary key of a table of workers by cell, so that a cell lookup is a range read ([Chapter 22](ch:22)). Round the stored location so that a worker's home is not exposed, and show distance bands, not points. Make each yes a request that is safe to repeat ([Chapter 44](ch:44)), and commit each yes before looking for the other, so that two answers at the same moment cannot miss each other. Then insert the match under its unique key. Close a job when it is filled so that searches skip it. Notifications and the chat follow from the match event. Identity checks, ratings and a way to report a job are part of the product, and payment can use the job id as its idempotency key.
 
 *Review checklist.*
 
@@ -215,7 +213,7 @@ Now do the same for your own system.
 - Can a match row exist only once for a job and worker?
 - Are stored locations rounded, and are filled jobs closed?
 
-*Failure stories.* The lab's own first matcher checked for the other side's yes before recording its own: with 1,000 pairs saying yes at the same moment it missed 683 matches, and the missed pairs never learned of them (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* The matcher that looked for the other side's yes before recording its own missed 683 of 1,000 matches made at the same moment, and nobody was told (from the lab, default seed).
 
 *Further reading.* Gustavo Niemeyer, geohash.org, 2008 (the geohash and its base-32 alphabet). G. M. Morton, "A Computer Oriented Geodetic Data Base and a New Technique in File Sequencing", IBM, 1966 (the interleaved bits behind it).
 
@@ -224,5 +222,3 @@ Now do the same for your own system.
 - A geohash turns a location into a prefix you can index; search the cell and its 8 neighbours, with cells at least the radius.
 - Check-then-act loses matches under concurrency; write first and create the match under a unique key.
 - Update a moving person's index entry only when their cell changes.
-
-Further reading: Gustavo Niemeyer, geohash.org, 2008 (the geohash and its base-32 alphabet). G. M. Morton, "A Computer Oriented Geodetic Data Base and a New Technique in File Sequencing", IBM, 1966 (the interleaved bits behind it).

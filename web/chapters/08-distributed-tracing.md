@@ -6,7 +6,7 @@ part: 1
 needs: [2]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 2](ch:2) (latency is service time plus waiting). You will meet: trace, span, context propagation, waterfall, total time, self time, critical path, sampling, head-based sampling, tail-based sampling. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -19,7 +19,7 @@ updated: 2026-12-22
 
 Buying a prepaid electricity token with mobile money takes 412 ms, and the target is 250 ms. Five teams own the five services a purchase touches: login, the meter lookup, the tariff, payment and fraud checks. Each team's dashboard shows its own service as fast. Each team suspects another.
 
-Logs do not settle it: each service logs its own work, with its own clock, and nothing ties one request's log lines together across services. Distributed tracing does. It records the path of one request through every service, with timings, so that you can see where the 412 ms went. The question: which span on one request's path is worth fixing first?
+Logs do not settle it: each service logs its own work, with its own clock, and nothing ties one request's log lines together across services. Distributed tracing does. It records the path of one request through every service, with timings. Where did the 412 ms go, and which piece is worth fixing first?
 
 ## 8.2 Learning goals: Read a trace, find the critical path and choose a sampling rule
 
@@ -41,16 +41,16 @@ Drawing each span as a bar on a shared time axis, indented under its parent, giv
 
 A span's **total time** includes its children. Its **self time** is the part not covered by any child: the work the span did itself, or time it spent waiting on something that was not traced. A gateway span with a total of 412 ms may have a self time of only 15 ms.
 
-**Critical path.** A parent finishes only after the children it waits for. To find them, walk back from the parent's end: take the child that finished last, then the child that finished last *before that one started*, and so on. Children that overlap a chosen child ran alongside it and are skipped. Repeat inside every chosen child. The spans you collect are the **critical path**: the spans that set the request's latency. Speeding up a span *off* the critical path does not make the request faster; speeding up one *on* it does. The rule assumes each parent waits on its children; a parent's own work between and after them shows up as its self time.
+**Critical path.** A parent finishes only after the children it waits for. To find them, walk back from the parent's end: take the child that finished last, then the child that finished last *before that one started*, and so on. Children that overlap a chosen child ran alongside it and are skipped. Repeat inside every chosen child. The spans you collect are the **critical path**: the spans that set the request's latency. Speeding up a span *off* the critical path does not make the request faster; speeding up one *on* it does, until a span beside it becomes the longer of the two. The rule assumes each parent waits on its children; a parent's own work between and after them shows up as its self time.
 
 Tracing every request is expensive at scale: storage, network and CPU. Systems keep only some traces, which is called **sampling**.
 
 - **Head-based sampling** decides at the first span, before anything is known about the request: "keep 1% of traces". It is cheap and simple, and it throws away most of the rare, interesting traces: errors and slow requests.
-- **Tail-based sampling** buffers each trace until it completes, then decides: keep every error, every trace slower than a threshold, and a small random share of the rest. It keeps what you need for debugging but needs a collector that holds whole traces in memory for a few seconds.
+- **Tail-based sampling** holds each trace for a set waiting time, then decides: keep every error, every trace slower than a threshold, and a small random share of the rest. It keeps what you need for debugging but needs a collector that holds whole traces in memory for that time.
 
-A worked case. A mobile-money platform settles 2,000,000 payments a day and 0.05% of them take over 30 seconds, which is 1,000 slow settlements. A 1% head sample keeps about 10 of the 1,000, chosen by chance, so the one settlement a customer is complaining about has a 1% chance of being on file. A tail rule that keeps every trace over 30 seconds keeps all 1,000. The price is memory: the collector holds every trace until it ends, so a 30-second settlement stays in the buffer for 30 seconds.
+A worked case. A mobile-money platform settles 2,000,000 payments a day and 0.05% of them take over 30 seconds, which is 1,000 slow settlements. A 1% head sample keeps about 10 of the 1,000, chosen by chance, so the one settlement a customer is complaining about has a 1% chance of being on file. A tail rule that keeps every trace over 30 seconds keeps all 1,000. The price is memory: the collector must wait longer than the slowest trace it has to judge, so here it holds every trace, fast or slow, for more than 30 seconds.
 
-The whole trace, all ten spans, is drawn as a tree in Figure 8.1; the table in 8.4 leaves out the three lookups inside the meter and tariff spans. The meter lookup, the tariff quote and the payment ran one after another. Inside the payment, the fraud score ran first and the mobile-money debit second. Auth ran alongside the meter lookup and finished before it, so the request did not wait for auth.
+Figure 8.1 shows which of the purchase's ten spans the customer waited for; the table in 8.4 leaves out the three lookups inside the meter and tariff spans. The meter lookup, the tariff quote and the payment ran one after another. Inside the payment, the fraud score ran first and the mobile-money debit second. Auth ran alongside the meter lookup and finished before it, so the request did not wait for auth.
 
 ![A tree of 10 spans, read from left to right, each with its time. The gateway, 412 ms, calls auth.verify_token, 18 ms; meter.lookup, 54 ms, which calls redis GET meter:42, 3 ms and postgres SELECT meter, 45 ms; tariff.quote, 58 ms, which calls subsidy.lookup, 46 ms; payment.collect, 284 ms, which calls fraud.score, 36 ms and mobile_money.debit, 238 ms. Blue spans with heavy arrows are on the critical path. Only auth.verify_token is white: it ran alongside meter.lookup and finished first.](../images/ch08-figure-8-1.svg)
 
@@ -60,7 +60,7 @@ The whole trace, all ten spans, is drawn as a tree in Figure 8.1; the table in 8
 
 ## 8.4 Worked example: The mobile-money debit holds 58% of a 412 ms purchase
 
-The token-purchase trace in the lab is in Table 8.1. Find the critical path in four steps:
+Find the critical path of the token purchase from the times in Table 8.1:
 
 1. *Start at the end.* The gateway span ends at 412 ms.
 2. *Walk back.* At each level take the child that finished last, then the one that finished last before that child started, and so on.
@@ -85,9 +85,9 @@ Auth and the meter lookup ran in parallel (they overlap). The tariff quote waite
 
 ## 8.5 Trade-offs: Sampling saves storage and can throw away the traces you need
 
-- *Sampling rate vs cost.* At 10,000 requests a second with 20 spans each, tracing everything means 200,000 spans a second to store. Tail sampling keeps cost close to a head sample of 1% to 2% while keeping all errors. Choose this when errors and slow requests are rare and you must keep them.
+- *Sampling rate vs cost.* At 10,000 requests a second with 20 spans each, tracing everything means 200,000 spans a second to store. In the lab, tail sampling stored 2.3% of the traces and kept every error. It saves storage only: all the spans still travel to the collector before it decides. A head sample is enough when you want typical timings and not every error.
 - *Tail sampling needs whole traces in one place.* All spans of a trace must reach the same collector, which needs routing by trace id and enough memory to buffer recent traces.
-- *Instrumentation depth.* Auto-instrumentation covers HTTP, gRPC and database clients. Business steps ("apply promotions") need manual spans, or they show up only as unexplained self time. Choose this when a step is slow and no span names it.
+- *Instrumentation depth.* Auto-instrumentation covers HTTP, gRPC and database clients. Add manual spans when a business step ("apply promotions") would otherwise show up as unexplained self time.
 - *Traces, metrics and logs work together.* Metrics tell you *that* p99 rose; traces tell you *where*; logs tell you *why*. Link them by trace id.
 
 ## 8.6 Common mistakes: Four ways to read a trace wrongly
@@ -192,7 +192,7 @@ There are 10,000 traces, 57 of them errors; 99 are slower than the p99 of 538 ms
 | Head-based 10% | 1,080 | 2 | 8 |
 | Tail: errors + slow + 1% | 232 | 57 | 99 |
 
-The 1% head sample kept 119 traces and not one error. Tail sampling stored only twice as many traces and kept every error and every slow request. Figure 8.3 plots the same counts, one row for each strategy: each square is one error or one slow request, filled if its trace was kept.
+The 1% head sample kept 119 traces and not one error. The 10% sample had bad luck: it should keep about 6 of the 57 errors on average, and with this seed it kept 2. Tail sampling stored only twice as many traces and kept every error and every slow request. Figure 8.3 plots the same counts, one row for each strategy: each square is one error or one slow request, filled if its trace was kept.
 
 ![Three rows, one for each strategy. One square stands for each of the 57 errors and each of the 99 slow requests among 10,000 traces, and is filled if the strategy kept it. Head-based 1% stores 119 traces and keeps 0 of 57 errors and 2 of 99 slow requests. Head-based 10% stores 1,080 traces and keeps 2 of 57 errors and 8 of 99 slow requests. Tail-based stores 232 traces and keeps 57 of 57 errors and 99 of 99 slow requests.](../images/ch08-figure-8-3.svg)
 
@@ -243,7 +243,7 @@ The answers are under Chapter 8 in the free answers book, *Systems Design by Doi
 
 ## 8.9 Design record: A tracing decision record for the token-purchase service
 
-The artefact here is a decision record (template in Appendix A). Table 8.4 fills one from the lab results and the worked example, so that the next engineer can see why each choice was made.
+The team pays for a collector that buffers whole traces. The **decision record** in Table 8.4 (template in Appendix A) shows what the money buys: 57 of 57 errors kept, against none from a 1% head sample.
 
 **Table 8.4.** Tracing decision record for the token-purchase service
 
@@ -255,13 +255,13 @@ The artefact here is a decision record (template in Appendix A). Table 8.4 fills
 | Collector routing | By trace id | A tail sampler needs the whole trace in one place | The trace rate outgrows one collector |
 | First look at a slow trace | Self time along the critical path | From the lab, the debit holds 238 of 412 ms | The debit is fixed and the next span leads |
 
-Now do the same for your own system.
+The slow threshold and the manual spans will differ in your system. Take the threshold from your own p99, and add a manual span wherever a trace shows self time that nobody can explain.
 
 ## 8.10 Notes for practitioners: What production adds to this chapter
 
 *Skippable on a first reading.*
 
-*Production realities.* The W3C Trace Context recommendation defines the `traceparent` header, and OpenTelemetry carries it through most languages. A tail sampler in the OpenTelemetry Collector holds spans in memory until a trace completes, so all spans of one trace must reach the same collector instance. Dapper, Google's tracer, kept its cost low by sampling a small share of requests.
+*Production realities.* The W3C Trace Context recommendation defines the `traceparent` header, and OpenTelemetry carries it through most languages. A tail sampler in the OpenTelemetry Collector holds spans in memory for a set waiting time and then decides, so all spans of one trace must reach the same collector instance. Dapper, Google's tracer, kept its cost low by sampling a small share of requests.
 
 *Review checklist.*
 

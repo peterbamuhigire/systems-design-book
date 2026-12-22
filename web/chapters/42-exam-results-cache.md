@@ -6,7 +6,7 @@ part: 5
 needs: [14, 23]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 14](ch:14) (a cache keeps popular answers close, and each copy has a time to live) and [Chapter 23](ch:23) (identical requests can share one fetch). You will meet: cache stampede, early refresh, cache penetration, Bloom filter, cache avalanche. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -41,13 +41,11 @@ By the end of this chapter you will be able to:
 
 **Cache avalanche.** Pages cached in the same minute with the same lifetime all expire in the same minute an hour later. Adding a random extra lifetime (jitter) spreads the expiries; so does warming the cache gradually.
 
-This is drawn in Figure 42.1.
+Three different floods reach the same database in Figure 42.1, and no single fix stops them all.
 
 ![Three rows, each with a failure on the left and its fix on the right. Stampede: a hot page expires, so every request passes the cache and goes to the database to rebuild it; with one rebuild at a time, a lock lets one request through and the rest wait. Rebuilds fall from 4,000 to 4. Penetration: lookups of wrong numbers pass the cache and reach the database; a Bloom filter turns nearly all of them away. Queries fall from 40,719 to 805. Avalanche: pages cached together all expire together; with jitter each lives a little longer by a random amount, so the expiries spread out. The busiest second falls from 1,074 rebuilds to 138.](../images/ch42-figure-42-1.svg)
 
-**Figure 42.1.** Stampede, penetration and avalanche each have a separate fix: one rebuild at a time, a Bloom filter and jitter. Read each row from the failure on the left to its fix on the right. Source: section 42.3 and the lab in section 42.7.
-
-Each failure sends a flood to the database at the busiest time; each fix is small and cheap.
+**Figure 42.1.** Stampede, penetration and avalanche each have a separate fix: one rebuild at a time, a Bloom filter and jitter. The counts are from the lab. Source: section 42.3 and the lab in section 42.7.
 
 *Takeaway.* Allow one rebuild at a time, put a Bloom filter of real keys in front of the database, and add jitter to lifetimes so results do not all expire together.
 
@@ -77,15 +75,15 @@ Under a megabyte of memory turns 40,000 wasted database queries into a few hundr
 
 - *Waiting or stale.* One rebuild at a time protects the database but makes requests wait; early refresh avoids the wait at the cost of a few extra rebuilds. Allow one rebuild at a time when the database is the weak point; choose early refresh when a wait of several seconds is not acceptable.
 - *Negative caching.* Helps with repeated wrong keys; must expire quickly, in case the key is created.
-- *Bloom filters.* Cannot delete entries (a counting filter can) and must be rebuilt when the set of real keys changes. Choose this when many lookups are for numbers that do not exist and the set of real keys is fixed for the day; skip it when keys change all the time.
-- *Jitter.* Spreads expiries; some pages are refreshed sooner than needed.
+- *Bloom filters.* Cannot delete entries (a counting filter can) and must be rebuilt when the set of real keys changes. Choose a filter when many lookups are for numbers that do not exist and the real keys are fixed for the day; skip it when keys change all the time.
+- *Jitter.* Spreads expiries; some pages live up to ten minutes longer, so a correction can take that much longer to show.
 
 ## 42.6 Common mistakes: Four ways a results-day cache lets a flood through
 
 - *The same lifetime for everything cached at once.* Everything expires together. Fix: add jitter to each lifetime.
 - *Letting every miss rebuild a hot page.* One expiry becomes hundreds of identical queries. Fix: one rebuild at a time.
 - *Trusting negative caching against scrapers.* Random wrong numbers rarely repeat; the lab's negative cache saved 90 queries out of 40,719.
-- *Warming nothing before a known peak.* Results day is in the calendar.
+- *Warming nothing before a known peak.* Results day is in the calendar, yet the first requests find an empty cache. Fix: build the summary and the busiest pages before the results are announced.
 
 ## 42.7 The lab: Rebuild a hot page, look up missing numbers and expire 60,000 pages together
 
@@ -185,7 +183,7 @@ The answers are under Chapter 42 in the free answers book, *Systems Design by Do
 
 ## 42.9 Design record: A decision record for the results cache
 
-The artefact here is a decision record (template in Appendix A). Table 42.3 fills one from the lab results and the answer-key extensions.
+Table 42.3 keeps one decision for each flood and one for each setting that goes with it. The settings deserve as much care as the choice: with beta at 4 instead of 1, early refresh makes 58 rebuilds instead of 7. Appendix A explains the columns of a decision record.
 
 **Table 42.3.** Decision record for the results cache
 
@@ -198,13 +196,13 @@ The artefact here is a decision record (template in Appendix A). Table 42.3 fill
 | Negative caching | Short, as a second layer | Saved 90 of 40,719 queries for random wrong numbers, but cut 40,465 to 5,404 when wrong numbers repeated (from the lab and the extensions) | Scrapers try each number once |
 | Lifetimes | Add jitter of up to 10 minutes | The busiest second fell from 1,074 rebuilds to 138; 2 minutes of jitter gave 548 (from the lab) | Pages must all change at the same moment |
 
-Now do the same for your own system.
+In your own system, first find out which of the three floods you have. Count how many cache misses are for keys that exist, how many are for keys that do not, and how many pages were cached in the same minute. Fill in only the rows that your counts support.
 
 ## 42.10 Notes for practitioners: What production adds to this chapter
 
 *Skippable on a first reading.*
 
-*Production realities.* Warm the cache before the peak, in stages, with jittered lifetimes. Keep published results unchanged, so that lifetimes can be long, and put a content delivery network in front of static pages. Limit requests for each client, because a scraper is also a penetration. Alarm on the database's query rate and on the hit ratio of the hot pages, since a sudden fall is the first sign of a stampede. Keep a plain, static fallback page for the national summary if the rebuild fails.
+*Production realities.* Warm the cache before the peak, in stages, with jittered lifetimes. Keep published results unchanged, so that lifetimes can be long, and put a content delivery network in front of static pages. Limit requests for each client, because a scraper is also a penetration. Alarm on the database's query rate and on the hit ratio of the hot pages, since a sudden fall in the hit ratio can be the first sign of a stampede. Keep a plain, static fallback page for the national summary if the rebuild fails.
 
 *Review checklist.*
 
@@ -218,8 +216,6 @@ Now do the same for your own system.
 - Is there a static fallback?
 
 *Failure stories.* The XFetch paper describes the stampede, which others call the dogpile effect: when a popular entry expires, many requests miss together and rebuild it at once, and the database behind the cache can fall over. Its early-refresh rule is written to remove that moment. Source: Vattani, Chierichetti and Lowenstein, "Optimal Probabilistic Cache Stampede Prevention", PVLDB, 2015, details checked in December 2026; no numbers are taken from it.
-
-*Further reading.* Vattani and others (2015) above. Burton H. Bloom, "Space/Time Trade-offs in Hash Coding with Allowable Errors", Communications of the ACM 13(7), 1970.
 
 ## 42.11 Summary: Refresh early, filter the wrong keys and spread the expiries
 

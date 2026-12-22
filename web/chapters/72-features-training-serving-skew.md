@@ -6,7 +6,7 @@ part: 7
 needs: [66, 67, 68, 69, 70, 71]
 read_minutes: 60
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: Chapters [66](ch:66) to [71](ch:71). You will meet: training-serving skew, feature registry. Time: about 1 hour to read, 1 hour for the lab.*
@@ -17,7 +17,7 @@ updated: 2026-12-22
 
 ## 72.1 The problem: A model can be wrong in production while nothing crashes
 
-The model was trained on features computed in batch from history. In production, a separate service computes the same features one transaction at a time, written by another team from a description in a ticket. If the two disagree, the model receives inputs it never saw in training, and nothing crashes: the scores are simply wrong. This chapter makes the disagreement visible and builds the guards against it. The question: how do you know the service computes each feature the way training did, and what does a mismatch cost?
+The model was trained on features computed in batch from history. In production, a separate service computes the same features one transaction at a time, written by another team from a description in a ticket. If the two disagree, the model receives inputs it never saw in training, and nothing crashes: the scores are simply wrong. How do you know the service computes each feature the way training did, and what does a mismatch cost?
 
 ## 72.2 Learning goals: Find skew, price it and refuse to serve a mismatch
 
@@ -37,7 +37,7 @@ By the end of this chapter you will be able to:
 
 **Training-serving skew.** Any difference between the values a model learned from and the values it is served. Common causes: two code paths (batch SQL and online code), different windows, a different statistic (mean for median), time zones, defaults for missing values, and stale copies of reference data.
 
-This is drawn in Figure 72.1.
+Figure 72.1 counts the same payments twice and gets 4 in training and 1 in serving.
 
 ![An example. Past payments go from the history store through the training code, which counts the sender's transactions in the last 24 hours and gets 4. A live payment goes from a phone through the serving code, which counts since midnight and gets 1. A time line between them shows the same 4 earlier transactions and the two windows. The two values do not match: that is a training-serving skew.](../images/ch72-figure-72-1.svg)
 
@@ -151,7 +151,7 @@ Skew barely moves PR-AUC, but it changes what the launch threshold catches, and 
 
 *Limits of the lab.* The serving service is a few lines of Python with four planted mistakes, and 103 frauds stand behind each cost. Real services have more features, more teams and mistakes nobody has listed yet.
 
-The same run is charted in Figure 72.2, with one bar for each serving mistake; a bar's length is the total cost on days 30 to 44, in shillings.
+Two mistakes stand out from the rest in Figure 72.2 only when they are priced: each bar is the total cost on days 30 to 44, in shillings.
 
 ![Six bars from zero give the total cost of the same model and threshold under each serving mistake: no skew 234,800, night hours read in UTC 219,400, count since midnight 280,300, mean, not median, amount 398,900, stale copy of account ages 985,300, all four together 1,141,000 shillings. A dashed line marks the cost with no skew. The stale copy and all four together are marked as the costliest.](../images/ch72-figure-72-2.svg)
 
@@ -198,7 +198,7 @@ The answers are under Chapter 72 in the free answers book, *Systems Design by Do
 
 ## 72.9 Design record: A decision record for feature serving
 
-The artefact here is a decision record (template in Appendix A). Table 72.3 fills one from the lab results and the answer-key extensions.
+A stale copy that cost 985,300 passed a check with a 2% tolerance, which is why Table 72.3 allows none. In your own record (template in Appendix A), name every reference table you copy and how old each copy may get.
 
 **Table 72.3.** Decision record for feature serving
 
@@ -208,8 +208,6 @@ The artefact here is a decision record (template in Appendix A). Table 72.3 fill
 | Skew check | Recompute a sample of served features offline; zero tolerance for deterministic features | A 2% tolerance passed the stale copy that cost 985,300; checking every 1,000th transaction found nothing (from the lab and the answer-key extensions) | A feature is statistical and cannot match exactly |
 | Reference data | Refresh the copy often, or look it up live and pay the latency ([Chapter 74](ch:74)) | The stale copy changed 838 transactions, and 11 of the 103 frauds were among them (from the lab) | The latency budget cannot afford a live lookup |
 | Version pin | The model records its feature versions and is refused when they differ | The registry deployed the model with matching versions and refused it after sender\_24h became version 2 (from the lab) | A definition must change: give it a new version and retrain |
-
-Now do the same for your own system.
 
 ## 72.10 Notes for practitioners: What production adds to this chapter
 
@@ -226,7 +224,7 @@ Now do the same for your own system.
 - Does the model record its feature versions, and does the service refuse a mismatch?
 - Is reference data refreshed, or looked up, often enough?
 
-*Failure stories.* In the lab, a copy of the sign-up table taken at launch changed only 1.5% of transactions, yet it cost 985,300 against 234,800 with no skew (from the lab, default seed). The newest accounts are where mule activity concentrates. A 2% tolerance on the skew check let it through. Source: the lab, not an outside incident.
+*Failure stories.* In the lab, a copy of the sign-up table taken at launch changed only 1.5% of transactions, yet it cost 985,300 against 234,800 with no skew (from the lab, default seed). The newest accounts are where mule activity concentrates. A 2% tolerance on the skew check let it through.
 
 *Further reading.* Martin Zinkevich, "Rules of Machine Learning: Best Practices for ML Engineering", Google, rules 29 to 37 (training-serving skew). Eric Breck and others, "The ML Test Score" ([Chapter 71](ch:71)), the tests on data and features.
 

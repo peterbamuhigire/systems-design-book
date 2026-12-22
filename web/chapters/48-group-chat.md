@@ -6,10 +6,10 @@ part: 6
 needs: [9, 24, 44]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
-*Needs: [Chapter 9](ch:9) (a message can be sent now and acknowledged later), [Chapter 24](ch:24) (a WebSocket keeps a live connection) and [Chapter 44](ch:44) (an outbox keeps a message until it is sent). You will meet: deduplication, head-of-line blocking, group sequence. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: [Chapter 9](ch:9) (a message can be sent now and acknowledged later), [Chapter 24](ch:24) (a WebSocket keeps a live connection) and [Chapter 44](ch:44) (an outbox keeps a message until it is sent). You will meet: deduplication, head-of-line blocking, group sequence, online status. Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ![In a market three traders at separate stalls read phones, and the same white message bubble floats beside each of them. To the right a fourth trader stands behind a brick wall and frowns at a phone. The bubble beside that trader is only a broken outline.](../images/ch48-opening.svg)
 
@@ -41,15 +41,13 @@ By the end of this chapter you will be able to:
 
 **Head-of-line blocking.** One missing message delays everything behind it, because later messages wait in the reorder buffer for the gap to be filled.
 
-**Group sequence.** Two members writing at once reach each phone in a different order. The server gives every message the group's next number as it stores it; every app sorts by that number, so all members see the same conversation.
-
-This is drawn in Figure 48.1.
+**Group sequence.** Two members writing at once reach each phone in a different order. The server gives every message the group's next number as it stores it; every app sorts by that number, so all members see the same conversation (Figure 48.1).
 
 ![Time runs down three lanes: the sender's phone, the server and the group's phones. The phone keeps the message in its outbox and sends it with its id. The server stores it, gives it the group's next number and passes it to every member's phone. The acknowledgement is lost, marked with a cross. The phone sends the same message again with the same id; the server sees the id, stores nothing new and acknowledges again, and the message leaves the outbox. Every app sorts by the group's number and ignores repeats. With one in ten lost each way, 1,000 messages need about 1,230 transmissions.](../images/ch48-figure-48-1.svg)
 
 **Figure 48.1.** A phone resends until the server answers, and the server drops repeats and numbers the group. The first answer is lost, so the same message goes twice but is stored once. Source: section 48.3, the worked example in section 48.4 and the lab in section 48.7.
 
-The phone guarantees delivery, the server guarantees one copy and one order, and the apps show that order.
+**Online status.** Whether a member is online now, and if not, when they were last seen. The app sends a heartbeat ([Chapter 24](ch:24)) while it is open, and the server treats a member as online until heartbeats have been missing for a set time. A phone that loses signal cannot say goodbye, so that silence is the only sign. Many products call this *presence*. It is a hint and must never decide whether a message is kept or resent.
 
 *Takeaway.* Resend until acknowledged, drop repeats by id, and let the server number the group, so every member sees each message once and in the same order.
 
@@ -75,6 +73,14 @@ The lab measures 1,273, a little more because some acknowledgements arrive after
 
 *Try it with.* The link loses 20% in each direction. How many attempts does a message need on average, and how many transmissions do 1,000 messages need?
 
+*What online status costs.* Suppose 12,000 traders have the app open through an 8-hour market day, and each app sends a heartbeat every 30 s.
+
+1. That is 12,000 ÷ 30 = 400 heartbeats a second, or 11,520,000 in the day. Written to a database, each one is a row update that carries no message.
+2. Keep the heartbeats in memory instead, each with an expiry of 75 s. That allows one missed heartbeat and 15 s of delay; after two in a row the trader shows as offline.
+3. Write "last seen" to the database only when an app closes or its entry expires. At 6 sessions a trader, that is 72,000 writes a day, 160 times fewer.
+
+The price is accuracy: a trader whose phone dies still looks online for up to 75 s. Telling every member about every change would multiply the traffic again, so the app asks who is online in a group only when the group is on screen. Let traders hide their last-seen time, since it also shows when they are away from the stall.
+
 ## 48.5 Trade-offs in practice: Order, the resend timeout and who numbers the messages each have a price
 
 - *Order against latency.* Holding messages until gaps fill delays everything behind a loss. Choose this when the order carries meaning, such as prices and inspection warnings; accept display on arrival when messages stand alone and speed matters more.
@@ -89,7 +95,7 @@ The lab measures 1,273, a little more because some acknowledgements arrive after
 - *Resending at full speed while offline.* Data and battery drain for nothing.
 - *Showing messages as they arrive.* Each member sees a different conversation.
 
-## 48.7 The lab: a lossy link and a busy group: Send over a lossy link and let five members write at once
+## 48.7 The lab: Send over a lossy link and let five members write at once
 
 *Goal.* Send 1,000 messages from one phone over a lossy link three ways and count what the app shows; then have five members write at once with and without a server sequence.
 
@@ -134,7 +140,7 @@ Resends remove losses and add duplicates; ids and sequence numbers remove both, 
 
 *When your result differs.* The loss and duplicate draws use a fixed seed, so Table 48.2 must match exactly. If it differs, check that you left `--loss` and `--dup` at their defaults; the times are simulated milliseconds and do not depend on your computer.
 
-*Limits of the lab.* The link is simulated, with independent losses and delays drawn evenly from 50 to 900 ms. There is no phone that loses signal for minutes, no real server, no storage of old messages and no group larger than the lab's five members.
+*Limits of the lab.* The link is simulated, with independent losses and delays drawn evenly from 50 to 900 ms. There is no phone that loses signal for minutes, no real server, no storage of old messages and no group larger than five members. The 0 in Part B follows from the design, because every app sorts by the same server numbers.
 
 *Check your work.*
 
@@ -177,7 +183,7 @@ The answers are under Chapter 48 in the free answers book, *Systems Design by Do
 
 ## 48.9 Design record: A decision record for the traders' chat
 
-The artefact here is a decision record (template in Appendix A). Table 48.3 fills one from the lab results and the answer-key extensions.
+The closest call in this chapter is how long the phone waits before it resends. At 500 ms the slowest messages arrived sooner, but 1,000 messages took 2,561 transmissions; at 1,500 ms they took 1,273. Table 48.3 records that choice and four others, using the template in Appendix A.
 
 **Table 48.3.** Decision record for the traders' chat
 
@@ -189,7 +195,7 @@ The artefact here is a decision record (template in Appendix A). Table 48.3 fill
 | Resend timeout | 1,500 ms | 500, 1,500 and 5,000 ms took 2,561, 1,273 and 1,222 transmissions for 1,000 messages, with p99 delay 1,628, 3,385 and 14,595 ms (from `solutions/ch48_trader_chat/extensions.py`) | The network gets much faster or slower than the lab link |
 | Phone with no signal | Stop resending at full speed; back off and resume on reconnect | A phone offline from 60 s to 180 s sent 25,928 transmissions and its p99 delay reached 120,336 ms (from the answer-key extensions) | Never; every phone goes offline sometimes |
 
-Now do the same for your own system.
+Time the round trip on your members' own phones before you set the timeout: 1,500 ms was chosen for a link that takes up to 900 ms each way.
 
 ## 48.10 Notes for practitioners: What production adds to this chapter
 
@@ -207,7 +213,7 @@ Now do the same for your own system.
 - Is the delay behind a missing message measured and accepted?
 - Are clocks never used to order messages?
 
-*Failure stories.* The lab's own resend-only design removed every missing message but showed 172 messages twice and 454 out of order, and with a dead link of two minutes the phone made 25,928 transmissions (from the lab and the extensions, default seed). Source: the lab, not an outside incident.
+*Failure stories.* With resends alone the lab lost nothing, but it showed 172 messages twice and 454 out of order. With the link dead for two minutes, the phone made 25,928 transmissions (from the lab and the extensions, default seed).
 
 *Further reading.* Leslie Lamport, "Time, Clocks, and the Ordering of Events in a Distributed System", Communications of the ACM 21(7), 1978. RFC 9293, *Transmission Control Protocol*, 2022 (sequence numbers, acknowledgements and retransmission).
 
@@ -217,5 +223,3 @@ Now do the same for your own system.
 - Sequence numbers restore order and cause head-of-line blocking.
 - One place numbers the group's messages so everyone agrees.
 - Back off resends when nothing is getting through.
-
-Further reading: Leslie Lamport, "Time, Clocks, and the Ordering of Events in a Distributed System", Communications of the ACM 21(7), 1978. RFC 9293, *Transmission Control Protocol*, 2022 (sequence numbers, acknowledgements and retransmission).

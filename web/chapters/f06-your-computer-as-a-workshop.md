@@ -6,7 +6,7 @@ part: 0
 needs: []
 read_minutes: 120
 lab_minutes: 30
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: nothing from the book. You need a computer and an internet connection once, to install and to clone. You will meet: terminal, path, folder, Python interpreter, Git, repository, commit, virtual environment. Time: about 2 hours to read and set up, 30 minutes for the lab.*
@@ -19,9 +19,7 @@ updated: 2026-12-22
 
 You follow a book that has a lab. You type the command and see "command not found", or "no such file", or a wall of red text. The code is fine. Your machine is not set up the way the author's was. A workshop with no tools on the hooks and no clear bench cannot make anything.
 
-Most of this trouble comes from four things: where you are in the folders, which version of Python you have, whether Git is installed and whether the book's tools have a clean space. This chapter sets them right, one at a time, and tests each before the next.
-
-This chapter answers two questions. What does your machine need before the labs will run? And how do you know that it has it?
+Most of this trouble comes from four things: where you are in the folders, which version of Python you have, whether Git is installed and whether the book's tools have a clean space. This chapter sets them right, one at a time, and tests each before the next. At the end, one script answers the question that matters: is your machine ready for the labs?
 
 ## F6.2 Learning goals: Open a terminal, install the tools and run the check
 
@@ -83,7 +81,7 @@ Set up the bench in the order of the steps, and test each step before you go on.
 5. *Make and activate the environment.* Type `python -m venv .venv` and then the activation command for your system.
 6. *Run the check script.* Type `python -m labs.f06_workshop.check --here`. It reports each step as `ok` or `FAIL` and names the first one that failed, with the fix.
 
-The order matters. If you are in the wrong folder, the check script cannot find the book's files. If Python is too old, the labs fail in odd ways. A missing environment does no harm to a first lab, but it mixes tools between projects, so the check asks for it.
+The order matters. If you are in the wrong folder, the check script cannot find the book's files. If Python is too old, a correct lab can stop with a syntax error. A missing environment does no harm to a first lab, but it mixes tools between projects, so the check asks for it.
 
 *Try it with.* Run `python --version` in a new terminal, then in the activated environment. Do the two agree? If not, which one do the labs use?
 
@@ -130,7 +128,7 @@ A broken setup (old Python, no environment)
   ok   folder: repository files found here
   FAIL python: Python 3.8.0
   ok   git: Git 2.43.0
-  FAIL environment: virtual environment active
+  FAIL environment: no virtual environment active
 FAIL at step 'python': install Python 3.11 or newer and open a new terminal
 ```
 
@@ -172,7 +170,7 @@ The answers are under Chapter F6 in the free answers book, *Systems Design by Do
 
 ## F6.9 Design record: A set-up record for one machine
 
-The artefact is a **runbook** (template in Appendix A), here in its smallest form: a record of what the machine has, so that you or a helper can rebuild it. Table F6.2 shows the form, filled in with the check script's good example.
+This small **runbook** (template in Appendix A) lets you or a helper rebuild the machine after a theft or a dead disk. Its firmest line is the minimum version, 3.11, because the lab's broken example stops there with Python 3.8.0. Table F6.2 is filled in from the good example, and its last column says how to check each line again.
 
 **Table F6.2.** Set-up record for one machine
 
@@ -183,7 +181,7 @@ The artefact is a **runbook** (template in Appendix A), here in its smallest for
 | Git | 2.43.0 | `git --version` |
 | Environment | `.venv`, active | The `(.venv)` prompt and the check script |
 
-Now do the same for your own machine.
+For your own machine, copy the versions that `--here` prints. Then add a row for anything you rely on that the script does not look at, such as your editor, with a command or a test that proves it is there.
 
 ## F6.10 Notes for practitioners: Reproducible set-ups in production
 
@@ -201,9 +199,9 @@ Skippable on a first reading.
 - Can a new machine reach a passing check by following the written steps alone?
 - Is every secret kept out of the repository?
 
-*Failure stories.* No sourced failure story is cited here yet. The "works on my machine" fault is a teaching case. [Chapter 83](ch:83) on operations cites sourced cases.
+*Failure stories.* The lab's broken machine has two faults, an old Python and no environment. Mending the second one first would waste the work, because an environment made with Python 3.8 goes on using Python 3.8.
 
-*Further reading.* [Chapter F9](ch:F9) on running the labs, Chapter 29 on serverless and containers and Chapter 83 on operations.
+*Further reading.* [Chapter F7](ch:F7) on reading Python, [Chapter F9](ch:F9) on running the labs, Chapter 29 on serverless and containers and [Chapter 83](ch:83) on operations.
 
 ## F6.11 Summary: Set up in order and test each step
 
@@ -212,5 +210,3 @@ Skippable on a first reading.
 - Git keeps the history of a repository as commits, and each commit is a saved point you can go back to.
 - A virtual environment keeps one project's tools apart from another's.
 - The check script names the first step that fails and gives the fix.
-
-Further reading: [Chapter F7](ch:F7) on reading Python and [Chapter F9](ch:F9) on running the labs.

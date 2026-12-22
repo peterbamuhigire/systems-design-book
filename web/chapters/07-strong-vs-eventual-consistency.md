@@ -6,7 +6,7 @@ part: 1
 needs: [3]
 read_minutes: 120
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 3](ch:3) (the choice between consistency and availability during a partition). You will meet: strong consistency, eventual consistency, session guarantees, replication lag, quorum, gossip. Time: about 2 hours to read, 1 hour for the lab.*
@@ -19,7 +19,7 @@ updated: 2026-12-22
 
 A trader updates the price of a 100 kg bag of maize in a market-price app. The app says "saved", and the page reloads showing the old price. She saves again. Same result. A few seconds later the new price appears.
 
-The write went to one replica of the price store and was copied to the others in the background. The reload read from a replica that had not caught up yet. Nothing was broken: the system was *eventually* consistent, and the user read during the gap. This chapter measures that gap and shows how quorums close it. The question: how many replicas must a write and a read touch so that no read is stale?
+The write went to one replica of the price store and was copied to the others in the background. The reload read from a replica that had not caught up yet. Nothing was broken: the system was *eventually* consistent, and the user read during the gap. How many replicas must a write and a read touch so that no read falls into it?
 
 ## 7.2 Learning goals: Choose a quorum and measure the stale reads it leaves
 
@@ -51,7 +51,7 @@ If any R replicas and any W replicas must share at least one member, the read al
 
 Quorums trade latency for freshness. A write must wait for the W-th fastest replica, and a read for the R-th fastest. W = 1 and R = 1 is fastest and stalest.
 
-*Limits of quorums.* R + W > N closes the gap in the simple model this chapter uses. Real systems have edge cases: a write that fails after reaching fewer than W replicas may still be visible on some, and "sloppy quorums" during failures ([Chapter 41](ch:41)) write to stand-in nodes outside the usual N. Linearisable reads need extra mechanisms such as read repair before returning, or a consensus protocol.
+*Limits of quorums.* R + W > N closes the gap in the simple model this chapter uses. Real systems have edge cases: a write that fails after reaching fewer than W replicas may still be visible on some, and "sloppy quorums" during failures ([Chapter 41](ch:41)) write to stand-in nodes outside the usual N. Two concurrent writes leave no single newest version (3.3). Linearisable reads need extra mechanisms such as read repair before returning, or a consensus protocol.
 
 **Gossip** lets replicas, or the nodes of a large cluster, learn about changes without a central coordinator. In each round, every node that knows an update tells one node picked at random. In the lab a node may even pick itself, which wastes that message. The number of informed nodes roughly doubles each round until most know, then the last few are found slowly. The expected number of rounds to reach all N nodes is about:
 
@@ -61,13 +61,13 @@ $$
 
 That is about 23 rounds for 10,000 nodes. Cassandra and Consul use gossip for membership and failure detection.
 
-The overlap is drawn in Figure 7.1. This is one pair of sets. Try any other two replicas for the write and any two for the read: they always share one, and that replica returns the latest acknowledged version.
+In Figure 7.1 the write reached A and B, and the read asks B and C. Try any other two replicas for each: the sets always share one, and that replica returns the latest acknowledged version.
 
 ![Three replicas, A, B and C, stand in a column. On the left a trader saves a new price: it has reached A and B, the write set, and is still on its way to C. On the right the trader reloads the page, which reads from B and C, the read set. B answers with the new price and C with the old one, so the read returns the new price. The two dashed outlines, write set and read set, overlap on B.](../images/ch07-figure-7-1.svg)
 
 **Figure 7.1.** With R + W > N, every read set shares a replica with every write set. Replica B stands in both dashed outlines, and it carries the new price to the reader. Source: section 7.3.
 
-*Takeaway.* Choose R and W for each kind of data: R + W > N guarantees a fresh read, and anything lower buys speed at the price of stale answers you should measure.
+*Takeaway.* Choose R and W for each kind of data. R + W > N gives fresh reads while every replica set keeps to the usual N; anything lower buys speed at the price of stale answers you should measure.
 
 ## 7.4 Worked example: With three replicas only the settings above R + W = 3 are guaranteed fresh
 
@@ -93,9 +93,9 @@ With exponential delays of mean 50 ms, the expected wait for the fastest of 3 re
 
 ## 7.5 Trade-offs: Quorums move cost between reads and writes, so choose per operation
 
-- *Choose per operation.* Cassandra and DynamoDB let you choose the consistency level per request. Use quorum (or strongly consistent) reads where staleness causes harm (balances, permissions), and fast reads elsewhere (feeds, view counts). Choose this when one store serves both kinds of data.
-- *Read-your-writes cheaply.* Route a user's reads to the leader for a few seconds after she writes, or carry the version she wrote in her session and wait for a replica that has it. Choose this when only the writer must see the change at once.
-- *Geography multiplies latency.* A quorum across three regions waits for a cross-region round trip of 50 to 150 ms. Many systems keep quorums inside one region and replicate between regions asynchronously.
+- *Choose per operation.* Cassandra and DynamoDB let you choose the consistency level per request. Use quorum (or strongly consistent) reads when staleness causes harm (balances, permissions), and fast reads elsewhere (feeds, view counts).
+- *Read-your-writes cheaply.* Route a user's reads to the leader for a few seconds after she writes, or carry the version she wrote in her session and wait for a replica that has it. This is enough when only the writer must see the change at once.
+- *Geography multiplies latency.* A quorum across three regions waits for a cross-region round trip, taken here as 50 to 150 ms (an assumption; measure your own). Keeping the quorum inside one region avoids that wait, and copies to other regions then arrive late.
 - *Gossip is slow but survives failures.* It needs no coordinator, at the cost of seconds of propagation in large clusters.
 
 ## 7.6 Common mistakes: Four ways to misjudge stale reads
@@ -168,7 +168,7 @@ def gossip_rounds(n, seed):
 | 1,000 | 18.0 | 16.9 |
 | 10,000 | 23.1 | 22.5 |
 
-With writes every 10 ms and 50 ms of lag, reading one replica after a one-replica write is stale more than half the time. Every overlapping setting removes stale reads entirely; they differ only in who pays the latency. The gossip rounds track the formula closely and grow by only about five or six rounds for each tenfold increase in cluster size.
+With writes every 10 ms and 50 ms of lag, reading one replica after a one-replica write is stale more than half the time. No overlapping setting returned a stale read; they differ only in who pays the latency. The gossip rounds track the formula closely and grow by only about five or six rounds for each tenfold increase in cluster size.
 
 Figure 7.2 plots the stale-read rates: each bar is the share of reads that returned an old version (%). Figure 7.3 plots the gossip rounds: the number of nodes runs across, ten times more at each step, and the mean number of rounds runs up. The rings at the top of Figure 7.3 follow one run with 10 nodes: a filled dot is a node that knows the update.
 
@@ -225,7 +225,7 @@ The answers are under Chapter 7 in the free answers book, *Systems Design by Doi
 
 ## 7.9 Design record: A consistency decision record for the market-price app
 
-The artefact here is a decision record (template in Appendix A). Table 7.4 fills one from the lab results and the worked example, so that the next engineer can see why each choice was made.
+The price app uses two settings on one store. The view counter may be wrong and the phone-number permission may not, so Table 7.4, a **decision record** (template in Appendix A), accepts 55.41% stale reads for the first and pays a 34.4 ms median write to have none for the second.
 
 **Table 7.4.** Consistency decision record for the market-price app
 
@@ -237,13 +237,13 @@ The artefact here is a decision record (template in Appendix A). Table 7.4 fills
 | Reload after saving | Read from the leader for 5 seconds after a write (assumption) | Gives read-your-writes without a quorum read | Measured p99 replication lag passes 5 seconds |
 | Quorum scope | Inside one region | A cross-region round trip adds 50 to 150 ms (assumption) | Traders in a second region need fresh reads |
 
-Now do the same for your own system.
+Rerun the lab with your own replication lag before you copy a setting. Then ask, for each kind of data, who is harmed by an old value and for how long.
 
 ## 7.10 Notes for practitioners: What production adds to this chapter
 
 *Skippable on a first reading.*
 
-*Production realities.* Cassandra lets each request choose its consistency level (ONE, QUORUM or ALL), and DynamoDB reads are eventually consistent unless you ask for a strongly consistent read. Replication lag is not constant: it grows after a restart, during a repair and under heavy writes, so watch its tail, not its mean.
+*Production realities.* Cassandra lets each request choose its consistency level (ONE, QUORUM or ALL), and DynamoDB reads are eventually consistent unless you ask for a strongly consistent read. Replication lag grows after a restart, during a repair and under heavy writes. The rule in Table 7.4 that reads from the leader for 5 seconds after a save fails as soon as lag passes 5 seconds, so set an alarm on the p99.
 
 *Review checklist.*
 

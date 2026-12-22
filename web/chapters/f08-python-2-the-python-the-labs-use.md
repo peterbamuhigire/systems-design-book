@@ -6,7 +6,7 @@ part: 0
 needs: [F7]
 read_minutes: 180
 lab_minutes: 45
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter F7](ch:F7). You will meet: comprehension, module, class, context manager, seed, hash table, queue, heap, big-O. Time: about 3 hours to read and practise, 45 minutes for the lab.*
@@ -19,9 +19,7 @@ updated: 2026-12-22
 
 You open a lab and the code has things you have not seen: a list built in one line, a line that begins `if __name__`, a `with` block, a `random` seed, a `deque`. Each is small. Together they look like a second language, and a reader who does not know them stops reading the code and starts copying it.
 
-You need only a short list of habits to read every lab in the book, and you can learn them in an afternoon. You also need one more idea, which is how the cost of a job grows when the job gets bigger. A program that is quick on ten items may take hours on ten million, and the choice of container decides which.
-
-This chapter answers two questions. What Python does a lab use beyond the first programs? And which container should you choose for a job?
+You need only a short list of habits to read every lab in the book, and you can learn them in an afternoon. You also need one more idea, which is how the cost of a job grows when the job gets bigger. A program that is quick on ten items may take hours on ten million, and the choice of container decides which. So which container suits which job?
 
 ## F8.2 Learning goals: Read the lab style and choose a container
 
@@ -35,7 +33,7 @@ By the end of this chapter you will be able to:
 
 ## F8.3 Core ideas: Short forms, safe habits and the cost of a container
 
-Think of one till at the market. Customers join a line, and the order in which the till serves them is a design choice. That order is a **queue**, and the choice of how to hold it is the heart of this chapter.
+Think of one till at the market. Customers join a line, called a **queue**, and the order in which the till serves them is a design choice. So is the container that holds the line, and most of this chapter leads up to that choice.
 
 First, the short forms that the labs use.
 
@@ -189,7 +187,7 @@ The answers are under Chapter F8 in the free answers book, *Systems Design by Do
 
 ## F8.9 Design record: A container choice for one job
 
-The artefact is a **decision record** (template in Appendix A), here in its smallest form: one choice, its options and the reason. Table F8.2 records the choice for the till's waiting line.
+The lab's list and deque both served 24 customers with the same mean wait, so the answer cannot decide between them. The cost does: to serve a line of 1,000, a list moves 499,500 items and a deque moves none. Table F8.2 is the **decision record** (template in Appendix A) that keeps this reason beside the choice.
 
 **Table F8.2.** Container choice for the till's waiting line
 
@@ -202,7 +200,7 @@ The artefact is a **decision record** (template in Appendix A), here in its smal
 | Test | Same seed gives the same answer with a list and a deque; arrived equals served plus waiting |
 | Revisit when | The line stays under a dozen customers, so a list would do, or priorities change often |
 
-Now write the same record for a job of your own.
+For a job of your own, fill in the first row and the last row before the others. The job tells you which operation happens most often, and that points to a row of Table F8.1. The last row should give the size at which you would choose again.
 
 ## F8.10 Notes for practitioners: Choosing containers and measuring cost in production
 
@@ -218,7 +216,7 @@ Skippable on a first reading.
 - Is a conservation check in the tests, such as arrived equals served plus waiting?
 - Is a cost claim backed by a repeated measurement?
 
-*Failure stories.* No sourced failure story is cited here yet. A list used as a queue that slows when the line grows is a teaching case. [Chapter 83](ch:83) on operations cites sourced cases.
+*Failure stories.* A list used as a queue passes every small test. In Figure F8.2 it moves 499,500 items for a line of 1,000 and 31,996,000 for a line of 8,000: eight times the customers and 64 times the work.
 
 *Further reading.* [Chapter F9](ch:F9) on running the labs, [Chapter F10](ch:F10) on the maths that the book uses and [Chapter 2](ch:2) on queues and load.
 
@@ -229,5 +227,3 @@ Skippable on a first reading.
 - A dictionary and a set look up by hash; a deque takes from either end cheaply; a heap gives the smallest first.
 - Big-O describes how cost grows with size and not the exact time.
 - Choose the container by the job you do most often, then measure.
-
-Further reading: [Chapter F9](ch:F9) on running the labs and [Chapter 2](ch:2) on queues and load.

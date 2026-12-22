@@ -6,7 +6,7 @@ part: 3
 needs: [2, 13]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 2](ch:2) (a percentile shows what the slowest requests wait) and [Chapter 13](ch:13) (scaling out adds machines as load grows). You will meet: function as a service, cold start, warm instance, provisioned instance. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -19,7 +19,7 @@ updated: 2026-12-22
 
 A savings and loans cooperative lets members check balances and request loans by dialling an Unstructured Supplementary Service Data (USSD) code. The menu service is small, but its traffic is uneven: almost nothing at night, a morning rush, an evening rush, and sudden bursts when a short message service (SMS) promotion tells every member to dial in at noon. Two always-on servers sit idle most of the day.
 
-A serverless platform runs the code only when a request comes, and bills per request. That looks ideal, until a member dialling at 3 a.m. waits almost a second for the platform to start an instance. This chapter measures that wait and finds the point where always-on servers become cheaper. The question: when is paying per request the better deal, and who pays the cold-start wait?
+A serverless platform runs the code only when a request comes, and bills per request. That looks ideal, until a member dialling at 3 a.m. waits almost a second for the platform to start an instance. The question: when is paying per request the better deal, and who pays the cold-start wait?
 
 ## 29.2 Learning goals: Judge when on-demand code beats servers, and what it costs in waits
 
@@ -47,13 +47,11 @@ By the end of this chapter you will be able to:
 
 *Limits.* Execution time limits, no reliable local state between requests, concurrency limits, and harder local testing. Session state (a USSD session spans several requests) must live in an external store.
 
-This is drawn in Figure 29.1.
+Figure 29.1 times a warm request against a cold one, then marks the night's 18 requests.
 
 ![Two time bars on one scale. When a warm instance is idle, a request is answered in 60 ms. When none is idle, the platform first starts an instance for 800 ms and then answers, 860 ms in all. Below, a line from 00:00 to 05:00 marks the night's 18 requests; 7 of them, drawn as orange squares, had no request in the 10 minutes before them and were cold. The other 11, drawn as blue circles, found the instance still warm. Over the whole day 57 of 667,351 requests were cold.](../images/ch29-figure-29-1.svg)
 
 **Figure 29.1.** A request waits for a cold start only when no warm instance is idle. Most requests at night still find a warm instance, and a gap of more than 10 minutes is what makes one cold. Source: section 29.3.
-
-The same rule makes daytime fast and night-time slow: a warm instance is waiting only if requests come often enough to keep one.
 
 *Takeaway.* Serverless wins when traffic is low or spiky, and cold starts fall on the quiet hours and the bursts, so keep session state outside the function.
 
@@ -74,8 +72,6 @@ At the lab's prices (assumptions, not a provider's list), the day costs \$0.29 s
 
 Serverless first costs more at 16.5 times today's traffic. After that the servers are dearer again for two short stretches: from about 18.0 to 20.5 times, when a fifth server is added, and from about 24.0 to 24.6 times, when a sixth is. From there to 30 times, serverless costs more.
 
-Price a pay-per-request bill like any cost sheet ([Chapter F10](ch:F10)): count requests, multiply by the price per million, add storage and egress, and date every price.
-
 *Steps to check the bill.*
 
 1. Count the night requests that were cold: 7 of 18 is 39%.
@@ -84,9 +80,25 @@ Price a pay-per-request bill like any cost sheet ([Chapter F10](ch:F10)): count 
 
 *Try it with.* At x30 traffic the lab gives \$8.79 serverless and six servers at \$7.20. Which is cheaper, by how much a day, and what does one more always-on server add to the servers' bill?
 
+*A bill for twelve months.* Price a pay-per-request bill like any cost sheet ([Chapter F10](ch:F10)): count the units, multiply by the price per unit, and date every price. Then separate what flows from what is stored. Requests, running time and bytes sent are paid for once. Stored data is paid for again every month until someone deletes it.
+
+Take the menu at 20,000,000 requests a month, about 30 of the lab's days. Each request runs for 60 ms, sends a 2 KB reply and leaves a 3 KB log record, so the logs grow by 60 GB a month. These example prices are made up for the exercise and are not quotes: UGX 100 a month for each GB held at the month's end, 750 per million requests, 15 per 1,000 seconds of running time and 350 per GB sent. Table 29.2 shows the bill.
+
+**Table 29.2.** Twelve months of the USSD menu at example prices, in whole UGX
+
+| Line | Kind | Month 1 | Month 12 | Twelve months | With logs kept 3 months |
+| --- | --- | --- | --- | --- | --- |
+| Log storage | stored | 6,000 | 72,000 | 468,000 | 198,000 |
+| Requests | flows | 15,000 | 15,000 | 180,000 | 180,000 |
+| Running time | flows | 18,000 | 18,000 | 216,000 | 216,000 |
+| Bytes sent | flows | 14,000 | 14,000 | 168,000 | 168,000 |
+| Total | | 53,000 | 119,000 | 1,032,000 | 762,000 |
+
+Storage is the smallest line in month 1 and the largest over the year, because month 12 pays for twelve months of logs: 12 × 60 × 100 = 72,000. Deleting logs older than three months stops the growth and saves UGX 270,000. First check how long the cooperative must keep its records.
+
 ## 29.5 Trade-offs: Paying per use buys cheap quiet hours and sells off the first request
 
-- *Pay per use against pay for capacity.* Servers win for high, steady traffic. Choose this when traffic is low, spiky or hard to forecast; that is where serverless wins.
+- *Pay per use against pay for capacity.* Servers win for high, steady traffic. Choose serverless when traffic is low, spiky or hard to forecast.
 - *Cold starts against cost.* Keeping instances always warm (provisioned) removes cold starts and brings back the cost of idle capacity. Choose this when a slow first request costs users more than the idle capacity costs you.
 - *Start-up time is yours to shrink.* Small packages, lazy initialisation and reused connections shorten every cold start.
 - *Lock-in.* Function code is portable; triggers, permissions and the surrounding services often are not.
@@ -134,10 +146,11 @@ For each request, the platform reclaims instances idle too long, then reuses the
 5. Reclaim idle instances after 1 minute: `--keep-warm-min 1`.
 6. In Part B, find where serverless stops being cheaper.
 7. Make start-up slow: `--cold-ms 3000`. What changes, and what does not?
+8. Price twelve months: `--bill`, then `--bill --keep-months 3`. Which line is the largest each time?
 
-*Results to expect.* Table 29.2 gives the results (from the lab, seed 1).
+*Results to expect.* Table 29.3 gives the results (from the lab, seed 1). Step 8 prints the figures in Table 29.2.
 
-**Table 29.2.** Lab results: cold starts and cost for a day of USSD traffic
+**Table 29.3.** Lab results: cold starts and cost for a day of USSD traffic
 
 | Run | Result |
 | --- | --- |
@@ -153,9 +166,9 @@ The cost of both options is drawn in Figure 29.2. The horizontal axis is traffic
 
 **Figure 29.2.** The serverless line first crosses the servers' step line at about 16.5 times today's traffic. The servers' line rises in steps because servers are bought whole, so the two lines cross more than once. Source: section 29.7.
 
-Cold starts are rare by count and concentrated by time: they fall on the night's few users and on everyone in a burst. Serverless is about eight times cheaper for this service today, and stays cheaper until traffic reaches about 16.5 times today's.
+Serverless is about eight times cheaper for this service today, and stays cheaper until traffic reaches about 16.5 times today's.
 
-*When your result differs.* The seed and the hourly profile are fixed, so the counts must match Table 29.2 exactly. If the cold starts differ, check that `--burst`, `--keep-warm-min` and `--cold-ms` are at their defaults.
+*When your result differs.* The seed and the hourly profile are fixed, so the counts must match Table 29.3 exactly. If the cold starts differ, check that `--burst`, `--keep-warm-min` and `--cold-ms` are at their defaults.
 
 *Limits of the lab.* The platform is a simple model with made-up prices. Real providers reclaim instances by their own rules, charge for memory and duration in their own units, and change both over time. Use the lab to learn the shape of the cost and not to forecast a bill.
 
@@ -198,27 +211,30 @@ The answers are under Chapter 29 in the free answers book, *Systems Design by Do
 
 10. Think of something your home, farm or business could either pay for per use or own, such as a maize sheller or a printer. Write both monthly costs, find the number of uses at which owning becomes cheaper, and decide which suits an ordinary month.
 
+*Price a year*
+
+11. A clinic's app stores 40 GB of new scans each month, deletes none, and sends 100 GB a month to doctors' phones. At the example prices of Table 29.2, what do storage and sending each cost over twelve months? In which month does storage first cost more than sending, and which line would you cut first?
+
 ## 29.9 Design record: A hosting decision record for the USSD menu
 
-The artefact here is a decision record (template in Appendix A). Table 29.3 fills one from the lab results and the answer-key extensions. The prices are the lab's assumptions, not a provider's list.
+Where should the menu run? The number that could overturn the answer in Table 29.4 is the break-even, 16.5 times today's traffic, so this decision record (template in Appendix A) puts it in the last column of the first row. The prices are the lab's assumptions, not a provider's list. For your own service, use your provider's prices with the date you read them, and work out the break-even again.
 
-**Table 29.3.** Hosting decision record for the USSD menu service
+**Table 29.4.** Hosting decision record for the USSD menu service
 
 | Decision | Choice | Cost and evidence | Revisit when |
 | --- | --- | --- | --- |
 | Hosting | Serverless for now | \$0.29 a day against \$2.40 for two servers (from the lab, Part B; prices are assumptions) | Traffic passes 16.5 times today's |
 | Idle time before reclaim | Keep the platform default | 57 cold starts a day; with 1 minute, 563 (from the lab) | Night users complain |
-| Noon promotions | Provision 5 instances before a promotion | Cold starts on a noon burst fall from 181 to 125; 20 instances give 12 (from `solutions/ch29_serverless/extensions.py`) | The idle cost of provisioned instances grows |
+| Noon promotions | Provision 5 instances before a promotion | On a day with a noon burst, cold starts fall from 181 to 125; 20 instances give 12 (from `solutions/ch29_serverless/extensions.py`) | The idle cost of provisioned instances grows |
 | Start-up time | Keep it near 200 ms | Cold starts at noon: 31 at 200 ms, 127 at 800 ms, 397 at 3,000 ms (from the extensions) | The code gains heavy start-up work |
 | Session state | An external store, not the instance | Not measured in the lab (assumption) | A session spans many requests |
-
-Now do the same for your own system.
+| Log records | Delete after three months, if the record-keeping rules allow | UGX 762,000 a year against 1,032,000 (from the lab, `--bill`; example prices) | An auditor needs older logs |
 
 ## 29.10 Notes for practitioners: What production adds to this chapter
 
 *Skippable on a first reading.*
 
-*Production realities.* Providers set their own limits on running time, memory, package size and concurrent instances, and change them; read the current figures from the provider's documentation before you design. Measure cold starts from real logs, by hour, since a cold start's cost depends on the runtime and the start-up code. Also budget for the services around the functions (gateways, queues, logs), which often cost more than the functions.
+*Production realities.* Providers set their own limits on running time, memory, package size and concurrent instances, and change them; read the current figures from the provider's documentation before you design. Measure cold starts from real logs, by hour, since a cold start's cost depends on the runtime and the start-up code. Also budget for the services around the functions (gateways, queues, logs), which can cost more than the functions.
 
 *Review checklist.*
 

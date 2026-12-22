@@ -6,10 +6,10 @@ part: 2
 needs: [4, 12]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
-*Needs: [Chapter 4](ch:4) (a transaction is all or nothing) and [Chapter 12](ch:12) (the access pattern decides the layout). You will meet: relational model, normalisation, NoSQL, document store, key-value database, wide-column store, graph store, denormalisation, schema. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: [Chapter 4](ch:4) (a transaction is all or nothing) and [Chapter 12](ch:12) (the access pattern decides the layout). You will meet: relational model, normalisation, NoSQL, document store, key-value database, wide-column store, graph store, denormalisation, schema, row key. Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ![A farmer stands between two tall shelves with a basket of maize and an open sack of coffee. On the left shelf one large card is tied by strings to three smaller cards, and those to eight more. The right shelf is packed with thick folders, all with the same blue label.](../images/ch17-opening.svg)
 
@@ -48,6 +48,15 @@ By the end of this chapter you will be able to:
 
 **Schema.** A schema is the set of rules about what a record may hold. Relational databases check a schema on write. Document stores usually accept any document, which makes change easy and pushes validation into the application: the schema still exists, in your code.
 
+**Row key.** A row key is the value by which a wide-column store sorts its rows and finds them. Rows with neighbouring keys are stored together, so reading neighbours is one quick scan. The order of the parts in the key decides who the neighbours are. This section describes stores that keep the whole table in key order, such as HBase and Bigtable. Cassandra hashes the first part of the key to choose a server and sorts only within that part, so its keys need a different design.
+
+Take 400 rain gauges that each send a reading every 15 minutes. In 30 days one station sends 96 × 30 = 2,880 readings, and all of them send 1,152,000. A forecaster asks two questions: what did one station record this month, and what do all stations show now?
+
+- *Station first, then time.* The month is one scan of 2,880 neighbouring rows. The view of all stations needs 400 separate lookups, one per station.
+- *Time first, then station.* The view of all stations is one scan of 400 rows. The month is now scattered: its 2,880 rows lie 400 apart, so it takes 2,880 lookups. Every new reading also has the latest time, so all the writes land at the end of the table, on one server ([Chapter 21](ch:21)).
+
+Neither key serves both questions. A common way out is to keep the station-first table and add a second, small one with a single row per station, overwritten by each new reading. Both questions are then one scan. The price is two writes per reading, 76,800 a day where there were 38,400.
+
 *Choosing.* Start from the access patterns ([Chapter 12](ch:12)). Data read together as one unit, rarely shared and rarely changed in many places, suits documents. Data shared by many records, changed in one place, or queried in many different ways suits tables. Many systems use both.
 
 Figure 17.1 shows where a cooperative's name is stored in each model, and what a rename has to change.
@@ -55,8 +64,6 @@ Figure 17.1 shows where a cooperative's name is stored in each model, and what a
 ![Top, the relational model: a row of listings points to a row of farmers, which points to one row of coops, where the name Cooperative 07 is stored once, so a rename changes 1 row. Bottom, the document model: each of the 200 listing documents holds its own copy of the name. The rename to Elgon Hills Growers rewrites them one by one and crashes after 80, so 80 documents show the new name and 120 still show the old one.](../images/ch17-figure-17-1.svg)
 
 **Figure 17.1.** Cooperative 07 in both models. The rename changes one row at the top; at the bottom a crash part of the way through leaves 120 old copies. Source: sections 17.4 and 17.7.
-
-Both models answer a listing page correctly. They differ in where the cooperative's name lives, and so in what a rename costs.
 
 *Takeaway.* Choose the model from the access patterns: copies make reads cheap and every change costly, and a single stored fact makes changes cheap and reads join.
 
@@ -75,7 +82,7 @@ Cooperative 07 has 50 farmers with 4 listings each: 200 listings. Table 17.1 com
 
 The join costs a little on every page view. Denormalisation costs on every change to shared data, and it can leave the data inconsistent.
 
-Follow the steps:
+Count the reads and writes behind each row:
 
 1. *Page.* The relational page joins three tables; the document page is one read.
 2. *Relational rename.* Update one row: 1 write.
@@ -86,10 +93,10 @@ Follow the steps:
 
 ## 17.5 Trade-offs: Embedding speeds reads and multiplies writes
 
-- *Embed what belongs to one parent and changes with it.* A listing's photos and price history belong in the listing document. Choose this when the data is read together and changes together.
-- *Reference what is shared.* A cooperative is shared by 200 listings; store its id and look the name up, or accept a rename job. Choose this when many records share the fact and it changes.
+- *Embed what belongs to one parent and changes with it.* A listing's photos and price history belong in the listing document, because no other listing needs them.
+- *Reference what is shared.* A cooperative is shared by 200 listings; store its id and look the name up. Accept copies and a rename job only when that extra lookup is too slow.
 - *If you denormalise, make the update job safe.* It must be resumable (skip documents already updated) and idempotent, and readers must tolerate a mix while it runs.
-- *Relational databases scale further than their reputation.* With indexes, replicas and caching (Chapters [14](ch:14) and [18](ch:18)), a relational database handles most products. Choose NoSQL for a specific need: very high write rates, flexible schemas, or key-value speed.
+- *Relational databases scale further than their reputation.* With indexes, replicas and caching (Chapters [14](ch:14) and [18](ch:18)), a relational database handles most products. Choose NoSQL when you can name the need: very high write rates, flexible schemas, or key-value speed.
 
 ## 17.6 Common mistakes: Four ways to pick a store too early
 
@@ -196,9 +203,13 @@ The answers are under Chapter 17 in the free answers book, *Systems Design by Do
 
 12. Choose a fact that many records repeat at your school or work, such as a teacher's name on report cards. Sketch it in both models. Count the writes when it changes and the records left wrong if the change stops at 100. Pick a model and say why.
 
+*Choose a row key*
+
+13. Sixty clinics each log the temperature of a vaccine fridge once an hour for 30 days in a wide-column store. A nurse asks for one fridge over the whole month; a supervisor asks for all fridges in the last hour. For each order of the row key, count the rows read and the separate scans for both questions. Then choose a design and give its writes per day.
+
 ## 17.9 Design record: A data-model decision record for the produce marketplace
 
-The artefact here is a decision record (template in Appendix A). Table 17.3 fills one from the lab results.
+The question to settle for each kind of data is whether it belongs to one listing or to many. Table 17.3, a decision record (template in Appendix A), embeds the first kind and references the second, because a rename took 1 write by reference and 200 as copies. List your own shared facts first, and beside each write the number of records that would carry a copy.
 
 **Table 17.3.** Data-model decision record for the produce marketplace
 
@@ -210,8 +221,6 @@ The artefact here is a decision record (template in Appendix A). Table 17.3 fill
 | Totals per district | Relational query, or a summary kept up to date | The document model reads all 8,000 documents (exercise 6) | Reports run at peak time |
 | Rename job | Resumable and safe to repeat | A crash after 80 documents left two names (from the lab) | The store gains multi-document transactions |
 | Store | One relational database | Indexes, replicas and caching carry a marketplace of this size (assumption) | Write rates pass one server |
-
-Now do the same for your own system.
 
 ## 17.10 Notes for practitioners: What production adds to this chapter
 

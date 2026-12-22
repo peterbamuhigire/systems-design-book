@@ -6,7 +6,7 @@ part: 6
 needs: [37, 44, 51]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 37](ch:37) (a rate limiter protects a hot path), [Chapter 44](ch:44) (a retried action must be safe to repeat) and [Chapter 51](ch:51) (one hot row can be split into several). You will meet: cart hold. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -37,9 +37,7 @@ By the end of this chapter you will be able to:
 
 **Cart hold.** A claim on one item while its buyer pays, ended by payment or a timer. A hold that never ends locks bags in abandoned carts; one that ends before a normal payment completes refuses paying customers.
 
-*Sagas.* Checkout spans stock, the mobile-money provider and the delivery service; no single transaction covers them. A saga runs the steps one at a time and gives each a compensating step. When a step fails, the compensations of the steps already done run in reverse order.
-
-This is drawn in Figure 55.1.
+*Sagas.* Checkout spans stock, the mobile-money provider and the delivery service; no single transaction covers them. A saga runs the steps one at a time and gives each a compensating step. When a step fails, the compensations of the steps already done run in reverse order (Figure 55.1).
 
 ![Three checkout steps run from left to right: reserve stock and take payment succeed, and book delivery fails, marked with a cross. Under each step stands its compensation: release stock, refund and cancel delivery. After the failure a dashed path runs back from right to left: first refund, then release stock. Cancel delivery is drawn in dashes and is not needed, because no delivery was booked.](../images/ch55-figure-55-1.svg)
 
@@ -82,7 +80,7 @@ Read-then-write promised three bags and still shows one left. The conditional up
 
 ## 55.6 Common mistakes: Four ways a flash sale oversells, strands stock or charges twice
 
-- *Checking stock in the app, then writing.* The gap between them oversells.
+- *Checking stock in the app, then writing.* Two buyers who read in the gap are promised the same bag.
 - *Holds without expiry.* The sale ends with bags in abandoned carts.
 - *Charging before reserving.* Every buyer after the last bag needs a refund.
 - *Retrying payments without a key.* A lost reply becomes a double charge.
@@ -145,11 +143,11 @@ def sell(stock=500, buyers=20_000, window_ms=1000, work_ms=5, method="read-then-
 | Part C, saga, idempotent retry | 0; 0; 0 |
 | `--buyers 1000 --hold-min 5` | read-then-write: 1,000 promised; 5-minute hold: 489 sold, 492 too late |
 
-Every read-then-write buyer was promised a bag; the conditional update promised exactly 500. A hold must outlast payment but not much longer. The saga leaves nothing stuck, and only the idempotency key stops double charges.
+Every read-then-write buyer was promised a bag; the conditional update promised exactly 500. A hold must outlast the slowest payment, but not by much. The saga leaves nothing stuck, and only the idempotency key stops double charges.
 
 *When your result differs.* The buyers, abandoned carts and failures use a fixed seed, so Table 55.2 must match exactly. If it differs, check that you left `--buyers` and `--hold-min` at their defaults; only the last row changes them.
 
-*Limits of the lab.* Arrival times, payments and failures are simulated. The lab has no real database, no mobile-money provider, no second product and no buyer who retries from a different phone.
+*Limits of the lab.* Arrival times, payments and failures are simulated. There is one product, no mobile-money provider is called, and no buyer retries from a different phone.
 
 *Check your work.*
 
@@ -192,7 +190,7 @@ The answers are under Chapter 55 in the free answers book, *Systems Design by Do
 
 ## 55.9 Design record: A decision record for the flash sale
 
-The artefact here is a decision record (template in Appendix A). Table 55.3 fills one from the lab results and the answer-key extensions.
+Expect the length of the hold to be questioned by both sides: buyers want longer, the shop wants its stock back. Table 55.3 defends 10 minutes, which sold all 500 bags, while 5 minutes sold 489 and 30 minutes sold 454. It uses the template in Appendix A.
 
 **Table 55.3.** Decision record for the flash sale
 
@@ -204,7 +202,7 @@ The artefact here is a decision record (template in Appendix A). Table 55.3 fill
 | Step order | Reserve before charging | 0 refunds, against 1,300 when charging first (from the answer-key extensions) | Reserving becomes the slower or costlier step |
 | Payment retry | The order id as the idempotency key | 0 charged twice, against 226 with a plain retry (from the lab) | The provider offers no idempotency key |
 
-Now do the same for your own system.
+Replace the lab's slowest payment of 8 minutes with your provider's, and add a row for any checkout step that cannot be undone.
 
 ## 55.10 Notes for practitioners: What production adds to this chapter
 
@@ -221,7 +219,7 @@ Now do the same for your own system.
 - Does every payment retry carry the same idempotency key?
 - Is the daily statement reconciled against orders?
 
-*Failure stories.* The lab's own read-then-write counter read the stock and wrote it back 5 ms later: with 20,000 buyers in the first second it promised a bag to all 20,000 and showed 301 left (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* A counter that read the stock and wrote it back 5 ms later promised a bag to all 20,000 buyers in the first second and still showed 301 left (from the lab, default seed).
 
 *Further reading.* Hector Garcia-Molina and Kenneth Salem, "Sagas", SIGMOD 1987 (long-lived transactions as steps with compensations). Chapter 44 covers idempotency keys and the outbox pattern.
 
@@ -230,5 +228,3 @@ Now do the same for your own system.
 - Decrement stock with one atomic conditional update.
 - Hold items for as long as payment takes, then release them.
 - Run checkout as a saga with compensations, and retry payments with an idempotency key.
-
-Further reading: Hector Garcia-Molina and Kenneth Salem, "Sagas", SIGMOD 1987 (long-lived transactions as steps with compensations). [Chapter 44](ch:44) covers idempotency keys and the outbox pattern.

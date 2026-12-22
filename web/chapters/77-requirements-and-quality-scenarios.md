@@ -6,10 +6,10 @@ part: 8
 needs: [F2, F10, 2]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
-*Needs: [Chapter F2](ch:F2) (the life of a system, from need to retirement), [Chapter F10](ch:F10) (percentiles and estimates) and [Chapter 2](ch:2) (latency and throughput). You will meet: stakeholder, functional requirement, non-functional requirement, fit criterion, acceptance criterion, assumption, quality scenario. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: [Chapter F2](ch:F2) (the life of a system, from need to retirement), [Chapter F10](ch:F10) (percentiles and estimates) and [Chapter 2](ch:2) (latency and throughput). You will meet: stakeholder, functional requirement, non-functional requirement, fit criterion, acceptance criterion, assumption, quality scenario, business rule. Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ![In a clinic waiting room a phone lies on the counter and shows only a ring of loading dots. A nurse looks down at it with a worried face. A developer beside her points at the same phone and smiles. Four patients wait on a bench behind them.](../images/ch77-opening.svg)
 
@@ -17,7 +17,7 @@ updated: 2026-12-22
 
 ## 77.1 The problem: "It must be fast" cannot be built or tested
 
-A clinic asks for an appointment service. The nurse says it must be fast. The developer builds it and tests it on an office network with one user, where every screen answers in 90 ms, and calls it done. On the first Monday, 40 people use it at once from a clinic with a 2G link, and the booking screen takes nearly two seconds. The nurse says it is not fast. The developer says it is. Neither is wrong, because nobody wrote down what "fast" meant, for whom, under what load, or how it would be measured. The question this chapter answers is: how do you turn a wish into a statement that a test can pass or fail?
+A clinic asks for an appointment service. The nurse says it must be fast. The developer builds it and tests it on an office network with one user, where every screen answers in 90 ms, and calls it done. On the first Monday, 40 people use it at once from a clinic with a 2G link, and the booking screen takes nearly two seconds. The nurse says it is not fast. The developer says it is. Neither is wrong, because nobody wrote down what "fast" meant, for whom, under what load, or how it would be measured. How could the wish have been written so that a test could pass or fail it?
 
 ## 77.2 Learning goals: Name who is asked, write a testable requirement and test it
 
@@ -31,7 +31,7 @@ By the end of this chapter you will be able to:
 
 ## 77.3 Core ideas: Stakeholders, requirement families and measurable quality
 
-A **stakeholder** is a person or group who pays for, uses, runs, maintains or is bound by the system, or who is affected by it. The clinic's payer (the clinic owner) is not always its user (the nurse). The others are the patient who gets the reminder, the operator who keeps it running, the maintainer who changes it and the regulator who sets the rules for health records. Each wants something different, and the payer's wish for low cost can fight the user's wish for speed. Figure 77.1 is drawn as a map of who must be asked.
+A **stakeholder** is a person or group who pays for, uses, runs, maintains or is bound by the system, or who is affected by it. The clinic's payer (the clinic owner) is not always its user (the nurse). The others are the patient who gets the reminder, the operator who keeps it running, the maintainer who changes it and the regulator who sets the rules for health records. Each wants something different, and the payer's wish for low cost can fight the user's wish for speed. Figure 77.1 maps the six people to ask.
 
 ![The clinic appointment service stands in the middle with three people on each side, each saying what they want. Left, from the top: the payer, the clinic owner, wants low cost; the user, the nurse, wants a fast screen; the patient wants the reminder to arrive. Right: the operator wants few night calls; the maintainer wants easy changes; the regulator wants health records protected. The payer and the user are marked as two different people whose wishes can conflict.](../images/ch77-figure-77-1.svg)
 
@@ -84,7 +84,7 @@ The nurse says the booking screen must be fast. Ask: fast for what, measured how
 4. *Load and link:* 40 users at once, each booking about every 10 seconds, on a 2G link. These are assumptions, taken from the nurse's description of Monday morning and to be confirmed by observation.
 5. *Values:* the nurse says over 1,200 ms is unusable, 800 ms feels fine and 500 ms would delight. These become least 1,200, planned 800, best 500.
 
-The statement is set out in Table 77.2.
+Table 77.2 puts the five answers into one statement.
 
 **Table 77.2.** A quality statement with least, planned and best values
 
@@ -147,7 +147,7 @@ good system: p95 494 ms against planned 800 ms -> PASS
 bad system: p95 581304 ms against planned 800 ms -> FAIL
 ```
 
-The good system passes with 306 ms to spare. The bad system's single slow worker takes 400 ms per booking while a booking arrives every 250 ms on average, so the queue grows without limit and the 95th percentile climbs far past the requirement. Figure 77.2 is drawn from the same run. Its horizontal axis is the 95th percentile response time in milliseconds, on a logarithmic scale; each row is one system, and the dashed line marks the planned value and the dotted line the least value.
+The good system passes with 306 ms to spare. The bad system's single slow worker takes 400 ms per booking while a booking arrives every 250 ms on average, so the queue grows without limit and the 95th percentile climbs far past the requirement. Figure 77.2 plots the same run, one row for each system. The axis is the 95th percentile response time in milliseconds, on a logarithmic scale; the dashed line marks the planned value and the dotted line the least value.
 
 ![A dot chart on a logarithmic axis of milliseconds from 10 to 1,000,000. A dashed line marks the planned value, 800 ms, and a dotted line the least acceptable value, 1,200 ms. The good system, 4 workers at 60 ms a booking, sits left of the line at 494 ms. The bad system, 1 worker at 400 ms a booking, sits far to the right at 581,304 ms.](../images/ch77-figure-77-2.svg)
 
@@ -191,7 +191,7 @@ The answers are under Chapter 77 in the free answers book, *Systems Design by Do
 
 ## 77.9 Design record: A requirements table for the clinic service
 
-The artefact here is a requirements table (template in Appendix A). Table 77.3 fills one from the lab.
+Before the clinic pays, it can check the service against Table 77.3, a requirements table (template in Appendix A). Q1 is settled for now by the lab's 494 ms. Q2 and A1 are still assumptions, and the last column says so.
 
 **Table 77.3.** Requirements table for the clinic appointment service
 
@@ -211,7 +211,7 @@ The artefact here is a requirements table (template in Appendix A). Table 77.3 f
 | BR-2 | The reminder SMS is sent this many hours before the visit | 24 | F2 |
 | BR-3 | A new SIM may send at most this much mobile money per day (the fraud example in section 77.3) | 500,000 UGX | Fraud rule |
 
-Now do the same for your own system.
+In your own table, change the values before the wording: take least, planned and best from the people who will use the screen, and name who will count the users.
 
 ## 77.10 Notes for practitioners: What production adds to this chapter
 
@@ -228,7 +228,7 @@ Now do the same for your own system.
 - Can each requirement be failed by a test that someone could run?
 - Is there an owner who may change each planned value?
 
-*Failure stories.* In the lab, a clinic booking screen with a 60 ms service time passes at 4 workers. One worker with a 400 ms service time misses the limit by hundreds of times. The words "answers within 800 ms" decide the design only once they carry a load and a percentile (from the lab, seed 1, not an outside incident).
+*Failure stories.* In the lab, a clinic booking screen with a 60 ms service time passes at 4 workers. One worker with a 400 ms service time misses the limit by hundreds of times. The words "answers within 800 ms" decide the design only once they carry a load and a percentile.
 
 *Last checked.* December 2026, for the publication details of the readings below. This chapter names no tool version or price.
 

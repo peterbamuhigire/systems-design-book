@@ -6,7 +6,7 @@ part: 6
 needs: [22, 26]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 22](ch:22) (an index turns a search into a lookup) and [Chapter 26](ch:26) (a stream carries events to a counting job). You will meet: posting list, Count-Min Sketch, trending word. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -37,11 +37,9 @@ By the end of this chapter you will be able to:
 
 **Posting list.** The list of posts that contain one word; an inverted index is a map from each word to its posting list.
 
-**Count-Min Sketch.** A fixed grid of counters, d rows of w. Each row has its own hash function; a word adds 1 to one counter in each row. A word's count is the smallest of its d counters. Other words sharing a counter can only add to it, so the estimate is never too low; the minimum over rows removes most of the excess. Errors are small next to a common word's count and huge next to a rare word's.
+**Count-Min Sketch.** A fixed grid of counters, d rows of w. Each row has its own hash function; a word adds 1 to one counter in each row. A word's count is the smallest of its d counters (Figure 54.1). Other words sharing a counter can only add to it, so the estimate is never too low; the minimum over rows removes most of the excess. Errors are small next to a common word's count and huge next to a rare word's.
 
 **Trending word.** A word that is common enough to matter and much commoner than its usual rate, for example more than twice its average over the last 24 hours. A word that is always common (water, road) is not news.
-
-This is drawn in Figure 54.1.
 
 ![Two rows of five counters, numbered 0 to 4. Row 1 reads 7, 0, 0, 5, 0 and row 2 reads 0, 0, 9, 0, 3; under each total are the words that added to it. Below, each word's two counters are read and the smaller is taken. Water has 7 and 9, so 7, its true count. Flood has 5 and 9, so 5, against a true count of 2: pipe shares its counter in row 1 and water its counter in row 2. Pipe has 5 and 3, so 3, its true count.](../images/ch54-figure-54-1.svg)
 
@@ -139,7 +137,7 @@ The index reads a seventh of what a scan reads and finds the same posts; the ske
 
 *When your result differs.* The posts and the storm use a fixed seed, so Table 54.2 must match exactly. If it differs, check that you left `--width` and `--depth` at their defaults; only the last row should change when you shrink the sketch.
 
-*Limits of the lab.* The posts are made up, with words drawn from a Zipf vocabulary, and work is counted in postings read, not timed. The lab has no stemming, no spelling variants or local languages, no repeated reports of one incident and no deleted posts.
+*Limits of the lab.* The posts are made up, with words drawn from a Zipf vocabulary, and work is counted in postings read, not timed. Words must match exactly: "pipes" does not find "pipe", and spelling variants and local languages are ignored. Ten reports of one incident count as ten.
 
 *Check your work.*
 
@@ -182,7 +180,7 @@ The answers are under Chapter 54 in the free answers book, *Systems Design by Do
 
 ## 54.9 Design record: A decision record for the alerts board
 
-The artefact here is a decision record (template in Appendix A). Table 54.3 fills one from the lab results and the answer-key extensions.
+One day a resident will ask why the board raised no alert, and staff will need the exact rule: at least 30 mentions in the hour, and at least twice the usual rate. In the lab that rule showed flood alone in hour 40 and nothing in hour 30. Table 54.3 records it with the choices for search and counting (template in Appendix A).
 
 **Table 54.3.** Decision record for the alerts board
 
@@ -193,7 +191,7 @@ The artefact here is a decision record (template in Appendix A). Table 54.3 fill
 | Trend rule | At least 30 mentions this hour and at least twice the usual rate | Hour 40 trends flood alone and quiet hour 30 trends nothing; ranking by ratio alone shows two rare words as noise (from the answer-key extensions) | Small wards need a lower floor |
 | Index freshness | Index each post as it arrives; partition by time | Common words make long lists, such as 31,807 postings for "water road", so a recent partition is read first (from the answer-key extensions) | Write load makes batching necessary |
 
-Now do the same for your own system.
+Take the floor of 30 from your own quiet weeks. In a small town it could hide a real flood.
 
 ## 54.10 Notes for practitioners: What production adds to this chapter
 
@@ -210,7 +208,7 @@ Now do the same for your own system.
 - Are old sketches and index partitions retired?
 - Can staff mark a trend as handled?
 
-*Failure stories.* The lab's own index without normalising kept words as typed: a search for "burst pipe" found 76 of the 169 posts, because "Burst" and "pipe." were different words from "burst" and "pipe" (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* An index that kept words as typed found 76 of the 169 posts about a burst pipe, because "Burst" and "pipe." were different words from "burst" and "pipe" (from the lab, default seed).
 
 *Further reading.* Graham Cormode and S. Muthukrishnan, "An Improved Data Stream Summary: The Count-Min Sketch and its Applications", Journal of Algorithms 55(1), 2005 (the sketch and its error bound). Christopher Manning, Prabhakar Raghavan and Hinrich Schütze, *Introduction to Information Retrieval*, Cambridge University Press, 2008 (inverted indexes and tokenisation).
 
@@ -219,5 +217,3 @@ Now do the same for your own system.
 - Normalise, then index: a query reads posting lists, not posts.
 - A Count-Min Sketch counts heavy hitters in fixed space; never trust it for rare items.
 - A trend is common enough and much commoner than usual: use a floor and a ratio.
-
-Further reading: Graham Cormode and S. Muthukrishnan, "An Improved Data Stream Summary: The Count-Min Sketch and its Applications", Journal of Algorithms 55(1), 2005. Christopher Manning, Prabhakar Raghavan and Hinrich Schütze, *Introduction to Information Retrieval*, Cambridge University Press, 2008 (inverted indexes and tokenisation).

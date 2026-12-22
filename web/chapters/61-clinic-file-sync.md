@@ -6,7 +6,7 @@ part: 6
 needs: [21, 43, 49]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 21](ch:21) (splitting data by key), [Chapter 43](ch:43) (who may do what) and [Chapter 49](ch:49) (resuming transfers). You will meet: content-defined chunking, chunk hash, inherited permission. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -35,9 +35,7 @@ By the end of this chapter you will be able to:
 
 **Chunk hash.** A strong hash of one chunk of a file, used as the chunk's name. The client splits each file into chunks and hashes each one. It sends the list of hashes; the server answers with the hashes it lacks, and only those chunks travel.
 
-**Content-defined chunking.** Ending a chunk wherever a rolling hash of the last few bytes matches a pattern, so that boundaries move with the content. If chunks are cut every 8 KB, inserting 100 bytes shifts every later chunk, and none of them match any more. With content-defined chunks, usually only the chunk that holds the insert changes.
-
-This is drawn in Figure 61.1.
+**Content-defined chunking.** Ending a chunk wherever a rolling hash of the last few bytes matches a pattern, so that boundaries move with the content. If chunks are cut every 8 KB, inserting 100 bytes shifts every later chunk, and none of them match any more. With content-defined chunks, usually only the chunk that holds the insert changes (Figure 61.1).
 
 ![Four strips show the start of one file, about 57,000 bytes, cut into chunks and drawn to scale. With fixed 8 KB chunks, 100 bytes inserted at byte 10,000 fall in chunk 2, and chunk 2 and every chunk after it are new. With content-defined chunks the same insert falls in chunk 3, and only chunk 3 is new; the boundaries after it move with the content and the chunks match. Two bars give the upload for the whole file of 2,000,100 bytes: 1,991,908 with fixed chunks and 15,017 with content-defined chunks.](../images/ch61-figure-61-1.svg)
 
@@ -130,11 +128,11 @@ def cdc_chunks(data, mask_bits=13, min_size=2048, max_size=65536):
 | Part B, inherited permissions | 1 record changed; 0 files still open; 50,000 lookups |
 | `--insert 5000 --failure-after 0.9` | fixed 1,996,808 bytes; content-defined 19,917; copied: 100 files still open |
 
-Content-defined chunks send less than 1% of what fixed chunks send after the same edit. Inheritance turns a thousand-file job that can fail half way into one change, for the price of walking five folders per check, which a cache makes cheap.
+Content-defined chunks send less than 1% of what fixed chunks send after the same edit. Inheritance turns a thousand-file job that can fail half way into one change, for the price of up to five lookups per check: the file and the four folders above it.
 
 *When your result differs.* The file content and the gear table use a fixed seed, so Table 61.2 must match exactly. If it differs, check that you left `--insert` and `--failure-after` at their defaults; only the last row changes them.
 
-*Limits of the lab.* The register is random bytes, so real files with repeated text would chunk differently, and the lookups are counted, not timed. The lab has no network, no dropped links and no offline edits.
+*Limits of the lab.* The register is random bytes, so real files with repeated text would chunk differently, and the lookups are counted, not timed. The job stops at 60% because the lab tells it to, so the 400 open files follow from that setting. Bytes are counted without a network, so dropped links and offline edits are not tested.
 
 *Check your work.*
 
@@ -177,7 +175,7 @@ The answers are under Chapter 61 in the free answers book, *Systems Design by Do
 
 ## 61.9 Design record: A decision record for file sync
 
-The artefact here is a decision record (template in Appendix A). Table 61.3 fills one from the lab results and the answer-key extensions.
+File sync needs two decisions on paper: what travels, and who may open it. The same small edit cost 15,017 bytes with content-defined chunks and 1,991,908 with fixed ones. Removing one nurse changed 1 record with inherited rules and 600 with copied ones, before the job stopped. Table 61.3 follows the Appendix A template.
 
 **Table 61.3.** Decision record for clinic file sync
 
@@ -189,7 +187,7 @@ The artefact here is a decision record (template in Appendix A). Table 61.3 fill
 | Permissions | Rules on folders, inherited, with explicit deny | 1 record changed and 0 files still open, against 600 changed and 400 still open when copied and the job stops at 60%; 50,000 lookups against 10,000 (from the lab) | Checks are too slow even with a cache |
 | Exceptions | The nearest rule wins, so a deny on one folder overrides the clinic's allow | The nurse opens 996 of the clinic's 1,000 files with one patient folder denied (from the answer-key extensions) | Many exceptions make the rules hard to read |
 
-Now do the same for your own system.
+Repeat the chunking test on your own registers before fixing the chunk size, because the lab's file was random bytes.
 
 ## 61.10 Notes for practitioners: What production adds to this chapter
 
@@ -206,7 +204,7 @@ Now do the same for your own system.
 - Is a change of access one record, not a job over thousands of files?
 - Is every change of access logged?
 
-*Failure stories.* The lab's copied-permissions model stopped at 60% and left 400 of 1,000 files open to a nurse who had left the clinic (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* The job that copied permissions onto files stopped at 60% and left 400 of 1,000 files open to a nurse who had left the clinic (from the lab, default seed).
 
 *Further reading.* Athicha Muthitacharoen, Benjie Chen and David Mazières, "A Low-bandwidth Network File System", SOSP 2001. Wen Xia and others, "FastCDC: a Fast and Efficient Content-Defined Chunking Approach for Data Deduplication", USENIX ATC 2016. Chapter 49 covers resuming transfers.
 
@@ -215,5 +213,3 @@ Now do the same for your own system.
 - Cut chunks where the content says; upload only chunks the server lacks.
 - Deduplicate by chunk hash across files and sites.
 - Keep permissions on folders and inherit them, with explicit deny for exceptions.
-
-Further reading: Athicha Muthitacharoen, Benjie Chen and David Mazières, "A Low-bandwidth Network File System", SOSP 2001. Wen Xia and others, "FastCDC: a Fast and Efficient Content-Defined Chunking Approach for Data Deduplication", USENIX ATC 2016.

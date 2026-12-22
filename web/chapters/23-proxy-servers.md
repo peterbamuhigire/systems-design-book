@@ -6,7 +6,7 @@ part: 2
 needs: [14, 16]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 14](ch:14) (a cache saves repeated work, and the hit ratio measures it) and [Chapter 16](ch:16) (a load balancer spreads requests over servers). You will meet: reverse proxy, forward proxy, Cache-Control, cache key, thundering herd, request coalescing, stale-if-error. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -71,7 +71,7 @@ Twelve faculties' pass lists are each cached for 60 seconds, over five minutes o
 | /pass-list/... | public, max-age=60 | 48 of 246 |
 | /logo.png | public, max-age=86400 | 1 of 30 |
 
-Follow the steps:
+The clock sets the limit, not the number of students:
 
 1. *Refreshes per list.* A 60-second max-age over five minutes means at most 5 refreshes.
 2. *All lists.* 12 faculties × 5 = 60 at most.
@@ -82,8 +82,8 @@ Follow the steps:
 
 ## 23.5 Trade-offs: Each minute of caching buys relief for the origin and costs freshness
 
-- *Freshness against origin load.* A longer max-age saves more requests and shows older pages; pick it per page from how often it changes. Choose this when the page changes rarely and slightly old content is harmless.
-- *Coalescing adds waiting.* Requests behind a slow origin fetch wait for it; bound the wait and fall back to a stale copy. Choose this when a popular page expires and many requests arrive together.
+- *Freshness against origin load.* A longer max-age saves more requests and shows older pages. Choose a long one when the page changes rarely and slightly old content is harmless.
+- *Coalescing adds waiting.* Requests behind a slow origin fetch wait for it; bound the wait and fall back to a stale copy. Use it only for pages the cache may keep. Requests for a private page would queue one behind another and gain nothing.
 - *One proxy or many.* Several proxies each fill their own cache; route each URL to one proxy, or add a shared cache tier.
 - *The proxy is now on every request.* Run at least two, and watch them as closely as the servers.
 
@@ -138,7 +138,7 @@ On a miss, coalescing takes a lock per URL, so one request goes to the origin an
 1. Run `python -m labs.ch23_proxy.results_proxy_lab`.
 2. In Part A, record how many of each page's requests reached the origin, and what the origin saw in X-Forwarded-For.
 3. Why did no results page come from the cache?
-4. Break it: add `--ignore-cache-control`, so the proxy caches everything for 60 seconds by URL. How many students saw someone else's results? What happened to the logo?
+4. Break it: add `--ignore-cache-control`, so the proxy caches everything for 60 seconds by URL. How many results pages showed someone else's results? What happened to the logo?
 5. Spread the same requests over 20 minutes: `--step 2`. How many pass-list requests reach the origin now?
 6. In Part B, how many of 16 simultaneous requests for a cold pass list reach the origin, with and without coalescing?
 
@@ -149,15 +149,15 @@ On a miss, coalescing takes a lock per URL, so one request goes to the origin an
 | Run | Result |
 | --- | --- |
 | A: default | my-results 324 of 324 to origin; pass lists 48 of 246; logo 1 of 30; X-Forwarded-For 127.0.0.1; 0 leaked |
-| A: `--ignore-cache-control` | my-results 5 to origin; 318 students shown someone else's results; logo 4 |
+| A: `--ignore-cache-control` | my-results 5 to origin; 318 of 324 answers show someone else's results; logo 4 |
 | A: `--step 2` | pass lists 108 of 246 to origin |
 | B: coalescing off / on | 16 / 1 requests reach the origin (times vary, tens of milliseconds) |
 
-The proxy removes most of the repeated public load and none of the private load. Overriding the origin's caching rules turns a saving into a leak of 318 students' results, and coalescing turns a burst of 16 identical misses into one.
+The proxy removes most of the repeated public load and none of the private load. Overriding the origin's caching rules turns a saving into 318 leaked pages, and coalescing turns a burst of 16 identical misses into one.
 
 *When your result differs.* Part A uses a simulated clock, so its counts must match exactly: 48 refreshes, and 318 leaked results with the careless proxy. Part B uses real threads and real time. With coalescing it must show one origin fetch. Without it, a busy machine may show fewer than 16, because a late request can find the page already cached; one of our three runs showed 9. The times vary too.
 
-*Limits of the lab.* Both servers run on one machine with no real network, one proxy and a small rule set. Real proxies add TLS, many caches and partial responses, none of which the lab models.
+*Limits of the lab.* Both servers run on one machine with no real network, one proxy and a small rule set. The lab's lock covers every URL, private pages included; its replay sends one request at a time, so that cost does not show. Real proxies add TLS, many caches and partial responses, none of which the lab models.
 
 *Check your work.*
 
@@ -200,7 +200,7 @@ The answers are under Chapter 23 in the free answers book, *Systems Design by Do
 
 ## 23.9 Design record: A cache rule record for the results site
 
-The artefact here is a decision record (template in Appendix A). Table 23.3 fills one from the lab results.
+Here the record is a list of pages, each with the rule for keeping it. Table 23.3 (template in Appendix A) draws one hard line, at the student's own results: ignoring the origin's rules sent 318 of 324 of those pages to the wrong student. Among the public pages, the lab's 48 refreshes in place of 246 requests show what a minute of caching buys. For your own site, mark the private pages first and set every max-age afterwards.
 
 **Table 23.3.** Cache rule record for the results site
 
@@ -209,10 +209,8 @@ The artefact here is a decision record (template in Appendix A). Table 23.3 fill
 | /my-results | private, no-store | 324 of 324 requests reach the origin; 0 leaked (from the lab, Part A) | The origin needs help at release time |
 | /pass-list/... | public, max-age=60, coalesced, stale on error | 48 of 246 requests reach the origin; 16 cold requests become 1 (from the lab) | Lists change more often than once a minute |
 | /logo.png | public, max-age=86400 | 1 of 30 requests reach the origin | The logo changes |
-| Proxy override of the origin's rules | Not allowed | 318 students shown another's results when it was (from the lab) | Never without a key that includes the user |
+| Proxy override of the origin's rules | Not allowed | 318 of 324 results pages went to the wrong student when it was (from the lab) | Never without a key that includes the user |
 | Number of proxies | Two, with a shared tier or URL routing | Three separate caches sent 99 pass-list requests to the origin against 48 for one (from `solutions/ch23_proxy/extensions.py`) | The hit ratio falls after a scale-out |
-
-Now do the same for your own system.
 
 ## 23.10 Notes for practitioners: What production adds to this chapter
 
@@ -232,7 +230,7 @@ Now do the same for your own system.
 
 *Failure stories.* Web cache deception is a published attack in which a private page is requested under a URL that looks static, such as an account page with a style-sheet ending, so that a cache stores it and a stranger can fetch it. Source: Omer Gil, "Web Cache Deception Attack", 2017; its details were checked in December 2026, but the passage was not read again.
 
-*Further reading.* RFC 9110 on Hypertext Transfer Protocol (HTTP) semantics, for the Vary header and the forwarding headers.
+*Further reading.* RFC 9110 on Hypertext Transfer Protocol (HTTP) semantics, for the Vary header. RFC 7239, for the Forwarded header, the standard form of X-Forwarded-For.
 
 ## 23.11 Summary: A proxy keeps what the origin marks public and nothing else
 

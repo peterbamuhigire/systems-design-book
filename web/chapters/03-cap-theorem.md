@@ -6,7 +6,7 @@ part: 1
 needs: [1]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 1](ch:1) (workers that must agree cost throughput). You will meet: the CAP (consistency, availability, partition tolerance) theorem, consistency, availability, partition tolerance, CP (consistent under partition) systems, AP (available under partition) systems, majority quorum, last writer wins, PACELC (partition: availability or consistency; else latency or consistency). Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -19,7 +19,7 @@ updated: 2026-12-22
 
 A boda-boda ride app stores each rider's status (available, on a trip, offline) on three servers in two data centres, one in Kampala and one in Mbarara. One afternoon the fibre link between them is cut. A passenger in Mbarara requests a ride, and the app tries to mark the nearest rider as "on a trip".
 
-The server in Mbarara cannot talk to the other two. It has two choices. It can refuse the request, because it cannot confirm that the other servers agree the rider is free. Or it can accept the request and reconcile later, knowing that a server in Kampala may be giving the same rider to another passenger at the same moment. There is no third choice, and this chapter explains why. The question: which choice is right for which data?
+The server in Mbarara cannot talk to the other two. It has two choices. It can refuse the request, because it cannot confirm that the other servers agree the rider is free. Or it can accept the request and reconcile later, knowing that a server in Kampala may be giving the same rider to another passenger at the same moment. There is no third choice, and this chapter explains why. Which choice is right for which data?
 
 ## 3.2 Learning goals: State the theorem, size a quorum and count the cost of each choice
 
@@ -50,11 +50,13 @@ By the end of this chapter you will be able to:
 
 **AP systems** accept requests on every side and reconcile after the partition heals. Each side may accept writes to the same key, so the system needs a rule to resolve conflicts. The simplest rule is last writer wins.
 
-**Last writer wins.** Keep the write with the latest timestamp and discard the other (LWW). LWW is simple and silently loses data. Better rules keep both versions (siblings) or merge them with CRDTs ([Chapter 60](ch:60)). Examples: Cassandra and DynamoDB in their default modes.
+**Last writer wins.** Keep the write with the latest timestamp and discard the other (LWW). LWW is simple and silently loses data. Better rules keep both versions (siblings) or merge them with CRDTs ([Chapter 60](ch:60)). Examples: Cassandra, and DynamoDB global tables in their default mode.
+
+*Seeing that two versions conflict.* A timestamp can only say which write is later. A **version vector** can also say that neither writer saw the other: it keeps one counter per node, and a node adds 1 to its own counter when it accepts a write. Suppose a passenger's pickup note is at {A: 2, C: 1} when the cable is cut. Through A it becomes "blue gate", {A: 3, C: 1}. Through C it becomes "near the clinic", {A: 2, C: 2}. Compare counter by counter. A's version is ahead on A and behind on C, so neither contains the other: the writes are *concurrent*, and the store keeps both as siblings. Had A's version been {A: 3, C: 2}, it would be at least as high on every counter, so it had seen C's write and may safely replace it.
 
 **PACELC.** Daniel Abadi extended CAP: if there is a Partition, choose Availability or Consistency; Else, choose Latency or Consistency. Even with a healthy network, waiting for a majority to confirm a write takes time. Many systems choose low latency and weaker consistency most of the time, not only during partitions.
 
-The same partition, two designs, is drawn in Figure 3.1. CP gives up availability on the minority side; AP gives up consistency on both sides and loses writes when it heals.
+Figure 3.1 puts both designs through the same cut. CP gives up availability on the minority side; AP gives up consistency on both sides and loses writes when it heals.
 
 ![The same cluster is drawn twice: node A alone in Mbarara, nodes B and C in Kampala, and the link between the two cities cut. A client writes on each side. In the CP design A sees 1 of 3 nodes and refuses, while C copies its write to B, a majority, and accepts. When the link heals there is no conflict: A copies the writes it missed. In the AP design both sides accept, so A holds one write and B and C hold another. When the link heals, last writer wins and the other side's writes are lost.](../images/ch03-figure-3-1.svg)
 
@@ -86,10 +88,10 @@ With 5 nodes, a majority is 3, so the cluster tolerates any 2 failed or cut-off 
 
 ## 3.5 Trade-offs: Refuse requests to protect money, or answer them to stay up
 
-- *Choose CP for money and coordination.* Account balances, leader election, locks and unique merchant codes must never diverge. A few seconds of refused requests is the lesser harm. Choose this when a wrong answer costs more than no answer.
-- *Choose AP for availability-critical, merge-friendly data.* Rider locations, view counts, online presence and metrics can tolerate brief divergence, especially when merges are well defined (add-only sets, counters). Choose this when no answer costs more than a slightly stale one.
+- *Choose CP for money and coordination.* Account balances, leader election, locks and unique merchant codes must never diverge. Refuse when a wrong answer costs more than no answer, even if the refusals last as long as the cut.
+- *Choose AP for availability-critical, merge-friendly data.* Rider locations, view counts, online presence and metrics can tolerate brief divergence, especially when merges are well defined (add-only sets, counters). Answer when silence costs more than a slightly stale reply.
 - *The choice can be per operation.* Many databases let you set consistency per request: a quorum read for a wallet balance, a single-replica read for the list of nearby riders. [Chapter 7](ch:7) measures this.
-- *Partitions are rarer than latency.* In practice the PACELC "else" branch matters more often: every write in a CP system pays a round trip to a majority.
+- *Latency is paid every day.* PACELC's "else" branch applies whenever the network is healthy: every write in a CP system pays a round trip to a majority.
 
 ## 3.6 Common mistakes: Four ways to misuse the theorem
 
@@ -116,6 +118,7 @@ def write(self, via, value):
         return False
     for p in peers:  # replicate to whoever we can reach
         self.nodes[p].value, self.nodes[p].version = value, version
+        self.nodes[p].applied.add(version)
     self.stats["writes_ok"] += 1
     self.acked.append((version, value))
     return True
@@ -134,11 +137,15 @@ def read(self, via):
 
 def heal(self):
     self.groups = [set("ABC")]
-    if self.mode == "AP":              # anti-entropy: last writer wins
-        newest = max(self.nodes.values(), key=lambda n: n.version)
-        for n in self.nodes.values():
-            n.value, n.version = newest.value, newest.version
+    newest = max(self.nodes.values(), key=lambda n: n.version)   # last writer wins
+    self.stats["acked_writes_lost_at_heal"] = sum(
+        version not in newest.applied for version, _ in self.acked)
+    for n in self.nodes.values():
+        n.value, n.version = newest.value, newest.version
+        n.applied = set(newest.applied)
 ```
+
+Each node remembers every version it has applied. When the link heals, the lab counts the acknowledged writes that the winning node never applied: those are the lost ones.
 
 The traffic has three phases of 100 rounds. In each round, a client writes via A and reads via C, then writes via C and reads via A. Phase 1 is healthy, phase 2 has A cut off from B and C, and phase 3 is healed.
 
@@ -214,7 +221,7 @@ The answers are under Chapter 3 in the free answers book, *Systems Design by Doi
 
 ## 3.9 Design record: A decision record for the rider app's data
 
-The artefact is a **decision record** (template in Appendix A). Table 3.3 records the choice for each kind of data in the boda-boda app, using the lab result in 3.7.
+One app needs four answers here, because a wrong wallet balance and a stale rider status do different harm. For each kind of data, the **decision record** in Table 3.3 (template in Appendix A) says which side of the lab's trade the owner accepts: 100 refused writes and 100 refused reads, or 200 stale reads and 100 lost writes.
 
 **Table 3.3.** Decision record for the rider app's data under a partition
 
@@ -225,13 +232,13 @@ The artefact is a **decision record** (template in Appendix A). Table 3.3 record
 | Rider status | AP | A stale status is cheap and the next update fixes it | Each side answers; the lab counted 200 stale reads | Double-booked riders pass the agreed limit |
 | Saved pickup addresses | AP with a set merge | Union loses no addition | A deleted address can return | Users report returned deletions |
 
-Now do the same for your own system.
+List your own kinds of data in the first column and fill "During a partition" before "Choice". If the owner of the data cannot accept what that cell says, the choice is wrong.
 
 ## 3.10 Notes for practitioners: Quorum settings, merge rules and what a partition looks like
 
 Skippable on a first reading.
 
-*Production realities.* Partitions often look like slowness: a node pauses, a switch drops packets, a route flaps. Clients cannot tell a dead node from a slow one, so timeouts decide which side acts. Quorum databases let you set the number of nodes a read or write must reach per request, so the choice can differ for each operation.
+*Production realities.* Partitions often look like slowness: a node pauses, a switch drops packets, a route flaps. Clients cannot tell a dead node from a slow one, so timeouts decide which side acts. In the lab the cut is known at once; in production, a timeout that is too short makes healthy nodes refuse work.
 
 *Review checklist.*
 

@@ -6,7 +6,7 @@ part: 7
 needs: [66]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 66](ch:66). You will meet: PR-AUC, focal loss, expected-cost threshold. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -19,7 +19,7 @@ updated: 2026-12-22
 
 The fraud team has a first model and a report that says it is 99.85% accurate with a ROC-AUC of 0.998. Both numbers are true, and neither says whether the model is worth deploying. Fraud is about two transactions in a thousand: almost any model is accurate, and almost any model ranks an average fraud above an average honest payment.
 
-This chapter chooses metrics that reflect the decision from [Chapter 66](ch:66), a loss to train with, and a threshold that minimises cost. The question: which numbers show that the model is worth deploying, and where should its cut-off sit?
+Which numbers would show that the model is worth deploying for the decision in [Chapter 66](ch:66), and where should its cut-off sit?
 
 ## 67.2 Learning goals: Choose metrics, a loss and a threshold that reflect the cost of fraud
 
@@ -162,7 +162,7 @@ Accuracy cannot tell the model from doing nothing; PR-AUC shows it is useful but
 
 *When your result differs.* The scores and the test days use a fixed seed, so Table 67.2 must match exactly. If it differs, check that you left `--friction` and `--pos-weight` at their defaults; only the last row changes them.
 
-*Limits of the lab.* The model is a small logistic regression on generated data, and only 103 test frauds stand behind each number. The lab does not measure uncertainty ([Chapter 73](ch:73)) and has no real customers.
+*Limits of the lab.* The model is a small logistic regression on generated data, and only 103 test frauds stand behind each number. The cheapest threshold is chosen on the same days it is priced on, so 234,800 is a little flattering. Scams are also slightly too easy here (section 66.7): with the right phones, PR-AUC would be 0.537, not 0.561, and the best cost 259,600. The lab does not measure uncertainty ([Chapter 73](ch:73)) and has no real customers.
 
 *Check your work.*
 
@@ -205,7 +205,7 @@ The answers are under Chapter 67 in the free answers book, *Systems Design by Do
 
 ## 67.9 Design record: A decision record for the fraud metrics
 
-The artefact here is a decision record (template in Appendix A). Table 67.3 fills one from the lab results and the answer-key extensions.
+The threshold in Table 67.3 rests on one comparison: 237,800 at 0.03 against 4,997,800 at 0.5. It holds while a false alarm costs 500, so agree your own friction price before you fill in the template in Appendix A.
 
 **Table 67.3.** Decision record for the fraud metrics
 
@@ -217,13 +217,11 @@ The artefact here is a decision record (template in Appendix A). Table 67.3 fill
 | Friction price | Re-tune the threshold when it changes | At 100, 500 and 2,000 the best threshold is 0.014, 0.030 and 0.030 and the cost 60,400, 234,800 and 654,800 (from the answer-key extensions) | The measured cost of a check changes |
 | Comparison | Report intervals, not single numbers | Only 103 test frauds, so small differences are noise ([Chapter 73](ch:73)) | More frauds are labelled |
 
-Now do the same for your own system.
-
 ## 67.10 Notes for practitioners: What production adds to this chapter
 
 *Skippable on a first reading.*
 
-*Production realities.* Report metrics by fraud type and by customer group as well as overall, because a model can serve takeovers well and scams badly. Fix the test period and the threshold rule before comparing models, or the comparison rewards luck. Show risk staff the cost curve, not just one number, so that they can see what moving the threshold buys. Friction is a measured or agreed price, not a guess: record who set it and when. Keep the loss simple and spend effort on the data and the threshold, which move the cost far more.
+*Production realities.* Report metrics by fraud type and by customer group ([Chapter 73](ch:73)) as well as overall, because a model can serve takeovers well and scams badly. Fix the test period and the threshold rule before comparing models, or the comparison rewards luck. Show risk staff the whole cost curve, so that they can see what moving the threshold buys. Record who set the friction price, and when. Keep the loss simple and spend effort on the data and the threshold, which move the cost far more.
 
 *Review checklist.*
 
@@ -234,11 +232,11 @@ Now do the same for your own system.
 - If frauds are weighted, are the scores recalibrated?
 - Do comparisons carry error bars?
 
-*Failure stories.* At a 0.5 threshold the lab's model catches 32 of 103 frauds and costs 4,997,800, against 237,800 at 0.03 (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* At a 0.5 threshold the lab's model catches 32 of 103 frauds and costs 4,997,800, against 237,800 at 0.03 (from the lab, default seed).
 
 *Last checked.* December 2026. The authors, titles, venues and years of the three cited papers were checked; their texts were not reread, so check any page before quoting it.
 
-*Further reading.* Takaya Saito and Marc Rehmsmeier, "The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets", PLOS ONE 10(3), 2015. [Chapter 66](ch:66) sets the costs and [Chapter 73](ch:73) covers uncertainty.
+*Further reading.* Takaya Saito and Marc Rehmsmeier, "The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets", PLOS ONE 10(3), 2015. [Chapter 66](ch:66) sets the costs and Chapter 73 covers uncertainty.
 
 ## 67.11 Summary: Judge by precision, recall and cost, train with log loss and set the threshold by expected cost
 

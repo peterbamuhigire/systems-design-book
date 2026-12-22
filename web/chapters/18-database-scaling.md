@@ -6,7 +6,7 @@ part: 2
 needs: [2, 12, 14]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 2](ch:2) (a server queues work when it is busy), [Chapter 12](ch:12) (an index turns a scan into a lookup) and [Chapter 14](ch:14) (a cache answers repeat reads). You will meet: connection pool, read replica, read-your-writes. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -72,7 +72,7 @@ R = 2,400 reads a second, W = 300 writes a second, C_r = 1,200 a second. The for
 
 Now suppose payments rise to 1,300 a second. Every replica applies 1,300 writes a second, more than its capacity, before it serves one read. No number of replicas helps; the writes must be split.
 
-Follow the steps:
+Work from the peak load to a number of replicas:
 
 1. *Formula.* n ≥ R / (C_r − W) = 2,400 / (1,200 − 300) = 2.67.
 2. *Round.* Three replicas fit the peak; add a fourth as a spare.
@@ -83,8 +83,8 @@ Follow the steps:
 
 ## 18.5 Trade-offs: Replicas buy read capacity and a standby, and cost freshness
 
-- *Vertical first, replicas second.* A bigger machine is simplest. Replicas add capacity for reads and a standby for failover, at the price of lag. Choose this when a bigger machine still fits the budget. Add replicas when reads are the limit.
-- *Replicas are eventually consistent.* Decide, page by page, which reads may be a second old (a school's fee schedule) and which may not (a parent's balance just after paying). Choose this when a page can show a second-old answer. Route to the primary when it cannot.
+- *Vertical first, replicas second.* A bigger machine is simplest. Replicas add capacity for reads and a standby for failover, at the price of lag. Add them when reads are the limit and a bigger machine no longer fits the budget.
+- *Replicas are eventually consistent.* Decide, page by page, which reads may be a second old (a school's fee schedule) and which may not (a parent's balance just after paying). Route a read to the primary when it must be current.
 - *Caching and replicas solve the same problem.* A cache is cheaper per read but staler and needs invalidation; replicas are fresher and keep full query power.
 - *Writes need a different tool.* Batching, queueing ([Chapter 9](ch:9)) and sharding ([Chapter 21](ch:21)) reduce or divide writes; replicas do not.
 
@@ -136,7 +136,7 @@ Part B draws a replication lag and a think time for each parent. A read is stale
 6. Some parents pay on one phone and check on another: add `--other-device-share 0.3`. Why does read-your-writes no longer protect them?
 7. Make the replicas slower to catch up: add `--mean-lag-s 3`. What happens to both stale shares?
 
-*Results to expect.* Table 18.2 gives the results (from the lab, seed 1).
+*Results to expect.* Table 18.2 gives the results (from the lab, default seed).
 
 **Table 18.2.** Lab results: replica sizing and stale balances
 
@@ -152,7 +152,7 @@ Part B draws a replication lag and a think time for each parent. A read is stale
 
 Replicas fix the read peak with three machines, but only because writes are a small share; at 1,300 writes a second they cannot. Replicas also add a bug that did not exist with one database, and read-your-writes removes it for 244 extra primary reads a second, as long as the router can see who wrote.
 
-*When your result differs.* Part A is exact arithmetic and must match. Part B is seeded, so a rerun must give the same stale share and a different seed shifts it a little. With `--write-rate 1300` no replica count helps; that is the lesson, not a fault.
+*When your result differs.* Part A is exact arithmetic and must match. Part B is seeded, so a rerun must give the same stale share and a different seed shifts it a little. With `--write-rate 1300` the lab finds no number of replicas that works, because the writes alone fill each one.
 
 *Limits of the lab.* The lab uses the M/M/1 formula for response time and a simple lag model. Real lag rises during long reports and bulk imports, which the lab does not simulate.
 
@@ -185,7 +185,7 @@ The answers are under Chapter 18 in the free answers book, *Systems Design by Do
 
 *Diagnose*
 
-8. A school-fees database is overloaded by 1,300 writes a second; each replica can do 1,200 queries a second. The team keeps adding replicas, and the load on each replica never falls. Explain why.
+8. A school-fees database is overloaded by 1,300 writes a second; each replica can do 1,200 queries a second. The team keeps adding replicas, and the load on each never falls below 1,300 queries a second. Explain why.
 
 *Interview question*
 
@@ -197,7 +197,7 @@ The answers are under Chapter 18 in the free answers book, *Systems Design by Do
 
 ## 18.9 Design record: A scaling decision record for the school-fees platform
 
-The artefact here is a decision record (template in Appendix A). Table 18.3 fills one from the lab results.
+How many replicas, and which reads may use them? Table 18.3 (template in Appendix A) records both answers for the peak. The sum gives n = 2.67, so three replicas and one spare. The 22.4% of parents who would have seen an old balance decide the second answer: read from the primary for 5 s after paying. To reuse the table, measure your own reads, writes and capacity per replica, since those three numbers fix the count.
 
 **Table 18.3.** Scaling decision record for the school-fees platform
 
@@ -206,11 +206,9 @@ The artefact here is a decision record (template in Appendix A). Table 18.3 fill
 | First step | Indexes and a cache for fee schedules | Cheapest; removes reads before machines are added | Hit rate falls below what the peak needs |
 | Read tier | 4 replicas (3 needed, 1 spare) | n = 2,400 / (1,200 - 300) = 2.67 (from the lab) | Writes pass 600 a second: 5 replicas needed |
 | Connections | Pool with a fixed ceiling | App servers autoscale; the database cannot | The ceiling is reached at the peak |
-| Balance after payment | Read from the primary for 5 s | 22.4% saw an old balance without it (from the lab, seed 1) | Primary load passes its capacity |
+| Balance after payment | Read from the primary for 5 s | 22.4% saw an old balance without it (from the lab) | Primary load passes its capacity |
 | Lag alert | Page above 5 s; remove replica from rotation | Window must outlast the lag, or 1.9% still see stale data (from the lab, `--mean-lag-s 3`) | Lag trends upward |
 | Writes above about 1,000 a second | Queue payments, then shard by school ([Chapter 21](ch:21)) | Replicas apply every write (from the lab) | Writes near a replica's capacity (assumption: 1,200 a second) |
-
-Now do the same for your own system.
 
 ## 18.10 Notes for practitioners: What production adds to this chapter
 

@@ -6,7 +6,7 @@ part: 6
 needs: [19, 24, 48]
 read_minutes: 120
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 19](ch:19) (replication and conflicts), [Chapter 24](ch:24) (pushing updates to clients) and [Chapter 48](ch:48) (ordering messages from several senders). You will meet: operational transformation, sequence conflict-free replicated data type (CRDT), tombstone. Time: about 2 hours to read, 1 hour for the lab.*
@@ -35,9 +35,7 @@ By the end of this chapter you will be able to:
 
 *Positions move.* An edit says "insert X at 1" or "delete at 3". If another officer edited earlier in the text at the same time, those positions now point at different characters. Applying the remote edit as sent damages the text, and differently on each side.
 
-**Operational transformation.** Rewriting a remote edit against each local edit it did not know about, so that every copy ends with the same text. An edit shifts right past an earlier insert and left past an earlier delete; two deletes of the same character become one; two inserts at the same place are ordered by site. With a server that orders all edits, operational transformation (OT) is the classic design for live editing.
-
-This is drawn in Figure 60.1.
+**Operational transformation.** Rewriting a remote edit against each local edit it did not know about, so that every copy ends with the same text (Figure 60.1). An edit shifts right past an earlier insert and left past an earlier delete; two deletes of the same character become one; two inserts at the same place are ordered by site. With a server that orders all edits, operational transformation (OT) is the classic design for live editing.
 
 ![Two columns hold officer 1's and officer 2's copies of the word PLAN, one letter to a box, with positions counted from 0. Each first makes their own edit: officer 1 inserts X at 1 and has PXLAN, officer 2 deletes at 3 and has PLA. Then each applies the other's edit. As sent, officer 1 deletes at 3, which removes the A, and has PXLN while officer 2 has PXLA: the copies differ. Transformed first, officer 1 deletes at 4 instead and officer 2's insert stays at 1: both have PXLA. In the lab 853 of 1,000 pairs of edits end different as sent and 0 when transformed.](../images/ch60-figure-60-1.svg)
 
@@ -82,7 +80,7 @@ Applied as sent, the copies end PXLN and PXLA; transformed, both PXLA.
 
 - *Applying remote edits by position.* Copies diverge.
 - *Locking whole sections.* An offline officer blocks everyone.
-- *Ties broken by arrival order.* Replicas that heard edits in different orders disagree forever.
+- *Ties broken by arrival order.* Replicas that heard edits in different orders keep different texts.
 - *Never collecting tombstones.* The document grows with every delete.
 
 ## 60.7 The lab: Merge concurrent edits by transformation and by a sequence CRDT
@@ -136,11 +134,11 @@ def transform(a, b):
 | Part B, the document | 1,242 visible characters; 876 tombstones; 2,118 ids kept |
 | `--pairs 300 --replicas 5` | 250 of 300 differ as sent, 0 transformed; 5 replicas agree; 2,031 visible, 1,479 tombstones |
 
-Most concurrent pairs (853 of 1,000) need transforming, and a CRDT without a deterministic rule for ties never converges. With the rule, any number of replicas agree, carrying about seven tombstones for every ten visible characters.
+Most concurrent pairs (853 of 1,000) need transforming, and without a fixed rule for ties the CRDT replicas disagreed after every round. With the rule they agreed after every round, with three replicas and with five, carrying about seven tombstones for every ten visible characters.
 
 *When your result differs.* The edits use a fixed seed, so Table 60.2 must match exactly. If it differs, check that you left `--pairs` and `--replicas` at their defaults; only the last row changes them.
 
-*Limits of the lab.* The edits are single characters made up at random, and each replica receives the others' edits interleaved in its own order. The lab has no network, no real offline gaps, no rich text and no undo.
+*Limits of the lab.* The edits are single characters made up at random, and each replica receives the others' edits interleaved in its own order. Rich text, undo and long spells offline are left out.
 
 *Check your work.*
 
@@ -183,7 +181,7 @@ The answers are under Chapter 60 in the free answers book, *Systems Design by Do
 
 ## 60.9 Design record: A decision record for the shared editor
 
-The artefact here is a decision record (template in Appendix A). Table 60.3 fills one from the lab results and the answer-key extensions.
+Transforming edits or giving characters ids: this choice shapes everything the editor stores, so Table 60.3 opens with it. As sent, 853 of 1,000 pairs of edits left two different texts; transformed, none did. The columns are those of the template in Appendix A.
 
 **Table 60.3.** Decision record for the shared editor
 
@@ -194,7 +192,7 @@ The artefact here is a decision record (template in Appendix A). Table 60.3 fill
 | Deletes | Keep tombstones; remove them only when every replica has seen the delete | 876 tombstones beside 1,242 visible characters; at 50% deletes, 1,421 tombstones beside 93 visible (from the lab and the answer-key extensions) | Tombstones outnumber the text |
 | Offline | A replica may stay offline and merge on return | A replica offline for 50 rounds sends 250 edits and receives 500, and all three then show the same text (from the answer-key extensions) | Two officers' edits to the same sentence need a person to decide |
 
-Now do the same for your own system.
+Find out how long your own writers work without a connection. If it is most of the day, reverse the first row and use a CRDT for all work.
 
 ## 60.10 Notes for practitioners: What production adds to this chapter
 
@@ -211,9 +209,9 @@ Now do the same for your own system.
 - Can officers see who changed what?
 - Does undo reverse a person's own edits?
 
-*Failure stories.* The lab's own first design placed each new character straight after its neighbour, and the three replicas disagreed after all 200 rounds (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* Without the id rule, each new character went straight after its neighbour, and the three replicas disagreed after all 200 rounds (from the lab, default seed).
 
-*Further reading.* C. A. Ellis and S. J. Gibbs, "Concurrency Control in Groupware Systems", SIGMOD 1989. Hyun-Gul Roh, Myeongjae Jeon, Jin-Soo Kim and Joonwon Lee, "Replicated Abstract Data Types: Building Blocks for Collaborative Applications", Journal of Parallel and Distributed Computing 71(3), 2011. [Chapter 19](ch:19) covers conflicts between replicas.
+*Further reading.* C. A. Ellis and S. J. Gibbs, "Concurrency Control in Groupware Systems", SIGMOD 1989. Hyun-Gul Roh, Myeongjae Jeon, Jin-Soo Kim and Joonwon Lee, "Replicated Abstract Data Types: Building Blocks for Collaborative Applications", Journal of Parallel and Distributed Computing 71(3), 2011 (the replicated growable array (RGA), whose ordering rule the lab uses). Marc Shapiro, Nuno Preguiça, Carlos Baquero and Marek Zawirski, "Conflict-free Replicated Data Types", SSS 2011. [Chapter 19](ch:19) covers conflicts between replicas.
 
 *Last checked.* December 2026. The authors, titles and dates of the cited papers were checked, but the papers themselves were not opened, so check them before quoting a page.
 
@@ -222,5 +220,3 @@ Now do the same for your own system.
 - Concurrent edits by position must be transformed, or carry ids.
 - OT suits live editing through a server; a CRDT merges anywhere, including after a long time offline.
 - Break ties by id, never by arrival order; collect tombstones only when every replica has seen them.
-
-Further reading: C. A. Ellis and S. J. Gibbs, "Concurrency Control in Groupware Systems", SIGMOD 1989 (operational transformation). Hyun-Gul Roh, Myeongjae Jeon, Jin-Soo Kim and Joonwon Lee, "Replicated Abstract Data Types: Building Blocks for Collaborative Applications", Journal of Parallel and Distributed Computing 71(3), 2011 (the replicated growable array (RGA), whose ordering rule the lab uses). Marc Shapiro, Nuno Preguiça, Carlos Baquero and Marek Zawirski, "Conflict-free Replicated Data Types", SSS 2011.

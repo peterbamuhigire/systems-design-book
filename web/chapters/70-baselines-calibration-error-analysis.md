@@ -6,7 +6,7 @@ part: 7
 needs: [67, 68, 69]
 read_minutes: 60
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: Chapters [67](ch:67) to [69](ch:69). You will meet: baseline scorer, calibrated score, Brier score, Platt scaling. Time: about 1 hour to read, 1 hour for the lab.*
@@ -19,7 +19,7 @@ updated: 2026-12-22
 
 The fraud team now has a model with PR-AUC 0.561 on held-out days. The risk manager asks three questions the number does not answer. Is it better than the rules the analysts already run? When it says a transaction is 30% likely to be fraud, is that true? And which frauds does it miss, and which honest customers does it stop?
 
-This chapter answers each one with a measurement: a baseline, a calibration check and an error analysis. The question: is the score better than the rules, true as a probability, and honest about who it misses?
+A baseline answers the first, a calibration check the second and an error analysis the third. Is the score better than the rules, can it be read as a probability, and whom does it miss?
 
 ## 70.2 Learning goals: Compare, calibrate and read the misses
 
@@ -33,7 +33,7 @@ By the end of this chapter you will be able to:
 
 ## 70.3 Core ideas: Baselines, calibration, Platt scaling and error analysis
 
-**Baseline scorer.** A simple scorer that a model must beat to be worth its cost. A model is worth its cost only if it beats what is already there. The fairest baselines are the analysts' rules and the single strongest signal, each judged at its own cheapest threshold on the same held-out days. The comparison is then about ranking and not about one badly chosen cut-off.
+**Baseline scorer.** A simple scorer that a model must beat to be worth its cost. The fairest baselines are the analysts' rules and the single strongest signal, each judged at its own cheapest threshold on the same held-out days. The comparison is then about ranking and not about one badly chosen cut-off.
 
 **Calibrated score.** A score is calibrated when, of the transactions scored about p, a share p turn out to be fraud. Calibration matters whenever the number itself is used: an investigator queue sized by expected frauds, a threshold set from costs ([Chapter 67](ch:67)), a loss reserve. Three checks: group scores into bands and compare each band's mean score with its fraud rate; compare the sum of all scores with the number of frauds; and compute the Brier score.
 
@@ -76,7 +76,7 @@ Before scaling, the model expected nearly four times the frauds that happened. A
 
 ## 70.5 Trade-offs in practice: Scaling method, calibration data, rules and slice size
 
-- *Platt or isotonic scaling.* Platt fits two numbers and needs little data; isotonic regression fits any increasing curve and needs many frauds to avoid overfitting. Choose Platt scaling when labelled frauds are few; choose isotonic when thousands of frauds are available.
+- *Platt or isotonic scaling.* Platt fits two numbers and needs little data; isotonic regression fits any increasing curve and needs many frauds to avoid overfitting. Choose Platt scaling when labelled frauds are few; choose isotonic when there are many.
 - *Calibration data.* It must come after the training days and before the test days; using the test days to calibrate makes the check meaningless.
 - *Rules beside the model.* A rule the model cannot learn yet (a new scam pattern) is worth keeping; a rule for a signal the model already uses only adds false alarms. Keep the rule when a new pattern has too few labels to learn; drop it when the model already scores that signal.
 - *Slice size.* A slice with ten frauds cannot show a difference of a few points; report counts, not just percentages.
@@ -157,7 +157,7 @@ The model costs about a sixth of what the rules cost. Platt scaling brings the w
 
 *When your result differs.* The scores and slices use a fixed seed, so Table 70.2 must match exactly. If Part B differs, check that you left `--split-day` at its default; only the last row changes `--friction` and `--split-day`.
 
-*Limits of the lab.* The model is a small logistic regression on generated data and 49 frauds stand behind each calibration check. The lab has no real investigators, no drifting fraud rate and no regulator.
+*Limits of the lab.* The model is a small logistic regression on generated data and 49 frauds stand behind each calibration check. The scams are slightly too easy to catch (section 66.7): with the right phones, the best cost would be 259,600, not 234,800. The lab has no real investigators, no drifting fraud rate and no regulator.
 
 *Check your work.*
 
@@ -200,7 +200,7 @@ The answers are under Chapter 70 in the free answers book, *Systems Design by Do
 
 ## 70.9 Design record: A decision record for judging the model
 
-The artefact here is a decision record (template in Appendix A). Table 70.3 fills one from the lab results and the answer-key extensions.
+The model beats the rules on cost in Table 70.3, 234,800 against 1,509,800. When you fill in the Appendix A template, use the rules your own team runs today as the baseline.
 
 **Table 70.3.** Decision record for judging the model
 
@@ -210,8 +210,6 @@ The artefact here is a decision record (template in Appendix A). Table 70.3 fill
 | Calibration | Fit Platt scaling on days after training and before testing | The weighted model expected 180.1 frauds against 49; after scaling, 46.7 (from the lab) | The loss weights change |
 | Rule beside the model | Do not add an always-flag rule after a SIM swap | The cost rises from 234,800 to 251,800 (from the answer-key extensions) | A scam pattern appears that the model cannot learn |
 | Error analysis | Report counts by fraud kind and read every miss | The 6 misses were all scams to new recipients; no takeover was missed (from the lab) | A new kind of fraud appears |
-
-Now do the same for your own system.
 
 ## 70.10 Notes for practitioners: What production adds to this chapter
 
@@ -228,7 +226,7 @@ Now do the same for your own system.
 - Has someone read the misses and the false alarms one by one?
 - Does the cost of any rule kept beside the model pay for its friction?
 
-*Failure stories.* In the lab, the weighted model's scores added up to 180.1 expected frauds on days 38 to 44, when 49 happened (from the lab, default seed). Anyone sizing an investigator queue from them would have staffed for nearly four times the work. Source: the lab, not an outside incident.
+*Failure stories.* In the lab, the weighted model's scores added up to 180.1 expected frauds on days 38 to 44, when 49 happened (from the lab, default seed). Anyone sizing an investigator queue from them would have staffed for nearly four times the work.
 
 *Further reading.* John C. Platt, "Probabilistic Outputs for Support Vector Machines and Comparisons to Regularized Likelihood Methods", in A. Smola, P. Bartlett, B. Schölkopf and D. Schuurmans (eds.), *Advances in Large Margin Classifiers*, MIT Press, 2000, pages 61 to 74. Alexandru Niculescu-Mizil and Rich Caruana, "Predicting Good Probabilities with Supervised Learning", ICML 2005. [Chapter 67](ch:67) sets the cost of a threshold and [Chapter 71](ch:71) turns these checks into promotion rules.
 

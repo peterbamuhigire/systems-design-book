@@ -6,7 +6,7 @@ part: 2
 needs: [11, 19]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 11](ch:11) (a part that fails must not stop the system) and [Chapter 19](ch:19) (a replica is a copy that follows a log). You will meet: backup, exclusive-or (XOR) parity, erasure coding, failure domain. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -59,7 +59,7 @@ Figure 20.1 rebuilds one byte of a failed disk from the four disks that are left
 
 **Figure 20.1.** 4+1 XOR parity: rebuilding one failed disk. Any one disk can be rebuilt from the other four, but two lost disks cannot. Source: section 20.3.
 
-The rebuild reads the four surviving blocks and XORs them. Until it finishes, the group has no protection left.
+Until the rebuild finishes, the group has no protection left.
 
 *Takeaway.* Spare copies protect against failed hardware, not mistakes, and the shorter the repair, the rarer the loss, so keep backups and repair fast.
 
@@ -75,9 +75,9 @@ The rebuild reads the four surviving blocks and XORs them. Until it finishes, th
 | 4+1 parity | 25% | 1 disk | 7.89 × 10⁻³ | 127 years |
 | 6+3 erasure | 50% | 3 disks | 3.32 × 10⁻¹⁰ | 3 billion years |
 
-If repairs take a week instead of a day, 4+1 parity loses data about once every 18 years. These figures assume independent failures; the lab shows what happens when they are not.
+If repairs take a week instead of a day, 4+1 parity loses data about once every 18 years. These figures assume independent failures; exercise 7 shows what happens when they do not.
 
-Follow the steps:
+Table 20.1 rests on one rebuild rule and one rate:
 
 1. *Parity.* XOR the four data blocks to make the fifth.
 2. *Rebuild.* One lost block is the XOR of the four survivors; two lost blocks cannot be rebuilt.
@@ -88,8 +88,8 @@ Follow the steps:
 
 ## 20.5 Trade-offs: Erasure coding saves storage and costs repair traffic
 
-- *Storage against repair traffic.* Erasure coding saves storage but reads k blocks to rebuild one, which loads the network and lengthens repairs. Choose this when data is cold and storage cost matters.
-- *Copies for hot data, codes for cold.* Recent records read often can stay as copies for fast reads; older records can be erasure-coded. Copies cost the most disk: choose this when data is hot and repairs must be fast.
+- *Storage against repair traffic.* Erasure coding saves storage but reads k blocks to rebuild one, which loads the network and lengthens repairs.
+- *Copies for hot data, codes for cold.* Copies cost the most disk. Keep them when records are read often and repairs must be fast. Move records to erasure coding once they are rarely read.
 - *Repair time is a design parameter.* Spare disks on site, automatic rebuilds and enough network bandwidth shorten it, and durability improves as a power of it.
 - *Scrub.* Read every block on a schedule. A silent read error found during a rebuild is a second failure.
 
@@ -150,7 +150,7 @@ At a 2% failure rate the losses are far too rare to see in a simulation, so the 
 6. Make repairs take a week: add `--repair-hours 168`. How often does 4+1 parity lose data now?
 7. Read the formula check. How close are formula and simulation at 300%, 100% and 30% failure rates, and what does the trend tell you about 2%?
 
-*Results to expect.* Table 20.2 gives the results (from the lab, seed 1).
+*Results to expect.* Table 20.2 gives the results (from the lab, default seed).
 
 **Table 20.2.** Lab results: rebuild runs and loss-rate simulation
 
@@ -165,9 +165,9 @@ At a 2% failure rate the losses are far too rare to see in a simulation, so the 
 
 One XOR equation recovers exactly one unknown. The formula overstates losses when failures are frequent, because it ignores the time that disks spend already broken. The two agree more closely as failures become rarer, so at 2% the formula can be trusted as long as failures are independent.
 
-*When your result differs.* Part A must rebuild the disk byte for byte, and deleting two disks must fail. Part B is seeded, so a rerun matches. The formula and the simulation agree within about 1% at a 30% failure rate and drift apart as the rate rises; that is expected.
+*When your result differs.* Part A must rebuild the disk byte for byte, and deleting two disks must fail. Part B is seeded, so a rerun matches. The formula and the simulation agree within about 1% at a 30% failure rate and drift apart as the rate rises.
 
-*Limits of the lab.* The lab assumes independent failures and instant detection. Real disks from one batch tend to fail together, and a rebuild stresses the survivors; neither is modelled.
+*Limits of the lab.* Every scheme gets the same 1,800 disks, although they hold different amounts of data: 600 disks' worth as three copies, 1,440 as 4+1 and 1,200 as 6+3. The lab assumes independent failures and instant detection. Real disks from one batch tend to fail together, and a rebuild stresses the survivors; neither is modelled.
 
 *Check your work.*
 
@@ -210,7 +210,7 @@ The answers are under Chapter 20 in the free answers book, *Systems Design by Do
 
 ## 20.9 Design record: A durability decision record for hospital records
 
-The artefact here is a decision record (template in Appendix A). Table 20.3 fills one from the lab results.
+Hospital records must outlast the disks they sit on. Table 20.3 (template in Appendix A) records how many failures each kind of record survives and how fast a repair must finish. Repair time deserves the most care: with 4+1 parity, stretching it from a day to a week cut the time between losses from 127 years to 18. Enter your own number of disks, failure rate and repair time, run Part B again, and only then choose a scheme.
 
 **Table 20.3.** Durability decision record for hospital records
 
@@ -222,8 +222,6 @@ The artefact here is a decision record (template in Appendix A). Table 20.3 fill
 | Repair target | Rebuild within 24 hours, spares on site | A week-long repair made 4+1 parity lose data every 18 years (from the lab) | Failure rate rises above 2% a year (assumption) |
 | Scrub | Read every block monthly | A silent error found during a rebuild is a second failure | Scrub finds errors more than once a quarter |
 | Ransomware and deletion | Daily immutable backup to a second site, restore tested each quarter | Redundancy copies the mistake to every disk | A restore test fails |
-
-Now do the same for your own system.
 
 ## 20.10 Notes for practitioners: What production adds to this chapter
 

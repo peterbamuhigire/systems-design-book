@@ -6,7 +6,7 @@ part: 0
 needs: [F6]
 read_minutes: 180
 lab_minutes: 45
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter F6](ch:F6), a working terminal and Python. You will meet: value, variable, type, list, dictionary, function, loop, exception, traceback. Time: about 3 hours to read and practise, 45 minutes for the lab.*
@@ -19,9 +19,9 @@ updated: 2026-12-22
 
 A market trader keeps a notebook of goods and prices. Each morning she looks for the cheapest good, totals a customer's basket and finds the goods that have no price yet. By hand it takes ten minutes. A short program does it in a blink, and it does the same thing every time.
 
-The first program a beginner writes almost never runs. Python prints a block of red text and stops. The block is not a punishment. It is a message that says what went wrong and where. A reader who can read it fixes most faults in a minute. A reader who cannot read it guesses.
+A beginner's first program often does not run. Python prints a block of red text and stops. The block is not a punishment. It is a message that says what went wrong and where. A reader who can read it knows where to look. A reader who cannot read it guesses.
 
-This chapter answers two questions. Which few parts of Python do you need to write programs like the trader's? And how do you read an error message so that it points at the fault?
+Which few parts of Python does the trader's program need? And when it stops with an error, which line do you read first?
 
 ## F7.2 Learning goals: Write small programs and read what Python tells you
 
@@ -149,7 +149,7 @@ IndexError: list index out of range
 
 Newer versions of Python also print a row of `~` and `^` marks under the exact part that failed. We leave them out here.
 
-The order of reading is drawn in Figure F7.1: the last line first, the failing line second and the calls above them third.
+Read it in the order that Figure F7.1 numbers: the last line first, the failing line second and the calls above them third.
 
 ![A six-line Python traceback with a number beside each part. The last line, IndexError: list index out of range, is marked 1, what went wrong. The two lines above it, line 2 and return xs[len(xs)], are marked 2, where. The two lines above those, from line 4, are marked 3, who called it. An arrow on the right points upward: read from the bottom.](../images/chf07-figure-7-1.svg)
 
@@ -249,7 +249,7 @@ The answers are under Chapter F7 in the free answers book, *Systems Design by Do
 
 ## F7.9 Design record: A contract for one function
 
-The artefact is a **specification** (template in Appendix A), here in its smallest form: a written contract for a single function. It states what the function takes, what it gives back, and what it does when the input is wrong. Table F7.2 shows the contract for `basket_total` from the lab.
+This **specification** (template in Appendix A) is a contract for one function. The choice it keeps is what `basket_total` does when salt has no price. It stops with a `KeyError`, because a total that quietly left out the salt would look right. Table F7.2 gives the lab's 10000 as the example, so anyone can check the function against its contract.
 
 **Table F7.2.** Contract for the function basket_total
 
@@ -262,7 +262,7 @@ The artefact is a **specification** (template in Appendix A), here in its smalle
 | Fault: a price that is not a whole number | Raises `TypeError` |
 | Example | Maize, rice, maize with the lab's prices gives 10000 |
 
-Now write the contract for `cheapest` in the same form, and test it against the lab.
+Now write the contract for `cheapest`. You will have to decide two things that the lab leaves unsaid: what it returns for an empty price list, and which good wins a tie.
 
 ## F7.10 Notes for practitioners: Errors, tests and logs in production
 
@@ -278,7 +278,7 @@ Skippable on a first reading.
 - Is there a test for each fault that has been fixed?
 - Does an error message name the input that caused it?
 
-*Failure stories.* No sourced failure story is cited here yet. The wrong total that comes from a silent `except` is a teaching case. [Chapter 83](ch:83) on operations cites sourced cases.
+*Failure stories.* The lab's `logic` fault is the one to remember. The other four stop the program with a message. This one would name the wrong good in silence if the lab did not check it against the smallest number.
 
 *Further reading.* [Chapter F8](ch:F8) on the Python that the labs use, and [Chapter 84](ch:84) on designing tests.
 
@@ -289,5 +289,3 @@ Skippable on a first reading.
 - `if` chooses, `for` and `while` repeat, and a function names a routine.
 - A traceback is read from the bottom up: the fault, then the line, then the path.
 - Catch one named fault that you can handle, and let the rest stop the program.
-
-Further reading: [Chapter F8](ch:F8) on the Python that the labs use.

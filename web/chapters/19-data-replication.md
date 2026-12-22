@@ -6,7 +6,7 @@ part: 2
 needs: [3, 4, 18]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 3](ch:3) (a system that stays up may serve old data), [Chapter 4](ch:4) (a committed transaction must survive a crash) and [Chapter 18](ch:18) (a replica applies the primary's log). You will meet: replication, leader, follower, asynchronous replication, synchronous replication, semi-synchronous replication, failover, split brain, fencing, multi-leader replication, leaderless replication. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -65,13 +65,11 @@ Figure 19.1 follows one deposit through time and marks the moment at which each 
 
 **Figure 19.1.** A branch leader and two followers: where each mode acknowledges. Each dashed arrow up to the teller is the moment the deposit is reported as done. Source: sections 19.3 and 19.4.
 
-Each mode moves the acknowledgement further right. The further right, the more copies exist when the teller hears "done", and the longer the teller waits.
-
 *Takeaway.* Acknowledge only after a follower has the write, because a leader acknowledged alone can lose every deposit it confirmed when it crashes.
 
 ## 19.4 Worked example: About eight deposits are in flight, and async loses them
 
-At 50 deposits a second, an entry takes about 0.15 seconds on average to reach head office once queueing on the link is counted. So under async roughly 50 × 0.15 = 8 deposits are in flight at any moment: written at the branch, acknowledged to tellers, not yet at a follower. A crash loses about that many. The lab measures 11; the exact count depends on the moment of the crash (exercise 7 finds 9 to 12). Table 19.1 shows the three modes.
+At 50 deposits a second, an entry takes about 0.15 seconds on average to reach head office once queueing on the link is counted. So under async roughly 50 × 0.15 = 8 deposits are in flight at any moment: written at the branch, acknowledged to tellers, not yet at a follower. A crash loses about that many. The lab measures 11. Other random delays give other counts: over 200 seeds the loss ran from 1 to 22, with a mean of 7.4. Table 19.1 shows the three modes.
 
 **Table 19.1.** Acknowledgement time and loss by replication mode
 
@@ -81,7 +79,7 @@ At 50 deposits a second, an entry takes about 0.15 seconds on average to reach h
 | Semi-sync | 266.5 ms | 454.7 ms | 0 | keeps going, 0 lost |
 | Sync | 561.1 ms | 963.3 ms | 0 | stops: no deposit acknowledged |
 
-Follow the steps:
+The loss follows from what is still on the link when the leader dies:
 
 1. *In flight.* At 50 deposits a second with a 0.15 s delay, 50 × 0.15 ≈ 8 deposits are written but not yet at a follower.
 2. *Async.* A crash loses about that many; the lab counts 11.
@@ -92,8 +90,8 @@ Follow the steps:
 
 ## 19.5 Trade-offs: Durability costs a round trip, and failover is the risky moment
 
-- *Durability costs a round trip.* Semi-sync adds one round trip to the nearest follower to every write; sync adds one to the slowest. Choose this when no acknowledged deposit may be lost (semi-sync). Accept async only when speed matters more than the last second of deposits.
-- *Sync needs more followers, not fewer.* Waiting for all of two followers makes either one able to stop the branch. Wait for a majority of three instead. Choose this when you can afford three or more followers and wait for a majority.
+- *Durability costs a round trip.* Semi-sync adds one round trip to the nearest follower to every write; sync adds one to the slowest. Accept async only when speed matters more than the last few deposits.
+- *Sync needs more followers, not fewer.* Waiting for all of two followers makes either one able to stop the branch. Wait for a majority instead, once you can afford three or more followers.
 - *Place the semi-sync follower close.* A nearby site keeps the added latency small; ship to distant sites asynchronously.
 - *Failover is the risky moment.* Automatic failover recovers fast but can promote the wrong node or cause split brain; manual failover is slow but deliberate. Either way, fence the old leader.
 
@@ -152,7 +150,7 @@ At the crash, the follower holding the longest prefix is promoted, and any ackno
 5. Take head office down instead: `--down "head office"`. What happens to semi-sync's latency, and to async's loss?
 6. Quadruple the load: `--rate 200`. How does async's loss change?
 
-*Results to expect.* Table 19.2 gives the results (from the lab, seed 1).
+*Results to expect.* Table 19.2 gives the results (from the lab, default seed).
 
 **Table 19.2.** Lab results: crash and outage runs for the three modes
 
@@ -165,7 +163,9 @@ At the crash, the follower holding the longest prefix is promoted, and any ackno
 
 Async is the fastest and the only mode that loses money a member was told is safe. Sync loses nothing and closes the branch when one link fails. Semi-sync also loses nothing, and it keeps the branch open when one follower is down. Its price is a round trip to the nearest follower that is up.
 
-*When your result differs.* Delays are seeded, so counts must match a rerun. The async loss should be near 11 (exercise 7 finds 9 to 12). Sync and semi-sync must lose nothing.
+At 200 deposits a second the simple sum gives 200 × 0.15 = 30, but async loses 53. Each link delivers in order, so one late entry holds up all those behind it, and at a higher rate there are more of them. The delay itself grows with the load.
+
+*When your result differs.* Delays are seeded, so counts must match a rerun. The async loss is 11 with the default seed. Sync and semi-sync must lose nothing.
 
 *Limits of the lab.* The lab has one leader, two followers and links with a fixed floor plus jitter. It does not model disk flush time, split brain or a failover tool that chooses wrongly.
 
@@ -210,20 +210,18 @@ The answers are under Chapter 19 in the free answers book, *Systems Design by Do
 
 ## 19.9 Design record: A replication decision record for a branch ledger
 
-The artefact here is a decision record (template in Appendix A). Table 19.3 fills one from the lab results.
+A teller says "saved" only when the promise can be kept, and this record fixes when that is. Table 19.3 (template in Appendix A) picks semi-synchronous: it lost no acknowledged deposit, against 11 for async, and cost 549.6 ms at p50 when only the second site answered. The second site is not the nearest copy. With head office answering too, the lab's p50 was 266.5 ms; the record pays more because head office is only a reporting copy here. If your nearest copy can hold the ledger, put it in the first row with the delay you measure to it. Then decide what staff do when that copy cannot be reached.
 
 **Table 19.3.** Replication decision record for a branch ledger
 
 | Decision | Choice | Reason | Revisit when |
 | --- | --- | --- | --- |
-| Acknowledgement to the second site | Semi-synchronous | 0 acknowledged deposits lost; 549.6 ms p50 when only the second site answers (from the lab, seed 1) | Deposits per second pass what that latency allows (assumption) |
+| Acknowledgement to the second site | Semi-synchronous | 0 acknowledged deposits lost; 549.6 ms p50 when only the second site answers (from the lab) | Deposits per second pass what that latency allows (assumption) |
 | Head office | Asynchronous | Reporting copy; its outage must not close the branch | Head office becomes the legal ledger of record |
 | Second site down | Fall back to async with provisional receipts | Sync acknowledged nothing in that run (from the lab) | The business refuses provisional receipts |
 | Failover choice | Longest log, behind a fencing term | A shorter log lost acknowledged deposits (exercise 6) | Failover is automated |
 | Unknown outcome | Retry with the same idempotency key | A deposit waiting at the crash may or may not exist | Keys are not stored for long enough |
 | Reconciliation | Daily, branch against head office | Async copies lag by about 0.15 s (assumption) | Branch count or volume doubles |
-
-Now do the same for your own system.
 
 ## 19.10 Notes for practitioners: What production adds to this chapter
 

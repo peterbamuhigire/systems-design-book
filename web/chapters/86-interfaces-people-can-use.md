@@ -6,7 +6,7 @@ part: 8
 needs: [F3, 28, 77]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter F3](ch:F3) (text is bytes under an encoding), [Chapter 28](ch:28) (a client asks and a server answers) and [Chapter 77](ch:77) (a requirement names the real constraints of the user). You will meet: Unstructured Supplementary Service Data (USSD), short message service (SMS), navigation map, input validation, error message, low literacy, step count, quick usability test. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -17,7 +17,7 @@ updated: 2026-12-22
 
 ## 86.1 The problem: Eleven key presses to send money, and a dead end
 
-A mobile-money menu takes eleven steps to send a payment, each a key press or a typed entry. At the amount screen, a user who types 50 sees the word Error and nothing else. There is no key to go back and no hint that the lowest amount is 500. The user dials again, and many do not. The question this chapter answers is: how do you design a screen that a tired stranger on a basic phone can finish, and how do you show that a redesign really helped?
+A mobile-money menu takes eleven steps to send a payment, each a key press or a typed entry. At the amount screen, a user who types 50 sees the word Error and nothing else. There is no key to go back and no hint that the lowest amount is 500. The user dials again, and many do not. What would a menu look like that a tired stranger on a basic phone can finish, and how would its owner show that it really helped?
 
 ## 86.2 Learning goals: Fit the screen, map the paths, write the message, measure the change
 
@@ -37,7 +37,7 @@ Think of a road sign. It is read at speed by someone who is tired and does not k
 
 **SMS.** Short Message Service: a text message sent over the mobile network. One message part holds a fixed number of characters, and a longer text is cut into several parts, each billed and delivered on its own. Unlike USSD, an SMS has no session: the user reads it later.
 
-The limits the lab uses are set out in Table 86.1. They differ by alphabet, because a letter outside the basic Global System for Mobile Communications (GSM) set forces a wider encoding ([Chapter F3](ch:F3)).
+The limits in Table 86.1, which the lab uses, differ by alphabet, because a letter outside the basic Global System for Mobile Communications (GSM) set forces a wider encoding ([Chapter F3](ch:F3)).
 
 **Table 86.1.** Screen text limits for USSD and SMS, with source and as-of date
 
@@ -139,9 +139,14 @@ one clean session before: {'reached': 'sent', 'steps': 11, 'errors': 0}
 bad amount before: {'reached': None, 'steps': 6, 'errors': 1}
 six users before: {'steps': 59, 'errors': 5, 'completed': 4}
 six users after:  {'steps': 32, 'errors': 2, 'completed': 6}
+screens over the limit: none
+SMS parts for a 161 character message: 2
+message for '' -> Enter the amount in shillings, for example 5000.
+message for '12a' -> Enter digits only, for example 5000.
+message for '100' -> Amount must be 500 to 500000 shillings. Enter it again.
 ```
 
-The totals for the six users are set out in Table 86.3.
+Table 86.3 adds up the six users.
 
 **Table 86.3.** Steps, errors and completions for six users before and after
 
@@ -194,7 +199,7 @@ The answers are under Chapter 86 in the free answers book, *Systems Design by Do
 
 ## 86.9 Design record: A screen specification with its measured change
 
-The artefact here is a screen specification: each screen with its text, its character count, its next screens and its error messages, plus the measured change after a redesign (template in Appendix A). Table 86.4 fills one for the send-money menu.
+The operator must decide whether to replace a menu that people already know. Table 86.4 gives the case in one screen specification (template in Appendix A): six screens, five steps, no dead end, and 59 steps cut to 32 for the same six users.
 
 **Table 86.4.** Screen specification for the redesigned send-money menu
 
@@ -207,7 +212,7 @@ The artefact here is a screen specification: each screen with its text, its char
 | Measured change | 59 to 32 steps, 5 to 2 errors for six users | Same users on both menus |
 | Not covered | Real users, other languages, a low-vision test | Listed, not hidden |
 
-The entries are choices for this example, not rules from any operator or standard.
+Those six users are scripted. For your own menu keep the rows, but take the last measured change from real people, and check the 182 characters with your operator.
 
 ## 86.10 Notes for practitioners: What production adds to this chapter
 
@@ -224,7 +229,7 @@ The entries are choices for this example, not rules from any operator or standar
 - Were steps and errors measured on the same users before and after a change?
 - Does the record list what was not tested?
 
-*Failure stories.* In the lab, the original menu strands a user who types an amount of 50 at a dead end, and four of six scripted users finish it, against all six on the redesign (from the lab, not an outside incident).
+*Failure stories.* In the lab, the original menu strands a user who types an amount of 50 at a dead end, and four of six scripted users finish it, against all six on the redesign.
 
 *Further reading.* Dennis and others on interface design, navigation, validation and messages in systems analysis and design. Jakob Nielsen and Thomas K. Landauer, "A mathematical model of the finding of usability problems", Proceedings of INTERCHI '93, ACM, 1993, pages 206 to 213.
 

@@ -6,7 +6,7 @@ part: 6
 needs: [22, 42]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 22](ch:22) (an index turns a search into a lookup) and [Chapter 42](ch:42) (a cached answer can be a little old). You will meet: Wilson lower bound, gravity formula, materialised path. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -37,15 +37,13 @@ By the end of this chapter you will be able to:
 
 **Wilson lower bound.** The lower end of a confidence interval for the share of helpful votes: it asks how low the true share could plausibly be, given the votes so far. Few votes give a wide interval and a low bound, so an answer must earn its place.
 
-*Ranking the front page.* Total votes keep old questions on top forever.
+*Ranking the front page.* Total votes keep old questions on top long after readers have moved on.
 
 **Gravity formula.** A score that divides a question's votes by a power of its age, so a question must keep earning votes to stay on top.
 
 *Comment trees.* Storing only each comment's parent means one query per level, or per comment, to rebuild a thread.
 
-**Materialised path.** Each comment stores its chain of ancestors as text; sorting by it returns the thread in display order with one query, provided every id is padded to the same width.
-
-This is drawn in Figure 53.1.
+**Materialised path.** Each comment stores its chain of ancestors as text; sorting by it returns the thread in display order with one query, provided every id is padded to the same width (Figure 53.1 shows the order going wrong without it).
 
 ![Left, five comments as the reader should see them: A, B replying to A, C replying to B, D replying to A and then E. Their ids are 1, 2, 3, 10 and 11. Middle, the same comments sorted by padded path, from 001, 001/002, 001/002/003 and 001/010 to 011: the order matches the page. Right, sorted by unpadded path, 1, 1/10, 1/2, 1/2/3 and 11: comment D, whose path is 1/10, jumps above B, because text is compared one character at a time.](../images/ch53-figure-53-1.svg)
 
@@ -143,7 +141,7 @@ Wilson puts the best answer first more often than either naive score; gravity ke
 
 *When your result differs.* The votes, ages and thread use fixed seeds, so Table 53.2 must match exactly. If it differs, check that you left `--questions` and `--path-width` at their defaults; the last row comes from the run in step 3.
 
-*Limits of the lab.* The votes, true helpfulness and thread are made up, and queries are counted, not timed. The lab has no real database, no vote fraud, no edited or deleted answers and no moving of a comment to a new parent.
+*Limits of the lab.* The votes, true helpfulness and thread are made up, and queries are counted, not timed. Every vote is honest, answers are never edited or deleted, and a comment never moves to a new parent.
 
 *Check your work.*
 
@@ -186,7 +184,7 @@ The answers are under Chapter 53 in the free answers book, *Systems Design by Do
 
 ## 53.9 Design record: A decision record for the forum
 
-The artefact here is a decision record (template in Appendix A). Table 53.3 fills one from the lab results and the answer-key extensions.
+Table 53.3 does not choose the Wilson bound, although it beat both naive scores. The Bayesian average put the best answer first for 47.4% of questions against Wilson's 44.3%, and it gives answers with no votes a fair start. A decision record (Appendix A) is the place to write down such a change of mind.
 
 **Table 53.3.** Decision record for the forum
 
@@ -197,7 +195,7 @@ The artefact here is a decision record (template in Appendix A). Table 53.3 fill
 | Comment thread | Materialised path, each id padded to 6 digits | One query and no comment out of place, against 201 queries by parent id; unpadded ids put 199 of 200 out of place; moving the largest subtree rewrites 53 rows (from the lab and the answer-key extensions) | Moving comments becomes common, or a thread outgrows 6 digits |
 | Recomputing ranks | Recompute when votes change, show a cached order for a minute | A minute's delay is rarely noticed and saves a sort on every vote | A vote must show at once for the voter |
 
-Now do the same for your own system.
+Test the prior of 2 and 2 on your own votes before you keep it, and set gravity by how long a question stays useful to your readers.
 
 ## 53.10 Notes for practitioners: What production adds to this chapter
 
@@ -214,7 +212,7 @@ Now do the same for your own system.
 - Are ranks cached for a short time, not recomputed on every request?
 - Can a moderator hide spam and harmful advice?
 
-*Failure stories.* The lab's own naive ranking used the helpful share and put the best answer first for only 37.9% of questions (from the lab, default seed). By that measure, an answer with one lucky vote can beat one with many votes, most of them helpful. Source: the lab, not an outside incident.
+*Failure stories.* Ranking by helpful share put the best answer first for only 37.9% of questions (from the lab, default seed). By that measure, an answer with one lucky vote can beat one with many votes, most of them helpful.
 
 *Further reading.* Edwin B. Wilson, "Probable Inference, the Law of Succession, and Statistical Inference", Journal of the American Statistical Association 22(158), 1927 (the interval). Evan Miller, "How Not To Sort By Average Rating", evanmiller.org, 2009 (why the lower bound ranks better).
 
@@ -223,5 +221,3 @@ Now do the same for your own system.
 - Rank by how confident you can be, not by the raw share: Wilson bound or a prior.
 - Let age pull questions down so the front page moves.
 - Store comment paths, padded, and read a thread with one sorted query.
-
-Further reading: Edwin B. Wilson, "Probable Inference, the Law of Succession, and Statistical Inference", Journal of the American Statistical Association 22(158), 1927. Evan Miller, "How Not To Sort By Average Rating", evanmiller.org, 2009.

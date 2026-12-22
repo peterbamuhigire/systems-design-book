@@ -6,7 +6,7 @@ part: 6
 needs: [10]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: Chapters [10](ch:10) (windows), 26 (queues) and 36 (time-series storage). You will meet: delta-of-delta timestamp, rollup, hold period, alert hysteresis. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -19,7 +19,7 @@ updated: 2026-12-22
 
 A mobile operator runs 5,000 cell towers, many on hilltops reached by a long drive. Each tower reports about 20 metrics every 10 seconds: cabinet temperature, battery voltage, generator fuel, traffic, dropped calls. The network operations centre must keep this history, draw charts over days or years, and raise an alert when a tower is about to fail, without waking engineers for noise.
 
-That is 10,000 points a second, forever, and a stream of alerting decisions on noisy readings. The question: how can a network keep ten thousand readings a second for years and still alert only on real faults?
+That is 10,000 points a second, day and night, and a stream of alerting decisions on noisy readings. The question: how can a network keep ten thousand readings a second for years and still alert only on real faults?
 
 ## 64.2 Learning goals: Compress, roll up, retain and alert without noise
 
@@ -37,9 +37,7 @@ By the end of this chapter you will be able to:
 
 **XOR values.** Consecutive readings are close. The XOR of their 64-bit patterns has long runs of zeros at both ends. Storing only the bits between them, and reusing the previous window when it fits, costs only a few bits when two readings have similar patterns. Decimal readings such as 38.3 have long, messy binary fractions, so the same readings stored as whole tenths (383) compress much better.
 
-**Rollup.** Old raw points are replaced by per-window summaries (minimum, maximum, sum and count), which still draw averages and extremes. The maximum matters: an average hides short spikes.
-
-This is drawn in Figure 64.1.
+**Rollup.** Old raw points are replaced by per-window summaries (minimum, maximum, sum and count), which still draw averages and extremes. The maximum matters: an average hides short spikes. Figure 64.1 shows how long each level is kept.
 
 ![A telephone tower sends 20 metrics, one reading of each every 10 seconds. They are kept in three tiers, drawn as bars on a line of 730 days that starts at zero. Raw points, one every 10 seconds, are kept for 7 days, a sliver at the start. Rollups of 5 minutes are kept for 90 days, and hourly rollups for 2 years. Each rollup keeps the minimum, maximum, sum and count of its window. In a 5-minute window with a 30-second power spike the average load is 46.4% but the maximum is 96.0%. Two bars give the space for 5,000 towers over two years: 883 GB if every raw point is kept and 33 GB with the three tiers.](../images/ch64-figure-64-1.svg)
 
@@ -150,7 +148,7 @@ Whole tenths compress to about a byte a point; tiered retention keeps two years 
 
 *When your result differs.* The readings and the fault use a fixed seed, so Table 64.2 must match exactly. If it differs, check that you left `--high` and `--hold` at their defaults; only the last row changes them.
 
-*Limits of the lab.* The readings are generated from a smooth curve with noise, and the encoders are simplified versions of the real ones. The lab has no real tower data, no database and no paging system.
+*Limits of the lab.* The readings are generated from a smooth curve with noise, and the encoders are simplified versions of the real ones. No real tower was measured and nobody was paged.
 
 *Check your work.*
 
@@ -193,7 +191,7 @@ The answers are under Chapter 64 in the free answers book, *Systems Design by Do
 
 ## 64.9 Design record: A decision record for tower monitoring
 
-The artefact here is a decision record (template in Appendix A). Table 64.3 fills one from the lab results and the answer-key extensions.
+Storage fills most of Table 64.3, but the alert rule is the row to agree with the engineers. The 5-minute hold with hysteresis gave no false alerts and took 30.7 minutes to report the failed fan; the instant rule gave 7 false alerts and then 296 for one fault. The layout comes from Appendix A.
 
 **Table 64.3.** Decision record for tower monitoring
 
@@ -205,7 +203,7 @@ The artefact here is a decision record (template in Appendix A). Table 64.3 fill
 | Alert rule | A 5-minute hold with hysteresis, clearing below 66 | 0 false alerts and 2 after the fault, against 7 and 296 for the instant rule; the first alert comes 30.7 minutes after the fault (from the lab) | Engineers must hear of a fault sooner than that |
 | Charts | Read the rollup that gives hundreds to thousands of points | A 30-day chart reads 720 hourly points, against 259,200 raw ones (from the answer-key extensions) | Charts need a finer window than the rollups keep |
 
-Now do the same for your own system.
+Ask how long your equipment survives after its cooling fails. If that is less than your measured delay, shorten the hold and accept some false alerts.
 
 ## 64.10 Notes for practitioners: What production adds to this chapter
 
@@ -222,14 +220,12 @@ Now do the same for your own system.
 - Are child alerts suppressed when a whole site is down?
 - Does the store accept late and out-of-order points?
 
-*Failure stories.* The lab's instant rule raised 296 alerts after one fan failure, because the temperature hovered just above the threshold (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* One failed fan raised 296 alerts under the instant rule, because the temperature hovered just above the threshold (from the lab, default seed).
 
-*Further reading.* Tuomas Pelkonen and others, "Gorilla: A Fast, Scalable, In-Memory Time Series Database", PVLDB 8(12), 2015 (the timestamp and value encodings). Betsy Beyer and others (eds.), *Site Reliability Engineering*, O'Reilly, 2016, chapter 6 (alerting on symptoms). [Chapter 36](ch:36) covers time-series storage.
+*Further reading.* Tuomas Pelkonen and others, "Gorilla: A Fast, Scalable, In-Memory Time Series Database", PVLDB 8(12), 2015 (the timestamp and value encodings). Betsy Beyer, Chris Jones, Jennifer Petoff and Niall Murphy (eds.), *Site Reliability Engineering*, O'Reilly, 2016, chapter 6, "Monitoring Distributed Systems". [Chapter 36](ch:36) covers time-series storage.
 
 ## 64.11 Summary: Store readings as scaled integers, keep rollups for years and alert on sustained conditions
 
 - Delta-of-delta timestamps and XOR values shrink regular, slowly changing series to about a byte a point; store readings as scaled integers.
 - Keep raw points for days and min/max/sum/count rollups for years.
 - Alert on sustained conditions, with hysteresis, and alert on silence too.
-
-Further reading: Tuomas Pelkonen and others, "Gorilla: A Fast, Scalable, In-Memory Time Series Database", PVLDB 8(12), 2015. Betsy Beyer, Chris Jones, Jennifer Petoff and Niall Murphy (eds.), *Site Reliability Engineering*, O'Reilly, 2016, chapter 6, "Monitoring Distributed Systems".

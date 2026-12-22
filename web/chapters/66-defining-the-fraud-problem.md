@@ -6,20 +6,20 @@ part: 7
 needs: [1, 44]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: Chapters [1](ch:1) and [44](ch:44). You will meet: friction cost, label delay. Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ![On a street of small shops a woman stares in alarm at her phone, whose screen shows a cross. In front, a man in a jacket walks away from her, looking at a SIM card held between his fingers.](../images/ch66-opening.svg)
 
-**Opening picture.** Her phone has gone silent because her number now works in a stranger’s SIM card. The next transfer will look like hers.
+**Opening picture.** Her phone has gone silent because her number now works in a stranger’s phone. The next transfer will look like hers.
 
 ## 66.1 The problem: Decide in 200 ms whether a transfer is fraud, and learn the truth days later
 
 A mobile-money service moves millions of shillings a day between customers, merchants and agents. Two kinds of fraud cost it and its customers. In an account takeover, a criminal swaps the victim's subscriber identity module (SIM) card and empties the wallet within hours. In a scam, a victim is talked into sending money to a criminal's account. The service wants a system that stops fraud without making honest customers wait or call in.
 
-Before anyone trains a model, the problem has to be pinned down: what decision is made, when, with which actions, what each mistake costs, and how the truth becomes known. The question: what exactly is being decided, and how will anyone know the decision was right?
+Before anyone trains a model, the team has to settle what is decided, when, with which actions and at what cost for each mistake. And since a wrong decision looks like a right one at first, how will anyone know which it was?
 
 ## 66.2 Learning goals: State the problem as a decision, price its mistakes and plan for late labels
 
@@ -35,7 +35,7 @@ By the end of this chapter you will be able to:
 
 *The decision.* For every transfer, cash-out and payment, choose an action before the money moves, within the 200 ms or so that the payment allows. The actions are: allow, hold for a check (a call or a personal identification number (PIN) prompt), warn and delay, or block.
 
-This is drawn in Figure 66.1.
+Figure 66.1 sets those 200 ms beside the days it takes to learn the truth.
 
 ![A phone sends a transfer to the fraud check, which has about 200 milliseconds to choose one of four actions before the money moves: allow, hold for a check, warn and delay, or block. Below, a time line in days. A typical takeover has no label until it is reported 2.0 days after the transaction, and a typical scam none until 8.2 days after it.](../images/ch66-figure-66-1.svg)
 
@@ -79,7 +79,7 @@ It saves about 7.2 million against doing nothing, about nine tenths of it from t
 ## 66.5 Trade-offs in practice: Fraud caught, friction, action strength and label delay
 
 - *Catching fraud or bothering customers.* Every action has a price on both sides. Check more payments when checks are cheap and fraud is costly; choose fewer checks when friction drives honest customers away.
-- *Soft or hard actions.* A warning costs little and stops some scams; a block stops everything and costs the most when wrong. Block the transfer when the transfer is large and the signs are strong; choose a warning when the signs are weak.
+- *Soft or hard actions.* A warning costs little and stops some scams; a block stops everything and costs the most when wrong. Block a large transfer with strong signs of fraud; choose a warning when the signs are weak.
 - *Speed or information.* More data improves the decision but must arrive within the payment's time budget.
 - *Waiting for labels.* Training on recent data catches new tricks but includes unreported fraud labelled as honest.
 
@@ -148,7 +148,7 @@ The policy that stops the most fraud costs the most; the cheapest one leaves sca
 
 *When your result differs.* The network and its report delays use a fixed seed, so Table 66.2 must match exactly. If it differs, check that you left `--friction` and `--block-over` at their defaults; only the last row changes them.
 
-*Limits of the lab.* The transactions are generated, the fraud patterns are two simple ones and the stop rates are assumed. The lab has no real customers, no model and no regulator asking for reasons.
+*Limits of the lab.* The transactions are generated, the fraud patterns are two simple ones and the stop rates are assumed. Scams are slightly too easy to catch: 35 of the 285 look like payments from a new device, because the generator gives a victim who later changed phone the later one. With the right phones, the SIM-swap or new-device check would save about 6.4 million, not 7.2 (`solutions/ch66_fraud_problem/extensions.py`). The lab has no real customers, no model and no regulator asking for reasons.
 
 *Check your work.*
 
@@ -191,7 +191,7 @@ The answers are under Chapter 66 in the free answers book, *Systems Design by Do
 
 ## 66.9 Design record: A decision record for the fraud problem
 
-The artefact here is a decision record (template in Appendix A). Table 66.3 fills one from the lab results and the answer-key extensions.
+Table 66.3 keeps one choice for each kind of fraud, because the SIM-swap check saves 7.2 million and still leaves scams almost untouched. To write your own (template in Appendix A), start from your losses by kind of fraud and what a check costs you.
 
 **Table 66.3.** Decision record for the fraud problem
 
@@ -202,8 +202,6 @@ The artefact here is a decision record (template in Appendix A). Table 66.3 fill
 | Check price | Check every new recipient only below 311 shillings a check | At 500 a check it bothers 37,036 honest customers and costs 38,327,830 (from the lab and the answer-key extensions) | The true cost of a check is measured |
 | Success measure | Total cost, not fraud caught | Blocking over 200,000 stops 7.6 million of fraud and still costs 27,980,100 (from the lab) | Costs or actions change |
 | Labels | Treat recent transactions as unlabelled until their reports arrive | Of 37 scam transactions in the 7 days before day 30, 7 had been reported by day 30 (from the answer-key extensions) | The report delay shortens |
-
-Now do the same for your own system.
 
 ## 66.10 Notes for practitioners: What production adds to this chapter
 
@@ -220,7 +218,7 @@ Now do the same for your own system.
 - Are success measures set before any model is chosen?
 - Is the reason for each action recorded?
 
-*Failure stories.* The lab's policy that checks every new recipient stops the most fraud and still costs 38,327,830 against 31,344,500 for doing nothing (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* The lab's policy that checks every new recipient stops the most fraud and still costs 38,327,830 against 31,344,500 for doing nothing (from the lab, default seed).
 
 *Last checked.* December 2026. The authors, title, venue and year of the cited paper were checked; its text was not reread, so check any page before quoting it.
 

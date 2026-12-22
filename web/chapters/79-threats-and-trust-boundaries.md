@@ -6,7 +6,7 @@ part: 8
 needs: [6, 43, 77]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 6](ch:6) (an API is a contract), [Chapter 43](ch:43) (a login proves who someone is) and [Chapter 77](ch:77) (a requirement is a number you can test). You will meet: trust boundary, actor, asset, authentication, authorisation, abuse case, audit event, threat register. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -17,7 +17,7 @@ updated: 2026-12-22
 
 ## 79.1 The problem: Anyone with a student number can read any result
 
-A school-results service lets a parent read a child's marks by sending the child's student number. It works on the first day. On the second day a curious parent changes the number by one and reads a stranger's result. A teacher at one school opens a mark at another. Nobody notices, because the service keeps no record of who asked for what. The question this chapter answers is: how do you find the holes in a design before someone else does, close them and show that they are closed?
+A school-results service lets a parent read a child's marks by sending the child's student number. It works on the first day. On the second day a curious parent changes the number by one and reads a stranger's result. A teacher at one school opens a mark at another. Nobody notices, because the service keeps no record of who asked for what. How could the people who built it have found the holes first, closed them and shown by test that they were closed?
 
 ## 79.2 Learning goals: Draw the boundary, list the actors, write abuse cases and prove each fix
 
@@ -137,7 +137,7 @@ oversized_request   succeeds  blocked
 audit events: 4
 ```
 
-What each fix did is set out in Table 79.3.
+Table 79.3 names the check that closed each hole.
 
 **Table 79.3.** Attacks before and after the fixes
 
@@ -188,7 +188,7 @@ The answers are under Chapter 79 in the free answers book, *Systems Design by Do
 
 ## 79.9 Design record: A threat register for the results service
 
-The artefact here is a threat register with an owner and an audit event for each line (template in Appendix A). Table 79.4 fills one from the lab.
+A threat register (template in Appendix A) says who answers for each threat and what would show an attempt. In Table 79.4 the first four rows are closed by the lab, which blocks all four attacks and logs four events. The fifth is open.
 
 **Table 79.4.** Threat register for the results service
 
@@ -200,7 +200,7 @@ The artefact here is a threat register with an owner and an audit event for each
 | An oversized body exhausts memory | Upload endpoint | Refuse over 1,024 bytes | oversized_request | Platform lead | Lab attack 4 |
 | An agent obeys text hidden in data | Marks | Read-only token for one school, every call logged | Not built in the lab | Service lead | Not tested here |
 
-The last row has no test, and the register says so. Now do the same for your own system.
+The last row has no test, and the register says so. Your own register will need other assets and limits: 1,024 bytes suits this small request and would refuse a scanned page. Keep the empty test cells in view.
 
 ## 79.10 Notes for practitioners: What production adds to this chapter
 
@@ -217,7 +217,7 @@ The last row has no test, and the register says so. Now do the same for your own
 - Does the audit log hold events and outcomes but no protected data?
 - Does the register say which threats are not yet tested?
 
-*Failure stories.* In the lab, the weak build lets all four attacks succeed with a valid token and the fixed build blocks all four. Nobody has tested a fifth, so a clean run shows that the known holes are shut and nothing more (from the lab, not an outside incident).
+*Failure stories.* In the lab, the weak build lets all four attacks succeed with a valid token and the fixed build blocks all four. Nobody has tested a fifth, so a clean run shows that the known holes are shut and nothing more.
 
 *Further reading.* Osmani and Djirdeh on treating agents and generated code as actors with limits; Rawat and Pathak on layered guardrails and an AI threat register; and Taulli and others on indirect prompt injection.
 

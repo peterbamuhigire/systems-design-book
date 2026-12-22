@@ -6,7 +6,7 @@ part: 2
 needs: [1, 2]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter 1](ch:1) (capacity and bottlenecks) and [Chapter 2](ch:2) (latency rises steeply near full utilisation). You will meet: vertical scaling, horizontal scaling, blast radius, fleet sizing, autoscaling, scheduled scaling. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -56,13 +56,11 @@ Figure 13.1 shows the loop that a reactive autoscaler repeats, and the ten overl
 
 **Figure 13.1.** The reactive autoscaling loop and its boot-time lag. The shaded gap after 17:00 lasts 10 minutes, the time the new machines take to boot. Source: section 13.7.
 
-Each pass round the loop takes at least the measurement interval, and new capacity arrives only after the boot step. A load that doubles faster than that is carried by the machines already running.
-
 *Takeaway.* Size the fleet for the peak plus a spare, and schedule what you can predict, because an autoscaler only reacts after the boot time.
 
 ## 13.4 Worked example: Seventeen small machines cost 408 units, and one big one costs 576
 
-Words first: the fleet is the peak load divided by the load one machine may carry, rounded up, plus one spare. Peak L = 3,000 tx/s, small machines of c = 250 tx/s, target utilisation u = 0.75. Here n is the fleet size, L the peak load, c the capacity of one machine and u the target utilisation:
+Words first: the fleet is the peak load divided by the load one machine may carry, rounded up, plus one spare. The peak load L is 3,000 tx/s, one small machine has a capacity c of 250 tx/s, the target utilisation u is 0.75, and n is the fleet size:
 
 $$
 n = \left\lceil \frac{3000}{250 \times 0.75} \right\rceil + 1 = \lceil 16 \rceil + 1 = 17
@@ -70,7 +68,7 @@ $$
 
 The lab's illustrative prices are 1 unit per small machine per hour, 10 for a machine eight times larger (2,000 tx/s) and 24 for one sixteen times larger (4,000 tx/s). Running 17 small machines all day costs 17 × 24 = 408 units; the 16× machine costs 24 × 24 = 576 units, and its failure stops every transaction. The 8× machine is cheaper, at 240 units, but is overloaded from 17:00 for as long as load stays above 2,000 tx/s.
 
-Follow the steps:
+To size a fleet by hand, start from what one machine can carry:
 
 1. *Usable capacity.* One small machine carries c × u = 250 × 0.75 = 187.5 tx/s.
 2. *Fleet.* Divide the peak: 3,000 / 187.5 = 16 machines.
@@ -81,9 +79,9 @@ Follow the steps:
 
 ## 13.5 Trade-offs: Scale up while it is simple, scale out when the ceiling nears
 
-- *Scale up first, while it is cheap.* For small systems, one bigger database server is simpler than sharding ([Chapter 21](ch:21)). Plan the move to horizontal before you reach the top of the price curve. Choose this when the system is small and one machine still has room.
-- *Keep the stateless tiers horizontal.* Web and API servers scale out easily; put session state in a shared store. Choose this when the servers keep no state that cannot move to a shared store.
-- *Autoscale for daily curves, schedule for known events.* Reactive scaling saves money on smooth daily curves; scheduled scaling covers salary days, school-fee deadlines and exam-results days.
+- *Scale up first, while it is cheap.* For small systems, one bigger database server is simpler than sharding ([Chapter 21](ch:21)). Plan the move to horizontal once the next size up is near the top of the price curve.
+- *Keep the stateless tiers horizontal.* Web and API servers scale out easily; put session state in a shared store.
+- *Autoscale for daily curves, schedule for known events.* Reactive scaling saves money on smooth daily curves. Schedule the extra machines when the date is known: salary days, school-fee deadlines and exam-results days.
 - *Make machines boot fast.* Pre-built images and small start-up work shorten the overload window more than any tuning of thresholds.
 - *Scale in slowly.* Removing machines too eagerly causes flapping: the fleet shrinks, load rises, the fleet grows again.
 
@@ -144,7 +142,7 @@ The autoscaling fleet's worst utilisation is 133%: from 17:00 to 17:09, nine mac
 
 *When your result differs.* The model is deterministic, so Table 13.1 must match to the unit. If the overload minutes differ, check that `--boot-min` and `--target-util` are at their defaults.
 
-*Limits of the lab.* The lab replays one hourly load profile with made-up prices. It has no cooldown, health-check delay or account quota, and it treats every machine as equal; real fleets are messier.
+*Limits of the lab.* The lab replays one hourly load profile with made-up prices. The jump at 17:00 falls exactly on one of the autoscaler's five-minute decisions, which is the best case: a jump just after a decision would add almost five minutes to the overload. The model has no cooldown, health-check delay or account quota, and it treats every machine as equal; real fleets are messier.
 
 *Check your work.*
 
@@ -188,7 +186,7 @@ The answers are under Chapter 13 in the free answers book, *Systems Design by Do
 
 ## 13.9 Design record: A capacity estimate for salary day
 
-The artefact here is a capacity estimate (template in Appendix A). Table 13.2 fills one from the worked example and the lab.
+The platform pays for 17 machines only when it needs them. The capacity estimate in Table 13.2 (template in Appendix A) shows why the decision is a schedule: reacting alone leaves 10 overloaded minutes, and exercise 5 removes them for 2 more cost units a day. Peak load and machine capacity are assumptions, and target utilisation is a rule of thumb from [Chapter 2](ch:2). In your own estimate, measure the first two before you trust the fleet size.
 
 **Table 13.2.** Capacity estimate for the salary-day platform
 
@@ -196,14 +194,12 @@ The artefact here is a capacity estimate (template in Appendix A). Table 13.2 fi
 | --- | --- | --- |
 | Peak load | 3,000 tx/s at 17:00 | Lab profile (assumption) |
 | Machine capacity | 250 tx/s | Lab setting (assumption) |
-| Target utilisation | 0.75 | [Chapter 2](ch:2) rule of thumb |
+| Target utilisation | 0.75 | Chapter 2 rule of thumb |
 | Fleet size with one spare | 17 machines | Worked example |
 | Blast radius of one failure | 1/17, about 6% | From the lab, default settings |
 | Cost per day | 408 units fixed; 194 with autoscaling | From the lab, default settings |
 | Overload risk | 10 minutes at 17:00 if autoscaling reacts | From the lab, boot time 10 minutes |
-| Decision | Scheduled scaling at 16:45, reactive scaling for the rest of the day | Steps 4 to 6 |
-
-Now do the same for your own system.
+| Decision | Scheduled scaling at 16:45, reactive scaling for the rest of the day | Steps 4 to 6, exercise 5 |
 
 ## 13.10 Notes for practitioners: What production adds to this chapter
 

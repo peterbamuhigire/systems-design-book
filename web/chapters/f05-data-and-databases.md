@@ -6,7 +6,7 @@ part: 0
 needs: [F1, F4]
 read_minutes: 120
 lab_minutes: 60
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 *Needs: [Chapter F1](ch:F1) (a system has parts and flows); [Chapter F4](ch:F4) (a client asks a server). You will meet: table, row, column, primary key, foreign key, SQL, query, join, transaction, minor unit. Time: about 2 hours to read, 1 hour for the lab.*
@@ -21,7 +21,7 @@ A chama is a savings group. Five members each put money in every week. The treas
 
 A computer does that sum in an instant, if the data is stored in a form that it can search. A second problem is worse. When a member moves money to another member, the treasurer writes a line on one page and a line on another. If the treasurer is called away between the two lines, the ledger is wrong: money has left one page and not reached the other.
 
-This chapter answers two questions. How do you store data so that questions about it have exact answers? And how do you stop a two-line change from being left half done?
+How should the treasurer's pages be stored so that the group's question has an exact answer? And how can the two-line change be made to happen in full or not at all?
 
 ## F5.2 Learning goals: Describe the tables, ask questions in SQL and keep money whole
 
@@ -68,10 +68,10 @@ This one finds how much each member has paid, smallest first:
 ```text
 select m.name, sum(d.amount_minor)
 from members m join deposits d on d.member_id = m.id
-group by m.name order by 2
+group by m.id order by 2
 ```
 
-The letters `m` and `d` are short names for the two tables. `group by m.name` makes one total for each name, and `order by 2` sorts by the second column of the result, which is the total.
+The letters `m` and `d` are short names for the two tables. `group by m.id` makes one total for each member, even if two share a name, and `order by 2` sorts by the second column of the result, which is the total.
 
 **Join.** A query step that pairs each row of one table with the matching rows of another, by comparing a foreign key with a primary key. The second query above joins members to deposits so that a name can sit beside its amounts. Without the join the deposits would show only `member_id` numbers.
 
@@ -107,7 +107,7 @@ Check two by hand:
 1. *Okello.* Paid 5,000 in each of four weeks, which is 20,000 in all, and nobody else paid less.
 2. *Zawadi.* Paid 30,000, 25,000, 20,000 and 25,000, which is 100,000.
 
-Now the transfers. A third table, `accounts`, holds the balance of each member, which starts as the total of their deposits. The lab tries two that must fail. The first moves more than amina has, and a rule on the `accounts` table, that a balance cannot go below zero, refuses it. The second moves 1,000 and then simulates a power cut after the first update. Both are rolled back. The balances afterwards are the balances before. A third transfer of 1,000, which is allowed, takes amina from 80000 to 79000 and juma from 25000 to 26000.
+Now the transfers. A third table, `accounts`, holds the balance of each member, which starts as the total of their deposits. The lab tries two that must fail. The first moves more than amina has, and a rule on the `accounts` table, that a balance cannot go below zero, refuses it. The second moves 1,000 and then simulates a power cut after the first update. Both are rolled back, so the balances afterwards are the balances before. An amount that is zero, negative or not a whole number is refused before anything starts. A third transfer of 1,000, which is allowed, takes amina from 80000 to 79000 and juma from 25000 to 26000.
 
 *Try it with.* Move 5,000 from juma to amina after the good transfer. Work out both balances by hand first. Then add `transfer(conn, "juma", "amina", 5000)` and `print(balances(conn))` in `main` of `savings.py`, just before `conn.close()`, and run it.
 
@@ -123,7 +123,7 @@ Now the transfers. A third table, `accounts`, holds the balance of each member, 
 
 - *Storing money as a decimal fraction.* The symptom is a total that is off by a tiny amount. The fix is to store whole numbers in minor units.
 - *Making two changes with no transaction.* The symptom is money that leaves one account and never arrives. The fix is to wrap both changes in a transaction.
-- *Using a name as the key.* The symptom is two members who share a name and a total that mixes them. The fix is to use a numeric `id` as the primary key.
+- *Using a name as the key.* The symptom is two members who share a name and a total that mixes them. The fix is to use a numeric `id` as the primary key and to group and search by it.
 - *Joining on the wrong column.* The symptom is a result with far too many rows. The fix is to join the foreign key to the primary key and check the row count.
 - *Building a query by pasting user text into it.* The symptom is a query that does what an attacker typed. The fix is to pass values as parameters, as the lab does with the `?` marker.
 
@@ -188,17 +188,17 @@ The answers are under Chapter F5 in the free answers book, *Systems Design by Do
 
 ## F5.9 Design record: A table design for the savings group
 
-The artefact is a **data model** (template in Appendix A), here in its smallest form: one line for each table and what each column is for. Table F5.2 records the design that the lab builds.
+A **data model** (template in Appendix A) decides what each table may hold and which rules the database itself will enforce. The Rule column of Table F5.2 shows its worth in the lab. The attempt to move 10,000,000 out of a balance of 80,000 was refused by the last rule, with no check written in the program.
 
 **Table F5.2.** Tables of the savings-group database
 
 | Table | Columns | Key | Rule |
 | --- | --- | --- | --- |
-| `members` | `id`, `name` | `id` is the primary key | Every name is different |
+| `members` | `id`, `name` | `id` is the primary key | Every name is different, because the lab's transfer finds a member by name |
 | `deposits` | `id`, `member_id`, `week`, `amount_minor` | `member_id` points to `members.id` | The amount is never negative |
 | `accounts` | `member_id`, `balance_minor` | `member_id` is the primary key | The balance is never below zero |
 
-Now do the same for your own data.
+For your own data, start with the Rule column: a library might write "one copy is out to one reader at a time". A real group must change the first row, because two members can be called Amina. Drop the rule about names, and give the transfer an `id` instead.
 
 ## F5.10 Notes for practitioners: Constraints, backups and accented names in production
 
@@ -215,7 +215,7 @@ Skippable on a first reading.
 - Are query values passed as parameters, never pasted into the text?
 - Has a restore from backup been tested?
 
-*Failure stories.* No sourced failure story is cited here yet. The two-line ledger is a teaching case. Chapter 4 and [Chapter 81](ch:81) cite sourced cases of lost and doubled money.
+*Failure stories.* The two-line ledger is a teaching case. Chapter 4 cites a published study of web applications that kept such rules in their own code, where requests arriving together could break them.
 
 *Further reading.* Chapter 4 on transactions, Chapter 12 on databases and [Chapter 22](ch:22) on indexing.
 
@@ -226,5 +226,3 @@ Skippable on a first reading.
 - A query asks a question, and a join pairs rows from two tables.
 - A transaction makes several changes happen together or not at all.
 - Store money as whole numbers in minor units.
-
-Further reading: [Chapter 4](ch:4) on transactions and [Chapter 12](ch:12) on databases.
