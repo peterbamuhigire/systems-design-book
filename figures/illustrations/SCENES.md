@@ -14,7 +14,7 @@ Rules for every scene:
 Each line gives: chapter | scene | focal object (orange) | what a checker must confirm.
 
 F1 | A woman and an older shopkeeper stand at a small shop counter, each looking at a phone; sugar and bread wait between them, not handed over | the two phones | goods still on the counter; two different phones
-F2 | A crowd of parents outside a school bursar's window on the last day of term, phones raised; the bursar behind the glass looks at a frozen screen | the bursar's screen | a queue, not a riot; one bursar
+F2 | A school bursar at her desk looks at a frozen screen; through the window a line of parents waits outside, phones raised | the bursar's screen | a queue, not a riot; one bursar
 F3 | Two cashiers reach over one shared till drawer at the same moment, each looking at the same display | the till display | one drawer, two cashiers
 F4 | A parent on a bench at home holds up a phone with an empty circle on its screen, a hill with a mast far behind | the phone | mast is distant; the circle is plain
 F5 | A savings-group treasurer at a table with a paper ledger and five members seated around, one pointing at a page | the ledger | five members and one treasurer
@@ -43,10 +43,10 @@ F10 | A row of twenty people at service windows; nineteen walk off and one still
 18 | First day of term: a long line of parents at one desk, with two empty desks being carried in | the desks arriving | one working desk
 19 | A teller hands a printed receipt to a member while a motorcycle courier leaves with a copy of the ledger | the ledger copy | receipt has no letters
 20 | A technician in a hospital store room pulls one dead disk from a large rack | the dead disk | one disk out of many
-21 | A clinic clerk sorts claim forms into district pigeonholes; two overflow and the others are nearly empty | the two full pigeonholes | exactly two overflow
+21 | A health-insurance clerk sorts claim forms into district pigeonholes; two overflow and the others are nearly empty | the two full pigeonholes | exactly two overflow
 22 | A traffic officer at a roadside check bends to look at the front of a car, tablet in hand | the tablet | the plate is blank; car is right-hand drive
 23 | A university porter at a gate hands out copies of a public list and carries sealed envelopes inside one at a time | the sealed envelope | the open list and the sealed envelope differ
-24 | A coffee auction room: buyers at tables with phones up, a small tray of green coffee beans in front | the tray of beans | beans are green, unroasted
+24 | A coffee exporter's room: three buyers follow an online auction, a tray of green coffee beans in front | the tray of beans | beans are green, unroasted
 25 | One reception desk before three office doors; people line up at the desk and not at the doors | the reception desk | three doors
 26 | A patient at a clinic bench at sunrise frowns at a phone with three identical message bubbles | the three bubbles | three, all alike and blank
 27 | A paid parcel sits on a counter; the sender looks at an empty motorcycle stand outside | the parcel | no rider in sight
@@ -101,13 +101,13 @@ F10 | A row of twenty people at service windows; nineteen walk off and one still
 76 | A small ferry with a packed queue at noon and an empty jetty in the evening | the noon queue | the same ferry twice
 77 | A clinic nurse and a developer look at the same loading phone with different faces while patients wait | the phone | patients in the room
 78 | A new developer holds up an unlabelled box in a store room; an empty chair stands beside | the box | the chair is empty
-79 | A parent at a results counter reads another family's envelope by mistake | the envelope | blank and open
+79 | A parent at a results table opens and reads an envelope that belongs to another family | the envelope | blank and open
 80 | A clinic clerk searches a filing cabinet, a notebook and a pile of papers while a patient waits | the notebook | three places searched
 81 | A treasurer rubs out a line in a ledger while members count the cash box | the rubbed-out line | smudge only
-82 | Two head teachers at one counter; one is handed the other's folder | the wrong folder | two different folder colours
+82 | A head teacher looks at a pupil list on her screen; the pupils in it wear another school's uniform | the wrong folder | two different folder colours
 83 | Six engineers woken at night crowd one machine, all reaching for it, with nobody in charge | the machine | six people
 84 | A shop assistant counts exactly ten items on a counter beside a pile of nine | the tenth item | ten and nine, counted
-85 | Three colleagues nod at a drawing of a bridge with four gaps in it | the gaps | four gaps
+85 | Three colleagues smile at a design page on the wall that has four holes in it | the gaps | four gaps
 86 | A tired person at a bus stop at dusk frowns at a basic button phone | the phone | a button phone
 87 | A worker about to lift a table finds a fourth cable tied under it | the fourth cable | four cables; three were known
 88 | A borrower receives the same bundle of money twice, from two messengers | the second bundle | two messengers
