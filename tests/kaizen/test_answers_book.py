@@ -21,7 +21,7 @@ def source():
 
 
 def test_every_chapter_is_there_once_in_book_order_with_its_book_title(source):
-    heads = re.findall(r"(?m)^== Chapter (F\d+|\d+): (.+)$", source)
+    heads = re.findall(r"(?m)^== Chapter (F\d+|\d+): (.+?)(?: <toc-\d+>)?$", source)
     assert [h[0] for h in heads] == LABELS and len(LABELS) == 100
     assert heads[10] == ("1", "Scalability")
 

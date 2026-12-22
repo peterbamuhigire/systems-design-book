@@ -85,67 +85,9 @@ The licence lets you adapt the book, commercial use included, if you give credit
 
 To get the shape of the whole book in about an hour, read only the *Problem* section and the *Summary* of each chapter. Start with Part 0 (Chapters F1 to F10), then Chapters 1 to 11, then one chapter from each of Parts 3 to 6, then Chapters 77 and 78. Skimming gives you the questions and the answers. It does not give you the numbers, which come only from the labs.
 
-## Start here
-
-Take this check before you choose a path. It takes ten minutes. Answer from memory, with no looking up. The answers follow the questions.
-
-1. In Python, `prices = {"maize": 3200}` is followed by `prices["maize"] * 2`. What value does the second line give?
-2. What is the difference between a list and a dictionary?
-3. A web server answers with the status code 404. What does that tell you?
-4. What does the query `SELECT name FROM members WHERE balance > 0` return?
-5. What is the median of 3, 9, 4, 7 and 5?
-6. A server handles 50 requests each second, and each request takes 0.2 seconds. On average, how many requests are being served at any moment?
-7. Which command lists the files in the folder you are in? Give the one for your system.
-8. Why do the labs store money as whole numbers, such as 5,000 shillings, and not as 5000.0?
-
-**Answers.** (1) 6400. (2) A list keeps items in order and you find one by its position; a dictionary keeps pairs and you find a value by its key. (3) The server could not find what you asked for. (4) The names of the members whose balance is above zero. (5) 5: sorted, the numbers are 3, 4, 5, 7, 9, and 5 is in the middle. (6) 10, because 50 times 0.2 is 10 (Little's Law). (7) `ls` on macOS and Linux, `dir` on Windows. (8) Fractions of a unit cannot always be stored exactly as decimals, so the sums drift. Whole numbers in the smallest unit add up exactly.
-
-**What your answers say.** Each question points to the chapter that teaches it.
-
-| If you missed | Read first |
-| --- | --- |
-| Question 7 | Chapter F6 |
-| Questions 1 or 2 | Chapters F7 and F8 |
-| Question 3 | Chapter F4 |
-| Questions 4 or 8 | Chapter F5 |
-| Questions 5 or 6 | Chapter F10 |
-
-- **Four or more misses, or any miss on question 7:** start at Chapter F1 and read Part 0 in order.
-- **One to three misses:** read only the Part 0 chapters in the table, then go to Chapter 1.
-- **No misses:** go straight to Chapter 1. Come back to a Part 0 chapter if a word or a sum there is new to you.
-
-## Three reading paths
-
-Pick the path that matches why you are reading. You can change paths at any time.
-
-**Path 1: from the beginning.** For readers who are new to programming or to how software is built.
-
-1. Read Part 0 in order, Chapters F1 to F10, and run every lab.
-2. Read Parts 1 and 2 in order. They are the foundation of the rest.
-3. Then read any chapter in Parts 3 to 7. Each names the chapters it needs.
-4. Finish with Part 8, which turns what you learned into professional habits.
-
-**Path 2: the working developer.** For readers who build software already.
-
-1. Pass the *Start here* check, then skip Part 0.
-2. Read Parts 1 and 2, or skim them and return when a term is new.
-3. Choose the designs that match your work from Parts 5 and 6, and read Parts 3 and 4 beside them.
-4. Read Part 8 for requirements, decisions, security, personal data, money and running a live system.
-5. Read Part 9 when your product needs workflows, search or a language model.
-
-**Path 3: a design review or an interview.** For readers who have a deadline.
-
-1. Read Chapters 1 to 11 for the vocabulary of performance, consistency and failure.
-2. Pick four designs from Parts 5 and 6 that resemble the systems you will be asked about. Read each chapter's problem, core ideas, trade-offs and common mistakes, then run its lab.
-3. Read Chapters 77 and 78, so that you can state requirements and justify a decision.
-4. Use the design record at the end of each chapter and the templates in Appendix A to practise a one-page design.
-
-Whichever path you take, do the lab before you move on. A chapter you have only read is a chapter you will forget. A lab you have run gives you numbers that you can quote in a design review.
-
-
 ## Table of contents
 
-Each row names the chapter, the idea it teaches and the lab you can run at its end. The complete book adds a list of figures, a list of tables and the glossary (Appendix B); the appendices follow the last chapter.
+Each row names the chapter, the idea it teaches and the lab you can run at its end. The appendices follow the last chapter, and Appendix B is the glossary. The complete book ends with a list of figures and a list of tables.
 
 ### Part 0: Foundations
 
@@ -327,6 +269,4 @@ Figures and tables are numbered by chapter, for example Figure 2.1 and Table 2.3
 
 ## The appendices
 
-The appendices follow the last chapter in the complete book. Appendix A holds the templates for the design records. Appendix B is the glossary. Appendix C lists the symbols and formulas, and Appendix D the numbers worth knowing. Appendix E suggests further reading, Appendix F is the register of sources, and Appendix G explains the vocabulary of the diagrams.
-
-Begin with the *Start here* check, then choose your path.
+The appendices follow the last chapter in the complete book. Appendix A holds the templates for the design records. Appendix B is the glossary. Appendix C lists the symbols and formulas, and Appendix D the numbers worth knowing. Appendix E suggests further reading, Appendix F is the register of sources, and Appendix G explains the vocabulary of the diagrams. The list of figures and the list of tables come after them.

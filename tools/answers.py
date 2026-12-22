@@ -38,8 +38,6 @@ STYLE = '''#show heading.where(level: 2): it => block(sticky: true, breakable: f
   #line(length: 100%, stroke: 0.6pt) #v(0.1em) #text(size: 15pt)[#it.body]]
 #set enum(spacing: 0.9em)
 #set list(spacing: 0.9em)
-#show outline.entry.where(level: 1): set text(weight: "bold")
-#show outline.entry.where(level: 1): set block(above: 1.2em)
 '''
 
 # Parts set a little tighter, so that their last page carries more than a few lines.
@@ -103,7 +101,7 @@ def answers_source(parts):
     conv, files = T.Converter(), answer_files()
     front = T.matter_source(conv, FRONT, "##")
     body = [T.preamble(f"{T.TITLE}: {NAME}", NAME, HEADER), STYLE, title_page(), front[0],
-            "#outline(title: [Contents], target: heading.where(level: 1).or(heading.where(level: 2)), depth: 2)",
+            T.CONTENTS,
             *front[1:]]
     for n in sorted(parts):
         title, _, chapters = parts[n]
@@ -116,7 +114,7 @@ def answers_source(parts):
             text = files[label].read_text(encoding="utf-8").partition("\n")[2]
             text = re.sub(r"(?m)^## ", "#### ", text)
             body += [f"== Chapter {label}: {T.inline(name)}", convert(conv, text)]
-    return "\n\n".join(body) + "\n"
+    return T.with_contents("\n\n".join(body) + "\n", "heading.where(level: 1).or(heading.where(level: 2))", 2)
 
 
 def main(argv=None):

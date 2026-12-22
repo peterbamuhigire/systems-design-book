@@ -43,8 +43,8 @@ the terms it uses.
 | 9 | 88 to 90 | Further designs: workflows, search and systems that use a language model |
 
 [`CHAPTERS.md`](CHAPTERS.md) lists the chapters. The book's source is Markdown in
-[`book/`](book/): [`front.md`](book/front.md) (copyright, preface, the *Start here*
-check, reading paths and contents), `part0.md` to `part9.md`, `appendices.md`,
+[`book/`](book/): [`front.md`](book/front.md) (copyright, preface and
+contents), `part0.md` to `part9.md`, `appendices.md`,
 `glossary.md` and [`back.md`](book/back.md). The PDFs are built from these files
 with `tools/typeset.py` and are published as release assets, not committed.
 

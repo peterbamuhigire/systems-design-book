@@ -72,7 +72,7 @@ def test_built_pdfs_carry_lists_only_in_the_book(tmp_path):
 
 def test_book_carries_front_appendices_and_back(parts):
     src = T.book_source(parts)
-    heads = re.findall(r"(?m)^= (.*)$", src)
+    heads = re.findall(r"(?m)^= (.*?)(?: <toc-\d+>)?$", src)
     assert heads[0] == "Copyright and how this book was made"
     assert "Table of contents" not in heads and "Preface" in heads
     assert heads.index("Preface") < heads.index("Part 0: Foundations")
@@ -84,10 +84,15 @@ def test_book_carries_front_appendices_and_back(parts):
     assert "Appendix A" not in T.part_source(1, parts).split("\n", 3)[0]
 
 
+def test_a_listing_line_that_looks_like_a_heading_is_not_in_the_contents():
+    rows = T.contents_rows("= Part 0: A\n\n```\n= not a heading\n```\n\n= Chapter F1: B\n")
+    assert [r["title"] for r in rows] == ["A", "B"]
+
+
 def test_the_list_of_figures_credits_the_pictures_made_with_ai(parts):
     src = T.book_source(parts)
     credit = src.index("Claude Opus 5.6, directed by Peter Bamuhigire")
-    assert src.index("List of figures") < credit < src.index("List of tables")
+    assert src.index("\n= List of figures") < credit < src.index("\n= List of tables")
 
 
 def test_every_part_overview_fits_on_one_page(parts, tmp_path):
@@ -98,3 +103,51 @@ def test_every_part_overview_fits_on_one_page(parts, tmp_path):
     with fitz.open(pdf) as doc:
         starts = [p for level, title, p in doc.get_toc() if title.startswith("Part ")]
         assert starts == list(range(1, 11)) and doc.page_count == 10
+
+
+def test_the_lists_of_figures_and_tables_come_after_the_appendices(parts):
+    heads = re.findall(r"(?m)^= (.*?)(?: <toc-\d+>)?$", T.book_source(parts))
+    at = heads.index("Appendix G: Diagram vocabulary")
+    assert heads[at + 1:] == ["List of figures", "List of tables", "About the Author", "Back page"]
+
+
+def test_the_front_has_no_placement_check_and_no_reading_paths(parts):
+    text = T.FRONT.read_text(encoding="utf-8").lower()
+    for gone in ("start here", "reading path", "choose your path", "if you missed"):
+        assert gone not in text, gone
+
+
+def test_the_contents_group_every_chapter_under_its_part(parts):
+    rows = T.contents_rows(T.book_source(parts))
+    chapters = {}
+    for r in rows:
+        if r["kind"] == "part":
+            part = r["title"]
+            chapters[part] = []
+        elif r["kind"] == "chapter":
+            chapters[part].append(r["num"])
+    assert len(chapters) == 10 and sum(map(len, chapters.values())) == 100
+    assert chapters["Foundations"] == [f"F{i}" for i in range(1, 11)]
+    assert chapters["Core concepts"] == [str(i) for i in range(1, 12)]
+    over = {r["title"]: r["over"] for r in rows if r["kind"] == "part"}
+    assert over["Foundations"] == "Part 0 · Chapters F1 to F10" and over["Core concepts"] == "Part 1 · Chapters 1 to 11"
+    assert [r["group"] for r in rows if r["group"]] == ["Before you begin", "Appendices", "Lists and author"]
+
+
+@pytest.mark.skipif(not HAVE_TYPST, reason="typst not installed")
+def test_the_printed_contents_use_size_and_indent(tmp_path, parts):
+    import fitz
+    some = {n: (parts[n][0], parts[n][1], parts[n][2][:2]) for n in (0, 1, 4)}
+    pdf = T.build("small", T.book_source(some), tmp_path, False)
+    with fitz.open(pdf) as doc:
+        spans = [s for p in list(doc)[2:5] for b in p.get_text("dict")["blocks"] for l in b.get("lines", [])
+                 for s in l["spans"]]
+    part = next(s for s in spans if s["text"].startswith("Core concepts"))
+    chapter = next(s for s in spans if s["text"].startswith("Scalability"))
+    assert part["size"] >= chapter["size"] + 2 and "Bold" in part["font"]
+    assert chapter["bbox"][0] >= part["bbox"][0] + 30
+    over = next(s for s in spans if s["text"].startswith("Part 1 "))
+    assert part["origin"][1] - over["origin"][1] >= 15, "the small line touches the Part title"
+    numbers = [s for s in spans if s["text"].strip().isdigit() and s["bbox"][1] > 60]
+    pages = [s for s in numbers if "Bold" not in s["font"]]
+    assert pages and all(s["bbox"][0] > 300 for s in pages), "a page number fell to the start of a line"

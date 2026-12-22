@@ -65,6 +65,16 @@ def sections(doc):
     return out
 
 
+def nest(toc):
+    """The bookmarks with each chapter, and what it holds, one level below its Part."""
+    out, inside = [], 0
+    for level, title, *rest in toc:
+        if level == 1:
+            inside = 1 if title.startswith("Chapter ") and any(t[1].startswith("Part ") for t in out) else 0
+        out.append([level + inside, title, *rest])
+    return out
+
+
 def find_range(doc, kind, label):
     """Return (title, first, last) master page indexes for a part or chapter."""
     secs = sections(doc)
@@ -385,7 +395,7 @@ def extract(master_path, kind, label, out, meta_rows):
     doc.xref_set_key(cat, "Lang", "(en-GB)")
     add_cover(doc, heading, f"Pages {first + 1} to {last + 1} of the book")
     add_back(doc)
-    doc.set_toc([[1, "Cover", 1]] + [[lv, t, p - first + 1] for lv, t, p in toc])
+    doc.set_toc([[1, "Cover", 1]] + nest([[lv, t, p - first + 1] for lv, t, p in toc]))
     subject, words = from_book(kind, label, title) or (describe(kind, label, title, text), keywords_for(title, text))
     row = {"file": fname, "title": f"{TITLE}, {heading}", "author": AUTHOR,
            "subject": subject, "keywords": words,
@@ -413,6 +423,8 @@ def extract_book(master_path, out, meta_rows, answers=False):
     add_picture_cover(doc, ANSWERS_MARK if answers else "")
     if answers:
         add_back(doc)
+    else:
+        doc.set_toc(nest(doc.get_toc(simple=False)))
     fname = f"systems-design-by-doing-{'answers' if answers else 'complete-book'}.pdf"
     row = {"file": fname, "title": f"{TITLE}: {ANSWERS_MARK}" if answers else TITLE, "author": AUTHOR,
            "subject": ("Answers to the questions in all one hundred chapters of Systems Design by Doing, in the "

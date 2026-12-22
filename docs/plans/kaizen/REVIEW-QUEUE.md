@@ -105,3 +105,6 @@
   27. The text check does not count the hidden descriptions of pictures as words. To reverse, undo one small change in `tools/check_craft.py`.
   28. The title page after a picture cover may hold fewer than five lines without a house-style finding. To reverse, remove three lines from `tools/check_house_style.py`.
   29. The covers of the book and the answers book carry a spoken description for screen readers. To reverse, remove one function in `tools/extract.py`.
+  30. At the owner's request the eight starting questions and the three reading paths are gone from the front matter, and the README no longer names them. The short "A skim path" section stays, because the owner did not name it and a craft check needs it. To remove it as well, delete one section and one word in `tools/check_craft.py`.
+  31. The list of figures (with the picture credits) and the list of tables now come after Appendix G and before About the Author. To reverse, move one line in `tools/typeset.py`.
+  32. The contents page shows each Part in large bold type under a rule, with its chapters smaller and indented below it. The answers book uses the same design. The bookmarks panel of the complete book also puts chapters under their Part. To reverse, restore the old contents line in `tools/typeset.py` and `tools/answers.py`.

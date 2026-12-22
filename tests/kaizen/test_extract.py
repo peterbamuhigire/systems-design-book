@@ -89,7 +89,12 @@ def test_the_whole_book_opens_on_its_cover_and_keeps_its_page_numbers(master, tm
     for i in range(m.page_count):
         assert e[i + 1].get_text() == m[i].get_text()
         assert e[i + 1].get_label() == str(i + 1)
-    assert [(lv, t, p - 1) for lv, t, p in e.get_toc()] == [tuple(t) for t in m.get_toc()]
+    assert [(lv, t, p - 1) for lv, t, p in e.get_toc()] == [tuple(t) for t in ex.nest(m.get_toc())]
+
+
+def test_bookmarks_put_chapters_under_their_part():
+    toc = [[1, "Preface", 1], [1, "Part 0: A", 2], [1, "Chapter F1: B", 3], [2, "F1.1 C", 3], [1, "Appendix A: D", 4], [2, "A.1 E", 4]]
+    assert [t[0] for t in ex.nest(toc)] == [1, 1, 2, 3, 1, 2]
 
 
 @pytest.mark.parametrize("answers", [False, True])

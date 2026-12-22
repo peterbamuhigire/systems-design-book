@@ -545,11 +545,100 @@ def chapter_source(label, parts):
     raise SystemExit(f"typeset: chapter {label} not found")
 
 
-FRONT_LISTS = """#outline(title: [Contents], target: heading.where(level: 1), depth: 1)
-#outline(title: [List of figures], target: figure.where(kind: image))
+BACK_LISTS = """#pagebreak(weak: true)
+= List of figures
+
+#outline(title: none, target: figure.where(kind: image))
+#v(1em)
 *Picture credits.* The picture that opens each chapter and each part has no number, so it is not in this list. These 110 pictures were drawn as code with Claude Opus 5.6, directed by Peter Bamuhigire. AI tools also helped to draw the diagrams and charts, under his direction. All are under CC BY 4.0.
-#outline(title: [List of tables], target: figure.where(kind: table))
+
+#pagebreak(weak: true)
+= List of tables
+
+#outline(title: none, target: figure.where(kind: table))
 """
+CONTENTS = "@@CONTENTS@@"          # where the contents go; with_contents() fills it in
+FENCED = re.compile(r"(?ms)^(`{3,}).*?^\1[ \t]*$")
+
+
+def heading_lines(source, depth):
+    """The headings down to a level, without the lines inside listings that only look like headings."""
+    fences = [m.span() for m in FENCED.finditer(source)]
+    at = 0
+    for m in re.finditer(r"(?m)^={1,%d} (.+)$" % depth, source):
+        while at < len(fences) and fences[at][1] <= m.start():
+            at += 1
+        if at == len(fences) or m.start() < fences[at][0]:
+            yield m
+
+
+# The contents: a Part is large and bold under a small line that says which chapters it holds; its
+# chapters are smaller and indented, with their numbers in a column of their own.
+CONTENTS_STYLE = """#let toc-over(body) = text(font: "Public Sans", size: 7.5pt, weight: "semibold", fill: luma(90), body)
+#let toc-line(title, page) = grid(columns: (1fr, auto), column-gutter: 0.04in, align: (left, right + bottom), par(justify: false)[#title #box(width: 1fr, text(size: 8pt, fill: luma(130), repeat(gap: 0.25em)[.]))], [#page])
+#show outline.entry: it => {
+  let r = toc-rows.at(str(it.element.at("label", default: "")), default: none)
+  if r == none { it } else {
+    let where = it.element.location()
+    let page = counter(std.page).at(where).first()
+    if r.group != "" {
+      block(above: 2em, below: 0.9em, sticky: true, width: 100%)[#line(length: 100%, stroke: 0.6pt) #v(-0.3em) #text(size: 13pt, weight: "bold", r.group)]
+    }
+    if r.kind == "part" {
+      block(above: 2em, below: 0.9em, sticky: true, width: 100%, breakable: false)[#line(length: 100%, stroke: 0.6pt) #v(-0.3em) #toc-over(r.over) #v(0.1em)
+        #link(where, grid(columns: (1fr, auto), column-gutter: 1em, align: (left, right + bottom), par(justify: false, text(size: 14pt, weight: "bold", r.title)), text(size: 11pt, weight: "bold")[#page]))]
+    } else if r.kind == "chapter" {
+      block(above: 0.62em, below: 0.62em, breakable: false, pad(left: 0.3in, link(where, grid(columns: (0.3in, 1fr), text(weight: "bold", number-type: "lining", r.num), toc-line(r.title, page)))))
+    } else {
+      block(above: 0.62em, below: 0.62em, breakable: false, pad(left: 0.3in, link(where, text(size: 9pt, toc-line(r.title, page)))))
+    }
+  }
+}
+"""
+
+
+def contents_rows(source, depth=1):
+    """One row for each heading that the contents list: its kind, number, title and, before it, a group name."""
+    rows, last = [], ""
+    for found in heading_lines(source, depth):
+        head = re.sub(r" <toc-\d+>$", "", found.group(1))
+        m = re.match(r"(Part|Chapter|Appendix) (\w+): (.+)$", head)
+        kind = m.group(1).lower() if m else "other"
+        row = {"kind": kind, "num": m.group(2) if m else "", "title": m.group(3) if m else head, "over": "", "group": ""}
+        if kind == "appendix":
+            row["title"] = f"{row['num']}  {row['title']}"
+        if kind == "other" and last == "":
+            row["group"] = "Before you begin"
+        elif kind == "appendix" and last != "appendix":
+            row["group"] = "Appendices"
+        elif kind == "other" and last not in ("", "other"):
+            row["group"] = "Lists and author"
+        rows.append(row)
+        last = kind
+    for i, row in enumerate(rows):
+        if row["kind"] == "part":
+            held = []
+            for r in rows[i + 1:]:
+                if r["kind"] != "chapter":
+                    break
+                held.append(r["num"])
+            row["over"] = f"Part {row['num']}" + (f" · Chapters {held[0]} to {held[-1]}" if held else "")
+    return rows
+
+
+def with_contents(source, target="heading.where(level: 1)", depth=1):
+    """Give each listed heading a label, and put the contents, built from those headings, at the marker."""
+    rows, out, end = contents_rows(source, depth), [], 0
+    for i, m in enumerate(heading_lines(source, depth)):
+        out += [source[end:m.end()], f" <toc-{i}>"]
+        end = m.end()
+    source = "".join(out) + source[end:]
+    items = [f'  "toc-{i}": (kind: "{r["kind"]}", num: "{r["num"]}", over: "{r["over"]}", group: "{r["group"]}", title: [{r["title"]}]),'
+             for i, r in enumerate(rows)]
+    table = "#let toc-rows = (\n" + "\n".join(items) + "\n)\n"
+    return source.replace(CONTENTS, f"#[\n{table}{CONTENTS_STYLE}#outline(title: [Contents], target: {target}, depth: {depth})\n]")
+
+
 GLOSSARY = BOOK / "glossary.md"
 
 
@@ -627,18 +716,19 @@ def book_source(parts):
     if FRONT.exists():
         body.append(title_page())
         front = matter_source(conv, FRONT, "##", SKIP_FRONT)
-        body.extend(front[:1])  # copyright page first, then the generated lists, then the preface onwards
-        body.append(fit("Lists", FRONT_LISTS))
+        body.extend(front[:1])  # copyright page first, then the contents, then the preface onwards
+        body.append(CONTENTS)
         body.extend(front[1:])
     else:
-        body.append(fit("Lists", FRONT_LISTS))
+        body.append(CONTENTS)
     for n in sorted(parts):
         body.append(overview(conv, n, parts[n]))
         for lab, ch in parts[n][2]:
             body.append(fit(lab, conv.convert(ch)))
     body.extend(appendix_sources(conv))
+    body.append(fit("Lists", BACK_LISTS))
     body.extend(matter_source(conv, BACK, "#"))
-    return "\n\n".join(body) + "\n"
+    return with_contents("\n\n".join(body) + "\n")
 
 
 def compile_typst(typ, pdf):
