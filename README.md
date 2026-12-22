@@ -51,7 +51,7 @@ with `tools/typeset.py` and are published as release assets, not committed.
 This repository also holds the full code of every lab, the answers to every
 exercise and tests that check your results against the book's.
 
-**Status (22 December 2026): version 1.0.0, prepared for release.** All 100
+**Status (22 December 2026): version 1.0.0, a draft, not yet released.** All 100
 chapters, the appendices, the glossary and every diagram and chart are written.
 AI-assisted reviewers checked the text, the labs and the figures. These human
 reviews have not been done yet: a reading test with school leavers, a

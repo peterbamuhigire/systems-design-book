@@ -2,7 +2,7 @@
 
 ## Copyright
 
-First edition, version 1.0.0, December 2026.
+First edition, version 1.0.0 (draft), December 2026.
 
 © 2026 Peter Bamuhigire. This book is free to use, share and distribute, commercial use included, under the Creative Commons Attribution 4.0 International licence (CC BY 4.0). Please acknowledge the author and cite the book when you use it.
 

@@ -6,13 +6,13 @@ Peter Bamuhigire
 
 ## Copyright and how this book was made
 
-First edition, version 1.0.0, December 2026.
+First edition, version 1.0.0 (draft), December 2026.
 
 © 2026 Peter Bamuhigire. *Systems Design by Doing* is licensed under the Creative Commons Attribution 4.0 International licence (CC BY 4.0). You are free to use, share, adapt and distribute it, commercial use included, provided you acknowledge the author and cite the book. The lab code is under the MIT licence.
 
 **Suggested citation.** Bamuhigire, P. (2026). *Systems Design by Doing*. systemsdesignbook.com.
 
-**About how this book was made.** Peter Bamuhigire is the author of this book. He planned it, wrote and directed its content, and reviewed and approved every chapter, lab and figure. He is responsible for any errors. AI tools were used under his direction for editing and checking the text and the labs, drawing the diagrams, the charts and the opening pictures, typesetting, arranging content and producing some of the images. The images made this way are credited as such. AI tools are not authors of this book.
+**About how this book was made.** Peter Bamuhigire is the author of this book. He planned it, wrote and directed its content, and is responsible for any errors. This is a draft of version 1.0: he will review and approve every chapter, lab and figure before it is released. AI tools were used under his direction for editing and checking the text and the labs, drawing the diagrams, the charts and the opening pictures, typesetting, arranging content and producing some of the images. The images made this way are credited as such. AI tools are not authors of this book.
 
 **Contact.** peter@techguypeter.com · systemsdesignbook.com
 
