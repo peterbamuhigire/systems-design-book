@@ -1,53 +1,133 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 200" width="590" height="200" role="img">
-<title>Full copies every 10 revisions with differences between</title>
-<desc>Revisions 0 to 20 in a row. Revisions 0, 10 and 20 are stored as full copies; every other revision is stored as the differences from the one before. Rebuilding revision 15 starts at the copy of revision 10 and applies five differences. The lab uses 119,343 bytes against 923,980 for full copies.</desc>
-<rect width="590" height="200" fill="#FFFFFF"/>
-<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Revision storage: a full copy every 10 revisions, differences in between</text>
-<rect x="20" y="56" width="22" height="40" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="31.0" y="80.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">0</text>
-<rect x="46" y="56" width="22" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="57.0" y="80.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">1</text>
-<rect x="72" y="56" width="22" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="83.0" y="80.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">2</text>
-<rect x="98" y="56" width="22" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="109.0" y="80.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">3</text>
-<rect x="124" y="56" width="22" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="135.0" y="80.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">4</text>
-<rect x="150" y="56" width="22" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="161.0" y="80.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">5</text>
-<rect x="176" y="56" width="22" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="187.0" y="80.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">6</text>
-<rect x="202" y="56" width="22" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="213.0" y="80.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">7</text>
-<rect x="228" y="56" width="22" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="239.0" y="80.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">8</text>
-<rect x="254" y="56" width="22" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="265.0" y="80.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">9</text>
-<rect x="280" y="56" width="22" height="40" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="291.0" y="80.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">10</text>
-<rect x="306" y="56" width="22" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="317.0" y="80.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">11</text>
-<rect x="332" y="56" width="22" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="343.0" y="80.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">12</text>
-<rect x="358" y="56" width="22" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="369.0" y="80.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">13</text>
-<rect x="384" y="56" width="22" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="395.0" y="80.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">14</text>
-<rect x="410" y="56" width="22" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="421.0" y="80.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">15</text>
-<rect x="436" y="56" width="22" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="447.0" y="80.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">16</text>
-<rect x="462" y="56" width="22" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="473.0" y="80.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">17</text>
-<rect x="488" y="56" width="22" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="499.0" y="80.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">18</text>
-<rect x="514" y="56" width="22" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="525.0" y="80.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">19</text>
-<rect x="540" y="56" width="22" height="40" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="551.0" y="80.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">20</text>
-<text x="20.0" y="118.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">orange: full copy (keyframe)</text>
-<text x="250.0" y="118.0" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">blue: only the differences from the one before</text>
-<line x1="421" y1="100" x2="421" y2="130" stroke="#6B6B6B" stroke-width="1"/>
-<text x="421.0" y="146.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">rebuild 15: copy 10 + 5 differences</text>
-<text x="20.0" y="186.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Lab: differences with a keyframe every 10 use 119,343 bytes against 923,980 for full copies.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 268" width="432" height="268" role="img">
+<title>What is stored for each revision of a story</title>
+<desc>A bar for each of revisions 0 to 20 gives the bytes stored for it, on a scale that starts at zero. Revisions 0, 10 and 20 are full copies of about 17,000 to 19,200 bytes; every other revision is only the differences from the one before, 47 to 930 bytes, a sliver beside a full copy. Below, revision 15 is rebuilt: start from the full copy of revision 10 and apply five differences, 11 to 15. Two bars compare all 50 revisions: 923,980 bytes as full copies and 119,343 with a full copy every 10.</desc>
+<rect width="432" height="268" fill="#FFFFFF"/>
+<line x1="58" y1="122" x2="430" y2="122" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="58" y1="69" x2="430" y2="69" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="58" y1="16" x2="430" y2="16" stroke="#6B6B6B" stroke-width="0.4"/>
+<rect x="62" y="31.64" width="13" height="90.36" rx="0" fill="#CFE2F3"/>
+<rect x="62" y="31.64" width="13" height="90.36" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="79.6" y="119.52" width="13" height="2.48" rx="0" fill="#F8DDC2"/>
+<line x1="81.62" y1="122" x2="84.1" y2="119.52" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="90.62" y1="122" x2="92.6" y2="120.02" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="79.6" y="119.52" width="13" height="2.48" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="97.2" y="117.13" width="13" height="4.87" rx="0" fill="#F8DDC2"/>
+<line x1="97.2" y1="121.63" x2="101.7" y2="117.13" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="105.83" y1="122" x2="110.2" y2="117.63" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="97.2" y="117.13" width="13" height="4.87" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="114.8" y="119.47" width="13" height="2.53" rx="0" fill="#F8DDC2"/>
+<line x1="116.77" y1="122" x2="119.3" y2="119.47" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="125.77" y1="122" x2="127.8" y2="119.97" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="114.8" y="119.47" width="13" height="2.53" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="132.4" y="117.11" width="13" height="4.89" rx="0" fill="#F8DDC2"/>
+<line x1="132.4" y1="121.61" x2="136.9" y2="117.11" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="141.01" y1="122" x2="145.4" y2="117.61" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="132.4" y="117.11" width="13" height="4.89" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="150" y="117.09" width="13" height="4.91" rx="0" fill="#F8DDC2"/>
+<line x1="150" y1="121.59" x2="154.5" y2="117.09" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="158.59" y1="122" x2="163" y2="117.59" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="150" y="117.09" width="13" height="4.91" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="167.6" y="119.5" width="13" height="2.5" rx="0" fill="#F8DDC2"/>
+<line x1="169.6" y1="122" x2="172.1" y2="119.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="178.6" y1="122" x2="180.6" y2="120" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="167.6" y="119.5" width="13" height="2.5" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="185.2" y="119.47" width="13" height="2.53" rx="0" fill="#F8DDC2"/>
+<line x1="187.17" y1="122" x2="189.7" y2="119.47" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="196.17" y1="122" x2="198.2" y2="119.97" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="185.2" y="119.47" width="13" height="2.53" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="202.8" y="117.07" width="13" height="4.93" rx="0" fill="#F8DDC2"/>
+<line x1="202.8" y1="121.57" x2="207.3" y2="117.07" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="211.37" y1="122" x2="215.8" y2="117.57" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="202.8" y="117.07" width="13" height="4.93" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="220.4" y="119.34" width="13" height="2.66" rx="0" fill="#F8DDC2"/>
+<line x1="222.24" y1="122" x2="224.9" y2="119.34" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="231.24" y1="122" x2="233.4" y2="119.84" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="220.4" y="119.34" width="13" height="2.66" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="238" y="20.41" width="13" height="101.59" rx="0" fill="#CFE2F3"/>
+<rect x="238" y="20.41" width="13" height="101.59" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="255.6" y="117.14" width="13" height="4.86" rx="0" fill="#F8DDC2"/>
+<line x1="255.6" y1="121.64" x2="260.1" y2="117.14" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="264.24" y1="122" x2="268.6" y2="117.64" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="255.6" y="117.14" width="13" height="4.86" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="273.2" y="121.59" width="13" height="0.41" rx="0" fill="#F8DDC2"/>
+<rect x="273.2" y="121.59" width="13" height="0.41" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="290.8" y="119.49" width="13" height="2.51" rx="0" fill="#F8DDC2"/>
+<line x1="292.79" y1="122" x2="295.3" y2="119.49" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="301.79" y1="122" x2="303.8" y2="119.99" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="290.8" y="119.49" width="13" height="2.51" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="308.4" y="117.13" width="13" height="4.87" rx="0" fill="#F8DDC2"/>
+<line x1="308.4" y1="121.63" x2="312.9" y2="117.13" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="317.03" y1="122" x2="321.4" y2="117.63" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="308.4" y="117.13" width="13" height="4.87" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="326" y="117.12" width="13" height="4.88" rx="0" fill="#F8DDC2"/>
+<line x1="326" y1="121.62" x2="330.5" y2="117.12" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="334.62" y1="122" x2="339" y2="117.62" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="326" y="117.12" width="13" height="4.88" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="343.6" y="119.52" width="13" height="2.48" rx="0" fill="#F8DDC2"/>
+<line x1="345.62" y1="122" x2="348.1" y2="119.52" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="354.62" y1="122" x2="356.6" y2="120.02" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="343.6" y="119.52" width="13" height="2.48" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="361.2" y="119.36" width="13" height="2.64" rx="0" fill="#F8DDC2"/>
+<line x1="363.06" y1="122" x2="365.7" y2="119.36" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="372.06" y1="122" x2="374.2" y2="119.86" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="361.2" y="119.36" width="13" height="2.64" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="378.8" y="119.51" width="13" height="2.49" rx="0" fill="#F8DDC2"/>
+<line x1="380.81" y1="122" x2="383.3" y2="119.51" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="389.81" y1="122" x2="391.8" y2="120.01" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="378.8" y="119.51" width="13" height="2.49" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="396.4" y="121.75" width="13" height="0.25" rx="0" fill="#F8DDC2"/>
+<rect x="396.4" y="121.75" width="13" height="0.25" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="414" y="22.85" width="13" height="99.15" rx="0" fill="#CFE2F3"/>
+<rect x="414" y="22.85" width="13" height="99.15" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="244.5" y1="142" x2="244.5" y2="152" stroke="#0F3A66" stroke-width="1.8"/>
+<path d="M244.5 152 L256.1 152" fill="none" stroke="#0F3A66" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M262.1 152 L254.9 148.52 L254.9 155.48 Z" fill="#0F3A66"/>
+<path d="M262.1 152 L273.7 152" fill="none" stroke="#0F3A66" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M279.7 152 L272.5 148.52 L272.5 155.48 Z" fill="#0F3A66"/>
+<path d="M279.7 152 L291.3 152" fill="none" stroke="#0F3A66" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M297.3 152 L290.1 148.52 L290.1 155.48 Z" fill="#0F3A66"/>
+<path d="M297.3 152 L308.9 152" fill="none" stroke="#0F3A66" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M314.9 152 L307.7 148.52 L307.7 155.48 Z" fill="#0F3A66"/>
+<path d="M314.9 152 L326.5 152" fill="none" stroke="#0F3A66" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M332.5 152 L325.3 148.52 L325.3 155.48 Z" fill="#0F3A66"/>
+<line x1="2" y1="186" x2="430" y2="186" stroke="#6B6B6B" stroke-width="0.6"/>
+<rect x="108" y="216" width="266" height="20" rx="0" fill="#D9D9D9"/>
+<rect x="108" y="216" width="266" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="108" y="244" width="34.36" height="20" rx="0" fill="#CFE2F3"/>
+<rect x="108" y="244" width="34.36" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<text x="52" y="126" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">0</text>
+<text x="52" y="73" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">10,000</text>
+<text x="52" y="20" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">20,000</text>
+<text x="12" y="69" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" transform="rotate(-90 12 69)">Bytes stored</text>
+<text x="68.5" y="136" font-size="9.6" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">0</text>
+<text x="86.1" y="136" font-size="9.6" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">1</text>
+<text x="103.7" y="136" font-size="9.6" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">2</text>
+<text x="121.3" y="136" font-size="9.6" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">3</text>
+<text x="138.9" y="136" font-size="9.6" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">4</text>
+<text x="156.5" y="136" font-size="9.6" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">5</text>
+<text x="174.1" y="136" font-size="9.6" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">6</text>
+<text x="191.7" y="136" font-size="9.6" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">7</text>
+<text x="209.3" y="136" font-size="9.6" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">8</text>
+<text x="226.9" y="136" font-size="9.6" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">9</text>
+<text x="244.5" y="136" font-size="9.6" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">10</text>
+<text x="262.1" y="136" font-size="9.6" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">11</text>
+<text x="279.7" y="136" font-size="9.6" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">12</text>
+<text x="297.3" y="136" font-size="9.6" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">13</text>
+<text x="314.9" y="136" font-size="9.6" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">14</text>
+<text x="332.5" y="136" font-size="9.6" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">15</text>
+<text x="350.1" y="136" font-size="9.6" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">16</text>
+<text x="367.7" y="136" font-size="9.6" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">17</text>
+<text x="385.3" y="136" font-size="9.6" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">18</text>
+<text x="402.9" y="136" font-size="9.6" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">19</text>
+<text x="420.5" y="136" font-size="9.6" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">20</text>
+<text x="80" y="39.85" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">full copy</text>
+<text x="256" y="39.85" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">full copy</text>
+<text x="79.6" y="106.1" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">only the differences</text>
+<text x="226.4" y="156" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">To rebuild revision 15:</text>
+<text x="312.5" y="170" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">copy 10, then 5 differences</text>
+<text x="2" y="205" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Bytes for all 50 revisions</text>
+<text x="2" y="230" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Full copy of each</text>
+<text x="379" y="229.78" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">923,980</text>
+<text x="2" y="258" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Copy every 10</text>
+<text x="147.36" y="257.78" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">119,343</text>
 </svg>

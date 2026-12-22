@@ -51,9 +51,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 47.1.
 
-![Two accounts post. A neighbour with 30 followers is pushed: 30 writes put the notice in each follower's feed. The district office with 49,696 followers is stored once by author and pulled when a resident opens the app. With the threshold at 10,000 followers the lab's work falls from 6,448,233 to 4,393,473 operations.](../figures/part6/figure_47_1.svg)
+![Two accounts post a notice and one resident who follows both opens the app. Above, a neighbour with 30 followers is pushed: 30 writes put the notice in each of the 30 followers' feeds, drawn as 30 small boxes. Below, the district office with 49,696 followers is stored once, in a store of notices by author. When the resident opens the app, dashed arrows read both: their own feed, and the district office's notice, which is pulled. Three bars give a day's work for 50,000 residents: all push 6,448,233 operations, pull above 10,000 followers 4,393,473, all pull 7,749,895.](../figures/part6/figure_47_1.svg)
 
-**Figure 47.1.** Ordinary accounts are pushed into feeds; popular accounts are pulled when a feed opens. Source: section 47.3.
+**Figure 47.1.** Ordinary accounts are pushed into feeds; popular accounts are pulled when a feed opens. Compare the 30 writes for a neighbour with the single notice stored for the district office. Source: section 47.3 and the lab in section 47.7.
 
 
 
@@ -257,9 +257,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 48.1.
 
-![A phone keeps each message in an outbox and resends it with its id until the server acknowledges it. The server stores each id once and gives the group the next number. Every app sorts by that number and ignores repeats. With 10 percent loss each way 1,000 messages need about 1,230 transmissions.](../figures/part6/figure_48_1.svg)
+![Time runs down three lanes: the sender's phone, the server and the group's phones. The phone keeps the message in its outbox and sends it with its id. The server stores it, gives it the group's next number and passes it to every member's phone. The acknowledgement is lost, marked with a cross. The phone sends the same message again with the same id; the server sees the id, stores nothing new and acknowledges again, and the message leaves the outbox. Every app sorts by the group's number and ignores repeats. With one in ten lost each way, 1,000 messages need about 1,230 transmissions.](../figures/part6/figure_48_1.svg)
 
-**Figure 48.1.** Resend until acknowledged, drop repeats, and let the server number the group. Source: section 48.3.
+**Figure 48.1.** A phone resends until the server answers, and the server drops repeats and numbers the group. The first answer is lost, so the same message goes twice but is stored once. Source: section 48.3 and the lab in section 48.7.
 
 
 
@@ -456,9 +456,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 49.1.
 
-![A task graph of ten tasks. Check upload takes 1 minute and leads to four transcodes of 24, 14, 9 and 6 minutes, extract audio, and thumbnails. Package takes 3 minutes after the transcodes. Captions take 12 minutes after audio. Publish takes 1 minute at the end. The critical path through the 24-minute transcode is 29 minutes, however many workers.](../figures/part6/figure_49_1.svg)
+![Ten steps are bars on a time line from 0 to 29 minutes, each starting as soon as the steps it needs are done. The critical path is blue and joined by arrows: check upload 1 minute, transcode 720p 24, package for streaming 3 and publish 1. The other steps are grey and finish with time to spare: the 480p, 360p and 240p transcodes, extract audio, captions and thumbnails. One worker takes 74 minutes, two take 42 and four or more take 29.](../figures/part6/figure_49_1.svg)
 
-**Figure 49.1.** The critical path sets the floor at 29 minutes, however many workers. Source: section 49.3.
+**Figure 49.1.** The critical path sets the floor at 29 minutes, however many workers there are. Follow the pale blue bars: each one starts only when the one before it ends. Source: section 49.3 and the lab in section 49.7.
 
 
 
@@ -671,9 +671,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 50.1.
 
-![A phone plays songs and prefetches the first 15 seconds of the likely next song. Songs sit in a hot tier that is fast and dear or a cold tier that is cheap with a per-read charge. A nightly job computes similar songs from plays and reserves a slot for new songs. Suggestions reach a 78.1 percent hit rate against 46.5 percent for the most popular.](../figures/part6/figure_50_1.svg)
+![A phone plays a song and has already fetched the first 15 seconds of the likely next song. Songs come from two storage tiers: a hot tier, fast and dear to store, which serves most plays, and a cold tier, slower and cheap to store with a charge for each read, which serves the rest. Every play is recorded. A nightly job finds similar songs from the plays and sends suggestions back to the phone, with a slot kept for new songs that nobody has played. Suggestions by similarity have a hit rate of 78.1%, against 46.5% for the most popular songs.](../figures/part6/figure_50_1.svg)
 
-**Figure 50.1.** Two storage tiers and a nightly similarity job keep songs a listener will play next in the fast tier. Source: section 50.3.
+**Figure 50.1.** Two storage tiers hold the songs, and a nightly job chooses what to suggest. While one song plays, the phone fetches the start of the likely next one. Source: section 50.3 and the lab in section 50.7.
 
 *Takeaway.* Score songs by shared listeners, give new songs a route in, prefetch only the likely next song, and keep a song hot only while its reads cost more than its storage.
 
@@ -879,9 +879,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 51.1.
 
-![A 64-bit listing id has three fields: 40 bits of time (the 64th bit stays 0), 13 bits of logical shard and 10 bits of sequence. The shard is read back by shifting right 10 and keeping 13 bits. A shard map sends each of 8,192 logical shards to a database. Growing from 4 to 5 databases moves 79.9 percent of rows by id mod databases but 20.0 percent with a shard map.](../figures/part6/figure_51_1.svg)
+![A bar of 64 bits is drawn to scale for the listing id 250,047,937,643,759,623: 1 bit that stays 0, 40 bits of time holding 29,808,037,000 milliseconds, 13 bits of logical shard holding 1234 and 10 bits of sequence holding 7. The shard field leads down to the shard map, which sends each logical shard to a database. When a fifth database, number 4, is added, shard 1234 moves to it from database 2; the other three shards shown stay where they were. Bars give the rows that move when 4 databases become 5: 79.9% with id mod databases, 49.9% with ranges of shards and 20.0% with the shard map.](../figures/part6/figure_51_1.svg)
 
-**Figure 51.1.** A 64-bit listing id holds time, logical shard and sequence; the shard map sends a logical shard to a database, so growth moves few rows. Source: section 51.3.
+**Figure 51.1.** A listing id holds a time, a logical shard and a sequence number. The shard map turns the logical shard into a database, so adding a database moves few rows. Source: section 51.3 and the lab in section 51.7.
 
 
 
@@ -1089,9 +1089,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 52.1.
 
-![A three by three grid of geohash cells with the job in the centre cell and workers in neighbouring cells just across the edge. Searching the job's cell alone costs 111,109 distance calculations and misses 52,346 workers; the cell with its eight neighbours costs 824,698 and misses none of the 126,320 workers.](../figures/part6/figure_52_1.svg)
+![A map of nine square geohash cells, each 4.9 km wide and labelled with its geohash, drawn from the lab's first job. The job stands near the left edge of the middle cell, s8p1w, which is shaded. A circle of 3 km around it crosses into the cells to its left. Dots are workers: of the 69 inside the circle, only 2 are in the job's own cell, and the other 67 are just across the edge. Looking in all nine cells finds all 69.](../figures/part6/figure_52_1.svg)
 
-**Figure 52.1.** A geohash nine-cell search around a job covers workers just across a cell edge. Source: section 52.3.
+**Figure 52.1.** Searching nine cells finds workers just across a cell edge. The job sits near the left edge of its own cell, which holds only 2 of the 69 workers within 3 km. Source: section 52.3 and the lab in section 52.7.
 
 
 
@@ -1190,9 +1190,9 @@ Nine cells find everyone with a fifth of the work; one cell misses 41% of the pa
 
 This is drawn in Figure 52.2.
 
-![Three horizontal bars on a logarithmic axis: measuring every worker takes 4,000,000 calculations, the job's cell with its neighbours 824,698 and the cell alone 111,109. The cell with neighbours is marked as the safe choice.](../figures/part6/figure_52_2.svg)
+![Three searches for the workers within 3 km of 200 jobs, each with two bars. Measuring every worker takes 4,000,000 distance calculations and misses none. The job's cell alone takes 111,109 but misses 52,346 of the 126,320 workers. The cell and its eight neighbours take 824,698 and miss none. Both scales start at zero.](../figures/part6/figure_52_2.svg)
 
-**Figure 52.2.** Measuring every worker takes 4,000,000 calculations, the cell alone 111,109 and the cell with neighbours 824,698. Source: section 52.7.
+**Figure 52.2.** Searching the cell and its neighbours misses nobody for about a fifth of the work. The job's cell alone is cheaper still, but it misses 52,346 workers. Source: the lab in section 52.7.
 
 *When your result differs.* The workers are placed with a fixed seed, so Table 52.2 must match exactly. If it differs, check that you left `--precision` at its default; `--precision 6` should give the last row's 95,648 misses.
 
@@ -1311,9 +1311,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 53.1.
 
-![Five comments in display order: A, B reply to A, C reply to B, D reply to A, and E. Each has a padded path such as 001.001.001 and an unpadded path such as 1.1.1. Sorted as text, padded paths return the thread in display order with one query, while unpadded paths misorder it past nine replies.](../figures/part6/figure_53_1.svg)
+![Left, five comments as the reader should see them: A, B replying to A, C replying to B, D replying to A and then E. Their ids are 1, 2, 3, 10 and 11. Middle, the same comments sorted by padded path, from 001, 001/002, 001/002/003 and 001/010 to 011: the order matches the page. Right, sorted by unpadded path, 1, 1/10, 1/2, 1/2/3 and 11: comment D, whose path is 1/10, jumps above B, because text is compared one character at a time.](../figures/part6/figure_53_1.svg)
 
-**Figure 53.1.** A five-comment thread and its materialised paths, padded and unpadded. Source: section 53.3.
+**Figure 53.1.** Padded paths sort comments into the order of the page. Without padding, comment D jumps above B because text is compared one character at a time. Source: section 53.3.
 
 *Takeaway.* Rank by a lower bound on the helpful share, decay votes with age, and pad every path id so one sorted query returns the thread.
 
@@ -1519,9 +1519,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 54.1.
 
-![Two rows of five counters. Row 1 reads 7, 0, 0, 5, 0 and row 2 reads 0, 0, 9, 0, 3. Water reads the smaller of 7 and 9, which is 7, its true count. Flood shares both counters, reads 5 against a true 2. Pipe reads 3, its true count. An estimate can be too high, never too low.](../figures/part6/figure_54_1.svg)
+![Two rows of five counters, numbered 0 to 4. Row 1 reads 7, 0, 0, 5, 0 and row 2 reads 0, 0, 9, 0, 3; under each total are the words that added to it. Below, each word's two counters are read and the smaller is taken. Water has 7 and 9, so 7, its true count. Flood has 5 and 9, so 5, against a true count of 2: pipe shares its counter in row 1 and water its counter in row 2. Pipe has 5 and 3, so 3, its true count.](../figures/part6/figure_54_1.svg)
 
-**Figure 54.1.** A 2 × 5 Count-Min Sketch after three words, from the worked example. Source: section 54.3.
+**Figure 54.1.** A Count-Min Sketch of two rows and five counters, after three words. Each estimate is the smaller of two counters, and only "flood" shares both of its counters. Source: section 54.3 and the worked example in section 54.4.
 
 *Takeaway.* Index each word's posting list, count with a small fixed grid that never reads low, and call a word trending only against its own usual rate.
 
@@ -1724,9 +1724,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 55.1.
 
-![Three checkout steps run in order: reserve stock, take payment and book delivery. Each has a compensating step below it: release stock, refund and cancel delivery. When step 3 fails, the compensations of the steps already done run in reverse order. A conditional update sells exactly 500 bags where read-then-write promises 20,000.](../figures/part6/figure_55_1.svg)
+![Three checkout steps run from left to right: reserve stock and take payment succeed, and book delivery fails, marked with a cross. Under each step stands its compensation: release stock, refund and cancel delivery. After the failure a dashed path runs back from right to left: first refund, then release stock. Cancel delivery is drawn in dashes and is not needed, because no delivery was booked.](../figures/part6/figure_55_1.svg)
 
-**Figure 55.1.** A checkout saga with three steps and their compensations. Source: section 55.3.
+**Figure 55.1.** When a step of a checkout saga fails, the finished steps are undone in reverse order. No delivery was booked, so only the payment and the stock need undoing. Source: section 55.3.
 
 
 
@@ -1946,9 +1946,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 56.1.
 
-![Four servers in one city. Each holds a copy of the shared hot set and one slice of the long tail, split by hash. A hash split alone puts 1,733 expected streams on the server with the top film against a capacity of 1,000. Hot set plus split sends 259 streams to the origin and holds 1,020 films against 900.](../figures/part6/figure_56_1.svg)
+![A viewer's phone asks the steering service, which picks a server that has the film and has room. Four servers each hold 300 films: the same 60 hottest films, shaded, and a different slice of 240 from the long tail. Below, four bars give the expected streams when films are only split by hash: 1,733, 432, 444 and 775, against a line at the 1,000 streams a server can carry; the server with the top film is over it. With the split alone the city holds 1,200 films and 900 streams go to the origin; with the hot set on every server it holds 1,020 and 259 go to the origin.](../figures/part6/figure_56_1.svg)
 
-**Figure 56.1.** Steering in one city: four servers, a shared hot set and a split long tail. Source: section 56.3.
+**Figure 56.1.** Every server in the city holds the hottest films, and the rest are split between them. The bars show why: with a split alone, one server is asked for far more than its limit. Source: section 56.3 and the lab in section 56.7.
 
 *Takeaway.* Fill servers overnight from a forecast, steer each viewer to a server with room, and copy only the hottest films everywhere, so peak traffic stays off the origin.
 
@@ -2151,9 +2151,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 57.1.
 
-![Two columns. Night by night, guest 1 takes nights 3 and 4 and then clashes on night 5, leaving two orphan nights that block other guests. In one transaction, the three nights are inserted together, night 5 clashes, all are rolled back and no orphan remains. The lab gives 123 bookings with no doubles and no orphans.](../figures/part6/figure_57_1.svg)
+![Two columns show the same room on nights 2 to 6. Guest 2 already holds night 5 and guest 1 asks for nights 3 to 5. Left, night by night: night 3 is taken, night 4 is taken, and night 5 clashes, marked with a cross. Nights 3 and 4 stay taken with no guest coming, two orphans that block other guests. Right, in one transaction: the three nights are inserted together, night 5 clashes and all three are undone, so nights 3 and 4 are free again. In the lab, night by night makes 116 bookings and leaves 17 orphan room-nights; one transaction makes 123 and leaves none.](../figures/part6/figure_57_1.svg)
 
-**Figure 57.1.** Two guests booking the same room, night by night and in one transaction. Source: section 57.3.
+**Figure 57.1.** Two guests want the same room on night 5. Taken night by night, the failed booking leaves two nights blocked; in one transaction it leaves none. Source: section 57.3 and the lab in section 57.7.
 
 
 
@@ -2366,9 +2366,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 58.1.
 
-![A student's submission goes to a judge worker. The program runs inside a sandbox in an empty folder with no network and limits on CPU time, memory, output size and wall clock. Its output leaves the sandbox and the judge compares it with the expected outputs, which stay outside. The careful judge stops a program that reads the answers.](../figures/part6/figure_58_1.svg)
+![A student sends a program to the judge worker, a dashed box. Inside it a second dashed box, the sandbox, holds the program in an empty folder. The tests stay in the worker, outside the sandbox: only the input goes in to the program, and the expected outputs go down to a compare step. The program's output leaves the sandbox for the same compare step, which sends the verdict back to the student. The sandbox has limits on CPU time, memory, output size and wall-clock time, and its way to the network is cut, marked with a cross.](../figures/part6/figure_58_1.svg)
 
-**Figure 58.1.** A judge worker keeps the tests outside; the program runs inside a sandbox with limits. Source: section 58.3.
+**Figure 58.1.** A judge worker keeps the tests outside, and the program runs inside a sandbox with limits. Only the test input goes in and only the output comes out. Source: section 58.3.
 
 
 
@@ -2564,9 +2564,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 59.1.
 
-![Revisions 0 to 20 in a row. Revisions 0, 10 and 20 are stored as full copies; every other revision is stored as the differences from the one before. Rebuilding revision 15 starts at the copy of revision 10 and applies five differences. The lab uses 119,343 bytes against 923,980 for full copies.](../figures/part6/figure_59_1.svg)
+![A bar for each of revisions 0 to 20 gives the bytes stored for it, on a scale that starts at zero. Revisions 0, 10 and 20 are full copies of about 17,000 to 19,200 bytes; every other revision is only the differences from the one before, 47 to 930 bytes, a sliver beside a full copy. Below, revision 15 is rebuilt: start from the full copy of revision 10 and apply five differences, 11 to 15. Two bars compare all 50 revisions: 923,980 bytes as full copies and 119,343 with a full copy every 10.](../figures/part6/figure_59_1.svg)
 
-**Figure 59.1.** Revision storage: full copies every 10 revisions with differences between. Source: section 59.3.
+**Figure 59.1.** A full copy every 10 revisions, with only the differences between, saves most of the space. Rebuilding revision 15 needs one copy and five differences. Source: section 59.3 and the lab in section 59.7.
 
 
 
@@ -2769,9 +2769,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 60.1.
 
-![Officer 1 inserts X at position 1 and officer 2 deletes position 3 of PLAN. Applied as sent, the copies end PXLN and PXLA. With the other officer's edit transformed first (delete at 4, insert unchanged) both copies end PXLA. In the lab 0 of 1,000 pairs differ when transformed against 853 as sent.](../figures/part6/figure_60_1.svg)
+![Two columns hold officer 1's and officer 2's copies of the word PLAN, one letter to a box, with positions counted from 0. Each first makes their own edit: officer 1 inserts X at 1 and has PXLAN, officer 2 deletes at 3 and has PLA. Then each applies the other's edit. As sent, officer 1 deletes at 3, which removes the A, and has PXLN while officer 2 has PXLA: the copies differ. Transformed first, officer 1 deletes at 4 instead and officer 2's insert stays at 1: both have PXLA. In the lab 853 of 1,000 pairs of edits end different as sent and 0 when transformed.](../figures/part6/figure_60_1.svg)
 
-**Figure 60.1.** Two concurrent edits to PLAN, as sent and as transformed, end in the same text. Source: section 60.3.
+**Figure 60.1.** Two officers edit PLAN at the same moment. Applied as sent, the edits leave two different texts; transformed first, they leave the same one. Source: section 60.3 and the lab in section 60.7.
 
 
 
@@ -2981,9 +2981,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 61.1.
 
-![Two rows of chunks after a 100-byte insert in chunk 2. With fixed chunks every chunk from chunk 2 onwards is new, because each shifts by 100 bytes. With content-defined chunks only the chunk that holds the insert is new. The upload is 1,991,908 bytes with fixed chunks and 15,017 bytes with content-defined chunks.](../figures/part6/figure_61_1.svg)
+![Four strips show the start of one file, about 57,000 bytes, cut into chunks and drawn to scale. With fixed 8 KB chunks, 100 bytes inserted at byte 10,000 fall in chunk 2, and chunk 2 and every chunk after it are new. With content-defined chunks the same insert falls in chunk 3, and only chunk 3 is new; the boundaries after it move with the content and the chunks match. Two bars give the upload for the whole file of 2,000,100 bytes: 1,991,908 with fixed chunks and 15,017 with content-defined chunks.](../figures/part6/figure_61_1.svg)
 
-**Figure 61.1.** Fixed and content-defined chunks before and after an insert: fixed chunks all change after it, content-defined chunks change only the one that holds it. Source: section 61.3.
+**Figure 61.1.** Inserting 100 bytes changes every later fixed chunk but only one content-defined chunk. The hatched chunks are the ones that must be uploaded. Source: section 61.3 and the lab in section 61.7.
 
 
 
@@ -3190,9 +3190,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 62.1.
 
-![Three bars give junctions explored: Dijkstra 1,624, A-star with an honest 40 kilometres an hour estimate 727, and A-star with a 20 kilometres an hour overestimate 161. The overestimate sends 74 trips the slow way; the honest estimate loses nothing.](../figures/part6/figure_62_1.svg)
+![Three maps of the same city of 60 by 60 junctions show one trip from a start near the lower right to a goal up and to the left; shaded junctions are the ones the search explored, and a blue line is the route it found. Dijkstra explores 1,537 junctions, most of the area around the start in every direction. A-star with an honest estimate at 40 km/h explores 860, mostly towards the goal, and finds a route just as fast, 18.5 minutes. A-star with an estimate at 20 km/h explores only 166 but its route takes 19.4 minutes. Averages over 100 trips: 1,624, 727 and 161 junctions, with 0, 0 and 74 trips slower than the fastest.](../figures/part6/figure_62_1.svg)
 
-**Figure 62.1.** What Dijkstra and A* explore, with an honest and an overestimating heuristic: a good estimate narrows the search without missing the fastest route. Source: section 62.3.
+**Figure 62.1.** A good estimate narrows the search without missing the fastest route. An estimate that is too high explores even less, but can return a slower route. Source: section 62.3 and the lab in section 62.7.
 
 
 
@@ -3410,9 +3410,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 63.1.
 
-![Three bars show what the new leader holds against what was acknowledged when the leader dies at 8,000 milliseconds. With acks=1 and follower A, 4 acknowledged messages are lost. With acks=all and A, none are lost. With acks=all and the lagging follower B, 1,995 are lost.](../figures/part6/figure_63_1.svg)
+![Above, the leader dies at 8,000 milliseconds. It copies its log to follower A, in sync and 5 milliseconds behind, and to follower B, out of sync and 2,000 milliseconds behind. One message is written each millisecond. Below, three cases compare the messages acknowledged with the messages the new leader holds, on a scale from 0 to 8,000. With acks=1 and A as the new leader, messages to 7,999 were acknowledged, A holds up to 7,995 and 4 are lost. With acks=all and A, both reach 7,995 and none are lost. With acks=all and B, an unclean election, B holds up to 6,000 and 1,995 acknowledged messages are lost.](../figures/part6/figure_63_1.svg)
 
-**Figure 63.1.** What each replica holds when the leader dies under acks=1, acks=all and an unclean election. Source: section 63.3.
+**Figure 63.1.** What the new leader holds decides what is lost when the old one dies. Compare each pair of bars: messages acknowledged against messages the new leader has. Source: section 63.3 and the lab in section 63.7.
 
 
 
@@ -3627,9 +3627,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 64.1.
 
-![Three bars on a logarithmic time scale: raw 10-second points are kept for 7 days, 5-minute rollups for 90 days and hourly rollups for 2 years. Tiered retention takes 33 gigabytes against 883 gigabytes for raw points kept two years.](../figures/part6/figure_64_1.svg)
+![A telephone tower sends readings that are kept in three tiers, drawn as bars on a line of 730 days that starts at zero. Raw points, one every 10 seconds, are kept for 7 days, a sliver at the start. Rollups of 5 minutes are kept for 90 days, and hourly rollups for 2 years. Each rollup keeps the minimum, maximum, sum and count of its window. One 5-minute window with a short spike averages 46.4% but its maximum is 96.0%. Two bars give the space for 5,000 towers over two years: 883 GB if every raw point is kept and 33 GB with the three tiers.](../figures/part6/figure_64_1.svg)
 
-**Figure 64.1.** Retention tiers for tower metrics: raw, 5-minute and hourly. Source: section 64.3.
+**Figure 64.1.** Fine detail is kept for days and summaries for years. Each rollup keeps the maximum, so a short spike that the average hides can still be seen. Source: section 64.3 and the lab in section 64.7.
 
 
 
@@ -3852,9 +3852,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 65.1.
 
-![Three columns. In a mesh each phone sends 9 streams and receives 9, 288 kilobits a second each way, and joins calls of up to 8. With an SFU a phone sends 1 and receives 9 and joins calls of up to 32. With an MCU a phone sends 1 and receives 1 and the server's decoding is the limit.](../figures/part6/figure_65_1.svg)
+![Three drawings of a call of ten people, each a ring of ten phones with one phone picked out. In a mesh, lines run from it to each of the other nine phones: it sends 9 streams and receives 9. With an SFU, a server in the middle that forwards, it sends 1 and receives 9. With an MCU, a server in the middle that mixes, it sends 1 and receives 1. A table below gives, at 32 kilobits a second for each stream, what the phone sends and receives, the streams the server decodes or encodes and the largest call the phone can join: mesh 288, 288, 0 and 8 people; SFU 32, 288, 0 and 32 people; MCU 32, 32, 20 and as many as the server can decode.](../figures/part6/figure_65_1.svg)
 
-**Figure 65.1.** Streams sent and received per phone in a mesh, an SFU and an MCU. Source: section 65.3.
+**Figure 65.1.** The shape of a group call decides how much each phone sends and receives. Follow the picked-out phone: only in the mesh does it send a stream to everyone. Source: section 65.3 and the lab in section 65.7.
 
 
 

@@ -171,6 +171,26 @@ Figure 45.1,1,"AI maker, part5",2026-12-22,7b2676950eb978aa01c0939eede23ce27b9fd
 Figure 45.1,2,"AI reviewer 2, part5",2026-12-22,7b2676950eb978aa01c0939eede23ce27b9fd855faeef06343492fed89097d6b,2,0,Lab numbers and the clockwise arc rule checked; the ninth server takes the arc from s1 to itself; <desc> right
 Figure 46.1,1,"AI maker, part5",2026-12-22,55c57bc3df6c55e6887838a5ab26e065241cb3f33e8e71ed90e2685ef8aa8044,2,0,dark and light cells not explained; sequence label ran past the right edge
 Figure 46.1,2,"AI reviewer 2, part5",2026-12-22,55c57bc3df6c55e6887838a5ab26e065241cb3f33e8e71ed90e2685ef8aa8044,1,0,"Bits of 123,456, till 7 and sequence 0 recomputed; 69.7 years, 1,024, 4,096 and the 5 ms step right; <desc> right"
+Figure 47.1,1,"AI maker, part6",2026-12-22,01c782b78a91988418691dfbcf070f44178d544cad9fd6ec55d0f607358b4663,2,0,long decimals; label crossing an arrow
+Figure 48.1,1,"AI maker, part6",2026-12-22,78cb4f3e25ffd8fd33911f47af2bb775c6aa1a0a6e651c39e451d499af4ec970,1,0,slanted arrows hard to follow
+Figure 49.1,1,"AI maker, part6",2026-12-22,0efa8879e3782284ea610b33e1f4959481f1fa5797b1f45c6a94ba19d45092e9,2,0,loose top margin; critical path not told apart in grey
+Figure 50.1,1,"AI maker, part6",2026-12-22,7229948343c9a0ca0b8b125a354d9eb35a54700b13e3c6e46e32b00f5550af28,1,0,caption said the similarity job fills the fast tier
+Figure 51.1,1,"AI maker, part6",2026-12-22,ff310138f24d4460b578036c37c3e7e2bde1474b35897655f34cbd2e845f41eb,2,0,rerouted map arrow crossed others; label ran into heading
+Figure 52.1,1,"AI maker, part6",2026-12-22,277272515514cc73d813f00ca5c804663c36cbf7ca3368ae29dd4840f6476da5,2,0,worker dots missing from legend; cell names broke the lines
+Figure 53.1,1,"AI maker, part6",2026-12-22,4c1b26caf564c9e2dd420dc2b2454588a7f8f4a0e646c0d65d14ca6f93661932,0,0,redrawn; no later finding
+Figure 54.1,1,"AI maker, part6",2026-12-22,4836991d8608c4ec8b4da6c9413925bb72ee89a3ab0180b99431eadbb3809265,0,0,redrawn; no later finding
+Figure 52.2,1,"AI maker, part6",2026-12-22,a1c117774c3ff4bc90bb39098671f0536ab664f4b0cea95491a62e4dc4c699ff,1,0,loose foot
+Figure 55.1,1,"AI maker, part6",2026-12-22,86a6c7113cdba463b912ee826123bb687a765107d16a7b485456f115818ce130,1,0,step 2 covered box corners
+Figure 56.1,1,"AI maker, part6",2026-12-22,f8fc23bd170b4dee5e8e9ec773fa6a212452b336cd1ee2d612bdfc1bb890911d,2,0,label off the page; bar value on the limit line
+Figure 57.1,1,"AI maker, part6",2026-12-22,93b335821836d2ed1e236080d6d80454340b87e31b13fffe0a671d0e02a495c0,0,0,redrawn; no later finding
+Figure 58.1,1,"AI maker, part6",2026-12-22,8888e29cdfb6f1da334bab2740ba8ae5d242616ad906849a4e0ab9e6a8fd1aa7,1,0,output label crossed the sandbox line
+Figure 59.1,1,"AI maker, part6",2026-12-22,d0d37824b89c3835981c447ffbd23765dfaa40a4e6e677863e1cb306779c0dfd,2,0,full copy sizes misdescribed; loose foot
+Figure 60.1,1,"AI maker, part6",2026-12-22,9cf5051703b7f80f146c2604ba312de9ca789ef1675c294e1f0e62202e158ae6,2,0,caption said both cases end the same; stray position 4
+Figure 61.1,1,"AI maker, part6",2026-12-22,5f96a7fae6ca13c0d11e23f62acd6ca9f7f070782f1450f563ff025c605e7110,1,0,strips did not say they show only the start of the file
+Figure 62.1,1,"AI maker, part6",2026-12-22,b9b86817b62a61abe0cbb651aaf8e37ea63efc23213d65ed82907251ac2e70aa,1,0,caption did not say one trip is drawn
+Figure 63.1,1,"AI maker, part6",2026-12-22,fced10fe920936df2717fc1ee6a0c54d148a9a68bf7cee1e79662ea51981d917,2,0,follower labels did not fit; caption said each replica
+Figure 64.1,1,"AI maker, part6",2026-12-22,1eb3e5916faf92231e0b233edd4c18e9013fd9566ccc68c7333682a6d78466fd,0,0,redrawn; no later finding
+Figure 65.1,1,"AI maker, part6",2026-12-22,b34a6ff1941277e39cc8a7924abf4881438112e16be4a8fdbffbe290eb7d5335,2,0,arrows missed the phone; unclear table row
 Figure 66.1,1,"AI maker, part7",2026-12-22,76d3e8083444277d3d0c942673bef3f85723e950a0d52d0afb0066f507cd4a7b,2,0,reported wording; arrow start
 Figure 66.1,2,"AI reviewer 2, Part 7",2026-12-22,76d3e8083444277d3d0c942673bef3f85723e950a0d52d0afb0066f507cd4a7b,2,0,"200 ms, four actions and medians 2.0 and 8.2 days match the lab; desc equals the alt text."
 Figure 67.1,1,"AI maker, part7",2026-12-22,2c840ffd3403eb834063230b75588541d984417de6dfcfb0299f2b11bb2bc2d1,1,0,caption named the old drawing
