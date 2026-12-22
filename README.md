@@ -51,11 +51,12 @@ with `tools/typeset.py` and are published as release assets, not committed.
 This repository also holds the full code of every lab, an answer key for every
 exercise and tests that check your results against the book's.
 
-**Status (19 December 2026): draft 0.9.x.** All 100 chapters, the appendices,
-the glossary and every figure are written and checked, and the full test suite
-passes. The first edition (1.0.0) follows the remaining human reviews: a
-reading test with school leavers, a practitioner review, the illustrations and
-the author's sign-off of every figure. The plan and its progress are in
+**Status (22 December 2026): version 1.0.0, prepared for release.** All 100
+chapters, the appendices, the glossary and every diagram and chart are written.
+AI-assisted reviewers checked the text, the labs and the figures. These human
+reviews have not been done yet: a reading test with school leavers, a
+practitioner review and the author's sign-off of each figure. What they find
+will be corrected in 1.0.x releases. The plan and its progress are in
 [`docs/plans/kaizen/`](docs/plans/kaizen/).
 
 ## Quick start

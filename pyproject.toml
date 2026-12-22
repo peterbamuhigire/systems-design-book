@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "systems-design-book"
-version = "0.9.0"
+version = "1.0.0"
 license = {text = "MIT"}
 description = "Companion labs, tests and answer keys for the textbook Systems Design by Doing"
 readme = "README.md"

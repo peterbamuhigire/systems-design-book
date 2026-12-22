@@ -41,9 +41,11 @@ Plan: `docs/plans/kaizen/PLAN.md` (phases in section 10). Charter:
 
 ## Next task
 
-The JAD run executes `RUN.md` in dependency order, starting at K01-01. Its
-Durable handoff section is the live state. Check progress with
-`python auto-agents/driver.py status`.
+The V1.0 work continues on branch `v1.0-kaizen`: finish the figure passes
+(`figures/passes.csv`), the final edit (K22-01) and the production build
+(`python -B tools/build_all.py --final`). The JAD run is stopped at the human
+steps; `python auto-agents/driver.py status` shows them. The release and its
+tag (H-P24) stay with the owner.
 
 ## Commands
 
