@@ -49,5 +49,6 @@ en._arm('far')
 en.near()
 # the fifth member, nearest to us, seen from behind
 chair(c, 940, 1005, 860, yaw=-140, kind='stool')
-person(c, 955, 1005, 860, view=140, face='left', pose='sit', who=22, sex='f', hair='braids', skin=1, top='dress', top_col=NAVY, look=(540, 560))
+person(c, 955, 1005, 860, view=140, face='left', pose='sit', who=22, sex='f', hair='braids', skin=1, top='dress', top_col=NAVY, look=(540, 560),
+       far=at(900, 700, 'flat', angle=170, behind=True))
 c.save(HERE / 'out' / 'f5.svg')

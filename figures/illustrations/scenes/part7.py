@@ -9,7 +9,7 @@ from kit import *  # noqa: E402,F403
 CAPTION = 'Nearly every slip is honest. The odd one must be found while the customer waits, and stopping the wrong one costs money too.'
 
 c = Canvas('One slip among many',
-           'An investigator leans over a table covered with rows of blank slips that all look alike. A magnifying glass rests over one orange slip with a cut corner. A dark phone lies beside the slips.')
+           'An investigator leans over a table covered with rows of blank slips that all look alike. A magnifying glass rests over one orange slip with a cut corner. A phone lies beside the slips.')
 H = 1420
 room(c, 640, skirting=False)
 cabinet(c, 1290, 640, 560, yaw=-12, drawers=4)

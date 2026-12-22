@@ -456,7 +456,7 @@ Further reading: Leslie Lamport, "Time, Clocks, and the Ordering of Events in a 
 
 ![Two rooms side by side. On the left a lecturer talks beside a blackboard while a phone on a tripod films. On the right, at night, a student sits by a bunk bed in a hostel and watches the same lecturer on a small phone propped against books.](../figures/illustrations/out/49.svg)
 
-**Opening picture.** One phone records an hour of video. The student’s phone and connection are smaller, so the system must prepare the lecture for them first.
+**Opening picture.** One phone records an hour of video. The student’s phone is smaller, the connection slower, so the system must prepare the lecture for them first.
 
 ### 49.1 The problem: A lecture must be uploaded over a poor link, processed quickly and played at a quality the viewer's connection can hold
 
@@ -2432,7 +2432,7 @@ Further reading: Martin Kleppmann, *Designing Data-Intensive Applications*, O'Re
 
 *Needs: Chapter 26 (a queue carries work to background workers) and Chapter 37 (a rate limit caps what one client may send). You will meet: verdict, resource limit, fair-share queue. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-![At midnight a student sits at a desk behind an open laptop. A cable runs from the laptop to a closed glass box with an orange frame. Inside the box a small wind-up robot, which stands for the program, pushes at the glass.](../figures/illustrations/out/58.svg)
+![At midnight a student sits at a desk behind an open laptop. A cable runs from the laptop to a closed glass box with an orange frame. Inside the box a small wind-up robot, which stands for the program, holds its hands up towards the glass.](../figures/illustrations/out/58.svg)
 
 **Opening picture.** The student's program runs inside a closed box. It may loop forever or look for the answers, but it cannot reach anything outside.
 
@@ -2855,7 +2855,7 @@ Further reading: OWASP, "Cross Site Scripting Prevention Cheat Sheet", cheatshee
 
 *Needs: Chapter 19 (replication and conflicts), Chapter 24 (pushing updates to clients) and Chapter 48 (ordering messages from several senders). You will meet: operational transformation, sequence conflict-free replicated data type (CRDT), tombstone. Time: about 2 hours to read, 1 hour for the lab.*
 
-![Two offices with the walls cut away and hills between them. On the left three officers write on one large orange plan on a table. On the right, in a small office far off, a fourth officer writes on a copy of the same plan.](../figures/illustrations/out/60.svg)
+![Two offices with the walls cut away and a path and trees between them. On the left three officers write on one large orange plan on a table. On the right, in a small office far off, a fourth officer writes on a copy of the same plan.](../figures/illustrations/out/60.svg)
 
 **Opening picture.** Three officers change the plan here and a fourth changes a copy far away. In the end, both must say the same thing.
 

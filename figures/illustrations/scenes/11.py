@@ -41,7 +41,7 @@ c.shape(rect(X0 - 24, Y0 - 24, X1 - X0 + 48, G - Y0 + 24), mix(WOOD, PAPER, .25)
 c.shape(rect(X0, Y0, X1 - X0, G - Y0), '#4A443D', 4)
 with c.clip(rect(X0, Y0, X1 - X0, G - Y0)):
     person(c, 684, 552, 335, view='front', who=30, sex='f', hair='bun', skin=2, mood='surprised', top='blouse', top_col=WHITE, bottom='skirt', bottom_col=GREY,
-           look=(690, 420), near=at(648, 272, 'raise', angle=-95))
+           look=(690, 420), near=at(648, 272, 'raise', angle=-95, flip=True))
     leaf = [(722, Y0 + 16, 1), (X1, Y0, 1), (X1, G, 1), (722, G - 10, 1)]
     c.shape(leaf, ORANGE, 5)
     for a, b in ((.1, .46), (.54, .9)):

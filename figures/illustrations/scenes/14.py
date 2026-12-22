@@ -9,7 +9,7 @@ from kit import *  # noqa: E402,F403
 CAPTION = 'The fares people ask for most are pinned beside the window. For any other fare, the clerk must walk to the far cabinet.'
 
 c = Canvas('A few slips close by, a cabinet far away',
-           'A long booking office. At the near end a clerk serves a traveller at a window and touches one of five bright slips pinned beside it. '
+           'A long booking office. At the near end a clerk, standing inside, touches one of five bright slips pinned beside a window. A traveller outside holds out the fare. '
            'At the far end of the empty room, small with distance, stands a full filing cabinet.')
 
 # the room in depth: everything runs to one point; s = 1 is the near end, s = FAR the far wall
@@ -70,8 +70,10 @@ c.shape(sharp([(EDGE, -20), (EDGE + 34, -20), (EDGE + 34, 902), (EDGE, 937)]), d
 c.shape(rect(28, 150, 322, 440), WOOD, 4)
 c.shape(rect(48, 170, 282, 420), PALE, 3)
 with c.clip(rect(50, 172, 278, 416)):
-    c.path([rect(40, 172, 300, 200)], mix(PAPER, WHITE, .3))
-    c.path([rect(40, 372, 300, 220)], mix(SAND, PAPER, .3))
+    c.path([rect(40, 172, 300, 250)], mix(PALE, WHITE, .35))
+    hills(c, 420, 60, 4)
+    c.path([rect(40, 418, 300, 180)], mix(EARTH, PAPER, .4))
+    mango(c, 285, 440, 105)
     iron(c, 40, 340, 160, 216)
     man = Person(c, 168, 930, 640, view='tq', face='right', who=5, sex='m', age='old', hair='cropped', hair_col=GREYHAIR, skin=2, top='shirt', top_col=OLIVE, mood='neutral',
            look=(640, 330), far=at(404, 548, 'pinch', 'notes', angle=8), near=at(96, 660, 'relax'))

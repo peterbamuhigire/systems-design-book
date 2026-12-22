@@ -2512,9 +2512,9 @@ Further reading: David Karger et al., "Consistent Hashing and Random Trees", STO
 
 *Needs: Chapter 4 (a transaction makes a read and a write one step) and Chapter 37 (an atomic increment stops two callers taking one number). You will meet: time-based ID, machine number, clock step. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-![A shopkeeper sits at a table on her shop veranda and writes in a receipt book by hand. The till beside her shows a crossed-out signal. Across the street three more shopkeepers sit outside their shops and write in books of their own.](../figures/illustrations/out/46.svg)
+![A shopkeeper sits at a table on her shop veranda and writes receipts by hand. The till beside her shows a crossed-out signal. Across the street three more shopkeepers sit outside their shops and write receipts of their own.](../figures/illustrations/out/46.svg)
 
-**Opening picture.** With no network, each shop fills its own receipt book. Nobody can ask the others which numbers they have used.
+**Opening picture.** With no network, each shop writes its own receipts by hand. Nobody can ask the others which numbers they have used.
 
 ### 46.1 The problem: Every receipt needs a unique number, even on a till that is offline for hours
 

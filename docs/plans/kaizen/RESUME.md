@@ -41,11 +41,15 @@ Plan: `docs/plans/kaizen/PLAN.md` (phases in section 10). Charter:
 
 ## Next task
 
-The V1.0 work continues on branch `v1.0-kaizen`: all three figure
-passes are clean for the 137 drawn figures (`figures/passes.csv`) and
-`python -B tools/build_all.py --final` builds 111 PDFs with no findings. Still
-open: the illustrations (H-ILLUS; none drawn), the owner's figure sign-off
-(H-SIGNOFF), the reader pilot (H-P09) and the practitioner review (H-P21).
+The V1.0 work continues on branch `v1.0-kaizen`. All 247 pictures are in the
+book: 105 diagrams, 32 charts and 110 opening pictures. The owner approved the
+opening pictures on 22 Dec 2026; Claude Opus 5.6 drew them as code
+(`figures/illustrations/`), so no licensed image tool was used. Three
+reviewers' passes are recorded in `figures/passes.csv`; run
+`python -B tools/check_passes.py` and `python -B tools/build_all.py --final`
+before any release. Still open: the owner's figure sign-off (H-SIGNOFF), which
+also closes H-ILLUS, the reader pilot (H-P09) and the practitioner review
+(H-P21). Rulings to confirm: `REVIEW-QUEUE.md` items 15 to 18.
 K22-01, K26-03 and K23-01 stay pending in `RUN.md` until those are done. The JAD run is stopped at the human
 steps; `python auto-agents/driver.py status` shows them. The release and its
 tag (H-P24) stay with the owner.

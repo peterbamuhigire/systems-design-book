@@ -167,7 +167,11 @@ findings still open and the hash of the file. `tools/check_passes.py` fails when
 a pass is missing, a finding is open, two passes share a reviewer or a file
 changed after pass 3. On 22 December 2026 the 76 figures that had changed since
 pass 2 were seen again on the finished typeset pages by a fourth reviewer. That
-reviewer drew none of them, and the last pass 3 rows record the result. The passes do not replace the owner's sign-off.
+reviewer drew none of them, and the last pass 3 rows record the result. The 110
+opening pictures had their three passes on the same day, each by reviewers who
+had not seen the pictures before; pass 3 was on the finished pages. The 26
+numbered figures that changed later were seen again on the finished pages too.
+The passes do not replace the owner's sign-off.
 
 ## 9. In the finished book
 

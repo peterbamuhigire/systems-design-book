@@ -498,7 +498,7 @@ Further reading: Luiz André Barroso, Urs Hölzle and Parthasarathy Ranganathan,
 
 *Needs: Chapter 2 (latency is service time plus waiting) and Chapter 12 (a database reads pages from disk). You will meet: hit ratio, popularity skew, eviction policy, least recently used (LRU), least frequently used (LFU), first in, first out (FIFO) eviction, the optimal policy (OPT), scan pollution, time to live (TTL), invalidation, write-through, cache-aside. Time: about 2 hours to read, 1 hour for the lab.*
 
-![A long booking office. At the near end a clerk serves a traveller at a window and touches one of five bright slips pinned beside it. At the far end of the empty room, small with distance, stands a full filing cabinet.](../figures/illustrations/out/14.svg)
+![A long booking office. At the near end a clerk, standing inside, touches one of five bright slips pinned beside a window. A traveller outside holds out the fare. At the far end of the empty room, small with distance, stands a full filing cabinet.](../figures/illustrations/out/14.svg)
 
 **Opening picture.** The fares people ask for most are pinned beside the window. For any other fare, the clerk must walk to the far cabinet.
 
@@ -1702,7 +1702,7 @@ Further reading: Douglas Terry et al., "Session Guarantees for Weakly Consistent
 
 ![At the window of a small branch office a teller, with an open ledger beside her, hands a receipt to a member on the veranda. On the road in front a courier in a helmet rides away with a closed orange ledger strapped behind him.](../figures/illustrations/out/19.svg)
 
-**Opening picture.** The member has the receipt, but the first copy of the ledger is only now leaving. If the branch burns first, what proves the deposit?
+**Opening picture.** The member gets a receipt now, but the first copy of the ledger is only leaving. If the branch burns first, what proves the deposit?
 
 ### 19.1 The problem: A receipt was printed, and the branch server burned
 

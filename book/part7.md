@@ -2,7 +2,7 @@
 
 This part follows one machine-learning system from the problem to production: deciding, while the customer waits, whether a mobile-money transfer is fraud.
 
-![An investigator leans over a table covered with rows of blank slips that all look alike. A magnifying glass rests over one orange slip with a cut corner. A dark phone lies beside the slips.](../figures/illustrations/out/part7.svg)
+![An investigator leans over a table covered with rows of blank slips that all look alike. A magnifying glass rests over one orange slip with a cut corner. A phone lies beside the slips.](../figures/illustrations/out/part7.svg)
 
 **Opening picture.** Nearly every slip is honest. The odd one must be found while the customer waits, and stopping the wrong one costs money too.
 
@@ -1167,7 +1167,7 @@ Now do the same for your own system.
 
 *Needs: Chapters 67 to 70. You will meet: runs log, model registry, promotion check. Time: about 1 hour to read, 1 hour for the lab.*
 
-![An investigator in a headscarf holds open the door of a tall cupboard filled with identical plain boxes and rests a hand on one of them. A man from the team stands on the other side with a hand to his head, unable to help.](../figures/illustrations/out/71.svg)
+![An investigator in a headscarf stands at the open doors of a tall cupboard filled with boxes of one shape and rests a hand on one of them, coloured orange. A man from the team stands on the other side with a hand to his head, unable to help.](../figures/illustrations/out/71.svg)
 
 **Opening picture.** The boxes stand for models. One was running on the day of the fraud, but they all look alike and nobody wrote down which.
 

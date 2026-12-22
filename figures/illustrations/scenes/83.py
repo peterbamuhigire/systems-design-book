@@ -6,7 +6,7 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 from kit import *  # noqa: E402,F403
 
-CAPTION = 'Six engineers, one failing machine, and nobody in charge. Two of them restart it at the same moment, and neither one knows.'
+CAPTION = 'Six engineers, one failing machine, and nobody in charge. Some of them press its buttons at the same moment, and nobody notices.'
 
 c = Canvas('Six people, one machine',
            'A server room at night, with a moon in the window and a clock at two. Six worried engineers in everyday clothes crowd round one orange machine. '

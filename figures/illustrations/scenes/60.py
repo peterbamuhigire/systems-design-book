@@ -9,7 +9,7 @@ from kit import *  # noqa: E402,F403
 CAPTION = 'Three officers change the plan here and a fourth changes a copy far away. In the end, both must say the same thing.'
 
 c = Canvas('One plan, two offices',
-           'Two offices with the walls cut away and hills between them. On the left three officers write on one large orange plan on a table. '
+           'Two offices with the walls cut away and a path and trees between them. On the left three officers write on one large orange plan on a table. '
            'On the right, in a small office far off, a fourth officer writes on a copy of the same plan.')
 
 

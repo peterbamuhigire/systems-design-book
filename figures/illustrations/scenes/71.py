@@ -9,7 +9,7 @@ from kit import *  # noqa: E402,F403
 CAPTION = 'The boxes stand for models. One was running on the day of the fraud, but they all look alike and nobody wrote down which.'
 
 c = Canvas('A cupboard of boxes with no labels',
-           'An investigator in a headscarf holds open the door of a tall cupboard filled with identical plain boxes and rests a hand on one of them. '
+           'An investigator in a headscarf stands at the open doors of a tall cupboard filled with boxes of one shape and rests a hand on one of them, coloured orange. '
            'A man from the team stands on the other side with a hand to his head, unable to help.')
 room(c, 760)
 window(c, 175, 470, 200, 260)

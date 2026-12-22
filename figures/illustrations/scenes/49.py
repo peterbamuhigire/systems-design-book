@@ -6,7 +6,7 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 from kit import *  # noqa: E402,F403
 
-CAPTION = 'One phone records an hour of video. The student’s phone and connection are smaller, so the system must prepare the lecture for them first.'
+CAPTION = 'One phone records an hour of video. The student’s phone is smaller, the connection slower, so the system must prepare the lecture for them first.'
 
 c = Canvas('From the lecture room to the hostel',
            'Two rooms side by side. On the left a lecturer talks beside a blackboard while a phone on a tripod films. '

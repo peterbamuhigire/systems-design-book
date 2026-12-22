@@ -6,7 +6,7 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 from kit import *  # noqa: E402,F403
 
-CAPTION = 'The member has the receipt, but the first copy of the ledger is only now leaving. If the branch burns first, what proves the deposit?'
+CAPTION = 'The member gets a receipt now, but the first copy of the ledger is only leaving. If the branch burns first, what proves the deposit?'
 
 c = Canvas('A receipt now, a copy of the ledger later',
            'At the window of a small branch office a teller, with an open ledger beside her, hands a receipt to a member on the veranda. '

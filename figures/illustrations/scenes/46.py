@@ -6,11 +6,11 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 from kit import *  # noqa: E402,F403
 
-CAPTION = 'With no network, each shop fills its own receipt book. Nobody can ask the others which numbers they have used.'
+CAPTION = 'With no network, each shop writes its own receipts by hand. Nobody can ask the others which numbers they have used.'
 
 c = Canvas('Every shop writes its own receipts',
-           'A shopkeeper sits at a table on her shop veranda and writes in a receipt book by hand. The till beside her shows a crossed-out signal. '
-           'Across the street three more shopkeepers sit outside their shops and write in books of their own.')
+           'A shopkeeper sits at a table on her shop veranda and writes receipts by hand. The till beside her shows a crossed-out signal. '
+           'Across the street three more shopkeepers sit outside their shops and write receipts of their own.')
 
 hills(c, 330, 150, 3)
 c.path([rect(300, 325, 260, 135)], mix('#A9B48E', PAPER, .5))

@@ -11,8 +11,9 @@ Steps, each from the repository root:
   3. tools/extract.py --master ... --book       the whole book with its own metadata row
   4. tools/check_extracts.py build/pdf          every extract page equals its master page
   5. tools/check_pdf.py [--draft] build/pdf     metadata and structure of all 111 PDFs
-  6. tools/export_web.py                        one Markdown page per chapter into web/
-  7. tools/check_web_export.py                  the web export is complete
+  6. tools/check_house_style.py                 fonts, headings, margins and page fill of every PDF
+  7. tools/export_web.py                        one Markdown page per chapter into web/
+  8. tools/check_web_export.py                  the web export is complete
 
 Every part is cut from the same whole-book master, so page numbers and cross
 references agree across the book, part and chapter PDFs. Extraction updates
@@ -86,6 +87,8 @@ def main(argv=None):
     extract_all()
     step("check extracts", ["tools/check_extracts.py", "build/pdf"])
     step("check pdf", ["tools/check_pdf.py", *([] if a.final else ["--draft"]), "build/pdf"])
+    pdfs = [p.relative_to(ROOT).as_posix() for p in sorted((ROOT / "build/pdf").rglob("*.pdf"))]
+    step("house style", ["tools/check_house_style.py", *pdfs])
     step("export web", ["tools/export_web.py"])
     step("check web export", ["tools/check_web_export.py"])
     print("build_all: done")

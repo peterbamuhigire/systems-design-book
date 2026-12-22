@@ -10,7 +10,7 @@ CAPTION = "The student's program runs inside a closed box. It may loop forever o
 
 c = Canvas('A program in a glass box',
            'At midnight a student sits at a desk behind an open laptop. A cable runs from the laptop to a closed glass box with an orange frame. '
-           'Inside the box a small wind-up robot, which stands for the program, pushes at the glass.')
+           'Inside the box a small wind-up robot, which stands for the program, holds its hands up towards the glass.')
 H = 1120
 NIGHT = '#8E9EB0'
 

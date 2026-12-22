@@ -307,3 +307,8 @@ def test_copyfit_changes_one_chapter_and_then_returns_to_the_standard(monkeypatc
 def test_copyfit_stays_within_limits_no_reader_would_notice():
     for label, (leading, sink) in T.COPYFIT.items():
         assert 0.56 <= leading <= 0.68 and 0.6 <= sink <= 1.2, label
+
+
+def test_escaped_star_inside_italics_does_not_end_them():
+    """Chapter 62's Needs line has "A\\* search" inside italics; it used to print a backslash and a loose star."""
+    assert T.inline("*You will meet: A\\* search. Time: 1 hour.*") == "#emph[You will meet: A\\* search. Time: 1 hour.]"

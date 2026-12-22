@@ -1396,7 +1396,7 @@ The model and limits in the table are choices for this example, not rules from a
 
 ![A server room at night, with a moon in the window and a clock at two. Six worried engineers in everyday clothes crowd round one orange machine. Five reach for its front and top at once, the sixth holds its cable, and nobody is looking at anyone else.](../figures/illustrations/out/83.svg)
 
-**Opening picture.** Six engineers, one failing machine, and nobody in charge. Two of them restart it at the same moment, and neither one knows.
+**Opening picture.** Six engineers, one failing machine, and nobody in charge. Some of them press its buttons at the same moment, and nobody notices.
 
 ### 83.1 The problem: The payment API fails at 2 a.m. and nobody knows who is in charge
 
