@@ -1,7 +1,7 @@
 """Render figures at print size, enlarged, on one sheet to look at.
 
 Usage: python tools/look.py [--out build/look/out.png] [--grey] figure.svg ...
-Needs typst on the PATH. Up to about six figures make a readable sheet.
+Needs typst on the PATH and PyMuPDF. Up to about six figures make a readable sheet.
 """
 import argparse
 import pathlib
@@ -25,11 +25,15 @@ def main():
         body += f'#raw("{rel}")\n#image("/{rel}", width: 4.5in)\n#v(6pt)\n'
     src = out.with_suffix(".typ")
     src.write_text(body, encoding="utf-8")
+    pdf = out.with_suffix(".pdf")
     r = subprocess.run(["typst", "compile", "--root", str(ROOT), "--font-path", str(ROOT / "typeset" / "fonts"),
-                        "--ignore-system-fonts", "--ppi", "170", str(src), str(out)], capture_output=True, text=True)
+                        "--ignore-system-fonts", str(src), str(pdf)], capture_output=True, text=True)
     if r.returncode:
         print(r.stderr)
         return 1
+    import fitz     # through the PDF, as in the book: Typst's own PNG output can slice glyphs
+    with fitz.open(pdf) as doc:
+        doc[0].get_pixmap(dpi=170).save(out)
     if a.grey:
         from PIL import Image
         Image.open(out).convert("L").save(out)

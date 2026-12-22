@@ -92,7 +92,8 @@ def main():
     p.add_argument("--summary", action="store_true")
     p.add_argument("--min-pt", type=float, default=7.0)
     a = p.parse_args()
-    files = [pathlib.Path(x) for x in a.paths] or sorted((ROOT / "figures").rglob("*.svg"))
+    given = [pathlib.Path(x) for x in a.paths] or [ROOT / "figures"]
+    files = [f for g in given for f in (sorted(g.rglob("*.svg")) if g.is_dir() else [g])]
     total, kinds, bad = 0, {}, 0
     for f in files:
         found = check(f, a.min_pt)
