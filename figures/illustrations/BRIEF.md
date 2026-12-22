@@ -13,6 +13,8 @@ Every picture is vector art written as code, by an AI model under the author's d
 
 `python figures/illustrations/scenes/<id>.py` writes the SVG. The same script always gives the same bytes: seed the random generator, use no dates or machine paths, write `\n` line ends.
 
+The script's `CAPTION` is printed under the picture. The SVG's `<title>` and `<desc>` give the title and the alt text. `python tools/place_openers.py` then puts the picture in the book and the register.
+
 ## Look
 
 - Ink line with slight changes of weight, flat tints, sparse hatching. No gradients, filters, embedded pictures or fonts.

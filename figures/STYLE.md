@@ -94,7 +94,9 @@ One form everywhere, set under a figure and above a table:
 - An SVG carries `<title>` and `<desc>` inside, equal to the caption's first
   sentence and the alt text.
 - Illustrations: alt text describes the scene and its point; no words,
-  numbers or logos inside the picture.
+  numbers or logos inside the picture. The picture that opens a chapter or a
+  part has a caption (`**Opening picture.** ...`) and no figure number, and it is
+  not in the list of figures. `figures/illustrations/BRIEF.md` has the drawing rules.
 
 ## 7. Diagram vocabulary (Appendix G)
 
@@ -171,7 +173,7 @@ Appendix C. Never an image.
 | --- | --- | --- |
 | Chart | `figures/charts/<chapter>-<slug>.py` | `figures/charts/out/<label>.svg` |
 | Diagram | `figures/diagrams/<chapter>-<slug>.txt` | `figures/diagrams/out/<label>.svg` |
-| Illustration | `figures/illustrations/<label>.md` (source record) | `figures/illustrations/<label>.png` |
+| Illustration | `figures/illustrations/scenes/<id>.py` | `figures/illustrations/out/<id>.svg` |
 
 File names use the label with a hyphen: `figure-21-2`. Each SVG carries its
 title, description, author, licence and, for AI-assisted work, that fact.

@@ -27,7 +27,7 @@ Counted from `book/part*.md` on 17 December 2026; per chapter in
 | **Table** | Exact values, comparisons readers look up, decision matrices | Markdown in the chapter, typeset as text | An image of a table; more than 5 columns on a 6×9 page (split or turn it) |
 | **Chart** | A pattern in numbers: trend, distribution, comparison, relationship | A script in `figures/charts/` that runs the lab with its fixed seed and draws the result | Numbers typed into the chart; a chart without its data table nearby or in the web version |
 | **Diagram** | Structure and behaviour: architecture, request flow, sequence, state, data model, failure and recovery, timeline | A text source in `figures/diagrams/` built to SVG | Hand-placed text in a drawing tool; labels that differ from the chapter's terms |
-| **Illustration** | A scene that makes a problem concrete (Part 0, part openings) | An image tool under the author's direction, then retouched; source record in `figures/illustrations/` | Words, numbers, logos or real people inside the image; a scene presented as a real event |
+| **Illustration** | A scene that makes a problem concrete (one opens each chapter and each part) | Drawn as code by an AI model under the author's direction, one script for each scene in `figures/illustrations/scenes/`; rules in `figures/illustrations/BRIEF.md` | Words, numbers, logos or real people inside the image; a scene presented as a real event |
 | **Formula** | Maths, after the words and the worked numbers | Maths markup, typeset | A picture of a formula |
 | **Code and terminal output** | What the reader types and sees | The lab files, through `check_book` | Output typed by hand |
 
