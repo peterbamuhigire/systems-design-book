@@ -86,8 +86,8 @@ def check_template(paths):
         if not re.search(r"(?m)^\s*1\.\s", secs.get(4, "")) or not re.search(r"(?i)try it with", secs.get(4, "")):
             f("*.4 lacks numbered steps or a 'Try it with' line")
         t5 = secs.get(5, "")
-        if len(re.findall(r"(?i)choose this when", t5)) < 2:
-            f("*.5 has fewer than two 'Choose this when' lines")
+        if len(re.findall(r"(?im)(?:^|[.;:]\s+)[a-z][^.;:|\n]{1,110}? (?:when|only (?:for|if|when)|once)\b", t5)) < 2:
+            f("*.5 has fewer than two sentences that say when to choose an option")
     return out
 
 

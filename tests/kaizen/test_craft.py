@@ -51,6 +51,16 @@ Skippable on a first reading.
 """
 
 
+def test_trade_offs_say_when_to_choose(tmp_path):
+    """The option may be named first; a section that never says when still fails."""
+    f = tmp_path / "part9.md"
+    old = "Choose this when a. Choose this when b."
+    f.write_text(GOOD.replace(old, "Fail open when a gap hurts less. Choose push when the link is idle."), encoding="utf-8")
+    assert check_craft.check_template([tmp_path]) == []
+    f.write_text(GOOD.replace(old, "Push is fast. Pull is cheap."), encoding="utf-8")
+    assert any("when to choose" in x for x in map(str, check_craft.check_template([tmp_path])))
+
+
 def test_template_clean(tmp_path):
     f = tmp_path / "part9.md"
     f.write_text(GOOD, encoding="utf-8")

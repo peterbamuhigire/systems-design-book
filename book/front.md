@@ -273,7 +273,7 @@ One example system, mobile-money fraud detection, runs through all eleven chapte
 | 73 | Measuring with uncertainty | Bootstrap intervals, power, A/A tests, peeking | Put intervals on two models and size an online test |
 | 74 | Integration: latency, fallbacks and safe rollout | Tail latency, fallbacks, canary and shadow, SLOs | Choose a fallback and catch a faulty version in shadow |
 | 75 | Monitoring and retraining | PSI drift, delayed labels, retraining policies | Watch a model through a change in fraud tactics |
-| 76 | Serving at scale | Capacity planning, micro-batching, 8-bit quantization | Size the service and count decisions quantization changes |
+| 76 | Serving at scale | Capacity planning, micro-batching, 8-bit quantisation | Size the service and count decisions quantisation changes |
 
 ### Part 8: Professional practice: the method behind the design
 

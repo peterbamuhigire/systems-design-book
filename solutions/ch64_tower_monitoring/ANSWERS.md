@@ -8,13 +8,13 @@
 
 ## Recall
 
-1. Timestamps are stored as the change in the gap between readings (usually 0, one bit); values as the XOR with the previous value, storing only the bits that differ. Slowly changing, regularly sampled series shrink to about a byte a point. A decimal float such as 38.4 has a long, ragged bit pattern, so each XOR with the last reading leaves many meaningful bits (45 in the worked example); the whole number 384 changes only a few low bits (8), which is why scaled integers compress about six times better.
+1. Timestamps are stored as the change in the gap between readings (usually 0, one bit); values as the XOR with the previous value, storing only the bits that differ. Slowly changing, regularly sampled series shrink to about a byte a point. A decimal float such as 38.4 has a long, ragged bit pattern, so each XOR with the last reading leaves many meaningful bits (45 in the worked example); the whole number 384 changes only a few low bits (8), which is why scaled integers compress almost five times better.
 2. A rollup keeps, per series and window, the minimum, maximum, sum and count, so averages and extremes can still be drawn; old raw points can then be deleted.
 3. A sustained rule requires the condition to hold for a period before alerting, which ignores noise; hysteresis clears an alert only below a lower threshold, which stops one problem from alerting again and again.
 
 ## Apply
 
-4. The gaps are 10, 10, 12 and 10, so the changes in the gap are 0, +2 and −2. The zero costs 1 bit and each of the others 2 + 7 = 9 bits, so the timestamps after the first cost 1 + 9 + 9 = 19 bits, against 4 × 64 = 256 bits for four raw 8-byte timestamps. One late report costs two 9-bit changes, which is why regular reporting is worth keeping.
+4. The gaps are 10, 10, 12 and 10, so the changes in the gap are 0, +2 and −2. The zero costs 1 bit and each of the others 2 + 7 = 9 bits, so the timestamps after the first two cost 1 + 9 + 9 = 19 bits, against 3 × 64 = 192 bits for three raw 8-byte timestamps. One late report costs two 9-bit changes, which is why regular reporting is worth keeping.
 
 ## Extend the lab
 

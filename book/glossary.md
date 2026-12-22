@@ -704,7 +704,7 @@ Some words keep one meaning throughout this book. *Must*, *should* and *may* fol
 
 **Quality scenario.** One concrete situation that tests a quality requirement: who does what, under which conditions, and what response is measured (Chapter 77).
 
-**Quantization.** Storing a model's weights, and perhaps its inputs, as small integers with a scale, so the model is smaller and faster but every value is rounded and values outside the chosen range are clipped (Chapter 76).
+**Quantisation.** Storing a model's weights, and perhaps its inputs, as small integers with a scale, so the model is smaller and faster but every value is rounded and values outside the chosen range are clipped (Chapter 76).
 
 **Query.** One question put to a database in SQL (Chapter F5).
 

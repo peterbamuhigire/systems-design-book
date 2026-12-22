@@ -13,7 +13,7 @@
 
 1. Every replica must apply every write, so writes are not divided by adding replicas; each replica carries the full write load plus its share of reads.
 2. The delay between a write committing on the primary and appearing on a replica. A parent pays and the balance page, served by a replica, still shows the debt.
-3. Vertical scaling (a bigger machine), read replicas, a cache in front of reads, connection pooling, and splitting the data (partitioning and sharding). Also: removing work with better indexes (Chapter 22).
+3. Better indexes, which remove work (Chapters 12 and 22); a cache in front of hot reads; a bigger machine (vertical scaling); read replicas; and splitting the data (partitioning and sharding). Connection pooling is another cheap one, and belongs near the start.
 
 ## Apply
 

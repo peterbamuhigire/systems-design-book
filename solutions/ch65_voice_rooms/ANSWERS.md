@@ -19,7 +19,7 @@
 ## Extend the lab
 
 5. Measured with `python -m solutions.ch65_voice_rooms.extensions`: placing listeners room by room, biggest rooms first, keeps the busiest gateway at 5,000, puts the biggest room on 5 gateways (the fewest possible) and averages 1.8 gateways per room message. Reserve room for big rooms before small ones fill the gateways.
-6. Measured: across 1,000 five-person mesh calls, with 15% of people behind strict NATs, 178 Mbit/s must go through relays; an SFU carries all 800 Mbit/s of those calls but needs no separate relays, because every phone connects to the server.
+6. Measured: across 1,000 five-person mesh calls, with 15% of people behind strict NATs, 178 Mbit/s must go through relays; an SFU carries all 800 Mbit/s of those calls but needs no separate relays, as long as every phone can reach the server.
 7. Measured: one server with 1 Gbit/s of egress feeds 7,812 listeners when it forwards all four speakers, 15,625 forwarding the two loudest, and 31,250 sending one mix.
 
 ## Diagnose

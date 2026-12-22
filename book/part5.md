@@ -93,7 +93,7 @@ At 330 taps a second, one database could cope, but a cache costs little and prot
 
 - *Counter against random codes.* Counters are short and never collide, but need one source of numbers (hand out blocks of numbers to each server) and are guessable unless scrambled. Random codes need no coordination but must be longer or checked. Choose this when you can run one source of numbers and guessing is no harm; choose random codes when many servers must issue codes with no coordination.
 - *Hash codes.* The same long link gets the same code, which saves storage when many people shorten the same link, but two campaigns can no longer track their taps separately.
-- *301 against 302.* A permanent redirect is cached by browsers and saves load; a temporary one lets you count taps and change the target. Choose this when load matters more than counts (301); choose 302 when the campaign must count taps or change a target.
+- *301 against 302.* A permanent redirect is cached by browsers and saves load; a temporary one lets you count taps and change the target. Choose 301 when load matters more than counts; choose 302 when the campaign must count taps or change a target.
 - *Lazy expiry against a sweep.* Lazy expiry costs nothing extra on reads; a sweep costs a scan but frees the storage.
 
 
@@ -329,7 +329,7 @@ The lab measures 1,134 s and 193 s for the 95th percentile, close to this arithm
 ### 36.5 Trade-offs: Faster warnings cost more and can starve bulk messages
 
 - *Speed against cost.* The backup provider is dearer; failing over sooner and to a bigger backup delivers warnings faster and costs more. Choose this when a late warning costs more than the dearer provider; with a smaller backup, a delay of a few minutes is accepted.
-- *Breaker threshold.* A low threshold reacts quickly to an outage and also trips on an ordinary bad day, moving traffic to the dearer provider when retries would have done. Choose this when outages are long and the backup is cheap (a low threshold); raise it when ordinary bad days are common.
+- *Breaker threshold.* A low threshold reacts quickly to an outage and also trips on an ordinary bad day, moving traffic to the dearer provider when retries would have done. Set a low threshold when outages are long and the backup is cheap; raise it when ordinary bad days are common.
 - **Starvation.** Starvation is bulk messages that never go because urgent traffic never stops; reserve a share of capacity for them, or raise their priority as they age.
 - *At least once.* A retry after a lost acknowledgement can send a message twice; an idempotency key per message lets providers and the sender drop duplicates.
 
@@ -561,9 +561,9 @@ The delay is small either way; the real differences are what breaks and what is 
 
 ### 37.5 Trade-offs: Exactness, round trips and what breaks when something fails
 
-- *Exactness against dependence.* A shared store is exact while it is up; a home node is exact while nodes stay up. Choose this when you can keep one store running and want exact counts (shared store); choose a home node when store calls would slow every session.
+- *Exactness against dependence.* A shared store is exact while it is up; a home node is exact while nodes stay up. Choose the shared store when you can keep one store running and want exact counts; choose a home node when store calls would slow every session.
 - *Batches.* Good for busy keys, wasteful for quiet ones.
-- *Fail open or closed.* For a gateway, failing open for a short time usually hurts less than refusing every session. Choose this when a short gap in limiting hurts less than refusing every session (fail open); fail closed when the limit protects money.
+- *Fail open or closed.* For a gateway, failing open for a short time usually hurts less than refusing every session. Fail open when a short gap in limiting hurts less than refusing every session; fail closed when the limit protects money.
 - *Window shape.* Fixed windows are cheapest to store; sliding windows and buckets treat edges fairly.
 
 ### 37.6 Common mistakes: Four ways a shared limiter lets bursts through or refuses honest people
@@ -777,9 +777,9 @@ The scan grows with the whole list; the stored lists grow only with the letters 
 
 ### 38.5 Trade-offs: Freshness, half-life, debounce delay and where the index lives
 
-- *Freshness against cost.* Rebuilding the lists often keeps them current and costs CPU; a few minutes is fresh enough for medicines. Choose this when seasons change quickly and CPU is cheap (rebuild often); choose a slower rebuild when the list is large and changes little.
+- *Freshness against cost.* Rebuilding the lists often keeps them current and costs CPU; a few minutes is fresh enough for medicines. Rebuild often when seasons change quickly and CPU is cheap; choose a slower rebuild when the list is large and changes little.
 - *Half-life.* A short half-life follows a season fast and forgets steady favourites; a long one is stable and slow.
-- *Debounce delay.* Too short saves little; too long makes the pharmacist wait. Choose this when the connection is slow and the server is shared (a longer delay); choose a shorter one when pharmacists type fast on a good line.
+- *Debounce delay.* Too short saves little; too long makes the pharmacist wait. Choose a longer delay when the connection is slow and the server is shared; choose a shorter one when pharmacists type fast on a good line.
 - *Server or phone.* A few thousand names fit on the phone; sending the index once avoids requests altogether on poor connections.
 
 ### 38.6 Common mistakes: Four ways autocomplete is slow, stale or misleading
@@ -993,9 +993,9 @@ Retries hide the failure from users; health checks stop the balancer wasting att
 
 ### 39.5 Trade-offs: Check interval, timeout length, retry budget and balancer layer
 
-- *Check interval.* Frequent checks find failures sooner and add load; retries cover the gap. Choose this when failures are rare and checks cost load (a longer interval, with retries to cover the gap); check often when a failed attempt is costly.
+- *Check interval.* Frequent checks find failures sooner and add load; retries cover the gap. Choose a longer interval, with retries to cover the gap, when failures are rare and checks cost load; check often when a failed attempt is costly.
 - *Timeout length.* A short timeout gives up on a slow back end quickly, and turns more filings into "did it work?".
-- *Retry budget.* Retrying everything during an overload multiplies the load (Chapter 11); cap retries. Choose this when requests are safe to repeat (reads, or writes with an idempotency key); cap retries, or send none, when the back ends are already overloaded.
+- *Retry budget.* Retrying everything during an overload multiplies the load (Chapter 11); cap retries. Retry when requests are safe to repeat (reads, or writes with an idempotency key); cap retries, or send none, when the back ends are already overloaded.
 - *Layer 4 or layer 7.* A TCP balancer is faster and sees less; an HTTP balancer can read paths, retry per request and add headers.
 
 ### 39.6 Common mistakes: Four ways a balancer loses or doubles a filing
@@ -1209,10 +1209,10 @@ The shield turns twenty copies of every fetch into one, and conditional re-check
 
 ### 40.5 Trade-offs: Freshness against load, stale serving, cache size and push or pull
 
-- *Freshness against load.* Short freshness times spread corrections quickly and cause more re-checks. Choose this when corrections must reach schools within hours (short freshness times); choose long ones when lessons rarely change.
+- *Freshness against load.* Short freshness times spread corrections quickly and cause more re-checks. Choose short freshness times when corrections must reach schools within hours; choose long ones when lessons rarely change.
 - *Stale serving.* Stale-while-revalidate hides latency and may show a version one re-check old; set a limit on how stale.
 - *Cache size.* Bigger edges answer more views; the origin only notices once edges hold more than the shield already covers.
-- *Push or pull.* Pre-loading popular lessons at night uses idle links; pulling on demand needs no forecast. Choose this when the popular lessons are known in advance and the link is idle at night (push); choose pull when demand is hard to forecast.
+- *Push or pull.* Pre-loading popular lessons at night uses idle links; pulling on demand needs no forecast. Choose push when the popular lessons are known in advance and the link is idle at night; choose pull when demand is hard to forecast.
 
 ### 40.6 Common mistakes: Four ways a lesson network wastes its slow link
 
@@ -1639,7 +1639,7 @@ Under a megabyte of memory turns 40,000 wasted database queries into a few hundr
 
 ### 42.5 Trade-offs: Waiting against rebuilds, and memory against false alarms
 
-- *Waiting or stale.* One rebuild at a time protects the database but makes requests wait; early refresh avoids the wait at the cost of a few extra rebuilds. Choose this when the database is the weak point (one rebuild at a time); choose early refresh when a wait of several seconds is not acceptable.
+- *Waiting or stale.* One rebuild at a time protects the database but makes requests wait; early refresh avoids the wait at the cost of a few extra rebuilds. Allow one rebuild at a time when the database is the weak point; choose early refresh when a wait of several seconds is not acceptable.
 - *Negative caching.* Helps with repeated wrong keys; must expire quickly, in case the key is created.
 - *Bloom filters.* Cannot delete entries (a counting filter can) and must be rebuilt when the set of real keys changes. Choose this when many lookups are for numbers that do not exist and the set of real keys is fixed for the day; skip it when keys change all the time.
 - *Jitter.* Spreads expiries; some pages are refreshed sooner than needed.
@@ -1868,8 +1868,8 @@ Slow hashing turns seconds into weeks, which matters for passwords; for 4-digit 
 
 ### 43.5 Trade-offs: Hash cost, lock-outs, token lifetimes and stateless checks
 
-- *Hash cost.* Slower hashes protect stolen data and cost the bank CPU at every sign-in. Choose this when a stolen database is the main risk (a slower hash); choose a cheaper one when sign-in volume is high and the attempt limit already blocks guessing.
-- *Lock-outs.* Few attempts stop guessing and let an attacker lock customers out on purpose; restore access through a second channel. Choose this when guessing is the main risk (few attempts); choose more attempts, with a second channel to restore access, when attackers could lock real customers out on purpose.
+- *Hash cost.* Slower hashes protect stolen data and cost the bank CPU at every sign-in. Choose a slower hash when a stolen database is the main risk; choose a cheaper one when sign-in volume is high and the attempt limit already blocks guessing.
+- *Lock-outs.* Few attempts stop guessing and let an attacker lock customers out on purpose; restore access through a second channel. Allow few attempts when guessing is the main risk; choose more attempts, with a second channel to restore access, when attackers could lock real customers out on purpose.
 - *Token lifetimes.* Short access tokens limit a theft and cost refreshes; long refresh tokens are convenient and widen the window when rotation cannot help.
 - *Stateless tokens.* Signed tokens need no lookup but cannot be revoked before they expire; keep them short, or keep a revocation list.
 
@@ -2315,7 +2315,7 @@ At 2 KB of state per meter, mod N copies 178 MB; the ring copies about 21 MB.
 
 ### 45.5 Trade-offs: Evenness, bounded loads and ring changes each have a price
 
-- *Points against evenness.* More virtual nodes even the load and make the ring larger for every client to hold and update. Choose this when load must be even (more virtual nodes); choose fewer when every client must hold and update the ring cheaply.
+- *Points against evenness.* More virtual nodes even the load and make the ring larger for every client to hold and update. Choose more virtual nodes when load must be even; choose fewer when every client must hold and update the ring cheaply.
 - *Bounded loads.* Even load, but some requests go to a server that does not hold the meter's state and must fetch it. Choose this when one hot server would fail the day; choose the plain ring when a meter's state is costly to fetch from another server.
 - *Ring changes.* Clients must agree on the ring; push changes from one place, versioned.
 - *Other schemes.* Rendezvous (highest random weight) hashing and jump consistent hashing need no ring at all, with other trade-offs.
@@ -2524,9 +2524,9 @@ A national system with 50,000 tills does not fit 10 or even 14 machine bits; it 
 
 ### 46.5 Trade-offs: Local generation is fast and offline-safe, but only roughly ordered
 
-- *Local against central.* Local generation needs no network; a central counter gives gapless, strictly ordered numbers and is a bottleneck and a single point of failure. Choose this when tills must sell with the network down (local generation); choose a central counter when numbers must be gapless and ordered, and the network can be trusted.
+- *Local against central.* Local generation needs no network; a central counter gives gapless, strictly ordered numbers and is a bottleneck and a single point of failure. Choose local generation when tills must sell with the network down; choose a central counter when numbers must be gapless and ordered, and the network can be trusted.
 - *Roughly sorted.* IDs sort by time only to within the clocks' disagreement; use the ID for identity, a recorded time for ordering.
-- *Gapless numbering.* Some tax rules require each business's receipts numbered without gaps; that needs a per-till counter, reserved in blocks, with voids recorded. Choose this when tax rules require no gaps (a per-till counter reserved in blocks, with voids recorded); skip it when uniqueness is all that is needed.
+- *Gapless numbering.* Some tax rules require each business's receipts numbered without gaps; that needs a per-till counter, reserved in blocks, with voids recorded. Choose a per-till counter reserved in blocks, with voids recorded, when tax rules require no gaps; skip it when uniqueness is all that is needed.
 - *Guessability.* Time-based IDs reveal when and roughly how many receipts were issued.
 
 ### 46.6 Common mistakes: Four ways a generator quietly repeats or misorders numbers

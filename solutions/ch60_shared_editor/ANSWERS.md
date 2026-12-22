@@ -8,7 +8,7 @@
 ## Recall
 
 1. Before applying a remote edit, rewrite its position to account for the local edits it did not know about: an insert before it shifts it right, a delete before it shifts it left, and two deletes of the same character become one.
-2. Every character gets a unique id and is placed relative to its neighbour's id, with a fixed rule for ties, so replicas that apply the same set of edits in any order build the same sequence.
+2. Every character gets a unique id and is placed relative to its neighbour's id, with a fixed rule for ties, so replicas that apply the same set of edits build the same sequence. The edits may arrive in any order in which each one comes after the edits it refers to.
 3. A tombstone is a deleted character kept as a marker, because later edits from other replicas may still refer to it.
 
 ## Apply
@@ -19,7 +19,7 @@
 
 5. Measured with `python -m solutions.ch60_shared_editor.extensions`: of the lab's 1,000 pairs, 359 of 370 insert/insert pairs, 370 of 462 insert/delete pairs and 124 of 168 delete/delete pairs diverge without transformation. Every kind of conflict needs a rule, including two officers deleting the same word.
 6. Measured: after 200 rounds, with 30% of edits deletes the document has 1,201 visible characters and 897 tombstones; with 50% deletes, 93 visible and 1,421 tombstones. Tombstones can outnumber the text; they are removed only once every replica is known to have seen the delete.
-7. Measured: while replica 2 is offline for 50 rounds the replicas show 2 different texts; when it reconnects it sends its 250 edits and receives 500, and all three show the same text. A CRDT needs no server to merge, only every edit delivered, each site's in order.
+7. Measured: while replica 2 is offline for 50 rounds the replicas show 2 different texts; when it reconnects it sends its 250 edits and receives 500, and all three show the same text. A CRDT needs no server to merge, only every edit delivered, each after the edits it refers to.
 
 ## Diagnose
 
@@ -27,7 +27,7 @@
 
 ## Interview question
 
-9. A central service keeps each document's authoritative history; clients edit locally, send operations with their last-seen version, and receive others' operations transformed or merged. For long offline work (field officers in sub-counties), a sequence CRDT lets each device merge any edits in any order and sync when connected; snapshots plus compaction remove tombstones that every replica has seen. Presence (who is editing where) and comments travel on a separate, lossy channel (Chapter 24); access control is per document and section, and every change is attributed for the plan's audit trail.
+9. A central service keeps each document's authoritative history; clients edit locally, send operations with their last-seen version, and receive others' operations transformed or merged. For long offline work (field officers in sub-counties), a sequence CRDT lets each device merge the others' edits and sync when connected; snapshots plus compaction remove tombstones that every replica has seen. Presence (who is editing where) and comments travel on a separate, lossy channel (Chapter 24); access control is per document and section, and every change is attributed for the plan's audit trail.
 
 ## Write your own
 

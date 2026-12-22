@@ -87,8 +87,8 @@ It saves about 7.2 million against doing nothing, about nine tenths of it from t
 
 ### 66.5 Trade-offs in practice: Fraud caught, friction, action strength and label delay
 
-- *Catching fraud or bothering customers.* Every action has a price on both sides. Choose this when checks are cheap and fraud is costly (check more); choose fewer checks when friction drives honest customers away.
-- *Soft or hard actions.* A warning costs little and stops some scams; a block stops everything and costs the most when wrong. Choose this when the transfer is large and the signs are strong (block); choose a warning when the signs are weak.
+- *Catching fraud or bothering customers.* Every action has a price on both sides. Check more payments when checks are cheap and fraud is costly; choose fewer checks when friction drives honest customers away.
+- *Soft or hard actions.* A warning costs little and stops some scams; a block stops everything and costs the most when wrong. Block the transfer when the transfer is large and the signs are strong; choose a warning when the signs are weak.
 - *Speed or information.* More data improves the decision but must arrive within the payment's time budget.
 - *Waiting for labels.* Training on recent data catches new tricks but includes unreported fraud labelled as honest.
 
@@ -310,10 +310,10 @@ Flagging 273 more honest transactions costs 136,500 and saves 4.9 million of fra
 
 ### 67.5 Trade-offs in practice: One number or several, weighting, calibration and moving thresholds
 
-- *One number or several.* PR-AUC compares models; expected cost at a threshold decides deployment; per-type recall shows who is protected. Choose this when ranking candidate models (PR-AUC); choose expected cost when deciding whether to ship.
+- *One number or several.* PR-AUC compares models; expected cost at a threshold decides deployment; per-type recall shows who is protected. Choose PR-AUC when ranking candidate models; choose expected cost when deciding whether to ship.
 - *Weighting.* Mild weighting can help; heavy weighting hurts ranking and calibration.
 - *Calibrated scores.* Plain log loss gives scores that can be read as probabilities, so a threshold has a meaning; weighted losses need recalibrating (Chapter 70).
-- *Fixed or moving thresholds.* Costs and fraud rates change; re-tune the threshold before retraining. Choose this when the cost of a check or the fraud rate has moved (re-tune now); keep the threshold when neither has changed.
+- *Fixed or moving thresholds.* Costs and fraud rates change; re-tune the threshold before retraining. Re-tune now when the cost of a check or the fraud rate has moved; keep the threshold when neither has changed.
 
 ### 67.6 Common mistakes: Four ways to flatter a fraud model
 
@@ -543,8 +543,8 @@ The leaky model learns that this feature is a strong sign of fraud, then never s
 
 ### 68.5 Trade-offs in practice: Fresh labels, rich features, snapshots and leak fixes
 
-- *Fresh or mature labels.* Recent data catches new tricks; mature labels are correct. A maturity window trades one for the other. Choose this when fraud tricks change fast (a short window); choose a long window when reports arrive slowly and wrong labels hurt more.
-- *Rich or safe features.* Fields from other systems are tempting; each needs a timestamp to be joined point-in-time. Choose this when a field carries a reliable event time (use it); choose to leave it out when its time is the date of the extract.
+- *Fresh or mature labels.* Recent data catches new tricks; mature labels are correct. A maturity window trades one for the other. Choose a short window when fraud tricks change fast; choose a long window when reports arrive slowly and wrong labels hurt more.
+- *Rich or safe features.* Fields from other systems are tempting; each needs a timestamp to be joined point-in-time. Use a field when it carries a reliable event time; choose to leave it out when its time is the date of the extract.
 - *Batch or event log.* Snapshots of current tables leak; an append-only event history makes point-in-time joins possible.
 - *Fixing leaks.* Removing a leaky feature lowers the offline number to the truth; that is the point.
 
@@ -761,8 +761,8 @@ All three were optimistic by about 0.2, because the fraud changed.
 
 ### 69.5 Trade-offs in practice: Window size, training history, gaps and precision
 
-- *More windows or bigger windows.* More windows show stability; bigger ones hold more frauds and less noise. Choose this when the series jumps from week to week (bigger windows); choose more windows when you need to see when the model starts to fail.
-- *Expanding or sliding training.* All history gives more examples; recent history follows change, if its labels have matured. Choose this when tactics change often (sliding window); choose all history when fraud is stable and examples are scarce.
+- *More windows or bigger windows.* More windows show stability; bigger ones hold more frauds and less noise. Choose bigger windows when the series jumps from week to week; choose more windows when you need to see when the model starts to fail.
+- *Expanding or sliding training.* All history gives more examples; recent history follows change, if its labels have matured. Choose a sliding window when tactics change often; choose all history when fraud is stable and examples are scarce.
 - *Gap or no gap.* Leaving out immature days (Chapter 68) avoids wrong labels and makes the test week further from training.
 - *Precision of the estimate.* Report a range, not a point (Chapter 73).
 
@@ -977,9 +977,9 @@ Before scaling, the model expected nearly four times the frauds that happened. A
 
 ### 70.5 Trade-offs in practice: Scaling method, calibration data, rules and slice size
 
-- *Platt or isotonic scaling.* Platt fits two numbers and needs little data; isotonic regression fits any increasing curve and needs many frauds to avoid overfitting. Choose this when labelled frauds are few (Platt); choose isotonic when thousands of frauds are available.
+- *Platt or isotonic scaling.* Platt fits two numbers and needs little data; isotonic regression fits any increasing curve and needs many frauds to avoid overfitting. Choose Platt scaling when labelled frauds are few; choose isotonic when thousands of frauds are available.
 - *Calibration data.* It must come after the training days and before the test days; using the test days to calibrate makes the check meaningless.
-- *Rules beside the model.* A rule the model cannot learn yet (a new scam pattern) is worth keeping; a rule for a signal the model already uses only adds false alarms. Choose this when a new pattern has too few labels to learn (keep the rule); drop it when the model already scores that signal.
+- *Rules beside the model.* A rule the model cannot learn yet (a new scam pattern) is worth keeping; a rule for a signal the model already uses only adds false alarms. Keep the rule when a new pattern has too few labels to learn; drop it when the model already scores that signal.
 - *Slice size.* A slice with ten frauds cannot show a difference of a few points; report counts, not just percentages.
 
 ### 70.6 Common mistakes: Five ways to trust a score too soon
@@ -1204,9 +1204,9 @@ The seed alone moves PR-AUC by 0.06, six times a 0.01 promotion margin. Any comp
 
 ### 71.5 Trade-offs in practice: Exact or statistical, snapshot or query, automatic or human, strict or loose
 
-- *Bit-for-bit or statistically reproducible.* Fixed seeds and single-threaded training give identical weights; parallel training on GPUs often cannot, so record the spread instead. Even the language version matters: Python 3.12 made sum() of floats more exact, so the same code trained different weights on 3.11 and on 3.13. The shared model code now adds floats in a plain loop, which gives the same weights on both. Record the environment with the run. Choose this when bit-for-bit identity is cheap (single-threaded, fixed seed); choose the recorded spread when training is parallel.
+- *Bit-for-bit or statistically reproducible.* Fixed seeds and single-threaded training give identical weights; parallel training on GPUs often cannot, so record the spread instead. Even the language version matters: Python 3.12 made sum() of floats more exact, so the same code trained different weights on 3.11 and on 3.13. The shared model code now adds floats in a plain loop, which gives the same weights on both. Record the environment with the run. Ask for bit-for-bit identity when it is cheap (one thread and a fixed seed); choose the recorded spread when training is parallel.
 - *Snapshot or query.* Copying the training data costs storage; re-running a query is cheap but returns whatever the tables hold today.
-- *Automatic or human promotion.* Checks catch the known failures; a person signs off the change that reaches customers. Choose this when a release touches customers directly (add a person); choose automatic promotion for low-risk retraining that passed every check.
+- *Automatic or human promotion.* Checks catch the known failures; a person signs off the change that reaches customers. Add a person when a release touches customers directly; choose automatic promotion for low-risk retraining that passed every check.
 - *Strict or loose margin.* A strict margin rejects real gains; a loose one promotes luck. Judge on several seeds or with a confidence interval (Chapter 73).
 
 ### 71.6 Common mistakes: Five ways to lose track of a model
@@ -1380,7 +1380,7 @@ By the end of this chapter you will be able to:
 
 - describe a feature by its definition, window, owner and version in a registry;
 - find training-serving skew by comparing served values with a batch recomputation;
-- measure what a skew costs at the threshold chosen before launch;
+- measure what a skew costs when the threshold was chosen on clean features;
 - explain why a skew that touches few transactions can cost the most;
 - refuse to serve a model whose feature versions do not match.
 
@@ -1407,7 +1407,7 @@ This is drawn in Figure 72.1.
 
 ### 72.4 Worked example: The stale copy touches 1.5% of transactions and costs four times as much as no skew
 
-Four plausible mistakes in the serving code, on days 30 to 44, with the model and threshold chosen before launch (no skew: 97 frauds caught, cost 234,800), in Table 72.1:
+Four plausible mistakes in the serving code, on days 30 to 44, with the model trained and the threshold chosen on clean features (no skew: 97 frauds caught, cost 234,800), in Table 72.1:
 
 **Table 72.1.** Four serving mistakes and their cost
 
@@ -1430,8 +1430,8 @@ The stale copy changes only 838 transactions, but 11 of the 103 frauds are among
 
 ### 72.5 Trade-offs in practice: Shared code or logs, exact or approximate, fresh or cached, sample size
 
-- *Shared code or logged features.* Shared code keeps definitions identical but ties batch and online systems to one language. Logging the served features is exact, but the history begins only on the day logging starts. Choose this when both systems can run one language (shared code); choose logging when they cannot, and accept the wait for history.
-- *Exact or approximate features.* Online systems may approximate (a sketch for distinct counts); then train on the same approximation. Choose this when exact counts are too slow online (approximate, and train on it); choose exact when the data is small enough.
+- *Shared code or logged features.* Shared code keeps definitions identical but ties batch and online systems to one language. Logging the served features is exact, but the history begins only on the day logging starts. Choose shared code when both systems can run one language; choose logging when they cannot, and accept the wait for history.
+- *Exact or approximate features.* Online systems may approximate (a sketch for distinct counts); then train on the same approximation. Choose approximate counts, and train on them, when exact counts are too slow online; choose exact when the data is small enough.
 - *Freshness of reference data.* A copy is fast and cheap; a live lookup is fresh but adds latency (Chapter 74).
 - *Check size and tolerance.* A larger sample finds rare mismatches; deterministic features should have zero tolerance.
 
@@ -1447,7 +1447,7 @@ The stale copy changes only 838 transactions, but 11 of the 103 frauds are among
 
 *Goal.* Compute features again in a serving service, introduce four mistakes, measure what each costs, and catch them with a skew check and a feature registry.
 
-*Setup.* Python 3.11 or later, standard library only. The lab is `labs/ch72_fraud_features/feature_lab.py`. Batch features come from `labs/fraud/data.py`; the serving service keeps its own state in memory and sees one transaction at a time. The model trains on days 0 to 29 and its threshold is chosen on days 30 to 44 with clean features.
+*Setup.* Python 3.11 or later, standard library only. The lab is `labs/ch72_fraud_features/feature_lab.py`. Batch features come from `labs/fraud/data.py`; the serving service keeps its own state in memory and sees one transaction at a time. The model trains on days 0 to 29 and its threshold is chosen on days 30 to 44 with clean features. For simplicity these are the same days that the lab measures, so the cost without a skew looks slightly better than it would in practice. A real team chooses the threshold on earlier days.
 
 The serving code, with the switches for the four mistakes:
 
@@ -1656,9 +1656,9 @@ The difference is less than a twentieth of the width of either interval, and its
 
 ### 73.5 Trade-offs in practice: Offline or online, which metric, fixed or sequential, which unit
 
-- *Offline or online.* Offline comparisons on long held-out periods use every fraud at once; online tests measure real effects (customer behaviour, latency) but see frauds slowly. Choose this when the question is about ranking quality (offline); choose online when the effect depends on customer behaviour or latency.
+- *Offline or online.* Offline comparisons on long held-out periods use every fraud at once; online tests measure real effects (customer behaviour, latency) but see frauds slowly. Compare offline when the question is about ranking quality; choose online when the effect depends on customer behaviour or latency.
 - *Metric choice.* Catch rate needs frauds; the false-alarm rate uses every honest transaction and reaches significance much faster, which makes it a good guardrail.
-- *Fixed horizon or sequential.* A fixed horizon is simple; a sequential design allows early stopping with a stricter bar at each look. Choose this when nobody will look early (fixed horizon); choose sequential when a bad model must be stopped quickly.
+- *Fixed horizon or sequential.* A fixed horizon is simple; a sequential design allows early stopping with a stricter bar at each look. Choose a fixed horizon when nobody will look early; choose sequential when a bad model must be stopped quickly.
 - *Unit of randomisation.* Splitting by customer avoids one customer seeing both models; then analyse by customer.
 
 ### 73.6 Common mistakes: Five ways to read noise as a result
@@ -1871,9 +1871,9 @@ Failing open looks harmless because only 3% of checks are late, but those 3% hol
 
 ### 74.5 Trade-offs in practice: Timeout length, fallback, canary or shadow, SLO strictness
 
-- *Timeout length.* A longer timeout means fewer fallbacks and slower payments; the product decides how long a customer will wait. Choose this when customers tolerate a wait (a longer timeout); choose a short one when payments must feel instant and the fallback is cheap.
+- *Timeout length.* A longer timeout means fewer fallbacks and slower payments; the product decides how long a customer will wait. Choose a longer timeout when customers tolerate a wait; choose a short one when payments must feel instant and the fallback is cheap.
 - *Fallback.* Rules are cheap and always available; holding is safe but costly in customer friction. Allowing adds no friction, but it loses the most money here and rewards fraudsters who learn to make checks slow.
-- *Canary or shadow.* A canary tests the real effect on customers; shadow mode finds differences quickly but needs double the scoring capacity. Choose this when capacity allows double scoring (shadow first); choose a canary alone when it does not, and accept days of waiting.
+- *Canary or shadow.* A canary tests the real effect on customers; shadow mode finds differences quickly but needs double the scoring capacity. Run a shadow first when capacity allows double scoring; choose a canary alone when it does not, and accept days of waiting.
 - *SLO strictness.* A tighter SLO forces more reliability work; a looser one lets problems hide.
 
 ### 74.6 Common mistakes: Five ways to hurt customers or miss a faulty version
@@ -2094,7 +2094,7 @@ One entry sits on the edge: 20/32 is exactly 62.5%, which the lab prints as 62%.
 ### 75.5 Trade-offs in practice: Drift alarms, label freshness, retraining schedule, retrain or redesign
 
 - *Drift alarms.* Cheap and immediate, but they alarm on harmless changes and miss rare-class changes; use them to investigate, not to page someone. Choose this when you need a cheap early look at inputs; do not choose it to catch a change in a rare class.
-- *Fresh or mature labels.* Fresh labels show new patterns sooner; mature labels are complete. The best choice depends on how fast fraud changes and how late it is reported. Choose this when fraud changes faster than reports arrive (fresh labels); choose mature labels when reports arrive quickly and patterns are stable.
+- *Fresh or mature labels.* Fresh labels show new patterns sooner; mature labels are complete. The best choice depends on how fast fraud changes and how late it is reported. Choose fresh labels when fraud changes faster than reports arrive; choose mature labels when reports arrive quickly and patterns are stable.
 - *Scheduled or triggered retraining.* A schedule is predictable; triggers react faster but need trustworthy signals.
 - *Retrain or redesign.* More data cannot teach a model a pattern its features cannot express.
 
@@ -2244,7 +2244,7 @@ Now do the same for your own system.
 
 ## Chapter 76: Serving at scale
 
-*Needs: Chapters 66 to 75. You will meet: offered load, micro-batching, quantization. Time: about 1 hour to read, 1 hour for the lab.*
+*Needs: Chapters 66 to 75. You will meet: offered load, micro-batching, quantisation. Time: about 1 hour to read, 1 hour for the lab.*
 
 ### 76.1 The problem: A service that is fine at the average can be slow at the peak
 
@@ -2257,10 +2257,10 @@ By the end of this chapter you will be able to:
 - size a service from its peak request rate and the work per request;
 - explain why latency rises steeply as load nears capacity;
 - use micro-batching to share fixed per-call work, and cap the wait it adds;
-- quantize a model to 8-bit integers and count the decisions that change;
-- choose quantization ranges that keep rare, strong signals.
+- quantise a model to 8-bit integers and count the decisions that change;
+- choose quantisation ranges that keep rare, strong signals.
 
-### 76.3 Core ideas: Capacity from the peak, micro-batching, quantization and rare signals
+### 76.3 Core ideas: Capacity from the peak, micro-batching, quantisation and rare signals
 
 *Capacity from the peak.* Requests per second at the busiest time, times the work per request, divided by what one core can do, gives the share of the cores kept busy. The tail latency climbs steeply as that share nears 100%. Plan for the peak with headroom, plus a spare for a failed machine.
 
@@ -2275,11 +2275,11 @@ This is drawn in Figure 76.1.
 **Figure 76.1.** Waiting up to a short window lets requests share the fixed cost of one model call. The upper part is an example with three requests; the loads are from the lab. Source: lab ch76_fraud_serving, `python -m labs.ch76_fraud_serving.serving_lab`, default seed.
 
 
-**Quantization.** Storing weights, and perhaps inputs, as 8-bit integers with a scale makes a model four times smaller than 32-bit floats and lets it use faster integer arithmetic. Each value is rounded, and values outside the chosen range are clipped; what matters is how many decisions change at the operating threshold.
+**Quantisation.** Storing weights, and perhaps inputs, as 8-bit integers with a scale makes a model four times smaller than 32-bit floats and lets it use faster integer arithmetic. Each value is rounded, and values outside the chosen range are clipped; what matters is how many decisions change at the operating threshold.
 
 *Ranges and rare signals.* A range that covers 99% of values sounds safe, but in fraud the 1% beyond it holds the evidence. A subscriber identity module (SIM) swap or a new device is rare by nature.
 
-*Takeaway.* Size from the peak with headroom and a spare, batch with a cap on the wait, and judge quantization by the decisions it changes at the threshold, not by the range it covers.
+*Takeaway.* Size from the peak with headroom and a spare, batch with a cap on the wait, and judge quantisation by the decisions it changes at the threshold, not by the range it covers.
 
 ### 76.4 Worked example: Two cores are enough on paper and comfortable only with batching
 
@@ -2306,9 +2306,9 @@ Two cores are enough on paper but slow at the tail; batching makes them comforta
 
 ### 76.5 Trade-offs in practice: Headroom, batch size, smaller models, scale up or out
 
-- *Headroom against cost.* Spare capacity absorbs peaks and failures; it costs money every hour it is idle. Choose this when a missed payment is costly or a machine can fail at the peak (more headroom); choose less when traffic is steady and a short slowdown is cheap.
-- *Batch size and wait.* Bigger batches save more work at high traffic; the wait cap bounds what a request pays at low traffic. Choose this when traffic is heavy and the fixed cost of a call is large (batch); choose single calls when traffic is light or latency is tight.
-- *Smaller models.* Quantization saves memory and time; it must be checked at the threshold, on recent traffic, in shadow (Chapter 74).
+- *Headroom against cost.* Spare capacity absorbs peaks and failures; it costs money every hour it is idle. Choose more headroom when a missed payment is costly or a machine can fail at the peak; choose less when traffic is steady and a short slowdown is cheap.
+- *Batch size and wait.* Bigger batches save more work at high traffic; the wait cap bounds what a request pays at low traffic. Batch the calls when traffic is heavy and the fixed cost of a call is large; choose single calls when traffic is light or latency is tight.
+- *Smaller models.* Quantisation saves memory and time; it must be checked at the threshold, on recent traffic, in shadow (Chapter 74).
 - *Scale up or out.* Bigger machines are simple; more machines add resilience and need load balancing.
 
 ### 76.6 Common mistakes: Five ways to size or shrink a service wrongly
@@ -2316,14 +2316,14 @@ Two cores are enough on paper but slow at the tail; batching makes them comforta
 - *Sizing from the average.* The busiest hour, salary days and holidays decide.
 - *Reading utilisation without latency.* At 80% the tail can already be several times the service time.
 - *Batching without a wait cap.* At quiet times requests wait for company that never comes.
-- *Judging quantization by average error.* Count changed decisions at the threshold.
+- *Judging quantisation by average error.* Count changed decisions at the threshold.
 - *Percentile ranges for rare flags.* They clip exactly the values that mark fraud.
 
 ### 76.7 The lab: Size the service, batch the calls, shrink the model
 
-*Goal.* Size the fraud check for a national service, compare plain and batched serving, and measure what 8-bit quantization does to decisions.
+*Goal.* Size the fraud check for a national service, compare plain and batched serving, and measure what 8-bit quantisation does to decisions.
 
-*Setup.* Python 3.11 or later, standard library only. The lab is `labs/ch76_fraud_serving/serving_lab.py`. Requests arrive at random (Poisson) at the peak rate for 30 simulated seconds and share one queue in front of the cores. The cost per call (1.5 ms fixed, 0.1 ms per request) is an assumption, not a measurement. Part C quantizes the Chapter 67 model and scores days 30 to 44 at its threshold, 0.030.
+*Setup.* Python 3.11 or later, standard library only. The lab is `labs/ch76_fraud_serving/serving_lab.py`. Requests arrive at random (Poisson) at the peak rate for 30 simulated seconds and share one queue in front of the cores. The cost per call (1.5 ms fixed, 0.1 ms per request) is an assumption, not a measurement. Part C quantises the Chapter 67 model and scores days 30 to 44 at its threshold, 0.030.
 
 The serving simulation:
 
@@ -2409,7 +2409,7 @@ The answers are in `solutions/ch76_fraud_serving/ANSWERS.md`.
 
 1. How do you work out how many cores a service needs?
 2. What does micro-batching save, and what does it cost?
-3. What does quantization change in a model, and how should you check it?
+3. What does quantisation change in a model, and how should you check it?
 
 *Apply*
 
@@ -2443,7 +2443,7 @@ The artefact here is a decision record (template in Appendix A). Table 76.3 fill
 | --- | --- | --- | --- |
 | Capacity | Size for the busiest hour with headroom: 3 cores, one request a call | 2 cores carried 82.9% load with p99 11.2 ms; 3 cores 55.3% and 3.5 ms (from the lab) | Traffic grows; at 60,000,000 customers (2,078 checks a second) 2 and 3 cores were overloaded and 4 cores reached 83.0% (from the lab) |
 | Batching | Up to 8 requests within a 2 ms wait | On 2 cores the load fell to 30.5% and the p99 to 4.1 ms; a 10 ms wait raised the p99 to 13.1 ms (from the lab) | Quiet-hour latency matters more than cost |
-| Quantization | 8-bit weights and inputs with largest-value ranges, switched on only after a shadow check at the threshold | 13 of 54,246 decisions changed; cost 241,300 against 234,800 for the float model (from the lab) | A feature is added or the threshold moves |
+| Quantisation | 8-bit weights and inputs with largest-value ranges, switched on only after a shadow check at the threshold | 13 of 54,246 decisions changed; cost 241,300 against 234,800 for the float model (from the lab) | A feature is added or the threshold moves |
 | Ranges | Cover every training value, never a percentile | 99th-percentile ranges changed 85 decisions and cost 817,600; swap\_24h was clipped for 34 of 103 frauds (from the lab and the answer-key extensions) | Training data holds values beyond today's largest |
 
 Now do the same for your own system.
@@ -2452,7 +2452,7 @@ Now do the same for your own system.
 
 *Skippable on a first reading.*
 
-*Production realities.* Real traffic is bursty, not smooth: salary days, holidays and retries after an outage arrive together, and a retry storm can lift the load above 100% within seconds. Autoscaling reacts in minutes, so keep headroom for the burst and scale on queue length and latency, not on processor use alone. The cost per call in the lab is an assumption; measure it on the real hardware, with real feature fetches, before sizing anything. Record the quantization check, the ranges chosen and the decisions changed in the runs log, and promote the smaller model only through the promotion check (Chapter 71) and a shadow run (Chapter 74).
+*Production realities.* Real traffic is bursty, not smooth: salary days, holidays and retries after an outage arrive together, and a retry storm can lift the load above 100% within seconds. Autoscaling reacts in minutes, so keep headroom for the burst and scale on queue length and latency, not on processor use alone. The cost per call in the lab is an assumption; measure it on the real hardware, with real feature fetches, before sizing anything. Record the quantisation check, the ranges chosen and the decisions changed in the runs log, and promote the smaller model only through the promotion check (Chapter 71) and a shadow run (Chapter 74).
 
 *Review checklist.*
 
@@ -2460,20 +2460,20 @@ Now do the same for your own system.
 - Is the p99 latency measured at that load, not only the average?
 - Does batching have a cap on the wait, and is the quiet-hour latency checked?
 - Is the cost per call measured, not assumed?
-- Are quantization ranges set to cover rare, strong values?
+- Are quantisation ranges set to cover rare, strong values?
 - Are decisions changed at the threshold counted on recent traffic, in shadow, before switching?
 
-*Failure stories.* In the lab, 2 cores ran at 82.9% offered load and the p99 latency was 11.2 ms, although the service time is 1.6 ms. Quantizing with 99th-percentile ranges clipped swap\_24h for 34 of 103 frauds and more than tripled the cost (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* In the lab, 2 cores ran at 82.9% offered load and the p99 latency was 11.2 ms, although the service time is 1.6 ms. Quantising with 99th-percentile ranges clipped swap\_24h for 34 of 103 frauds and more than tripled the cost (from the lab, default seed). Source: the lab, not an outside incident.
 
 *Last checked.* December 2026. The authors, titles and years of both readings were checked.
 
 *Further reading.* Mor Harchol-Balter, the 2013 Cambridge University Press book on queueing theory applied to computer systems. Benoit Jacob and others, "Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference", CVPR 2018.
 
-### 76.11 Summary: Size from the peak, batch with a cap and quantize without clipping the evidence
+### 76.11 Summary: Size from the peak, batch with a cap and quantise without clipping the evidence
 
 - Size from the peak with headroom and redundancy, and check the tail latency at that load.
 - Batch to share fixed work, with a cap on the wait.
-- Quantize with ranges that keep rare signals, and count changed decisions at the threshold before switching.
+- Quantise with ranges that keep rare signals, and count changed decisions at the threshold before switching.
 
 #### Part 7 closer: Looking back
 

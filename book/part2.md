@@ -608,7 +608,7 @@ for k in lookups:
     cache[k] = True
 ```
 
-In Part C, a hit is stale if the route's fare changed after the entry was fetched:
+Part C uses a larger cache, 400 entries with LRU, and searches only. A hit is stale if the route's fare changed after the entry was fetched:
 
 ```python
 if fetched is not None and now - fetched < ttl_s:
@@ -641,7 +641,7 @@ if fetched is not None and now - fetched < ttl_s:
 | Random | 45.2% | 41.1% |
 | OPT (the limit) | 69.4% | 64.2% |
 
-**Table 14.3.** Lab results: hit ratio and stale answers by TTL
+**Table 14.3.** Lab results: hit ratio and stale answers by TTL, for an LRU cache of 400 entries
 
 | TTL | Hit ratio | Stale answers |
 | --- | --- | --- |
@@ -659,7 +659,7 @@ In Figure 14.2 the height of each bar is a hit ratio, in percent of lookups. Eac
 
 ![Two lines against the time to live (TTL) on a log scale, both as a percentage of searches. Hit ratio: 41.9 at 1 min, 60.9 at 5 min, 71.0 at 30 min, 72.0 at 2 hours, 72.1 at 1 day. Stale answers: 0.05 at 1 min, 0.39 at 5 min, 2.19 at 30 min, 7.16 at 2 hours, 35.09 at 1 day. After 30 minutes the hit ratio is almost flat while stale answers climb steeply.](../figures/part2/figure_14_3.svg)
 
-**Figure 14.3.** Hit ratio and stale answers as the TTL grows, with the TTL on a logarithmic scale. After about 30 minutes a longer TTL adds almost no hits and many more out-of-date fares. Source: section 14.7.
+**Figure 14.3.** Hit ratio and stale answers as the TTL grows, with the TTL on a logarithmic scale, for an LRU cache of 400 entries. After about 30 minutes a longer TTL adds almost no hits and many more out-of-date fares. Source: section 14.7.
 
 LFU comes within about 6 points of the best possible policy, because popularity in this workload is stable. Random is as good as FIFO. In Part B all policies lose ground, because the reports add 19,000 one-off lookups that rarely hit and push popular fares out. In Part C, the hit ratio stops improving after about 30 minutes while stale answers keep climbing: beyond that point, a longer TTL only makes the cache wrong more often.
 
@@ -714,7 +714,7 @@ The artefact here is a decision record (template in Appendix A). Table 14.4 fill
 | --- | --- | --- | --- |
 | Cache size | 100 entries of 2,000 routes (5%) | From the lab: LFU answers 63.2% of searches | The hit ratio falls below 50% |
 | Eviction policy | LFU, with reports kept out of the cache | Popularity is stable (from the lab: 63.2% against 50.6% for LRU) | Popular routes change with the season |
-| TTL | 5 minutes | From the lab: 60.9% hits and 0.39% stale answers | The business accepts more than 1% stale |
+| TTL | 5 minutes | From the lab, with 400 entries and LRU: 60.9% hits and 0.39% stale answers | The business accepts more than 1% stale |
 | Freshness | TTL plus invalidation on a fare change | The TTL catches a missed invalidation | A writer is added that bypasses the invalidation |
 | Booking step | Re-reads the fare from the database | A stale quote must never be charged (assumption) | Never relax this |
 | Cache restart | Warm the 100 most popular routes first | An empty cache sends every search to the database | Restart takes longer than a minute |
@@ -1197,7 +1197,7 @@ Now do the same for your own system.
 
 ### 16.11 Summary: Balance by work in progress and watch p99
 
-- Balancing by count ignores speed; a slow server under round robin can be overloaded while the rest are idle.
+- Balancing by count ignores speed; a slow server under round robin can be overloaded while the rest have capacity to spare.
 - Least connections adapts to slow servers but needs fresh counts for every server.
 - Power of two choices gets most of that benefit from two samples.
 - Watch p99, and pair balancing with health checks and outlier ejection.

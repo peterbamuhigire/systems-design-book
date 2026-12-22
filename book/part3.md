@@ -793,7 +793,7 @@ Fallbacks for the optional parts recover the 1.5 points that the extra services 
 ### 30.5 Trade-offs: Independence costs network calls, and fast detection costs false alarms
 
 - *Start with a few services.* Split where teams or load force it; every split adds network calls, deployments and dashboards. Choose this when one team or one deployment is still enough; split when teams block each other or one part needs to scale alone.
-- *Detection speed against false alarms.* A short TTL finds crashes fast and drops healthy instances on a lost heartbeat. Choose this when failed calls cost more than flapping (a short TTL); choose a longer TTL when the network is unreliable.
+- *Detection speed against false alarms.* A short TTL finds crashes fast and drops healthy instances on a lost heartbeat. Choose a short TTL when failed calls cost more than flapping; choose a longer TTL when the network is unreliable.
 - *Synchronous against asynchronous.* Calls give answers now and couple availability; events and queues decouple it and give answers later.
 - *Shared libraries against duplication.* A shared client library spreads good practice (timeouts, retries) and couples releases.
 

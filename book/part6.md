@@ -84,8 +84,8 @@ A neighbour's notice to 30 followers costs 30 writes by push, which is cheaper t
 
 ### 47.5 Trade-offs in practice: The read-to-write ratio, the threshold, freshness and storage each have a price
 
-- *Read-to-write ratio.* The more often people open the app, the more push pays. Choose this when residents open the app often (push); choose pull when most followers rarely open it.
-- *Threshold.* Lower thresholds pull more accounts and make merges bigger; higher ones make popular posts expensive. Choose this when a few accounts have far more followers than the rest (pull only those); a single design suits a district where followers are spread evenly.
+- *Read-to-write ratio.* The more often people open the app, the more push pays. Choose push when residents open the app often; choose pull when most followers rarely open it.
+- *Threshold.* Lower thresholds pull more accounts and make merges bigger; higher ones make popular posts expensive. When a few accounts have far more followers than the rest, pull only those; a single design suits a district where followers are spread evenly.
 - *Freshness.* Push delivers within the fan-out time; pull is always current.
 - *Storage.* Pushed feeds store a copy of each id per follower; cap them.
 
@@ -297,7 +297,7 @@ The lab measures 1,273, a little more because some acknowledgements arrive after
 
 - *Order against latency.* Holding messages until gaps fill delays everything behind a loss. Choose this when the order carries meaning, such as prices and inspection warnings; accept display on arrival when messages stand alone and speed matters more.
 - *Resend timeout.* Short wastes data on poor networks; long makes lost messages late.
-- *Who orders.* A server sequence is simple and gives one order; it needs every message to pass through one place per group. Choose this when one server can see every message of a group (a server sequence); choose an order agreed between phones only when no single place can number the messages.
+- *Who orders.* A server sequence is simple and gives one order; it needs every message to pass through one place per group. Choose a server sequence when one server can see every message of a group; choose an order agreed between phones only when no single place can number the messages.
 - *Ids on the phone.* Client-generated ids let the server deduplicate resends; they must be unique per phone.
 
 ### 48.6 Common mistakes: Four ways a chat shows the wrong conversation
@@ -500,8 +500,8 @@ Starting again grows exponentially with file size: one 600 MB upload must surviv
 
 ### 49.5 Trade-offs in practice: Chunk size, the rendition ladder, segment length and the upward rule each have a price
 
-- *Chunk size.* Small chunks waste little on a drop but pay a request's overhead each; large chunks lose more per drop. Choose this when the link drops often (small chunks); choose large chunks when drops are rare and each request carries a cost.
-- *Rendition ladder.* More renditions fit more connections but cost transcoding time and storage. Choose this when viewers range from phones on mobile data to campus Wi-Fi (more renditions); keep the ladder short when transcoding time or storage is tight.
+- *Chunk size.* Small chunks waste little on a drop but pay a request's overhead each; large chunks lose more per drop. Choose small chunks when the link drops often; choose large chunks when drops are rare and each request carries a cost.
+- *Rendition ladder.* More renditions fit more connections but cost transcoding time and storage. Choose more renditions when viewers range from phones on mobile data to campus Wi-Fi; keep the ladder short when transcoding time or storage is tight.
 - *Segment length.* Short segments let the player adapt quickly; long ones compress better and need fewer requests.
 - *Adapting fast or smoothly.* Moving up at the first good segment raises quality but makes the picture jump; waiting for several good segments before moving up (hysteresis) is calmer.
 
@@ -712,9 +712,9 @@ C shares more listeners with A but is less similar: almost everyone plays C, so 
 
 ### 50.5 Trade-offs in practice: Popular or personal, exploring or exploiting, prefetch depth and hot tier size
 
-- *Popular or personal.* Popularity is simple and works for new listeners; similarity is better once a listener has history. Choose this when the listener is new (popularity); choose similarity once there is history to compare.
+- *Popular or personal.* Popularity is simple and works for new listeners; similarity is better once a listener has history. Choose popularity when the listener is new; choose similarity once there is history to compare.
 - *Exploring or exploiting.* Slots for new releases cost a little accuracy today and give new artists a chance.
-- *Prefetch depth.* Whole songs waste data on wrong guesses; the first seconds hide the delay as well. Choose this when data is metered (the first seconds); prefetch whole songs only when data is cheap and wrong guesses are rare.
+- *Prefetch depth.* Whole songs waste data on wrong guesses; the first seconds hide the delay as well. Prefetch only the first seconds when data is metered; prefetch whole songs only when data is cheap and wrong guesses are rare.
 - *Hot tier size.* Too small pays for slow, metered reads; too large pays for storing songs nobody plays.
 
 ### 50.6 Common mistakes: Four ways a music service recommends the wrong songs or wastes data
@@ -933,8 +933,8 @@ To read the shard back, shift right by 10 and keep the low 13 bits: 1234.
 ### 51.5 Trade-offs in practice: Id bits, eager or lazy variants, counter rows and buffered likes
 
 - *Bits for time, shard and sequence.* More shard bits allow more logical shards; fewer time bits run out sooner.
-- *Eager or lazy variants.* Making every size at upload costs storage for photos nobody opens; making them on demand slows the first view. Choose this when storage is cheap and first views must be fast (eager); choose lazy when most photos are never opened.
-- *Counter rows.* More rows take more writes a second but make every read add more rows up. Choose this when a few listings go viral (more rows); one row is enough while no listing gets more than a few likes a second.
+- *Eager or lazy variants.* Making every size at upload costs storage for photos nobody opens; making them on demand slows the first view. Choose eager when storage is cheap and first views must be fast; choose lazy when most photos are never opened.
+- *Counter rows.* More rows take more writes a second but make every read add more rows up. Choose more rows when a few listings go viral; one row is enough while no listing gets more than a few likes a second.
 - *Buffering likes.* Adding likes up in memory cuts writes to a few a second but loses the buffer in a crash.
 
 ### 51.6 Common mistakes: Four ways a marketplace moves too many rows, sends too many bytes or queues likes
@@ -1146,9 +1146,9 @@ The bits 11000 are 24, and character 24 of the alphabet `0123456789bcdefghjkmnpq
 
 ### 52.5 Trade-offs in practice: Precision, geohash or tree, live locations and exact or rounded places
 
-- *Precision.* Larger cells mean more candidates to measure; cells smaller than the radius miss workers. Choose this when the search radius is a few kilometres (cells at least as wide as the radius, searched with their neighbours); choose smaller cells only when the radius is smaller too.
+- *Precision.* Larger cells mean more candidates to measure; cells smaller than the radius miss workers. Choose cells at least as wide as the radius, searched with their neighbours, when the search radius is a few kilometres; choose smaller cells only when the radius is smaller too.
 - *Geohash or a tree.* Geohash works with any ordered key index; a spatial tree (an R-tree or a quadtree) handles any radius but needs its own index.
-- *Live locations.* Frequent location reports keep results fresh but cost index updates; update when the cell changes. Choose this when workers move often and jobs are urgent (update when the cell changes); choose a slower update when jobs are planned a day ahead.
+- *Live locations.* Frequent location reports keep results fresh but cost index updates; update when the cell changes. Update on every change of cell when workers move often and jobs are urgent; choose a slower update when jobs are planned a day ahead.
 - *Exact or approximate location.* Workers' homes should not be shown exactly; a rounded location is enough to rank by distance.
 
 ### 52.6 Common mistakes: Four ways a matching service misses workers or announces a match twice
@@ -1368,8 +1368,8 @@ One helpful vote says little: the true share could be as low as 21%. B's hundred
 
 ### 53.5 Trade-offs in practice: Caution or exposure, gravity, paths or parents and exact or cached ranks
 
-- *Caution or exposure.* Wilson buries new answers with no votes; a Bayesian average, which starts every answer at 2 helpful votes and 2 not (its prior), gives them a middle place. Choose this when new answers must be seen (a prior); choose the plain Wilson bound when the forum is busy enough that every answer soon collects votes.
-- *Gravity.* Strong gravity keeps the page fresh; weak gravity keeps good questions longer. Questions about planting matter for weeks. Choose this when topics go stale in days (strong gravity); choose weak gravity for seasonal advice that stays useful for weeks.
+- *Caution or exposure.* Wilson buries new answers with no votes; a Bayesian average, which starts every answer at 2 helpful votes and 2 not (its prior), gives them a middle place. Choose a prior when new answers must be seen; choose the plain Wilson bound when the forum is busy enough that every answer soon collects votes.
+- *Gravity.* Strong gravity keeps the page fresh; weak gravity keeps good questions longer. Questions about planting matter for weeks. Choose strong gravity when topics go stale in days; choose weak gravity for seasonal advice that stays useful for weeks.
 - *Paths or parents.* Paths make reading a thread cheap and moving a comment expensive; parent ids make moves cheap and reads expensive.
 - *Exact or cached ranks.* Recomputing on every vote is exact; recomputing every minute is cheaper and rarely noticed.
 
@@ -1577,9 +1577,9 @@ Flood shares both its counters, so its estimate is too high; pipe shares one but
 
 ### 54.5 Trade-offs in practice: Exact or sketched counts, width and depth, floor and ratio and index freshness
 
-- *Exact or sketched counts.* Exact counts grow with every new word; a sketch is fixed in size and wrong by a bounded amount. Choose this when many distinct words arrive and only the common ones matter (a sketch); keep exact counts for the few words the council names.
+- *Exact or sketched counts.* Exact counts grow with every new word; a sketch is fixed in size and wrong by a bounded amount. Choose a sketch when many distinct words arrive and only the common ones matter; keep exact counts for the few words the council names.
 - *Width and depth.* Width sets the size of the error; depth sets how likely the error is to be that small.
-- *Floor and ratio.* A low floor catches trends early and also catches noise; a high floor misses small local incidents. Choose this when staff can check many alerts (a low floor); choose a high floor when they cannot follow up noise.
+- *Floor and ratio.* A low floor catches trends early and also catches noise; a high floor misses small local incidents. Choose a low floor when staff can check many alerts; choose a high floor when they cannot follow up noise.
 - *Index freshness.* Adding posts to the index at once costs writes; batching makes new posts searchable a little later.
 
 ### 54.6 Common mistakes: Four ways a board misses posts or calls a common word news
@@ -1792,8 +1792,8 @@ Read-then-write promised three bags and still shows one left. The conditional up
 
 ### 55.5 Trade-offs in practice: Atomic update or lock, hold length, orchestrated or choreographed saga and step order
 
-- *Atomic update or lock.* A conditional update is short; a lock held during payment would serialise every buyer. Choose this when the check and the change touch one row (a conditional update); use a lock only when several rows must change together.
-- *Hold length.* Long enough for the slowest normal payment; any longer keeps abandoned bags off sale. Choose this when most payments finish within minutes (a hold just past the slowest normal one); lengthen it only if payers on slow networks need more time.
+- *Atomic update or lock.* A conditional update is short; a lock held during payment would serialise every buyer. Choose a conditional update when the check and the change touch one row; use a lock only when several rows must change together.
+- *Hold length.* Long enough for the slowest normal payment; any longer keeps abandoned bags off sale. When most payments finish within minutes, set the hold just past the slowest normal one; lengthen it only if payers on slow networks need more time.
 - *Orchestrated or choreographed saga.* One orchestrator that calls each step is easy to follow and to resume; services reacting to each other's events have no centre but are harder to trace.
 - *Step order.* Put the step most likely to fail and cheapest to undo first.
 
@@ -2014,8 +2014,8 @@ The server with the top film is asked for 733 more streams than it can carry whi
 
 ### 56.5 Trade-offs in practice: Forecast or reaction, copies or a split, and how precisely to steer
 
-- *Forecast or react.* A forecast fills at night and can include releases; reacting needs no forecast but copies at peak. Choose this when new releases take a large share of views (a forecast that includes them); choose reacting when you have no forecast you trust.
-- *Replicate or split.* Copies everywhere spread load; splitting stores more distinct films. Choose this when a few films take most of the load (copy those everywhere); split the long tail of less-watched films by hash.
+- *Forecast or react.* A forecast fills at night and can include releases; reacting needs no forecast but copies at peak. Choose a forecast that includes new releases when they take a large share of views; choose reacting when you have no forecast you trust.
+- *Replicate or split.* Copies everywhere spread load; splitting stores more distinct films. Copy a few films everywhere when they take most of the load; split the long tail of less-watched films by hash.
 - *Steering precision.* Steering on live load needs fresh reports from every server; steering on location alone is simple and overloads.
 - *Disk or forecast.* A better forecast can be worth as much as a bigger disk.
 
@@ -2230,7 +2230,7 @@ The mask for k nights from night f is ((1 << k) − 1) << f; one AND answers for
 ### 57.5 Trade-offs in practice: Rows or bitmaps, holding or refusing, how much to overbook and one site or many
 
 - *Rows or bitmaps.* Rows with a unique key are the truth; bitmaps are a fast copy for search, rebuilt from booking events and re-checked at booking time.
-- *Holding or refusing.* A hold during payment avoids losing the room but blocks it; refusing a clashing request and retrying another room is simpler. Choose this when payment is slow and rooms are scarce (a hold that expires); choose refusing when payment is quick or rooms are plentiful.
+- *Holding or refusing.* A hold during payment avoids losing the room but blocks it; refusing a clashing request and retrying another room is simpler. Choose a hold that expires when payment is slow and rooms are scarce; choose refusing when payment is quick or rooms are plentiful.
 - *Overbooking.* Fewer empty rooms against angry guests; set it from the measured no-show rate. Choose this when the site has a measured no-show rate and a plan for the guest turned away; choose to book exactly to capacity when no-shows are rare or a turned-away guest is costly.
 - *One site or many.* Guesthouses list on several sites; without a shared calendar, two sites can sell the same night.
 
@@ -2412,7 +2412,7 @@ This is drawn in Figure 58.1.
 
 ![A student sends a program to the judge worker, a dashed box. Inside it a second dashed box, the sandbox, holds the program in an empty folder. The tests stay in the worker, outside the sandbox: only the input goes in to the program, and the expected outputs go down to a compare step. The program's output leaves the sandbox for the same compare step, which sends the verdict back to the student. The sandbox has limits on CPU time, memory and output size, set before the program starts; the judge stops it when its wall-clock time is up. The sandbox's way to the network is cut, marked with a cross.](../figures/part6/figure_58_1.svg)
 
-**Figure 58.1.** A judge worker keeps the tests outside, and the program runs inside a sandbox with limits. Only the test input goes in and only the output comes out. Source: section 58.3.
+**Figure 58.1.** A judge worker keeps the tests outside, and the program runs inside a sandbox with limits. The program and the test input go in, and only the output comes out. Source: section 58.3.
 
 
 
@@ -2445,10 +2445,10 @@ With 4 workers some of the work is still waiting at the deadline; 6 can keep up 
 
 ### 58.5 Trade-offs in practice: Limits or isolation, strict or generous time, stopping early and fair share
 
-- *Process limits or full isolation.* Limits are cheap and stop accidents; only a container or virtual machine stops deliberate mischief. Choose this when the submitters are your own students and the machine holds nothing private (limits); choose a container or virtual machine when anyone outside the course can submit.
+- *Process limits or full isolation.* Limits are cheap and stop accidents; only a container or virtual machine stops deliberate mischief. Choose limits when the submitters are your own students and the machine holds nothing private; choose a container or virtual machine when anyone outside the course can submit.
 - *Strict or generous time limits.* Strict limits separate fast from slow algorithms but punish slow machines; set them from the reference solution, measured on the judge.
 - *Stop at the first failure.* Faster, and tells the student less about later tests.
-- *Fair share or first come.* Fair share protects most students; a heavy user waits longer. Choose this when a few users can send many runs at once (fair share); choose first come when load is light and every user sends about the same.
+- *Fair share or first come.* Fair share protects most students; a heavy user waits longer. Choose fair share when a few users can send many runs at once; choose first come when load is light and every user sends about the same.
 
 ### 58.6 Common mistakes: Four ways a judge lets a program cheat, hang or crowd out others
 
@@ -2610,7 +2610,7 @@ By the end of this chapter you will be able to:
 
 ### 59.3 Core ideas: Differences between keyframes, escaped text, rare-word weights and capped applause
 
-**Revision keyframe.** A full copy of a story kept every few revisions, so that rebuilding any revision applies only the differences since the nearest keyframe. Most edits change a paragraph or two, so a revision stored as the operations that turn the previous one into it (keep these paragraphs, insert those) is small. Without keyframes, rebuilding a late revision would mean applying many of them.
+**Revision keyframe.** A full copy of a story kept every few revisions, so that rebuilding any revision applies only the differences since the nearest earlier keyframe. Most edits change a paragraph or two, so a revision stored as the operations that turn the previous one into it (keep these paragraphs, insert those) is small. Without keyframes, rebuilding a late revision would mean applying many of them.
 
 This is drawn in Figure 59.1.
 
@@ -2654,8 +2654,8 @@ A story that says "the" ten times and "water7" once still gets almost all its we
 
 - *Keyframe interval.* More full copies cost storage; fewer make old revisions slower to rebuild.
 - *Markup language.* A small markup (bold, links, headings) is easy to render safely; accepting HTML means writing or trusting a sanitiser.
-- *TF-IDF or embeddings.* TF-IDF is cheap and explainable; learned embeddings also match synonyms and other languages. Choose this when stories share their words and you must explain why one is suggested (TF-IDF); choose embeddings when stories use several languages or many synonyms and you can run a model.
-- *Claps or readers.* Claps show depth of feeling; readers resist manipulation. Choose this when one reader could sway the ranking (count readers, or cap claps for each reader); choose raw claps when you trust the audience and want to show strength of feeling.
+- *TF-IDF or embeddings.* TF-IDF is cheap and explainable; learned embeddings also match synonyms and other languages. Choose TF-IDF when stories share their words and you must explain why one is suggested; choose embeddings when stories use several languages or many synonyms and you can run a model.
+- *Claps or readers.* Claps show depth of feeling; readers resist manipulation. Count readers, or cap claps for each reader, when one reader could sway the ranking; choose raw claps when you trust the audience and want to show strength of feeling.
 
 ### 59.6 Common mistakes: Four ways a publishing platform lets in code, bloats history or crowns the wrong story
 
@@ -2829,7 +2829,7 @@ This is drawn in Figure 60.1.
 
 
 
-**Sequence CRDT.** A text structure in which every character has a unique id (a counter and the site) and records which character it was inserted after. When several characters are inserted after the same one, the larger id goes first. Every replica that has seen the same edits builds the same sequence, in whatever order the edits arrived, as long as each site's edits arrive in order.
+**Sequence CRDT.** A text structure in which every character has a unique id (a counter and the site) and records which character it was inserted after. When several characters are inserted after the same one, the larger id goes first. Every replica that has seen the same edits builds the same sequence, in whatever order the edits arrived, as long as every edit arrives after the ones it refers to: an insert after a character must follow the insert of that character.
 
 **Tombstone.** A deleted character kept as a marker, because later edits from other replicas may still refer to it. Deleting in a sequence CRDT only marks the character. Tombstones accumulate: every delete adds one, and none can be dropped until every replica has seen that delete.
 
@@ -2859,9 +2859,9 @@ Applied as sent, the copies end PXLN and PXLA; transformed, both PXLA.
 
 ### 60.5 Trade-offs in practice: OT or CRDT, tombstones, granularity and intent
 
-- *OT or CRDT.* OT keeps operations small and suits a central server; a CRDT merges anywhere, offline included, at the cost of ids and tombstones. Choose this when a server orders every edit (OT); choose a CRDT when officers work offline and sync peer to peer.
+- *OT or CRDT.* OT keeps operations small and suits a central server; a CRDT merges anywhere, offline included, at the cost of ids and tombstones. Choose OT when a server orders every edit; choose a CRDT when officers work offline and sync peer to peer.
 - *Tombstones.* They make merging safe and grow without bound; removing them needs every replica to have seen the delete.
-- *Granularity.* Character-level edits merge precisely; paragraph-level edits are cheaper and conflict more. Choose this when officers edit the same paragraph (characters); choose paragraphs when they mostly edit different ones and storage is tight.
+- *Granularity.* Character-level edits merge precisely; paragraph-level edits are cheaper and conflict more. Merge by character when officers edit the same paragraph; choose paragraphs when they mostly edit different ones and storage is tight.
 - *Intent.* Both methods converge, but convergence is not always what both officers meant; comments and highlighted changes help people notice.
 
 ### 60.6 Common mistakes: Four ways a shared editor loses work or never agrees
@@ -2922,7 +2922,7 @@ def transform(a, b):
 | Part B, the document | 1,242 visible characters; 876 tombstones; 2,118 ids kept |
 | `--pairs 300 --replicas 5` | 250 of 300 differ as sent, 0 transformed; 5 replicas agree; 2,031 visible, 1,479 tombstones |
 
-Almost every concurrent pair needs transforming, and a CRDT without a deterministic rule for ties never converges. With the rule, any number of replicas agree, carrying about seven tombstones for every ten visible characters.
+Most concurrent pairs (853 of 1,000) need transforming, and a CRDT without a deterministic rule for ties never converges. With the rule, any number of replicas agree, carrying about seven tombstones for every ten visible characters.
 
 *When your result differs.* The edits use a fixed seed, so Table 60.2 must match exactly. If it differs, check that you left `--pairs` and `--replicas` at their defaults; only the last row changes them.
 
@@ -3013,7 +3013,7 @@ Further reading: C. A. Ellis and S. J. Gibbs, "Concurrency Control in Groupware 
 
 ## Chapter 61: File sync for clinics with poor connectivity
 
-*Needs: Chapter 20 (partitioning data), Chapter 43 (who may do what) and Chapter 49 (resuming transfers). You will meet: content-defined chunking, chunk hash, inherited permission. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 21 (splitting data by key), Chapter 43 (who may do what) and Chapter 49 (resuming transfers). You will meet: content-defined chunking, chunk hash, inherited permission. Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ### 61.1 The problem: Send little over a metered link, store shared content once and change access safely
 
@@ -3076,9 +3076,9 @@ With content-defined chunks, the chunk holding the insert changes and the bounda
 
 ### 61.5 Trade-offs in practice: Chunk size, deduplication, inherited or copied permissions and offline conflicts
 
-- *Chunk size.* Smaller chunks send less after an edit but make longer chunk lists for every file and every sync. Choose this when the link is metered and edits are small (smaller chunks); choose larger chunks when the link is fast and files rarely change.
+- *Chunk size.* Smaller chunks send less after an edit but make longer chunk lists for every file and every sync. Choose smaller chunks when the link is metered and edits are small; choose larger chunks when the link is fast and files rarely change.
 - *Deduplication.* Storing chunks once saves storage across sites; deleting a file means counting which chunks are still referenced.
-- *Inherited or copied permissions.* Inheritance makes changes atomic and checks a short walk; copies make checks one lookup and changes a risky job. Choose this when roles change often (inheritance); choose copies only when checks are far more frequent than changes and a half-finished job can be detected and repaired.
+- *Inherited or copied permissions.* Inheritance makes changes atomic and checks a short walk; copies make checks one lookup and changes a risky job. Choose inheritance when roles change often; choose copies only when checks are far more frequent than changes and a half-finished job can be detected and repaired.
 - *Offline conflicts.* Two centres editing the same file offline produce two versions; merging spreadsheets automatically is rarely safe.
 
 ### 61.6 Common mistakes: Four ways a sync service wastes a slow link or leaves access open
@@ -3287,9 +3287,9 @@ Near the equator a zoom-15 tile is about 1.2 km across, so a 28 km by 33 km city
 ### 62.5 Trade-offs in practice: Zoom levels, estimate strength, live speeds and the reroute threshold
 
 - *Zoom levels offline.* Each zoom costs four times the last; keep high zoom only where riders need detail.
-- *Estimate strength.* A higher admissible estimate explores less; a too-high one returns slower routes. Choose this when every trip must be the fastest (an honest estimate at the top speed); choose a stronger estimate only when a slightly slower route is acceptable and servers are scarce.
+- *Estimate strength.* A higher admissible estimate explores less; a too-high one returns slower routes. Choose an honest estimate at the top speed when every trip must be the fastest; choose a stronger estimate only when a slightly slower route is acceptable and servers are scarce.
 - *Live speeds.* Fresh speeds make better routes but need location reports from many riders and a graph that updates.
-- *Reroute threshold.* Rerouting for tiny gains makes riders distrust the app; for big ones it saves real time. Choose this when a jam is bad (reroute at a low threshold); choose a higher threshold when the jam is mild and turning costs the rider more than it saves.
+- *Reroute threshold.* Rerouting for tiny gains makes riders distrust the app; for big ones it saves real time. Reroute at a low threshold when a jam is bad; choose a higher threshold when the jam is mild and turning costs the rider more than it saves.
 
 ### 62.6 Common mistakes: Four ways a route planner sends riders the slow way or wastes their data
 
@@ -3506,15 +3506,15 @@ One message a millisecond. Follower A copies each message 5 ms after the leader 
 2. A copies each message 5 ms after the leader, so it holds messages up to 7,995. With acks=1 the leader had already answered for 7,996 to 7,999, so those 4 are lost; with acks=all it waited for A, so none are.
 3. B is 2,000 ms behind, so it holds only up to 6,000, and electing it loses 7,995 − 6,000 = 1,995 acknowledged messages.
 
-*Try it with.* Let the leader die at 5,000 ms instead, with the same copy delay for A. How many acknowledged messages does acks=1 lose with A, and how many does an unclean election of B lose?
-
 The only safe pairing is acknowledging after the in-sync followers and electing only an in-sync follower.
+
+*Try it with.* Let the leader die at 5,000 ms instead, with the same copy delay for A. How many acknowledged messages does acks=1 lose with A, and how many does an unclean election of B lose?
 
 ### 63.5 Trade-offs in practice: Acknowledgement mode, lag limit, minimum in-sync size and distant followers
 
-- *acks=1 or acks=all.* One write's latency against waiting for the slowest in-sync follower. Choose this when a lost message costs money (acks=all); choose acks=1 only for data that can be resent, such as heartbeats.
+- *acks=1 or acks=all.* One write's latency against waiting for the slowest in-sync follower. Choose acks=all when a lost message costs money; choose acks=1 only for data that can be resent, such as heartbeats.
 - *Lag limit.* Tight: slow followers drop out and writes stay fast; loose: every write waits for them.
-- *Minimum in-sync size.* Higher protects acknowledged data and refuses writes sooner when replicas fail. Choose this when producers can wait and retry (a minimum of 2); choose 1 only when accepting every write matters more than keeping each one.
+- *Minimum in-sync size.* Higher protects acknowledged data and refuses writes sooner when replicas fail. Choose a minimum of 2 when producers can wait and retry; choose 1 only when accepting every write matters more than keeping each one.
 - *Distant followers.* A replica in another site survives a site loss and adds its round trip to every acknowledgement.
 
 ### 63.6 Common mistakes: Four ways a queue loses acknowledged settlement messages
@@ -3526,7 +3526,7 @@ The only safe pairing is acknowledging after the in-sync followers and electing 
 
 ### 63.7 The lab: Acknowledge, crash the leader and elect a new one
 
-*Goal.* Write one message a millisecond for 8 seconds, with follower B falling behind at 3 s and the leader dying at 8 s; compare acks=1, acks=all with a clean election and acks=all with an unclean one; then let both followers fall behind and compare minimum in-sync sizes of 1 and 2.
+*Goal.* Write one message a millisecond for 8 seconds, with follower B falling behind at 3 s and the leader dying at 8 s; compare acks=1, acks=all with a clean election and acks=all with an unclean one; then let both followers fall behind from 5 s and compare minimum in-sync sizes of 1 and 2.
 
 *Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch63_settlement_queue/queue_lab.py` in the companion repository. Each follower's lag is a function of time; a follower more than 500 ms behind is out of sync. The model is deterministic.
 
@@ -3737,9 +3737,9 @@ The same reading costs about a sixth as many bits when it is stored as a whole n
 
 ### 64.5 Trade-offs in practice: Raw retention, rollup windows, hold period and hysteresis gap
 
-- *Raw retention.* Longer raw history helps investigations and costs storage linearly. Choose this when engineers often investigate old faults at full detail (keep raw longer); choose short raw retention with rollups when only trends are needed for older data.
+- *Raw retention.* Longer raw history helps investigations and costs storage linearly. Keep raw data longer when engineers often investigate old faults at full detail; choose short raw retention with rollups when only trends are needed for older data.
 - *Rollup windows.* Finer windows draw better charts and cost more.
-- *Hold period.* Longer holds mean fewer false alerts and later true ones. Choose this when readings are noisy and a late alert is acceptable (a long hold); choose a short hold when a fault such as a dead battery must be caught within minutes.
+- *Hold period.* Longer holds mean fewer false alerts and later true ones. Choose a long hold when readings are noisy and a late alert is acceptable; choose a short hold when a fault such as a dead battery must be caught within minutes.
 - *Hysteresis gap.* Wider gaps stop flapping and can keep a recovered tower in alert for longer.
 
 ### 64.6 Common mistakes: Four ways a monitoring system hides faults or cries wolf
@@ -3814,7 +3814,7 @@ Whole tenths compress to about a byte a point; tiered retention keeps two years 
 
 - [ ] My numbers match the table.
 - [ ] I can count the bits for the worked example's timestamps.
-- [ ] I can explain why random numbers barely compress.
+- [ ] I can explain why random values do not compress, although their timestamps do.
 - [ ] I can say why the instant rule alerts 296 times for one fault.
 
 ### 64.8 Exercises and review questions: Recall monitoring terms, count bits, extend the lab
@@ -3956,15 +3956,15 @@ A 10-person committee call at 32 kbit/s per voice, on phones with 250 kbit/s upl
 2. The mesh uplink limit is 250 kbit/s: 7 other people cost 224, and 8 others would cost 256, so the largest call is 8 people.
 3. The SFU downlink limit is 1,000 kbit/s: 31 others cost 992, so the largest call is 32 people.
 
-*Try it with.* Phones have a 150 kbit/s uplink and a 600 kbit/s downlink. What is the largest call in a mesh, and in an SFU, at 32 kbit/s a voice?
-
 The mesh fails first on the uplink; the SFU on the downlink; the MCU on the server's CPU.
+
+*Try it with.* Phones have a 150 kbit/s uplink and a 600 kbit/s downlink. What is the largest call in a mesh, and in an SFU, at 32 kbit/s a voice?
 
 ### 65.5 Trade-offs in practice: Placement, SFU or MCU, loudest speakers or a mix, and latency
 
 - *Placement.* Spread connections and room messages go everywhere; pack them and hot rooms overload one server.
-- *SFU or MCU.* Forwarding is cheap for servers and keeps voices separate (clients can adjust volumes); mixing is cheap for phones. Choose this when phones are capable and servers cost money (SFU); choose mixing when phones or links are very weak and the server can afford the decoding.
-- *Loudest speakers or a mix.* Forwarding the loudest keeps quality and lets clients mute; a mix is the smallest stream. Choose this when listeners need to mute or adjust a speaker (forward the loudest); choose a mix when egress cost is the main limit.
+- *SFU or MCU.* Forwarding is cheap for servers and keeps voices separate (clients can adjust volumes); mixing is cheap for phones. Choose SFU when phones are capable and servers cost money; choose mixing when phones or links are very weak and the server can afford the decoding.
+- *Loudest speakers or a mix.* Forwarding the loudest keeps quality and lets clients mute; a mix is the smallest stream. Forward the loudest speakers when listeners need to mute or adjust a speaker; choose a mix when egress cost is the main limit.
 - *Latency.* Each server hop adds delay; callers on a show need under a few hundred milliseconds to talk naturally.
 
 ### 65.6 Common mistakes: Four ways a voice platform overloads a gateway or a phone
@@ -4091,7 +4091,7 @@ The artefact here is a decision record (template in Appendix A). Table 65.3 fill
 | Group call | An SFU | A phone sends 32 kbit/s and joins calls of up to 32, against 8 in a mesh (from the lab) | Calls grow past what a phone's downlink carries |
 | Big show | One mixed stream, or the loudest two speakers | 160 or 320 Mbit/s for 5,000 listeners, against 640 forwarding all four speakers (from the lab) | Listeners need to mute or balance speakers themselves |
 | Server size | Plan egress as listeners times streams each | One server with 1 Gbit/s feeds 31,250 listeners with a mix and 7,812 with all four speakers (from the answer-key extensions) | Listener counts or bit rates change |
-| Relays | None for SFU calls | 1,000 five-person mesh calls with 15% of people behind strict NATs push 178 Mbit/s through relays (from the answer-key extensions) | A mesh is used for any call |
+| Relays | None for SFU calls, as long as every phone can reach the SFU | 1,000 five-person mesh calls with 15% of people behind strict NATs push 178 Mbit/s through relays (from the answer-key extensions) | A mesh is used for any call |
 
 Now do the same for your own system.
 

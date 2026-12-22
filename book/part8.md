@@ -118,8 +118,8 @@ The statement is now testable: run 40 simulated users, take the 95th percentile 
 
 ### 77.5 Trade-offs in practice: Precision, cost and how many requirements
 
-- *Precise or flexible.* A single number is easy to test and hard to renegotiate. Least, planned and best values give room: meeting the planned value is a pass, falling between planned and least is a conversation and doing worse than least is a failure. Choose this when the number may need to be renegotiated with the payer (three values); choose one number when a rule or a contract fixes it.
-- *Many requirements or few.* Every quality statement costs a test and a design choice. Write fit criteria for the four or five qualities that decide whether the clinic succeeds, and leave the rest as short notes until they matter. Choose this when the team is small and each test costs a day (few); choose more when a failure would harm people or break a law.
+- *Precise or flexible.* A single number is easy to test and hard to renegotiate. Least, planned and best values give room: meeting the planned value is a pass, falling between planned and least is a conversation and doing worse than least is a failure. Choose three values when the number may need to be renegotiated with the payer; choose one number when a rule or a contract fixes it.
+- *Many requirements or few.* Every quality statement costs a test and a design choice. Write fit criteria for the four or five qualities that decide whether the clinic succeeds, and leave the rest as short notes until they matter. Keep the list short when the team is small and each test costs a day; choose more when a failure would harm people or break a law.
 - *Ask early or build early.* Fieldwork takes days and a mistake found at that stage costs a conversation. The same mistake found after launch costs a rebuild. Ask first, but stop when new interviews stop finding new needs.
 - *Percentile choice.* The 95th percentile suits a screen that people use every few seconds. A payment that must never be slow may need the 99th; a report run once a day may need only the median.
 
@@ -354,7 +354,7 @@ The choice is a close call. The decision record says so, marks the status provis
 
 - *Short or complete.* A record with six fields is read; a record with twenty is skipped. Keep the fields that a stranger needs a year later and drop the rest.
 - *Score or discuss.* Scoring forces the criteria into the open, but it gives false precision. Use it to find the disagreement, not to end it. Choose this when the team disagrees about the criteria and needs them in the open; choose a short discussion when the options are few and the cost of a wrong choice is small.
-- *Trace everything or the risky parts.* A full traceability table costs upkeep. Trace the requirements whose failure would hurt most, and widen the table when changes start to surprise you. Choose this when a change in one place has hurt another before (trace more); choose the risky parts only when the team is small and requirements are stable.
+- *Trace everything or the risky parts.* A full traceability table costs upkeep. Trace the requirements whose failure would hurt most, and widen the table when changes start to surprise you. Trace more when a change in one place has hurt another before; choose the risky parts only when the team is small and requirements are stable.
 - *Decide now or wait.* Waiting costs time and deciding early can cost a rebuild. Decide provisionally, name the fact you wait for and set the trigger.
 
 ### 78.6 Common mistakes: Five ways a record or a trace fails
@@ -564,10 +564,10 @@ Each row names the audit event that would show the attempt. The first three try 
 
 ### 79.5 Trade-offs in practice: How much to check and how much to log
 
-- *Strict or usable.* Every check can refuse a real user. Check ownership on every read, but give the refusal a plain message that does not say whether the record exists. Choose this when the data is private (strict checks); choose lighter checks only for public data.
+- *Strict or usable.* Every check can refuse a real user. Check ownership on every read, but give the refusal a plain message that does not say whether the record exists. Choose strict checks when the data is private; choose lighter checks only for public data.
 - *Log more or log less.* More events find more attacks. They also cost storage and can leak data if a mark slips in. Log the event, the actor and the outcome, and never the mark.
 - *Check at the edge or at the data.* An edge check is cheap and catches the obvious. A check at the data protects against a bug in the edge. Do both for anything that matters.
-- *Trust an agent or limit it.* An agent that can do everything is easy to build and impossible to defend. Start with the smallest token and widen it when a need is shown. Choose this when an agent acts for many users (a small token); choose a wider one only for a task that needs it, and review it at each release.
+- *Trust an agent or limit it.* An agent that can do everything is easy to build and impossible to defend. Start with the smallest token and widen it when a need is shown. Choose a small token when an agent acts for many users; choose a wider one only for a task that needs it, and review it at each release.
 
 ### 79.6 Common mistakes: Five ways a design trusts too much
 
@@ -789,8 +789,8 @@ The same life applies to a copy. A copy in an export or a backup follows the sam
 
 ### 80.5 Trade-offs in practice: Keep enough to serve, and no more
 
-- *Collect more or collect less.* A new field might be useful one day. Each field is also a duty to protect, find and remove. Collect for a stated purpose today. Choose this when a field has no use you can name (collect less); choose to collect it only when a stated purpose needs it now.
-- *Keep for long or short.* A long period helps analysis and disputes. It also lengthens the time an attacker can find old data. Choose the shortest period that meets the purpose and any rule. Choose this when no rule sets a period (short); choose a longer one only when a law or a dispute window requires it.
+- *Collect more or collect less.* A new field might be useful one day. Each field is also a duty to protect, find and remove. Collect for a stated purpose today. Collect less when a field has no use you can name; choose to collect it only when a stated purpose needs it now.
+- *Keep for long or short.* A long period helps analysis and disputes. It also lengthens the time an attacker can find old data. Choose the shortest period that meets the purpose and any rule. Keep data for a short period when no rule sets one; choose a longer one only when a law or a dispute window requires it.
 - *Erase or anonymise.* Removing the person's fields keeps the row for counting. It works only if the remaining fields cannot identify the person. A rare diagnosis with a date and a village can do so.
 - *Backups.* A backup cannot be edited row by row. Set a backup life shorter than the retention period, and re-apply the erasure when a backup is restored.
 - *Ask or rely on another basis.* Consent can be withdrawn, so a system that depends on it must stop using the data when it is. If another basis applies, do not call it consent.
@@ -1008,10 +1008,10 @@ The group now shares the 1,500 shilling fee over three members. The shares must 
 
 ### 81.5 Trade-offs in practice: Strictness costs a little and saves the audit
 
-- *Reverse or edit.* Editing is shorter to code and leaves no trail. A reversal costs one more row and keeps every state the books have been in. Choose this when anyone may later audit the books (reverse); choose an edit only for a draft that has not been posted.
+- *Reverse or edit.* Editing is shorter to code and leaves no trail. A reversal costs one more row and keeps every state the books have been in. Reverse the entry when anyone may later audit the books; choose an edit only for a draft that has not been posted.
 - *One posting or two calls.* Writing both sides as one posting keeps them from ever being out of step. Two separate writes can fail half way.
 - *Key per call or per business event.* A key for each business event, such as a member's contribution for a month, stops a double payment even if the client builds a new request. A key made fresh for each try does nothing.
-- *Reconcile daily or monthly.* A daily check finds a 2,500 shilling gap while people still remember it. A monthly check finds it after the trail has gone cold. Choose this when many payments arrive each day (daily); choose monthly only when the statement itself comes once a month.
+- *Reconcile daily or monthly.* A daily check finds a 2,500 shilling gap while people still remember it. A monthly check finds it after the trail has gone cold. Reconcile daily when many payments arrive each day; choose monthly only when the statement itself comes once a month.
 - *Round at the end or at each step.* Rounding each step can drift away from the total. Fix the rule, apply it where the total is split and test it on ties.
 
 ### 81.6 Common mistakes: Five ways money stops adding up
@@ -1229,9 +1229,9 @@ The test finds the leak only on the paths it covers. A new path that nobody adds
 
 ### 82.5 Trade-offs in practice: A stronger wall costs money and effort
 
-- *Shared tables or separate databases.* Shared tables are cheapest to run and easiest to change for everyone at once, and they depend on every query carrying the filter. Separate databases make a missing filter harmless and cost far more to run, upgrade and back up. Choose this when customers are many and small (shared tables); choose separate databases when one customer's rules or risk demand a hard wall.
+- *Shared tables or separate databases.* Shared tables are cheapest to run and easiest to change for everyone at once, and they depend on every query carrying the filter. Separate databases make a missing filter harmless and cost far more to run, upgrade and back up. Choose shared tables when customers are many and small; choose separate databases when one customer's rules or risk demand a hard wall.
 - *Filter in each query or in one place.* A filter written in every query is easy to forget once. A filter applied in one shared data layer is forgotten once for everyone, so it is tested more and missed less.
-- *One limit or a limit for each tenant.* One shared limit lets one tenant use all of it. A limit for each tenant protects the rest and needs the context at the door. Choose this when one tenant's burst could starve the rest (a limit for each); choose one shared limit only when there is a single tenant.
+- *One limit or a limit for each tenant.* One shared limit lets one tenant use all of it. A limit for each tenant protects the rest and needs the context at the door. Choose a limit for each when one tenant's burst could starve the rest; choose one shared limit only when there is a single tenant.
 - *Cache shared or keyed.* A shared cache is simple and leaks. A keyed cache holds a copy for each tenant and uses more memory.
 - *One model or a mix.* Most customers fit shared tables. A bank or a hospital may need its own database. Offering both costs a second way of working to maintain.
 
@@ -1434,8 +1434,8 @@ The 99.5% is a value chosen for this example, not a standard.
 
 ### 83.5 Trade-offs in practice: Every safeguard costs attention or speed
 
-- *A tight target or a loose one.* A tight target leaves little budget and slows releases. A loose one lets users suffer before anyone acts. Choose this when users lose money or safety for each bad minute (tight); choose a loose target when a short outage costs little.
-- *Alert on symptoms or on causes.* Symptom alerts are few and always matter. Cause alerts catch some faults earlier and wake people for faults that do no harm. Choose this when a person is paged at night (symptom); add a cause alert only for a fault that is certain to reach users later.
+- *A tight target or a loose one.* A tight target leaves little budget and slows releases. A loose one lets users suffer before anyone acts. Choose a tight target when users lose money or safety for each bad minute; choose a loose target when a short outage costs little.
+- *Alert on symptoms or on causes.* Symptom alerts are few and always matter. Cause alerts catch some faults earlier and wake people for faults that do no harm. Alert on the symptom when a person is paged at night; add a cause alert only for a fault that is certain to reach users later.
 - *A short alert window or a long one.* A short window finds a fault sooner and fires on noise. A long window is calm and slow.
 - *Rollback or fix forward.* Rolling back is fast and safe when the old version still works. A fix forward is needed when the data has already changed shape.
 - *Big-bang or phased conversion.* Switching everyone at once is quick and risks everyone. A phased move costs longer and risks one group at a time.
@@ -1672,8 +1672,8 @@ Money is in minor units throughout, so every figure is a whole number.
 
 ### 84.5 Trade-offs in practice: Every test costs time and tells you only part
 
-- *Many fast tests or few slow ones.* Unit tests run in milliseconds and see little. End-to-end tests see everything and take minutes. Most suites hold many of the first and a few of the second. Choose this when a fault would show in one function (a fast unit test); choose a slow end-to-end test only for a journey that crosses services.
-- *Test everything or test by risk.* Testing everything is never finished. Testing by risk leaves the low risks untested on purpose, and the plan should say so. Choose this when time is short, as it always is (by risk); choose to test everything only for a small part where a fault costs a life or a large sum.
+- *Many fast tests or few slow ones.* Unit tests run in milliseconds and see little. End-to-end tests see everything and take minutes. Most suites hold many of the first and a few of the second. Choose a fast unit test when a fault would show in one function; choose a slow end-to-end test only for a journey that crosses services.
+- *Test everything or test by risk.* Testing everything is never finished. Testing by risk leaves the low risks untested on purpose, and the plan should say so. Test by risk when time is short, as it always is; choose to test everything only for a small part where a fault costs a life or a large sum.
 - *A tight tolerance or a loose one.* A tight tolerance on a load test finds small slowdowns and fails on noise. A loose one is calm and misses them.
 - *Exact text or properties.* An exact-text check breaks on every harmless rewording. A property check survives rewording and can miss a subtle error.
 - *Test before release or watch after it.* Tests catch the faults you thought of. Monitoring catches the rest, as in Chapter 83.
@@ -1900,9 +1900,9 @@ The cost scores are judgements for this example, not measurements.
 
 ### 85.5 Trade-offs in practice: A review costs time and cannot find everything
 
-- *Early or late.* An early review of a rough design finds big gaps and misses detail. A late review of a detailed design finds detail and costs more to act on. Choose this when the design is still a sketch (early); choose a late review once the interfaces and data are written down.
+- *Early or late.* An early review of a rough design finds big gaps and misses detail. A late review of a detailed design finds detail and costs more to act on. Review early when the design is still a sketch; choose a late review once the interfaces and data are written down.
 - *A fixed card or open reading.* A card finds the gaps it lists and misses the rest. An open reading finds the unexpected and misses the familiar. A good review uses the card first and then reads freely.
-- *Big meeting or small.* More readers find more gaps, up to a point. As a rule of thumb, past about six the talk spreads thin and the chair loses grip. Choose this when the design touches several teams (more readers, up to six); choose a small review of two or three when one team owns the whole design.
+- *Big meeting or small.* More readers find more gaps, up to a point. As a rule of thumb, past about six the talk spreads thin and the chair loses grip. Invite more readers, up to six, when the design touches several teams; choose a small review of two or three when one team owns the whole design.
 - *Pay debt now or later.* Repaying at once costs time now. Waiting costs more if the trigger is missed. The trigger exists so that the choice is made on purpose.
 - *Firm early or provisional long.* A firm decision lets others build. A provisional one keeps options open and leaves others unsure what to rely on.
 
@@ -2125,11 +2125,11 @@ The minimum and maximum amount here, 500 and 500000 shillings, are values for th
 
 ### 86.5 Trade-offs in practice: Short screens cost clarity, and clever ones cost trust
 
-- *Few steps or confirmation.* A confirm screen costs one step and prevents a wrong payment. The redesign keeps one, and drops the ones that confirm what the user has just typed. Choose this when a mistake moves money and cannot be undone (confirm); drop a confirm screen that only repeats what the user typed a moment ago.
+- *Few steps or confirmation.* A confirm screen costs one step and prevents a wrong payment. The redesign keeps one, and drops the ones that confirm what the user has just typed. Ask for confirmation when a mistake moves money and cannot be undone; drop a confirm screen that only repeats what the user typed a moment ago.
 - *Short or complete.* A screen near the limit says everything and is hard to read. A shorter one needs a second screen. Choose by the user's task.
 - *One language or several.* One language is cheaper to build and test. Several widen the reach and multiply every screen, and a wider alphabet may cut the SMS limit from 160 to 70.
 - *Free text or choices.* Numbered choices are hard to mistype. Free text, such as an amount, is needed sometimes and needs the strongest validation.
-- *Strict or forgiving.* Strict validation protects the system. Forgiving validation accepts 5,000 as 5000 and spares the user. Decide on purpose which each field is. Choose this when a wrong value is costly, such as a phone number (strict); choose forgiving for formatting that cannot change the meaning.
+- *Strict or forgiving.* Strict validation protects the system. Forgiving validation accepts 5,000 as 5000 and spares the user. Decide on purpose which each field is. Validate strictly when a wrong value is costly, such as a phone number; choose forgiving for formatting that cannot change the meaning.
 
 ### 86.6 Common mistakes: Five ways a menu loses its users
 
@@ -2355,10 +2355,10 @@ The stages of the move are set out in Table 87.3.
 
 ### 87.5 Trade-offs in practice: Safe moves cost time, fast ones cost nerve
 
-- *Parallel run or big bang.* A parallel run catches differences before users do and costs two systems at once. A big bang is cheap and puts every user at risk at once. Use it only for a small, low-risk change. Choose this when a wrong answer would reach users or money (a parallel run); choose a big bang only for a change you can reverse in minutes.
+- *Parallel run or big bang.* A parallel run catches differences before users do and costs two systems at once. A big bang is cheap and puts every user at risk at once. Use it only for a small, low-risk change. Choose a parallel run when a wrong answer would reach users or money; choose a big bang only for a change you can reverse in minutes.
 - *Poll or capture.* Polling is simple and is enough when a late or merged view does not matter. Capture is exact and needs the log.
 - *Change the old program or leave it alone.* An outbox needs a change to code you do not trust. Capture reads from outside.
-- *Few big stages or many small ones.* Small stages are easier to test and undo and take longer. Choose the size you can undo. Choose this when the data is shared by many programs (small stages); choose one stage only for a table with a single reader.
+- *Few big stages or many small ones.* Small stages are easier to test and undo and take longer. Choose the size you can undo. Choose small stages when the data is shared by many programs; choose one stage only for a table with a single reader.
 - *Record behaviour first or fix first.* A bug you find while recording is tempting to fix at once. Record it, and fix it as a separate change, so that a failing check always means that something moved.
 
 ### 87.6 Common mistakes: Five ways to break what you could not see

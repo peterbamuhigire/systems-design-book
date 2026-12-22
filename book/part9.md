@@ -117,9 +117,9 @@ The undo runs for the step that failed as well as for the steps before it. A tim
 
 - *Attempt limit.* A high limit absorbs short faults and holds the customer's money and the pool's reserve for longer. A low limit cancels sooner and cancels loans that would have worked.
 - *Undo or forward repair.* Undoing is simple to reason about. Pushing on with a repair is better when the step before cannot be undone, such as a message already sent.
-- *Orchestration or choreography.* One conductor is easy to read and is one more thing to run and to keep up. Events only has no centre and no single picture of the flow. Choose this when the flow has many steps and one team (orchestration); choose events only for a few steps owned by several teams.
+- *Orchestration or choreography.* One conductor is easy to read and is one more thing to run and to keep up. Events only has no centre and no single picture of the flow. Choose orchestration when the flow has many steps and one team; choose events only for a few steps owned by several teams.
 - *Status detail.* A detailed status helps the customer and the support desk and commits you to keeping it true.
-- *Step keys kept for how long.* A key that is kept for a short time lets a late retry repeat the effect. A key kept for ever fills storage. Keep it longer than the longest retry. Choose this when a retry can arrive hours late (a long key life); choose a short life only when every retry is over within minutes.
+- *Step keys kept for how long.* A key that is kept for a short time lets a late retry repeat the effect. A key kept for ever fills storage. Keep it longer than the longest retry. Choose a long key life when a retry can arrive hours late; choose a short life only when every retry is over within minutes.
 
 ### 88.6 Common mistakes: Five ways a flow ends in a state nobody can explain
 
@@ -340,7 +340,7 @@ For a search box the trie of Chapter 38 answers a prefix. In the lab the prefix 
 
 ### 89.5 Trade-offs in practice: Each method wins on some queries
 
-- *Keyword or vector.* Keyword search is exact and explainable and misses typos. Vector search forgives typos and is harder to explain. Choose this when users type exact names and need to know why a result is first (keyword); choose vector when typos and loose wording are common.
+- *Keyword or vector.* Keyword search is exact and explainable and misses typos. Vector search forgives typos and is harder to explain. Choose keyword when users type exact names and need to know why a result is first; choose vector when typos and loose wording are common.
 - *Recall or time.* Reading more lists or comparing more products finds more and costs more. Set the target recall first and then choose the cheapest method that meets it.
 - *Hybrid.* It keeps the best recall of the two and costs the work of both and a merge rule to maintain. Choose this when a missed product costs sales and the budget allows both lists; choose one method when the catalogue is small and queries are clean.
 - *Stop words.* Dropping them shrinks the index and fails a query made only of stop words.
@@ -556,10 +556,10 @@ At 10,000 questions a month the first row costs 40,000 minor units and the secon
 ### 90.5 Trade-offs in practice: A model buys flexibility and costs checkability
 
 - *Model or code.* A model handles wording you cannot list in advance. Code is cheaper, faster and checkable. Use code for anything with one right answer.
-- *Short context or long.* More retrieved text can improve an answer and raises the cost and the room for an injected line. Retrieve fewer, better passages. Choose this when each passage adds cost and a chance of an injected line (short); choose a longer context only when answers fail for lack of text.
+- *Short context or long.* More retrieved text can improve an answer and raises the cost and the room for an injected line. Retrieve fewer, better passages. Choose a short context when each passage adds cost and a chance of an injected line; choose a longer context only when answers fail for lack of text.
 - *Tight caps or loose.* A tight cap stops a loop early and may cut a legitimate long task. Set the cap from the longest normal run and look at the runs it stops.
 - *Cite or not.* Asking for a source costs a few tokens and lets you check the claim. Refusing to answer when no source is found is safer than a fluent guess.
-- *Check by person or by golden set.* A person reads the odd case. The golden set runs on every change and covers the common ones. Choose this when the assistant changes weekly (a golden set); choose a person to read the rare, costly case.
+- *Check by person or by golden set.* A person reads the odd case. The golden set runs on every change and covers the common ones. Choose a golden set when the assistant changes weekly; choose a person to read the rare, costly case.
 
 ### 90.6 Common mistakes: Five ways an assistant goes wrong
 

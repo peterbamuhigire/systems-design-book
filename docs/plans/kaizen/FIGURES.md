@@ -165,7 +165,9 @@ source before the next pass starts.
 Each pass is a row in `figures/passes.csv` with the findings raised, the
 findings still open and the hash of the file. `tools/check_passes.py` fails when
 a pass is missing, a finding is open, two passes share a reviewer or a file
-changed after pass 3. The passes do not replace the owner's sign-off.
+changed after pass 3. On 22 December 2026 the 76 figures that had changed since
+pass 2 were seen again on the finished typeset pages by a fourth reviewer. That
+reviewer drew none of them, and the last pass 3 rows record the result. The passes do not replace the owner's sign-off.
 
 ## 9. In the finished book
 
