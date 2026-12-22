@@ -10,7 +10,7 @@
 | Truncated axis | bars 1.04 times apart look 9 times apart |
 | Simpson | A wins in both groups (93% v 87%, 73% v 69%) but loses overall (78% v 83%) |
 
-## Exercises in the chapter
+## Exercises
 
 | Question | Answer |
 |---|---|

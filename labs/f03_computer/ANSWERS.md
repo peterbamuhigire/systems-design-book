@@ -15,7 +15,7 @@ Exercise 3: a deadlock is two threads that each wait for the other for ever; a l
 threads that keep changing state in reply to each other and make no progress. One other
 concurrency failure: starvation, where one thread never gets its turn.
 
-## Exercises in the chapter
+## Exercises
 
 Exercise 1: it keeps a copy of data that was used lately, so that the next request for it is
 quick. Wrong answer: "it stores data for good". A cache may lose its copy at any time.

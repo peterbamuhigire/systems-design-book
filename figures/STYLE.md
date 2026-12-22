@@ -81,7 +81,7 @@ One form everywhere, set under a figure and above a table:
   Appendix D)" and the point is made with ratios or shapes.
 - Every figure is cited in the text before it appears, by label.
 - AI-assisted images carry `ai_assisted = yes` in the register and a credit in
-  the list of figures.
+  the picture credits, which close the list of figures.
 
 ## 6. Alt text and long descriptions
 

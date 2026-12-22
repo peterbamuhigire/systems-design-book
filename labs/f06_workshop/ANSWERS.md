@@ -4,7 +4,7 @@ Steps in order: folder, python (3.10 or newer), git, environment. The default ru
 shows a good setup (PASS) and a broken one (old Python 3.8, no environment) that
 fails first at `python`. Run `python -B -m labs.f06_workshop.check --here` for your own machine.
 
-## Exercises in the chapter
+## Exercises
 
 Exercise 1: a folder holds files. A repository is a folder that Git tracks, with its history.
 Wrong answer: "a repository is a folder on the internet". Yours is on your own disk.

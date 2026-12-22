@@ -12,7 +12,7 @@ Run `python -B -m labs.ch83_operations.operations`.
 | Review | roles, timeline and one action with an owner; no blame wording |
 | Safe migration order | add column, write both, backfill, read new, drop old |
 
-## Chapter exercises (section 83.8)
+## Exercises
 
 1. The share of failure a service-level objective allows, in minutes (216 for 99.5% over 30 days). When it is used up, reliability work comes before new features.
 2. CPU is a cause and may never hurt a user; the error rate is what users feel, and it catches causes nobody listed. A runbook line names the check and the action, for example: "Open the error-rate chart; if it is above 2% for two minutes in a row, roll back the last release with the command in the release notes."

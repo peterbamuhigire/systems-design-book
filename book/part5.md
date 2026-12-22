@@ -190,7 +190,7 @@ Collisions follow the birthday estimate, a cache's value follows how concentrate
 
 ### 35.8 Exercises: Recall the pieces, size a code, extend the lab
 
-The answers are in `solutions/ch35_short_links/ANSWERS.md`.
+The answers are under Chapter 35 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -424,7 +424,7 @@ Priority cuts the median warning delay tenfold. On an outage morning, failover c
 
 ### 36.8 Exercises: Recall the pieces, work a queue delay, extend the lab
 
-The answers are in `solutions/ch36_farm_alerts/ANSWERS.md`.
+The answers are under Chapter 36 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -651,7 +651,7 @@ No design admits anyone over the limit in Part B; they differ in round trips and
 
 ### 37.8 Exercises: Recall the pieces, split a limit, extend the lab
 
-The answers are in `solutions/ch37_ussd_rate_limiter/ANSWERS.md`.
+The answers are under Chapter 37 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -869,7 +869,7 @@ The stored lists make lookups cost the same for any list size; decay lifts the s
 
 ### 38.8 Exercises: Recall the pieces, rank by decayed count, extend the lab
 
-The answers are in `solutions/ch38_medicine_autocomplete/ANSWERS.md`.
+The answers are under Chapter 38 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -1089,7 +1089,7 @@ Retries handle a dead back end; only an idempotency key makes a slow one safe to
 
 ### 39.8 Exercises: Recall the pieces, size the gap between checks, extend the lab
 
-The answers are in `solutions/ch39_tax_portal_lb/ANSWERS.md`.
+The answers are under Chapter 39 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -1309,7 +1309,7 @@ The shield cuts origin traffic by more than half, stale-while-revalidate removes
 
 ### 40.8 Exercises: Recall the pieces, count the link, extend the lab
 
-The answers are in `solutions/ch40_lesson_cdn/ANSWERS.md`.
+The answers are under Chapter 40 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -1529,7 +1529,7 @@ R + W > N removes stale reads, at a price in failed operations that grows as nod
 
 ### 41.8 Exercises: Recall the pieces, choose a quorum, extend the lab
 
-The answers are in `solutions/ch41_sim_kv_store/ANSWERS.md`.
+The answers are under Chapter 41 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -1752,7 +1752,7 @@ The 1,000 waits left under early refresh are the very first build, before anythi
 
 ### 42.8 Exercises: Recall the pieces, size a filter, extend the lab
 
-The answers are in `solutions/ch42_results_cache/ANSWERS.md`.
+The answers are under Chapter 42 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -1998,7 +1998,7 @@ The hash protects a stolen database for days, not for ever; the attempt limit, s
 
 ### 43.8 Exercises: Recall the pieces, cost a theft, extend the lab
 
-The answers are in `solutions/ch43_bank_login/ANSWERS.md`.
+The answers are under Chapter 43 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -2220,7 +2220,7 @@ The outbox trades lost messages for duplicates, which an idempotent consumer abs
 
 ### 44.8 Exercises: Recall the patterns, count lost receipts, extend the lab
 
-The answers are in `solutions/ch44_agent_patterns/ANSWERS.md`.
+The answers are under Chapter 44 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -2432,7 +2432,7 @@ The ring makes growth cheap; virtual nodes make it even; bounded loads clip what
 
 ### 45.8 Exercises: Recall the ring, count moved meters, extend the lab
 
-The answers are in `solutions/ch45_token_hashing/ANSWERS.md`.
+The answers are under Chapter 45 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -2657,7 +2657,7 @@ The lock and the clock rules make IDs unique; nothing makes them sort better tha
 
 ### 46.8 Exercises: Recall the parts, size a bit budget, extend the lab
 
-The answers are in `solutions/ch46_receipt_ids/ANSWERS.md`.
+The answers are under Chapter 46 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

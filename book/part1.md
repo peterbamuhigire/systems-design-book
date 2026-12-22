@@ -19,7 +19,7 @@ Chapters 1 to 11 build the vocabulary of performance, consistency and failure th
 | 5, 6, 9, 11 | Protection: rate limits, API design, asynchronous calls, fault tolerance |
 | 8, 10 | Seeing: tracing, batch and stream processing |
 
-*At the end of this part* you can name what limits a system, say which guarantee you are giving up, and measure the result. Each chapter ends with a lab; the full code, tests and answers are in the companion repository.
+*At the end of this part* you can name what limits a system, say which guarantee you are giving up, and measure the result. Each chapter ends with a lab; the full code and tests are in the companion repository, and the answers are in the free answers book.
 
 ## Chapter 1: Scalability
 
@@ -253,7 +253,7 @@ The fit gives σ = 0.0507 and κ = 0.00094, close to the true 0.05 and 0.001, an
 
 11. Pick a job that several people can share, such as serving lunch or packing orders. Estimate λ for one person, then σ and κ, giving reasons. Use the Universal Scalability Law to find output at three team sizes and the size at which to stop adding people.
 
-The answers are in `solutions/ch01_scalability/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
+The answers are under Chapter 1 in the free answers book, *Systems Design by Doing: Answers to the Questions*. Each states the answer, then the common wrong answer and why it is wrong.
 
 ### 1.9 Design record: A capacity estimate for one machine
 
@@ -579,7 +579,7 @@ Figure 2.3 shows how the latencies spread at two loads: latency (ms) across, and
 
 10. Watch one queue, such as a dispensary or canteen till, and estimate its service time and arrivals in the busiest hour. Work out ρ, the mean time and the p99 with the M/M/1 formulas. Then set a limit on the mean and find the arrivals an hour that meet it.
 
-The answers are in `solutions/ch02_latency_vs_throughput/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
+The answers are under Chapter 2 in the free answers book, *Systems Design by Doing: Answers to the Questions*. Each states the answer, then the common wrong answer and why it is wrong.
 
 ### 2.9 Design record: A capacity estimate you can defend
 
@@ -836,7 +836,7 @@ CP refused every request that reached A during the partition: 100 writes and 100
 
 10. Name two kinds of record kept at two or more sites of a school, shop or clinic you know. The link between them is down for an hour. For each record choose CP or AP, say what is refused or lost, and give the copies needed to survive one failure.
 
-The answers are in `solutions/ch03_cap_theorem/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
+The answers are under Chapter 3 in the free answers book, *Systems Design by Doing: Answers to the Questions*. Each states the answer, then the common wrong answer and why it is wrong.
 
 ### 3.9 Design record: A decision record for the rider app's data
 
@@ -1117,7 +1117,7 @@ Figure 4.2 plots the savings balance through the two-deposit run: the steps run 
 
 10. Find a change in your own records that must touch two entries together, such as moving stock from store to shelf. Write it as SQL between `BEGIN` and `COMMIT`. Give the total before, after, and after a crash between the two updates, with and without the transaction.
 
-The answers are in `solutions/ch04_acid_transactions/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
+The answers are under Chapter 4 in the free answers book, *Systems Design by Doing: Answers to the Questions*. Each states the answer, then the common wrong answer and why it is wrong.
 
 ### 4.9 Design record: A failure-mode table for the SACCO transfer
 
@@ -1405,7 +1405,7 @@ Figure 5.3 follows the token bucket through the burst, with the 20 requests in o
 
 10. Something at your school or workplace runs out when one person takes too much: printer pages, Wi-Fi data, free messages. Protect it with a token bucket. Choose B and the refill rate, then calculate the most one person can take in the first hour and in a full day.
 
-The answers are in `solutions/ch05_rate_limiting/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
+The answers are under Chapter 5 in the free answers book, *Systems Design by Doing: Answers to the Questions*. Each states the answer, then the common wrong answer and why it is wrong.
 
 ### 5.9 Design record: A rate-limit decision record for the SMS gateway
 
@@ -1646,7 +1646,7 @@ Wallets debited: 1.
 
 ### 6.8 Exercises: Recall, apply, extend and one interview question
 
-The answers are in `solutions/ch06_api_design/ANSWERS.md`.
+The answers are under Chapter 6 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -1895,7 +1895,7 @@ Figure 7.2 plots the stale-read rates: each bar is the share of reads that retur
 
 ### 7.8 Exercises: Recall the rules, size a quorum, extend the lab
 
-The answers are in `solutions/ch07_consistency/ANSWERS.md`.
+The answers are under Chapter 7 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -2174,7 +2174,7 @@ The 1% head sample kept 119 traces and not one error. Tail sampling stored only 
 
 ### 8.8 Exercises: Recall the terms, compute a critical path, extend the lab
 
-The answers are in `solutions/ch08_distributed_tracing/ANSWERS.md`.
+The answers are under Chapter 8 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -2432,7 +2432,7 @@ The synchronous design lost 600 of the 1,800 bookings, a third. The unbounded qu
 
 ### 9.8 Exercises: Recall the ideas, size a backlog, extend the lab
 
-The answers are in `solutions/ch09_sync_vs_async/ANSWERS.md`.
+The answers are under Chapter 9 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -2681,7 +2681,7 @@ Each step up in lateness buys fewer dropped events with a matching delay: result
 
 ### 10.8 Exercises: Recall the ideas, place events in windows, extend the lab
 
-The answers are in `solutions/ch10_batch_vs_stream/ANSWERS.md`.
+The answers are under Chapter 10 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -2976,7 +2976,7 @@ Immediate retries quadrupled the load and saved only 6 requests, because all thr
 
 ### 11.8 Exercises: Recall the ideas, compute availability, extend the lab
 
-The answers are in `solutions/ch11_fault_tolerance/ANSWERS.md`.
+The answers are under Chapter 11 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

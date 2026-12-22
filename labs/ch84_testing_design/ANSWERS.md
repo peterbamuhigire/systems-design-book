@@ -12,7 +12,7 @@ Run `python -B -m labs.ch84_testing_design.testing_design`.
 | Load test | seeded; p95 202.5 ms against 200 ms expected, tolerance 10 ms |
 | Stress or volume | 5,000 users is a stress test; 5,000,000 rows is a volume test |
 
-## Chapter exercises (section 84.8)
+## Exercises
 
 1. Impact times likelihood. It decides the order because the worst risks get the strongest tests first and the least likely, least harmful ones may be left untested on purpose.
 2. If the test gets its answer from the code, a bug in the code is copied into the answer and the test always passes. The expected 100 for ten items comes from the rule and the price list.

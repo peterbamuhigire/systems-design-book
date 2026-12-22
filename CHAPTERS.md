@@ -1,6 +1,6 @@
 # Chapters
 
-Status of every chapter's lab, answer key and tests. Done means all three exist and the tests pass. Parts 1 to 7 keep their answer keys in `solutions/<chapter>/ANSWERS.md`; Parts 0, 8 and 9 keep them beside the lab, in `labs/<chapter>/ANSWERS.md`. Every lab is set in an everyday East African product or service; no lab names a real company's product.
+Status of every chapter's lab, answer key and tests. Done means all three exist and the tests pass. Readers get the answers as one PDF, the answers book, which `tools/answers.py` builds from the answer keys. Parts 1 to 7 keep their answer keys in `solutions/<chapter>/ANSWERS.md`; Parts 0, 8 and 9 keep them beside the lab, in `labs/<chapter>/ANSWERS.md`. Every lab is set in an everyday East African product or service; no lab names a real company's product.
 
 
 ## Part 0: Foundations for beginners

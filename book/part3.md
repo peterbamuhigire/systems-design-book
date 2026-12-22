@@ -188,7 +188,7 @@ The saga never leaves money taken without a delivery, and the log never lies. Wh
 
 ### 27.8 Exercises: Recall the saga, price a failed order, extend the lab
 
-The answers are in `solutions/ch27_event_driven/ANSWERS.md`.
+The answers are under Chapter 27 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -424,7 +424,7 @@ Concurrency multiplies a server's throughput only for the waiting part of each r
 
 ### 28.8 Exercises: Recall the models, size a pool, extend the lab
 
-The answers are in `solutions/ch28_client_server/ANSWERS.md`.
+The answers are under Chapter 28 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -659,7 +659,7 @@ Cold starts are rare by count and concentrated by time: they fall on the night's
 
 ### 29.8 Exercises: Recall the platform, average a night, extend the lab
 
-The answers are in `solutions/ch29_serverless/ANSWERS.md`.
+The answers are under Chapter 29 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -895,7 +895,7 @@ A crash costs every call made between the crash and the moment callers learn of 
 
 ### 30.8 Exercises: Recall the pieces, compute a chain, extend the lab
 
-The answers are in `solutions/ch30_microservices/ANSWERS.md`.
+The answers are under Chapter 30 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

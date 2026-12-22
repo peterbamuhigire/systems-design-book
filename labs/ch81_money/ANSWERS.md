@@ -13,7 +13,7 @@ Run `python -B -m labs.ch81_money.money`.
 
 A retry with the same idempotency key returns the first posting and adds none. Document numbers run 1, 2, 3 per type; a void stays in the record and leaves no gap.
 
-## Exercises (Chapter 81 as written)
+## Exercises
 
 1. Money only moves from one place to another, so what leaves one account arrives in another. If a posting did not sum to zero, money would appear or vanish.
 2. A reversal adds a new posting with opposite entries and a pointer to the original, so the trail stays. An edit changes or removes the old line and hides what was there.

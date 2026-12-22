@@ -174,7 +174,7 @@ The good system passes with 306 ms to spare. The bad system's single slow worker
 
 ### 77.8 Exercises and review questions: Recall the families, test a statement, extend the lab
 
-The answers are in `labs/ch77_requirements/ANSWERS.md`.
+The answers are under Chapter 77 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -420,7 +420,7 @@ The planted trace has three requirements and three tests. Requirement R3 has no 
 
 ### 78.8 Exercises and review questions: Recall the fields, weigh the options, trace the gaps
 
-The answers are in `labs/ch78_decisions/ANSWERS.md`.
+The answers are under Chapter 78 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -640,7 +640,7 @@ The lab proves the four holes it plants. It does not prove there are no others. 
 
 ### 79.8 Exercises and review questions: Recall the terms, find the holes, change the limit
 
-The answers are in `labs/ch79_threats/ANSWERS.md`.
+The answers are under Chapter 79 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -869,7 +869,7 @@ The two requests in the lab come from two people, one with a visit row and one w
 
 ### 80.8 Exercises and review questions: Recall the terms, run the job, change a rule
 
-The answers are in `labs/ch80_personal_data/ANSWERS.md`.
+The answers are under Chapter 80 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -1095,7 +1095,7 @@ The lab holds seven postings: six real ones and the reversal. The original `m-05
 
 ### 81.8 Exercises and review questions: Recall the terms, run the ledger, change a rule
 
-The answers are in `labs/ch81_money/ANSWERS.md`.
+The answers are under Chapter 81 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -1314,7 +1314,7 @@ Only the cache fails, because the query, the job and the export all filter by th
 
 ### 82.8 Exercises and review questions: Recall the terms, run the lab, change the rule
 
-The answers are in `labs/ch82_tenancy/ANSWERS.md`.
+The answers are under Chapter 82 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -1532,7 +1532,7 @@ The fault starts at minute 10 and the alert fires at minute 12, after two bad mi
 
 ### 83.8 Exercises and review questions: Recall the terms, run the lab, change the target
 
-The answers are in `labs/ch83_operations/ANSWERS.md`.
+The answers are under Chapter 83 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -1766,7 +1766,7 @@ The new suite adds two tests, at 10 items and at 9. Only the one at 10 fails on 
 
 ### 84.8 Exercises and review questions: Recall the terms, find the gap, run the lab
 
-The answers are in `labs/ch84_testing_design/ANSWERS.md`.
+The answers are under Chapter 84 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -1999,7 +1999,7 @@ The reader found two of four gaps and raised one that was not there. The two mis
 
 ### 85.8 Exercises and review questions: Recall the terms, find the gap, run the lab
 
-The answers are in `labs/ch85_design_review/ANSWERS.md`.
+The answers are under Chapter 85 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -2223,7 +2223,7 @@ The redesign cuts steps to about 54% of the original and errors from 5 to 2. The
 
 ### 86.8 Exercises and review questions: Recall the terms, fit the screen, run the lab
 
-The answers are in `labs/ch86_interfaces/ANSWERS.md`.
+The answers are under Chapter 86 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -2464,7 +2464,7 @@ The outbox delivers each of five events once, although two sends fail and the ne
 
 ### 87.8 Exercises and review questions: Recall the terms, map the reads, run the lab
 
-The answers are in `labs/ch87_legacy_change/ANSWERS.md`.
+The answers are under Chapter 87 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

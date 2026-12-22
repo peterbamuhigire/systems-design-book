@@ -8,7 +8,7 @@
 | p95 of the planted bad system (1 worker, 400 ms service) | far above 800 ms (the queue grows without limit): FAIL |
 | Why a percentile, not an average | a few very slow bookings hide inside a good average |
 
-## Exercises in Chapter 77 (book/part8.md)
+## Exercises
 
 | Exercise | Answer |
 |---|---|

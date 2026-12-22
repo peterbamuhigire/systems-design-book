@@ -15,7 +15,7 @@ Run `python -B -m labs.ch90_language_model.assistant`. The "model" is a scripted
 
 The injection filter is a phrase list, so it catches the planted line and not every wording. The chapter must say so and show that the real defence is the design: untrusted text is data, never an instruction.
 
-## Exercise answers (Chapter 90)
+## Exercises
 
 1. An exact lookup, such as the stock of one product, needs a database query. Arithmetic needs integer arithmetic in code. A fixed rule needs an `if` statement with a test.
 2. Text inside data that is worded as an instruction to the model. It works because the model reads the request as one stream of words and cannot be sure which words are orders.

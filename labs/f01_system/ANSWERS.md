@@ -14,7 +14,7 @@ Chain: app, network, mobile-money service, ledger, notification. Run
 A failure before the ledger moves nothing. A failure after it moves money and
 hides the proof: this is why the receipt is a separate, retryable step.
 
-## Exercises in the chapter
+## Exercises
 
 Exercise 1: a boundary is the line between the system and everything else. An input is
 something that crosses the line into the system. A flow is the movement of something between

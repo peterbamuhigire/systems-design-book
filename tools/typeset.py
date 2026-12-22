@@ -234,6 +234,7 @@ class Converter:
         self.root = root
         self.chapter = ""
         self.figures = 0
+        self.opening_width = "100%"
 
     def reset_chapter(self, label):
         self.chapter, self.figures = label, 0
@@ -263,10 +264,10 @@ class Converter:
         lines.append("  ))")
         return "\n".join(lines)
 
-    def image(self, alt, path):
+    def image(self, alt, path, width="100%"):
         src = (BOOK / path).resolve() if not pathlib.Path(path).is_absolute() else pathlib.Path(path)
         rel = "@@ROOT@@/" + src.relative_to(self.root).as_posix() if src.is_relative_to(self.root) else src.as_posix()
-        return f"image({typ_string(rel)}, width: 100%, alt: {typ_string(alt)})"
+        return f"image({typ_string(rel)}, width: {width}, alt: {typ_string(alt)})"
 
     def figure(self, alt, path, cap=None):
         self.figures += 1
@@ -276,7 +277,7 @@ class Converter:
     def opening(self, alt, path, text):
         """The picture that opens a chapter or part: a caption, no number, not in the list of figures."""
         return (f'#figure(kind: "opening", supplement: none, numbering: none, outlined: false, caption: [{inline(text)}],\n'
-                f"  {self.image(alt, path)})")
+                f"  {self.image(alt, path, self.opening_width)})")
 
     def convert(self, md):
         """Markdown text to Typst body markup."""
@@ -435,11 +436,25 @@ def fit(label, body):
             f"#set par(leading: {LEADING}em)\n#sink.update({SINK}in)\n")
 
 
-def preamble(title, short):
-    return f'''#set document(title: {typ_string(title)}, author: {typ_string(AUTHOR)},
-  keywords: ("systems design", "software architecture", "distributed systems"))
-#set page(width: 6in, height: 9in, margin: (inside: 0.9in, outside: 0.7in, top: 0.9in, bottom: 0.9in),
-  header: context {{
+# A Part's overview is one page (D11): less space above the title, tighter lines and a smaller picture.
+OVERVIEW_LEADING, OVERVIEW_SINK, OVERVIEW_PICTURE = 0.58, 0.1, 62
+OVERVIEW_PICTURES = {5: 56, 7: 38, 8: 60, 9: 52}     # per cent of the width, where the words need more room
+
+
+def overview(conv, n, part):
+    """A Part's title and its one-page overview, set to fit; the standard values come back after it."""
+    title, intro, _ = part
+    conv.opening_width = f"{OVERVIEW_PICTURES.get(n, OVERVIEW_PICTURE)}%"
+    text = conv.convert("\n".join(intro.splitlines()[1:]))
+    conv.opening_width = "100%"
+    return (f"#set par(leading: {OVERVIEW_LEADING}em)\n#sink.update({OVERVIEW_SINK}in)\n\n"
+            f"= Part {n}: {inline(title)}\n\n#v(-0.2in)\n{text}\n\n"
+            f"#set par(leading: {LEADING}em)\n#sink.update({SINK}in)\n")
+
+
+def header(short):
+    """The running head: the book on even pages, the chapter on odd ones."""
+    return f'''context {{
     let page-no = counter(page).get().first()
     if page-no > 1 {{
       let heads = query(selector(heading.where(level: 1)).before(here()))
@@ -449,7 +464,14 @@ def preamble(title, short):
       set text(font: "Public Sans", size: 7.5pt, fill: luma(90))
       if opener {{ align(if calc.even(page-no) {{ left }} else {{ right }})[#page-no] }} else if calc.even(page-no) {{ [#page-no #h(1fr) {inline(short)} ] }} else {{ [#name #h(1fr) #page-no] }}
     }}
-  }})
+  }}'''
+
+
+def preamble(title, short, head=None):
+    return f'''#set document(title: {typ_string(title)}, author: {typ_string(AUTHOR)},
+  keywords: ("systems design", "software architecture", "distributed systems"))
+#set page(width: 6in, height: 9in, margin: (inside: 0.9in, outside: 0.7in, top: 0.9in, bottom: 0.9in),
+  header: {head or header(short)})
 #set text(font: ("Spectral", "Libertinus Serif"), size: 10pt, lang: "en", region: "gb")
 #set par(justify: true, leading: {LEADING}em, spacing: 0.9em)
 #let sink = state("sink", {SINK}in)   // space above a chapter or Part title
@@ -508,8 +530,7 @@ def part_source(n, parts):
     title, intro, chs = parts[n]
     conv = Converter()
     body = [preamble(f"{TITLE}: Part {n}, {title}", f"Part {n}")]
-    body.append(f"= Part {n}: {inline(title)}\n")
-    body.append(conv.convert("\n".join(intro.splitlines()[1:])))
+    body.append(overview(conv, n, parts[n]))
     for lab, ch in chs:
         body.append(fit(lab, conv.convert(ch)))
     return "\n\n".join(body) + "\n"
@@ -526,6 +547,7 @@ def chapter_source(label, parts):
 
 FRONT_LISTS = """#outline(title: [Contents], target: heading.where(level: 1), depth: 1)
 #outline(title: [List of figures], target: figure.where(kind: image))
+*Picture credits.* The picture that opens each chapter and each part has no number, so it is not in this list. These 110 pictures were drawn as code with Claude Opus 5.6, directed by Peter Bamuhigire. AI tools also helped to draw the diagrams and charts, under his direction. All are under CC BY 4.0.
 #outline(title: [List of tables], target: figure.where(kind: table))
 """
 GLOSSARY = BOOK / "glossary.md"
@@ -611,10 +633,8 @@ def book_source(parts):
     else:
         body.append(fit("Lists", FRONT_LISTS))
     for n in sorted(parts):
-        title, intro, chs = parts[n]
-        body.append(f"= Part {n}: {inline(title)}\n")
-        body.append(conv.convert("\n".join(intro.splitlines()[1:])))
-        for lab, ch in chs:
+        body.append(overview(conv, n, parts[n]))
+        for lab, ch in parts[n][2]:
             body.append(fit(lab, conv.convert(ch)))
     body.extend(appendix_sources(conv))
     body.extend(matter_source(conv, BACK, "#"))

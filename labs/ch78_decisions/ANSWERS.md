@@ -8,7 +8,7 @@
 | Planted close call (A 3/4, B 4/3, equal weights) | flagged: either weight move flips the winner to B |
 | Decision record | six fields plus status; an empty assumptions list fails |
 
-## Exercises in section 78.8
+## Exercises
 
 | Question | Answer |
 |---|---|

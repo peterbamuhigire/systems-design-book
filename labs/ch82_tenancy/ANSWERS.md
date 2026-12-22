@@ -9,7 +9,7 @@ Run `python -B -m labs.ch82_tenancy.tenancy`.
 
 Query, job and export read with the tenant in the filter, so they do not leak. A limit of 3 stops the noisy school on its fourth call and leaves the quiet school untouched. Numbers run 1, 2, 3 for school A and 1, 2 for school B. For 500 customers at normal risk the advice is shared tables; a high-risk customer gets a separate database.
 
-## Exercises (Chapter 82 as written)
+## Exercises
 
 1. A tenant is one customer of the shared system, with its own users and data. Two tenants share the code and machines and must never share each other's data.
 2. The cache key `pupil_list` has no tenant, so the first school to ask fills the entry and the next school is served that copy. The database filter never runs on a cache hit.

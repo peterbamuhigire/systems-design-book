@@ -184,12 +184,49 @@ def add_cover(doc, heading, subheading):
     _text(page, fitz.Rect(54, 580, 378, 610), SITE, "Public", 9, (0.3, 0.3, 0.3))
 
 
-def add_picture_cover(doc):
-    """Put the cover picture in front of the whole book; page labels keep the printed numbers."""
+ANSWERS_MARK = "Answers to the Questions"
+
+
+COVER_ALT = "Front cover: Systems Design by Doing, by Peter Bamuhigire."
+
+
+def _tag_cover(doc, page, alt):
+    """Make the whole cover one tagged figure, so that a screen reader can say what it is."""
+    kind, ref = doc.xref_get_key(doc.pdf_catalog(), "StructTreeRoot")
+    if kind != "xref":
+        return
+    root = int(ref.split()[0])
+    top = int(doc.xref_get_key(root, "K")[1].strip("[]").split()[0])
+    key = int(doc.xref_get_key(root, "ParentTreeNextKey")[1])
+    fig = doc.get_new_xref()
+    doc.update_object(fig, f"<</Type/StructElem/S/Figure/P {top} 0 R/Pg {page.xref} 0 R/K 0/Alt({alt})>>")
+    kids = doc.xref_get_key(top, "K")[1].strip("[]")
+    doc.xref_set_key(top, "K", f"[{fig} 0 R {kids}]")
+    nums = doc.xref_get_key(root, "ParentTree/Nums")[1].rstrip().removesuffix("]")
+    doc.xref_set_key(root, "ParentTree", f"<</Nums{nums} {key}[{fig} 0 R]]>>")
+    doc.xref_set_key(root, "ParentTreeNextKey", str(key + 1))
+    doc.xref_set_key(page.xref, "StructParents", str(key))
+    body = doc.get_new_xref()
+    doc.update_object(body, "<<>>")
+    doc.update_stream(body, b"/Figure<</MCID 0>>BDC\n" + page.read_contents() + b"\nEMC\n")
+    page.set_contents(body)
+
+
+def add_picture_cover(doc, mark=""):
+    """Put the cover picture in front; page labels keep the printed numbers.
+
+    A mark is printed on an orange band under the author's name, to tell the answers book from the book.
+    """
     import fitz
     page = doc.new_page(0, width=PAGE_W, height=PAGE_H)
     # A JPEG of the same picture is a fraction of the size of the PNG.
     page.insert_image(page.rect, stream=fitz.Pixmap(str(COVER)).tobytes("jpeg", jpg_quality=92))
+    if mark:
+        _font(page, "Public-B", "PublicSans-Bold.ttf")
+        band = fitz.Rect(0, PAGE_H - 40, PAGE_W, PAGE_H)
+        page.draw_rect(band, color=None, fill=(0.961, 0.651, 0.137))
+        _text(page, band + (0, 8, 0, 0), mark, "Public-B", 18, (0.02, 0.153, 0.298), align=1)
+    _tag_cover(doc, page, COVER_ALT + (f" {mark}." if mark else ""))
     doc.set_page_labels([{"startpage": 0, "prefix": "Cover", "style": "", "firstpagenum": 1},
                          {"startpage": 1, "prefix": "", "style": "D", "firstpagenum": 1}])
 
@@ -366,22 +403,29 @@ def extract(master_path, kind, label, out, meta_rows):
     return target, (first, last)
 
 
-def extract_book(master_path, out, meta_rows):
-    """Write the whole book with its cover in front and its metadata (it has its own back page)."""
+def extract_book(master_path, out, meta_rows, answers=False):
+    """Write the whole book, or the answers book, with its cover in front and its metadata."""
     import fitz
     doc = fitz.open(master_path)
     cat = doc.pdf_catalog()
     doc.xref_set_key(cat, "MarkInfo", "<</Marked true>>")
     doc.xref_set_key(cat, "Lang", "(en-GB)")
-    add_picture_cover(doc)
-    fname = "systems-design-by-doing-complete-book.pdf"
-    row = {"file": fname, "title": TITLE, "author": AUTHOR,
-           "subject": ("Systems Design by Doing is a practical guide to systems design for beginners and "
+    add_picture_cover(doc, ANSWERS_MARK if answers else "")
+    if answers:
+        add_back(doc)
+    fname = f"systems-design-by-doing-{'answers' if answers else 'complete-book'}.pdf"
+    row = {"file": fname, "title": f"{TITLE}: {ANSWERS_MARK}" if answers else TITLE, "author": AUTHOR,
+           "subject": ("Answers to the questions in all one hundred chapters of Systems Design by Doing, in the "
+                       "book's order and with its numbers. Most answers also name the wrong answer that readers "
+                       "often give and say why it is wrong.") if answers else (
+                       "Systems Design by Doing is a practical guide to systems design for beginners and "
                        "working engineers: ten chapters of foundations, ninety chapters of design, and a "
                        "lab for every chapter that runs on your own computer."),
-           "keywords": "systems design; software architecture; distributed systems; labs; practical guide",
+           "keywords": "systems design; software architecture; distributed systems; labs; "
+                       + ("answers to exercises" if answers else "practical guide"),
            "language": "en-GB", "rights": RIGHTS, "publisher": SITE,
-           "identifier": f"https://{SITE}/pdf/{fname}", "relation": "",
+           "identifier": f"https://{SITE}/pdf/{fname}",
+           "relation": f"Goes with {TITLE}, the complete book" if answers else "",
            "version": VERSION, "date": DATE, "creator": CREATOR, "producer": PRODUCER,
            "pages": str(doc.page_count), "license": LICENCE_URL}
     write_metadata(doc, row)
@@ -389,7 +433,7 @@ def extract_book(master_path, out, meta_rows):
     # garbage=4 compares every object with every other: minutes here, and Typst writes no duplicates.
     doc.save(out / fname, garbage=1, deflate=True, clean=False)
     meta_rows[fname] = row
-    print(f"extract: wrote {fname} ({doc.page_count} pages, the whole book)")
+    print(f"extract: wrote {fname} ({doc.page_count} pages, the {'answers' if answers else 'whole'} book)")
 
 
 def update_meta(path, rows):
@@ -411,6 +455,7 @@ def main(argv=None):
     ap.add_argument("--master", required=True, help="compiled master PDF")
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--book", action="store_true", help="write the whole book with its metadata")
+    g.add_argument("--answers", action="store_true", help="write the answers book, from answers.pdf")
     g.add_argument("--part", help="part number: extract the part and every chapter in it")
     g.add_argument("--chapter", help="chapter label, for example 3 or F2")
     ap.add_argument("--out", default=str(ROOT / "build" / "pdf"), help="output folder (default build/pdf)")
@@ -419,8 +464,8 @@ def main(argv=None):
     import fitz
     rows = {}
     out = pathlib.Path(a.out)
-    if a.book:
-        extract_book(a.master, out, rows)
+    if a.book or a.answers:
+        extract_book(a.master, out, rows, a.answers)
     elif a.chapter:
         extract(a.master, "chapter", a.chapter, out, rows)
     else:

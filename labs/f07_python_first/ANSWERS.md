@@ -10,7 +10,7 @@
 
 Cheapest in the list: maize 2500. Basket maize, rice, maize: 10000. No price: salt, tea.
 
-## Exercises in the chapter
+## Exercises
 
 Exercise 1: a list holds values in order and you reach one by its position. A dictionary holds
 pairs and you reach a value by its key. Wrong answer: "a dictionary is a sorted list".

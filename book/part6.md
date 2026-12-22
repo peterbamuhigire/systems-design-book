@@ -161,7 +161,7 @@ At five opens a day the hybrid does 32% less work than all push and 43% less tha
 
 ### 47.8 Exercises and review questions: Recall the designs, cost a day of posts, extend the lab
 
-The answers are in `solutions/ch47_noticeboard_feed/ANSWERS.md`.
+The answers are under Chapter 47 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -375,7 +375,7 @@ Resends remove losses and add duplicates; ids and sequence numbers remove both, 
 
 ### 48.8 Exercises and review questions: Recall the guarantees, count resends, extend the lab
 
-The answers are in `solutions/ch48_trader_chat/ANSWERS.md`.
+The answers are under Chapter 48 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -593,7 +593,7 @@ The graph cuts processing from 74 to 29 minutes, resuming cuts the upload from 1
 
 ### 49.8 Exercises and review questions: Recall the three mechanisms, size an upload, extend the lab
 
-The answers are in `solutions/ch49_lecture_video/ANSWERS.md`.
+The answers are under Chapter 49 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -814,7 +814,7 @@ Similarity beats popularity by about 32 points but cannot see a song without pla
 
 ### 50.8 Exercises and review questions: Recall the mechanisms, work one similarity, extend the lab
 
-The answers are in `solutions/ch50_local_music/ANSWERS.md`.
+The answers are under Chapter 50 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -1033,7 +1033,7 @@ A shard map moves a fifth of the rows instead of four-fifths; the feed variant i
 
 ### 51.8 Exercises and review questions: Recall the mechanisms, build an id, extend the lab
 
-The answers are in `solutions/ch51_photo_marketplace/ANSWERS.md`.
+The answers are under Chapter 51 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -1255,7 +1255,7 @@ This is drawn in Figure 52.2. Each search has two measures: the number of distan
 
 ### 52.8 Exercises and review questions: Recall the mechanisms, encode a point, extend the lab
 
-The answers are in `solutions/ch52_job_matching/ANSWERS.md`.
+The answers are under Chapter 52 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -1475,7 +1475,7 @@ Wilson puts the best answer first more often than either naive score; gravity ke
 
 ### 53.8 Exercises and review questions: Recall the mechanisms, compute a bound, extend the lab
 
-The answers are in `solutions/ch53_farmers_forum/ANSWERS.md`.
+The answers are under Chapter 53 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -1690,7 +1690,7 @@ The index reads a seventh of what a scan reads and finds the same posts; the ske
 
 ### 54.8 Exercises and review questions: Recall the mechanisms, update a sketch, extend the lab
 
-The answers are in `solutions/ch54_city_alerts/ANSWERS.md`.
+The answers are under Chapter 54 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -1917,7 +1917,7 @@ Every read-then-write buyer was promised a bag; the conditional update promised 
 
 ### 55.8 Exercises and review questions: Recall the mechanisms, trace a sale, extend the lab
 
-The answers are in `solutions/ch55_flash_sale/ANSWERS.md`.
+The answers are under Chapter 55 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -2134,7 +2134,7 @@ Releases make the difference in Part A: without them, a forecast is worse than r
 
 ### 56.8 Exercises and review questions: Recall the mechanisms, size a hot set, extend the lab
 
-The answers are in `solutions/ch56_film_streaming/ANSWERS.md`.
+The answers are under Chapter 56 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -2357,7 +2357,7 @@ Only the transaction is both safe and clean; bitmaps answer the search with 60 t
 
 ### 57.8 Exercises and review questions: Recall the mechanisms, test stays against a bitmap, extend the lab
 
-The answers are in `solutions/ch57_guesthouse_booking/ANSWERS.md`.
+The answers are under Chapter 57 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -2566,7 +2566,7 @@ The naive judge gave Accepted to a program that solved nothing, and a misleading
 
 ### 58.8 Exercises and review questions: Recall the verdicts, size the workers, extend the lab
 
-The answers are in `solutions/ch58_coding_judge/ANSWERS.md`.
+The answers are under Chapter 58 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -2778,7 +2778,7 @@ Differences store the history in an eighth of the space; escaping first stops al
 
 ### 59.8 Exercises and review questions: Recall the three ideas, size a word's weight, extend the lab
 
-The answers are in `solutions/ch59_community_news/ANSWERS.md`.
+The answers are under Chapter 59 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -2997,7 +2997,7 @@ Most concurrent pairs (853 of 1,000) need transforming, and a CRDT without a det
 
 ### 60.8 Exercises and review questions: Recall the two methods, transform an edit, extend the lab
 
-The answers are in `solutions/ch60_shared_editor/ANSWERS.md`.
+The answers are under Chapter 60 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -3211,7 +3211,7 @@ Content-defined chunks send less than 1% of what fixed chunks send after the sam
 
 ### 61.8 Exercises and review questions: Recall chunking, size an upload, extend the lab
 
-The answers are in `solutions/ch61_clinic_sync/ANSWERS.md`.
+The answers are under Chapter 61 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -3441,7 +3441,7 @@ The honest estimate halves the work and loses nothing; the overestimate cuts the
 
 ### 62.8 Exercises and review questions: Recall tiles and search, work out a tile, extend the lab
 
-The answers are in `solutions/ch62_boda_routes/ANSWERS.md`.
+The answers are under Chapter 62 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -3666,7 +3666,7 @@ acks=all with clean elections loses nothing for 5 ms per message. Unclean electi
 
 ### 63.8 Exercises and review questions: Recall replication terms, work out a loss, extend the lab
 
-The answers are in `solutions/ch63_settlement_queue/ANSWERS.md`.
+The answers are under Chapter 63 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -3895,7 +3895,7 @@ Whole tenths compress to about a byte a point; tiered retention keeps two years 
 
 ### 64.8 Exercises and review questions: Recall monitoring terms, count bits, extend the lab
 
-The answers are in `solutions/ch64_tower_monitoring/ANSWERS.md`.
+The answers are under Chapter 64 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -4129,7 +4129,7 @@ Spill placement keeps every gateway within capacity while room messages touch a 
 
 ### 65.8 Exercises and review questions: Recall call topologies, size a call, extend the lab
 
-The answers are in `solutions/ch65_voice_rooms/ANSWERS.md`.
+The answers are under Chapter 65 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

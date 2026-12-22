@@ -9,7 +9,7 @@
 
 Before: 4 rows. After: 2 kept, 2 removed. The log holds row ids and reasons only; the scan finds no personal data. A row with the field `shoe_size` is reported because the inventory does not list it.
 
-## Exercises (Chapter 80 as written)
+## Exercises
 
 1. Erasure removes the data so the system can no longer use it. Anonymisation keeps the row but removes what identifies the person, and it counts only if the rest cannot be matched back to them.
 2. A field value in a log becomes a second copy that no retention job reaches. An identifier and a reason are enough to audit the job.

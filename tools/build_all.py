@@ -7,10 +7,12 @@ Usage:
 
 Steps, each from the repository root:
   1. tools/typeset.py --book                    the whole-book master, build/master/pdf/book.pdf
+     tools/answers.py                           the answers book, build/master/pdf/answers.pdf
   2. tools/extract.py --master ... --part N     N = 0 to 9: each part and its chapters, into build/pdf
   3. tools/extract.py --master ... --book       the whole book with its own metadata row
+     tools/extract.py --master ... --answers    the answers book, with its marked cover
   4. tools/check_extracts.py build/pdf          every extract page equals its master page
-  5. tools/check_pdf.py [--draft] build/pdf     metadata and structure of all 111 PDFs
+  5. tools/check_pdf.py [--draft] build/pdf     metadata and structure of all 112 PDFs
   6. tools/check_house_style.py                 fonts, headings, margins and page fill of every PDF
   7. tools/export_web.py                        one Markdown page per chapter into web/
   8. tools/check_web_export.py                  the web export is complete
@@ -33,6 +35,7 @@ import extract
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MASTER = "build/master/pdf/book.pdf"
+ANSWERS = "build/master/pdf/answers.pdf"
 PARTS = range(10)
 WORKERS = 4
 
@@ -59,12 +62,13 @@ def extract_all():
     One process each, because PyMuPDF crashed when one process held two handles on the
     master (see extract.py), and one metadata file each, joined at the end.
     """
-    jobs = [("book", ["--book"])] + [(f"part {n}", ["--part", str(n)]) for n in PARTS]
+    jobs = [("book", MASTER, ["--book"]), ("answers", ANSWERS, ["--answers"])]
+    jobs += [(f"part {n}", MASTER, ["--part", str(n)]) for n in PARTS]
     with tempfile.TemporaryDirectory() as tmp:
         def job(item):
-            name, args = item
+            name, master, args = item
             meta = pathlib.Path(tmp) / (name.replace(" ", "") + ".csv")
-            step(f"extract {name}", ["tools/extract.py", "--master", MASTER, *args, "--meta", str(meta)])
+            step(f"extract {name}", ["tools/extract.py", "--master", master, *args, "--meta", str(meta)])
             return meta
         with concurrent.futures.ThreadPoolExecutor(WORKERS) as pool:
             metas = list(pool.map(job, jobs))
@@ -82,6 +86,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if not a.skip_typeset:
         step("typeset", ["tools/typeset.py", "--book"])
+    step("typeset answers", ["tools/answers.py"])
     if not (ROOT / MASTER).exists():
         raise SystemExit(f"build_all: {MASTER} not found; run without --skip-typeset")
     extract_all()

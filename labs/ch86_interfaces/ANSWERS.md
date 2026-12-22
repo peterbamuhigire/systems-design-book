@@ -13,7 +13,7 @@ Run `python -B -m labs.ch86_interfaces.interfaces`.
 
 Modelling choice: the users' first tries differ between menus because the new prompts show an example and the messages tell them what to do. The limits (182, 160 and 70) follow from packing letters into 160 bytes for a USSD screen and 140 bytes for an SMS part, as 3GPP TS 23.038 describes. An operator may set a lower one.
 
-## Chapter 86 exercises (template form)
+## Exercises
 
 1. USSD is a text menu on a session over the phone network, with no app to install. SMS is a text message of one or more parts, with no session.
 2. A dead end is a screen that is not final and offers no key or entry to go forward or back. The original menu has one, `bad_amount`. A navigation map draws each screen as a box and each key as an arrow; a box with no arrow out is a dead end.

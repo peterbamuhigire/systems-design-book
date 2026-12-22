@@ -15,7 +15,7 @@ Lab step 7: a DNS lookup adds one round trip to find the address; a TLS handshak
 two more round trips before the first request is sent. Both come before the first byte of
 the request, which is why a first visit is slower than the second.
 
-## Exercises in the chapter
+## Exercises
 
 Exercise 1: it turns a name, such as `school.example`, into an IP address. Wrong answer: "it
 opens the page". DNS gives only the address.

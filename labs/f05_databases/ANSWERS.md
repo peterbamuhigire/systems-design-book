@@ -14,7 +14,7 @@ The six queries and answers are in `QUESTIONS` in `savings.py` (a test runs each
 A transfer of more than the balance, or a crash after the debit, rolls back:
 both balances stay as they were.
 
-## Exercises in the chapter
+## Exercises
 
 Exercise 1: a primary key names one row in its own table. A foreign key holds the primary key
 of a row in another table. Wrong answer: "a foreign key must be different in every row". Many

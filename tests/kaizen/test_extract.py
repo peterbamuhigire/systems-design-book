@@ -92,6 +92,24 @@ def test_the_whole_book_opens_on_its_cover_and_keeps_its_page_numbers(master, tm
     assert [(lv, t, p - 1) for lv, t, p in e.get_toc()] == [tuple(t) for t in m.get_toc()]
 
 
+@pytest.mark.parametrize("answers", [False, True])
+def test_the_cover_picture_is_a_tagged_figure_with_alt_text(master, tmp_path, answers):
+    import fitz
+    ex.extract_book(master, tmp_path, {}, answers=answers)
+    with fitz.open(next(tmp_path.glob("*.pdf"))) as doc:
+        page = doc[0]
+        covers = [x for x in range(1, doc.xref_length())
+                  if doc.xref_get_key(x, "S") == ("name", "/Figure")
+                  and doc.xref_get_key(x, "Pg") == ("xref", f"{page.xref} 0 R")]
+        assert len(covers) == 1
+        alt = doc.xref_get_key(covers[0], "Alt")[1]
+        assert "Systems Design by Doing" in alt and ("Answers to the Questions" in alt) == answers
+        key = doc.xref_get_key(page.xref, "StructParents")[1]
+        root = int(doc.xref_get_key(doc.pdf_catalog(), "StructTreeRoot")[1].split()[0])
+        assert f" {key}[{covers[0]} 0 R]" in doc.xref_get_key(root, "ParentTree")[1]
+        assert b"/Figure<</MCID 0>>BDC" in page.read_contents()
+
+
 def test_identity_check_detects_a_difference(master, tmp_path):
     run(master, tmp_path, "--chapter", "1")
     pdf = next((tmp_path / "out").glob("*ch1-first-chapter.pdf"))

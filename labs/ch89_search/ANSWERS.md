@@ -15,7 +15,7 @@ Run `python -B -m labs.ch89_search.search`.
 
 The vectors are hashed character trigrams, a toy that handles spelling, not meaning. A real embedding model also handles synonyms; this lab does not claim that.
 
-## Exercise answers (Chapter 89)
+## Exercises
 
 1. For each word, the list of products that contain it, with how many times.
 2. A common word such as "the" that is dropped before indexing, because it is in almost every name and tells the search nothing.

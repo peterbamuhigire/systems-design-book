@@ -12,7 +12,7 @@ Run `python -B -m labs.ch87_legacy_change.legacy_change`.
 | Polling vs change capture | polling sees only the latest version of a row changed twice; capture sees both |
 | Strategy | can run both: parallel run; small and low risk: big bang; large: phased; small and high risk: pilot |
 
-## Chapter 87 exercises (template form)
+## Exercises
 
 1. A read or write the code makes and the documents do not mention. Compare what each program declares with what its code touches; the lab finds `fees_report` reading `results`.
 2. A check that records what the system does now. Its expected values are worked out by hand from the data, so they do not depend on the code being changed.

@@ -5,7 +5,7 @@ NOT ASSESSED in the result. The Chapter 1 lab's committed results block contains
 `peak at 31.8 workers, 9086 req/s`. A fixed seed reproduces numbers; timings and
 speeds still vary by machine.
 
-## Exercises in the chapter
+## Exercises
 
 | Question | Answer |
 |---|---|

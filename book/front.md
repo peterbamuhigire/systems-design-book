@@ -46,7 +46,9 @@ Neither reader is talked down to. A new word is defined where it first appears, 
 
 **What the labs need.** Python 3.11 or later, a terminal and a laptop. Every lab uses only the Python standard library. One exercise (Chapter 2) suggests plotting, with `matplotlib` or a spreadsheet. No lab needs a cloud account or a network. Distributed systems are simulated with threads, processes or local sockets so that you can see every moving part.
 
-**The companion repository.** *systems-design-book* (github.com/peterbamuhigire/systems-design-book) holds the full code of every lab, an answer key for every exercise and tests that confirm your results match the book's. Every simulation uses fixed random seeds, so your numbers should match the book's exactly. The exceptions are wall-clock timings and thread races. The book marks them where they appear, because they vary by machine and run.
+**The companion repository.** *systems-design-book* (github.com/peterbamuhigire/systems-design-book) holds the full code of every lab and tests that confirm your results match the book's. Every simulation uses fixed random seeds, so your numbers should match the book's exactly. The exceptions are wall-clock timings and thread races. The book marks them where they appear, because they vary by machine and run.
+
+**The answers book.** *Systems Design by Doing: Answers to the Questions* is a separate free PDF at systemsdesignbook.com. It answers every exercise in all 100 chapters, in the same order and with the same numbers. Try each exercise before you open it.
 
 ## What this book covers and leaves out
 
@@ -316,7 +318,7 @@ Each chapter opens with one line that says what it *needs* (only earlier chapter
 5. **Trade-offs.** What each option gains, what it costs and when to choose it.
 6. **Common mistakes.** The errors that beginners and interview candidates make most often, each with its symptom and its fix.
 7. **The lab.** The goal, the setup, the numbered steps and the results to expect. The full runnable file is in the companion repository. A step that changes a number uses a command-line option (add `--help` to see them all), so you never edit code to run an experiment.
-8. **Exercises.** Three grades: recall, apply and extend. The last exercise asks you to write one of your own. Answers are in the repository, in the chapter's answer file. Each one also names the common wrong answer and why it is wrong.
+8. **Exercises.** Three grades: recall, apply and extend. The last exercise asks you to write one of your own. Answers are in a separate free PDF, *Systems Design by Doing: Answers to the Questions*, at systemsdesignbook.com. Each one also names the common wrong answer and why it is wrong.
 9. **Design record.** The document you write from the lab's result, such as a decision record or a capacity estimate, with a filled example. Then you do the same for your own system. The templates are in Appendix A.
 10. **Notes for practitioners.** Marked *skippable on a first reading*. It covers production realities, a review checklist and sourced failure stories.
 11. **Summary.** The chapter in five lines at most, then further reading.

@@ -11,7 +11,7 @@ Run `python -B -m labs.ch85_design_review.design_review`.
 | Debt register | every row needs a cost and a trigger; costliest first |
 | Decisions | `provisional` or `firm`, nothing else |
 
-## Chapter 85 exercises (template form)
+## Exercises
 
 1. Author presents and does not defend; reader works through the card and asks; scribe writes every gap down; chair keeps time and the talk on the design.
 2. A provisional decision is acted on while a named fact is unknown; a firm decision is settled and reopened only on a new fact.

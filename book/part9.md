@@ -185,7 +185,7 @@ A failure once is absorbed by one retry and sends the money once, because every 
 
 ### 88.8 Exercises and review questions: Recall the terms, trace the flow, run the lab
 
-The answers are in `labs/ch88_sagas/ANSWERS.md`.
+The answers are under Chapter 88 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -409,7 +409,7 @@ Keyword search missed one query of 12, because the misspelling "cetirizin" is no
 
 ### 89.8 Exercises and review questions: Recall the terms, score a query, run the lab
 
-The answers are in `labs/ch89_search/ANSWERS.md`.
+The answers are under Chapter 89 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -636,7 +636,7 @@ The golden score is 9 of 10, and the report names the wrong question and does no
 
 ### 90.8 Exercises and review questions: Recall the terms, price a task, run the lab
 
-The answers are in `labs/ch90_language_model/ANSWERS.md`.
+The answers are under Chapter 90 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

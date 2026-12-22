@@ -39,7 +39,3 @@
     Sample: a clinic visit from minute 0 to 70. Registration 2 to 10, file search 3 to 9, triage 10 to 18, consultation 25 to 40, laboratory 42 to 62, pharmacy 64 to 69. The critical path is registration, triage, consultation, laboratory, pharmacy: 8 + 8 + 15 + 20 + 5 = 56 minutes. The self time of the visit is 70 - 56 = 14 minutes, all of it waiting between steps. The laboratory, 20 of 70 minutes (29%), comes first.
 
     The common mistake is to speed up the file search. It ran beside registration, which took longer, so the visit would still last 70 minutes. Another is to leave out the 14 minutes of waiting, which is more than triage takes.
-
-## Correction note
-
-The first edition of this chapter found the critical path by following only the child that finished last at each level. That misses siblings that ran one after another (meter lookup, then tariff, then payment). The chapter, lab and tests now walk back from each span's end, as tracing tools do.

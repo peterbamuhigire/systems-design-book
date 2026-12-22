@@ -19,7 +19,7 @@ This part follows one machine-learning system from the problem to production: de
 | 72, 73 | Features and measuring with uncertainty |
 | 74 to 76 | Integrate safely, monitor and retrain, serve at scale |
 
-All the labs share `labs/fraud` in the companion repository: 60 days of a seeded network of 3,200 ordinary customers, 400 agents and 40 mule accounts. `data.py` builds it, with SIM-swap takeovers and scams reported days late, and `model.py` has logistic regression and the metrics. It is standard-library Python; most labs finish within a minute or so and the longest takes about two minutes.
+All the labs share the code in `labs/fraud`: 60 days of a seeded network with 3,200 ordinary customers, 400 agents, 40 mule accounts, and takeovers and scams that are reported days late. Most labs finish in about a minute; the longest takes about two.
 
 *At the end of this part* you can take a model from a stated decision to a monitored service.
 
@@ -176,7 +176,7 @@ The policy that stops the most fraud costs the most; the cheapest one leaves sca
 
 ### 66.8 Exercises and review questions: Recall the framing, price a policy, extend the lab
 
-The answers are in `solutions/ch66_fraud_problem/ANSWERS.md`.
+The answers are under Chapter 66 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -417,7 +417,7 @@ Accuracy cannot tell the model from doing nothing; PR-AUC shows it is useful but
 
 ### 67.8 Exercises and review questions: Recall the metrics, compute a cost, extend the lab
 
-The answers are in `solutions/ch67_fraud_metrics/ANSWERS.md`.
+The answers are under Chapter 67 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -639,7 +639,7 @@ The leak promised a jump from 0.559 to 0.638 and delivered a fall to 0.431. A fi
 
 ### 68.8 Exercises and review questions: Recall the rules, count the unlabelled, extend the lab
 
-The answers are in `solutions/ch68_fraud_dataset/ANSWERS.md`.
+The answers are under Chapter 68 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -857,7 +857,7 @@ Every estimate from the past was about 0.2 too high; the walk forward shows both
 
 ### 69.8 Exercises and review questions: Recall the splits, measure the gap, extend the lab
 
-The answers are in `solutions/ch69_fraud_validation/ANSWERS.md`.
+The answers are under Chapter 69 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -1093,7 +1093,7 @@ The model costs about a sixth of what the rules cost. Platt scaling brings the w
 
 ### 70.8 Exercises and review questions: Recall the checks, size the overstatement, extend the lab
 
-The answers are in `solutions/ch70_fraud_baselines/ANSWERS.md`.
+The answers are under Chapter 70 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -1322,7 +1322,7 @@ The same run is charted in Figure 71.2, with one bar for each seed from 0 to 5; 
 
 ### 71.8 Exercises and review questions: Recall the record, measure the spread, extend the lab
 
-The answers are in `solutions/ch71_fraud_pipeline/ANSWERS.md`.
+The answers are under Chapter 71 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -1554,7 +1554,7 @@ The same run is charted in Figure 72.2, with one bar for each serving mistake; a
 
 ### 72.8 Exercises and review questions: Recall the skew, price a mistake, extend the lab
 
-The answers are in `solutions/ch72_fraud_features/ANSWERS.md`.
+The answers are under Chapter 72 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -1769,7 +1769,7 @@ The two models cannot be told apart on this test set. A two-week online test wou
 
 ### 73.8 Exercises and review questions: Recall the method, measure the width, extend the lab
 
-The answers are in `solutions/ch73_fraud_measurement/ANSWERS.md`.
+The answers are under Chapter 73 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -1992,7 +1992,7 @@ The same run is charted in Figure 74.2, with one bar for the shadow run and one 
 
 ### 74.8 Exercises and review questions: Recall the tail, price a timeout, extend the lab
 
-The answers are in `solutions/ch74_fraud_integration/ANSWERS.md`.
+The answers are under Chapter 74 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -2214,7 +2214,7 @@ The only drift alarm is about a harmless change; recall, even read early, shows 
 
 ### 75.8 Exercises and review questions: Recall the signals, read a window, extend the lab
 
-The answers are in `solutions/ch75_fraud_monitoring/ANSWERS.md`.
+The answers are under Chapter 75 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -2451,7 +2451,7 @@ The same run is charted in Figure 76.2, with one bar for each number of cores; a
 
 ### 76.8 Exercises and review questions: Recall the ideas, size a service, extend the lab
 
-The answers are in `solutions/ch76_fraud_serving/ANSWERS.md`.
+The answers are under Chapter 76 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

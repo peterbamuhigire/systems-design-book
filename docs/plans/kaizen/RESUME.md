@@ -42,9 +42,10 @@ Plan: `docs/plans/kaizen/PLAN.md` (phases in section 10). Charter:
 ## Next task
 
 The V1.0 work continues on branch `v1.0-kaizen`. All 247 pictures are in the
-book: 105 diagrams, 32 charts and 110 opening pictures. The owner approved the
-opening pictures on 22 Dec 2026; Claude Opus 5.6 drew them as code
-(`figures/illustrations/`), so no licensed image tool was used. Three
+book: 105 diagrams, 32 charts and 110 opening pictures. On 22 Dec 2026 the
+owner approved drawing the opening pictures with Claude Opus 5.6. It drew them as
+code (`figures/illustrations/`), so no licensed image tool was used. The owner's
+approval of the finished pictures is still open. Three
 reviewers' passes are recorded in `figures/passes.csv`; run
 `python -B tools/check_passes.py` and `python -B tools/build_all.py --final`
 before any release. Still open: the owner's figure sign-off (H-SIGNOFF), which

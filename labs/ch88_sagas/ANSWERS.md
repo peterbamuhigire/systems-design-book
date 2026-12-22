@@ -16,7 +16,7 @@ Run `python -B -m labs.ch88_sagas.sagas`.
 
 Why compensation includes the failing step: a timeout or an "after" failure may have done the work. An undo that does nothing when there is nothing to undo is safe; a missing undo loses money.
 
-## Exercise answers (Chapter 88)
+## Exercises
 
 1. An unknown outcome is what the caller knows after a timeout: the work may or may not have been done. It is not a failure, because treating it as one can repeat the effect. Ask again with the same step key.
 2. A deleted entry leaves no history, and a second undo may remove something it should not. A reversing entry keeps the history and is safe to add once per key.

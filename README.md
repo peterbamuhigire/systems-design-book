@@ -5,7 +5,7 @@
 **A free lab textbook on system design. One hundred chapters, and each one ends with a lab you run on your own laptop.**
 
 Website: [systemsdesignbook.com](https://systemsdesignbook.com) ·
-Read: the book's PDFs (the whole book, each part and each chapter) are published as release assets of this repository, not stored in it ·
+Read: the book's PDFs (the whole book, the answers book, each part and each chapter) are published as release assets of this repository, not stored in it ·
 Licence: [free to read, share and adapt](#licence)
 
 This book teaches system design by building systems and measuring them. You don't just read
@@ -48,7 +48,7 @@ check, reading paths and contents), `part0.md` to `part9.md`, `appendices.md`,
 `glossary.md` and [`back.md`](book/back.md). The PDFs are built from these files
 with `tools/typeset.py` and are published as release assets, not committed.
 
-This repository also holds the full code of every lab, an answer key for every
+This repository also holds the full code of every lab, the answers to every
 exercise and tests that check your results against the book's.
 
 **Status (22 December 2026): version 1.0.0, prepared for release.** All 100
@@ -81,8 +81,9 @@ book/                  the textbook
                        the book's Markdown source, used by the checks and the PDF build
 figures/               every figure's source (SVG) and its register
 labs/<chapter>/        full lab code for the chapter; start here
-                       (Parts 0, 8 and 9 keep their answer key here, in ANSWERS.md)
-solutions/<chapter>/   ANSWERS.md and code for every exercise in Parts 1 to 7
+                       (Parts 0, 8 and 9 keep the source of their answers here, in ANSWERS.md)
+solutions/<chapter>/   ANSWERS.md (the source of the answers book) and code for every
+                       exercise in Parts 1 to 7
 tests/                 tests per chapter or part; mirror "Check your work"
 tools/                 the checks and the build (see below)
 typeset/fonts/         the book's typefaces, with their licences
@@ -105,7 +106,7 @@ python -B tools/typeset.py --chapter 6 # one chapter, quickly, into build/master
 ```
 
 `build_all.py` typesets the whole book once, cuts the 10 part PDFs and 100
-chapter PDFs from it so page numbers agree everywhere, and checks that every
+chapter PDFs from it so page numbers agree everywhere, sets the answers book, and checks that every
 cut page matches the book's page and that every PDF carries its metadata. It
 takes one to two hours. `build/` is not committed; the PDFs are published as
 release assets.
@@ -118,7 +119,8 @@ Folder names follow the chapter: `ch02_latency_vs_throughput` is Chapter 2.
 2. Type the code printed in the chapter yourself, or open the full file in `labs/`.
 3. Run it and compare your numbers with the chapter's "Results to expect".
 4. Run the chapter's tests. A pass means your environment reproduces the book.
-5. Do the exercises, then check `solutions/<chapter>/ANSWERS.md`.
+5. Do the exercises, then check your answers in the answers book,
+   `systems-design-by-doing-answers.pdf`.
 
 Every simulation uses fixed random seeds, so it prints the same numbers on
 every machine and Python version. The exceptions are labelled in the book:

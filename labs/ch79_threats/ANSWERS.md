@@ -9,7 +9,7 @@
 
 Each fixed hole leaves one audit event with the event name and outcome, and never a mark. Legitimate reads still work on both builds.
 
-## Exercises (Chapter 79, section 79.8)
+## Exercises
 
 1. Authentication proves who is asking. Authorisation decides what that actor may do to a given record.
 2. The log would become a second copy of the marks, readable by anyone who can read the log.

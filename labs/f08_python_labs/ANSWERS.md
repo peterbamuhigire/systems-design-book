@@ -9,7 +9,7 @@ Exercise 7: `kept = [p for p in [40, 120, 250, 90] if p > 100]` gives `[120, 250
 `print(f"kept {len(kept)}")` prints `kept 2`.
 Exercise 8: `--seed`, `--customers`, `--minutes` and `--container`.
 
-## Exercises in the chapter
+## Exercises
 
 Exercise 1: it runs the code under it only when you run the file, and not when another file
 imports it. Wrong answer: "it makes the program start faster".

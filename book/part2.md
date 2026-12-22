@@ -191,7 +191,7 @@ The index made the lookup over a thousand times faster by replacing a scan of 20
 
 ### 12.8 Exercises: Recall the costs, size a registry, extend the lab
 
-The answers are in `solutions/ch12_databases/ANSWERS.md`.
+The answers are under Chapter 12 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -414,7 +414,7 @@ The autoscaling fleet's worst utilisation is 133%: from 17:00 to 17:09, nine mac
 
 ### 13.8 Exercises: Recall the formula, size a fleet, extend the lab
 
-The answers are in `solutions/ch13_scaling/ANSWERS.md`.
+The answers are under Chapter 13 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -690,7 +690,7 @@ LFU comes within about 6 points of the best possible policy, because popularity 
 
 ### 14.8 Exercises: Recall the formula, compute latencies, extend the lab
 
-The answers are in `solutions/ch14_caching/ANSWERS.md`.
+The answers are under Chapter 14 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -926,7 +926,7 @@ With `--remove cache-2`, the ring with one point per node moves 16.6% of keys, a
 
 ### 15.8 Exercises: Recall the shares, size a change, extend the lab
 
-The answers are in `solutions/ch15_distributed_caching/ANSWERS.md`.
+The answers are under Chapter 15 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -1152,7 +1152,7 @@ With one slow server, round robin and random push 152% of its capacity at it. Th
 
 ### 16.8 Exercises: Recall the rule, compute a load, extend the lab
 
-The answers are in `solutions/ch16_load_balancing/ANSWERS.md`.
+The answers are under Chapter 16 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -1385,7 +1385,7 @@ Both models answer the listing page identically, and the document model does it 
 
 ### 17.8 Exercises: Recall the families, count the writes, extend the lab
 
-The answers are in `solutions/ch17_sql_vs_nosql/ANSWERS.md`.
+The answers are under Chapter 17 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -1621,7 +1621,7 @@ Replicas fix the read peak with three machines, but only because writes are a sm
 
 ### 18.8 Exercises: Recall the limits, size a tier, extend the lab
 
-The answers are in `solutions/ch18_database_scaling/ANSWERS.md`.
+The answers are under Chapter 18 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -1867,7 +1867,7 @@ Async is the fastest and the only mode that loses money a member was told is saf
 
 ### 19.8 Exercises: Recall the modes, count the loss, extend the lab
 
-The answers are in `solutions/ch19_data_replication/ANSWERS.md`.
+The answers are under Chapter 19 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -2115,7 +2115,7 @@ One XOR equation recovers exactly one unknown. The formula overstates losses whe
 
 ### 20.8 Exercises: Recall the schemes, price a store, extend the lab
 
-The answers are in `solutions/ch20_data_redundancy/ANSWERS.md`.
+The answers are under Chapter 20 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -2334,7 +2334,7 @@ Hashing stays within a few percent of even whatever happens. District placement 
 
 ### 21.8 Exercises: Recall the placements, bound the skew, extend the lab
 
-The answers are in `solutions/ch21_sharding/ANSWERS.md`.
+The answers are under Chapter 21 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -2560,7 +2560,7 @@ The tree's height grows with the logarithm of the data, so a million plates cost
 
 ### 22.8 Exercises: Recall the limits, compute a height, extend the lab
 
-The answers are in `solutions/ch22_indexing/ANSWERS.md`.
+The answers are under Chapter 22 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -2795,7 +2795,7 @@ The proxy removes most of the repeated public load and none of the private load.
 
 ### 23.8 Exercises: Recall the rules, size a cache, extend the lab
 
-The answers are in `solutions/ch23_proxy/ANSWERS.md`.
+The answers are under Chapter 23 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -3026,7 +3026,7 @@ Push delivers every price within one network trip at a small fraction of polling
 
 ### 24.8 Exercises: Recall the handshake, count the cost, extend the lab
 
-The answers are in `solutions/ch24_websockets/ANSWERS.md`.
+The answers are under Chapter 24 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -3269,7 +3269,7 @@ The gateway stops a third of the traffic before any service sees it, and paralle
 
 ### 25.8 Exercises: Recall the duties, size a bulkhead, extend the lab
 
-The answers are in `solutions/ch25_api_gateway/ANSWERS.md`.
+The answers are under Chapter 25 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -3509,7 +3509,7 @@ Every good reminder goes out in every run: the queue loses nothing. What changes
 
 ### 26.8 Exercises: Recall the guarantees, size a pool, extend the lab
 
-The answers are in `solutions/ch26_message_queues/ANSWERS.md`.
+The answers are under Chapter 26 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

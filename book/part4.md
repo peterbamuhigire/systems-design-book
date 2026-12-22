@@ -196,7 +196,7 @@ Best fit serves 20 more buses and 22 more minibuses than first fit with the same
 
 ### 31.8 Exercises: Recall the pieces, assign bays, extend the lab
 
-The answers are in `solutions/ch31_taxi_park/ANSWERS.md`.
+The answers are under Chapter 31 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -428,7 +428,7 @@ Integer splits never lose a shilling; float splits lose or invent 36 over a seas
 
 ### 32.8 Exercises: Recall the pieces, split a bill, extend the lab
 
-The answers are in `solutions/ch32_savings_splitter/ANSWERS.md`.
+The answers are under Chapter 32 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -638,7 +638,7 @@ Every missing rule changes some count, and none changes the starting position's.
 
 ### 33.8 Exercises: Recall the pieces, count a position, extend the lab
 
-The answers are in `solutions/ch33_chess_validator/ANSWERS.md`.
+The answers are under Chapter 33 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
@@ -868,7 +868,7 @@ Global order breaks in every run, and that is expected; account order breaks onl
 
 ### 34.8 Exercises: Recall the pieces, size a hot partition, extend the lab
 
-The answers are in `solutions/ch34_distributed_log/ANSWERS.md`.
+The answers are under Chapter 34 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

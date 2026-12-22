@@ -181,7 +181,7 @@ notification           paid_but_no_receipt               ledger change 5000
 
 7. Choose a service that people near you depend on, such as a water point, a canteen or a bus stage. Draw its boundary and name five parts. Switch off each part in turn and fill in a table like Table F1.2, with one row for each part.
 
-The answers are in `labs/f01_system/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
+The answers are under Chapter F1 in the free answers book, *Systems Design by Doing: Answers to the Questions*. Each states the answer, then the common wrong answer and why it is wrong.
 
 ### F1.9 Design record: A failure-mode table for the transfer
 
@@ -386,7 +386,7 @@ To check a wish yourself, follow these steps.
 
 7. Ask someone at your school, shop or clinic for one thing that they wish worked better. Turn the wish into a requirement with a verb, a number, a measure and a target. Then describe a test that it could fail.
 
-The answers are in `labs/f02_lifecycle/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
+The answers are under Chapter F2 in the free answers book, *Systems Design by Doing: Answers to the Questions*. Each states the answer, then the common wrong answer and why it is wrong.
 
 ### F2.9 Design record: A requirements table and a decision record
 
@@ -604,7 +604,7 @@ With a lock:    200
 
 7. Find a total that two people update, such as a stock card in a shop. Write the four steps, in order, by which they lose an update. Then add a lock, which may be a rule, and show that the final total is right.
 
-The answers are in `labs/f03_computer/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
+The answers are under Chapter F3 in the free answers book, *Systems Design by Doing: Answers to the Questions*. Each states the answer, then the common wrong answer and why it is wrong.
 
 ### F3.9 Design record: A cost table for one machine
 
@@ -837,7 +837,7 @@ The 429 reply carries `Retry-After: 30` and the 503 reply carries `Retry-After: 
 
 7. Think of an errand where you ask an office for something, such as a form or an exam result. Write the request and the reply in the shape of Figure F4.2. Write replies for 200, 404 and 429, and say what to do after each.
 
-The answers are in `labs/f04_internet/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
+The answers are under Chapter F4 in the free answers book, *Systems Design by Doing: Answers to the Questions*. Each states the answer, then the common wrong answer and why it is wrong.
 
 ### F4.9 Design record: A retry rule for each status code
 
@@ -1060,7 +1060,7 @@ Balances after a good transfer of 1000:
 
 7. Take a paper list that you know, such as farm sales or library loans. Design two tables for it, with a primary key and a foreign key. Write three rows for each table and one query that joins them. Work out its result by hand.
 
-The answers are in `labs/f05_databases/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
+The answers are under Chapter F5 in the free answers book, *Systems Design by Doing: Answers to the Questions*. Each states the answer, then the common wrong answer and why it is wrong.
 
 ### F5.9 Design record: A table design for the savings group
 
@@ -1266,7 +1266,7 @@ Your own run prints the versions that your machine has. The script names only th
 
 7. Pick a job that you do with several tools, such as milking, baking or opening a shop. Write a set-up record for it like Table F6.2. List at least four items in the order that you check them, with the test and the fix for each.
 
-The answers are in `labs/f06_workshop/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
+The answers are under Chapter F6 in the free answers book, *Systems Design by Doing: Answers to the Questions*. Each states the answer, then the common wrong answer and why it is wrong.
 
 ### F6.9 Design record: A set-up record for one machine
 
@@ -1552,7 +1552,7 @@ The `logic` fault raises an error only because the lab adds a check that compare
 
 7. List five things that your household buys, with prices in whole minor units. Put them in a dictionary and write a function that returns the dearest one. Work out the answer by eye first, then run the function and compare.
 
-The answers are in `labs/f07_python_first/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
+The answers are under Chapter F7 in the free answers book, *Systems Design by Doing: Answers to the Questions*. Each states the answer, then the common wrong answer and why it is wrong.
 
 ### F7.9 Design record: A contract for one function
 
@@ -1778,7 +1778,7 @@ The two containers agree. Customers are conserved: 25 arrived, 24 served and 1 w
 
 9. Watch a waiting line at a clinic, a mill or a bus stage, and note the longest that it gets. Write a container choice for it like Table F8.2. Then calculate how many moves a list would make to serve that line from the front.
 
-The answers are in `labs/f08_python_labs/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
+The answers are under Chapter F8 in the free answers book, *Systems Design by Doing: Answers to the Questions*. Each states the answer, then the common wrong answer and why it is wrong.
 
 ### F8.9 Design record: A container choice for one job
 
@@ -2000,7 +2000,7 @@ The revision in your own record will differ from `abc1234`, because it names you
 
 8. Measure something by hand, such as the water in a tank, a day's eggs or the cash in a till. Write an evidence record for it, with the date and time in place of the revision. Add a second record for a check that you did not make.
 
-The answers are in `labs/f09_running_labs/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
+The answers are under Chapter F9 in the free answers book, *Systems Design by Doing: Answers to the Questions*. Each states the answer, then the common wrong answer and why it is wrong.
 
 ### F9.9 Design record: An evidence record for one run
 
@@ -2235,7 +2235,7 @@ Figure F10.4 has two parts. In the upper part each row is one worker, and the di
 
 9. Time ten waits of your own, for water, a bus or a web page. Find the mean, the median and the 90th percentile by nearest rank. Say which number you would give to someone who is planning their day, and why.
 
-The answers are in `labs/f10_maths/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
+The answers are under Chapter F10 in the free answers book, *Systems Design by Doing: Answers to the Questions*. Each states the answer, then the common wrong answer and why it is wrong.
 
 ### F10.9 Design record: A capacity estimate for one service
 

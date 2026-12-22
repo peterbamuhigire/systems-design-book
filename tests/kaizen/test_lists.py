@@ -82,3 +82,19 @@ def test_book_carries_front_appendices_and_back(parts):
     # front tables are unnumbered, so the list of tables only holds chapter and appendix tables
     assert 'numbering: _ => "Front' not in src
     assert "Appendix A" not in T.part_source(1, parts).split("\n", 3)[0]
+
+
+def test_the_list_of_figures_credits_the_pictures_made_with_ai(parts):
+    src = T.book_source(parts)
+    credit = src.index("Claude Opus 5.6, directed by Peter Bamuhigire")
+    assert src.index("List of figures") < credit < src.index("List of tables")
+
+
+def test_every_part_overview_fits_on_one_page(parts, tmp_path):
+    import fitz
+    src = [T.preamble("Overviews", "Overviews")]
+    src += [T.overview(T.Converter(), n, parts[n]) for n in sorted(parts)]
+    pdf = T.build("overviews", "\n\n".join(src), tmp_path, False)
+    with fitz.open(pdf) as doc:
+        starts = [p for level, title, p in doc.get_toc() if title.startswith("Part ")]
+        assert starts == list(range(1, 11)) and doc.page_count == 10
