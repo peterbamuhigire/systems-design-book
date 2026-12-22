@@ -2,7 +2,7 @@
 
 ## Lab steps
 
-- **Step 2.** With 4 threads making 20,000 IDs each on one till, a generator without a lock produced tens of thousands of duplicates on the build machine (58,208 of 80,000 in one run; the count varies from run to run because it depends on when threads switch): two threads read the same sequence number and both use it. With a lock around reading and updating the sequence, 80,000 IDs and 0 duplicates. With `--threads 2`, about 19,000 duplicates without a lock, 0 with one.
+- **Step 2.** With 4 threads making 20,000 IDs each on one till, a generator without a lock produced tens of thousands of duplicates on the build machine (58,208 of 80,000 in one run; the count varies from run to run because it depends on when threads switch): two threads read the same sequence number and both use it. With a lock around reading and updating the sequence, 80,000 IDs and 0 duplicates. With `--threads 2`, thousands of duplicates without a lock (19,000 in one run, 5,898 in another), 0 with one.
 - **Step 3.** When the clock steps back 5 ms part-way through 60,000 IDs, ignoring it produces 15 duplicates (the same milliseconds are used again with the sequence restarting at 0) and 1 ID smaller than the one before; refusing to issue IDs until the clock catches up refuses 12 requests; waiting for the clock to pass the last time used produces no duplicates, refuses none, and waits 4 ms in all. With `--back-ms 50`: 150 duplicates, 147 refused, or 49 ms waited.
 - **Step 4.** Sorting 50,000 receipts from 20 tills by ID, with perfect clocks, 16.9% sort after a receipt issued later, never by more than 1 ms (receipts in the same millisecond sort by till number). With clocks within ±20 ms, 79.1% and up to 39 ms out of place; within ±500 ms, 93.7% and up to 943 ms. IDs are ordered only to within the clocks' disagreement.
 - **Step 5.** An ID made at 123,456 ms after the epoch on machine 7 decodes back to time 123,456 ms, machine 7, sequence 0.
@@ -31,3 +31,11 @@
 ## Interview question
 
 10. Give each till (or receipt server) a machine number leased from the tax authority's registry; generate 64-bit IDs locally from a millisecond clock, the machine number and a sequence, under a lock, waiting when the clock steps back or the sequence runs out, and refusing to start if the clock is far behind the last ID issued. Store the last time used so a restart cannot reuse it. If the law requires gapless numbers per business, keep a separate counter per till, reserved in blocks, and record voided receipts so gaps are explained. Print the ID as a short code with a check digit on the receipt.
+
+## Write your own
+
+11. A good answer contains: (a) bits for each part, with the total; (b) the lifetime from the time bits, and the receipts per till per second from the sequence bits; (c) a rule for a clock that goes back.
+
+    Sample: 12 tills need 4 bits (16 values). Time in seconds with 30 bits lasts about 34 years, and 3 sequence bits allow 8 receipts a second for each till, 37 bits in all. If its clock goes back, a till keeps using the last time it issued until the clock catches up.
+
+    The common mistake is to give the time too few bits. With 20 bits of seconds the numbers would repeat after about 12 days.

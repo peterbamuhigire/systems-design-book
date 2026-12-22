@@ -31,3 +31,11 @@
 ## Interview question
 
 9. Writes are rare and reads are many, so design for reads. Create codes from a counter (handed out in blocks to each app server so they do not coordinate per link), scrambled so they cannot be enumerated, or random 7–8 character codes with a uniqueness check. Store code → long link and expiry in a key-value store, replicated across regions. Put a cache in front: a small share of hot links serves most clicks. Redirect with 302 if you count clicks, 301 if not. Expire links lazily on read and with a background sweep; count clicks asynchronously. Rate-limit creation and guessing, and scan new links for abuse.
+
+## Write your own
+
+10. A good answer contains: (a) a yearly count of links and where it comes from; (b) the counter length from 62^k ≥ n and the random length from n² / (2 × 62^k) < 1; (c) a choice that names who may open the links.
+
+    Sample: a school sends 2,000 links a year. A counter needs 2 characters (62² = 3,844). Random codes of 3 characters give 2,000² / (2 × 238,328) = 8.4 expected collisions, and 4 characters give 0.14. Fee letters are private, so the school uses random codes, longer than 4 characters to resist guessing, and a sign-in.
+
+    The common mistake is to compare 62^k with n for random codes. That is the test for a counter; random codes collide long before the space is full.

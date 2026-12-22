@@ -30,3 +30,11 @@
 ## Interview question
 
 9. Partition by phone number on a consistent-hash ring with virtual nodes; keep 3 replicas, in different racks or sites. Use W=2, R=2 for registrations and fraud reads, so reads see the latest registration and one node can fail. Version each record (a version number from the registration system, or vector clocks if concurrent writes can happen) and resolve conflicts by a stated rule. Use hinted handoff for short outages, read repair on reads, and Merkle-tree anti-entropy in the background. Add a secondary index by national ID for "how many SIMs does this person hold", maintained asynchronously.
+
+## Write your own
+
+10. A good answer contains: (a) a chance of being out of reach, with a reason; (b) the failure chance for W = 1, 2 and 3; (c) W and R with R + W > 3, chosen for what the record needs.
+
+    Sample: each of three places is out of reach on 10% of days. A write fails 0.1% of the time with W = 1 (all three out), 2.8% with W = 2 and 27.1% with W = 3. The group takes W = 2 and R = 2, because 2 + 2 > 3.
+
+    The common mistake is to think that W = 3 is safest. Every read then finds the write, but one closed door stops all writing.

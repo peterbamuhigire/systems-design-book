@@ -177,3 +177,10 @@ def test_pedagogy_option_reports_caption_axis_and_colour(tmp_path):
     assert not {"caption", "axis", "colour"} & set(k)
     k, _ = kinds(tmp_path, [good], BOOK)
     assert "caption" not in k  # off unless asked
+
+
+def test_sentence_that_opens_with_a_label_is_a_citation(tmp_path):
+    book = BOOK.replace("**Figure 1.1.**", "Figure 1.1 shows the shape in one view.\n\n**Figure 1.1.**")
+    assert book != BOOK
+    k, _ = kinds(tmp_path, [row(status="made", alt_text=ALT)], book)
+    assert not {"duplicate", "uncited"} & set(k)

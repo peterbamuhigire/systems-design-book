@@ -31,3 +31,11 @@
 ## Interview question
 
 9. Bind the app to the device at registration (a key pair kept in the phone's secure store), confirmed by an SMS or call to the registered number and checked against SIM-swap records. Sign in with the PIN, checked by the server against a salted scrypt or Argon2 hash, with a small attempt limit and a cooling-off lock; refuse common PINs. Issue a short-lived access token (minutes) and a rotating refresh token with reuse detection, both tied to the device key. Ask for a one-time code or biometric approval for large transfers and new payees. Log every sign-in, let customers sign out other devices, and alert on new devices and SIM changes.
+
+## Write your own
+
+10. A good answer contains: (a) the number of possible codes; (b) the chance of a guess within the attempt limit; (c) the time to try every code, and one change that follows from the numbers.
+
+    Sample: a school portal has 800 parents with 4-digit PINs. Three tries at one account succeed 3 / 10,000 = 0.03% of the time if PINs are random. If the hashes are stolen, trying all 10,000 PINs at 35 ms takes 350 s for each parent, or about 3.2 days for all 800. The school should allow longer passwords and keep the attempt limit.
+
+    The common mistake is to trust the slow hash to protect a 4-digit PIN. It only delays a thief who has the database; the attempt limit protects the sign-in page.

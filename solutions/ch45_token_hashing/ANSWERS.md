@@ -30,3 +30,11 @@
 ## Interview question
 
 9. Place meter records on token servers with a consistent-hash ring of about 100 virtual nodes per unit of capacity, weighted by each server's size; keep 2 or 3 replicas on the next distinct servers. When a server is added, only its share moves, and it can be copied before it takes traffic. Clients (the payment gateway) keep the ring and route each purchase directly. Use bounded loads, or caching of hot meters, for the busy ones. Token generation per meter must be serialised, so each meter's requests go to its owner and its replica takes over only through a lease with fencing (Chapter 44).
+
+## Write your own
+
+10. A good answer contains: (a) the number of files and clerks; (b) the count moved by the modulo rule and by a fair share; (c) one file that is busy by itself, with a remedy other than moving it.
+
+    Sample: 240 files go from five clerks to six. Under number modulo clerks, a file stays only if its number gives the same remainder for 5 and for 6, so 40 stay and 200 move. A fair share moves 240 / 6 = 40. One large customer whose file is opened all day stays busy wherever it is put, so two clerks need a copy.
+
+    The common mistake is to expect the modulo rule to move only the new clerk's share.

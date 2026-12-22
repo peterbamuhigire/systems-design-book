@@ -31,3 +31,11 @@
 ## Interview question
 
 9. Store each subscriber's count for the current window in a shared in-memory store with an atomic increment and an expiry, or route each phone number to a home node and count there. Use a sliding window (or a token bucket) rather than a fixed minute, so bursts at the boundary do not pass twice. Decide what happens when the store is down: fail open (admit) for a short time is usual for a gateway, with an alarm. For busy partner keys, hand out token batches to each node. Return a clear USSD message when a session is refused, and measure refusals per subscriber.
+
+## Write your own
+
+10. A good answer contains: (a) the limit, the number of desks and the arrivals at each; (b) the refusals when the limit is split, against a shared count; (c) the most that could be admitted if every desk applied the whole limit alone.
+
+    Sample: 30 meal tickets and three desks with 15, 8 and 5 people. Split into 10 each, the first desk refuses 5 people although only 28 came. One shared count refuses nobody. Three desks that each allow 30 could give out 90.
+
+    The common mistake is to test only equal arrivals, which hide the problem: a split limit fails when one desk is busier than the others.

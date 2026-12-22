@@ -30,3 +30,11 @@
 ## Interview question
 
 9. Put an edge cache in each district (or school cluster) and a shield cache regionally in front of a single origin. Encode each lesson once into a few bitrates (Chapter 49) and cut it into segments that cache well. Set long freshness times for segments, which never change, and short ones with stale-while-revalidate and ETags for playlists. Coalesce requests at the shield. Pre-load the next week's lessons to edges at night when the link is idle, and let schools keep watching from the edge when the link to the capital is down.
+
+## Write your own
+
+10. A good answer contains: (a) the file size and the number of people; (b) the data over the link without and with a local copy, re-checks included; (c) a freshness time that suits how often the file changes.
+
+    Sample: 40 pupils download a 50 MB past paper. Without a copy, 40 × 50 MB = 2,000 MB crosses the link. With one local copy, 50 MB does, plus five daily re-checks of about 1 KB each. A past paper does not change, so a day-old copy is safe.
+
+    The common mistake is to download the whole file again at every check. A re-check only asks whether the file has changed.

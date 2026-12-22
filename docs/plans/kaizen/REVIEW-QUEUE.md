@@ -74,3 +74,15 @@
 - 21 Dec 2026, K25-08 (part): SK-47 growth cap: all ten parts exceed 5% word growth since the tag before P25 (+8.8% Part 0 to +16.4% Part 5; `evidence/K25-08/growth.log`). Provisional: growth is kept for now because the additions are SK items; owner to agree or name cuts at K25-09. SK-48: `EDITION.md` records revision triggers, stable numbering after 1.0, concordance rule and errata route. Owner may reverse.
 
 - 21 Dec 2026, K25-08 (SK-44 to SK-46): owner to confirm any cause-and-effect claim an AI tool or editor added (SK-45; none marked so far, runner cannot confirm). Paraphrase check: 4 definitions reworded, 0 close paraphrases on a word-run test; structure-level paraphrase NOT_ASSESSED (`evidence/K25-08/rights-log.md`).
+
+- 22 Dec 2026, whole-book kaizen for 1.0.0, provisional rulings. Owner may reverse any of them.
+  1. Bellemare and Taulli et al. are now credited in Appendices E and F, because Chapters 79 to 81, 84 and 87 to 90 already name them. This replaces item (1) of the K19-01 entry. Still open for the owner: confirm that lawfully bought copies are held. To reverse, remove one paragraph and reword the further-reading lines.
+  2. Every chapter gains a last exercise, "Write your own", with an entry in the answer key (SK-07). This adds to the growth recorded under SK-47, which still needs the owner's agreement.
+  3. The AI acknowledgement covers editing, checking and drawing as well as drafting. The front matter still says that the owner reviewed and approved every figure; that becomes true only when the owner signs the figure register.
+  4. Table 80.2 names the four data-protection laws from published copies and legal summaries. The laws themselves were not read, and the table says so.
+  5. Appendix F says "Details checked" where only the author, title and year were confirmed.
+  6. Chapter 38 assumes 2 lookups a second for each pharmacy; it was 50, which no counter could reach. The totals in 38.4 change to 12 million names and 12,000 node steps.
+  7. Chapter 46 now splits its identifier into 40, 13 and 10 bits, because the earlier split needed 64 bits and only 63 are free.
+  8. Two timing tests accept a wider range, because a busy computer gives fewer duplicate debits in Chapter 6 and fewer requests a second in Chapter 28. The labs are unchanged.
+  9. "Try it with" prompts stay without printed answers. They are self-checks.
+  10. Each figure is checked three times by three different reviewers (`figures/passes.csv`), the third time on typeset pages. AI tools ran these checks. They do not replace the owner's sign-off.

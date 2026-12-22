@@ -15,7 +15,7 @@
 
 ## Apply
 
-4. After 14 days, with a half-life of 7 days, A's 800 lookups have halved twice: 800 × ½ × ½ = 200. B's 150 lookups today count in full. A is still suggested first (200 against 150), because a half-life of 7 days forgets slowly. With a half-life of 2 days A has halved seven times: 800 ÷ 128 = 6.25, so B comes first. A shorter half-life follows the season faster and forgets steady favourites sooner.
+4. After 14 days, with a half-life of 7 days, A's 800 lookups have halved twice: 800 × ½ × ½ = 200. B's 150 lookups today count in full. A is still suggested first (200 against 150), because a half-life of 7 days forgets slowly. With a half-life of 2 days A has halved seven times: 800 ÷ 128 = 6.25, so B comes first. A shorter half-life follows the season faster and forgets steady favourites sooner. B comes first for any half-life below about 5.8 days (14 ÷ log₂(800 / 150)).
 
 ## Extend the lab
 
@@ -30,3 +30,11 @@
 ## Interview question
 
 9. Build a trie (or a sorted list with prefix ranges) of medicine names from the national formulary, with brand names and common misspellings pointing to the generic. Keep the top 5 completions at each node from decayed lookup counts, rebuilt every few minutes from a log of lookups and swapped in atomically. Serve it from memory on several replicas, or ship the whole index to the phone: it is small. Debounce on the client (about 200 to 300 ms), cache recent prefixes on the phone for poor connections, and personalise by pharmacy region. Never let popularity hide a name the pharmacist typed exactly.
+
+## Write your own
+
+10. A good answer contains: (a) a real prefix and the three names stored at its node; (b) a half-life with a reason; (c) both decayed counts and the order they give.
+
+    Sample: under "pa" a pharmacy stores Panadol, paracetamol and Paragon tape. An old favourite sold 40 fourteen days ago. With a half-life of 7 days it now counts 40 × ½ × ½ = 10, so a product with 15 sales today ranks first.
+
+    The common mistake is to subtract a fixed amount instead of halving. After 14 days at a 7-day half-life a quarter is left, not zero.

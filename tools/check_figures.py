@@ -52,7 +52,7 @@ COLUMNS = ("label chapter section_cited kind title claim reader_question source_
 STATUSES = ["planned", "specified", "made", "checked", "signed off"]
 KINDS = {"table", "chart", "diagram", "illustration", "formula"}
 LABEL = re.compile(r"^(Figure|Table|Formula) ((F\d+|\d+|[A-Z])\.(\d+))$")
-CAPTION = re.compile(r"^\**(Figure|Table) ((?:F\d+|\d+|[A-Z])\.\d+)\b")
+CAPTION = re.compile(r"^\**(Figure|Table) ((?:F\d+|\d+|[A-Z])\.\d+)(?=[.:*])")
 IMAGE = re.compile(r"^!\[")
 
 

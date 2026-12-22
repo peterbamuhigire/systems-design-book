@@ -30,3 +30,11 @@
 ## Interview question
 
 9. Pre-compute and warm the cache before 10:00 (results, school pages, the national summary) in stages, with jittered lifetimes. Serve hot pages with early refresh and single-flight rebuilds; never let a miss on the summary page reach the database more than once. Put a Bloom filter of valid candidate numbers in front of lookups, cache "not found" briefly, and rate-limit by client. Keep results immutable once published, so lifetimes can be long; add a CDN for static pages and an SMS short code for those without data.
+
+## Write your own
+
+10. A good answer contains: (a) a request rate and a production time; (b) the number of times the page is produced without protection and with one producer at a time; (c) the size of the filter in bits, with n and the false-positive rate stated.
+
+    Sample: 30 parents a minute ask for a results list that takes 2 minutes to prepare. Without protection it is prepared about 60 times; with one producer, once. A filter for 300 admission numbers at 1% needs 2,876 bits, about 360 bytes, and 7 hash functions.
+
+    The common mistake is to size the filter for the wrong numbers people might try. It is sized for the real numbers it stores.
