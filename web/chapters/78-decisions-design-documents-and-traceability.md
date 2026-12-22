@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 77](ch:77) (requirements with identifiers, so that a design can point to each one). You will meet: provisional decision, design document, non-goal, traceability, orphan, change impact, change intake. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![In a store room a new developer lifts up a box and looks at it with a puzzled face. Every other box on the shelves has a label; this one has none. Beside her are a cleared desk and an empty chair.](../images/ch78-opening.svg)
+
+**Opening picture.** The box stands for an old decision. It has no label, and the person who put it there has left. Is it safe to remove?
+
 ## 78.1 The problem: Nobody remembers why the queue was chosen
 
 A school-fees team picks a managed queue to send short message service (SMS) receipts. A year later a new developer finds the bill, sees a cheaper option and proposes a change. Nobody remembers what else was considered, what the team assumed about volume or who agreed. The old developer has left. The new one reverses the choice, the receipts stop for two days and the school owner asks who decided. The question this chapter answers is: how do you write a choice down so that it can be checked, revisited and traced to the need it serves?

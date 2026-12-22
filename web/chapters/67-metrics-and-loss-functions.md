@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 66](ch:66). You will meet: PR-AUC, focal loss, expected-cost threshold. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![A woman in a headwrap leans over a wide wooden tray holding hundreds of pale beans. Her fingers have found the only two bad ones, which stand out in a different colour. Behind her a man stacks sacks in the store.](../images/ch67-opening.svg)
+
+**Opening picture.** Two bad beans in a whole tray. Call every bean good and you are nearly always right, yet you have found nothing.
+
 ## 67.1 The problem: A model that is 99.85% accurate may still be worth nothing
 
 The fraud team has a first model and a report that says it is 99.85% accurate with a ROC-AUC of 0.998. Both numbers are true, and neither says whether the model is worth deploying. Fraud is about two transactions in a thousand: almost any model is accurate, and almost any model ranks an average fraud above an average honest payment.

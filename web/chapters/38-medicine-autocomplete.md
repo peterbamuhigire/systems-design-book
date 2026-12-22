@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 14](ch:14) (a cache keeps answers close to where they are asked) and [Chapter F8](ch:F8) (big-O: how work grows with the size of a list). You will meet: trie, decay, half-life, debouncing. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![A pharmacist in a white coat holds one finger over a laptop keyboard. Five medicine boxes with labels but no words stand in a row on the counter, and the first is orange. A customer on the near side looks at them.](../images/ch38-opening.svg)
+
+**Opening picture.** A few letters are typed and five likely medicines are offered. The one that most people want this season comes first.
+
 ## 38.1 The problem: Suggest the five likeliest medicines after a few letters, even on a slow connection
 
 A pharmacy app looks up medicines from the national list as the pharmacist types: after three or four letters it should offer the five names most likely wanted, quickly, on a slow connection. Popularity changes with the seasons: in a malaria season, artemether combinations are looked up far more often than in the dry months.

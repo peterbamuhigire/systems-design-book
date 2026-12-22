@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 2](ch:2) (a server queues work when it is busy), [Chapter 12](ch:12) (an index turns a scan into a lookup) and [Chapter 14](ch:14) (a cache answers repeat reads). You will meet: connection pool, read replica, read-your-writes. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![In a school yard a clerk works at one desk under a tree, with a line of twelve parents stretching away from it. In front, two pairs of helpers carry two empty orange desks towards the clerk.](../images/ch18-opening.svg)
+
+**Opening picture.** One desk cannot serve everyone on the first day of term. More desks will help only if each one hears about every payment.
+
 ## 18.1 The problem: Term starts, and one database cannot answer everyone
 
 A school-fees platform lets parents check what they owe and pay by mobile money. For most of the term it is quiet. On the first days of term, parents in every district check balances and pay at once. The peak is 2,400 balance checks and 300 payments a second, against one database that can serve 1,500 queries a second.

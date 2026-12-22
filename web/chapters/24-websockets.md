@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 2](ch:2) (latency and throughput are measured, and a percentile describes the slow end) and [Chapter 16](ch:16) (a load balancer decides which server takes a connection). You will meet: short polling, long polling, server-sent events, WebSocket, WebSocket frame, heartbeat. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![In a coffee exporter's room three buyers follow an online auction, two on phones and one on a laptop. One of them picks up a bean. A screen on the wall shows the price as bars. On the long table in front of them stands an orange tray of pale green, unroasted coffee beans. Full sacks of coffee lean against the wall.](../images/ch24-opening.svg)
+
+**Opening picture.** The beans stay still while their price moves. A buyer who sees it two seconds late bids against a price that has already gone.
+
 ## 24.1 The problem: A buyer who sees the price two seconds late bids against a price that is gone
 
 A coffee exchange runs its weekly auction online. Lots of graded coffee come up one after another, and 500 buyers from exporters and roasters watch the price of each lot move as bids arrive, a hundred or so changes in ten minutes. A buyer who sees a price two seconds late bids against a price that is already gone.

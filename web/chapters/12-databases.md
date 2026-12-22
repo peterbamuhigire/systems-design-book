@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 2](ch:2) (latency is service time plus waiting) and [Chapter 4](ch:4) (a transaction is all or nothing). You will meet: database page, full table scan, B-tree index, query planner, selectivity, online transaction processing (OLTP), online analytical processing (OLAP), row store, column store, dictionary encoding. Time: about 2 hours to read, 1 hour for the lab.*
 
+![In a records room lined with files, a woman on a step stool draws one bright file from a high shelf. To her right a man lifts a large box on to a stack of others.](../images/ch12-opening.svg)
+
+**Opening picture.** One clerk needs a single file. The other needs a little from every box. No one way to arrange the shelves suits them both.
+
 ## 12.1 The problem: One table serves a lookup and a report badly
 
 A district land registry keeps 200,000 parcel records. Banks check a parcel's owner before every land-backed loan: one record at a time, hundreds of times an hour. At the end of each month, the planning office asks for the total registered area in each district: every record, but only two of its six fields.

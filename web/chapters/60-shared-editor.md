@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 19](ch:19) (replication and conflicts), [Chapter 24](ch:24) (pushing updates to clients) and [Chapter 48](ch:48) (ordering messages from several senders). You will meet: operational transformation, sequence conflict-free replicated data type (CRDT), tombstone. Time: about 2 hours to read, 1 hour for the lab.*
 
+![Two offices with the walls cut away and a path and trees between them. On the left three officers write on one large orange plan on a table. On the right, in a small office far off, a fourth officer writes on a copy of the same plan.](../images/ch60-opening.svg)
+
+**Opening picture.** Three officers change the plan here and a fourth changes a copy far away. In the end, both must say the same thing.
+
 ## 60.1 The problem: Let officers edit one plan together, including offline, and end with the same text
 
 A district's five-year development plan is written by officers from health, education, works and planning, in the district headquarters and in sub-county offices with patchy internet. They edit the same document at the same time, and some work offline for an afternoon and sync when the connection returns.

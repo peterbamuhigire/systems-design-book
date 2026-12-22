@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 45](ch:45) (a ring places keys on nodes), [Chapter 46](ch:46) (an id generator packs time, node and sequence) and [Chapter 50](ch:50) (storage tiers hold what is rarely read). You will meet: shard-aware id, shard map, image variant, hot counter. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![Two scenes side by side. On the left a man photographs a plain wooden chair in the yard outside a house. On the right a woman, seen from behind in her own room, looks at the same chair on her phone.](../images/ch51-opening.svg)
+
+**Opening picture.** One used chair, one photo. The listing must reach a buyer across the city quickly, at a size that suits a small screen.
+
 ## 51.1 The problem: Listings must be spread over many databases, photos must fit a phone and one viral listing must not stall its counter
 
 A marketplace lets people sell second-hand goods (phones, furniture, school uniforms, motorcycle parts) by posting a few photos and a price. Buyers scroll a feed of listings on their phones and like the ones they want. Millions of listings must be spread across several databases, photos taken on 12-megapixel phones must reach buyers on mobile data, and a listing that goes viral can collect thousands of likes a second.

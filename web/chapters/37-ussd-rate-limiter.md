@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 4](ch:4) (a lock or a transaction makes a read and a write one step) and [Chapter 5](ch:5) (a limiter counts requests per key in a window). You will meet: quota, spike arrest, lost update, atomic increment, home node, fail open. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![A hall with four open doors, one doorkeeper beside each. All four look at a single tally board with an orange frame that stands in the middle of the floor. It carries eight chalk strokes. A visitor waits in each of the two far doorways.](../images/ch37-opening.svg)
+
+**Opening picture.** Four doorkeepers, one count. If each must walk to the board before letting anyone in, every visitor waits.
+
 ## 37.1 The problem: Four gateway nodes must agree on one count without slowing every session
 
 An Unstructured Supplementary Service Data (USSD) gateway connects phones dialling a short code (balance checks, mobile-money menus, voting) to the services behind it. Scripts on a few phones can open sessions in a tight loop and starve everyone else, so the gateway allows each phone number 10 sessions a minute. The gateway runs on four nodes, and a request can land on any of them.

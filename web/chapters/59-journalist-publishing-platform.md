@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 40](ch:40) (caching and stale copies), [Chapter 51](ch:51) (user uploads) and [Chapter 54](ch:54) (a ranking built from many small counts). You will meet: revision keyframe, escape-first rendering, TF-IDF, capped applause. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![On a freshly mended road a community reporter writes in an orange notebook while a road worker, one hand on a shovel, points at the smooth new surface. Beyond them a minibus comes along the road past houses and trees.](../images/ch59-opening.svg)
+
+**Opening picture.** One worker, one mended road, one page of notes. The story will change many times before it is published, and each version matters.
+
 ## 59.1 The problem: Keep every revision, publish safely and suggest related stories
 
 A platform helps community reporters (teachers, health workers, youth groups) publish local news: a road finally repaired, a clinic's new opening hours, a school's exam results. Writers draft in the browser and edit their stories many times; editors compare versions before publishing; readers clap for stories they value and get suggestions for related ones.

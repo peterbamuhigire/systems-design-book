@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 40](ch:40) (a delivery network serves files near the listener) and [Chapter 49](ch:49) (media is cut into segments and the player adapts its quality). You will meet: item-to-item similarity, prefetch, storage tiers. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![A young woman with earphones sits by a bus window and holds a phone. In the glass ahead of her a singer with a microphone and a man playing a drum appear as a faint reflection. Trees and shops pass outside.](../images/ch50-opening.svg)
+
+**Opening picture.** She has just started one song. The service must already have the next one ready, and it may be by someone she has never heard.
+
 ## 50.1 The problem: A listener expects the next song at once, and the service must recommend, prefetch and store sensibly
 
 A new service streams music by local artists: gospel, afrobeat, kadongo kamu, bongo flava, hip hop. Listeners use phones on mobile data and want the next song to start at once. The catalogue grows every week, a handful of songs get most of the plays, and the service must suggest songs listeners will like, including new releases nobody has heard yet.

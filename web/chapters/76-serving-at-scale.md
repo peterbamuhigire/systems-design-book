@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: Chapters [66](ch:66) to [75](ch:75). You will meet: offered load, micro-batching, quantisation. Time: about 1 hour to read, 1 hour for the lab.*
 
+![Two views of the same small ferry at the end of the same wooden jetty on a lake. On the left, under a high noon sun, a packed queue fills the jetty. On the right, with the sun low over the hills, the jetty is empty.](../images/ch76-opening.svg)
+
+**Opening picture.** The ferry stands for a service. Sized for the average hour, it is idle in the evening and leaves a crowd waiting at noon.
+
 ## 76.1 The problem: A service that is fine at the average can be slow at the peak
 
 The lab network has 3,240 customers (3,200 ordinary ones and 40 mule accounts); the real service has millions, and its busiest hour sets the bill. The team must decide how many machines the fraud check needs, whether to score requests one at a time or in batches, and whether a smaller, 8-bit version of the model is safe to run. Each choice trades cost against latency or accuracy, and each can be measured before it reaches customers. The question: how many machines does the check need at the busiest hour, and can batching and an 8-bit model cut that safely?

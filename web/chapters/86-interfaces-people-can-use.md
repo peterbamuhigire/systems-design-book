@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter F3](ch:F3) (text is bytes under an encoding), [Chapter 28](ch:28) (a client asks and a server answers) and [Chapter 77](ch:77) (a requirement names the real constraints of the user). You will meet: Unstructured Supplementary Service Data (USSD), short message service (SMS), navigation map, input validation, error message, low literacy, step count, quick usability test. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![At dusk a tired woman sits on the bench of a bus shelter with a bag beside her and frowns at an orange keypad phone in her hand. Across the road a man waits under a street lamp and a minibus passes.](../images/ch86-opening.svg)
+
+**Opening picture.** The day was long, the light is going and the phone has refused without saying why. The screen has to work for her.
+
 ## 86.1 The problem: Eleven key presses to send money, and a dead end
 
 A mobile-money menu takes eleven steps to send a payment, each a key press or a typed entry. At the amount screen, a user who types 50 sees the word Error and nothing else. There is no key to go back and no hint that the lowest amount is 500. The user dials again, and many do not. The question this chapter answers is: how do you design a screen that a tired stranger on a basic phone can finish, and how do you show that a redesign really helped?

@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter F1](ch:F1) (a system has parts, flows and failures); [Chapter F2](ch:F2) (a quality is a number with a target). You will meet: processor, core, memory, disk, cache, bit, byte, hexadecimal, latency, UTF-8, thread, race condition, lock. Time: about 2 hours to read, 1 hour for the lab.*
 
+![Behind a shop counter a woman and a man reach into the same open till drawer at the same moment. Both look up at the one display above it, and the man taps its edge.](../images/chf03-opening.svg)
+
+**Opening picture.** Both cashiers read the same total, and each adds one sale to it. The drawer gains two sales, but the display will remember only one.
+
 ## F3.1 The problem: A computer is fast at some things and very slow at others
 
 Two cashiers share one till drawer. The shop counts 200 sales in a morning, 100 for each cashier. At closing, the display shows the takings for only 100 sales, although the drawer holds the money for all 200. Neither cashier made an arithmetic mistake. Each one looked at the total on the display, added a sale and wrote the new total back. Each time, both looked before either wrote.

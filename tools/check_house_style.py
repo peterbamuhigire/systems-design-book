@@ -8,7 +8,8 @@ Reads the rendered pages, not the source, and fails on:
   margin   text that runs into the outer 0.6 inch of the page
   heading  a heading left alone at the foot of a page
   short    a page that carries fewer than MIN_LINES lines of text and no picture
-The cover (page 1) is not read. The rules are in figures/STYLE.md section 12. Needs PyMuPDF.
+The cover (page 1) is not read. After a cover that is
+only a picture, page 2 is the title page and may be short. The rules are in figures/STYLE.md section 12. Needs PyMuPDF.
 """
 import pathlib
 import re
@@ -63,7 +64,10 @@ def page_findings(page, number):
 
 def check(path):
     with fitz.open(path) as doc:
-        return [f for i in range(1, len(doc)) for f in page_findings(doc[i], i + 1)]
+        found = [f for i in range(1, len(doc)) for f in page_findings(doc[i], i + 1)]
+        if doc[0].get_images() and not doc[0].get_text().strip():    # a picture cover: page 2 is the title page, sparse by design
+            found = [f for f in found if f[:2] != (2, "short")]
+        return found
 
 
 def main(argv=None):

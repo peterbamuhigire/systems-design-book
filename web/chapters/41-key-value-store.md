@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 3](ch:3) (the consistency, availability, partition tolerance (CAP) theorem), [Chapter 7](ch:7) (replicas and quorums), [Chapter 17](ch:17) (key-value databases) and [Chapter 19](ch:19) (replication). You will meet: quorum, hinted handoff, read repair, anti-entropy, Merkle tree. Time: about 2 hours to read, 1 hour for the lab.*
 
+![At a market table under an umbrella a registration agent holds up an identity card with no words in one hand and a small orange SIM card in the other. The customer stands at the end of the table and watches. A phone lies between them.](../images/ch41-opening.svg)
+
+**Opening picture.** The agent ties one tiny SIM card to one identity card. That small record must survive even when a machine fails.
+
 ## 41.1 The problem: Keep every SIM registration readable and never lose one while machines fail
 
 Every subscriber identity module (SIM) card must be registered to a national ID before it works. Agents in shops and markets register cards all day; fraud checks and the regulator read registrations back, by phone number. Each record is small, and the only question ever asked is "what is the registration for this number?": a key-value store. It must keep working when a machine fails, and never lose a registration.

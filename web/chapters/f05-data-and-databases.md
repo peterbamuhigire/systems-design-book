@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter F1](ch:F1) (a system has parts and flows); [Chapter F4](ch:F4) (a client asks a server). You will meet: table, row, column, primary key, foreign key, SQL, query, join, transaction, minor unit. Time: about 2 hours to read, 1 hour for the lab.*
 
+![Six people are gathered round a table outdoors, near a mango tree. At the left the treasurer, an older woman, writes in a large open ledger. One of the five members points at the page while the others watch and wait.](../images/chf05-opening.svg)
+
+**Opening picture.** Every deposit is in the book, a page for each member. Yet asking who has paid the least means adding up five pages by hand.
+
 ## F5.1 The problem: A savings group cannot say who has paid the least
 
 A chama is a savings group. Five members each put money in every week. The treasurer keeps a paper ledger, a page for each member and a line for each deposit. At the end of the month, the group asks who has paid the least. The treasurer adds up five pages by hand and makes a mistake on the third.

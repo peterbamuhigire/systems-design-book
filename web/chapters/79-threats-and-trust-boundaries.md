@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 6](ch:6) (an API is a contract), [Chapter 43](ch:43) (a login proves who someone is) and [Chapter 77](ch:77) (a requirement is a number you can test). You will meet: trust boundary, actor, asset, authentication, authorisation, abuse case, audit event, threat register. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![On a school veranda a table is set with rows of closed envelopes. A parent in front of it has opened one and reads the sheet from inside with raised eyebrows. The clerk behind the table has turned away to a shelf, while a mother and a schoolboy wait on the left.](../images/ch79-opening.svg)
+
+**Opening picture.** Any parent can pick up any envelope. This one holds a stranger’s results, and no one is writing down who opened it.
+
 ## 79.1 The problem: Anyone with a student number can read any result
 
 A school-results service lets a parent read a child's marks by sending the child's student number. It works on the first day. On the second day a curious parent changes the number by one and reads a stranger's result. A teacher at one school opens a mark at another. Nobody notices, because the service keeps no record of who asked for what. The question this chapter answers is: how do you find the holes in a design before someone else does, close them and show that they are closed?

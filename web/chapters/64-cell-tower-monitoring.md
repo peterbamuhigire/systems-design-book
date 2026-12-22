@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: Chapters [10](ch:10) (windows), 26 (queues) and 36 (time-series storage). You will meet: delta-of-delta timestamp, rollup, hold period, alert hysteresis. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![A technician with a tool bag climbs a red-earth path to a fenced phone tower beside an orange generator hut on a hilltop. Far below in the valley, an operator in a small control room watches screens with charts.](../images/ch64-opening.svg)
+
+**Opening picture.** The control room knows the tower only by its readings. It must be sure the fault is real before it sends someone up the hill.
+
 ## 64.1 The problem: Keep ten thousand readings a second and alert only on real faults
 
 A mobile operator runs 5,000 cell towers, many on hilltops reached by a long drive. Each tower reports about 20 metrics every 10 seconds: cabinet temperature, battery voltage, generator fuel, traffic, dropped calls. The network operations centre must keep this history, draw charts over days or years, and raise an alert when a tower is about to fail, without waking engineers for noise.

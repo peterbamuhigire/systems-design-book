@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: Chapters [F3](ch:F3), [F7](ch:F7), [F8](ch:F8) and [F9](ch:F9). You will meet: average, median, percentile, power, logarithm, probability, independent events, rate, Little's Law, estimate. Time: about 4 hours to read and practise, 45 minutes for the lab.*
 
+![A service hall with a row of windows along the back wall. Nineteen people walk away to the door on the right. In front, in a row of empty chairs, one tired woman in an orange dress still sits under the wall clock, holding a small paper slip.](../images/chf10-opening.svg)
+
+**Opening picture.** Nineteen people were served quickly and one was not. The average speaks for the nineteen, so it hides the one still in the chair.
+
 ## F10.1 The problem: The average says the service is fine, and the users say it is not
 
 A service answers 100 requests. Most take 80 to 100 milliseconds. Five take far longer: three take 800 and two take 2,000. The average is 146 milliseconds, and the dashboard shows it in green. Yet one user in twenty waited close to a second or more, and the two unluckiest waited two seconds.

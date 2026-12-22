@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: Chapters [66](ch:66) to [71](ch:71). You will meet: training-serving skew, feature registry. Time: about 1 hour to read, 1 hour for the lab.*
 
+![Two kitchens stand side by side with a wall between them, and the same recipe sheet hangs in both. A man measures salt with a big spoon; a woman in the other kitchen measures it with a tiny one.](../images/ch72-opening.svg)
+
+**Opening picture.** Same recipe, two spoons, and no alarm sounds. The kitchens stand for two programs that work out the same number in two different ways.
+
 ## 72.1 The problem: A model can be wrong in production while nothing crashes
 
 The model was trained on features computed in batch from history. In production, a separate service computes the same features one transaction at a time, written by another team from a description in a ticket. If the two disagree, the model receives inputs it never saw in training, and nothing crashes: the scores are simply wrong. This chapter makes the disagreement visible and builds the guards against it. The question: how do you know the service computes each feature the way training did, and what does a mismatch cost?

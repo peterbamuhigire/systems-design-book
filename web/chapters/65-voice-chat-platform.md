@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 24](ch:24) (real-time connections), [Chapter 45](ch:45) (placement) and [Chapter 49](ch:49) (streaming). You will meet: spill placement, selective forwarding unit, mixing server, mesh call. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![In the middle a radio presenter with headphones speaks into an orange microphone. Around the studio people listen: a cook with a phone on the kitchen table, passengers in a minibus taxi, and two farmers in a field with one phone.](../images/ch65-opening.svg)
+
+**Opening picture.** One voice, many listeners. Each new listener adds a little to the bill, so the platform must send the voice cheaply.
+
 ## 65.1 The problem: Carry live voice to thousands of listeners without a bill that grows with speakers times listeners
 
 Community radio presenters want to host live voice rooms on phones: a morning show where listeners call in about farming prices, a youth debate, a church choir rehearsal. A popular show has tens of thousands of listeners and a handful of speakers; a committee meeting has ten people who all speak. Most people join on mobile data with a weak uplink.

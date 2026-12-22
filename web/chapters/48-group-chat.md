@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 9](ch:9) (a message can be sent now and acknowledged later), [Chapter 24](ch:24) (a WebSocket keeps a live connection) and [Chapter 44](ch:44) (an outbox keeps a message until it is sent). You will meet: deduplication, head-of-line blocking, group sequence. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![In a market three traders at separate stalls read phones, and the same white message bubble floats beside each of them. To the right a fourth trader stands behind a brick wall and frowns at a phone. The bubble beside that trader is only a broken outline.](../images/ch48-opening.svg)
+
+**Opening picture.** Three phones have the same message. The fourth trader is behind a wall without signal. The system must notice the gap and fill it later.
+
 ## 48.1 The problem: Every member must see every message once, in the same order, over a network that guarantees none of that
 
 A market traders' association uses group chat to share prices, warn of inspections and organise deliveries. Members write from cheap phones on patchy mobile data in the market: messages are lost, some arrive twice, later ones overtake earlier ones, and a phone can lose signal for minutes. A price sent twice, missing, or shown in a different order on different phones causes real confusion.

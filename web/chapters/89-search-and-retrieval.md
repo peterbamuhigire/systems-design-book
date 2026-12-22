@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 22](ch:22) (an index trades space for speed), [Chapter 38](ch:38) (a trie answers prefix questions) and [Chapter F10](ch:F10) (arithmetic and estimates). You will meet: ranking, stop word, recall at k, precision at k, vector search, hybrid search. Time: about 2 hours to read, 1 hour for the lab.*
 
+![A pharmacist in a white coat stands at a counter and frowns at a laptop whose search page shows a cross and no result. Behind him tall shelves hold rows of medicine boxes with blank labels, and the one orange box stands just behind his shoulder.](../images/ch89-opening.svg)
+
+**Opening picture.** One letter is missing from the name, so the search finds nothing. The box is on the shelf behind him, in plain sight.
+
 ## 89.1 The problem: The pharmacist types the name and the product is not found
 
 A pharmacy keeps a catalogue of 2,000 products. A pharmacist types "paracetamol 500" and expects "Paracetamol tablets 500 mg" at the top. A slow search reads all 2,000 names for every query. A bare search that shows any product with either word returns 290 products and leaves the right one among them. Another pharmacist makes a typo, "paracetmol", and the search shows nothing, so the pharmacist thinks the product is out of stock. The question this chapter answers is: how do you find what a person meant, fast, and how do you measure that you did?

@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 14](ch:14) (a cache keeps work close to the reader), [Chapter 26](ch:26) (a queue carries work to background workers) and [Chapter 45](ch:45) (one busy key can overload one server). You will meet: fan-out on write, fan-out on read, hybrid feed. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![A woman sits on her veranda and reads a phone. Beyond the veranda two neighbours talk beside the path, and behind them stand a church with a cross, a mosque with a dome and a minaret, and a row of market stalls.](../images/ch47-opening.svg)
+
+**Opening picture.** Neighbours, church, mosque and market all post notices. Do they reach her page when they are posted, or when she opens it?
+
 ## 47.1 The problem: Each resident's feed must be built when a notice is posted or when the app is opened
 
 A district's noticeboard app lets residents follow the accounts they care about: neighbours, their church or mosque, the market association, the district office, the local radio station. Opening the app shows the newest notices from everyone they follow. A neighbour has a few dozen followers; the district office has almost everyone.

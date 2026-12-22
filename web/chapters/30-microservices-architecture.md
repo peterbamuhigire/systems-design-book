@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 8](ch:8) (a trace follows one request across services), [Chapter 11](ch:11) (a circuit breaker stops calls to a failing service), [Chapter 16](ch:16) (a load balancer spreads requests over instances) and [Chapter 25](ch:25) (a bulkhead limits what one dependency can use). You will meet: microservice, service registry, service discovery, fallback, failure isolation. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![A farmer stands in a maize field and holds up a phone. Below the field a winding path runs away to the hills, past twelve small huts. Beside each hut one messenger in an orange shirt walks with an envelope.](../images/ch30-opening.svg)
+
+**Opening picture.** One question now passes through a dozen hands. Each messenger must find the next, and if one is missing, no answer comes back.
+
 ## 30.1 The problem: A farmer's question now crosses a dozen services
 
 A farm-advisory platform answers farmers' questions by short message service (SMS) and app: when to plant, what the weather will do, which pest is eating the maize, what beans fetch at the nearest market. It began as one application. Now four teams want to release their parts on their own schedules, and the weather part needs ten times the machines of the rest during the planting season.

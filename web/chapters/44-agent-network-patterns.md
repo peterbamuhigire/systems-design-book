@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 11](ch:11) (a failure can be retried or routed around), [Chapter 26](ch:26) (a queue holds messages until a worker takes them) and [Chapter 27](ch:27) (events tell other services that something happened). You will meet: outbox, fencing token, back-pressure, hedged request. Time: about 2 hours to read, 1 hour for the lab.*
 
+![A mobile-money agent stands in a small wooden kiosk and counts banknotes while a customer waits at the counter. Two identical printed slips hang over the counter edge. One is torn off and the other is still coming out of the printer.](../images/ch44-opening.svg)
+
+**Opening picture.** One payment, two identical slips. The agent is busy counting, so nobody has yet seen that the message went out twice.
+
 ## 44.1 The problem: Four quiet failures can lose, repeat, stall or slow a money transaction
 
 Thousands of agents in shops take cash in and pay cash out for customers' mobile wallets. Each transaction is recorded in the ledger and announced to other systems: short message (SMS) receipts, agents' commissions, fraud checks. A settlement worker squares agents' accounts every half-minute. Notifications queue for an SMS gateway; balance lookups go to replicas.

@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 1](ch:1) (the idea of a bottleneck: the weakest tier sets throughput). You will meet: latency, throughput, capacity, utilisation, percentile, Little's Law, tail amplification, coordinated omission, load shedding. Time: about 2 hours to read, 1 to 2 hours for the lab.*
 
+![Inside a fuel-station shop a cashier serves calmly at one till on the left. A line of nine customers holding phones stretches back from it. The last, a man in an orange shirt nearest to us, looks along the line. Fuel pumps stand outside the window.](../images/ch02-opening.svg)
+
+**Opening picture.** Nothing is broken and the till never stops, yet the last customer waits behind everyone else. Requests at a busy server wait the same way.
+
 ## 2.1 The problem: A server below its limit can still make customers wait
 
 Your team runs the service that confirms mobile-money payments to merchants. Each request takes about 10 ms of CPU, so one server can handle 100 requests a second. On salary day, traffic grows from 50 to 90 requests a second. The server is still below its limit, yet merchants complain that customers are left waiting at the till for confirmation. The dashboard shows average latency up from 20 ms to 100 ms, and the slowest 1% of requests now take almost half a second.

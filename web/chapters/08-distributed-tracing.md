@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 2](ch:2) (latency is service time plus waiting). You will meet: trace, span, context propagation, waterfall, total time, self time, critical path, sampling, head-based sampling, tail-based sampling. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![Five people stand along an office corridor and pass one small parcel from hand to hand. The third holds it now. Each person looks only at their own hands, and nobody looks along the line.](../images/ch08-opening.svg)
+
+**Opening picture.** Each of the five says their own part was quick. Nobody is watching the parcel all the way from the first hand to the last.
+
 ## 8.1 The problem: Every team's dashboard is green and the purchase still takes 412 ms
 
 Buying a prepaid electricity token with mobile money takes 412 ms, and the target is 250 ms. Five teams own the five services a purchase touches: login, the meter lookup, the tariff, payment and fraud checks. Each team's dashboard shows its own service as fast. Each team suspects another.

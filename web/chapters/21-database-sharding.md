@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 15](ch:15) (a hash ring places keys on nodes) and [Chapter 18](ch:18) (replicas divide reads, never writes). You will meet: sharding, shard key, hash placement, range placement, scatter-gather, compound key. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![A health-insurance clerk in a blue head wrap sorts claim forms into a wall cabinet of twenty pigeonholes. Two of them are packed with orange forms that spill out and down to the floor. The other eighteen hold a few white forms or none.](../images/ch21-opening.svg)
+
+**Opening picture.** Each pigeonhole takes the claims of one district. Two districts hold almost half of the members, so two holes overflow while the others wait.
+
 ## 21.1 The problem: Two districts hold half the members, and an outbreak hits one
 
 A national health-insurance scheme pays clinics for treating its members. Every visit becomes a claim: written once, checked, paid, and read whenever the member or the clinic asks. The claims database has outgrown one machine, and [Chapter 18](ch:18) showed why replicas will not save it: the load is writes.

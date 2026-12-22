@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter F2](ch:F2) (the life of a system, from need to retirement), [Chapter F10](ch:F10) (percentiles and estimates) and [Chapter 2](ch:2) (latency and throughput). You will meet: stakeholder, functional requirement, non-functional requirement, fit criterion, acceptance criterion, assumption, quality scenario. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![In a clinic waiting room a phone lies on the counter and shows only a ring of loading dots. A nurse looks down at it with a worried face. A developer beside her points at the same phone and smiles. Four patients wait on a bench behind them.](../images/ch77-opening.svg)
+
+**Opening picture.** One screen, two verdicts. The nurse calls it slow, the developer calls it fast, and nobody has written down what fast means.
+
 ## 77.1 The problem: "It must be fast" cannot be built or tested
 
 A clinic asks for an appointment service. The nurse says it must be fast. The developer builds it and tests it on an office network with one user, where every screen answers in 90 ms, and calls it done. On the first Monday, 40 people use it at once from a clinic with a 2G link, and the booking screen takes nearly two seconds. The nurse says it is not fast. The developer says it is. Neither is wrong, because nobody wrote down what "fast" meant, for whom, under what load, or how it would be measured. The question this chapter answers is: how do you turn a wish into a statement that a test can pass or fail?

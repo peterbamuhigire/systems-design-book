@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: nothing. You will meet: system, boundary, component, input, output, flow, interface, feedback loop, failure. Time: about 1 hour to read, 30 minutes for the lab.*
 
+![In a small Ugandan shop a woman and an older shopkeeper stand on either side of the counter. Each frowns at a phone: hers a smartphone, his a keypad phone. A bag of sugar and a loaf of bread wait on the counter between them.](../images/chf01-opening.svg)
+
+**Opening picture.** One sale, two phones. Neither the customer nor the shopkeeper can tell whether the money has moved, so the sugar and bread wait.
+
 ## F1.1 The problem: A payment that leaves the sender's phone can still fail somewhere she cannot see
 
 Amina sends 5,000 shillings from her phone to a shop till. She taps "Send" and waits. Nothing happens for ten seconds. Then she sees an error. Did the money leave her account? She does not know. The shop owner does not know either. Both of them phone the support desk.

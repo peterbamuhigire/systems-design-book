@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 14](ch:14) (a cache saves repeated work, and the hit ratio measures it) and [Chapter 16](ch:16) (a load balancer spreads requests over servers). You will meet: reverse proxy, forward proxy, Cache-Control, cache key, thundering herd, request coalescing, stale-if-error. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![At a university gate a porter hands a printed list to a student. Two other students already read the same list, and more copies lie on a small table. In his other hand the porter keeps a sealed orange envelope, on the side of the open gate.](../images/ch23-opening.svg)
+
+**Opening picture.** The porter gives everyone the same public list. A sealed envelope belongs to one student, so he takes each one inside separately.
+
 ## 23.1 The problem: Results day must not hand one student another's marks
 
 On results day a university publishes its examination results online. Tens of thousands of students open the site within minutes of the release: their own results, their faculty's pass list, the same logo and pages over and over. The site's one application server falls over every year.

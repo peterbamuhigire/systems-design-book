@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 21](ch:21) (splitting data by key), [Chapter 43](ch:43) (who may do what) and [Chapter 49](ch:49) (resuming transfers). You will meet: content-defined chunking, chunk hash, inherited permission. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![A health-centre clerk stands at the open side of a records room and hands a single orange page to a helmeted motorcycle rider outside. Behind the clerk, rows of thick registers stay on their shelf.](../images/ch61-opening.svg)
+
+**Opening picture.** Only one page has changed, so only that page travels with the rider. All the thick registers can stay on the shelf.
+
 ## 61.1 The problem: Send little over a metered link, store shared content once and change access safely
 
 Health centres in a district keep their registers, monthly reports and scanned forms in shared folders. Each centre's folders sync to the district office over a slow, metered link that drops several times a day. Records officers edit a 2 MB register by adding a few lines, and every centre holds a copy of the same national guidelines. Staff move between centres, and patients' files must be open only to the staff who care for them.

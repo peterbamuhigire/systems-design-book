@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 4](ch:4) (graphs and indexes) and [Chapter 52](ch:52) (matching riders to jobs). You will meet: map tile, Dijkstra's algorithm, A\* search, admissible estimate. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![A helmeted motorcycle rider with a parcel box stops at a fork, one foot on the ground. One road is jammed with cars in both directions. The rider looks at the other road, a clear orange lane that runs up to the hills.](../images/ch62-opening.svg)
+
+**Opening picture.** One road is jammed and the other is clear. A good route planner sees the jam in time and offers the faster way.
+
 ## 62.1 The problem: Show a city map on little data, find the fastest route and change it when a road jams
 
 A delivery service uses motorcycle taxis to carry parcels across a city: documents to offices, medicine to homes, spare parts to garages. Riders use cheap phones with little data. The app must show a map without downloading the whole city every day, find the fastest route through streets whose speeds range from a fast main road to a crowded market lane, and change the route when a road ahead jams.

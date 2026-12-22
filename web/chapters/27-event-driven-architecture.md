@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 4](ch:4) (a log keeps changes in order and can be replayed), [Chapter 6](ch:6) (a repeated request must be safe) and [Chapter 26](ch:26) (a queue delivers at least once). You will meet: event, event log, read model, saga, compensating step, orchestration, choreography, replay, snapshot. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![At a parcel office counter a tied parcel waits beside a clerk. The sender, with a receipt in hand, turns to look at a motorcycle-taxi stand. Its bench is empty, two helmets hang from the beam and there is no motorcycle.](../images/ch27-opening.svg)
+
+**Opening picture.** The sender has paid, but there is no rider to take the parcel. If none comes, the money must find its way back.
+
 ## 27.1 The problem: A parcel is paid for and no rider is free
 
 A parcel-delivery service sends parcels across town on boda-bodas. Each order touches three services: the wallet service charges the sender, the dispatch service finds a free rider, and the rider app reports the delivery. Each service has its own database. There is no transaction that spans all three.

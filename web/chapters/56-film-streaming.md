@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 40](ch:40) (caches near the viewer), [Chapter 45](ch:45) (placing data across servers) and [Chapter 49](ch:49) (a film stored once in several bitrates). You will meet: predictive fill, steering, shared hot set. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![Night in a small town. On the left a family of four, seen from behind, watches a film on a small television in a lit room. On the right a man carries three film reels from the open back of a van to a shop, where the shopkeeper waits at the lit door.](../images/ch56-opening.svg)
+
+**Opening picture.** Film reels reach the shop at night, ready for tomorrow's viewers. A film service also fills its local servers overnight.
+
 ## 56.1 The problem: Decide what each region's servers hold tonight and which server each viewer uses
 
 A service streams films made in the region: dramas, comedies and series in five languages. Viewers in each region mostly watch films in their own language, and every week a few new releases take a large share of views. Carrying every stream from one central origin across the backbone at 21:00 is slow and expensive, so the service places servers inside internet providers in each region, with room for a tenth of the catalogue.

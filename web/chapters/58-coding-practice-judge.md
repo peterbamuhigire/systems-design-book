@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 26](ch:26) (a queue carries work to background workers) and [Chapter 37](ch:37) (a rate limit caps what one client may send). You will meet: verdict, resource limit, fair-share queue. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![At midnight a student sits at a desk behind an open laptop. A cable runs from the laptop to a closed glass box with an orange frame. Inside the box a small wind-up robot, which stands for the program, holds its hands up towards the glass.](../images/ch58-opening.svg)
+
+**Opening picture.** The student's program runs inside a closed box. It may loop forever or look for the answers, but it cannot reach anything outside.
+
 ## 58.1 The problem: Judge untrusted student code safely and keep the queue fair before a deadline
 
 A computer science department wants students to practise programming between lectures. Lecturers post small problems with hidden tests; students submit programs and get a verdict within seconds. The night before an assignment is due, hundreds of students submit at once, and a few resubmit again and again.

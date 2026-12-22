@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 8](ch:8) (a trace shows where a request spent its time), [Chapter 11](ch:11) (a fault-tolerant system plans for failure) and [Chapter 64](ch:64) (a monitor raises an alert when a reading crosses a line). You will meet: service-level objective, runbook, incident commander, post-incident review, rollback, schema migration, change management. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![A server room at night, with a moon in the window and a clock at two. Six worried engineers in everyday clothes crowd round one orange machine. Five reach for its front and top at once, the sixth holds its cable, and nobody is looking at anyone else.](../images/ch83-opening.svg)
+
+**Opening picture.** Six engineers, one failing machine, and nobody in charge. Some of them press its buttons at the same moment, and nobody notices.
+
 ## 83.1 The problem: The payment API fails at 2 a.m. and nobody knows who is in charge
 
 A mobile-money company runs a payment API. At two in the morning a bad release makes one request in three fail. An alert wakes six engineers. All six start looking at logs, two restart servers at the same time, nobody tells the support desk, and the fault lasts almost two hours. The code was not the main problem. The team had no agreed target, no written steps and no named lead. The question this chapter answers is: how do you run a live system so that a failure is noticed fast, handled in order and learned from?

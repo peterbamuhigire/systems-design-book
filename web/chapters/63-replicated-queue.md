@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 19](ch:19) (replication), [Chapter 26](ch:26) (queues) and [Chapter 34](ch:34) (logs and partitions). You will meet: in-sync replica set, clean election, minimum in-sync size. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![Three clerks sit at three desks, one behind another. Each has an open orange ledger with the same new entry in the same place. The nearest clerk looks up from the ledger and nods to a messenger who waits with a slip.](../images/ch63-opening.svg)
+
+**Opening picture.** The nod comes only when all three books hold the entry. If one book is lost, the other two still have it.
+
 ## 63.1 The problem: Never lose a settlement message that the queue has acknowledged
 
 When a customer of one mobile-money provider sends money to a customer of another, the two providers owe each other. Every such transfer becomes a settlement message on a queue; each day the settlement engine adds them up and the providers settle the balance through the bank. A message lost from the queue is money nobody accounts for.

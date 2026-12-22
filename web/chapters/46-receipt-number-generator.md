@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 4](ch:4) (a transaction makes a read and a write one step) and [Chapter 37](ch:37) (an atomic increment stops two callers taking one number). You will meet: time-based ID, machine number, clock step. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![A shopkeeper sits at a table on her shop veranda and writes receipts by hand. The till beside her shows a crossed-out signal. Across the street three more shopkeepers sit outside their shops and write receipts of their own.](../images/ch46-opening.svg)
+
+**Opening picture.** With no network, each shop writes its own receipts by hand. Nobody can ask the others which numbers they have used.
+
 ## 46.1 The problem: Every receipt needs a unique number, even on a till that is offline for hours
 
 Registered businesses issue electronic receipts that the tax authority can verify. Every receipt needs a number that no other receipt anywhere has, issued by thousands of tills at once, including tills that are offline for hours. Asking a central server for each number would make every sale wait on the network and stop sales when the network is down.

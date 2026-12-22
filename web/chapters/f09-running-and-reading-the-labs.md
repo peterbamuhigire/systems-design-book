@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: Chapters [F6](ch:F6), [F7](ch:F7) and [F8](ch:F8). You will meet: option, reproducible, test, evidence record, NOT ASSESSED. Time: about 2 hours to read and practise, 30 minutes for the lab.*
 
+![A young man sits at a desk behind an open laptop. He holds up a scrap of paper with one scribbled line on it and turns his head, puzzled, towards a calendar on the side wall.](../images/chf09-opening.svg)
+
+**Opening picture.** A week later, only one scribbled line is left. It does not say what was run, what came out or which code it used.
+
 ## F9.1 The problem: You ran the lab, and nobody can tell what you ran
 
 You run a lab. A page of numbers scrolls past, and you think it worked. A week later you want to tell a colleague what you found, or check that a change did not break anything. You cannot remember which command you typed, which numbers mattered, or which version of the code you used. Your note says "it worked".

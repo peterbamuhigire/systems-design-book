@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 4](ch:4) (a transaction is all or nothing) and [Chapter 12](ch:12) (the access pattern decides the layout). You will meet: relational model, normalisation, NoSQL, document store, key-value database, wide-column store, graph store, denormalisation, schema. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![A farmer stands between two tall shelves with a basket of maize and an open sack of coffee. On the left shelf one large card is tied by strings to three smaller cards, and those to eight more. The right shelf is packed with thick folders, all with the same blue label.](../images/ch17-opening.svg)
+
+**Opening picture.** On the left, the cooperative's card is written once and strings lead to it. On the right, every folder carries its own copy.
+
 ## 17.1 The problem: A cooperative changes its name and the two designs part ways
 
 A produce marketplace lets farmers list maize, beans, coffee and matooke for buyers. Each farmer belongs to a cooperative, and each listing page shows the crop, the farmer and the cooperative's name and district. There are 40 cooperatives, 2,000 farmers and 8,000 listings.

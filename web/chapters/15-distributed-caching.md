@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 14](ch:14) (a cache keeps hot data in memory and its hit ratio sets latency). You will meet: cache partitioning, hash function, modulo hashing, consistent hashing, virtual node. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![Four people around a long table carry bundles of cards between five equal boxes. Four boxes are plain and full. The fifth, brightly coloured, has just been set down and is nearly empty.](../images/ch15-opening.svg)
+
+**Opening picture.** The sorting rule counts the boxes. Add a fifth box and most cards must move, as most records do when a server joins.
+
 ## 15.1 The problem: Adding one cache server moves four keys in five
 
 Every time a subscriber identity module (SIM) card is used to open a mobile-money wallet, the operator checks its registration record. The records are cached across four cache servers, and each server holds a quarter of them. To decide which server holds a SIM's record, the code takes a hash of the SIM number and divides by four: the remainder picks the server.

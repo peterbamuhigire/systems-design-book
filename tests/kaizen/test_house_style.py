@@ -70,3 +70,21 @@ def test_blank_page_is_found(tmp_path):
     path = tmp_path / "blank.pdf"
     doc.save(path)
     assert "short" in rules(path)
+
+
+def test_a_title_page_after_a_picture_cover_may_be_sparse(tmp_path):
+    def book(name, cover_text):
+        doc = fitz.open()
+        cover = doc.new_page(width=432, height=648)
+        if cover_text:
+            cover.insert_text((80, 100), cover_text)
+        else:
+            cover.insert_image(cover.rect, pixmap=fitz.Pixmap(fitz.csRGB, fitz.IRect(0, 0, 4, 4)))
+        doc.new_page(width=432, height=648).insert_text((80, 100), "Systems Design by Doing")
+        doc.new_page(width=432, height=648).insert_text((80, 100), "A stranded line")
+        doc.save(tmp_path / name)
+        return [(n, r) for n, r, _ in H.check(tmp_path / name)]
+    picture = book("picture.pdf", "")
+    assert (2, "short") not in picture and (3, "short") in picture
+    assert (2, "font") in picture  # every other rule still holds on the title page
+    assert (2, "short") in book("lettered.pdf", "Title")

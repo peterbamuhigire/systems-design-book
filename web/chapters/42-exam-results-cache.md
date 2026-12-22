@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 14](ch:14) (a cache keeps popular answers close, and each copy has a time to live) and [Chapter 23](ch:23) (identical requests can share one fetch). You will meet: cache stampede, early refresh, cache penetration, Bloom filter, cache avalanche. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![A teacher pins the first sheet to a noticeboard on a school wall. The clock above the board shows ten. A large crowd of candidates in school shirts presses in from both sides, and all of them look at the sheet.](../images/ch42-opening.svg)
+
+**Opening picture.** Ten o’clock, one sheet and everyone at once. A results database meets the same crowd when its cache fails.
+
 ## 42.1 The problem: Keep the database alive at 10:00 when three cache failures each send a flood
 
 At 10:00 the examinations board publishes results for 600,000 candidates. Within minutes, candidates, parents, schools and newspapers ask for individual results, school lists and the national summary. A cache in front of the results database takes most of the load; but on results day caches fail in three particular ways, each of which sends a flood to the database at the worst moment. The question: how do we protect the results database when a cache fails in the first minutes of results day?

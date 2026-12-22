@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 2](ch:2) (queues grow without limit as load reaches full capacity) and [Chapter 13](ch:13) (a fleet of machines shares the load). You will meet: load balancer, round robin, least connections, power of two choices, sticky routing. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![A public hall with ten service counters in a row. Nine have two people waiting. At the other, brightly painted, a clerk holds a stamp that has come apart, and the queue bends round and stretches across the whole hall.](../images/ch16-opening.svg)
+
+**Opening picture.** Like ten servers, every counter gets an equal share of people. One clerk's stamp is broken, so that queue keeps growing.
+
 ## 16.1 The problem: A fair balancer sends a failing server its full share
 
 Banks, SIM-card shops and mobile-money agents verify national ID numbers against a fleet of ten servers. A load balancer in front hands each check to a server, in turn. One morning a disk starts failing on one server, and it slows to half speed. Its dashboard still shows it as healthy. Within an hour, one check in ten takes over a minute, and agents queue customers out of the door.

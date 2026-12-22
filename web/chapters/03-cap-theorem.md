@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 1](ch:1) (workers that must agree cost throughput). You will meet: the CAP (consistency, availability, partition tolerance) theorem, consistency, availability, partition tolerance, CP (consistent under partition) systems, AP (available under partition) systems, majority quorum, last writer wins, PACELC (partition: availability or consistency; else latency or consistency). Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![On a Mbarara roadside a woman frowns at her phone while a helmeted motorcycle taxi rider waits near her. Behind them an open trench holds a thick cable that has been cut in two, its thin strands showing at both ends.](../images/ch03-opening.svg)
+
+**Opening picture.** A free rider and a waiting passenger. With the cable cut, the app must either refuse the ride or accept it without being sure.
+
 ## 3.1 The problem: A cut cable forces a choice between answering and being right
 
 A boda-boda ride app stores each rider's status (available, on a trip, offline) on three servers in two data centres, one in Kampala and one in Mbarara. One afternoon the fibre link between them is cut. A passenger in Mbarara requests a ride, and the app tries to mark the nearest rider as "on a trip".

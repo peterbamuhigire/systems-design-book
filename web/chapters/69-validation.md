@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: Chapters [67](ch:67) and [68](ch:68). You will meet: walk-forward validation, group split. Time: about 1 hour to read, 1 hour for the lab.*
 
+![A schoolgirl sits on a veranda bench reading an old question paper from a pile beside her. Through the wide doorway, a paper with a different pattern lies on the front desk of an exam room, and a teacher lays out more.](../images/ch69-opening.svg)
+
+**Opening picture.** She can answer every old paper. The paper waiting on the desk asks something new, so her practice marks promise too much.
+
 ## 69.1 The problem: Every estimate made from the past was about 0.2 too high
 
 Before the fraud model goes live, the team must say how well it will work next month. The usual answer, split the data at random into training and test sets and report the test score, assumes next month looks like a random sample of last month. In fraud it does not: criminals change tactics, and the same victims and mule accounts appear on both sides of a random split.

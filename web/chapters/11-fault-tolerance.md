@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 2](ch:2) (load and waiting); [Chapter 9](ch:9) (queues and timeouts). You will meet: fault, failure, exponential backoff, jitter, circuit breaker, redundancy. Time: about 2 hours to read, 1.5 hours for the lab.*
 
+![A door in the front of an office has opened only part of the way and an attendant holds up a hand in the gap. People press in from both sides and from the front, two with phones in their hands, and nobody can pass.](../images/ch11-opening.svg)
+
+**Opening picture.** Everybody turned away has come back at once, so nobody gets through. Apps that all try again together do the same to a database.
+
 ## 11.1 The problem: Retries turned a three-second blip into a long outage
 
 The ledger database behind a mobile-money agent app fails over to its standby, and for three seconds every query fails. Every agent's app was written to be resilient: on error, retry. Within a second the database, now back, is receiving four times its normal traffic: every original request plus three retries. It slows down, more requests time out, and those retry too. A three-second blip has become an outage that lasts long after the database is healthy again.

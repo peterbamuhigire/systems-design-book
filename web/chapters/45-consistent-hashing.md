@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 15](ch:15) (a hash ring places keys on servers), [Chapter 21](ch:21) (sharding splits data across machines by a key) and [Chapter 41](ch:41) (replicas sit on a hash ring). You will meet: consistent-hash ring, bounded loads. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![At night a man types into the keypad of an electricity meter on the wall of a house. The token is on the phone in his other hand. A girl beside him holds a torch, and its beam lights the meter.](../images/ch45-opening.svg)
+
+**Opening picture.** The token on the phone works in this meter only. The purchase had to reach the one server that knows it.
+
 ## 45.1 The problem: Adding or losing a token server must move as few meters as possible
 
 Customers top up prepaid electricity meters by mobile money and receive a 20-digit token to type into the meter. Each meter's state (credit, tariff band, the last token number issued) lives on one of eight token servers; each purchase must go to the server that holds its meter. The utility will add servers as customers grow, and servers will fail. In both cases as few meters as possible should change server, because each move means copying state and risking a duplicate token. The question: how do we add or lose a server and move as few meters as possible?

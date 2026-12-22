@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: nothing (Part 0 helps if a word below is new). You will meet: performance, scalability, contention, coherence, the Universal Scalability Law, bottleneck. Time: about 2 hours to read, 1 hour for the lab.*
 
+![Nine cooks are squeezed shoulder to shoulder behind an orange kitchen hatch, their arms crossing in front of one another. Full plates of food wait on the shelf. A waiter stands outside with an empty tray.](../images/ch01-opening.svg)
+
+**Opening picture.** Each extra cook should help, but all need the same small space, so less food comes out. Threads in a server can jam this way.
+
 ## 1.1 The problem: Adding workers made a busy system slower
 
 A national exam-results portal runs on one machine with 8 worker threads and serves 5,600 requests a second (its throughput; [Chapter 2](ch:2) defines the word). On results day, traffic will triple, so the team asks for 32 threads. With 32 threads, throughput rises to about 9,000, not 22,000. A colleague suggests 64 threads. Throughput falls to 8,000.

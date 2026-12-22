@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 22](ch:22) (an index turns a search into a lookup) and [Chapter 42](ch:42) (a cached answer can be a little old). You will meet: Wilson lower bound, gravity formula, materialised path. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![Three farmers stand round a tall maize plant in a field. An extension officer with a notebook points at one of its lowest leaves, which has turned deep yellow while the upper leaves are green.](../images/ch53-opening.svg)
+
+**Opening picture.** Everyone has an answer for the yellow leaf. A good forum puts the best-tested answer first, not the one that was lucky with one vote.
+
 ## 53.1 The problem: Rank answers and questions so that merit, not luck, comes first, and read a long thread cheaply
 
 A forum lets farmers ask questions (why are the maize leaves yellow, which bean seed suits a short rainy season, where to sell tomatoes this week) and get answers from other farmers and from agricultural extension officers. Readers vote answers helpful or not, and comment under answers.

@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 6](ch:6) (a repeated request must be safe), [Chapter 9](ch:9) (a queue lets work wait for a slow or failed consumer) and [Chapter 11](ch:11) (a failure must be contained). You will meet: visibility timeout, at-least-once delivery, idempotent consumer, poison message, dead-letter queue. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![At sunrise a woman sits on a bench on a clinic veranda and frowns at her phone. Three message bubbles, all exactly alike, rise from it. Behind her a nurse opens the clinic door, and the sun comes up over the hills.](../images/ch26-opening.svg)
+
+**Opening picture.** The same reminder arrives three times before the clinic opens. A queue can repeat a job, and the patient sees every copy.
+
 ## 26.1 The problem: A reminder sent three times costs the clinics their patients' trust
 
 A network of clinics sends a text-message (SMS) reminder the morning of every appointment. At 06:00 the scheduler puts 2,000 jobs on a queue, one per appointment, and a pool of workers sends them. Patients who forget appointments cost the clinics a slot each; patients who get the same reminder three times stop trusting the messages.

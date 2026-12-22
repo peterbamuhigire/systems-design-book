@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 9](ch:9) (a queue holds a backlog while a consumer is slow or down). You will meet: batch processing, stream processing, event time, processing time, tumbling window, sliding window, session window, watermark, late event, allowed lateness, Lambda architecture, Kappa architecture. Time: about 2 hours to read, 1 hour for the lab.*
 
+![A dispatcher sits at an open book beside a road, pen in hand, with a clock on the table. Three motorcycles pass a raised gate close together. The dispatcher looks up at one more rider, far behind the rest, who is only now coming over a hill.](../images/ch10-opening.svg)
+
+**Opening picture.** Close the count now and it misses the rider still on the hill. Wait for that rider and the count comes late.
+
 ## 10.1 The problem: A live count must choose between waiting for stragglers and being current
 
 A boda-boda ride app shows dispatchers "trips started in the last 10 seconds" for each area of the city, counted from events sent by riders' phones. Some phones are on slow networks; a few lose coverage and send their events a minute later. The dashboard must decide, for each 10-second window, when to stop waiting and publish the count.

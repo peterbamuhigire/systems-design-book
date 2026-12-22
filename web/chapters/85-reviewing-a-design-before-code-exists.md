@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 77](ch:77) (an assumption is written down so it can be tested), [Chapter 78](ch:78) (a decision records its alternatives, and a non-goal is stated) and [Chapter 84](ch:84) (a plan names what was not covered). You will meet: design review, review card, walkthrough, firm decision, technical debt, debt register. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![A designer points proudly at a large page on the wall. It shows a chain of twelve steps from a small school building to a phone, but four of the steps are torn holes. Three colleagues, two standing and one seated, look at it and smile.](../images/ch85-opening.svg)
+
+**Opening picture.** All three reviewers like the page and nobody mentions the holes. A design can have four of them and still look finished.
+
 ## 85.1 The problem: The design looks fine to everyone and still has four holes
 
 A school asks for a service that sends fee reminders by short message service (SMS). The designer writes a one-page design: a nightly job, one SMS gateway, done. Three colleagues read it and say it looks good. Two months after launch, the bursar asks why parents who use a foreign number get nothing, why nobody planned for a gateway outage, and whether parents can reply. The design never said. The question this chapter answers is: how do you review a design so that the gaps are found before anyone writes code?

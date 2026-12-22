@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 6](ch:6) (an idempotency key makes a retry safe), [Chapter 11](ch:11) (a retry needs a limit) and [Chapter 27](ch:27) (a saga is a business action in local steps with an undo for each). You will meet: long-running workflow, visible status, step key, unknown outcome, attempt limit, reversing entry. Time: about 2 hours to read, 1 hour for the lab.*
 
+![Outside her house a woman holds one bundle of banknotes while a messenger in a helmet hands her an identical second bundle, picked out in orange. The messenger who brought the first bundle rides away on a motorcycle. On a small table a phone shows a cross.](../images/ch88-opening.svg)
+
+**Opening picture.** The first loan had arrived, but her phone said it had failed, so she asked again. The messengers stand for the two payments.
+
 ## 88.1 The problem: The loan is paid out and the customer is told it failed
 
 A lender pays out small loans by phone. One request checks the customer, reserves money in the pool, sends the money, records the loan and sends a notice. The sending step times out. The program cannot tell whether the money went. It shows "Failed", and the customer applies again. The money had gone, so the customer now holds two loans and the lender has paid twice. The question this chapter answers is: how do you run a flow of many steps, over seconds or days, so that every failure ends in a state you can explain?

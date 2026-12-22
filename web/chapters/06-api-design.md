@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 4](ch:4) (atomicity: a change happens fully or not at all); [Chapter 5](ch:5) (the rate-limit response and Retry-After). You should know what a Hypertext Transfer Protocol (HTTP) request and response look like. You will meet: idempotency, idempotency key, offset pagination, cursor pagination. Time: about 2 hours to read, 1.5 hours for the lab.*
 
+![A mother sits on a bench under a mango tree and looks with worry at the phone in her hand. Behind her, through the office window of a school, a bursar sits beside an open cash box.](../images/ch06-opening.svg)
+
+**Opening picture.** Her phone has heard nothing back. The school may already have the money, so a second try must not make her pay twice.
+
 ## 6.1 The problem: A lost response charges a parent twice and paging shows the same payment twice
 
 A parent pays 50,000 shillings of school fees from a mobile app. The request reaches the server and her mobile-money wallet is debited, but the phone loses signal before the response arrives. The app sees a timeout and does what most clients do: it retries. She pays twice.

@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 5](ch:5) (a rate limiter protects a service from one caller), [Chapter 11](ch:11) (timeouts and isolation limit a failure) and [Chapter 23](ch:23) (a reverse proxy is one front door). You will meet: API gateway, gateway aggregation, bulkhead. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![A government office hall. Four callers with papers stand in a line at one long reception desk, where a woman checks the first caller's card. Behind her are three closed office doors, each with a different picture sign, and nobody is waiting at them.](../images/ch25-opening.svg)
+
+**Opening picture.** Every caller stops first at one desk, which checks who they are. The three offices behind it can then do their own work.
+
 ## 25.1 The problem: Every service checking keys and limits its own way fails in its own way
 
 A government offers its services online: business registration, land searches, building permits. Each is run by a different agency with its own system. Banks, law firms and other agencies' systems call them all day, and the citizen portal shows a dashboard that pulls from all three.

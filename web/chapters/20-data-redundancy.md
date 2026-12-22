@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 11](ch:11) (a part that fails must not stop the system) and [Chapter 19](ch:19) (a replica is a copy that follows a log). You will meet: backup, exclusive-or (XOR) parity, erasure coding, failure domain. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![In a hospital store room a technician in a white coat draws one orange disk out of a tall rack that holds well over a hundred others, leaving a dark gap. A new disk waits on a trolley, and a nurse passes the open door.](../images/ch20-opening.svg)
+
+**Opening picture.** One disk has died and the rest carry on. The hospital must lose nothing except the price of a new one.
+
 ## 20.1 The problem: Disks fail every month, and no patient's history may go
 
 A regional referral hospital keeps its patient records, scans and laboratory results on 1,800 disks. Disks fail: a few dozen a year at this size. Each failure must cost nothing but a replacement disk; no patient's history may be lost.

@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: Chapters [10](ch:10), [66](ch:66) and [67](ch:67). You will meet: point-in-time feature, target leakage, maturity window. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![A man stands behind a table covered with rows of joined paper records. He holds up one page of a darker shade, taken from a gap in the rows. Its mark is at the end of the row of small boxes; on every other page the mark is near the start.](../images/ch68-opening.svg)
+
+**Opening picture.** He lifts out the one page written after the day it describes. A training set may hold only what was known that day.
+
 ## 68.1 The problem: A model that looks excellent offline and fails in production
 
 The data team extracts sixty days of transactions, joins on customer and complaint tables, labels every transaction reported as fraud, and hands over a training set. The model trained on it looks excellent. In production it is worse than the old rules.

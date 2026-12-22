@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 3](ch:3) (a system that stays up may serve old data), [Chapter 4](ch:4) (a committed transaction must survive a crash) and [Chapter 18](ch:18) (a replica applies the primary's log). You will meet: replication, leader, follower, asynchronous replication, synchronous replication, semi-synchronous replication, failover, split brain, fencing, multi-leader replication, leaderless replication. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![At the window of a small branch office a teller, with an open ledger beside her, hands a receipt to a member on the veranda. On the road in front a courier in a helmet rides away with a closed orange ledger strapped behind him.](../images/ch19-opening.svg)
+
+**Opening picture.** The member gets a receipt now, but the first copy of the ledger is only leaving. If the branch burns first, what proves the deposit?
+
 ## 19.1 The problem: A receipt was printed, and the branch server burned
 
 A savings and credit cooperative takes deposits and withdrawals at its branches. Each branch runs its own database so tellers keep working when the line to head office drops. The ledger must survive the loss of the branch server: a member who was handed a receipt must find that deposit in the books tomorrow.

@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter F5](ch:F5) (tables, rows and basic SQL); [Chapter 3](ch:3) (nodes that must agree). You will meet: ACID (four transaction guarantees), atomicity, ACID consistency, isolation, durability, write-ahead log. Time: about 2 hours to read, 1 hour for the lab.*
 
+![In a dim savings co-operative office, a teller behind a counter holds a few banknotes in mid-air between two empty trays. He and a waiting woman look up at the hanging lamp, which has just gone dark.](../images/ch04-opening.svg)
+
+**Opening picture.** The money has left one tray and not reached the other when the lights fail. A transaction must never let the work stop here.
+
 ## 4.1 The problem: A crash or a race can destroy money in a bank app
 
 The app of a savings and credit co-operative (SACCO) moves 30,000 shillings from a member's savings account to her loan account with two statements: subtract 30,000 from savings, add 30,000 to the loan repayment. The server crashes between them. Her savings are 30,000 lower, the loan has received nothing, and the SACCO's books no longer balance.

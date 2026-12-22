@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 37](ch:37) (a rate limiter protects a hot path), [Chapter 44](ch:44) (a retried action must be safe to repeat) and [Chapter 51](ch:51) (one hot row can be split into several). You will meet: cart hold. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![Eight school bags are piled on a table in front of a row of shops. Behind the table stands a crowd of parents, and most of them hold up a phone. There are more people than bags.](../images/ch55-opening.svg)
+
+**Opening picture.** Eight bags and a crowd: the online sale in small. Five hundred bags, thousands of parents, and everyone presses Buy at the same second.
+
 ## 55.1 The problem: Sell 500 bags to thousands of buyers in one second without overselling, locking or charging twice
 
 The week before term starts, an online shop announces 500 school bags at half price from 08:00. Thousands of parents open the app at 07:59 and press Buy in the same second. The shop must not promise more bags than it has, must not lock bags away in carts that parents abandon, and must not charge a parent's mobile-money wallet for a bag that will never arrive, or charge it twice.

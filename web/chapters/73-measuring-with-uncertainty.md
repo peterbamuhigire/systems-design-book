@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: Chapters [67](ch:67), [69](ch:69) and [71](ch:71). You will meet: bootstrap interval, paired comparison, statistical power, A/A test. Time: about 1 hour to read, 1 hour for the lab.*
 
+![At an open-air market an old trader on a stool tosses a coin and watches it in the air. Two almost equal heaps of beans lie on a mat in front of him. A shopper with a basket watches the coin too.](../images/ch73-opening.svg)
+
+**Opening picture.** The piles stand for the scores of two models. One looks slightly bigger, but with so small a gap, a coin would choose equally well.
+
 ## 73.1 The problem: A gain of 0.008 in PR-AUC may be luck, and a two-week test may see nothing
 
 The team wants to replace the 3-epoch model with a 6-epoch one: its PR-AUC is 0.569 against 0.561. Then the product manager proposes an online test: half the customers on each model for two weeks. Both plans assume that the numbers mean more than they do. A test set with 103 frauds, and an experiment that sees seven frauds a day, carry a lot of luck. This chapter measures how much. The question: how much of a metric's movement is luck, and how long must a test run to see a real change?

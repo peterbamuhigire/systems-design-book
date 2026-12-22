@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 2](ch:2) (waiting grows sharply as load nears capacity). You will meet: synchronous communication, asynchronous communication, message queue. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![At a bus stop table a worried clerk holds a telephone handset to one ear and keeps a paper ticket back in the other hand. A traveller reaches out for the ticket, more travellers wait behind, and a bus stands ready.](../images/ch09-opening.svg)
+
+**Opening picture.** The seat is free and the bus is waiting. Yet no ticket changes hands until the silent telephone at her ear answers.
+
 ## 9.1 The problem: A five-minute SMS outage failed 600 bookings that did not need the SMS yet
 
 A bus company's booking service calls a short message service (SMS) provider to send the ticket before it tells the passenger "booked". One evening the SMS provider goes down for five minutes. For those five minutes, every booking fails. The company loses 600 bookings because a ticket message could not be sent at that moment.

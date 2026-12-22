@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 4](ch:4) (a transaction moves data from one valid state to another). You will meet: net balance, largest-remainder method, greedy settlement, invariant. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![Eight members of a savings group sit on chairs in a circle in a hall. Two pairs of neighbours pass large coins from hand to hand. One member checks a phone, and the others look on.](../images/ch32-opening.svg)
+
+**Opening picture.** Eight members shared many costs, but only a few coins need to move. The skill is to settle every debt with the fewest payments.
+
 ## 32.1 The problem: Splits must add up to the shilling, and settling must need few transfers
 
 A savings group of eight members keeps its accounts in a phone app. Members pay for shared things (hall hire for the meeting, a contribution to a member's family funeral, transport to visit a project) and each expense is split among the members it was for. At the end of the season the app tells everyone who pays whom, and members send the money by mobile money, paying a fee on each transfer.

@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: Chapters [1](ch:1) and [44](ch:44). You will meet: friction cost, label delay. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![On a street of small shops a woman stares in alarm at her phone, whose screen shows a cross. In front, a man in a jacket walks away from her, looking at a SIM card held between his fingers.](../images/ch66-opening.svg)
+
+**Opening picture.** Her phone has gone silent because her number now works in a stranger’s SIM card. The next transfer will look like hers.
+
 ## 66.1 The problem: Decide in 200 ms whether a transfer is fraud, and learn the truth days later
 
 A mobile-money service moves millions of shillings a day between customers, merchants and agents. Two kinds of fraud cost it and its customers. In an account takeover, a criminal swaps the victim's subscriber identity module (SIM) card and empties the wallet within hours. In a scam, a victim is talked into sending money to a criminal's account. The service wants a system that stops fraud without making honest customers wait or call in.

@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 12](ch:12) (a unique key and a transaction), [Chapter 22](ch:22) (an index finds rows without reading them all) and [Chapter 55](ch:55) (a hold that expires, and a checkout in steps). You will meet: room-night row, availability bitmap, overbooking. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![On the veranda of a guesthouse a woman holds up one key. Two families with suitcases and bags have arrived in the yard and both look at the key. Their cars stand behind them, with dry grassland and hills beyond.](../images/ch57-opening.svg)
+
+**Opening picture.** One key, two families, the same night. The booking site must sell each room once and tell the second family before they travel.
+
 ## 57.1 The problem: Sell each room-night once, search thousands of rooms fast and decide how far to overbook
 
 Family-run guesthouses near the national parks have a few rooms each and little time for paperwork. A booking site lists them; visitors search a park area for rooms free on their dates and book one to four nights. In the dry season the most popular weeks sell out within seconds of opening, many visitors search at once, and some who book never arrive.

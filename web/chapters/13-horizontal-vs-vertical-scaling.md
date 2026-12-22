@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 1](ch:1) (capacity and bottlenecks) and [Chapter 2](ch:2) (latency rises steeply near full utilisation). You will meet: vertical scaling, horizontal scaling, blast radius, fleet sizing, autoscaling, scheduled scaling. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![In a market yard an old lorry stands under a load of sacks far too high for it. Beside it is a line of equal handcarts, each with the same two sacks. A worker pushes one more cart up to the end of the line.](../images/ch13-opening.svg)
+
+**Opening picture.** One lorry can carry only so much. Small carts can join one at a time as the load grows, and so can servers.
+
 ## 13.1 The problem: Salary day doubles the load in one minute
 
 A mobile-money platform handles about 300 transactions a second at night and 1,500 through a normal afternoon. On salary day, at 17:00, employers' payroll runs land in millions of wallets at once, and load doubles to 3,000 a second within a minute.

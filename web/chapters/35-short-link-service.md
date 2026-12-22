@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 5](ch:5) (a limiter slows anyone who tries many guesses) and [Chapter 14](ch:14) (a cache keeps the hot items and evicts the rest). You will meet: Base62, birthday estimate, lazy expiry, sweep. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![Outside a village clinic a health worker hands a short orange slip to an older woman seated on a bench. From the health worker's other hand hangs a paper strip so long that it trails away in waves along the ground.](../images/ch35-opening.svg)
+
+**Opening picture.** A long web address could fill the message. A short code leaves room for the words and still leads to the same page.
+
 ## 35.1 The problem: A web address can use up most of one SMS
 
 A short message (SMS) carries 160 characters. A health campaign, a savings group or a school that wants to send a link to a form or a note cannot spend 90 of them on a web address. A short-link service turns a long link into a code of a few characters, sends readers on to the long link when they tap the code, and forgets the link when the campaign ends.

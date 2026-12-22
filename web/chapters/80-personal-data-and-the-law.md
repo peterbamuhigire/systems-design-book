@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 79](ch:79) (a mark, a code or a log is an asset behind a boundary) and [Chapter 12](ch:12) (a database keeps rows you can find and remove). You will meet: personal data, data subject, consent, minimisation, retention, erasure, data steward, data quality dimension. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![In a small clinic office a clerk sits at a desk and holds up an open notebook and reads it with a worried face. A tall pile of papers stands beside the notebook and a drawer of the filing cabinet behind is still open. A patient sits by the desk and waits.](../images/ch80-opening.svg)
+
+**Opening picture.** The patient has asked the clinic to delete everything about them. The clerk looked in three places and cannot say if there is a fourth.
+
 ## 80.1 The problem: A clinic cannot say what it holds or when it will let go
 
 A small clinic keeps visit notes, phone numbers and invoices. A patient writes: "Please delete everything you hold about me." The clinic does not know where the phone number is stored. It is in the visit table, in a nightly export, in a spreadsheet the receptionist made and in the log files. The invoice must stay because the tax rules say so. The question this chapter answers is: how do you design a system so that you know what personal data it holds, why, for how long and what to do when someone asks you to remove it?

@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 2](ch:2) (latency and throughput limits); [Chapter 4](ch:4) (a read then a write loses updates). You will meet: rate limiting, quota, spike arrest, fixed window counter, sliding log, sliding window counter, token bucket, leaky bucket. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![A guard stands at a narrow gate in a wall. Children in pale blue uniforms crowd through the gap, while three children from another school, in maroon, wait at the side behind the raised hand of the guard.](../images/ch05-opening.svg)
+
+**Opening picture.** One school pours through the narrow gate at once. The others are held at the side, though the gate was meant to be shared fairly.
+
 ## 5.1 The problem: One school's burst crowded out the others at a boundary
 
 A bulk short message service (SMS) gateway lets schools send fee reminders to parents, and limits each school to 10 messages a second so that one school cannot crowd out the rest. The team implements it the obvious way: count messages per calendar second, and reset the count when the second changes. A school's batch job sends 10 messages at 12:00:00.95 and 10 more at 12:00:01.05. All 20 are accepted within a tenth of a second, double the promised rate.

@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 44](ch:44) (an outbox saves a row and its message in one transaction), [Chapter 78](ch:78) (a diagram answers one question) and [Chapter 84](ch:84) (a test needs an expected value that does not come from the code). You will meet: legacy system, coupling map, hidden dependency, characterisation test, staged migration, strangler approach, change data capture, parallel run. Time: about 2 hours to read, 1 hour for the lab.*
 
+![In a school office two people are about to lift a table that carries a computer. One sits on a wooden box and points at an orange cable tied to the table leg. Three cables with blank tags run to sockets; the orange one runs through a doorway to the bursar in the next room.](../images/ch87-opening.svg)
+
+**Opening picture.** Three cables were on the list. The fourth, which nobody wrote down, runs to the bursar next door, like the fees report.
+
 ## 87.1 The problem: Nobody knows who reads the results table
 
 A school runs marks entry, report cards and transcripts on one shared table of results. Its owner wants to move that table to a new store. The documents say that one program writes to it and two read it. A week before the move, someone finds that the fees report reads it too, to hold back pupils who failed, and nobody wrote that down. The move would have broken the fees report on the first day. The question this chapter answers is: how do you change a system you did not build, without breaking what you cannot see?

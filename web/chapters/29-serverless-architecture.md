@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 2](ch:2) (a percentile shows what the slowest requests wait) and [Chapter 13](ch:13) (scaling out adds machines as load grows). You will meet: function as a service, cold start, warm instance, provisioned instance. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![At night a man sits at a table by a lamp and holds a keypad phone. Through his open window, across the dark town, an office block stands with every window dark except one, which has just lit up.](../images/ch29-opening.svg)
+
+**Opening picture.** At night nobody keeps the office lit. The first caller waits while someone wakes and finds the light: the price of an empty office.
+
 ## 29.1 The problem: A member dialling at 3 a.m. waits almost a second
 
 A savings and loans cooperative lets members check balances and request loans by dialling an Unstructured Supplementary Service Data (USSD) code. The menu service is small, but its traffic is uneven: almost nothing at night, a morning rush, an evening rush, and sudden bursts when a short message service (SMS) promotion tells every member to dial in at noon. Two always-on servers sit idle most of the day.

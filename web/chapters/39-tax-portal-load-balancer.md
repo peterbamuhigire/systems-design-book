@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 6](ch:6) (an idempotency key makes a request safe to resend), [Chapter 11](ch:11) (retries can multiply load) and [Chapter 16](ch:16) (ways to choose a back end). You will meet: health check, keep-alive, Nagle's algorithm. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![A busy hall with four service counters. The third, in orange, is empty and an upturned stool stands on it. Clerks serve people at the other three. In front, a guide points two arrivals with envelopes towards the open counters, and another man is already on his way there.](../images/ch39-opening.svg)
+
+**Opening picture.** The counters stand for the portal's servers. When one closes, the guide must notice and send people on, with every return filed once.
+
 ## 39.1 The problem: Keep filings flowing, and neither lost nor doubled, while back ends fail
 
 On the last day for filing returns, a revenue authority's portal gets more traffic in a few hours than in the rest of the month. Back-end servers will fail during that day: one crashes and restarts, another slows down as its disk fills. The load balancer in front decides whether taxpayers notice, and, for the request that files a return, whether a return is lost or filed twice.

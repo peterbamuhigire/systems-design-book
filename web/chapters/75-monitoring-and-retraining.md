@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: Chapters [66](ch:66) to [74](ch:74). You will meet: population stability index, label maturity. Time: about 1 hour to read, 1 hour for the lab.*
 
+![A guard stands beside the closed front gate of a compound and looks away to the left. Behind him, on the right, a man with a bag walks in along a new path through a gap in the hedge.](../images/ch75-opening.svg)
+
+**Opening picture.** The guard stands for the fraud check. The gate is quiet, so all seems well, but a new path goes round it and nobody watches.
+
 ## 75.1 The problem: A model can lose recall while every dashboard stays green
 
 The model went live on day 30 and worked. On day 45 the takeover gangs changed their habits. Instead of moving the money within hours of the subscriber identity module (SIM) swap, they wait between half a day and two days. Often the swap is no longer "in the last 24 hours" when the money moves. Nothing breaks, no error is logged, and the dashboards stay green. This chapter asks which signals would have shown the change, how soon, and what retraining can and cannot fix. The question: which signal would have shown the change on day 45, and would retraining have fixed it?

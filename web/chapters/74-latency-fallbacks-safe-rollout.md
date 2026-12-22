@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: Chapters [67](ch:67) to [73](ch:73). You will meet: tail percentile, shadow deployment, error budget. Time: about 1 hour to read, 1 hour for the lab.*
 
+![A customer with banknotes in one hand waits at an office counter and watches an hourglass whose top half is nearly empty. Behind the counter a guard is still searching an open bag.](../images/ch74-opening.svg)
+
+**Opening picture.** The bag check stands for the fraud check. The sand is nearly gone, the check is not finished, and the customer waits.
+
 ## 74.1 The problem: A check that runs late must still be answered
 
 The model is ready; now it must sit in the payment path. A customer sending money waits while the fraud check fetches features and scores the transaction. Most checks take milliseconds; some take far longer. The team must decide how long a payment waits, what happens when the check is late, how to replace the model without hurting customers, and how to promise a level of service. Each decision has a cost that can be measured before launch. The question: what should happen to a check that runs late, and how do you replace the model without finding out from customers?

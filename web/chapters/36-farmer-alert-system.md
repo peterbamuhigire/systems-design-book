@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 9](ch:9) (a queue lets a fast sender and a slow receiver work at their own speeds), [Chapter 11](ch:11) (a failure can be retried or routed around) and [Chapter 26](ch:26) (a queue holds messages until a worker takes them). You will meet: fan-out, priority queue, circuit breaker, starvation. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![A farmer with a hoe looks up at a dark storm cloud coming from the left. On the path behind, four runners jog in a line, each with a white slip. A fifth runner in an orange shirt sprints past them.](../images/ch36-opening.svg)
+
+**Opening picture.** The runners in line carry the day's prices. The storm warning cannot wait its turn, so it needs a way past them.
+
 ## 36.1 The problem: A storm warning must overtake 100,000 prices, survive an outage and respect STOP
 
 Farmers subscribe by short message (SMS) to the alerts they want: rain and storm warnings for their district, and the day's prices for their crops at nearby markets. Every morning the system sends prices to 100,000 farmers. Some mornings the weather service issues a storm warning that must reach a district within minutes, while the prices are still going out. SMS providers accept a limited number of messages a second, fail some of them, and sometimes go down altogether.

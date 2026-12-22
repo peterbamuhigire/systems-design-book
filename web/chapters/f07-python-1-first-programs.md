@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter F6](ch:F6), a working terminal and Python. You will meet: value, variable, type, list, dictionary, function, loop, exception, traceback. Time: about 3 hours to read and practise, 45 minutes for the lab.*
 
+![At an open market a trader stands behind heaps of tomatoes, onions and beans and writes in a small notebook. A customer with an empty basket stands in front of the table and waits.](../images/chf07-opening.svg)
+
+**Opening picture.** Every price is in the notebook, and every morning she works through it by hand. The customer waits while she does.
+
 ## F7.1 The problem: A trader's price list needs a program, and the first error looks like a wall
 
 A market trader keeps a notebook of goods and prices. Each morning she looks for the cheapest good, totals a customer's basket and finds the goods that have no price yet. By hand it takes ten minutes. A short program does it in a blink, and it does the same thing every time.

@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 12](ch:12) (an index turns a scan into a search). You will meet: composite index, covering index, hash index, inverted index. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![On a country road a traffic officer in a pale vest bends to look at the blank plate on the front of a stopped car and holds an orange tablet. The driver waits at the wheel, on the right-hand side of the car. A minibus passes on the far side of the road.](../images/ch22-opening.svg)
+
+**Opening picture.** One plate among a million. The officer expects the answer in under a second, while the driver waits.
+
 ## 22.1 The problem: A roadside check must find one plate among a million
 
 A national vehicle register holds a million number plates. Traffic officers at roadside checks look up a plate and expect the owner, make and insurance status in under a second, over a slow mobile connection. Licensing offices search for every plate in a series. Analysts count tractors by district.

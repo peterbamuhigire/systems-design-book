@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 2](ch:2) (Little's Law links rate, wait and work in progress) and [Chapter 16](ch:16) (a load balancer spreads requests over servers). You will meet: tier, thread pool, event loop, peer to peer, tit-for-tat. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![In a classroom with laptops on the desks, two pupils pass a heavy open box of books from one to the other. A third pupil holds out both hands for it next. Two more pupils work at laptops, and the teacher watches from the board.](../images/ch28-opening.svg)
+
+**Opening picture.** One teacher would take all morning to hand out the books. When pupils pass them along, everyone who has some helps the rest.
+
 ## 28.1 The problem: One small server must serve a class and send it 200 MB
 
 A secondary school runs an e-library on one small server: students search the catalogue and open book pages during lessons. At the start of term the whole class also needs a 200 MB pack of textbooks on their laptops, and the school's Wi-Fi server can send only 20 megabits a second.

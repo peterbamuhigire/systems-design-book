@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: Chapters [67](ch:67) to [70](ch:70). You will meet: runs log, model registry, promotion check. Time: about 1 hour to read, 1 hour for the lab.*
 
+![An investigator in a headscarf stands at the open doors of a tall cupboard filled with boxes of one shape and rests a hand on one of them, coloured orange. A man from the team stands on the other side with a hand to his head, unable to help.](../images/ch71-opening.svg)
+
+**Opening picture.** The boxes stand for models. One was running on the day of the fraud, but they all look alike and nobody wrote down which.
+
 ## 71.1 The problem: Nobody can say which model was running
 
 Three months after launch, an investigator asks why the model let a fraud through, and the team cannot say which model was running. A notebook trained it on someone's laptop; the data has since been refreshed; retraining gives a different model. A training pipeline fixes this by making every model a recorded function of its inputs, and by letting a model into production only through a registry that checks it. The question: can anyone say which model was running, rebuild it and show why it was allowed in?

@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 26](ch:26) (a queue feeds workers), [Chapter 40](ch:40) (a delivery network serves video segments near the viewer) and [Chapter 44](ch:44) (a retried task must be safe to repeat). You will meet: task graph, resumable upload, adaptive bitrate. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![Two rooms side by side. On the left a lecturer talks beside a blackboard while a phone on a tripod films. On the right, at night, a student sits by a bunk bed in a hostel and watches the same lecturer on a small phone propped against books.](../images/ch49-opening.svg)
+
+**Opening picture.** One phone records an hour of video. The student’s phone is smaller, the connection slower, so the system must prepare the lecture for them first.
+
 ## 49.1 The problem: A lecture must be uploaded over a poor link, processed quickly and played at a quality the viewer's connection can hold
 
 A group of public universities wants one platform for recorded lectures. Lecturers upload an hour of video from campus, often over a connection that drops. Before students can watch, each lecture must be checked, transcoded into several qualities, captioned and packaged. Students then watch on campus Wi-Fi, in a hostel, or on a phone with mobile data that rises and falls by the minute.

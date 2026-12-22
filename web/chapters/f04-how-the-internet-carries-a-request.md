@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter F1](ch:F1) (a system has parts and flows); [Chapter F3](ch:F3) (latency and bytes). You will meet: client, server, Internet Protocol (IP) address, port, Domain Name System (DNS), Transmission Control Protocol (TCP), Transport Layer Security (TLS), HyperText Transfer Protocol (HTTP), method, header, status code, JSON. Time: about 2 hours to read, 1 hour for the lab.*
 
+![A father sits on a wooden bench on the veranda of his home with a school bag beside him. He holds up a phone that shows only an empty circle. Far away, a phone mast stands on a hill.](../images/chf04-opening.svg)
+
+**Opening picture.** The circle turns and says nothing. The fault could be here, at the mast or at the school, and each needs a different answer.
+
 ## F4.1 The problem: A parent taps "check balance" and the page does not load
 
 A parent opens the school's app to see a child's fee balance. The screen spins for ten seconds and then says "Something went wrong". The parent cannot tell what failed. The phone may have no signal. The school's name may not have been found. The school's computer may be down, or it may be turning away callers because too many are asking at once.

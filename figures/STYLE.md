@@ -191,6 +191,7 @@ fails on any of these:
   code. Drawn labels get curly marks from `figures/draw.py`;
 - text in the outer 0.6 inch of the page;
 - a heading alone at the foot of a page;
-- a page with fewer than five lines and no picture.
+- a page with fewer than five lines and no picture. The title page after a
+  picture cover is the one exception.
 
 Digits in tables are lining and of equal width, so columns of figures line up.

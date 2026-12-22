@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 22](ch:22) (an index turns a search into a lookup) and [Chapter 44](ch:44) (a retried action must be safe to repeat). You will meet: geohash, mutual match. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![A house painter in the foreground, seen from behind with a brush and a tin of paint, raises a hand. Across the street a woman at the open gate of her house raises her hand in reply.](../images/ch52-opening.svg)
+
+**Opening picture.** The painter wants the work and the employer wants the painter. Both say yes at the same moment, and the service must record one match.
+
 ## 52.1 The problem: Find the workers near a job without measuring everyone, and record a match exactly once
 
 A service connects households and small businesses with casual workers: a day of laundry, painting a room, a shift on a building site, carrying stock at the market. Employers post a job with a place and a pay; workers within a few kilometres see it and say yes; the employer says yes to a worker; when both have said yes, they are matched and can chat.

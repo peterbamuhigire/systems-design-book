@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 4](ch:4) (a conditional write makes check and act one step), [Chapter F3](ch:F3) (a race and a lock) and [Chapter F8](ch:F8) (classes and heaps). You will meet: strategy pattern, first fit, best fit, check-then-act. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![A taxi park seen from the gate. Four minibuses are parked and one bay between them is empty. A driver waits on each side while two attendants, who do not look at each other, both point at the same empty bay.](../images/ch31-opening.svg)
+
+**Opening picture.** Two attendants send two minibuses to the same empty bay. Each is sure that the bay is free.
+
 ## 31.1 The problem: Two attendants can send two vehicles to the same bay
 
 A town taxi park has bays of three sizes: large bays for buses, medium bays for minibus taxis and small bays for boda-bodas. Gate attendants with phones assign a bay to each vehicle as it comes in, free the bay when it leaves, and charge by the time it stayed. The software must say which bay, refuse when nothing fits, and never send two vehicles to one bay.

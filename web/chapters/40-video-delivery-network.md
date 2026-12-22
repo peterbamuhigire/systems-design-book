@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 14](ch:14) (a cache keeps popular answers close, and each copy has a time to live) and [Chapter 23](ch:23) (a proxy caches replies and joins identical requests). You will meet: edge cache, origin shield, stale-while-revalidate, conditional request. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![Seen from the back of a rural classroom, seven pupils at benches and their teacher watch a lesson on a wall screen. Through a wide opening on the right a road leads to a district office, where an orange server box stands on the veranda. A cable runs from it to the classroom.](../images/ch40-opening.svg)
+
+**Opening picture.** The lesson was made far away in the capital. A copy kept in the box at the district office reaches this class quickly.
+
 ## 40.1 The problem: Stream lessons to 200 schools over one slow, costly link, and keep them correct
 
 A ministry records lessons by its best teachers and streams them to 200 rural schools in 20 districts. The link from each district to the capital is slow and expensive; inside a district, a server at the district office can reach the schools quickly. Lessons are watched unevenly: this week's mathematics lesson by everyone, last term's history by a few. Teachers fix mistakes in lessons, so copies must be re-checked, and a new lesson released on Monday morning is opened by every school at 08:00.

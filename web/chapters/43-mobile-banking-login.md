@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 5](ch:5) (a limiter caps how often one caller may try) and [Chapter 25](ch:25) (a gateway checks a signed token). You will meet: salt, access token, refresh token, token rotation, one-time code. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![Inside a bus a passenger who is about to get off stops and pulls out an empty pocket, looking worried. On the seat behind lies the lost phone, its screen dark. Another passenger looks the other way and has not noticed.](../images/ch43-opening.svg)
+
+**Opening picture.** The pocket is empty and the phone is on the seat. The owner’s bank must make sure that a thief gains little by finding it.
+
 ## 43.1 The problem: Make a stolen database, phone, token or guessed PIN worth as little as possible
 
 A bank's app lets customers check balances, pay school fees and send money. They sign in with their phone number and a 4-digit personal identification number (PIN), on phones that are shared, lost and sometimes infected. The bank must make a stolen database, a stolen phone, a stolen token and a guessed PIN each worth as little as possible to a thief, without making the app tiresome to use.

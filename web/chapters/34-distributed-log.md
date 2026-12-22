@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 19](ch:19) (a partition is replicated on several brokers), [Chapter 21](ch:21) (a key decides which shard holds a record), [Chapter 26](ch:26) (a queue deletes a message once it is consumed) and [Chapter 27](ch:27) (an event log keeps events and can replay them). You will meet: partitioned log, partition, offset, retention, consumer group, rebalance, hot key. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![A long desk holds six open ledgers in a row. Three clerks behind it read at different places: one at the first ledger, one at the third and one at the fifth. At the right end a woman sets down the newest ledger, which has an orange cover.](../images/ch34-opening.svg)
+
+**Opening picture.** Each ledger stands for a batch of money events. New ones join only at the end, and every reader keeps a separate place.
+
 ## 34.1 The problem: Many readers need the same events, in order, and again after a fix
 
 A mobile-money platform records every deposit, withdrawal and transfer as an event. Many systems read those events: fraud checks, customers' statements, agents' commissions, the regulator's reports. Each reads at its own pace, and some need to read last week's events again after a bug fix. None may miss an event or see one account's events out of order: a withdrawal before the deposit that funded it looks like fraud.

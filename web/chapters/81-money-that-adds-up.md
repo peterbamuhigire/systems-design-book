@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 4](ch:4) (a transaction happens fully or not at all), [Chapter F5](ch:F5) (a database keeps records you can look up) and [Chapter F10](ch:F10) (arithmetic and estimates). You will meet: double-entry, posting, reversal, ledger invariant, reconciliation, rounding rule, document number. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![Under a mango tree a savings group gathers at a long table. The treasurer rubs out one line in an open ledger, leaving only an orange smudge among the written lines. At the other end three members look at the cash box, and one of them counts the notes.](../images/ch81-opening.svg)
+
+**Opening picture.** Rubbing out stands for deleting a typed line. The mistake is gone, and at month end nothing in the book says why the totals differ.
+
 ## 81.1 The problem: A savings group cannot say where 2,500 shillings went
 
 A savings group collects 50,000 shillings from each member every month. It lends 200,000 shillings to one member and pays a 1,500 shilling mobile-money fee. The treasurer types a contribution as 5,000 instead of 50,000, notices, and deletes the line. At month end the mobile-money statement shows 2,500 shillings that the book does not. Nobody can say whether the line was deleted, never typed or typed twice. The question this chapter answers is: how do you record money so that every shilling has a trail, a mistake can be undone without hiding it, a retry cannot pay twice and the books can be checked against the bank?

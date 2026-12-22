@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 77](ch:77) (a fit criterion gives a number a test can check), [Chapter 78](ch:78) (a design traces back to the need it serves) and [Chapter F9](ch:F9) (a test runs part of the code and checks the answer against a known value). You will meet: risk-based testing, test layer, stub, driver, independent expected value, stress test, volume test, golden set, test plan, test report. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![A shop assistant behind a wide counter puts a finger on the last of ten bars of soap, set out in two rows of five. Beside them lies a group of nine bars. The customer who is buying the ten watches the count.](../images/ch84-opening.svg)
+
+**Opening picture.** Nine bars earn no discount; ten should. Everything turns on the tenth bar, and that is the one nobody thought to test.
+
 ## 84.1 The problem: Every test passes and the shop still gives the wrong discount
 
 A shop gives a tenth off any order of ten or more items. The suite has three tests and all three pass. Yet a customer who buys exactly ten items pays full price, and the shop learns of it from a complaint. The tests were not wrong. They were all chosen by whoever found them easiest to write, and none sits on the line where the rule changes. The question this chapter answers is: how do you choose tests so that they find the faults that would hurt most?

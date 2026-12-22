@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: Chapters [67](ch:67) to [69](ch:69). You will meet: baseline scorer, calibrated score, Brier score, Platt scaling. Time: about 1 hour to read, 1 hour for the lab.*
 
+![An older woman in a jacket leans over an office table and points at the first of three piles of cards. Behind the table a young analyst holds a single slip and looks at the piles, unsure.](../images/ch70-opening.svg)
+
+**Opening picture.** The analyst brings one score. The risk manager has three questions, and each pile of cards needs its own answer.
+
 ## 70.1 The problem: A score of 0.561 that answers none of the risk manager's questions
 
 The fraud team now has a model with PR-AUC 0.561 on held-out days. The risk manager asks three questions the number does not answer. Is it better than the rules the analysts already run? When it says a transaction is 30% likely to be fraud, is that true? And which frauds does it miss, and which honest customers does it stop?

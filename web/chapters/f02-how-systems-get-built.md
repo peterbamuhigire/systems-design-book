@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter F1](ch:F1) (a system has parts, a boundary and failures). You will meet: lifecycle, stakeholder, requirement, testable requirement, quality attribute, target, decision record, essential complexity, accidental complexity. Time: about 1.5 hours to read, 45 minutes for the lab.*
 
+![Inside a school office a bursar sits at her desk and looks at a screen that has stopped halfway, with an hourglass on it. Through the wide window behind the desk a line of parents waits outside, each holding up a phone.](../images/chf02-opening.svg)
+
+**Opening picture.** Hundreds of parents try to pay in the same hour, and the page is slow. Nobody ever agreed how fast "quick" had to be.
+
 ## F2.1 The problem: A client who says "make it nice" cannot say when the work is done
 
 A school asks a small team to build a way for parents to pay fees by phone. The bursar writes five wishes on a sheet. Payment should be quick. It must not lose anybody's money. Parents should get proof. It should work on the last day of term. The school should see an up-to-date list.

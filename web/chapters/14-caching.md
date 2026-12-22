@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 2](ch:2) (latency is service time plus waiting) and [Chapter 12](ch:12) (a database reads pages from disk). You will meet: hit ratio, popularity skew, eviction policy, least recently used (LRU), least frequently used (LFU), first in, first out (FIFO) eviction, the optimal policy (OPT), scan pollution, time to live (TTL), invalidation, write-through, cache-aside. Time: about 2 hours to read, 1 hour for the lab.*
 
+![A long booking office. At the near end a clerk, standing inside, touches one of five bright slips pinned beside a window. A traveller outside holds out the fare. At the far end of the empty room, small with distance, stands a full filing cabinet.](../images/ch14-opening.svg)
+
+**Opening picture.** The fares people ask for most are pinned beside the window. For any other fare, the clerk must walk to the far cabinet.
+
 ## 14.1 The problem: Every fare search pays for a 20 ms database read
 
 A bus-booking app shows the fare for every search: Kampala to Gulu, Mbarara to Kabale, or any other of its 2,000 routes. Each fare lookup goes to the database and takes about 20 ms. Searches are far from even: a few dozen routes get most of them, and many routes are searched once a week.
@@ -267,10 +271,10 @@ Now do the same for your own system.
 
 ## 14.11 Summary: Raise the hit ratio, then bound the staleness
 
-- Average latency is set by the misses; raise the hit ratio before making the cache faster.
+- Misses set the average latency, so raise the hit ratio first.
 - Skewed popularity lets a small cache answer a large share of lookups.
-- OPT shows the best possible hit ratio; LFU came closest here, and LRU is the usual default.
-- One-off scans flush LRU caches; keep batch traffic away from user caches.
+- OPT is the limit, LFU came closest here, LRU is the usual default.
+- One-off scans flush LRU caches; keep batch traffic out of them.
 - Choose a TTL from the stale answers you can accept; past a point, longer TTLs only add staleness.
 
 Further reading: László Bélády, "A study of replacement algorithms for a virtual-storage computer", *IBM Systems Journal*, 1966. Rajesh Nishtala et al., "Scaling Memcache at Facebook", NSDI, 2013.

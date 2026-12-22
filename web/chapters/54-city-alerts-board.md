@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 22](ch:22) (an index turns a search into a lookup) and [Chapter 26](ch:26) (a stream carries events to a counting job). You will meet: posting list, Count-Min Sketch, trending word. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![Water shoots up from a broken pipe in a hole in a city road and spreads over the surface. Three residents at different places round it each photograph it with a phone.](../images/ch54-opening.svg)
+
+**Opening picture.** Three residents report the same burst pipe. The board must notice that many people are suddenly writing about one thing.
+
 ## 54.1 The problem: Search tens of thousands of posts a day, count words in fixed space and tell a flood from the background
 
 A city council runs a public board where residents report problems in a sentence or two: a burst pipe on a named road, rubbish not collected for a week, a transformer that sparks, a drain blocked before the rains. Staff search the reports, residents add to them, and the council wants to see at once when something new is happening across the city, such as flooding after a storm.

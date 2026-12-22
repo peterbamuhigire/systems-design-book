@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: nothing from the book. You need a computer and an internet connection once, to install and to clone. You will meet: terminal, path, folder, Python interpreter, Git, repository, commit, virtual environment. Time: about 2 hours to read and set up, 30 minutes for the lab.*
 
+![A learner stands at a tidy workbench with an open laptop on it. The laptop shows broken lines of dark red and a cross. Tools hang on a board above the bench. She reaches up to one hook that has nothing on it, only the painted outline of the missing spanner.](../images/chf06-opening.svg)
+
+**Opening picture.** The bench is clear, but one tool is missing from its hook. A computer is the same: one missing program and the work cannot start.
+
 ## F6.1 The problem: The code works for the author and fails for you
 
 You follow a book that has a lab. You type the command and see "command not found", or "no such file", or a wall of red text. The code is fine. Your machine is not set up the way the author's was. A workshop with no tools on the hooks and no clear bench cannot make anything.

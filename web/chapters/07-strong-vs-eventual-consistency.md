@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter 3](ch:3) (the choice between consistency and availability during a partition). You will meet: strong consistency, eventual consistency, session guarantees, replication lag, quorum, gossip. Time: about 2 hours to read, 1 hour for the lab.*
 
+![A maize trader stands beside a full, tall sack in a market and frowns at the phone in her hand. A basket of maize cobs is at her side. Far behind her, a painter is still putting new colour on a blank board at another stall.](../images/ch07-opening.svg)
+
+**Opening picture.** She saved a new price, but the page still shows the old one. It read a copy that the change has not reached yet.
+
 ## 7.1 The problem: A price saved a moment ago still reads back as the old one
 
 A trader updates the price of a 100 kg bag of maize in a market-price app. The app says "saved", and the page reloads showing the old price. She saves again. Same result. A few seconds later the new price appears.

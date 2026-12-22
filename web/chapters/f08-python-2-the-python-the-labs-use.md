@@ -11,6 +11,10 @@ updated: 2026-12-22
 
 *Needs: [Chapter F7](ch:F7). You will meet: comprehension, module, class, context manager, seed, hash table, queue, heap, big-O. Time: about 3 hours to read and practise, 45 minutes for the lab.*
 
+![A young woman leans over a wooden workbench and lays the last of twelve different hand tools in a neat row. The row runs from a hammer to a spanner. An open laptop stands at the end of the bench.](../images/chf08-opening.svg)
+
+**Opening picture.** Each tool is small and does one job. Together they look like a lot, but a learner can know all twelve in an afternoon.
+
 ## F8.1 The problem: The labs use a dozen Python habits that a first course skips
 
 You open a lab and the code has things you have not seen: a list built in one line, a line that begins `if __name__`, a `with` block, a `random` seed, a `deque`. Each is small. Together they look like a second language, and a reader who does not know them stops reading the code and starts copying it.
