@@ -1,10 +1,10 @@
 # Resume: two more kaizens before v1.0
 
-Read this, then `PLAN.md`. Status 23 December 2026: Tasks 1 to 5 done: 112 PDFs built, every build check passes, `web/` regenerated.
+Read this, then `PLAN.md`. Status 23 December 2026: all tasks done. Commit 2f0fa43: 112 PDFs built, every build check passes, CI passes on Python 3.11 to 3.13. The website carries the same revision.
 
 - Only the coordinator commits. Check `git status` before editing: a part file
   with changes has an owner.
-- Next: confirm CI on `main`, then Tasks 6 to 8 (website, review, handoff).
+- Next: nothing automatic. The owner's decisions are below.
 - Open with the owner: sign-off, reader pilot, practitioner review, release.
 
 ## Rulings (what was decided, and the cost if wrong)
