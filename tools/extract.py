@@ -67,9 +67,11 @@ def find_range(doc, kind, label):
     secs = sections(doc)
     for i, (k, lab, title, first, last) in enumerate(secs):
         if k == kind and lab == label:
-            if kind == "part":                      # a part runs to the next part, chapters included
-                nxt = [s[3] for s in secs[i + 1:] if s[0] == "part"]
-                last = (nxt[0] - 1) if nxt else doc.page_count - 1
+            if kind == "part":                      # a part runs to the end of its last chapter
+                for s in secs[i + 1:]:
+                    if s[0] == "part":
+                        break
+                    last = s[4]
             return title, first, last
     raise SystemExit(f"extract: no {kind} {label} in the master")
 

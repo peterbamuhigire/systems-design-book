@@ -50,9 +50,9 @@ def findings(root, last):
             if r["reviewer"] in seen:
                 out.append(f"{label}: passes {seen[r['reviewer']]} and {n} have the same reviewer")
             seen[r["reviewer"]] = n
-        r = records.get((label, last))
-        if r and (not file.is_file() or r["sha256"] != digest(file)):
-            out.append(f"{label}: the file has changed since pass {last}")
+        done = [n for n in (1, 2, 3) if n >= last and (label, n) in records]     # a later pass covers its own fixes
+        if done and (not file.is_file() or records[label, done[-1]]["sha256"] != digest(file)):
+            out.append(f"{label}: the file has changed since pass {done[-1]}")
     return out
 
 

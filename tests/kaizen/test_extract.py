@@ -30,6 +30,8 @@ Second page of chapter one.
 By the end of this chapter you will be able to: - first aim; - second aim 1.3
 #lorem(30)
 #table(columns: 2, table.header[Name][Value], [a], [b])
+= Appendix A: Templates
+A page that belongs to no part.
 """
 
 
@@ -57,6 +59,13 @@ def test_sections_and_ranges(master):
     assert title == "First chapter" and last > first
     with pytest.raises(SystemExit):
         ex.find_range(d, "chapter", "7")
+
+
+def test_the_last_part_stops_before_the_appendices(master):
+    d = fitz.open(master)
+    _, _, last = ex.find_range(d, "part", "9")
+    assert last == ex.find_range(d, "chapter", "2")[2]
+    assert "belongs to no part" in d[last + 1].get_text()
 
 
 def test_chapter_extract_has_cover_back_and_identity(master, tmp_path):

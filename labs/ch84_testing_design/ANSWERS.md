@@ -31,4 +31,4 @@ Run `python -B -m labs.ch84_testing_design.testing_design`.
 
    *Sample, a library fine.* The fine is 200 shillings for each day after day 14. Day 13 gives 0, day 14 gives 0 and day 15 gives 200. Risks: a fine charged on day 14, 3 × 4 = 12; a returned book not recorded, 4 × 2 = 8; a spelling slip on the receipt, 1 × 3 = 3. Test the fine first.
 
-   *Common mistake:* testing day 1 and day 30 only. Both pass even if the rule starts a day early.
+   *Common mistake:* testing day 1 and day 10 only. Both pass even if the rule starts a day early.

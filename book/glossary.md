@@ -610,7 +610,7 @@ Some words keep one meaning throughout this book. *Must*, *should* and *may* fol
 
 **OPT.** Belady's optimal policy: evict the entry whose next use is furthest away; no real cache can see the future, but OPT gives the best hit ratio any policy could reach (Chapter 14).
 
-**Option.** A word added to a command, such as --seed 2, that changes what a program does; --help lists them (Chapter F9).
+**Option.** A word added to a command, such as `--seed 2`, that changes what a program does; `--help` lists them (Chapter F9).
 
 **Orchestration.** A way to run a saga in which one coordinator tells each service what to do next and records the saga's state (Chapter 27).
 

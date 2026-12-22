@@ -150,7 +150,8 @@ def test_exercise_numbers_do_not_restart_in_each_group(tmp_path):
     if not HAVE_TYPST:
         pytest.skip("typst not installed")
     src = tmp_path / "x.typ"
-    src.write_text(out, encoding="utf-8")
+    lead = next(line for line in T.preamble("x", "x").splitlines() if line.startswith("#let lead"))
+    src.write_text(lead + "\n" + out, encoding="utf-8")
     subprocess.run(["typst", "compile", str(src), str(tmp_path / "x.pdf")], check=True)
     fitz = pytest.importorskip("fitz")
     text = "".join(p.get_text() for p in fitz.open(tmp_path / "x.pdf"))

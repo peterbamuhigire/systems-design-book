@@ -1,6 +1,6 @@
 # Appendices
 
-Appendix B, the glossary, is kept in `book/glossary.md`. This file holds Appendices A, C, D, E, F and G. Appendix C lists the symbols and formulas of every chapter. Appendix D holds the numbers worth carrying in your head, not every number in the book.
+Appendix C lists the symbols and formulas of every chapter. Appendix D holds the numbers worth carrying in your head, not every number in the book.
 
 ## Appendix A: Templates
 

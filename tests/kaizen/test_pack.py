@@ -35,7 +35,10 @@ def test_every_drawn_figure_is_listed():
 @pytest.mark.skipif(not shutil.which("typst"), reason="needs typst")
 def test_pack_of_one_chapter(tmp_path):
     pytest.importorskip("fitz")
+    (tmp_path / "work").mkdir()
+    (tmp_path / "work" / "mine.txt").write_text("keep me", encoding="utf-8")
     pack.write(tmp_path, chapter="5")
+    assert (tmp_path / "work" / "mine.txt").read_text(encoding="utf-8") == "keep me"
     names = {p.relative_to(tmp_path).as_posix() for p in tmp_path.rglob("*") if p.is_file()}
     for n in ("index.csv", "README.txt", "all-figures.pdf", "all-tables.pdf", "tables/table_5_3.csv",
               "figures/svg/figure_5_1.svg", "figures/pdf/figure_5_1.pdf", "figures/png/figure_5_1.png"):

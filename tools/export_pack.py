@@ -16,6 +16,7 @@ import pathlib
 import re
 import shutil
 import sys
+import tempfile
 
 import typeset
 
@@ -79,9 +80,9 @@ def write(out, chapter=None):
     out = pathlib.Path(out).resolve()
     figs = [f for f in figures() if chapter in (None, f["chapter"])]
     tabs = [t for t in tables() if chapter in (None, chapter_of(t.number))]
-    for sub in ("figures/svg", "figures/pdf", "figures/png", "tables", "work"):
+    for sub in ("figures/svg", "figures/pdf", "figures/png", "tables"):
         (out / sub).mkdir(parents=True, exist_ok=True)
-    work = out / "work"
+    work = pathlib.Path(tempfile.mkdtemp(prefix="work-", dir=out))
     index = []
 
     # one page per drawing, cut apart afterwards: far quicker than one typst run each

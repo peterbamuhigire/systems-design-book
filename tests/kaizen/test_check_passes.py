@@ -38,3 +38,12 @@ def test_a_change_after_the_last_pass_reopens_it(tmp_path):
     root = book(tmp_path, [(1, "a", 0), (2, "b", 0), (3, "c", 0)])
     (root / "figures" / "a.svg").write_text("<svg></svg>", encoding="utf-8")
     assert "changed since pass 3" in cp.findings(root, 3)[0]
+
+def test_a_figure_improved_and_checked_by_a_later_pass_is_not_a_finding_for_an_earlier_one(tmp_path):
+    root = book(tmp_path, [(1, "a", 0), (2, "b", 0)])
+    path = root / "figures" / "passes.csv"
+    rows = path.read_text(encoding="utf-8").replace(cp.digest(root / "figures" / "a.svg"), "0" * 64, 1)
+    path.write_text(rows, encoding="utf-8")
+    assert cp.findings(root, 1) == []
+    (root / "figures" / "a.svg").write_text("<svg></svg>", encoding="utf-8")
+    assert "changed since pass 2" in cp.findings(root, 1)[0]
