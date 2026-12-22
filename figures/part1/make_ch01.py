@@ -7,12 +7,11 @@ Drawn with figures/draw.py; see figures/DRAWING.md.
 import copy
 import pathlib
 import sys
-from xml.sax.saxutils import escape
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "figures")]
-from draw import BLUE, GREY, INK, LIGHT, ORANGE, PBLUE, PORANGE, Canvas  # noqa: E402,F401
+from draw import BLUE, GREY, INK, ORANGE, PORANGE, Canvas  # noqa: E402
 from labs.ch01_scalability import usl_lab as lab  # noqa: E402
 
 NS = [1, 2, 4, 8, 16, 24, 32, 48, 64]
@@ -109,52 +108,6 @@ def fig_1_3():
 
 
 FIGS = {"figure_1_1": fig_1_1, "figure_1_2": fig_1_2, "figure_1_3": fig_1_3}
-
-
-# Helpers from before figures/draw.py. Nothing above uses them; they stay while other parts' scripts import them.
-def svg(w, h, title, desc, body):
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img">\n'
-            f'<title>{escape(title)}</title>\n<desc>{escape(desc)}</desc>\n'
-            f'<rect width="{w}" height="{h}" fill="#FFFFFF"/>\n{body}</svg>\n')
-
-
-def text(x, y, s, size=11, anchor="start", fill=INK, rot=None):
-    t = f' transform="rotate({rot} {x} {y})"' if rot else ""
-    return f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" text-anchor="{anchor}" fill="{fill}" {FONT}{t}>{escape(s)}</text>\n'
-
-
-def axes(x0, y0, x1, y1, xmax, ymax, xticks, yticks, xlabel, ylabel):
-    sx = lambda v: x0 + (x1 - x0) * v / xmax  # noqa: E731
-    sy = lambda v: y0 - (y0 - y1) * v / ymax  # noqa: E731
-    b = ""
-    for t in yticks:
-        b += f'<line x1="{x0}" y1="{sy(t):.1f}" x2="{x1}" y2="{sy(t):.1f}" stroke="{GREY}" stroke-width="0.25"/>\n'
-        b += text(x0 - 6, sy(t) + 4, f"{t:,}", 11, "end")
-    b += f'<line x1="{x0}" y1="{y0}" x2="{x1}" y2="{y0}" stroke="{GREY}" stroke-width="0.75"/>\n'
-    b += f'<line x1="{x0}" y1="{y0}" x2="{x0}" y2="{y1}" stroke="{GREY}" stroke-width="0.75"/>\n'
-    for t in xticks:
-        b += text(sx(t), y0 + 16, str(t), 11, "middle")
-    b += text((x0 + x1) / 2, y0 + 34, xlabel, 11, "middle")
-    b += text(14, (y0 + y1) / 2, ylabel, 11, "middle", rot=-90)
-    return b, sx, sy
-
-
-def box(x, y, w, h, label, fill, hatch=False):
-    s = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="2" fill="{fill}" stroke="{INK}" stroke-width="1"/>\n'
-    if hatch:
-        for k in range(-h, w, 8):
-            xa, ya, xb, yb = x + k, y + h, x + k + h, y
-            if xa < x:
-                xa, ya = x, y + h - (x - (x + k))
-            if xb > x + w:
-                xb, yb = x + w, y + (xb - (x + w))
-            s += f'<line x1="{xa}" y1="{ya}" x2="{xb}" y2="{yb}" stroke="{ORANGE}" stroke-width="0.75"/>\n'
-    return s
-
-
-def head(x, y, d):
-    pts = {"r": f"{x},{y} {x - 8},{y - 4} {x - 8},{y + 4}", "u": f"{x},{y} {x - 4},{y + 8} {x + 4},{y + 8}"}[d]
-    return f'<polygon points="{pts}" fill="{INK}"/>\n'
 
 
 def main():

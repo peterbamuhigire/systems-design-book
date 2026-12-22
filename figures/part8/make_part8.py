@@ -7,12 +7,11 @@ Style follows figures/STYLE.md.
 import math
 import pathlib
 import sys
-from xml.sax.saxutils import escape
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "figures")]
-from draw import BLUE, GREY, INK, LIGHT, ORANGE, PBLUE, PORANGE, W, WHITE, Canvas, text_width  # noqa: E402
+from draw import BLUE, GREY, INK, LIGHT, ORANGE, PBLUE, PORANGE, WHITE, Canvas, text_width  # noqa: E402
 from labs.ch77_requirements import requirements as r77  # noqa: E402
 from labs.ch78_decisions import decisions as d78  # noqa: E402
 from labs.ch80_personal_data import retention as p80  # noqa: E402
@@ -20,43 +19,6 @@ from labs.ch81_money import money as m81  # noqa: E402
 from labs.ch82_tenancy import tenancy as t82  # noqa: E402
 from labs.ch86_interfaces import interfaces as i86  # noqa: E402
 from labs.ch87_legacy_change import legacy_change as l87  # noqa: E402
-
-
-# -- old helpers: the scripts of other parts still import rows, node, down and arrow ------
-def _text(x, y, s, size, anchor, fill):
-    return (f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" text-anchor="{anchor}" fill="{fill}" '
-            f'font-family="sans-serif">{escape(s)}</text>\n')
-
-
-def _line(x1, y1, x2, y2, w, colour):
-    return f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{colour}" stroke-width="{w}"/>\n'
-
-
-def _box(x, y, w, h, fill):
-    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="2" fill="{fill}" stroke="{INK}" stroke-width="1"/>\n'
-
-
-def _head(x, y, d):
-    pts = {"r": f"{x},{y} {x - 8},{y - 4} {x - 8},{y + 4}", "l": f"{x},{y} {x + 8},{y - 4} {x + 8},{y + 4}"}[d]
-    return f'<polygon points="{pts}" fill="{INK}"/>\n'
-
-
-def rows(x, y, items, size=11, anchor="middle", fill=INK, gap=14):
-    return "".join(_text(x, y + i * gap, r, size, anchor, fill) for i, r in enumerate(items))
-
-
-def node(x, y, w, h, items, fill=PBLUE, ink=BLUE):
-    top = y + h / 2 - (len(items) - 1) * 7 + 4
-    return _box(x, y, w, h, fill) + rows(x + w / 2, top, items, 11, "middle", ink)
-
-
-def down(x, y1, y2, colour=INK):
-    return _line(x, y1, x, y2 - 8, 1.5, colour) + f'<polygon points="{x},{y2} {x - 4},{y2 - 8} {x + 4},{y2 - 8}" fill="{colour}"/>\n'
-
-
-def arrow(x1, y, x2, colour=INK):
-    d = "r" if x2 > x1 else "l"
-    return _line(x1, y, x2 - (8 if d == "r" else -8), y, 1.5, colour) + _head(x2, y, d)
 
 
 # -- small helpers for this part -----------------------------------------------------------

@@ -24,7 +24,7 @@ EXTRA_CHECKS = [
     ("prose gate on converted chapters", ["tools/check_prose.py", "--gate", "book"]),
     ("term and glossary gate on converted chapters", ["tools/check_terms.py", "--gate", "book"]),
     ("figure register and numbering gate", ["tools/check_figures.py"]),
-    ("figure layout in Part 0", ["tools/check_svg_layout.py", "figures/part0"]),
+    ("figure layout", ["tools/check_svg_layout.py", "figures"]),
     ("PDF metadata file", ["tools/check_pdf.py"]),
     ("craft checks gate (template, goals, parts, front)", ["tools/check_craft.py", "--gate", "book"]),
 ]

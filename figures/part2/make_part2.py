@@ -390,8 +390,13 @@ def fig_17_1():
         c.text(14, 146 + 26 + 15.5 * i, t, 10, mono=True)
     c.text(92, 280, "one listing document", 10.5, "middle")
     gx, gy, cw = 204, 146, 11.1
-    for i in range(total):
-        c.tile(gx + (i % 20) * cw, gy + (i // 20) * 11.8, cw, 11.8, "", "plain" if i < done else "bad")
+    assert done % 20 == 0 and total % 20 == 0  # whole rows, so two blocks and a grid draw every document
+    for first, last, state in ((0, done // 20, "plain"), (done // 20, total // 20, "bad")):
+        c.tile(gx, gy + first * 11.8, 20 * cw, (last - first) * 11.8, "", state)
+        for r in range(first + 1, last):
+            c.line(gx, gy + r * 11.8, gx + 20 * cw, gy + r * 11.8, 1, INK if state == "plain" else ORANGE)
+        for k in range(1, 20):
+            c.line(gx + k * cw, gy + first * 11.8, gx + k * cw, gy + last * 11.8, 1, INK if state == "plain" else ORANGE)
     c.text(gx + 10 * cw, 280, f"all {total} documents after the crash", 10.5, "middle")
     c.tile(6, 300, 16, 12, "", "plain")
     c.text(30, 310, f"{seen[new]} rewritten: they now say {new}", 10.5)

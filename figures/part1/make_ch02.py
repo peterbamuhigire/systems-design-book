@@ -10,7 +10,7 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "figures")]
-from draw import BLUE, GREY, INK, ORANGE, PBLUE, PORANGE, Canvas  # noqa: E402
+from draw import BLUE, INK, ORANGE, PBLUE, PORANGE, Canvas  # noqa: E402
 from labs.ch02_latency_vs_throughput import queue_lab as lab  # noqa: E402
 
 MU = 100.0                                   # service rate: 10 ms per request
@@ -111,11 +111,6 @@ FIGS = {"figure_2_1": fig_2_1, "figure_2_2": fig_2_2, "figure_2_3": fig_2_3}
 
 
 # A helper from before figures/draw.py. Nothing above uses it; it stays while other parts' scripts import it.
-def line(x1, y1, x2, y2, w=1.0, colour=INK, dash=None):
-    d = f' stroke-dasharray="{dash}"' if dash else ""
-    return f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{colour}" stroke-width="{w}"{d}/>\n'
-
-
 def main():
     for name, fn in FIGS.items():
         fn().save(HERE / f"{name}.svg")
