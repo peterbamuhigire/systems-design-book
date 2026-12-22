@@ -1,15 +1,15 @@
 ---
 title: "Requirements and quality scenarios"
-description: "Name who is asked, write a testable requirement and test it, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "It must be fast cannot be built or tested. Name who is asked, write a testable requirement and test it, then test it in a lab you run yourself."
 chapter: 77
 part: 8
-needs: [2]
+needs: [F2, F10, 2]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
-*Needs: Chapter F2 (the life of a system, from need to retirement), Chapter F10 (percentiles and estimates) and [Chapter 2](ch:2) (latency and throughput). You will meet: stakeholder, functional requirement, non-functional requirement, fit criterion, acceptance criterion, assumption, quality scenario. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: [Chapter F2](ch:F2) (the life of a system, from need to retirement), [Chapter F10](ch:F10) (percentiles and estimates) and [Chapter 2](ch:2) (latency and throughput). You will meet: stakeholder, functional requirement, non-functional requirement, fit criterion, acceptance criterion, assumption, quality scenario. Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ## 77.1 The problem: "It must be fast" cannot be built or tested
 
@@ -27,11 +27,11 @@ By the end of this chapter you will be able to:
 
 ## 77.3 Core ideas: Stakeholders, requirement families and measurable quality
 
-A **stakeholder** is a person or group who pays for, uses, runs, maintains or is bound by the system, or who is affected by it. The clinic's payer (the clinic owner) is not always its user (the nurse), and neither is the patient who gets the reminder, the operator who keeps it running, the maintainer who changes it or the regulator who sets the rules for health records. Each wants something different, and the payer's wish for low cost can fight the user's wish for speed. Figure 77.1 is drawn as a map of who must be asked.
+A **stakeholder** is a person or group who pays for, uses, runs, maintains or is bound by the system, or who is affected by it. The clinic's payer (the clinic owner) is not always its user (the nurse). The others are the patient who gets the reminder, the operator who keeps it running, the maintainer who changes it and the regulator who sets the rules for health records. Each wants something different, and the payer's wish for low cost can fight the user's wish for speed. Figure 77.1 is drawn as a map of who must be asked.
 
-![The clinic appointment service in the middle with six stakeholders around it. The payer, the clinic owner, wants low cost. The user, the nurse, wants a fast screen. The patient wants the reminder to arrive. The operator wants few night calls. The maintainer wants easy changes. The regulator wants health records protected. The payer is marked because the payer is not always the user.](../images/ch77-figure-77-1.svg)
+![The clinic appointment service stands in the middle with three people on each side, each saying what they want. Left, from the top: the payer, the clinic owner, wants low cost; the user, the nurse, wants a fast screen; the patient wants the reminder to arrive. Right: the operator wants few night calls; the maintainer wants easy changes; the regulator wants health records protected. The payer and the user are marked as two different people whose wishes can conflict.](../images/ch77-figure-77-1.svg)
 
-**Figure 77.1.** Each stakeholder wants something different, and the payer is not always the user. Source: section 77.3.
+**Figure 77.1.** Each stakeholder wants something different, and the payer is not always the user. The payer and the user are marked because they are two people here, and their wishes can pull apart. Source: section 77.3.
 
 Requirements come from three kinds of fieldwork. An *interview* asks people what they need; it finds the wishes people can say aloud. *Observation* watches people work; it finds what they do and never mention, such as the nurse who writes the booking on paper first because the screen is slow. *Document analysis* reads the forms, rules and reports already in use; it finds the fields and rules that must carry over. Use all three, because each finds what the others miss.
 
@@ -56,13 +56,13 @@ Requirements come from three kinds of fieldwork. An *interview* asks people what
 
 **Assumption.** Something the requirement takes as true without having checked it, such as "40 users at once is the Monday peak". Write assumptions down with the requirement so that someone can later find out they were wrong.
 
-**Quality scenario.** One concrete situation that tests a quality requirement: who does what, under which conditions, and what response is measured. "When 40 nurses book at once on a 2G link, the booking screen answers within 800 ms at the 95th percentile" is a quality scenario. It names the source of the request, the load, the system and the measure, and it can be tested. Chapter F10 explains why the measure is a percentile and not an average: a few very slow bookings hide inside a good average.
+**Quality scenario.** One concrete situation that tests a quality requirement: who does what, under which conditions, and what response is measured. "When 40 nurses book at once on a 2G link, the booking screen answers within 800 ms at the 95th percentile" is a quality scenario. It names the source of the request, the load, the system and the measure, and it can be tested. [Chapter F10](ch:F10) explains why the measure is a percentile and not an average: a few very slow bookings hide inside a good average.
 
 **Business rule.** A statement of policy that the system must obey, given an ID and its values once: "BR-1: a patient may hold at most 2 future bookings." Requirements and tests point to BR-1 and never repeat the number, so a change is made in one place. Table 77.4 in section 77.9 shows a rule table.
 
 *Why before what.* Ask what problem a request solves, and check that it can be solved, before writing its requirements. A mobile-money operator asks for fraud scoring on every transfer. Asked why, the team learns the goal is to cut losses from stolen subscriber identity module (SIM) cards. Asked whether it is feasible, they find 90 days of labelled fraud cases, too few to train a score. A simple rule, a daily limit on a new SIM (BR-3), meets the goal now, and scoring waits for data.
 
-*Flows.* For each use case write the *main flow* (the usual steps), the *alternative flows* (valid other routes, such as booking for a walk-in patient) and the *exception flows* (what happens when a step fails, such as the short message service (SMS) gateway being down). Most missed requirements hide in the alternative and exception flows. Check size too: a use case that needs more than about ten steps is probably two, and one that is a single step is probably a field.
+*Flows.* For each use case write three things. The *main flow* is the usual steps. The *alternative flows* are valid other routes, such as booking for a walk-in patient. The *exception flows* say what happens when a step fails, such as the short message service (SMS) gateway being down. Most missed requirements hide in the alternative and exception flows. Check size too: a use case that needs more than about ten steps is probably two, and one that is a single step is probably a field.
 
 *Priority.* Rank each requirement by value and by difficulty. Build high value with low difficulty first, plan high value with high difficulty, and question low value at any difficulty. Treat a stakeholder who has said nothing as a risk, not as agreement: ask the quiet ones again before the design is fixed, because their needs arrive late and cost most then.
 
@@ -107,7 +107,7 @@ The statement is now testable: run 40 simulated users, take the 95th percentile 
 
 ## 77.5 Trade-offs in practice: Precision, cost and how many requirements
 
-- *Precise or flexible.* A single number is easy to test and hard to renegotiate. Least, planned and best values give room: meeting the planned value is a pass, falling between least and planned is a conversation and falling below least is a failure. Choose this when the number may need to be renegotiated with the payer (three values); choose one number when a rule or a contract fixes it.
+- *Precise or flexible.* A single number is easy to test and hard to renegotiate. Least, planned and best values give room: meeting the planned value is a pass, falling between planned and least is a conversation and doing worse than least is a failure. Choose this when the number may need to be renegotiated with the payer (three values); choose one number when a rule or a contract fixes it.
 - *Many requirements or few.* Every quality statement costs a test and a design choice. Write fit criteria for the four or five qualities that decide whether the clinic succeeds, and leave the rest as short notes until they matter. Choose this when the team is small and each test costs a day (few); choose more when a failure would harm people or break a law.
 - *Ask early or build early.* Fieldwork takes days and a mistake found at that stage costs a conversation. The same mistake found after launch costs a rebuild. Ask first, but stop when new interviews stop finding new needs.
 - *Percentile choice.* The 95th percentile suits a screen that people use every few seconds. A payment that must never be slow may need the 99th; a report run once a day may need only the median.
@@ -143,11 +143,11 @@ good system: p95 494 ms against planned 800 ms -> PASS
 bad system: p95 581304 ms against planned 800 ms -> FAIL
 ```
 
-The good system passes with 306 ms to spare. The bad system's single slow worker takes 400 ms per booking while a booking arrives every 250 ms on average, so the queue grows without limit and the 95th percentile climbs far past the requirement. Figure 77.2 is drawn from the same run, as a chart of the two 95th percentiles against the planned value.
+The good system passes with 306 ms to spare. The bad system's single slow worker takes 400 ms per booking while a booking arrives every 250 ms on average, so the queue grows without limit and the 95th percentile climbs far past the requirement. Figure 77.2 is drawn from the same run. Its horizontal axis is the 95th percentile response time in milliseconds, on a logarithmic scale; each row is one system, and the dashed lines mark the planned and least values.
 
-![Two bars on a logarithmic axis. The good system has a 95th percentile of 494 ms, under the planned 800 ms. The planted bad system has 581,304 ms, far over it. A dashed line marks the planned value.](../images/ch77-figure-77-2.svg)
+![A dot chart on a logarithmic axis of milliseconds from 10 to 1,000,000. Two dashed lines mark the planned value, 800 ms, and the least acceptable value, 1,200 ms. The good system, 4 workers at 60 ms a booking, sits left of the line at 494 ms. The bad system, 1 worker at 400 ms a booking, sits far to the right at 581,304 ms.](../images/ch77-figure-77-2.svg)
 
-**Figure 77.2.** The service meets the planned value at 40 users and fails it at the planted load. Source: section 77.7.
+**Figure 77.2.** At 40 users the good system meets the planned value and the bad one misses it by far. The axis is logarithmic: each step to the right is ten times longer. Source: section 77.7.
 
 *When your result differs.* The simulation is seeded, so the three lines must match exactly. If they differ, check that you used `--users 40 --seed 1 --planned 800`; if only the bad system differs, check that it still has 1 worker and a 400 ms service time.
 
@@ -160,7 +160,7 @@ The answers are in `labs/ch77_requirements/ANSWERS.md`.
 *Recall*
 
 1. Name the six kinds of stakeholder in Figure 77.1 and say what each wants.
-2. What three parts of a quality requirement make it a fit criterion?
+2. What four parts of a quality requirement make up its fit criterion?
 3. Why is a percentile a better measure of response time than an average?
 
 *Apply*
@@ -180,6 +180,10 @@ The answers are in `labs/ch77_requirements/ANSWERS.md`.
 *Interview question*
 
 9. "A client tells you the new system must be user-friendly. What do you do next?"
+
+*Write your own*
+
+10. Take one complaint of "too slow" from your own school, shop or clinic. Write it as a quality requirement with a measure, percentile, unit, load and least, planned and best values. Then time 20 real cases and say whether it passes.
 
 ## 77.9 Design record: A requirements table for the clinic service
 
@@ -220,11 +224,11 @@ Now do the same for your own system.
 - Can each requirement be failed by a test that someone could run?
 - Is there an owner who may change each planned value?
 
-*Failure stories.* In the lab, a clinic booking screen with a 60 ms service time passes at 4 workers and fails by orders of magnitude at 1 worker with a 400 ms service time, so the same words, "answers within 800 ms", decide the design only once they carry a load and a percentile (from the lab, seed 1; the lab, not an outside incident).
+*Failure stories.* In the lab, a clinic booking screen with a 60 ms service time passes at 4 workers. One worker with a 400 ms service time misses the limit by hundreds of times. The words "answers within 800 ms" decide the design only once they carry a load and a percentile (from the lab, seed 1, not an outside incident).
 
-*Last checked.* December 2026. The readings are books and essays whose editions were not rechecked, so confirm them before citing. This chapter names no tool version or price.
+*Last checked.* December 2026, for the publication details of the readings below. This chapter names no tool version or price.
 
-*Further reading.* Alan Dennis, Barbara Haley Wixom and Roberta Roth on the fieldwork methods behind requirements; Marian Petre and André van der Hoek on stretching each quality to its extreme; and the essay on the stakeholder habit by Richard Monson-Haefel in 97 Things Every Software Architect Should Know.
+*Further reading.* Alan Dennis, Barbara Haley Wixom and David Tegarden on the fieldwork methods behind requirements; Marian Petre and André van der Hoek on stretching each quality to its extreme; and Randy Stafford's essay on balancing stakeholders' interests with technical requirements, "Architecting Is About Balancing", in 97 Things Every Software Architect Should Know, edited by Richard Monson-Haefel.
 
 ## 77.11 Summary: A requirement is a number with a unit, a percentile and a test
 

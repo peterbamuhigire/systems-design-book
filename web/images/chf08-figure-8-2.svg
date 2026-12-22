@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 232" width="432" height="232" role="img">
+<title>Items moved when a line is served from the front, list against deque</title>
+<desc>A line chart of items moved while serving a whole line from the front. For lines of 1,000, 2,000, 4,000 and 8,000 items a list moves 499,500, 1,999,000, 7,998,000 and 31,996,000 items, a curve that bends upward. A deque moves none, a flat line on the axis. Doubling the line makes the list do about four times the work.</desc>
+<rect width="432" height="232" fill="#FFFFFF"/>
+<line x1="72" y1="188" x2="360" y2="188" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="72" y1="140.57" x2="360" y2="140.57" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="72" y1="93.14" x2="360" y2="93.14" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="72" y1="45.71" x2="360" y2="45.71" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="72" y1="188" x2="360" y2="188" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="72" y1="188" x2="72" y2="22" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="108" y1="188" x2="108" y2="191" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="144" y1="188" x2="144" y2="191" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="216" y1="188" x2="216" y2="191" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="360" y1="188" x2="360" y2="191" stroke="#6B6B6B" stroke-width="1"/>
+<path d="M108 188 L144 188 L216 188 L360 188" fill="none" stroke="#C25A00" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 3"/>
+<rect x="105" y="185" width="6" height="6" rx="0" fill="#FFFFFF" stroke="#C25A00" stroke-width="1.8"/>
+<rect x="141" y="185" width="6" height="6" rx="0" fill="#FFFFFF" stroke="#C25A00" stroke-width="1.8"/>
+<rect x="213" y="185" width="6" height="6" rx="0" fill="#FFFFFF" stroke="#C25A00" stroke-width="1.8"/>
+<rect x="357" y="185" width="6" height="6" rx="0" fill="#FFFFFF" stroke="#C25A00" stroke-width="1.8"/>
+<path d="M108 185.63 L144 178.52 L216 150.07 L360 36.25" fill="none" stroke="#0F3A66" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="108" cy="185.63" r="3.2" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.8"/>
+<circle cx="144" cy="178.52" r="3.2" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.8"/>
+<circle cx="216" cy="150.07" r="3.2" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.8"/>
+<circle cx="360" cy="36.25" r="3.2" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.8"/>
+<text x="66" y="191.8" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">0</text>
+<text x="66" y="144.37" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">10</text>
+<text x="66" y="96.94" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">20</text>
+<text x="66" y="49.51" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">30</text>
+<text x="108" y="203" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">1,000</text>
+<text x="144" y="203" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">2,000</text>
+<text x="216" y="203" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">4,000</text>
+<text x="360" y="203" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">8,000</text>
+<text x="216" y="219" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Items in the line</text>
+<text x="44.96" y="105" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" transform="rotate(-90 44.96 105)">Items moved, millions</text>
+<text x="370" y="40.25" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">list</text>
+<text x="370" y="54.25" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">32.0 million</text>
+<text x="370" y="176" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">deque</text>
+<text x="370" y="189" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">none</text>
+<rect x="155.22" y="135.3" width="54.78" height="12" fill="#FFFFFF"/>
+<text x="208" y="144.07" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">8.0 million</text>
+</svg>

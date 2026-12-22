@@ -80,7 +80,8 @@ def main():
     print("Little's Law: 50 req/s x 0.2 s =", littles_law(50, 0.2), "in the system")
     print("estimate:", estimate_capacity(8, 40), "req/s; simulated:", round(simulate_capacity(8, 40)), "req/s")
     print("truncated axis:", truncated_axis_trap())
-    print("Simpson:", simpson_example())
+    print("Simpson:")
+    print(simpson_example())
 
 
 if __name__ == "__main__":

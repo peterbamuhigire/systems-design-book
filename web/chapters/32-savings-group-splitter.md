@@ -1,12 +1,12 @@
 ---
 title: "A savings-group contribution and expense splitter"
-description: "Split money exactly, balance a season and settle it, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "Splits must add up to the shilling, and settling must need few transfers. Split money exactly, balance a season and settle it, then test it in a lab."
 chapter: 32
 part: 4
 needs: [4]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 4](ch:4) (a transaction moves data from one valid state to another). You will meet: net balance, largest-remainder method, greedy settlement, invariant. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -37,15 +37,15 @@ By the end of this chapter you will be able to:
 
 **Net balance.** A member's net balance is the total they paid minus the total they owe. Every expense adds its amount once and subtracts its shares, which sum to the same amount, so the balances always sum to zero: a check the app can run after every change. Settlement then only has to move money from members with negative balances to members with positive ones.
 
-**Greedy settlement.** Greedy settlement repeatedly lets the biggest debtor pay the biggest creditor as much as one of them needs. Each transfer brings at least one member to zero, so n members need at most n − 1 transfers. The fewest possible is n minus the largest number of separate groups whose balances each sum to zero, because each such group can settle within itself. Finding those groups is NP-hard in general, but an exact search is quick for a group of eight to fifteen.
+**Greedy settlement.** Greedy settlement repeatedly lets the biggest debtor pay the biggest creditor as much as one of them needs. Each transfer brings at least one member to zero, so n members need at most n − 1 transfers. The fewest possible is n minus the largest number of separate groups whose balances each sum to zero, because each such group can settle within itself. Finding those groups is NP-hard, which means that no method is known that stays quick as the group grows. For eight to fifteen members an exact search is still quick.
 
 **Invariant.** An invariant is a fact that must be true after every change. Shares sum to the amount; balances sum to zero; transfers bring every balance to zero. Tests that check these over thousands of random splits catch more than a few examples chosen by hand.
 
-This is drawn in Figure 32.1.
+Figure 32.1 draws the whole season. Check one member: their transfers add up to their balance.
 
-![Three boxes joined by arrows. Five hundred expenses, split in whole shillings, give 8 balances, one per member, which sum to zero. Seven transfers bring every balance to zero. Settling share by share would need 2,137 transfers; greedy settlement on the balances needs 7 and the fewest possible is also 7.](../images/ch32-figure-32-1.svg)
+![Left: 500 expenses, which would take 2,137 transfers to settle share by share. An arrow leads to eight members' balances. Four members owe 610,031 shillings in all and stand on the left; four are owed the same 610,031 and stand on the right, so the balances sum to zero. 7 arrows from the first four to the others are the transfers: Draru pays Faraja 259,052; Draru pays Hadijah 191,932; Ekwaro pays Hadijah 33,975; Ekwaro pays Byaruhanga 23,068; Chebet pays Byaruhanga 5,229; Chebet pays Akello 32,303; Gimei pays Akello 64,472.](../images/ch32-figure-32-1.svg)
 
-**Figure 32.1.** Netting reduces many expense shares to one balance per member, and a few transfers settle the balances. Source: section 32.3.
+**Figure 32.1.** Netting reduces many expense shares to one balance per member, and a few transfers settle the balances. The two sides add up to the same amount, so a few arrows can bring every balance to zero. Source: section 32.3.
 
 *Takeaway.* Keep money in whole units and split with a remainder rule, then check the invariant that balances sum to zero after every change.
 
@@ -186,6 +186,10 @@ The answers are in `solutions/ch32_savings_splitter/ANSWERS.md`.
 
 9. "Design the money module of an app that lets a group record shared expenses and tells members who pays whom at the end. Show how you store amounts, split them, and settle, and what you test."
 
+*Write your own*
+
+10. Take two shared costs from your home, club or savings group, paid by different people, where at least one does not divide evenly. Split both in whole shillings, show that the net balances sum to zero, and list the transfers that settle them.
+
 ## 32.9 Design record: A money-module record for the savings group
 
 The artefact here is a decision record (template in Appendix A). Table 32.3 fills one from the lab results and the answer-key extensions.
@@ -197,7 +201,7 @@ The artefact here is a decision record (template in Appendix A). Table 32.3 fill
 | Storing amounts | Whole shillings | Floats fail 381 of 500 splits, and the balances sum to −36; whole shillings fail none (from the lab, default seed) | Another currency with cents is added |
 | Who pays the extra shilling | Rotate where the extras start | Giving extras to the first members costs the first one 258 extra shillings and the last 0; rotation spreads them from 106 to 138 (from `solutions/ch32_savings_splitter/extensions.py`) | The group wants a different rule, written down |
 | Weighted splits | Largest-remainder method | Rounding each share misses the total in 4,318 of 10,000 random splits; largest remainder never does (from the extensions) | Weights change during a season |
-| Balances | Derived from the expense entries, checked to sum to zero | Floats left the balances summing to −36 over a season (from the lab) | Never stored by hand |
+| Balances | Derived from the expense entries, checked to sum to zero | Floats left the balances summing to −36 over a season (from the lab) | Never; keep deriving them |
 | Settlement | Greedy for large groups, exact search up to about 14 members | 2,137 transfers share by share against 7; greedy needs 10 against 9 at 12 members (from the lab and the extensions) | Members refuse transfers to people they never shared with |
 
 Now do the same for your own system.
@@ -218,7 +222,7 @@ Now do the same for your own system.
 - Does the settlement bring every balance to zero?
 - Can a member see which expenses make up their balance?
 
-*Failure stories.* In February 1991 a Patriot missile battery at Dhahran failed to intercept a missile. The US General Accounting Office found that the system's clock counted tenths of a second in a fixed-point number that cut off the repeating binary fraction; after about 100 hours of running, the error was about a third of a second, enough to look in the wrong place. Source: US General Accounting Office, report IMTEC-92-26, February 1992, recalled and not re-fetched in this run (December 2026). A small rounding error that is never corrected grows with time, as the float errors in this lab grow with every expense.
+*Failure stories.* In February 1991 a Patriot missile battery at Dhahran failed to intercept a missile. The US General Accounting Office found that the system's clock counted tenths of a second in a fixed-point number that cut off the repeating binary fraction. After about 100 hours of running, the error was about a third of a second, enough to look in the wrong place. Source: US General Accounting Office, report IMTEC-92-26, February 1992, read in December 2026. A small rounding error that is never corrected can add up, as the lab's float splits show over a season.
 
 *Further reading.* Martin Fowler, *Patterns of Enterprise Application Architecture*, Addison-Wesley, 2002, on the Money pattern.
 

@@ -1,27 +1,92 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 270" width="590" height="270" role="img">
-<title>Tenant context carried through query, cache, job and export</title>
-<desc>Sign-in sets the tenant context. It is carried to four reads: the query filter, the cache key, the background job payload and the export scope. A path that arrives without the tenant context fails and does not guess.</desc>
-<rect width="590" height="270" fill="#FFFFFF"/>
-<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Tenant context is set once at sign-in and travels to every read</text>
-<rect x="20" y="70" width="110" height="56" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="75.0" y="88.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Sign-in</text>
-<text x="75.0" y="102.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">sets tenant</text>
-<text x="75.0" y="116.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">context</text>
-<rect x="250" y="36" width="170" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="335.0" y="53.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Query</text>
-<text x="335.0" y="67.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">tenant in the filter</text>
-<line x1="130" y1="98" x2="250" y2="56" stroke="#C25A00" stroke-width="1.5"/>
-<rect x="250" y="88" width="170" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="335.0" y="105.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Cache</text>
-<text x="335.0" y="119.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">tenant in the key</text>
-<line x1="130" y1="98" x2="250" y2="108" stroke="#C25A00" stroke-width="1.5"/>
-<rect x="250" y="140" width="170" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="335.0" y="157.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Background job</text>
-<text x="335.0" y="171.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">tenant in the payload</text>
-<line x1="130" y1="98" x2="250" y2="160" stroke="#C25A00" stroke-width="1.5"/>
-<rect x="250" y="192" width="170" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="335.0" y="209.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Export</text>
-<text x="335.0" y="223.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">tenant in the file scope</text>
-<line x1="130" y1="98" x2="250" y2="212" stroke="#C25A00" stroke-width="1.5"/>
-<text x="20.0" y="256.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">A path that runs without the tenant must fail, not guess. The cache key is the one most often missed.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 330" width="432" height="330" role="img">
+<title>The tenant context carried to four reads</title>
+<desc>A user signs in and the tenant context, school_a, is set once at the door. The same school_a tag then travels to four reads in order: 1, the query, where it is the filter; 2, the cache, where it is part of the key, school_a:pupil_list; 3, the background job, where it is in the payload; 4, the export, where it sets the scope. Last, a path that arrives with the tag missing fails and does not guess.</desc>
+<rect width="432" height="330" fill="#FFFFFF"/>
+<circle cx="38" cy="112" r="7" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M24 138 C24 118 52 118 52 138 Z" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="84" y="92" width="74" height="58" rx="5" fill="#CFE2F3"/>
+<rect x="84" y="92" width="74" height="58" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M54 121 L78 121" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M84 121 L76.8 117.52 L76.8 124.48 Z" fill="#1A1A1A"/>
+<line x1="158" y1="121" x2="176" y2="121" stroke="#1A1A1A" stroke-width="1.33"/>
+<line x1="176" y1="30" x2="176" y2="210" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M176 30 L284 30" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M290 30 L282.8 26.52 L282.8 33.48 Z" fill="#1A1A1A"/>
+<path d="M198 30 L205 22 L259.66 22 L259.66 38 L205 38 Z" fill="#CFE2F3" stroke="#0F3A66" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="206" cy="30" r="1.8" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1"/>
+<rect x="290" y="12" width="112" height="34" rx="5" fill="#D9D9D9"/>
+<rect x="290" y="12" width="112" height="34" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<circle cx="416" cy="29" r="8" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M176 90 L284 90" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M290 90 L282.8 86.52 L282.8 93.48 Z" fill="#1A1A1A"/>
+<path d="M198 90 L205 82 L259.66 82 L259.66 98 L205 98 Z" fill="#CFE2F3" stroke="#0F3A66" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="206" cy="90" r="1.8" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1"/>
+<path d="M290 77.67 A56 5.67 0 0 1 402 77.67 V100.33 A56 5.67 0 0 1 290 100.33 Z" fill="#D9D9D9"/>
+<path d="M290 77.67 A56 5.67 0 0 1 402 77.67 V100.33 A56 5.67 0 0 1 290 100.33 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M290 77.67 A56 5.67 0 0 0 402 77.67" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="416" cy="89" r="8" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M176 150 L284 150" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M290 150 L282.8 146.52 L282.8 153.48 Z" fill="#1A1A1A"/>
+<path d="M198 150 L205 142 L259.66 142 L259.66 158 L205 158 Z" fill="#CFE2F3" stroke="#0F3A66" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="206" cy="150" r="1.8" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1"/>
+<rect x="290" y="132" width="112" height="34" rx="5" fill="#D9D9D9"/>
+<rect x="290" y="132" width="112" height="34" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<circle cx="416" cy="149" r="8" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M176 210 L284 210" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M290 210 L282.8 206.52 L282.8 213.48 Z" fill="#1A1A1A"/>
+<path d="M198 210 L205 202 L259.66 202 L259.66 218 L205 218 Z" fill="#CFE2F3" stroke="#0F3A66" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="206" cy="210" r="1.8" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1"/>
+<rect x="290" y="192" width="112" height="34" rx="5" fill="#D9D9D9"/>
+<rect x="290" y="192" width="112" height="34" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<circle cx="416" cy="209" r="8" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="8" y1="256" x2="424" y2="256" stroke="#6B6B6B" stroke-width="0.6"/>
+<path d="M176 290 L284 290" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M290 290 L282.8 286.52 L282.8 293.48 Z" fill="#1A1A1A"/>
+<path d="M198 290 L205 282 H254.1 V298 H205 Z" fill="#FFFFFF"/>
+<path d="M198 290 L205 282 H254.1 V298 H205 Z" fill="none" stroke="#6B6B6B" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+<rect x="290" y="272" width="112" height="36" rx="5" fill="#F8DDC2"/>
+<line x1="291" y1="277.5" x2="295.5" y2="273" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="291" y1="286.5" x2="304.5" y2="273" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="291" y1="295.5" x2="313.5" y2="273" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="291" y1="304.5" x2="322.5" y2="273" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="297.5" y1="307" x2="331.5" y2="273" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="306.5" y1="307" x2="340.5" y2="273" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="315.5" y1="307" x2="349.5" y2="273" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="324.5" y1="307" x2="358.5" y2="273" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="333.5" y1="307" x2="367.5" y2="273" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="342.5" y1="307" x2="376.5" y2="273" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="351.5" y1="307" x2="385.5" y2="273" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="360.5" y1="307" x2="394.5" y2="273" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="369.5" y1="307" x2="401" y2="275.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="378.5" y1="307" x2="401" y2="284.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="387.5" y1="307" x2="401" y2="293.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="396.5" y1="307" x2="401" y2="302.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="290" y="272" width="112" height="36" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<text x="38" y="150" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">User</text>
+<text x="121" y="110.6" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Sign-in</text>
+<text x="121" y="123.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">sets the</text>
+<text x="121" y="137.28" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">tenant once</text>
+<text x="212" y="33.6" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">school_a</text>
+<text x="346" y="32.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Query</text>
+<text x="416" y="32.7" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">1</text>
+<text x="424" y="60" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">filter: tenant = school_a</text>
+<text x="212" y="93.6" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">school_a</text>
+<text x="346" y="96.33" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Cache</text>
+<text x="416" y="92.7" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">2</text>
+<text x="424" y="120" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">key: school_a:pupil_list</text>
+<text x="212" y="153.6" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">school_a</text>
+<text x="346" y="152.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Background job</text>
+<text x="416" y="152.7" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">3</text>
+<text x="424" y="180" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">payload: school_a</text>
+<text x="212" y="213.6" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">school_a</text>
+<text x="346" y="212.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Export</text>
+<text x="416" y="212.7" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">4</text>
+<text x="424" y="240" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">scope: school_a only</text>
+<text x="212" y="293.6" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">missing</text>
+<text x="168" y="288" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">A path with</text>
+<text x="168" y="302" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">no tenant context</text>
+<rect x="308.84" y="277.35" width="74.32" height="11.76" fill="#F8DDC2"/>
+<text x="346" y="286.27" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Fails, does not</text>
+<rect x="329.4" y="290.68" width="33.21" height="11.76" fill="#F8DDC2"/>
+<text x="346" y="299.61" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">guess</text>
 </svg>

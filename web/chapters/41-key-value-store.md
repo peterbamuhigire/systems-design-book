@@ -1,21 +1,21 @@
 ---
 title: "A key-value store for SIM-card registrations"
-description: "Place replicas, choose W and R, and repair what a failure missed, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "Keep every SIM registration readable and never lose one while machines fail. Place replicas, choose W and R, and repair what a failure missed, with a lab."
 chapter: 41
 part: 5
-needs: [3, 7, 19, 21]
+needs: [3, 7, 17, 19]
 read_minutes: 120
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
-*Needs: [Chapter 3](ch:3) (the consistency, availability, partition tolerance (CAP) theorem), [Chapter 7](ch:7) (replicas and quorums), [Chapter 19](ch:19) (replication) and [Chapter 21](ch:21) (key-value stores). You will meet: quorum, hinted handoff, read repair, anti-entropy, Merkle tree. Time: about 2 hours to read, 1 hour for the lab.*
+*Needs: [Chapter 3](ch:3) (the consistency, availability, partition tolerance (CAP) theorem), [Chapter 7](ch:7) (replicas and quorums), [Chapter 17](ch:17) (key-value databases) and [Chapter 19](ch:19) (replication). You will meet: quorum, hinted handoff, read repair, anti-entropy, Merkle tree. Time: about 2 hours to read, 1 hour for the lab.*
 
 ## 41.1 The problem: Keep every SIM registration readable and never lose one while machines fail
 
 Every subscriber identity module (SIM) card must be registered to a national ID before it works. Agents in shops and markets register cards all day; fraud checks and the regulator read registrations back, by phone number. Each record is small, and the only question ever asked is "what is the registration for this number?": a key-value store. It must keep working when a machine fails, and never lose a registration.
 
-The design puts each record on three of six machines. The questions are how many of the three a write must reach and a read must ask, and how replicas that missed writes catch up. The question: how many replicas must a write reach, and how do the ones that missed it catch up?
+The design puts each record on three of six machines. The question: how many of the three must a write reach and a read ask, and how do the ones that missed a write catch up?
 
 ## 41.2 Learning goals: Place replicas, choose W and R, and repair what a failure missed
 
@@ -47,9 +47,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 41.1.
 
-![Six nodes n0 to n5 sit on a ring. A record that hashes to n2 is stored on n2, n3 and n4, the next three nodes clockwise. A write succeeds with two acknowledgements and a read asks two replicas, so one of them has the write. With W=2 and R=2 the lab shows 0 stale reads, against 422 with W=1 and R=1. Hinted handoff cuts out-of-date records on a returning node from 4,018 to 0.](../images/ch41-figure-41-1.svg)
+![Left: six nodes, n1 to n6, stand clockwise on a ring. A record falls between n1 and n2, and an arc runs clockwise from it through n2, n3 and n4, the three nodes that store it. Right: the same three nodes in a row. A write reaches n2 and n3, which hold the new version, and misses n4, which holds the old one; two acknowledgements are enough. A read asks n3 and n4 and takes the newest answer, so it gets the new version from n3. In the lab, W=2 with R=2 gives 0 stale reads and W=1 with R=1 gives 422.](../images/ch41-figure-41-1.svg)
 
-**Figure 41.1.** A record lives on the next three nodes clockwise, and quorums of two overlap. Source: section 41.3.
+**Figure 41.1.** A record lives on the next three nodes clockwise, and quorums of two overlap. Node n3 belongs to both the write and the read, and it holds the new version. Source: section 41.3 and the lab in section 41.7.
 
 A write to n2, n3 and n4 succeeds with two acknowledgements; a read asks two of them, and at least one has the write.
 
@@ -86,8 +86,8 @@ Of the lab's 10,000 or so writes, that predicts about 1, 73 and 1,430 failures; 
 
 ## 41.6 Common mistakes: Four ways a replicated store serves old data or loses a write
 
-- *R + W ≤ N, expecting fresh reads.* Reads can miss the latest write.
-- *Replicas on the same rack.* One power failure takes all three.
+- *R + W ≤ N, expecting fresh reads.* Reads can miss the latest write. Fix: choose R + W > N, such as 2 and 2 of 3.
+- *Replicas on the same rack.* One power failure takes all three. Fix: spread them over racks or sites.
 - *No anti-entropy.* Hints are lost if the stand-in fails; something must repair what is left.
 - *Last writer wins with unsynchronised clocks.* A machine with a fast clock wins every conflict.
 
@@ -173,6 +173,10 @@ The answers are in `solutions/ch41_sim_kv_store/ANSWERS.md`.
 
 9. "Design a store for SIM-card registrations keyed by phone number that keeps working when machines fail and never shows a fraud check an old registration."
 
+*Write your own*
+
+10. Suppose a savings-group ledger, or another record you care about, is kept in three places. Estimate the chance that a place is out of reach. Compute how often a write fails for W = 1, 2 and 3, then choose W and R with a reason.
+
 ## 41.9 Design record: A decision record for the registration store
 
 The artefact here is a decision record (template in Appendix A). Table 41.3 fills one from the lab results and the answer-key extensions.
@@ -207,11 +211,11 @@ Now do the same for your own system.
 - Is the repair traffic limited?
 - Is a rack failure tested?
 
-*Failure stories.* The Dynamo paper describes a store built for shopping carts, where refusing a write cost more than showing an old cart. Its designers accepted writes during failures with hinted handoff and repaired differences later with Merkle trees. Source: DeCandia and others, "Dynamo: Amazon's Highly Available Key-value Store", SOSP, 2007, recalled and not re-fetched in this run (December 2026); no numbers are taken from it.
+*Failure stories.* The Dynamo paper describes a store built for shopping carts, where refusing a write cost more than showing an old cart. Its designers accepted writes during failures with hinted handoff and repaired differences later with Merkle trees. Source: DeCandia and others, "Dynamo: Amazon's Highly Available Key-value Store", SOSP, 2007, details checked in December 2026; no numbers are taken from it.
 
 *Further reading.* DeCandia and others (2007) above. Ralph C. Merkle, "A Digital Signature Based on a Conventional Encryption Function", CRYPTO, 1987.
 
-*Last checked.* December 2026. The Dynamo description was recalled from the cited paper and not re-fetched; check any product that claims the same features against its current documentation.
+*Last checked.* December 2026. The Dynamo paper's details were checked, but the paper was not read again; check any product that claims the same features against its current documentation.
 
 ## 41.11 Summary: Overlap the quorums, hand off short outages and compare trees for the rest
 

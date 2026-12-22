@@ -1,12 +1,12 @@
 ---
 title: "Data redundancy"
-description: "Price each scheme in storage and in years between losses, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "Disks fail every month, and no patient's history may go. Price each scheme in storage and in years between losses, then test it in a lab you run yourself."
 chapter: 20
 part: 2
 needs: [11, 19]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 11](ch:11) (a part that fails must not stop the system) and [Chapter 19](ch:19) (a replica is a copy that follows a log). You will meet: backup, exclusive-or (XOR) parity, erasure coding, failure domain. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -41,17 +41,19 @@ By the end of this chapter you will be able to:
 
 **Failure domain.** A failure domain is a set of parts that one event can take down together: an enclosure, a power feed, a rack, a purchase batch. The blocks of one group must sit in different failure domains. Otherwise one event takes several blocks at once.
 
-*How often is data lost?* Data is lost when more disks of a group fail within overlapping repairs than the scheme survives. For 4+1 parity (n = 5 disks, m = 1) with a 2% yearly failure rate and a 24-hour repair, the chance that a second disk fails during one repair is about 4 x 0.02 x 24 / 8,760 = 0.00022, so a group loses data about 5 x 0.02 x 0.00022 = 0.000022 times a year. In general, when the product of failure rate and repair time is small:
+*How often is data lost?* Data is lost when more disks of a group fail within overlapping repairs than the scheme survives. Take 4+1 parity, with 5 disks in a group, a 2% yearly failure rate and a 24-hour repair. A year has 8,760 hours, so the chance that a second disk fails during one repair is about 4 × 0.02 × 24 / 8,760 = 0.00022. A group therefore loses data about 5 × 0.02 × 0.00022 = 0.000022 times a year. In general, when the product of failure rate and repair time is small:
 
-loss rate per group = n x lambda x the product, for j from 1 to m, of ((n - j) x lambda x r / j)
+$$
+\text{loss rate per group} \approx n \lambda \prod_{j=1}^{m} \frac{(n - j) \, \lambda \, r}{j}
+$$
 
-where n is the disks in a group, m the failures the scheme survives, lambda the failure rate of one disk and r the repair time. The rate grows with the repair time to the power m: halve the repair time and 4+1 parity loses data half as often, 6+3 erasure coding eight times less often.
+where n is the number of disks in a group, m the failures the scheme survives, λ (lambda) the failure rate of one disk and r the repair time. The sign ∏ means multiply together the terms for j = 1, 2 and so on up to m. The rate grows with the repair time to the power m: halve the repair time and 4+1 parity loses data half as often, 6+3 erasure coding eight times less often.
 
-This is drawn in Figure 20.1.
+Figure 20.1 rebuilds one byte of a failed disk from the four disks that are left.
 
-![Four data disks and one parity disk. Data 3 has failed. The rebuild reads the four survivors, Data 1, Data 2, Data 4 and Parity, combines them with XOR and writes back an exact copy of Data 3. A second failure at the same time cannot be rebuilt. The scheme costs 25 percent extra storage.](../images/ch20-figure-20-1.svg)
+![Five disks: Data 1, Data 2, Data 3, Data 4 and Parity. Data 3 has failed. The first byte of each surviving disk is read into a column sum: Data 1 01011011, Data 2 00111010, Data 4 01110100, Parity 01111011. XOR gives 1 in each column that holds an odd number of 1s, so the result is 01101110, the byte Data 3 held. It is written to a new disk, Data 3 rebuilt.](../images/ch20-figure-20-1.svg)
 
-**Figure 20.1.** 4+1 XOR parity: rebuilding one failed disk. Source: section 20.3.
+**Figure 20.1.** 4+1 XOR parity: rebuilding one failed disk. Any one column can be rebuilt from the other four, but two lost disks cannot. Source: section 20.3.
 
 The rebuild reads the four surviving blocks and XORs them. Until it finishes, the group has no protection left.
 
@@ -65,9 +67,9 @@ The rebuild reads the four surviving blocks and XORs them. Until it finishes, th
 
 | Scheme | Extra storage | Survives | Expected data-loss events per year, whole hospital | One every |
 | --- | --- | --- | --- | --- |
-| 3 copies | 200% | 2 disks | 1.08 x 10^-7 | 9.25 million years |
-| 4+1 parity | 25% | 1 disk | 7.89 x 10^-3 | 127 years |
-| 6+3 erasure | 50% | 3 disks | 3.32 x 10^-10 | 3 billion years |
+| 3 copies | 200% | 2 disks | 1.08 × 10⁻⁷ | 9.25 million years |
+| 4+1 parity | 25% | 1 disk | 7.89 × 10⁻³ | 127 years |
+| 6+3 erasure | 50% | 3 disks | 3.32 × 10⁻¹⁰ | 3 billion years |
 
 If repairs take a week instead of a day, 4+1 parity loses data about once every 18 years. These figures assume independent failures; the lab shows what happens when they are not.
 
@@ -83,7 +85,7 @@ Follow the steps:
 ## 20.5 Trade-offs: Erasure coding saves storage and costs repair traffic
 
 - *Storage against repair traffic.* Erasure coding saves storage but reads k blocks to rebuild one, which loads the network and lengthens repairs. Choose this when data is cold and storage cost matters.
-- *Copies for hot data, codes for cold.* Recent records read often can stay as copies for fast reads; older records can be erasure-coded. Choose copies, and choose this when data is hot and repairs must be fast.
+- *Copies for hot data, codes for cold.* Recent records read often can stay as copies for fast reads; older records can be erasure-coded. Copies cost the most disk: choose this when data is hot and repairs must be fast.
 - *Repair time is a design parameter.* Spare disks on site, automatic rebuilds and enough network bandwidth shorten it, and durability improves as a power of it.
 - *Scrub.* Read every block on a schedule. A silent read error found during a rebuild is a second failure.
 
@@ -96,7 +98,7 @@ Follow the steps:
 
 ## 20.7 The lab: Rebuild a lost disk, then price durability
 
-*Goal.* Store patient records across four data disks and one parity disk, delete a disk and rebuild it byte for byte, fail at deleting two, then compare three schemes' storage overhead and data-loss rates, checking the formula against a simulation.
+*Goal.* Store patient records across four data disks and one parity disk, delete a disk and rebuild it byte for byte, then see the rebuild fail when two are gone. Compare the storage overhead and data-loss rates of three schemes, and check the formula against a simulation.
 
 *Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch20_data_redundancy/records_parity_lab.py` in the companion repository. Part A writes the "disks" as folders in a temporary directory and deletes them afterwards. The records are synthetic: patient numbers, wards, ages and visit counts, no names.
 
@@ -132,7 +134,7 @@ def loss_rate_formula(n, m, afr, repair_hours):
     return rate * HOURS_PER_YEAR
 ```
 
-At a 2% failure rate the losses are far too rare to see in a simulation, so the lab simulates at deliberately high rates, where losses are frequent, and compares the result with the formula.
+At a 2% failure rate the losses are far too rare to see in a simulation, so the lab simulates at deliberately high rates and compares the result with the formula. A rate of 300% a year means that each disk fails three times a year on average and is replaced each time.
 
 *Steps.*
 
@@ -157,9 +159,9 @@ At a 2% failure rate the losses are far too rare to see in a simulation, so the 
 | B: `--repair-hours 168` | 4+1 parity: one every 18 years |
 | Formula check, 4+1 parity | simulated / formula = 0.85 at 300%, 0.95 at 100%, 1.01 at 30% |
 
-One XOR equation recovers exactly one unknown. The formula overstates losses when failures are frequent, because it ignores time disks spend already broken, and converges on the simulation as failures become rarer, so at 2% it can be trusted as long as failures are independent.
+One XOR equation recovers exactly one unknown. The formula overstates losses when failures are frequent, because it ignores the time that disks spend already broken. The two agree more closely as failures become rarer, so at 2% the formula can be trusted as long as failures are independent.
 
-*When your result differs.* Part A must rebuild the disk byte for byte, and deleting two disks must fail. Part B is seeded, so a rerun matches. The formula and the simulation agree at 2% and drift apart as you raise the failure rate; that is expected.
+*When your result differs.* Part A must rebuild the disk byte for byte, and deleting two disks must fail. Part B is seeded, so a rerun matches. The formula and the simulation agree within about 1% at a 30% failure rate and drift apart as the rate rises; that is expected.
 
 *Limits of the lab.* The lab assumes independent failures and instant detection. Real disks from one batch tend to fail together, and a rebuild stresses the survivors; neither is modelled.
 
@@ -188,7 +190,7 @@ The answers are in `solutions/ch20_data_redundancy/ANSWERS.md`.
 
 5. Halve the repair time from 24 to 12 hours. By what factor does each scheme's loss rate fall?
 6. How much data must be read to rebuild one failed 8 TB disk under each scheme, and from how many disks?
-7. Break the independence assumption: in a simulation of 4+1 parity at 30% annual failure rate (AFR) and 72-hour repairs, make the surviving disks fail ten times faster while a rebuild runs (same purchase batch, rebuild stress). How far off is the formula now?
+7. Break the independence assumption: simulate 4+1 parity at 30% annual failure rate (AFR) and 72-hour repairs. Make the surviving disks fail ten times faster while a rebuild runs, as disks from one batch might under the extra work. How far off is the formula now?
 
 *Diagnose*
 
@@ -197,6 +199,10 @@ The answers are in `solutions/ch20_data_redundancy/ANSWERS.md`.
 *Interview question*
 
 9. "A hospital stores 2 petabytes (PB) of patient records, scans and laboratory results. Design the storage so that no disk failure loses data, at a reasonable cost, and say how you would recover from ransomware."
+
+*Write your own*
+
+10. Estimate the gigabytes of records, photos or accounts that you could not bear to lose. Compute the raw space for three copies and for 4+1 parity. Then place three copies in separate failure domains, and name one loss or mistake that this plan still does not survive.
 
 ## 20.9 Design record: A durability decision record for hospital records
 
@@ -230,7 +236,7 @@ Now do the same for your own system.
 - Was a restore from backup tested this quarter?
 - Does a scrub run, and does someone read its result?
 
-*Failure stories.* Schroeder and Gibson studied replacement logs from large disk populations and found real replacement rates well above datasheet figures, and failures that clustered in time. Both findings weaken the independence assumption. Source: Bianca Schroeder and Garth Gibson, "Disk Failures in the Real World", FAST 2007, recalled and not re-fetched in this run (December 2026).
+*Failure stories.* Schroeder and Gibson studied replacement logs from large disk populations and found real replacement rates well above datasheet figures, and failures that clustered in time. Both findings weaken the independence assumption. Source: Bianca Schroeder and Garth Gibson, "Disk Failures in the Real World", FAST 2007; its abstract was read in December 2026.
 
 *Further reading.* David Patterson, Garth Gibson and Randy Katz, "A Case for Redundant Arrays of Inexpensive Disks (RAID)", SIGMOD, 1988. Cheng Huang et al., "Erasure Coding in Windows Azure Storage", USENIX ATC, 2012.
 

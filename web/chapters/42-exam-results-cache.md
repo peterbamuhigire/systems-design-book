@@ -1,15 +1,15 @@
 ---
 title: "A cache for national exam results on results day"
-description: "Stop a stampede, a penetration and an avalanche, and size the filter, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "Keep the database alive at 10:00 when three cache failures each send a flood. Stop a stampede, a penetration and an avalanche, and size the filter."
 chapter: 42
 part: 5
-needs: [14, 15]
+needs: [14, 23]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
-*Needs: [Chapter 14](ch:14) (a cache keeps popular answers close) and [Chapter 15](ch:15) (a cache has a freshness time). You will meet: cache stampede, early refresh, cache penetration, Bloom filter, cache avalanche. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: [Chapter 14](ch:14) (a cache keeps popular answers close, and each copy has a time to live) and [Chapter 23](ch:23) (identical requests can share one fetch). You will meet: cache stampede, early refresh, cache penetration, Bloom filter, cache avalanche. Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ## 42.1 The problem: Keep the database alive at 10:00 when three cache failures each send a flood
 
@@ -39,9 +39,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 42.1.
 
-![Three rows. A stampede on one hot key is fixed by rebuilding one at a time: 4,000 rebuilds become 4. Penetration by numbers that do not exist is fixed by a Bloom filter: 40,719 database queries become 805. An avalanche of keys that expire together is fixed by jittering expiry: the busiest second falls from 1,074 rebuilds to 138.](../images/ch42-figure-42-1.svg)
+![Three rows, each with a failure on the left and its fix on the right. Stampede: a hot page expires, so every request passes the cache and goes to the database to rebuild it; with one rebuild at a time, a lock lets one request through and the rest wait. Rebuilds fall from 4,000 to 4. Penetration: lookups of wrong numbers pass the cache and reach the database; a Bloom filter turns nearly all of them away. Queries fall from 40,719 to 805. Avalanche: pages cached together all expire together; with jitter each lives a little longer by a random amount, so the expiries spread out. The busiest second falls from 1,074 rebuilds to 138.](../images/ch42-figure-42-1.svg)
 
-**Figure 42.1.** Stampede, penetration and avalanche each have a separate fix: one rebuild at a time, a Bloom filter and jitter. Source: section 42.3.
+**Figure 42.1.** Stampede, penetration and avalanche each have a separate fix: one rebuild at a time, a Bloom filter and jitter. Read each row from the failure on the left to its fix on the right. Source: section 42.3 and the lab in section 42.7.
 
 Each failure sends a flood to the database at the busiest time; each fix is small and cheap.
 
@@ -49,7 +49,7 @@ Each failure sends a flood to the database at the busiest time; each fix is smal
 
 ## 42.4 Worked example: A Bloom filter of 702 KB holds back nearly every wrong lookup
 
-Sizing a Bloom filter for 600,000 real candidate numbers with a 1% false-positive rate: Table 42.1 gives the bits as the numbers times the natural log of the rate, over the square of the log of 2 (m = −n ln p / (ln 2)², with n numbers, p the rate and m bits), and the hash functions as the bits per number times the log of 2 (k = (m / n) ln 2).
+Table 42.1 sizes a Bloom filter for 600,000 real candidate numbers with a 1% false-positive rate. The number of bits is m = −n ln p / (ln 2)², where n is how many numbers are stored, p is the false-positive rate and ln is the natural logarithm. The number of hash functions is k = (m / n) ln 2.
 
 **Table 42.1.** Sizing a Bloom filter for 600,000 candidate numbers
 
@@ -78,8 +78,8 @@ Under a megabyte of memory turns 40,000 wasted database queries into a few hundr
 
 ## 42.6 Common mistakes: Four ways a results-day cache lets a flood through
 
-- *The same lifetime for everything cached at once.*
-- *Letting every miss rebuild a hot page.*
+- *The same lifetime for everything cached at once.* Everything expires together. Fix: add jitter to each lifetime.
+- *Letting every miss rebuild a hot page.* One expiry becomes hundreds of identical queries. Fix: one rebuild at a time.
 - *Trusting negative caching against scrapers.* Random wrong numbers rarely repeat; the lab's negative cache saved 90 queries out of 40,719.
 - *Warming nothing before a known peak.* Results day is in the calendar.
 
@@ -138,7 +138,7 @@ The 1,000 waits left under early refresh are the very first build, before anythi
 
 *When your result differs.* Each part uses a fixed seed, so the counts in Table 42.2 must match exactly. If they differ, check `--rps`, `--invalid` and `--jitter-min` against their defaults for the main run. The Bloom filter's false positives depend on the number of bits and hash functions chosen.
 
-*Limits of the lab.* The database is a counter, and a rebuild is instant and has no cost in time. The lab does not model a slow database under load, a cache server that restarts, or the page content, only how many rebuilds and queries happen.
+*Limits of the lab.* The database is a counter: in Part A a rebuild takes a fixed two seconds, however many run at once, and in the other parts it takes no time. The lab does not model a slow database under load, a cache server that restarts, or the page content, only how many rebuilds and queries happen.
 
 *Check your work.*
 
@@ -175,6 +175,10 @@ The answers are in `solutions/ch42_results_cache/ANSWERS.md`.
 
 9. "Design the caching for national exam results so that the database survives 10:00 on results day."
 
+*Write your own*
+
+10. Name a results list or notice that everyone in your school or town wants at once. Estimate requests a minute and the time to produce it. Count how often it is produced with no protection and with one producer, and size a Bloom filter for its valid numbers.
+
 ## 42.9 Design record: A decision record for the results cache
 
 The artefact here is a decision record (template in Appendix A). Table 42.3 fills one from the lab results and the answer-key extensions.
@@ -209,7 +213,7 @@ Now do the same for your own system.
 - Is the hit ratio of the hot pages watched?
 - Is there a static fallback?
 
-*Failure stories.* The XFetch paper describes the stampede, which others call the dogpile effect: when a popular entry expires, many requests miss together and rebuild it at once, and the database behind the cache can fall over. Its early-refresh rule is written to remove that moment. Source: Vattani, Chierichetti and Lowenstein, "Optimal Probabilistic Cache Stampede Prevention", PVLDB, 2015, recalled and not re-fetched in this run (December 2026); no numbers are taken from it.
+*Failure stories.* The XFetch paper describes the stampede, which others call the dogpile effect: when a popular entry expires, many requests miss together and rebuild it at once, and the database behind the cache can fall over. Its early-refresh rule is written to remove that moment. Source: Vattani, Chierichetti and Lowenstein, "Optimal Probabilistic Cache Stampede Prevention", PVLDB, 2015, details checked in December 2026; no numbers are taken from it.
 
 *Further reading.* Vattani and others (2015) above. Burton H. Bloom, "Space/Time Trade-offs in Hash Coding with Allowable Errors", Communications of the ACM 13(7), 1970.
 

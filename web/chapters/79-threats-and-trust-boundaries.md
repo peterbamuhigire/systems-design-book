@@ -6,7 +6,7 @@ part: 8
 needs: [6, 43, 77]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 6](ch:6) (an API is a contract), [Chapter 43](ch:43) (a login proves who someone is) and [Chapter 77](ch:77) (a requirement is a number you can test). You will meet: trust boundary, actor, asset, authentication, authorisation, abuse case, audit event, threat register. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -31,9 +31,9 @@ Think of a school gate. A guard decides who may enter, a second check decides wh
 
 **Trust boundary.** A line around the parts of a system that trust each other. Anything that crosses the line is untrusted until it has been checked. The line is drawn where control changes hands: at the network edge, between two companies' services, or between your code and a program you did not write. Figure 79.1 draws it for the results service.
 
-![Three actors outside the boundary, a parent, a teacher and an attacker holding one valid token, send requests to the service's front door. A check of the token and the identifier stands at the boundary. Behind it are three assets: the marks, the one-time code and the upload endpoint. Every request is untrusted until the check has passed, and refusals are logged.](../images/ch79-figure-79-1.svg)
+![Three actors stand outside a dashed trust boundary: a parent, a teacher and an attacker holding one valid token. Each sends a request with a token and an identifier to one front door on the boundary. The front door checks two things: who are you, and may you do this, to this one. Only a checked request goes on to the three assets inside: the marks, the one-time code and the upload endpoint. A refused request goes to the audit log, which never holds the mark.](../images/ch79-figure-79-1.svg)
 
-**Figure 79.1.** Anything that crosses the boundary is untrusted until checked. Source: section 79.3.
+**Figure 79.1.** Anything that crosses the boundary is untrusted until checked. Every request passes the same two checks at the front door, whoever sent it. Source: section 79.3.
 
 **Actor.** Anyone or anything that acts on the system: a parent, a teacher, an office clerk, another service, a scheduled job, an attacker. An actor is named by what it is allowed to do, not by who it is.
 
@@ -80,7 +80,7 @@ List who touches what, then ask of each pair what could go wrong and how you wou
 | Teacher at school A | Marks at school B | Ask for a student from another school | read_other_school |
 | Any token holder | Upload endpoint | Send a body 100 times the limit | oversized_request |
 
-Each row names the audit event that would show the attempt. The spec for this chapter called for three abuse cases; the lab plants four, because the fourth, the oversized body, is not about reading at all. It costs the service memory and time. The lab turns each row into an attack in section 79.7.
+Each row names the audit event that would show the attempt. The first three try to get data the caller may not have. The fourth, the oversized body, is not about reading at all: it costs the service memory and time. The lab turns each row into an attack in section 79.7.
 
 *Steps to check the oversized-request row.*
 
@@ -118,7 +118,7 @@ Each row names the audit event that would show the attempt. The spec for this ch
 1. Run the command above and read the table. Each attack should succeed against the weak build and be blocked by the fixed one.
 2. Read the audit count: one event for each blocked attack.
 3. Read `FixedAPI` and find the line that closes each hole.
-4. Confirm that a legitimate read by the parent of S1 still works on both builds.
+4. Read `legitimate_read`: the parent of S1 asks for S1's own marks. Trace it through both builds and confirm that neither refuses it.
 5. On paper, draw the trust boundary around the results service and write the actors and assets on each side. Check that the attacker's token and the caller's student number are both outside it.
 6. Answer the exercises, then write the abuse cases for a system of your own.
 
@@ -176,7 +176,11 @@ The answers are in `labs/ch79_threats/ANSWERS.md`.
 
 *Interview question*
 
-10. "A teammate wants to give our support agent write access to the customer database so that it can fix things. What do you ask, and what do you decide?"
+9. "A teammate wants to give our support agent write access to the customer database so that it can fix things. What do you ask, and what do you decide?"
+
+*Write your own*
+
+10. List every person and program that can open one shared record where you work, such as a cash book or a drug list. Write three abuse cases with a limit and an audit event for each, and mark any that would go unseen today.
 
 ## 79.9 Design record: A threat register for the results service
 
@@ -209,7 +213,7 @@ The last row has no test, and the register says so. Now do the same for your own
 - Does the audit log hold events and outcomes but no protected data?
 - Does the register say which threats are not yet tested?
 
-*Failure stories.* In the lab, the weak build lets all four attacks succeed with one valid token, and the fixed build blocks all four yet cannot block a fifth that nobody wrote, so a clean test run shows the known holes are shut and says nothing more (from the lab; the lab, not an outside incident).
+*Failure stories.* In the lab, the weak build lets all four attacks succeed with a valid token and the fixed build blocks all four. Nobody has tested a fifth, so a clean run shows that the known holes are shut and nothing more (from the lab, not an outside incident).
 
 *Further reading.* Osmani and Djirdeh on treating agents and generated code as actors with limits; Rawat and Pathak on layered guardrails and an AI threat register; and Taulli and others on indirect prompt injection.
 

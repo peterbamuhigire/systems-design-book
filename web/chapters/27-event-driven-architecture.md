@@ -6,7 +6,7 @@ part: 3
 needs: [4, 6, 26]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 4](ch:4) (a log keeps changes in order and can be replayed), [Chapter 6](ch:6) (a repeated request must be safe) and [Chapter 26](ch:26) (a queue delivers at least once). You will meet: event, event log, read model, saga, compensating step, orchestration, choreography, replay, snapshot. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -43,7 +43,7 @@ By the end of this chapter you will be able to:
 
 **Choreography.** With choreography each service reacts to the others' events and nothing coordinates. That couples services less and makes the flow harder to see.
 
-*At least once, and out of order.* Buses redeliver ([Chapter 26](ch:26)), so read models must ignore events they have already applied, usually by event ID. Events about one thing can arrive out of order; a version number per entity lets a read model ignore stale ones.
+*At least once, and out of order.* The event bus, the channel that carries events to the read models, may deliver one twice ([Chapter 26](ch:26)). So read models must ignore events they have already applied, usually by event ID. Events about one order can also arrive out of order; a version number on each order lets a read model ignore stale ones.
 
 **Replay.** Replaying the whole log rebuilds any read model, including one with a fixed bug or a new one.
 
@@ -51,9 +51,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 27.1.
 
-![A saga has three local steps: charge, assign a rider and deliver. Of 1,000 orders, 966 are charged, 862 get a rider and 834 are delivered. If assigning a rider fails, the charge is refunded; if delivery fails, the rider is released and the sender refunded. Every step and every compensation is recorded as an event in the log. The wallet should hold 5,838,000 shillings.](../images/ch27-figure-27-1.svg)
+![Top row, left to right: the wallet service charges 7,000 shillings, the dispatch service assigns a rider and the rider delivers. Of 1,000 orders, 966 are charged; the other 34 fail to pay and need no undo. After that, 862 get a rider and 834 are delivered. Second row, right to left: the undo steps. In 104 orders no rider is found, so the charge is refunded. In 28 orders the delivery fails, so the rider is released and then the charge is refunded. Bottom: the log of one order whose delivery failed, seven events in order: order placed, payment captured, rider assigned, delivery failed, rider released, payment refunded, order cancelled.](../images/ch27-figure-27-1.svg)
 
-**Figure 27.1.** Each failed step undoes the ones before it, and every step is an event in the log. Source: section 27.3.
+**Figure 27.1.** Each failed step undoes the ones before it, and every step is an event in the log. The undo steps run from right to left, and the log at the bottom records them like any other step. Source: section 27.3.
 
 No order ends half done: a failed step triggers the compensations for every step before it, and the log holds both the steps and their reversals.
 
@@ -61,7 +61,7 @@ No order ends half done: a failed step triggers the compensations for every step
 
 ## 27.4 Worked example: 1,000 orders must leave 5,838,000 shillings in the wallet
 
-Of 1,000 orders, 34 fail at payment and need nothing undone. 966 are charged. Of those, 104 find no rider and are refunded; 862 get a rider, 28 of those deliveries fail, and those riders are released and the senders refunded. 834 are delivered. So the wallet service should hold 834 × 7,000 = 5,838,000 shillings, and any read model that disagrees is wrong. Table 27.1 compares three ways to build the read models.
+Of 1,000 orders, 34 fail at payment and need nothing undone. 966 are charged. Of those, 104 find no rider and are refunded; 862 get a rider, 28 of those deliveries fail, and those riders are released and the senders refunded. 834 are delivered. So the wallet service should hold 834 × 7,000 = 5,838,000 shillings, and any read model that disagrees is wrong. Table 27.1 compares three ways to build the read models. A duplicate delivery there is an event the bus handed over twice, not a parcel. A rider's count goes up by 1 when a job is assigned and down by 1 when it is delivered or released, so every count should end at 0.
 
 **Table 27.1.** Wallet total and wrong riders by read-model method
 
@@ -95,7 +95,7 @@ Of 1,000 orders, 34 fail at payment and need nothing undone. 966 are charged. Of
 
 ## 27.7 The lab: Run the parcel saga, then break and rebuild its read models
 
-*Goal.* Run 1,000 parcel orders through a three-step saga with compensations, deliver the resulting events to two read models at least once, check the books with and without deduplication, and rebuild the read models by replaying the log.
+*Goal.* Run 1,000 parcel orders through a three-step saga with compensations, and deliver the resulting events to two read models at least once. Then check the books with and without deduplication, and rebuild the read models by replaying the log.
 
 *Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch27_event_driven/parcel_saga_lab.py` in the companion repository. Every random choice uses a fixed seed.
 
@@ -196,6 +196,10 @@ The answers are in `solutions/ch27_event_driven/ANSWERS.md`.
 
 9. "Design the order flow for a parcel-delivery service whose payments, dispatch and tracking are separate services. Nobody may pay for a delivery that did not happen, and support staff must be able to explain any order's history."
 
+*Write your own*
+
+10. Choose an action at your school, shop or clinic that passes through three or more people, such as booking a school trip. Write its steps and the compensating step for each. Then work out what the accounts must show after ten bookings, two of which fail partway.
+
 ## 27.9 Design record: A saga step record for the parcel flow
 
 The artefact here is a failure-mode table (template in Appendix A). Table 27.3 fills one from the lab results and the answer-key extensions.
@@ -218,19 +222,19 @@ Now do the same for your own system.
 
 *Production realities.* A saga has no isolation: another request can read the state between two steps, so show such states honestly ("assigning rider") and keep money movements in one place. Give every saga an identifier, log every step with it, and alert on sagas stuck in one state too long. Put a retention period on the log and keep the snapshots with it.
 
-*Last checked.* December 2026. The saga guidance was recalled from the cited book and not re-fetched; check broker and framework features against the version you run.
+*Last checked.* December 2026. The details of the cited book were checked, but the saga guidance was not read again; check broker and framework features against the version you run.
 
 *Review checklist.*
 
 - Does every step that has an effect have a compensating step?
 - Are compensations retried, and idempotent by order ID?
 - Does every read model skip events it has already applied?
-- Is there a version per entity to ignore stale events?
+- Is there a version per order, or whatever the events describe, to ignore stale ones?
 - Can each read model be rebuilt by replay, and has that been tried?
 - Are sagas stuck in one state found by an alert?
 - Is the log kept as long as a replay may be needed?
 
-*Failure stories.* Chris Richardson's account of the saga pattern points out that sagas lack the isolation of a database transaction, so concurrent requests can see or act on half-finished work, and recommends countermeasures such as semantic locks and version checks. Source: Richardson, *Microservices Patterns*, Manning, 2018, the chapter on transactions with sagas, recalled and not re-fetched in this run (December 2026).
+*Failure stories.* Chris Richardson's account of the saga pattern points out that sagas lack the isolation of a database transaction, so concurrent requests can see or act on half-finished work. He recommends countermeasures such as semantic locks (marking a record as still in progress) and version checks. Source: Richardson, *Microservices Patterns*, Manning, 2018, the chapter on transactions with sagas, details checked in December 2026.
 
 *Further reading.* Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, the chapters on derived data and stream processing.
 

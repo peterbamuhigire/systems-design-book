@@ -1,15 +1,15 @@
 ---
 title: "Testing a design"
-description: "Rank the risks, pick the layer, check by hand, plan and report, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "Every test passes and the shop still gives the wrong discount. Rank the risks, pick the layer, check by hand, plan and report, then test it in a lab."
 chapter: 84
 part: 8
-needs: [77, 78]
+needs: [F9, 77, 78]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
-*Needs: [Chapter 77](ch:77) (a fit criterion gives a number a test can check), [Chapter 78](ch:78) (a design traces back to the need it serves) and Chapter F9 (a test runs part of the code and checks the answer against a known value). You will meet: risk-based testing, test layer, stub, driver, independent expected value, stress test, volume test, golden set, test plan, test report. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: [Chapter 77](ch:77) (a fit criterion gives a number a test can check), [Chapter 78](ch:78) (a design traces back to the need it serves) and [Chapter F9](ch:F9) (a test runs part of the code and checks the answer against a known value). You will meet: risk-based testing, test layer, stub, driver, independent expected value, stress test, volume test, golden set, test plan, test report. Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ## 84.1 The problem: Every test passes and the shop still gives the wrong discount
 
@@ -44,9 +44,9 @@ The scores are judgements made for this example, not measurements.
 
 **Test layer.** One of the three levels at which a test can run: a unit test checks one function alone, an integration test checks that two parts work together, and an end-to-end test drives the whole system as a user would. Each layer is drawn in Figure 84.1.
 
-![Three stacked bars of different width. The widest, at the top, is the end-to-end test: it sees the whole system and is slow. The middle bar is the integration test: it sees two parts together. The narrowest, at the bottom, is the unit test: it sees one function alone and runs in milliseconds. A boundary fault in the discount is caught by a unit test, a mismatch between services by an integration test and a slow checkout by an end-to-end test.](../images/ch84-figure-84-1.svg)
+![A shop's order path runs left to right: the customer's phone, the checkout, which holds the discount function, the price service and the store of prices. Three spans below show what each test layer covers. The end-to-end test, highest, spans the whole path and catches a slow checkout at peak. The integration test spans the checkout and the price service and catches a price that changes type. The unit test, lowest, spans the discount function alone and catches a wrong discount at 10 items. An arrow at the side runs from slow and wide at the top to fast and narrow at the bottom.](../images/ch84-figure-84-1.svg)
 
-**Figure 84.1.** Low layers are fast and narrow; high layers are slow and wide. Source: section 84.3.
+**Figure 84.1.** Low layers are fast and narrow; high layers are slow and wide. Each layer catches a fault that the others would miss or would find later. Source: section 84.3.
 
 A boundary fault in one function is cheapest to catch in a unit test. A mismatch between two services needs an integration test, because neither service shows it alone. A slow checkout needs an end-to-end test, because the delay may sit anywhere on the path. Tests also come from the design itself: each step of a use-case flow gives a case, and each precondition and postcondition of a contract gives a check, as in [Chapter 6](ch:6).
 
@@ -74,7 +74,7 @@ A change to a data format is tested too. A new field is safe, because old reader
 
 ## 84.4 Worked example: Why a green suite hid the bug
 
-The shop's rule is ten per cent off when the order has ten items or more. The code says `qty > 10`, where the rule needs `qty >= 10`. Table 84.2 lists the original tests.
+The shop's rule is 10% off when the order has ten items or more. The code says `qty > 10`, where the rule needs `qty >= 10`. Table 84.2 lists the original tests.
 
 **Table 84.2.** Original tests and the planted bug
 
@@ -94,7 +94,7 @@ Money is in minor units throughout, so every figure is a whole number.
 
 *Steps to check the new test.*
 
-1. Take 10 items at a unit price of 100: 10 x 100 = 1,000.
+1. Take 10 items at a unit price of 100: 10 × 100 = 1,000.
 2. One tenth of 1,000 is 100, the expected discount.
 3. The buggy code, `qty > 10`, returns 0 at 10 items, so the test fails on it.
 
@@ -118,7 +118,7 @@ Money is in minor units throughout, so every figure is a whole number.
 
 ## 84.7 The lab: Catch a planted bug that the original tests miss
 
-*Goal.* Show that the original suite passes on a planted bug, catch the bug with a boundary test whose answer is worked out by hand, rank the risks, and run a seeded load test and a schema check.
+*Goal.* Show that the original suite passes on a planted bug, then catch the bug with a boundary test whose answer is worked out by hand. Also rank the risks and run a seeded load test and a schema check.
 
 *Setup.* Python 3.11 or later, standard library only. The lab is `labs/ch84_testing_design/testing_design.py`; run it from the repository root with `python -m labs.ch84_testing_design.testing_design`. It makes no network call and prints the same output for the same seed.
 
@@ -152,7 +152,7 @@ The results before and after the new test are set out in Table 84.3.
 | Original, 3 tests | None fail | None fail |
 | New, 5 tests | 1 fails: exactly at threshold | None fail |
 
-The new suite adds two tests, at 10 items and at 9. Only the one at 10 fails on the bug, and it is the test the original suite lacked. The load test finds a 95th-percentile time of 202.5 ms against an expected 200 ms, inside the 10 ms tolerance. The expected figure is worked by hand: 80 + 40 x ln 20 is 199.8 ms. Adding the `colour` field passes the schema check and changing `price` from whole number to decimal fails it. The lab proves that the method catches a planted bug. It does not show that the shop has no other bug.
+The new suite adds two tests, at 10 items and at 9. Only the one at 10 fails on the bug, and it is the test the original suite lacked. The load test finds a 95th-percentile time of 202.5 ms against an expected 200 ms, inside the 10 ms tolerance. The expected figure is worked by hand: 80 + 40 × ln 20 is 199.8 ms. Adding the `colour` field passes the schema check and changing `price` from whole number to decimal fails it. The lab proves that the method catches a planted bug. It does not show that the shop has no other bug.
 
 *When your result differs.* The load test is seeded, so the lines must match exactly. If they differ, check that you used the default `--seed 7` and `--requests 1000`; if only the p95 line differs, check the tolerance has not been changed.
 
@@ -181,11 +181,15 @@ The answers are in `labs/ch84_testing_design/ANSWERS.md`.
 
 *Diagnose*
 
-9. A team writes the expected total for a discount test by running the code and pasting its output, and reports that 100 per cent of tests pass. Find the error.
+9. A team writes the expected total for a discount test by running the code and pasting its output, and reports that 100% of tests pass. Find the error.
 
 *Interview question*
 
-9. "All your tests are green and a customer finds a bug. Where do you look first?"
+10. "All your tests are green and a customer finds a bug. Where do you look first?"
+
+*Write your own*
+
+11. Take one rule with a number in it from your own work, such as a late fine or a bulk price. Write a test on the line and one each side of it, with answers worked by hand, then rank three risks by impact times likelihood.
 
 ## 84.9 Design record: A test plan and report for an earlier lab
 
@@ -210,7 +214,7 @@ The scores, the tolerance and the exit rule are choices for this example, not ru
 
 *Production realities.* A real suite runs on every change and blocks a release when a test fails. Load tests run against a copy of production size and shape, because a small copy hides the slowdowns that matter. Tests that depend on the clock, the network or random numbers are fixed with a seed or a stand-in, or they fail by chance and are ignored. A golden set grows with each real failure and is reviewed by a person, because a property check cannot judge tone or truth. A test report names the command, the version of the code and what did not run.
 
-*Last checked.* December 2026. This chapter names no tool version or price; the readings are books whose editions were not rechecked, so confirm them before citing.
+*Last checked.* December 2026. This chapter names no tool version or price. The publication details of the books below were checked then.
 
 *Review checklist.*
 
@@ -222,7 +226,7 @@ The scores, the tolerance and the exit rule are choices for this example, not ru
 - Does each load test state its expected figure, tolerance and seed?
 - Does the report list what did not run?
 
-*Failure stories.* In the lab, a suite of three passing tests hides a comparison that is wrong at exactly ten items, and the fault is found only by a test on the boundary (from the lab; the lab, not an outside incident).
+*Failure stories.* In the lab, a suite of three passing tests hides a comparison that is wrong at exactly ten items, and the fault is found only by a test on the boundary (from the lab, not an outside incident).
 
 *Further reading.* Dennis and others on tests drawn from use-case flows and design contracts; Osmani and Djirdeh on independent expected values and golden sets; and Bellemare on schema-compatibility checks.
 

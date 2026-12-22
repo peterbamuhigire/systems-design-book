@@ -1,42 +1,69 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 254" width="470" height="254" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 240" width="432" height="240" role="img">
 <title>An inverted index built from three product names</title>
-<desc>Three product names, P1 Paracetamol tablets 500 mg, P2 Paracetamol syrup 250 mg and P3 Ibuprofen tablets 400 mg, and the index built from them. Each word points to the products that hold it: 250 in P2; 400 in P3; 500 in P1; ibuprofen in P3; mg in P1, P2, P3; paracetamol in P1, P2; syrup in P2; tablets in P1, P3.</desc>
-<rect width="470" height="254" fill="#FFFFFF"/>
-<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Three product names</text>
-<text x="250.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Inverted index: word to products</text>
-<rect x="20" y="34" width="190" height="40" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="115.0" y="51.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">P1</text>
-<text x="115.0" y="67.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Paracetamol tablets 500 mg</text>
-<rect x="20" y="94" width="190" height="40" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="115.0" y="111.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">P2</text>
-<text x="115.0" y="127.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Paracetamol syrup 250 mg</text>
-<rect x="20" y="154" width="190" height="40" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="115.0" y="171.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">P3</text>
-<text x="115.0" y="187.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Ibuprofen tablets 400 mg</text>
-<rect x="250" y="34" width="90" height="17" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="295.0" y="47.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">250</text>
-<text x="350.0" y="47.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">P2</text>
-<rect x="250" y="54" width="90" height="17" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="295.0" y="67.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">400</text>
-<text x="350.0" y="67.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">P3</text>
-<rect x="250" y="74" width="90" height="17" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="295.0" y="87.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">500</text>
-<text x="350.0" y="87.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">P1</text>
-<rect x="250" y="94" width="90" height="17" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="295.0" y="107.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">ibuprofen</text>
-<text x="350.0" y="107.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">P3</text>
-<rect x="250" y="114" width="90" height="17" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="295.0" y="127.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">mg</text>
-<text x="350.0" y="127.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">P1, P2, P3</text>
-<rect x="250" y="134" width="90" height="17" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="295.0" y="147.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">paracetamol</text>
-<text x="350.0" y="147.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">P1, P2</text>
-<rect x="250" y="154" width="90" height="17" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="295.0" y="167.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">syrup</text>
-<text x="350.0" y="167.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">P2</text>
-<rect x="250" y="174" width="90" height="17" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="295.0" y="187.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">tablets</text>
-<text x="350.0" y="187.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">P1, P3</text>
-<text x="20.0" y="226.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">A query reads only the lists for its own words.</text>
-<text x="20.0" y="242.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Stop words such as 'of' and 'the' are dropped before the index is built.</text>
+<desc>Left: three product cards, P1 Paracetamol tablets 500 mg; P2 Paracetamol syrup 250 mg; P3 Ibuprofen tablets 400 mg. An arrow marked cut into words, lower case leads to the index on the right, a table with one row for each word and one column for each product. 250 in P2; 400 in P3; 500 in P1; ibuprofen in P3; mg in P1, P2, P3; paracetamol in P1, P2; syrup in P2; tablets in P1, P3. The rows for paracetamol and 500, the words of the query paracetamol 500, are shaded, and the only product in both rows is P1, which is ringed. P1 holds both words, so it ranks first; P2 holds one and comes second.</desc>
+<rect width="432" height="240" fill="#FFFFFF"/>
+<rect x="1" y="24" width="121" height="48" rx="4" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.4"/>
+<rect x="1" y="24" width="27" height="48" rx="4" fill="#e4e4e4" stroke="#1A1A1A" stroke-width="1.4"/>
+<rect x="1" y="86" width="121" height="48" rx="4" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.4"/>
+<rect x="1" y="86" width="27" height="48" rx="4" fill="#e4e4e4" stroke="#1A1A1A" stroke-width="1.4"/>
+<rect x="1" y="148" width="121" height="48" rx="4" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.4"/>
+<rect x="1" y="148" width="27" height="48" rx="4" fill="#e4e4e4" stroke="#1A1A1A" stroke-width="1.4"/>
+<path d="M130 110 L200 110" fill="none" stroke="#1A1A1A" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M206 110 L198.8 106.52 L198.8 113.48 Z" fill="#1A1A1A"/>
+<rect x="214" y="24" width="218" height="22" rx="0" fill="#FFFFFF"/>
+<line x1="214" y1="46" x2="432" y2="46" stroke="#6B6B6B" stroke-width="0.7"/>
+<rect x="214" y="46" width="218" height="22" rx="0" fill="#FFFFFF"/>
+<line x1="214" y1="68" x2="432" y2="68" stroke="#6B6B6B" stroke-width="0.7"/>
+<rect x="214" y="68" width="218" height="22" rx="0" fill="#CFE2F3"/>
+<line x1="214" y1="90" x2="432" y2="90" stroke="#6B6B6B" stroke-width="0.7"/>
+<rect x="312" y="70.5" width="28" height="17" rx="8" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.8"/>
+<rect x="214" y="90" width="218" height="22" rx="0" fill="#FFFFFF"/>
+<line x1="214" y1="112" x2="432" y2="112" stroke="#6B6B6B" stroke-width="0.7"/>
+<rect x="214" y="112" width="218" height="22" rx="0" fill="#FFFFFF"/>
+<line x1="214" y1="134" x2="432" y2="134" stroke="#6B6B6B" stroke-width="0.7"/>
+<rect x="214" y="134" width="218" height="22" rx="0" fill="#CFE2F3"/>
+<line x1="214" y1="156" x2="432" y2="156" stroke="#6B6B6B" stroke-width="0.7"/>
+<rect x="312" y="136.5" width="28" height="17" rx="8" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.8"/>
+<rect x="214" y="156" width="218" height="22" rx="0" fill="#FFFFFF"/>
+<line x1="214" y1="178" x2="432" y2="178" stroke="#6B6B6B" stroke-width="0.7"/>
+<rect x="214" y="178" width="218" height="22" rx="0" fill="#FFFFFF"/>
+<line x1="214" y1="200" x2="432" y2="200" stroke="#6B6B6B" stroke-width="0.7"/>
+<line x1="214" y1="24" x2="432" y2="24" stroke="#1A1A1A" stroke-width="1.2"/>
+<text x="0" y="12" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Three products</text>
+<text x="14" y="52" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">P1</text>
+<text x="36" y="45" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Paracetamol</text>
+<text x="36" y="60" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">tablets 500 mg</text>
+<text x="14" y="114" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">P2</text>
+<text x="36" y="107" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Paracetamol</text>
+<text x="36" y="122" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">syrup 250 mg</text>
+<text x="14" y="176" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">P3</text>
+<text x="36" y="169" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Ibuprofen</text>
+<text x="36" y="184" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">tablets 400 mg</text>
+<text x="168" y="88" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">cut into</text>
+<text x="168" y="101" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">words,</text>
+<text x="168" y="127" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">lower case</text>
+<text x="220" y="12" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Word</text>
+<text x="366" y="12" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Products that hold it</text>
+<text x="220" y="39" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">250</text>
+<text x="366" y="39" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">P2</text>
+<text x="220" y="61" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">400</text>
+<text x="406" y="61" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">P3</text>
+<text x="220" y="83" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">500</text>
+<text x="326" y="83" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">P1</text>
+<text x="220" y="105" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">ibuprofen</text>
+<text x="406" y="105" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">P3</text>
+<text x="220" y="127" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">mg</text>
+<text x="326" y="127" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">P1</text>
+<text x="366" y="127" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">P2</text>
+<text x="406" y="127" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">P3</text>
+<text x="220" y="149" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">paracetamol</text>
+<text x="326" y="149" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">P1</text>
+<text x="366" y="149" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">P2</text>
+<text x="220" y="171" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">syrup</text>
+<text x="366" y="171" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">P2</text>
+<text x="220" y="193" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">tablets</text>
+<text x="326" y="193" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">P1</text>
+<text x="406" y="193" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">P3</text>
+<text x="220" y="220" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Query: paracetamol 500</text>
+<text x="220" y="235" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">P1 has both, so comes first; P2 has one.</text>
 </svg>

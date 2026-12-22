@@ -1,12 +1,12 @@
 ---
 title: "Integration: latency, fallbacks and safe rollout"
-description: "Read the tail, choose a fallback and roll out safely, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "A check that runs late must still be answered. Read the tail, choose a fallback and roll out safely, then test it in a lab you run yourself."
 chapter: 74
 part: 7
 needs: [67, 68, 69, 70, 71, 72, 73]
 read_minutes: 60
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: Chapters [67](ch:67) to [73](ch:73). You will meet: tail percentile, shadow deployment, error budget. Time: about 1 hour to read, 1 hour for the lab.*
@@ -33,9 +33,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 74.1.
 
-![A payment arrives and the service asks the model with a timeout of 100 milliseconds. If the answer comes in time, 96.7 percent of checks, the score is used. If it is late, 3.3 percent, a stated rule decides. The four fallbacks cost: wait 234,800, allow 2,236,600, hold 1,078,800 and decide by the rules 597,800.](../images/ch74-figure-74-1.svg)
+![A payment from a phone reaches the payment service, which asks the fraud model and waits at most 100 milliseconds. In 96.7% of checks the score comes in time and decides. In the 3.3% that are late, which hold 19 of the 103 frauds, a stated fallback decides. Total cost: no timeout, so wait 234,800, decide by the rules 597,800, hold 1,078,800, allow 2,236,600 shillings.](../images/ch74-figure-74-1.svg)
 
-**Figure 74.1.** The payment waits for the model only up to the timeout, then falls back to a stated rule. Source: section 74.3.
+**Figure 74.1.** The payment waits for the model only up to the timeout, then uses a stated fallback. Of the three fallbacks, deciding by the rules costs least; allowing late payments costs most, because 19 of the 103 frauds are among them. Source: lab ch74_fraud_integration, `python -m labs.ch74_fraud_integration.integration_lab`, default seed.
 
 *Canary.* A canary gives the new version to a small share of customers and compares the groups; because the groups are different people and alerts are rare, it is slow to see a problem.
 
@@ -49,7 +49,7 @@ This is drawn in Figure 74.1.
 
 ## 74.4 Worked example: The 3% of checks that are late hold a fifth of the frauds, so failing open costs ten times as much
 
-The check on days 30 to 44 with a 100 ms timeout: 1,799 of 54,246 checks (3.32%) are late, and 19 of the 103 frauds are among them. The cost of each choice for the late checks (model threshold 0.030, 500 per honest transaction flagged), in Table 74.1:
+The check on days 30 to 44 with a 100 ms timeout: 1,799 of 54,246 checks (3.32%) are late, and 19 of the 103 frauds are among them. Allowing a payment whose check is late is called failing open ([Chapter 37](ch:37)). The cost of each choice for the late checks (model threshold 0.030, 500 per honest transaction flagged), in Table 74.1:
 
 **Table 74.1.** Four ways to treat a late check
 
@@ -73,7 +73,7 @@ Failing open looks harmless because only 3% of checks are late, but those 3% hol
 ## 74.5 Trade-offs in practice: Timeout length, fallback, canary or shadow, SLO strictness
 
 - *Timeout length.* A longer timeout means fewer fallbacks and slower payments; the product decides how long a customer will wait. Choose this when customers tolerate a wait (a longer timeout); choose a short one when payments must feel instant and the fallback is cheap.
-- *Fallback.* Rules are cheap and always available; holding is safe but costly in customer friction; allowing is free until fraudsters learn to make checks slow.
+- *Fallback.* Rules are cheap and always available; holding is safe but costly in customer friction. Allowing adds no friction, but it loses the most money here and rewards fraudsters who learn to make checks slow.
 - *Canary or shadow.* A canary tests the real effect on customers; shadow mode finds differences quickly but needs double the scoring capacity. Choose this when capacity allows double scoring (shadow first); choose a canary alone when it does not, and accept days of waiting.
 - *SLO strictness.* A tighter SLO forces more reliability work; a looser one lets problems hide.
 
@@ -89,7 +89,7 @@ Failing open looks harmless because only 3% of checks are late, but those 3% hol
 
 *Goal.* Simulate the check's latency and compare fallbacks; catch a faulty version with a canary and in shadow; measure an SLO and its error budget.
 
-*Setup.* Python 3.11 or later, standard library only. The lab is `labs/ch74_fraud_integration/integration_lab.py`. Each check's latency is a feature lookup (8 ms typical), the model and the network; a lookup misses the cache 0.2% of the time, or 30% of the time for a first payment to a recipient, and a miss adds 50 to 400 ms. The model and threshold are [Chapter 67](ch:67)'s. Version 2 is the class-weighted model shipped with version 1's threshold.
+*Setup.* Python 3.11 or later, standard library only. The lab is `labs/ch74_fraud_integration/integration_lab.py`. Each check's latency is a feature lookup (8 ms typical), the model and the network. A lookup misses the cache 0.2% of the time, or 30% of the time for a first payment to a recipient, and a miss adds 50 to 400 ms. The model and threshold are [Chapter 67](ch:67)'s. Version 2 is the class-weighted model shipped with version 1's threshold.
 
 The shadow comparison, on the same transactions:
 
@@ -138,11 +138,11 @@ The late checks are the risky ones, so what happens to them matters as much as h
 
 *Limits of the lab.* Latency is simulated from a simple cache-miss rule on one machine, and one incident on day 37 is built in. Real services have queues, retries, several dependencies and traffic that changes by the hour.
 
-The same run is charted in Figure 74.2.
+The same run is charted in Figure 74.2, with one bar for the shadow run and one for each canary split; a bar's length is the hours until the check stopped version 2.
 
-![Four bars: shadow testing stopped version 2 after 13 hours; a 5 percent canary needed 159, 88 and 63 hours in three runs. The canary bars are marked.](../images/ch74-figure-74-2.svg)
+![On the left, twenty customers in each of two panels: in shadow, version 2 scores payments from all twenty without acting; in a 5% canary it serves one of the twenty. On the right, bars from zero show how long each took to stop the faulty version 2: shadow 13 hours; the canary 159, 88 and 63 hours with three different splits of the customers.](../images/ch74-figure-74-2.svg)
 
-**Figure 74.2.** Shadow stopped version 2 after 13 hours; a 5% canary needed 159 hours. Source: section 74.7.
+**Figure 74.2.** Shadow stopped version 2 after 13 hours; a 5% canary needed 63 to 159 hours, depending on which customers were chosen. Shadow is quicker because version 2 scores every customer's payments, not one in twenty. Source: lab ch74_fraud_integration, `python -m labs.ch74_fraud_integration.integration_lab`, default seed.
 
 *Check your work.*
 
@@ -179,6 +179,10 @@ The answers are in `solutions/ch74_fraud_integration/ANSWERS.md`.
 
 9. "Design how the fraud model plugs into the payment flow: latency budget, failure handling, and how you roll out a new version safely."
 
+*Write your own*
+
+10. Choose a check at work or school that sometimes comes late, such as confirming a bank payment. Set a time limit and a target, say 95% on time. For one month, price three fallbacks (allow, hold, use a rule), choose one and give the share of the error budget used.
+
 ## 74.9 Design record: A decision record for the check in the payment path
 
 The artefact here is a decision record (template in Appendix A). Table 74.3 fills one from the lab results and the answer-key extensions.
@@ -199,7 +203,7 @@ Now do the same for your own system.
 
 *Skippable on a first reading.*
 
-*Production realities.* Real systems add load balancers that retry slow requests (which can double the load on a struggling service), circuit breakers that stop calling a failing dependency, and a deployment tool that moves traffic in steps and rolls back on a signal. Alert on the budget's burn rate, not on single slow requests, and review each fallback's cost at the product's own prices.
+*Production realities.* Real systems add load balancers that retry slow requests, which can double the load on a struggling service. They also add circuit breakers that stop calling a failing dependency, and a deployment tool that moves traffic in steps and rolls back on a signal. Alert on the budget's burn rate, not on single slow requests, and review each fallback's cost at the product's own prices.
 
 *Review checklist.*
 
@@ -210,11 +214,11 @@ Now do the same for your own system.
 - Is there a service level objective, and does an empty error budget change priorities?
 - Does the fallback keep working when the model service is down?
 
-*Failure stories.* In the lab, 3.32% of checks were late at a 100 ms timeout, yet they held 19 of the 103 frauds; allowing them through cost 2,236,600 against 234,800 for waiting (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* In the lab, 3.32% of checks were late at a 100 ms timeout, yet they held 19 of the 103 frauds. Allowing them through cost 2,236,600 against 234,800 for waiting (from the lab, default seed). Source: the lab, not an outside incident.
 
 *Further reading.* Betsy Beyer, Chris Jones, Jennifer Petoff and Niall Richard Murphy (eds.), *Site Reliability Engineering*, O'Reilly, 2016, chapter 4 (service level objectives). Jeffrey Dean and Luiz André Barroso, "The Tail at Scale", *Communications of the ACM* 56(2), 2013.
 
-*Last checked.* December 2026. Both readings are published works; the chapter number was not rechecked against the current edition of the book.
+*Last checked.* December 2026. The authors, titles and years of both readings were checked, and so was the title of the book's chapter 4.
 
 ## 74.11 Summary: Budget for the tail, ship each model with its threshold and test new versions in shadow
 

@@ -1,12 +1,12 @@
 ---
 title: "Load balancing"
-description: "Compute a slow server's load and compare four algorithms at p99, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "A fair balancer sends a failing server its full share. Compute a slow server's load and compare four algorithms at p99, then test it in a lab."
 chapter: 16
 part: 2
 needs: [2, 13]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 2](ch:2) (queues grow without limit as load reaches full capacity) and [Chapter 13](ch:13) (a fleet of machines shares the load). You will meet: load balancer, round robin, least connections, power of two choices, sticky routing. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -38,17 +38,17 @@ By the end of this chapter you will be able to:
 - **Least connections** (least outstanding requests) sends the request to the server with the fewest in progress. It adapts to slow servers, because a slow server holds on to its requests longer, so its count rises and it gets fewer new ones. It needs an up-to-date count for every server, which is hard when there are many balancers.
 - **Power of two choices** picks two servers at random and sends the request to the less busy one. It needs only two counts per decision, and it works well with many independent balancers.
 
-*Why counts are not enough.* Round robin sends each server 1/n of the requests. If one server runs at half speed, it receives the same share as the others with half the capacity. At 80% total load, a healthy server runs at 76/100 of capacity, but the slow one at 76/50: more than 100%. Its queue grows without limit, and every request sent to it waits behind all the earlier ones. That is [Chapter 2](ch:2)'s 1/(1 − ρ) with ρ > 1.
+*Why counts are not enough.* Round robin sends each server 1/n of the requests. If one server runs at half speed, it receives the same share as the others with half the capacity. Take ten servers, nine that handle 100 requests a second and one that handles 50, at 80% of their total capacity. Each then receives 76 requests a second. A healthy server runs at 76/100, or 76% of its capacity, but the slow one at 76/50, or 152%. Its queue grows without limit, and every request sent to it waits behind all the earlier ones. [Chapter 2](ch:2)'s 1/(1 − ρ) has no answer here, because the utilisation ρ is above 1.
 
 *Why two samples are enough.* Picking the less busy of two random servers sounds like a small improvement on random. It is a large one: in theory, the longest queue drops from about log n / log log n to about log log n. In practice, a slow server is quickly avoided, because whenever it is one of the two sampled, its long queue loses the comparison.
 
 **Sticky routing.** Some requests must go to the same server each time (a session held in memory, a cache partition). Hashing the user or key to a server ([Chapter 15](ch:15)) gives stickiness, at the cost of uneven load.
 
-This is drawn in Figure 16.1.
+Figure 16.1 shows one decision made by power of two choices, with a slow server among the ten.
 
-![A request arrives, two of the ten servers are picked at random, here server 3 with 2 requests in progress and server 7 with 9, and the request goes to the less busy one, server 3. Only two counts are read for each decision, and a slow server with a long queue keeps losing the comparison.](../images/ch16-figure-16-1.svg)
+![A bank's ID check reaches a load balancer in front of 10 servers. Step 1: it picks two servers at random, here 3 and 7, and reads their counts: server 3 has 2 requests in progress and server 7 has 9. Step 2: it sends the check to server 3, the less busy one. The other 8 counts are not read.](../images/ch16-figure-16-1.svg)
 
-**Figure 16.1.** Power of two choices, one decision. Source: section 16.3.
+**Figure 16.1.** Power of two choices, one decision. Two counts are read and eight are not, yet the slow server is avoided. Source: section 16.3.
 
 Least connections compares all ten counts on every request; power of two compares two. Both read the same signal, requests in progress, which is what round robin ignores.
 
@@ -93,7 +93,7 @@ Follow the steps:
 
 ## 16.7 The lab: Compare four algorithms at p99
 
-*Goal.* Send 200,000 ID checks to ten servers, one of them at half speed, at 80% of total capacity, and compare the p50 and p99 latency of round robin, random, least connections and power of two choices.
+*Goal.* Send 200,000 ID checks to ten servers, one of them at half speed, at 80% of total capacity. Compare the p50 and p99 latency of round robin, random, least connections and power of two choices.
 
 *Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch16_load_balancing/id_verify_lab.py` in the companion repository. Checks arrive at random (Poisson) and take 10 ms on average on a healthy server, 20 ms on the slow one. Each server works through its own queue in order.
 
@@ -131,13 +131,13 @@ elif algorithm == "power of two":
 | Least connections | 10.1 | 72.4 |
 | Power of two | 17.4 | 99.9 |
 
-The p99 values are plotted in Figure 16.2.
+Figure 16.2 has one dot for each algorithm. The axis is the p99 latency in milliseconds, on a logarithmic scale from 10 ms to 1,000 seconds.
 
-![A horizontal bar chart on a logarithmic axis of the p99 latency in milliseconds with one half-speed server among ten. Round robin 122,843.9 and random 123,447.5 are about two minutes; least connections 72.4 and power of two 99.9 are under a tenth of a second, three orders of magnitude lower.](../images/ch16-figure-16-2.svg)
+![A dot for each algorithm's p99 latency, on a log scale from 10 milliseconds to 1,000 seconds. Round robin 122,843.9 ms; Random 123,447.5 ms; Least connections 72.4 ms; Power of two 99.9 ms. The first two wait about two minutes; the last two wait about a tenth of a second or less.](../images/ch16-figure-16-2.svg)
 
-**Figure 16.2.** The p99 latency of four load balancing algorithms. Source: section 16.7.
+**Figure 16.2.** The p99 latency of four load balancing algorithms, on a logarithmic scale. Each mark on the axis is ten times the one before it: the first two algorithms wait minutes, and the last two wait a tenth of a second or less. Source: section 16.7.
 
-With one slow server, round robin and random push 152% of its capacity at it, and the 1% of checks with the worst luck wait about two minutes, growing for as long as the run lasts. Least connections and power of two notice the slow server's growing queue and send it less. With `--slow 0`, round robin's p99 is 133.9 ms, random's 236.5 ms, least connections' 58.9 ms and power of two's 81.0 ms. At `--load 0.5` with the slow server, round robin's p99 is still 720.5 ms, because the slow server runs at 47.5/50 = 95% of its capacity.
+With one slow server, round robin and random push 152% of its capacity at it. The slowest 1% of checks wait about two minutes, and the wait grows for as long as the run lasts. Least connections and power of two notice the slow server's growing queue and send it less. With `--slow 0`, round robin's p99 is 133.9 ms, random's 236.5 ms, least connections' 58.9 ms and power of two's 81.0 ms. At `--load 0.5` with the slow server, round robin's p99 is still 720.5 ms, because the slow server runs at 47.5/50 = 95% of its capacity.
 
 *When your result differs.* The arrivals are seeded, so a rerun must match. Round robin and random give huge p99 values because the queue grows for the whole run, so those numbers scale with the run length. If least connections is not far below round robin, check that the slow server is still at half speed.
 
@@ -178,6 +178,10 @@ The answers are in `solutions/ch16_load_balancing/ANSWERS.md`.
 
 9. "Our ID verification API runs behind four load balancers in front of 40 servers. Occasionally one server becomes slow and our p99 jumps. Design the balancing and the health checking."
 
+*Write your own*
+
+10. Picture a row of tills, registration desks or water taps where one is slower than the rest. Estimate each one's rate and the arrivals an hour. Compute the slow one's utilisation if people are sent to each in turn, and the arrivals at which it reaches 100%.
+
 ## 16.9 Design record: A balancing decision record for the ID-check fleet
 
 The artefact here is a decision record (template in Appendix A). Table 16.3 fills one from the lab results.
@@ -211,7 +215,7 @@ Now do the same for your own system.
 - Do several balancers share counts, or sample independently?
 - Is a server's weight right after a hardware change?
 
-*Failure stories.* Mitzenmacher's survey (2001) records that two random choices cut the longest queue from about log n / log log n to about log log n, which is why the method appears in proxies. Sources were recalled from the named documents and not re-fetched in this run (December 2026).
+*Failure stories.* Mitzenmacher's paper (2001) records that two random choices cut the longest queue from about log n / log log n to about log log n, which is why the method appears in proxies. The details of the named works were checked in December 2026; the passages themselves were not read again.
 
 *Further reading.* Michael Mitzenmacher, "The Power of Two Choices in Randomized Load Balancing", *IEEE Transactions on Parallel and Distributed Systems*, 2001. Betsy Beyer et al. (eds.), *Site Reliability Engineering*, O'Reilly, 2016, the chapters on load balancing in the datacenter.
 

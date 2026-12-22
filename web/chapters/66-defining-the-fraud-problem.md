@@ -6,14 +6,14 @@ part: 7
 needs: [1, 44]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: Chapters [1](ch:1) and [44](ch:44). You will meet: friction cost, label delay. Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ## 66.1 The problem: Decide in 200 ms whether a transfer is fraud, and learn the truth days later
 
-A mobile-money service moves millions of shillings a day between customers, merchants and agents. Two kinds of fraud cost it and its customers: account takeover, where a criminal swaps the victim's subscriber identity module (SIM) card and empties the wallet within hours, and scams, where a victim is talked into sending money to a criminal's account. The service wants a system that stops fraud without making honest customers wait or call in.
+A mobile-money service moves millions of shillings a day between customers, merchants and agents. Two kinds of fraud cost it and its customers. In an account takeover, a criminal swaps the victim's subscriber identity module (SIM) card and empties the wallet within hours. In a scam, a victim is talked into sending money to a criminal's account. The service wants a system that stops fraud without making honest customers wait or call in.
 
 Before anyone trains a model, the problem has to be pinned down: what decision is made, when, with which actions, what each mistake costs, and how the truth becomes known. The question: what exactly is being decided, and how will anyone know the decision was right?
 
@@ -29,19 +29,19 @@ By the end of this chapter you will be able to:
 
 ## 66.3 Core ideas: The decision, its costs, who is checked and when labels arrive
 
-*The decision.* For every transfer, cash-out and payment, before the money moves and within about 200 ms of the payment's time budget, choose an action: allow, hold for a check (a call or a personal identification number (PIN) prompt), warn and delay, or block.
+*The decision.* For every transfer, cash-out and payment, choose an action before the money moves, within the 200 ms or so that the payment allows. The actions are: allow, hold for a check (a call or a personal identification number (PIN) prompt), warn and delay, or block.
 
 This is drawn in Figure 66.1.
 
-![A time line. On day 0 a transfer arrives and the service chooses one of four actions within about 200 milliseconds: allow, hold for a check, warn and delay, or block. Takeovers are reported on average 2.0 days later and scams 8.2 days later, so the most recent transactions have no label yet.](../images/ch66-figure-66-1.svg)
+![A phone sends a transfer to the fraud check, which has about 200 milliseconds to choose one of four actions before the money moves: allow, hold for a check, warn and delay, or block. Below, a time line in days. A typical takeover has no label until it is reported 2.0 days after the transaction, and a typical scam none until 8.2 days after it.](../images/ch66-figure-66-1.svg)
 
-**Figure 66.1.** The fraud decision has four actions and the labels arrive 2 to 8 days later. Source: section 66.3.
+**Figure 66.1.** The service has about 200 milliseconds to choose one of four actions, but half of all takeovers take more than 2.0 days to be reported and half of all scams more than 8.2 days. Until a report arrives, a fraud that was allowed looks like any honest payment. Source: lab ch66_fraud_problem, `python -m labs.ch66_fraud_problem.problem_lab`, default seed.
 
 *Costs.* A missed fraud costs its amount. A block that is wrong costs more than a check. Policies are compared by total cost, not by how much fraud they catch.
 
 **Friction cost.** The price an honest customer or agent pays when a transaction is held: an agent's time, a delayed payment, a customer who stops trusting the service.
 
-*Who is checked.* A check stops a takeover because the real owner answers the call. It does not stop a scam, because the victim is the one paying and will confirm. Scams need an action aimed at the victim: a warning and a short delay.
+*Who is checked.* A check stops a takeover because the real owner answers the call. It rarely stops a scam, because the victim is the one paying and will usually confirm. Scams need an action aimed at the victim: a warning and a short delay.
 
 *Labels.* Fraud is known only when it is reported, takeovers within a few days, scams often after a week or two. Recent transactions are not yet labelled, which every later chapter must respect.
 
@@ -62,7 +62,7 @@ Here is the policy "check when the SIM was swapped in the last 24 hours or the d
 | Friction at 500 each | 706,500 |
 | Total cost | 23,465,900 + 706,500 = 24,172,400 |
 
-It saves about 7.2 million against doing nothing, almost all of it from takeovers.
+It saves about 7.2 million against doing nothing, about nine tenths of it from takeovers.
 
 *Steps to check the table.*
 
@@ -83,7 +83,7 @@ It saves about 7.2 million against doing nothing, almost all of it from takeover
 
 - *Starting with the model.* Without actions and costs there is no way to choose a threshold.
 - *Counting fraud caught, not cost.* A policy can catch more and cost more.
-- *One action for every fraud.* Checks do nothing against scams.
+- *One action for every fraud.* Checks do little against scams.
 - *Ignoring report delay.* Recent fraud looks honest.
 
 ## 66.7 The lab: Describe the network and price four policies
@@ -132,8 +132,8 @@ def policy(name, friction=500, block_cost=3000, block_over=200_000):
 | Run | Result |
 | --- | --- |
 | Part A, the network | 214,932 transactions; 489 frauds (0.23%) |
-| Part A, takeovers | 204 transactions, 9,056,800 shillings; reported after 2.0 days |
-| Part A, scams | 285 transactions, 22,287,700 shillings; reported after 8.2 days |
+| Part A, takeovers | 204 transactions, 9,056,800 shillings; reported after a median of 2.0 days |
+| Part A, scams | 285 transactions, 22,287,700 shillings; reported after a median of 8.2 days |
 | Part B, allow all | total cost 31,344,500 |
 | Part B, block over 200,000 | 1,398 honest refused; total 27,980,100 |
 | Part B, check new recipients | 37,036 honest checked; total 38,327,830 |
@@ -181,6 +181,10 @@ The answers are in `solutions/ch66_fraud_problem/ANSWERS.md`.
 
 9. "Frame a fraud-detection system for a mobile-money service before choosing any model."
 
+*Write your own*
+
+10. Pick a loss at a place you know, such as shop goods taken on credit and never paid for. Price three policies for one month: no check, check everyone, check some. Count the loss left and the honest people delayed, then choose one with its total cost.
+
 ## 66.9 Design record: A decision record for the fraud problem
 
 The artefact here is a decision record (template in Appendix A). Table 66.3 fills one from the lab results and the answer-key extensions.
@@ -214,9 +218,9 @@ Now do the same for your own system.
 
 *Failure stories.* The lab's policy that checks every new recipient stops the most fraud and still costs 38,327,830 against 31,344,500 for doing nothing (from the lab, default seed). Source: the lab, not an outside incident.
 
-*Last checked.* December 2026. The cited paper was recalled and not re-fetched; check the edition before quoting a page.
+*Last checked.* December 2026. The authors, title, venue and year of the cited paper were checked; its text was not reread, so check any page before quoting it.
 
-*Further reading.* D. Sculley and others, "Hidden Technical Debt in Machine Learning Systems", NeurIPS 2015. [Chapter 44](ch:44) covers the stages of an ML system and Chapter 74 covers fallbacks.
+*Further reading.* D. Sculley and others, "Hidden Technical Debt in Machine Learning Systems", NIPS 2015. [Chapter 44](ch:44) covers the stages of an ML system and Chapter 74 covers fallbacks.
 
 ## 66.11 Summary: Frame the problem as a decision with actions and costs, compare by cost and wait for labels
 
@@ -224,4 +228,4 @@ Now do the same for your own system.
 - Compare policies by total cost; match the action to the fraud.
 - Know when labels arrive before you train on them.
 
-Further reading: Chip Huyen, *Designing Machine Learning Systems*, O'Reilly, 2022, chapter 2 (framing ML problems). D. Sculley and others, "Hidden Technical Debt in Machine Learning Systems", NeurIPS 2015.
+Further reading: Chip Huyen, *Designing Machine Learning Systems*, O'Reilly, 2022, chapter 2 (framing ML problems). D. Sculley and others, "Hidden Technical Debt in Machine Learning Systems", NIPS 2015.

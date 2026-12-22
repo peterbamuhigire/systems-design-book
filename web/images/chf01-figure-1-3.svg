@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 188" width="432" height="188" role="img">
+<title>A feedback loop that steadies and one that runs away</title>
+<desc>Two rings of four boxes, each read clockwise. Left, a thermostat: the room is too hot, the heater goes off, the room cools, the heater comes on, and back to the start; the gap to the target stays small. Right, a payment service: the service slows, users press Send again, more requests arrive, the queue grows, and the service slows further; each turn is worse.</desc>
+<rect width="432" height="188" fill="#FFFFFF"/>
+<rect x="2" y="40" width="88" height="40" rx="5" fill="#CFE2F3"/>
+<rect x="2" y="40" width="88" height="40" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="116" y="40" width="88" height="40" rx="5" fill="#CFE2F3"/>
+<rect x="116" y="40" width="88" height="40" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="116" y="118" width="88" height="40" rx="5" fill="#CFE2F3"/>
+<rect x="116" y="118" width="88" height="40" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="2" y="118" width="88" height="40" rx="5" fill="#CFE2F3"/>
+<rect x="2" y="118" width="88" height="40" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M90 60 L110 60" fill="none" stroke="#0F3A66" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M116 60 L108.8 56.52 L108.8 63.48 Z" fill="#0F3A66"/>
+<path d="M160 80 L160 112" fill="none" stroke="#0F3A66" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M160 118 L163.48 110.8 L156.52 110.8 Z" fill="#0F3A66"/>
+<path d="M116 138 L96 138" fill="none" stroke="#0F3A66" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M90 138 L97.2 141.48 L97.2 134.52 Z" fill="#0F3A66"/>
+<path d="M46 118 L46 86" fill="none" stroke="#0F3A66" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M46 80 L42.52 87.2 L49.48 87.2 Z" fill="#0F3A66"/>
+<rect x="228" y="40" width="88" height="40" rx="5" fill="#F8DDC2"/>
+<line x1="229" y1="45.5" x2="233.5" y2="41" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="229" y1="54.5" x2="242.5" y2="41" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="229" y1="63.5" x2="251.5" y2="41" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="229" y1="72.5" x2="260.5" y2="41" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="231.5" y1="79" x2="269.5" y2="41" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="240.5" y1="79" x2="278.5" y2="41" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="249.5" y1="79" x2="287.5" y2="41" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="258.5" y1="79" x2="296.5" y2="41" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="267.5" y1="79" x2="305.5" y2="41" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="276.5" y1="79" x2="314.5" y2="41" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="285.5" y1="79" x2="315" y2="49.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="294.5" y1="79" x2="315" y2="58.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="303.5" y1="79" x2="315" y2="67.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="312.5" y1="79" x2="315" y2="76.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="228" y="40" width="88" height="40" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="342" y="40" width="88" height="40" rx="5" fill="#F8DDC2"/>
+<line x1="343" y1="45.5" x2="347.5" y2="41" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="343" y1="54.5" x2="356.5" y2="41" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="343" y1="63.5" x2="365.5" y2="41" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="343" y1="72.5" x2="374.5" y2="41" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="345.5" y1="79" x2="383.5" y2="41" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="354.5" y1="79" x2="392.5" y2="41" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="363.5" y1="79" x2="401.5" y2="41" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="372.5" y1="79" x2="410.5" y2="41" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="381.5" y1="79" x2="419.5" y2="41" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="390.5" y1="79" x2="428.5" y2="41" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="399.5" y1="79" x2="429" y2="49.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="408.5" y1="79" x2="429" y2="58.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="417.5" y1="79" x2="429" y2="67.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="426.5" y1="79" x2="429" y2="76.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="342" y="40" width="88" height="40" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="342" y="118" width="88" height="40" rx="5" fill="#F8DDC2"/>
+<line x1="343" y1="123.5" x2="347.5" y2="119" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="343" y1="132.5" x2="356.5" y2="119" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="343" y1="141.5" x2="365.5" y2="119" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="343" y1="150.5" x2="374.5" y2="119" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="345.5" y1="157" x2="383.5" y2="119" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="354.5" y1="157" x2="392.5" y2="119" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="363.5" y1="157" x2="401.5" y2="119" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="372.5" y1="157" x2="410.5" y2="119" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="381.5" y1="157" x2="419.5" y2="119" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="390.5" y1="157" x2="428.5" y2="119" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="399.5" y1="157" x2="429" y2="127.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="408.5" y1="157" x2="429" y2="136.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="417.5" y1="157" x2="429" y2="145.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="426.5" y1="157" x2="429" y2="154.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="342" y="118" width="88" height="40" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="228" y="118" width="88" height="40" rx="5" fill="#F8DDC2"/>
+<line x1="229" y1="123.5" x2="233.5" y2="119" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="229" y1="132.5" x2="242.5" y2="119" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="229" y1="141.5" x2="251.5" y2="119" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="229" y1="150.5" x2="260.5" y2="119" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="231.5" y1="157" x2="269.5" y2="119" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="240.5" y1="157" x2="278.5" y2="119" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="249.5" y1="157" x2="287.5" y2="119" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="258.5" y1="157" x2="296.5" y2="119" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="267.5" y1="157" x2="305.5" y2="119" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="276.5" y1="157" x2="314.5" y2="119" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="285.5" y1="157" x2="315" y2="127.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="294.5" y1="157" x2="315" y2="136.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="303.5" y1="157" x2="315" y2="145.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="312.5" y1="157" x2="315" y2="154.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="228" y="118" width="88" height="40" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M316 60 L336 60" fill="none" stroke="#C25A00" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M342 60 L334.8 56.52 L334.8 63.48 Z" fill="#C25A00"/>
+<path d="M386 80 L386 112" fill="none" stroke="#C25A00" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M386 118 L389.48 110.8 L382.52 110.8 Z" fill="#C25A00"/>
+<path d="M342 138 L322 138" fill="none" stroke="#C25A00" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M316 138 L323.2 141.48 L323.2 134.52 Z" fill="#C25A00"/>
+<path d="M272 118 L272 86" fill="none" stroke="#C25A00" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M272 80 L268.52 87.2 L275.48 87.2 Z" fill="#C25A00"/>
+<text x="46" y="56.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Room is</text>
+<text x="46" y="70.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">too hot</text>
+<text x="160" y="56.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Heater</text>
+<text x="160" y="70.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">goes off</text>
+<text x="160" y="134.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Room</text>
+<text x="160" y="148.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">cools</text>
+<text x="46" y="134.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Heater</text>
+<text x="46" y="148.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">comes on</text>
+<rect x="250.81" y="46.74" width="42.38" height="12.32" fill="#F8DDC2"/>
+<text x="272" y="56.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Service</text>
+<rect x="255.37" y="60.71" width="33.27" height="12.32" fill="#F8DDC2"/>
+<text x="272" y="70.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">slows</text>
+<rect x="353.87" y="46.74" width="64.26" height="12.32" fill="#F8DDC2"/>
+<text x="386" y="56.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Users press</text>
+<rect x="355.37" y="60.71" width="61.27" height="12.32" fill="#F8DDC2"/>
+<text x="386" y="70.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Send again</text>
+<rect x="370.75" y="124.75" width="30.49" height="12.32" fill="#F8DDC2"/>
+<text x="386" y="134.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">More</text>
+<rect x="361.44" y="138.72" width="49.11" height="12.32" fill="#F8DDC2"/>
+<text x="386" y="148.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">requests</text>
+<rect x="253.27" y="124.75" width="37.46" height="12.32" fill="#F8DDC2"/>
+<text x="272" y="134.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Queue</text>
+<rect x="254.24" y="138.72" width="35.52" height="12.32" fill="#F8DDC2"/>
+<text x="272" y="148.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">grows</text>
+<text x="103" y="24" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">It steadies</text>
+<text x="329" y="24" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">It runs away</text>
+<text x="103" y="178" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">The gap stays small.</text>
+<text x="329" y="178" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Each turn is worse than the last.</text>
+</svg>

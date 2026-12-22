@@ -3,19 +3,19 @@ title: "Login for a mobile-banking app"
 description: "Store PINs well, check tokens, rotate refresh tokens and test one-time codes. A worked example, plain explanations and a lab to run yourself."
 chapter: 43
 part: 5
-needs: [5, 6]
+needs: [5, 25]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
-*Needs: [Chapter 5](ch:5) (hashing and signatures) and [Chapter 6](ch:6) (sessions and identity). You will meet: salt, access token, refresh token, token rotation, one-time code. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: [Chapter 5](ch:5) (a limiter caps how often one caller may try) and [Chapter 25](ch:25) (a gateway checks a signed token). You will meet: salt, access token, refresh token, token rotation, one-time code. Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ## 43.1 The problem: Make a stolen database, phone, token or guessed PIN worth as little as possible
 
 A bank's app lets customers check balances, pay school fees and send money. They sign in with their phone number and a 4-digit personal identification number (PIN), on phones that are shared, lost and sometimes infected. The bank must make a stolen database, a stolen phone, a stolen token and a guessed PIN each worth as little as possible to a thief, without making the app tiresome to use.
 
-This chapter designs the sign-in: how PINs are stored, what the app holds after signing in, how sessions are renewed and ended, and when to ask for more proof. The question: how do we make a stolen database, phone, token or guessed PIN worth little, without making sign-in tiresome?
+The question: how should the bank store PINs, renew and end sessions, and decide when to ask for more proof?
 
 ## 43.2 Learning goals: Store PINs well, check tokens, rotate refresh tokens and test one-time codes
 
@@ -51,9 +51,9 @@ Every one of these exchanges runs over TLS (RFC 8446); the old name Secure Socke
 
 This is drawn in Figure 43.1.
 
-![Four layers in order: a PIN stored with scrypt and a salt, which takes about 40 days to crack for all customers; a signed access token that lives minutes; a refresh token that rotates, where rotation with reuse detection cuts the exposure from 42,600 minutes to 15; and a one-time code for large transfers. Plain SHA-256 falls in under a second.](../images/ch43-figure-43-1.svg)
+![A thief at the top has four separate ways in, and one layer limits each. A guessed PIN: PINs are stored as slow, salted hashes and lock after 3 tries, so three random tries succeed 0.03% of the time and the three commonest PINs 8.1%. A stolen access token: it is signed and lives 15 minutes, so it is soon useless. A stolen refresh token: it is replaced at every use, so if the customer keeps using the app the stolen copy works for 15 minutes, against 42,600 without rotation. A signed-in phone: a one-time code of 6 digits, new every 30 seconds, is asked for before a large transfer or a new payee.](../images/ch43-figure-43-1.svg)
 
-**Figure 43.1.** Each layer limits what a stolen PIN, token or phone is worth. Source: section 43.3.
+**Figure 43.1.** Each layer limits what a stolen PIN, token or phone is worth. No layer stops everything, so each one is there to limit the harm when another fails. Source: section 43.3 and the lab in section 43.7.
 
 No single layer is enough; each one limits what a thief gains from defeating another.
 
@@ -90,9 +90,9 @@ Slow hashing turns seconds into weeks, which matters for passwords; for 4-digit 
 
 ## 43.6 Common mistakes: Four ways a sign-in lets a thief keep access
 
-- *Unsalted or fast hashes.* One table cracks everyone.
+- *Unsalted or fast hashes.* One table cracks everyone. Fix: a salt for each customer and a slow hash.
 - *Trusting the token header's algorithm.* "alg: none" tokens have been accepted by real libraries.
-- *Refresh tokens that never rotate.* A copy works for a month.
+- *Refresh tokens that never rotate.* A copy works for a month. Fix: rotate at every refresh.
 - *Thinking rotation ends every theft.* If the customer stops using the app, nobody reuses the token, and nothing is detected; customers need "sign out everywhere".
 
 ## 43.7 The lab: Hash PINs, check tokens, follow a stolen refresh token and test one-time codes
@@ -198,6 +198,10 @@ The answers are in `solutions/ch43_bank_login/ANSWERS.md`.
 
 9. "Design sign-in for a mobile-banking app used on shared and often-lost phones. How do you limit what a thief gains from a stolen database, phone, token or guessed PIN?"
 
+*Write your own*
+
+10. Take a PIN or code that protects something you use, such as a phone, a door or a school portal. Count the possible codes, the chance that a thief guesses one within the attempt limit, and the time to try them all at 35 ms each. Recommend one change.
+
 ## 43.9 Design record: A decision record for the banking sign-in
 
 The artefact here is a decision record (template in Appendix A). Table 43.3 fills one from the lab results and the answer-key extensions.
@@ -232,7 +236,7 @@ Now do the same for your own system.
 - Are one-time codes limited in attempts and in window?
 - Is the app bound to the device?
 
-*Failure stories.* In 2015 Tim McLean reported that several widely used libraries for signed tokens accepted a token whose header said "alg: none", so a forger could write any claims without a key. Source: Tim McLean, "Critical vulnerabilities in JSON Web Token libraries", 2015, recalled and not re-fetched in this run (December 2026); no numbers are taken from it.
+*Failure stories.* In 2015 Tim McLean reported that several widely used libraries for signed tokens accepted a token whose header said "alg: none", so a forger could write any claims without a key. Source: Tim McLean, "Critical vulnerabilities in JSON Web Token libraries", 2015, details checked in December 2026; no numbers are taken from it.
 
 *Further reading.* RFC 6238, *TOTP: Time-Based One-Time Password Algorithm*, 2011. RFC 7519, *JSON Web Token (JWT)*, 2015. Open Worldwide Application Security Project (OWASP), *Password Storage Cheat Sheet* (cheatsheetseries.owasp.org).
 

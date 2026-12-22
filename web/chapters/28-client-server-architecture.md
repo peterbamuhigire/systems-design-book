@@ -1,12 +1,12 @@
 ---
 title: "Client-server architecture"
-description: "Size a server and choose between a server and peers, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "One small server must serve a class and send it 200 MB. Size a server and choose between a server and peers, then test it in a lab you run yourself."
 chapter: 28
 part: 3
 needs: [2, 16]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 2](ch:2) (Little's Law links rate, wait and work in progress) and [Chapter 16](ch:16) (a load balancer spreads requests over servers). You will meet: tier, thread pool, event loop, peer to peer, tit-for-tat. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -41,7 +41,7 @@ By the end of this chapter you will be able to:
 
 *Sizing.* By Little's Law ([Chapter 2](ch:2)), the requests in progress equal the arrival rate times the wait. To serve 300 requests a second that each wait 50 ms you need 300 × 0.05 = 15 requests in progress, so 15 threads. In symbols, L = R × W, where L is the requests in progress, R the arrival rate and W the wait. Waiting is what threads and event loops overlap; computing is not. In CPython only one thread runs Python code at a time, so CPU-bound requests need processes, not threads.
 
-**Peer to peer.** In a peer-to-peer system every machine is both client and server. From one server, sending a 200 MB file (1,600 megabits) to 40 laptops over a 20 megabit-a-second link takes 40 × 1,600 / 20 = 3,200 seconds. In symbols, the time is N × F / U, where N is the number of machines, F the file size in bits and U the server's upload rate. Peer to peer, the time is at least the largest of F / U (the server must send every piece once), F / d (each peer must download the whole file at rate d) and N × F / (U + N × u), where u is each peer's upload rate: every new peer adds capacity.
+**Peer to peer.** In a peer-to-peer system every machine is both client and server. From one server, sending a 200 MB file (1,600 megabits) to 40 laptops over a 20 megabit-a-second link takes 40 × 1,600 / 20 = 3,200 seconds. In symbols, the time is N × F / U, where N is the number of machines, F the file size in bits and U the server's upload rate. Peer to peer, there are three limits, and the time is at least the largest of them. The server must send every piece once, which takes F / U. Each peer must download the whole file at its rate d, which takes F / d. Together, the server and the peers must upload N copies, which takes N × F / (U + N × u), where u is each peer's upload rate. Every new peer adds capacity.
 
 *The costs of peers.* Peers join and leave, may upload nothing, may lie, and cannot be made to delete what they have. Peer to peer moves bytes well; authority, search and access control usually stay on a server.
 
@@ -49,9 +49,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 28.1.
 
-![Top: one server with a 20 megabit-a-second upload link sends a copy of the 200 MB pack to each of 40 laptops, which takes 53.3 minutes. Bottom: the server sends each piece once and laptops pass pieces to one another, so every new laptop adds upload capacity; the lab's simulation takes about 4.9 minutes.](../images/ch28-figure-28-1.svg)
+![Left: one server with a 20 Mbit/s upload link sends the whole 200 MB pack to every laptop, so 40 copies cross the one link. Right: the same server on the same 20 Mbit/s link sends each laptop a different piece, and the laptops, each with 5 Mbit/s of upload, pass the pieces to one another. Two bars below compare the time until all 40 laptops have the pack: 53.3 minutes from the server and 4.9 minutes peer to peer.](../images/ch28-figure-28-1.svg)
 
-**Figure 28.1.** From one server every copy crosses its link; peer to peer, laptops pass pieces on. Source: section 28.3.
+**Figure 28.1.** From one server every copy crosses its link; peer to peer, laptops pass pieces on. The server's link is the same in both drawings; what changes is how many times each piece crosses it. Source: section 28.3.
 
 From the server, the time grows with every laptop. Peer to peer, each new laptop also adds upload, so the time barely grows.
 
@@ -59,7 +59,7 @@ From the server, the time grows with every laptop. Peer to peer, each new laptop
 
 ## 28.4 Worked example: A 200 MB pack takes 53 minutes from the server and 5 from peers
 
-F = 200 MB = 1,600 megabits. From the server: 40 × 1,600 / 20 = 3,200 s, 53.3 minutes. Peer to peer: F / U = 80 s, F / d = 80 s, and 40 × 1,600 / (20 + 40 × 5) = 291 s. The largest is 291 s, 4.8 minutes; the lab's simulation of 2 MB pieces takes 4.9. Table 28.1 shows the other half: how many requests a second each server model handles when each request waits.
+F = 200 MB = 1,600 megabits. Each laptop downloads at d = 20 megabits a second and uploads at u = 5. From the server: 40 × 1,600 / 20 = 3,200 s, 53.3 minutes. Peer to peer: F / U = 80 s, F / d = 80 s, and 40 × 1,600 / (20 + 40 × 5) = 291 s. The largest is 291 s, 4.8 minutes; the lab's simulation of 2 MB pieces takes 4.9. Table 28.1 shows the other half: how many requests a second each server model handles when each request waits.
 
 **Table 28.1.** Requests per second by server model with a 50 ms wait
 
@@ -150,7 +150,7 @@ Concurrency multiplies a server's throughput only for the waiting part of each r
 
 *When your result differs.* Part A depends on the machine, so compare ratios and order, not exact requests per second: the pool should sit just under Little's Law, and the thread and event-loop models far above it. Part B has a fixed seed, so its times must match Table 28.2. If they differ, check `--peers` and `--peer-mbps`.
 
-*Limits of the lab.* Part A runs client and server on one machine over the loopback address, so there is no network delay or packet loss. Part B assumes peers stay until the end and always have the pieces others need; real swarms lose peers and pieces.
+*Limits of the lab.* Part A runs client and server on one machine over the loopback address, so there is no network delay or packet loss. Part B assumes peers stay until the end and always have the pieces others need; real swarms lose peers and pieces. It also assumes that the room's Wi-Fi can carry every upload at once, 20 + 40 × 5 = 220 megabits a second here.
 
 *Check your work.*
 
@@ -187,6 +187,10 @@ The answers are in `solutions/ch28_client_server/ANSWERS.md`.
 
 9. "Design the e-library for 200 schools, each with one small server and a slow link to the internet, where every class needs large content packs at the start of term."
 
+*Write your own*
+
+10. Watch one busy service point for 30 minutes, such as a clinic reception, a photocopier or a phone-charging stall. Count the arrivals and time a few customers. Use Little's Law to find how many people must be served at once, and compare that with the staff or machines there.
+
 ## 28.9 Design record: A server and distribution record for the e-library
 
 The artefact here is a decision record (template in Appendix A). Table 28.3 fills one from the lab results and the answer-key extensions; the Part A figures are from the build machine and will differ on yours.
@@ -219,7 +223,7 @@ Now do the same for your own system.
 - If peers share files, is every piece checked against a hash from the server?
 - Does the server still decide who may read what?
 
-*Failure stories.* Dan Kegel's essay on the C10K problem describes the move from a thread or process per connection to event-driven servers, because thousands of threads exhaust memory and scheduling time. Source: Kegel, "The C10K problem", kegel.com, first published 1999 and revised afterwards, recalled and not re-fetched in this run (December 2026). Bram Cohen's paper on BitTorrent describes tit-for-tat as the answer to peers that download without uploading (Cohen, "Incentives Build Robustness in BitTorrent", 2003, recalled, not re-fetched).
+*Failure stories.* Dan Kegel's essay on the C10K problem describes the move from a thread or process per connection to event-driven servers, because thousands of threads exhaust memory and scheduling time. Source: Kegel, "The C10K problem", kegel.com, first published 1999 and revised afterwards, details checked in December 2026. Bram Cohen's paper on BitTorrent describes tit-for-tat as the answer to peers that download without uploading (Cohen, "Incentives Build Robustness in BitTorrent", 2003, details checked in December 2026).
 
 *Further reading.* James Kurose and Keith Ross, *Computer Networking: A Top-Down Approach*, Pearson, on peer-to-peer file distribution.
 

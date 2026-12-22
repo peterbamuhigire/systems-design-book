@@ -1,37 +1,93 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 266" width="590" height="266" role="img">
-<title>Short-link service write and read paths</title>
-<desc>Two paths. On the write path a campaign adds a long link, the service makes a five-character counter code and stores the code with the link. On the read path a tap checks a small cache of hot links first and goes to the store only on a miss. Caches of 1, 5 and 20 percent of the links answer 47.4, 64.3 and 79.5 percent of taps. A daily sweep keeps 60,000 links stored; lazy expiry alone keeps 179,651.</desc>
-<rect width="590" height="266" fill="#FFFFFF"/>
-<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Short-link service: a code is made once, read many times</text>
-<text x="20.0" y="48.0" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">Write path (once per link)</text>
-<rect x="20" y="56" width="110" height="44" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="75.0" y="75.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Campaign adds</text>
-<text x="75.0" y="89.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">a long link</text>
-<line x1="130" y1="78" x2="162" y2="78" stroke="#0F3A66" stroke-width="1.5"/>
-<polygon points="170,78 162,74 162,82" fill="#1A1A1A"/>
-<rect x="172" y="56" width="130" height="44" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="237.0" y="75.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Make a 5-character</text>
-<text x="237.0" y="89.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">counter code</text>
-<line x1="302" y1="78" x2="334" y2="78" stroke="#0F3A66" stroke-width="1.5"/>
-<polygon points="342,78 334,74 334,82" fill="#1A1A1A"/>
-<rect x="344" y="56" width="110" height="44" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="399.0" y="75.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Store: code</text>
-<text x="399.0" y="89.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">and link</text>
-<text x="20.0" y="132.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">Read path (once per tap)</text>
-<rect x="20" y="140" width="110" height="44" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="75.0" y="159.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">A tap on the</text>
-<text x="75.0" y="173.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">SMS link</text>
-<line x1="130" y1="162" x2="162" y2="162" stroke="#C25A00" stroke-width="1.5"/>
-<polygon points="170,162 162,158 162,166" fill="#1A1A1A"/>
-<rect x="172" y="140" width="130" height="44" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="237.0" y="159.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Small cache of</text>
-<text x="237.0" y="173.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">the hot links</text>
-<line x1="302" y1="162" x2="334" y2="162" stroke="#C25A00" stroke-width="1.5"/>
-<polygon points="342,162 334,158 334,166" fill="#1A1A1A"/>
-<text x="322.0" y="154.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">miss</text>
-<rect x="344" y="140" width="110" height="44" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="399.0" y="166.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Store</text>
-<text x="237.0" y="204.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">hit: redirect at once</text>
-<text x="20.0" y="236.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">A cache of 1%, 5% and 20% of the links answers 47.4%, 64.3% and 79.5% of taps.</text>
-<text x="20.0" y="252.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">A daily sweep keeps 60,000 links stored; lazy expiry alone keeps 179,651, 119,651 of them expired.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 388" width="432" height="388" role="img">
+<title>The write path and the read path of a short-link service</title>
+<desc>Two paths share one store of codes and long links. On the write path, once per link, a campaign gives a long link to the link service, which makes the code 6laZE and stores both. On the read path, once per tap, a reader's phone asks the link service for 6laZE. The service looks in a small cache of hot links first and asks the store only on a miss, then answers with a 302 redirect to the long link. A daily sweep deletes expired links from the store. Bars below show the share of taps the cache answers: 47.4% when it holds 1% of links, 64.3% when it holds 5% of links, 79.5% when it holds 20% of links.</desc>
+<rect width="432" height="388" fill="#FFFFFF"/>
+<path d="M344 35 A42 7 0 0 1 428 35 V267 A42 7 0 0 1 344 267 Z" fill="#D9D9D9"/>
+<path d="M344 35 A42 7 0 0 1 428 35 V267 A42 7 0 0 1 344 267 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M344 35 A42 7 0 0 0 428 35" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="28" cy="34" r="7" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M14 60 C14 40 42 40 42 60 Z" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="146" y="26" width="104" height="44" rx="5" fill="#D9D9D9"/>
+<rect x="146" y="26" width="104" height="44" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M46 48 L140 48" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M146 48 L138.8 44.52 L138.8 51.48 Z" fill="#1A1A1A"/>
+<path d="M250 48 L338 48" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M344 48 L336.8 44.52 L336.8 51.48 Z" fill="#1A1A1A"/>
+<g transform="translate(10 122) scale(1.1875)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.12" stroke-linejoin="round" stroke-linecap="round"><rect x="9" y="2" width="14" height="28" rx="2.5"/><path d="M9 6.5H23 M9 25H23" fill="none"/><circle cx="16" cy="27.5" r="0.9" fill="#1A1A1A" stroke="none"/></g>
+<rect x="146" y="120" width="104" height="48" rx="5" fill="#D9D9D9"/>
+<rect x="146" y="120" width="104" height="48" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M48 132 L140 132" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M146 132 L138.8 128.52 L138.8 135.48 Z" fill="#1A1A1A"/>
+<path d="M146 154 L49 154" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+<path d="M55.2 157.48 L48 154 L55.2 150.52" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M250 134 L338 134" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M344 134 L336.8 130.52 L336.8 137.48 Z" fill="#1A1A1A"/>
+<path d="M344 154 L251 154" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+<path d="M257.2 157.48 L250 154 L257.2 150.52" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M146 197 A52 7 0 0 1 250 197 V233 A52 7 0 0 1 146 233 Z" fill="#CFE2F3"/>
+<path d="M146 197 A52 7 0 0 1 250 197 V233 A52 7 0 0 1 146 233 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M146 197 A52 7 0 0 0 250 197" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M180 168 L180 185" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M180 191 L183.48 183.8 L176.52 183.8 Z" fill="#1A1A1A"/>
+<path d="M216 191 L216 169" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+<path d="M212.52 175.2 L216 168 L219.48 175.2" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<g transform="translate(146 246) scale(0.8125)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.64" stroke-linejoin="round" stroke-linecap="round"><circle cx="16" cy="16" r="13"/><path d="M16 8V16L21.5 19.5" fill="none"/></g>
+<path d="M294 258 L338 258" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M344 258 L336.8 254.52 L336.8 261.48 Z" fill="#1A1A1A"/>
+<line x1="2" y1="288" x2="430" y2="288" stroke="#6B6B6B" stroke-width="0.6"/>
+<rect x="210" y="296" width="16" height="12" rx="0" fill="#CFE2F3"/>
+<rect x="210" y="296" width="16" height="12" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="316.29" y="296" width="16" height="12" rx="0" fill="#FFFFFF"/>
+<rect x="316.29" y="296" width="16" height="12" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="279.68" y="316" width="150.32" height="17" rx="0" fill="#FFFFFF"/>
+<rect x="279.68" y="316" width="150.32" height="17" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="144" y="316" width="135.68" height="17" rx="0" fill="#CFE2F3"/>
+<rect x="144" y="316" width="135.68" height="17" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="328.03" y="339" width="101.97" height="17" rx="0" fill="#FFFFFF"/>
+<rect x="328.03" y="339" width="101.97" height="17" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="144" y="339" width="184.03" height="17" rx="0" fill="#CFE2F3"/>
+<rect x="144" y="339" width="184.03" height="17" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="371.29" y="362" width="58.71" height="17" rx="0" fill="#FFFFFF"/>
+<rect x="371.29" y="362" width="58.71" height="17" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="144" y="362" width="227.29" height="17" rx="0" fill="#CFE2F3"/>
+<rect x="144" y="362" width="227.29" height="17" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<text x="386" y="145.36" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Store</text>
+<text x="386" y="159.33" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">code and</text>
+<text x="386" y="173.3" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">long link</text>
+<text x="2" y="14" font-size="11.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Write path: once per link</text>
+<text x="28" y="72" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Campaign</text>
+<text x="198" y="44.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Link service</text>
+<text x="198" y="58.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">makes the code</text>
+<rect x="73" y="34.23" width="46" height="12" fill="#FFFFFF"/>
+<text x="96" y="43" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">long link</text>
+<rect x="270.3" y="20.89" width="53.41" height="12" fill="#FFFFFF"/>
+<text x="297" y="29.66" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">6laZE and</text>
+<rect x="274" y="34.23" width="46" height="12" fill="#FFFFFF"/>
+<text x="297" y="43" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">long link</text>
+<text x="2" y="108" font-size="11.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Read path: once per tap</text>
+<text x="29" y="173" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Reader</text>
+<text x="198" y="140.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Link service</text>
+<text x="198" y="154.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">finds the link</text>
+<rect x="71.29" y="118.23" width="51.42" height="12" fill="#FFFFFF"/>
+<text x="97" y="127" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">tap 6laZE</text>
+<rect x="61.81" y="157.73" width="70.39" height="12" fill="#FFFFFF"/>
+<text x="97" y="166.5" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">302, long link</text>
+<rect x="272.39" y="120.23" width="49.21" height="12" fill="#FFFFFF"/>
+<text x="297" y="129" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">on a miss</text>
+<rect x="274" y="157.73" width="46" height="12" fill="#FFFFFF"/>
+<text x="297" y="166.5" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">long link</text>
+<text x="198" y="216.34" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Small cache</text>
+<text x="198" y="230.31" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">hot links</text>
+<text x="172" y="184" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">first</text>
+<text x="180" y="257" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">A daily sweep deletes</text>
+<text x="180" y="270" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">expired links</text>
+<text x="2" y="306" font-size="11.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Where the taps are answered</text>
+<text x="236" y="306" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">by the cache</text>
+<text x="342.29" y="306" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">by the store</text>
+<text x="136" y="328" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">Cache holds 1% of links</text>
+<text x="211.84" y="327.58" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">47.4%</text>
+<text x="136" y="351" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">Cache holds 5% of links</text>
+<text x="236.02" y="350.58" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">64.3%</text>
+<text x="136" y="374" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">Cache holds 20% of links</text>
+<text x="257.64" y="373.58" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">79.5%</text>
 </svg>

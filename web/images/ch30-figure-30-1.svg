@@ -1,25 +1,147 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 200" width="560" height="200" role="img">
-<title>How long a dead instance keeps receiving calls</title>
-<desc>A timeline from 0 to 45 seconds after a crash. The registry keeps the instance for its TTL of 15 seconds, then callers keep a cached list for 30 seconds, so calls go to the dead instance for 30 seconds. In the lab, 151 of 3,600 calls fail; with a retry on the next instance none fail.</desc>
-<rect width="560" height="200" fill="#FFFFFF"/>
-<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">A dead instance keeps getting calls until the registry notices and callers refresh</text>
-<line x1="40" y1="100" x2="520" y2="100" stroke="#1A1A1A" stroke-width="1"/>
-<line x1="40.0" y1="96" x2="40.0" y2="104" stroke="#1A1A1A" stroke-width="1"/>
-<text x="40.0" y="118.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">0 s</text>
-<line x1="200.0" y1="96" x2="200.0" y2="104" stroke="#1A1A1A" stroke-width="1"/>
-<text x="200.0" y="118.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">15 s</text>
-<line x1="360.0" y1="96" x2="360.0" y2="104" stroke="#1A1A1A" stroke-width="1"/>
-<text x="360.0" y="118.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">30 s</text>
-<line x1="520.0" y1="96" x2="520.0" y2="104" stroke="#1A1A1A" stroke-width="1"/>
-<text x="520.0" y="118.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">45 s</text>
-<rect x="40.0" y="60" width="160.0" height="30" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="120.0" y="80.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">registry TTL 15 s</text>
-<rect x="200.0" y="60" width="160.0" height="30" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="280.0" y="80.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">callers' cache not yet refreshed</text>
-<text x="40.0" y="50.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">instance crashes</text>
-<text x="360.0" y="50.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">callers refresh at 30 s</text>
-<text x="370.7" y="80.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">after refresh</text>
-<text x="20.0" y="150.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Default: 3,600 calls, 151 to the dead instance, 151 failed over 30.0 s.</text>
-<text x="20.0" y="168.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">With a retry on the next instance: 0 failed calls. TTL 6 s and cache 5 s: 27 failed over 5.2 s.</text>
-<text x="20.0" y="186.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Detection speed costs false alarms: with 5% lost heartbeats a 6 s TTL drops a healthy instance 129 times an hour.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 246" width="432" height="246" role="img">
+<title>Who still lists the dead instance, second by second</title>
+<desc>A timeline in seconds after weather-2, one of four instances, crashes at 0. Its last heartbeat came 3.6 seconds before the crash. The registry goes on listing it for the TTL of 15 seconds after that heartbeat, until 11.4 seconds. The callers copied the registry's list just as the crash happened and keep that copy for 30 seconds. Calls therefore go to the dead instance until 30 seconds, when the callers copy a new list without it. In the lab 151 of 3,600 calls in the whole run fail, all of them in those 30 seconds, which hold about 600 calls; when callers retry on the next instance, 0 fail.</desc>
+<rect width="432" height="246" fill="#FFFFFF"/>
+<line x1="139.71" y1="22" x2="139.71" y2="208" stroke="#1A1A1A" stroke-width="1" stroke-dasharray="3 3"/>
+<line x1="379.08" y1="124" x2="379.08" y2="208" stroke="#1A1A1A" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="92" y="24" width="47.71" height="26" rx="0" fill="#CFE2F3"/>
+<rect x="92" y="24" width="47.71" height="26" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="111.45" y1="20" x2="111.45" y2="50" stroke="#1A1A1A" stroke-width="1.6"/>
+<rect x="139.71" y="24" width="286.29" height="26" rx="0" fill="#F8DDC2"/>
+<line x1="139.71" y1="28.5" x2="144.21" y2="24" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="139.71" y1="37.5" x2="153.21" y2="24" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="139.71" y1="46.5" x2="162.21" y2="24" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="145.21" y1="50" x2="171.21" y2="24" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="154.21" y1="50" x2="180.21" y2="24" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="163.21" y1="50" x2="189.21" y2="24" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="172.21" y1="50" x2="198.21" y2="24" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="181.21" y1="50" x2="207.21" y2="24" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="190.21" y1="50" x2="216.21" y2="24" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="199.21" y1="50" x2="225.21" y2="24" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="208.21" y1="50" x2="234.21" y2="24" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="217.21" y1="50" x2="243.21" y2="24" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="226.21" y1="50" x2="252.21" y2="24" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="235.21" y1="50" x2="261.21" y2="24" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="244.21" y1="50" x2="270.21" y2="24" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="253.21" y1="50" x2="279.21" y2="24" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="262.21" y1="50" x2="288.21" y2="24" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="271.21" y1="50" x2="297.21" y2="24" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="280.21" y1="50" x2="306.21" y2="24" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="289.21" y1="50" x2="315.21" y2="24" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="298.21" y1="50" x2="324.21" y2="24" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="307.21" y1="50" x2="333.21" y2="24" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="316.21" y1="50" x2="342.21" y2="24" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="325.21" y1="50" x2="351.21" y2="24" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="334.21" y1="50" x2="360.21" y2="24" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="343.21" y1="50" x2="369.21" y2="24" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="352.21" y1="50" x2="378.21" y2="24" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="361.21" y1="50" x2="387.21" y2="24" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="370.21" y1="50" x2="396.21" y2="24" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="379.21" y1="50" x2="405.21" y2="24" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="388.21" y1="50" x2="414.21" y2="24" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="397.21" y1="50" x2="423.21" y2="24" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="406.21" y1="50" x2="426" y2="30.21" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="415.21" y1="50" x2="426" y2="39.21" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="424.21" y1="50" x2="426" y2="48.21" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="139.71" y="24" width="286.29" height="26" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="133.71" y1="31" x2="145.71" y2="43" stroke="#C25A00" stroke-width="2.6"/>
+<line x1="133.71" y1="43" x2="145.71" y2="31" stroke="#C25A00" stroke-width="2.6"/>
+<rect x="92" y="74" width="138.74" height="26" rx="0" fill="#CFE2F3"/>
+<rect x="92" y="74" width="138.74" height="26" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="139.71" y="124" width="239.37" height="26" rx="0" fill="#F8DDC2"/>
+<line x1="139.71" y1="128.5" x2="144.21" y2="124" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="139.71" y1="137.5" x2="153.21" y2="124" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="139.71" y1="146.5" x2="162.21" y2="124" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="145.21" y1="150" x2="171.21" y2="124" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="154.21" y1="150" x2="180.21" y2="124" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="163.21" y1="150" x2="189.21" y2="124" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="172.21" y1="150" x2="198.21" y2="124" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="181.21" y1="150" x2="207.21" y2="124" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="190.21" y1="150" x2="216.21" y2="124" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="199.21" y1="150" x2="225.21" y2="124" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="208.21" y1="150" x2="234.21" y2="124" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="217.21" y1="150" x2="243.21" y2="124" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="226.21" y1="150" x2="252.21" y2="124" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="235.21" y1="150" x2="261.21" y2="124" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="244.21" y1="150" x2="270.21" y2="124" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="253.21" y1="150" x2="279.21" y2="124" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="262.21" y1="150" x2="288.21" y2="124" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="271.21" y1="150" x2="297.21" y2="124" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="280.21" y1="150" x2="306.21" y2="124" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="289.21" y1="150" x2="315.21" y2="124" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="298.21" y1="150" x2="324.21" y2="124" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="307.21" y1="150" x2="333.21" y2="124" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="316.21" y1="150" x2="342.21" y2="124" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="325.21" y1="150" x2="351.21" y2="124" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="334.21" y1="150" x2="360.21" y2="124" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="343.21" y1="150" x2="369.21" y2="124" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="352.21" y1="150" x2="378.21" y2="124" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="361.21" y1="150" x2="379.08" y2="132.13" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="370.21" y1="150" x2="379.08" y2="141.13" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="139.71" y="124" width="239.37" height="26" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="139.71" y="174" width="239.37" height="26" rx="0" fill="#F8DDC2"/>
+<line x1="139.71" y1="178.5" x2="144.21" y2="174" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="139.71" y1="187.5" x2="153.21" y2="174" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="139.71" y1="196.5" x2="162.21" y2="174" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="145.21" y1="200" x2="171.21" y2="174" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="154.21" y1="200" x2="180.21" y2="174" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="163.21" y1="200" x2="189.21" y2="174" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="172.21" y1="200" x2="198.21" y2="174" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="181.21" y1="200" x2="207.21" y2="174" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="190.21" y1="200" x2="216.21" y2="174" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="199.21" y1="200" x2="225.21" y2="174" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="208.21" y1="200" x2="234.21" y2="174" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="217.21" y1="200" x2="243.21" y2="174" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="226.21" y1="200" x2="252.21" y2="174" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="235.21" y1="200" x2="261.21" y2="174" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="244.21" y1="200" x2="270.21" y2="174" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="253.21" y1="200" x2="279.21" y2="174" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="262.21" y1="200" x2="288.21" y2="174" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="271.21" y1="200" x2="297.21" y2="174" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="280.21" y1="200" x2="306.21" y2="174" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="289.21" y1="200" x2="315.21" y2="174" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="298.21" y1="200" x2="324.21" y2="174" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="307.21" y1="200" x2="333.21" y2="174" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="316.21" y1="200" x2="342.21" y2="174" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="325.21" y1="200" x2="351.21" y2="174" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="334.21" y1="200" x2="360.21" y2="174" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="343.21" y1="200" x2="369.21" y2="174" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="352.21" y1="200" x2="378.21" y2="174" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="361.21" y1="200" x2="379.08" y2="182.13" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="370.21" y1="200" x2="379.08" y2="191.13" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="139.71" y="174" width="239.37" height="26" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="92" y1="208" x2="426" y2="208" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="139.71" y1="208" x2="139.71" y2="212" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="179.48" y1="208" x2="179.48" y2="212" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="219.24" y1="208" x2="219.24" y2="212" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="259" y1="208" x2="259" y2="212" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="298.76" y1="208" x2="298.76" y2="212" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="338.52" y1="208" x2="338.52" y2="212" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="378.29" y1="208" x2="378.29" y2="212" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="418.05" y1="208" x2="418.05" y2="212" stroke="#6B6B6B" stroke-width="1"/>
+<text x="0" y="35" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">weather-2</text>
+<text x="0" y="48" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">one of four</text>
+<text x="0" y="85" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Registry</text>
+<text x="0" y="98" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">lists it</text>
+<text x="0" y="135" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Callers' copy</text>
+<text x="0" y="148" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">lists it</text>
+<text x="0" y="191" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Calls to it</text>
+<text x="112.45" y="15" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">last heartbeat</text>
+<rect x="260.33" y="30.73" width="45.06" height="12.32" fill="#F8DDC2"/>
+<text x="282.86" y="40.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">crashed</text>
+<text x="161.37" y="90.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">until the 15 s TTL ends</text>
+<text x="236.74" y="91" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">dropped after 11.4 s</text>
+<rect x="224.72" y="130.73" width="69.36" height="12.32" fill="#F8DDC2"/>
+<text x="259.4" y="140.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">kept for 30 s</text>
+<rect x="187.75" y="180.73" width="143.29" height="12.32" fill="#F8DDC2"/>
+<text x="259.4" y="190.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">151 calls fail (0 with a retry)</text>
+<text x="139.71" y="224" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">0</text>
+<text x="179.48" y="224" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">5</text>
+<text x="219.24" y="224" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">10</text>
+<text x="259" y="224" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">15</text>
+<text x="298.76" y="224" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">20</text>
+<text x="338.52" y="224" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">25</text>
+<text x="378.29" y="224" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">30</text>
+<text x="418.05" y="224" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">35</text>
+<text x="282.86" y="240" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Seconds after the crash</text>
 </svg>

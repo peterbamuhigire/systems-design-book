@@ -1,19 +1,19 @@
 ---
 title: "Interfaces people can use"
-description: "Fit the screen, map the paths, write the message, measure the change, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "Eleven key presses to send money, and a dead end. Fit the screen, map the paths, write the message, measure the change, then test it in a lab."
 chapter: 86
 part: 8
-needs: [28, 77]
+needs: [F3, 28, 77]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
-*Needs: Chapter F3 (text is bytes under an encoding), [Chapter 28](ch:28) (a client asks and a server answers) and [Chapter 77](ch:77) (a requirement names the real constraints of the user). You will meet: Unstructured Supplementary Service Data (USSD), short message service (SMS), navigation map, input validation, error message, low literacy, step count, quick usability test. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: [Chapter F3](ch:F3) (text is bytes under an encoding), [Chapter 28](ch:28) (a client asks and a server answers) and [Chapter 77](ch:77) (a requirement names the real constraints of the user). You will meet: Unstructured Supplementary Service Data (USSD), short message service (SMS), navigation map, input validation, error message, low literacy, step count, quick usability test. Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ## 86.1 The problem: Eleven key presses to send money, and a dead end
 
-A mobile-money menu takes eleven key presses to send a payment. At the amount screen, a user who types 50 sees the word Error and nothing else. There is no key to go back and no hint that the lowest amount is 500. The user dials again, and many do not. The question this chapter answers is: how do you design a screen that a tired stranger on a basic phone can finish, and how do you show that a redesign really helped?
+A mobile-money menu takes eleven steps to send a payment, each a key press or a typed entry. At the amount screen, a user who types 50 sees the word Error and nothing else. There is no key to go back and no hint that the lowest amount is 500. The user dials again, and many do not. The question this chapter answers is: how do you design a screen that a tired stranger on a basic phone can finish, and how do you show that a redesign really helped?
 
 ## 86.2 Learning goals: Fit the screen, map the paths, write the message, measure the change
 
@@ -33,23 +33,23 @@ Think of a road sign. It is read at speed by someone who is tired and does not k
 
 **SMS.** Short Message Service: a text message sent over the mobile network. One message part holds a fixed number of characters, and a longer text is cut into several parts, each billed and delivered on its own. Unlike USSD, an SMS has no session: the user reads it later.
 
-The limits the lab uses are set out in Table 86.1. They differ by alphabet, because a letter outside the basic Global System for Mobile Communications (GSM) set forces a wider encoding (Chapter F3).
+The limits the lab uses are set out in Table 86.1. They differ by alphabet, because a letter outside the basic Global System for Mobile Communications (GSM) set forces a wider encoding ([Chapter F3](ch:F3)).
 
 **Table 86.1.** Screen text limits for USSD and SMS, with source and as-of date
 
 | Channel | Limit | Why it matters | Source and as-of date |
 | --- | --- | --- | --- |
-| USSD screen | About 182 characters | A longer screen is cut or refused | 3GPP TS 22.090, 18 Dec 2026 |
-| SMS part, basic GSM letters | 160 characters | Plain text fits one part | 3GPP TS 23.038, 18 Dec 2026 |
-| SMS part, wider alphabet | 70 characters | One Ethiopic or Arabic letter makes the whole message use it | 3GPP TS 23.038, 18 Dec 2026 |
+| USSD screen | About 182 characters | A longer screen is cut or refused | 3GPP TS 23.038, 22 Dec 2026 |
+| SMS part, basic GSM letters | 160 characters | Plain text fits one part | 3GPP TS 23.038, 22 Dec 2026 |
+| SMS part, wider alphabet | 70 characters | One Ethiopic or Arabic letter makes the whole message use it | 3GPP TS 23.038, 22 Dec 2026 |
 
-The figures are the commonly cited limits. They were not re-checked against the specifications for this edition, and an operator may set its own, so check your operator before you rely on one. The lab counts parts in a simplified way and ignores the extra header that real long messages carry.
+The first two figures come from packing 7-bit letters: 160 bytes hold 182 of them and 140 bytes hold 160. The third is the same 140 bytes at two bytes a letter. An operator may set a lower limit, so check yours before you rely on one. The lab counts parts in a simplified way and ignores the extra header that real long messages carry.
 
 **Navigation map.** A drawing of every screen of a menu and every move between screens. It shows how many steps a goal takes and where a user can get stuck. Figure 86.1 draws the original and the redesigned menu side by side.
 
-![Two lists of screens in the order a user meets them. The original menu has 13 screens and needs 11 steps to send money. Its bad_amount screen is a dead end: the user can go neither forward nor back. The redesigned menu has 6 screens and needs 5 steps, and a bad amount returns to the amount screen with a message.](../images/ch86-figure-86-1.svg)
+![Two maps side by side, each read from the top. The original menu has 13 screens and needs 11 steps to send money: start, type, network, phone, confirm_phone, amount, confirm_amount, pin, fee, reason, receipt, sent. From amount, a bad amount leads to bad_amount, a dead end with no way forward or back. A wrong entry at phone or pin shows the same screen again. The redesigned menu has 6 screens and needs 5 steps: start, phone, amount, confirm, pin, sent. A wrong entry at phone, amount or pin shows the same screen again with a message, and answering no at confirm goes back to start. A tick marks the last screen of each map, sent.](../images/ch86-figure-86-1.svg)
 
-**Figure 86.1.** A map shows dead ends and long paths at a glance. Source: section 86.3.
+**Figure 86.1.** A map shows dead ends and long paths at a glance. The old menu has a screen with no way out, and the new one has none. Source: section 86.3.
 
 A dead end is a screen that is not final and offers no way forward or back. The map makes it visible at once, and a script can find it.
 
@@ -61,7 +61,7 @@ A dead end is a screen that is not final and offers no way forward or back. The 
 
 **Step count.** The number of key presses or entries a user makes to reach a goal. Fewer steps mean fewer chances to slip and fewer people who give up. A step the system could answer for itself is a cost with no benefit.
 
-**Quick usability test.** A short test in which a few real users try to finish a task on a paper sketch or a clickable prototype while you watch and note where they stop or err. Test with about five users from each user group, fix what they trip on, then test again. A model by Nielsen and Landauer (1993) found that a handful of users uncovers most of the common problems in a design, and later critics show that rarer problems need more users, so treat five as a start. Keep the wording and the keys the same across USSD, SMS and the app, so that a user who learns one channel is not lost in another. Example: five market vendors dial a paper copy of the USSD menu and try to send money.
+**Quick usability test.** A short test in which a few real users try to finish a task on a paper sketch or a clickable prototype while you watch and note where they stop or err. Test with about five users from each user group, fix what they trip on, then test again. A model by Nielsen and Landauer (1993) found that a handful of users uncovers most of the common problems in a design. Rarer problems need more users, so treat five as a start. Keep the wording and the keys the same across USSD, SMS and the app, so that a user who learns one channel is not lost in another. Example: five market vendors dial a paper copy of the USSD menu and try to send money.
 
 Low-end phones add a last limit. They have small screens, no touch and no app store. A design for them uses plain text, short screens and keys the phone really has.
 
@@ -92,7 +92,7 @@ The minimum and maximum amount here, 500 and 500000 shillings, are values for th
 
 1. Read the steps for one clean session: 11 before.
 2. Read the totals for six users: 59 steps before, 32 after.
-3. Divide: 32 / 59 is about 54 per cent, under the 65 per cent the lab's test asks for.
+3. Divide: 32 / 59 is about 54%, under the 65% the lab's test asks for.
 
 *Try it with.* A message reads "Amount error". Rewrite it for an amount typed as 100 so that it names the next action, using the limits in Table 86.2.
 
@@ -146,7 +146,7 @@ The totals for the six users are set out in Table 86.3.
 | Original | 59 | 5 | 4 of 6 |
 | Redesigned | 32 | 2 | 6 of 6 |
 
-The redesign cuts steps to about 54 per cent of the original and errors from 5 to 2. The lab's test asks for at most 65 per cent of the steps and at most half the errors, and both hold. Part of the gain comes from a modelling choice: the six users make fewer mistakes on the new menu because its prompts show an example and its messages say what to do. That is a claim about this design, and a lab cannot prove it for real people. A real test uses real users.
+The redesign cuts steps to about 54% of the original and errors from 5 to 2. The lab's test asks for at most 65% of the steps and at most half the errors, and both hold. Part of the gain comes from a modelling choice: the six users make fewer mistakes on the new menu because its prompts show an example and its messages say what to do. That is a claim about this design, and a lab cannot prove it for real people. A real test uses real users.
 
 *When your result differs.* The lab has no random part, so the output must match exactly. If it differs, check that you ran it from the repository root with no option; if only a single-session line differs, check the `--amount` or `--message` you passed.
 
@@ -179,7 +179,14 @@ The answers are in `labs/ch86_interfaces/ANSWERS.md`.
 *Interview question*
 
 11. "Users drop out of our mobile menu at the third screen. How do you find out why and fix it?"
-12. *(Apply)* Plan a quick usability test of the send-money menu: say who the five users are, what task each gets and what you will write down.
+
+*Plan a test*
+
+12. Plan a quick usability test of the send-money menu: say who the five users are, what task each gets and what you will write down.
+
+*Write your own*
+
+13. Draw the navigation map of a form, a phone menu or a counter queue that people near you struggle with. Count the steps to the goal, redraw it with fewer, and rewrite two of its messages so that each says what to do next.
 
 ## 86.9 Design record: A screen specification with its measured change
 
@@ -190,7 +197,7 @@ The artefact here is a screen specification: each screen with its text, its char
 | Part | Entry | Check |
 | --- | --- | --- |
 | Screens | Six: start, phone, amount, confirm, PIN and sent | Each under 182 characters |
-| Steps to goal | Five key presses | Counted by the lab |
+| Steps to goal | Five | Counted by the lab |
 | Errors | Each names the next action | Message check passes |
 | Dead ends | None | Dead-end check passes |
 | Measured change | 59 to 32 steps, 5 to 2 errors for six users | Same users on both menus |
@@ -213,7 +220,7 @@ The entries are choices for this example, not rules from any operator or standar
 - Were steps and errors measured on the same users before and after a change?
 - Does the record list what was not tested?
 
-*Failure stories.* In the lab, the original menu strands a user who types an amount of 50 at a dead end, and four of six scripted users finish it, against all six on the redesign (from the lab; the lab, not an outside incident).
+*Failure stories.* In the lab, the original menu strands a user who types an amount of 50 at a dead end, and four of six scripted users finish it, against all six on the redesign (from the lab, not an outside incident).
 
 *Further reading.* Dennis and others on interface design, navigation, validation and messages in systems analysis and design. Jakob Nielsen and Thomas K. Landauer, "A mathematical model of the finding of usability problems", Proceedings of INTERCHI '93, ACM, 1993, pages 206 to 213.
 

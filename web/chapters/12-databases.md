@@ -1,12 +1,12 @@
 ---
 title: "Databases"
-description: "Read a plan, cost a query and pick a layout, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "One table serves a lookup and a report badly. Read a plan, cost a query and pick a layout, then test it in a lab you run yourself."
 chapter: 12
 part: 2
 needs: [2, 4]
 read_minutes: 120
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 2](ch:2) (latency is service time plus waiting) and [Chapter 4](ch:4) (a transaction is all or nothing). You will meet: database page, full table scan, B-tree index, query planner, selectivity, online transaction processing (OLTP), online analytical processing (OLAP), row store, column store, dictionary encoding. Time: about 2 hours to read, 1 hour for the lab.*
@@ -55,13 +55,13 @@ where N is the number of rows and f the fan-out. [Chapter 22](ch:22) builds a B-
 
 **Dictionary encoding.** Columns of similar values compress well: twelve district names can be stored as one-byte codes that point into a small table of names.
 
-This is drawn in Figure 12.1.
+Figure 12.1 sets the two layouts side by side and shows which bytes the district report reads from each.
 
-![Top: a row store keeps all six fields of each parcel together, so the district report reads every field of all 200,000 rows, about 9.6 megabytes. Bottom: a column store keeps each of the six columns in its own block; the report reads only the district codes and the area column, about 1.8 megabytes, which is 5.3 times fewer bytes.](../images/ch12-figure-12-1.svg)
+![The same three parcels stored two ways, each with a parcel number, district, owner, area, value and year. Top, the row store: the six fields of a record sit side by side, and the report reads every field of all 200,000 rows, 9.6 MB. Bottom, the column store: each field has its own column, and the report reads only the district column, held as one-byte codes, and the area column, 1.8 MB, 5.3 times fewer bytes.](../images/ch12-figure-12-1.svg)
 
-**Figure 12.1.** The same records in two layouts and what the district report reads. Source: section 12.4.
+**Figure 12.1.** The same records in two layouts and what the district report reads. The row store reads all six fields of every record, and the column store reads only the two columns that the report needs. Source: section 12.4.
 
-The report needs district and area. In a row store those fields sit between four others in every record, so the whole record is read; in a column store they are read on their own, and districts shrink to one-byte codes.
+The report needs district and area. In a row store those fields sit among four others in every record, so the whole record is read. In a column store they are read on their own, and districts shrink to one-byte codes.
 
 *Takeaway.* Query cost is the pages touched, so read the plan, add an index for selective lookups and choose the layout for the question you ask most.
 
@@ -105,7 +105,7 @@ Follow the steps:
 
 ## 12.7 The lab: Read query plans, and race row and column storage
 
-*Goal.* Load 200,000 land parcels into SQLite, read the plan and time of a parcel lookup before and after adding an index, then answer the district report from a row layout and a column layout and compare the bytes each reads.
+*Goal.* Load 200,000 land parcels into SQLite, then read the plan and time of a parcel lookup before and after adding an index. Next, answer the district report from a row layout and a column layout, and compare the bytes each reads.
 
 *Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch12_databases/registry_lab.py` in the companion repository. The parcels are generated with a fixed seed, so every run creates the same registry.
 
@@ -199,6 +199,10 @@ The answers are in `solutions/ch12_databases/ANSWERS.md`.
 
 9. "A national land registry must answer title checks for banks within 50 ms and produce district statistics for the planning ministry every night. Design the storage."
 
+*Write your own*
+
+10. Take a list you know, such as a school's pupils or a shop's stock. Estimate its rows and bytes per row. Work out the size of a full scan and the pages an indexed lookup reads at a fan-out of 200. Then decide whether the index is worth adding.
+
 ## 12.9 Design record: A storage decision record for the land registry
 
 The artefact here is a decision record (template in Appendix A). Table 12.4 fills one from the lab results and the worked example.
@@ -230,7 +234,7 @@ Now do the same for your own system.
 - Is there a measured write cost for each index?
 - Are table statistics refreshed after bulk loads?
 
-*Failure stories.* The 1979 System R paper by Selinger and colleagues describes the cost-based planner that later databases copied, including its dependence on statistics. Sources were recalled from the named documents and not re-fetched in this run (December 2026).
+*Failure stories.* The 1979 System R paper by Selinger and colleagues describes the cost-based planner that later databases copied, including its dependence on statistics. The details of the named works were checked in December 2026; the passages themselves were not read again.
 
 *Further reading.* Patricia Selinger et al., "Access Path Selection in a Relational Database Management System", SIGMOD, 1979. Daniel Abadi, Samuel Madden and Nabil Hachem, "Column-Stores vs. Row-Stores: How Different Are They Really?", SIGMOD, 2008. The SQLite documentation on EXPLAIN QUERY PLAN.
 

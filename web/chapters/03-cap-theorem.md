@@ -1,12 +1,12 @@
 ---
 title: "The CAP theorem"
-description: "State the theorem, size a quorum and count the cost of each choice, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "A cut cable forces a choice between answering and being right. State the theorem, size a quorum and count the cost of each choice, then test it in a lab."
 chapter: 3
 part: 1
 needs: [1]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 1](ch:1) (workers that must agree cost throughput). You will meet: the CAP (consistency, availability, partition tolerance) theorem, consistency, availability, partition tolerance, CP (consistent under partition) systems, AP (available under partition) systems, majority quorum, last writer wins, PACELC (partition: availability or consistency; else latency or consistency). Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -52,9 +52,9 @@ By the end of this chapter you will be able to:
 
 The same partition, two designs, is drawn in Figure 3.1. CP gives up availability on the minority side; AP gives up consistency on both sides and loses writes when it heals.
 
-![Node A on the left is cut off from nodes B and C by a dashed line. Under CP the single node refuses requests while the pair carries on. Under AP both sides accept writes and diverge, and when the partition heals last writer wins and one side's writes are lost.](../images/ch03-figure-3-1.svg)
+![The same cluster is drawn twice: node A alone in Mbarara, nodes B and C in Kampala, and the link between the two cities cut. A client writes on each side. In the CP design A sees 1 of 3 nodes and refuses, while C copies its write to B, a majority, and accepts. When the link heals there is no conflict: A copies the writes it missed. In the AP design both sides accept, so A holds one write and B and C hold another. When the link heals, last writer wins and the other side's writes are lost.](../images/ch03-figure-3-1.svg)
 
-**Figure 3.1.** A partition forces a choice in a three-node cluster split one against two. Source: section 3.4.
+**Figure 3.1.** A partition forces a choice in a three-node cluster split one against two. The CP side refuses one write and keeps one history; the AP side accepts both writes and later loses one. Source: sections 3.1 and 3.4.
 
 *Takeaway.* When the network splits, a system must refuse some requests or answer with stale data. Choose which for each kind of data before it happens.
 
@@ -66,8 +66,6 @@ A 3-node cluster is split into {A} and {B, C}. Clients write through A and throu
 2. *Majority.* A majority of 3 is 2, so only {B, C} may accept writes under CP.
 3. *Compare.* Table 3.1 shows what each design does with the same requests.
 
-*Try it with.* Split five nodes into {A, B} and {C, D, E}. Which side may write under CP, and how many failures does the cluster tolerate?
-
 **Table 3.1.** CP and AP behaviour during the worked partition
 
 |  | CP (majority quorum) | AP (accept everywhere, LWW on heal) |
@@ -76,9 +74,11 @@ A 3-node cluster is split into {A} and {B, C}. Clients write through A and throu
 | Write via C | Accepted on B and C | Accepted on B and C |
 | Read via A | Refused | Returns A's value, missing C's writes |
 | Read via C | Returns the latest value | Returns C's value, missing A's writes |
-| After the partition heals | Nothing to repair | LWW keeps one side's writes and discards the other's |
+| After the partition heals | No conflict: A copies the writes it missed | LWW keeps one side's writes and discards the other's |
 
 With 5 nodes, a majority is 3, so the cluster tolerates any 2 failed or cut-off nodes. In general, a cluster of 2f + 1 nodes tolerates f failures. That is why quorum clusters have odd sizes: a 4th node adds cost without tolerating any more failures than 3.
+
+*Try it with.* Split five nodes into {A, B} and {C, D, E}. Which side may write under CP, and how many failures does the cluster tolerate?
 
 ## 3.5 Trade-offs: Refuse requests to protect money, or answer them to stay up
 
@@ -160,11 +160,11 @@ The traffic has three phases of 100 rounds. In each round, a client writes via A
 | Stale reads | 0 | 200 |
 | Acknowledged writes lost at heal | 0 | 100 |
 
-CP refused every request that reached A during the partition: 100 writes and 100 reads. It never returned stale data and never lost a write. AP answered everything, but during the partition each side read only its own writes, giving 200 stale reads. When the partition healed, last-writer-wins kept C's newer value and discarded all 100 writes that A had acknowledged while cut off. Figure 3.2 plots the accepted and refused writes.
+CP refused every request that reached A during the partition: 100 writes and 100 reads. It never returned stale data and never lost a write. AP answered everything, but during the partition each side read only its own writes, giving 200 stale reads. When the partition healed, last-writer-wins kept C's newer value and discarded all 100 writes that A had acknowledged while cut off. Figure 3.2 sorts the writes: each column is a phase, each row is the node the client wrote through, and each cell is 100 writes.
 
-![Two pairs of bars. The CP cluster accepted 500 writes and refused 100; the AP cluster accepted 600 writes and refused none.](../images/ch03-figure-3-2.svg)
+![Two grids, one for each design. The columns are the three phases: link healthy, link cut and link healed. The rows are writes sent through A and through C, and each cell stands for 100 writes. The CP cluster accepts every cell but one: the 100 writes through A while the link is cut are refused, so it accepts 500 and refuses 100. The AP cluster accepts all 600 and refuses none, but the 100 it accepted through A during the cut are lost when the link heals.](../images/ch03-figure-3-2.svg)
 
-**Figure 3.2.** Writes accepted and refused by the CP and AP clusters through the partition. Source: lab ch03_cap_theorem, `python -m labs.ch03_cap_theorem.cap_lab`, default partition.
+**Figure 3.2.** Writes accepted, refused and later lost by the CP and AP clusters through the partition. Each cell stands for 100 writes, so the difference between the designs is one cell: refused in CP, lost in AP. Source: lab ch03_cap_theorem, `python -m labs.ch03_cap_theorem.cap_lab`, default partition.
 
 *When your result differs.* The partition is scripted, so the counts in the table must match exactly (100 refused writes, 200 stale reads, 100 lost writes). A different count means the partition window or the node roles were edited.
 
@@ -201,6 +201,10 @@ CP refused every request that reached A during the partition: 100 writes and 100
 *Interview question*
 
 9. "Design the storage that issues merchant codes for a mobile-money network. Two merchants in different regions must never get the same code. What happens when the regions are partitioned?"
+
+*Write your own*
+
+10. Name two kinds of record kept at two or more sites of a school, shop or clinic you know. The link between them is down for an hour. For each record choose CP or AP, say what is refused or lost, and give the copies needed to survive one failure.
 
 The answers are in `solutions/ch03_cap_theorem/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
 

@@ -1,12 +1,12 @@
 ---
 title: "A short-link and note-sharing service for SMS campaigns"
-description: "Size a code, predict collisions and clear out old links, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "A web address can use up most of one SMS. Size a code, predict collisions and clear out old links, then test it in a lab you run yourself."
 chapter: 35
 part: 5
 needs: [5, 14]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 5](ch:5) (a limiter slows anyone who tries many guesses) and [Chapter 14](ch:14) (a cache keeps the hot items and evicts the rest). You will meet: Base62, birthday estimate, lazy expiry, sweep. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -15,7 +15,7 @@ updated: 2026-12-21
 
 A short message (SMS) carries 160 characters. A health campaign, a savings group or a school that wants to send a link to a form or a note cannot spend 90 of them on a web address. A short-link service turns a long link into a code of a few characters, sends readers on to the long link when they tap the code, and forgets the link when the campaign ends.
 
-The design questions are: how to make codes that are short, unique and hard to guess; how to answer millions of taps quickly when a few links get most of them; and how to clear out links nobody will open again. The question: how long must a code be to stay unique, cheap to serve and easy to clear out?
+Codes must be short, unique and hard to guess. Millions of taps must be answered quickly, although a few links get most of them. Links nobody will open again must be cleared out. The question: how long must a code be to stay unique, cheap to serve and easy to clear out?
 
 ## 35.2 Learning goals: Size a code, predict collisions and clear out old links
 
@@ -47,11 +47,11 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 35.1.
 
-![Two paths. On the write path a campaign adds a long link, the service makes a five-character counter code and stores the code with the link. On the read path a tap checks a small cache of hot links first and goes to the store only on a miss. Caches of 1, 5 and 20 percent of the links answer 47.4, 64.3 and 79.5 percent of taps. A daily sweep keeps 60,000 links stored; lazy expiry alone keeps 179,651.](../images/ch35-figure-35-1.svg)
+![Two paths share one store of codes and long links. On the write path, once per link, a campaign gives a long link to the link service, which makes the code 6laZE and stores both. On the read path, once per tap, a reader's phone asks the link service for 6laZE. The service looks in a small cache of hot links first and asks the store only on a miss, then answers with a 302 redirect to the long link. A daily sweep deletes expired links from the store. Bars below show the share of taps the cache answers: 47.4% when it holds 1% of links, 64.3% when it holds 5% of links, 79.5% when it holds 20% of links.](../images/ch35-figure-35-1.svg)
 
-**Figure 35.1.** The write path makes and stores a code once, and the read path checks a small cache before the store. Source: section 35.3.
+**Figure 35.1.** The write path makes and stores a code once, and the read path checks a small cache before the store. Follow the two paths separately: a link is written once and may be read many times. Source: section 35.3 and the lab in section 35.7.
 
-The write path runs once per link; the read path runs once per tap, and the cache keeps most taps away from the store.
+The write path runs once per link; the read path runs once per tap, and a cache holding 5% of links keeps most taps away from the store.
 
 *Takeaway.* Size the code for the number of links with the birthday estimate, cache the few hot links that take most taps, and sweep expired links because lazy expiry never reaches the ones nobody opens.
 
@@ -194,6 +194,10 @@ The answers are in `solutions/ch35_short_links/ANSWERS.md`.
 
 9. "Design a link shortener for SMS campaigns that handles a national campaign's taps, keeps private notes private, and cleans up after itself."
 
+*Write your own*
+
+10. Choose notices from a school, church or clinic you know that are sent with a link. Estimate the links made in a year. Work out the code length for a counter and for random codes with fewer than one expected collision, and choose one with a reason.
+
 ## 35.9 Design record: A decision record for the short-link service
 
 The artefact here is a decision record (template in Appendix A). Table 35.3 fills one from the lab results and the answer-key extensions.
@@ -202,8 +206,8 @@ The artefact here is a decision record (template in Appendix A). Table 35.3 fill
 
 | Decision | Choice | Cost and evidence | Revisit when |
 | --- | --- | --- | --- |
-| Code | Random, with a uniqueness check | At 5 characters, 20 collisions unchecked (estimate 21.8), 0 links lost when checked, at the cost of 20 retries (from the lab, default seeds) | Codes must be guessable, or one source of numbers is cheap |
-| Length | 8 characters for 10 million links | 62⁸ gives 0.23 expected collisions at 10 million links; 7 characters give 14 (from the worked example) | The link count passes 100 million (9 characters) |
+| Code | Random, with a uniqueness check | At 5 characters, 20 collisions unchecked (estimate 21.8), 0 links lost when checked, at the cost of 20 retries (from the lab, default seeds) | Codes may be guessable, or one source of numbers is cheap |
+| Length | 8 characters for 10 million links | 62⁸ gives 0.23 expected collisions at 10 million links; 7 characters give 14 (from the worked example) | The link count passes 20 million (9 characters) |
 | Private notes | Random codes, rate-limited | 1,000,000 guesses found 212 of 200,000 live links; walking a counter found 10,000 of 10,000 (from `solutions/ch35_short_links/extensions.py`) | Notes need real access control, not only an unguessable code |
 | Cache | LRU holding 5% of links | Hit ratio 64.3% at 5% and 79.5% at 20%; only 24.3% at 5% when taps are less concentrated (from the lab) | Taps spread out (`--skew 0.7` gives 24.3%) |
 | Eviction | Combine LRU and LFU | With a new link taking 30% of taps, LRU 55.3% against LFU 65.2% (from the extensions) | Popularity shifts faster than a steady favourite list |
@@ -229,7 +233,7 @@ Now do the same for your own system.
 - Does an expired code show a clear page?
 - Is the code-to-link store backed up and restorable?
 
-*Failure stories.* In 2016 Martin Georgiev and Vitaly Shmatikov showed that the short links that two large cloud services used for shared files and maps were short enough to be guessed by scanning, and that scans found private documents. Source: Georgiev and Shmatikov, "Gone in Six Characters: Short URLs Considered Harmful for Cloud Services", 2016, recalled and not re-fetched in this run (December 2026); no numbers are taken from it. The Archive Team's URLTeam project exists because shortening services close and every link that used them stops working (the project's own description, recalled, December 2026).
+*Failure stories.* In 2016 Martin Georgiev and Vitaly Shmatikov studied the short links that two large cloud services used for shared files and maps. The codes were short enough to be guessed by scanning, and scans found private documents. Source: Georgiev and Shmatikov, "Gone in Six Characters: Short URLs Considered Harmful for Cloud Services", 2016, abstract read in December 2026; no numbers are taken from it. The Archive Team's URLTeam project exists because shortening services close and every link that used them stops working (the project's own description; details checked in December 2026).
 
 *Further reading.* Georgiev and Shmatikov (2016) above. Alex Xu, *System Design Interview: An Insider's Guide*, 2020, the chapter on a URL shortener.
 

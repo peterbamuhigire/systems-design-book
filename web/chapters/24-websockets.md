@@ -1,12 +1,12 @@
 ---
 title: "WebSockets"
-description: "Choose a way to push updates and measure what it costs, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "A buyer who sees the price two seconds late bids against a price that is gone. Choose a way to push updates and measure what it costs, with a lab."
 chapter: 24
 part: 2
 needs: [2, 16]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 2](ch:2) (latency and throughput are measured, and a percentile describes the slow end) and [Chapter 16](ch:16) (a load balancer decides which server takes a connection). You will meet: short polling, long polling, server-sent events, WebSocket, WebSocket frame, heartbeat. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -35,27 +35,27 @@ By the end of this chapter you will be able to:
 
 **Server-sent events.** Server-sent events (SSE) keep one HTTP response open and stream text events down it. One direction only, server to client, and simple.
 
-**WebSocket.** A WebSocket turns one Hypertext Transfer Protocol (HTTP) connection into a two-way channel. The client sends a GET with `Upgrade: websocket` and a random `Sec-WebSocket-Key`; the server answers `101 Switching Protocols` with `Sec-WebSocket-Accept`, the base64 SHA-1 of the key joined to a fixed globally unique identifier (GUID), which proves it understood the request. After that, both sides send frames on the same Transmission Control Protocol (TCP) connection.
+**WebSocket.** A WebSocket turns one Hypertext Transfer Protocol (HTTP) connection into a two-way channel. The client sends a GET with `Upgrade: websocket` and a random `Sec-WebSocket-Key`; the server answers `101 Switching Protocols` with `Sec-WebSocket-Accept`. That value is the base64 SHA-1 of the key joined to a fixed globally unique identifier (GUID), and it proves that the server understood the request. After that, both sides send frames on the same Transmission Control Protocol (TCP) connection.
 
-**WebSocket frame.** A frame is one message on the connection. The first byte holds the final-fragment (FIN) bit and an opcode (1 text, 2 binary, 8 close, 9 ping, 10 pong); the second holds a mask bit and the length, extended to 2 or 8 more bytes for longer payloads. A short server message costs 2 bytes of header. Clients must mask their frames with a random 4-byte key; servers must not.
+**WebSocket frame.** A frame is one message on the connection. The first byte holds the final-fragment (FIN) bit and an opcode (1 text, 2 binary, 8 close, 9 ping, 10 pong). The second holds a mask bit and the length, extended to 2 or 8 more bytes for longer payloads. A short server message costs 2 bytes of header. Clients must mask their frames with a random 4-byte key; servers must not.
 
 *The cost of connections.* Every open connection holds a socket and memory on a server, and a load balancer must keep it on that server. A client that stops reading fills its buffers, and a careless server blocks on it. Connections drop and must be resumed.
 
 **Heartbeat.** A heartbeat is a ping sent on a quiet connection at fixed intervals. If the pong does not come back in time, the server closes the connection and frees its memory, instead of waiting hours for the operating system to notice.
 
-This is drawn in Figure 24.1.
+Figure 24.1 shows the messages between one buyer and the auction server, with time running downwards.
 
-![The buyer's browser sends one HTTP GET asking to upgrade to a WebSocket with a random key. The auction server answers 101 Switching Protocols with the accept value. After that the server sends each price as a short frame of about 30 bytes down the same connection, without being asked.](../images/ch24-figure-24-1.svg)
+![Time runs downwards between a buyer's browser and the auction server. First, over HTTP: the browser sends GET /prices with Upgrade: websocket and a random Sec-WebSocket-Key; the server answers 101 Switching Protocols with Sec-WebSocket-Accept, worked out from the key. The connection then stays open, and the server pushes each new price as one short frame, 4,200, 4,225, 4,250 UGX/kg, without being asked.](../images/ch24-figure-24-1.svg)
 
-**Figure 24.1.** One HTTP upgrade, then the server pushes every price down the same connection. Source: section 24.3.
+**Figure 24.1.** One HTTP upgrade, then the server pushes every price down the same connection. There is one request at the top, and every price below it arrives without another. Source: section 24.3.
 
-After one round trip of HTTP, each price costs a 30-byte frame and arrives as soon as the server writes it.
+After one round trip of HTTP, each price costs one short frame and arrives as soon as the server writes it.
 
 *Takeaway.* Push replaces repeated asking with one open connection per buyer, so updates arrive at once and the cost moves to holding connections.
 
 ## 24.4 Worked example: Five hundred buyers need 150,000 polls or 500 handshakes
 
-Five hundred buyers, a 10-minute auction, 104 price changes. Short polling every 2 seconds: 500 × 300 = 150,000 requests, of which only a small fraction carry a new price, and each price is seen on average 1 second late. A WebSocket: 500 handshakes, then 104 × 500 = 52,000 frames of about 42 bytes, and each price arrives within one network trip. Table 24.1 sets the three methods side by side.
+Five hundred buyers, a 10-minute auction, 104 price changes. Short polling every 2 seconds: 500 × 300 = 150,000 requests, of which only a small fraction carry a new price, and each price is seen on average 1 second late. A WebSocket: 500 handshakes, then 104 × 500 = 52,000 frames of about 42 bytes, and each price arrives within one network trip. The 42 bytes are an assumed 40-byte price message and its 2-byte header; the message in the live lab is shorter, so its frame is 30 bytes. Table 24.1 sets the three methods side by side.
 
 **Table 24.1.** Short polling, long polling and WebSocket for 500 buyers: requests, megabytes and delay
 
@@ -90,7 +90,7 @@ Follow the steps:
 
 ## 24.7 The lab: Build the handshake and frames, then compare three ways to deliver prices
 
-*Goal.* Implement the WebSocket handshake and frame format from RFC 6455 with plain sockets, check them against the RFC's examples, push prices to five real clients on your machine, then simulate a 10-minute auction for 500 buyers by short polling, long polling and WebSocket.
+*Goal.* Implement the WebSocket handshake and frame format from RFC 6455 with plain sockets, check them against the RFC's examples, and push prices to five real clients on your machine. Then simulate a 10-minute auction for 500 buyers by short polling, long polling and WebSocket.
 
 *Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch24_websockets/auction_ws_lab.py` in the companion repository. Part A opens a server on a free port on 127.0.0.1 and closes it at the end. Part B is a simulation with fixed seeds; it assumes 600 bytes of HTTP headers per request and response together.
 
@@ -185,6 +185,10 @@ The answers are in `solutions/ch24_websockets/ANSWERS.md`.
 
 9. "Design live prices for an online coffee auction with 50,000 buyers watching and a few hundred bidding. Bids must be fair, and every buyer must see each price within a second."
 
+*Write your own*
+
+10. Pick something that people keep checking, such as a clinic queue number, a bus arrival or a football score. Estimate the watchers, the changes an hour and a polling interval. Compute the requests an hour by short polling and the frames by WebSocket, then choose one and defend it.
+
 ## 24.9 Design record: A delivery method record for the auction
 
 The artefact here is a decision record (template in Appendix A). Table 24.3 fills one from the lab results.
@@ -217,7 +221,7 @@ Now do the same for your own system.
 - Is the token checked at connect time and again on expiry?
 - Is the number of open connections per server measured?
 
-*Failure stories.* A restart that drops every connection makes every client reconnect at once. RFC 6455 section 7.2.3 tells clients to wait a random delay before reconnecting and to back off if the attempt fails, for exactly this reason. Source: Ian Fette and Alexey Melnikov, RFC 6455, 2011, recalled and not re-fetched in this run (December 2026).
+*Failure stories.* A restart that drops every connection makes every client reconnect at once. RFC 6455 section 7.2.3 tells clients to wait a random delay before reconnecting and to back off if the attempt fails, for exactly this reason. Source: Ian Fette and Alexey Melnikov, RFC 6455, 2011; the section was read in December 2026.
 
 *Further reading.* RFC 8441 on bootstrapping WebSockets with HTTP/2, and the HTML Standard's section on server-sent events.
 

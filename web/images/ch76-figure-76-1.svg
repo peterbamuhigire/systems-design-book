@@ -1,38 +1,118 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 228" width="590" height="228" role="img">
-<title>Batching requests to share the fixed cost of one model call</title>
-<desc>Five requests arrive and wait in a batch for up to 2 milliseconds or until 8 have arrived. The batch makes one model call, whose fixed cost is shared, and five scores are returned. On two cores the load falls from 82.9 percent to 30.5 percent and the 99th-percentile latency is 4.1 milliseconds.</desc>
-<rect width="590" height="228" fill="#FFFFFF"/>
-<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Batching: requests wait up to 2 ms and share one model call</text>
-<rect x="20" y="40" width="70" height="24" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="55.0" y="56.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">request 1</text>
-<line x1="90" y1="52" x2="150" y2="112" stroke="#6B6B6B" stroke-width="1"/>
-<rect x="20" y="70" width="70" height="24" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="55.0" y="86.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">request 2</text>
-<line x1="90" y1="82" x2="150" y2="112" stroke="#6B6B6B" stroke-width="1"/>
-<rect x="20" y="100" width="70" height="24" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="55.0" y="116.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">request 3</text>
-<line x1="90" y1="112" x2="150" y2="112" stroke="#6B6B6B" stroke-width="1"/>
-<rect x="20" y="130" width="70" height="24" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="55.0" y="146.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">request 4</text>
-<line x1="90" y1="142" x2="150" y2="112" stroke="#6B6B6B" stroke-width="1"/>
-<rect x="20" y="160" width="70" height="24" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="55.0" y="176.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">request 5</text>
-<line x1="90" y1="172" x2="150" y2="112" stroke="#6B6B6B" stroke-width="1"/>
-<rect x="150" y="36" width="130" height="150" fill="none" stroke="#C25A00" stroke-width="1.5" stroke-dasharray="6 4"/>
-<text x="215.0" y="54.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">wait up to 2 ms</text>
-<text x="215.0" y="70.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">or 8 requests</text>
-<rect x="165" y="90" width="100" height="44" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="215.0" y="109.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">One batch of</text>
-<text x="215.0" y="123.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">up to 8</text>
-<line x1="280" y1="112" x2="322" y2="112" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="330,112 322,108 322,116" fill="#1A1A1A"/>
-<rect x="332" y="86" width="110" height="52" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="387.0" y="109.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">One model call:</text>
-<text x="387.0" y="123.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">fixed cost shared</text>
-<line x1="442" y1="112" x2="472" y2="112" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="480,112 472,108 472,116" fill="#1A1A1A"/>
-<rect x="482" y="90" width="88" height="44" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="526.0" y="109.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Five scores</text>
-<text x="526.0" y="123.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">returned</text>
-<text x="20.0" y="214.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Two cores, one request a call: load 82.9%. With batching: load 30.5%, p99 4.1 ms.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 330" width="432" height="330" role="img">
+<title>Sharing the fixed cost of a call</title>
+<desc>An example with 3 requests. Scored one call each, every call pays 1.5 ms of fixed work and 0.1 ms for its request, 4.8 ms in all. Held in a queue until 8 have arrived or 2 ms have passed, the 3 go in one call that pays the fixed work once, 1.8 ms in all. In the lab, on 2 cores at 1,039 checks a second, the load falls from 82.9% to 30.5% and the 99th-percentile latency from 11.2 to 4.1 ms.</desc>
+<rect width="432" height="330" fill="#FFFFFF"/>
+<rect x="2" y="32" width="84" height="28" rx="0" fill="#D9D9D9"/>
+<rect x="2" y="32" width="28" height="28" rx="0" fill="#CFE2F3"/>
+<rect x="30" y="32" width="28" height="28" rx="0" fill="#CFE2F3"/>
+<line x1="30" y1="32" x2="30" y2="60" stroke="#1A1A1A" stroke-width="0.9"/>
+<rect x="58" y="32" width="28" height="28" rx="0" fill="#CFE2F3"/>
+<line x1="58" y1="32" x2="58" y2="60" stroke="#1A1A1A" stroke-width="0.9"/>
+<rect x="2" y="32" width="84" height="28" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M86 46 L144 46" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M150 46 L142.8 42.52 L142.8 49.48 Z" fill="#1A1A1A"/>
+<rect x="150" y="32" width="75" height="28" rx="0" fill="#D9D9D9"/>
+<rect x="150" y="32" width="75" height="28" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="225" y="32" width="5" height="28" rx="0" fill="#CFE2F3"/>
+<rect x="225" y="32" width="5" height="28" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="230" y="32" width="75" height="28" rx="0" fill="#D9D9D9"/>
+<rect x="230" y="32" width="75" height="28" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="305" y="32" width="5" height="28" rx="0" fill="#CFE2F3"/>
+<rect x="305" y="32" width="5" height="28" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="310" y="32" width="75" height="28" rx="0" fill="#D9D9D9"/>
+<rect x="310" y="32" width="75" height="28" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="385" y="32" width="5" height="28" rx="0" fill="#CFE2F3"/>
+<rect x="385" y="32" width="5" height="28" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="150" y1="74" x2="390" y2="74" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="150" y1="70" x2="150" y2="78" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="390" y1="70" x2="390" y2="78" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="2" y1="104" x2="430" y2="104" stroke="#6B6B6B" stroke-width="0.6"/>
+<rect x="2" y="142" width="112" height="28" rx="0" fill="#D9D9D9"/>
+<line x1="16" y1="142" x2="16" y2="170" stroke="#1A1A1A" stroke-width="0.9"/>
+<line x1="30" y1="142" x2="30" y2="170" stroke="#1A1A1A" stroke-width="0.9"/>
+<line x1="44" y1="142" x2="44" y2="170" stroke="#1A1A1A" stroke-width="0.9"/>
+<line x1="58" y1="142" x2="58" y2="170" stroke="#1A1A1A" stroke-width="0.9"/>
+<rect x="72" y="142" width="14" height="28" rx="0" fill="#CFE2F3"/>
+<line x1="72" y1="142" x2="72" y2="170" stroke="#1A1A1A" stroke-width="0.9"/>
+<rect x="86" y="142" width="14" height="28" rx="0" fill="#CFE2F3"/>
+<line x1="86" y1="142" x2="86" y2="170" stroke="#1A1A1A" stroke-width="0.9"/>
+<rect x="100" y="142" width="14" height="28" rx="0" fill="#CFE2F3"/>
+<line x1="100" y1="142" x2="100" y2="170" stroke="#1A1A1A" stroke-width="0.9"/>
+<rect x="2" y="142" width="112" height="28" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M114 156 L144 156" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M150 156 L142.8 152.52 L142.8 159.48 Z" fill="#1A1A1A"/>
+<g transform="translate(2 180) scale(0.6250)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="2.13" stroke-linejoin="round" stroke-linecap="round"><circle cx="16" cy="16" r="13"/><path d="M16 8V16L21.5 19.5" fill="none"/></g>
+<rect x="150" y="142" width="75" height="28" rx="0" fill="#D9D9D9"/>
+<rect x="150" y="142" width="75" height="28" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="225" y="142" width="5" height="28" rx="0" fill="#CFE2F3"/>
+<rect x="225" y="142" width="5" height="28" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="230" y="142" width="5" height="28" rx="0" fill="#CFE2F3"/>
+<rect x="230" y="142" width="5" height="28" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="235" y="142" width="5" height="28" rx="0" fill="#CFE2F3"/>
+<rect x="235" y="142" width="5" height="28" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="150" y1="184" x2="240" y2="184" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="150" y1="180" x2="150" y2="188" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="240" y1="180" x2="240" y2="188" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="276" y="150" width="16" height="12" rx="0" fill="#CFE2F3"/>
+<rect x="276" y="150" width="16" height="12" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="2" y1="222" x2="430" y2="222" stroke="#6B6B6B" stroke-width="0.6"/>
+<rect x="96" y="250" width="210" height="20" rx="0" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="96" y="250" width="174.05" height="20" rx="0" fill="#F8DDC2"/>
+<line x1="96" y1="254.5" x2="100.5" y2="250" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="96" y1="263.5" x2="109.5" y2="250" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="98.5" y1="270" x2="118.5" y2="250" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="107.5" y1="270" x2="127.5" y2="250" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="116.5" y1="270" x2="136.5" y2="250" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="125.5" y1="270" x2="145.5" y2="250" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="134.5" y1="270" x2="154.5" y2="250" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="143.5" y1="270" x2="163.5" y2="250" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="152.5" y1="270" x2="172.5" y2="250" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="161.5" y1="270" x2="181.5" y2="250" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="170.5" y1="270" x2="190.5" y2="250" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="179.5" y1="270" x2="199.5" y2="250" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="188.5" y1="270" x2="208.5" y2="250" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="197.5" y1="270" x2="217.5" y2="250" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="206.5" y1="270" x2="226.5" y2="250" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="215.5" y1="270" x2="235.5" y2="250" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="224.5" y1="270" x2="244.5" y2="250" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="233.5" y1="270" x2="253.5" y2="250" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="242.5" y1="270" x2="262.5" y2="250" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="251.5" y1="270" x2="270.05" y2="251.45" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="260.5" y1="270" x2="270.05" y2="260.45" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="96" y="250" width="174.05" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="96" y="278" width="210" height="20" rx="0" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="96" y="278" width="64.13" height="20" rx="0" fill="#CFE2F3"/>
+<rect x="96" y="278" width="64.13" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<text x="2" y="14" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">One call for each request</text>
+<text x="16" y="49.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">3</text>
+<text x="44" y="49.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">2</text>
+<text x="72" y="49.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">1</text>
+<text x="187.5" y="48.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">fixed 1.5 ms</text>
+<text x="267.5" y="48.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">fixed 1.5 ms</text>
+<text x="347.5" y="48.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">fixed 1.5 ms</text>
+<text x="270" y="88" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">4.8 ms of work</text>
+<text x="2" y="124" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">One call for the batch</text>
+<text x="9" y="158.8" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif"></text>
+<text x="23" y="158.8" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif"></text>
+<text x="37" y="158.8" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif"></text>
+<text x="51" y="158.8" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif"></text>
+<text x="65" y="158.8" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif"></text>
+<text x="79" y="158.8" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">3</text>
+<text x="93" y="158.8" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">2</text>
+<text x="107" y="158.8" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">1</text>
+<text x="27" y="189" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">go when 8 have</text>
+<text x="27" y="202" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">arrived, or after 2 ms</text>
+<text x="187.5" y="158.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">fixed 1.5 ms</text>
+<text x="195" y="198" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">1.8 ms of work</text>
+<text x="302" y="160" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">0.1 ms a request</text>
+<text x="2" y="241" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Load on 2 cores at 1,039 checks a second</text>
+<text x="424" y="241" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">p99 latency</text>
+<text x="88" y="264" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">one a call</text>
+<text x="312" y="264" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">82.9%</text>
+<text x="424" y="264" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">11.2 ms</text>
+<text x="88" y="292" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">up to 8 a call</text>
+<text x="312" y="292" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">30.5%</text>
+<text x="424" y="292" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">4.1 ms</text>
+<text x="96" y="314" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">0</text>
+<text x="306" y="314" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">100%</text>
 </svg>

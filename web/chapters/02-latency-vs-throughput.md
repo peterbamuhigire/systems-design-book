@@ -1,12 +1,12 @@
 ---
 title: "Latency vs throughput"
-description: "Predict, size and measure waiting time, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "A server below its limit can still make customers wait. Predict, size and measure waiting time, then test it in a lab you run yourself."
 chapter: 2
 part: 1
 needs: [1]
 read_minutes: 120
 lab_minutes: 120
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 1](ch:1) (the idea of a bottleneck: the weakest tier sets throughput). You will meet: latency, throughput, capacity, utilisation, percentile, Little's Law, tail amplification, coordinated omission, load shedding. Time: about 2 hours to read, 1 to 2 hours for the lab.*
@@ -40,13 +40,13 @@ By the end of this chapter you will be able to:
 
 The two parts of latency are drawn in Figure 2.1.
 
-![Requests arrive on the left, wait in a queue of boxes, are served one at a time by a server and leave as responses; waiting time, which grows with load, and service time, which is fixed, add up to latency.](../images/ch02-figure-2-1.svg)
+![A client sends a request, which joins a queue of waiting requests and then reaches the server; the reply goes back to the client. A bracket over the queue reads waiting time and a bracket over the server reads service time. Below, two bars split the mean latency: at 50% busy, 10 ms of waiting and 10 ms of service make 20 ms; at 90% busy, 90 ms of waiting and the same 10 ms of service make 100 ms.](../images/ch02-figure-2-1.svg)
 
-**Figure 2.1.** Latency is waiting time plus service time in a single-server queue. Source: section 2.3.
+**Figure 2.1.** Latency is waiting time plus service time in a single-server queue. The bars show the mean for the 10 ms server. Source: sections 2.3 and 2.4.
 
 Every request passes through the queue and then the server. Service time stays the same as load rises. Waiting time is what grows.
 
-**Percentile.** The p50 (median) latency is the value half of requests beat; p99 is the value 99% of requests beat. Users notice the slow ones, and a page that makes 20 requests meets the p99 of at least one of them on 18% of page loads (1 − 0.99^20). That is why SLOs are written in percentiles, never in averages.
+**Percentile.** The p50 (median) latency is the value that half of requests do not exceed; p99 is the value that 99% of requests do not exceed. Users notice the slow ones, and a page that makes 20 requests meets the p99 of at least one of them on 18% of page loads (1 − 0.99^20). That is why SLOs are written in percentiles, never in averages.
 
 **Little's Law.** In any stable system, the average number of requests inside it (L) equals the arrival rate (λ, lambda) times the average time each spends inside (W):
 
@@ -62,7 +62,7 @@ $$
 W = \frac{S}{1 - \rho} \qquad p_{99} = \frac{\ln(100) \, S}{1 - \rho} \approx \frac{4.6 \, S}{1 - \rho}
 $$
 
-The 1 − ρ in the denominator is the whole story. Going from 50% to 90% busy shrinks idle time from 0.5 to 0.1, a factor of five, so latency grows five times.
+The 1 − ρ in the denominator explains the climb. Going from 50% to 90% busy shrinks idle time from 0.5 to 0.1, a factor of five, so latency grows five times.
 
 *Variability matters too.* If every request took exactly S, queues would be shorter. The Pollaczek–Khinchine formula gives the mean wait for any service-time distribution, where C\_s is the coefficient of variation of service time (standard deviation divided by mean):
 
@@ -87,10 +87,6 @@ The confirmation server has S = 10 ms. Work in order:
 3. *Target.* Solve the p99 formula for the SLO.
 4. *Servers.* Divide the peak load by what one server may carry.
 
-*Try it with.* The SLO is p99 ≤ 200 ms. What is the largest ρ, and how many servers carry 900 requests a second?
-
-Applying the formulas:
-
 Applying the formulas to the confirmation server gives Table 2.1: latency stays near the service time at low utilisation and climbs steeply as utilisation nears 1. Source: M/M/1 formulas in 2.3.
 
 **Table 2.1.** Utilisation against throughput and latency for a 10 ms server
@@ -108,12 +104,14 @@ Applying the formulas to the confirmation server gives Table 2.1: latency stays 
 
 *Checking with Little's Law.* At ρ = 0.9, λ = 90 per second and W = 0.1 s, so on average L = 9 requests are in the system. If your monitoring shows 30 in flight at that throughput, something other than queueing (a slow dependency, a lock) is adding latency.
 
+*Try it with.* The SLO is p99 ≤ 200 ms. What is the largest ρ, and how many servers carry 900 requests a second?
+
 ## 2.5 Trade-offs: Running hot is cheap per request and slow at the tail
 
-- *Latency against cost.* Running hot (ρ near 0.9) is cheap per request and slow at the tail. Latency-sensitive services usually run at 40 to 60%; batch systems run near 100% because nobody waits on a single job. Choose this when a low target: users wait on each answer. Aim high when nobody waits.
+- *Latency against cost.* Running hot (ρ near 0.9) is cheap per request and slow at the tail. Latency-sensitive services usually run at 40 to 60%; batch systems run near 100% because nobody waits on a single job. Aim low when users wait on each answer. Choose this when a slow answer costs more than an extra server.
 - *Batching.* Grouping requests raises throughput (less overhead per item) and raises latency (items wait for the batch to fill). Use a maximum batch size *and* a maximum wait time. [Chapter 76](ch:76) applies this to model serving.
 - *More servers against faster servers.* One server twice as fast halves S and so halves every latency. Two servers sharing one queue keep S the same but absorb bursts better. [Chapter 13](ch:13) compares the costs.
-- **Load shedding.** Past a certain queue length, extra requests will miss their deadline anyway. Rejecting them early (Hypertext Transfer Protocol (HTTP) 503 with retry-after) protects the requests that can still succeed. Chapters [5](ch:5) and [11](ch:11) build on this. Choose this when a late answer is worth nothing. Queue instead when every request must be served.
+- **Load shedding.** Past a certain queue length, extra requests will miss their deadline anyway. Rejecting them early, with the Hypertext Transfer Protocol (HTTP) status 503 and a `Retry-After` header, protects the requests that can still succeed. Chapters [5](ch:5) and [11](ch:11) build on this. Choose this when a late answer is worth nothing. Queue instead when every request must be served.
 
 ## 2.6 Common mistakes: Five ways to misread latency
 
@@ -224,19 +222,19 @@ if __name__ == "__main__":
 | 0.95 | 0.95 | 94.8 | 135.7 | 1,194.3 | 21.10 | 20.89 |
 | 0.99 | 0.99 | 98.8 | 657.6 | 3,737.3 | 106.28 | 104.63 |
 
-Up to ρ = 0.9, the simulated p99 is within about 6% of theory (485.8 ms against 460.5 ms). At 0.95 and 0.99 it drifts further from theory, because near saturation the queue swings so widely that 200,000 requests are not enough for the tail to settle. That is the "measuring too briefly" mistake, visible in your own data. Figure 2.2 plots the mean and the p99, and Figure 2.3 shows the whole distribution at two loads. In step 6, fixed service times give a mean of 55.0 ms against 98.6 ms for exponential ones; the formula predicts 55 and 100.
+Up to ρ = 0.9, the simulated p99 is within about 6% of theory (485.8 ms against 460.5 ms). At 0.95 and 0.99 it drifts further from theory, because near saturation the queue swings so widely that 200,000 requests are not enough for the tail to settle. That is the "measuring too briefly" mistake, visible in your own data. Figure 2.2 plots the mean and the p99, with the share of time the server is busy (%) across and latency (ms) up. Figure 2.3 shows how the latencies spread at two loads: latency (ms) across, and the share of requests (%) up. In step 6, fixed service times give a mean of 55.0 ms against 98.6 ms for exponential ones; the formula predicts 55 and 100.
 
-![Mean latency and p99 latency both stay low up to about 70 per cent busy and then climb; p99 climbs faster and is several times the mean at every load, reaching about 3,700 ms at 99 per cent busy.](../images/ch02-figure-2-2.svg)
+![A chart of latency against how busy the server is. The mean and the p99 both stay low up to about 70% busy and then climb. At 90% busy the mean is 99 ms and the p99 is 486 ms; at 99% busy the mean is 1,059 ms and the p99 is 3,737 ms. The p99 is several times the mean at every load.](../images/ch02-figure-2-2.svg)
 
-**Figure 2.2.** Mean and p99 latency against utilisation for the 10 ms server. Source: lab ch02_latency_vs_throughput, `python -m labs.ch02_latency_vs_throughput.queue_lab` (the same runs as Table 2.2, with extra loads at 10 and 30 per cent).
+**Figure 2.2.** Mean and p99 latency against utilisation for the 10 ms server. Both lines stay low until about 70% busy and then climb, the p99 far more steeply than the mean. Source: lab ch02_latency_vs_throughput, `python -m labs.ch02_latency_vs_throughput.queue_lab` (the same runs as Table 2.2, with extra loads at 10% and 30%).
 
-![Two step curves of the share of requests by latency: at 50 per cent busy most requests finish within 50 ms and the tail is short; at 90 per cent busy the curve is flat and wide, with a long tail.](../images/ch02-figure-2-3.svg)
+![Two bar charts, one above the other, of the share of requests by latency in 25 ms steps up to 500 ms. At 50% busy, 71% finish within 25 ms, 92% within 50 ms, and the p99 is 92 ms. At 90% busy the bars are low and spread wide: 22% finish within 25 ms, the p99 is 486 ms, and 0.9% take longer than 500 ms.](../images/ch02-figure-2-3.svg)
 
-**Figure 2.3.** Latency distribution at 50 and 90 per cent utilisation, in 25 ms bins. Source: lab ch02_latency_vs_throughput, 200,000 requests, seed 1; 0.9% of requests at 90 per cent busy are slower than 500 ms.
+**Figure 2.3.** Latency distribution at 50% and 90% utilisation, in 25 ms bins. The same server gives most callers a quick answer at 50% and spreads them over a long tail at 90%. Source: lab ch02_latency_vs_throughput, 200,000 requests, seed 1; 0.9% of requests at 90% busy are slower than 500 ms.
 
 *When your result differs.* The arrivals are seeded, so a rerun must give the same table. Compare with the sample within the stated bands and not to the last digit. A p99 outside 400 to 550 ms at ρ = 0.9 means the run was too short or the seed was changed.
 
-*Limits of the lab.* It simulates one queue with random arrivals and one fixed service time. Real services have bursts, several stages and varying work, so their tails are usually worse than this model's.
+*Limits of the lab.* It simulates one queue with random arrivals and random service times whose average never changes. Real services have bursts, several stages and varying work, so their tails are usually worse than this model's.
 
 *Check your work.* You have completed the lab when you can answer yes to each:
 
@@ -263,11 +261,18 @@ Up to ρ = 0.9, the simulated p99 is within about 6% of theory (485.8 ms against
 5. Add a second server that takes requests from the same queue (one queue, two servers). At the same total utilisation, how much lower is p99 than for one server?
 6. Add load shedding: reject any request that arrives when 50 are already queued. Plot the rejection rate and the p99 of accepted requests against utilisation.
 7. Simulate fan-out: each user request goes to 20 servers at ρ = 0.7 and waits for the slowest. Compare the user-level p50 with a single server's p99.
+
 *Diagnose*
 
-8. A review says: "Each request takes S = 10 ms, so a server carries 100 requests a second. We run at 90 a second, which is only 10% busy-over, so mean latency is about 11 ms." Find the error and give the mean latency from the M/M/1 formula.
+8. A review says: "Each request takes S = 10 ms, so a server carries 100 requests a second. We run at 90 a second, which leaves 10% spare, so mean latency is about 11 ms." Find the error and give the mean latency from the M/M/1 formula.
 
-9. Interview question. "Our API's p99 jumped from 80 ms to 900 ms on salary day, but CPU is only at 85%. Explain what happened, and how you would size the fleet for the end-of-year holidays, which will double traffic."
+*Interview question*
+
+9. "Our API's p99 jumped from 80 ms to 900 ms on salary day, but CPU is only at 85%. Explain what happened, and how you would size the fleet for the end-of-year holidays, which will double traffic."
+
+*Write your own*
+
+10. Watch one queue, such as a dispensary or canteen till, and estimate its service time and arrivals in the busiest hour. Work out ρ, the mean time and the p99 with the M/M/1 formulas. Then set a limit on the mean and find the arrivals an hour that meet it.
 
 The answers are in `solutions/ch02_latency_vs_throughput/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
 
@@ -318,7 +323,7 @@ Skippable on a first reading.
 - Latency is service time plus waiting time; waiting time grows with 1 / (1 − ρ).
 - Plan capacity from the latency SLO, not from the throughput limit.
 - Little's Law, L = λW, holds for any stable system; use it to check dashboards and size worker pools.
-- Reducing variability in service time cuts waiting as effectively as adding capacity.
+- Reducing variability in service time cuts waiting without adding servers.
 - Fan-out turns rare slow responses into common slow pages.
 
 Further reading: Jeffrey Dean and Luiz André Barroso, "The Tail at Scale", *Communications of the ACM*, 2013. Mor Harchol-Balter's queueing textbook (Cambridge University Press, 2013), the chapters on M/M/1 and M/G/1 queues. Gil Tene's talk "How NOT to Measure Latency" on coordinated omission.

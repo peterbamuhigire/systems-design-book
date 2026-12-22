@@ -26,12 +26,16 @@ import re
 import shutil
 import subprocess
 import sys
+import textwrap
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BOOK = ROOT / "book"
 FONTS = ROOT / "typeset" / "fonts"
 META = ROOT / "tools" / "pdf_meta.csv"
 CHAPTER = re.compile(r"^## Chapter (F\d+|\d+): (.*)$")
+FIGURE_RE = re.compile(r"^!\[(.*)\]\(([^)\s]+)\)\s*$")
+CAPTION = re.compile(r"^\*\*(Figure|Table) ([\w.]+)\.\*\* (.+)$")
+CHECKBOX = re.compile(r"^- \[ \] (.*)$")
 PART = re.compile(r"^# Part (\d+): (.*)$")
 TITLE = "Systems Design by Doing"
 AUTHOR = "Peter Bamuhigire"
@@ -147,24 +151,55 @@ def inline(text):
     return re.sub(r"^(\s*)([-+/=]|\d+\.)(?=\s)", lambda m: m.group(1) + "\\" + m.group(2), s)
 
 
+def caption(text):
+    """Typst caption: the first sentence alone in the front lists, the whole caption on the page."""
+    m = re.match(r"^(.+?[^.])[.](?=\s+[A-Z0-9`\"\u201c])", text)
+    short = m.group(1) if m and m.group(1).count("`") % 2 == 0 else text.rstrip(".")
+    return f"[#flex-caption([{inline(short)}], [{inline(text)}])]"
+
+
 # ---------------------------------------------------------------- blocks
+CODE_WIDTH = 69  # characters of 7.5 pt JetBrains Mono that fit across the page
+
+
+def fit_code(lines, lang):
+    """Printed form of code: a trailing comment that runs past the page is closed up or moved above its line."""
+    if lang != "python":
+        return lines
+    out = []
+    for line in textwrap.dedent("\n".join(lines)).split("\n"):
+        m = re.match(r"^(\s*)([^#]*?\S)\s{2,}(# .*)$", line) if len(line) > CODE_WIDTH else None
+        if not m or m.group(2).count('"') % 2 or m.group(2).count("'") % 2:
+            out.append(line)
+        elif len(m.group(1) + m.group(2) + m.group(3)) + 2 <= CODE_WIDTH:
+            out.append(f"{m.group(1)}{m.group(2)}  {m.group(3)}")
+        else:
+            out += [m.group(1) + m.group(3), m.group(1) + m.group(2)]
+    return out
+
+
+def next_text(lines, i):
+    """Index of the next line that is not blank."""
+    while i < len(lines) and not lines[i].strip():
+        i += 1
+    return i
+
+
 class Converter:
     def __init__(self, root=ROOT):
         self.root = root
         self.chapter = ""
-        self.section = ""
-        self.tables = 0
         self.figures = 0
-        self.plain_tables = False  # front and back matter: tables carry no number and stay out of the list
 
     def reset_chapter(self, label):
-        self.chapter, self.tables, self.figures, self.section = label, 0, 0, ""
+        self.chapter, self.figures = label, 0
 
-    def table(self, rows):
+    def table(self, rows, cap=None):
+        """cap is (number, text) from the book's caption line; a table without one carries no number."""
         cells = [[c.strip() for c in r.strip().strip("|").split("|")] for r in rows]
         head, body = cells[0], [r for r in cells[2:]]
         n = len(head)
-        if self.plain_tables:
+        if cap is None:
             lines = [f"#block(breakable: true, table(columns: {n}, align: left, stroke: (x, y) => if y == 0 {{ (bottom: 0.7pt) }} else {{ (bottom: 0.25pt + luma(200)) }},",
                      "  table.header(" + ", ".join(f"[*{inline(c)}*]" for c in head) + "),"]
             for r in body:
@@ -172,11 +207,10 @@ class Converter:
                 lines.append("  " + ", ".join(f"[{inline(c)}]" for c in r) + ",")
             lines.append("))")
             return "\n".join(lines)
-        self.tables += 1
         align = "left"
-        num = f"{self.chapter}.{self.tables}"
+        num = cap[0]
         lines = [f"#figure(kind: table, supplement: [Table], numbering: _ => {typ_string(num)},",
-                 f"  caption: [{inline(self.section or 'Table')}],",
+                 f"  caption: {caption(cap[1])},",
                  "  table(", f"    columns: {n}, align: {align}, stroke: (x, y) => if y == 0 {{ (bottom: 0.7pt) }} else {{ (bottom: 0.25pt + luma(200)) }},",
                  "    table.header(" + ", ".join(f"[*{inline(c)}*]" for c in head) + "),"]
         for r in body:
@@ -185,18 +219,18 @@ class Converter:
         lines.append("  ))")
         return "\n".join(lines)
 
-    def figure(self, alt, path):
+    def figure(self, alt, path, cap=None):
         self.figures += 1
-        num = f"{self.chapter}.{self.figures}"
+        num, text = cap or (f"{self.chapter}.{self.figures}", alt)
         src = (BOOK / path).resolve() if not pathlib.Path(path).is_absolute() else pathlib.Path(path)
         rel = "@@ROOT@@/" + src.relative_to(self.root).as_posix() if src.is_relative_to(self.root) else src.as_posix()
-        return (f"#figure(numbering: _ => {typ_string(num)}, caption: [{inline(alt)}],\n"
+        return (f"#figure(numbering: _ => {typ_string(num)}, caption: {caption(text)},\n"
                 f"  image({typ_string(rel)}, width: 100%, alt: {typ_string(alt)}))")
 
     def convert(self, md):
         """Markdown text to Typst body markup."""
         lines = md.splitlines()
-        out, i, para = [], 0, []
+        out, i, para, held = [], 0, [], None
 
         def flush():
             if para:
@@ -217,7 +251,7 @@ class Converter:
                     out.append("$ " + latex_to_typst(" ".join(body)) + " $")
                 else:
                     fence = "`" * max(3, 1 + max((len(m) for b in body for m in re.findall(r"`+", b)), default=0))
-                    out.append(f"{fence}{lang}\n" + "\n".join(body) + f"\n{fence}")
+                    out.append(f"{fence}{lang}\n" + "\n".join(fit_code(body, lang)) + f"\n{fence}")
                 i = j + 1
                 continue
             m = PART.match(line)
@@ -235,28 +269,51 @@ class Converter:
             m = re.match(r"^(#{3,5}) (.*)$", line)
             if m:
                 flush()
-                self.section = m.group(2)
                 out.append("=" * (len(m.group(1)) - 1) + " " + inline(m.group(2)))
                 i += 1
                 continue
+            m = CAPTION.match(line)
+            if m and m.group(1) == "Table":
+                k = next_text(lines, i + 1)
+                if k < len(lines) and lines[k].startswith("|"):
+                    flush()
+                    held = (m.group(2), m.group(3))
+                    i = k
+                    line = lines[i]
             if line.startswith("|") and i + 1 < len(lines) and re.match(r"^\|[\s:|-]+\|$", lines[i + 1].strip()):
                 flush()
                 j = i
                 while j < len(lines) and lines[j].startswith("|"):
                     j += 1
-                out.append(self.table(lines[i:j]))
+                out.append(self.table(lines[i:j], held))
+                held = None
                 i = j
                 continue
-            m = re.match(r"^!\[([^\]]*)\]\(([^)\s]+)\)\s*$", line)
+            m = FIGURE_RE.match(line)
             if m:
                 flush()
-                out.append(self.figure(m.group(1), m.group(2)))
-                i += 1
+                k = next_text(lines, i + 1)
+                c = CAPTION.match(lines[k]) if k < len(lines) else None
+                c = c if c and c.group(1) == "Figure" else None
+                out.append(self.figure(m.group(1), m.group(2), (c.group(2), c.group(3)) if c else None))
+                i = k + 1 if c else i + 1
+                continue
+            if CHECKBOX.match(line):
+                flush()
+                items = []
+                while i < len(lines) and (CHECKBOX.match(lines[i]) or (items and re.match(r"^\s+\S", lines[i]))):
+                    m = CHECKBOX.match(lines[i])
+                    if m:
+                        items.append(m.group(1))
+                    else:
+                        items[-1] += " " + lines[i].strip()
+                    i += 1
+                out.append("#list(marker: checkbox, " + ", ".join(f"[{inline(t)}]" for t in items) + ")")
                 continue
             m = re.match(r"^(\s*)([-*]|\d+\.) (.*)$", line)
             if m:
                 flush()
-                marker = "-" if m.group(2) in "-*" else "+"
+                marker = "-" if m.group(2) in "-*" else m.group(2)
                 indent = " " * (len(m.group(1)) // 2 * 2)
                 body = [m.group(3)]
                 j = i + 1
@@ -264,7 +321,6 @@ class Converter:
                     body.append(lines[j].strip())
                     j += 1
                 text = inline(" ".join(body))
-                text = re.sub(r"^([-+])(?=\s)", r"\\\1", text) if False else text
                 out.append(f"{indent}{marker} {text}")
                 i = j
                 continue
@@ -288,7 +344,7 @@ class Converter:
         # list items must stay on consecutive lines; everything else is a block
         text, prev_list = [], False
         for blk in out:
-            is_list = bool(re.match(r"^\s*[-+] ", blk)) and "\n" not in blk
+            is_list = bool(re.match(r"^\s*([-+]|\d+\.) ", blk)) and "\n" not in blk
             text.append(blk if (is_list and prev_list) else ("\n" + blk if text else blk))
             prev_list = is_list
         return "\n".join(text)
@@ -309,15 +365,32 @@ def preamble(title, short):
   }})
 #set text(font: "Spectral", size: 10pt, lang: "en", region: "gb")
 #set par(justify: true, leading: 0.62em, spacing: 0.9em)
-#show raw: set text(font: "JetBrains Mono", size: 7.5pt)
-#show raw.where(block: true): it => block(width: 100%, fill: luma(245), inset: 6pt, radius: 2pt, it)
-#show heading: set text(font: "Spectral", weight: "bold")
+#show raw: set text(font: "JetBrains Mono", size: 7.5pt, ligatures: false, features: (calt: 0))
+#show raw.where(block: true): it => {{
+  show raw.line: it => {{
+    let lead = it.text.len() - it.text.trim(at: start).len()
+    box(width: 100%, par(justify: false, hanging-indent: (lead + 4) * 4.5pt, it.body))
+  }}
+  block(width: 100%, fill: luma(245), inset: 6pt, radius: 2pt, it)
+}}
+#show heading: set text(font: "Spectral", weight: "bold", hyphenate: false)
+#show heading: set par(justify: false)
 #show heading.where(level: 1): it => {{ pagebreak(weak: true); v(1.2in); set text(size: 22pt); it; v(0.4in) }}
 #show heading.where(level: 2): it => {{ set text(size: 13pt); v(0.15in); it; v(0.08in) }}
 #show heading.where(level: 3): set text(size: 11pt)
 #show figure.caption: set text(font: "Public Sans", size: 8pt)
+#show figure.caption: it => align(left, block(width: 100%, sticky: it.position == top)[#set par(justify: false)
+  #strong[#it.supplement #context it.counter.display(it.numbering).] #it.body])
+#show figure.where(kind: table): set figure.caption(position: top)
+#let in-outline = state("in-outline", false)
+#let flex-caption(short, long) = context if in-outline.get() {{ short }} else {{ long }}
+#show outline: it => {{ in-outline.update(true); it; in-outline.update(false) }}
+#let checkbox = box(width: 0.62em, height: 0.62em, stroke: 0.6pt, baseline: -0.04em)
 #show figure.where(kind: table): set block(breakable: true)
-#show table: set text(font: "Public Sans", size: 8pt)
+#show figure.where(kind: table): set align(left)
+#show table: set text(font: "Public Sans", size: 8pt, hyphenate: false)
+#show table: set par(justify: false)
+#set table.cell(breakable: false)
 #show link: set text(fill: rgb("#1A1A1A"))
 '''
 
@@ -410,14 +483,12 @@ def title_page(path=FRONT):
 
 def matter_source(conv, path, marker, skip=()):
     """Front or back matter: each section becomes a level-1 heading with unnumbered tables."""
-    conv.plain_tables = True
     out = []
     for head, rest in split_sections(path, marker):
         if head in skip:
             continue
         out.append(f"#pagebreak(weak: true)\n= {inline(head)}\n")
         out.append(conv.convert(rest))
-    conv.plain_tables = False
     return out
 
 

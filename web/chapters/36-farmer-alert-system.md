@@ -1,12 +1,12 @@
 ---
 title: "A weather and market-price alert system for farmers"
-description: "Order, retry, fail over and check at send time, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "A storm warning must overtake 100,000 prices, survive an outage and respect STOP. Order, retry, fail over and check at send time, then test it in a lab."
 chapter: 36
 part: 5
 needs: [9, 11, 26]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 9](ch:9) (a queue lets a fast sender and a slow receiver work at their own speeds), [Chapter 11](ch:11) (a failure can be retried or routed around) and [Chapter 26](ch:26) (a queue holds messages until a worker takes them). You will meet: fan-out, priority queue, circuit breaker, starvation. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -45,9 +45,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 36.1.
 
-![Weather warnings and price updates enter a priority queue that sends warnings first. A sender retries with backoff and uses the main route; when failures trip a breaker it moves sending to the backup route. The last warning goes out after about 1,140 seconds in one queue and about 200 seconds in a priority queue. Retry with failover loses no warnings, against 14,129 with neither.](../images/ch36-figure-36-1.svg)
+![A storm warning and market prices enter fan-out, which asks subscriptions who wants what and makes one message per farmer. The messages wait in a priority queue. Two warnings stand at the front, next to the sender, and four prices wait behind them. The sender checks for STOP, sends and retries with backoff. Below it a circuit breaker has switched away from the main provider, which is failing and crossed out, to the backup provider, which sends the SMS to the farmer's phone.](../images/ch36-figure-36-1.svg)
 
-**Figure 36.1.** Warnings jump the queue, and a breaker moves sending to the backup sender. Source: section 36.3.
+**Figure 36.1.** Warnings jump the queue, and a breaker moves sending to the backup provider. The market prices wait behind the two warnings, and no message goes to the crossed-out provider while the breaker is open. Source: section 36.3.
 
 Each part has one job; the breaker on the sender decides which provider gets the traffic.
 
@@ -147,7 +147,7 @@ The sender's loop, with the opt-out check at send time and the breaker:
 | `--backup-per-s 100` | failover: warnings p95 196 s; 3.69M UGX |
 | Part C | checked at queue time: 488 sent after STOP; at send time: 0 |
 
-Priority cuts the warning delay tenfold; failover turns a 20-minute delay into 5 minutes for about 0.66M UGX more on an outage morning.
+Priority cuts the median warning delay tenfold. On an outage morning, failover cuts it from about 21 minutes to about 2.5, for about 0.66 million Uganda shillings (0.66M UGX) more.
 
 *When your result differs.* The simulation uses a fixed seed and steps one second at a time, so the numbers in Table 36.2 must match exactly. If they differ, check the provider rate, `--outage-min` and `--backup-per-s`; the costs also change with the prices of the two providers.
 
@@ -188,6 +188,10 @@ The answers are in `solutions/ch36_farm_alerts/ANSWERS.md`.
 
 9. "Design an SMS alert system for farmers that sends daily prices and urgent weather warnings, survives a provider outage, and respects opt-outs."
 
+*Write your own*
+
+10. List the urgent and the bulk messages that one organisation near you sends, with a count of each and a sending rate. Work out when the last urgent message leaves with one queue and with priority. Name one message that needs a STOP check just before sending.
+
 ## 36.9 Design record: A failure-mode record for the alert system
 
 The artefact here is a failure-mode table (template in Appendix A). Table 36.3 fills one from the lab results and the answer-key extensions.
@@ -198,7 +202,7 @@ The artefact here is a failure-mode table (template in Appendix A). Table 36.3 f
 | --- | --- | --- | --- |
 | Prices delay a storm warning | Priority queue | Warnings p95 falls from 1,134 s to 193 s; prices p95 rises from 969 s to 1,173 s (from the lab, default seeds) | Prices carry a deadline of their own |
 | Main provider down for 15 minutes | Retry with backoff and failover | 0 lost; warnings p50 146 s, p95 332 s; 3.04M UGX against 2.38M with backoff alone, which loses 271 warnings (from the lab) | A second outage in a month |
-| Retries used up too soon | Back off from 30 s, double each time, five attempts | Retrying after 1 s loses 14,129 warnings in the outage; backoff loses 271 (from `solutions/ch36_farm_alerts/extensions.py`) | Providers publish a retry policy |
+| Retries used up too soon | Back off from 30 s, double each time, five retries | Retrying after 1 s loses 14,129 warnings in the outage; backoff loses 271 (from `solutions/ch36_farm_alerts/extensions.py`) | Providers publish a retry policy |
 | Backup too slow | Backup of 75 messages a second | Warnings p95 242 s against 604 s at 25 a second; 3.36M UGX against 2.72M (from the extensions) | The cost of a late warning changes |
 | Breaker trips on a bad day | Open after 20 failures in a row | Never trips at a 2% failure rate; after 3 failures it trips 84 times at 30% and raises the day's bill to 4.13M UGX (from the extensions) | The main provider's failure rate changes |
 | Message sent after STOP | Check opt-outs at send time | 488 messages sent after STOP when checked only at queue time, 0 when checked at send time (from the lab) | Never; keep both checks |
@@ -222,7 +226,7 @@ Now do the same for your own system.
 - Does every message have an idempotency key?
 - Do the measures count lost messages, not only delays?
 
-*Failure stories.* Retries that every client sends at the same moment can turn a short fault into a long one: the Google site reliability engineering (SRE) book, in its chapter on cascading failures, describes retries multiplying the load on a service that is already struggling, and advises capped, randomised retries. Source: Beyer and others, *Site Reliability Engineering*, O'Reilly, 2016, chapter 22, recalled and not re-fetched in this run (December 2026); no numbers are taken from it.
+*Failure stories.* Retries that every client sends at the same moment can turn a short fault into a long one. The Google site reliability engineering (SRE) book has a chapter on cascading failures. It describes retries multiplying the load on a service that is already struggling, and advises capped, randomised retries. Source: Beyer and others, *Site Reliability Engineering*, O'Reilly, 2016, chapter 22; the chapter's title and subject were checked in December 2026; no numbers are taken from it.
 
 *Further reading.* Marc Brooker, "Exponential Backoff And Jitter", AWS Architecture Blog, 2015. Michael T. Nygard, *Release It!*, second edition, 2018, on circuit breakers and timeouts.
 

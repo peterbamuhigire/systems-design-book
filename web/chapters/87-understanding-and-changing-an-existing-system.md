@@ -1,19 +1,19 @@
 ---
 title: "Understanding and changing an existing system"
-description: "Map it, pin it, move it in steps, get the data out, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "Nobody knows who reads the results table. Map it, pin it, move it in steps, get the data out, then test it in a lab you run yourself."
 chapter: 87
 part: 8
 needs: [44, 78, 84]
 read_minutes: 120
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 44](ch:44) (an outbox saves a row and its message in one transaction), [Chapter 78](ch:78) (a diagram answers one question) and [Chapter 84](ch:84) (a test needs an expected value that does not come from the code). You will meet: legacy system, coupling map, hidden dependency, characterisation test, staged migration, strangler approach, change data capture, parallel run. Time: about 2 hours to read, 1 hour for the lab.*
 
 ## 87.1 The problem: Nobody knows who reads the results table
 
-A school runs marks entry, report cards and transcripts on one shared table of results. Its owner wants to move that table to a new store. The documents say that three programs read it. A week before the move, someone finds that the fees report reads it too, to hold back pupils who failed, and nobody wrote that down. The move would have broken the fees report on the first day. The question this chapter answers is: how do you change a system you did not build, without breaking what you cannot see?
+A school runs marks entry, report cards and transcripts on one shared table of results. Its owner wants to move that table to a new store. The documents say that one program writes to it and two read it. A week before the move, someone finds that the fees report reads it too, to hold back pupils who failed, and nobody wrote that down. The move would have broken the fees report on the first day. The question this chapter answers is: how do you change a system you did not build, without breaking what you cannot see?
 
 ## 87.2 Learning goals: Map it, pin it, move it in steps, get the data out
 
@@ -33,9 +33,9 @@ Think of moving the pipes in an old house. You do not know where every pipe runs
 
 **Coupling map.** A drawing of which programs read and write which shared data, built from what the code does. The documents say what was meant. The code says what happens. The map is built from the code. Figure 87.1 draws the school's map.
 
-![Four programs on the left, two tables on the right. marks_entry writes the results table. report_cards and transcripts read it. fees_report reads the fees table and, though its documents do not say so, also reads the results table; that read is marked as a hidden dependency.](../images/ch87-figure-87-1.svg)
+![Data flows left to right. On the left marks_entry writes the results table. Arrows run from results to three programs on the right: report_cards and transcripts, whose reads are in the documents, and fees_report, whose read is drawn as a thick dashed orange line because the documents do not mention it. The fees table, below results, is also read by fees_report, and that read is documented.](../images/ch87-figure-87-1.svg)
 
-**Figure 87.1.** Shared data is the strongest coupling and the hardest to see. Source: section 87.3.
+**Figure 87.1.** Shared data is the strongest coupling and the hardest to see. The dashed orange line is the read that no document mentions, so a change to the results table would break it without warning. Source: section 87.3.
 
 **Hidden dependency.** A read or write that the code makes and the documents do not mention. In the lab it is the fees report reading `results`. A hidden dependency is found by comparing what the documents declare with what the code touches, and the lab does exactly that.
 
@@ -49,7 +49,7 @@ The three ways to get data out of an old system are set out in Table 87.1.
 
 | Method | How it works | Strength | Weakness |
 | --- | --- | --- | --- |
-| Polling | Ask the table now and then for the latest rows | Simple, and needs no change to the old system | Misses a row that changed twice between polls |
+| Polling | Ask the table now and then for the latest rows | Simple, and needs no change to the old system | Misses the earlier of two changes to a row between polls |
 | Change data capture | Read the database's own log of changes | Sees every change, in order | Needs access to the log and a reader to run |
 | Outbox | The old program writes the row and an event in one transaction ([Chapter 44](ch:44)) | Never loses an event | Needs a change to the old program, and consumers must ignore repeats |
 
@@ -67,7 +67,7 @@ A last point before the example. A migration that goes wrong usually goes wrong 
 
 The school has four programs: marks entry, report cards, transcripts and the fees report. Walk through the move.
 
-1. *Build the coupling map from the code.* `results` is written by marks entry and read by report cards, transcripts and the fees report. The documents list only the first three readers. The difference is the hidden dependency. Table 87.2 records it.
+1. *Build the coupling map from the code.* `results` is written by marks entry and read by report cards, transcripts and the fees report. The documents list only the first two readers. The difference is the hidden dependency. Table 87.2 records it.
 2. *Record the behaviour.* Before any change, work out by hand five answers from the six rows of data: three report-card averages (70, 45 and 90), one transcript for pupil s2, and the list of pupils cleared by the fees report (s1 and s3). These five checks are the characterisation.
 3. *Stage 0, the starting point.* Three programs read the table directly. All five checks pass.
 4. *Stage 1, an interface.* Put a results interface in front of the table. Move report cards and transcripts onto it. The fees report still reads the table, so one direct reader remains. All five checks pass.
@@ -78,7 +78,7 @@ Had the map missed the fees report, stage 2 would have broken it, and the fees c
 *Steps to check stage 1.*
 
 1. Start with three direct readers of the table: report cards, transcripts and the fees report.
-2. Move report cards and transcripts onto the interface: 3 - 2 = 1 direct reader remains.
+2. Move report cards and transcripts onto the interface: 3 − 2 = 1 direct reader remains.
 3. Run the five checks; all pass, so stage 1 is safe.
 
 *Try it with.* A fifth program, the library report, also reads `results` but is missing from the documents. Say what Table 87.2 would show for it, and how many direct readers stage 0 would then have.
@@ -103,7 +103,7 @@ The stages of the move are set out in Table 87.3.
 
 ## 87.5 Trade-offs in practice: Safe moves cost time, fast ones cost nerve
 
-- *Parallel run or big bang.* A parallel run catches differences before users do and costs two systems at once. A big bang is cheap and leaves no way back. Use it only for a small, low-risk change. Choose this when a wrong answer would reach users or money (a parallel run); choose a big bang only for a change you can reverse in minutes.
+- *Parallel run or big bang.* A parallel run catches differences before users do and costs two systems at once. A big bang is cheap and puts every user at risk at once. Use it only for a small, low-risk change. Choose this when a wrong answer would reach users or money (a parallel run); choose a big bang only for a change you can reverse in minutes.
 - *Poll or capture.* Polling is simple and is enough when a late or merged view does not matter. Capture is exact and needs the log.
 - *Change the old program or leave it alone.* An outbox needs a change to code you do not trust. Capture reads from outside.
 - *Few big stages or many small ones.* Small stages are easier to test and undo and take longer. Choose the size you can undo. Choose this when the data is shared by many programs (small stages); choose one stage only for a table with a single reader.
@@ -192,6 +192,10 @@ The answers are in `labs/ch87_legacy_change/ANSWERS.md`.
 
 11. "We must move our old database behind a new service, and nobody knows what reads it. Where do you start?"
 
+*Write your own*
+
+12. Pick a register, price list or spreadsheet that several people around you depend on. Watch who really reads it and compare that with who is meant to. Plan its replacement in three stages, with three recorded answers to check at each stage.
+
 ## 87.9 Design record: A migration plan with its recorded behaviour
 
 The artefact here is a migration plan: the coupling map, the recorded behaviours, the stages with their checks and way back, the method for getting data out, and what is not known (template in Appendix A). Table 87.5 fills one for the results table.
@@ -204,7 +208,7 @@ The artefact here is a migration plan: the coupling map, the recorded behaviours
 | Hidden dependency | Fees report reads results | Planted gap, found by comparison |
 | Recorded behaviour | Five answers worked out by hand | Pass at every stage |
 | Stages | Three, each with a way back | Table 87.3 |
-| Data out | Outbox for new events, capture for the history | Table 87.1 |
+| Data out | Outbox for programs you can change, change capture for the rest | Table 87.1 |
 | Strategy | Pilot (30 users, high risk, cannot run both) | Lab's strategy function |
 | Not known | Monthly and yearly jobs, real data volume | Listed, not hidden |
 
@@ -225,7 +229,7 @@ The entries are choices for this example, not rules.
 - Is there a period for which the old store is kept?
 - Does the plan list what was not known?
 
-*Failure stories.* In the lab, the fees report reads the results table without the documents saying so, and a move that followed the documents would have broken it (from the lab; the lab, not an outside incident).
+*Failure stories.* In the lab, the fees report reads the results table without the documents saying so, and a move that followed the documents would have broken it (from the lab, not an outside incident).
 
 *Further reading.* Carter on staged migration and source of record, treated as ideas only. Bellemare on outbox, change capture and duplicate handling in event-driven systems.
 

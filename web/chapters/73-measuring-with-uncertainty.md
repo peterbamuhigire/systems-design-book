@@ -1,12 +1,12 @@
 ---
 title: "Measuring with uncertainty"
-description: "Put an interval on a metric, size a test and catch peeking, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "A gain of 0.008 in PR-AUC may be luck, and a two-week test may see nothing. Put an interval on a metric, size a test and catch peeking, with a lab."
 chapter: 73
 part: 7
 needs: [67, 69, 71]
 read_minutes: 60
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: Chapters [67](ch:67), [69](ch:69) and [71](ch:71). You will meet: bootstrap interval, paired comparison, statistical power, A/A test. Time: about 1 hour to read, 1 hour for the lab.*
@@ -29,19 +29,19 @@ By the end of this chapter you will be able to:
 
 **Bootstrap interval.** Draw a new test set of the same size from the old one, with replacement; recompute the metric; repeat a few hundred times. The middle 95% of the values is a confidence interval. It shows how much the metric would move on another, equally likely, test set.
 
-**Paired comparison.** Scoring two models on the same resample, so that they share the luck of the test set. Two models scored on the same transactions share most of their luck. Resample once and score both on the same resample; the interval on the difference is much narrower than the two intervals suggest.
+Figure 73.1 draws the steps and the intervals for two models, each on its own. PR-AUC (no unit) runs across, and a bar's height is how many of the 200 resamples gave that value.
 
-This is drawn in Figure 73.1.
+![The test set of 54,246 transactions is redrawn 200 times, with replacement, and PR-AUC is worked out on each new set. Below, two histograms of the 200 values, where a bar's height is how many values fell there. For 3 epochs the PR-AUC is 0.561 and the middle 95% runs from 0.468 to 0.644. For 6 epochs the PR-AUC is 0.569 and the middle 95% runs from 0.473 to 0.646. The two intervals overlap almost completely.](../images/ch73-figure-73-1.svg)
 
-![One test set of transactions is resampled with replacement many times and PR-AUC is computed for each resample. The middle 95 percent of the values is the interval. For 3 epochs the PR-AUC is 0.561 with interval 0.468 to 0.644; for 6 epochs it is 0.569 with interval 0.473 to 0.646. The intervals overlap almost completely.](../images/ch73-figure-73-1.svg)
+**Figure 73.1.** Resampling the transactions 200 times gives a spread of PR-AUC values, whose middle 95% is the interval. The dashed lines mark the PR-AUC of the test set itself. Source: lab ch73_fraud_measurement, `python -m labs.ch73_fraud_measurement.measure_lab`, default seed.
 
-**Figure 73.1.** Resampling the transactions many times gives a spread of PR-AUC values, whose middle 95% is the interval. Source: section 73.3.
+**Paired comparison.** Scoring two models on the same resample, so that they share the luck of the test set. The interval on the difference is then much narrower than the two separate intervals suggest.
 
-**Statistical power.** The chance that a test detects an effect of a stated size when it is real. For fraud, the sample size is the number of frauds, not transactions. Detecting a catch rate of 90% against 85% needs about 680 frauds in each arm. At seven frauds a day, that is months, not weeks.
+**Statistical power.** The chance that a test detects an effect of a stated size when it is real. For fraud, the sample size is the number of frauds, not transactions. Detecting a catch rate of 90% against 85% needs about 680 frauds in each arm, if false alarms are held to 5% and the chance of detection is to be 80%. At seven frauds a day, that is months, not weeks.
 
 **A/A test.** An experiment that gives both arms the same model, so that any "significant" difference is a false alarm; about 5% of such tests should show one.
 
-*Peeking.* Checking every day and stopping at the first p below 0.05 gives the noise thirty chances to cross the line.
+*Peeking.* Checking every day and stopping at the first p below 0.05 gives the noise thirty chances to cross the line. Here p is the chance of a difference at least this large when the two arms are really the same.
 
 *Takeaway.* Put an interval on every metric, compare models on the same resample, size tests by the number of frauds, and plan the looks so that peeking cannot invent a winner.
 
@@ -62,7 +62,7 @@ The difference is less than a twentieth of the width of either interval, and its
 *Steps to check the table.*
 
 1. The 3-epoch interval is 0.644 − 0.468 = 0.176 wide.
-2. The paired difference is +0.007.
+2. The paired difference is +0.007, taken before rounding; the rounded scores, 0.569 − 0.561, would give 0.008.
 3. Divide: 0.007 / 0.176 is about 0.04, under a twentieth (0.05) of the width.
 
 *Try it with.* How wide is the paired interval, from -0.047 to +0.053? Is it narrower than 0.176, and does it include zero?
@@ -131,7 +131,7 @@ def bootstrap(y, a, b=None, resamples=200, seed=73):
 | Part C, tested daily | 31.5% significant |
 | `--lift 0.1 --salts 50 --resamples 100` | 138 frauds per arm, about 41 days; power 40% / 68% / 99%; A/A 6.0% once, 38.0% with daily peeking |
 
-The two models cannot be told apart on this test set; a two-week online test would detect a five-point improvement in catch rate only 13% of the time; and daily peeking turns 5% false alarms into about a third.
+The two models cannot be told apart on this test set. A two-week online test would detect a five-point improvement in catch rate only 13% of the time, and daily peeking turns 5% false alarms into about a third.
 
 *When your result differs.* The bootstrap uses `seed=73` and the models use seed 0, so Table 73.2 must match exactly. If it differs, check that `resamples` is still 200 and that you left `--lift`, `--salts` and `--resamples` at their defaults; only the last row changes them.
 
@@ -172,6 +172,10 @@ The answers are in `solutions/ch73_fraud_measurement/ANSWERS.md`.
 
 9. "Product wants a two-week A/B test of the new fraud model. How do you design it, and what would you tell them about what it can show?"
 
+*Write your own*
+
+10. Write ten measurements of your own, such as minutes waited for a bus, on ten slips of paper. Draw a slip and put it back, ten times, and note the mean. Repeat twenty times. Drop the lowest and highest means and report the interval. Would it support changing your route?
+
 ## 73.9 Design record: A decision record for measuring a model change
 
 The artefact here is a decision record (template in Appendix A). Table 73.3 fills one from the lab results and the answer-key extensions.
@@ -202,7 +206,9 @@ Now do the same for your own system.
 - Are the looks fixed in advance, with the error rate corrected for them?
 - Do guardrail metrics, such as false alarms and latency, run alongside the fraud metric?
 
-*Failure stories.* In the lab, 200 A/A tests with the same model in both arms called 31.5% of them significant when the team stopped at the first p below 0.05 in daily looks, against the 5% expected (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* The lab ran 200 A/A tests, with the same model in both arms. Stopping at the first p below 0.05 in daily looks called 31.5% of them significant, against the 5% expected (from the lab, default seed). Source: the lab, not an outside incident.
+
+*Last checked.* December 2026. The authors, title, publisher and year of the book on the bootstrap were checked, and so was the subject of chapter 19 of the book on experiments.
 
 *Further reading.* Bradley Efron and Robert J. Tibshirani, *An Introduction to the Bootstrap*, Chapman and Hall, 1993. Ron Kohavi, Diane Tang and Ya Xu, *Trustworthy Online Controlled Experiments*, Cambridge University Press, 2020, chapter 19 (the A/A test).
 

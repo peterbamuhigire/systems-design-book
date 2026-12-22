@@ -1,34 +1,82 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 274" width="580" height="274" role="img">
-<title>Stakeholder map for a clinic appointment service</title>
-<desc>The clinic appointment service in the middle with six stakeholders around it. The payer, the clinic owner, wants low cost. The user, the nurse, wants a fast screen. The patient wants the reminder to arrive. The operator wants few night calls. The maintainer wants easy changes. The regulator wants health records protected. The payer is marked because the payer is not always the user.</desc>
-<rect width="580" height="274" fill="#FFFFFF"/>
-<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Six kinds of stakeholder around one clinic appointment service</text>
-<line x1="100" y1="63" x2="280" y2="130" stroke="#6B6B6B" stroke-width="1"/>
-<line x1="290" y1="57" x2="280" y2="130" stroke="#6B6B6B" stroke-width="1"/>
-<line x1="480" y1="63" x2="280" y2="130" stroke="#6B6B6B" stroke-width="1"/>
-<line x1="100" y1="193" x2="280" y2="130" stroke="#6B6B6B" stroke-width="1"/>
-<line x1="290" y1="213" x2="280" y2="130" stroke="#6B6B6B" stroke-width="1"/>
-<line x1="480" y1="193" x2="280" y2="130" stroke="#6B6B6B" stroke-width="1"/>
-<rect x="210" y="100" width="140" height="60" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="280.0" y="127.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Clinic appointment</text>
-<text x="280.0" y="141.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">service</text>
-<rect x="20" y="40" width="160" height="46" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="100.0" y="60.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Payer: the owner</text>
-<text x="100.0" y="74.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">wants low cost</text>
-<rect x="210" y="34" width="160" height="46" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="290.0" y="54.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">User: the nurse</text>
-<text x="290.0" y="68.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">wants a fast screen</text>
-<rect x="400" y="40" width="160" height="46" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="480.0" y="60.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Patient</text>
-<text x="480.0" y="74.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">wants the reminder to arrive</text>
-<rect x="20" y="170" width="160" height="46" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="100.0" y="190.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Operator</text>
-<text x="100.0" y="204.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">wants few night calls</text>
-<rect x="210" y="190" width="160" height="46" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="290.0" y="210.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Maintainer</text>
-<text x="290.0" y="224.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">wants easy changes</text>
-<rect x="400" y="170" width="160" height="46" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="480.0" y="190.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Regulator</text>
-<text x="480.0" y="204.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">wants health records protected</text>
-<text x="20.0" y="262.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">The payer (orange) is not always the user. Ask each kind before you write a requirement.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 272" width="432" height="272" role="img">
+<title>Six stakeholders of one appointment service</title>
+<desc>The clinic appointment service stands in the middle with three people on each side, each saying what they want. Left, from the top: the payer, the clinic owner, wants low cost; the user, the nurse, wants a fast screen; the patient wants the reminder to arrive. Right: the operator wants few night calls; the maintainer wants easy changes; the regulator wants health records protected. The payer and the user are marked as two different people whose wishes can conflict.</desc>
+<rect width="432" height="272" fill="#FFFFFF"/>
+<rect x="170" y="9" width="92" height="254" rx="5" fill="#D9D9D9"/>
+<rect x="170" y="9" width="92" height="254" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<g transform="translate(193 84) scale(1.4375)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="0.93" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="8" width="24" height="21" rx="0"/><path d="M2.5 8H29.5L27 4H5Z"/><path d="M13.5 29V23H18.5V29"/><path d="M14.6 11H17.4V13.8H20.2V16.6H17.4V19.4H14.6V16.6H11.8V13.8H14.6Z" fill="#1A1A1A" stroke="none"/></g>
+<circle cx="34" cy="22" r="7" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M20 48 C20 28 48 28 48 48 Z" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="66" y="9" width="84" height="48" rx="5" fill="#CFE2F3"/>
+<rect x="66" y="9" width="84" height="48" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M66 28.0 L58 35.0 L66 38.0" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="66" y1="29" x2="66" y2="37" stroke="#CFE2F3" stroke-width="2.4"/>
+<path d="M150 33 L164 33" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M170 33 L162.8 29.52 L162.8 36.48 Z" fill="#1A1A1A"/>
+<circle cx="398" cy="22" r="7" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M384 48 C384 28 412 28 412 48 Z" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="282" y="9" width="84" height="48" rx="5" fill="#FFFFFF"/>
+<rect x="282" y="9" width="84" height="48" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M366 28.0 L374 35.0 L366 38.0" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="366" y1="29" x2="366" y2="37" stroke="#FFFFFF" stroke-width="2.4"/>
+<path d="M282 33 L268 33" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M262 33 L269.2 36.48 L269.2 29.52 Z" fill="#1A1A1A"/>
+<circle cx="34" cy="120" r="7" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M20 146 C20 126 48 126 48 146 Z" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="66" y="107" width="84" height="48" rx="5" fill="#CFE2F3"/>
+<rect x="66" y="107" width="84" height="48" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M66 126.0 L58 133.0 L66 136.0" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="66" y1="127" x2="66" y2="135" stroke="#CFE2F3" stroke-width="2.4"/>
+<path d="M150 131 L164 131" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M170 131 L162.8 127.52 L162.8 134.48 Z" fill="#1A1A1A"/>
+<circle cx="398" cy="120" r="7" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M384 146 C384 126 412 126 412 146 Z" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="282" y="107" width="84" height="48" rx="5" fill="#FFFFFF"/>
+<rect x="282" y="107" width="84" height="48" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M366 126.0 L374 133.0 L366 136.0" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="366" y1="127" x2="366" y2="135" stroke="#FFFFFF" stroke-width="2.4"/>
+<path d="M282 131 L268 131" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M262 131 L269.2 134.48 L269.2 127.52 Z" fill="#1A1A1A"/>
+<circle cx="34" cy="218" r="7" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M20 244 C20 224 48 224 48 244 Z" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="66" y="205" width="84" height="48" rx="5" fill="#FFFFFF"/>
+<rect x="66" y="205" width="84" height="48" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M66 224.0 L58 231.0 L66 234.0" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="66" y1="225" x2="66" y2="233" stroke="#FFFFFF" stroke-width="2.4"/>
+<path d="M150 229 L164 229" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M170 229 L162.8 225.52 L162.8 232.48 Z" fill="#1A1A1A"/>
+<circle cx="398" cy="218" r="7" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M384 244 C384 224 412 224 412 244 Z" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="282" y="205" width="84" height="48" rx="5" fill="#FFFFFF"/>
+<rect x="282" y="205" width="84" height="48" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M366 224.0 L374 231.0 L366 234.0" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="366" y1="225" x2="366" y2="233" stroke="#FFFFFF" stroke-width="2.4"/>
+<path d="M282 229 L268 229" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M262 229 L269.2 232.48 L269.2 225.52 Z" fill="#1A1A1A"/>
+<line x1="108" y1="64" x2="108" y2="100" stroke="#C25A00" stroke-width="2.2"/>
+<path d="M108 105 L111.91 96.9 L104.09 96.9 Z" fill="#C25A00"/>
+<path d="M108 59 L104.09 67.1 L111.91 67.1 Z" fill="#C25A00"/>
+<text x="216" y="152" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Clinic</text>
+<text x="216" y="165.97" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">appointment</text>
+<text x="216" y="179.94" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">service</text>
+<text x="34" y="61" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Payer</text>
+<text x="34" y="74" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">clinic owner</text>
+<text x="108" y="36.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Low cost</text>
+<text x="398" y="61" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Operator</text>
+<text x="324" y="29.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Few night</text>
+<text x="324" y="43.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">calls</text>
+<text x="34" y="159" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">User</text>
+<text x="34" y="172" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">nurse</text>
+<text x="108" y="134.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">A fast screen</text>
+<text x="398" y="159" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Maintainer</text>
+<text x="324" y="134.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Easy changes</text>
+<text x="34" y="257" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Patient</text>
+<text x="108" y="225.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">The reminder</text>
+<text x="108" y="239.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">arrives</text>
+<text x="398" y="257" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Regulator</text>
+<text x="324" y="218.11" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Health</text>
+<text x="324" y="232.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">records</text>
+<text x="324" y="246.05" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">protected</text>
+<text x="115" y="79" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">can</text>
+<text x="115" y="92" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">conflict</text>
 </svg>

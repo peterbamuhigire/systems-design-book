@@ -48,8 +48,22 @@ def test_export_reads_parts_0_to_9_that_exist(tmp_path, monkeypatch):
     monkeypatch.setattr(export_web, "BOOK", tmp_path)
     assert [p for p, _ in export_web.part_files()] == [0, 1, 8, 9]
     chapters = export_web.book_chapters()
-    assert sorted(chapters) == [77, 78, 85, 86]           # F chapters are not in the numbered web export
+    assert sorted(chapters, key=export_web.label_key) == ["F1", "77", "78", "85", "86"]
     assert [n for n, _, _ in export_web.part_intros()] == [0, 1, 8, 9]
+
+
+def test_export_links_and_needs_know_f_chapters():
+    known = {"F1", "F2", "F3", "6", "7"}
+    line = "See Chapter F2, then Chapters F3, 6 and 7. Chapter F9 is not known; Chapter F2 again."
+    assert export_web.link_chapters(line, "F1", set(), known) == (
+        "See [Chapter F2](ch:F2), then Chapters [F3](ch:F3), [6](ch:6) and [7](ch:7). "
+        "Chapter F9 is not known; Chapter F2 again.")
+    assert export_web.needs("*Needs: Chapter F3 (bytes); Chapters 4 to 6. Time: x*") == ["F3", "4", "5", "6"]
+
+
+def test_every_chapter_of_the_book_is_exported():
+    assert set(export_web.book_chapters()) == set(export_web.manifest()) == set(export_web.meta())
+    assert len(export_web.manifest()) == 100
 
 
 def test_check_book_reads_f_chapters_and_prints_relative_paths(tmp_path):

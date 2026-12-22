@@ -1,19 +1,19 @@
 ---
 title: "Rate limiting"
-description: "Implement five limiters and choose one for the traffic, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "One school's burst crowded out the others at a boundary. Implement five limiters and choose one for the traffic, then test it in a lab you run yourself."
 chapter: 5
 part: 1
 needs: [2, 4]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 2](ch:2) (latency and throughput limits); [Chapter 4](ch:4) (a read then a write loses updates). You will meet: rate limiting, quota, spike arrest, fixed window counter, sliding log, sliding window counter, token bucket, leaky bucket. Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ## 5.1 The problem: One school's burst crowded out the others at a boundary
 
-A bulk short message service (SMS) gateway lets schools send fee reminders to parents, and limits each school to 10 messages a second so that one school cannot crowd out the rest. The team implements it the obvious way: count messages per calendar second, and reset the count when the second changes. A school's batch job sends 10 messages at 12:00:00.95 and 10 more at 12:00:01.05. All 20 are accepted within a tenth of a second, double the promised rate, at exactly the moment the gateway is busiest.
+A bulk short message service (SMS) gateway lets schools send fee reminders to parents, and limits each school to 10 messages a second so that one school cannot crowd out the rest. The team implements it the obvious way: count messages per calendar second, and reset the count when the second changes. A school's batch job sends 10 messages at 12:00:00.95 and 10 more at 12:00:01.05. All 20 are accepted within a tenth of a second, double the promised rate.
 
 Rate limiting protects a service from overload, enforces fair use between customers, and controls cost. This chapter compares the five standard algorithms on exactly this kind of burst. The question: which algorithm keeps the promised rate at a boundary?
 
@@ -31,7 +31,7 @@ By the end of this chapter you will be able to:
 
 **Rate limiting** caps how many requests a client may make in a span of time. Every algorithm below enforces "L requests per window W". They differ in what they remember and how strictly they hold the line.
 
-Three kinds of limit work on two time scales. A **quota** caps total use over a long span, such as 100,000 checks a month. A rate limit caps requests per second or minute. **Spike arrest** caps a short burst, such as 50 requests in any 100 milliseconds, so a sudden crowd cannot reach the backend while the rate and the quota both still look fine. A unstructured supplementary service data (USSD) gateway for a national ID check needs all three on the day exam results are announced: a monthly quota for each partner, a rate for each partner, and a spike cap for the first minute, when every parent checks at once. The algorithms below enforce the rate and, with a small window, the spike cap.
+Three kinds of limit work on two time scales. A **quota** caps total use over a long span, such as 100,000 checks a month. A rate limit caps requests per second or minute. **Spike arrest** caps a short burst, such as 50 requests in any 100 milliseconds, so a sudden crowd cannot reach the backend while the rate and the quota both still look fine. An unstructured supplementary service data (USSD) gateway for a national ID check needs all three on the day exam results are announced: a monthly quota for each partner, a rate for each partner, and a spike cap for the first minute, when every parent checks at once. The algorithms below enforce the rate and, with a small window, the spike cap.
 
 **Fixed window counter.** Divide time into windows (each whole second), count requests in the current window, reject when the count reaches L. One integer per client. Its flaw is the boundary: L requests at the end of one window and L at the start of the next are 2L in a very short span.
 
@@ -51,13 +51,13 @@ where f is how far we are into the current window (0 to 1). It assumes the previ
 
 *Where limiters sit.* Usually in the API gateway ([Chapter 25](ch:25)) or a shared store such as Redis, so every server sees the same counts. A limiter on each server separately allows L times the number of servers. [Chapter 37](ch:37) builds a distributed limiter.
 
-*What the client sees.* Hypertext Transfer Protocol (HTTP) 429 Too Many Requests with a `Retry-After` header. Well-behaved clients wait that long, with a random extra delay ([Chapter 11](ch:11)). Many APIs also send `RateLimit-Limit` and `RateLimit-Remaining` so clients can slow down before they hit the wall.
+*What the client sees.* Hypertext Transfer Protocol (HTTP) 429 Too Many Requests with a `Retry-After` header. Well-behaved clients wait that long, with a random extra delay ([Chapter 11](ch:11)). Many APIs also send `RateLimit-Limit` and `RateLimit-Remaining` so clients can slow down before they reach the limit.
 
 The token bucket is drawn in Figure 5.1. The bucket's capacity B sets the largest burst; the refill rate sets the long-run limit. Every other algorithm in this chapter answers the same question, "allow this request?", with different memory.
 
-![A bucket holding up to B tokens is refilled at L over W tokens a second. A request that finds a token takes one and is allowed. A request that finds the bucket empty is rejected with HTTP 429.](../images/ch05-figure-5-1.svg)
+![A bucket with round tokens in it stands above the limiter. An arrow into the top of the bucket is the refill, L/W tokens a second; the bucket holds B tokens at most. A client sends a request to the limiter, which asks whether a token is left. If yes, it takes one token from the bucket and passes the request on to the service. If no, it sends the client the reply 429 and the request goes no further.](../images/ch05-figure-5-1.svg)
 
-**Figure 5.1.** Token bucket with refill, take, allow and reject. Source: section 5.3.
+**Figure 5.1.** Token bucket with refill, take, allow and reject. The bucket's size sets the largest burst, and the refill sets the rate that can last. Source: section 5.3.
 
 *Takeaway.* Every limiter trades memory for strictness. Pick the algorithm by how much of a burst you can bear at the boundary.
 
@@ -67,11 +67,9 @@ Limit: 10 per second. Ten requests arrive at 0.95 s and ten more at 1.05 s.
 
 1. *Fixed window.* The count resets at 1.0 s, so all 20 pass.
 2. *Sliding log.* It still holds ten timestamps from the last second, so none of the second ten pass.
-3. *Buckets and counter.* Each has regained about a tenth of its allowance, so one more passes.
+3. *Buckets and counter.* By 1.05 s each has room for one more request, so one more passes.
 
 The details are in Table 5.1.
-
-*Try it with.* Move the second burst to 1.5 s. How many of its ten does the sliding log accept?
 
 **Table 5.1.** Five algorithms at a window boundary
 
@@ -85,6 +83,8 @@ The details are in Table 5.1.
 
 Only the fixed window lets 20 requests through in 0.1 s. The other four stay at or near the limit.
 
+*Try it with.* Move the second burst to 1.5 s. How many of its ten does the sliding log accept?
+
 ## 5.5 Trade-offs: No algorithm wins on every column, so choose by the failure that matters
 
 The five algorithms compare on memory, accuracy, bursts and delay as Table 5.2 shows.
@@ -96,7 +96,7 @@ The five algorithms compare on memory, accuracy, bursts and delay as Table 5.2 s
 | Fixed window | 1 counter | Poor: up to 2L | Yes, at boundaries | No |
 | Sliding log | Up to L timestamps | Exact | No | No |
 | Sliding window counter | 2 counters | Close | Slightly | No |
-| Token bucket | 2 numbers | Good | Yes, up to B, by design | No |
+| Token bucket | 2 numbers | Up to B plus the refill | Yes, up to B, by design | No |
 | Leaky bucket | Queue of B | Exact output rate | Absorbed in the queue | Yes |
 
 - *Token bucket* is the usual default for public APIs: cheap, and it allows short bursts that real clients produce. Choose this when clients send short bursts.
@@ -108,7 +108,7 @@ The five algorithms compare on memory, accuracy, bursts and delay as Table 5.2 s
 
 - *Per-server limits behind a balancer.* Ten servers each allowing 10/s allow 100/s in total.
 - *Read-then-increment races.* Two servers read the count 9 from Redis and both allow. Use an atomic increment or a Lua script (the lost update from [Chapter 4](ch:4) again).
-- *Rejecting with 500 or 503.* Clients treat these as server faults and retry immediately. Send 429 with Retry-After.
+- *Rejecting with 500 or 503.* Many clients treat these as server faults and retry at once. Send 429 with Retry-After.
 - *Limiting by Internet Protocol (IP) only.* Many users share one IP behind a corporate proxy or mobile carrier. Limit by API key or account where you can.
 
 ## 5.7 The lab: Race five algorithms through a boundary burst
@@ -187,15 +187,15 @@ The measuring function slides a 1-second span across the accepted requests and r
 
 Every algorithm accepts all 40 steady requests. They differ only on the burst. The fixed window doubles the limit; the sliding log holds it exactly; the other three allow one extra request because of refill or overlap weighting, while the leaky bucket delivers it later so that the backend never sees more than 10 in a second.
 
-The worst 1-second spans are set against the limit in Figure 5.2, and the token bucket's count through the burst is plotted in Figure 5.3.
+Figure 5.2 sets the worst 1-second spans against the limit: each box is one request let through. Figure 5.3 follows the token bucket through the burst, with the 20 requests in order across and the tokens left up.
 
-![Through the boundary burst the fixed window accepts 20 requests in one second, twice the limit of 10. The sliding log accepts 10, the sliding window counter and the token bucket 11, and the leaky bucket delivers 10 a second to the backend.](../images/ch05-figure-5-2.svg)
+![Five rows of boxes, one box for each request in the busiest 1-second span, with a dashed line after the limit of 10. The fixed window lets through 20, twice the limit. The sliding log lets through 10, the sliding window counter 11 and the token bucket 11. The leaky bucket sends 10 on to the backend.](../images/ch05-figure-5-2.svg)
 
-**Figure 5.2.** Most requests accepted in any 1-second span by each algorithm, with the limit of 10. Source: lab ch05_rate_limiting, `python -m labs.ch05_rate_limiting.rate_limit_lab`.
+**Figure 5.2.** Most requests let through in any 1-second span by each algorithm, with the limit of 10. The leaky bucket's count is taken where the requests reach the backend. Source: lab ch05_rate_limiting, `python -m labs.ch05_rate_limiting.rate_limit_lab`.
 
-![The bucket starts full with 10 tokens. The first ten requests at 0.95 seconds take one token each and empty it. By 1.05 seconds the refill has restored about one token: request 11 finds just under one and is refused, request 12 takes the token, and requests 13 to 20 are refused.](../images/ch05-figure-5-3.svg)
+![A bar chart of the tokens left after each of 20 requests, with a tick under each accepted request and a cross under each refused one. The bucket starts with 10 tokens. Requests 1 to 10, sent from 0.95 seconds, are accepted and the bars step down from 9 to almost 0. By 1.05 seconds the refill has added about one token. Request 11 finds a hair under one token and is refused, request 12 takes the token, and requests 13 to 20 are refused.](../images/ch05-figure-5-3.svg)
 
-**Figure 5.3.** Tokens left in the bucket after each burst request. Source: lab ch05_rate_limiting, `python -m labs.ch05_rate_limiting.rate_limit_lab`.
+**Figure 5.3.** Tokens left in the bucket after each burst request. The bucket starts full, with 10 tokens. Request 11 is refused because rounding in the computer's arithmetic leaves the bucket very slightly under one token. Source: lab ch05_rate_limiting, `python -m labs.ch05_rate_limiting.rate_limit_lab`.
 
 *When your result differs.* The burst times are fixed, so the table must match exactly. If the sliding window counter or token bucket accepts a different number, check how your clock rounds the 0.1 s gap.
 
@@ -231,6 +231,10 @@ The worst 1-second spans are set against the limit in Figure 5.2, and the token 
 *Interview question*
 
 9. "Design rate limiting for an SMS gateway with 1 million sender accounts, a limit of 100 messages per minute per account, and 50 gateway servers. Where is the state, what algorithm, and what happens if the state store goes down?"
+
+*Write your own*
+
+10. Something at your school or workplace runs out when one person takes too much: printer pages, Wi-Fi data, free messages. Protect it with a token bucket. Choose B and the refill rate, then calculate the most one person can take in the first hour and in a full day.
 
 The answers are in `solutions/ch05_rate_limiting/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
 

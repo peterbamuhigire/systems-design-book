@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 222" width="432" height="222" role="img">
+<title>A system, its boundary, inputs and outputs</title>
+<desc>A dashed boundary holds three components: the app, the payment service and the ledger, joined by arrows. An arrow labelled input, send 5,000, enters from a customer on the left. An arrow labelled output, done or refused, goes back to the customer. The mobile network, the bank and the power supply stand outside the boundary: they are the environment.</desc>
+<rect width="432" height="222" fill="#FFFFFF"/>
+<rect x="108" y="14" width="210" height="146" rx="4" fill="none" stroke="#6B6B6B" stroke-width="1.33" stroke-dasharray="5.3 4"/>
+<circle cx="27" cy="60" r="7" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M13 86 C13 66 41 66 41 86 Z" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M134 48 L194 48 L194 88 L124 88 L124 58 Z" fill="#CFE2F3"/>
+<path d="M134 48 L194 48 L194 88 L124 88 L124 58 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="232" y="48" width="74" height="40" rx="5" fill="#CFE2F3"/>
+<rect x="232" y="48" width="74" height="40" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M232 115 A37 7 0 0 1 306 115 V145 A37 7 0 0 1 232 145 Z" fill="#CFE2F3"/>
+<path d="M232 115 A37 7 0 0 1 306 115 V145 A37 7 0 0 1 232 145 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M232 115 A37 7 0 0 0 306 115" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M45 60 L118 60" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M124 60 L116.8 56.52 L116.8 63.48 Z" fill="#1A1A1A"/>
+<path d="M124 78 L46 78" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+<path d="M52.2 81.48 L45 78 L52.2 74.52" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M194 68 L226 68" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M232 68 L224.8 64.52 L224.8 71.48 Z" fill="#1A1A1A"/>
+<path d="M269 88 L269 102" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M269 108 L272.48 100.8 L265.52 100.8 Z" fill="#1A1A1A"/>
+<g transform="translate(332 52) scale(0.8750)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.52" stroke-linejoin="round" stroke-linecap="round"><path d="M16 9L8 30 M16 9L24 30 M12.3 19H19.7 M10.2 25H21.8 M12.3 19L21.8 25 M10.2 25L19.7 19" fill="none"/><circle cx="16" cy="7" r="1.9" fill="#1A1A1A" stroke="none"/><path d="M11 11.5C8.5 9 8.5 5 11 2.5 M21 11.5C23.5 9 23.5 5 21 2.5 M7.5 14C3.5 10 3.5 4 7.5 0.8 M24.5 14C28.5 10 28.5 4 24.5 0.8" fill="none"/></g>
+<g transform="translate(332 92) scale(0.8750)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.52" stroke-linejoin="round" stroke-linecap="round"><path d="M16 3L29 11H3Z"/><rect x="3" y="26" width="26" height="3.5" rx="0"/><rect x="6" y="11" width="3" height="15" rx="0"/><rect x="14.5" y="11" width="3" height="15" rx="0"/><rect x="23" y="11" width="3" height="15" rx="0"/></g>
+<g transform="translate(332 128) scale(0.8750)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.52" stroke-linejoin="round" stroke-linecap="round"><path d="M6 14V29H26V14"/><path d="M2.5 16L16 4L29.5 16"/><path d="M13.5 29V20H18.5V29"/></g>
+<text x="115" y="27" font-size="10.5" text-anchor="start" fill="#6B6B6B" font-family="Public Sans, sans-serif" font-weight="700">The system: ours to design</text>
+<text x="27" y="98" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Customer</text>
+<text x="159" y="71.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">App</text>
+<text x="269" y="71.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Service</text>
+<text x="269" y="138.33" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Ledger</text>
+<text x="77" y="40" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">input:</text>
+<text x="77" y="53" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">send 5,000</text>
+<text x="77" y="92" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">output:</text>
+<text x="77" y="105" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">done, or</text>
+<text x="77" y="118" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">refused</text>
+<text x="213" y="42" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">pay 5,000</text>
+<text x="261" y="102" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">move 5,000</text>
+<text x="332" y="27" font-size="10.5" text-anchor="start" fill="#6B6B6B" font-family="Public Sans, sans-serif" font-weight="700">The environment:</text>
+<text x="332" y="41" font-size="10.5" text-anchor="start" fill="#6B6B6B" font-family="Public Sans, sans-serif">not ours</text>
+<text x="368" y="64" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Mobile</text>
+<text x="368" y="77.34" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">network</text>
+<text x="368" y="110" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">The bank</text>
+<text x="368" y="140" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Power at</text>
+<text x="368" y="153.34" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">the shop</text>
+<text x="213" y="184" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Every arrow that crosses the dashed line is an input or an output.</text>
+<text x="213" y="200" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Name what it carries.</text>
+</svg>

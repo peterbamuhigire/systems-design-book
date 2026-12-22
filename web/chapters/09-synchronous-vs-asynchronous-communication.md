@@ -6,14 +6,14 @@ part: 1
 needs: [2]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 2](ch:2) (waiting grows sharply as load nears capacity). You will meet: synchronous communication, asynchronous communication, message queue. Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ## 9.1 The problem: A five-minute SMS outage failed 600 bookings that did not need the SMS yet
 
-A bus company's booking service calls an short message service (SMS) provider to send the ticket before it tells the passenger "booked". One evening the SMS provider goes down for five minutes. For those five minutes, every booking fails. The company loses 600 bookings because a ticket message could not be sent at that moment.
+A bus company's booking service calls a short message service (SMS) provider to send the ticket before it tells the passenger "booked". One evening the SMS provider goes down for five minutes. For those five minutes, every booking fails. The company loses 600 bookings because a ticket message could not be sent at that moment.
 
 The booking did not need the SMS to go out *now*. It needed the SMS to go out *eventually*. That difference is the difference between synchronous and asynchronous communication. The question: which steps must finish before the passenger sees "booked", and which can wait?
 
@@ -63,11 +63,11 @@ If μ is barely above λ, draining takes a very long time: the same 1/(1 − ρ)
 
 The same outage is drawn twice in Figure 9.1: once with the booking calling the SMS provider directly, once with a queue between them. The queue moves the failure from the passenger to the backlog: nothing is lost, and the cost is delay.
 
-![Two lanes for the same outage. Without a queue the booking calls the SMS provider and the 600 bookings made during the outage fail. With a queue the booking always succeeds and the SMS messages wait, up to 600, until the provider is back.](../images/ch09-figure-9-1.svg)
+![Two rows during the same outage. Top, direct call: the passenger's request reaches the booking service, which calls the SMS provider; the call fails, so the passenger is told the booking failed. 600 bookings fail. Bottom, with a queue: the booking service puts the SMS in a queue and at once tells the passenger it is booked. An SMS worker takes from the queue, and only its call to the provider fails. No booking fails, and up to 600 SMS wait until the provider is back.](../images/ch09-figure-9-1.svg)
 
-**Figure 9.1.** A queue keeps bookings succeeding while the SMS provider is down. Source: section 9.3.
+**Figure 9.1.** A queue keeps bookings succeeding while the SMS provider is down. In the top row the passenger meets the failure; in the bottom row only the worker does. Source: section 9.3.
 
-When the work is too slow to finish inside the request, answer `202 Accepted` at once, with a job id and a status link, and let the client ask again or receive a callback. A mobile-money payment shows why. The customer taps pay, the operator takes 40 seconds, and the customer gives up at 15. The callback then arrives for a request nobody is waiting on. The server must keep the job by its id, so a late callback still marks the fee as paid, and the status link tells a returning customer the truth. `202` means "received", not "done".
+When the work is too slow to finish inside the request, answer `202 Accepted` at once, with a job id and a status link, and let the client ask again or receive a callback. A mobile-money payment shows why. The customer taps pay, the operator takes 40 seconds, and the customer gives up after 15 seconds. The callback then arrives for a request nobody is waiting on. The server must keep the job by its id, so a late callback still marks the fee as paid, and the status link tells a returning customer the truth. `202` means "received", not "done".
 
 *Takeaway.* Keep synchronous only what the user waits for, and put a queue, sized for the longest outage you accept, between everything else.
 
@@ -81,8 +81,6 @@ Bookings arrive at λ = 2 per second. The SMS provider sends up to μ = 5 per se
 
 The details are in Table 9.1.
 
-*Try it with.* The outage lasts 600 s. How big is the backlog, and how long does it take to drain?
-
 **Table 9.1.** Synchronous and asynchronous design during a 5-minute outage
 
 |  | Synchronous | Asynchronous (queue) |
@@ -93,6 +91,8 @@ The details are in Table 9.1.
 | Oldest ticket's delay | n/a | about 300 s |
 
 The asynchronous design turns 600 lost bookings into 600 late tickets. If the SMS provider could send only 2.5 per second, the drain would take 600 / 0.5 = 1,200 s: twenty minutes of late tickets after a five-minute outage.
+
+*Try it with.* The outage lasts 600 s. How big is the backlog, and how long does it take to drain?
 
 ## 9.5 Trade-offs: Keep synchronous only what the passenger waits for
 
@@ -110,7 +110,7 @@ The asynchronous design turns 600 lost bookings into 600 late tickets. If the SM
 
 ## 9.7 The lab: Survive a 5-minute outage with a queue
 
-*Goal.* Simulate 15 minutes of bookings with a 5-minute SMS-provider outage, first with a synchronous call, then with an unbounded queue, then with a queue that holds only 300 messages, and compare failures, backlog, delay and recovery time.
+*Goal.* Simulate 15 minutes of bookings with a 5-minute SMS-provider outage, first with a synchronous call, then with an unbounded queue, then with a queue that holds only 300 messages. Compare failures, backlog, delay and recovery time.
 
 *Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch09_sync_vs_async/outage_lab.py` in the companion repository. Time moves in 1-second steps. Each second, 2 bookings arrive; when the SMS provider is up, it sends up to 5 messages.
 
@@ -167,11 +167,11 @@ for t in range(DURATION):
 | Worst SMS delay | n/a | 300 s | 300 s |
 | Back to normal after the outage | immediately | 199 s | 98 s |
 
-The synchronous design lost a third of the evening's bookings. The unbounded queue lost nothing and recovered in 199 s, matching 600 / (5 − 2) = 200 s. The 300-message queue recovered faster because it had less to drain, but it dropped 302 tickets: the 300 that did not fit during the outage, and 2 more in the first second after it, because that second's bookings arrived before the worker began draining. Figure 9.2 plots the queue depth second by second for both queues.
+The synchronous design lost 600 of the 1,800 bookings, a third. The unbounded queue lost nothing and recovered in 199 s, matching 600 / (5 − 2) = 200 s. The 300-message queue recovered faster because it had less to drain, but it dropped 302 tickets: the 300 that did not fit during the outage, and 2 more in the first second after it, because that second's bookings arrived before the worker began draining. Figure 9.2 plots both queues, with time in seconds across and the number of SMS waiting up.
 
-![Queue depth over 900 seconds. The unbounded queue climbs to 600 at the end of the outage and empties 199 seconds later. The queue bounded at 300 stops at 300, drops 302 messages and is back to normal 98 seconds after the outage.](../images/ch09-figure-9-2.svg)
+![Line chart of SMS waiting in the queue over 900 seconds, with the outage from 100 to 400 seconds shaded. The unbounded queue climbs to 600 when the provider returns and is back to normal 199 seconds later. The queue bounded at 300 stays flat at 300, drops 302 SMS and is back to normal 98 seconds after the outage.](../images/ch09-figure-9-2.svg)
 
-**Figure 9.2.** Queue depth through the outage. Source: lab ch09_sync_vs_async, `python -m labs.ch09_sync_vs_async.outage_lab`.
+**Figure 9.2.** Queue depth through the outage. The bounded queue recovers sooner, but it drops 302 messages to do so. Source: lab ch09_sync_vs_async, `python -m labs.ch09_sync_vs_async.outage_lab`.
 
 *When your result differs.* The outage and the arrivals are scripted, so 600 failed bookings and a drain within 2 seconds of 200 s must repeat exactly. A different count means the outage length or the arrival rate was edited.
 
@@ -212,6 +212,10 @@ The answers are in `solutions/ch09_sync_vs_async/ANSWERS.md`.
 
 9. "Walk me through what happens, end to end, when a passenger books a bus seat in your design. Which steps are synchronous, which are asynchronous, and what does the user see if the mobile-money operator, the conductor's manifest system or the SMS provider is down?"
 
+*Write your own*
+
+10. Think of a message your workplace sends after serving somebody: a receipt, a result, a reminder. Put it behind a queue. Estimate arrivals an hour, the longest outage and the sending rate, then calculate the backlog and the drain time, and choose a queue bound with a reason.
+
 ## 9.9 Design record: A communication decision record for the bus booking workflow
 
 The artefact here is a decision record (template in Appendix A). Table 9.3 fills one from the lab results and the worked example, so that the next engineer can see why each choice was made.
@@ -222,7 +226,7 @@ The artefact here is a decision record (template in Appendix A). Table 9.3 fills
 | --- | --- | --- | --- |
 | Collect the fare | Synchronous | The passenger needs the answer before "booked" | Never |
 | Send the SMS ticket | Asynchronous, through a queue | From the lab, a queue lost no bookings in a 5-minute outage | The ticket must arrive before the seat is held |
-| Queue bound | 600 messages (300 s at 2 a second) | Covers the 5-minute outage we want to absorb | Outages grow beyond 5 minutes |
+| Queue bound | 700 messages (300 s at 2 a second is 600, plus a margin) | Covers the 5-minute outage we want to absorb, with room for uneven arrivals | Outages grow beyond 5 minutes |
 | Queue full | Drop the SMS, raise an alert, keep the booking | A lost SMS costs less than a failed booking | Tickets can never be re-sent |
 | Consumer | Idempotent, keyed by booking id | Most queues deliver at least once | The queue gives exactly-once delivery |
 | Alert | Age of the oldest message over 120 s (assumption) | Depth alone hides a queue that keeps growing | Drain time is measured in production |
@@ -244,7 +248,7 @@ Now do the same for your own system.
 - Is the database write and the publish done with an outbox?
 - Do you know the drain time after an outage, not only the peak depth?
 
-*Failure stories.* The chapter's own story, 600 bookings lost in a five-minute SMS outage, is an illustration built for this book, not a reported incident. Outside incident sources: NOT_ASSESSED. Sources were recalled from the named documents and not re-fetched in this run (December 2026).
+*Failure stories.* The chapter's own story, 600 bookings lost in a five-minute SMS outage, is an illustration built for this book, not a reported incident. No outside incident is cited. The sources in this section were cited from memory of the named documents and were not reopened for this edition (December 2026).
 
 *Further reading.* Amazon SQS documentation on standard queues and at-least-once delivery. Chris Richardson, "Transactional outbox", microservices.io. Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, [Chapter 11](ch:11).
 

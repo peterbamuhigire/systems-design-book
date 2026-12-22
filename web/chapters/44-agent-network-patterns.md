@@ -1,12 +1,12 @@
 ---
 title: "Tricky patterns in a mobile-money agent network"
-description: "Fix a lost message, a stale worker, a growing queue and a slow tail, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "Four quiet failures can lose, repeat, stall or slow a money transaction. Fix a lost message, a stale worker, a growing queue and a slow tail, with a lab."
 chapter: 44
 part: 5
 needs: [11, 26, 27]
 read_minutes: 120
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 11](ch:11) (a failure can be retried or routed around), [Chapter 26](ch:26) (a queue holds messages until a worker takes them) and [Chapter 27](ch:27) (events tell other services that something happened). You will meet: outbox, fencing token, back-pressure, hedged request. Time: about 2 hours to read, 1 hour for the lab.*
@@ -15,7 +15,7 @@ updated: 2026-12-21
 
 Thousands of agents in shops take cash in and pay cash out for customers' mobile wallets. Each transaction is recorded in the ledger and announced to other systems: short message (SMS) receipts, agents' commissions, fraud checks. A settlement worker squares agents' accounts every half-minute. Notifications queue for an SMS gateway; balance lookups go to replicas.
 
-Four things go wrong in such a network that ordinary designs miss: a crash between two writes, a worker that does not know it has lost its job, a queue that grows without limit, and the rare request that is a hundred times slower than the rest. Each has a known pattern. The question: how do we survive a crash between two writes, a lost lease, a growing queue and a slow request?
+Four things go wrong in such a network that ordinary designs miss: a crash between two writes, a worker that does not know it has lost its job, a queue that grows without limit, and the rare request that is tens of times slower than the rest. Each has a known pattern. The question: how do we survive a crash between two writes, a lost lease, a growing queue and a slow request?
 
 ## 44.2 Learning goals: Fix a lost message, a stale worker, a growing queue and a slow tail
 
@@ -39,9 +39,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 44.1.
 
-![Four rows of failure, pattern and result. Write then publish, with a crash, is fixed by an outbox: 109 never announced become 0, at the cost of 107 announced twice. A stale lease holder is fixed by a fencing token: a period settled twice falls from 1 to 0. Overload is fixed by a bounded queue: the longest wait falls from 13 seconds to 1. A stalled lookup is fixed by a hedged request: p99 falls from 509.2 to 39.2 milliseconds with 2.1 percent extra load.](../images/ch44-figure-44-1.svg)
+![Four rows, each with a failure on the left and its pattern on the right. Lost message: a service saves in the ledger and crashes before it publishes to the message bus, so the message is lost; 109 were never announced. An outbox row saved with the ledger row, and a relay that sends it, lose 0 and announce 107 twice. Stale worker: worker A wakes after its lease has passed to B and both write, so 1 period is settled twice. With fencing tokens the ledger has seen 2 and refuses A's 1, so 0 are. Overload: an unbounded queue fills and the longest wait is 13 seconds. A bounded queue refuses 12,000 for a later retry and the longest wait is 1 second. Slow reply: one lookup waits for a stalled replica and p99 is 509.2 ms. A hedged request asks a second replica after 30 ms and p99 is 39.2 ms, for 2.1% extra requests.](../images/ch44-figure-44-1.svg)
 
-**Figure 44.1.** Each of four failures (lost message, stale worker, overload, slow reply) has its own pattern. Source: section 44.3.
+**Figure 44.1.** Each of four failures (lost message, stale worker, overload, slow reply) has its own pattern. Read each row from the failure on the left to the pattern that contains it on the right. Source: section 44.3 and the lab in section 44.7.
 
 Each pattern turns an occasional, silent failure into something bounded and visible.
 
@@ -53,11 +53,10 @@ If 2% of lookups stall and the rest take about 10 ms, the chance that a hedged r
 
 **Table 44.1.** Hedged requests against a stalled lookup
 
-| Requests | Chance of a stall | p99 |
-| --- | --- | --- |
-| One | 2% | a stalled request: hundreds of ms |
-| Hedged after 30 ms | 2% × 2% = 0.04% | about 30 ms + a normal reply ≈ 40 ms |
-| Extra load | the 2% that pass 30 ms send a second request | about 2% |
+| Requests | Chance of a stall | p99 | Extra requests |
+| --- | --- | --- | --- |
+| One | 2% | a stalled request: hundreds of ms | none |
+| Hedged after 30 ms | 2% × 2% = 0.04% | about 30 ms + a normal reply ≈ 40 ms | about 2%: those that pass 30 ms |
 
 The lab measures p99 falling from 509 ms to 39 ms for 2.1% more requests.
 
@@ -74,14 +73,14 @@ The lab measures p99 falling from 509 ms to 39 ms for 2.1% more requests.
 - *At least once.* The outbox never loses a message and sometimes sends one twice; consumers must deduplicate. Choose this when losing an announcement costs more than sending one twice and consumers can deduplicate; choose at most once only when a repeat is harmful and a loss is not.
 - *Lease length.* Longer leases survive longer pauses and delay takeover after a real crash; fencing makes the length a question of speed, not safety.
 - *Refusing work.* Back-pressure moves the problem to the producer, which must be able to wait or retry. Choose this when a long queue is worse than a refused request and producers can wait or retry; choose an unbounded queue only for work that can wait.
-- *Hedging.* Too early doubles the load; never hedge writes that are not idempotent.
+- *Hedging.* Too early adds load (38.1% more requests at 10 ms in the lab's extension); never hedge writes that are not idempotent.
 
 ## 44.6 Common mistakes: Four ways the patterns are applied wrongly
 
 - *Publishing from inside the database transaction.* The message goes out, then the transaction rolls back.
 - *Trusting a lease check made before a pause.* The fix is the fencing token, checked by the store at the write.
 - *Unbounded queues as a buffer for overload.* They turn overload into delay and memory exhaustion.
-- *Hedging everything at the median.* The load doubles and the stalls get worse.
+- *Hedging everything at the median.* Half of all requests are sent twice, and the extra load can make the stalls worse. Fix: hedge after the 95th percentile.
 
 ## 44.7 The lab: Crash a ledger, pause a worker, flood a queue and hedge a lookup
 
@@ -176,6 +175,10 @@ The answers are in `solutions/ch44_agent_patterns/ANSWERS.md`.
 
 10. "Design the transaction pipeline for a mobile-money agent network so that no transaction is lost or applied twice, settlement never runs twice, and overload is handled gracefully."
 
+*Write your own*
+
+11. Describe a two-step job at work that can be interrupted between the steps, such as recording a sale and sending the receipt. With your own volume and interruption rate, count the receipts lost without an outbox and repeated with one. Say how a repeat is recognised.
+
 ## 44.9 Design record: A failure-mode table for the agent network
 
 The artefact here is a failure-mode table (template in Appendix A). Table 44.3 fills one from the lab results and the answer-key extensions.
@@ -207,11 +210,11 @@ Now do the same for your own system.
 - Are hedged requests limited to reads that are safe to repeat?
 - Is the oldest outbox row's age on a dashboard with an alert?
 
-*Failure stories.* In 2016 Martin Kleppmann analysed a lease-based lock in which a client paused for a long garbage collection and then wrote to storage after its lease had passed to another client; his fix is the fencing token. His account is an analysis of a design, not an incident report. Source: Martin Kleppmann, "How to do distributed locking", 2016, recalled and not re-fetched in this run (December 2026); no numbers are taken from it. Jeffrey Dean and Luiz André Barroso described hedged requests as a way to cut tail latency in large services. Source: "The Tail at Scale", Communications of the ACM 56(2), 2013, recalled and not re-fetched; no numbers are taken from it.
+*Failure stories.* In 2016 Martin Kleppmann analysed a lease-based lock. In his example a client pauses for a long garbage collection, then writes to storage after its lease has passed to another client; his fix is the fencing token. His account is an analysis of a design, not an incident report. Source: Martin Kleppmann, "How to do distributed locking", 2016, details checked in December 2026; no numbers are taken from it. Jeffrey Dean and Luiz André Barroso described hedged requests as a way to cut tail latency in large services. Source: "The Tail at Scale", Communications of the ACM 56(2), 2013, details checked in December 2026; no numbers are taken from it.
 
 *Further reading.* Chris Richardson, *Microservices Patterns*, Manning, 2018, on the transactional outbox. The sources named above.
 
-*Last checked.* December 2026. The cited articles and the outbox book were recalled and not re-fetched; check them before quoting a figure or a date.
+*Last checked.* December 2026. The details of the cited articles were checked, but they were not read again in full; check them before quoting a figure or a date.
 
 ## 44.11 Summary: Write the message with the data, let the store judge leases, bound queues and hedge reads
 

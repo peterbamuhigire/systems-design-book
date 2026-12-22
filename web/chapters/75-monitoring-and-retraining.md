@@ -1,19 +1,19 @@
 ---
 title: "Monitoring and retraining"
-description: "Choose signals, read delayed labels and retrain with care, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "A model can lose recall while every dashboard stays green. Choose signals, read delayed labels and retrain with care, then test it in a lab."
 chapter: 75
 part: 7
 needs: [66, 67, 68, 69, 70, 71, 72, 73, 74]
 read_minutes: 60
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: Chapters [66](ch:66) to [74](ch:74). You will meet: population stability index, label maturity. Time: about 1 hour to read, 1 hour for the lab.*
 
 ## 75.1 The problem: A model can lose recall while every dashboard stays green
 
-The model went live on day 30 and worked. On day 45 the takeover gangs changed their habits: instead of moving the money within hours of the subscriber identity module (SIM) swap, they wait one or two days, so the swap is no longer "in the last 24 hours" when the money moves. Nothing breaks, no error is logged, and the dashboards stay green. This chapter asks which signals would have shown the change, how soon, and what retraining can and cannot fix. The question: which signal would have shown the change on day 45, and would retraining have fixed it?
+The model went live on day 30 and worked. On day 45 the takeover gangs changed their habits. Instead of moving the money within hours of the subscriber identity module (SIM) swap, they wait between half a day and two days. Often the swap is no longer "in the last 24 hours" when the money moves. Nothing breaks, no error is logged, and the dashboards stay green. This chapter asks which signals would have shown the change, how soon, and what retraining can and cannot fix. The question: which signal would have shown the change on day 45, and would retraining have fixed it?
 
 ## 75.2 Learning goals: Choose signals, read delayed labels and retrain with care
 
@@ -35,11 +35,11 @@ By the end of this chapter you will be able to:
 
 **Label maturity.** The share of a period's frauds that have been reported so far; show each recall figure with it and revise the figure as labels arrive.
 
-This is drawn in Figure 75.1.
+This is drawn in Figure 75.1, where days run across; the upper chart gives the score's daily PSI (no unit) and the lower one recall in %.
 
-![Three horizontal bars on a day scale from 0 to 8. Score drift and feature drift are available at once, from day 0. Recall is known only after the labels arrive, three to eight days later. In the lab, score drift stayed quiet while recall known after 3 days fell from 95 percent to 32 percent.](../images/ch75-figure-75-1.svg)
+![Two charts share a scale of days 30 to 60. The upper one shows the daily drift of the score, known the same day: it never passes 0.068, far below the 0.2 that is commonly read as a large shift. The lower one shows recall for each 5-day window of transactions, counting only the frauds reported within 3 days of its end: 95% for days 30 to 34, when 20 of 39 frauds were reported, 100% for days 35 to 39, when 12 of 24 frauds were reported, 100% for days 40 to 44, when 21 of 40 frauds were reported, 58% for days 45 to 49, when 26 of 52 frauds were reported, 62% for days 50 to 54, when 32 of 46 frauds were reported, 32% for days 55 to 59, when 31 of 45 frauds were reported. A dotted line marks day 45, when the gangs changed their habits.](../images/ch75-figure-75-1.svg)
 
-**Figure 75.1.** Score and feature drift are available at once; recall arrives only after labels do. Source: section 75.3.
+**Figure 75.1.** Score drift is known the same day but stays quiet after the gangs change; recall falls, and is known only after labels arrive. Each recall bar counts only the frauds reported by the day shown, so it is an early figure; Table 75.1 gives the final ones. Source: lab ch75_fraud_monitoring, `python -m labs.ch75_fraud_monitoring.monitor_lab`, default seed.
 
 *Retraining.* Retraining on recent data lets the model learn new patterns, but only patterns its features can express and only once examples have been reported. Waiting for labels to mature makes training data complete but old; using fresh labels makes it current but incomplete.
 
@@ -62,7 +62,7 @@ Version 1's recall by 5-day window, as known three days after the window ends an
 | 50 to 54 | 20/32 = 62% | 31/46 = 67% | 13/25 |
 | 55 to 59 | 10/31 = 32% | 17/45 = 38% | 7/25 |
 
-The early figures are rough, but the fall after day 45 is visible within days, and the takeover column says where it comes from. Over the same days no input's PSI moved for this reason.
+One entry sits on the edge: 20/32 is exactly 62.5%, which the lab prints as 62%. The early figures are rough, but the fall after day 45 is visible within days, and the takeover column says where it comes from. Over the same days no input's PSI moved for this reason.
 
 *Steps to check the table.*
 
@@ -177,6 +177,10 @@ The answers are in `solutions/ch75_fraud_monitoring/ANSWERS.md`.
 
 9. "How would you monitor a fraud model in production, and how would you decide when and how to retrain it?"
 
+*Write your own*
+
+10. Choose something at a farm, shop or school that could go wrong unnoticed, such as eggs going bad. Name an input, an output and an outcome to watch, and when each is known. Set one alarm limit, try it on four weeks of figures, and say who acts.
+
 ## 75.9 Design record: A decision record for monitoring and retraining
 
 The artefact here is a decision record (template in Appendix A). Table 75.3 fills one from the lab results and the answer-key extensions.
@@ -207,9 +211,9 @@ Now do the same for your own system.
 - Is a retrained model checked like any new version, in shadow, before it serves?
 - When one kind of fraud slips, is there a step that asks which feature changed meaning?
 
-*Failure stories.* In the lab, the only drift alarm was about a harmless change (new\_recipient), while swap\_24h never moved more than 0.004 and takeover recall fell until the final recall for days 55 to 59 was 38% (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* In the lab, the only drift alarm was about a harmless change (new\_recipient), while the PSI of swap\_24h never passed 0.004. Meanwhile fewer takeovers were caught, until the final recall for days 55 to 59 was 38% (from the lab, default seed). Source: the lab, not an outside incident.
 
-*Last checked.* December 2026. Both readings are published papers; the volume and issue numbers were not rechecked against the journals' current listings, so confirm them before citing. This chapter names no tool version or price.
+*Last checked.* December 2026. The authors, titles, journals and years of both papers were checked. This chapter names no tool version or price.
 
 *Further reading.* João Gama, Indrė Žliobaitė, Albert Bifet, Mykola Pechenizkiy and Abdelhamid Bouchachia, "A Survey on Concept Drift Adaptation", *ACM Computing Surveys* 46(4), 2014. Andrea Dal Pozzolo and others, the 2018 paper on realistic fraud detection with delayed labels, *IEEE Transactions on Neural Networks and Learning Systems* 29(8).
 

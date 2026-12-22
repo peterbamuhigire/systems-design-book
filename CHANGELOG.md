@@ -8,6 +8,6 @@
 
 ## 0.9.x draft build (K23-D)
 
-- Web export: all 90 chapters exported to `web/` by `tools/export_web.py`, described by `tools/web_meta.csv`, and checked by `tools/check_web_export.py`.
+- Web export: all 100 chapters exported to `web/` by `tools/export_web.py`, described by `tools/web_meta.csv`, and checked by `tools/check_web_export.py`.
 - Long code lines in the labs and the book wrapped to 100 characters or fewer so the web pages need no scrolling; the chapter 78 and 88 lab output is wrapped the same way.
 - PDFs (the whole book, 10 part extracts and 100 chapter extracts) are built into `build/pdf`, which is not committed. Decision (PLAN D12): publish them as release assets, not as commits.

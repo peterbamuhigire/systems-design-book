@@ -1,12 +1,12 @@
 ---
 title: "Long-running workflows and sagas"
-description: "Name the steps, keep the status true, undo by reversal, set the limits, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "The loan is paid out and the customer is told it failed. Name the steps, keep the status true, undo by reversal, set the limits, then test it in a lab."
 chapter: 88
 part: 9
 needs: [6, 11, 27]
 read_minutes: 120
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 6](ch:6) (an idempotency key makes a retry safe), [Chapter 11](ch:11) (a retry needs a limit) and [Chapter 27](ch:27) (a saga is a business action in local steps with an undo for each). You will meet: long-running workflow, visible status, step key, unknown outcome, attempt limit, reversing entry. Time: about 2 hours to read, 1 hour for the lab.*
@@ -55,9 +55,9 @@ Two shapes can run the flow, set out in Table 88.1.
 
 The loan flow used in this chapter is drawn in Figure 88.1, with the effect, the undo and the status of each step.
 
-![Five boxes in a row, joined by arrows. Step 1 checks eligibility and has no undo. Step 2 reserves 500,000 from the pool and its undo moves it back. Step 3 sends the money and its undo is a reversing entry. Step 4 records the loan and its undo marks it void. Step 5 sends one notice and has no undo. Under each step is the status the user reads. If a step fails for good, the failed step and the steps before it are undone in reverse order and the user reads Loan cancelled, money returned.](../images/ch88-figure-88-1.svg)
+![Top row: five phone screens with the status the customer reads at each step: Checking eligibility; Reserving funds; Sending money; Recording the loan; Sending your notice. Middle row: the five steps, joined by arrows from left to right: check eligibility, reserve 500,000, send the money, record the loan, send one notice. Bottom row: under steps 2, 3 and 4 is an undo each: move it back, reversing entry, mark it void. Steps 1 and 5 have none. An orange arrow leads down from each of steps 2, 3 and 4, when it fails for good, to its own undo. The undos run from right to left and end at a phone that reads Loan cancelled, money returned, where a failed step 1 also leads. After step 5 a phone reads Loan paid out. If only the notice fails, it reads Loan paid out, notice will follow.](../images/ch88-figure-88-1.svg)
 
-**Figure 88.1.** Each step has an undo that restores the state before it. Source: section 88.3.
+**Figure 88.1.** Each step that moves money or changes the loan book has an undo, and the undos run in reverse order. Step 1 has nothing to undo, and step 5 is a notice that can be sent later. Source: section 88.3.
 
 A last point before the example. An undo must be safe to run when the effect never happened and safe to run twice, because the program often cannot tell which case it is in.
 
@@ -91,6 +91,8 @@ Now the send step times out once. The flow cannot tell whether the money went, s
 | All steps done | Loan paid out |
 | A step failed for good and was undone | Loan cancelled, money returned |
 | Only the notice failed | Loan paid out, notice will follow |
+
+The lab shows the same line when step 1 fails, although no money has moved by then. A finished product would say "Loan refused, no money moved", so that the status stays true.
 
 The undo runs for the step that failed as well as for the steps before it. A timeout or a failure after the effect may have done the work, and an undo that has nothing to undo is harmless.
 
@@ -135,7 +137,7 @@ The undo runs for the step that failed as well as for the steps before it. A tim
 5. Run it with `--steps 3 --teams 5` and then with `--steps 5 --teams 1`.
 6. On paper, write the reversing entry that the undo of the send step adds to the outbound account, and check that no earlier entry is ever deleted.
 
-*Results to expect (from the lab).*
+*Results to expect (from the lab).* These lines are picked out of a longer output. The first four come from step 1 and the last two from step 2.
 
 ```text
 30 injected failures, 0 inconsistent end states
@@ -162,7 +164,7 @@ A failure once is absorbed by one retry and sends the money once, because every 
 
 *When your result differs.* The lab is deterministic, so the output must match exactly. If it differs, check that you ran it from the repository root; if only one case differs, check `--step`, `--mode`, `--permanent` and `--retries`.
 
-*Limits of the lab.* The flow has five steps held in memory. A real flow has a network, a provider with its own rules and failures that arrive in any order.
+*Limits of the lab.* The flow has five steps held in memory, and its undo of a sent payment always works. A provider may refuse to take a payment back. A real flow has a network, a provider with its own rules and failures that arrive in any order.
 
 ## 88.8 Exercises and review questions: Recall the terms, trace the flow, run the lab
 
@@ -196,6 +198,10 @@ The answers are in `labs/ch88_sagas/ANSWERS.md`.
 
 12. "A payment step timed out and we do not know if it went. What do you do next?"
 
+*Write your own*
+
+13. Choose a paid job with four or five steps, such as having school uniforms made. In a table, give each step a key, an effect and an undo. Step three gets no answer, then is refused: write the undo order, the final money and the status the customer reads.
+
 ## 88.9 Design record: A workflow record for a flow you design
 
 The artefact here is a workflow record: the steps with their keys, effects and undos, the attempt limit, the status for each state, the style chosen and what is not known (template in Appendix A). Table 88.4 fills one for the loan flow.
@@ -228,7 +234,7 @@ The entries are choices for this example, not rules.
 - Is every status text true, including pending and cancelled?
 - Can support see where each flow stands?
 
-*Failure stories.* In the lab, a timeout at the send step is the case that would pay twice without a step key, and the lab's keys make the retry safe (from the lab; the lab, not an outside incident).
+*Failure stories.* In the lab, a timeout at the send step is the case that would pay twice without a step key, and the lab's keys make the retry safe (from the lab, not an outside incident).
 
 *Further reading.* Bellemare on sagas, orchestration and choreography, and on duplicate handling in event-driven systems, treated as ideas only.
 

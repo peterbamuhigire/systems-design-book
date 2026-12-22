@@ -1,30 +1,106 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 290" width="460" height="290" role="img">
-<title>Latency distribution at 50 and 90 per cent utilisation</title>
-<desc>Two step curves of the share of requests by latency: at 50 per cent busy most requests finish within 50 ms and the tail is short; at 90 per cent busy the curve is flat and wide, with a long tail.</desc>
-<rect width="460" height="290" fill="#FFFFFF"/>
-<line x1="70" y1="250.0" x2="440" y2="250.0" stroke="#6B6B6B" stroke-width="0.25"/>
-<text x="64.0" y="254.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">0</text>
-<line x1="70" y1="192.5" x2="440" y2="192.5" stroke="#6B6B6B" stroke-width="0.25"/>
-<text x="64.0" y="196.5" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">20</text>
-<line x1="70" y1="135.0" x2="440" y2="135.0" stroke="#6B6B6B" stroke-width="0.25"/>
-<text x="64.0" y="139.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">40</text>
-<line x1="70" y1="77.5" x2="440" y2="77.5" stroke="#6B6B6B" stroke-width="0.25"/>
-<text x="64.0" y="81.5" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">60</text>
-<line x1="70" y1="20.0" x2="440" y2="20.0" stroke="#6B6B6B" stroke-width="0.25"/>
-<text x="64.0" y="24.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">80</text>
-<line x1="70" y1="250" x2="440" y2="250" stroke="#6B6B6B" stroke-width="0.75"/>
-<line x1="70" y1="250" x2="70" y2="20" stroke="#6B6B6B" stroke-width="0.75"/>
-<text x="70.0" y="266.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">0</text>
-<text x="144.0" y="266.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">100</text>
-<text x="218.0" y="266.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">200</text>
-<text x="292.0" y="266.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">300</text>
-<text x="366.0" y="266.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">400</text>
-<text x="440.0" y="266.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">500</text>
-<text x="255.0" y="284.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Latency (ms, 25 ms bins)</text>
-<text x="14.0" y="135.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif" transform="rotate(-90 14 135.0)">Share of requests (per cent)</text>
-<polyline points="70.0,44.8 88.5,44.8 88.5,191.2 107.0,191.2 107.0,233.3 125.5,233.3 125.5,245.1 144.0,245.1 144.0,248.7 162.5,248.7 162.5,249.6 181.0,249.6 181.0,249.8 199.5,249.8 199.5,250.0 218.0,250.0 218.0,250.0 236.5,250.0 236.5,250.0 255.0,250.0 255.0,250.0 273.5,250.0 273.5,250.0 292.0,250.0 292.0,250.0 310.5,250.0 310.5,250.0 329.0,250.0 329.0,250.0 347.5,250.0 347.5,250.0 366.0,250.0 366.0,250.0 384.5,250.0 384.5,250.0 403.0,250.0 403.0,250.0 421.5,250.0 421.5,250.0 440.0,250.0" fill="none" stroke="#0F3A66" stroke-width="1.5"/>
-<polyline points="70.0,185.4 88.5,185.4 88.5,199.4 107.0,199.4 107.0,211.1 125.5,211.1 125.5,219.0 144.0,219.0 144.0,226.2 162.5,226.2 162.5,232.1 181.0,232.1 181.0,236.3 199.5,236.3 199.5,239.1 218.0,239.1 218.0,242.5 236.5,242.5 236.5,244.3 255.0,244.3 255.0,245.6 273.5,245.6 273.5,246.5 292.0,246.5 292.0,246.9 310.5,246.9 310.5,247.6 329.0,247.6 329.0,248.0 347.5,248.0 347.5,248.5 366.0,248.5 366.0,248.7 384.5,248.7 384.5,249.1 403.0,249.1 403.0,249.3 421.5,249.3 421.5,249.4 440.0,249.4" fill="none" stroke="#C25A00" stroke-width="1.5"/>
-<text x="99.6" y="163.2" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">50% busy: short tail</text>
-<text x="158.8" y="202.2" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">90% busy: long tail</text>
-<text x="436.0" y="227.0" font-size="11" text-anchor="end" fill="#6B6B6B" font-family="sans-serif">beyond 500 ms: 0.0% and 0.9%</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 302" width="432" height="302" role="img">
+<title>Latency distribution at 50% and 90% utilisation</title>
+<desc>Two bar charts, one above the other, of the share of requests by latency in 25 ms steps up to 500 ms. At 50% busy, 71% finish within 25 ms, 92% within 50 ms, and the p99 is 92 ms. At 90% busy the bars are low and spread wide: 22% finish within 25 ms, the p99 is 486 ms, and 0.9% take longer than 500 ms.</desc>
+<rect width="432" height="302" fill="#FFFFFF"/>
+<line x1="54" y1="118" x2="414" y2="118" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="54" y1="92" x2="414" y2="92" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="54" y1="66" x2="414" y2="66" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="54" y1="40" x2="414" y2="40" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="54" y1="14" x2="414" y2="14" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="54" y1="118" x2="414" y2="118" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="54" y1="118" x2="54" y2="14" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="54" y1="118" x2="54" y2="121" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="126" y1="118" x2="126" y2="121" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="198" y1="118" x2="198" y2="121" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="270" y1="118" x2="270" y2="121" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="342" y1="118" x2="342" y2="121" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="414" y1="118" x2="414" y2="121" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="54" y="25.22" width="18" height="92.78" rx="0" fill="#CFE2F3" stroke="#0F3A66" stroke-width="0.9"/>
+<rect x="72" y="91.41" width="18" height="26.59" rx="0" fill="#CFE2F3" stroke="#0F3A66" stroke-width="0.9"/>
+<rect x="90" y="110.46" width="18" height="7.54" rx="0" fill="#CFE2F3" stroke="#0F3A66" stroke-width="0.9"/>
+<rect x="108" y="115.79" width="18" height="2.21" rx="0" fill="#CFE2F3" stroke="#0F3A66" stroke-width="0.9"/>
+<rect x="126" y="117.39" width="18" height="0.61" rx="0" fill="#CFE2F3" stroke="#0F3A66" stroke-width="0.9"/>
+<rect x="144" y="117.82" width="18" height="0.18" rx="0" fill="#CFE2F3" stroke="#0F3A66" stroke-width="0.9"/>
+<rect x="162" y="117.93" width="18" height="0.07" rx="0" fill="#CFE2F3" stroke="#0F3A66" stroke-width="0.9"/>
+<rect x="180" y="117.99" width="18" height="0.01" rx="0" fill="#CFE2F3" stroke="#0F3A66" stroke-width="0.9"/>
+<rect x="198" y="118" width="18" height="0" rx="0" fill="#CFE2F3" stroke="#0F3A66" stroke-width="0.9"/>
+<rect x="216" y="118" width="18" height="0" rx="0" fill="#CFE2F3" stroke="#0F3A66" stroke-width="0.9"/>
+<rect x="234" y="118" width="18" height="0" rx="0" fill="#CFE2F3" stroke="#0F3A66" stroke-width="0.9"/>
+<rect x="252" y="118" width="18" height="0" rx="0" fill="#CFE2F3" stroke="#0F3A66" stroke-width="0.9"/>
+<rect x="270" y="118" width="18" height="0" rx="0" fill="#CFE2F3" stroke="#0F3A66" stroke-width="0.9"/>
+<rect x="288" y="118" width="18" height="0" rx="0" fill="#CFE2F3" stroke="#0F3A66" stroke-width="0.9"/>
+<rect x="306" y="118" width="18" height="0" rx="0" fill="#CFE2F3" stroke="#0F3A66" stroke-width="0.9"/>
+<rect x="324" y="118" width="18" height="0" rx="0" fill="#CFE2F3" stroke="#0F3A66" stroke-width="0.9"/>
+<rect x="342" y="118" width="18" height="0" rx="0" fill="#CFE2F3" stroke="#0F3A66" stroke-width="0.9"/>
+<rect x="360" y="118" width="18" height="0" rx="0" fill="#CFE2F3" stroke="#0F3A66" stroke-width="0.9"/>
+<rect x="378" y="118" width="18" height="0" rx="0" fill="#CFE2F3" stroke="#0F3A66" stroke-width="0.9"/>
+<rect x="396" y="118" width="18" height="0" rx="0" fill="#CFE2F3" stroke="#0F3A66" stroke-width="0.9"/>
+<line x1="120.1" y1="118" x2="120.1" y2="66" stroke="#1A1A1A" stroke-width="1.6" stroke-dasharray="4 3"/>
+<line x1="54" y1="256" x2="414" y2="256" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="54" y1="230" x2="414" y2="230" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="54" y1="204" x2="414" y2="204" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="54" y1="178" x2="414" y2="178" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="54" y1="152" x2="414" y2="152" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="54" y1="256" x2="414" y2="256" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="54" y1="256" x2="54" y2="152" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="54" y1="256" x2="54" y2="259" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="126" y1="256" x2="126" y2="259" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="198" y1="256" x2="198" y2="259" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="270" y1="256" x2="270" y2="259" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="342" y1="256" x2="342" y2="259" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="414" y1="256" x2="414" y2="259" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="54" y="226.79" width="18" height="29.21" rx="0" fill="#F8DDC2" stroke="#C25A00" stroke-width="0.9"/>
+<rect x="72" y="233.14" width="18" height="22.86" rx="0" fill="#F8DDC2" stroke="#C25A00" stroke-width="0.9"/>
+<rect x="90" y="238.43" width="18" height="17.57" rx="0" fill="#F8DDC2" stroke="#C25A00" stroke-width="0.9"/>
+<rect x="108" y="241.96" width="18" height="14.04" rx="0" fill="#F8DDC2" stroke="#C25A00" stroke-width="0.9"/>
+<rect x="126" y="245.25" width="18" height="10.75" rx="0" fill="#F8DDC2" stroke="#C25A00" stroke-width="0.9"/>
+<rect x="144" y="247.92" width="18" height="8.08" rx="0" fill="#F8DDC2" stroke="#C25A00" stroke-width="0.9"/>
+<rect x="162" y="249.8" width="18" height="6.2" rx="0" fill="#F8DDC2" stroke="#C25A00" stroke-width="0.9"/>
+<rect x="180" y="251.07" width="18" height="4.93" rx="0" fill="#F8DDC2" stroke="#C25A00" stroke-width="0.9"/>
+<rect x="198" y="252.6" width="18" height="3.4" rx="0" fill="#F8DDC2" stroke="#C25A00" stroke-width="0.9"/>
+<rect x="216" y="253.4" width="18" height="2.6" rx="0" fill="#F8DDC2" stroke="#C25A00" stroke-width="0.9"/>
+<rect x="234" y="254.03" width="18" height="1.97" rx="0" fill="#F8DDC2" stroke="#C25A00" stroke-width="0.9"/>
+<rect x="252" y="254.41" width="18" height="1.59" rx="0" fill="#F8DDC2" stroke="#C25A00" stroke-width="0.9"/>
+<rect x="270" y="254.61" width="18" height="1.39" rx="0" fill="#F8DDC2" stroke="#C25A00" stroke-width="0.9"/>
+<rect x="288" y="254.9" width="18" height="1.1" rx="0" fill="#F8DDC2" stroke="#C25A00" stroke-width="0.9"/>
+<rect x="306" y="255.11" width="18" height="0.89" rx="0" fill="#F8DDC2" stroke="#C25A00" stroke-width="0.9"/>
+<rect x="324" y="255.31" width="18" height="0.69" rx="0" fill="#F8DDC2" stroke="#C25A00" stroke-width="0.9"/>
+<rect x="342" y="255.41" width="18" height="0.59" rx="0" fill="#F8DDC2" stroke="#C25A00" stroke-width="0.9"/>
+<rect x="360" y="255.61" width="18" height="0.39" rx="0" fill="#F8DDC2" stroke="#C25A00" stroke-width="0.9"/>
+<rect x="378" y="255.69" width="18" height="0.31" rx="0" fill="#F8DDC2" stroke="#C25A00" stroke-width="0.9"/>
+<rect x="396" y="255.71" width="18" height="0.29" rx="0" fill="#F8DDC2" stroke="#C25A00" stroke-width="0.9"/>
+<line x1="403.8" y1="256" x2="403.8" y2="204" stroke="#1A1A1A" stroke-width="1.6" stroke-dasharray="4 3"/>
+<text x="48" y="121.8" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">0</text>
+<text x="48" y="95.8" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">20</text>
+<text x="48" y="69.8" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">40</text>
+<text x="48" y="43.8" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">60</text>
+<text x="48" y="17.8" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">80</text>
+<text x="54" y="133" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">0</text>
+<text x="126" y="133" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">100</text>
+<text x="198" y="133" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">200</text>
+<text x="270" y="133" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">300</text>
+<text x="342" y="133" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">400</text>
+<text x="414" y="133" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">500</text>
+<text x="26.78" y="66" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" transform="rotate(-90 26.78 66)">% of requests</text>
+<rect x="203.34" y="16.12" width="61.33" height="13.5" fill="#FFFFFF"/>
+<text x="234" y="26" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">50% busy</text>
+<rect x="124.1" y="63.86" width="60.62" height="12.5" fill="#FFFFFF"/>
+<text x="126.1" y="73" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">p99: 92 ms</text>
+<text x="48" y="259.8" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">0</text>
+<text x="48" y="233.8" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">20</text>
+<text x="48" y="207.8" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">40</text>
+<text x="48" y="181.8" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">60</text>
+<text x="48" y="155.8" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">80</text>
+<text x="54" y="271" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">0</text>
+<text x="126" y="271" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">100</text>
+<text x="198" y="271" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">200</text>
+<text x="270" y="271" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">300</text>
+<text x="342" y="271" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">400</text>
+<text x="414" y="271" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">500</text>
+<text x="234" y="287" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Latency, ms</text>
+<text x="26.78" y="204" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" transform="rotate(-90 26.78 204)">% of requests</text>
+<rect x="203.43" y="154.12" width="61.14" height="13.5" fill="#FFFFFF"/>
+<text x="234" y="164" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">90% busy</text>
+<rect x="331.72" y="201.86" width="68.08" height="12.5" fill="#FFFFFF"/>
+<text x="397.8" y="211" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">p99: 486 ms</text>
 </svg>

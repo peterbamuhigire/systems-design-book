@@ -25,7 +25,6 @@ def test_web_export_passes_its_checks():
 
 
 def test_web_export_is_current(tmp_path):
-    pytest.importorskip("fitz", reason="PyMuPDF is needed to extract the diagrams")
     r = run("tools/export_web.py", "--out", str(tmp_path), *SCOPE_ARGS)
     assert r.returncode == 0, r.stdout + r.stderr
     for sub in ("chapters", "images", "."):

@@ -1,33 +1,106 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 206" width="590" height="206" role="img">
-<title>Alert pipeline with priority queue and failover</title>
-<desc>Weather warnings and price updates enter a priority queue that sends warnings first. A sender retries with backoff and uses the main route; when failures trip a breaker it moves sending to the backup route. The last warning goes out after about 1,140 seconds in one queue and about 200 seconds in a priority queue. Retry with failover loses no warnings, against 14,129 with neither.</desc>
-<rect width="590" height="206" fill="#FFFFFF"/>
-<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Alert pipeline: warnings jump the queue; a breaker moves sending to the backup</text>
-<rect x="20" y="40" width="110" height="40" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="75.0" y="64.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Weather warnings</text>
-<rect x="20" y="100" width="110" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="75.0" y="124.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Price updates</text>
-<line x1="130" y1="60" x2="182" y2="60" stroke="#C25A00" stroke-width="1.5"/>
-<polygon points="190,60 182,56 182,64" fill="#1A1A1A"/>
-<line x1="130" y1="120" x2="182" y2="120" stroke="#0F3A66" stroke-width="1.5"/>
-<polygon points="190,120 182,116 182,124" fill="#1A1A1A"/>
-<rect x="192" y="52" width="130" height="76" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="257.0" y="80.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Priority queue</text>
-<text x="257.0" y="94.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">warnings first,</text>
-<text x="257.0" y="108.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">prices after</text>
-<line x1="322" y1="90" x2="364" y2="90" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="372,90 364,86 364,94" fill="#1A1A1A"/>
-<rect x="374" y="52" width="90" height="76" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="419.0" y="80.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Sender</text>
-<text x="419.0" y="94.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">retry with</text>
-<text x="419.0" y="108.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">backoff</text>
-<line x1="464" y1="76" x2="500" y2="56" stroke="#0F3A66" stroke-width="1.5"/>
-<line x1="464" y1="104" x2="500" y2="124" stroke="#C25A00" stroke-width="1.5" stroke-dasharray="5 3"/>
-<rect x="500" y="36" width="80" height="36" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="540.0" y="58.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Main route</text>
-<rect x="500" y="108" width="80" height="36" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="540.0" y="130.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Backup route</text>
-<text x="580.0" y="160.0" font-size="11" text-anchor="end" fill="#C25A00" font-family="sans-serif">breaker opens on failure</text>
-<text x="20.0" y="176.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Last warning sent after about 1,140 s in one queue, about 200 s in a priority queue.</text>
-<text x="20.0" y="192.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Retry and failover lose 0 warnings (14,129 lost with neither); a STOP check at send time stops all 488 late sends.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 318" width="432" height="318" role="img">
+<title>A farm alert system with a priority queue and a breaker</title>
+<desc>A storm warning and market prices enter fan-out, which asks subscriptions who wants what and makes one message per farmer. The messages wait in a priority queue. Two warnings stand at the front, next to the sender, and four prices wait behind them. The sender checks for STOP, sends and retries with backoff. Below it a circuit breaker has switched away from the main provider, which is failing and crossed out, to the backup provider, which sends the SMS to the farmer's phone.</desc>
+<rect width="432" height="318" fill="#FFFFFF"/>
+<g transform="translate(4 16) scale(0.8125)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.64" stroke-linejoin="round" stroke-linecap="round"><path d="M5 24C8 21 8 18 8 14C8 4 24 4 24 14C24 18 24 21 27 24Z"/><path d="M13 27.5C14 30 18 30 19 27.5 M16 6.5V3.5" fill="none"/></g>
+<path d="M116 29 L150 29" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M156 29 L148.8 25.52 L148.8 32.48 Z" fill="#1A1A1A"/>
+<g transform="translate(4 58) scale(0.8125)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.64" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="16" cy="25" rx="10" ry="4"/><ellipse cx="16" cy="20" rx="10" ry="4"/><ellipse cx="16" cy="15" rx="10" ry="4"/><ellipse cx="16" cy="10" rx="10" ry="4"/></g>
+<path d="M116 71 L150 71" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M156 71 L148.8 67.52 L148.8 74.48 Z" fill="#1A1A1A"/>
+<rect x="156" y="14" width="112" height="72" rx="5" fill="#D9D9D9"/>
+<rect x="156" y="14" width="112" height="72" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M326 23 A51 7 0 0 1 428 23 V77 A51 7 0 0 1 326 77 Z" fill="#D9D9D9"/>
+<path d="M326 23 A51 7 0 0 1 428 23 V77 A51 7 0 0 1 326 77 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M326 23 A51 7 0 0 0 428 23" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M268 40 L320 40" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M326 40 L318.8 36.52 L318.8 43.48 Z" fill="#1A1A1A"/>
+<path d="M326 62 L269 62" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+<path d="M275.2 65.48 L268 62 L275.2 58.52" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M212 86 L212 104 L8 104 L8 142 L25 142" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M18.8 138.52 L26 142 L18.8 145.48" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="103.5" y="99.5" width="13" height="9" rx="0" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M103.5 99.5 L110 104.8 L116.5 99.5" fill="none" stroke="#1A1A1A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="26" y="124" width="37" height="36" rx="0" fill="#D9D9D9"/>
+<rect x="26" y="124" width="37" height="36" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<g transform="translate(33.5 131) scale(0.6875)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.93" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="16" cy="25" rx="10" ry="4"/><ellipse cx="16" cy="20" rx="10" ry="4"/><ellipse cx="16" cy="15" rx="10" ry="4"/><ellipse cx="16" cy="10" rx="10" ry="4"/></g>
+<rect x="63" y="124" width="37" height="36" rx="0" fill="#D9D9D9"/>
+<rect x="63" y="124" width="37" height="36" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<g transform="translate(70.5 131) scale(0.6875)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.93" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="16" cy="25" rx="10" ry="4"/><ellipse cx="16" cy="20" rx="10" ry="4"/><ellipse cx="16" cy="15" rx="10" ry="4"/><ellipse cx="16" cy="10" rx="10" ry="4"/></g>
+<rect x="100" y="124" width="37" height="36" rx="0" fill="#D9D9D9"/>
+<rect x="100" y="124" width="37" height="36" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<g transform="translate(107.5 131) scale(0.6875)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.93" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="16" cy="25" rx="10" ry="4"/><ellipse cx="16" cy="20" rx="10" ry="4"/><ellipse cx="16" cy="15" rx="10" ry="4"/><ellipse cx="16" cy="10" rx="10" ry="4"/></g>
+<rect x="137" y="124" width="37" height="36" rx="0" fill="#D9D9D9"/>
+<rect x="137" y="124" width="37" height="36" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<g transform="translate(144.5 131) scale(0.6875)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.93" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="16" cy="25" rx="10" ry="4"/><ellipse cx="16" cy="20" rx="10" ry="4"/><ellipse cx="16" cy="15" rx="10" ry="4"/><ellipse cx="16" cy="10" rx="10" ry="4"/></g>
+<rect x="174" y="124" width="37" height="36" rx="0" fill="#CFE2F3"/>
+<rect x="174" y="124" width="37" height="36" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<g transform="translate(181.5 131) scale(0.6875)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.93" stroke-linejoin="round" stroke-linecap="round"><path d="M5 24C8 21 8 18 8 14C8 4 24 4 24 14C24 18 24 21 27 24Z"/><path d="M13 27.5C14 30 18 30 19 27.5 M16 6.5V3.5" fill="none"/></g>
+<rect x="211" y="124" width="37" height="36" rx="0" fill="#CFE2F3"/>
+<rect x="211" y="124" width="37" height="36" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<g transform="translate(218.5 131) scale(0.6875)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.93" stroke-linejoin="round" stroke-linecap="round"><path d="M5 24C8 21 8 18 8 14C8 4 24 4 24 14C24 18 24 21 27 24Z"/><path d="M13 27.5C14 30 18 30 19 27.5 M16 6.5V3.5" fill="none"/></g>
+<rect x="296" y="118" width="132" height="48" rx="5" fill="#CFE2F3"/>
+<rect x="296" y="118" width="132" height="48" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M248 142 L290 142" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M296 142 L288.8 138.52 L288.8 145.48 Z" fill="#1A1A1A"/>
+<line x1="362" y1="166" x2="362" y2="192" stroke="#1A1A1A" stroke-width="2"/>
+<line x1="362" y1="222" x2="362" y2="244" stroke="#1A1A1A" stroke-width="1.33"/>
+<line x1="322" y1="218" x2="196" y2="218" stroke="#0F3A66" stroke-width="2"/>
+<path d="M196 218 L196 238" fill="none" stroke="#0F3A66" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M196 244 L199.48 236.8 L192.52 236.8 Z" fill="#0F3A66"/>
+<line x1="362" y1="192" x2="325" y2="217" stroke="#0F3A66" stroke-width="3"/>
+<circle cx="362" cy="192" r="3.6" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.5"/>
+<circle cx="322" cy="218" r="3.6" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.5"/>
+<circle cx="362" cy="222" r="3.6" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.5"/>
+<rect x="302" y="244" width="120" height="50" rx="0" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1.33"/>
+<line x1="303" y1="249.5" x2="307.5" y2="245" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="303" y1="258.5" x2="316.5" y2="245" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="303" y1="267.5" x2="325.5" y2="245" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="303" y1="276.5" x2="334.5" y2="245" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="303" y1="285.5" x2="343.5" y2="245" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="304.5" y1="293" x2="352.5" y2="245" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="313.5" y1="293" x2="361.5" y2="245" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="322.5" y1="293" x2="370.5" y2="245" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="331.5" y1="293" x2="379.5" y2="245" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="340.5" y1="293" x2="388.5" y2="245" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="349.5" y1="293" x2="397.5" y2="245" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="358.5" y1="293" x2="406.5" y2="245" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="367.5" y1="293" x2="415.5" y2="245" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="376.5" y1="293" x2="421" y2="248.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="385.5" y1="293" x2="421" y2="257.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="394.5" y1="293" x2="421" y2="266.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="403.5" y1="293" x2="421" y2="275.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="412.5" y1="293" x2="421" y2="284.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="305" y="247" width="114" height="44" rx="0" fill="none" stroke="#1A1A1A" stroke-width="0.9"/>
+<rect x="136" y="244" width="120" height="50" rx="0" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="139" y="247" width="114" height="44" rx="0" fill="none" stroke="#1A1A1A" stroke-width="0.9"/>
+<line x1="356" y1="227" x2="368" y2="239" stroke="#C25A00" stroke-width="2.6"/>
+<line x1="356" y1="239" x2="368" y2="227" stroke="#C25A00" stroke-width="2.6"/>
+<g transform="translate(14 250) scale(1.1875)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.12" stroke-linejoin="round" stroke-linecap="round"><rect x="9" y="2" width="14" height="28" rx="3"/><rect x="11.5" y="5" width="9" height="8" rx="0"/><circle cx="12.8" cy="17" r="1.1" fill="#1A1A1A" stroke="none"/><circle cx="12.8" cy="20.5" r="1.1" fill="#1A1A1A" stroke="none"/><circle cx="12.8" cy="24" r="1.1" fill="#1A1A1A" stroke="none"/><circle cx="16" cy="17" r="1.1" fill="#1A1A1A" stroke="none"/><circle cx="16" cy="20.5" r="1.1" fill="#1A1A1A" stroke="none"/><circle cx="16" cy="24" r="1.1" fill="#1A1A1A" stroke="none"/><circle cx="19.2" cy="17" r="1.1" fill="#1A1A1A" stroke="none"/><circle cx="19.2" cy="20.5" r="1.1" fill="#1A1A1A" stroke="none"/><circle cx="19.2" cy="24" r="1.1" fill="#1A1A1A" stroke="none"/></g>
+<path d="M136 269 L53 269" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M59.2 272.48 L52 269 L59.2 265.52" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="87.5" y="264.5" width="13" height="9" rx="0" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M87.5 264.5 L94 269.8 L100.5 264.5" fill="none" stroke="#1A1A1A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="36" y="33" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Storm warning</text>
+<text x="36" y="75" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Market prices</text>
+<text x="212" y="39.11" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Fan-out</text>
+<text x="212" y="53.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">one message</text>
+<text x="212" y="67.05" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">per farmer</text>
+<text x="377" y="51.34" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Subscriptions</text>
+<text x="377" y="65.31" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">who wants what</text>
+<rect x="282.17" y="26.23" width="29.65" height="12" fill="#FFFFFF"/>
+<text x="297" y="35" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">who?</text>
+<text x="26" y="175" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Priority queue: warnings go first</text>
+<text x="362" y="138.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Sender</text>
+<text x="362" y="152.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">checks STOP, retries</text>
+<text x="318" y="202" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Circuit breaker</text>
+<rect x="323.98" y="255.74" width="76.03" height="12.32" fill="#F8DDC2"/>
+<text x="362" y="265.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Main provider</text>
+<rect x="343.79" y="269.71" width="36.41" height="12.32" fill="#F8DDC2"/>
+<text x="362" y="279.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">failing</text>
+<text x="196" y="265.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Backup provider</text>
+<text x="196" y="279.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">sending</text>
+<rect x="80.32" y="251.23" width="27.37" height="12" fill="#FFFFFF"/>
+<text x="94" y="260" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">SMS</text>
+<text x="33" y="303" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Farmer</text>
 </svg>

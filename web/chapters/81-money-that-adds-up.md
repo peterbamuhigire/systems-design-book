@@ -1,19 +1,19 @@
 ---
 title: "Money that adds up"
-description: "Post, reverse, retry and reconcile, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "A savings group cannot say where 2,500 shillings went. Post, reverse, retry and reconcile, then test it in a lab you run yourself."
 chapter: 81
 part: 8
-needs: [4]
+needs: [F5, F10, 4]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
-*Needs: [Chapter 4](ch:4) (a transaction happens fully or not at all), Chapter F5 (a database keeps records you can look up) and Chapter F10 (arithmetic and estimates). You will meet: double-entry, posting, reversal, ledger invariant, reconciliation, rounding rule, document number. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: [Chapter 4](ch:4) (a transaction happens fully or not at all), [Chapter F5](ch:F5) (a database keeps records you can look up) and [Chapter F10](ch:F10) (arithmetic and estimates). You will meet: double-entry, posting, reversal, ledger invariant, reconciliation, rounding rule, document number. Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ## 81.1 The problem: A savings group cannot say where 2,500 shillings went
 
-A savings group collects 50,000 shillings from each member every month. It lends 200,000 shillings to one member and charges a 1,500 shilling fee. The treasurer types a contribution as 5,000 instead of 50,000, notices, and deletes the line. At month end the mobile-money statement shows 2,500 shillings that the book does not. Nobody can say whether the line was deleted, never typed or typed twice. The question this chapter answers is: how do you record money so that every shilling has a trail, a mistake can be undone without hiding it, a retry cannot pay twice and the books can be checked against the bank?
+A savings group collects 50,000 shillings from each member every month. It lends 200,000 shillings to one member and pays a 1,500 shilling mobile-money fee. The treasurer types a contribution as 5,000 instead of 50,000, notices, and deletes the line. At month end the mobile-money statement shows 2,500 shillings that the book does not. Nobody can say whether the line was deleted, never typed or typed twice. The question this chapter answers is: how do you record money so that every shilling has a trail, a mistake can be undone without hiding it, a retry cannot pay twice and the books can be checked against the bank?
 
 ## 81.2 Learning goals: Post, reverse, retry and reconcile
 
@@ -35,7 +35,7 @@ Think of a cashbook where every line is two-sided: money leaves one place and ar
 
 **Ledger invariant.** The rule that must be true after every posting, reversal and retry: the debits and the credits of the whole ledger are equal, and so are those of each posting. If it fails, the code has a bug and must stop, not carry on.
 
-Money is an integer in minor units. In this book that means whole shillings, never a decimal, because a decimal cannot hold some amounts exactly and the errors add up. Table 81.1 shows one transfer as a posting.
+Money is an integer in minor units. In this book that means whole shillings, never a floating-point number, because a computer's floating-point numbers cannot hold some amounts exactly and the errors add up. Table 81.1 shows one transfer as a posting.
 
 **Table 81.1.** One transfer as balanced debit and credit entries
 
@@ -49,9 +49,9 @@ Money is an integer in minor units. In this book that means whole shillings, nev
 
 A posting call can be sent twice: a phone loses signal, the client retries and the server cannot tell. An idempotency key ([Chapter 6](ch:6)) lets it tell. The caller sends the same key with each try; the ledger stores the first posting under that key and, on a repeat, returns it and adds nothing. Figure 81.1 shows a reversal and a retry side by side on the same posting.
 
-![Left: posting m-01 debits cash 50,000 and credits contributions 50,000. A reversal r-01 adds the opposite entries and points to m-01; the original stays. Right: the first try with key K1 is stored as m-01. A second try with the same key returns m-01 and adds nothing.](../images/ch81-figure-81-1.svg)
+![Two panels. Left, a reversal: posting m-01 debits cash 50,000 and credits contributions 50,000. Below it, posting m-01-rev has the opposite entries, contributions debited and cash credited, and an arrow points back to m-01, which stays. Right, a retry: 1, a phone sends key m-01 and the ledger stores the posting; 2, the reply is lost; 3, the phone sends the same key again; 4, the ledger returns the first posting and adds nothing.](../images/ch81-figure-81-1.svg)
 
-**Figure 81.1.** A reversal adds a new entry and a retry with the same key adds nothing. Source: section 81.3.
+**Figure 81.1.** A reversal adds a new posting and a retry with the same key adds nothing. Nothing is rubbed out in either panel: the first posting stays where it was written. Source: section 81.3.
 
 **Reconciliation.** Matching the ledger line by line against an outside record, such as a mobile-money statement, and listing every line that is missing from one side or differs in amount. The ledger and the statement are two witnesses to the same facts. A line one holds and the other lacks is a question to answer, not an error to bury.
 
@@ -65,10 +65,10 @@ Work through the month in order.
 2. *Post the mistake.* The treasurer posts `m-05` with 5,000 instead of 50,000. It cannot be edited.
 3. *Reverse it.* Post `m-05-rev` with the opposite entries and a pointer to `m-05`. Both stay in the ledger; together they add nothing. Then post the correct contribution as `m-06`.
 4. *Retry safely.* The app sends `m-03` again after a timeout. The ledger finds the key, returns the first posting and adds none.
-5. *Check the invariant.* Total debits equal total credits. The cash balance is 50,000 + 50,000 − 200,000 − 1,500 + 50,000 = −51,500, which says only that the group has lent more than it has taken in.
+5. *Check the invariant.* Total debits equal total credits. The cash balance is 50,000 + 50,000 − 200,000 − 1,500 + 50,000 = −51,500. Real cash cannot fall below zero: the month starts from an opening balance that this example leaves out. The figure says only that 51,500 more went out this month than came in.
 6. *Reconcile.* Match the ledger's cash lines by reference against the statement. Every line matches except `m-07`: the statement shows 2,500 and the ledger has nothing.
 
-The group now shares the 1,500 shilling fee over three members. The shares must add back to the fee, so a rule says where any left-over shilling goes. Table 81.2 splits 1,000 shillings three ways with the rule used in the lab.
+The group now shares the 1,500 shilling fee over three members. The shares must add back to the fee, and 1,500 divides evenly into 500 each. An amount that does not divide evenly needs a rule for the left-over shilling. Table 81.2 splits 1,000 shillings three ways with the rule used in the lab.
 
 **Table 81.2.** Rounding a split of 1,000 shillings three ways
 
@@ -102,7 +102,7 @@ The group now shares the 1,500 shilling fee over three members. The shares must 
 ## 81.6 Common mistakes: Five ways money stops adding up
 
 - *Deleting a wrong line.* The trail is gone and the statement will not match. Reverse it.
-- *A decimal for money.* A value like 0.1 has no exact form in binary, so sums drift. Hold whole minor units.
+- *A floating-point number for money.* A value like 0.1 has no exact form in binary, so sums drift. Hold whole minor units.
 - *A retry that posts twice.* Without a stored key, a timeout and a second tap move the money twice.
 - *A gap in document numbers.* Numbers made with a count of existing rows plus one reuse a number after a delete and leave a gap after a rollback. Issue them from one counter, inside the same transaction as the document.
 - *Reconciling by eye.* A person scanning two lists misses a line. Match by reference in code and list the differences.
@@ -184,6 +184,10 @@ The answers are in `labs/ch81_money/ANSWERS.md`.
 10. A school holds each pupil's fee balance, and the bank holds a copy from the last payment file. On Monday the school's ledger shows 120,000 shillings owed for pupil `p-17` and the bank shows 90,000. Say which is the source of record, name two causes of the drift and write the check that finds every pupil whose two balances differ.
 11. "A payment call timed out and the client sent it again. How do you make sure the customer is not charged twice, and how would you find out afterwards if they were?"
 
+*Write your own*
+
+12. Take one week of takings and payments from a stall, a club or your own pocket, with names left out. Post each as balanced debits and credits, compare the cash balance with the money you count, and list every difference with its cause.
+
 ## 81.9 Design record: A posting contract for each kind of posting
 
 The artefact here is a posting contract: for each kind of posting, its entries, its idempotency key, what reverses it and who may post it (template in Appendix A). Table 81.4 fills one for the savings group.
@@ -215,7 +219,7 @@ Each document, such as a receipt, takes its number from one counter for its type
 - Are document numbers contiguous per type, with voids kept?
 - Does a reconciliation run on a schedule and have an owner?
 
-*Failure stories.* In the lab, the wrong contribution is crossed out by a reversal, so the books stay balanced and the trail stays whole. The 2,500 shilling gap is found only because the ledger and the statement are matched by reference (from the lab; the lab, not an outside incident).
+*Failure stories.* In the lab, the wrong contribution is crossed out by a reversal, so the books stay balanced and the trail stays whole. The 2,500 shilling gap is found only because the ledger and the statement are matched by reference (from the lab, not an outside incident).
 
 *Further reading.* Bellemare on compensating postings and idempotent calls; Rawat and Pathak on idempotent tool calls; and Dennis and others on design by contract, with its preconditions and invariants.
 

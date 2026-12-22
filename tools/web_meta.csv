@@ -1,91 +1,101 @@
-number,description,diagram_name,diagram_alt
-1,"Learn why throughput stops growing in step with servers, fit the Universal Scalability Law to load-test data, and watch the bottleneck move in the lab.",weakest-tier,"Three boxes joined by arrows: a web tier handling 800 requests per second per instance and an app tier handling 300 per instance, both able to add instances, then a highlighted primary database handling 2,500 requests per second in total that cannot scale out. A note underneath says that scaling the bottleneck moves it from app to web and back until the database is the limit."
-6,"Design HTTP APIs that are safe to retry and stable to page through, then build a real server with idempotency keys and cursor pagination in the lab.",idempotency-key,"A flowchart for POST /payments with an Idempotency-Key header: if the key is new, the server debits the wallet, stores the key and response together and replies 201 Created. If the key was seen before, the same body gets the stored 201 replayed with no new debit, and a different body gets 422."
-27,"Learn how events, sagas and read models work, then run a parcel-delivery saga in the lab, break its read models and rebuild them from the event log.",saga-compensation,"Three saga steps in a row, charge wallet, assign rider and deliver, end with 834 of 1,000 orders delivered; a failed rider assignment triggers a refund, and a failed delivery releases the rider and then refunds. Every step and compensation is written to one append-only event log of 4,154 events, from which the read models are built and rebuilt."
-2,"Predict, size and measure waiting time, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-3,"State the theorem, size a quorum and count the cost of each choice, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-4,"Name the guarantees, name the anomalies and fix both, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-5,"Implement five limiters and choose one for the traffic, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-7,"Choose a quorum and measure the stale reads it leaves, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-8,"Read a trace, find the critical path and choose a sampling rule, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-9,"Compute the cost of waiting on a dependency and size a queue for an outage. A worked example, plain explanations and a lab to run yourself.",diagram,
-10,"Compare batch and stream and tune allowed lateness, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-11,"Choose retry, breaker and redundancy policies and measure their cost, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-12,"Read a plan, cost a query and pick a layout, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-13,"Size a fleet, compute blast radius and compare three designs, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-14,"Compute average latency, compare policies and choose a TTL, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-15,"Compute moved keys and choose the points per node, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-16,"Compute a slow server's load and compare four algorithms at p99, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-17,"Count reads and writes in each model and choose from the access pattern, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-18,"Size a replica tier and say what lag does to a reader, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-19,"Count what each acknowledgement mode can lose, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-20,"Price each scheme in storage and in years between losses, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-21,"Measure the balance of a placement under a surge, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-22,"Predict which queries an index serves and which it defeats, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-23,"Decide what a shared cache may keep and protect the origin, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-24,"Choose a way to push updates and measure what it costs, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-25,"Build one door for many services and keep one slow service from hurting the rest. A worked example, plain explanations and a lab to run yourself.",diagram,
-26,"Tune a queue so no job is lost and none is done twice, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-28,"Size a server and choose between a server and peers, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-29,"Judge when on-demand code beats servers, and what it costs in waits, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-30,"Split a system, find instances, and keep one failure from spreading, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-31,"Design small classes, swap a rule and remove a race, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-32,"Split money exactly, balance a season and settle it, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-33,"Represent a game, generate moves and prove the count, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-34,"Describe a log, choose a key and survive a crash, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-35,"Size a code, predict collisions and clear out old links, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-36,"Order, retry, fail over and check at send time, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-37,"Count safely, count the round trips and remove the coordination, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-38,"Index by prefix, keep the answer ready and ask the server less often, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-39,"Notice failure, retry what is safe and file each return once, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-40,"Tier the caches, serve stale safely and make a release cost one fetch, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-41,"Place replicas, choose W and R, and repair what a failure missed, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-42,"Stop a stampede, a penetration and an avalanche, and size the filter, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-43,"Store PINs well, check tokens, rotate refresh tokens and test one-time codes. A worked example, plain explanations and a lab to run yourself.",diagram,
-44,"Fix a lost message, a stale worker, a growing queue and a slow tail, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-45,"Place keys on a ring, even the load and bound the busiest server, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-46,"Pack an ID, lock the generator, survive a clock step and know its limits. A worked example, plain explanations and a lab to run yourself.",diagram,
-47,"Cost both designs, choose a threshold and avoid wasted work, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-48,"Resend safely, restore order, give a group one order and choose a timeout. A worked example, plain explanations and a lab to run yourself.",diagram,
-49,"Find the critical path, resume an upload, adapt the quality and steady the jumps. A worked example, plain explanations and a lab to run yourself.",diagram,
-50,"Recommend from plays, find a way in for new songs, prefetch and split storage. A worked example, plain explanations and a lab to run yourself.",diagram,
-51,"Design an id, map shards to databases, choose photo sizes and spread a hot counter. A worked example, plain explanations and a lab to run yourself.",diagram,
-52,"Encode a location, search a cell and its neighbours and record a two-sided match once. A worked example, plain explanations and a lab to run yourself.",diagram,
-53,"Rank by confidence, decay with age and store a comment tree as paths, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-54,"Build an index, size a sketch and separate trending words from common ones. A worked example, plain explanations and a lab to run yourself.",diagram,
-55,"Decrement stock atomically, expire holds and run checkout as a saga, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-56,"Fill servers from a forecast, steer viewers and split the catalogue, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-57,"Stop double booking, book nights together, search with bitmaps and set overbooking. A worked example, plain explanations and a lab to run yourself.",diagram,
-58,"Name verdicts, limit a program, hide the tests and share the queue fairly. A worked example, plain explanations and a lab to run yourself.",diagram,
-59,"Store differences, escape first, weigh rare words and cap applause, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-60,"Transform edits, order characters by id and decide when tombstones go, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-61,"Cut at content boundaries, deduplicate by hash and inherit permissions, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-62,"Count tiles, find the fastest route with Dijkstra and A, and decide when to reroute. A worked example, plain explanations and a lab to run yourself.",diagram,
-63,"Acknowledge safely, elect cleanly and set the minimum in-sync size, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-64,"Compress, roll up, retain and alert without noise, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-65,"Place connections, choose a call topology and size a show, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-66,"State the problem as a decision, price its mistakes and plan for late labels. A worked example, plain explanations and a lab to run yourself.",diagram,
-67,"Choose metrics, a loss and a threshold that reflect the cost of fraud, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-68,"Build features and labels as they were known at the time, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-69,"Estimate future performance and know what the estimate cannot see, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-70,"Compare, calibrate and read the misses, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-71,"Record, reproduce and promote with checks, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-72,"Find skew, price it and refuse to serve a mismatch, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-73,"Put an interval on a metric, size a test and catch peeking, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-74,"Read the tail, choose a fallback and roll out safely, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-75,"Choose signals, read delayed labels and retrain with care, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-76,"Size a service, batch its calls and shrink its model with care, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-77,"Name who is asked, write a testable requirement and test it, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-78,"Record a decision, weigh options, trace a design and find the gaps, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-79,"Draw the boundary, list the actors, write abuse cases and prove each fix. A worked example, plain explanations and a lab to run yourself.",diagram,
-80,"Make an inventory, set the limits, handle a request and name the duties, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-81,"Post, reverse, retry and reconcile, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-82,"Carry the tenant everywhere, test the wall, choose a model, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-83,"Set a target, write the steps, run the response, learn after, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-84,"Rank the risks, pick the layer, check by hand, plan and report, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-85,"Review with a card, run a walkthrough, mark decisions, track debt, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-86,"Fit the screen, map the paths, write the message, measure the change, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-87,"Map it, pin it, move it in steps, get the data out, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-88,"Name the steps, keep the status true, undo by reversal, set the limits, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-89,"Index, rank, measure and choose a search method, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
-90,"Decide, retrieve, defend, cap and test, in a chapter with a worked example, plain explanations and a lab you run yourself.",diagram,
+number,description
+F1,A payment that leaves the sender's phone can still fail somewhere she cannot see. Name the parts of a system and predict what a failure looks like.
+F2,"A client who says make it nice cannot say when the work is done. Turn wishes into tests and record the choices, then test it in a lab you run yourself."
+F3,"A computer is fast at some things and very slow at others. Name the parts, count in bytes, order the costs and show a race, then test it in a lab."
+F4,"A parent taps check balance and the page does not load. Follow a request, read an address and read the reply, then test it in a lab you run yourself."
+F5,"A savings group cannot say who has paid the least. Describe the tables, ask questions in SQL and keep money whole, then test it in a lab you run yourself."
+F6,"The code works for the author and fails for you. Open a terminal, install the tools and run the check, then test it in a lab you run yourself."
+F7,"A trader's price list needs a program, and the first error looks like a wall. Write small programs and read what Python tells you, then test it in a lab."
+F8,"The labs use a dozen Python habits that a first course skips. Read the lab style and choose a container, then test it in a lab you run yourself."
+F9,"You ran the lab, and nobody can tell what you ran. Run a lab, read its output and write the record, then test it in a lab you run yourself."
+F10,"The average says the service is fine, and the users say it is not. Describe data fairly and estimate before you build, then test it in a lab."
+1,"Learn why throughput stops growing in step with servers, fit the Universal Scalability Law to load-test data, and watch the bottleneck move in the lab."
+6,"Design HTTP APIs that are safe to retry and stable to page through, then build a real server with idempotency keys and cursor pagination in the lab."
+27,"Learn how events, sagas and read models work, then run a parcel-delivery saga in the lab, break its read models and rebuild them from the event log."
+2,"A server below its limit can still make customers wait. Predict, size and measure waiting time, then test it in a lab you run yourself."
+3,"A cut cable forces a choice between answering and being right. State the theorem, size a quorum and count the cost of each choice, then test it in a lab."
+4,"A crash or a race can destroy money in a bank app. Name the guarantees, name the anomalies and fix both, then test it in a lab you run yourself."
+5,"One school's burst crowded out the others at a boundary. Implement five limiters and choose one for the traffic, then test it in a lab you run yourself."
+7,"A price saved a moment ago still reads back as the old one. Choose a quorum and measure the stale reads it leaves, then test it in a lab you run yourself."
+8,"Every team's dashboard is green and the purchase still takes 412 ms. Read a trace, find the critical path and choose a sampling rule, with a lab."
+9,"Compute the cost of waiting on a dependency and size a queue for an outage. A worked example, plain explanations and a lab to run yourself."
+10,"A live count must choose between waiting for stragglers and being current. Compare batch and stream and tune allowed lateness, then test it in a lab."
+11,"Retries turned a three-second blip into a long outage. Choose retry, breaker and redundancy policies and measure their cost, then test it in a lab."
+12,"One table serves a lookup and a report badly. Read a plan, cost a query and pick a layout, then test it in a lab you run yourself."
+13,"Salary day doubles the load in one minute. Size a fleet, compute blast radius and compare three designs, then test it in a lab you run yourself."
+14,"Every fare search pays for a 20 ms database read. Compute average latency, compare policies and choose a TTL, then test it in a lab you run yourself."
+15,"Adding one cache server moves four keys in five. Compute moved keys and choose the points per node, then test it in a lab you run yourself."
+16,"A fair balancer sends a failing server its full share. Compute a slow server's load and compare four algorithms at p99, then test it in a lab."
+17,"A cooperative changes its name and the two designs part ways. Count reads and writes in each model and choose from the access pattern, with a lab."
+18,"Term starts, and one database cannot answer everyone. Size a replica tier and say what lag does to a reader, then test it in a lab you run yourself."
+19,"A receipt was printed, and the branch server burned. Count what each acknowledgement mode can lose, then test it in a lab you run yourself."
+20,"Disks fail every month, and no patient's history may go. Price each scheme in storage and in years between losses, then test it in a lab you run yourself."
+21,"Two districts hold half the members, and an outbreak hits one. Measure the balance of a placement under a surge, then test it in a lab you run yourself."
+22,"A roadside check must find one plate among a million. Predict which queries an index serves and which it defeats, then test it in a lab you run yourself."
+23,"Results day must not hand one student another's marks. Decide what a shared cache may keep and protect the origin, then test it in a lab you run yourself."
+24,"A buyer who sees the price two seconds late bids against a price that is gone. Choose a way to push updates and measure what it costs, with a lab."
+25,"Build one door for many services and keep one slow service from hurting the rest. A worked example, plain explanations and a lab to run yourself."
+26,"A reminder sent three times costs the clinics their patients' trust. Tune a queue so no job is lost and none is done twice, then test it in a lab."
+28,"One small server must serve a class and send it 200 MB. Size a server and choose between a server and peers, then test it in a lab you run yourself."
+29,"A member dialling at 3 a.m. waits almost a second. Judge when on-demand code beats servers, and what it costs in waits, then test it in a lab."
+30,"A farmer's question now crosses a dozen services. Split a system, find instances, and keep one failure from spreading, then test it in a lab."
+31,"Two attendants can send two vehicles to the same bay. Design small classes, swap a rule and remove a race, then test it in a lab you run yourself."
+32,"Splits must add up to the shilling, and settling must need few transfers. Split money exactly, balance a season and settle it, then test it in a lab."
+33,"One illegal move accepted can decide a game wrongly. Represent a game, generate moves and prove the count, then test it in a lab you run yourself."
+34,"Many readers need the same events, in order, and again after a fix. Describe a log, choose a key and survive a crash, then test it in a lab."
+35,"A web address can use up most of one SMS. Size a code, predict collisions and clear out old links, then test it in a lab you run yourself."
+36,"A storm warning must overtake 100,000 prices, survive an outage and respect STOP. Order, retry, fail over and check at send time, then test it in a lab."
+37,"Four gateway nodes must agree on one count without slowing every session. Count safely, count the round trips and remove the coordination, with a lab."
+38,"Suggest the five likeliest medicines after a few letters, even on a slow connection. Index by prefix, keep the answer ready and ask the server less often."
+39,"Keep filings flowing, and neither lost nor doubled, while back ends fail. Notice failure, retry what is safe and file each return once, with a lab."
+40,"Stream lessons to 200 schools over one slow, costly link, and keep them correct. Tier the caches, serve stale safely and make a release cost one fetch."
+41,"Keep every SIM registration readable and never lose one while machines fail. Place replicas, choose W and R, and repair what a failure missed, with a lab."
+42,"Keep the database alive at 10:00 when three cache failures each send a flood. Stop a stampede, a penetration and an avalanche, and size the filter."
+43,"Store PINs well, check tokens, rotate refresh tokens and test one-time codes. A worked example, plain explanations and a lab to run yourself."
+44,"Four quiet failures can lose, repeat, stall or slow a money transaction. Fix a lost message, a stale worker, a growing queue and a slow tail, with a lab."
+45,"Adding or losing a token server must move as few meters as possible. Place keys on a ring, even the load and bound the busiest server, with a lab."
+46,"Pack an ID, lock the generator, survive a clock step and know its limits. A worked example, plain explanations and a lab to run yourself."
+47,"Each resident's feed must be built when a notice is posted or when the app is opened. Cost both designs, choose a threshold and avoid wasted work."
+48,"Resend safely, restore order, give a group one order and choose a timeout. A worked example, plain explanations and a lab to run yourself."
+49,"Find the critical path, resume an upload, adapt the quality and steady the jumps. A worked example, plain explanations and a lab to run yourself."
+50,"Recommend from plays, find a way in for new songs, prefetch and split storage. A worked example, plain explanations and a lab to run yourself."
+51,"Design an id, map shards to databases, choose photo sizes and spread a hot counter. A worked example, plain explanations and a lab to run yourself."
+52,"Encode a location, search a cell and its neighbours and record a two-sided match once. A worked example, plain explanations and a lab to run yourself."
+53,"Rank answers by merit, not luck, with a confidence bound and a decay with age, then store a long thread as paths and test it all in a lab."
+54,"Build an index, size a sketch and separate trending words from common ones. A worked example, plain explanations and a lab to run yourself."
+55,"Sell 500 bags to thousands of buyers in one second without overselling or charging twice: atomic stock, expiring holds and a checkout saga."
+56,"Decide what each region's servers hold tonight and which server each viewer uses. Fill servers from a forecast, steer viewers and split the catalogue."
+57,"Stop double booking, book nights together, search with bitmaps and set overbooking. A worked example, plain explanations and a lab to run yourself."
+58,"Name verdicts, limit a program, hide the tests and share the queue fairly. A worked example, plain explanations and a lab to run yourself."
+59,"Keep every revision, publish safely and suggest related stories. Store differences, escape first, weigh rare words and cap applause, then test it in a lab."
+60,"Let officers edit one plan together, including offline, and end with the same text. Transform edits, order characters by id and decide when tombstones go."
+61,"Sync files over a metered link: cut at content boundaries, store shared content once and inherit permissions, then measure the bytes in a lab."
+62,"Count tiles, find the fastest route with Dijkstra and A, and decide when to reroute. A worked example, plain explanations and a lab to run yourself."
+63,"Never lose a settlement message that the queue has acknowledged. Acknowledge safely, elect cleanly and set the minimum in-sync size, then test it in a lab."
+64,"Keep ten thousand readings a second and alert only on real faults. Compress, roll up, retain and alert without noise, then test it in a lab."
+65,"Carry live voice to thousands of listeners without a runaway bill: place connections, choose a call topology and size a show in a lab."
+66,"State the problem as a decision, price its mistakes and plan for late labels. A worked example, plain explanations and a lab to run yourself."
+67,"A model that is 99.85% accurate may still be worth nothing. Choose metrics, a loss and a threshold that reflect the cost of fraud, then test it in a lab."
+68,"A model that looks excellent offline and fails in production. Build features and labels as they were known at the time, then test it in a lab."
+69,"Every estimate made from the past was about 0.2 too high. Estimate future performance and know what the estimate cannot see, then test it in a lab."
+70,"A score of 0.561 that answers none of the risk manager's questions. Compare, calibrate and read the misses, then test it in a lab you run yourself."
+71,"Nobody can say which model was running. Record, reproduce and promote with checks, then test it in a lab you run yourself."
+72,"A model can be wrong in production while nothing crashes. Find skew, price it and refuse to serve a mismatch, then test it in a lab you run yourself."
+73,"A gain of 0.008 in PR-AUC may be luck, and a two-week test may see nothing. Put an interval on a metric, size a test and catch peeking, with a lab."
+74,"A check that runs late must still be answered. Read the tail, choose a fallback and roll out safely, then test it in a lab you run yourself."
+75,"A model can lose recall while every dashboard stays green. Choose signals, read delayed labels and retrain with care, then test it in a lab."
+76,"A service that is fine at the average can be slow at the peak. Size a service, batch its calls and shrink its model with care, then test it in a lab."
+77,"It must be fast cannot be built or tested. Name who is asked, write a testable requirement and test it, then test it in a lab you run yourself."
+78,"Nobody remembers why the queue was chosen. Record a decision, weigh options, trace a design and find the gaps, then test it in a lab you run yourself."
+79,"Draw the boundary, list the actors, write abuse cases and prove each fix. A worked example, plain explanations and a lab to run yourself."
+80,"A clinic cannot say what it holds or when it will let go. Make an inventory, set the limits, handle a request and name the duties, then test it in a lab."
+81,"A savings group cannot say where 2,500 shillings went. Post, reverse, retry and reconcile, then test it in a lab you run yourself."
+82,"School B opens the results page and sees School A's pupils. Carry the tenant everywhere, test the wall, choose a model, then test it in a lab."
+83,"The payment API fails at 2 a.m. and nobody knows who is in charge. Set a target, write the steps, run the response, learn after, then test it in a lab."
+84,"Every test passes and the shop still gives the wrong discount. Rank the risks, pick the layer, check by hand, plan and report, then test it in a lab."
+85,"The design looks fine to everyone and still has four holes. Review with a card, run a walkthrough, mark decisions, track debt, then test it in a lab."
+86,"Eleven key presses to send money, and a dead end. Fit the screen, map the paths, write the message, measure the change, then test it in a lab."
+87,"Nobody knows who reads the results table. Map it, pin it, move it in steps, get the data out, then test it in a lab you run yourself."
+88,"The loan is paid out and the customer is told it failed. Name the steps, keep the status true, undo by reversal, set the limits, then test it in a lab."
+89,"The pharmacist types the name and the product is not found. Index, rank, measure and choose a search method, then test it in a lab you run yourself."
+90,"The assistant obeys a line in a product description. Decide, retrieve, defend, cap and test, then test it in a lab you run yourself."

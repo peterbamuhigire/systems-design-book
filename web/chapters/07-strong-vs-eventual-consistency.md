@@ -1,12 +1,12 @@
 ---
 title: "Strong vs eventual consistency"
-description: "Choose a quorum and measure the stale reads it leaves, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "A price saved a moment ago still reads back as the old one. Choose a quorum and measure the stale reads it leaves, then test it in a lab you run yourself."
 chapter: 7
 part: 1
 needs: [3]
 read_minutes: 120
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 3](ch:3) (the choice between consistency and availability during a partition). You will meet: strong consistency, eventual consistency, session guarantees, replication lag, quorum, gossip. Time: about 2 hours to read, 1 hour for the lab.*
@@ -35,7 +35,7 @@ By the end of this chapter you will be able to:
 - **Eventual consistency** means that if writes stop, all replicas eventually hold the same value. Until then, reads may return old values. It promises nothing about *when*.
 - **Session guarantees** sit between them. *Read-your-writes*: a user always sees her own writes. *Monotonic reads*: a user never sees time go backwards (a newer value, then an older one). These cover most user-facing complaints at far lower cost than strong consistency.
 
-**Replication lag** is the time a write takes to reach every replica. In leader-follower or leaderless replication, a write reaches replicas at different times. The lag is usually milliseconds but grows to seconds or minutes under load, during network trouble, or after a replica restarts. A read that lands on a lagging replica is *stale*. A replica is one copy of a value; a cached or exported copy drifts in the same way. Name the source of record, the copy that wins when they disagree, and treat every other copy as late by some lag (Chapter F5).
+**Replication lag** is the time a write takes to reach every replica. In leader-follower or leaderless replication, a write reaches replicas at different times. The lag is usually milliseconds but grows to seconds or minutes under load, during network trouble, or after a replica restarts. A read that lands on a lagging replica is *stale*. A replica is one copy of a value; a cached or exported copy drifts in the same way. Name the source of record, the copy that wins when they disagree, and treat every other copy as late by some lag ([Chapter F5](ch:F5)).
 
 A **quorum** is the number of replicas that must answer before an operation counts. Leaderless stores (Dynamo, Cassandra, Riak) keep N copies of each key. A write is acknowledged once W replicas have stored it; a read asks R replicas and returns the newest version among their answers.
 
@@ -59,9 +59,9 @@ That is about 23 rounds for 10,000 nodes. Cassandra and Consul use gossip for me
 
 The overlap is drawn in Figure 7.1. This is one pair of sets. Try any other two replicas for the write and any two for the read: they always share one, and that replica returns the latest acknowledged version.
 
-![Three replicas A, B and C. The write set is A and B. The read set is B and C. Replica B is in both, so the read returns the latest acknowledged version even though C is behind.](../images/ch07-figure-7-1.svg)
+![Three replicas, A, B and C, stand in a column. On the left a trader saves a new price: it has reached A and B, the write set, and is still on its way to C. On the right the trader reloads the page, which reads from B and C, the read set. B answers with the new price and C with the old one, so the read returns the new price. The two dashed outlines, write set and read set, overlap on B.](../images/ch07-figure-7-1.svg)
 
-**Figure 7.1.** With R + W > N, every read set shares a replica with every write set. Source: section 7.3.
+**Figure 7.1.** With R + W > N, every read set shares a replica with every write set. Replica B stands in both dashed outlines, and it carries the new price to the reader. Source: section 7.3.
 
 *Takeaway.* Choose R and W for each kind of data: R + W > N guarantees a fresh read, and anything lower buys speed at the price of stale answers you should measure.
 
@@ -73,8 +73,6 @@ N = 3 replicas, mean replication delay 50 ms, a new version every 10 ms.
 2. *Compare.* If R + W is more than N = 3, every read set meets every write set.
 3. *Read off.* Table 7.1 shows which settings guarantee a fresh read.
 
-*Try it with.* Let N = 5. Is W = 3, R = 3 safe? Is W = 2, R = 3? What does each cost?
-
 **Table 7.1.** Quorum settings for N = 3 and what each gives
 
 | Setting | Overlap guaranteed? | Effect |
@@ -85,7 +83,9 @@ N = 3 replicas, mean replication delay 50 ms, a new version every 10 ms.
 | W = 3, R = 1 | Yes | Slow writes (wait for the slowest replica); fast reads |
 | W = 1, R = 3 | Yes | Fast writes; slow reads |
 
-With exponential delays of mean 50 ms, the expected wait for the fastest of 3 replicas is 50/3 ≈ 17 ms, for the second fastest 17 + 25 = 42 ms, and for the slowest 42 + 50 = 92 ms. Those are means; the lab measures the medians.
+With exponential delays of mean 50 ms, the expected wait for the fastest of 3 replicas is 50/3 ≈ 17 ms, for the second fastest 17 + 25 = 42 ms, and for the slowest 42 + 50 = 92 ms. These are means; the lab measures the medians.
+
+*Try it with.* Let N = 5. Is W = 3, R = 3 safe? Is W = 2, R = 3? What does each cost?
 
 ## 7.5 Trade-offs: Quorums move cost between reads and writes, so choose per operation
 
@@ -103,7 +103,7 @@ With exponential delays of mean 50 ms, the expected wait for the fastest of 3 re
 
 ## 7.7 The lab: Measure stale reads, quorums and gossip
 
-*Goal.* Simulate three replicas receiving a stream of writes with random replication delays, measure the stale-read rate and write latency for six (R, W) settings, then measure how many gossip rounds it takes to reach every node.
+*Goal.* Simulate three replicas receiving a stream of writes with random replication delays, and measure the stale-read rate and write latency for six (R, W) settings. Then measure how many gossip rounds it takes to reach every node.
 
 *Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch07_consistency/consistency_lab.py` in the companion repository. Version k is written at time k × 10 ms and reaches each replica after its own random delay (exponential, mean 50 ms). A replica always keeps the highest version it has received. A write is acknowledged when W replicas have it. A read at a random time picks R replicas at random and returns the newest version among them. It is stale if that version is older than the newest acknowledged write.
 
@@ -166,15 +166,15 @@ def gossip_rounds(n, seed):
 
 With writes every 10 ms and 50 ms of lag, reading one replica after a one-replica write is stale more than half the time. Every overlapping setting removes stale reads entirely; they differ only in who pays the latency. The gossip rounds track the formula closely and grow by only about 5 rounds for each tenfold increase in cluster size.
 
-The stale-read rates are plotted in Figure 7.2 and the gossip rounds in Figure 7.3.
+Figure 7.2 plots the stale-read rates: each bar is the share of reads that returned an old version (%). Figure 7.3 plots the gossip rounds: the number of nodes runs across, ten times more at each step, and the mean number of rounds runs up. The rings at the top of Figure 7.3 follow one run with 10 nodes: a filled dot is a node that knows the update.
 
-![With mean replication delay 50 ms and a write every 10 ms, reading one replica after a one-replica write is stale 55.41 percent of the time. R=1 W=2 gives 18.05 percent and R=2 W=1 gives 23.63 percent. The three settings with R plus W above 3 give 0.00 percent.](../images/ch07-figure-7-2.svg)
+![Six rows, one for each setting. Each row shows three replicas with w on those written and r on those read, placed as far apart as they can be, then a bar for the share of reads that were stale. R = 1 and W = 1 gives 55.41 percent, R = 1 and W = 2 gives 18.05 percent, R = 2 and W = 1 gives 23.63 percent, R = 2 and W = 2 gives 0.00 percent, R = 1 and W = 3 gives 0.00 percent, R = 3 and W = 1 gives 0.00 percent. In the first three rows no replica carries both letters; in the last three, where R + W is more than 3, one always does.](../images/ch07-figure-7-2.svg)
 
-**Figure 7.2.** Stale reads for six settings of R and W with three replicas. Source: lab ch07_consistency, `python -m labs.ch07_consistency.consistency_lab`.
+**Figure 7.2.** Stale reads for six settings of R and W with three replicas. The tiles show the worst case; each read in the lab picks its replicas at random. Source: lab ch07_consistency, `python -m labs.ch07_consistency.consistency_lab`.
 
-![Mean rounds for push gossip to reach every node, over 20 runs: 6.5 for 10 nodes, 12.8 for 100, 18.0 for 1,000 and 23.1 for 10,000, just above the curve log2 N plus ln N. Each tenfold increase adds about five rounds.](../images/ch07-figure-7-3.svg)
+![A strip shows one lab run with 10 nodes. The nodes stand in a ring, and the ones that know the update are filled: 1, 2, 2, 4, 5, 9, 10 of 10 after rounds 0 to 6. Below it, a line chart of the mean rounds to reach every node over 20 runs: 6.5 for 10 nodes, 12.8 for 100 nodes, 18.0 for 1,000 nodes, 23.1 for 10,000 nodes. A dashed line for log2 N plus ln N runs just below. Each tenfold increase in nodes adds about five rounds.](../images/ch07-figure-7-3.svg)
 
-**Figure 7.3.** Gossip rounds against cluster size on a log axis. Source: lab ch07_consistency, `python -m labs.ch07_consistency.consistency_lab`.
+**Figure 7.3.** Gossip rounds against cluster size on a log axis. Ten times as many nodes adds only about five rounds. Source: lab ch07_consistency, `python -m labs.ch07_consistency.consistency_lab`.
 
 *When your result differs.* Delays are seeded, so a rerun gives the same table. Stale-read percentages vary with the delay you set, but the three overlapping rows must stay at 0.00% and the others must stay above zero. Gossip rounds for 10,000 nodes should be 21 to 26.
 
@@ -215,6 +215,10 @@ The answers are in `solutions/ch07_consistency/ANSWERS.md`.
 
 9. "A market-price app shows how many traders viewed each price, and lets each trader choose who may see her phone number. Both are stored in a replicated store with N = 3. What R and W would you choose for each, and why?"
 
+*Write your own*
+
+10. Suppose three branches of a shop, clinic or church each keep a copy of the same list. Take two facts on it, one harmless when stale and one dangerous. Choose W and R for each, check R + W against N, and say which work with one branch closed.
+
 ## 7.9 Design record: A consistency decision record for the market-price app
 
 The artefact here is a decision record (template in Appendix A). Table 7.4 fills one from the lab results and the worked example, so that the next engineer can see why each choice was made.
@@ -246,7 +250,7 @@ Now do the same for your own system.
 - Is replication lag measured at p99 and not only on average?
 - Do quorums stay inside one region?
 
-*Failure stories.* The Dynamo paper describes sloppy quorums and hinted handoff: during failures, writes go to stand-in nodes so that they stay available, which means R + W > N no longer guarantees a fresh read. Sources were recalled from the named documents and not re-fetched in this run (December 2026).
+*Failure stories.* The Dynamo paper describes sloppy quorums and hinted handoff: during failures, writes go to stand-in nodes so that they stay available, which means R + W > N no longer guarantees a fresh read. The sources in this section were cited from memory of the named documents and were not reopened for this edition (December 2026).
 
 *Further reading.* Giuseppe DeCandia et al., "Dynamo: Amazon's highly available key-value store", SOSP, 2007. Werner Vogels, "Eventually consistent", *Communications of the ACM*, 2009. Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, Chapters [5](ch:5) and [9](ch:9).
 

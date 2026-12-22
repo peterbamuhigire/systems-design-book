@@ -1,34 +1,127 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 234" width="540" height="234" role="img">
-<title>Events per partition in a log keyed by account with three consumers</title>
-<desc>Six bars give the events in partitions 0 to 5: 2,961, 2,606, 6,688, 2,825, 2,557 and 2,363. Partition 2 holds the super agent's account and is marked; it is 2.01 times the average. Three consumers each read two partitions: c1 reads partitions 0 and 1, c2 reads 2 and 3 and carries the most, and c3 reads 4 and 5.</desc>
-<rect width="540" height="234" fill="#FFFFFF"/>
-<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">One account, one partition: the super agent's partition holds 2.01 times the average</text>
-<rect x="60" y="107.7" width="44" height="42.3" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="82.0" y="102.7" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">2,961</text>
-<text x="82.0" y="166.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">p0</text>
-<rect x="130" y="112.77142857142857" width="44" height="37.22857142857143" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="152.0" y="107.8" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">2,606</text>
-<text x="152.0" y="166.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">p1</text>
-<rect x="200" y="54.457142857142856" width="44" height="95.54285714285714" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="222.0" y="49.5" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">6,688</text>
-<text x="222.0" y="166.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">p2</text>
-<rect x="270" y="109.64285714285714" width="44" height="40.357142857142854" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="292.0" y="104.6" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">2,825</text>
-<text x="292.0" y="166.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">p3</text>
-<rect x="340" y="113.47142857142856" width="44" height="36.52857142857143" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="362.0" y="108.5" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">2,557</text>
-<text x="362.0" y="166.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">p4</text>
-<rect x="410" y="116.24285714285713" width="44" height="33.75714285714286" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="432.0" y="111.2" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">2,363</text>
-<text x="432.0" y="166.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">p5</text>
-<line x1="52" y1="150" x2="480" y2="150" stroke="#1A1A1A" stroke-width="1"/>
-<line x1="52" y1="40" x2="52" y2="150" stroke="#1A1A1A" stroke-width="1"/>
-<text x="14.0" y="46.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">events per partition</text>
-<line x1="60" y1="178" x2="174" y2="178" stroke="#0F3A66" stroke-width="2"/>
-<text x="117.0" y="196.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">c1</text>
-<line x1="200" y1="178" x2="314" y2="178" stroke="#C25A00" stroke-width="2"/>
-<text x="257.0" y="196.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">c2</text>
-<line x1="340" y1="178" x2="454" y2="178" stroke="#0F3A66" stroke-width="2"/>
-<text x="397.0" y="196.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">c3</text>
-<text x="20.0" y="220.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">c2 does the most work; if it dies before committing a batch, a survivor repeats it.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 242" width="432" height="242" role="img">
+<title>A log in six partitions, one of them hot, read by three consumers</title>
+<desc>Left: one super agent and 500 other accounts send events, and a hash of the account picks the partition. The super agent's events all go to partition p2. Middle: six bars, one per partition, drawn to scale: p0 2,961, p1 2,606, p2 6,688, p3 2,825, p4 2,557, p5 2,363 events. In p2 a hatched part of 3,903 events is the super agent's, and the bar is 2.01 times the average. Right: three consumers read two partitions each: c1 reads p0 and p1, 5,567 events; c2 reads p2 and p3, 9,513 events; c3 reads p4 and p5, 4,920 events. A note under the bars says that if c2 dies before it commits, the last 100 events are read again.</desc>
+<rect width="432" height="242" fill="#FFFFFF"/>
+<g transform="translate(14 28) scale(1.0000)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"><path d="M4 13V29H28V13"/><path d="M5 4H27L30 12C30 15 25.7 15 25.3 12C25 15 20.9 15 20.7 12C20.4 15 16.2 15 16 12C15.8 15 11.6 15 11.3 12C11.1 15 7 15 6.7 12C6.3 15 2 15 2 12Z"/><rect x="7" y="18" width="8" height="7" rx="0"/><path d="M19 29V18H25V29"/></g>
+<g transform="translate(14 122) scale(1.0000)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"><rect x="9" y="2" width="14" height="28" rx="2.5"/><path d="M9 6.5H23 M9 25H23" fill="none"/><circle cx="16" cy="27.5" r="0.9" fill="#1A1A1A" stroke="none"/></g>
+<rect x="76" y="74" width="56" height="62" rx="5" fill="#FFFFFF"/>
+<rect x="76" y="74" width="56" height="62" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M48 46 L79.25 73.34" fill="none" stroke="#C25A00" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M76.87 66.64 L80 74 L72.29 71.88" fill="none" stroke="#C25A00" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="57.5" y="55.5" width="13" height="9" rx="0" fill="#FFFFFF" stroke="#C25A00" stroke-width="1"/>
+<path d="M57.5 55.5 L64 60.8 L70.5 55.5" fill="none" stroke="#C25A00" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M46 140 L75.14 122.51" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M68.03 122.72 L76 122 L71.61 128.69" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="54.5" y="126.5" width="13" height="9" rx="0" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M54.5 126.5 L61 131.8 L67.5 126.5" fill="none" stroke="#1A1A1A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="184" y="22" width="74.38" height="24" rx="0" fill="#CFE2F3"/>
+<rect x="184" y="22" width="74.38" height="24" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M132 92.5 L183.34 34.75" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M176.61 37.07 L184 34 L181.81 41.7" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="151.5" y="58.75" width="13" height="9" rx="0" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M151.5 58.75 L158 64.05 L164.5 58.75" fill="none" stroke="#1A1A1A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="184" y="56" width="65.46" height="24" rx="0" fill="#CFE2F3"/>
+<rect x="184" y="56" width="65.46" height="24" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M132 97.5 L183.13 68.49" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M176.02 68.53 L184 68 L179.45 74.58" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="151.5" y="78.25" width="13" height="9" rx="0" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M151.5 78.25 L158 83.55 L164.5 78.25" fill="none" stroke="#1A1A1A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="184" y="90" width="69.96" height="24" rx="0" fill="#CFE2F3"/>
+<rect x="184" y="90" width="69.96" height="24" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="253.96" y="90" width="98.04" height="24" rx="0" fill="#F8DDC2"/>
+<line x1="253.96" y1="94.5" x2="258.46" y2="90" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="253.96" y1="103.5" x2="267.46" y2="90" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="253.96" y1="112.5" x2="276.46" y2="90" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="261.46" y1="114" x2="285.46" y2="90" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="270.46" y1="114" x2="294.46" y2="90" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="279.46" y1="114" x2="303.46" y2="90" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="288.46" y1="114" x2="312.46" y2="90" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="297.46" y1="114" x2="321.46" y2="90" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="306.46" y1="114" x2="330.46" y2="90" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="315.46" y1="114" x2="339.46" y2="90" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="324.46" y1="114" x2="348.46" y2="90" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="333.46" y1="114" x2="352" y2="95.46" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="342.46" y1="114" x2="352" y2="104.46" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="253.96" y="90" width="98.04" height="24" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M132 102.5 L183 102.01" fill="none" stroke="#C25A00" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M176.76 98.59 L184 102 L176.83 105.55" fill="none" stroke="#C25A00" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="151.5" y="97.75" width="13" height="9" rx="0" fill="#FFFFFF" stroke="#C25A00" stroke-width="1"/>
+<path d="M151.5 97.75 L158 103.05 L164.5 97.75" fill="none" stroke="#C25A00" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="184" y="124" width="70.96" height="24" rx="0" fill="#CFE2F3"/>
+<rect x="184" y="124" width="70.96" height="24" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M132 107.5 L183.12 135.52" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M179.36 129.49 L184 136 L176.01 135.59" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="151.5" y="117.25" width="13" height="9" rx="0" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M151.5 117.25 L158 122.55 L164.5 117.25" fill="none" stroke="#1A1A1A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="184" y="158" width="64.23" height="24" rx="0" fill="#CFE2F3"/>
+<rect x="184" y="158" width="64.23" height="24" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M132 112.5 L183.33 169.26" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M181.75 162.32 L184 170 L176.59 166.99" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="151.5" y="136.75" width="13" height="9" rx="0" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M151.5 136.75 L158 142.05 L164.5 136.75" fill="none" stroke="#1A1A1A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="184" y="192" width="59.36" height="24" rx="0" fill="#CFE2F3"/>
+<rect x="184" y="192" width="59.36" height="24" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M132 117.5 L183.48 203.14" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M183.27 196.03 L184 204 L177.31 199.62" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="151.5" y="156.25" width="13" height="9" rx="0" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M151.5 156.25 L158 161.55 L164.5 156.25" fill="none" stroke="#1A1A1A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="382" y="30" width="48" height="42" rx="5" fill="#FFFFFF"/>
+<rect x="382" y="30" width="48" height="42" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M258.38 34 L381 41.94" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M375.04 38.06 L382 42 L374.59 45.01" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="313.69" y="33.5" width="13" height="9" rx="0" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M313.69 33.5 L320.19 38.8 L326.69 33.5" fill="none" stroke="#1A1A1A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M249.46 68 L381 60.06" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M374.6 56.96 L382 60 L375.02 63.91" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="309.23" y="59.5" width="13" height="9" rx="0" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M309.23 59.5 L315.73 64.8 L322.23 59.5" fill="none" stroke="#1A1A1A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="382" y="98" width="48" height="42" rx="5" fill="#FFFFFF"/>
+<rect x="382" y="98" width="48" height="42" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M352 102 L381.03 109.74" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M375.94 104.78 L382 110 L374.14 111.51" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="360.5" y="101.5" width="13" height="9" rx="0" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M360.5 101.5 L367 106.8 L373.5 101.5" fill="none" stroke="#1A1A1A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M254.96 136 L381 128.06" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M374.59 124.98 L382 128 L375.03 131.93" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="311.98" y="127.5" width="13" height="9" rx="0" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M311.98 127.5 L318.48 132.8 L324.98 127.5" fill="none" stroke="#1A1A1A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="382" y="166" width="48" height="42" rx="5" fill="#FFFFFF"/>
+<rect x="382" y="166" width="48" height="42" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M248.23 170 L381 177.94" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M375.02 174.1 L382 178 L374.6 181.04" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="308.62" y="169.5" width="13" height="9" rx="0" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M308.62 169.5 L315.12 174.8 L321.62 169.5" fill="none" stroke="#1A1A1A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M243.36 204 L381 196.06" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M374.61 192.94 L382 196 L375.01 199.89" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="306.18" y="195.5" width="13" height="9" rx="0" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M306.18 195.5 L312.68 200.8 L319.18 195.5" fill="none" stroke="#1A1A1A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="0" y="74" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">super agent</text>
+<text x="0" y="168" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">500 other</text>
+<text x="0" y="182" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">accounts</text>
+<text x="104" y="101.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Hash the</text>
+<text x="104" y="115.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">account</text>
+<text x="76" y="152" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">every account</text>
+<text x="184" y="12" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Partitions, and events in each</text>
+<text x="430" y="12" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Consumers</text>
+<text x="190" y="38" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">p0</text>
+<text x="252.38" y="38" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">2,961</text>
+<text x="190" y="72" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">p1</text>
+<text x="243.46" y="72" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">2,606</text>
+<rect x="255.98" y="96.02" width="94" height="11.76" fill="#F8DDC2"/>
+<text x="302.98" y="104.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">3,903 super agent</text>
+<text x="190" y="106" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">p2</text>
+<text x="247.96" y="106" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">2,785</text>
+<text x="190" y="140" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">p3</text>
+<text x="248.96" y="140" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">2,825</text>
+<text x="190" y="174" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">p4</text>
+<text x="242.23" y="174" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">2,557</text>
+<text x="190" y="208" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">p5</text>
+<text x="237.36" y="208" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">2,363</text>
+<text x="406" y="47.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">c1</text>
+<text x="406" y="61.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">5,567</text>
+<text x="406" y="115.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">c2</text>
+<text x="406" y="129.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">9,513</text>
+<text x="406" y="183.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">c3</text>
+<text x="406" y="197.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">4,920</text>
+<text x="430" y="236" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">If c2 dies before it commits, 100 events are read again.</text>
 </svg>

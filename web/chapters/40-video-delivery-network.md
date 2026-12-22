@@ -1,21 +1,21 @@
 ---
 title: "A video-lesson delivery network for rural schools"
-description: "Tier the caches, serve stale safely and make a release cost one fetch, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "Stream lessons to 200 schools over one slow, costly link, and keep them correct. Tier the caches, serve stale safely and make a release cost one fetch."
 chapter: 40
 part: 5
-needs: [14, 15, 23]
+needs: [14, 23]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
-*Needs: [Chapter 14](ch:14) (a cache keeps popular answers close), [Chapter 15](ch:15) (a cache has a freshness time) and [Chapter 23](ch:23) (a request can be repeated safely). You will meet: edge cache, origin shield, stale-while-revalidate, conditional request. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: [Chapter 14](ch:14) (a cache keeps popular answers close, and each copy has a time to live) and [Chapter 23](ch:23) (a proxy caches replies and joins identical requests). You will meet: edge cache, origin shield, stale-while-revalidate, conditional request. Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ## 40.1 The problem: Stream lessons to 200 schools over one slow, costly link, and keep them correct
 
 A ministry records lessons by its best teachers and streams them to 200 rural schools in 20 districts. The link from each district to the capital is slow and expensive; inside a district, a server at the district office can reach the schools quickly. Lessons are watched unevenly: this week's mathematics lesson by everyone, last term's history by a few. Teachers fix mistakes in lessons, so copies must be re-checked, and a new lesson released on Monday morning is opened by every school at 08:00.
 
-The design is a small content delivery network: where to keep copies, how many layers of cache, and how to keep them fresh without making teachers wait. The question: where should copies of a lesson sit, and how do we keep them fresh without making a teacher wait?
+The design is a small content delivery network: copies kept in one or more layers of cache between the capital and the schools. The question: where should copies of a lesson sit, and how do we keep them fresh without making a teacher wait?
 
 ## 40.2 Learning goals: Tier the caches, serve stale safely and make a release cost one fetch
 
@@ -43,9 +43,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 40.1.
 
-![Three school edges send misses to a regional shield, which keeps each lesson and coalesces repeated misses, and the shield sends few fetches to the origin in the capital. Edges answer 50.4 percent of views, and origin fetches fall from 99,209 to 42,388 with the shield. Data over the link falls from 900 GB to 45 GB, or 9 GB pre-loaded at night.](../images/ch40-figure-40-1.svg)
+![Four tiers, read from the bottom up. Schools ask the edge cache in their district; three of the 20 edges are drawn. The edges send their misses to one origin shield, and the shield sends its misses over the capital's link to the origin. Bars beside the tiers are drawn to one scale: 200,000 views in a week reach the edges, 99,209 go up to the shield and 42,388 go up to the origin. The edges answer 50.4% of views.](../images/ch40-figure-40-1.svg)
 
-**Figure 40.1.** Edges answer half the views and the shield halves what is left for the origin. Source: section 40.3.
+**Figure 40.1.** Edges answer half the views and the shield halves what is left for the origin. The bars shrink on the way up, and only the shortest one crosses the capital's link. Source: section 40.3 and the lab in section 40.7.
 
 Each tier answers what it can and sends the rest up; the shield is what keeps the capital's link quiet.
 
@@ -63,7 +63,7 @@ A lesson is 300 MB. Suppose 20 districts each need this week's 30 popular lesson
 | Shield keeps each lesson; edges fetch from it | 30 × 5 = 150 (re-checks) | 45 GB, or almost none with 304 replies |
 | Lessons pre-loaded to the shield at night | 30 | 9 GB, at night |
 
-The shield turns twenty copies of every fetch into one, and conditional re-checks turn most of those into a few bytes.
+The shield turns twenty copies of every fetch into one, and conditional re-checks turn most of those into a few hundred bytes.
 
 *Steps to check the table.*
 
@@ -71,7 +71,7 @@ The shield turns twenty copies of every fetch into one, and conditional re-check
 2. With a shield, only the shield fetches from the origin: 30 × 5 = 150 re-checks, or 45 GB if every one is a full copy.
 3. With a night pre-load, each lesson crosses the link once: 30 × 300 MB = 9 GB.
 
-*Try it with.* There are 10 districts, 20 popular lessons of 200 MB, and 5 days. How much data crosses the link to the capital with no shield, and with a shield that keeps each lesson?
+*Try it with.* There are 10 districts, 20 popular lessons of 200 MB, and 5 days. How much data crosses the link to the capital with no shield, and with a shield that downloads each lesson once and afterwards gets only 304 replies?
 
 ## 40.5 Trade-offs: Freshness against load, stale serving, cache size and push or pull
 
@@ -82,9 +82,9 @@ The shield turns twenty copies of every fetch into one, and conditional re-check
 
 ## 40.6 Common mistakes: Four ways a lesson network wastes its slow link
 
-- *No shield.* Every district fetches the same popular lesson over the expensive link.
+- *No shield.* Every district fetches the same popular lesson over the expensive link. Fix: put one shared cache in front of the origin.
 - *Re-checks that download the whole file.* Use ETags and 304 replies.
-- *No coalescing.* A release turns into a burst of identical origin fetches.
+- *No coalescing.* A release turns into a burst of identical origin fetches. Fix: let one request fetch and the rest wait.
 - *One freshness time for everything.* Video segments never change; playlists and lesson lists do.
 
 ## 40.7 The lab: Serve a week of views, re-check hourly and release a lesson to every school
@@ -173,6 +173,10 @@ The answers are in `solutions/ch40_lesson_cdn/ANSWERS.md`.
 
 9. "Design video delivery for rural schools over slow, expensive links to the capital, so that new lessons arrive on time and corrections spread."
 
+*Write your own*
+
+10. Find a file that many people in one building download, such as a past paper or a price list. Compute the data that crosses the internet link with no local copy, and with one local copy that is re-checked daily. State how old a copy may be.
+
 ## 40.9 Design record: A decision record for the lesson network
 
 The artefact here is a decision record (template in Appendix A). Table 40.3 fills one from the lab results and the answer-key extensions.
@@ -182,7 +186,7 @@ The artefact here is a decision record (template in Appendix A). Table 40.3 fill
 | Decision | Choice | Cost and evidence | Revisit when |
 | --- | --- | --- | --- |
 | Tiers | District edges plus a regional shield | The origin sees 42,388 fetches with the shield against 99,209 without it; edges answer 50.4% either way (from the lab) | The shield itself becomes the bottleneck |
-| Edge size | At least as large as the shield shares | Edges of 50 to 800 lessons answer 40.3% to 80.6% of views, but the origin falls from 42,454 to 24,910 fetches only as edges grow past 200 (from `solutions/ch40_lesson_cdn/extensions.py`) | Disk at the schools costs more than the link |
+| Edge size | Start with 100 lessons; more than 200 to cut the origin's load | Edges of 50 to 800 lessons answer 40.3% to 80.6% of views, but the origin falls from 42,454 to 24,910 fetches only as edges grow past 200 (from `solutions/ch40_lesson_cdn/extensions.py`) | Disk at the schools costs more than the link |
 | Freshness | Stale-while-revalidate with a stated window | 135,881 waiting views fall to 99,209, with 36,672 served stale; the origin sees 65,358 either way (from the lab) | A correction must reach classes at once |
 | Re-checks | Conditional, with ETags | 19,607 GB if each re-check downloads the lesson, 12,721 GB with 304 replies (from the extensions) | Lessons change more than they stay |
 | Release | Coalesce at the shield and edges | 77 origin fetches without coalescing, 1 with; 20 to 200 as a fetch slows from 0.5 s to 5 s (from the lab and the extensions) | Never |
@@ -207,7 +211,7 @@ Now do the same for your own system.
 - Is the next week's popular content pre-loaded at night?
 - Is the shield's hit ratio measured?
 
-*Failure stories.* RFC 5861 exists because caches that had to wait for the origin on every expired copy made users wait for a check that usually found nothing changed; the stale-while-revalidate directive was written to remove that wait. Source: RFC 5861, *Hypertext Transfer Protocol (HTTP) Cache-Control Extensions for Stale Content*, 2010, recalled and not re-fetched in this run (December 2026); no numbers are taken from it.
+*Failure stories.* A cache that waits for the origin each time a copy expires makes its users wait too. RFC 5861, for the Hypertext Transfer Protocol (HTTP), defines the stale-while-revalidate directive so that a cache can answer with the expired copy while it re-checks in the background. Source: RFC 5861, *HTTP Cache-Control Extensions for Stale Content*, 2010, introduction read in December 2026; no numbers are taken from it.
 
 *Further reading.* RFC 9111, *HTTP Caching*, 2022. RFC 5861, 2010.
 

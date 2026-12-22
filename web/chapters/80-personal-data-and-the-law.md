@@ -1,12 +1,12 @@
 ---
 title: "Personal data and the law"
-description: "Make an inventory, set the limits, handle a request and name the duties, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "A clinic cannot say what it holds or when it will let go. Make an inventory, set the limits, handle a request and name the duties, then test it in a lab."
 chapter: 80
 part: 8
 needs: [12, 79]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 79](ch:79) (a mark, a code or a log is an asset behind a boundary) and [Chapter 12](ch:12) (a database keeps rows you can find and remove). You will meet: personal data, data subject, consent, minimisation, retention, erasure, data steward, data quality dimension. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -62,12 +62,12 @@ Each country in the region has a law with these ideas in it. Table 80.2 names th
 
 | Country | Law | Regulator | As of |
 | --- | --- | --- | --- |
-| Uganda | Data Protection and Privacy Act, 2019 | Personal Data Protection Office | 18 December 2026 |
-| Kenya | Data Protection Act, 2019 | Office of the Data Protection Commissioner | 18 December 2026 |
-| Tanzania | Personal Data Protection Act, 2022 | Personal Data Protection Commission | 18 December 2026 |
-| Rwanda | Law No 058/2021 of 13 October 2021 on the protection of personal data and privacy | National Cyber Security Authority | 18 December 2026 |
+| Uganda | Data Protection and Privacy Act, 2019 | Personal Data Protection Office | 22 December 2026 |
+| Kenya | Data Protection Act, 2019 | Office of the Data Protection Commissioner | 22 December 2026 |
+| Tanzania | Personal Data Protection Act, 2022 | Personal Data Protection Commission | 22 December 2026 |
+| Rwanda | Law No 058/2021 of 13 October 2021 on the protection of personal data and privacy | National Cyber Security Authority | 22 December 2026 |
 
-The names were listed from the author's notes and have not been checked against the official gazettes or regulator pages for this edition. The four laws share ideas: a lawful basis for holding data, minimisation, a stated purpose, a limit on how long it is kept, rights for the data subject to see and correct their data, and a duty to report a breach. They differ in the details, such as the time allowed to answer a request or to report a breach. This book states no period or penalty, because each belongs to the primary text and the date you read it. Look it up there.
+The names were checked against published copies and legal summaries of the four laws on the date shown; the laws themselves were not read for this edition. Later revised editions may give an Act a chapter number as well. The four laws share ideas. Data needs a lawful basis, a stated purpose and a limit on how long it is kept, and no more is collected than the purpose needs. The data subject may see and correct their data, and a breach must be reported. They differ in the details, such as the time allowed to answer a request or to report a breach. This book states no period or penalty, because each belongs to the primary text and the date you read it. Look it up there.
 
 *Takeaway.* Label every personal field with its purpose, place, keep period and steward, collect only what the purpose needs, and erase on time while keeping what the law requires.
 
@@ -76,16 +76,16 @@ The names were listed from the author's notes and have not been checked against 
 A patient, Grace, asks the clinic to erase her data. Work through it in order.
 
 1. *Find every place.* Use Table 80.1. Grace's name is in the visit table and in the invoice table. Her phone number is in the visit table. Look also in the places the inventory does not name: exports, logs, a spreadsheet. Anything the inventory misses is data nobody can erase.
-2. *Ask what the law requires.* The invoice must stay for seven years for tax. The visit row has no such rule.
+2. *Ask what the law requires.* In this example a tax rule keeps the invoice for seven years; check the rule where you work. The visit row has no such rule.
 3. *Decide each row.* Erase Grace's visit row. Keep her invoice and remove her name from it, because the amount is what the tax rule needs and the name is not.
 4. *Write the reason down.* Log the row identifier and the reason, such as "erased" or "kept: legal retention". Never log the name or the phone number.
 5. *Tell Grace.* Say what was removed and what was kept, and cite the rule that required it.
 
-One record's path through these steps, from collection to erasure, is drawn in Figure 80.1.
+Figure 80.1 draws the whole life of Grace's data, from collection to erasure. The five steps above happen inside its step 4.
 
-![Four steps in a row: collect, use, keep for a stated period, then decide on an erasure request or the end of the period. The decision splits two ways. The visit row is erased and the log keeps its identifier and the reason but not the name. The invoice is kept for seven years for tax with the name removed, and the log says kept: legal retention.](../images/ch80-figure-80-1.svg)
+![Four numbered steps run left to right: collect Grace's name, phone and note; use them for the stated purpose; keep the record for a stated period; decide, when Grace asks for erasure. The decision splits into two rows. The visit row, kept 365 days, is erased whole and the log says erased. The invoice, kept 7 years for tax, loses the name and keeps the amount, and the log says kept: legal retention. The log never holds the name or the phone number.](../images/ch80-figure-80-1.svg)
 
-**Figure 80.1.** Data has a life: collected, used, kept, then erased or archived with a reason. Source: section 80.4.
+**Figure 80.1.** Data has a life: collected, used, kept, then erased or archived with a reason. The same request to erase ends in two ways, because the invoice has a legal reason to stay and the visit does not. Source: section 80.4.
 
 The same life applies to a copy. A copy in an export or a backup follows the same retention rule, and the steward must know it exists.
 
@@ -153,7 +153,7 @@ The rows and what happened to each are set out in Table 80.3.
 | r3 | Invoice, subject asked for erasure | Seven-year tax rule | Kept; name removed, amount 5,000 kept |
 | r4 | Visit, 17 days old | Within 365 days | Kept |
 
-The job never changes its input rows: it returns new lists and a report. The log scan looks for every field value and for any ten-digit number that looks like a phone number. A passing scan shows that this log is clean today. It does not show that every log, export and prompt in a real system is.
+The two requests in the lab come from two people, one with a visit row and one with an invoice, so each row shows one half of Grace's case. The job never changes its input rows: it returns new lists and a report. The log scan looks for every field value and for any ten-digit number that looks like a phone number. A passing scan shows that this log is clean today. It does not show that every log, export and prompt in a real system is.
 
 *When your result differs.* The lab has no random part and the date is fixed, so the lines must match exactly. If they differ, check that you used the default `--today`, `--erase` and `--visit-days`; if only r1 differs, check that its age is still 707 days.
 
@@ -186,6 +186,10 @@ The answers are in `labs/ch80_personal_data/ANSWERS.md`.
 
 10. "A customer asks us to delete their account, but finance says we must keep the invoices. What do we delete, what do we keep and what do we tell the customer?"
 
+*Write your own*
+
+11. Pick one form your school, clinic or club fills in about people. List each field with its purpose, place, period and steward, strike out any field with no purpose, and draft the reply to one person who asks to be erased.
+
 ## 80.9 Design record: A retention schedule with a steward and an erasure rule
 
 The artefact here is a retention schedule: for each kind of record, its purpose, period, steward and what happens on an erasure request (template in Appendix A). Table 80.4 fills one for the clinic.
@@ -216,7 +220,7 @@ The log period of 90 days and the export period of 30 days are choices made for 
 - Are prompts and exports limited to the fields they need?
 - Is each country's law named, with the date you checked it and a lawyer's name for questions?
 
-*Failure stories.* In the lab, a log line that holds a name is found by the scan, and a field that nobody listed is reported only because the inventory exists to compare with. Without the inventory and the scan, both would pass unseen (from the lab; the lab, not an outside incident).
+*Failure stories.* In the lab, a log line that holds a name is found by the scan, and a field that nobody listed is reported only because the inventory exists to compare with. Without the inventory and the scan, both would pass unseen (from the lab, not an outside incident).
 
 *Further reading.* Carter on separating the system of record from its copies; Taulli and others on data stewardship and data quality dimensions; and Rawat and Pathak on keeping personal data out of prompts and logs.
 

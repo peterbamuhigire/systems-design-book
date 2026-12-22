@@ -1,12 +1,12 @@
 ---
 title: "Validation"
-description: "Estimate future performance and know what the estimate cannot see, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "Every estimate made from the past was about 0.2 too high. Estimate future performance and know what the estimate cannot see, then test it in a lab."
 chapter: 69
 part: 7
 needs: [67, 68]
 read_minutes: 60
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: Chapters [67](ch:67) and [68](ch:68). You will meet: walk-forward validation, group split. Time: about 1 hour to read, 1 hour for the lab.*
@@ -33,11 +33,11 @@ By the end of this chapter you will be able to:
 
 **Walk-forward validation.** Repeating the train-then-test step at several dates: train on everything before each date, test on the following week. The series shows how stable the model is and when it starts to fail.
 
-This is drawn in Figure 69.1.
+This is drawn in Figure 69.1, where days run across. In each row the first bar covers the training days and the second the test days, and the test bar is labelled with its PR-AUC (no unit, 0 to 1).
 
-![Six bars give PR-AUC for test weeks starting on days 21, 28, 35, 42, 49 and 56: 0.296, 0.632, 0.461, 0.495, 0.281 and 0.186. Each week is tested by a model trained only on earlier days. The last weeks, below 0.3, are marked.](../images/ch69-figure-69-1.svg)
+![Six rows on a scale of days 0 to 60. In each, a bar for the training days starts at day 0 and ends where the test days begin; each row trains on more days than the one above. Tested on days 21 to 27, PR-AUC is 0.296 on 54 frauds. Tested on days 28 to 34, PR-AUC is 0.632 on 61 frauds. Tested on days 35 to 41, PR-AUC is 0.461 on 42 frauds. Tested on days 42 to 48, PR-AUC is 0.495 on 70 frauds. Tested on days 49 to 55, PR-AUC is 0.281 on 75 frauds. Tested on days 56 to 59, PR-AUC is 0.186 on 20 frauds. A dashed line marks day 45, when the takeover gangs change their habits.](../images/ch69-figure-69-1.svg)
 
-**Figure 69.1.** Test the way you will deploy: forward in time, again and again. Source: section 69.3.
+**Figure 69.1.** Test the way you will deploy: forward in time, again and again. The two weakest bars from day 49 on, hatched, come after the gangs changed; the last test period has only four days. Source: lab ch69_fraud_validation, `python -m labs.ch69_fraud_validation.validation_lab`, default seed.
 
 **Group split.** A split that keeps every transaction of a customer or mule account on one side. If the same account appears in training and test, the model can score well by remembering it; holding out whole customers tests generalisation to new ones.
 
@@ -171,6 +171,10 @@ The answers are in `solutions/ch69_fraud_validation/ANSWERS.md`.
 
 9. "How would you validate a fraud model before launch, and what would you promise the business about its performance?"
 
+*Write your own*
+
+10. Take six weeks of one number you can count, such as loaves sold at the canteen. Forecast each of the last four weeks as the mean of all the weeks before it. Tabulate the four errors, give their mean and the worst, and say what you would promise the manager.
+
 ## 69.9 Design record: A decision record for the validation plan
 
 The artefact here is a decision record (template in Appendix A). Table 69.3 fills one from the lab results and the answer-key extensions.
@@ -180,7 +184,7 @@ The artefact here is a decision record (template in Appendix A). Table 69.3 fill
 | Decision | Choice | Cost and evidence | Revisit when |
 | --- | --- | --- | --- |
 | Split | Forward in time, with a maturity gap | The random, customer and time splits said 0.541, 0.491 and 0.561 against an actual 0.312 on days 45 to 59 (from the lab) | The data is not time-ordered |
-| Repeats | Walk forward at several dates | Weekly PR-AUC ran 0.296, 0.632, 0.461, 0.495, 0.281 and 0.186 on 54 to 75 frauds a week (from the lab) | Weekly fraud counts change a great deal |
+| Repeats | Walk forward at several dates | Weekly PR-AUC ran 0.296, 0.632, 0.461, 0.495, 0.281 and 0.186 on 42 to 75 frauds in each full week and 20 in the last four days (from the lab) | Weekly fraud counts change a great deal |
 | Spread | Report a range, not a point | Five random shuffles gave 0.513, 0.624, 0.537, 0.499 and 0.563 (from the answer-key extensions) | More frauds are labelled |
 | Training window | All earlier days | For days 49 to 55 all earlier days gave 0.281, the last 21 days 0.287 and the last 14 days 0.288 (from the answer-key extensions) | Fresher labels or new features arrive |
 | After launch | Compare live results with the walk-forward series | Every estimate from the past was about 0.2 too high after day 45 (from the lab); monitoring is [Chapter 75](ch:75) | The tactics of the gangs change |
@@ -203,6 +207,8 @@ Now do the same for your own system.
 - Does the release note say what the estimate cannot see?
 
 *Failure stories.* In the lab, every estimate made from days 0 to 44 said 0.49 to 0.56 and the model scored 0.312 once the takeover gangs changed their habits (from the lab, default seed). Source: the lab, not an outside incident.
+
+*Last checked.* December 2026. Section 5.10 of the cited book was checked: it covers time series cross-validation.
 
 *Further reading.* Rob J. Hyndman and George Athanasopoulos, *Forecasting: Principles and Practice*, 3rd edition, OTexts, 2021, section 5.10 (time series cross-validation). [Chapter 68](ch:68) sets the maturity gap and [Chapter 73](ch:73) puts intervals on a score.
 

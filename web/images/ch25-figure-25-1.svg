@@ -1,35 +1,82 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 366" width="580" height="366" role="img">
-<title>The gateway's pipeline and the lab's Part A counts</title>
-<desc>Of 9,000 requests, each is given a request ID. The key check refuses 200 with status 401, the rate limit refuses 2,706 with status 429 and routing refuses 107 with status 404. The remaining 5,987 reach a service and are answered with status 200. About a third of the traffic never reaches a service.</desc>
-<rect width="580" height="366" fill="#FFFFFF"/>
-<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">One door: every request is identified, checked, limited and routed</text>
-<rect x="160" y="36" width="260" height="38" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="290.0" y="52.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Request</text>
-<text x="290.0" y="66.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">9,000</text>
-<line x1="290" y1="74" x2="290" y2="78" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="290,86 286,78 294,78" fill="#1A1A1A"/>
-<rect x="160" y="86" width="260" height="38" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="290.0" y="102.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">1. Give an ID</text>
-<text x="290.0" y="116.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">9,000 get one</text>
-<line x1="290" y1="124" x2="290" y2="128" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="290,136 286,128 294,128" fill="#1A1A1A"/>
-<rect x="160" y="136" width="260" height="38" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="290.0" y="152.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">2. Check the key</text>
-<text x="290.0" y="166.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">200 refused: 401</text>
-<line x1="290" y1="174" x2="290" y2="178" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="290,186 286,178 294,178" fill="#1A1A1A"/>
-<rect x="160" y="186" width="260" height="38" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="290.0" y="202.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">3. Apply the limit</text>
-<text x="290.0" y="216.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">2,706 refused: 429</text>
-<line x1="290" y1="224" x2="290" y2="228" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="290,236 286,228 294,228" fill="#1A1A1A"/>
-<rect x="160" y="236" width="260" height="38" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="290.0" y="252.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">4. Route by path</text>
-<text x="290.0" y="266.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">107 refused: 404</text>
-<line x1="290" y1="274" x2="290" y2="278" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="290,286 286,278 294,278" fill="#1A1A1A"/>
-<rect x="160" y="286" width="260" height="38" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="290.0" y="302.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Services</text>
-<text x="290.0" y="316.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">5,987 answered: 200</text>
-<text x="20.0" y="350.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">3,013 of 9,000 requests (about a third) never reach a service.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 292" width="432" height="292" role="img">
+<title>What each step of the gateway refuses</title>
+<desc>9,000 requests flow left to right through four steps of an API gateway; the height of the flow is the number of requests. Step 1 gives every request an ID. Step 2 checks the key and refuses 200 with status 401. Step 3 limits the rate and refuses 2,706 with status 429. Step 4 routes, and refuses 107 with status 404 because no such path exists. The other 5,987 reach a service: business registration 1,899, land search 1,884, permits 2,204. In all, 3,013 never reach one.</desc>
+<rect width="432" height="292" fill="#FFFFFF"/>
+<rect x="64" y="18" width="234" height="184" rx="4" fill="none" stroke="#6B6B6B" stroke-width="1.33" stroke-dasharray="5.3 4"/>
+<rect x="56" y="76" width="28" height="112.5" rx="0" fill="#CFE2F3"/>
+<line x1="56" y1="76" x2="84" y2="76" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="56" y1="188.5" x2="84" y2="188.5" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="84" y="76" width="54" height="112.5" rx="0" fill="#CFE2F3"/>
+<line x1="84" y1="76" x2="138" y2="76" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="84" y1="188.5" x2="138" y2="188.5" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M143 186 L143 227" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M143 233 L146.48 225.8 L139.52 225.8 Z" fill="#1A1A1A"/>
+<rect x="138" y="76" width="58" height="110" rx="0" fill="#CFE2F3"/>
+<line x1="138" y1="76" x2="196" y2="76" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="138" y1="186" x2="196" y2="186" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M196 152.18 L229.82 152.18 L229.82 224 L233.82 224 L212.91 233 L192 224 L196 224 Z" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="196" y="76" width="68" height="76.17" rx="0" fill="#CFE2F3"/>
+<line x1="196" y1="76" x2="264" y2="76" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="196" y1="152.18" x2="264" y2="152.18" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M269 150.84 L269 227" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M269 233 L272.48 225.8 L265.52 225.8 Z" fill="#1A1A1A"/>
+<rect x="264" y="76" width="34" height="74.84" rx="0" fill="#CFE2F3"/>
+<line x1="264" y1="76" x2="298" y2="76" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="264" y1="150.84" x2="298" y2="150.84" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="84" y1="71" x2="84" y2="191.5" stroke="#1A1A1A" stroke-width="3"/>
+<circle cx="84" cy="32" r="8" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="138" y1="71" x2="138" y2="191.5" stroke="#1A1A1A" stroke-width="3"/>
+<circle cx="138" cy="32" r="8" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="196" y1="71" x2="196" y2="189" stroke="#1A1A1A" stroke-width="3"/>
+<circle cx="196" cy="32" r="8" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="264" y1="71" x2="264" y2="155.18" stroke="#1A1A1A" stroke-width="3"/>
+<circle cx="264" cy="32" r="8" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<g transform="translate(10 106) scale(1.0625)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round"><rect x="6" y="6" width="20" height="14" rx="1.5"/><path d="M2 24H30L27.5 20H4.5Z"/></g>
+<path d="M298 76 L318 62.13 L318 85.87 L298 99.74 Z" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="318" y="53" width="110" height="42" rx="5" fill="#D9D9D9"/>
+<rect x="318" y="53" width="110" height="42" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M298 99.74 L318 111.22 L318 134.78 L298 123.29 Z" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="318" y="102" width="110" height="42" rx="5" fill="#D9D9D9"/>
+<rect x="318" y="102" width="110" height="42" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M298 123.29 L318 158.22 L318 185.78 L298 150.84 Z" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="318" y="151" width="110" height="42" rx="5" fill="#D9D9D9"/>
+<rect x="318" y="151" width="110" height="42" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<text x="181" y="12" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">API gateway</text>
+<text x="143" y="247" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">200</text>
+<text x="143" y="260" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">401</text>
+<text x="143" y="273" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">no key</text>
+<text x="143" y="285" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">or forged</text>
+<text x="212.91" y="247" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">2,706</text>
+<text x="212.91" y="260" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">429</text>
+<text x="212.91" y="273" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">over the</text>
+<text x="212.91" y="285" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">limit</text>
+<text x="269" y="247" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">107</text>
+<text x="269" y="260" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">404</text>
+<text x="269" y="273" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">no such</text>
+<text x="269" y="285" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">path</text>
+<text x="84" y="35.7" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">1</text>
+<text x="84" y="52" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Give</text>
+<text x="84" y="64" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">an ID</text>
+<text x="138" y="35.7" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">2</text>
+<text x="138" y="52" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Check</text>
+<text x="138" y="64" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">the key</text>
+<text x="196" y="35.7" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">3</text>
+<text x="196" y="52" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Limit</text>
+<text x="196" y="64" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">the rate</text>
+<text x="264" y="35.7" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">4</text>
+<text x="264" y="52" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Route</text>
+<text x="264" y="64" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">by path</text>
+<text x="27" y="154" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">9,000</text>
+<text x="27" y="167" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">requests</text>
+<text x="373" y="64.1" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Business</text>
+<text x="373" y="76.8" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">registration</text>
+<text x="373" y="89.5" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">1,899</text>
+<text x="373" y="119.45" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Land search</text>
+<text x="373" y="132.15" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">1,884</text>
+<text x="373" y="168.45" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Permits</text>
+<text x="373" y="181.15" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">2,204</text>
+<text x="373" y="44" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">5,987 served</text>
+<text x="4" y="247" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">3,013 refused</text>
+<text x="4" y="260" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Status</text>
+<text x="4" y="273" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Reason</text>
 </svg>

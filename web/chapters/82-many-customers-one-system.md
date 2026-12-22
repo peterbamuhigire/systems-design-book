@@ -1,19 +1,19 @@
 ---
 title: "Many customers, one system"
-description: "Carry the tenant everywhere, test the wall, choose a model, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "School B opens the results page and sees School A's pupils. Carry the tenant everywhere, test the wall, choose a model, then test it in a lab."
 chapter: 82
 part: 8
-needs: [14, 81]
+needs: [F5, 14, 81]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
-*Needs: [Chapter 14](ch:14) (a cache keeps copies of recent answers), [Chapter 81](ch:81) (document numbers from one counter) and Chapter F5 (a database keeps records you can look up). You will meet: tenant, tenant context, tenancy model, noisy neighbour. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: [Chapter 14](ch:14) (a cache keeps copies of recent answers), [Chapter 81](ch:81) (document numbers from one counter) and [Chapter F5](ch:F5) (a database keeps records you can look up). You will meet: tenant, tenant context, tenancy model, noisy neighbour. Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ## 82.1 The problem: School B opens the results page and sees School A's pupils
 
-A company sells one results system to many schools. The code is shared, the servers are shared and the database is shared. A head teacher at School B opens the pupil list and sees the names of pupils from School A. The database was right: every query filtered by school. The fault was a cache that stored the list under the name `pupil_list`, so the first school to ask filled it and the next school was served that copy. The question this chapter answers is: how do you serve many customers from one system so that none of them can see, slow down or number-clash with another?
+A company sells one results system to many schools. The code is shared, the servers are shared and the database is shared. A head teacher at School B opens the pupil list and sees the names of pupils from School A. The database was right: every query filtered by school. The fault was a cache that stored the list under the name `pupil_list`, so the first school to ask filled it and the next school was served that copy. The question this chapter answers is: how do you serve many customers from one system so that none of them can see another's data, slow another down or take another's document numbers?
 
 ## 82.2 Learning goals: Carry the tenant everywhere, test the wall, choose a model
 
@@ -35,9 +35,9 @@ Think of a block of flats. The roof, the lift and the water tank are shared, and
 
 The path of the tenant context through four reads is drawn in Figure 82.1.
 
-![Sign-in sets the tenant context. It is carried to four reads: the query filter, the cache key, the background job payload and the export scope. A path that arrives without the tenant context fails and does not guess.](../images/ch82-figure-82-1.svg)
+![A user signs in and the tenant context, school_a, is set once at the door. The same school_a tag then travels to four reads in order: 1, the query, where it is the filter; 2, the cache, where it is part of the key, school_a:pupil_list; 3, the background job, where it is in the payload; 4, the export, where it sets the scope. Last, a path that arrives with the tag missing fails and does not guess.](../images/ch82-figure-82-1.svg)
 
-**Figure 82.1.** The tenant identifier must travel with every request or the boundary leaks. Source: section 82.3.
+**Figure 82.1.** The tenant identifier must travel with every request or the boundary leaks. Follow the tag through the four reads; the path that arrives without it is refused. Source: section 82.3.
 
 A cache is the place the context is most often lost, because a cache key is only a string. A key such as `pupil_list` describes the list but not whose it is. The key must carry the tenant, as in `school_a:pupil_list`. A background job and an export lose it for a different reason: they run later, outside the request, so the tenant has to be handed to them with the work.
 
@@ -53,7 +53,7 @@ A cache is the place the context is most often lost, because a cache key is only
 
 **Noisy neighbour.** A tenant that uses so much of a shared resource that the others slow down or fail. The cure is a limit for each tenant, counted apart, so that one tenant's burst uses up that tenant's allowance and nobody else's.
 
-**Entitlement.** What one tenant's plan allows it to use or see. A tax portal with a free tier and a paid tier checks the entitlement on the server for every request, never only by hiding a button, and filters the rows or features it returns by the tenant's tier. Table 82.2 shows the rule.
+**Entitlement.** What one tenant's plan allows it to use or see. A tax portal with a free tier and a paid tier checks the entitlement on the server for every request, never only by hiding a button. It also filters the rows or features it returns by the tenant's tier. Table 82.2 shows the rule.
 
 **Table 82.2.** Rights filtering by tier in a tax portal
 
@@ -158,7 +158,7 @@ The answers are in `labs/ch82_tenancy/ANSWERS.md`.
 *Apply*
 
 4. A job that sends each school its weekly report runs at night. Where does it get the tenant, and what should it do if it has none?
-5. A school asks for an export, and the file name is `export?school=school_b`. What is wrong if the user can edit that value?
+5. A school downloads its export from the link `export?school=school_b`. What is wrong if the user can edit that value?
 
 *Extend the lab*
 
@@ -173,6 +173,10 @@ The answers are in `labs/ch82_tenancy/ANSWERS.md`.
 *Interview question*
 
 10. "Your system serves 200 companies from one database. How would you make sure one can never see another's data, and how would you check that you were right?"
+
+*Write your own*
+
+11. Find something several groups share at your church, school or market, such as a photocopier or a store room. Name the tenants, say where one could see or starve another, then set one limit in numbers and one test of the separation.
 
 ## 82.9 Design record: A tenancy decision for the system you design
 
@@ -195,7 +199,7 @@ The model and limits in the table are choices for this example, not rules from a
 
 *Skippable on a first reading.*
 
-*Production realities.* In a shared database, row-level security lets the database itself refuse rows that belong to another tenant, so a forgotten filter in code does not leak. Logs, metrics and error reports also carry data, so they need the tenant label and care about what they hold. A tenant that leaves must have its data exported and erased, which is easy in separate databases and harder in shared tables. Limits are usually counted over a window of time, not forever as the lab does. Moving a large tenant from shared tables to its own database is a planned migration, so the code should reach data through one layer that can change.
+*Production realities.* In a shared database, row-level security lets the database itself refuse rows that belong to another tenant, so a forgotten filter in code does not leak. Logs, metrics and error reports also carry data, so they need the tenant label and the same care over what they hold. A tenant that leaves must have its data exported and erased, which is easy in separate databases and harder in shared tables. Limits are usually counted over a window of time, not forever as the lab does. Moving a large tenant from shared tables to its own database is a planned migration, so the code should reach data through one layer that can change.
 
 *Review checklist.*
 
@@ -207,7 +211,7 @@ The model and limits in the table are choices for this example, not rules from a
 - Are document numbers counted for each tenant and type?
 - Is the model chosen written down with the reason?
 
-*Failure stories.* In the lab, the leaky build passes on the query, the job and the export and fails on the cache path alone, so a team that tested only the database filter would have shipped it (from the lab; the lab, not an outside incident).
+*Failure stories.* In the lab, the leaky build passes on the query, the job and the export and fails on the cache path alone. A team that tested only the database filter would have shipped it (from the lab, not an outside incident).
 
 *Further reading.* Bezemer and Zaidman on multi-tenant software and its isolation; Krebs and others on performance isolation between tenants; and Dennis and others on design by contract, which states what each path must guarantee.
 

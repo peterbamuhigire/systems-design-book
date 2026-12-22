@@ -1,37 +1,98 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 232" width="590" height="232" role="img">
-<title>The parcel saga: steps, compensations and the event log</title>
-<desc>A saga has three local steps: charge, assign a rider and deliver. Of 1,000 orders, 966 are charged, 862 get a rider and 834 are delivered. If assigning a rider fails, the charge is refunded; if delivery fails, the rider is released and the sender refunded. Every step and every compensation is recorded as an event in the log. The wallet should hold 5,838,000 shillings.</desc>
-<rect width="590" height="232" fill="#FFFFFF"/>
-<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Each failed step undoes the ones before it, and every step is an event in the log</text>
-<rect x="20" y="50" width="120" height="50" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="80.0" y="72.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Charge</text>
-<text x="80.0" y="86.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">966 of 1,000</text>
-<line x1="140" y1="75" x2="162" y2="75" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="170,75 162,71 162,79" fill="#1A1A1A"/>
-<rect x="20" y="130" width="120" height="44" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="80.0" y="149.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Compensate</text>
-<text x="80.0" y="163.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">refund</text>
-<line x1="80" y1="100" x2="80" y2="130" stroke="#C25A00" stroke-width="1.5" stroke-dasharray="4 3"/>
-<rect x="170" y="50" width="120" height="50" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="230.0" y="72.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Assign rider</text>
-<text x="230.0" y="86.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">862 of 966</text>
-<line x1="290" y1="75" x2="312" y2="75" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="320,75 312,71 312,79" fill="#1A1A1A"/>
-<rect x="170" y="130" width="120" height="44" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="230.0" y="149.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Compensate</text>
-<text x="230.0" y="163.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">release rider</text>
-<line x1="230" y1="100" x2="230" y2="130" stroke="#C25A00" stroke-width="1.5" stroke-dasharray="4 3"/>
-<rect x="320" y="50" width="120" height="50" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="380.0" y="72.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Deliver</text>
-<text x="380.0" y="86.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">834 of 862</text>
-<rect x="470" y="50" width="100" height="124" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="520.0" y="88.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Event log</text>
-<text x="520.0" y="102.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">every step and</text>
-<text x="520.0" y="116.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">every refund</text>
-<text x="520.0" y="130.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">or release</text>
-<text x="520.0" y="144.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">is a fact</text>
-<line x1="440" y1="75" x2="462" y2="75" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="470,75 462,71 462,79" fill="#1A1A1A"/>
-<text x="20.0" y="200.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Of 1,000 orders: 34 fail at payment, 104 find no rider (refund), 28 deliveries fail (release, refund).</text>
-<text x="20.0" y="218.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">834 delivered, so the wallet holds 834 × 7,000 = 5,838,000 shillings.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 268" width="432" height="268" role="img">
+<title>A parcel order as a saga, with its undo steps and its log</title>
+<desc>Top row, left to right: the wallet service charges 7,000 shillings, the dispatch service assigns a rider and the rider delivers. Of 1,000 orders, 966 are charged; the other 34 fail to pay and need no undo. After that, 862 get a rider and 834 are delivered. Second row, right to left: the undo steps. In 104 orders no rider is found, so the charge is refunded. In 28 orders the delivery fails, so the rider is released and then the charge is refunded. Bottom: the log of one order whose delivery failed, seven events in order: order placed, payment captured, rider assigned, delivery failed, rider released, payment refunded, order cancelled.</desc>
+<rect width="432" height="268" fill="#FFFFFF"/>
+<rect x="66" y="32" width="92" height="50" rx="5" fill="#D9D9D9"/>
+<rect x="66" y="32" width="92" height="50" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="202" y="32" width="92" height="50" rx="5" fill="#D9D9D9"/>
+<rect x="202" y="32" width="92" height="50" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="338" y="32" width="92" height="50" rx="5" fill="#D9D9D9"/>
+<rect x="338" y="32" width="92" height="50" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M38 57 L60 57" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M66 57 L58.8 53.52 L58.8 60.48 Z" fill="#1A1A1A"/>
+<path d="M158 57 L196 57" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M202 57 L194.8 53.52 L194.8 60.48 Z" fill="#1A1A1A"/>
+<path d="M294 57 L332 57" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M338 57 L330.8 53.52 L330.8 60.48 Z" fill="#1A1A1A"/>
+<rect x="66" y="134" width="92" height="46" rx="5" fill="#CFE2F3"/>
+<rect x="66" y="134" width="92" height="46" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="202" y="134" width="92" height="46" rx="5" fill="#CFE2F3"/>
+<rect x="202" y="134" width="92" height="46" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M248 82 L248 108 L112 108 L112 128" fill="none" stroke="#C25A00" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M112 134 L115.48 126.8 L108.52 126.8 Z" fill="#C25A00"/>
+<path d="M384 82 L384 157 L300 157" fill="none" stroke="#C25A00" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M294 157 L301.2 160.48 L301.2 153.52 Z" fill="#C25A00"/>
+<path d="M202 157 L164 157" fill="none" stroke="#C25A00" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M158 157 L165.2 160.48 L165.2 153.52 Z" fill="#C25A00"/>
+<rect x="1" y="220" width="430" height="38" rx="0" fill="#D9D9D9"/>
+<line x1="62.43" y1="220" x2="62.43" y2="258" stroke="#1A1A1A" stroke-width="0.9"/>
+<line x1="123.86" y1="220" x2="123.86" y2="258" stroke="#1A1A1A" stroke-width="0.9"/>
+<line x1="185.29" y1="220" x2="185.29" y2="258" stroke="#1A1A1A" stroke-width="0.9"/>
+<line x1="246.71" y1="220" x2="246.71" y2="258" stroke="#1A1A1A" stroke-width="0.9"/>
+<line x1="308.14" y1="220" x2="308.14" y2="258" stroke="#1A1A1A" stroke-width="0.9"/>
+<line x1="369.57" y1="220" x2="369.57" y2="258" stroke="#1A1A1A" stroke-width="0.9"/>
+<rect x="1" y="220" width="430" height="38" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="1" y="220" width="61.43" height="38" rx="0" fill="#FFFFFF"/>
+<rect x="1" y="220" width="61.43" height="38" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="62.43" y="220" width="61.43" height="38" rx="0" fill="#FFFFFF"/>
+<rect x="62.43" y="220" width="61.43" height="38" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="123.86" y="220" width="61.43" height="38" rx="0" fill="#FFFFFF"/>
+<rect x="123.86" y="220" width="61.43" height="38" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="185.29" y="220" width="61.43" height="38" rx="0" fill="#F8DDC2"/>
+<line x1="185.29" y1="224.5" x2="189.79" y2="220" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="185.29" y1="233.5" x2="198.79" y2="220" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="185.29" y1="242.5" x2="207.79" y2="220" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="185.29" y1="251.5" x2="216.79" y2="220" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="187.79" y1="258" x2="225.79" y2="220" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="196.79" y1="258" x2="234.79" y2="220" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="205.79" y1="258" x2="243.79" y2="220" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="214.79" y1="258" x2="246.71" y2="226.07" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="223.79" y1="258" x2="246.71" y2="235.07" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="232.79" y1="258" x2="246.71" y2="244.07" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="241.79" y1="258" x2="246.71" y2="253.07" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="185.29" y="220" width="61.43" height="38" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="246.71" y="220" width="61.43" height="38" rx="0" fill="#CFE2F3"/>
+<rect x="246.71" y="220" width="61.43" height="38" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="308.14" y="220" width="61.43" height="38" rx="0" fill="#CFE2F3"/>
+<rect x="308.14" y="220" width="61.43" height="38" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="369.57" y="220" width="61.43" height="38" rx="0" fill="#FFFFFF"/>
+<rect x="369.57" y="220" width="61.43" height="38" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<text x="0" y="54" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">1,000</text>
+<text x="0" y="68" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">orders</text>
+<text x="112" y="53.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">1 Charge</text>
+<text x="112" y="67.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">7,000 shillings</text>
+<text x="248" y="53.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">2 Assign</text>
+<text x="248" y="67.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">a rider</text>
+<text x="384" y="53.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">3 Deliver</text>
+<text x="384" y="67.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">the parcel</text>
+<text x="112" y="23" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">966 charged</text>
+<text x="248" y="23" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">862 get a rider</text>
+<text x="384" y="23" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">834 delivered</text>
+<text x="112" y="153.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Refund</text>
+<text x="112" y="167.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">132 times</text>
+<text x="248" y="153.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Release rider</text>
+<text x="248" y="167.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">28 times</text>
+<text x="180" y="103" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">104 find no rider</text>
+<text x="377" y="124" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">28 fail</text>
+<text x="0" y="96" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">34 fail to pay:</text>
+<text x="0" y="109" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">nothing to undo</text>
+<text x="0" y="154" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Undo,</text>
+<text x="0" y="168" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">last first</text>
+<text x="0" y="212" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">The log of one order whose delivery failed</text>
+<text x="31.71" y="235.27" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Order</text>
+<text x="31.71" y="248.61" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">placed</text>
+<text x="93.14" y="235.27" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Payment</text>
+<text x="93.14" y="248.61" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">captured</text>
+<text x="154.57" y="235.27" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Rider</text>
+<text x="154.57" y="248.61" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">assigned</text>
+<rect x="194.01" y="226.35" width="43.98" height="11.76" fill="#F8DDC2"/>
+<text x="216" y="235.27" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Delivery</text>
+<rect x="200.02" y="239.68" width="31.96" height="11.76" fill="#F8DDC2"/>
+<text x="216" y="248.61" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">failed</text>
+<text x="277.43" y="235.27" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Rider</text>
+<text x="277.43" y="248.61" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">released</text>
+<text x="338.86" y="235.27" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Payment</text>
+<text x="338.86" y="248.61" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">refunded</text>
+<text x="400.29" y="235.27" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Order</text>
+<text x="400.29" y="248.61" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">cancelled</text>
 </svg>

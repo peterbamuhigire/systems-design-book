@@ -1,15 +1,15 @@
 ---
 title: "A taxi park with bays for buses, minibuses and boda-bodas"
-description: "Design small classes, swap a rule and remove a race, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "Two attendants can send two vehicles to the same bay. Design small classes, swap a rule and remove a race, then test it in a lab you run yourself."
 chapter: 31
 part: 4
-needs: [4]
+needs: [F3, F8, 4]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
-*Needs: [Chapter 4](ch:4) (a conditional write makes check and act one step), Chapter F3 (a race and a lock) and Chapter F8 (classes and heaps). You will meet: strategy pattern, first fit, best fit, check-then-act. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: [Chapter 4](ch:4) (a conditional write makes check and act one step), [Chapter F3](ch:F3) (a race and a lock) and [Chapter F8](ch:F8) (classes and heaps). You will meet: strategy pattern, first fit, best fit, check-then-act. Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ## 31.1 The problem: Two attendants can send two vehicles to the same bay
 
@@ -31,9 +31,9 @@ By the end of this chapter you will be able to:
 
 *Model the nouns, give each one job.* A `Bay` knows its number, size and current vehicle, and whether a vehicle fits. A `Park` owns the bays and handles arrivals and departures. A ticket records which vehicle went to which bay and when. Charging, reporting and the gate's screens sit outside these classes and call them.
 
-**Strategy pattern.** The strategy pattern puts the rule that will change behind an interface (Chapter F1). Which bay to give is a policy, and policies change: nearest to the gate, smallest that fits, some bays reserved. The park calls a `Strategy` with two methods, `choose(size)` and `released(bay)`, and never asks which strategy it has. A new rule is a new class, and the park, its tests and its callers do not change.
+**Strategy pattern.** The strategy pattern puts the rule that will change behind an interface ([Chapter F1](ch:F1)). Which bay to give is a policy, and policies change: nearest to the gate, smallest that fits, some bays reserved. The park calls a `Strategy` with two methods, `choose(size)` and `released(bay)`, and never asks which strategy it has. A new rule is a new class, and the park, its tests and its callers do not change.
 
-*The data structure sets the cost.* First fit walks the bays from the gate until one fits: O(n) per vehicle. Best fit keeps a min-heap of free bay numbers for each size (Chapter F8); it pops from the smallest size that fits, so each choice is O(log n), and returning a bay is one push.
+*The data structure sets the cost.* First fit walks the bays from the gate until one fits: O(n) per vehicle. Best fit keeps a min-heap of free bay numbers for each size ([Chapter F8](ch:F8)); it pops from the smallest size that fits, so each choice is O(log n), and returning a bay is one push.
 
 **First fit.** First fit gives every vehicle the nearest bay that fits. The large bays are nearest, so small vehicles fill them and a bus finds none.
 
@@ -41,11 +41,11 @@ By the end of this chapter you will be able to:
 
 **Check-then-act.** A check-then-act race happens when a program checks a fact, then acts on it, and the fact changes in between. Assigning a bay is two steps: find a free bay, then mark it taken. If two attendants find the same free bay before either marks it, both send a vehicle there. A lock around both steps, or a conditional write that only succeeds if the bay is still free ([Chapter 4](ch:4)), makes them one step. Races like this show up rarely, so tests pass and the bug ships.
 
-This is drawn in Figure 31.1.
+Figure 31.1 draws the park. Follow steps 1 and 2: both are inside the one lock.
 
-![An arrival goes to the Park. Inside one lock the Park chooses a bay and takes it from the Bays, which hold number, size and vehicle. The Park asks a Strategy interface with two methods, choose and released, and two classes share it: first fit, which costs order n, and best fit, which costs order log n.](../images/ch31-figure-31-1.svg)
+![Two attendants with phones ask the park for a bay for a boda-boda. Inside the park a dashed line marked one lock holds two steps, and the second attendant waits until the first has finished both: 1, choose a bay, and 2, mark it taken. Step 1 calls the Strategy interface, which has two methods, choose and released, and gets a bay back. Two classes fit behind the interface: first fit, order n, and best fit, order log n. Step 2 leads to one bay, which one depending on the strategy, in the row at the bottom: 56 bays, 6 large, 20 medium and 30 small, with the large ones nearest the gate. For the first boda-boda, first fit gives bay 0, a large one, and best fit gives bay 26, a small one.](../images/ch31-figure-31-1.svg)
 
-**Figure 31.1.** The choice and the taking of a bay happen under one lock, behind one interface that two strategies share. Source: section 31.3.
+**Figure 31.1.** The choice and the taking of a bay happen under one lock, behind one interface that two strategies share. The second attendant waits outside the lock, so two people can never be given the same bay. Source: section 31.3.
 
 *Takeaway.* Put the rule that will change behind an interface, and make check and act one locked step, so a new policy is a new class and two attendants cannot take one bay.
 
@@ -93,7 +93,7 @@ Six arrivals of any kind use up every bus bay under first fit, though 50 smaller
 
 ## 31.7 The lab: Compare two strategies, then force the race
 
-*Goal.* Run a 12-hour day at a park of 6 large, 20 medium and 30 small bays under first fit and best fit, and count the vehicles turned away; then let eight attendants assign bays at the same moment, with and without a lock.
+*Goal.* Run a 12-hour day at a park of 6 large, 20 medium and 30 small bays under first fit and best fit, and count the vehicles turned away. Then let eight attendants assign bays at the same moment, with and without a lock.
 
 *Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch31_taxi_park/taxi_park_lab.py` in the companion repository. Arrivals and stays are random with a fixed seed: per hour, 40 boda-bodas staying about 20 minutes, 14 minibuses staying about 45, and 3 buses staying about 90.
 
@@ -205,6 +205,10 @@ The answers are in `solutions/ch31_taxi_park/ANSWERS.md`.
 
 9. "Design the software for a taxi park with bays of three sizes and several gates. Show the classes, how a bay is chosen, how you stop two vehicles getting one bay, and how you would test it."
 
+*Write your own*
+
+10. Choose a place that hands out spaces of two or more sizes, such as market stalls, lockers or hospital beds. Number the spaces, write down eight arrivals in order, and allocate them by hand with first fit and then best fit. How many does each turn away?
+
 ## 31.9 Design record: An assignment record for the taxi park
 
 The artefact here is a decision record (template in Appendix A). Table 31.3 fills one from the lab results and the answer-key extensions.
@@ -237,7 +241,7 @@ Now do the same for your own system.
 - Can a bay be released twice without harm?
 - Can an assignment be traced to a ticket and a time?
 
-*Failure stories.* Between 1985 and 1987 the Therac-25 radiation machine overdosed patients. The investigators traced one cause to a race: if the operator edited the treatment settings quickly enough, the machine's tasks used a mix of old and new values. Source: Nancy Leveson and Clark Turner, "An Investigation of the Therac-25 Accidents", *IEEE Computer* 26(7), July 1993, recalled and not re-fetched in this run (December 2026). Races that need fast typing, or two attendants in one second, pass tests that use one thread.
+*Failure stories.* Between 1985 and 1987 the Therac-25 radiation machine overdosed patients. The investigators traced one cause to a race: if the operator edited the treatment settings quickly enough, the machine's tasks used a mix of old and new values. Source: Nancy Leveson and Clark Turner, "An Investigation of the Therac-25 Accidents", *IEEE Computer* 26(7), July 1993, read in December 2026. Races that need fast typing, or two attendants in one second, pass tests that use one thread.
 
 *Further reading.* Brian Goetz and others, *Java Concurrency in Practice*, Addison-Wesley, 2006, on check-then-act and atomic operations.
 

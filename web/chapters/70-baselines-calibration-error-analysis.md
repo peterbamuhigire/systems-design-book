@@ -1,12 +1,12 @@
 ---
 title: "Baselines, calibration and error analysis"
-description: "Compare, calibrate and read the misses, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "A score of 0.561 that answers none of the risk manager's questions. Compare, calibrate and read the misses, then test it in a lab you run yourself."
 chapter: 70
 part: 7
 needs: [67, 68, 69]
 read_minutes: 60
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: Chapters [67](ch:67) to [69](ch:69). You will meet: baseline scorer, calibrated score, Brier score, Platt scaling. Time: about 1 hour to read, 1 hour for the lab.*
@@ -29,19 +29,19 @@ By the end of this chapter you will be able to:
 
 ## 70.3 Core ideas: Baselines, calibration, Platt scaling and error analysis
 
-**Baseline scorer.** A simple scorer that a model must beat to be worth its cost. A model is worth its cost only if it beats what is already there. The fairest baselines are the analysts' rules and the single strongest signal, each judged at its own cheapest threshold on the same held-out days, so the comparison is about ranking and not about one badly chosen cut-off.
+**Baseline scorer.** A simple scorer that a model must beat to be worth its cost. A model is worth its cost only if it beats what is already there. The fairest baselines are the analysts' rules and the single strongest signal, each judged at its own cheapest threshold on the same held-out days. The comparison is then about ranking and not about one badly chosen cut-off.
 
 **Calibrated score.** A score is calibrated when, of the transactions scored about p, a share p turn out to be fraud. Calibration matters whenever the number itself is used: an investigator queue sized by expected frauds, a threshold set from costs ([Chapter 67](ch:67)), a loss reserve. Three checks: group scores into bands and compare each band's mean score with its fraud rate; compare the sum of all scores with the number of frauds; and compute the Brier score.
 
 **Brier score.** The mean squared gap between each score and its outcome (1 for fraud, 0 for honest); the lower it is, the closer the scores are to the truth.
 
-This is drawn in Figure 70.1.
-
-![A square plot of observed fraud rate against mean score for three score bands. The weighted scores sit below the diagonal: in the top band the mean score is 0.813 and the fraud rate 0.222. After Platt scaling the bands lie near the diagonal, for example mean 0.087 and rate 0.088. The weighted scores sum to 180.1 expected frauds and the Platt scores to 46.7, against 49 that happened.](../images/ch70-figure-70-1.svg)
-
-**Figure 70.1.** A calibrated score matches the fraud rate in each band; a weighted score sits far above it. Source: section 70.3.
-
 **Platt scaling.** Training with a weighted loss (Chapter 67) tells the model fraud is 50 times commoner than it is, so its scores are far too high. Platt scaling fits two numbers, a and b, so that sigmoid(a·z + b) matches outcomes on data the model did not train on, where z is the model's linear score. The function is increasing, so the order of transactions, and every ranking metric, stays the same.
+
+Figure 70.1 shows the same model before and after Platt scaling. For each band of scores, one bar is the mean score and the other the share of transactions that was fraud, both from 0 to 1.
+
+![Two bar charts side by side, one for the model with a weighted loss and one for the same model after Platt scaling. In each of three score bands one bar is the mean score and the bar beside it the share that turned out to be fraud. Weighted loss: for scores of 0.01 to 0.05 the mean score is 0.024 and the fraud rate 0.000; for scores of 0.05 to 0.2 the mean score is 0.117 and the fraud rate 0.042; for scores of 0.2 to 1 the mean score is 0.813 and the fraud rate 0.222; all scores add up to 180.1 expected frauds and 49 happened. After Platt scaling: for scores of 0.01 to 0.05 the mean score is 0.018 and the fraud rate 0.088; for scores of 0.05 to 0.2 the mean score is 0.087 and the fraud rate 0.088; for scores of 0.2 to 1 the mean score is 0.669 and the fraud rate 0.525; all scores add up to 46.7 expected frauds and 49 happened.](../images/ch70-figure-70-1.svg)
+
+**Figure 70.1.** Before scaling, the model expects 180.1 frauds and 49 happen; after Platt scaling the total is close, at 46.7, but the bands still miss. Scores of 0.01 to 0.05 are about five times too low even after scaling. Scores below 0.01 are left out of the bars. Source: lab ch70_fraud_baselines, `python -m labs.ch70_fraud_baselines.baseline_lab`, default seed.
 
 *Error analysis.* Averages hide who the model fails. Slice results by fraud kind, channel and customer group, then read the misses and the false alarms individually: they show which feature is missing.
 
@@ -60,11 +60,11 @@ Here is the weighted-loss model on days 38 to 44, before and after Platt scaling
 | 0.01 to 0.05 | 68, 0.024, 0.000 | 284, 0.018, 0.088 |
 | Sum of scores | 180.1 | 46.7 |
 
-Before scaling, the model expected nearly four times the frauds that happened. After scaling, the total is close and the top band is roughly right; the small bands are noisy, because 49 frauds spread over four bands leave few in each.
+Before scaling, the model expected nearly four times the frauds that happened. After scaling, the total is close, but only because errors cancel. The 284 scores from 0.01 to 0.05 add up to about 5 expected frauds and 25 happened, about half of the 49; the top band and the scores below 0.01 expected more frauds than happened. Two numbers, a and b, cannot repair every band, so check the bands as well as the total.
 
 *Steps to check the table.*
 
-1. Weighted scores add up to 180.1 expected frauds and 49 happened, so the model expected 180.1 / 49 = 3.7 times too many, nearly four times.
+1. Weighted scores add up to 180.1 expected frauds and 49 happened, so the model expected 180.1 / 49 = 3.7 times as many as happened, nearly four times.
 2. After Platt scaling the sum is 46.7, which is 2.3 short of 49.
 3. In the top band the mean score fell from 0.813 to 0.669 and the fraud rate is 0.525 on 40 transactions, so the band is still imperfect but far closer.
 
@@ -190,6 +190,10 @@ The answers are in `solutions/ch70_fraud_baselines/ANSWERS.md`.
 
 9. "Your new fraud model beats the old rules offline. How do you convince the risk team, and what do you check before anyone treats its scores as probabilities?"
 
+*Write your own*
+
+10. Before ten events you can check, such as deliveries to your shop, write the chance that each will go wrong. Afterwards compare the sum of your chances with the number that did. Work out your Brier score, and the score of always giving the usual rate. Did you beat it?
+
 ## 70.9 Design record: A decision record for judging the model
 
 The artefact here is a decision record (template in Appendix A). Table 70.3 fills one from the lab results and the answer-key extensions.
@@ -209,7 +213,7 @@ Now do the same for your own system.
 
 *Skippable on a first reading.*
 
-*Production realities.* Rules and models run side by side for months, so keep the baseline's figures on the same held-out days each time the model is retrained. Calibration drifts when the fraud rate changes, so refit the scaling on recent matured labels and watch the expected count against the real one. Slices need counts: a slice with ten frauds cannot show a difference of a few points. Calibrated scores are also what an investigator queue and a loss reserve are sized from, so a miscalibrated model costs money before anyone looks at a ranking metric.
+*Production realities.* Rules and models run side by side for months, so keep the baseline's figures on the same held-out days each time the model is retrained. Calibration drifts when the fraud rate changes, so refit the scaling on recent matured labels and watch the expected count against the real one. Print the number of frauds beside every slice. Calibrated scores are also what an investigator queue and a loss reserve are sized from, so a miscalibrated model costs money before anyone looks at a ranking metric.
 
 *Review checklist.*
 
@@ -220,7 +224,7 @@ Now do the same for your own system.
 - Has someone read the misses and the false alarms one by one?
 - Does the cost of any rule kept beside the model pay for its friction?
 
-*Failure stories.* In the lab, the weighted model's scores added up to 180.1 expected frauds on days 38 to 44, when 49 happened; anyone sizing an investigator queue from them would have staffed for nearly four times the work (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* In the lab, the weighted model's scores added up to 180.1 expected frauds on days 38 to 44, when 49 happened (from the lab, default seed). Anyone sizing an investigator queue from them would have staffed for nearly four times the work. Source: the lab, not an outside incident.
 
 *Further reading.* John C. Platt, "Probabilistic Outputs for Support Vector Machines and Comparisons to Regularized Likelihood Methods", in A. Smola, P. Bartlett, B. Schölkopf and D. Schuurmans (eds.), *Advances in Large Margin Classifiers*, MIT Press, 2000, pages 61 to 74. Alexandru Niculescu-Mizil and Rich Caruana, "Predicting Good Probabilities with Supervised Learning", ICML 2005. [Chapter 67](ch:67) sets the cost of a threshold and [Chapter 71](ch:71) turns these checks into promotion rules.
 

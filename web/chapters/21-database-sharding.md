@@ -1,12 +1,12 @@
 ---
 title: "Database sharding"
-description: "Measure the balance of a placement under a surge, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "Two districts hold half the members, and an outbreak hits one. Measure the balance of a placement under a surge, then test it in a lab you run yourself."
 chapter: 21
 part: 2
 needs: [15, 18]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 15](ch:15) (a hash ring places keys on nodes) and [Chapter 18](ch:18) (replicas divide reads, never writes). You will meet: sharding, shard key, hash placement, range placement, scatter-gather, compound key. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -15,7 +15,7 @@ updated: 2026-12-21
 
 A national health-insurance scheme pays clinics for treating its members. Every visit becomes a claim: written once, checked, paid, and read whenever the member or the clinic asks. The claims database has outgrown one machine, and [Chapter 18](ch:18) showed why replicas will not save it: the load is writes.
 
-So the data must be split across several databases, each owning part of it. The scheme's analysts want to split by district, because their reports are by district. Its engineers want to split by member number. Members are not spread evenly, two districts hold almost half of them, and outbreaks strike one district at a time. The question is which split survives that. The question: which key keeps the shards even when one district surges?
+So the data must be split across several databases, each owning part of it. The scheme's analysts want to split by district, because their reports are by district. Its engineers want to split by member number. Members are not spread evenly, two districts hold almost half of them, and outbreaks strike one district at a time. The question: which key keeps the shards even when one district surges?
 
 ## 21.2 Learning goals: Measure the balance of a placement under a surge
 
@@ -41,15 +41,15 @@ By the end of this chapter you will be able to:
 
 **Compound key.** A compound key combines both: the first part (district) picks a group of shards, the second (a hash of the member) spreads rows within it.
 
-*Sequential keys make hot shards.* A key that grows in order, such as a date or a counter, sends every new write to the last range. Subscriber identity module (SIM) registrations keyed by `2026-12-20-0001` all land on one shard today, however many shards exist; a key that begins with a hash of the phone number spreads them, and the date moves to a second column. Hashing the key's front also removes range scans over it, so keep a separate index for the date queries.
+*Sequential keys make hot shards.* A key that grows in order, such as a date or a counter, sends every new write to the last range. Subscriber identity module (SIM) registrations keyed by `2026-12-20-0001` all land on one shard today, however many shards exist. A key that begins with a hash of the phone number spreads them, and the date moves to a second column. Hashing the key's front also removes range scans over it, so keep a separate index for the date queries.
 
 *The costs.* Joins and unique constraints stop at the shard boundary. A transaction touching two shards needs a distributed protocol or an idempotent workflow ([Chapter 6](ch:6)). Moving data when shards are added must be planned (Chapter 15). Many systems therefore create many small logical shards and move them between machines, instead of rehashing.
 
-This is drawn in Figure 21.1.
+Figure 21.1 shows the share of members on each of the 8 shards, in percent, under hash placement and under district placement.
 
-![Top: hashing members gives eight shards of about 12.5 percent each, the busiest 1.01 times the average. Bottom: placing whole districts, Kampala and Wakiso share shard 0 with 45 percent of members, 3.59 times the fair share, and the other seven shards share the remaining 55 percent. In a tenfold outbreak in Kampala the busiest shard reaches 6.66 times the average.](../images/ch21-figure-21-1.svg)
+![Two bar charts of the share of 200,000 members on each of 8 shards, on the same scale. Top, by a hash of the member number: 12.4, 12.4, 12.5, 12.5, 12.6, 12.6, 12.5, 12.5 percent, the busiest 1.01 times the average. Bottom, by whole districts, two to a shard: 44.8, 13.1, 10.0, 9.0, 8.0, 6.1, 4.9, 4.1 percent. Shard 0 holds Kampala and Wakiso and has 3.59 times the average, which is 12.5 percent.](../images/ch21-figure-21-1.svg)
 
-**Figure 21.1.** 200,000 members on 8 shards: two placements. Source: section 21.3.
+**Figure 21.1.** 200,000 members on 8 shards: two placements. The dashed line is the average, and shard 0 on the lower chart stands far above it. Source: section 21.3.
 
 Dealing districts to shards two at a time gives every shard the same number of districts and very different amounts of data. Hashing ignores districts and divides the members evenly, at the price of reading every shard for a district report.
 
@@ -78,7 +78,7 @@ Follow the steps:
 ## 21.5 Trade-offs: Hash for balance, ranges for locality, and shard late
 
 - *Pick the key the requests carry.* Claims are written and read per member; the member number is in almost every request.
-- *Hash for balance, ranges for locality.* Hash placement survives skew and surges; ranges make range queries cheap and hot spots likely. Choose this when load is skewed or surges: hash. Choose ranges when range queries matter more than balance.
+- *Hash for balance, ranges for locality.* Hash placement survives skew and surges. Choose this when load is uneven or comes in surges. Ranges make range queries cheap and hot spots likely, so use them when range queries matter more than balance.
 - *Serve cross-shard reports elsewhere.* Feed a reporting store from the shards ([Chapter 10](ch:10)) instead of scatter-gathering on the live database.
 - *Shard late.* Sharding takes away joins, constraints and simple transactions. Exhaust indexes, caching, replicas and a bigger machine first. Choose this when indexes, caching, replicas and a bigger machine no longer fit.
 
@@ -91,7 +91,7 @@ Follow the steps:
 
 ## 21.7 The lab: Shard claims by member and by district
 
-*Goal.* Place 200,000 members on 8 shards by a hash of the member number and by district, then measure how evenly members and a day's claims spread, what an outbreak in one district does, and how many shards a district report and a member's history read.
+*Goal.* Place 200,000 members on 8 shards by a hash of the member number and by district. Then measure how evenly members and a day's claims spread, what an outbreak in one district does, and how many shards a district report and a member's history read.
 
 *Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch21_sharding/claims_shard_lab.py` in the companion repository. Districts are real place names with invented member shares.
 
@@ -173,6 +173,10 @@ The answers are in `solutions/ch21_sharding/ANSWERS.md`.
 
 10. "A national health-insurance scheme stores 50 million claims a year from 5,000 clinics. Analysts report by district; members and clinics look up individual claims. Choose a shard key and placement, and say how district reports and outbreaks are handled."
 
+*Write your own*
+
+11. Divide the customers, pupils or patients of a place you know over four shards, first by area, then by a hash of their number. Compute the busiest shard against the average for each. Repeat both sums with the demand of the largest area doubled, and choose a shard key.
+
 ## 21.9 Design record: A shard-key decision record for the claims database
 
 The artefact here is a decision record (template in Appendix A). Table 21.3 fills one from the lab results.
@@ -205,7 +209,7 @@ Now do the same for your own system.
 - Are cross-shard reports served from a separate store?
 - Is every cross-shard write idempotent and resumable?
 
-*Failure stories.* Kleppmann describes skewed workloads: a celebrity account on a social service sends a flood of writes to the one shard that holds that key, even when the keys are hashed, and the application must spread such a key by hand. Source: Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, the chapter on partitioning, recalled and not re-fetched in this run (December 2026).
+*Failure stories.* Kleppmann describes skewed workloads: a celebrity account on a social service sends a flood of writes to the one shard that holds that key, even when the keys are hashed, and the application must spread such a key by hand. Source: Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, the chapter on partitioning; its details were checked in December 2026, but the passage was not read again.
 
 *Further reading.* Atul Adya et al., "Slicer: Auto-Sharding for Datacenter Applications", OSDI, 2016. Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, the chapter on partitioning.
 

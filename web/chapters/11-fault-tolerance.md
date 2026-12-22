@@ -1,12 +1,12 @@
 ---
 title: "Fault tolerance"
-description: "Choose retry, breaker and redundancy policies and measure their cost, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "Retries turned a three-second blip into a long outage. Choose retry, breaker and redundancy policies and measure their cost, then test it in a lab."
 chapter: 11
 part: 1
 needs: [2, 9]
 read_minutes: 120
 lab_minutes: 90
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 2](ch:2) (load and waiting); [Chapter 9](ch:9) (queues and timeouts). You will meet: fault, failure, exponential backoff, jitter, circuit breaker, redundancy. Time: about 2 hours to read, 1.5 hours for the lab.*
@@ -31,11 +31,11 @@ By the end of this chapter you will be able to:
 
 A **fault** is one component misbehaving: a crashed process, a dropped packet, a slow disk. A **failure** is the system as a whole not doing its job. Fault tolerance keeps faults from becoming failures, by retrying, isolating, or having a spare.
 
-*Retries amplify load.* If each request is retried up to r times and the dependency fails every attempt, the dependency receives up to (r + 1) times its normal traffic, exactly when it is least able to cope. Retries at several layers multiply: 3 retries in the app, 3 in a library and 3 in a proxy can turn 1 request into 64 attempts.
+*Retries amplify load.* If each request is retried up to r times and the dependency fails every attempt, the dependency receives up to (r + 1) times its normal traffic. This happens when it is least able to cope. Retries at several layers multiply: 3 retries in the app, 3 in a library and 3 in a proxy can turn 1 request into 64 attempts.
 
 **Exponential backoff** waits before each retry and doubles the wait each time: 0.5 s, 1 s, 2 s. Spreading retries over time gives a struggling dependency room to recover, and gives a short outage time to end before the last retry.
 
-**Jitter** is randomness added to the wait. If many clients fail at the same moment (a restart, a network blip), plain backoff makes them all retry at the same moment too, in waves. *Full jitter* picks a random wait between 0 and the backoff value, so that retries spread out instead of arriving together.
+**Jitter** is randomness added to the wait. If many clients fail at the same moment (a restart, a network blip), plain backoff makes them all retry at the same moment too, in waves. *Full jitter* picks a random wait between 0 and the backoff value, so that retries spread out instead of arriving together. The lab in this chapter draws from 0 to twice the backoff value. Its waits then have the same mean as plain backoff, so the comparison shows the effect of the spread alone.
 
 *Retry only what is safe.* Retry timeouts and 503s on idempotent operations ([Chapter 6](ch:6)). Do not retry 400s or 422s; they will fail again. Honour 429's Retry-After ([Chapter 5](ch:5)).
 
@@ -57,9 +57,9 @@ The word *independently* carries the weight. Replicas that share a power supply,
 
 The breaker is drawn in Figure 11.1. The thresholds shown are the lab's: trip when over half of at least 20 calls in the last second failed, stay open for 2 seconds, then send one probe.
 
-![State diagram with three states. Closed lets calls through; when over half of at least 20 calls in the last second fail, it trips to open. Open fails every call at once for 2 seconds, then moves to half-open. Half-open lets exactly one probe call through; if the probe succeeds the breaker closes, and if it fails the breaker opens again.](../images/ch11-figure-11-1.svg)
+![Three states, each drawn as a switch between the app and the database. Closed: the switch is shut and calls pass. When over half of at least 20 calls in the last second fail, it trips to open: the switch is up and every call fails at once. After 2 seconds it moves to half-open, where exactly one probe goes through. If the probe succeeds, the breaker returns to closed; if it fails, it goes back to open.](../images/ch11-figure-11-1.svg)
 
-**Figure 11.1.** A breaker fails fast while open and lets one probe test recovery. Source: section 11.3.
+**Figure 11.1.** A breaker fails fast while open and lets one probe test recovery. While the switch is open, calls fail at once and the database is left alone to recover. Source: section 11.3.
 
 *Takeaway.* Retry with backoff and jitter, trip a breaker when most calls fail, and count shared failures, because they cap what extra replicas can buy.
 
@@ -74,8 +74,6 @@ Each replica is down 2% of the time.
 
 The details are in Table 11.1.
 
-*Try it with.* Each replica is down 5% of the time. What is the availability of two replicas, with no shared failure?
-
 **Table 11.1.** Availability of one, two and three replicas with and without a shared failure
 
 | Replicas | Independent failures only | With a 0.5% shared failure |
@@ -87,6 +85,8 @@ The details are in Table 11.1.
 Going from 2 to 3 replicas buys almost nothing once the shared failure dominates. The next gain comes from removing the shared failure (separate regions, staged deploys), not from more copies.
 
 *Retry amplification.* New traffic is 80 requests a second and the database fails for 3 seconds. With 3 immediate retries, every new request makes 4 attempts during the outage: up to 320 attempts a second on a server built for 100.
+
+*Try it with.* Each replica is down 5% of the time. What is the availability of two replicas, with no shared failure?
 
 ## 11.5 Trade-offs: Every protection buys safety with load, errors or cost
 
@@ -106,7 +106,7 @@ Going from 2 to 3 replicas buys almost nothing once the shared failure dominates
 
 ## 11.7 The lab: Compare retry storms, jitter, circuit breakers and redundancy
 
-*Goal.* Simulate a 3-second database outage under five client policies (no retry, immediate retry, exponential backoff, backoff with jitter, and a circuit breaker) and measure peak load, calls that reached the failing database, lost requests and recovery time. Then measure the availability of redundant replicas with and without a shared failure.
+*Goal.* Simulate a 3-second database outage under five client policies (no retry, immediate retry, exponential backoff, backoff with jitter, and a circuit breaker). Measure peak load, calls that reached the failing database, lost requests and recovery time. Then measure the availability of redundant replicas with and without a shared failure.
 
 *Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch11_fault_tolerance/retry_lab.py` in the companion repository. Time moves in 0.1-second steps. The server processes up to 100 requests a second; clients send 80 new requests a second; every call between t = 10 s and t = 13 s fails. Each request may be retried up to 3 times. A request is "lost" when its last attempt fails.
 
@@ -120,7 +120,7 @@ def policy_delay(name, attempt, rng):
     if name == "backoff":
         return base
     if name in ("backoff+jitter", "breaker"):
-        return rng.uniform(0, base * 2)      # "full jitter"
+        return rng.uniform(0, base * 2)      # jitter: the mean wait is still base
 ```
 
 The circuit breaker:
@@ -167,7 +167,7 @@ elif policy != "none" and tries < MAX_RETRIES and not fast_fail:
     pending[due].append(tries + 1)
 ```
 
-*A note from writing this lab.* The first version did retry fast failures. Its breaker tripped at 10.4 s and then reopened every 2 seconds until the end of the run, long after the database had recovered: each time it closed, the retries it had held back arrived together, overloaded the server and tripped it again. Without that rule the cycle repeats until the end of the run.
+*A note from writing this lab.* The first version did retry fast failures. Its breaker tripped at 10.4 s and then reopened every 2 seconds until the end of the run, long after the database had recovered: each time it closed, the retries it had held back arrived together, overloaded the server and tripped it again.
 
 *Steps.*
 
@@ -200,11 +200,13 @@ The server's capacity is 100 a second and new traffic is 80 a second, 4,800 requ
 | 2 | 99.96% | 99.46% |
 | 3 | 99.9995% | 99.50% |
 
-Immediate retries quadrupled the load and saved only 6 requests, because all three retries fell inside the 3-second outage. Backoff saved more by retrying after the outage ended, but its delayed retries landed on a server already busy with new traffic, pushing load above capacity and delaying full recovery to 4 to 5 seconds. Jitter saved a further 30 requests. The breaker sent only 42 calls to the failing database instead of 240 to 912, and recovered in 2 seconds, at the cost of the most lost requests: users got fast errors. No single policy wins every column. Production systems combine them: jittered backoff with a retry budget, behind a breaker. Figure 11.2 plots the load each policy puts on the database through the outage.
+The independent figures in Table 11.3 differ slightly from Table 11.1 because the lab draws failures at random.
 
-![Line chart of calls reaching the database each second from 8 s to 20 s, with the outage from 10 s to 13 s and the capacity of 100 a second. No retry peaks at 80; Immediate retry peaks at 320; Backoff peaks at 240; Backoff with jitter peaks at 246; Circuit breaker peaks at 80. Immediate retries spike at four times the new traffic; the circuit breaker keeps the load at or below the new traffic.](../images/ch11-figure-11-2.svg)
+Immediate retries quadrupled the load and saved only 6 requests, because all three retries fell inside the 3-second outage. Backoff saved more by retrying after the outage ended, but its delayed retries landed on a server already busy with new traffic, pushing load above capacity and delaying full recovery to 4 to 5 seconds. Jitter saved a further 30 requests. The breaker sent only 42 calls to the failing database instead of 240 to 912, and recovered in 2 seconds, at the cost of the most lost requests: users got fast errors. No single policy wins every column. Production systems combine them: jittered backoff with a retry budget, behind a breaker. Figure 11.2 plots the load each policy puts on the database through the outage, with time in seconds across and calls a second up.
 
-**Figure 11.2.** Load on the database each second through the outage, for five retry policies. Source: lab ch11_fault_tolerance, `python -m labs.ch11_fault_tolerance.retry_lab`.
+![Five small bar charts, one under another, of calls reaching the database in each second from 8 to 20 seconds. All use the same scale. The outage, 10 to 13 seconds, is shaded, and a dashed line marks the capacity of 100 calls a second. Peak load: no retries 80, immediate retry 320, backoff 240, backoff with jitter 246, circuit breaker 80. Bars above capacity are hatched. During the outage the breaker lets through 41, 0 and 1 calls a second. Backoff, with or without jitter, stays above capacity from second 10 to second 16.](../images/ch11-figure-11-2.svg)
+
+**Figure 11.2.** Load on the database each second through the outage, for five retry policies. Bars above the dashed line are more than the database can carry, and of the four policies that retry or react, only the breaker stays below it. Source: lab ch11_fault_tolerance, `python -m labs.ch11_fault_tolerance.retry_lab`.
 
 *When your result differs.* The outage is scripted and the jitter is seeded, so the table must match exactly. If plain backoff shows no wave of retries, check that all clients start their delay at the same moment.
 
@@ -246,6 +248,10 @@ The answers are in `solutions/ch11_fault_tolerance/ANSWERS.md`.
 
 9. "Our prepaid-electricity service calls a mobile-money operator's API that occasionally has 30-second outages. Design the client side: timeouts, retries, circuit breaking and what the user sees. How do you avoid debiting a customer twice?"
 
+*Write your own*
+
+10. Your clinic, farm or business needs one supply, such as power, water or internet. Estimate how often it and a backup are down. Calculate the availability of the main supply, of the pair, and of the pair with one shared failure. Decide what to fix first.
+
 ## 11.9 Design record: A fault-tolerance decision record for the ledger client
 
 The artefact here is a decision record (template in Appendix A). Table 11.4 fills one from the lab results and the worked example, so that the next engineer can see why each choice was made.
@@ -255,7 +261,7 @@ The artefact here is a decision record (template in Appendix A). Table 11.4 fill
 | Decision | Choice | Reason | Revisit when |
 | --- | --- | --- | --- |
 | Timeout | On every call, shorter than the caller's deadline | A slow dependency must not hold threads | Calls often finish just after the timeout |
-| Retries | Up to 3, exponential backoff with full jitter, in one layer only | From the lab, 140 requests lost against 240 with no retry | A dependency is down for longer than the retries last |
+| Retries | Up to 3, exponential backoff with jitter, in one layer only | From the lab, 140 requests lost against 240 with no retry | A dependency is down for longer than the retries last |
 | Retry budget | Retries add at most 10% to normal traffic (assumption) | Caps the load added after an outage | Capacity changes |
 | Circuit breaker | Trip when over half of at least 20 calls in a second fail; open 2 s; refused calls are not retried | From the lab, 42 calls reached the failing database instead of 240 to 912 | Fast errors cost more than slow ones |
 | Replicas | Two, in separate zones | From the lab, 99.96% independent and 99.46% with a 0.5% shared failure | The shared failure is removed |
@@ -279,7 +285,7 @@ Now do the same for your own system.
 - Are replicas spread across failure domains, not only counted?
 - Is there a fallback for when the breaker is open?
 
-*Failure stories.* The chapter's own story, a three-second failover that became a long outage, is built for this book from the pattern the sources describe, not from one named incident. Outside incident sources: NOT_ASSESSED. Sources were recalled from the named documents and not re-fetched in this run (December 2026).
+*Failure stories.* The chapter's own story, a three-second failover that became a long outage, is built for this book from the pattern the sources describe, not from one named incident. The sources in this section were cited from memory of the named documents and were not reopened for this edition (December 2026).
 
 *Further reading.* Marc Brooker, "Timeouts, retries and backoff with jitter", Amazon Builders' Library. Betsy Beyer et al., *Site Reliability Engineering*, O'Reilly, 2016, the chapter on cascading failures. Michael Nygard, *Release It!*, Pragmatic Bookshelf, 2nd edition, 2018.
 

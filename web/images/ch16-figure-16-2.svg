@@ -1,33 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" width="640" height="240" role="img">
-<title>The p99 latency of four load balancing algorithms</title>
-<desc>A horizontal bar chart on a logarithmic axis of the p99 latency in milliseconds with one half-speed server among ten. Round robin 122,843.9 and random 123,447.5 are about two minutes; least connections 72.4 and power of two 99.9 are under a tenth of a second, three orders of magnitude lower.</desc>
-<rect width="640" height="240" fill="#FFFFFF"/>
-<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">The p99 differs by three orders of magnitude (log scale)</text>
-<line x1="150.0" y1="36" x2="150.0" y2="184" stroke="#D9D9D9" stroke-width="1"/>
-<text x="150.0" y="200.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">1</text>
-<line x1="205.0" y1="36" x2="205.0" y2="184" stroke="#D9D9D9" stroke-width="1"/>
-<text x="205.0" y="200.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">10</text>
-<line x1="260.0" y1="36" x2="260.0" y2="184" stroke="#D9D9D9" stroke-width="1"/>
-<text x="260.0" y="200.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">100</text>
-<line x1="315.0" y1="36" x2="315.0" y2="184" stroke="#D9D9D9" stroke-width="1"/>
-<text x="315.0" y="200.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">1,000</text>
-<line x1="370.0" y1="36" x2="370.0" y2="184" stroke="#D9D9D9" stroke-width="1"/>
-<text x="370.0" y="200.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">10,000</text>
-<line x1="425.0" y1="36" x2="425.0" y2="184" stroke="#D9D9D9" stroke-width="1"/>
-<text x="425.0" y="200.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">100,000</text>
-<line x1="480.0" y1="36" x2="480.0" y2="184" stroke="#D9D9D9" stroke-width="1"/>
-<text x="480.0" y="200.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">1,000,000</text>
-<text x="315.0" y="218.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">p99 latency, ms</text>
-<text x="142.0" y="60.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">Round robin</text>
-<rect x="150" y="46" width="279.9" height="22" fill="#C25A00"/>
-<text x="435.9" y="61.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">122,843.9</text>
-<text x="142.0" y="96.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">Random</text>
-<rect x="150" y="82" width="280.0" height="22" fill="#C25A00"/>
-<text x="436.0" y="97.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">123,447.5</text>
-<text x="142.0" y="132.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">Least connections</text>
-<rect x="150" y="118" width="102.3" height="22" fill="#0F3A66"/>
-<text x="258.3" y="133.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">72.4</text>
-<text x="142.0" y="168.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">Power of two</text>
-<rect x="150" y="154" width="110.0" height="22" fill="#0F3A66"/>
-<text x="266.0" y="169.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">99.9</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 196" width="432" height="196" role="img">
+<title>The 99th percentile latency of four balancing algorithms</title>
+<desc>A dot for each algorithm's p99 latency, on a log scale from 10 milliseconds to 1,000 seconds. Round robin 122,843.9 ms; Random 123,447.5 ms; Least connections 72.4 ms; Power of two 99.9 ms. The first two wait about two minutes; the last two wait about a tenth of a second or less.</desc>
+<rect width="432" height="196" fill="#FFFFFF"/>
+<line x1="122" y1="8" x2="122" y2="146" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="180.4" y1="8" x2="180.4" y2="146" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="238.8" y1="8" x2="238.8" y2="146" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="297.2" y1="8" x2="297.2" y2="146" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="355.6" y1="8" x2="355.6" y2="146" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="414" y1="8" x2="414" y2="146" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="122" y1="146" x2="414" y2="146" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="122" y1="26" x2="414" y2="26" stroke="#D9D9D9" stroke-width="0.8"/>
+<path d="M360.82 20 L366.82 26 L360.82 32 L354.82 26 Z" fill="#C25A00" stroke="#1A1A1A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="122" y1="59" x2="414" y2="59" stroke="#D9D9D9" stroke-width="0.8"/>
+<path d="M360.94 53 L366.94 59 L360.94 65 L354.94 59 Z" fill="#C25A00" stroke="#1A1A1A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="122" y1="92" x2="414" y2="92" stroke="#D9D9D9" stroke-width="0.8"/>
+<circle cx="172.21" cy="92" r="5" fill="#0F3A66" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="122" y1="125" x2="414" y2="125" stroke="#D9D9D9" stroke-width="0.8"/>
+<circle cx="180.38" cy="125" r="5" fill="#0F3A66" stroke="#1A1A1A" stroke-width="1"/>
+<text x="122" y="162" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">10 ms</text>
+<text x="180.4" y="162" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">100 ms</text>
+<text x="238.8" y="162" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">1 s</text>
+<text x="297.2" y="162" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">10 s</text>
+<text x="355.6" y="162" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">100 s</text>
+<text x="414" y="162" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">1,000 s</text>
+<text x="268" y="182" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">p99 latency (log scale)</text>
+<text x="114" y="30" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">Round robin</text>
+<rect x="219.24" y="21.23" width="131.58" height="12" fill="#FFFFFF"/>
+<text x="348.82" y="30" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">122,843.9 ms, about 2 min</text>
+<text x="114" y="63" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">Random</text>
+<rect x="219.35" y="54.23" width="131.6" height="12" fill="#FFFFFF"/>
+<text x="348.94" y="63" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">123,447.5 ms, about 2 min</text>
+<text x="114" y="96" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">Least connections</text>
+<rect x="182.21" y="87.23" width="42.47" height="12" fill="#FFFFFF"/>
+<text x="184.21" y="96" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">72.4 ms</text>
+<text x="114" y="129" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">Power of two</text>
+<rect x="190.38" y="120.23" width="42.98" height="12" fill="#FFFFFF"/>
+<text x="192.38" y="129" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">99.9 ms</text>
 </svg>

@@ -1,32 +1,147 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 238" width="640" height="238" role="img">
-<title>The move validator: generate, filter, count</title>
-<desc>A position goes to a generator that makes pseudo-legal moves. A filter plays each move and rejects it if the mover's own king is attacked. Perft counts the legal move sequences at depth d, and the count is compared with published values such as 20, 400 and 8,902 from the starting position. Removing the promotion rule changes the count for position 4 from 264 to 228.</desc>
-<rect width="640" height="238" fill="#FFFFFF"/>
-<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Generate every move the piece allows, filter by king safety, then count against published values</text>
-<rect x="20" y="60" width="130" height="60" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="85.0" y="80.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Position</text>
-<text x="85.0" y="94.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">board, side to move,</text>
-<text x="85.0" y="108.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">castling, en passant</text>
-<line x1="150" y1="90" x2="182" y2="90" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="190,90 182,86 182,94" fill="#1A1A1A"/>
-<rect x="192" y="60" width="130" height="60" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="257.0" y="87.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Generate</text>
-<text x="257.0" y="101.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">pseudo-legal moves</text>
-<line x1="322" y1="90" x2="354" y2="90" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="362,90 354,86 354,94" fill="#1A1A1A"/>
-<rect x="364" y="60" width="130" height="60" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="429.0" y="80.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Filter</text>
-<text x="429.0" y="94.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">play the move; reject</text>
-<text x="429.0" y="108.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">if own king attacked</text>
-<line x1="494" y1="90" x2="516" y2="90" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="524,90 516,86 516,94" fill="#1A1A1A"/>
-<rect x="526" y="60" width="90" height="60" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="571.0" y="87.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Perft</text>
-<text x="571.0" y="101.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">count at depth d</text>
-<line x1="571" y1="120" x2="571" y2="148" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="571,156 567,148 575,148" fill="#1A1A1A"/>
-<rect x="456" y="158" width="160" height="44" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="536.0" y="177.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Compare with published</text>
-<text x="536.0" y="191.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">counts: 20, 400, 8,902 ...</text>
-<text x="20.0" y="224.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">One filter catches pins and checks. A missing rule changes a count: without promotion, position 4 gives 228 not 264.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 284" width="432" height="284" role="img">
+<title>One filter for legal moves, and perft counts as the proof</title>
+<desc>Two chessboards show the same position: a white king on e1, a white knight in front of it on e2 and a black rook on e8 that attacks down the file; the black king is on h8. On the left, dots mark the 10 pseudo-legal moves, 6 for the knight and 4 for the king. Between the boards is the filter: play each move and ask whether the king is attacked. On the right, crosses mark the 6 knight moves, which leave the king open to the rook, and dots mark the 4 legal moves. Below, three perft counts are set beside the published ones: 8,902 from the start position at depth 3 and 264 from position 4 at depth 2 both match, but position 4 with the promotion rule left out gives 228, not 264.</desc>
+<rect width="432" height="284" fill="#FFFFFF"/>
+<rect x="21" y="20" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="55" y="20" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="89" y="20" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="123" y="20" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="4" y="37" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="38" y="37" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="72" y="37" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="106" y="37" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="21" y="54" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="55" y="54" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="89" y="54" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="123" y="54" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="4" y="71" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="38" y="71" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="72" y="71" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="106" y="71" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="21" y="88" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="55" y="88" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="89" y="88" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="123" y="88" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="4" y="105" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="38" y="105" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="72" y="105" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="106" y="105" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="21" y="122" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="55" y="122" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="89" y="122" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="123" y="122" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="4" y="139" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="38" y="139" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="72" y="139" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="106" y="139" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="4" y="20" width="136" height="136" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1.2"/>
+<path d="M80.5 35.5 L80.5 117.5" fill="none" stroke="#C25A00" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M80.5 123.5 L83.98 116.3 L77.02 116.3 Z" fill="#C25A00"/>
+<circle cx="80.5" cy="147.5" r="7.2" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.2"/>
+<circle cx="80.5" cy="130.5" r="7.2" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.2"/>
+<circle cx="80.5" cy="28.5" r="7.2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1.2"/>
+<circle cx="131.5" cy="28.5" r="7.2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1.2"/>
+<circle cx="46.5" cy="147.5" r="3.6" fill="#0F3A66" stroke="None" stroke-width="0"/>
+<circle cx="63.5" cy="147.5" r="3.6" fill="#0F3A66" stroke="None" stroke-width="0"/>
+<circle cx="97.5" cy="147.5" r="3.6" fill="#0F3A66" stroke="None" stroke-width="0"/>
+<circle cx="114.5" cy="147.5" r="3.6" fill="#0F3A66" stroke="None" stroke-width="0"/>
+<circle cx="63.5" cy="130.5" r="3.6" fill="#0F3A66" stroke="None" stroke-width="0"/>
+<circle cx="97.5" cy="130.5" r="3.6" fill="#0F3A66" stroke="None" stroke-width="0"/>
+<circle cx="46.5" cy="113.5" r="3.6" fill="#0F3A66" stroke="None" stroke-width="0"/>
+<circle cx="114.5" cy="113.5" r="3.6" fill="#0F3A66" stroke="None" stroke-width="0"/>
+<circle cx="63.5" cy="96.5" r="3.6" fill="#0F3A66" stroke="None" stroke-width="0"/>
+<circle cx="97.5" cy="96.5" r="3.6" fill="#0F3A66" stroke="None" stroke-width="0"/>
+<rect x="309" y="20" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="343" y="20" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="377" y="20" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="411" y="20" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="292" y="37" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="326" y="37" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="360" y="37" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="394" y="37" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="309" y="54" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="343" y="54" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="377" y="54" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="411" y="54" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="292" y="71" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="326" y="71" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="360" y="71" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="394" y="71" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="309" y="88" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="343" y="88" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="377" y="88" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="411" y="88" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="292" y="105" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="326" y="105" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="360" y="105" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="394" y="105" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="309" y="122" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="343" y="122" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="377" y="122" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="411" y="122" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="292" y="139" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="326" y="139" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="360" y="139" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="394" y="139" width="17" height="17" rx="0" fill="#e4e4e4"/>
+<rect x="292" y="20" width="136" height="136" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1.2"/>
+<path d="M368.5 35.5 L368.5 117.5" fill="none" stroke="#C25A00" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M368.5 123.5 L371.98 116.3 L365.02 116.3 Z" fill="#C25A00"/>
+<circle cx="368.5" cy="147.5" r="7.2" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.2"/>
+<circle cx="368.5" cy="130.5" r="7.2" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.2"/>
+<circle cx="368.5" cy="28.5" r="7.2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1.2"/>
+<circle cx="419.5" cy="28.5" r="7.2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1.2"/>
+<line x1="330.5" y1="143.5" x2="338.5" y2="151.5" stroke="#C25A00" stroke-width="2.6"/>
+<line x1="330.5" y1="151.5" x2="338.5" y2="143.5" stroke="#C25A00" stroke-width="2.6"/>
+<circle cx="351.5" cy="147.5" r="3.6" fill="#0F3A66" stroke="None" stroke-width="0"/>
+<circle cx="385.5" cy="147.5" r="3.6" fill="#0F3A66" stroke="None" stroke-width="0"/>
+<line x1="398.5" y1="143.5" x2="406.5" y2="151.5" stroke="#C25A00" stroke-width="2.6"/>
+<line x1="398.5" y1="151.5" x2="406.5" y2="143.5" stroke="#C25A00" stroke-width="2.6"/>
+<circle cx="351.5" cy="130.5" r="3.6" fill="#0F3A66" stroke="None" stroke-width="0"/>
+<circle cx="385.5" cy="130.5" r="3.6" fill="#0F3A66" stroke="None" stroke-width="0"/>
+<line x1="330.5" y1="109.5" x2="338.5" y2="117.5" stroke="#C25A00" stroke-width="2.6"/>
+<line x1="330.5" y1="117.5" x2="338.5" y2="109.5" stroke="#C25A00" stroke-width="2.6"/>
+<line x1="398.5" y1="109.5" x2="406.5" y2="117.5" stroke="#C25A00" stroke-width="2.6"/>
+<line x1="398.5" y1="117.5" x2="406.5" y2="109.5" stroke="#C25A00" stroke-width="2.6"/>
+<line x1="347.5" y1="92.5" x2="355.5" y2="100.5" stroke="#C25A00" stroke-width="2.6"/>
+<line x1="347.5" y1="100.5" x2="355.5" y2="92.5" stroke="#C25A00" stroke-width="2.6"/>
+<line x1="381.5" y1="92.5" x2="389.5" y2="100.5" stroke="#C25A00" stroke-width="2.6"/>
+<line x1="381.5" y1="100.5" x2="389.5" y2="92.5" stroke="#C25A00" stroke-width="2.6"/>
+<rect x="166" y="58" width="100" height="60" rx="5" fill="#CFE2F3"/>
+<rect x="166" y="58" width="100" height="60" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M142 88 L160 88" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M166 88 L158.8 84.52 L158.8 91.48 Z" fill="#1A1A1A"/>
+<path d="M266 88 L284 88" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M290 88 L282.8 84.52 L282.8 91.48 Z" fill="#1A1A1A"/>
+<line x1="0" y1="184" x2="432" y2="184" stroke="#6B6B6B" stroke-width="1"/>
+<path d="M379 217 L382.33 220.5 L389 213" fill="none" stroke="#0F3A66" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M379 236 L382.33 239.5 L389 232" fill="none" stroke="#0F3A66" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="379" y1="250" x2="389" y2="260" stroke="#C25A00" stroke-width="2.6"/>
+<line x1="379" y1="260" x2="389" y2="250" stroke="#C25A00" stroke-width="2.6"/>
+<text x="80.5" y="151.3" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">K</text>
+<text x="80.5" y="134.3" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">N</text>
+<text x="80.5" y="32.3" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">R</text>
+<text x="131.5" y="32.3" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">K</text>
+<text x="368.5" y="151.3" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">K</text>
+<text x="368.5" y="134.3" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">N</text>
+<text x="368.5" y="32.3" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">R</text>
+<text x="419.5" y="32.3" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">K</text>
+<text x="72" y="12" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">10 pseudo-legal moves</text>
+<text x="360" y="12" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">4 legal moves</text>
+<text x="216" y="77.11" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Play the move.</text>
+<text x="216" y="91.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Is the king</text>
+<text x="216" y="105.05" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">attacked?</text>
+<text x="216" y="134" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">if so, drop it</text>
+<text x="4" y="172" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">K king, N knight, R rook. White is to move; the orange pieces are black's.</text>
+<text x="4" y="202" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">The proof: count every line of play (perft)</text>
+<text x="292" y="202" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Published</text>
+<text x="362" y="202" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Ours</text>
+<text x="4" y="221" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Start position, depth 3</text>
+<text x="292" y="221" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">8,902</text>
+<text x="362" y="221" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">8,902</text>
+<text x="4" y="240" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Position 4, depth 2</text>
+<text x="292" y="240" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">264</text>
+<text x="362" y="240" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">264</text>
+<text x="4" y="259" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Position 4, depth 2, no promotion rule</text>
+<text x="292" y="259" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">264</text>
+<text x="362" y="259" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">228</text>
 </svg>

@@ -1,15 +1,15 @@
 ---
 title: "A load balancer for a tax-filing portal on deadline day"
-description: "Notice failure, retry what is safe and file each return once, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "Keep filings flowing, and neither lost nor doubled, while back ends fail. Notice failure, retry what is safe and file each return once, with a lab."
 chapter: 39
 part: 5
-needs: [11, 16, 23]
+needs: [6, 11, 16]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
-*Needs: [Chapter 11](ch:11) (retries can multiply load), [Chapter 16](ch:16) (ways to choose a back end) and [Chapter 23](ch:23) (a request can be resent safely). You will meet: health check, keep-alive, Nagle's algorithm. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: [Chapter 6](ch:6) (an idempotency key makes a request safe to resend), [Chapter 11](ch:11) (retries can multiply load) and [Chapter 16](ch:16) (ways to choose a back end). You will meet: health check, keep-alive, Nagle's algorithm. Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ## 39.1 The problem: Keep filings flowing, and neither lost nor doubled, while back ends fail
 
@@ -29,7 +29,7 @@ By the end of this chapter you will be able to:
 
 ## 39.3 Core ideas: Skip dead back ends, retry only what is safe and recognise a repeat
 
-**Health check.** A health check is a cheap question the balancer asks each back end on a schedule. The balancer asks each back end a cheap question (GET /health) every few seconds and stops sending traffic to one that fails, until it answers again. Between checks, it can still send requests to a back end that has just died. A good check also counts a slow answer as a failure.
+**Health check.** A health check is a cheap question the balancer asks each back end on a schedule. The balancer sends GET /health every few seconds and stops sending traffic to a back end that fails, until it answers again. Between checks, it can still send requests to a back end that has just died. A good check also counts a slow answer as a failure.
 
 *Retries, and which are safe.* If the connection is refused, the back end never saw the request, so any request can go to another back end. If the request times out, the back end may have finished it: retrying a read is harmless, but retrying a filing can file it twice. Reads are idempotent; writes need an idempotency key, a unique id (here the return's id) that the store uses to recognise a repeat ([Chapter 6](ch:6)).
 
@@ -41,9 +41,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 39.1.
 
-![A filer's request reaches a balancer that runs health checks, retries and uses an idempotency key. Of three back ends, A is healthy, B is dead and is skipped after a check, and C is slow. Of 200 requests, 66 fail with no checks or retries, 8 with checks only and none with retries. Resending without a key saves 20 returns twice; with an idempotency key none are saved twice.](../images/ch39-figure-39-1.svg)
+![A filer sends a tax return, return-2, to a balancer in front of three back ends that share one ledger. Back end B refuses connections; it fails its health check and is skipped, shown by a cross. Step 1, the balancer sends the return to C. Step 2, C saves it in the ledger, but its answer comes too late. Step 3, the balancer sends the return again, to A. Step 4, A offers the ledger the same id, return-2, and the ledger keeps its one row.](../images/ch39-figure-39-1.svg)
 
-**Figure 39.1.** The balancer skips the dead back end, retries safe requests, and files each return once. Source: section 39.3.
+**Figure 39.1.** The balancer skips the dead back end, retries safe requests and files each return once. Follow steps 1 to 4: the return is sent twice, and the ledger still holds one row. Source: section 39.3.
 
 The balancer works around B, which refuses connections, and C, which saves filings but answers too late; the ledger's return id keeps a resent filing from counting twice.
 
@@ -80,10 +80,10 @@ Retries hide the failure from users; health checks stop the balancer wasting att
 
 ## 39.6 Common mistakes: Four ways a balancer loses or doubles a filing
 
-- *Retrying writes after a timeout without an idempotency key.* Returns are filed twice.
-- *Health checks that only test that the port is open.* A slow or broken back end still passes.
+- *Retrying writes after a timeout without an idempotency key.* Returns are filed twice. Fix: send the same key with every retry.
+- *Health checks that only test that the port is open.* A slow or broken back end still passes. Fix: ask for a real answer, with a time limit.
 - *"Stopping" a test server without closing open connections.* The lab's first version did this: kept-alive connections went on being served, so a "dead" back end failed no requests.
-- *Keep-alive with Nagle's algorithm on.* The lab measured 14.6 ms per request instead of 0.19 ms on the machine that produced these figures; times vary by machine.
+- *Keep-alive with Nagle's algorithm on.* The lab measured 14.6 ms per request instead of 0.19 ms on the machine that produced these figures. Later runs showed almost no difference, so measure it on your own machine.
 
 ## 39.7 The lab: Kill a back end, slow another and count the connections
 
@@ -172,6 +172,10 @@ The answers are in `solutions/ch39_tax_portal_lb/ANSWERS.md`.
 
 9. "Design the load balancing for a tax-filing portal on deadline day. How do you keep filings from being lost or doubled when back ends fail?"
 
+*Write your own*
+
+10. Pick a place where two or more people or machines share the same work, and suppose one stops without warning. State how often anyone checks, and work out the most jobs sent to it before that. Say which jobs are safe to repeat, and what key protects the others.
+
 ## 39.9 Design record: A decision record for the deadline-day balancer
 
 The artefact here is a decision record (template in Appendix A). Table 39.3 fills one from the lab results and the answer-key extensions.
@@ -206,7 +210,7 @@ Now do the same for your own system.
 - Does the taxpayer see a clear result after a timeout?
 - Is capacity added before the deadline?
 
-*Failure stories.* Stripe's engineering account of idempotency keys describes clients that retried a payment after a network error and were charged twice until the server learned to recognise the repeat. Source: Stripe engineering blog, post on idempotency keys, 2017, recalled and not re-fetched in this run (December 2026); no numbers are taken from it.
+*Failure stories.* Stripe's engineering account of idempotency keys explains that a client which retries a payment after a network error could charge the customer twice unless the server recognises the repeat. It gives this as a hazard, not as a recorded incident. Source: Brandur Leach, post on idempotency keys, Stripe engineering blog, 2017, stripe.com/blog/idempotency; read in December 2026; no numbers are taken from it.
 
 *Further reading.* RFC 9110, *HTTP Semantics*, 2022, section 9.2.2. John Nagle, RFC 896, 1984.
 

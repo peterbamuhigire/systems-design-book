@@ -1,32 +1,144 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 240" width="580" height="240" role="img">
-<title>200,000 members on 8 shards: two placements</title>
-<desc>Top: hashing members gives eight shards of about 12.5 percent each, the busiest 1.01 times the average. Bottom: placing whole districts, Kampala and Wakiso share shard 0 with 45 percent of members, 3.59 times the fair share, and the other seven shards share the remaining 55 percent. In a tenfold outbreak in Kampala the busiest shard reaches 6.66 times the average.</desc>
-<rect width="580" height="240" fill="#FFFFFF"/>
-<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Hashing spreads members evenly; whole districts pile onto one shard</text>
-<text x="20.0" y="46.0" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">Hash of member: busiest shard 1.01 times the average</text>
-<rect x="20" y="56" width="62" height="30" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="51.0" y="75.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">shard 0</text>
-<rect x="86" y="56" width="62" height="30" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="117.0" y="75.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">shard 1</text>
-<rect x="152" y="56" width="62" height="30" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="183.0" y="75.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">shard 2</text>
-<rect x="218" y="56" width="62" height="30" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="249.0" y="75.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">shard 3</text>
-<rect x="284" y="56" width="62" height="30" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="315.0" y="75.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">shard 4</text>
-<rect x="350" y="56" width="62" height="30" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="381.0" y="75.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">shard 5</text>
-<rect x="416" y="56" width="62" height="30" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="447.0" y="75.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">shard 6</text>
-<rect x="482" y="56" width="62" height="30" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="513.0" y="75.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">shard 7</text>
-<text x="20.0" y="106.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Each shard holds about 12.5% of the 200,000 members; a district report reads all 8 shards.</text>
-<line x1="20" y1="122" x2="560" y2="122" stroke="#6B6B6B" stroke-width="1"/>
-<text x="20.0" y="146.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">By district: busiest shard 3.59 times the average</text>
-<rect x="20" y="156" width="240" height="30" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="140.0" y="175.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">shard 0: Kampala + Wakiso, 45%</text>
-<rect x="264" y="156" width="296" height="30" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="412.0" y="175.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">shards 1 to 7 share the other 55%</text>
-<text x="20.0" y="206.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Fair share is 12.5%. A district report reads 1 shard, but a 10x outbreak</text>
-<text x="20.0" y="224.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">in Kampala lifts the busiest shard to 6.66 times the average.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 378" width="432" height="378" role="img">
+<title>Members per shard when hashed and when placed by district</title>
+<desc>Two bar charts of the share of 200,000 members on each of 8 shards, on the same scale. Top, by a hash of the member number: 12.4, 12.4, 12.5, 12.5, 12.6, 12.6, 12.5, 12.5 percent, the busiest 1.01 times the average. Bottom, by whole districts, two to a shard: 44.8, 13.1, 10.0, 9.0, 8.0, 6.1, 4.9, 4.1 percent. Shard 0 holds Kampala and Wakiso and has 3.59 times the average, which is 12.5 percent.</desc>
+<rect width="432" height="378" fill="#FFFFFF"/>
+<line x1="44" y1="146" x2="428" y2="146" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="44" y1="87" x2="428" y2="87" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="44" y1="28" x2="428" y2="28" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="44" y1="146" x2="428" y2="146" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="44" y1="146" x2="44" y2="28" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="51" y="116.83" width="34" height="29.17" rx="0" fill="#CFE2F3"/>
+<rect x="51" y="116.83" width="34" height="29.17" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="99" y="116.64" width="34" height="29.36" rx="0" fill="#CFE2F3"/>
+<rect x="99" y="116.64" width="34" height="29.36" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="147" y="116.49" width="34" height="29.51" rx="0" fill="#CFE2F3"/>
+<rect x="147" y="116.49" width="34" height="29.51" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="195" y="116.48" width="34" height="29.52" rx="0" fill="#CFE2F3"/>
+<rect x="195" y="116.48" width="34" height="29.52" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="243" y="116.37" width="34" height="29.63" rx="0" fill="#CFE2F3"/>
+<rect x="243" y="116.37" width="34" height="29.63" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="291" y="116.34" width="34" height="29.66" rx="0" fill="#CFE2F3"/>
+<rect x="291" y="116.34" width="34" height="29.66" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="339" y="116.46" width="34" height="29.54" rx="0" fill="#CFE2F3"/>
+<rect x="339" y="116.46" width="34" height="29.54" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="387" y="116.4" width="34" height="29.6" rx="0" fill="#CFE2F3"/>
+<rect x="387" y="116.4" width="34" height="29.6" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="44" y1="116.5" x2="428" y2="116.5" stroke="#1A1A1A" stroke-width="1.4" stroke-dasharray="5 3"/>
+<line x1="44" y1="322" x2="428" y2="322" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="44" y1="261" x2="428" y2="261" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="44" y1="200" x2="428" y2="200" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="44" y1="322" x2="428" y2="322" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="44" y1="322" x2="44" y2="200" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="51" y="212.58" width="34" height="109.42" rx="0" fill="#F8DDC2"/>
+<line x1="51" y1="217.08" x2="55.5" y2="212.58" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="51" y1="226.08" x2="64.5" y2="212.58" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="51" y1="235.08" x2="73.5" y2="212.58" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="51" y1="244.08" x2="82.5" y2="212.58" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="51" y1="253.08" x2="85" y2="219.08" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="51" y1="262.08" x2="85" y2="228.08" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="51" y1="271.08" x2="85" y2="237.08" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="51" y1="280.08" x2="85" y2="246.08" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="51" y1="289.08" x2="85" y2="255.08" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="51" y1="298.08" x2="85" y2="264.08" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="51" y1="307.08" x2="85" y2="273.08" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="51" y1="316.08" x2="85" y2="282.08" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="54.08" y1="322" x2="85" y2="291.08" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="63.08" y1="322" x2="85" y2="300.08" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="72.08" y1="322" x2="85" y2="309.08" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="81.08" y1="322" x2="85" y2="318.08" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="51" y="212.58" width="34" height="109.42" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="99" y="290.03" width="34" height="31.97" rx="0" fill="#CFE2F3"/>
+<rect x="99" y="290.03" width="34" height="31.97" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="147" y="297.65" width="34" height="24.35" rx="0" fill="#CFE2F3"/>
+<rect x="147" y="297.65" width="34" height="24.35" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="195" y="300" width="34" height="22" rx="0" fill="#CFE2F3"/>
+<rect x="195" y="300" width="34" height="22" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="243" y="302.59" width="34" height="19.41" rx="0" fill="#CFE2F3"/>
+<rect x="243" y="302.59" width="34" height="19.41" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="291" y="307.15" width="34" height="14.85" rx="0" fill="#CFE2F3"/>
+<rect x="291" y="307.15" width="34" height="14.85" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="339" y="309.97" width="34" height="12.03" rx="0" fill="#CFE2F3"/>
+<rect x="339" y="309.97" width="34" height="12.03" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="387" y="312.03" width="34" height="9.97" rx="0" fill="#CFE2F3"/>
+<rect x="387" y="312.03" width="34" height="9.97" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="44" y1="291.5" x2="428" y2="291.5" stroke="#1A1A1A" stroke-width="1.4" stroke-dasharray="5 3"/>
+<line x1="244" y1="182" x2="268" y2="182" stroke="#1A1A1A" stroke-width="1.4" stroke-dasharray="5 3"/>
+<text x="6" y="14" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">By hash of the member number</text>
+<text x="38" y="149.8" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">0</text>
+<text x="38" y="90.8" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">25</text>
+<text x="38" y="31.8" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">50</text>
+<text x="16.85" y="87" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" transform="rotate(-90 16.85 87)">% of members</text>
+<rect x="56.25" y="103.06" width="23.49" height="12" fill="#FFFFFF"/>
+<text x="68" y="111.83" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">12.4</text>
+<text x="68" y="162" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">0</text>
+<rect x="104.25" y="102.87" width="23.49" height="12" fill="#FFFFFF"/>
+<text x="116" y="111.64" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">12.4</text>
+<text x="116" y="162" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">1</text>
+<rect x="152.19" y="102.72" width="23.62" height="12" fill="#FFFFFF"/>
+<text x="164" y="111.49" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">12.5</text>
+<text x="164" y="162" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">2</text>
+<rect x="200.19" y="102.71" width="23.62" height="12" fill="#FFFFFF"/>
+<text x="212" y="111.48" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">12.5</text>
+<text x="212" y="162" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">3</text>
+<rect x="248.28" y="102.6" width="23.43" height="12" fill="#FFFFFF"/>
+<text x="260" y="111.37" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">12.6</text>
+<text x="260" y="162" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">4</text>
+<rect x="296.28" y="102.57" width="23.43" height="12" fill="#FFFFFF"/>
+<text x="308" y="111.34" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">12.6</text>
+<text x="308" y="162" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">5</text>
+<rect x="344.19" y="102.69" width="23.62" height="12" fill="#FFFFFF"/>
+<text x="356" y="111.46" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">12.5</text>
+<text x="356" y="162" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">6</text>
+<rect x="392.19" y="102.63" width="23.62" height="12" fill="#FFFFFF"/>
+<text x="404" y="111.4" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">12.5</text>
+<text x="404" y="162" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">7</text>
+<text x="36" y="162" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">Shard</text>
+<rect x="247.82" y="47.55" width="182.18" height="12" fill="#FFFFFF"/>
+<text x="428" y="56.32" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">busiest shard: 1.01 times the average</text>
+<text x="6" y="186" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">By district, two districts to a shard</text>
+<text x="38" y="325.8" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">0</text>
+<text x="38" y="264.8" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">25</text>
+<text x="38" y="203.8" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">50</text>
+<text x="16.85" y="261" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" transform="rotate(-90 16.85 261)">% of members</text>
+<rect x="54.82" y="198.81" width="26.36" height="12" fill="#FFFFFF"/>
+<text x="68" y="207.58" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">44.8</text>
+<text x="68" y="338" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">0</text>
+<rect x="105.24" y="276.26" width="21.52" height="12" fill="#FFFFFF"/>
+<text x="116" y="285.03" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">13.1</text>
+<text x="116" y="338" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">1</text>
+<text x="164" y="310.65" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">10.0</text>
+<text x="164" y="338" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">2</text>
+<text x="212" y="313" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">9.0</text>
+<text x="212" y="338" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">3</text>
+<text x="260" y="315.59" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">8.0</text>
+<text x="260" y="338" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">4</text>
+<rect x="299.41" y="293.38" width="17.17" height="12" fill="#FFFFFF"/>
+<text x="308" y="302.15" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">6.1</text>
+<text x="308" y="338" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">5</text>
+<rect x="346.24" y="296.2" width="19.52" height="12" fill="#FFFFFF"/>
+<text x="356" y="304.97" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">4.9</text>
+<text x="356" y="338" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">6</text>
+<rect x="395.38" y="298.26" width="17.24" height="12" fill="#FFFFFF"/>
+<text x="404" y="307.03" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">4.1</text>
+<text x="404" y="338" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">7</text>
+<text x="36" y="338" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">Shard</text>
+<rect x="242.9" y="220.51" width="187.1" height="12" fill="#FFFFFF"/>
+<text x="428" y="229.28" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">busiest shard: 3.59 times the average</text>
+<text x="68" y="352" font-size="9.4" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Kampala</text>
+<text x="68" y="364" font-size="9.4" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Wakiso</text>
+<text x="116" y="352" font-size="9.4" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Mukono</text>
+<text x="116" y="364" font-size="9.4" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Mbarara</text>
+<text x="164" y="352" font-size="9.4" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Gulu</text>
+<text x="164" y="364" font-size="9.4" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Jinja</text>
+<text x="212" y="352" font-size="9.4" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Mbale</text>
+<text x="212" y="364" font-size="9.4" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Lira</text>
+<text x="260" y="352" font-size="9.4" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Masaka</text>
+<text x="260" y="364" font-size="9.4" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Arua</text>
+<text x="308" y="352" font-size="9.4" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Fort Portal</text>
+<text x="308" y="364" font-size="9.4" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Soroti</text>
+<text x="356" y="352" font-size="9.4" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Hoima</text>
+<text x="356" y="364" font-size="9.4" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Kabale</text>
+<text x="404" y="352" font-size="9.4" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Tororo</text>
+<text x="404" y="364" font-size="9.4" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Moroto</text>
+<text x="274" y="186" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">average, 12.5%</text>
 </svg>

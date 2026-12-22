@@ -1,57 +1,132 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 305" width="520" height="305" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 276" width="432" height="276" role="img">
 <title>Tokens left in the bucket after each burst request, from the lab</title>
-<desc>The bucket starts full with 10 tokens. The first ten requests at 0.95 seconds take one token each and empty it. By 1.05 seconds the refill has restored about one token: request 11 finds just under one and is refused, request 12 takes the token, and requests 13 to 20 are refused.</desc>
-<rect width="520" height="305" fill="#FFFFFF"/>
-<line x1="70" y1="250.0" x2="460" y2="250.0" stroke="#6B6B6B" stroke-width="0.25"/>
-<text x="64.0" y="254.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">0</text>
-<line x1="70" y1="204.0" x2="460" y2="204.0" stroke="#6B6B6B" stroke-width="0.25"/>
-<text x="64.0" y="208.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">2</text>
-<line x1="70" y1="158.0" x2="460" y2="158.0" stroke="#6B6B6B" stroke-width="0.25"/>
-<text x="64.0" y="162.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">4</text>
-<line x1="70" y1="112.0" x2="460" y2="112.0" stroke="#6B6B6B" stroke-width="0.25"/>
-<text x="64.0" y="116.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">6</text>
-<line x1="70" y1="66.0" x2="460" y2="66.0" stroke="#6B6B6B" stroke-width="0.25"/>
-<text x="64.0" y="70.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">8</text>
-<line x1="70" y1="20.0" x2="460" y2="20.0" stroke="#6B6B6B" stroke-width="0.25"/>
-<text x="64.0" y="24.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">10</text>
-<line x1="70" y1="250" x2="460" y2="250" stroke="#6B6B6B" stroke-width="0.75"/>
-<line x1="70" y1="250" x2="70" y2="20" stroke="#6B6B6B" stroke-width="0.75"/>
-<text x="265.0" y="284.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif"></text>
-<text x="14.0" y="135.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif" transform="rotate(-90 14 135.0)">Tokens left after the request</text>
-<polyline points="88.6,43.0 107.1,65.8 125.7,88.5 144.3,111.3 162.9,134.1 181.4,156.9 200.0,179.6 218.6,202.4 237.1,225.2 255.7,247.9 274.3,227.0 292.9,249.8 311.4,249.5 330.0,249.3 348.6,249.1 367.1,248.9 385.7,248.6 404.3,248.4 422.9,248.2 441.4,247.9" fill="none" stroke="#0F3A66" stroke-width="1.5"/>
-<circle cx="88.6" cy="43.0" r="3.5" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.5"/>
-<circle cx="107.1" cy="65.8" r="3.5" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.5"/>
-<circle cx="125.7" cy="88.5" r="3.5" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.5"/>
-<circle cx="144.3" cy="111.3" r="3.5" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.5"/>
-<circle cx="162.9" cy="134.1" r="3.5" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.5"/>
-<circle cx="181.4" cy="156.9" r="3.5" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.5"/>
-<circle cx="200.0" cy="179.6" r="3.5" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.5"/>
-<circle cx="218.6" cy="202.4" r="3.5" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.5"/>
-<circle cx="237.1" cy="225.2" r="3.5" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.5"/>
-<circle cx="255.7" cy="247.9" r="3.5" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.5"/>
-<line x1="270.8" y1="223.5" x2="277.8" y2="230.5" stroke="#C25A00" stroke-width="1.5"/>
-<line x1="270.8" y1="230.5" x2="277.8" y2="223.5" stroke="#C25A00" stroke-width="1.5"/>
-<circle cx="292.9" cy="249.8" r="3.5" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.5"/>
-<line x1="307.9" y1="246.0" x2="314.9" y2="253.0" stroke="#C25A00" stroke-width="1.5"/>
-<line x1="307.9" y1="253.0" x2="314.9" y2="246.0" stroke="#C25A00" stroke-width="1.5"/>
-<line x1="326.5" y1="245.8" x2="333.5" y2="252.8" stroke="#C25A00" stroke-width="1.5"/>
-<line x1="326.5" y1="252.8" x2="333.5" y2="245.8" stroke="#C25A00" stroke-width="1.5"/>
-<line x1="345.1" y1="245.6" x2="352.1" y2="252.6" stroke="#C25A00" stroke-width="1.5"/>
-<line x1="345.1" y1="252.6" x2="352.1" y2="245.6" stroke="#C25A00" stroke-width="1.5"/>
-<line x1="363.6" y1="245.4" x2="370.6" y2="252.4" stroke="#C25A00" stroke-width="1.5"/>
-<line x1="363.6" y1="252.4" x2="370.6" y2="245.4" stroke="#C25A00" stroke-width="1.5"/>
-<line x1="382.2" y1="245.1" x2="389.2" y2="252.1" stroke="#C25A00" stroke-width="1.5"/>
-<line x1="382.2" y1="252.1" x2="389.2" y2="245.1" stroke="#C25A00" stroke-width="1.5"/>
-<line x1="400.8" y1="244.9" x2="407.8" y2="251.9" stroke="#C25A00" stroke-width="1.5"/>
-<line x1="400.8" y1="251.9" x2="407.8" y2="244.9" stroke="#C25A00" stroke-width="1.5"/>
-<line x1="419.4" y1="244.7" x2="426.4" y2="251.7" stroke="#C25A00" stroke-width="1.5"/>
-<line x1="419.4" y1="251.7" x2="426.4" y2="244.7" stroke="#C25A00" stroke-width="1.5"/>
-<line x1="437.9" y1="244.4" x2="444.9" y2="251.4" stroke="#C25A00" stroke-width="1.5"/>
-<line x1="437.9" y1="251.4" x2="444.9" y2="244.4" stroke="#C25A00" stroke-width="1.5"/>
-<text x="172.1" y="268.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Requests 1-10 at 0.95 s</text>
-<text x="357.9" y="268.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Requests 11-20 at 1.05 s</text>
-<text x="265.0" y="290.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Burst request</text>
-<text x="280.0" y="43.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Circles: accepted. Crosses: refused.</text>
-<text x="280.0" y="66.0" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">Refill restores about one token by 1.05 s;</text>
-<text x="280.0" y="89.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">request 12 takes it; 11 and 13-20 miss it.</text>
+<desc>A bar chart of the tokens left after each of 20 requests, with a tick under each accepted request and a cross under each refused one. The bucket starts with 10 tokens. Requests 1 to 10, sent from 0.95 seconds, are accepted and the bars step down from 9 to almost 0. By 1.05 seconds the refill has added about one token. Request 11 finds a hair under one token and is refused, request 12 takes the token, and requests 13 to 20 are refused.</desc>
+<rect width="432" height="276" fill="#FFFFFF"/>
+<line x1="50" y1="196" x2="426" y2="196" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="50" y1="160" x2="426" y2="160" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="50" y1="124" x2="426" y2="124" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="50" y1="88" x2="426" y2="88" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="50" y1="52" x2="426" y2="52" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="50" y1="16" x2="426" y2="16" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="50" y1="196" x2="426" y2="196" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="50" y1="196" x2="50" y2="16" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="55.5" y="34" width="13.4" height="162" rx="0" fill="#CFE2F3"/>
+<rect x="55.5" y="34" width="13.4" height="162" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M58 223 L60.8 225.94 L66.4 219.64" fill="none" stroke="#0F3A66" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="71.9" y="51.82" width="13.4" height="144.18" rx="0" fill="#CFE2F3"/>
+<rect x="71.9" y="51.82" width="13.4" height="144.18" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M74.4 223 L77.2 225.94 L82.8 219.64" fill="none" stroke="#0F3A66" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="88.3" y="69.64" width="13.4" height="126.36" rx="0" fill="#CFE2F3"/>
+<rect x="88.3" y="69.64" width="13.4" height="126.36" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M90.8 223 L93.6 225.94 L99.2 219.64" fill="none" stroke="#0F3A66" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="104.7" y="87.46" width="13.4" height="108.54" rx="0" fill="#CFE2F3"/>
+<rect x="104.7" y="87.46" width="13.4" height="108.54" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M107.2 223 L110 225.94 L115.6 219.64" fill="none" stroke="#0F3A66" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="121.1" y="105.28" width="13.4" height="90.72" rx="0" fill="#CFE2F3"/>
+<rect x="121.1" y="105.28" width="13.4" height="90.72" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M123.6 223 L126.4 225.94 L132 219.64" fill="none" stroke="#0F3A66" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="137.5" y="123.1" width="13.4" height="72.9" rx="0" fill="#CFE2F3"/>
+<rect x="137.5" y="123.1" width="13.4" height="72.9" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M140 223 L142.8 225.94 L148.4 219.64" fill="none" stroke="#0F3A66" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="153.9" y="140.92" width="13.4" height="55.08" rx="0" fill="#CFE2F3"/>
+<rect x="153.9" y="140.92" width="13.4" height="55.08" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M156.4 223 L159.2 225.94 L164.8 219.64" fill="none" stroke="#0F3A66" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="170.3" y="158.74" width="13.4" height="37.26" rx="0" fill="#CFE2F3"/>
+<rect x="170.3" y="158.74" width="13.4" height="37.26" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M172.8 223 L175.6 225.94 L181.2 219.64" fill="none" stroke="#0F3A66" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="186.7" y="176.56" width="13.4" height="19.44" rx="0" fill="#CFE2F3"/>
+<rect x="186.7" y="176.56" width="13.4" height="19.44" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M189.2 223 L192 225.94 L197.6 219.64" fill="none" stroke="#0F3A66" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="203.1" y="194.38" width="13.4" height="1.62" rx="0" fill="#CFE2F3"/>
+<rect x="203.1" y="194.38" width="13.4" height="1.62" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M205.6 223 L208.4 225.94 L214 219.64" fill="none" stroke="#0F3A66" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="253.5" y="178" width="13.4" height="18" rx="0" fill="#F8DDC2"/>
+<line x1="253.5" y1="182.5" x2="258" y2="178" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="253.5" y1="191.5" x2="266.9" y2="178.1" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="258" y1="196" x2="266.9" y2="187.1" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="253.5" y="178" width="13.4" height="18" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="256" y1="218.8" x2="264.4" y2="227.2" stroke="#C25A00" stroke-width="2.6"/>
+<line x1="256" y1="227.2" x2="264.4" y2="218.8" stroke="#C25A00" stroke-width="2.6"/>
+<rect x="269.9" y="195.82" width="13.4" height="0.18" rx="0" fill="#CFE2F3"/>
+<rect x="269.9" y="195.82" width="13.4" height="0.18" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M272.4 223 L275.2 225.94 L280.8 219.64" fill="none" stroke="#0F3A66" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="286.3" y="195.64" width="13.4" height="0.36" rx="0" fill="#F8DDC2"/>
+<rect x="286.3" y="195.64" width="13.4" height="0.36" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="288.8" y1="218.8" x2="297.2" y2="227.2" stroke="#C25A00" stroke-width="2.6"/>
+<line x1="288.8" y1="227.2" x2="297.2" y2="218.8" stroke="#C25A00" stroke-width="2.6"/>
+<rect x="302.7" y="195.46" width="13.4" height="0.54" rx="0" fill="#F8DDC2"/>
+<rect x="302.7" y="195.46" width="13.4" height="0.54" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="305.2" y1="218.8" x2="313.6" y2="227.2" stroke="#C25A00" stroke-width="2.6"/>
+<line x1="305.2" y1="227.2" x2="313.6" y2="218.8" stroke="#C25A00" stroke-width="2.6"/>
+<rect x="319.1" y="195.28" width="13.4" height="0.72" rx="0" fill="#F8DDC2"/>
+<rect x="319.1" y="195.28" width="13.4" height="0.72" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="321.6" y1="218.8" x2="330" y2="227.2" stroke="#C25A00" stroke-width="2.6"/>
+<line x1="321.6" y1="227.2" x2="330" y2="218.8" stroke="#C25A00" stroke-width="2.6"/>
+<rect x="335.5" y="195.1" width="13.4" height="0.9" rx="0" fill="#F8DDC2"/>
+<rect x="335.5" y="195.1" width="13.4" height="0.9" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="338" y1="218.8" x2="346.4" y2="227.2" stroke="#C25A00" stroke-width="2.6"/>
+<line x1="338" y1="227.2" x2="346.4" y2="218.8" stroke="#C25A00" stroke-width="2.6"/>
+<rect x="351.9" y="194.92" width="13.4" height="1.08" rx="0" fill="#F8DDC2"/>
+<line x1="355.32" y1="196" x2="356.4" y2="194.92" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="351.9" y="194.92" width="13.4" height="1.08" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="354.4" y1="218.8" x2="362.8" y2="227.2" stroke="#C25A00" stroke-width="2.6"/>
+<line x1="354.4" y1="227.2" x2="362.8" y2="218.8" stroke="#C25A00" stroke-width="2.6"/>
+<rect x="368.3" y="194.74" width="13.4" height="1.26" rx="0" fill="#F8DDC2"/>
+<line x1="371.54" y1="196" x2="372.8" y2="194.74" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="380.54" y1="196" x2="381.7" y2="194.84" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="368.3" y="194.74" width="13.4" height="1.26" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="370.8" y1="218.8" x2="379.2" y2="227.2" stroke="#C25A00" stroke-width="2.6"/>
+<line x1="370.8" y1="227.2" x2="379.2" y2="218.8" stroke="#C25A00" stroke-width="2.6"/>
+<rect x="384.7" y="194.56" width="13.4" height="1.44" rx="0" fill="#F8DDC2"/>
+<line x1="387.76" y1="196" x2="389.2" y2="194.56" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="396.76" y1="196" x2="398.1" y2="194.66" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="384.7" y="194.56" width="13.4" height="1.44" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="387.2" y1="218.8" x2="395.6" y2="227.2" stroke="#C25A00" stroke-width="2.6"/>
+<line x1="387.2" y1="227.2" x2="395.6" y2="218.8" stroke="#C25A00" stroke-width="2.6"/>
+<rect x="401.1" y="194.38" width="13.4" height="1.62" rx="0" fill="#F8DDC2"/>
+<line x1="403.98" y1="196" x2="405.6" y2="194.38" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="412.98" y1="196" x2="414.5" y2="194.48" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="401.1" y="194.38" width="13.4" height="1.62" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="403.6" y1="218.8" x2="412" y2="227.2" stroke="#C25A00" stroke-width="2.6"/>
+<line x1="403.6" y1="227.2" x2="412" y2="218.8" stroke="#C25A00" stroke-width="2.6"/>
+<path d="M235 196 L235 184" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M235 178 L231.52 185.2 L238.48 185.2 Z" fill="#1A1A1A"/>
+<path d="M145.4 266 L148.47 269.22 L154.6 262.32" fill="none" stroke="#0F3A66" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="231.8" y1="261.8" x2="240.2" y2="270.2" stroke="#C25A00" stroke-width="2.6"/>
+<line x1="231.8" y1="270.2" x2="240.2" y2="261.8" stroke="#C25A00" stroke-width="2.6"/>
+<text x="44" y="199.8" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">0</text>
+<text x="44" y="163.8" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">2</text>
+<text x="44" y="127.8" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">4</text>
+<text x="44" y="91.8" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">6</text>
+<text x="44" y="55.8" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">8</text>
+<text x="44" y="19.8" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">10</text>
+<text x="25.3" y="106" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" transform="rotate(-90 25.3 106)">Tokens left</text>
+<text x="62.2" y="210" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">1</text>
+<text x="78.6" y="210" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">2</text>
+<text x="95" y="210" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">3</text>
+<text x="111.4" y="210" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">4</text>
+<text x="127.8" y="210" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">5</text>
+<text x="144.2" y="210" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">6</text>
+<text x="160.6" y="210" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">7</text>
+<text x="177" y="210" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">8</text>
+<text x="193.4" y="210" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">9</text>
+<text x="209.8" y="210" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">10</text>
+<text x="260.2" y="210" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">11</text>
+<text x="276.6" y="210" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">12</text>
+<text x="293" y="210" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">13</text>
+<text x="309.4" y="210" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">14</text>
+<text x="325.8" y="210" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">15</text>
+<text x="342.2" y="210" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">16</text>
+<text x="358.6" y="210" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">17</text>
+<text x="375" y="210" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">18</text>
+<text x="391.4" y="210" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">19</text>
+<text x="407.8" y="210" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">20</text>
+<text x="54" y="248" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">requests 1 to 10, from 0.95 s</text>
+<text x="252" y="248" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">requests 11 to 20, from 1.05 s</text>
+<rect x="233" y="140.06" width="136.7" height="12.5" fill="#FFFFFF"/>
+<text x="235" y="149.2" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">refill between the bursts:</text>
+<rect x="233" y="154.06" width="72.61" height="12.5" fill="#FFFFFF"/>
+<text x="235" y="163.2" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">about 1 token</text>
+<text x="162" y="270" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">accepted</text>
+<text x="248" y="270" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">refused</text>
 </svg>

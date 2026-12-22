@@ -998,8 +998,10 @@ Now the transfers. A third table, `accounts`, holds the balance of each member, 
 ```
 Transfer (more than she has) failed: refused: CHECK constraint failed: balance_minor >= 0
 Transfer (power cut after debit) failed: rolled back: power cut between the two lines
-Balances after the failed transfers: {'amina': 80000, 'juma': 25000, 'neema': 45000, 'okello': 20000, 'zawadi': 100000} (unchanged)
-Balances after a good transfer of 1000: {'amina': 79000, 'juma': 26000, 'neema': 45000, 'okello': 20000, 'zawadi': 100000}
+Balances after the failed transfers (unchanged):
+{'amina': 80000, 'juma': 25000, 'neema': 45000, 'okello': 20000, 'zawadi': 100000}
+Balances after a good transfer of 1000:
+{'amina': 79000, 'juma': 26000, 'neema': 45000, 'okello': 20000, 'zawadi': 100000}
 ```
 
 *When your result differs.* The answers in Table F5.1 must match exactly, because the data is fixed. If a total differs, you may have changed the data or queried the wrong table. If a rolled-back transfer changes a balance, check that both updates sit inside one transaction.
@@ -2145,7 +2147,8 @@ mean 146.0 ms   p50 80 ms   p99 2000 ms
 Little's Law: 50 req/s x 0.2 s = 10.0 in the system
 estimate: 200 req/s; simulated: 200 req/s
 truncated axis: {'true_ratio': 1.04, 'visual_ratio': 9.0}
-Simpson: {'a_better_in_every_group': True, 'a_better_overall': False, 'overall_a': 0.78, 'overall_b': 0.826}
+Simpson:
+{'a_better_in_every_group': True, 'a_better_overall': False, 'overall_a': 0.78, 'overall_b': 0.826}
 ```
 
 Figure F10.4 has two parts. In the upper part each row is one worker, and the distance across is one second. In the lower part the length of each bar is the number of requests finished per second, first estimated and then simulated.

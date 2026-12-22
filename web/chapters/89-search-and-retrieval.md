@@ -1,19 +1,19 @@
 ---
 title: "Search and retrieval"
-description: "Index, rank, measure and choose a search method, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "The pharmacist types the name and the product is not found. Index, rank, measure and choose a search method, then test it in a lab you run yourself."
 chapter: 89
 part: 9
-needs: [22, 38]
+needs: [F10, 22, 38]
 read_minutes: 120
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
-*Needs: [Chapter 22](ch:22) (an index trades space for speed), [Chapter 38](ch:38) (a trie answers prefix questions) and Chapter F10 (arithmetic and estimates). You will meet: ranking, stop word, recall at k, precision at k, vector search, hybrid search. Time: about 2 hours to read, 1 hour for the lab.*
+*Needs: [Chapter 22](ch:22) (an index trades space for speed), [Chapter 38](ch:38) (a trie answers prefix questions) and [Chapter F10](ch:F10) (arithmetic and estimates). You will meet: ranking, stop word, recall at k, precision at k, vector search, hybrid search. Time: about 2 hours to read, 1 hour for the lab.*
 
 ## 89.1 The problem: The pharmacist types the name and the product is not found
 
-A pharmacy keeps a catalogue of 2,000 products. A pharmacist types "paracetamol 500" and expects "Paracetamol tablets 500 mg" at the top. A slow search reads all 2,000 names for every query. A bare search that matches letters shows 290 products and leaves the right one among them. Another pharmacist makes a typo, "paracetmol", and the search shows nothing, so the pharmacist thinks the product is out of stock. The question this chapter answers is: how do you find what a person meant, fast, and how do you measure that you did?
+A pharmacy keeps a catalogue of 2,000 products. A pharmacist types "paracetamol 500" and expects "Paracetamol tablets 500 mg" at the top. A slow search reads all 2,000 names for every query. A bare search that shows any product with either word returns 290 products and leaves the right one among them. Another pharmacist makes a typo, "paracetmol", and the search shows nothing, so the pharmacist thinks the product is out of stock. The question this chapter answers is: how do you find what a person meant, fast, and how do you measure that you did?
 
 ## 89.2 Learning goals: Index, rank, measure and choose a search method
 
@@ -29,9 +29,9 @@ By the end of this chapter you will be able to:
 
 Think of the index at the back of a book. To find "paracetamol" you do not read every page. You look the word up and get a list of pages. An inverted index does the same for a catalogue: it maps each word to the products that hold it. [Chapter 22](ch:22) introduced this index and [Chapter 54](ch:54) used it for posts. Figure 89.1 shows it for three products.
 
-![Three product names, P1 Paracetamol tablets 500 mg, P2 Paracetamol syrup 250 mg and P3 Ibuprofen tablets 400 mg, and the index built from them. Each word points to the products that hold it: 250 in P2; 400 in P3; 500 in P1; ibuprofen in P3; mg in P1, P2, P3; paracetamol in P1, P2; syrup in P2; tablets in P1, P3.](../images/ch89-figure-89-1.svg)
+![Left: three product cards, P1 Paracetamol tablets 500 mg; P2 Paracetamol syrup 250 mg; P3 Ibuprofen tablets 400 mg. An arrow marked cut into words, lower case leads to the index on the right, a table with one row for each word and one column for each product. 250 in P2; 400 in P3; 500 in P1; ibuprofen in P3; mg in P1, P2, P3; paracetamol in P1, P2; syrup in P2; tablets in P1, P3. The rows for paracetamol and 500, the words of the query paracetamol 500, are shaded, and the only product in both rows is P1, which is ringed. P1 holds both words, so it ranks first; P2 holds one and comes second.](../images/ch89-figure-89-1.svg)
 
-**Figure 89.1.** The index maps each word to the documents that hold it. Source: section 89.3.
+**Figure 89.1.** The index maps each word to the products that hold it. The two shaded rows share only P1, so the search never reads the other products' names. Source: section 89.3.
 
 A query is cut into words. For each word the index gives a list, and the lists are merged. The cost depends on the lists read and not on the 2,000 products.
 
@@ -39,7 +39,7 @@ Before the index is built, the text is cut into words and made lower case.
 
 **Stop word.** A common word, such as "the" or "of", that is dropped because it appears in almost every name and tells the search nothing.
 
-**Ranking.** Putting the matching products in order, best first, by a score. The lab's score for one product adds up, for each query word, the number of times the word appears in the product times a weight for how rare the word is, and divides by the square root of the product's length in words. A rare word counts for more, and a short name beats a long one that has the same words. The score can be taken apart, so you can say why a result is first.
+**Ranking.** Putting the matching products in order, best first, by a score. The lab scores one product in three steps. For each query word it multiplies the number of times the word appears in the product by a weight for how rare the word is. It adds these up, then divides by the square root of the product's length in words. A rare word counts for more, and a short name beats a long one that has the same words. The score can be taken apart, so you can say why a result is first.
 
 **Recall at k.** The share of the wanted products that appear in the top k results. If each query has one wanted product, recall at 5 is the share of queries where that product is in the top five.
 
@@ -67,18 +67,18 @@ The three methods are set out in Table 89.1.
 
 ## 89.4 Worked example: Why this product is first
 
-The catalogue holds 2,000 names built from 20 medicines, 5 forms and 10 strengths, and then a second set with "pack of 30" added. The query "paracetamol 500" has two words. The word "paracetamol" is in 100 products and "500" is in 200. The rarer word has the larger weight, 3.045 against 2.398. For "Paracetamol tablets 500 mg" the name has four words, so the length divisor is 2. The score is (3.045 + 2.398) / 2, which is 2.721. Table 89.2 shows the results by score.
+The catalogue holds 2,000 names built from 20 medicines, 5 forms and 10 strengths, and then a second set with "pack of 30" added. The query "paracetamol 500" has two words. The word "paracetamol" is in 100 products and "500" is in 200. The rarer word has the larger weight, 3.045 against 2.398. The weight is the natural logarithm of 1 + 2,000 / n, where n is the number of products holding the word: ln 21 and ln 11 here. For "Paracetamol tablets 500 mg" the name has four words, so the length divisor is 2. The score is (3.045 + 2.398) / 2, which is 2.721. Table 89.2 shows the results by score.
 
 **Table 89.2.** Ranked results for "paracetamol 500"
 
 | Position | Product | Score | Why |
 | --- | --- | --- | --- |
-| 1 to 3 | Paracetamol tablets, capsules and syrup, 500 mg | 2.721 each | Both words and a short name |
+| 1 to 5 | Paracetamol tablets, capsules, syrup, cream and drops, 500 mg | 2.721 each | Both words and a short name |
 | After the 500 mg names | Paracetamol tablets 500 mg pack of 30 | 2.222 | Both words, but a longer name |
 | Next | Paracetamol tablets 50 mg | 1.522 | Only "paracetamol" |
 | Then | Ibuprofen tablets 500 mg | 1.199 | Only "500" |
 
-The first three tie, so the lab breaks the tie by the lower product number, and the order is the same on every run. The search returns 290 products in all. The pharmacist reads the first few and does not meet the rest, so the order matters more than the count.
+The first five tie, so the lab breaks the tie by the lower product number, and the order is the same on every run. The search returns 290 products in all. The pharmacist reads the first few and does not meet the rest, so the order matters more than the count.
 
 For a search box the trie of [Chapter 38](ch:38) answers a prefix. In the lab the prefix "para" gives the single index term "paracetamol", and the prefix "ib" gives "ibuprofen".
 
@@ -122,7 +122,7 @@ For a search box the trie of [Chapter 38](ch:38) answers a prefix. In the lab th
 4. Run it with `--query "paracetmol 500" --method hybrid --k 3`.
 5. Run it with `--prefix ib` and then with `--timing`.
 
-*Results to expect (from the lab).*
+*Results to expect (from the lab).* The run prints a few lines before these, among them the top products for "paracetamol 500".
 
 ```text
 2000 products, 40 distinct terms
@@ -177,6 +177,10 @@ The answers are in `labs/ch89_search/ANSWERS.md`.
 
 11. "Our search finds nothing when users make a typo. What do you change, and how do you know it worked?"
 
+*Write your own*
+
+12. Write a list of ten items from a shop, a library or a clinic store. Ask people for five searches they would type, and keep their spelling. Build the inverted index on paper, answer each search from it, and report recall at 3.
+
 ## 89.9 Design record: A search record for a catalogue you search
 
 The artefact here is a search record: what is indexed, how a query is cut into words, how results are scored and ordered, the methods used, the recall target with the query set that measures it, and what is not known (template in Appendix A). Table 89.4 fills one for the pharmacy catalogue.
@@ -209,7 +213,7 @@ The entries are choices for this example, not rules.
 - Is the search tested on an empty query and a query of stop words only?
 - Is the vector method described honestly for what it handles?
 
-*Failure stories.* In the lab, keyword search finds nothing for a typo, and a pharmacist reads that as no stock (from the lab; the lab, not an outside incident).
+*Failure stories.* In the lab, keyword search finds nothing for a typo, and a pharmacist reads that as no stock (from the lab, not an outside incident).
 
 *Further reading.* Taulli and colleagues on retrieval and meaning-based search, and Rawat and Pathak on embeddings and retrieval in plain words, treated as ideas only.
 

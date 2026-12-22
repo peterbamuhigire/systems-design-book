@@ -1,20 +1,104 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" width="480" height="240" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 312" width="432" height="312" role="img">
 <title>Three-node cluster split into one node and two nodes</title>
-<desc>Node A on the left is cut off from nodes B and C by a dashed line. Under CP the single node refuses requests while the pair carries on. Under AP both sides accept writes and diverge, and when the partition heals last writer wins and one side's writes are lost.</desc>
-<rect width="480" height="240" fill="#FFFFFF"/>
-<text x="20.0" y="28.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">The same partition, two designs</text>
-<rect x="40" y="60" width="50" height="40" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="65.0" y="85.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">A</text>
-<rect x="240" y="60" width="50" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="265.0" y="85.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">B</text>
-<rect x="340" y="60" width="50" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="365.0" y="85.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">C</text>
-<line x1="150" y1="50" x2="150" y2="150" stroke="#6B6B6B" stroke-width="1.5" stroke-dasharray="6 4"/>
-<text x="150.0" y="44.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">Cut link</text>
-<text x="65.0" y="130.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Minority side</text>
-<text x="65.0" y="144.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">(1 of 3 nodes)</text>
-<text x="315.0" y="130.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Majority side (2 of 3 nodes)</text>
-<text x="20.0" y="176.0" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">CP: A refuses writes and reads; B and C carry on.</text>
-<text x="20.0" y="196.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">AP: A and C both accept writes; they diverge.</text>
-<text x="20.0" y="216.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">On heal, last writer wins and the other side's writes are lost.</text>
+<desc>The same cluster is drawn twice: node A alone in Mbarara, nodes B and C in Kampala, and the link between the two cities cut. A client writes on each side. In the CP design A sees 1 of 3 nodes and refuses, while C copies its write to B, a majority, and accepts. When the link heals there is no conflict: A copies the writes it missed. In the AP design both sides accept, so A holds one write and B and C hold another. When the link heals, last writer wins and the other side's writes are lost.</desc>
+<rect width="432" height="312" fill="#FFFFFF"/>
+<rect x="92" y="24" width="82" height="78" rx="4" fill="none" stroke="#6B6B6B" stroke-width="1.33" stroke-dasharray="5.3 4"/>
+<rect x="226" y="24" width="114" height="78" rx="4" fill="none" stroke="#6B6B6B" stroke-width="1.33" stroke-dasharray="5.3 4"/>
+<path d="M104 53 A29 7 0 0 1 162 53 V85 A29 7 0 0 1 104 85 Z" fill="#F8DDC2"/>
+<line x1="105" y1="64.5" x2="109.5" y2="60" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="105" y1="73.5" x2="118.5" y2="60" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="105" y1="82.5" x2="127.5" y2="60" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="111.5" y1="85" x2="136.5" y2="60" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="120.5" y1="85" x2="145.5" y2="60" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="129.5" y1="85" x2="154.5" y2="60" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="138.5" y1="85" x2="161" y2="62.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="147.5" y1="85" x2="161" y2="71.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="156.5" y1="85" x2="161" y2="80.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<path d="M104 53 A29 7 0 0 1 162 53 V85 A29 7 0 0 1 104 85 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M104 53 A29 7 0 0 0 162 53" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M234 53 A20 7 0 0 1 274 53 V85 A20 7 0 0 1 234 85 Z" fill="#CFE2F3"/>
+<path d="M234 53 A20 7 0 0 1 274 53 V85 A20 7 0 0 1 234 85 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M234 53 A20 7 0 0 0 274 53" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M292 53 A20 7 0 0 1 332 53 V85 A20 7 0 0 1 292 85 Z" fill="#CFE2F3"/>
+<path d="M292 53 A20 7 0 0 1 332 53 V85 A20 7 0 0 1 292 85 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M292 53 A20 7 0 0 0 332 53" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M292 69 L280 69" fill="none" stroke="#1A1A1A" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M292 69 L280 69" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M274 69 L283 73.35 L283 64.65 Z" fill="#1A1A1A"/>
+<g transform="translate(6 44) scale(1.1875)" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1.12" stroke-linejoin="round" stroke-linecap="round"><rect x="9" y="2" width="14" height="28" rx="2.5"/><path d="M9 6.5H23 M9 25H23" fill="none"/><circle cx="16" cy="27.5" r="0.9" fill="#1A1A1A" stroke="none"/></g>
+<g transform="translate(392 44) scale(1.1875)" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1.12" stroke-linejoin="round" stroke-linecap="round"><rect x="9" y="2" width="14" height="28" rx="2.5"/><path d="M9 6.5H23 M9 25H23" fill="none"/><circle cx="16" cy="27.5" r="0.9" fill="#1A1A1A" stroke="none"/></g>
+<path d="M38 60 L98 60" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M104 60 L96.8 56.52 L96.8 63.48 Z" fill="#1A1A1A"/>
+<path d="M104 78 L39 78" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+<path d="M45.2 81.48 L38 78 L45.2 74.52" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M398 60 L338 60" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M332 60 L339.2 63.48 L339.2 56.52 Z" fill="#1A1A1A"/>
+<path d="M332 78 L397 78" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+<path d="M390.8 74.52 L398 78 L390.8 81.48" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="174" y1="69" x2="226" y2="69" stroke="#6B6B6B" stroke-width="1.6" stroke-dasharray="5 4"/>
+<line x1="192" y1="61" x2="208" y2="77" stroke="#C25A00" stroke-width="2.6"/>
+<line x1="192" y1="77" x2="208" y2="61" stroke="#C25A00" stroke-width="2.6"/>
+<line x1="2" y1="152" x2="430" y2="152" stroke="#6B6B6B" stroke-width="0.9"/>
+<rect x="92" y="188" width="82" height="78" rx="4" fill="none" stroke="#6B6B6B" stroke-width="1.33" stroke-dasharray="5.3 4"/>
+<rect x="226" y="188" width="114" height="78" rx="4" fill="none" stroke="#6B6B6B" stroke-width="1.33" stroke-dasharray="5.3 4"/>
+<path d="M104 217 A29 7 0 0 1 162 217 V249 A29 7 0 0 1 104 249 Z" fill="#CFE2F3"/>
+<path d="M104 217 A29 7 0 0 1 162 217 V249 A29 7 0 0 1 104 249 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M104 217 A29 7 0 0 0 162 217" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M234 217 A20 7 0 0 1 274 217 V249 A20 7 0 0 1 234 249 Z" fill="#CFE2F3"/>
+<path d="M234 217 A20 7 0 0 1 274 217 V249 A20 7 0 0 1 234 249 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M234 217 A20 7 0 0 0 274 217" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M292 217 A20 7 0 0 1 332 217 V249 A20 7 0 0 1 292 249 Z" fill="#CFE2F3"/>
+<path d="M292 217 A20 7 0 0 1 332 217 V249 A20 7 0 0 1 292 249 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M292 217 A20 7 0 0 0 332 217" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M292 233 L280 233" fill="none" stroke="#1A1A1A" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M292 233 L280 233" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M274 233 L283 237.35 L283 228.65 Z" fill="#1A1A1A"/>
+<g transform="translate(6 208) scale(1.1875)" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1.12" stroke-linejoin="round" stroke-linecap="round"><rect x="9" y="2" width="14" height="28" rx="2.5"/><path d="M9 6.5H23 M9 25H23" fill="none"/><circle cx="16" cy="27.5" r="0.9" fill="#1A1A1A" stroke="none"/></g>
+<g transform="translate(392 208) scale(1.1875)" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1.12" stroke-linejoin="round" stroke-linecap="round"><rect x="9" y="2" width="14" height="28" rx="2.5"/><path d="M9 6.5H23 M9 25H23" fill="none"/><circle cx="16" cy="27.5" r="0.9" fill="#1A1A1A" stroke="none"/></g>
+<path d="M38 224 L98 224" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M104 224 L96.8 220.52 L96.8 227.48 Z" fill="#1A1A1A"/>
+<path d="M104 242 L39 242" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+<path d="M45.2 245.48 L38 242 L45.2 238.52" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M398 224 L338 224" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M332 224 L339.2 227.48 L339.2 220.52 Z" fill="#1A1A1A"/>
+<path d="M332 242 L397 242" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+<path d="M390.8 238.52 L398 242 L390.8 245.48" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="174" y1="233" x2="226" y2="233" stroke="#6B6B6B" stroke-width="1.6" stroke-dasharray="5 4"/>
+<line x1="192" y1="225" x2="208" y2="241" stroke="#C25A00" stroke-width="2.6"/>
+<line x1="192" y1="241" x2="208" y2="225" stroke="#C25A00" stroke-width="2.6"/>
+<text x="2" y="12" font-size="11.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">CP: refuse what cannot be made consistent</text>
+<text x="99" y="37" font-size="10.5" text-anchor="start" fill="#6B6B6B" font-family="Public Sans, sans-serif" font-weight="700">Mbarara</text>
+<text x="233" y="37" font-size="10.5" text-anchor="start" fill="#6B6B6B" font-family="Public Sans, sans-serif" font-weight="700">Kampala</text>
+<rect x="127.09" y="67.98" width="11.81" height="12.32" fill="#F8DDC2"/>
+<text x="133" y="77.33" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">A</text>
+<text x="254" y="77.33" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">B</text>
+<text x="312" y="77.33" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">C</text>
+<text x="25" y="38" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">client</text>
+<text x="411" y="38" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">client</text>
+<text x="64" y="54" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">write</text>
+<text x="64" y="92" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">refused</text>
+<text x="369" y="54" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">write</text>
+<text x="369" y="92" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">accepted</text>
+<text x="200" y="52" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">link cut</text>
+<text x="133" y="117" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">1 of 3 nodes</text>
+<text x="283" y="117" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">C copies to B: a majority</text>
+<text x="2" y="138" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">After the link heals:</text>
+<text x="118" y="138" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">no conflict; A copies the writes it missed.</text>
+<text x="2" y="176" font-size="11.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">AP: accept on every side, reconcile later</text>
+<text x="99" y="201" font-size="10.5" text-anchor="start" fill="#6B6B6B" font-family="Public Sans, sans-serif" font-weight="700">Mbarara</text>
+<text x="233" y="201" font-size="10.5" text-anchor="start" fill="#6B6B6B" font-family="Public Sans, sans-serif" font-weight="700">Kampala</text>
+<text x="133" y="241.33" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">A</text>
+<text x="254" y="241.33" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">B</text>
+<text x="312" y="241.33" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">C</text>
+<text x="25" y="202" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">client</text>
+<text x="411" y="202" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">client</text>
+<text x="64" y="218" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">write</text>
+<text x="64" y="256" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">accepted</text>
+<text x="369" y="218" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">write</text>
+<text x="369" y="256" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">accepted</text>
+<text x="200" y="216" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">link cut</text>
+<text x="133" y="281" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">holds A's write only</text>
+<text x="283" y="281" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">C copies to B: C's write only</text>
+<text x="2" y="302" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">After the link heals:</text>
+<text x="118" y="302" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">last writer wins; the other side's writes are lost.</text>
 </svg>

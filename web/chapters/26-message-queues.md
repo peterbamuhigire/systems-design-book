@@ -1,12 +1,12 @@
 ---
 title: "Message queues"
-description: "Tune a queue so no job is lost and none is done twice, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "A reminder sent three times costs the clinics their patients' trust. Tune a queue so no job is lost and none is done twice, then test it in a lab."
 chapter: 26
 part: 2
 needs: [6, 9, 11]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 6](ch:6) (a repeated request must be safe), [Chapter 9](ch:9) (a queue lets work wait for a slow or failed consumer) and [Chapter 11](ch:11) (a failure must be contained). You will meet: visibility timeout, at-least-once delivery, idempotent consumer, poison message, dead-letter queue. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -15,7 +15,7 @@ updated: 2026-12-21
 
 A network of clinics sends a text-message (SMS) reminder the morning of every appointment. At 06:00 the scheduler puts 2,000 jobs on a queue, one per appointment, and a pool of workers sends them. Patients who forget appointments cost the clinics a slot each; patients who get the same reminder three times stop trusting the messages.
 
-[Chapter 9](ch:9) used a queue to survive an outage. This chapter opens the queue itself: how a job is handed to one worker, what happens when that worker crashes or is slow, why every job may arrive more than once, and what to do with a job that can never succeed. The question: how do you stop a slow or broken job from sending twice or blocking the queue?
+[Chapter 9](ch:9) used a queue to survive an outage. This chapter opens the queue itself. It shows how a job is handed to one worker and what happens when that worker crashes or is slow. It also explains why every job may arrive more than once, and what to do with a job that can never succeed. The question: how do you stop a slow or broken job from sending twice or blocking the queue?
 
 ## 26.2 Learning goals: Tune a queue so no job is lost and none is done twice
 
@@ -43,13 +43,13 @@ By the end of this chapter you will be able to:
 
 *Ordering.* Most queues hand out visible messages in roughly arrival order, not exactly. When order matters, use a queue that keeps order within a group key (for example per patient), at the cost of throughput within each group.
 
-*Sizing.* With jobs that take 4.1 seconds on average and 10 workers, the pool finishes about 10 / 4.1 = 2.4 jobs a second. In symbols, the rate is W / S, where W is the number of workers and S is the seconds per job (Little's Law, [Chapter 2](ch:2)); a backlog of N jobs drains in about N x S / W.
+*Sizing.* With jobs that take 4.1 seconds on average and 10 workers, the pool finishes about 10 / 4.1 = 2.4 jobs a second. In symbols, the rate is W / S, where W is the number of workers and S the seconds per job (Little's Law, [Chapter 2](ch:2)). A backlog of N jobs drains in about N × S / W.
 
-This is drawn in Figure 26.1.
+Figure 26.1 follows one reminder job from the queue to a worker, and back again when the worker stops.
 
-![A job starts visible in the queue. A worker receives it and it is hidden for the 30 second visibility timeout. If the worker deletes it in time the job is done. If not, the job becomes visible again and another worker may receive it, which is how duplicates arise. After 5 receives the lab moves the job to the dead-letter queue.](../images/ch26-figure-26-1.svg)
+![The clinics' scheduler puts reminder jobs in a queue, where they are visible. Step 1: a worker receives one job, and the queue hides it for 30 seconds. Step 2: the worker sends the SMS to the patient. Step 3: the worker deletes the job, and it is done. If no delete comes in 30 seconds, the job becomes visible again and another worker may receive it. A job received 5 times moves to the dead-letter queue.](../images/ch26-figure-26-1.svg)
 
-**Figure 26.1.** A received job is hidden, not removed: with no delete in time it comes back. Source: section 26.3.
+**Figure 26.1.** A received job is hidden, not removed: with no delete in time it comes back. Hiding the job, and not deleting it at once, is what saves the reminder when a worker stops part of the way through. Source: section 26.3.
 
 The arrow back to "visible" is what makes queues reliable and what makes duplicates possible. Deduplication in the worker and a limit on receives deal with what it lets through.
 
@@ -59,7 +59,7 @@ The arrow back to "visible" is what makes queues reliable and what makes duplica
 
 Most reminders take about 2 seconds to send, but 3% take 40 to 90 seconds when the SMS gateway is slow: about 4.1 seconds a job on average. Ten workers finish about 10 / 4.1 = 2.4 jobs a second, so 2,000 jobs take about 14 minutes before crashes and retries; the lab measures 17.7.
 
-With a 30-second visibility timeout, every slow job outlives its timeout and becomes visible again while its first worker is still sending. Table 26.1 shows duplicates and finishing time for four settings.
+With a 30-second visibility timeout, every slow job outlives its timeout and becomes visible again while its first worker is still sending. It is sent twice only if another worker picks it from all the waiting jobs before the first one finishes, which is why about 60 slow jobs give 12 duplicates and not 60. Table 26.1 shows duplicates and finishing time for four settings.
 
 **Table 26.1.** Duplicate SMS and last reminder time by visibility timeout
 
@@ -81,7 +81,7 @@ Follow the steps:
 
 ## 26.5 Trade-offs: Fast retries duplicate slow jobs, and strict order costs throughput
 
-- *Short against long visibility timeouts.* Short ones retry crashed jobs fast and duplicate slow ones; long ones do the opposite. Heartbeats give both. Choose this when jobs are fast and crashes are common: a short timeout. Use a long one, or heartbeats, when job times vary widely.
+- *Short against long visibility timeouts.* A short timeout retries crashed jobs fast and duplicates slow ones. Choose this when jobs are fast and crashes are common. A long timeout does the opposite. Use a long one, or heartbeats, when job times vary widely.
 - *At-least-once and idempotent, or exactly-once.* Few systems offer exactly-once delivery, and those that do limit it to their own boundary; the SMS gateway is outside it. Make the effect idempotent. Choose this when the effect can be made idempotent.
 - *Strict order costs throughput.* Order within a group key, not across the whole queue.
 - *More workers drain faster* but raise the load on the SMS gateway and the database; size from the deadline.
@@ -95,7 +95,7 @@ Follow the steps:
 
 ## 26.7 The lab: Send the morning's reminders through a queue
 
-*Goal.* Simulate the 06:00 batch with a queue that hides received jobs for a visibility timeout, workers that sometimes crash or run slow, and a few jobs that always fail; measure drain time, duplicates and dead letters as you change workers, the timeout, deduplication and the receive limit.
+*Goal.* Simulate the 06:00 batch with a queue that hides received jobs for a visibility timeout, workers that sometimes crash or run slow, and a few jobs that always fail. Measure drain time, duplicates and dead letters as you change workers, the timeout, deduplication and the receive limit.
 
 *Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch26_message_queues/reminder_queue_lab.py` in the companion repository. It is an event simulation with fixed seeds: 1% of jobs crash their worker, 3% are slow, 0.5% have a bad number.
 
@@ -154,6 +154,8 @@ Every good reminder goes out in every run: the queue loses nothing. What changes
 
 *When your result differs.* Fixed seeds mean a rerun must give the same table. Every good reminder must go out in every run. If a run loses reminders, the receive limit or the dead-letter setting was changed.
 
+*Limits of the lab.* The lab is a simulation of one morning, with invented rates for crashes, slow jobs and bad numbers. No SMS is sent, and the queue itself never fails.
+
 *Check your work.*
 
 - [ ] My numbers match the table.
@@ -189,6 +191,10 @@ The answers are in `solutions/ch26_message_queues/ANSWERS.md`.
 
 9. "Design the appointment-reminder system for a clinic network: 2,000 SMS every morning, some appointments booked the same day, an SMS gateway that is sometimes slow, and no patient should get the same reminder twice."
 
+*Write your own*
+
+10. Find work that waits in a pile for whoever is free: phones to repair, forms to type, messages to send. Estimate the jobs, the seconds per job and the workers, and compute the drain time. Then set a visibility timeout and say how a repeated job would be recognised.
+
 ## 26.9 Design record: A queue settings record for the reminder system
 
 The artefact here is a decision record (template in Appendix A). Table 26.3 fills one from the lab results.
@@ -221,7 +227,7 @@ Now do the same for your own system.
 - Is the worker pool sized from backlog and time per job?
 - Are late jobs dropped when their time has passed?
 
-*Failure stories.* Amazon's queue documentation states that standard queues deliver each message at least once and that occasionally more than one copy arrives, and recommends dead-letter queues for messages that cannot be processed. Source: Amazon Simple Queue Service Developer Guide, sections on standard queues and dead-letter queues, recalled and not re-fetched in this run (December 2026).
+*Failure stories.* Amazon's queue documentation states that standard queues deliver each message at least once and that occasionally more than one copy arrives, and recommends dead-letter queues for messages that cannot be processed. Source: Amazon Simple Queue Service Developer Guide, sections on standard queues and dead-letter queues; its details were checked in December 2026, but the passage was not read again.
 
 *Further reading.* Chris Richardson, *Microservices Patterns*, Manning, 2018, on messaging and idempotent consumers.
 

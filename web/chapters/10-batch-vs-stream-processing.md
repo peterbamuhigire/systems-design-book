@@ -1,12 +1,12 @@
 ---
 title: "Batch vs stream processing"
-description: "Compare batch and stream and tune allowed lateness, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "A live count must choose between waiting for stragglers and being current. Compare batch and stream and tune allowed lateness, then test it in a lab."
 chapter: 10
 part: 1
 needs: [9]
 read_minutes: 120
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 9](ch:9) (a queue holds a backlog while a consumer is slow or down). You will meet: batch processing, stream processing, event time, processing time, tumbling window, sliding window, session window, watermark, late event, allowed lateness, Lambda architecture, Kappa architecture. Time: about 2 hours to read, 1 hour for the lab.*
@@ -55,9 +55,9 @@ When the watermark passes the end of a window, the window is emitted. An event t
 
 The loop is drawn in Figure 10.1. Every event runs through it. Allowed lateness is the one dial: it decides how far the watermark trails the newest event, and so how many events take the "late" branch.
 
-![Flow diagram. Each event arrives with an event time. If its window is already emitted it is late and is dropped or sent to a correction table. Otherwise it is counted in its window. Every event moves the newest event time, so the watermark, which is the newest event time minus the allowed lateness, moves too. Each window that ends before the watermark is emitted.](../images/ch10-figure-10-1.svg)
+![A loop, read from the top. A phone sends an event, a trip start. First question: is its window already closed? If yes, the event is late and is dropped, and the loop waits for the next one. If no, the event is added to its window and the watermark is set to the newest event time minus the allowed lateness. Second question: has the watermark passed the end of a window? If yes, that window's count is sent out and the window closes. Either way, the loop waits for the next event.](../images/ch10-figure-10-1.svg)
 
-**Figure 10.1.** A window closes when the watermark passes its end; later events are late. Source: section 10.3.
+**Figure 10.1.** A window closes when the watermark passes its end; later events are late. Allowed lateness holds the watermark back, which gives slow events more time to arrive. Source: section 10.3.
 
 *Takeaway.* A stream answers early by guessing when a window is complete, so set allowed lateness from the delay you measure and plan for corrections.
 
@@ -68,11 +68,9 @@ Windows are 10 s long and allowed lateness is 5 s. Consider the window \[20 s, 3
 1. *Track.* Keep the largest event time seen so far.
 2. *Watermark.* Subtract the allowed lateness: 35.2 − 5 = 30.2.
 3. *Close.* When the watermark passes 30, emit the window.
-4. *Drop or correct.* An event with a time below the watermark, such as 27.1, is late.
+4. *Drop or correct.* An event whose window has already been sent out, such as the one at 27.1, is late.
 
 The details are in Table 10.1.
-
-*Try it with.* Allowed lateness is 2 s. Which of the four events is now late, and when is the window emitted?
 
 **Table 10.1.** Four events against the watermark in the worked example
 
@@ -85,6 +83,8 @@ The details are in Table 10.1.
 
 With allowed lateness 10 s, the window would stay open until an event with event time of at least 40 arrived, and event 4 would be counted. The result would be published about 5 seconds later.
 
+*Try it with.* Allowed lateness is 2 s. Which of the four events is now late, and when is the window emitted?
+
 ## 10.5 Trade-offs: More lateness buys completeness and costs freshness and memory
 
 - *Choose lateness from the delay distribution.* If 99% of events arrive within 5 s, lateness of 5 s drops about 1% and costs 5 s of freshness. Choose this when you can measure how late events really arrive.
@@ -96,12 +96,12 @@ With allowed lateness 10 s, the window would stay open until an event with event
 
 - *Windowing by processing time* when the question is about event time. A backlog after an outage then appears as a traffic spike.
 - *Trusting device clocks blindly.* Phones' clocks are wrong by minutes or more. Correct with server receive time, or reject event times too far in the future.
-- *One watermark for very different sources.* A slow source holds back the watermark for all, or its events are all dropped. Track watermarks per source and take the minimum.
+- *One watermark for very different sources.* With one shared watermark, the fast sources push it forward and a slow source's events are dropped. Track a watermark per source and take the minimum; results then wait for the slowest source.
 - *Assuming streams are exact.* A stream result with lateness is an estimate; label it so.
 
 ## 10.7 The lab: Tune watermarks and late events
 
-*Goal.* Count 6,000 events in 10-second event-time windows as they arrive late and out of order, with allowed lateness from 0 to 120 seconds, and measure dropped events, exact windows and how long results take to publish.
+*Goal.* Count 6,000 events in 10-second event-time windows as they arrive late and out of order, with allowed lateness from 0 to 120 seconds. Measure dropped events, exact windows and how long results take to publish.
 
 *Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch10_batch_vs_stream/watermark_lab.py` in the companion repository. Events happen uniformly over 10 minutes. Their delay is random: 90% average 1 second late, 9% average 5 seconds, and 1% average 60 seconds (phones that were offline). The stream delivers events in arrival order.
 
@@ -153,15 +153,15 @@ A window is "exact" if its emitted count equals the true count of events whose e
 
 A batch job run once after the last event arrived would drop nothing and get every window exact, but only after waiting for the whole data set.
 
-Each step up in lateness buys fewer dropped events with a matching delay: result delay is almost exactly the lateness. Exact windows stay rare until lateness covers the minute-late stragglers, because one missing event makes a window inexact. For a live dashboard, 5 to 10 s is reasonable; for anything that must balance, add a correction path or a batch job. Figure 10.2 plots the drops and Figure 10.3 the exact windows with the median delay.
+Each step up in lateness buys fewer dropped events with a matching delay: result delay is almost exactly the lateness. Exact windows stay rare until lateness covers the minute-late stragglers, because one missing event makes a window inexact. For a live dashboard, 5 to 10 s is reasonable; for anything that must balance, add a correction path or a batch job. Figures 10.2 and 10.3 give one row to each allowed lateness. Figure 10.2 plots the share of the 6,000 events dropped (%). Figure 10.3 plots the share of windows that were exact (%) beside the median result delay in seconds.
 
-![Bar chart of the share of 6,000 events dropped as late for each allowed lateness: 0 s drops 10.00%; 2 s drops 3.95%; 5 s drops 2.10%; 10 s drops 1.22%; 30 s drops 0.55%; 120 s drops 0.05%. Most of the fall comes in the first 5 seconds.](../images/ch10-figure-10-2.svg)
+![Bar chart, one row for each allowed lateness, of the share of 6,000 events dropped as late: 10.00 percent at 0 seconds, 3.95 percent at 2 seconds, 2.10 percent at 5 seconds, 1.22 percent at 10 seconds, 0.55 percent at 30 seconds, 0.05 percent at 120 seconds.](../images/ch10-figure-10-2.svg)
 
-**Figure 10.2.** Events dropped against allowed lateness. Source: lab ch10_batch_vs_stream, `python -m labs.ch10_batch_vs_stream.watermark_lab`.
+**Figure 10.2.** Events dropped against allowed lateness. The first 5 seconds of waiting save most of the late events, and each later second saves fewer. Source: lab ch10_batch_vs_stream, `python -m labs.ch10_batch_vs_stream.watermark_lab`.
 
-![Bar chart of the share of windows whose count is exact for each allowed lateness: 0 s gives 2% exact with a median delay of 0.4 s; 2 s gives 2% exact with a median delay of 2.4 s; 5 s gives 8% exact with a median delay of 5.5 s; 10 s gives 25% exact with a median delay of 10.4 s; 30 s gives 63% exact with a median delay of 30.4 s; 120 s gives 95% exact with a median delay of 120.5 s. Exact windows stay rare until the lateness covers the minute-late stragglers, and the delay grows with the lateness.](../images/ch10-figure-10-3.svg)
+![Two bar charts side by side, sharing one row for each allowed lateness. Exact windows, as a share of 60: 2% at 0 seconds, 2% at 2 seconds, 8% at 5 seconds, 25% at 10 seconds, 63% at 30 seconds, 95% at 120 seconds. Median result delay: 0.4 seconds at 0, 2.4 seconds at 2, 5.5 seconds at 5, 10.4 seconds at 10, 30.4 seconds at 30, 120.5 seconds at 120. Both grow together: more exact results come later.](../images/ch10-figure-10-3.svg)
 
-**Figure 10.3.** Exact windows against allowed lateness, with the median result delay. Source: lab ch10_batch_vs_stream, `python -m labs.ch10_batch_vs_stream.watermark_lab`.
+**Figure 10.3.** Exact windows against allowed lateness, with the median result delay. Read across one row: the setting that makes more windows exact also makes every result later. Source: lab ch10_batch_vs_stream, `python -m labs.ch10_batch_vs_stream.watermark_lab`.
 
 *When your result differs.* Event times and delays are seeded, so the table must match exactly. If the dropped count differs, check the allowed lateness you set; the median delay should rise with it.
 
@@ -196,11 +196,15 @@ The answers are in `solutions/ch10_batch_vs_stream/ANSWERS.md`.
 
 *Diagnose*
 
-8. A team counts rides per minute by the time each event reaches the server and says: "Processing time and event time give the same counts, so we keep it simple." A phone loses signal for 40 seconds, then uploads 20 rides that began between 12:00:05 and 12:00:35, arriving at 12:01:10. Find the error and say which minute each method counts the 20 rides in.
+8. A team counts rides per minute by the time each event reaches the server and says: "Processing time and event time give the same counts, so we keep it simple." The phones in one area lose signal at 12:00:00. When it returns they upload 20 rides that began between 12:00:05 and 12:00:35, and these arrive at 12:01:10. Find the error and say which minute each method counts the 20 rides in.
 
 *Interview question*
 
 9. "Design the pipeline that computes 'the busiest pickup areas in the last 5 minutes' for a ride app with 50,000 events a second. How do you handle late events, and how would you check the numbers against an exact daily count?"
+
+*Write your own*
+
+10. Collect six events that get written down late, such as milk deliveries or attendance marks, with the times each happened and was recorded. Count them per hour both ways. Then use a watermark to find an allowed lateness that keeps at least five, and state the delay it costs.
 
 ## 10.9 Design record: A windowing decision record for the dispatcher dashboard
 
@@ -234,7 +238,7 @@ Now do the same for your own system.
 - Do you reject event times too far in the future?
 - Is the output labelled approximate where lateness can still change it?
 
-*Failure stories.* No outside incident is cited for this chapter; the dropped and inexact windows come from the lab (from the lab, seed 1). Outside incident sources: NOT_ASSESSED. Sources were recalled from the named documents and not re-fetched in this run (December 2026).
+*Failure stories.* No outside incident is cited for this chapter; the dropped events and inexact windows come from the lab. The sources in this section were cited from memory of the named documents and were not reopened for this edition (December 2026).
 
 *Further reading.* Tyler Akidau et al., "The Dataflow Model", *Proceedings of the VLDB Endowment*, 2015. Tyler Akidau, Slava Chernyak and Reuven Lax, *Streaming Systems*, O'Reilly, 2018. Jay Kreps, "Questioning the Lambda Architecture", O'Reilly Radar, 2014.
 

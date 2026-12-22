@@ -1,12 +1,12 @@
 ---
 title: "Running a live system"
-description: "Set a target, write the steps, run the response, learn after, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "The payment API fails at 2 a.m. and nobody knows who is in charge. Set a target, write the steps, run the response, learn after, then test it in a lab."
 chapter: 83
 part: 8
 needs: [8, 11, 64]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 8](ch:8) (a trace shows where a request spent its time), [Chapter 11](ch:11) (a fault-tolerant system plans for failure) and [Chapter 64](ch:64) (a monitor raises an alert when a reading crosses a line). You will meet: service-level objective, runbook, incident commander, post-incident review, rollback, schema migration, change management. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -27,21 +27,21 @@ By the end of this chapter you will be able to:
 
 ## 83.3 Core ideas: A target, a checklist, a named lead and a note afterwards
 
-Think of a hospital ward round. There is a standard checklist, one named lead, and a note written afterwards so that the next shift learns from this one. A live system needs the same four things.
+Think of a hospital ward round. There is a standard checklist, one named lead, and a note written afterwards so that the next shift learns from this one. A live system needs the same three things, and a target that says how much failure is too much.
 
-**Service-level objective.** A target for how well a service must work, stated as a share of good minutes or good requests over a period, such as 99.5 per cent of requests succeed each month. The share that may fail is the error budget from [Chapter 74](ch:74): 0.5 per cent here. While budget remains, the team may ship changes. When it runs out, reliability work comes first.
+**Service-level objective.** A target for how well a service must work, stated as a share of good minutes or good requests over a period, such as 99.5% of requests succeed each month. The share that may fail is the error budget from [Chapter 74](ch:74): 0.5% here. While budget remains, the team may ship changes. When it runs out, reliability work comes first.
 
 An alert should fire on a symptom a user feels, such as the error rate, and not on a cause such as high CPU. Many causes never hurt a user, and a new cause will not be on the list. The roles and the order of a response are drawn in Figure 83.1.
 
-![Five steps in order: an alert fires on a symptom users feel, an incident commander is named, the roles are split between a communicator and a fixer, the fixer follows the runbook and rolls back if needed, and a blameless review follows recovery. Below are the three roles: commander, communicator and fixer.](../images/ch83-figure-83-1.svg)
+![Time runs from left to right in five numbered steps across four lanes, one for each role. 1, an alert fires on a symptom users feel. 2, an incident commander is named. 3, the roles are split: a communicator, a scribe and a fixer. 4, during the incident the commander decides what is tried next, the communicator updates the status page, the scribe writes the timeline and the fixer follows the runbook and rolls back if needed. 5, after recovery all four join a review that blames no one.](../images/ch83-figure-83-1.svg)
 
-**Figure 83.1.** A named lead, a communicator and a fixer stop everyone fixing and nobody talking. Source: section 83.3.
+**Figure 83.1.** A named lead, a communicator, a scribe and a fixer stop everyone fixing and nobody talking. Read down the fourth step to see four people busy with four different jobs. Source: section 83.3.
 
 **Runbook.** A written list of steps for one known kind of failure, in the order to do them, short enough to follow when tired. Each step says what to check or do, so that the person on call does not have to think of it under pressure.
 
 **Status page.** A page, kept apart from the system it reports on, where users read what is broken, since when and when the next update will come. The communicator writes it, so that users do not flood the support line. If it ran on the failed system it would fail with it.
 
-**Incident commander.** The one person who runs an incident: who decides what is tried next, who tells the users, and when it is over. The commander does not fix the fault. Two other roles help: a communicator who keeps users and colleagues informed, and a scribe who writes the timeline as it happens.
+**Incident commander.** The one person who runs an incident: who decides what is tried next, who tells the users, and when it is over. The commander does not fix the fault; a fixer does that by following the runbook. Two other roles help: a communicator who keeps users and colleagues informed, and a scribe who writes the timeline as it happens.
 
 **Post-incident review.** A written account, made after recovery, of what happened, in time order, what made it worse or better and what will change, each change with an owner and a date. It describes the system and the steps, not a guilty person. A review that names a culprit teaches people to hide the next fault.
 
@@ -53,29 +53,29 @@ An alert should fire on a symptom a user feels, such as the error rate, and not 
 
 *Takeaway.* Set a target as a share of good requests, alert on what users feel, name one commander, follow the runbook, roll back fast, and write a review that blames the system, not a person.
 
-## 83.4 Worked example: How much failure does 99.5 per cent allow?
+## 83.4 Worked example: How much failure does 99.5% allow?
 
-The payment API promises that 99.5 per cent of minutes are good each month. Work out the budget.
+The payment API promises that 99.5% of minutes are good each month. Work out the budget.
 
-1. *Count the minutes.* A 30-day month has 30 x 24 x 60 = 43,200 minutes.
-2. *Find the share that may fail.* 100 minus 99.5 is 0.5 per cent.
-3. *Multiply.* 43,200 x 0.005 = 216 minutes. That is the error budget: about three and a half hours a month.
+1. *Count the minutes.* A 30-day month has 30 × 24 × 60 = 43,200 minutes.
+2. *Find the share that may fail.* 100 minus 99.5 is 0.5%.
+3. *Multiply.* 43,200 × 0.005 = 216 minutes. That is the error budget: about three and a half hours a month.
 4. *Compare other targets.* Table 83.1 shows what each target leaves.
 
 **Table 83.1.** Error budget for each availability target over a 30-day month
 
 | Target | Share that may fail | Budget in minutes |
 | --- | --- | --- |
-| 99.0 per cent | 1 per cent | 432 |
-| 99.5 per cent | 0.5 per cent | 216 |
-| 99.9 per cent | 0.1 per cent | 43 |
-| 99.99 per cent | 0.01 per cent | 4 |
+| 99.0% | 1% | 432 |
+| 99.5% | 0.5% | 216 |
+| 99.9% | 0.1% | 43 |
+| 99.99% | 0.01% | 4 |
 
 5. *Read the cost.* Each extra nine cuts the budget to a tenth, and the work and cost of meeting it rise faster than that. Choose the target the users need, not the highest one.
 
-The 99.5 per cent is a value chosen for this example, not a standard.
+The 99.5% is a value chosen for this example, not a standard.
 
-*Try it with.* A service promises 99.0 per cent over a 30-day month. Use Table 83.1 to say its budget in minutes, then say how many 108-minute incidents it can absorb before the budget is gone.
+*Try it with.* A service promises 99.0% over a 30-day month. Use Table 83.1 to say its budget in minutes, then say how many 108-minute incidents it can absorb before the budget is gone.
 
 ## 83.5 Trade-offs in practice: Every safeguard costs attention or speed
 
@@ -130,14 +130,14 @@ The budget used as the incident runs is set out in Table 83.2.
 
 | Minute | Budget used |
 | --- | --- |
-| 20 | 5 per cent |
-| 40 | 14 per cent |
-| 60 | 23 per cent |
-| 80 | 32 per cent |
-| 100 | 42 per cent |
-| 120 | 50 per cent |
+| 20 | 5% |
+| 40 | 14% |
+| 60 | 23% |
+| 80 | 32% |
+| 100 | 42% |
+| 120 | 50% |
 
-The fault starts at minute 10 and the alert fires at minute 12, after two bad minutes in a row. The five runbook steps in order take 106 minutes, so service is restored at minute 118 and the incident uses 108 bad minutes, half the month's budget, in two hours. With `--skip 3` the rollback never happens, nothing restores service and the budget is gone before the simulation ends. The simulation proves the arithmetic and the ordering. It does not show how fast a real team would act.
+The fault starts at minute 10 and the alert fires at minute 12, after two bad minutes in a row. The five runbook steps in order take 106 minutes, so service is restored at minute 118 and the incident uses 108 bad minutes, half the month's budget, in two hours. With `--skip 3` the rollback never happens and nothing restores service. The run ends with 120 bad minutes and 56% of the budget used, and the loss goes on. At a 99.9% target the same run uses 279% of the budget. The simulation proves the arithmetic and the ordering. It does not show how fast a real team would act.
 
 *When your result differs.* The simulation is seeded, so the lines must match exactly. If they differ, check that you used the default `--seed 7`, `--minutes 130` and `--slo 99.5`; if only the restore minute differs, check that `--skip` is 0.
 
@@ -155,7 +155,7 @@ The answers are in `labs/ch83_operations/ANSWERS.md`.
 
 *Apply*
 
-4. A service promises 99.9 per cent over 30 days. How many minutes of failure does it allow?
+4. A service promises 99.9% over 30 days. How many minutes of failure does it allow?
 5. A team adds a new column, then drops the old column on the same day, in one step. What can go wrong, and what order is safe?
 
 *Extend the lab*
@@ -166,11 +166,15 @@ The answers are in `labs/ch83_operations/ANSWERS.md`.
 
 *Diagnose*
 
-9. A team alerts when CPU is above 80 per cent, sees no alert during an outage in which checkout returns errors, and calls the service healthy. Find the error.
+9. A team alerts when CPU is above 80%, sees no alert during an outage in which checkout returns errors, and calls the service healthy. Find the error.
 
 *Interview question*
 
 10. "A release breaks checkout at midnight. Walk me through the first thirty minutes."
+
+*Write your own*
+
+11. Choose a failure that really happens where you work: the till, the water pump, the power. Set a monthly target and work out its budget in minutes. Write a runbook of at most five steps, then watch a colleague follow it without your help.
 
 ## 83.9 Design record: A runbook and review for the system you design
 
@@ -180,15 +184,15 @@ The artefact here is a runbook with a post-incident review beside it: for one fa
 
 | Part | Entry | Check |
 | --- | --- | --- |
-| Symptom | Error rate above 2 per cent for two minutes | Alert rule in the lab |
+| Symptom | Error rate above 2% for two minutes | Alert rule in the lab |
 | Step 1 | Acknowledge the page and name an incident commander | Commander named by minute 18 |
 | Step 2 | Check the latest deploy and the error graph | Deploy time compared to fault time |
 | Step 3 | Roll back the latest deploy | Error rate begins to fall |
 | Step 4 | Restart the payment workers | Workers healthy |
-| Step 5 | Confirm the error rate is back to normal | Rate below 2 per cent |
+| Step 5 | Confirm the error rate is back to normal | Rate below 2% |
 | Review | Timeline, cause, roles and one action with an owner and a date | Review check in the lab |
 
-The steps, times and the 2 per cent line are choices for this example, not rules from any standard.
+The steps, times and the 2% line are choices for this example, not rules from any standard.
 
 ## 83.10 Notes for practitioners: What production adds to this chapter
 
@@ -206,7 +210,7 @@ The steps, times and the 2 per cent line are choices for this example, not rules
 - Is every release reversible, and has the rollback been tried?
 - Is each schema change split into steps that old and new code survive?
 
-*Failure stories.* In the lab, skipping the rollback step leaves the fault in place and the budget goes past 100 per cent, so a runbook with a step missing is not a smaller runbook but a failed one (from the lab; the lab, not an outside incident).
+*Failure stories.* In the lab, skipping the rollback step leaves the fault in place: 56% of the budget is gone when the run ends and service is still down. A runbook with a step missing is a failed runbook (from the lab, not an outside incident).
 
 *Further reading.* Beyer and others on service-level objectives and error budgets in site reliability engineering; Dennis and others on conversion strategies and change management; and Rawat and Pathak on spend ceilings that degrade a service.
 

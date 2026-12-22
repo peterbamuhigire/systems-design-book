@@ -1,12 +1,12 @@
 ---
 title: "Reviewing a design before code exists"
-description: "Review with a card, run a walkthrough, mark decisions, track debt, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "The design looks fine to everyone and still has four holes. Review with a card, run a walkthrough, mark decisions, track debt, then test it in a lab."
 chapter: 85
 part: 8
 needs: [77, 78, 84]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 77](ch:77) (an assumption is written down so it can be tested), [Chapter 78](ch:78) (a decision records its alternatives, and a non-goal is stated) and [Chapter 84](ch:84) (a plan names what was not covered). You will meet: design review, review card, walkthrough, firm decision, technical debt, debt register. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -52,9 +52,9 @@ The lab checks the first five rows by script. The other five need a person.
 
 **Walkthrough.** A meeting in which the author presents a design step by step and the others look for gaps with the card. It has four roles, each held by a different person, drawn in Figure 85.1.
 
-![Four roles in order: the author presents the design step by step, the reader asks questions using the ten-question card, the scribe records every gap and does not fix it, and the chair keeps time and keeps the session on the design. The output is a review record with each gap, its owner and a date.](../images/ch85-figure-85-1.svg)
+![Four people sit round a table with the design in the middle. Top left, the author explains the design step by step and does not defend it. Top right, the reader asks the questions on the ten-question card. Bottom left, the chair keeps the time and keeps the talk on the design. Bottom right, the scribe writes every gap down and does not fix it. An arrow leads from the scribe to the review record, which holds the gaps found, the four roles and the decisions.](../images/ch85-figure-85-1.svg)
 
-**Figure 85.1.** Four named roles keep a review on the design and off the author. Source: section 85.3.
+**Figure 85.1.** Four named roles keep a review on the design and off the author. The arrow leaves from the scribe, because a gap that is not written down is soon lost. Source: section 85.3.
 
 The author explains and does not defend. The reader works through the card and asks the questions. The scribe writes every gap down, so that nothing depends on memory. The chair keeps to the time and stops an argument that has left the design. If one person holds two roles, the review gets weaker: an author who is also the scribe records only the gaps that feel fair.
 
@@ -68,13 +68,13 @@ The author explains and does not defend. The reader works through the card and a
 
 ## 85.4 Worked example: Four gaps in the school reminder service
 
-The design says: send fee reminders from a nightly job through one SMS gateway. Walk it through the card.
+The design says: send fee reminders from a nightly job through one SMS gateway. Walk it through the card. Items 1 to 4 are the gaps; item 5 passes the card and still needs a question.
 
 1. *Alternative.* The design lists none. The bursar might prefer to send on request from a screen, or to use email. Add both as alternatives, with a sentence on why the nightly job wins.
 2. *Assumption.* The design lists one: parents have a phone. It relies on a second without saying so: every number is a Ugandan mobile number. Foreign numbers fail silently. Write the second assumption down.
 3. *Non-goal.* Nothing says whether parents can reply. Write down that two-way replies are not a goal.
-4. *Failure plan.* Nothing says what happens when the gateway is down. Write that the job retries three times and then lists the failed numbers for the bursar.
-5. *Decision status.* The nightly job is marked firm. No fact supports that yet, so mark it provisional until the first month of delivery reports is in.
+4. *Failure plan.* Nothing says what happens when the gateway is down. Write that the job retries three times and then lists the failed numbers for the bursar. Until the retry is built, its absence stays in the debt register below.
+5. *Decision status.* The nightly job is marked firm, so the card shows a yes. No fact supports that mark yet, so change it to provisional until the first month of delivery reports is in.
 
 The review also meets two shortcuts. Table 85.2 puts them in a debt register, costliest first. Costs are scored from 1 to 10 for this example.
 
@@ -95,13 +95,13 @@ The cost scores are judgements for this example, not measurements.
 
 *Cost drill.* A review also prices the design. A rural video service is quoted \$40.48 a month, and every sum is right. The model is wrong: egress was priced on the 400 GB stored, not on the 3,000 GB watched, so the true bill is \$248.48 (Table D.4). Ask what each cost line grows with.
 
-*Try it with.* A third shortcut is a manual list of parents' numbers, cost 5, trigger "the list passes 200 names". Place it in the register and say which shortcut is now repaid last.
+*Try it with.* A third shortcut is a manual list of parents' numbers, cost 5, trigger "the list passes 200 names". Place it in the register and say which shortcut is now listed last.
 
 ## 85.5 Trade-offs in practice: A review costs time and cannot find everything
 
 - *Early or late.* An early review of a rough design finds big gaps and misses detail. A late review of a detailed design finds detail and costs more to act on. Choose this when the design is still a sketch (early); choose a late review once the interfaces and data are written down.
 - *A fixed card or open reading.* A card finds the gaps it lists and misses the rest. An open reading finds the unexpected and misses the familiar. A good review uses the card first and then reads freely.
-- *Big meeting or small.* More readers find more gaps, up to a point. Past about six, the talk spreads thin and the chair loses grip. Choose this when the design touches several teams (more readers, up to six); choose a small review of two or three when one team owns the whole design.
+- *Big meeting or small.* More readers find more gaps, up to a point. As a rule of thumb, past about six the talk spreads thin and the chair loses grip. Choose this when the design touches several teams (more readers, up to six); choose a small review of two or three when one team owns the whole design.
 - *Pay debt now or later.* Repaying at once costs time now. Waiting costs more if the trigger is missed. The trigger exists so that the choice is made on purpose.
 - *Firm early or provisional long.* A firm decision lets others build. A provisional one keeps options open and leaves others unsure what to rely on.
 
@@ -185,6 +185,10 @@ The answers are in `labs/ch85_design_review/ANSWERS.md`.
 
 10. "You are asked to review a design the night before it is built. What do you do in the time you have?"
 
+*Write your own*
+
+11. Ask a friend for a plan that has not started yet, such as a school trip or a new stock room. Put the ten questions of Table 85.1 to it, count the noes and unknowns, and enter one shortcut in a debt register with its trigger.
+
 ## 85.9 Design record: A completed review card and walkthrough record
 
 The artefact here is a completed review card with a walkthrough record: the gaps found, who held each role and what was decided (template in Appendix A). Table 85.4 fills one for the school reminder service.
@@ -217,9 +221,9 @@ The names, the costs and the not-covered list are choices for this example, not 
 - Does every debt row have a cost and a trigger?
 - Does the record list what the review did not cover?
 
-*Failure stories.* In the lab, a one-page design that three readers call fine hides four gaps, and a reader without the card finds only two of them (from the lab; the lab, not an outside incident).
+*Failure stories.* In the lab, a one-page design that three readers call fine hides four gaps, and the sample reader's card finds only two of them (from the lab, not an outside incident).
 
-*Further reading.* Petre and van der Hoek on how expert designers weigh alternatives and hold decisions open; Monson-Haefel for practitioner essays on design judgement; and Dennis and others on structured walkthroughs.
+*Further reading.* Petre and van der Hoek on how expert designers weigh alternatives and hold decisions open; the essays collected by Monson-Haefel for practitioners' views on design judgement; and Dennis and others on structured walkthroughs.
 
 ## 85.11 Summary: Use the card, split the roles, mark decisions, price the debt
 

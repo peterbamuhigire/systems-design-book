@@ -1,12 +1,12 @@
 ---
 title: "Decisions, design documents and traceability"
-description: "Record a decision, weigh options, trace a design and find the gaps, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "Nobody remembers why the queue was chosen. Record a decision, weigh options, trace a design and find the gaps, then test it in a lab you run yourself."
 chapter: 78
 part: 8
 needs: [77]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 77](ch:77) (requirements with identifiers, so that a design can point to each one). You will meet: provisional decision, design document, non-goal, traceability, orphan, change impact, change intake. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -27,7 +27,7 @@ By the end of this chapter you will be able to:
 
 ## 78.3 Core ideas: Status, options, traceability and the right diagram
 
-A **decision record** (Chapter F2) holds the choice, the options rejected and the reason. Table 78.1 fills one in for the receipts queue. Three fields do most of the work: the status, the owner and the revisit trigger.
+A **decision record** ([Chapter F2](ch:F2)) holds the choice, the options rejected and the reason. Table 78.1 fills one in for a choice much like the receipts queue: how a clinic sends its SMS reminders. Three fields do most of the work: the status, the owner and the revisit trigger.
 
 **Provisional decision.** A choice the team acts on while knowing it may change, because some fact is not yet known. A decision has one of three statuses. *Open* means no choice has been made. *Provisional* means a choice has been made and a named event will reopen it. *Firm* means the choice stands until a change request says otherwise. Most early choices are provisional, and saying so is honest: it tells the next reader which choices are safe to build on.
 
@@ -61,9 +61,9 @@ Options are compared with weights. Give each criterion a weight, score each opti
 
 **Change intake.** The step that sorts each incoming request before anyone estimates it. A *change request* alters something already agreed: a requirement, a decision or a promised date. It needs the impact set and a named approver. An *enhancement* adds a new need; it joins the requirements list with a new ID and is ranked by value and difficulty ([Chapter 77](ch:77)). *Maintenance* restores agreed behaviour that broke, such as a bug or an expired certificate; it needs a test and no new requirement. Sorting first matters because each kind has a different owner and a different cost: a team that treats an enhancement as maintenance adds scope without anyone deciding to.
 
-![Four columns: needs N1 and N2, requirements R1 to R3, design items D1 to D3 and tests T1 to T3. R1 traces to N1, R2 and R3 to N2. D1 meets R1 and T1 checks R1. T2 checks R2. The orphans are marked: R3 has no test, T3 points to a requirement R7 that does not exist, D2 points to a missing R9 and D3 points to nothing.](../images/ch78-figure-78-1.svg)
+![Three rows joined by upward arrows. Top: needs N1 and N2. Middle: requirements R1, R2 and R3, with dashed empty places for R9 and R7, which do not exist. Bottom: design items D1 to D3 and tests T1 to T3. R1 traces to N1; R2 and R3 trace to N2. D1 and T1 trace to R1, and T2 to R2. The orphans are hatched: R3 has no test, T3 points to the missing R7, D2 points to the missing R9 and D3 points to nothing.](../images/ch78-figure-78-1.svg)
 
-**Figure 78.1.** An orphan is a gap: a need with no test or a test with no need. Source: section 78.7.
+**Figure 78.1.** An orphan is a gap: a requirement with no test, a test with no requirement or a design item with no need. Follow the arrows upward, and any hatched box is a question to answer before release. Source: section 78.7.
 
 Last, choose the diagram by the question. Table 78.2 lists the common ones. A diagram that does not answer a question the reader has is decoration.
 
@@ -88,15 +88,15 @@ The team scores three options on cost, risk and skills, each from 1 (worst) to 5
 2. Own broker: 0.3 × 2 + 0.5 × 2 + 0.2 × 2 = 0.6 + 1.0 + 0.4 = 2.0.
 3. Database table: 0.3 × 5 + 0.5 × 3 + 0.2 × 5 = 1.5 + 1.5 + 1.0 = 4.0.
 
-The managed queue wins by 0.2. Now move each weight by 0.1. Raising the cost weight to 0.4 brings the database table level with the managed queue at 4.09, and so does lowering the risk weight to 0.4, where both score 4.11. The lab breaks a tie by name, so it reports the database table as the winner. A tie is as bad as a flip: the scores no longer choose. Table 78.3 sets the result out.
+The managed queue wins by 0.2. Now move each weight by 0.1. The weights no longer add to 1, so divide each total by their new sum. Raise the cost weight to 0.4 and the two leaders tie: each totals 4.5, and 4.5 / 1.1 = 4.09. Lower the risk weight to 0.4 instead and they tie again: 3.7 / 0.9 = 4.11. The lab breaks a tie by name, so it reports the database table as the winner. A tie is as bad as a flip: the scores no longer choose. Table 78.3 sets the result out.
 
 **Table 78.3.** Weighted options and a sensitivity test
 
-| Option | Score at the stated weights | Level or ahead if cost weight rises by 0.1 | Level or ahead if risk weight falls by 0.1 |
+| Option | Score at the stated weights | Score if the cost weight rises by 0.1 | Score if the risk weight falls by 0.1 |
 | --- | --- | --- | --- |
-| Managed queue | 4.2 | No | No |
-| Database table | 4.0 | Yes | Yes |
-| Own broker | 2.0 | No | No |
+| Managed queue | 4.2 | 4.09 | 4.11 |
+| Database table | 4.0 | 4.09 | 4.11 |
+| Own broker | 2.0 | 2.00 | 2.00 |
 
 The choice is a close call. The decision record says so, marks the status provisional and names the trigger that reopens it. The lab reproduces these numbers in section 78.7.
 
@@ -135,7 +135,7 @@ The choice is a close call. The decision record says so, marks the status provis
 
 1. Run the command above and read the three scores.
 2. Read the sensitivity line and note which weight moves change the winner.
-3. Read the close-call line: two options that differ by one point in opposite directions flip with either move.
+3. Read the close-call line: two options that differ by one point in opposite directions. The winner flips when the cost weight rises or the risk weight falls.
 4. Read the orphans line, which Figure 78.1 draws.
 5. Answer the exercises, then write the decision record for a choice in your own system.
 
@@ -192,6 +192,10 @@ The answers are in `labs/ch78_decisions/ANSWERS.md`.
 
 9. "You inherit a system and no one knows why it was built this way. How do you find out, and what do you leave behind for the next person?"
 
+*Write your own*
+
+10. Choose a purchase you face at home, on a farm or at work, such as a pump or a printer. Score two real options and doing nothing on three weighted criteria, then move each weight by 0.1 and say whether the winner holds.
+
 ## 78.9 Design record: A traceability table for the receipts reminder
 
 The artefact here is a one-page design document, with a traceability table at its centre (template in Appendix A). Table 78.4 traces one need through to its test.
@@ -200,7 +204,7 @@ The artefact here is a one-page design document, with a traceability table at it
 
 | Need | Requirement | Design item | Test | Orphan? |
 | --- | --- | --- | --- | --- |
-| N1: parents know a fee was received | R1: an SMS receipt within 60 seconds of payment | D1: managed queue (Table 78.1) | T1: send a test payment and time the SMS | No |
+| N1: parents know a fee was received | R1: an SMS receipt within 60 seconds of payment | D1: managed queue (as in Table 78.1) | T1: send a test payment and time the SMS | No |
 | N2: no receipt is lost | R2: a receipt survives a restart of the service | D2: queue persists messages | T2: restart during a send and count receipts | No |
 | N2: no receipt is lost | R3: a failed send is retried | None | None | Yes: no test, no design |
 
@@ -221,9 +225,9 @@ Row 3 is the gap the table exists to show. Beneath the table the one-page docume
 - Does the design document list assumptions and non-goals?
 - Does each diagram answer a question the reader has?
 
-*Failure stories.* In the lab, the managed queue wins at 4.2 against 4.0, yet a 0.1 move in the cost or risk weight brings the database table level, so a record that said only "managed queue" would hide how close the call was (from the lab; the lab, not an outside incident).
+*Failure stories.* In the lab, the managed queue wins at 4.2 against 4.0, yet raising the cost weight or lowering the risk weight by 0.1 brings the database table level. A record that said only "managed queue" would hide how close the call was (from the lab, not an outside incident).
 
-*Further reading.* Marian Petre and André van der Hoek on provisional decisions and alternatives; Alan Dennis, Barbara Haley Wixom and Roberta Roth on matrices that expose gaps and on choosing diagrams; and Carter on keeping the reasons beside the system.
+*Further reading.* Marian Petre and André van der Hoek on provisional decisions and alternatives; Alan Dennis, Barbara Haley Wixom and David Tegarden on matrices that expose gaps and on choosing diagrams; and Carter on keeping the reasons beside the system.
 
 ## 78.11 Summary: A decision is a record, and a design is a chain that can be checked
 

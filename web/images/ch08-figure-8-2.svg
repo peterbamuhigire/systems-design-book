@@ -1,37 +1,96 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 306" width="540" height="306" role="img">
-<title>Waterfall of the token-purchase trace from the lab, critical path in orange</title>
-<desc>Spans on a shared time axis from 0 to 412 ms. Auth and the meter lookup overlap at the start, then the tariff quote, then payment, whose mobile-money debit runs 238 ms, 58 percent of the request.</desc>
-<rect width="540" height="306" fill="#FFFFFF"/>
-<line x1="190.0" y1="30" x2="190.0" y2="276" stroke="#6B6B6B" stroke-width="0.5"/>
-<text x="190.0" y="24.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">0</text>
-<line x1="270.09708737864077" y1="30" x2="270.09708737864077" y2="276" stroke="#6B6B6B" stroke-width="0.5"/>
-<text x="270.1" y="24.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">100</text>
-<line x1="350.19417475728153" y1="30" x2="350.19417475728153" y2="276" stroke="#6B6B6B" stroke-width="0.5"/>
-<text x="350.2" y="24.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">200</text>
-<line x1="430.29126213592235" y1="30" x2="430.29126213592235" y2="276" stroke="#6B6B6B" stroke-width="0.5"/>
-<text x="430.3" y="24.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">300</text>
-<line x1="510.3883495145631" y1="30" x2="510.3883495145631" y2="276" stroke="#6B6B6B" stroke-width="0.5"/>
-<text x="510.4" y="24.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">400</text>
-<text x="525.0" y="24.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">ms</text>
-<text x="10.0" y="50.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">gateway POST /tokens</text>
-<rect x="190.0" y="39" width="330.0" height="16" fill="#F8DDC2" stroke="#C25A00" stroke-width="1.5"/>
-<text x="20.0" y="74.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">auth.verify_token</text>
-<rect x="192.4" y="63" width="14.4" height="16" fill="#CFE2F3" stroke="#0F3A66" stroke-width="1.5"/>
-<text x="20.0" y="98.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">meter.lookup</text>
-<rect x="193.2" y="87" width="43.3" height="16" fill="#F8DDC2" stroke="#C25A00" stroke-width="1.5"/>
-<text x="30.0" y="122.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">redis GET meter:42</text>
-<rect x="194.8" y="111" width="2.4" height="16" fill="#F8DDC2" stroke="#C25A00" stroke-width="1.5"/>
-<text x="30.0" y="146.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">postgres SELECT meter</text>
-<rect x="198.0" y="135" width="36.0" height="16" fill="#F8DDC2" stroke="#C25A00" stroke-width="1.5"/>
-<text x="20.0" y="170.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">tariff.quote</text>
-<rect x="238.1" y="159" width="46.5" height="16" fill="#F8DDC2" stroke="#C25A00" stroke-width="1.5"/>
-<text x="30.0" y="194.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">subsidy.lookup</text>
-<rect x="241.3" y="183" width="36.8" height="16" fill="#F8DDC2" stroke="#C25A00" stroke-width="1.5"/>
-<text x="20.0" y="218.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">payment.collect</text>
-<rect x="286.9" y="207" width="227.5" height="16" fill="#F8DDC2" stroke="#C25A00" stroke-width="1.5"/>
-<text x="30.0" y="242.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">fraud.score</text>
-<rect x="289.3" y="231" width="28.8" height="16" fill="#F8DDC2" stroke="#C25A00" stroke-width="1.5"/>
-<text x="30.0" y="266.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">mobile_money.debit</text>
-<rect x="320.6" y="255" width="190.6" height="16" fill="#F8DDC2" stroke="#C25A00" stroke-width="1.5"/>
-<text x="190.0" y="298.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">mobile_money.debit: 238 of 412 ms (58%)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 290" width="432" height="290" role="img">
+<title>Waterfall of the token-purchase trace from the lab, critical path highlighted</title>
+<desc>Ten spans as bars on one time axis from 0 to 412 ms, each indented under its parent. auth.verify_token, off the critical path, and meter.lookup overlap at the start; tariff.quote follows, then payment.collect. Inside payment, fraud.score runs first and then mobile_money.debit, hatched, takes 238 ms, 58% of the request and the most self time of any span. Start and end of each, in ms: gateway POST /tokens 0 to 412; auth.verify_token 3 to 21; meter.lookup 4 to 58; redis GET meter:42 6 to 9; postgres SELECT meter 10 to 55; tariff.quote 60 to 118; subsidy.lookup 64 to 110; payment.collect 121 to 405; fraud.score 124 to 160; mobile_money.debit 163 to 401.</desc>
+<rect width="432" height="290" fill="#FFFFFF"/>
+<line x1="142" y1="20" x2="142" y2="256" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="204.62" y1="20" x2="204.62" y2="256" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="267.24" y1="20" x2="267.24" y2="256" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="329.86" y1="20" x2="329.86" y2="256" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="392.49" y1="20" x2="392.49" y2="256" stroke="#6B6B6B" stroke-width="0.4"/>
+<rect x="142" y="26" width="258" height="16" rx="0" fill="#CFE2F3"/>
+<rect x="142" y="26" width="258" height="16" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="142" y="26" width="258" height="16" rx="0" fill="none"/>
+<rect x="143.88" y="49" width="11.27" height="16" rx="0" fill="#FFFFFF"/>
+<rect x="143.88" y="49" width="11.27" height="16" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="144.5" y="72" width="33.82" height="16" rx="0" fill="#CFE2F3"/>
+<rect x="144.5" y="72" width="33.82" height="16" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="145.76" y="95" width="1.88" height="16" rx="0" fill="#CFE2F3"/>
+<rect x="145.76" y="95" width="1.88" height="16" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="148.26" y="118" width="28.18" height="16" rx="0" fill="#CFE2F3"/>
+<rect x="148.26" y="118" width="28.18" height="16" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="179.57" y="141" width="36.32" height="16" rx="0" fill="#CFE2F3"/>
+<rect x="179.57" y="141" width="36.32" height="16" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="182.08" y="164" width="28.81" height="16" rx="0" fill="#CFE2F3"/>
+<rect x="182.08" y="164" width="28.81" height="16" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="217.77" y="187" width="177.84" height="16" rx="0" fill="#CFE2F3"/>
+<rect x="217.77" y="187" width="177.84" height="16" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="217.77" y="187" width="177.84" height="16" rx="0" fill="none"/>
+<rect x="219.65" y="210" width="22.54" height="16" rx="0" fill="#CFE2F3"/>
+<rect x="219.65" y="210" width="22.54" height="16" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="244.07" y="233" width="149.04" height="16" rx="0" fill="#F8DDC2"/>
+<line x1="244.07" y1="237.5" x2="248.57" y2="233" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="244.07" y1="246.5" x2="257.57" y2="233" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="250.57" y1="249" x2="266.57" y2="233" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="259.57" y1="249" x2="275.57" y2="233" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="268.57" y1="249" x2="284.57" y2="233" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="277.57" y1="249" x2="293.57" y2="233" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="286.57" y1="249" x2="302.57" y2="233" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="295.57" y1="249" x2="311.57" y2="233" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="304.57" y1="249" x2="320.57" y2="233" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="313.57" y1="249" x2="329.57" y2="233" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="322.57" y1="249" x2="338.57" y2="233" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="331.57" y1="249" x2="347.57" y2="233" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="340.57" y1="249" x2="356.57" y2="233" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="349.57" y1="249" x2="365.57" y2="233" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="358.57" y1="249" x2="374.57" y2="233" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="367.57" y1="249" x2="383.57" y2="233" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="376.57" y1="249" x2="392.57" y2="233" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="385.57" y1="249" x2="393.11" y2="241.46" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="244.07" y="233" width="149.04" height="16" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="6" y="272" width="16" height="12" rx="0" fill="#CFE2F3"/>
+<rect x="6" y="272" width="16" height="12" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="108.54" y="272" width="16" height="12" rx="0" fill="#F8DDC2"/>
+<line x1="108.54" y1="276.5" x2="113.04" y2="272" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="110.04" y1="284" x2="122.04" y2="272" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="119.04" y1="284" x2="124.54" y2="278.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="108.54" y="272" width="16" height="12" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="313.93" y="272" width="16" height="12" rx="0" fill="#FFFFFF"/>
+<rect x="313.93" y="272" width="16" height="12" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<text x="142" y="13" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">0</text>
+<text x="204.62" y="13" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">100</text>
+<text x="267.24" y="13" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">200</text>
+<text x="329.86" y="13" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">300</text>
+<text x="392.49" y="13" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">400</text>
+<text x="406.49" y="13" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">ms</text>
+<text x="2" y="38" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">gateway POST /tokens</text>
+<text x="271" y="36.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">412 ms</text>
+<text x="11" y="61" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">auth.verify_token</text>
+<rect x="158.15" y="52.23" width="32.02" height="12" fill="#FFFFFF"/>
+<text x="160.15" y="61" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">18 ms</text>
+<text x="11" y="84" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">meter.lookup</text>
+<rect x="181.32" y="75.23" width="34.27" height="12" fill="#FFFFFF"/>
+<text x="183.32" y="84" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">54 ms</text>
+<text x="20" y="107" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">redis GET meter:42</text>
+<rect x="150.64" y="98.23" width="27.56" height="12" fill="#FFFFFF"/>
+<text x="152.64" y="107" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">3 ms</text>
+<text x="20" y="130" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">postgres SELECT meter</text>
+<rect x="179.44" y="121.23" width="34.27" height="12" fill="#FFFFFF"/>
+<text x="181.44" y="130" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">45 ms</text>
+<text x="11" y="153" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">tariff.quote</text>
+<rect x="218.89" y="144.23" width="34.47" height="12" fill="#FFFFFF"/>
+<text x="220.89" y="153" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">58 ms</text>
+<text x="20" y="176" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">subsidy.lookup</text>
+<rect x="213.88" y="167.23" width="34.08" height="12" fill="#FFFFFF"/>
+<text x="215.88" y="176" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">46 ms</text>
+<text x="11" y="199" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">payment.collect</text>
+<text x="306.69" y="197.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">284 ms</text>
+<text x="20" y="222" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">fraud.score</text>
+<rect x="245.19" y="213.23" width="34.1" height="12" fill="#FFFFFF"/>
+<text x="247.19" y="222" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">36 ms</text>
+<text x="20" y="245" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">mobile_money.debit</text>
+<rect x="199.07" y="236.23" width="42" height="12" fill="#FFFFFF"/>
+<text x="239.07" y="245" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">238 ms</text>
+<text x="32" y="282" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">critical path</text>
+<text x="134.54" y="282" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">critical path, most self time: 58%</text>
+<text x="339.93" y="282" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">off the path</text>
 </svg>

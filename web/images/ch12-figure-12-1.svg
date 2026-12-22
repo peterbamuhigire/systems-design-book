@@ -1,53 +1,136 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 330" width="560" height="330" role="img">
-<title>The same parcel records in two layouts and what the district report reads</title>
-<desc>Top: a row store keeps all six fields of each parcel together, so the district report reads every field of all 200,000 rows, about 9.6 megabytes. Bottom: a column store keeps each of the six columns in its own block; the report reads only the district codes and the area column, about 1.8 megabytes, which is 5.3 times fewer bytes.</desc>
-<rect width="560" height="330" fill="#FFFFFF"/>
-<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">A column store reads only the two columns the district report needs</text>
-<text x="20.0" y="48.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">Row store: whole records, 48 bytes each, 9.6 MB read</text>
-<rect x="20" y="58" width="78" height="26" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="59.0" y="75.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">parcel</text>
-<rect x="100" y="58" width="78" height="26" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="139.0" y="75.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">district</text>
-<rect x="180" y="58" width="78" height="26" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="219.0" y="75.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">owner</text>
-<rect x="260" y="58" width="78" height="26" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="299.0" y="75.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">area</text>
-<rect x="340" y="58" width="78" height="26" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="379.0" y="75.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">value</text>
-<rect x="420" y="58" width="78" height="26" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="459.0" y="75.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">year</text>
-<rect x="20" y="86" width="78" height="26" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="59.0" y="103.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">…</text>
-<rect x="100" y="86" width="78" height="26" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="139.0" y="103.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">…</text>
-<rect x="180" y="86" width="78" height="26" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="219.0" y="103.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">…</text>
-<rect x="260" y="86" width="78" height="26" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="299.0" y="103.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">…</text>
-<rect x="340" y="86" width="78" height="26" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="379.0" y="103.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">…</text>
-<rect x="420" y="86" width="78" height="26" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="459.0" y="103.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">…</text>
-<rect x="20" y="114" width="78" height="26" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<rect x="100" y="114" width="78" height="26" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<rect x="180" y="114" width="78" height="26" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<rect x="260" y="114" width="78" height="26" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<rect x="340" y="114" width="78" height="26" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<rect x="420" y="114" width="78" height="26" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="20.0" y="160.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">The two needed fields sit between four others in every record, so every record is read.</text>
-<line x1="20" y1="176" x2="540" y2="176" stroke="#6B6B6B" stroke-width="1"/>
-<text x="20.0" y="200.0" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">Column store: one block per column, 1.8 MB read</text>
-<rect x="20" y="210" width="78" height="84" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="59.0" y="256.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">parcel</text>
-<rect x="100" y="210" width="78" height="84" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="139.0" y="256.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">district</text>
-<rect x="180" y="210" width="78" height="84" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="219.0" y="256.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">owner</text>
-<rect x="260" y="210" width="78" height="84" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="299.0" y="256.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">area</text>
-<rect x="340" y="210" width="78" height="84" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="379.0" y="256.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">value</text>
-<rect x="420" y="210" width="78" height="84" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="459.0" y="256.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">year</text>
-<text x="20.0" y="314.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">district (1-byte codes) and area (8 bytes) are read; the other four blocks are skipped: 5.3 times fewer bytes.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 306" width="432" height="306" role="img">
+<title>One land register stored by row and by column</title>
+<desc>The same three parcels stored two ways, each with a parcel number, district, owner, area, value and year. Top, the row store: the six fields of a record sit side by side, and the report reads every field of all 200,000 rows, 9.6 MB. Bottom, the column store: each field has its own column, and the report reads only the district column, held as one-byte codes, and the area column, 1.8 MB, 5.3 times fewer bytes.</desc>
+<rect width="432" height="306" fill="#FFFFFF"/>
+<rect x="8" y="38" width="74" height="20" rx="0" fill="#CFE2F3"/>
+<rect x="8" y="38" width="74" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="8" y="198" width="66" height="20" rx="0" fill="#FFFFFF"/>
+<rect x="8" y="198" width="66" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="82" y="38" width="82" height="20" rx="0" fill="#CFE2F3"/>
+<rect x="82" y="38" width="82" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="82" y="198" width="74" height="20" rx="0" fill="#CFE2F3"/>
+<rect x="82" y="198" width="74" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="164" y="38" width="64" height="20" rx="0" fill="#CFE2F3"/>
+<rect x="164" y="38" width="64" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="164" y="198" width="56" height="20" rx="0" fill="#FFFFFF"/>
+<rect x="164" y="198" width="56" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="228" y="38" width="58" height="20" rx="0" fill="#CFE2F3"/>
+<rect x="228" y="38" width="58" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="228" y="198" width="50" height="20" rx="0" fill="#CFE2F3"/>
+<rect x="228" y="198" width="50" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="286" y="38" width="92" height="20" rx="0" fill="#CFE2F3"/>
+<rect x="286" y="38" width="92" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="286" y="198" width="84" height="20" rx="0" fill="#FFFFFF"/>
+<rect x="286" y="198" width="84" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="378" y="38" width="46" height="20" rx="0" fill="#CFE2F3"/>
+<rect x="378" y="38" width="46" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="378" y="198" width="46" height="20" rx="0" fill="#FFFFFF"/>
+<rect x="378" y="198" width="46" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="8" y="65" width="74" height="20" rx="0" fill="#CFE2F3"/>
+<rect x="8" y="65" width="74" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="8" y="218" width="66" height="20" rx="0" fill="#FFFFFF"/>
+<rect x="8" y="218" width="66" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="82" y="65" width="82" height="20" rx="0" fill="#CFE2F3"/>
+<rect x="82" y="65" width="82" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="82" y="218" width="74" height="20" rx="0" fill="#CFE2F3"/>
+<rect x="82" y="218" width="74" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="164" y="65" width="64" height="20" rx="0" fill="#CFE2F3"/>
+<rect x="164" y="65" width="64" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="164" y="218" width="56" height="20" rx="0" fill="#FFFFFF"/>
+<rect x="164" y="218" width="56" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="228" y="65" width="58" height="20" rx="0" fill="#CFE2F3"/>
+<rect x="228" y="65" width="58" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="228" y="218" width="50" height="20" rx="0" fill="#CFE2F3"/>
+<rect x="228" y="218" width="50" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="286" y="65" width="92" height="20" rx="0" fill="#CFE2F3"/>
+<rect x="286" y="65" width="92" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="286" y="218" width="84" height="20" rx="0" fill="#FFFFFF"/>
+<rect x="286" y="218" width="84" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="378" y="65" width="46" height="20" rx="0" fill="#CFE2F3"/>
+<rect x="378" y="65" width="46" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="378" y="218" width="46" height="20" rx="0" fill="#FFFFFF"/>
+<rect x="378" y="218" width="46" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="8" y="92" width="74" height="20" rx="0" fill="#CFE2F3"/>
+<rect x="8" y="92" width="74" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="8" y="238" width="66" height="20" rx="0" fill="#FFFFFF"/>
+<rect x="8" y="238" width="66" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="82" y="92" width="82" height="20" rx="0" fill="#CFE2F3"/>
+<rect x="82" y="92" width="82" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="82" y="238" width="74" height="20" rx="0" fill="#CFE2F3"/>
+<rect x="82" y="238" width="74" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="164" y="92" width="64" height="20" rx="0" fill="#CFE2F3"/>
+<rect x="164" y="92" width="64" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="164" y="238" width="56" height="20" rx="0" fill="#FFFFFF"/>
+<rect x="164" y="238" width="56" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="228" y="92" width="58" height="20" rx="0" fill="#CFE2F3"/>
+<rect x="228" y="92" width="58" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="228" y="238" width="50" height="20" rx="0" fill="#CFE2F3"/>
+<rect x="228" y="238" width="50" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="286" y="92" width="92" height="20" rx="0" fill="#CFE2F3"/>
+<rect x="286" y="92" width="92" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="286" y="238" width="84" height="20" rx="0" fill="#FFFFFF"/>
+<rect x="286" y="238" width="84" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="378" y="92" width="46" height="20" rx="0" fill="#CFE2F3"/>
+<rect x="378" y="92" width="46" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="378" y="238" width="46" height="20" rx="0" fill="#FFFFFF"/>
+<rect x="378" y="238" width="46" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="12" y="289" width="16" height="12" rx="0" fill="#CFE2F3"/>
+<rect x="12" y="289" width="16" height="12" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="144.18" y="289" width="16" height="12" rx="0" fill="#FFFFFF"/>
+<rect x="144.18" y="289" width="16" height="12" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<text x="8" y="14" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Row store: each record is kept together</text>
+<text x="8" y="174" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Column store: each field is kept together</text>
+<text x="41" y="32" font-size="10.5" text-anchor="middle" fill="#6B6B6B" font-family="Public Sans, sans-serif">parcel</text>
+<text x="41" y="192" font-size="10.5" text-anchor="middle" fill="#6B6B6B" font-family="Public Sans, sans-serif">parcel</text>
+<text x="119" y="32" font-size="10.5" text-anchor="middle" fill="#6B6B6B" font-family="Public Sans, sans-serif">district</text>
+<text x="119" y="192" font-size="10.5" text-anchor="middle" fill="#6B6B6B" font-family="Public Sans, sans-serif">district</text>
+<text x="192" y="32" font-size="10.5" text-anchor="middle" fill="#6B6B6B" font-family="Public Sans, sans-serif">owner</text>
+<text x="192" y="192" font-size="10.5" text-anchor="middle" fill="#6B6B6B" font-family="Public Sans, sans-serif">owner</text>
+<text x="253" y="32" font-size="10.5" text-anchor="middle" fill="#6B6B6B" font-family="Public Sans, sans-serif">area, ha</text>
+<text x="253" y="192" font-size="10.5" text-anchor="middle" fill="#6B6B6B" font-family="Public Sans, sans-serif">area, ha</text>
+<text x="328" y="32" font-size="10.5" text-anchor="middle" fill="#6B6B6B" font-family="Public Sans, sans-serif">value, UGX</text>
+<text x="328" y="192" font-size="10.5" text-anchor="middle" fill="#6B6B6B" font-family="Public Sans, sans-serif">value, UGX</text>
+<text x="401" y="32" font-size="10.5" text-anchor="middle" fill="#6B6B6B" font-family="Public Sans, sans-serif">year</text>
+<text x="401" y="192" font-size="10.5" text-anchor="middle" fill="#6B6B6B" font-family="Public Sans, sans-serif">year</text>
+<text x="45" y="50.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">P0056968</text>
+<text x="41" y="210.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">P0056968</text>
+<text x="123" y="50.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Mbarara</text>
+<text x="119" y="210.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">4</text>
+<text x="196" y="50.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">5626</text>
+<text x="192" y="210.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">5626</text>
+<text x="257" y="50.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">1.517</text>
+<text x="253" y="210.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">1.517</text>
+<text x="332" y="50.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">16,470,557</text>
+<text x="328" y="210.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">16,470,557</text>
+<text x="401" y="50.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">2021</text>
+<text x="401" y="210.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">2021</text>
+<text x="45" y="77.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">P0096751</text>
+<text x="41" y="230.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">P0096751</text>
+<text x="123" y="77.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Masaka</text>
+<text x="119" y="230.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">8</text>
+<text x="196" y="77.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">17062</text>
+<text x="192" y="230.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">17062</text>
+<text x="257" y="77.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">3.278</text>
+<text x="253" y="230.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">3.278</text>
+<text x="332" y="77.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">106,156,257</text>
+<text x="328" y="230.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">106,156,257</text>
+<text x="401" y="77.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">2024</text>
+<text x="401" y="230.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">2024</text>
+<text x="45" y="104.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">P0079826</text>
+<text x="41" y="250.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">P0079826</text>
+<text x="123" y="104.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Lira</text>
+<text x="119" y="250.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">6</text>
+<text x="196" y="104.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">33774</text>
+<text x="192" y="250.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">33774</text>
+<text x="257" y="104.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">0.777</text>
+<text x="253" y="250.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">0.777</text>
+<text x="332" y="104.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">19,236,079</text>
+<text x="328" y="250.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">19,236,079</text>
+<text x="401" y="104.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">2002</text>
+<text x="401" y="250.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">2002</text>
+<text x="8" y="129" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">The report reads every field of all 200,000 rows: 9.6 MB</text>
+<text x="8" y="275" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">The report reads two columns: 1.8 MB, 5.3 times fewer bytes</text>
+<text x="38" y="299" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">read by the report</text>
+<text x="170.18" y="299" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">not read</text>
+<text x="424" y="299" font-size="10.5" text-anchor="end" fill="#6B6B6B" font-family="Public Sans, sans-serif">Codes: 4 Mbarara, 8 Masaka, 6 Lira</text>
 </svg>

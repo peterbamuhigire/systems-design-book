@@ -1,12 +1,12 @@
 ---
 title: "Data replication"
-description: "Count what each acknowledgement mode can lose, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "A receipt was printed, and the branch server burned. Count what each acknowledgement mode can lose, then test it in a lab you run yourself."
 chapter: 19
 part: 2
 needs: [3, 4, 18]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 3](ch:3) (a system that stays up may serve old data), [Chapter 4](ch:4) (a committed transaction must survive a crash) and [Chapter 18](ch:18) (a replica applies the primary's log). You will meet: replication, leader, follower, asynchronous replication, synchronous replication, semi-synchronous replication, failover, split brain, fencing, multi-leader replication, leaderless replication. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -15,7 +15,7 @@ updated: 2026-12-21
 
 A savings and credit cooperative takes deposits and withdrawals at its branches. Each branch runs its own database so tellers keep working when the line to head office drops. The ledger must survive the loss of the branch server: a member who was handed a receipt must find that deposit in the books tomorrow.
 
-So the branch copies its ledger to head office and to a second site. The question is when to tell the teller "done": as soon as the branch has written the deposit, or only once a copy exists somewhere else. The first is fast and can lose money that a member was told is safe. The second is slow and can stop the branch. The question: how many acknowledged deposits can a crash lose under each mode?
+So the branch copies its ledger to head office and to a second site. The branch can tell the teller "done" as soon as it has written the deposit, or only once a copy exists somewhere else. The first is fast and can lose money that a member was told is safe. The second is slow and can stop the branch. The question: how many acknowledged deposits can a crash lose under each mode?
 
 ## 19.2 Learning goals: Count what each acknowledgement mode can lose
 
@@ -51,15 +51,15 @@ The leader must tell the client when a write is done. There are three ways:
 
 **Multi-leader replication.** Each site accepts writes and exchanges them with the others. It suits branches that must work offline but creates conflicts: two branches change the same account.
 
-**Leaderless replication.** The client writes to several nodes and reads from several, using quorums ([Chapter 7](ch:7)). Both this and multi-leader replication trade conflicts for availability.
+**Leaderless replication.** The client writes to several nodes and reads from several, using quorums ([Chapter 7](ch:7)). Both this and multi-leader replication accept conflicts in return for availability.
 
 *Catch-up.* A follower that was down resumes from the last log position it applied. The leader must keep the log at least that long, or the follower needs a full copy.
 
-This is drawn in Figure 19.1.
+Figure 19.1 follows one deposit through time and marks the moment at which each mode answers the teller.
 
-![The write reaches the leader, then the first follower, then the second follower. Async tells the teller done as soon as the leader has written, in 2.0 milliseconds, and the crash loses 11 acknowledged deposits. Semi-sync waits for the first follower, 266.5 milliseconds, and loses none. Sync waits for both, 561.1 milliseconds, loses none, and stops if the second site is down.](../images/ch19-figure-19-1.svg)
+![Time runs left to right. A teller sends a deposit to the branch leader, which copies it to two followers, head office and the second site. Async answers the teller as soon as the leader has written, after 2.0 ms; when the leader crashes, 11 acknowledged deposits are lost. Semi-sync waits for the first follower, 266.5 ms, and loses 0. Sync waits for both followers, 561.1 ms, loses 0, and stops if either site is down.](../images/ch19-figure-19-1.svg)
 
-**Figure 19.1.** A branch leader and two followers: where each mode acknowledges. Source: section 19.3.
+**Figure 19.1.** A branch leader and two followers: where each mode acknowledges. Each dashed arrow up to the teller is the moment the deposit is reported as done. Source: section 19.3.
 
 Each mode moves the acknowledgement further right. The further right, the more copies exist when the teller hears "done", and the longer the teller waits.
 
@@ -67,7 +67,7 @@ Each mode moves the acknowledgement further right. The further right, the more c
 
 ## 19.4 Worked example: About eight deposits are in flight, and async loses them
 
-At 50 deposits a second, an entry takes about 0.15 seconds on average to reach head office once queueing on the link is counted. So under async roughly 50 x 0.15 = 8 deposits are in flight at any moment: written at the branch, acknowledged to tellers, not yet at a follower. A crash loses about that many. The lab measures 11; the exact count depends on the moment of the crash (exercise 7 finds 9 to 12). Table 19.1 shows the three modes.
+At 50 deposits a second, an entry takes about 0.15 seconds on average to reach head office once queueing on the link is counted. So under async roughly 50 × 0.15 = 8 deposits are in flight at any moment: written at the branch, acknowledged to tellers, not yet at a follower. A crash loses about that many. The lab measures 11; the exact count depends on the moment of the crash (exercise 7 finds 9 to 12). Table 19.1 shows the three modes.
 
 **Table 19.1.** Acknowledgement time and loss by replication mode
 
@@ -159,7 +159,7 @@ At the crash, the follower holding the longest prefix is promoted, and any ackno
 | `--down "head office"` | 21 | 549.6 ms, 0 lost | 0 deposits acknowledged |
 | `--rate 200` | 53 | 323.0 ms, 0 lost | p50 690.4 ms, 0 lost |
 
-Async is the fastest and the only mode that loses money a member was told is safe. Sync loses nothing and closes the branch when one link fails. Semi-sync keeps both properties, at the price of a round trip to the nearest follower.
+Async is the fastest and the only mode that loses money a member was told is safe. Sync loses nothing and closes the branch when one link fails. Semi-sync also loses nothing, and it keeps the branch open when one follower is down. Its price is a round trip to the nearest follower that is up.
 
 *When your result differs.* Delays are seeded, so counts must match a rerun. The async loss should be near 11 (exercise 7 finds 9 to 12). Sync and semi-sync must lose nothing.
 
@@ -200,6 +200,10 @@ The answers are in `solutions/ch19_data_replication/ANSWERS.md`.
 
 9. "A savings cooperative has 40 branches on unreliable links. Members must never lose an acknowledged deposit, and tellers must keep working when head office is unreachable. Design the replication."
 
+*Write your own*
+
+10. Name a record that must never vanish once somebody is told it is saved, such as a fee receipt or a vaccination entry. Estimate the entries a second at the busiest time and the delay to a second copy. Compute what an async crash would lose, then choose a mode.
+
 ## 19.9 Design record: A replication decision record for a branch ledger
 
 The artefact here is a decision record (template in Appendix A). Table 19.3 fills one from the lab results.
@@ -208,10 +212,10 @@ The artefact here is a decision record (template in Appendix A). Table 19.3 fill
 
 | Decision | Choice | Reason | Revisit when |
 | --- | --- | --- | --- |
-| Acknowledgement to the second site | Semi-synchronous | 0 acknowledged deposits lost at 266.5 ms p50 (from the lab, seed 1) | Deposits per second pass what that latency allows (assumption) |
+| Acknowledgement to the second site | Semi-synchronous | 0 acknowledged deposits lost; 549.6 ms p50 when only the second site answers (from the lab, seed 1) | Deposits per second pass what that latency allows (assumption) |
 | Head office | Asynchronous | Reporting copy; its outage must not close the branch | Head office becomes the legal ledger of record |
 | Second site down | Fall back to async with provisional receipts | Sync acknowledged nothing in that run (from the lab) | The business refuses provisional receipts |
-| Failover choice | Longest log, behind a fencing term | A shorter log lost acknowledged deposits (from the lab) | Failover is automated |
+| Failover choice | Longest log, behind a fencing term | A shorter log lost acknowledged deposits (exercise 6) | Failover is automated |
 | Unknown outcome | Retry with the same idempotency key | A deposit waiting at the crash may or may not exist | Keys are not stored for long enough |
 | Reconciliation | Daily, branch against head office | Async copies lag by about 0.15 s (assumption) | Branch count or volume doubles |
 
@@ -221,7 +225,7 @@ Now do the same for your own system.
 
 *Skippable on a first reading.*
 
-*Last checked.* December 2026. Mode names and defaults differ by database version; they were recalled from product documentation and not re-fetched.
+*Last checked.* December 2026. Mode names and defaults differ by database version; those given here were written from memory of the product documentation, so check yours.
 
 *Production realities.* Databases name the modes differently, and a setting called "synchronous" often waits for one follower, not all. Read what your version does. Failover tools must be tested by failing the leader on purpose, not only by reading their settings. A replica is also not a backup: it copies mistakes at once.
 
@@ -234,7 +238,7 @@ Now do the same for your own system.
 - Do clients retry with an idempotency key?
 - Was a failover rehearsed in the last quarter?
 
-*Failure stories.* GitHub published an analysis of its October 2018 outage: a brief network partition between two sites led an automated failover to promote a database cluster that lacked some writes the first site had accepted, and reconciling the two took about a day. Source: GitHub's post-incident analysis of 21 October 2018, recalled and not re-fetched in this run (December 2026).
+*Failure stories.* GitHub published an analysis of its October 2018 outage. A brief network partition between two sites led an automated failover to promote a database cluster that lacked some writes the first site had accepted. Restoring normal service took about a day. Reconciling the unreplicated writes was still in progress when the analysis was published. Source: GitHub's analysis of the incident of 21 October 2018, published on 30 October 2018 and read in December 2026.
 
 *Further reading.* Diego Ongaro and John Ousterhout, "In Search of an Understandable Consensus Algorithm", USENIX ATC, 2014 (Raft). Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, the chapter on replication.
 

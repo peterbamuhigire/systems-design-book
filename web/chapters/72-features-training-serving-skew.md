@@ -1,12 +1,12 @@
 ---
 title: "Features and training-serving skew"
-description: "Find skew, price it and refuse to serve a mismatch, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "A model can be wrong in production while nothing crashes. Find skew, price it and refuse to serve a mismatch, then test it in a lab you run yourself."
 chapter: 72
 part: 7
 needs: [66, 67, 68, 69, 70, 71]
 read_minutes: 60
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: Chapters [66](ch:66) to [71](ch:71). You will meet: training-serving skew, feature registry. Time: about 1 hour to read, 1 hour for the lab.*
@@ -35,9 +35,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 72.1.
 
-![Two paths. The training path takes raw batch history through the training code, feature definition A, to the value the model was trained on. The serving path takes one live transaction through the serving code, feature definition B, to the value the model sees in service. The two values must match; any difference is a training-serving skew.](../images/ch72-figure-72-1.svg)
+![An example. Past payments go from the history store through the training code, which counts the sender's transactions in the last 24 hours and gets 4. A live payment goes from a phone through the serving code, which counts since midnight and gets 1. A time line between them shows the same 4 earlier transactions and the two windows. The two values do not match: that is a training-serving skew.](../images/ch72-figure-72-1.svg)
 
-**Figure 72.1.** Training and serving must compute each feature from the same definition, or the model sees different inputs. Source: section 72.3.
+**Figure 72.1.** Training and serving must compute each feature from the same definition, or the model sees different inputs. Here the same four payments count as 4 in training and 1 in serving. The payments on the time line are an example. Source: section 72.3.
 
 *Why ranking metrics miss it.* Skew often shifts many scores a little in the same direction, which barely changes their order, so PR-AUC hardly moves. But the threshold was chosen on clean scores, so the number of alerts and the frauds caught change. And a skew can land exactly on the transactions that matter: new accounts, night transfers, first payments.
 
@@ -70,7 +70,7 @@ The stale copy changes only 838 transactions, but 11 of the 103 frauds are among
 
 ## 72.5 Trade-offs in practice: Shared code or logs, exact or approximate, fresh or cached, sample size
 
-- *Shared code or logged features.* Shared code keeps definitions identical but ties batch and online systems to one language; logging served features is exact but only starts when logging starts. Choose this when both systems can run one language (shared code); choose logging when they cannot, and accept the wait for history.
+- *Shared code or logged features.* Shared code keeps definitions identical but ties batch and online systems to one language. Logging the served features is exact, but the history begins only on the day logging starts. Choose this when both systems can run one language (shared code); choose logging when they cannot, and accept the wait for history.
 - *Exact or approximate features.* Online systems may approximate (a sketch for distinct counts); then train on the same approximation. Choose this when exact counts are too slow online (approximate, and train on it); choose exact when the data is small enough.
 - *Freshness of reference data.* A copy is fast and cheap; a live lookup is fresh but adds latency ([Chapter 74](ch:74)).
 - *Check size and tolerance.* A larger sample finds rare mismatches; deterministic features should have zero tolerance.
@@ -137,7 +137,7 @@ The serving code, with the switches for the four mistakes:
 | Part B, since midnight / mean / UTC | costs 280,300 / 398,900 / 219,400; PR-AUC 0.569 / 0.568 / 0.547 |
 | Part B, stale copy | PR-AUC 0.527; 88 caught, 225 honest flagged; cost 985,300 |
 | Part B, all four | PR-AUC 0.524; 84 caught, 190 honest flagged; cost 1,141,000 |
-| Part C, 574 sampled transactions, tolerance 1% | alerts on all four: 100.0%, 45.1%, 1.6%, 8.9% |
+| Part C, 574 sampled transactions, tolerance 1% | alerts on all four: amount against usual 100.0%; sender's 24-hour count 45.1%; recipient's account age 1.6%; night 8.9% |
 | Part C, registry | deploys with matching versions; refused after sender\_24h becomes version 2 |
 | `--skews stale --tolerance 0.02` | no alert: the costliest mistake passes the check |
 
@@ -147,11 +147,11 @@ Skew barely moves PR-AUC, but it changes what the launch threshold catches, and 
 
 *Limits of the lab.* The serving service is a few lines of Python with four planted mistakes, and 103 frauds stand behind each cost. Real services have more features, more teams and mistakes nobody has listed yet.
 
-The same run is charted in Figure 72.2.
+The same run is charted in Figure 72.2, with one bar for each serving mistake; a bar's length is the total cost on days 30 to 44, in shillings.
 
-![Six bars give total cost by serving mistake: no skew 234,800, UTC for night 219,400, since midnight 280,300, mean instead of the usual 398,900, stale account age 985,300 and all four together 1,141,000 shillings. The two costliest are marked.](../images/ch72-figure-72-2.svg)
+![Six bars from zero give the total cost of the same model and threshold under each serving mistake: no skew 234,800, night hours read in UTC 219,400, count since midnight 280,300, mean, not median, amount 398,900, stale copy of account ages 985,300, all four together 1,141,000 shillings. A dashed line marks the cost with no skew. The stale copy and all four together are marked as the costliest.](../images/ch72-figure-72-2.svg)
 
-**Figure 72.2.** No skew costs 234,800; the stale copy costs 985,300 and all four together 1,141,000. Source: section 72.7.
+**Figure 72.2.** No skew costs 234,800; the stale copy costs 985,300 and all four together 1,141,000. Compare each bar with the dashed line, which marks the cost with no skew. Source: lab ch72_fraud_features, `python -m labs.ch72_fraud_features.feature_lab`, default seed.
 
 *Check your work.*
 
@@ -188,6 +188,10 @@ The answers are in `solutions/ch72_fraud_features/ANSWERS.md`.
 
 9. "Your fraud model performed well offline and badly in production, with no errors in the logs. How do you find out whether training-serving skew is the cause, and how do you prevent it?"
 
+*Write your own*
+
+10. Find a number that two people at a clinic, shop or school work out separately, such as waiting time. Write both definitions and apply them to the same ten cases. Give the share that differ and one decision that changes, then write a single definition with a version number.
+
 ## 72.9 Design record: A decision record for feature serving
 
 The artefact here is a decision record (template in Appendix A). Table 72.3 fills one from the lab results and the answer-key extensions.
@@ -207,7 +211,7 @@ Now do the same for your own system.
 
 *Skippable on a first reading.*
 
-*Production realities.* Real systems add a feature store, streaming jobs that compute counts as events arrive, and a backfill job that rebuilds history when a definition changes; each is one more place where the training and serving values can part. Log the features a model was served, with their versions, so that a doubtful score can be recomputed later. Watch the distribution of each served feature against its training distribution as a second line of defence, for features that cannot be matched exactly.
+*Production realities.* Real systems add a feature store, streaming jobs that compute counts as events arrive, and a backfill job that rebuilds history when a definition changes. Each is one more place where the training and serving values can part. Log the features a model was served, with their versions, so that a doubtful score can be recomputed later. Watch the distribution of each served feature against its training distribution as a second line of defence, for features that cannot be matched exactly.
 
 *Review checklist.*
 
@@ -218,11 +222,11 @@ Now do the same for your own system.
 - Does the model record its feature versions, and does the service refuse a mismatch?
 - Is reference data refreshed, or looked up, often enough?
 
-*Failure stories.* In the lab, a copy of the sign-up table taken at launch changed only 1.5% of transactions, yet it cost 985,300 against 234,800 with no skew, because the newest accounts hold the most fraud (from the lab, default seed). A 2% tolerance on the skew check let it through. Source: the lab, not an outside incident.
+*Failure stories.* In the lab, a copy of the sign-up table taken at launch changed only 1.5% of transactions, yet it cost 985,300 against 234,800 with no skew (from the lab, default seed). The newest accounts are where mule activity concentrates. A 2% tolerance on the skew check let it through. Source: the lab, not an outside incident.
 
 *Further reading.* Martin Zinkevich, "Rules of Machine Learning: Best Practices for ML Engineering", Google, rules 29 to 37 (training-serving skew). Eric Breck and others, "The ML Test Score" ([Chapter 71](ch:71)), the tests on data and features.
 
-*Last checked.* December 2026. Both readings are published guides; the rule numbers were not rechecked against the current texts, so confirm them before citing.
+*Last checked.* December 2026. Rules 29 to 37 of the Google guide were checked: they are its section on training-serving skew. For the ML Test Score paper, the authors, title and year were checked.
 
 ## 72.11 Summary: Define each feature once, check what is served and judge skew by cost
 

@@ -1,12 +1,12 @@
 ---
 title: "A move validator for a schools' chess league"
-description: "Represent a game, generate moves and prove the count, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "One illegal move accepted can decide a game wrongly. Represent a game, generate moves and prove the count, then test it in a lab you run yourself."
 chapter: 33
 part: 4
 needs: []
 read_minutes: 90
 lab_minutes: 90
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: nothing earlier; knowing how the chess pieces move helps. You will meet: Forsyth-Edwards Notation (FEN), pseudo-legal move, perft, perft divide. Time: about 1.5 hours to read, 1.5 hours for the lab.*
@@ -37,15 +37,15 @@ By the end of this chapter you will be able to:
 
 **Perft.** Perft(d) is the number of legal move sequences of length d from a position. Counts for standard positions are published and agreed by many independent programs. If a generator's counts match at several depths, it agrees with the rules everywhere those positions reach; one missing rule changes the number.
 
-*Pick positions that reach the rules.* From the starting position, no castling, en passant capture or promotion can happen in three moves, so its counts cannot catch those bugs at shallow depth. Test positions such as "Kiwipete" and "position 4" are built so that castling, en passant, promotion and pins appear within the first two or three moves.
+*Pick positions that reach the rules.* From the starting position, no castling, en passant capture or promotion can happen in the first three moves (White, Black, White), so its counts cannot catch those bugs at shallow depth. Test positions such as "Kiwipete" and "position 4" are built so that castling, en passant, promotion and pins appear within the first two or three moves.
 
 **Perft divide.** Perft divide splits a count by first move. When a count is wrong, compare the split with a trusted program, then go down one level under the move that differs, until the wrong move is found.
 
-This is drawn in Figure 33.1.
+This is drawn in Figure 33.1. The knight stands between its king and a rook, so the generator makes every knight move and the filter rejects them all.
 
-![A position goes to a generator that makes pseudo-legal moves. A filter plays each move and rejects it if the mover's own king is attacked. Perft counts the legal move sequences at depth d, and the count is compared with published values such as 20, 400 and 8,902 from the starting position. Removing the promotion rule changes the count for position 4 from 264 to 228.](../images/ch33-figure-33-1.svg)
+![Two chessboards show the same position: a white king on e1, a white knight in front of it on e2 and a black rook on e8 that attacks down the file; the black king is on h8. On the left, dots mark the 10 pseudo-legal moves, 6 for the knight and 4 for the king. Between the boards is the filter: play each move and ask whether the king is attacked. On the right, crosses mark the 6 knight moves, which leave the king open to the rook, and dots mark the 4 legal moves. Below, three perft counts are set beside the published ones: 8,902 from the start position at depth 3 and 264 from position 4 at depth 2 both match, but position 4 with the promotion rule left out gives 228, not 264.](../images/ch33-figure-33-1.svg)
 
-**Figure 33.1.** One filter on generated moves catches pins and checks, and counting against published values catches a missing rule. Source: section 33.3.
+**Figure 33.1.** One filter on generated moves catches pins and checks, and counting against published values catches a missing rule. All six knight moves fall to the same question, which needs no special rule for pins. Source: section 33.3.
 
 *Takeaway.* Generate every move the piece allows, filter out those that leave the king attacked, and test the generator by counting against published perft values from positions that reach the rules.
 
@@ -67,7 +67,7 @@ At depth 3 the moves start to interact. Some of White's second moves are only po
 
 - *Simple and slow against fast and complex.* Copying the position for every move and testing the king afterwards is easy to get right. Engines that search millions of positions a second use bitboards and incremental updates, and need perft even more. Choose this when correctness matters more than speed, as in a schools' league app.
 - *One generator for everything.* Validation, checkmate detection and stalemate detection all use the same legal-move list; there is one place for every rule.
-- *Depth against time.* Deeper counts catch more, and grow 20 to 50 times per level. Choose this when a rule is rare enough that depth 3 may miss it; stay at depth 3 for a quick check on every change. A suite of several positions at depth 3, with one at depth 4, runs in seconds.
+- *Depth against time.* Deeper counts catch more, and grow about 14 to 50 times per level. Choose this when a rule is rare enough that depth 3 may miss it; stay at depth 3 for a quick check on every change. A suite of several positions at depth 3, with one at depth 4, runs in seconds.
 - *Rules beyond the move.* Repetition, the fifty-move rule and time controls sit on top of the move generator, as game-level rules.
 
 ## 33.6 Common mistakes: Four ways a validator passes its tests and fails games
@@ -79,7 +79,7 @@ At depth 3 the moves start to interact. Some of White's second moves are only po
 
 ## 33.7 The lab: Prove the validator by counting, then remove one rule
 
-*Goal.* Run a legal-move generator against published perft counts for four standard positions; then leave out one rule at a time and see which positions catch it.
+*Goal.* Run a legal-move generator against published perft counts for four standard positions. Then leave out one rule at a time and see which positions catch it.
 
 *Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch33_chess_validator/chess_lab.py` in the companion repository. The expected counts are the published values for the starting position, Kiwipete, and test positions 3 and 4. The option `--skip` leaves out one rule: castling through check, en passant, or promotion.
 
@@ -163,6 +163,10 @@ The answers are in `solutions/ch33_chess_validator/ANSWERS.md`.
 
 9. "Design the move validation for an online chess app. Show how you represent a position, how you decide a move is legal including the special rules, and how you prove your code is right."
 
+*Write your own*
+
+10. Choose a small task with strict rules, such as a timetable, a seating plan or a board game other than chess. List and count every legal result for one small case. Then drop one rule, count again, and say whether that case would catch the mistake.
+
 ## 33.9 Design record: A test-plan record for the move validator
 
 The artefact here is a test plan (template in Appendix A). Table 33.2 fills one from the lab results and the answer-key extensions.
@@ -195,7 +199,7 @@ Now do the same for your own system.
 - Can a wrong count be divided by first move?
 - Are game-level rules kept outside the move generator?
 
-*Failure stories.* No outside incident is cited for this chapter. The evidence is the lab's own: each missing rule changes a published count, and the starting position never shows it. The counts are from the Chess Programming Wiki pages "Perft" and "Perft Results", recalled and not re-fetched in this run (December 2026).
+*Failure stories.* No outside incident is cited for this chapter. The evidence is the lab's own: each missing rule changes a published count, and the starting position never shows it. The counts are from the Chess Programming Wiki pages "Perft" and "Perft Results"; the first two counts were checked there in December 2026.
 
 *Further reading.* FIDE, *Laws of Chess*, in force from 1 January 2023, Article 3. Chess Programming Wiki, "Perft".
 

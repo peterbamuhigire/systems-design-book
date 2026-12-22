@@ -1,12 +1,12 @@
 ---
 title: "Proxy servers"
-description: "Decide what a shared cache may keep and protect the origin, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "Results day must not hand one student another's marks. Decide what a shared cache may keep and protect the origin, then test it in a lab you run yourself."
 chapter: 23
 part: 2
 needs: [14, 16]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 14](ch:14) (a cache saves repeated work, and the hit ratio measures it) and [Chapter 16](ch:16) (a load balancer spreads requests over servers). You will meet: reverse proxy, forward proxy, Cache-Control, cache key, thundering herd, request coalescing, stale-if-error. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -33,7 +33,7 @@ By the end of this chapter you will be able to:
 
 **Reverse proxy.** A reverse proxy acts for servers: one address in front of the site, receiving every request and passing it to the servers behind.
 
-*What a reverse proxy does.* It terminates Transport Layer Security (TLS), balances load across servers ([Chapter 16](ch:16)), caches, compresses, limits request rates ([Chapter 5](ch:5)), filters bad requests, and hides the servers' addresses. It also tells the servers who the client was: X-Forwarded-For (or the standard Forwarded header) carries the client's address, which the server would otherwise not see.
+*What a reverse proxy does.* It terminates Transport Layer Security (TLS), which means that the encrypted connection from the client ends at the proxy. It also balances load across servers ([Chapter 16](ch:16)), caches, compresses, limits request rates ([Chapter 5](ch:5)), filters bad requests, and hides the servers' addresses. It tells the servers who the client was: X-Forwarded-For (or the standard Forwarded header) carries the client's address, which the server would otherwise not see.
 
 **Cache-Control.** The origin says what may be cached with the Cache-Control header. `public, max-age=60`: any cache may keep it for 60 seconds. `private`: only the user's own browser may keep it. `no-store`: nobody keeps it. A shared cache that ignores these is a privacy bug, not an optimisation.
 
@@ -45,11 +45,11 @@ By the end of this chapter you will be able to:
 
 **Stale-if-error.** If the origin fails, a slightly old pass list is better than an error page. The `stale-if-error` extension lets a cache serve an expired copy while the origin is down; `stale-while-revalidate` serves the old copy while refreshing it in the background.
 
-This is drawn in Figure 23.1.
+Figure 23.1 shows how many of 600 requests the proxy answers itself and how many it passes to the origin.
 
-![600 requests from students reach a caching reverse proxy in front of the origin. All 324 requests for private result pages, marked private no-store, pass through to the origin. Of 246 public pass-list requests, marked max-age 60, 48 reach the origin; of 30 logo requests, 1 does. In total 373 requests reach the origin and the rest are answered from the cache.](../images/ch23-figure-23-1.svg)
+![600 requests from students meet a caching reverse proxy in front of the origin server; the height of each arrow is its share of the requests. Own results, marked private, no-store: 324 arrive, 0 are answered from the cache and 324 go on to the origin. Pass lists, marked public, max-age=60: 246 arrive, 198 are answered from the cache and 48 go on to the origin. Logo, marked public, max-age=86400: 30 arrive, 29 are answered from the cache and 1 goes on to the origin. In all, 227 are answered by the proxy and 373 reach the origin.](../images/ch23-figure-23-1.svg)
 
-**Figure 23.1.** A caching reverse proxy answers public pages and passes private ones through. Source: section 23.3.
+**Figure 23.1.** A caching reverse proxy answers public pages and passes private ones through. The height of each arrow shows its number of requests. Source: section 23.3.
 
 Of 600 requests, 373 reach the origin: every results page, 48 pass-list refreshes and one logo. The rest never leave the proxy.
 
@@ -57,7 +57,7 @@ Of 600 requests, 373 reach the origin: every results page, 48 pass-list refreshe
 
 ## 23.4 Worked example: At most 60 pass-list refreshes reach the origin, however many students ask
 
-Twelve faculties' pass lists, each cached for 60 seconds, over five minutes of requests: at most 12 × 5 = 60 refreshes reach the origin however many students ask, and the lab measures 48 because the less popular lists are not requested every minute. Without the cache, all 246 pass-list requests would. The results pages cannot be cached at a shared proxy at all; they must be made cheap at the origin instead ([Chapter 14](ch:14)). Table 23.1 shows what reached the origin for each kind of page.
+Twelve faculties' pass lists are each cached for 60 seconds, over five minutes of requests. At most 12 × 5 = 60 refreshes reach the origin, however many students ask. The lab measures 48, because the less popular lists are not requested every minute. Without the cache, all 246 pass-list requests would. The results pages cannot be cached at a shared proxy at all; they must be made cheap at the origin instead ([Chapter 14](ch:14)). Table 23.1 shows what reached the origin for each kind of page.
 
 **Table 23.1.** How many requests of each page reach the origin through a caching proxy
 
@@ -92,7 +92,7 @@ Follow the steps:
 
 ## 23.7 The lab: Put a caching proxy in front of the results site
 
-*Goal.* Run a small origin and a caching reverse proxy on your machine, replay a morning of requests and count what reaches the origin; break the proxy by ignoring Cache-Control and count leaked results; send 16 simultaneous requests for a cold page with and without coalescing.
+*Goal.* Run a small origin and a caching reverse proxy on your machine, replay a morning of requests and count what reaches the origin. Break the proxy by ignoring Cache-Control and count leaked results. Then send 16 simultaneous requests for a cold page with and without coalescing.
 
 *Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch23_proxy/results_proxy_lab.py` in the companion repository. Both servers listen on free ports on 127.0.0.1 and stop when the lab ends. Part A uses a simulated clock, so the counts are the same on every run; Part B's times vary.
 
@@ -151,7 +151,7 @@ On a miss, coalescing takes a lock per URL, so one request goes to the origin an
 
 The proxy removes most of the repeated public load and none of the private load. Overriding the origin's caching rules turns a saving into a leak of 318 students' results, and coalescing turns a burst of 16 identical misses into one.
 
-*When your result differs.* Part A uses a simulated clock, so its counts must match exactly: 48 refreshes, 318 leaked results with the careless proxy, and one origin fetch for 16 coalesced requests. Part B's times vary by machine.
+*When your result differs.* Part A uses a simulated clock, so its counts must match exactly: 48 refreshes, and 318 leaked results with the careless proxy. Part B uses real threads and real time. With coalescing it must show one origin fetch. Without it, a busy machine may show fewer than 16, because a late request can find the page already cached; one of our three runs showed 9. The times vary too.
 
 *Limits of the lab.* Both servers run on one machine with no real network, one proxy and a small rule set. Real proxies add TLS, many caches and partial responses, none of which the lab models.
 
@@ -190,6 +190,10 @@ The answers are in `solutions/ch23_proxy/ANSWERS.md`.
 
 9. "A university releases examination results at noon to 40,000 students. Design what sits in front of the results application so the release does not take it down, and so no student can see another's results."
 
+*Write your own*
+
+10. List four pages of a school, clinic or council website and give each a Cache-Control value with a reason. For one public page, estimate the readers in its busiest hour, then compute the most requests that reach the origin under your max-age and the share the proxy saves.
+
 ## 23.9 Design record: A cache rule record for the results site
 
 The artefact here is a decision record (template in Appendix A). Table 23.3 fills one from the lab results.
@@ -222,7 +226,7 @@ Now do the same for your own system.
 - Does the origin trust X-Forwarded-For only from its own proxy?
 - Is the hit ratio on the dashboards?
 
-*Failure stories.* Web cache deception is a published attack in which a private page is requested under a URL that looks static, such as an account page with a style-sheet ending, so that a cache stores it and a stranger can fetch it. Source: Omer Gil, "Web Cache Deception Attack", 2017, recalled and not re-fetched in this run (December 2026).
+*Failure stories.* Web cache deception is a published attack in which a private page is requested under a URL that looks static, such as an account page with a style-sheet ending, so that a cache stores it and a stranger can fetch it. Source: Omer Gil, "Web Cache Deception Attack", 2017; its details were checked in December 2026, but the passage was not read again.
 
 *Further reading.* RFC 9110 on Hypertext Transfer Protocol (HTTP) semantics, for the Vary header and the forwarding headers.
 

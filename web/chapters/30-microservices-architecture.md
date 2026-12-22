@@ -1,12 +1,12 @@
 ---
 title: "Microservices architecture"
-description: "Split a system, find instances, and keep one failure from spreading, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "A farmer's question now crosses a dozen services. Split a system, find instances, and keep one failure from spreading, then test it in a lab."
 chapter: 30
 part: 3
 needs: [8, 11, 16, 25]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 8](ch:8) (a trace follows one request across services), [Chapter 11](ch:11) (a circuit breaker stops calls to a failing service), [Chapter 16](ch:16) (a load balancer spreads requests over instances) and [Chapter 25](ch:25) (a bulkhead limits what one dependency can use). You will meet: microservice, service registry, service discovery, fallback, failure isolation. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -47,11 +47,11 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 30.1.
 
-![A timeline from 0 to 45 seconds after a crash. The registry keeps the instance for its TTL of 15 seconds, then callers keep a cached list for 30 seconds, so calls go to the dead instance for 30 seconds. In the lab, 151 of 3,600 calls fail; with a retry on the next instance none fail.](../images/ch30-figure-30-1.svg)
+![A timeline in seconds after weather-2, one of four instances, crashes at 0. Its last heartbeat came 3.6 seconds before the crash. The registry goes on listing it for the TTL of 15 seconds after that heartbeat, until 11.4 seconds. The callers copied the registry's list just as the crash happened and keep that copy for 30 seconds. Calls therefore go to the dead instance until 30 seconds, when the callers copy a new list without it. In the lab 151 of 3,600 calls in the whole run fail, all of them in those 30 seconds, which hold about 600 calls; when callers retry on the next instance, 0 fail.](../images/ch30-figure-30-1.svg)
 
-**Figure 30.1.** A dead instance keeps getting calls until the registry notices and callers refresh. Source: section 30.3.
+**Figure 30.1.** A dead instance keeps getting calls until the registry notices and callers refresh. Two delays follow one another here: the registry's TTL, then the age of the list each caller keeps. Source: section 30.3.
 
-Two delays add up after a crash: the registry's TTL and the caller's cache. Calls in that window go to the dead instance, unless the caller retries them elsewhere.
+Two delays can add up after a crash: the registry's TTL and the caller's cache. In the lab each instance sends a heartbeat every 5 seconds. Here the callers copied the list just as weather-2 crashed, so they kept it for the full 30 seconds. Calls in that window go to the dead instance, unless the caller retries them elsewhere.
 
 *Takeaway.* Every service on the synchronous path multiplies the failure odds, so keep that path short, time out every call and give optional services a fallback.
 
@@ -95,7 +95,7 @@ Fallbacks for the optional parts recover the 1.5 points that the extra services 
 
 ## 30.7 The lab: Crash an instance and chain the services
 
-*Goal.* Simulate a registry with heartbeats and callers with cached lists, crash one of four weather instances, and count the calls that go to it; then compute how often an advice request succeeds as it depends on more services, with and without fallbacks.
+*Goal.* Simulate a registry with heartbeats and callers with cached lists, crash one of four weather instances, and count the calls that go to it. Then compute how often an advice request succeeds as it depends on more services, with and without fallbacks.
 
 *Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch30_microservices/advisory_registry_lab.py` in the companion repository. Part A is a step-by-step simulation with a fixed seed; Part B is exact arithmetic.
 
@@ -133,7 +133,7 @@ The caller refreshes its cached list when it is older than the cache time, and c
 *Steps.*
 
 1. Run `python -m labs.ch30_microservices.advisory_registry_lab`.
-2. In Part A, record the failed calls and how long failures lasted. Which two delays add up to it?
+2. In Part A, record the failed calls and how long failures lasted. Which delay sets it here, and when would the other one add to it?
 3. Retry failed calls on the next instance: `--retry`.
 4. Shorten both delays: `--ttl 6 --cache 5`.
 5. In Part B, compare the chains, and the effect of fallbacks.
@@ -158,7 +158,7 @@ A crash costs every call made between the crash and the moment callers learn of 
 *Check your work.*
 
 - [ ] My numbers match the table.
-- [ ] I can explain the 30 seconds of failures from the TTL and the cache.
+- [ ] I can explain why the failures last 30 seconds here, and when the TTL adds to the cache.
 - [ ] I can compute a chain's availability by hand.
 - [ ] I can say which of the advice request's services could be optional.
 
@@ -191,6 +191,10 @@ The answers are in `solutions/ch30_microservices/ANSWERS.md`.
 
 10. "An agricultural advisory platform has grown from one application to a dozen teams. Decide which parts become services, how they find each other, and how a farmer's question still gets an answer when one of them is down."
 
+*Write your own*
+
+11. List the three or more people, machines or suppliers that one daily job depends on, such as cooking school lunch. Estimate how many days in 100 each is available and multiply to get the job's success rate. Then add one fallback and work out the new rate.
+
 ## 30.9 Design record: A discovery and dependency record for the advice service
 
 The artefact here is a failure-mode table (template in Appendix A). Table 30.3 fills one from the lab results and the answer-key extensions.
@@ -200,7 +204,7 @@ The artefact here is a failure-mode table (template in Appendix A). Table 30.3 f
 | Failure or choice | Response | Cost and evidence | Revisit when |
 | --- | --- | --- | --- |
 | A weather instance crashes | Callers retry a fast failure on the next instance | 0 failed calls with retries against 151 without (from the lab, default TTL and cache) | Retries add too much load |
-| Detection delay | TTL of two heartbeat intervals, cache of 5 s | TTL 6 s with a 5 s cache fails 27 calls over 5.2 s; 15 s and 30 s fails 151 over 30.0 s (from the lab) | Healthy instances flap |
+| Detection delay | TTL of just over two heartbeat intervals (11 s), cache of 5 s | A crash fails 52 calls (from the extensions), against 151 with a 15 s TTL and a 30 s cache (from the lab) | Healthy instances flap |
 | Lost heartbeats | Do not use a TTL of one interval | With 5% lost, a 6 s TTL wrongly drops a healthy instance 129 times an hour, 11 s 7 times (from `solutions/ch30_microservices/extensions.py`) | The network gets worse |
 | Required services | Profile, weather and soil only | 98.51% success with three; 96.07% with eight (from the lab, Part B) | A fourth service becomes essential |
 | Optional services | Market prices, pest photo, officer notes behind fallbacks | 98.51% with fallbacks against 97.04% without (from the lab, Part B) | A fallback hides stale data too long |
@@ -213,7 +217,7 @@ Now do the same for your own system.
 
 *Production realities.* Put a timeout on every call and make it shorter than the caller's own deadline. Pass one request identifier through every service so a trace can follow it ([Chapter 8](ch:8)). Version every API so teams can release on their own. Watch each dependency's error rate and latency, not only the service's own. Expect the registry itself to fail, and let callers keep using their last known list when it does.
 
-*Last checked.* December 2026. The Eureka behaviour was recalled from project documentation and not re-fetched; check the registry version you run.
+*Last checked.* December 2026. The details of the Eureka documentation were checked, but its text was not compared line by line; check the registry version you run.
 
 *Review checklist.*
 
@@ -226,7 +230,7 @@ Now do the same for your own system.
 - Can a request be traced across every service it touches?
 - Do callers keep working if the registry is briefly unavailable?
 
-*Failure stories.* Netflix's Eureka registry has a self-preservation mode: when many instances miss heartbeats at once, it stops removing them, on the reasoning that a network fault is likelier than a mass crash. Source: Netflix Eureka project documentation, recalled and not re-fetched in this run (December 2026). Sam Newman warns of the distributed monolith, where services must be released together; source: Newman, *Building Microservices*, second edition, O'Reilly, 2021, recalled, not re-fetched.
+*Failure stories.* Netflix's Eureka registry has a self-preservation mode: when many instances miss heartbeats at once, it stops removing them, on the reasoning that a network fault is likelier than a mass crash. Source: Netflix Eureka project documentation, details checked in December 2026. Sam Newman warns of the distributed monolith, where services must be released together; source: Newman, *Building Microservices*, second edition, O'Reilly, 2021, details checked in December 2026.
 
 *Further reading.* Chris Richardson, *Microservices Patterns*, Manning, 2018, on service discovery and decomposition.
 

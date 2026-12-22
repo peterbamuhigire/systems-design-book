@@ -1,19 +1,19 @@
 ---
 title: "A distributed log for mobile-money transaction events"
-description: "Describe a log, choose a key and survive a crash, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "Many readers need the same events, in order, and again after a fix. Describe a log, choose a key and survive a crash, then test it in a lab."
 chapter: 34
 part: 4
 needs: [19, 21, 26, 27]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 19](ch:19) (a partition is replicated on several brokers), [Chapter 21](ch:21) (a key decides which shard holds a record), [Chapter 26](ch:26) (a queue deletes a message once it is consumed) and [Chapter 27](ch:27) (an event log keeps events and can replay them). You will meet: partitioned log, partition, offset, retention, consumer group, rebalance, hot key. Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ## 34.1 The problem: Many readers need the same events, in order, and again after a fix
 
-A mobile-money platform records every deposit, withdrawal and transfer as an event. Many systems read those events: fraud checks, customers' statements, agents' commissions, the regulator's reports. Each reads at its own pace, some need to read last week's events again after a bug fix, and none may miss an event or see one account's events out of order (a withdrawal before the deposit that funded it looks like fraud).
+A mobile-money platform records every deposit, withdrawal and transfer as an event. Many systems read those events: fraud checks, customers' statements, agents' commissions, the regulator's reports. Each reads at its own pace, and some need to read last week's events again after a bug fix. None may miss an event or see one account's events out of order: a withdrawal before the deposit that funded it looks like fraud.
 
 A message queue ([Chapter 26](ch:26)) deletes a message once it is consumed, so a second reader or a replay is impossible. The platform needs a log: an append-only, ordered record that many readers can read, and read again. This chapter designs the inside of one, split into partitions so that it scales. The question: how do we keep order, survive a crash and spread load across partitions?
 
@@ -47,9 +47,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 34.1.
 
-![Six bars give the events in partitions 0 to 5: 2,961, 2,606, 6,688, 2,825, 2,557 and 2,363. Partition 2 holds the super agent's account and is marked; it is 2.01 times the average. Three consumers each read two partitions: c1 reads partitions 0 and 1, c2 reads 2 and 3 and carries the most, and c3 reads 4 and 5.](../images/ch34-figure-34-1.svg)
+![Left: one super agent and 500 other accounts send events, and a hash of the account picks the partition. The super agent's events all go to partition p2. Middle: six bars, one per partition, drawn to scale: p0 2,961, p1 2,606, p2 6,688, p3 2,825, p4 2,557, p5 2,363 events. In p2 a hatched part of 3,903 events is the super agent's, and the bar is 2.01 times the average. Right: three consumers read two partitions each: c1 reads p0 and p1, 5,567 events; c2 reads p2 and p3, 9,513 events; c3 reads p4 and p5, 4,920 events. A note under the bars says that if c2 dies before it commits, the last 100 events are read again.](../images/ch34-figure-34-1.svg)
 
-**Figure 34.1.** All of one account's events land in one partition, so one consumer works hardest and its crash causes a repeat. Source: section 34.3.
+**Figure 34.1.** All of one account's events land in one partition, so one consumer works hardest. If a consumer dies before it commits, its last batch is read again. Source: section 34.3.
 
 c2 owns the hot partition, so it does the most work; if c2 dies after processing a batch but before committing it, a survivor reads that batch again.
 
@@ -86,7 +86,7 @@ Now member c2 reads a batch of 100 events from partition 2, processes them, and 
 
 ## 34.7 The lab: Write the log, crash a member and compare commit policies
 
-*Goal.* Write 20,000 transactions from 500 accounts and one super agent to a partitioned log, crash one member of a consumer group mid-batch, and count missing, repeated and out-of-order events with each commit policy; then see how much a bigger group helps.
+*Goal.* Write 20,000 transactions from 500 accounts and one super agent to a partitioned log, crash one member of a consumer group mid-batch, and count missing, repeated and out-of-order events with each commit policy. Then see how much a bigger group helps.
 
 *Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch34_distributed_log/momo_log_lab.py` in the companion repository. The log is simulated in one process: each partition is a list, and consumers take turns reading batches of 100. The transactions are random with a fixed seed.
 
@@ -183,6 +183,10 @@ The answers are in `solutions/ch34_distributed_log/ANSWERS.md`.
 
 9. "Design the event pipeline for a mobile-money platform, so that fraud, statements and commissions can each read every transaction, in order per account, without losing any, and replay a day after a bug."
 
+*Write your own*
+
+10. Choose records that arrive all day where you live or work, such as milk deliveries, clinic visits or shop sales. Say whose records must stay in order, choose the key, and place 20 records in three partitions. How does the busiest partition compare with the average?
+
 ## 34.9 Design record: A log design record for the transaction events
 
 The artefact here is a one-page design document (template in Appendix A). Table 34.2 fills one from the lab results and the answer-key extensions.
@@ -191,7 +195,7 @@ The artefact here is a one-page design document (template in Appendix A). Table 
 
 | Decision | Choice | Cost and evidence | Revisit when |
 | --- | --- | --- | --- |
-| Partition key | The account | Keeps each account's events in order; the super agent's partition holds 2.01 times the average with 6 partitions and 3.12 times with 12 (from the lab, default seeds) | One account needs a global order across accounts |
+| Partition key | The account | Keeps each account's events in order; the super agent's partition holds 2.01 times the average with 6 partitions and 3.12 times with 12 (from the lab, default seeds) | A reader needs one order across all accounts |
 | Hot key | Split the super agent by till | The largest partition falls to 1.22 times the average, and order is kept only per till (from `solutions/ch34_distributed_log/extensions.py`) | Another key grows hot |
 | Commit policy | After processing | 100 events processed twice and none missing; committing before processing misses 100 and repeats none (from the lab) | Events are safe to lose |
 | Consumer | Idempotent by account sequence number | Repeats fall from 100 to 0 and account-order breaks from 63 to 0, with none missing (from the extensions) | The sequence number cannot be trusted |
@@ -217,7 +221,7 @@ Now do the same for your own system.
 - Is retention longer than the longest outage a consumer can have?
 - Does a rebalance avoid moving partitions that did not need to move?
 
-*Failure stories.* Early Kafka consumer groups stopped every member during a rebalance, so a single restart paused the whole group. The Kafka project later added incremental, cooperative rebalancing, so that only the partitions that must move are paused. Source: KIP-429, "Kafka Consumer Incremental Rebalance Protocol", Apache Kafka, 2019, recalled and not re-fetched in this run (December 2026).
+*Failure stories.* Early Kafka consumer groups stopped every member during a rebalance, so a single restart paused the whole group. The Kafka project later added incremental, cooperative rebalancing, so that only the partitions that must move are paused. Source: KIP-429, "Kafka Consumer Incremental Rebalance Protocol", Apache Kafka, 2019, details checked in December 2026.
 
 *Further reading.* Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, chapter 11 on stream processing; Jay Kreps, "The Log", LinkedIn Engineering, 2013.
 

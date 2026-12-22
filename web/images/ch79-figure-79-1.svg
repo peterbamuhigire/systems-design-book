@@ -1,31 +1,70 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 270" width="580" height="270" role="img">
-<title>Trust boundary around a school-results service</title>
-<desc>Three actors outside the boundary, a parent, a teacher and an attacker holding one valid token, send requests to the service's front door. A check of the token and the identifier stands at the boundary. Behind it are three assets: the marks, the one-time code and the upload endpoint. Every request is untrusted until the check has passed, and refusals are logged.</desc>
-<rect width="580" height="270" fill="#FFFFFF"/>
-<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">The results service: everything that crosses the boundary is checked first</text>
-<rect x="170" y="36" width="300" height="200" fill="none" stroke="#C25A00" stroke-width="1.5" stroke-dasharray="6 4"/>
-<text x="180.0" y="54.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">Trust boundary: the service's front door</text>
-<rect x="20" y="70" width="120" height="42" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="80.0" y="95.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Parent</text>
-<rect x="20" y="124" width="120" height="42" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="80.0" y="149.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Teacher</text>
-<rect x="20" y="178" width="120" height="42" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="80.0" y="196.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Attacker with</text>
-<text x="80.0" y="210.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">one valid token</text>
-<rect x="200" y="110" width="120" height="50" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="260.0" y="132.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Check token and</text>
-<text x="260.0" y="146.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">identifier</text>
-<rect x="350" y="70" width="100" height="40" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="400.0" y="94.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Marks</text>
-<rect x="350" y="120" width="100" height="40" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="400.0" y="144.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">One-time code</text>
-<rect x="350" y="170" width="100" height="40" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="400.0" y="194.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Upload endpoint</text>
-<line x1="140" y1="91" x2="192" y2="135" stroke="#C25A00" stroke-width="1.5"/>
-<line x1="140" y1="145" x2="192" y2="135" stroke="#C25A00" stroke-width="1.5"/>
-<line x1="140" y1="199" x2="192" y2="135" stroke="#C25A00" stroke-width="1.5"/>
-<polygon points="200,135 192,131 192,139" fill="#1A1A1A"/>
-<line x1="320" y1="135" x2="338" y2="135" stroke="#0F3A66" stroke-width="1.5"/>
-<polygon points="346,135 338,131 338,139" fill="#1A1A1A"/>
-<text x="20.0" y="256.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Token and identifier come from the caller, so both are untrusted. Refusals go to the audit log.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 300" width="432" height="300" role="img">
+<title>The trust boundary of the results service</title>
+<desc>Three actors stand outside a dashed trust boundary: a parent, a teacher and an attacker holding one valid token. Each sends a request with a token and an identifier to one front door on the boundary. The front door checks two things: who are you, and may you do this, to this one. Only a checked request goes on to the three assets inside: the marks, the one-time code and the upload endpoint. A refused request goes to the audit log, which never holds the mark.</desc>
+<rect width="432" height="300" fill="#FFFFFF"/>
+<path d="M172 78 V12 Q172 8 176 8 H424 Q428 8 428 12 V288 Q428 292 424 292 H176 Q172 292 172 288 V212" fill="none" stroke="#6B6B6B" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5.3 4"/>
+<rect x="128" y="78" width="118" height="134" rx="5" fill="#CFE2F3"/>
+<rect x="128" y="78" width="118" height="134" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<circle cx="142" cy="118" r="8" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<circle cx="142" cy="156" r="8" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<circle cx="34" cy="52" r="7" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M20 78 C20 58 48 58 48 78 Z" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M54 61 L122.47 89.68" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M128 92 L122.7 86.01 L120.01 92.43 Z" fill="#1A1A1A"/>
+<circle cx="34" cy="128" r="7" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M20 154 C20 134 48 134 48 154 Z" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M54 137 L122.03 144.36" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M128 145 L121.21 140.77 L120.46 147.69 Z" fill="#1A1A1A"/>
+<circle cx="34" cy="204" r="7" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M20 230 C20 210 48 210 48 230 Z" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M54 213 L122.12 199.19" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M128 198 L120.25 196.02 L121.63 202.84 Z" fill="#1A1A1A"/>
+<g transform="translate(58 222) scale(0.7500)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.77" stroke-linejoin="round" stroke-linecap="round"><circle cx="9" cy="16" r="6"/><circle cx="9" cy="16" r="2"/><path d="M15 16H29V21 M24 16V20" fill="none"/></g>
+<path d="M320 47 A48 7 0 0 1 416 47 V81 A48 7 0 0 1 320 81 Z" fill="#D9D9D9"/>
+<path d="M320 47 A48 7 0 0 1 416 47 V81 A48 7 0 0 1 320 81 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M320 47 A48 7 0 0 0 416 47" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M320 111 A48 7 0 0 1 416 111 V143 A48 7 0 0 1 320 143 Z" fill="#D9D9D9"/>
+<path d="M320 111 A48 7 0 0 1 416 111 V143 A48 7 0 0 1 320 143 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M320 111 A48 7 0 0 0 416 111" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="320" y="164" width="96" height="36" rx="5" fill="#D9D9D9"/>
+<rect x="320" y="164" width="96" height="36" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<line x1="246" y1="126" x2="283" y2="126" stroke="#1A1A1A" stroke-width="1.33"/>
+<line x1="283" y1="64" x2="283" y2="182" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M283 64 L314 64" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M320 64 L312.8 60.52 L312.8 67.48 Z" fill="#1A1A1A"/>
+<path d="M283 127 L314 127" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M320 127 L312.8 123.52 L312.8 130.48 Z" fill="#1A1A1A"/>
+<path d="M283 182 L314 182" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M320 182 L312.8 178.52 L312.8 185.48 Z" fill="#1A1A1A"/>
+<rect x="262" y="244" width="154" height="26" rx="0" fill="#D9D9D9"/>
+<line x1="287.67" y1="244" x2="287.67" y2="270" stroke="#1A1A1A" stroke-width="0.9"/>
+<line x1="313.33" y1="244" x2="313.33" y2="270" stroke="#1A1A1A" stroke-width="0.9"/>
+<line x1="339" y1="244" x2="339" y2="270" stroke="#1A1A1A" stroke-width="0.9"/>
+<line x1="364.67" y1="244" x2="364.67" y2="270" stroke="#1A1A1A" stroke-width="0.9"/>
+<line x1="390.33" y1="244" x2="390.33" y2="270" stroke="#1A1A1A" stroke-width="0.9"/>
+<rect x="262" y="244" width="154" height="26" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M187 212 L187 257 L256 257" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M262 257 L254.8 253.52 L254.8 260.48 Z" fill="#1A1A1A"/>
+<text x="184" y="25" font-size="10.5" text-anchor="start" fill="#6B6B6B" font-family="Public Sans, sans-serif" font-weight="700">Trust boundary: the results service</text>
+<text x="8" y="25" font-size="10.5" text-anchor="start" fill="#6B6B6B" font-family="Public Sans, sans-serif" font-weight="700">Outside: untrusted</text>
+<text x="187" y="95" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Front door</text>
+<text x="142" y="121.7" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">1</text>
+<text x="156" y="115" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Who are you?</text>
+<text x="156" y="129" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">(the token)</text>
+<text x="142" y="159.7" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">2</text>
+<text x="156" y="153" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">May you do this,</text>
+<text x="156" y="166.34" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">to this one?</text>
+<text x="156" y="181" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">(the identifier)</text>
+<text x="34" y="90" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Parent</text>
+<text x="34" y="166" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Teacher</text>
+<text x="34" y="242" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Attacker</text>
+<text x="86" y="239" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">one valid token</text>
+<text x="368" y="72.33" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Marks</text>
+<text x="368" y="135.33" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">One-time code</text>
+<text x="368" y="185.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Upload endpoint</text>
+<text x="280" y="60" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">checked</text>
+<rect x="312.95" y="230.86" width="52.09" height="12.5" fill="#FFFFFF"/>
+<text x="339" y="240" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Audit log</text>
+<text x="339" y="284" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">never holds the mark</text>
+<text x="193" y="230" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">refused</text>
 </svg>

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 206" width="432" height="206" role="img">
+<title>Repository, working folder and virtual environment</title>
+<desc>One project folder on one disk. Inside it are the working files you edit and run, the repository history, in a folder named .git, and a folder named .venv that holds the tools. A commit copies work from the files into the history. The tools in .venv run the files. A copy on a server outside the disk is joined to the history by push and clone.</desc>
+<rect width="432" height="206" fill="#FFFFFF"/>
+<rect x="2" y="8" width="294" height="188" rx="4" fill="none" stroke="#6B6B6B" stroke-width="1.33" stroke-dasharray="5.3 4"/>
+<rect x="20" y="40" width="116" height="62" rx="5" fill="#CFE2F3"/>
+<rect x="20" y="40" width="116" height="62" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M186 43 A50 7 0 0 1 286 43 V99 A50 7 0 0 1 186 99 Z" fill="#D9D9D9"/>
+<path d="M186 43 A50 7 0 0 1 286 43 V99 A50 7 0 0 1 186 99 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M186 43 A50 7 0 0 0 286 43" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="20" y="136" width="116" height="48" rx="5" fill="#D9D9D9"/>
+<rect x="20" y="136" width="116" height="48" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M136 71 L180 71" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M186 71 L178.8 67.52 L178.8 74.48 Z" fill="#1A1A1A"/>
+<path d="M78 136 L78 108" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M78 102 L74.52 109.2 L81.48 109.2 Z" fill="#1A1A1A"/>
+<rect x="352" y="42" width="78" height="60" rx="0" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="355" y="45" width="72" height="54" rx="0" fill="none" stroke="#1A1A1A" stroke-width="0.9"/>
+<path d="M286 60 L346 60" fill="none" stroke="#1A1A1A" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M286 60 L346 60" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M352 60 L343 55.65 L343 64.35 Z" fill="#1A1A1A"/>
+<path d="M352 86 L292 86" fill="none" stroke="#1A1A1A" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M352 86 L292 86" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M286 86 L295 90.35 L295 81.65 Z" fill="#1A1A1A"/>
+<text x="9" y="21" font-size="10.5" text-anchor="start" fill="#6B6B6B" font-family="Public Sans, sans-serif" font-weight="700">One project folder on your disk</text>
+<text x="78" y="60.11" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Working folder</text>
+<text x="78" y="74.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">the files you edit</text>
+<text x="78" y="88.05" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">and run</text>
+<text x="236" y="72.34" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Repository</text>
+<text x="236" y="86.31" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">history in .git</text>
+<text x="78" y="156.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">.venv</text>
+<text x="78" y="170.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">the tools</text>
+<rect x="140.75" y="57.23" width="40.49" height="12" fill="#FFFFFF"/>
+<text x="161" y="66" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">commit</text>
+<rect x="82" y="113.38" width="20.26" height="12" fill="#FFFFFF"/>
+<text x="84" y="122.15" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">run</text>
+<text x="391" y="61.11" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Remote</text>
+<text x="391" y="75.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">a copy on a</text>
+<text x="391" y="89.05" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">server</text>
+<rect x="305.14" y="46.23" width="27.71" height="12" fill="#FFFFFF"/>
+<text x="319" y="55" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">push</text>
+<rect x="303.58" y="89.73" width="30.83" height="12" fill="#FFFFFF"/>
+<text x="319" y="98.5" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">clone</text>
+<text x="146" y="146" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Delete .venv and you can</text>
+<text x="146" y="159.34" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">build it again. Delete .git and</text>
+<text x="146" y="172.67" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">the history on this disk is</text>
+<text x="146" y="186.01" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">gone.</text>
+</svg>

@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 236" width="432" height="236" role="img">
+<title>A transfer inside and outside a transaction</title>
+<desc>Two panels show the same transfer of 1,000 from amina to juma, with a crash between its two updates. Both start with amina at 5,000 and juma at 2,000. Without a transaction, amina is left at 4,000 and juma at 2,000, so 1,000 has vanished. With a transaction, the database rolls back and the balances are 5,000 and 2,000 again. The balances are examples.</desc>
+<rect width="432" height="236" fill="#FFFFFF"/>
+<rect x="56" y="30" width="68" height="20" rx="0" fill="#FFFFFF"/>
+<rect x="56" y="30" width="68" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="132" y="30" width="68" height="20" rx="0" fill="#FFFFFF"/>
+<rect x="132" y="30" width="68" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="56" y="74" width="68" height="20" rx="0" fill="#FFFFFF"/>
+<rect x="56" y="74" width="68" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="132" y="74" width="68" height="20" rx="0" fill="#FFFFFF"/>
+<rect x="132" y="74" width="68" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="56" y="162" width="68" height="20" rx="0" fill="#F8DDC2"/>
+<line x1="56" y1="166.5" x2="60.5" y2="162" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="56" y1="175.5" x2="69.5" y2="162" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="58.5" y1="182" x2="78.5" y2="162" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="67.5" y1="182" x2="87.5" y2="162" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="76.5" y1="182" x2="96.5" y2="162" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="85.5" y1="182" x2="105.5" y2="162" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="94.5" y1="182" x2="114.5" y2="162" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="103.5" y1="182" x2="123.5" y2="162" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="112.5" y1="182" x2="124" y2="170.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="121.5" y1="182" x2="124" y2="179.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="56" y="162" width="68" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="132" y="162" width="68" height="20" rx="0" fill="#FFFFFF"/>
+<rect x="132" y="162" width="68" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M90 50 L90 68" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M90 74 L93.48 66.8 L86.52 66.8 Z" fill="#1A1A1A"/>
+<line x1="2" y1="118" x2="200" y2="118" stroke="#C25A00" stroke-width="2" stroke-dasharray="5 3"/>
+<path d="M90 124 L90 156" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M90 162 L93.48 154.8 L86.52 154.8 Z" fill="#1A1A1A"/>
+<rect x="286" y="30" width="68" height="20" rx="0" fill="#FFFFFF"/>
+<rect x="286" y="30" width="68" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="362" y="30" width="68" height="20" rx="0" fill="#FFFFFF"/>
+<rect x="362" y="30" width="68" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="286" y="74" width="68" height="20" rx="0" fill="#FFFFFF"/>
+<rect x="286" y="74" width="68" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="362" y="74" width="68" height="20" rx="0" fill="#FFFFFF"/>
+<rect x="362" y="74" width="68" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="286" y="162" width="68" height="20" rx="0" fill="#CFE2F3"/>
+<rect x="286" y="162" width="68" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="362" y="162" width="68" height="20" rx="0" fill="#CFE2F3"/>
+<rect x="362" y="162" width="68" height="20" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M320 50 L320 68" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M320 74 L323.48 66.8 L316.52 66.8 Z" fill="#1A1A1A"/>
+<line x1="232" y1="118" x2="430" y2="118" stroke="#C25A00" stroke-width="2" stroke-dasharray="5 3"/>
+<path d="M320 124 L320 156" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M320 162 L323.48 154.8 L316.52 154.8 Z" fill="#1A1A1A"/>
+<line x1="216" y1="6" x2="216" y2="206" stroke="#6B6B6B" stroke-width="0.9"/>
+<text x="100" y="14" font-size="11.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">No transaction</text>
+<text x="2" y="42" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Start</text>
+<text x="2" y="86" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Update 1</text>
+<text x="2" y="174" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">After</text>
+<text x="90" y="26" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">amina</text>
+<text x="166" y="26" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">juma</text>
+<text x="90" y="43.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">5,000</text>
+<text x="166" y="43.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">2,000</text>
+<text x="90" y="87.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">4,000</text>
+<text x="166" y="87.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">2,000</text>
+<rect x="73.12" y="165.73" width="33.77" height="12.32" fill="#F8DDC2"/>
+<text x="90" y="175.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">4,000</text>
+<text x="166" y="175.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">2,000</text>
+<rect x="94" y="56.38" width="35.91" height="12" fill="#FFFFFF"/>
+<text x="96" y="65.15" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">−1,000</text>
+<text x="101" y="111" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">crash before update 2</text>
+<rect x="94" y="137.38" width="80.24" height="12" fill="#FFFFFF"/>
+<text x="96" y="146.15" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">nothing undone</text>
+<text x="101" y="200" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">1,000 has vanished.</text>
+<text x="330" y="14" font-size="11.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">In a transaction</text>
+<text x="232" y="42" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Start</text>
+<text x="232" y="86" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Update 1</text>
+<text x="232" y="174" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">After</text>
+<text x="320" y="26" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">amina</text>
+<text x="396" y="26" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">juma</text>
+<text x="320" y="43.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">5,000</text>
+<text x="396" y="43.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">2,000</text>
+<text x="320" y="87.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">4,000</text>
+<text x="396" y="87.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">2,000</text>
+<text x="320" y="175.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">5,000</text>
+<text x="396" y="175.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">2,000</text>
+<rect x="324" y="56.38" width="35.91" height="12" fill="#FFFFFF"/>
+<text x="326" y="65.15" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">−1,000</text>
+<text x="331" y="111" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">crash before update 2</text>
+<rect x="324" y="137.38" width="80.91" height="12" fill="#FFFFFF"/>
+<text x="326" y="146.15" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">rollback: +1,000</text>
+<text x="331" y="200" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Nothing is lost.</text>
+<text x="216" y="228" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">In a transaction, both updates happen or neither does.</text>
+</svg>

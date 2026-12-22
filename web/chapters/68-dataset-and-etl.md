@@ -1,12 +1,12 @@
 ---
 title: "Dataset and ETL"
-description: "Build features and labels as they were known at the time, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "A model that looks excellent offline and fails in production. Build features and labels as they were known at the time, then test it in a lab."
 chapter: 68
 part: 7
 needs: [10, 66, 67]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: Chapters [10](ch:10), [66](ch:66) and [67](ch:67). You will meet: point-in-time feature, target leakage, maturity window. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -33,9 +33,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 68.1.
 
-![A day scale from 10 to 30 with one transaction on day 20. The point-in-time window, days 13 to 20, lies before the transaction and is allowed. The leaky window, days 20 to 27, lies after it and is marked. The extract built on day 60 reads 1 because it sees the complaint; production on day 20 reads 0.](../images/ch68-figure-68-1.svg)
+![The feature asks whether the account filed a complaint within 7 days. On a day scale from 10 to 30, a transaction happens at noon on day 20 and the account's complaint is filed on day 23. In training data built point in time, and in production on day 20, the feature looks at days 13 to 20 and reads 0. In an extract taken on day 60 it looks forward at days 20 to 27, takes in the complaint and reads 1. That forward window is marked as the leak.](../images/ch68-figure-68-1.svg)
 
-**Figure 68.1.** A feature may look back from its transaction but never forward. Source: section 68.3.
+**Figure 68.1.** A feature may look back from its transaction but never forward. The extract taken on day 60 reads 1 because it saw a complaint filed three days after the payment. Source: sections 68.3 and 68.4.
 
 **Target leakage.** A feature that carries the answer because the fraud itself changed it: a complaint, a frozen account, a refund. Such fields make offline metrics excellent and production poor, and a model that relied on them can do worse than one that never saw them.
 
@@ -83,7 +83,7 @@ The leaky model learns that this feature is a strong sign of fraud, then never s
 
 ## 68.7 The lab: A leak and late labels
 
-*Goal.* Add a complaint feature computed point-in-time and from the extract, and compare offline and production PR-AUC; train with labels as eventually known, as known on day 30, and as known with the last 14 days left out.
+*Goal.* Add a complaint feature computed point-in-time and from the extract, and compare offline and production PR-AUC. Then train with labels as eventually known, as known on day 30, and as known with the last 14 days left out.
 
 *Setup.* Python 3.11 or later, standard library only. The lab is `labs/ch68_fraud_dataset/dataset_lab.py`. Complaints come from fraud reports and from ordinary disputes on 1% of honest transactions. Training uses days before the snapshot; testing, the days after up to day 44.
 
@@ -134,7 +134,7 @@ def complaint_7d(leaky, seed=68):
 | Part B, as known, last 14 days left out | 55,791 rows, 127 labelled, 0 hidden; PR-AUC 0.536 |
 | `--snapshot-day 40 --maturity-days 7` | 39 hidden on day 40; 7-day window leaves 11 hidden |
 
-The leak promised a jump from 0.559 to 0.638 and delivered a fall to 0.431. A fifth of the training frauds were labelled honest on the snapshot day; leaving out the immature fortnight removes all of them.
+The leak promised a jump from 0.559 to 0.638 and delivered a fall to 0.431. A fifth of the training frauds were labelled honest on the snapshot day; leaving out the immature fortnight removes all of them. PR-AUC hardly moves, from 0.535 to 0.536, because about half the training rows go too.
 
 *When your result differs.* The network and the reports use a fixed seed, so Table 68.2 must match exactly. If it differs, check that you left `--snapshot-day` and `--maturity-days` at their defaults; only the last row changes them.
 
@@ -175,6 +175,10 @@ The answers are in `solutions/ch68_fraud_dataset/ANSWERS.md`.
 
 9. "How would you build a training set for a fraud model so that it matches what the model will see in production?"
 
+*Write your own*
+
+10. You want to predict something at your school or workplace, such as which pupils will not return next term. List five columns you could use and the day each value becomes known. Mark every leak, then set a snapshot day and a maturity window with a reason for each.
+
 ## 68.9 Design record: A decision record for the training set
 
 The artefact here is a decision record (template in Appendix A). Table 68.3 fills one from the lab results and the answer-key extensions.
@@ -208,7 +212,7 @@ Now do the same for your own system.
 
 *Failure stories.* In the lab, a complaint feature promised PR-AUC 0.638 offline and delivered 0.431 in production, worse than the 0.559 of the point-in-time feature (from the lab, default seed). Source: the lab, not an outside incident.
 
-*Last checked.* December 2026. The cited paper was recalled and not re-fetched; check the edition before quoting a page.
+*Last checked.* December 2026. The authors, title, venue and year of the cited paper were checked; its text was not reread, so check any page before quoting it.
 
 *Further reading.* Shachar Kaufman, Saharon Rosset and Claudia Perlich, "Leakage in Data Mining: Formulation, Detection, and Avoidance", KDD 2011. [Chapter 66](ch:66) measures the report delays and [Chapter 72](ch:72) builds the same features at serving time.
 

@@ -1,12 +1,12 @@
 ---
 title: "Database indexing"
-description: "Predict which queries an index serves and which it defeats, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "A roadside check must find one plate among a million. Predict which queries an index serves and which it defeats, then test it in a lab you run yourself."
 chapter: 22
 part: 2
 needs: [12]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 12](ch:12) (an index turns a scan into a search). You will meet: composite index, covering index, hash index, inverted index. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -15,7 +15,7 @@ updated: 2026-12-21
 
 A national vehicle register holds a million number plates. Traffic officers at roadside checks look up a plate and expect the owner, make and insurance status in under a second, over a slow mobile connection. Licensing offices search for every plate in a series. Analysts count tractors by district.
 
-[Chapter 12](ch:12) showed that an index turns a scan into a search. This chapter opens the index up and answers three questions: how does a B-tree find one plate among a million in a handful of reads, which queries can it not help however it is built, and what does every index cost on each new registration?
+[Chapter 12](ch:12) showed that an index turns a scan into a search. This chapter opens the index up and answers three questions. How does a B-tree find one plate among a million in a handful of reads? Which queries can it not help, however it is built? What does every index cost on each new registration?
 
 ## 22.2 Learning goals: Predict which queries an index serves and which it defeats
 
@@ -31,7 +31,7 @@ By the end of this chapter you will be able to:
 
 *B-tree.* A B-tree (the B-tree index of [Chapter 12](ch:12)) keeps keys sorted in nodes that each hold many keys; a database node is one page, a few kilobytes, holding hundreds of keys. Leaves hold the keys (and row pointers); inner nodes hold the first key of each child. A lookup starts at the root, picks the child whose range contains the key, and repeats down to a leaf. Inserts split full nodes, so the tree stays balanced: every leaf is at the same depth.
 
-*Height.* Each level divides the search by the keys per node. With 64 keys per node and 1,000,000 plates, the height is about 4, since 64 x 64 x 64 x 64 is over 16 million. In symbols, h = ceil(log_b N), where N is the number of keys and b the keys per node. So a million plates need 10 levels at b = 4 but only 3 or 4 at the hundreds of keys a page holds. Upper levels are read so often that they stay in memory; a lookup usually costs one or two disk reads.
+*Height.* Each level divides the search by the keys per node. With 64 keys per node and 1,000,000 plates, the height is 4: three levels reach only 64 × 64 × 64 = 262,144 keys, and four reach over 16 million. In symbols, the height is the logarithm of N to base b, rounded up, where N is the number of keys and b the keys per node. So a million plates need 10 levels at b = 4 but only 3 or 4 at the hundreds of keys a page holds. Upper levels are read so often that they stay in memory; a lookup usually costs one or two disk reads.
 
 *Ranges.* Because leaves are sorted and linked, a range (all plates from UAB to UAC) costs one descent plus a walk along the leaves that hold the answers.
 
@@ -47,11 +47,11 @@ By the end of this chapter you will be able to:
 
 *The cost.* Every insert, delete, and update of an indexed column changes each index, and each index takes memory and disk.
 
-This is drawn in Figure 22.1.
+Figure 22.1 follows one plate lookup down the levels of the tree.
 
-![A B-tree with 64 keys per node has four levels over one million plates: one root node, 4 inner nodes, 245 more inner nodes and 15,625 leaf nodes. A lookup follows one path and reads one node on each level, so 4 reads. A scan of the leaves would read all 15,625 nodes.](../images/ch22-figure-22-1.svg)
+![A B-tree over 1,000,000 number plates with 64 keys per node, drawn as four levels: 1 root node, 4 inner nodes, 245 inner nodes and 15,625 leaves. The lookup of plate UDR 623W reads one node on each level, following the keys UAA 000K, UDQ 542W, UDR 608H, UDR 623W, so it takes 4 reads to reach the leaf that holds the plate and its row pointer.](../images/ch22-figure-22-1.svg)
 
-**Figure 22.1.** B-tree over 1,000,000 plates, 64 keys per node: one lookup's path. Source: section 22.3.
+**Figure 22.1.** B-tree over 1,000,000 plates, 64 keys per node: one lookup's path. Each level narrows the search, so four reads are enough for a million plates. Source: section 22.3.
 
 At 64 keys per node, four levels cover a million plates: 1 root, 4 inner nodes, 245 more, then 15,625 leaves. A lookup touches one node on each.
 
@@ -97,7 +97,7 @@ Follow the steps:
 
 ## 22.7 The lab: Build a B-tree, then read query plans
 
-*Goal.* Bulk-load a B-tree over one million plates at several node sizes and count the nodes each lookup reads; ask SQLite how it runs six queries on a vehicle register; time inserts with zero to three extra indexes.
+*Goal.* Bulk-load a B-tree over one million plates at several node sizes and count the nodes each lookup reads. Ask SQLite how it runs six queries on a vehicle register. Then time inserts with zero to three extra indexes.
 
 *Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch22_indexing/plates_index_lab.py` in the companion repository. The plates are synthetic, in a made-up format: U, two letters, a space, three digits, one letter. Part A takes about five seconds; Part C's times depend on your machine.
 
@@ -179,6 +179,10 @@ The answers are in `solutions/ch22_indexing/ANSWERS.md`.
 
 9. "Traffic officers look up plates at roadside checks; licensing offices search plates by series; analysts count vehicles by district and type. Design the indexes for the vehicle register, and say what you would not index."
 
+*Write your own*
+
+10. Write down four questions that people ask of a stock book or register you know. For each, name the index that would serve it, or say why none can. Keep two indexes at most, compute the B-tree height at 100 keys a node, and count the writes per new row.
+
 ## 22.9 Design record: An index decision record for the vehicle register
 
 The artefact here is a decision record (template in Appendix A). Table 22.3 fills one from the lab results.
@@ -210,7 +214,7 @@ Now do the same for your own system.
 - Is the write cost of the indexes on the busiest table known?
 - Is there a list of indexes no plan has used in a quarter?
 
-*Failure stories.* Winand's guide to SQL indexing names the same causes of an ignored index that this chapter does: a function on the column, a leading wildcard, and a composite whose first column the query does not constrain. Source: Markus Winand, *SQL Performance Explained*, 2012, and its companion site, recalled and not re-fetched in this run (December 2026).
+*Failure stories.* Winand's guide to SQL indexing names the same causes of an ignored index that this chapter does: a function on the column, a leading wildcard, and a composite whose first column the query does not constrain. Source: Markus Winand, *SQL Performance Explained*, 2012, and its companion site; its details were checked in December 2026, but the passage was not read again.
 
 *Further reading.* Rudolf Bayer and Edward McCreight, the 1972 paper in *Acta Informatica* that introduced the B-tree. Douglas Comer, "The Ubiquitous B-Tree", *ACM Computing Surveys*, 1979.
 

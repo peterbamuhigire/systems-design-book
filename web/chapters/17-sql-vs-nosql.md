@@ -1,12 +1,12 @@
 ---
 title: "SQL vs NoSQL"
-description: "Count reads and writes in each model and choose from the access pattern, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "A cooperative changes its name and the two designs part ways. Count reads and writes in each model and choose from the access pattern, with a lab."
 chapter: 17
 part: 2
 needs: [4, 12]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 4](ch:4) (a transaction is all or nothing) and [Chapter 12](ch:12) (the access pattern decides the layout). You will meet: relational model, normalisation, NoSQL, document store, key-value database, wide-column store, graph store, denormalisation, schema. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -46,11 +46,11 @@ By the end of this chapter you will be able to:
 
 *Choosing.* Start from the access patterns ([Chapter 12](ch:12)). Data read together as one unit, rarely shared and rarely changed in many places, suits documents. Data shared by many records, changed in one place, or queried in many different ways suits tables. Many systems use both.
 
-This is drawn in Figure 17.1.
+Figure 17.1 shows where a cooperative's name is stored in each model, and what a rename has to change.
 
-![Top: in the relational model one coops row holds the name and each of the 200 listings refers to it by id, so a rename updates one row. Bottom: in the document model every listing document embeds the name, so a rename rewrites 200 documents and a crash after 80 leaves 120 listings with the old name.](../images/ch17-figure-17-1.svg)
+![Top, the relational model: a row of listings points to a row of farmers, which points to one row of coops, where the name Cooperative 07 is stored once, so a rename changes 1 row. Bottom, the document model: each of the 200 listing documents holds its own copy of the name. The rename to Elgon Hills Growers rewrites them one by one and crashes after 80, so 80 documents show the new name and 120 still show the old one.](../images/ch17-figure-17-1.svg)
 
-**Figure 17.1.** Cooperative 07 in both models. Source: section 17.3.
+**Figure 17.1.** Cooperative 07 in both models. The rename changes one row at the top; at the bottom a crash part of the way through leaves 120 old copies. Source: section 17.3.
 
 Both models answer a listing page correctly. They differ in where the cooperative's name lives, and so in what a rename costs.
 
@@ -96,7 +96,7 @@ Follow the steps:
 
 ## 17.7 The lab: Compare a join with a document, then rename a cooperative in both
 
-*Goal.* Load the same marketplace into a relational schema and a document schema, compare a listing page in each, rename a cooperative in each, then crash the document rename halfway and count the listings showing each name.
+*Goal.* Load the same marketplace into a relational schema and a document schema, compare a listing page in each and rename a cooperative in each. Then crash the document rename halfway and count the listings showing each name.
 
 *Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch17_sql_vs_nosql/marketplace_lab.py` in the companion repository. Both models live in SQLite: the document model stores each listing as a JSON text column and uses SQLite's JSON functions, which behave like a simple document store.
 
@@ -188,6 +188,10 @@ The answers are in `solutions/ch17_sql_vs_nosql/ANSWERS.md`.
 
 11. "Design the data model for a produce marketplace where buyers browse listings, farmers update prices daily, and cooperatives occasionally rename or merge. Which data do you embed, which do you reference, and why?"
 
+*Write your own*
+
+12. Choose a fact that many records repeat at your school or work, such as a teacher's name on report cards. Sketch it in both models. Count the writes when it changes and the records left wrong if the change stops at 100. Pick a model and say why.
+
 ## 17.9 Design record: A data-model decision record for the produce marketplace
 
 The artefact here is a decision record (template in Appendix A). Table 17.3 fills one from the lab results.
@@ -196,10 +200,10 @@ The artefact here is a decision record (template in Appendix A). Table 17.3 fill
 
 | Data | Choice | Reason | Revisit when |
 | --- | --- | --- | --- |
-| Listing, with photos and price history | Embedded in one document | Read together, owned by one listing | Listings are shared between sellers |
+| Listing, with photos and price history | Embedded in the listing, in a JSON column | Read together, owned by one listing | Listings are shared between sellers |
 | Cooperative name and district | Referenced by id | Shared by 200 listings; a rename is 1 write, not 200 (from the lab) | A page must be served without the extra lookup |
 | Farmer details | Referenced by id | Shared by the farmer's listings | The farmer count passes what one lookup can serve (assumption) |
-| Totals per district | Relational query, or a summary kept up to date | The document model reads all 8,000 documents (from the lab) | Reports run at peak time |
+| Totals per district | Relational query, or a summary kept up to date | The document model reads all 8,000 documents (exercise 6) | Reports run at peak time |
 | Rename job | Resumable and safe to repeat | A crash after 80 documents left two names (from the lab) | The store gains multi-document transactions |
 | Store | One relational database | Indexes, replicas and caching carry a marketplace of this size (assumption) | Write rates pass one server |
 
@@ -209,7 +213,7 @@ Now do the same for your own system.
 
 *Skippable on a first reading.*
 
-*Last checked.* December 2026. The statement about multi-document transactions was recalled from vendor documentation and not re-fetched; check the version you run.
+*Last checked.* December 2026. The statement about multi-document transactions was written from memory of the vendors' documentation; check the version you run.
 
 *Production realities.* Many document stores now offer multi-document transactions, often with limits on size and a cost in speed, so check the version you run. Relational databases also store JSON columns, so the choice is no longer all or nothing. Schema changes in a large relational table need a migration plan; schema changes in a document store need code that reads old and new shapes.
 
@@ -222,7 +226,7 @@ Now do the same for your own system.
 - Is the schema, in code or in the database, written down?
 - Is a reporting question answerable without reading every document?
 
-*Failure stories.* Kleppmann's book describes data models where copied data fell out of step because writes to several documents were not atomic, and recommends choosing from the shape of the relationships in the data. Sources were recalled from the named documents and not re-fetched in this run (December 2026).
+*Failure stories.* Kleppmann's book describes data models where copied data fell out of step because writes to several documents were not atomic, and recommends choosing from the shape of the relationships in the data. The details of the named works were checked in December 2026; the passages themselves were not read again.
 
 *Further reading.* E. F. Codd, "A Relational Model of Data for Large Shared Data Banks", *Communications of the ACM*, 1970. Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, the chapter on data models and query languages.
 

@@ -1,19 +1,19 @@
 ---
 title: "Database scaling"
-description: "Size a replica tier and say what lag does to a reader, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "Term starts, and one database cannot answer everyone. Size a replica tier and say what lag does to a reader, then test it in a lab you run yourself."
 chapter: 18
 part: 2
 needs: [2, 12, 14]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 2](ch:2) (a server queues work when it is busy), [Chapter 12](ch:12) (an index turns a scan into a lookup) and [Chapter 14](ch:14) (a cache answers repeat reads). You will meet: connection pool, read replica, read-your-writes. Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ## 18.1 The problem: Term starts, and one database cannot answer everyone
 
-A school-fees platform lets parents check what they owe and pay by mobile money. For most of the term it is quiet. On the first days of term, parents in every district check balances and pay at once: 2,400 balance checks and 300 payments a second at the peak, against one database that can serve 1,500 queries a second.
+A school-fees platform lets parents check what they owe and pay by mobile money. For most of the term it is quiet. On the first days of term, parents in every district check balances and pay at once. The peak is 2,400 balance checks and 300 payments a second, against one database that can serve 1,500 queries a second.
 
 The obvious fix is more database machines. Writes, though, cannot simply be spread: every machine that answers balance questions must know about every payment. This chapter answers one question: what does each scaling technique buy, what does it cost, and what bug do read replicas bring with them?
 
@@ -35,7 +35,7 @@ By the end of this chapter you will be able to:
 
 **Connection pool.** Each database connection costs memory and a process or thread on the server. Thousands of application workers each holding a connection can exhaust the server before any query runs. A connection pool keeps a bounded number of connections open and lends them to workers in turn.
 
-**Read replica.** The primary takes every write and ships a log of changes to one or more replicas, which serve reads ([Chapter 19](ch:19) covers the log). A read replica is a copy of the database that serves reads and applies every write. Its load is therefore its share of the reads plus all of the writes. With 2,400 reads a second, 300 writes a second and 3 replicas, each replica carries 2,400 / 3 + 300 = 1,100 queries a second. In symbols, replica load = R / n + W, so the number of replicas needed is n >= R / (C_r - W), where R is the read rate, W the write rate, n the number of replicas and C_r one replica's capacity. As W approaches C_r, the number of replicas needed grows without limit: replicas divide reads, never writes.
+**Read replica.** The primary takes every write and ships a log of changes to one or more replicas, which serve reads ([Chapter 19](ch:19) covers the log). A read replica is a copy of the database that serves reads and applies every write. Its load is therefore its share of the reads plus all of the writes. With 2,400 reads a second, 300 writes a second and 3 replicas, each replica carries 2,400 / 3 + 300 = 1,100 queries a second. In symbols, let R be the read rate, W the write rate, n the number of replicas and C_r the capacity of one replica. Each replica carries R / n + W, so the number needed is n ≥ R / (C_r − W). As W approaches C_r, the number of replicas needed grows without limit: replicas divide reads, never writes.
 
 *Replication lag* ([Chapter 7](ch:7)) is the time between a write committing on the primary and appearing on a replica. It is usually under a second and grows under load. A parent who pays and then checks their balance on a replica may see the old balance and pay again.
 
@@ -43,11 +43,11 @@ By the end of this chapter you will be able to:
 
 *Splitting the data.* When writes outgrow one primary, the data itself must be divided: by function (payments in one database, school records in another) or by key ([Chapter 21](ch:21), sharding).
 
-This is drawn in Figure 18.1.
+Figure 18.1 shows the reads and writes that each replica carries at the peak, first with three replicas and then with two.
 
-![One primary takes 300 writes a second and sends its log to three read replicas. The 2,400 reads a second are shared, 800 to each replica, but every replica also applies all 300 writes, so each carries 1,100 queries a second against a capacity of 1,200. With two replicas each would carry 1,500 and be overloaded.](../images/ch18-figure-18-1.svg)
+![Top: parents' payments, 300 writes a second, go to the primary, which copies all of them to each of three read replicas. Balance checks, 2,400 reads a second, are shared: 800 to each replica. Bottom, bars for one replica against its capacity of 1,200 queries a second: with 3 replicas it carries 800 reads and 300 writes, 1,100 together, and fits; with 2 replicas it carries 1,200 reads and 300 writes, 1,500, and is overloaded.](../images/ch18-figure-18-1.svg)
 
-**Figure 18.1.** Database tier with three read replicas at the term-start peak. Source: section 18.3.
+**Figure 18.1.** Database tier with three read replicas at the term-start peak. Losing one replica raises the reads on the other two but not the writes, which every replica already carries in full. Source: section 18.3.
 
 With three replicas each carries 1,100 queries a second, under its 1,200 capacity. With two, each would carry 1,500: the 300 applied writes push them over, though the reads alone would just fit.
 
@@ -55,13 +55,13 @@ With three replicas each carries 1,100 queries a second, under its 1,200 capacit
 
 ## 18.4 Worked example: Three replicas fit the peak, and 1,300 writes break every count
 
-R = 2,400 reads a second, W = 300 writes a second, C_r = 1,200 a second. The formula gives n >= 2,400 / (1,200 - 300) = 2.67, so three replicas; add a fourth as a spare and for headroom. Table 18.1 shows the load at each count.
+R = 2,400 reads a second, W = 300 writes a second, C_r = 1,200 a second. The formula gives n ≥ 2,400 / (1,200 − 300) = 2.67, so three replicas; add a fourth as a spare and for headroom. Table 18.1 shows the load at each count.
 
 **Table 18.1.** Replica count against load on the primary and on each replica
 
 | Replicas | Primary load | Each replica's load | Replica mean response (M/M/1) |
 | --- | --- | --- | --- |
-| 0 | 2,700/s | (none) | overloaded |
+| 0 | 2,700/s | (none) | no replicas; the primary is overloaded |
 | 2 | 300/s | 1,500/s | overloaded |
 | 3 | 300/s | 1,100/s | 10.0 ms |
 | 4 | 300/s | 900/s | 3.3 ms |
@@ -90,7 +90,7 @@ Follow the steps:
 - *Reading your own write from a replica.* Symptom: the parent sees the old balance and pays twice. Fix: route a writer's reads to the primary for a window.
 - *No limit on connections.* Symptom: autoscaled application servers open more connections than the database can hold. Fix: pool them.
 - *Ignoring lag until an incident.* Symptom: users report old data and nobody knows how old. Fix: monitor lag, and take a replica out of rotation when it falls too far behind.
-- *Running the monthly report on the live store.* Symptom: the hospital's month-end report holds the primary for minutes and the admission desk freezes. Fix: run reports on a read replica or a reporting copy, and accept that the report is as old as the copy's lag.
+- *Running the monthly report on the live store.* Symptom: the ministry's monthly fees report holds the primary for minutes, and parents' payments wait behind it. Fix: run reports on a read replica or a reporting copy, and accept that the report is as old as the copy's lag.
 
 ## 18.7 The lab: Size a replica tier, then catch a stale balance
 
@@ -187,6 +187,10 @@ The answers are in `solutions/ch18_database_scaling/ANSWERS.md`.
 
 9. "Design the database tier for a school-fees platform whose load rises tenfold in the first three days of each term. Reads outnumber writes eight to one. What do you do first, how do you size it, and what do you watch?"
 
+*Write your own*
+
+10. Choose a service that people mostly read from, such as exam results or savings balances. Estimate its peak reads and writes a second and what one server can handle. Compute the replicas needed and the load on each, then name one read that must go to the primary.
+
 ## 18.9 Design record: A scaling decision record for the school-fees platform
 
 The artefact here is a decision record (template in Appendix A). Table 18.3 fills one from the lab results.
@@ -219,14 +223,14 @@ Now do the same for your own system.
 - Is there a read-your-writes rule, and does it cover a second device?
 - Is the plan for writes above one machine written down?
 
-*Failure stories.* Terry and colleagues named the guarantees (read-your-writes among them) that a reader loses when a store is replicated, and Kleppmann's book describes the stale-balance style of anomaly in the same terms. Sources were recalled from the named works and not re-fetched in this run (December 2026).
+*Failure stories.* Terry and colleagues named the guarantees (read-your-writes among them) that a reader loses when a store is replicated, and Kleppmann's book describes the stale-balance style of anomaly in the same terms. The details of the named works were checked in December 2026; the passages themselves were not read again.
 
 *Further reading.* Douglas Terry et al., "Session Guarantees for Weakly Consistent Replicated Data", Parallel and Distributed Information Systems (PDIS), 1994. Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, the chapter on replication.
 
 ## 18.11 Summary: Remove work, then scale up, then replicate reads
 
 - Remove work first (indexes, caching), then scale up, then add replicas.
-- Every replica applies every write: size replicas as R / (C_r - W), and expect replicas to fail as writes approach a replica's capacity.
+- Every replica applies every write: size replicas as R / (C_r − W), and expect replicas to fail as writes approach a replica's capacity.
 - Replication lag makes replicas eventually consistent; route a user's reads to the primary just after they write.
 - When writes outgrow one primary, split the data ([Chapter 21](ch:21)).
 

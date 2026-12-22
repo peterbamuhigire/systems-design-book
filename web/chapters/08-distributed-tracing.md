@@ -1,12 +1,12 @@
 ---
 title: "Distributed tracing"
-description: "Read a trace, find the critical path and choose a sampling rule, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "Every team's dashboard is green and the purchase still takes 412 ms. Read a trace, find the critical path and choose a sampling rule, with a lab."
 chapter: 8
 part: 1
 needs: [2]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 2](ch:2) (latency is service time plus waiting). You will meet: trace, span, context propagation, waterfall, total time, self time, critical path, sampling, head-based sampling, tail-based sampling. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -29,7 +29,7 @@ By the end of this chapter you will be able to:
 
 ## 8.3 Core ideas: Spans joined by context show where the time went, and the critical path sets the latency
 
-*Traces and spans.* A **trace** is the record of one request. It is made of **spans**: one span per unit of work (an Hypertext Transfer Protocol (HTTP) handler, a database query, a call to another service), each with a name, a start time, an end time and a parent. The spans form a tree whose root is the first service the request reached.
+*Traces and spans.* A **trace** is the record of one request. It is made of **spans**: one span per unit of work (a Hypertext Transfer Protocol (HTTP) handler, a database query, a call to another service), each with a name, a start time, an end time and a parent. The spans form a tree whose root is the first service the request reached.
 
 **Context propagation** carries the trace through every call. When service A calls service B, it passes the trace id and its own span id in a header. The W3C standard header is `traceparent`. B creates its spans as children of A's span. If any service in the chain drops the header, the trace breaks into pieces. OpenTelemetry is the common open-source toolkit that does this for most languages and frameworks.
 
@@ -46,11 +46,11 @@ Tracing every request is expensive at scale: storage, network and CPU. Systems k
 
 A worked case. A mobile-money platform settles 2,000,000 payments a day and 0.05% of them take over 30 seconds, which is 1,000 slow settlements. A 1% head sample keeps about 10 of the 1,000, chosen by chance, so the one settlement a customer is complaining about has a 1% chance of being on file. A tail rule that keeps every trace over 30 seconds keeps all 1,000. The price is memory: the collector holds every trace until it ends, so a 30-second settlement stays in the buffer for 30 seconds.
 
-The same spans as the table in 8.4 are drawn as a tree in Figure 8.1. The meter lookup, the tariff quote and payment ran one after another, and inside payment, the fraud score then the mobile-money debit; auth ran alongside the meter lookup and finished first, so it is the only span the request did not wait for.
+The whole trace, all ten spans, is drawn as a tree in Figure 8.1; the table in 8.4 leaves out the three lookups inside the meter and tariff spans. The meter lookup, the tariff quote and the payment ran one after another. Inside the payment, the fraud score ran first and the mobile-money debit second. Auth ran alongside the meter lookup and finished before it, so the request did not wait for auth.
 
-![Ten spans under the gateway. Every span is on the critical path except auth.verify_token, which overlapped meter.lookup and finished first.](../images/ch08-figure-8-1.svg)
+![A tree of 10 spans, read from left to right, each with its time. The gateway, 412 ms, calls auth.verify_token, 18 ms; meter.lookup, 54 ms, which calls redis GET meter:42, 3 ms and postgres SELECT meter, 45 ms; tariff.quote, 58 ms, which calls subsidy.lookup, 46 ms; payment.collect, 284 ms, which calls fraud.score, 36 ms and mobile_money.debit, 238 ms. Blue spans with heavy arrows are on the critical path. Only auth.verify_token is white: it ran alongside meter.lookup and finished first.](../images/ch08-figure-8-1.svg)
 
-**Figure 8.1.** Token-purchase trace as a tree with the critical path highlighted. Source: section 8.3.
+**Figure 8.1.** Token-purchase trace as a tree with the critical path highlighted. Only the check of the token is white, because it ran beside a slower call and delayed nothing. Source: lab ch08_distributed_tracing, `python -m labs.ch08_distributed_tracing.tracing_lab`.
 
 *Takeaway.* Speed up only the spans on the critical path, found by self time, and sample so that errors and slow traces are the ones you keep.
 
@@ -59,11 +59,9 @@ The same spans as the table in 8.4 are drawn as a tree in Figure 8.1. The meter 
 The token-purchase trace in the lab is in Table 8.1. Find the critical path in four steps:
 
 1. *Start at the end.* The gateway span ends at 412 ms.
-2. *Walk back.* At each level take the child that finished last.
+2. *Walk back.* At each level take the child that finished last, then the one that finished last before that child started, and so on.
 3. *Skip overlaps.* A child that ran in parallel with a longer one is off the path.
 4. *Add self time.* Time not covered by children belongs to the parent.
-
-*Try it with.* Suppose fraud.score ran from 124 to 220 ms. Would it join the critical path? Why?
 
 **Table 8.1.** Spans of the token-purchase trace with start, end and parent
 
@@ -79,9 +77,11 @@ The token-purchase trace in the lab is in Table 8.1. Find the critical path in f
 
 Auth and the meter lookup ran in parallel (they overlap). The tariff quote waited for both; payment waited for the tariff. Walk back from the gateway's end: payment finished last; the tariff quote finished before payment started; the meter lookup finished before the tariff started; auth is skipped, because it overlapped the meter lookup. Inside payment, the mobile-money debit finished last and the fraud score finished before it started. So the critical path is the meter lookup, then the tariff, then payment (fraud score, then mobile-money debit), with auth the only span off it. The debit's self time is 238 ms, 58% of the request. Making auth twice as fast would save nothing: it ran alongside the meter lookup, which took longer.
 
+*Try it with.* Suppose fraud.score ran from 124 to 220 ms. Would it join the critical path? Why?
+
 ## 8.5 Trade-offs: Sampling saves storage and can throw away the traces you need
 
-- *Sampling rate vs cost.* At 10,000 requests a second with 20 spans each, tracing everything means 200,000 spans a second to store. Tail sampling keeps cost close to a 1-2% head sample while keeping all errors. Choose this when errors and slow requests are rare and you must keep them.
+- *Sampling rate vs cost.* At 10,000 requests a second with 20 spans each, tracing everything means 200,000 spans a second to store. Tail sampling keeps cost close to a head sample of 1% to 2% while keeping all errors. Choose this when errors and slow requests are rare and you must keep them.
 - *Tail sampling needs whole traces in one place.* All spans of a trace must reach the same collector, which needs routing by trace id and enough memory to buffer recent traces.
 - *Instrumentation depth.* Auto-instrumentation covers HTTP, gRPC and database clients. Business steps ("apply promotions") need manual spans, or they show up only as unexplained self time. Choose this when a step is slow and no span names it.
 - *Traces, metrics and logs work together.* Metrics tell you *that* p99 rose; traces tell you *where*; logs tell you *why*. Link them by trace id.
@@ -154,11 +154,11 @@ def tail_sample(traces, slow_ms, base_rate, seed=9):
 5. Suppose `meter.lookup` ran from 20 to 100 ms instead. What happens to the tariff quote's start time in a real system, and how much longer would the whole request take?
 6. In Part C, find the head-based rate that keeps at least 50 of the 57 errors: try `--head-rate 0.5`, then higher. How many traces does it keep in total, compared with tail sampling?
 
-*Results to expect.* The waterfall, drawn in Figure 8.2, shows auth and the meter lookup overlapping at the start, then the tariff quote, then payment, which covers most of the request. Table 8.2 lists the critical path.
+*Results to expect.* Figure 8.2 draws the waterfall: time in milliseconds runs across, and each bar is one span. It shows auth and the meter lookup overlapping at the start, then the tariff quote, then payment, which covers most of the request. Table 8.2 lists the critical path.
 
-![Spans on a shared time axis from 0 to 412 ms. Auth and the meter lookup overlap at the start, then the tariff quote, then payment, whose mobile-money debit runs 238 ms, 58 percent of the request.](../images/ch08-figure-8-2.svg)
+![Ten spans as bars on one time axis from 0 to 412 ms, each indented under its parent. auth.verify_token, off the critical path, and meter.lookup overlap at the start; tariff.quote follows, then payment.collect. Inside payment, fraud.score runs first and then mobile_money.debit, hatched, takes 238 ms, 58% of the request and the most self time of any span. Start and end of each, in ms: gateway POST /tokens 0 to 412; auth.verify_token 3 to 21; meter.lookup 4 to 58; redis GET meter:42 6 to 9; postgres SELECT meter 10 to 55; tariff.quote 60 to 118; subsidy.lookup 64 to 110; payment.collect 121 to 405; fraud.score 124 to 160; mobile_money.debit 163 to 401.](../images/ch08-figure-8-2.svg)
 
-**Figure 8.2.** Waterfall of the token-purchase trace. Source: lab ch08_distributed_tracing, `python -m labs.ch08_distributed_tracing.tracing_lab`.
+**Figure 8.2.** Waterfall of the token-purchase trace. The hatched bar, the mobile-money debit, takes 58% of the request, so it is the first place to look for time. Source: lab ch08_distributed_tracing, `python -m labs.ch08_distributed_tracing.tracing_lab`.
 
 **Table 8.2.** Lab results: critical path with total and self time
 
@@ -188,11 +188,11 @@ There are 10,000 traces, 57 of them errors; 99 are slower than the p99 of 538 ms
 | Head-based 10% | 1,080 | 2 | 8 |
 | Tail: errors + slow + 1% | 232 | 57 | 99 |
 
-The 1% head sample kept 119 traces and not one error. Tail sampling stored only twice as many traces and kept every error and every slow request. The same counts are plotted in Figure 8.3.
+The 1% head sample kept 119 traces and not one error. Tail sampling stored only twice as many traces and kept every error and every slow request. Figure 8.3 plots the same counts, one row for each strategy: each square is one error or one slow request, filled if its trace was kept.
 
-![Of 10,000 traces with 57 errors and 99 slower than p99. Head 1% keeps 119 traces, 0 errors and 2 slow. Head 10% keeps 1080 traces, 2 errors and 8 slow. Tail: errors + slow + 1% keeps 232 traces, 57 errors and 99 slow.](../images/ch08-figure-8-3.svg)
+![Three rows, one for each strategy. One square stands for each of the 57 errors and each of the 99 slow requests among 10,000 traces, and is filled if the strategy kept it. Head-based 1% stores 119 traces and keeps 0 of 57 errors and 2 of 99 slow requests. Head-based 10% stores 1,080 traces and keeps 2 of 57 errors and 8 of 99 slow requests. Tail-based stores 232 traces and keeps 57 of 57 errors and 99 of 99 slow requests.](../images/ch08-figure-8-3.svg)
 
-**Figure 8.3.** Errors and slow requests kept by sampling strategy. Source: lab ch08_distributed_tracing, `python -m labs.ch08_distributed_tracing.tracing_lab`.
+**Figure 8.3.** Errors and slow requests kept by sampling strategy. A filled square is a trace that was kept: the tail-based row is full, and the 1% head-based row is almost empty. Source: lab ch08_distributed_tracing, `python -m labs.ch08_distributed_tracing.tracing_lab`.
 
 *When your result differs.* The trace is built from fixed timings, so the critical path and the sampling counts must match exactly (119, 1,080 and 232 traces kept). A different count means the sampler or the seed was changed.
 
@@ -233,6 +233,10 @@ The answers are in `solutions/ch08_distributed_tracing/ANSWERS.md`.
 
 9. "Our p99 token-purchase latency doubled after a release, but no service's own p99 changed much. How would you find the cause using traces?"
 
+*Write your own*
+
+10. Trace one visit, order or parcel through a place you know. Record the start and end minute of at least five steps, two of which overlap. Draw the waterfall, mark the critical path, compute the self time of the whole visit and name the step you would shorten first.
+
 ## 8.9 Design record: A tracing decision record for the token-purchase service
 
 The artefact here is a decision record (template in Appendix A). Table 8.4 fills one from the lab results and the worked example, so that the next engineer can see why each choice was made.
@@ -264,7 +268,7 @@ Now do the same for your own system.
 - Can you jump from a trace to its logs by trace id?
 - Do you read self time on the critical path before you optimise?
 
-*Failure stories.* No outside incident is cited for this chapter; the failure shown, a 1% head sample that kept none of 57 errors, comes from the lab (from the lab, seed 1). Outside incident sources: NOT_ASSESSED. Sources were recalled from the named documents and not re-fetched in this run (December 2026).
+*Failure stories.* No outside incident is cited for this chapter; the failure shown, a 1% head sample that kept none of 57 errors, comes from the lab. The sources in this section were cited from memory of the named documents and were not reopened for this edition (December 2026).
 
 *Further reading.* Benjamin Sigelman et al., "Dapper, a large-scale distributed systems tracing infrastructure", Google technical report, 2010. The W3C Trace Context recommendation. The OpenTelemetry documentation on sampling.
 

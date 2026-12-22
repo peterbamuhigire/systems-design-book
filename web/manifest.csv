@@ -1,4 +1,14 @@
 number,part,slug,title
+F1,0,f01-what-a-system-is,What a system is
+F2,0,f02-how-systems-get-built,How systems get built
+F3,0,f03-how-a-computer-does-work,How a computer does work
+F4,0,f04-how-the-internet-carries-a-request,How the internet carries a request
+F5,0,f05-data-and-databases,Data and databases
+F6,0,f06-your-computer-as-a-workshop,Your computer as a workshop
+F7,0,f07-python-1-first-programs,Python 1: first programs
+F8,0,f08-python-2-the-python-the-labs-use,Python 2: the Python the labs use
+F9,0,f09-running-and-reading-the-labs,Running and reading the labs
+F10,0,f10-the-maths-in-this-book,The maths in this book
 1,1,01-scalability,Scalability
 2,1,02-latency-vs-throughput,Latency vs throughput
 3,1,03-cap-theorem,The CAP theorem
@@ -78,7 +88,7 @@ number,part,slug,title
 77,8,77-requirements-and-quality-scenarios,Requirements and quality scenarios
 78,8,78-decisions-design-documents-and-traceability,"Decisions, design documents and traceability"
 79,8,79-threats-and-trust-boundaries,Threats and trust boundaries
-80,8,80-personal-data-and-the-law,"Personal data and the law"
+80,8,80-personal-data-and-the-law,Personal data and the law
 81,8,81-money-that-adds-up,Money that adds up
 82,8,82-many-customers-one-system,"Many customers, one system"
 83,8,83-running-a-live-system,Running a live system

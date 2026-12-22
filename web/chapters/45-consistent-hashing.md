@@ -1,19 +1,19 @@
 ---
 title: "Consistent hashing for prepaid-electricity token servers"
-description: "Place keys on a ring, even the load and bound the busiest server, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "Adding or losing a token server must move as few meters as possible. Place keys on a ring, even the load and bound the busiest server, with a lab."
 chapter: 45
 part: 5
 needs: [15, 21, 41]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
-*Needs: [Chapter 15](ch:15) (a cache keeps hot items near the reader), [Chapter 21](ch:21) (sharding splits data across machines by a key) and [Chapter 41](ch:41) (replicas sit on a hash ring). You will meet: consistent-hash ring, bounded loads. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: [Chapter 15](ch:15) (a hash ring places keys on servers), [Chapter 21](ch:21) (sharding splits data across machines by a key) and [Chapter 41](ch:41) (replicas sit on a hash ring). You will meet: consistent-hash ring, bounded loads. Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ## 45.1 The problem: Adding or losing a token server must move as few meters as possible
 
-Customers top up prepaid electricity meters by mobile money and receive a 20-digit token to type into the meter. Each meter's state (credit, tariff band, the last token number issued) lives on one of eight token servers; each purchase must go to the server that holds its meter. The utility will add servers as customers grow, and servers will fail, and in both cases as few meters as possible should change server, because each move means copying state and risking a duplicate token. The question: how do we add or lose a server and move as few meters as possible?
+Customers top up prepaid electricity meters by mobile money and receive a 20-digit token to type into the meter. Each meter's state (credit, tariff band, the last token number issued) lives on one of eight token servers; each purchase must go to the server that holds its meter. The utility will add servers as customers grow, and servers will fail. In both cases as few meters as possible should change server, because each move means copying state and risking a duplicate token. The question: how do we add or lose a server and move as few meters as possible?
 
 ## 45.2 Learning goals: Place keys on a ring, even the load and bound the busiest server
 
@@ -27,7 +27,7 @@ By the end of this chapter you will be able to:
 
 ## 45.3 Core ideas: A ring moves one arc where mod N moves almost everything
 
-*Mod N.* Taking a key's hash modulo the number of servers spreads keys evenly, but when N changes from 8 to 9, a key keeps its server only if its hash gives the same remainder for both: about one key in nine. Nearly everything moves.
+*Mod N.* Taking a key's hash modulo the number of servers spreads keys evenly. When N changes from 8 to 9, though, a key keeps its server only if its hash gives the same remainder for both: about one key in nine. Nearly everything moves.
 
 **Consistent-hash ring.** Hash servers and keys onto the same circle; a key belongs to the first server clockwise from it. A new server takes over only the arc between itself and the server before it; a removed server's arc passes to the next one. Only about 1/N of the keys move ([Chapter 41](ch:41) used the same ring for replicas).
 
@@ -37,11 +37,11 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 45.1.
 
-![Bars for the share of meters that move when a ninth server joins: hash mod N moves 88.9 percent, an ideal ring 11.1 percent and a ring with 100 virtual nodes 10.3 percent measured. The busiest server holds 2.15, 1.47, 1.09 and 1.04 times its share with 1, 10, 100 and 1,000 virtual nodes.](../images/ch45-figure-45-1.svg)
+![Left: a table of the lab's first seven meters with the server that hash mod 8 and then hash mod 9 gives each: 04230000000, s7 then s2; 04230000001, s2 then s8; 04230000002, s3 then s5; 04230000003, s1 then s2; 04230000004, s0 then s5; 04230000005, s7 then s6; 04230000006, s1 then s4. None of the seven keeps its server; in the lab 88.9% of meters move. Right: a ring of eight servers, s0 to s7. A ninth, s8, joins between s1 and s2 and takes only the arc between s1 and itself; in the lab, with 100 virtual nodes for each server, 10.3% of meters move.](../images/ch45-figure-45-1.svg)
 
-**Figure 45.1.** Mod N moves almost every meter when a server joins; a ring moves only one arc. Source: section 45.3.
+**Figure 45.1.** Mod N moves almost every meter when a server joins; a ring moves only one arc. Compare the two server columns on the left with the single short arc on the right. Source: sections 45.3 and 45.4.
 
-On the left every remainder changes; on the right the new server takes one arc, and the rest of the ring is untouched.
+On the left almost every remainder changes; on the right the new server takes one arc, and the rest of the ring is untouched.
 
 *Takeaway.* Use a ring so a change moves about 1/N of the keys, add virtual nodes to even the load, and bound loads when one server still runs hot.
 
@@ -77,7 +77,7 @@ At 2 KB of state per meter, mod N copies 178 MB; the ring copies about 21 MB.
 ## 45.6 Common mistakes: Four ways a ring still moves the wrong data
 
 - *Hash mod N for state that is expensive to move.* The fix is a ring, so that growth moves about 1/N of the state.
-- *One point per server.* Uneven, and a failure doubles one neighbour's load.
+- *One point per server.* Uneven, and a failure can nearly double one neighbour's load. Fix: 100 or more points per server.
 - *Forgetting capacity.* Equal shares for unequal servers.
 - *Moving keys before their state is copied.* A new server answers before it has the meter's last token number.
 
@@ -164,6 +164,10 @@ The answers are in `solutions/ch45_token_hashing/ANSWERS.md`.
 
 9. "Design how prepaid-meter records are spread over token servers so that servers can be added and can fail without reissuing or losing tokens."
 
+*Write your own*
+
+10. Suppose files or customers in an office are divided among clerks by number, and one more clerk joins. Count how many change hands if the rule is number modulo clerks, and how many if only a fair share moves. Name one busy file that neither rule can spread.
+
 ## 45.9 Design record: A decision record for the token-server ring
 
 The artefact here is a decision record (template in Appendix A). Table 45.3 fills one from the lab results and the answer-key extensions.
@@ -196,11 +200,11 @@ Now do the same for your own system.
 - Is there a bound or a cache for hot meters?
 - Are token numbers for one meter issued by one server at a time?
 
-*Failure stories.* The lab's own first design gave each server one point on the ring: the busiest server held 2.15 times its share, and when s3 failed all of its meters went to one neighbour, which then held 1.89 times its share (from the lab and the extensions, default seed). Source: the lab, not an outside incident.
+*Failure stories.* With one point for each server on the ring, the lab's busiest server held 2.15 times its share. When s3 failed, all of its meters went to one neighbour, which then held 1.89 times its share (from the lab and the extensions, default seed). Source: the lab, not an outside incident.
 
 *Further reading.* David Karger and others, "Consistent Hashing and Random Trees", STOC, 1997. Vahab Mirrokni, Mikkel Thorup and Morteza Zadimoghaddam, "Consistent Hashing with Bounded Loads", SODA, 2018.
 
-*Last checked.* December 2026. The papers cited were recalled and not re-fetched; check the proofs and bounds in the originals before relying on a figure.
+*Last checked.* December 2026. The cited papers' details were checked, but the papers were not read again; check the proofs and bounds in the originals before relying on a figure.
 
 ## 45.11 Summary: A ring moves about 1/N of the keys, virtual nodes even the load and bounds clip the rest
 

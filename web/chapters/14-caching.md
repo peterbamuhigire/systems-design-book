@@ -1,19 +1,19 @@
 ---
 title: "Caching"
-description: "Compute average latency, compare policies and choose a TTL, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "Every fare search pays for a 20 ms database read. Compute average latency, compare policies and choose a TTL, then test it in a lab you run yourself."
 chapter: 14
 part: 2
 needs: [2, 12]
 read_minutes: 120
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 2](ch:2) (latency is service time plus waiting) and [Chapter 12](ch:12) (a database reads pages from disk). You will meet: hit ratio, popularity skew, eviction policy, least recently used (LRU), least frequently used (LFU), first in, first out (FIFO) eviction, the optimal policy (OPT), scan pollution, time to live (TTL), invalidation, write-through, cache-aside. Time: about 2 hours to read, 1 hour for the lab.*
 
 ## 14.1 The problem: Every fare search pays for a 20 ms database read
 
-A bus-booking app shows the fare for every search: Kampala to Gulu, Mbarara to Kabale, and 2,000 other routes. Each fare lookup goes to the database and takes about 20 ms. Searches are far from even: a few dozen routes get most of them, and many routes are searched once a week.
+A bus-booking app shows the fare for every search: Kampala to Gulu, Mbarara to Kabale, or any other of its 2,000 routes. Each fare lookup goes to the database and takes about 20 ms. Searches are far from even: a few dozen routes get most of them, and many routes are searched once a week.
 
 Keeping recent fares in memory would answer most searches in about a millisecond. But memory is limited, so the cache must decide which fares to keep, and fares change, so it must decide how long to trust what it holds. This chapter measures both decisions. The question: how much memory buys how much speed, and how long can an answer be trusted?
 
@@ -58,13 +58,13 @@ Because t₂ is usually 10 to 100 times t₁, average latency is set almost enti
 
 **Cache-aside** is the most common pattern: on a lookup, read the cache; on a miss, read the database and store the result in the cache with a TTL.
 
-This is drawn in Figure 14.1.
+Figure 14.1 follows one fare lookup twice: once when the fare is in the cache and once when it is not.
 
-![A request for one fare first asks the cache. On a hit the cached fare is returned in about 1 millisecond. On a miss the application reads the database, which takes about 20 milliseconds, and stores the fare in the cache with a time to live.](../images/ch14-figure-14-1.svg)
+![Top, a hit: a traveller asks for the fare from Kampala to Gulu, the booking app looks in the cache and has the fare in 1 ms. Bottom, a miss: in step 1 the app looks in the cache and the fare is not there; in step 2 it reads the fare from the database, which takes 20 ms; in step 3 it stores the fare in the cache with a time to live (TTL), so the next search is a hit.](../images/ch14-figure-14-1.svg)
 
-**Figure 14.1.** Cache-aside lookup for one fare. Source: section 14.3.
+**Figure 14.1.** Cache-aside lookup for one fare. A miss costs three steps and 20 ms at the database, so that the next traveller gets a hit in 1 ms. Source: section 14.3.
 
-The eviction policy decides which entry makes room in the last box; the TTL decides when the diamond answers no even though the fare is in the cache.
+The eviction policy decides which entry makes room in step 3; the TTL decides when step 1 misses even though the fare is in the cache.
 
 *Takeaway.* Average latency is set by the misses, so raise the hit ratio first, and bound staleness with a TTL you can defend.
 
@@ -109,7 +109,7 @@ Follow the steps:
 
 ## 14.7 The lab: Compare LRU, LFU, FIFO and random, and tune TTLs
 
-*Goal.* Replay 200,000 fare searches over 2,000 routes with skewed popularity through five eviction policies, repeat with a nightly report mixed in, then measure hit ratio and stale answers for TTLs from 1 minute to a day while fares change.
+*Goal.* Replay 200,000 fare searches over 2,000 routes with skewed popularity through five eviction policies, then repeat with a nightly report mixed in. Last, measure hit ratio and stale answers for TTLs from 1 minute to a day while fares change.
 
 *Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch14_caching/fare_cache_lab.py` in the companion repository. Searches follow a Zipf distribution with a fixed seed. Each route's fare changes at random, on average every 6 hours.
 
@@ -176,15 +176,15 @@ if fetched is not None and now - fetched < ttl_s:
 | 2 hours | 72.0% | 7.16% |
 | 1 day | 72.1% | 35.09% |
 
-The hit ratios are plotted in Figure 14.2 and the TTL results in Figure 14.3.
+In Figure 14.2 the height of each bar is a hit ratio, in percent of lookups. Each policy has two bars: searches only, then searches with the nightly reports. Figure 14.3 plots the TTL results. Its horizontal axis is the TTL, from 1 minute to 1 day, on a logarithmic scale, and its vertical axis is the percentage of searches that were hits or stale answers.
 
-![A grouped bar chart of hit ratio for five policies, in percent, searches only and then with nightly reports. LRU 50.6 and 46.1, LFU 63.2 and 58.1, FIFO 45.3 and 41.3, Random 45.2 and 41.1, and the OPT limit 69.4 and 64.2. Every policy loses four to five points when the reports run, and LFU is highest among the real policies.](../images/ch14-figure-14-2.svg)
+![Pairs of bars for five policies: the hit ratio in percent with searches only, then with nightly reports as well. LRU 50.6 and 46.1; LFU 63.2 and 58.1; FIFO 45.3 and 41.3; Random 45.2 and 41.1; OPT (the limit) 69.4 and 64.2. Every policy loses 4.0 to 5.2 points when the reports run, and LFU is the best of the four real policies.](../images/ch14-figure-14-2.svg)
 
-**Figure 14.2.** Hit ratio by cache policy with and without nightly reports. Source: section 14.7.
+**Figure 14.2.** Hit ratio by cache policy with and without nightly reports. The nightly reports cost every policy a few points, and LFU stays closest to the limit in both sets of bars. Source: section 14.7.
 
-![A line chart against five time-to-live values from 1 minute to 1 day. The hit ratio rises from 41.9 percent at 1 minute to 71.0 at 30 minutes and then flattens at 72.0 and 72.1. Stale answers rise from 0.05 percent through 0.39, 2.19 and 7.16 to 35.09 percent at 1 day, so beyond about 30 minutes a longer TTL only makes the cache wrong more often.](../images/ch14-figure-14-3.svg)
+![Two lines against the time to live (TTL) on a log scale, both as a percentage of searches. Hit ratio: 41.9 at 1 min, 60.9 at 5 min, 71.0 at 30 min, 72.0 at 2 hours, 72.1 at 1 day. Stale answers: 0.05 at 1 min, 0.39 at 5 min, 2.19 at 30 min, 7.16 at 2 hours, 35.09 at 1 day. After 30 minutes the hit ratio is almost flat while stale answers climb steeply.](../images/ch14-figure-14-3.svg)
 
-**Figure 14.3.** Hit ratio and stale answers as the TTL grows. Source: section 14.7.
+**Figure 14.3.** Hit ratio and stale answers as the TTL grows, with the TTL on a logarithmic scale. After about 30 minutes a longer TTL adds almost no hits and many more out-of-date fares. Source: section 14.7.
 
 LFU comes within about 6 points of the best possible policy, because popularity in this workload is stable. Random is as good as FIFO. In Part B all policies lose ground, because the reports add 19,000 one-off lookups that rarely hit and push popular fares out. In Part C, the hit ratio stops improving after about 30 minutes while stale answers keep climbing: beyond that point, a longer TTL only makes the cache wrong more often.
 
@@ -225,6 +225,10 @@ The answers are in `solutions/ch14_caching/ANSWERS.md`.
 
 9. "Our bus-booking app's database is at 90% CPU, mostly from fare lookups. Design a cache in front of it. How big, which eviction policy, what TTL, and what happens when a fare changes?"
 
+*Write your own*
+
+10. Think of a school office or pharmacy that answers the same questions all day. List the ten commonest, guess how often each is asked, and put three on a card. Compute the card's hit ratio and the mean answer time, then set a TTL for one answer.
+
 ## 14.9 Design record: A cache decision record for the fare search
 
 The artefact here is a decision record (template in Appendix A). Table 14.4 fills one from the lab results.
@@ -257,7 +261,7 @@ Now do the same for your own system.
 - Are errors and empty results cached for a short time only?
 - Can the database survive an empty cache?
 
-*Failure stories.* The Facebook memcache paper (Nishtala et al., 2013) describes how a popular key that expires makes many clients hit the database together, and how leases reduce it. Sources were recalled from the named documents and not re-fetched in this run (December 2026).
+*Failure stories.* The Facebook memcache paper (Nishtala et al., 2013) describes how a popular key that expires makes many clients hit the database together, and how leases reduce it. The details of the named works were checked in December 2026; the passages themselves were not read again.
 
 *Further reading.* László Bélády, "A study of replacement algorithms for a virtual-storage computer", *IBM Systems Journal*, 1966. Rajesh Nishtala et al., "Scaling Memcache at Facebook", NSDI, 2013.
 

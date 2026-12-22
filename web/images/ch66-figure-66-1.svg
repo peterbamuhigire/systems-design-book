@@ -1,32 +1,115 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 204" width="580" height="204" role="img">
-<title>Fraud decision at the payment and delayed labels</title>
-<desc>A time line. On day 0 a transfer arrives and the service chooses one of four actions within about 200 milliseconds: allow, hold for a check, warn and delay, or block. Takeovers are reported on average 2.0 days later and scams 8.2 days later, so the most recent transactions have no label yet.</desc>
-<rect width="580" height="204" fill="#FFFFFF"/>
-<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">One transaction: the decision is made at once, the label arrives days later</text>
-<line x1="30" y1="120" x2="560" y2="120" stroke="#1A1A1A" stroke-width="2"/>
-<rect x="30" y="56" width="130" height="44" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="95.0" y="75.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Day 0: a transfer</text>
-<text x="95.0" y="89.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">arrives (about 200 ms)</text>
-<line x1="95" y1="100" x2="95" y2="112" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="95,120 91,112 99,112" fill="#1A1A1A"/>
-<rect x="180" y="40" width="90" height="30" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="225.0" y="59.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">allow</text>
-<line x1="160" y1="78" x2="225" y2="70" stroke="#6B6B6B" stroke-width="1"/>
-<rect x="276" y="40" width="90" height="30" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="321.0" y="59.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">hold for a check</text>
-<line x1="160" y1="78" x2="321" y2="70" stroke="#6B6B6B" stroke-width="1"/>
-<rect x="372" y="40" width="90" height="30" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="417.0" y="59.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">warn and delay</text>
-<line x1="160" y1="78" x2="417" y2="70" stroke="#6B6B6B" stroke-width="1"/>
-<rect x="468" y="40" width="90" height="30" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="513.0" y="59.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">block</text>
-<line x1="160" y1="78" x2="513" y2="70" stroke="#6B6B6B" stroke-width="1"/>
-<text x="370.0" y="34.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">Choose one action before the money moves</text>
-<circle cx="270" cy="120" r="5" fill="#0F3A66"/>
-<circle cx="520" cy="120" r="5" fill="#C25A00"/>
-<text x="270.0" y="142.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Day 2.0: takeovers</text>
-<text x="270.0" y="156.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">are reported</text>
-<text x="520.0" y="142.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Day 8.2: scams</text>
-<text x="520.0" y="156.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">are reported</text>
-<text x="20.0" y="190.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Until the report arrives the transaction looks honest, so recent days are not yet labelled.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 262" width="432" height="262" role="img">
+<title>The fraud decision and its late labels</title>
+<desc>A phone sends a transfer to the fraud check, which has about 200 milliseconds to choose one of four actions before the money moves: allow, hold for a check, warn and delay, or block. Below, a time line in days. A typical takeover has no label until it is reported 2.0 days after the transaction, and a typical scam none until 8.2 days after it.</desc>
+<rect width="432" height="262" fill="#FFFFFF"/>
+<g transform="translate(14 30) scale(1.3750)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="0.97" stroke-linejoin="round" stroke-linecap="round"><rect x="9" y="2" width="14" height="28" rx="2.5"/><path d="M9 6.5H23 M9 25H23" fill="none"/><circle cx="16" cy="27.5" r="0.9" fill="#1A1A1A" stroke="none"/></g>
+<rect x="150" y="28" width="112" height="48" rx="5" fill="#CFE2F3"/>
+<rect x="150" y="28" width="112" height="48" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M52 52 L144 52" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M150 52 L142.8 48.52 L142.8 55.48 Z" fill="#1A1A1A"/>
+<g transform="translate(158 85) scale(0.5625)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="2.36" stroke-linejoin="round" stroke-linecap="round"><circle cx="16" cy="16" r="13"/><path d="M16 8V16L21.5 19.5" fill="none"/></g>
+<line x1="262" y1="52" x2="284" y2="52" stroke="#1A1A1A" stroke-width="1.33"/>
+<line x1="284" y1="17" x2="284" y2="101" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="308" y="6" width="118" height="22" rx="0" fill="#FFFFFF"/>
+<rect x="308" y="6" width="118" height="22" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M284 17 L302 17" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M308 17 L300.8 13.52 L300.8 20.48 Z" fill="#1A1A1A"/>
+<rect x="308" y="34" width="118" height="22" rx="0" fill="#FFFFFF"/>
+<rect x="308" y="34" width="118" height="22" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M284 45 L302 45" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M308 45 L300.8 41.52 L300.8 48.48 Z" fill="#1A1A1A"/>
+<rect x="308" y="62" width="118" height="22" rx="0" fill="#FFFFFF"/>
+<rect x="308" y="62" width="118" height="22" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M284 73 L302 73" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M308 73 L300.8 69.52 L300.8 76.48 Z" fill="#1A1A1A"/>
+<rect x="308" y="90" width="118" height="22" rx="0" fill="#FFFFFF"/>
+<rect x="308" y="90" width="118" height="22" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M284 101 L302 101" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M308 101 L300.8 97.52 L300.8 104.48 Z" fill="#1A1A1A"/>
+<line x1="2" y1="124" x2="430" y2="124" stroke="#6B6B6B" stroke-width="0.6"/>
+<rect x="78" y="154" width="56.42" height="22" rx="0" fill="#F8DDC2"/>
+<line x1="78" y1="158.5" x2="82.5" y2="154" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="78" y1="167.5" x2="91.5" y2="154" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="78.5" y1="176" x2="100.5" y2="154" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="87.5" y1="176" x2="109.5" y2="154" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="96.5" y1="176" x2="118.5" y2="154" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="105.5" y1="176" x2="127.5" y2="154" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="114.5" y1="176" x2="134.42" y2="156.08" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="123.5" y1="176" x2="134.42" y2="165.08" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="132.5" y1="176" x2="134.42" y2="174.08" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="78" y="154" width="56.42" height="22" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<g transform="translate(141.42 154) scale(0.6875)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.93" stroke-linejoin="round" stroke-linecap="round"><path d="M3 4H29V22H14L8 28V22H3Z"/><path d="M8 10H24 M8 15.5H19" fill="none"/></g>
+<rect x="78" y="186" width="228.79" height="22" rx="0" fill="#F8DDC2"/>
+<line x1="78" y1="190.5" x2="82.5" y2="186" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="78" y1="199.5" x2="91.5" y2="186" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="78.5" y1="208" x2="100.5" y2="186" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="87.5" y1="208" x2="109.5" y2="186" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="96.5" y1="208" x2="118.5" y2="186" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="105.5" y1="208" x2="127.5" y2="186" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="114.5" y1="208" x2="136.5" y2="186" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="123.5" y1="208" x2="145.5" y2="186" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="132.5" y1="208" x2="154.5" y2="186" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="141.5" y1="208" x2="163.5" y2="186" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="150.5" y1="208" x2="172.5" y2="186" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="159.5" y1="208" x2="181.5" y2="186" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="168.5" y1="208" x2="190.5" y2="186" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="177.5" y1="208" x2="199.5" y2="186" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="186.5" y1="208" x2="208.5" y2="186" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="195.5" y1="208" x2="217.5" y2="186" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="204.5" y1="208" x2="226.5" y2="186" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="213.5" y1="208" x2="235.5" y2="186" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="222.5" y1="208" x2="244.5" y2="186" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="231.5" y1="208" x2="253.5" y2="186" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="240.5" y1="208" x2="262.5" y2="186" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="249.5" y1="208" x2="271.5" y2="186" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="258.5" y1="208" x2="280.5" y2="186" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="267.5" y1="208" x2="289.5" y2="186" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="276.5" y1="208" x2="298.5" y2="186" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="285.5" y1="208" x2="306.79" y2="186.71" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="294.5" y1="208" x2="306.79" y2="195.71" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="303.5" y1="208" x2="306.79" y2="204.71" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="78" y="186" width="228.79" height="22" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<g transform="translate(313.79 186) scale(0.6875)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.93" stroke-linejoin="round" stroke-linecap="round"><path d="M3 4H29V22H14L8 28V22H3Z"/><path d="M8 10H24 M8 15.5H19" fill="none"/></g>
+<line x1="78" y1="222" x2="330" y2="222" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="78" y1="222" x2="78" y2="225" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="106" y1="222" x2="106" y2="225" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="134" y1="222" x2="134" y2="225" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="162" y1="222" x2="162" y2="225" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="190" y1="222" x2="190" y2="225" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="218" y1="222" x2="218" y2="225" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="246" y1="222" x2="246" y2="225" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="274" y1="222" x2="274" y2="225" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="302" y1="222" x2="302" y2="225" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="330" y1="222" x2="330" y2="225" stroke="#6B6B6B" stroke-width="1"/>
+<text x="36" y="88" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">a transfer</text>
+<text x="206" y="48.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Fraud check</text>
+<text x="206" y="62.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">choose one action</text>
+<text x="181" y="98" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">about 200 ms,</text>
+<text x="158" y="116" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">before the money moves</text>
+<text x="367" y="20.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">allow</text>
+<text x="367" y="48.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">hold for a check</text>
+<text x="367" y="76.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">warn and delay</text>
+<text x="367" y="104.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">block</text>
+<text x="2" y="143" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Then the wait for the truth</text>
+<text x="70" y="169" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">a takeover</text>
+<rect x="84.74" y="159.01" width="42.93" height="11.76" fill="#F8DDC2"/>
+<text x="106.21" y="167.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">no label</text>
+<text x="169.42" y="163" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">reported</text>
+<text x="169.42" y="175" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">after 2.0 days</text>
+<text x="70" y="201" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">a scam</text>
+<rect x="123.65" y="191.01" width="137.5" height="11.76" fill="#F8DDC2"/>
+<text x="192.4" y="199.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">no label yet: it looks honest</text>
+<text x="341.79" y="195" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">reported</text>
+<text x="341.79" y="207" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">after 8.2 days</text>
+<text x="78" y="237" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">0</text>
+<text x="106" y="237" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">1</text>
+<text x="134" y="237" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">2</text>
+<text x="162" y="237" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">3</text>
+<text x="190" y="237" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">4</text>
+<text x="218" y="237" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">5</text>
+<text x="246" y="237" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">6</text>
+<text x="274" y="237" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">7</text>
+<text x="302" y="237" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">8</text>
+<text x="330" y="237" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">9</text>
+<text x="204" y="254" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">days after the transaction (median of each kind of fraud)</text>
 </svg>

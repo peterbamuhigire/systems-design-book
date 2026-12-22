@@ -1,12 +1,12 @@
 ---
 title: "Distributed caching"
-description: "Compute moved keys and choose the points per node, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "Adding one cache server moves four keys in five. Compute moved keys and choose the points per node, then test it in a lab you run yourself."
 chapter: 15
 part: 2
 needs: [14]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 14](ch:14) (a cache keeps hot data in memory and its hit ratio sets latency). You will meet: cache partitioning, hash function, modulo hashing, consistent hashing, virtual node. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -33,7 +33,7 @@ By the end of this chapter you will be able to:
 
 **Hash function.** A hash function turns the key into a large number that looks random and is always the same for the same key.
 
-**Modulo hashing.** Server = hash(key) mod N. It spreads keys evenly and is trivial to compute. The trouble is changing N: when N becomes N + 1, a key stays put only if hash mod N equals hash mod (N + 1), which happens for about 1 key in N + 1. Words first: the moved share is N out of N + 1, but the new node's fair share is only one out of N + 1. With N = 4, that is 4/5 = 80% against 1/5 = 20%. In symbols, N is the number of nodes before the change:
+**Modulo hashing.** Server = hash(key) mod N. Here mod means the remainder after dividing: 14 mod 4 is 2, so a key with hash 14 goes to server 2. The method spreads keys evenly and is quick to compute. The trouble is changing N. When N becomes N + 1, a key stays put only if hash mod N equals hash mod (N + 1), which happens for about 1 key in N + 1. Words first: the moved share is N out of N + 1, but the new node's fair share is only one out of N + 1. With N = 4, that is 4/5 = 80% against 1/5 = 20%. In symbols, N is the number of nodes before the change:
 
 $$
 \text{moved share (modulo)} \approx \frac{N}{N + 1} \qquad \text{moved share (ideal)} = \frac{1}{N + 1}
@@ -43,15 +43,15 @@ Going from 4 to 5 servers moves about 80% of keys when only 20% had to move: the
 
 **Consistent hashing.** Place the nodes on a ring of hash values by hashing their names. A key belongs to the first node clockwise from the key's own hash. Adding a node inserts one point on the ring; it takes over only the keys between its point and the previous node's, and every other key stays where it was. Removing a node hands its keys to the next node clockwise.
 
-**Virtual node.** With one point per node, the arcs between points are uneven: one node may own twice the average share, and a new node takes whatever arc it happens to land in. Giving each node many points (virtual nodes, often 100 to 200) averages out the arcs: each node owns many small arcs scattered round the ring, so load is close to even, and a new node takes a small slice from every other node.
+**Virtual node.** With one point per node, the arcs between points are uneven: one node may own twice the average share, and a new node takes whatever arc it happens to land in. Giving each node many points (virtual nodes, often 100 to 200) averages out the arcs. Each node owns many small arcs scattered round the ring, so load is close to even, and a new node takes a small slice from every other node.
 
 *Uses.* Distributed caches, the key-value stores of [Chapter 41](ch:41), balancers that keep a user on the same server ([Chapter 16](ch:16)), and sharded databases ([Chapter 21](ch:21)) all use this idea. [Chapter 45](ch:45) adds weights and bounded load.
 
-This is drawn in Figure 15.1.
+Figure 15.1 shows a ring of four cache nodes and what happens to three keys when a fifth node joins.
 
-![A ring of hash values with four cache nodes, A, B, C and D, at quarter points. A key belongs to the first node clockwise from its hash. A fifth node, E, is inserted just after A; it takes over only the keys on the short arc before it, which belonged to B, and every other key stays put.](../images/ch15-figure-15-1.svg)
+![A ring of hash values with four cache nodes at the quarter points, clockwise from the top: A, B, C and D. A SIM record's key belongs to the first node clockwise from its hash. A fifth node, E, joins just after A. The key between A and E moves from B to E. The key between E and B stays with B, and the key between C and D stays with D.](../images/ch15-figure-15-1.svg)
 
-**Figure 15.1.** Four cache nodes on a ring and a fifth added. Source: section 15.3.
+**Figure 15.1.** Four cache nodes on a ring and a fifth added. Only the key between A and E changes its node; the other two keys stay where they were. Source: section 15.3.
 
 With one point per node, the new node takes whatever arc it lands in. Virtual nodes give each node many small arcs, so the arc taken is close to the fair share.
 
@@ -146,9 +146,9 @@ class Ring:
 | Ring, 100 points | 1.13 |
 | Ring, 1,000 points | 1.07 |
 
-Modulo hashing spreads load perfectly and moves four-fifths of the keys when a node is added. A ring with one point per node moves fewer keys but spreads them badly: one node holds almost twice its share, and the new node happened to land in a large arc. A hundred points per node gives both: close to the ideal number of moved keys, and the largest node within 13% of average. With `--nodes 10`, modulo moves 90.8% against an ideal of 9.1%.
+Modulo hashing spreads load almost perfectly and moves four-fifths of the keys when a node is added. A ring with one point per node moves fewer keys but spreads them badly: one node holds almost twice its share, and the new node happened to land in a large arc. A hundred points per node gives both: close to the ideal number of moved keys, and the largest node within 13% of average. With `--nodes 10`, modulo moves 90.8% against an ideal of 9.1%.
 
-With `--remove cache-2`, the ring with one point per node moves 16.6% of keys, all of them to cache-4; with 100 points per node it moves 18.1%, spread over the four remaining nodes (25%, 25%, 20% and 30%).
+With `--remove cache-2`, the ring with one point per node moves 16.6% of keys, all of them to cache-4. With 100 points per node it moves 18.1%, spread over the four remaining nodes (25%, 25%, 20% and 30%).
 
 *When your result differs.* Keys are placed by the first 8 bytes of MD5, so every machine gets the same counts. A modulo figure far from 80% means the key list or hash changed. The ring with one point per node swings widely by design; that is the point of the chapter, not an error.
 
@@ -189,6 +189,10 @@ The answers are in `solutions/ch15_distributed_caching/ANSWERS.md`.
 
 9. "A cache cluster for SIM registrations has 12 nodes and must survive one node failing at peak time without overloading the database. How do you assign keys, and what happens to the failed node's keys?"
 
+*Write your own*
+
+10. Count the files in an office you know and the cabinets that hold them. One more cabinet arrives. Compute how many files move if each goes to its number mod the number of cabinets, and how many with consistent hashing. Turn both into hours of work and choose.
+
 ## 15.9 Design record: A key-placement decision record for the SIM registry cache
 
 The artefact here is a decision record (template in Appendix A). Table 15.4 fills one from the lab results.
@@ -222,7 +226,7 @@ Now do the same for your own system.
 - Is a node added at a quiet time?
 - Is a hot key spread or protected?
 
-*Failure stories.* The Dynamo paper (DeCandia et al., 2007) records that its first scheme, random points on the ring, gave uneven load and slow data transfer, and that it later moved to fixed-size partitions. Sources were recalled from the named documents and not re-fetched in this run (December 2026).
+*Failure stories.* The Dynamo paper (DeCandia et al., 2007) records that its first scheme, random points on the ring, gave uneven load and slow data transfer, and that it later moved to fixed-size partitions. The details of the named works were checked in December 2026; the passages themselves were not read again.
 
 *Further reading.* David Karger et al., "Consistent Hashing and Random Trees: Distributed Caching Protocols for Relieving Hot Spots on the World Wide Web", STOC, 1997. Giuseppe DeCandia et al., "Dynamo: Amazon's highly available key-value store", SOSP, 2007.
 

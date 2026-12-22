@@ -1,12 +1,12 @@
 ---
 title: "The training pipeline"
-description: "Record, reproduce and promote with checks, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "Nobody can say which model was running. Record, reproduce and promote with checks, then test it in a lab you run yourself."
 chapter: 71
 part: 7
 needs: [67, 68, 69, 70]
 read_minutes: 60
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: Chapters [67](ch:67) to [70](ch:70). You will meet: runs log, model registry, promotion check. Time: about 1 hour to read, 1 hour for the lab.*
@@ -33,9 +33,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 71.1.
 
-![Data, code and seed with its settings are each recorded by hash and feed one training run. The run produces a model whose hash is recorded. The model must pass the checks on PR-AUC and calibration before it is promoted into the registry as a numbered version; a run that fails is logged but not promoted.](../images/ch71-figure-71-1.svg)
+![Data, code, and the config with its seed are each recorded by hash and feed one training run, which produces a model with a hash of its own. Every run adds a line to an append-only runs log. The model then goes through the promotion checks on calibration and PR-AUC. One that passes enters the model registry as the next version: version 1 is run 9 and version 2 is run 12. One that fails is not promoted, as with runs 10 and 11. Four of the log's lines read: run 9, PR-AUC 0.5579, expects 52.6 of 54 frauds; run 10, PR-AUC 0.4954, expects 245.6 of 54 frauds; run 11, PR-AUC 0.5637, expects 33.6 of 54 frauds; run 12, PR-AUC 0.5702, expects 46.5 of 54 frauds.](../images/ch71-figure-71-1.svg)
 
-**Figure 71.1.** Every input is recorded, and only a model that passes the checks is promoted to the registry. Source: section 71.3.
+**Figure 71.1.** Every input is recorded, and only a model that passes the checks is promoted to the registry. The hashes shown are the first eight characters of those of run 9. Source: lab ch71_fraud_pipeline, `python -m labs.ch71_fraud_pipeline.pipeline_lab`, default seed.
 
 **Runs log.** An append-only file in which every run adds one record: its inputs' hashes, its weights' hash and its validation results.
 
@@ -47,7 +47,7 @@ This is drawn in Figure 71.1.
 
 ## 71.4 Worked example: The seed alone moves PR-AUC by 0.06
 
-Here is the same logistic regression on the same data with five seeds (validation days 30 to 37, 54 frauds), in Table 71.1.
+Here is the same logistic regression on the same data in five runs, seed 0 twice and then seeds 1 to 3 (validation days 30 to 37, 54 frauds), in Table 71.1.
 
 **Table 71.1.** PR-AUC and model hash by seed
 
@@ -71,7 +71,7 @@ The seed alone moves PR-AUC by 0.06, six times a 0.01 promotion margin. Any comp
 
 ## 71.5 Trade-offs in practice: Exact or statistical, snapshot or query, automatic or human, strict or loose
 
-- *Bit-for-bit or statistically reproducible.* Fixed seeds and single-threaded training give identical weights; parallel training on GPUs often cannot, so record the spread instead. Even the language version matters: Python 3.12 made sum() of floats more exact, so the same code trained different weights on 3.11 and on 3.13 until the shared model code was changed to add floats in a plain loop. Record the environment with the run. Choose this when bit-for-bit identity is cheap (single-threaded, fixed seed); choose the recorded spread when training is parallel.
+- *Bit-for-bit or statistically reproducible.* Fixed seeds and single-threaded training give identical weights; parallel training on GPUs often cannot, so record the spread instead. Even the language version matters: Python 3.12 made sum() of floats more exact, so the same code trained different weights on 3.11 and on 3.13. The shared model code now adds floats in a plain loop, which gives the same weights on both. Record the environment with the run. Choose this when bit-for-bit identity is cheap (single-threaded, fixed seed); choose the recorded spread when training is parallel.
 - *Snapshot or query.* Copying the training data costs storage; re-running a query is cheap but returns whatever the tables hold today.
 - *Automatic or human promotion.* Checks catch the known failures; a person signs off the change that reaches customers. Choose this when a release touches customers directly (add a person); choose automatic promotion for low-risk retraining that passed every check.
 - *Strict or loose margin.* A strict margin rejects real gains; a loose one promotes luck. Judge on several seeds or with a confidence interval ([Chapter 73](ch:73)).
@@ -81,7 +81,7 @@ The seed alone moves PR-AUC by 0.06, six times a 0.01 promotion margin. Any comp
 - *Training from a notebook.* Nothing records what went in.
 - *Unordered data.* The same rows in a new order make a new model.
 - *Promoting on one run.* The winner may only have the luckier seed.
-- *Validating on immature labels.* Recent frauds are not reported yet, so every model looks overconfident or the check is meaningless.
+- *Validating on immature labels.* Recent frauds are not reported yet, so every model seems to expect too many frauds and the check says nothing about which model is good.
 - *Overwriting the registry.* Without history there is nothing to roll back to.
 
 ## 71.7 The lab: A pipeline with a registry
@@ -140,13 +140,13 @@ def run(config, runs_path, order="time"):
 | Part C | data, code and model hashes the same when rebuilt; rollback history 1, 2, 1; 13 runs logged |
 | `--margin 0.03 --label-day 38` | 20 frauds labelled; every run rejected on calibration; the registry is empty |
 
-Recording the inputs makes a model reproducible; the registry's checks stop the weighted model, but they also stop the 6-epoch model, which beats version 1 but happened to be badly calibrated with seed 0, and they let in a challenger whose only change is its seed.
+Recording the inputs makes a model reproducible. The registry's checks stop the weighted model, but they also stop the 6-epoch model, which beats version 1 but happened to be badly calibrated with seed 0. They let in a challenger whose only change is its seed.
 
-The same run is charted in Figure 71.2.
+The same run is charted in Figure 71.2, with one bar for each seed from 0 to 5; a bar's length is the PR-AUC, which has no unit.
 
-![Six bars give the PR-AUC of the same model and data under seeds 0 to 5: 0.5579, 0.4960, 0.5297, 0.5150, 0.5337 and 0.4987. Seed 0 is marked. Only the seed changed, and PR-AUC moved by about 0.06.](../images/ch71-figure-71-2.svg)
+![Six bars from zero give the PR-AUC of the same model, data and code under seeds 0 to 5: 0.5579, 0.4960, 0.5297, 0.5150, 0.5337, 0.4987. Seed 0 is marked. The highest and the lowest are 0.06 apart.](../images/ch71-figure-71-2.svg)
 
-**Figure 71.2.** Seed 0 gives PR-AUC 0.5579 and seeds 1 to 5 give 0.4960 to 0.5337, so one seed is one draw. Source: section 71.7.
+**Figure 71.2.** Seed 0 gives PR-AUC 0.5579 and seeds 1 to 5 give 0.4960 to 0.5337, so one seed is one draw. Nothing but the seed changed between the bars. Source: lab ch71_fraud_pipeline, `python -m labs.ch71_fraud_pipeline.pipeline_lab`, default seed.
 
 *When your result differs.* The seeds, data order and registry rules are fixed, so Table 71.2 must match exactly. If the hashes differ, check that the rows are in the default order and that the shared model code adds floats in a plain loop; if only the last row differs, check `--margin` and `--label-day`.
 
@@ -187,6 +187,10 @@ The answers are in `solutions/ch71_fraud_pipeline/ANSWERS.md`.
 
 9. "Design the training and release process for a fraud model so that any model in production can be explained, rebuilt and rolled back."
 
+*Write your own*
+
+10. Choose a report your workplace or school makes every month, such as the stock value. List every input a colleague needs to rebuild last month's figure exactly. Then write a rule, with a number, that a new version must pass before it replaces the old one, and the step back.
+
 ## 71.9 Design record: A decision record for the release process
 
 The artefact here is a decision record (template in Appendix A). Table 71.3 fills one from the lab results and the answer-key extensions.
@@ -217,9 +221,9 @@ Now do the same for your own system.
 - Are the checks run on matured labels?
 - Can the previous version be redeployed in one step?
 
-*Last checked.* December 2026. The language-version note (Python 3.11 and 3.13 float sums) was checked against the lab, not a vendor page; recheck it on your own versions.
+*Last checked.* December 2026. The language-version note (Python 3.11 and 3.13 float sums) was checked against the lab, not a vendor page; recheck it on your own versions. The authors, titles, venues and years of the cited papers were checked.
 
-*Failure stories.* In the lab, version 2 was promoted although the only change from version 1 was the seed, while a better 6-epoch model was rejected because seed 0 happened to expect only 33.6 of 54 frauds (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* In the lab, version 2 was promoted although the only change from version 1 was the seed. A better 6-epoch model was rejected because seed 0 happened to expect only 33.6 of 54 frauds (from the lab, default seed). Source: the lab, not an outside incident.
 
 *Further reading.* D. Sculley and others, "Hidden Technical Debt in Machine Learning Systems", NIPS 2015, pages 2503 to 2511. Eric Breck, Shanqing Cai, Eric Nielsen, Michael Salib and D. Sculley, "The ML Test Score: A Rubric for ML Production Readiness and Technical Debt Reduction", IEEE Big Data 2017. [Chapter 73](ch:73) gives the confidence intervals that the promotion margin needs.
 

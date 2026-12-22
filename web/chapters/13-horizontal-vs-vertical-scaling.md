@@ -1,12 +1,12 @@
 ---
 title: "Horizontal vs vertical scaling"
-description: "Size a fleet, compute blast radius and compare three designs, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "Salary day doubles the load in one minute. Size a fleet, compute blast radius and compare three designs, then test it in a lab you run yourself."
 chapter: 13
 part: 2
 needs: [1, 2]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 1](ch:1) (capacity and bottlenecks) and [Chapter 2](ch:2) (latency rises steeply near full utilisation). You will meet: vertical scaling, horizontal scaling, blast radius, fleet sizing, autoscaling, scheduled scaling. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -46,11 +46,11 @@ $$
 
 **Scheduled scaling.** Predictable spikes need it. Salary day at 17:00 is on the calendar, and adding machines at 16:45 avoids the gap that reactive scaling cannot.
 
-This is drawn in Figure 13.1.
+Figure 13.1 shows the loop that a reactive autoscaler repeats, and the ten overloaded minutes it leaves on salary day.
 
-![A loop of four steps: measure the load every five minutes, decide the machines needed with the sizing formula, request them, and wait for them to boot. When the load jumps from 1,500 to 3,000 transactions a second at 17:00 the nine running machines carry it alone until the eight new machines boot; the lab shows 10 minutes of overload and a worst utilisation of 133 percent.](../images/ch13-figure-13-1.svg)
+![Top, a loop of three steps that runs again every 5 minutes: measure the load, decide how many machines are needed and request them. The new machines then take 10 minutes to boot. Bottom, a chart from 16:50 to 17:20: the load jumps from 1,500 to 3,000 transactions a second at 17:00, but 9 machines can carry only 2,250 until 8 more are ready at 17:10 and capacity rises to 4,250. Between those times the machines are overloaded for 10 minutes, at 133% of capacity.](../images/ch13-figure-13-1.svg)
 
-**Figure 13.1.** The reactive autoscaling loop and its boot-time lag. Source: section 13.4.
+**Figure 13.1.** The reactive autoscaling loop and its boot-time lag. The gap between the load and the capacity after 17:00 is the time the new machines take to boot. Source: section 13.4.
 
 Each pass round the loop takes at least the measurement interval, and new capacity arrives only after the boot step. A load that doubles faster than that is carried by the machines already running.
 
@@ -178,6 +178,10 @@ The answers are in `solutions/ch13_scaling/ANSWERS.md`.
 
 10. "A school-fees payment platform sees ten times normal traffic in the first three days of each term. Design its capacity plan, including what happens if a machine fails on the first morning."
 
+*Write your own*
+
+11. Find the busiest hour at a place where people queue, such as a mobile-money kiosk on market day. Treat each attendant as a machine. Estimate the arrivals, one attendant's rate and a target utilisation, then compute the attendants needed with one spare and the blast radius of losing one.
+
 ## 13.9 Design record: A capacity estimate for salary day
 
 The artefact here is a capacity estimate (template in Appendix A). Table 13.2 fills one from the worked example and the lab.
@@ -213,7 +217,7 @@ Now do the same for your own system.
 - Is the database able to carry the scaled-out tier?
 - Is the account quota above the largest fleet you may need?
 
-*Failure stories.* The Site Reliability Engineering book describes overload cascades in which a failed machine's load lands on the rest and tips them over, which is why a spare and load shedding matter. Sources were recalled from the named documents and not re-fetched in this run (December 2026).
+*Failure stories.* The Site Reliability Engineering book describes overload cascades in which a failed machine's load lands on the rest and tips them over, which is why a spare and load shedding matter. The details of the named works were checked in December 2026; the passages themselves were not read again.
 
 *Further reading.* Luiz André Barroso, Urs Hölzle and Parthasarathy Ranganathan, *The Datacenter as a Computer*, third edition, 2018. Betsy Beyer et al. (eds.), *Site Reliability Engineering*, O'Reilly, 2016, the chapters on load balancing and handling overload.
 

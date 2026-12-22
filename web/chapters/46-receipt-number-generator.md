@@ -6,7 +6,7 @@ part: 5
 needs: [4, 37]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 4](ch:4) (a transaction makes a read and a write one step) and [Chapter 37](ch:37) (an atomic increment stops two callers taking one number). You will meet: time-based ID, machine number, clock step. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -39,9 +39,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 46.1.
 
-![A 64-bit number split into a sign bit, 41 bits of time in milliseconds since an epoch, 10 bits for the till and 12 bits for the sequence. This split lasts about 69.7 years, allows 1,024 tills and 4,096 IDs per millisecond per till. Without a lock 58,208 of 80,000 IDs were duplicates in one run; with a lock none were.](../images/ch46-figure-46-1.svg)
+![A strip of 64 cells, one for each bit of a receipt ID; a dark cell is 1 and a light cell is 0. From the left: 1 sign bit, always 0; 41 bits of time, enough for 69.7 years of milliseconds; 10 bits for the till, enough for 1,024 tills; and 12 bits for the sequence, enough for 4,096 IDs in a millisecond. The ID drawn holds time 123,456 ms, till 7 and sequence 0. Below, a time line shows a clock set back 5 ms: the till makes no IDs until the clock catches up with the last millisecond it used.](../images/ch46-figure-46-1.svg)
 
-**Figure 46.1.** A receipt ID packs time, till and sequence into 64 bits so a till can make it alone. Source: section 46.3.
+**Figure 46.1.** A receipt ID packs time, till and sequence into 64 bits so a till can make it alone. The time bits come first, so IDs sort by the moment they were made. Source: sections 46.3 and 46.4, and the lab in section 46.7.
 
 Uniqueness comes from the till number and the sequence; the clock rules stop the same millisecond being used twice.
 
@@ -67,7 +67,7 @@ A national system with 50,000 tills does not fit 10 or even 14 machine bits; it 
 2. 10 machine bits give 2¹⁰ = 1,024 tills, and 12 sequence bits give 2¹² = 4,096 IDs per millisecond per till.
 3. Moving bits from one field to another buys tills or speed and costs the other; 50,000 tills do not fit in 14 bits.
 
-*Try it with.* A split of 42 / 12 / 10 bits. How long does it last, how many tills can it serve, and how many IDs per millisecond per till?
+*Try it with.* A split of 40 / 13 / 10 bits. How long does it last, how many tills can it serve, and how many IDs per millisecond per till?
 
 ## 46.5 Trade-offs: Local generation is fast and offline-safe, but only roughly ordered
 
@@ -78,9 +78,9 @@ A national system with 50,000 tills does not fit 10 or even 14 machine bits; it 
 
 ## 46.6 Common mistakes: Four ways a generator quietly repeats or misorders numbers
 
-- *No lock.* Duplicates appear only under load.
+- *No lock.* Duplicates appear only under load. Fix: lock the read and the update together.
 - *Ignoring clock steps.* A synchronisation correction duplicates IDs.
-- *Machine numbers typed into configuration.* Two tills with the same number duplicate everything.
+- *Machine numbers typed into configuration.* Two tills with the same number duplicate everything. Fix: hand the numbers out from one register.
 - *Assuming IDs give exact order across tills.* The fix is a recorded time for ordering.
 
 ## 46.7 The lab: Make IDs from four threads, step the clock back and sort receipts from 20 tills
@@ -179,6 +179,10 @@ The answers are in `solutions/ch46_receipt_ids/ANSWERS.md`.
 
 10. "Design receipt numbering for a national e-receipt system with tens of thousands of tills, some offline for hours. Numbers must be unique and verifiable."
 
+*Write your own*
+
+11. Design receipt numbers for a business with several tills that sometimes lose their connection. Choose the bits for time, till and sequence, and show the total, the lifetime and the most receipts per till per second. State what a till does when its clock goes back.
+
 ## 46.9 Design record: A decision record for the receipt-ID generator
 
 The artefact here is a decision record (template in Appendix A). Table 46.3 fills one from the lab results and the answer-key extensions.
@@ -212,11 +216,11 @@ Now do the same for your own system.
 - Does anything depend on the ID being in exact time order?
 - If the law needs gapless numbers, is there a counter for each till with voids recorded?
 
-*Failure stories.* Twitter's Snowflake, announced in 2010 to make IDs without a central counter, refuses to issue IDs when it sees the clock move backwards. Source: Twitter Engineering, "Announcing Snowflake", 2010, recalled and not re-fetched in this run (December 2026); no numbers are taken from it.
+*Failure stories.* Twitter's Snowflake, announced in 2010 to make IDs without a central counter, refuses to issue IDs when it sees the clock move backwards. Source: Twitter, Snowflake project README (snowflake-2010 branch), github.com/twitter-archive/snowflake; read in December 2026; no numbers are taken from it.
 
 *Further reading.* Twitter Engineering, "Announcing Snowflake", 2010. RFC 9562, *Universally Unique IDentifiers (UUIDs)*, 2024.
 
-*Last checked.* December 2026. The Snowflake announcement and RFC 9562 were recalled and not re-fetched; check the RFC text before citing a layout.
+*Last checked.* December 2026. The Snowflake README was read; the 2010 announcement could not be opened. The details of RFC 9562 were checked, not its full text; check the RFC text before citing a layout.
 
 ## 46.11 Summary: Unique machine numbers, a lock and clock rules make IDs unique; order needs a recorded time
 

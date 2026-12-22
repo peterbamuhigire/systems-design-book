@@ -1,23 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 264" width="580" height="264" role="img">
-<title>600 requests through a caching reverse proxy</title>
-<desc>600 requests from students reach a caching reverse proxy in front of the origin. All 324 requests for private result pages, marked private no-store, pass through to the origin. Of 246 public pass-list requests, marked max-age 60, 48 reach the origin; of 30 logo requests, 1 does. In total 373 requests reach the origin and the rest are answered from the cache.</desc>
-<rect width="580" height="264" fill="#FFFFFF"/>
-<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">The proxy answers public pages itself and passes private ones through</text>
-<rect x="20" y="90" width="110" height="50" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="75.0" y="112.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Students</text>
-<text x="75.0" y="126.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">600 requests</text>
-<rect x="240" y="90" width="130" height="50" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="305.0" y="112.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Caching proxy</text>
-<text x="305.0" y="126.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">keyed by URL</text>
-<rect x="450" y="90" width="110" height="50" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="505.0" y="112.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Origin</text>
-<text x="505.0" y="126.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">373 reach it</text>
-<line x1="130" y1="115" x2="232" y2="115" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="240,115 232,111 232,119" fill="#1A1A1A"/>
-<line x1="370" y1="115" x2="442" y2="115" stroke="#C25A00" stroke-width="1.5"/>
-<polygon points="450,115 442,111 442,119" fill="#1A1A1A"/>
-<text x="20.0" y="176.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">/my-results (private, no-store): 324 requests, 324 reach the origin</text>
-<text x="20.0" y="198.0" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">/pass-list (public, max-age=60): 246 requests, 48 reach the origin</text>
-<text x="20.0" y="220.0" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">/logo.png (public, max-age=86400): 30 requests, 1 reaches the origin</text>
-<text x="20.0" y="248.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">The rest are answered from the proxy's cache and never leave it.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 322" width="432" height="322" role="img">
+<title>What a caching reverse proxy answers and what it passes on</title>
+<desc>600 requests from students meet a caching reverse proxy in front of the origin server; the height of each arrow is its share of the requests. Own results, marked private, no-store: 324 arrive, 0 are answered from the cache and 324 go on to the origin. Pass lists, marked public, max-age=60: 246 arrive, 198 are answered from the cache and 48 go on to the origin. Logo, marked public, max-age=86400: 30 arrive, 29 are answered from the cache and 1 goes on to the origin. In all, 227 are answered by the proxy and 373 reach the origin.</desc>
+<rect width="432" height="322" fill="#FFFFFF"/>
+<rect x="186" y="24" width="104" height="266" rx="5" fill="#FFFFFF"/>
+<rect x="186" y="24" width="104" height="266" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="378" y="24" width="46" height="266" rx="5" fill="#D9D9D9"/>
+<rect x="378" y="24" width="46" height="266" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<g transform="translate(385 139) scale(1.0000)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="3" width="22" height="8" rx="1.5"/><rect x="5" y="12" width="22" height="8" rx="1.5"/><rect x="5" y="21" width="22" height="8" rx="1.5"/><circle cx="9" cy="7" r="1.1" fill="#1A1A1A" stroke="none"/><path d="M17 7H24" fill="none"/><circle cx="9" cy="16" r="1.1" fill="#1A1A1A" stroke="none"/><path d="M17 16H24" fill="none"/><circle cx="9" cy="25" r="1.1" fill="#1A1A1A" stroke="none"/><path d="M17 25H24" fill="none"/></g>
+<path d="M34 64.46 L177 64.46 L177 60.46 L186 92 L177 123.54 L177 119.54 L34 119.54 Z" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<g transform="translate(4 79) scale(0.8125)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.64" stroke-linejoin="round" stroke-linecap="round"><path d="M7 2H19L26 9V30H7Z"/><path d="M19 2V9H26"/><path d="M11 14H22 M11 19H22 M11 24H18" fill="none"/></g>
+<path d="M290 64.46 L369 64.46 L369 60.46 L378 92 L369 123.54 L369 119.54 L290 119.54 Z" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M34 163.09 L177 163.09 L177 159.09 L186 184 L177 208.91 L177 204.91 L34 204.91 Z" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<g transform="translate(4 171) scale(0.8125)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.64" stroke-linejoin="round" stroke-linecap="round"><path d="M16 7C12 4 7 4 3 5.5V26C7 24.5 12 24.5 16 27.5C20 24.5 25 24.5 29 26V5.5C25 4 20 4 16 7Z"/><path d="M16 7V27.5" fill="none"/></g>
+<rect x="198" y="167" width="80" height="34" rx="0" fill="#CFE2F3"/>
+<rect x="198" y="167" width="80" height="34" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M290 179.92 L369 179.92 L369 175.92 L378 184 L369 192.08 L369 188.08 L290 188.08 Z" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M34 259.45 L177 259.45 L177 255.45 L186 262 L177 268.55 L177 264.55 L34 264.55 Z" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<g transform="translate(4 249) scale(0.8125)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.64" stroke-linejoin="round" stroke-linecap="round"><path d="M16 5L28 13H4Z"/><path d="M5 13H27V29H5Z"/><path d="M13.5 29V22H18.5V29"/><rect x="8" y="17" width="3.5" height="4" rx="0"/><rect x="20.5" y="17" width="3.5" height="4" rx="0"/><path d="M16 5V1.5" fill="none"/><path d="M16 1.5H21V4H16"/></g>
+<rect x="198" y="245" width="80" height="34" rx="0" fill="#CFE2F3"/>
+<rect x="198" y="245" width="80" height="34" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M290 262 L372 262" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M378 262 L370.8 258.52 L370.8 265.48 Z" fill="#1A1A1A"/>
+<text x="238" y="16" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Caching reverse proxy</text>
+<text x="400" y="16" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Origin</text>
+<text x="4" y="16" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Students' requests</text>
+<text x="6" y="44.46" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Own results</text>
+<text x="6" y="57.46" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">private, no-store</text>
+<text x="100" y="96" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">324</text>
+<text x="238" y="90" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">never kept,</text>
+<text x="238" y="103" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">all pass on</text>
+<text x="330" y="96" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">324</text>
+<text x="6" y="143.09" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Pass lists</text>
+<text x="6" y="156.09" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">public, max-age=60</text>
+<text x="100" y="188" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">246</text>
+<text x="238" y="182" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">198</text>
+<text x="238" y="195" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">from cache</text>
+<text x="330" y="172" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">48</text>
+<text x="6" y="229" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Logo</text>
+<text x="6" y="242" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">public, max-age=86400</text>
+<text x="150" y="253" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">30</text>
+<text x="238" y="260" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">29</text>
+<text x="238" y="273" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">from cache</text>
+<text x="330" y="250" font-size="12" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">1</text>
+<text x="6" y="312" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">600 arrive</text>
+<text x="238" y="312" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">227 answered here</text>
+<text x="424" y="312" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">373 reach the origin</text>
 </svg>

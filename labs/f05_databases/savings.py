@@ -99,9 +99,12 @@ def main(argv=None):
             transfer(conn, "amina", "juma", **kwargs)
         except TransferError as e:
             print(f"Transfer ({label}) failed: {e}")
-    print("Balances after the failed transfers:", balances(conn), "(unchanged)" if balances(conn) == before else "(CHANGED)")
+    after = balances(conn)
+    print("Balances after the failed transfers", "(unchanged):" if after == before else "(CHANGED):")
+    print(after)
     transfer(conn, "amina", "juma", 1000)
-    print("Balances after a good transfer of 1000:", balances(conn))
+    print("Balances after a good transfer of 1000:")
+    print(balances(conn))
     conn.close()
 
 

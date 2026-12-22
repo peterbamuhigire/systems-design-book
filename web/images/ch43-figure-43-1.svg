@@ -1,34 +1,84 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 196" width="590" height="196" role="img">
-<title>Signing in to the banking app</title>
-<desc>Four layers in order: a PIN stored with scrypt and a salt, which takes about 40 days to crack for all customers; a signed access token that lives minutes; a refresh token that rotates, where rotation with reuse detection cuts the exposure from 42,600 minutes to 15; and a one-time code for large transfers. Plain SHA-256 falls in under a second.</desc>
-<rect width="590" height="196" fill="#FFFFFF"/>
-<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Signing in to the banking app: each layer limits what a theft is worth</text>
-<text x="80.0" y="46.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">PIN</text>
-<rect x="20" y="54" width="120" height="56" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="80.0" y="79.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">stored as scrypt</text>
-<text x="80.0" y="93.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">with a salt</text>
-<text x="80.0" y="128.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">40 days to crack all</text>
-<line x1="140" y1="82" x2="152" y2="82" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="160,82 152,78 152,86" fill="#1A1A1A"/>
-<text x="222.0" y="46.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Access token</text>
-<rect x="162" y="54" width="120" height="56" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="222.0" y="79.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">signed, minutes</text>
-<text x="222.0" y="93.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">to live</text>
-<text x="222.0" y="128.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">checked by any server</text>
-<line x1="282" y1="82" x2="294" y2="82" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="302,82 294,78 294,86" fill="#1A1A1A"/>
-<text x="364.0" y="46.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Refresh token</text>
-<rect x="304" y="54" width="120" height="56" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="364.0" y="79.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">rotates on use,</text>
-<text x="364.0" y="93.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">reuse revokes</text>
-<text x="364.0" y="128.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">42,600 to 15 minutes</text>
-<line x1="424" y1="82" x2="436" y2="82" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="444,82 436,78 436,86" fill="#1A1A1A"/>
-<text x="506.0" y="46.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">One-time code</text>
-<rect x="446" y="54" width="120" height="56" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="506.0" y="79.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">30-second step,</text>
-<text x="506.0" y="93.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">6 digits</text>
-<text x="506.0" y="128.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">for large transfers</text>
-<text x="20.0" y="166.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Plain SHA-256 falls in under a second; 280 customers share the hash for '0000'.</text>
-<text x="20.0" y="182.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Online, 3 attempts: 0.03% by random guessing, 8.1% trying the three most common PINs.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 336" width="432" height="336" role="img">
+<title>Four ways in and the layer that limits each</title>
+<desc>A thief at the top has four separate ways in, and one layer limits each. A guessed PIN: PINs are stored as slow, salted hashes and lock after 3 tries, so three random tries succeed 0.03% of the time and the three commonest PINs 8.1%. A stolen access token: it is signed and lives 15 minutes, so it is soon useless. A stolen refresh token: it is replaced at every use, so if the customer keeps using the app the stolen copy works for 15 minutes, against 42,600 without rotation. A signed-in phone: a one-time code of 6 digits, new every 30 seconds, is asked for before a large transfer or a new payee.</desc>
+<rect width="432" height="336" fill="#FFFFFF"/>
+<circle cx="216" cy="10" r="7" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M202 36 C202 16 230 16 230 36 Z" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="216" y1="38" x2="216" y2="48" stroke="#1A1A1A" stroke-width="1.33"/>
+<line x1="52.5" y1="48" x2="379.5" y2="48" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M52.5 48 L52.5 78" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M52.5 84 L55.98 76.8 L49.02 76.8 Z" fill="#1A1A1A"/>
+<rect x="30.5" y="84" width="44" height="44" rx="5" fill="#CFE2F3"/>
+<rect x="30.5" y="84" width="44" height="44" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<g transform="translate(38.5 92) scale(0.8750)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.52" stroke-linejoin="round" stroke-linecap="round"><rect x="6" y="14" width="20" height="15" rx="2"/><path d="M10 14V10C10 2.5 22 2.5 22 10V14" fill="none"/><circle cx="16" cy="20.5" r="1.9" fill="#1A1A1A" stroke="none"/><path d="M16 21V25" fill="none"/></g>
+<line x1="52.5" y1="128" x2="52.5" y2="138" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="2" y="138" width="101" height="62" rx="0" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="2" y="200" width="101" height="134" rx="0" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M161.5 48 L161.5 78" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M161.5 84 L164.98 76.8 L158.02 76.8 Z" fill="#1A1A1A"/>
+<rect x="139.5" y="84" width="44" height="44" rx="5" fill="#CFE2F3"/>
+<rect x="139.5" y="84" width="44" height="44" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<g transform="translate(147.5 92) scale(0.8750)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.52" stroke-linejoin="round" stroke-linecap="round"><path d="M7 2H19L26 9V30H7Z"/><path d="M19 2V9H26"/><path d="M11 14H22 M11 19H22 M11 24H18" fill="none"/></g>
+<line x1="161.5" y1="128" x2="161.5" y2="138" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="111" y="138" width="101" height="62" rx="0" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="111" y="200" width="101" height="134" rx="0" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M270.5 48 L270.5 78" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M270.5 84 L273.98 76.8 L267.02 76.8 Z" fill="#1A1A1A"/>
+<rect x="248.5" y="84" width="44" height="44" rx="5" fill="#CFE2F3"/>
+<rect x="248.5" y="84" width="44" height="44" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<g transform="translate(256.5 92) scale(0.8750)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.52" stroke-linejoin="round" stroke-linecap="round"><circle cx="9" cy="16" r="6"/><circle cx="9" cy="16" r="2"/><path d="M15 16H29V21 M24 16V20" fill="none"/></g>
+<line x1="270.5" y1="128" x2="270.5" y2="138" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="220" y="138" width="101" height="62" rx="0" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="220" y="200" width="101" height="134" rx="0" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M379.5 48 L379.5 78" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M379.5 84 L382.98 76.8 L376.02 76.8 Z" fill="#1A1A1A"/>
+<rect x="357.5" y="84" width="44" height="44" rx="5" fill="#CFE2F3"/>
+<rect x="357.5" y="84" width="44" height="44" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<g transform="translate(365.5 92) scale(0.8750)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.52" stroke-linejoin="round" stroke-linecap="round"><circle cx="16" cy="16" r="13"/><path d="M16 8V16L21.5 19.5" fill="none"/></g>
+<line x1="379.5" y1="128" x2="379.5" y2="138" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="329" y="138" width="101" height="62" rx="0" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="329" y="200" width="101" height="134" rx="0" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
+<text x="240" y="24" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Thief</text>
+<text x="58.5" y="62" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">guessed</text>
+<text x="58.5" y="75" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">PIN</text>
+<text x="8" y="153" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">PIN</text>
+<text x="8" y="168" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">slow, salted hash;</text>
+<text x="8" y="181.34" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">locks after 3 tries</text>
+<text x="8" y="217" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">A thief's gain</text>
+<text x="8" y="234" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Three random</text>
+<text x="8" y="247.34" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">tries succeed</text>
+<text x="8" y="260.67" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">0.03% of the time;</text>
+<text x="8" y="274" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">the three</text>
+<text x="8" y="287.34" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">commonest PINs,</text>
+<text x="8" y="300.67" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">8.1%</text>
+<text x="167.5" y="62" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">stolen</text>
+<text x="167.5" y="75" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">token</text>
+<text x="117" y="153" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Access token</text>
+<text x="117" y="168" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">signed; lives 15</text>
+<text x="117" y="181.34" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">minutes</text>
+<text x="117" y="217" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">A thief's gain</text>
+<text x="117" y="234" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">A stolen one is</text>
+<text x="117" y="247.34" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">useless after 15</text>
+<text x="117" y="260.67" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">minutes</text>
+<text x="276.5" y="62" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">stolen</text>
+<text x="276.5" y="75" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">token</text>
+<text x="226" y="153" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Refresh token</text>
+<text x="226" y="168" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">replaced at every</text>
+<text x="226" y="181.34" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">use</text>
+<text x="226" y="217" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">A thief's gain</text>
+<text x="226" y="234" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">If the customer</text>
+<text x="226" y="247.34" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">keeps using the</text>
+<text x="226" y="260.67" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">app, a stolen copy</text>
+<text x="226" y="274" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">works for 15</text>
+<text x="226" y="287.34" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">minutes; without</text>
+<text x="226" y="300.67" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">rotation, 42,600</text>
+<text x="373.5" y="62" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">signed-in</text>
+<text x="373.5" y="75" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">phone</text>
+<text x="335" y="153" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">One-time code</text>
+<text x="335" y="168" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">6 digits, new every</text>
+<text x="335" y="181.34" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">30 seconds</text>
+<text x="335" y="217" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">A thief's gain</text>
+<text x="335" y="234" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">No large transfer</text>
+<text x="335" y="247.34" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">or new payee</text>
+<text x="335" y="260.67" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">without it</text>
 </svg>

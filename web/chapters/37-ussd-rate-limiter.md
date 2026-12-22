@@ -1,12 +1,12 @@
 ---
 title: "A per-subscriber rate limiter for a USSD gateway"
-description: "Count safely, count the round trips and remove the coordination, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "Four gateway nodes must agree on one count without slowing every session. Count safely, count the round trips and remove the coordination, with a lab."
 chapter: 37
 part: 5
 needs: [4, 5]
 read_minutes: 90
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 *Needs: [Chapter 4](ch:4) (a lock or a transaction makes a read and a write one step) and [Chapter 5](ch:5) (a limiter counts requests per key in a window). You will meet: quota, spike arrest, lost update, atomic increment, home node, fail open. Time: about 1.5 hours to read, 1 hour for the lab.*
@@ -47,9 +47,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 37.1.
 
-![Top: four gateway nodes all call one store that counts in an atomic step; the lab needs 39,332 round trips, and a read-then-write count admits 80 where the atomic count admits 10. Bottom: each subscriber number is counted on one home node, with no round trips, 36,329 admitted and none refused under the limit. Counting alone on each node refuses 7,504 sessions that were under the limit.](../images/ch37-figure-37-1.svg)
+![Two ways for four gateway nodes to count one phone number's sessions. Left: the sessions reach all four nodes, and every node calls one store that adds one and reads the count in one step. The lab's 39,332 sessions, from all numbers, cost 39,332 round trips and 36,329 are admitted. Right: a router uses the phone number to choose node 2, the home node, which keeps the count inside itself; the other three are idle for this number. The same sessions cost 0 round trips and 36,329 are admitted.](../images/ch37-figure-37-1.svg)
 
-**Figure 37.1.** A shared count needs an atomic step per request, while a home node per number needs none. Source: section 37.3.
+**Figure 37.1.** A shared count needs an atomic step per request, while a home node per number needs none. Both designs admit the same 36,329 sessions; only the number of round trips differs. Source: section 37.3 and the lab in section 37.7.
 
 On the left every request crosses the network to one counter; on the right the router does the work once, by choosing the node.
 
@@ -178,6 +178,10 @@ The answers are in `solutions/ch37_ussd_rate_limiter/ANSWERS.md`.
 
 9. "Design a per-number rate limit for a USSD gateway running on several nodes. What happens when the counter store is down, and when a node dies?"
 
+*Write your own*
+
+10. Think of a daily limit that several desks or entrances enforce together, such as meal tickets or library loans. Give each desk a number of arrivals. Count who is wrongly refused if the limit is split, and how far it can be passed if each desk applies it alone.
+
 ## 37.9 Design record: A decision record for the gateway limiter
 
 The artefact here is a decision record (template in Appendix A). Table 37.3 fills one from the lab results and the answer-key extensions.
@@ -200,7 +204,7 @@ Now do the same for your own system.
 
 *Skippable on a first reading.*
 
-*Production realities.* Set the expiry in the same atomic step as the increment, so a counter can never outlive its window. Hash phone numbers before they become keys, so that a leaked store does not leak numbers. Return a clear USSD message when a session is refused, and measure refusals per subscriber, because a rising count of refusals under the limit means the design is wrong, not that users are abusing it. Keep node clocks synchronised, since windows depend on them.
+*Production realities.* Set the expiry in the same atomic step as the increment, so a counter can never outlive its window. Turn phone numbers into keys with a hash that also takes a secret key; a plain hash can be reversed by trying every number. Return a clear USSD message when a session is refused, and measure refusals per subscriber, because a rising count of refusals under the limit means the design is wrong, not that users are abusing it. Keep node clocks synchronised, since windows depend on them.
 
 *Review checklist.*
 
@@ -213,7 +217,7 @@ Now do the same for your own system.
 - Are batches used only for busy keys?
 - Is there a test that races several nodes at once?
 
-*Failure stories.* The Redis documentation for INCR describes a simple limiter that increments a counter and then sets its expiry, and warns that if the client fails between the two calls the counter never expires and the key stays blocked; it gives a way to make the two steps one. Source: Redis documentation, INCR, pattern "rate limiter", recalled and not re-fetched in this run (December 2026); no numbers are taken from it.
+*Failure stories.* The Redis documentation for INCR describes a simple limiter that increments a counter and then sets its expiry. It warns that if the client fails between the two calls, the counter never expires and the key stays blocked. It also gives a way to make the two steps one. Source: Redis documentation, INCR, pattern "rate limiter", details checked in December 2026; no numbers are taken from it.
 
 *Further reading.* Stripe, "Scaling your API with rate limiters", Stripe engineering blog, 2017. The Redis documentation for INCR (redis.io).
 

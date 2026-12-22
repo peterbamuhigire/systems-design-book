@@ -1,19 +1,19 @@
 ---
 title: "ACID transactions"
-description: "Name the guarantees, name the anomalies and fix both, in a chapter with a worked example, plain explanations and a lab you run yourself."
+description: "A crash or a race can destroy money in a bank app. Name the guarantees, name the anomalies and fix both, then test it in a lab you run yourself."
 chapter: 4
 part: 1
-needs: [3]
+needs: [F5, 3]
 read_minutes: 120
 lab_minutes: 60
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
-*Needs: Chapter F5 (tables, rows and basic SQL); [Chapter 3](ch:3) (nodes that must agree). You will meet: ACID (four transaction guarantees), atomicity, ACID consistency, isolation, durability, write-ahead log. Time: about 2 hours to read, 1 hour for the lab.*
+*Needs: [Chapter F5](ch:F5) (tables, rows and basic SQL); [Chapter 3](ch:3) (nodes that must agree). You will meet: ACID (four transaction guarantees), atomicity, ACID consistency, isolation, durability, write-ahead log. Time: about 2 hours to read, 1 hour for the lab.*
 
 ## 4.1 The problem: A crash or a race can destroy money in a bank app
 
-A savings and credit co-operative (SACCO)'s app moves 30,000 shillings from a member's savings account to her loan account with two statements: subtract 30,000 from savings, add 30,000 to the loan repayment. The server crashes between them. Her savings are 30,000 lower, the loan has received nothing, and the SACCO's books no longer balance.
+The app of a savings and credit co-operative (SACCO) moves 30,000 shillings from a member's savings account to her loan account with two statements: subtract 30,000 from savings, add 30,000 to the loan repayment. The server crashes between them. Her savings are 30,000 lower, the loan has received nothing, and the SACCO's books no longer balance.
 
 In another incident, two relatives send the same member 10,000 shillings by mobile money at the same moment. Each deposit reads her savings balance (100,000), adds 10,000 and writes 110,000. She should have 120,000. The second write erased the first.
 
@@ -31,7 +31,7 @@ By the end of this chapter you will be able to:
 
 ## 4.3 Core ideas: A transaction makes a group of changes all-or-nothing and isolated
 
-A transaction (Chapter F5) is a group of operations that the database treats as one unit.
+A transaction ([Chapter F5](ch:F5)) is a group of operations that the database treats as one unit.
 
 **ACID** names four guarantees:
 
@@ -42,7 +42,7 @@ A transaction (Chapter F5) is a group of operations that the database treats as 
 
 *How atomicity and durability work.* Before changing data pages, the database writes a record of the change to a log and forces it to disk with fsync. A write-ahead log records new values; on restart, the database replays committed changes and ignores uncommitted ones.
 
-**Write-ahead log.** The log (WAL) is written before the data pages. A **rollback journal** (SQLite's default) saves old values first; on restart, it restores them for any transaction that did not commit. Either way, a commit becomes real at one moment: when one record reaches disk.
+**Write-ahead log.** The log (WAL) is written before the data pages. A **rollback journal** (SQLite's default) saves old values first; on restart, it restores them for any transaction that did not commit. Either way, a commit becomes real at one moment: when its last small change reaches disk.
 
 *Isolation anomalies.* Weaker isolation is faster, and allows the anomalies in Table 4.1.
 
@@ -65,9 +65,9 @@ PostgreSQL defaults to read committed and MySQL InnoDB to repeatable read. SQLit
 
 The interleaving is drawn in Figure 4.1. Each client's read and write are separate statements, so the database cannot tell that client 2's write depends on a value that changed after it read.
 
-![Client 1 reads 100, client 2 reads 100, client 1 writes 110 and client 2 writes 110. The savings balance goes 100, 100, 110, 110, so it ends at 110 instead of 120 and one deposit of 10 is lost.](../images/ch04-figure-4-1.svg)
+![Three columns with time running down the page: client 1, the savings account and client 2. Savings starts at 100. Step 1, client 1 reads 100. Step 2, client 2 reads 100. Step 3, client 1 writes 100 + 10 and savings becomes 110. Step 4, client 2, still using the 100 it read, also writes 100 + 10, and savings stays at 110. Two deposits of 10 were made and savings ends at 110, not 120.](../images/ch04-figure-4-1.svg)
 
-**Figure 4.1.** Read-modify-write without a transaction loses a deposit: two deposits of 10, interleaved. Source: section 4.4.
+**Figure 4.1.** Read-modify-write without a transaction loses a deposit: two deposits of 10, interleaved. Client 2 still holds the 100 it read before client 1 wrote, so savings end at 110 and not 120. Source: section 4.4.
 
 *Takeaway.* A transaction keeps related changes all-or-nothing, but only the isolation level you choose decides which races it still allows.
 
@@ -82,8 +82,6 @@ From here on, amounts are in thousands of shillings. The savings and loan accoun
 
 The details are in Table 4.2.
 
-*Try it with.* Add a third client that also reads 100 before any write. With no transaction, what does the balance end at?
-
 **Table 4.2.** Four ways to make two deposits of 10
 
 | Approach | c1 reads | c2 reads | c1 writes | c2 writes | Savings end at |
@@ -95,9 +93,11 @@ The details are in Table 4.2.
 
 The second and third rows are both correct, but the work moves to the application: it must catch the "database is locked" error and retry the whole transaction.
 
+*Try it with.* Add a third client that also reads 100 before any write. With no transaction, what does the balance end at?
+
 ## 4.5 Trade-offs: Stronger isolation costs throughput and retries
 
-- *Isolation costs throughput.* Serialisable isolation means more waiting and more retries. Most applications run at read committed and fix specific hot spots with atomic updates or row locks. Choose this when serialisable: a wrong total costs more than slower writes.
+- *Isolation costs throughput.* Serialisable isolation means more waiting and more retries. Most applications run at read committed and fix specific hot spots with atomic updates or row locks. Go up to serialisable, and choose this when a wrong total costs more than slower writes.
 - *Keep transactions short.* A transaction that holds locks while it calls an external API blocks everyone else. Gather the data first, then open the transaction, write and commit. Choose this when others wait on the same rows.
 - *Durability has a price per commit.* Each fsync takes 0.1 to 10 ms depending on the disk. Batching commits (group commit) raises throughput at the cost of latency, the trade-off from [Chapter 2](ch:2).
 - *Transactions stop at the database boundary.* Moving money between two services, each with its own database, needs a saga ([Chapter 27](ch:27)) or an outbox ([Chapter 44](ch:44)), not an ACID transaction.
@@ -188,11 +188,11 @@ The `interleave` function runs: c1 read, c2 read, c1 write, c2 write. When a ste
 
 Without a transaction, the crash lost 30,000 shillings. With a transaction, SQLite rolled the debit back. In Part B, only the approach with no transaction lost a deposit. Both transactional approaches were correct because SQLite refused the conflicting client, which then retried. Plain BEGIN refused at the write, after both clients had read; BEGIN IMMEDIATE refused earlier, at the second client's BEGIN.
 
-The savings balance through the two-deposit run is plotted in Figure 4.2.
+Figure 4.2 plots the savings balance through the two-deposit run: the steps run across, and the balance in thousands of shillings runs up.
 
-![Both runs start at 100. Without a transaction the balance rises to 110 after client 1 and stays at 110, so one deposit is lost. With a transaction the first write is refused, the balance reaches 110 after client 2, and client 1's retry brings it to 120.](../images/ch04-figure-4-2.svg)
+![Two charts, one above the other, of the savings balance after each step; both start at 100 and both axes start at 95. Without a transaction, client 1 writes and the balance is 110, client 2 writes and it is still 110: one deposit is lost. With a transaction, client 1's write is refused and the balance stays at 100, client 2 writes and it is 110, and client 1's retry brings it to 120: both deposits count.](../images/ch04-figure-4-2.svg)
 
-**Figure 4.2.** Savings balance after each step, with and without a transaction. The vertical axis starts at 95. Source: lab ch04_acid_transactions, `python -m labs.ch04_acid_transactions.acid_lab`.
+**Figure 4.2.** Savings balance after each step, first with no transaction and then with plain `BEGIN`. Amounts are in thousands of shillings and the vertical axis starts at 95. Source: lab ch04_acid_transactions, `python -m labs.ch04_acid_transactions.acid_lab`.
 
 *When your result differs.* The crash and the interleaving are scripted, so Part A's totals must be exactly 170, 200 and 200 on every run. A different total means a statement sits outside the transaction or the crash point moved.
 
@@ -215,7 +215,7 @@ The savings balance through the two-deposit run is plotted in Figure 4.2.
 
 *Apply*
 
-4. A savings account holds 500 and two deposits of 40 and 60 are read at the same moment, each by read-modify-write with no transaction. List the two possible final balances, then say which statement would make the result always 600.
+4. A savings account holds 500. Two deposits, of 40 and 60, both read the balance at the same moment, and each uses read-modify-write with no transaction. List the two possible final balances, then say which statement would make the result always 600.
 
 *Extend*
 
@@ -231,6 +231,10 @@ The savings balance through the two-deposit run is plotted in Figure 4.2.
 
 9. "Users report that their airtime bonus-points balance sometimes comes out too low after two airtime purchases at the same moment. The code reads the balance, adds points and saves it. Explain the bug and give two fixes, with the trade-offs of each."
 
+*Write your own*
+
+10. Find a change in your own records that must touch two entries together, such as moving stock from store to shelf. Write it as SQL between `BEGIN` and `COMMIT`. Give the total before, after, and after a crash between the two updates, with and without the transaction.
+
 The answers are in `solutions/ch04_acid_transactions/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
 
 ## 4.9 Design record: A failure-mode table for the SACCO transfer
@@ -243,8 +247,8 @@ The artefact is a **failure-mode table** (template in Appendix A). Table 4.5 rec
 | --- | --- | --- | --- |
 | Crash between debit and credit | Total falls from 200 to 170 | Debit rolled back; total stays 200 | Table 4.3 |
 | Two deposits at once | One deposit lost; savings 110 | One client retries; savings 120 | Table 4.4 |
-| Debit larger than the balance | Balance goes negative | CHECK constraint refuses it; transaction rolled back | Exercise 5 |
-| Power cut after commit | Not applicable | Committed change replayed from the log | WAL, 4.3 |
+| Debit larger than the balance | CHECK constraint refuses the debit, but the credit can still run | CHECK constraint refuses it; transaction rolled back | Exercise 5 |
+| Power cut after commit | Each finished statement is kept, so half a transfer can be kept | The whole committed transfer is kept | Durability, 4.3 |
 | Transfer across two services | Not applicable | A transaction cannot span them; use a saga | [Chapter 27](ch:27) |
 
 Now do the same for your own system.

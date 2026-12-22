@@ -50,14 +50,100 @@ def test_inline_escapes_and_emphasis():
 
 def test_table_and_figure_numbering():
     c = T.Converter()
-    md = "## Chapter 3: Name\n\n### 3.1 Sec\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n\n![A chart of x](figures/x.svg)\n"
+    md = "## Chapter 3: Name\n\n### 3.1 Sec\n\n**Table 3.1.** Costs\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n\n![A chart of x](figures/x.svg)\n"
     out = c.convert(md)
     assert '"3.1"' in out and "kind: table" in out and 'alt: "A chart of x"' in out and "= Chapter 3: Name" in out
 
 
+CAPTIONED = """## Chapter 3: Name
+
+### 3.1 Sec
+
+**Table 3.1.** Costs of `a [b]`. Read the last row.
+
+| A | B |
+| --- | --- |
+| 1 | 2 |
+
+![A chart of x](figures/x.svg)
+
+**Figure 3.1.** What x does. Look at the end. Source: section 3.1.
+
+| Plain | One |
+| --- | --- |
+| 1 | 2 |
+"""
+
+
+def test_caption_lines_become_the_captions():
+    """The description is for screen readers; the reader of the page sees one caption, the book's own."""
+    out = T.Converter().convert(CAPTIONED)
+    assert out.count("What x does") == 2 and out.count("Look at the end") == 1   # list entry, caption
+    assert out.count("A chart of x") == 1 and "Figure 3.1." not in out and "Table 3.1." not in out
+    assert out.count("Read the last row") == 1 and out.count("#figure(") == 2      # the last table has no number
+    assert "caption: [3.1 Sec]" not in out
+
+
+def test_long_trailing_comments_move_above_the_line_they_explain():
+    keep = "x = 1  # short"
+    assert T.fit_code([keep], "python") == [keep]
+    tight = "    expires = done_at + ttl" + " " * 30 + "# goes into the cache"
+    assert T.fit_code(["a:", tight], "python")[1:] == ["    expires = done_at + ttl  # goes into the cache"]
+    long = "        lag = 0.05 + rng.expovariate(1 / mean_lag_s)          # time until the replica has the payment"
+    assert T.fit_code(["a:", long], "python")[1:] == ["        # time until the replica has the payment",
+                                            "        lag = 0.05 + rng.expovariate(1 / mean_lag_s)"]
+    quoted = 'print("a  # b' + "x" * 80 + '")'
+    assert T.fit_code([quoted], "python") == [quoted] and T.fit_code([long], "text") == [long]
+
+
+def test_code_excerpts_start_at_the_left_edge():
+    assert T.fit_code(["        if a:", "", "            b()"], "python") == ["if a:", "", "    b()"]
+
+
+def test_inline_code_stays_in_its_sentence(tmp_path):
+    if not HAVE_TYPST:
+        pytest.skip("typst not installed")
+    fitz = pytest.importorskip("fitz")
+    src = tmp_path / "x.typ"
+    src.write_text(T.preamble("T", "T") + T.Converter().convert("Run `x = 1` now, and `a >= b` too."), encoding="utf-8")
+    T.compile_typst(src, tmp_path / "x.pdf")
+    words = fitz.open(tmp_path / "x.pdf")[0].get_text("words")
+    assert max(w[3] for w in words) - min(w[3] for w in words) < 6
+
+
+def test_checklist_items_are_boxes():
+    out = T.Converter().convert("Before.\n\n- [ ] one\n- [ ] two\n  more\n\n- three\n")
+    assert "\\[" not in out and out.count("marker: checkbox") == 1 and "[two more]" in out and "- three" in out
+
+
+def test_every_figure_line_of_the_book_becomes_a_figure():
+    """Alternative text may hold square brackets, as the traceback in Figure F7.1 does."""
+    import export_web as W
+    lines = [(p.name, l) for p in sorted((ROOT / "book").glob("*.md"))
+             for l in p.read_text(encoding="utf-8").split("\n") if l.startswith("![")]
+    assert len(lines) > 130
+    assert [(n, l[:60]) for n, l in lines if not T.FIGURE_RE.match(l)] == []
+    assert [(n, l[:60]) for n, l in lines if n.startswith("part") and not W.FIGURE_RE.match(l)] == []
+
+
 def test_lists_code_and_quotes():
     out = T.Converter().convert("- one\n- two\n\n1. first\n\n```python\nx = 1\n```\n\n> quoted\n")
-    assert "- one\n- two" in out and "+ first" in out and "```python\nx = 1\n```" in out and "#quote" in out
+    assert "- one\n- two" in out and "1. first" in out and "```python\nx = 1\n```" in out and "#quote" in out
+
+
+def test_exercise_numbers_do_not_restart_in_each_group(tmp_path):
+    """The answer keys number exercises 1 to n across the groups, so the page must too."""
+    md = "*Recall*\n\n1. one\n2. two\n\n*Apply*\n\n3. three\n   more of three\n4. four\n"
+    out = T.Converter().convert(md)
+    assert "3. three" in out and "4. four" in out and "\n+ " not in out
+    if not HAVE_TYPST:
+        pytest.skip("typst not installed")
+    src = tmp_path / "x.typ"
+    src.write_text(out, encoding="utf-8")
+    subprocess.run(["typst", "compile", str(src), str(tmp_path / "x.pdf")], check=True)
+    fitz = pytest.importorskip("fitz")
+    text = "".join(p.get_text() for p in fitz.open(tmp_path / "x.pdf"))
+    assert [n for n in ("1.", "2.", "3.", "4.") if text.count(n) != 1] == []
 
 
 def test_part_source_structure():
