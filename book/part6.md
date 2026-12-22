@@ -2175,7 +2175,7 @@ The artefact here is a decision record (template in Appendix A). Table 56.3 fill
 | Fill | Overnight, from the region's top 290 films plus the 10 scheduled releases | Serves 81.8% of views locally, against 74.8% for on-demand caching and 54.6% for a national top 300 (from the lab) | Releases are not known a day ahead |
 | Copy volume | Fill at night, when links are idle | Copies 200 GB at night, against 252,112 GB at peak time for on-demand caching (from the answer-key extensions) | Night links are no longer idle |
 | Steering | A server that has the film and room, preferring a near one | Sends 690 streams to the origin, against 851 for nearest-only (from the lab) | Servers cannot report their load in time |
-| Placement | Top 20 films on every server, the rest split | 219 streams to the origin with 1,140 films, against 900 with 1,200 films for a hash split; the lab's top 60 sends 259 and a top 150 sends 372 (from the lab and the answer-key extensions) | A new hit overloads one server, or disks change size |
+| Placement | Start with the top 60 films on every server, as in Figure 56.1, and split the rest | 259 streams to the origin with 1,020 films, against 900 with 1,200 films for a hash split (from the lab) | The next fill: a top 20 sent only 219 and a top 150 sent 372 (from the answer-key extensions). Also when a new hit overloads one server |
 | Disk | Improve the forecast before buying bigger disks | A forecast fill at 150 films a server serves 75.4%, as much as on-demand caching at 300 films (74.8%), on half the disk (from the answer-key extensions) | The forecast stops improving the hit rate |
 
 Now do the same for your own system.
