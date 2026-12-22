@@ -77,7 +77,7 @@ The three tiers of the results portal are drawn in Figure 1.1.
 
 Every request passes through all three tiers, so the slowest tier sets the throughput. Web and app tiers scale out; the primary database does not. The bars show the lab's last step: with 4 web servers and 9 app servers, the one database is the lowest.
 
-*Takeaway.* Scaling stops paying when workers wait on each other or on one shared tier, so measure σ and κ, cap the workers below the peak and expect the bottleneck to move to the next tier.
+*Takeaway.* Scaling stops paying when workers wait on each other or on one shared tier. Measure σ and κ, cap the workers below the peak and expect the bottleneck to move to the next tier.
 
 ### 1.4 Worked example: Throughput peaks near 31 workers and then falls
 
@@ -99,15 +99,15 @@ Follow the steps:
 3. *Peak.* The peak is at N\* = √((1 − σ) / κ).
 4. *Compare.* Set κ to 0 and see that the fall disappears.
 
-*Try it with.* Let σ = 0.02 and κ = 0.0005. Where is the peak, and is it higher or lower than before?
-
 The peak is at N\* = √(0.95 / 0.001) = 30.8 workers. Going from 32 to 64 workers costs 1,200 req/s. Under Amdahl's Law alone (κ = 0), throughput would approach 1,000 / 0.05 = 20,000 req/s and never fall. Coherence is what turns the curve down.
 
 *What σ and κ tell you to fix.* A large σ says "remove serial work": split a global lock, shard a counter, batch log writes. A large κ says "stop workers from talking": partition data so each worker owns its own keys, cut cross-node consensus. The fix is different for each, which is why measuring both matters.
 
+*Try it with.* Let σ = 0.02 and κ = 0.0005. Where is the peak, and is it higher or lower than before?
+
 ### 1.5 Trade-offs: Scaling up is simple until it hits a ceiling, and scaling out needs partitions
 
-- *Scale up or scale out.* A bigger machine (scale up) avoids coherence between machines but hits a price and size ceiling. More machines (scale out) need the work to be partitionable. Chapter 13 models the cost of each. Choose this when scaling up: the work cannot be split yet and one machine still has room. Choose this when scaling out: the work splits by key.
+- *Scale up or scale out.* A bigger machine (scale up) avoids coherence between machines but hits a price and size ceiling. More machines (scale out) need the work to be partitionable. Chapter 13 models the cost of each. Scaling up: choose this when the work cannot be split yet and one machine still has room. Scaling out: choose this when the work splits by key.
 - *Partitioning removes coherence.* If each worker owns a disjoint slice of the data, workers rarely need to agree, and κ falls towards zero. This is why sharding (Chapter 21) and stable key placement (Chapter 15) matter.
 - *Stateless tiers are easy.* Web and application servers that keep no state between requests scale out almost linearly behind a balancer (Chapter 16). State (the database) is where scaling gets hard.
 - *Measure before you buy.* A load test at 5 to 10 levels of N takes an afternoon. It tells you whether the next server will help or hurt. Choose this when the next purchase costs more than the afternoon. A quick estimate from σ and κ will do when the change is small.
@@ -179,7 +179,7 @@ def scale_out(tiers, target_rps):
 5. Allow three database instances, as if all traffic were reads served by replicas: add `--db-instances 3`. Where does the bottleneck go now?
 6. Fit using only the first four load-test points: add `--fit-points 1,2,4,8`. How far off is the predicted peak? This is why you test past the load you plan to run at.
 
-*Results to expect.* Table 1.2 is what the lab prints. Figure 1.2 plots it and Figure 1.3 shows the same fit as speed-up.
+*Results to expect.* Table 1.2 is what the lab prints. Figure 1.2 plots it, with workers across and requests a second up. Figure 1.3 shows the same fit as speed-up: workers across, and up the side how many times the throughput of one worker they give.
 
 **Table 1.2.** Lab results: measured and fitted throughput (from the lab, default seed)
 
@@ -241,6 +241,10 @@ The fit gives σ = 0.0507 and κ = 0.00094, close to the true 0.05 and 0.001, an
 
 10. "Our results portal handled 10,000 req/s on 20 servers. We added 20 more and now handle 11,000. What would you investigate, and what would you change?"
 
+*Write your own*
+
+11. Pick a job that several people can share, such as serving lunch or packing orders. Estimate λ for one person, then σ and κ, giving reasons. Use the Universal Scalability Law to find output at three team sizes and the size at which to stop adding people.
+
 The answers are in `solutions/ch01_scalability/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
 
 ### 1.9 Design record: A capacity estimate for one machine
@@ -276,7 +280,7 @@ Skippable on a first reading.
 - Does the plan say how the stateful tier grows?
 - Is the worker count capped below the fitted peak?
 
-*Failure stories.* No sourced failure story is cited here yet (NOT_ASSESSED). A team that doubled its servers and gained 10% is a teaching case, set as exercise 10. Chapter 2 cites sourced cases on tail latency.
+*Failure stories.* No sourced failure story is cited here yet. A team that doubled its servers and gained 10% is a teaching case, set as exercise 10. Chapter 2 cites sourced cases on tail latency.
 
 *Further reading.* Gunther and Amdahl, as in 1.11, and Chapter 13 on scaling policies.
 
@@ -329,7 +333,7 @@ The two parts of latency are drawn in Figure 2.1.
 
 Every request passes through the queue and then the server. Service time stays the same as load rises. Waiting time is what grows.
 
-**Percentile.** The p50 (median) latency is the value half of requests beat; p99 is the value 99% of requests beat. Users notice the slow ones, and a page that makes 20 requests meets the p99 of at least one of them on 18% of page loads (1 − 0.99^20). That is why SLOs are written in percentiles, never in averages.
+**Percentile.** The p50 (median) latency is the value that half of requests do not exceed; p99 is the value that 99% of requests do not exceed. Users notice the slow ones, and a page that makes 20 requests meets the p99 of at least one of them on 18% of page loads (1 − 0.99^20). That is why SLOs are written in percentiles, never in averages.
 
 **Little's Law.** In any stable system, the average number of requests inside it (L) equals the arrival rate (λ, lambda) times the average time each spends inside (W):
 
@@ -345,7 +349,7 @@ It holds for any arrival pattern and any service-time distribution, which makes 
 W = \frac{S}{1 - \rho} \qquad p_{99} = \frac{\ln(100) \, S}{1 - \rho} \approx \frac{4.6 \, S}{1 - \rho}
 ```
 
-The 1 − ρ in the denominator is the whole story. Going from 50% to 90% busy shrinks idle time from 0.5 to 0.1, a factor of five, so latency grows five times.
+The 1 − ρ in the denominator explains the climb. Going from 50% to 90% busy shrinks idle time from 0.5 to 0.1, a factor of five, so latency grows five times.
 
 *Variability matters too.* If every request took exactly S, queues would be shorter. The Pollaczek–Khinchine formula gives the mean wait for any service-time distribution, where C\_s is the coefficient of variation of service time (standard deviation divided by mean):
 
@@ -370,10 +374,6 @@ The confirmation server has S = 10 ms. Work in order:
 3. *Target.* Solve the p99 formula for the SLO.
 4. *Servers.* Divide the peak load by what one server may carry.
 
-*Try it with.* The SLO is p99 ≤ 200 ms. What is the largest ρ, and how many servers carry 900 requests a second?
-
-Applying the formulas:
-
 Applying the formulas to the confirmation server gives Table 2.1: latency stays near the service time at low utilisation and climbs steeply as utilisation nears 1. Source: M/M/1 formulas in 2.3.
 
 **Table 2.1.** Utilisation against throughput and latency for a 10 ms server
@@ -391,12 +391,14 @@ Applying the formulas to the confirmation server gives Table 2.1: latency stays 
 
 *Checking with Little's Law.* At ρ = 0.9, λ = 90 per second and W = 0.1 s, so on average L = 9 requests are in the system. If your monitoring shows 30 in flight at that throughput, something other than queueing (a slow dependency, a lock) is adding latency.
 
+*Try it with.* The SLO is p99 ≤ 200 ms. What is the largest ρ, and how many servers carry 900 requests a second?
+
 ### 2.5 Trade-offs: Running hot is cheap per request and slow at the tail
 
-- *Latency against cost.* Running hot (ρ near 0.9) is cheap per request and slow at the tail. Latency-sensitive services usually run at 40 to 60%; batch systems run near 100% because nobody waits on a single job. Choose this when a low target: users wait on each answer. Aim high when nobody waits.
+- *Latency against cost.* Running hot (ρ near 0.9) is cheap per request and slow at the tail. Latency-sensitive services usually run at 40 to 60%; batch systems run near 100% because nobody waits on a single job. Aim low when users wait on each answer. Choose this when a slow answer costs more than an extra server.
 - *Batching.* Grouping requests raises throughput (less overhead per item) and raises latency (items wait for the batch to fill). Use a maximum batch size *and* a maximum wait time. Chapter 76 applies this to model serving.
 - *More servers against faster servers.* One server twice as fast halves S and so halves every latency. Two servers sharing one queue keep S the same but absorb bursts better. Chapter 13 compares the costs.
-- **Load shedding.** Past a certain queue length, extra requests will miss their deadline anyway. Rejecting them early (Hypertext Transfer Protocol (HTTP) 503 with retry-after) protects the requests that can still succeed. Chapters 5 and 11 build on this. Choose this when a late answer is worth nothing. Queue instead when every request must be served.
+- **Load shedding.** Past a certain queue length, extra requests will miss their deadline anyway. Rejecting them early, with the Hypertext Transfer Protocol (HTTP) status 503 and a `Retry-After` header, protects the requests that can still succeed. Chapters 5 and 11 build on this. Choose this when a late answer is worth nothing. Queue instead when every request must be served.
 
 ### 2.6 Common mistakes: Five ways to misread latency
 
@@ -511,7 +513,7 @@ if __name__ == "__main__":
 | 0.95 | 0.95 | 94.8 | 135.7 | 1,194.3 | 21.10 | 20.89 |
 | 0.99 | 0.99 | 98.8 | 657.6 | 3,737.3 | 106.28 | 104.63 |
 
-Up to ρ = 0.9, the simulated p99 is within about 6% of theory (485.8 ms against 460.5 ms). At 0.95 and 0.99 it drifts further from theory, because near saturation the queue swings so widely that 200,000 requests are not enough for the tail to settle. That is the "measuring too briefly" mistake, visible in your own data. Figure 2.2 plots the mean and the p99, and Figure 2.3 shows how the latencies spread at two loads. In step 6, fixed service times give a mean of 55.0 ms against 98.6 ms for exponential ones; the formula predicts 55 and 100.
+Up to ρ = 0.9, the simulated p99 is within about 6% of theory (485.8 ms against 460.5 ms). At 0.95 and 0.99 it drifts further from theory, because near saturation the queue swings so widely that 200,000 requests are not enough for the tail to settle. That is the "measuring too briefly" mistake, visible in your own data. Figure 2.2 plots the mean and the p99, with the share of time the server is busy (%) across and latency (ms) up. Figure 2.3 shows how the latencies spread at two loads: latency (ms) across, and the share of requests (%) up. In step 6, fixed service times give a mean of 55.0 ms against 98.6 ms for exponential ones; the formula predicts 55 and 100.
 
 ![A chart of latency against how busy the server is. The mean and the p99 both stay low up to about 70% busy and then climb. At 90% busy the mean is 99 ms and the p99 is 486 ms; at 99% busy the mean is 1,059 ms and the p99 is 3,737 ms. The p99 is several times the mean at every load.](../figures/part1/figure_2_2.svg)
 
@@ -523,7 +525,7 @@ Up to ρ = 0.9, the simulated p99 is within about 6% of theory (485.8 ms against
 
 *When your result differs.* The arrivals are seeded, so a rerun must give the same table. Compare with the sample within the stated bands and not to the last digit. A p99 outside 400 to 550 ms at ρ = 0.9 means the run was too short or the seed was changed.
 
-*Limits of the lab.* It simulates one queue with random arrivals and one fixed service time. Real services have bursts, several stages and varying work, so their tails are usually worse than this model's.
+*Limits of the lab.* It simulates one queue with random arrivals and random service times whose average never changes. Real services have bursts, several stages and varying work, so their tails are usually worse than this model's.
 
 *Check your work.* You have completed the lab when you can answer yes to each:
 
@@ -550,11 +552,18 @@ Up to ρ = 0.9, the simulated p99 is within about 6% of theory (485.8 ms against
 5. Add a second server that takes requests from the same queue (one queue, two servers). At the same total utilisation, how much lower is p99 than for one server?
 6. Add load shedding: reject any request that arrives when 50 are already queued. Plot the rejection rate and the p99 of accepted requests against utilisation.
 7. Simulate fan-out: each user request goes to 20 servers at ρ = 0.7 and waits for the slowest. Compare the user-level p50 with a single server's p99.
+
 *Diagnose*
 
-8. A review says: "Each request takes S = 10 ms, so a server carries 100 requests a second. We run at 90 a second, which is only 10% busy-over, so mean latency is about 11 ms." Find the error and give the mean latency from the M/M/1 formula.
+8. A review says: "Each request takes S = 10 ms, so a server carries 100 requests a second. We run at 90 a second, which leaves 10% spare, so mean latency is about 11 ms." Find the error and give the mean latency from the M/M/1 formula.
 
-9. Interview question. "Our API's p99 jumped from 80 ms to 900 ms on salary day, but CPU is only at 85%. Explain what happened, and how you would size the fleet for the end-of-year holidays, which will double traffic."
+*Interview question*
+
+9. "Our API's p99 jumped from 80 ms to 900 ms on salary day, but CPU is only at 85%. Explain what happened, and how you would size the fleet for the end-of-year holidays, which will double traffic."
+
+*Write your own*
+
+10. Watch one queue, such as a dispensary or canteen till, and estimate its service time and arrivals in the busiest hour. Work out ρ, the mean time and the p99 with the M/M/1 formulas. Then set a limit on the mean and find the arrivals an hour that meet it.
 
 The answers are in `solutions/ch02_latency_vs_throughput/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
 
@@ -605,7 +614,7 @@ Skippable on a first reading.
 - Latency is service time plus waiting time; waiting time grows with 1 / (1 − ρ).
 - Plan capacity from the latency SLO, not from the throughput limit.
 - Little's Law, L = λW, holds for any stable system; use it to check dashboards and size worker pools.
-- Reducing variability in service time cuts waiting as effectively as adding capacity.
+- Reducing variability in service time cuts waiting without adding servers.
 - Fan-out turns rare slow responses into common slow pages.
 
 Further reading: Jeffrey Dean and Luiz André Barroso, "The Tail at Scale", *Communications of the ACM*, 2013. Mor Harchol-Balter's queueing textbook (Cambridge University Press, 2013), the chapters on M/M/1 and M/G/1 queues. Gil Tene's talk "How NOT to Measure Latency" on coordinated omission.
@@ -669,8 +678,6 @@ A 3-node cluster is split into {A} and {B, C}. Clients write through A and throu
 2. *Majority.* A majority of 3 is 2, so only {B, C} may accept writes under CP.
 3. *Compare.* Table 3.1 shows what each design does with the same requests.
 
-*Try it with.* Split five nodes into {A, B} and {C, D, E}. Which side may write under CP, and how many failures does the cluster tolerate?
-
 **Table 3.1.** CP and AP behaviour during the worked partition
 
 |  | CP (majority quorum) | AP (accept everywhere, LWW on heal) |
@@ -682,6 +689,8 @@ A 3-node cluster is split into {A} and {B, C}. Clients write through A and throu
 | After the partition heals | No conflict: A copies the writes it missed | LWW keeps one side's writes and discards the other's |
 
 With 5 nodes, a majority is 3, so the cluster tolerates any 2 failed or cut-off nodes. In general, a cluster of 2f + 1 nodes tolerates f failures. That is why quorum clusters have odd sizes: a 4th node adds cost without tolerating any more failures than 3.
+
+*Try it with.* Split five nodes into {A, B} and {C, D, E}. Which side may write under CP, and how many failures does the cluster tolerate?
 
 ### 3.5 Trade-offs: Refuse requests to protect money, or answer them to stay up
 
@@ -763,7 +772,7 @@ The traffic has three phases of 100 rounds. In each round, a client writes via A
 | Stale reads | 0 | 200 |
 | Acknowledged writes lost at heal | 0 | 100 |
 
-CP refused every request that reached A during the partition: 100 writes and 100 reads. It never returned stale data and never lost a write. AP answered everything, but during the partition each side read only its own writes, giving 200 stale reads. When the partition healed, last-writer-wins kept C's newer value and discarded all 100 writes that A had acknowledged while cut off. Figure 3.2 sorts the writes by phase and by the node they went through.
+CP refused every request that reached A during the partition: 100 writes and 100 reads. It never returned stale data and never lost a write. AP answered everything, but during the partition each side read only its own writes, giving 200 stale reads. When the partition healed, last-writer-wins kept C's newer value and discarded all 100 writes that A had acknowledged while cut off. Figure 3.2 sorts the writes: each column is a phase, each row is the node the client wrote through, and each cell is 100 writes.
 
 ![Two grids, one for each design. The columns are the three phases: link healthy, link cut and link healed. The rows are writes sent through A and through C, and each cell stands for 100 writes. The CP cluster accepts every cell but one: the 100 writes through A while the link is cut are refused, so it accepts 500 and refuses 100. The AP cluster accepts all 600 and refuses none, but the 100 it accepted through A during the cut are lost when the link heals.](../figures/part1/figure_3_2.svg)
 
@@ -804,6 +813,10 @@ CP refused every request that reached A during the partition: 100 writes and 100
 *Interview question*
 
 9. "Design the storage that issues merchant codes for a mobile-money network. Two merchants in different regions must never get the same code. What happens when the regions are partitioned?"
+
+*Write your own*
+
+10. Name two kinds of record kept at two or more sites of a school, shop or clinic you know. The link between them is down for an hour. For each record choose CP or AP, say what is refused or lost, and give the copies needed to survive one failure.
 
 The answers are in `solutions/ch03_cap_theorem/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
 
@@ -860,7 +873,7 @@ Further reading: Seth Gilbert and Nancy Lynch, "Brewer's conjecture and the feas
 
 ### 4.1 The problem: A crash or a race can destroy money in a bank app
 
-A savings and credit co-operative (SACCO)'s app moves 30,000 shillings from a member's savings account to her loan account with two statements: subtract 30,000 from savings, add 30,000 to the loan repayment. The server crashes between them. Her savings are 30,000 lower, the loan has received nothing, and the SACCO's books no longer balance.
+The app of a savings and credit co-operative (SACCO) moves 30,000 shillings from a member's savings account to her loan account with two statements: subtract 30,000 from savings, add 30,000 to the loan repayment. The server crashes between them. Her savings are 30,000 lower, the loan has received nothing, and the SACCO's books no longer balance.
 
 In another incident, two relatives send the same member 10,000 shillings by mobile money at the same moment. Each deposit reads her savings balance (100,000), adds 10,000 and writes 110,000. She should have 120,000. The second write erased the first.
 
@@ -889,7 +902,7 @@ A transaction (Chapter F5) is a group of operations that the database treats as 
 
 *How atomicity and durability work.* Before changing data pages, the database writes a record of the change to a log and forces it to disk with fsync. A write-ahead log records new values; on restart, the database replays committed changes and ignores uncommitted ones.
 
-**Write-ahead log.** The log (WAL) is written before the data pages. A **rollback journal** (SQLite's default) saves old values first; on restart, it restores them for any transaction that did not commit. Either way, a commit becomes real at one moment: when one record reaches disk.
+**Write-ahead log.** The log (WAL) is written before the data pages. A **rollback journal** (SQLite's default) saves old values first; on restart, it restores them for any transaction that did not commit. Either way, a commit becomes real at one moment: when its last small change reaches disk.
 
 *Isolation anomalies.* Weaker isolation is faster, and allows the anomalies in Table 4.1.
 
@@ -929,8 +942,6 @@ From here on, amounts are in thousands of shillings. The savings and loan accoun
 
 The details are in Table 4.2.
 
-*Try it with.* Add a third client that also reads 100 before any write. With no transaction, what does the balance end at?
-
 **Table 4.2.** Four ways to make two deposits of 10
 
 | Approach | c1 reads | c2 reads | c1 writes | c2 writes | Savings end at |
@@ -942,9 +953,11 @@ The details are in Table 4.2.
 
 The second and third rows are both correct, but the work moves to the application: it must catch the "database is locked" error and retry the whole transaction.
 
+*Try it with.* Add a third client that also reads 100 before any write. With no transaction, what does the balance end at?
+
 ### 4.5 Trade-offs: Stronger isolation costs throughput and retries
 
-- *Isolation costs throughput.* Serialisable isolation means more waiting and more retries. Most applications run at read committed and fix specific hot spots with atomic updates or row locks. Choose this when serialisable: a wrong total costs more than slower writes.
+- *Isolation costs throughput.* Serialisable isolation means more waiting and more retries. Most applications run at read committed and fix specific hot spots with atomic updates or row locks. Go up to serialisable, and choose this when a wrong total costs more than slower writes.
 - *Keep transactions short.* A transaction that holds locks while it calls an external API blocks everyone else. Gather the data first, then open the transaction, write and commit. Choose this when others wait on the same rows.
 - *Durability has a price per commit.* Each fsync takes 0.1 to 10 ms depending on the disk. Batching commits (group commit) raises throughput at the cost of latency, the trade-off from Chapter 2.
 - *Transactions stop at the database boundary.* Moving money between two services, each with its own database, needs a saga (Chapter 27) or an outbox (Chapter 44), not an ACID transaction.
@@ -1035,7 +1048,7 @@ The `interleave` function runs: c1 read, c2 read, c1 write, c2 write. When a ste
 
 Without a transaction, the crash lost 30,000 shillings. With a transaction, SQLite rolled the debit back. In Part B, only the approach with no transaction lost a deposit. Both transactional approaches were correct because SQLite refused the conflicting client, which then retried. Plain BEGIN refused at the write, after both clients had read; BEGIN IMMEDIATE refused earlier, at the second client's BEGIN.
 
-The savings balance through the two-deposit run is plotted in Figure 4.2.
+Figure 4.2 plots the savings balance through the two-deposit run: the steps run across, and the balance in thousands of shillings runs up.
 
 ![Two charts, one above the other, of the savings balance after each step; both start at 100 and both axes start at 95. Without a transaction, client 1 writes and the balance is 110, client 2 writes and it is still 110: one deposit is lost. With a transaction, client 1's write is refused and the balance stays at 100, client 2 writes and it is 110, and client 1's retry brings it to 120: both deposits count.](../figures/part1/figure_4_2.svg)
 
@@ -1062,7 +1075,7 @@ The savings balance through the two-deposit run is plotted in Figure 4.2.
 
 *Apply*
 
-4. A savings account holds 500 and two deposits of 40 and 60 are read at the same moment, each by read-modify-write with no transaction. List the two possible final balances, then say which statement would make the result always 600.
+4. A savings account holds 500. Two deposits, of 40 and 60, both read the balance at the same moment, and each uses read-modify-write with no transaction. List the two possible final balances, then say which statement would make the result always 600.
 
 *Extend*
 
@@ -1078,6 +1091,10 @@ The savings balance through the two-deposit run is plotted in Figure 4.2.
 
 9. "Users report that their airtime bonus-points balance sometimes comes out too low after two airtime purchases at the same moment. The code reads the balance, adds points and saves it. Explain the bug and give two fixes, with the trade-offs of each."
 
+*Write your own*
+
+10. Find a change in your own records that must touch two entries together, such as moving stock from store to shelf. Write it as SQL between `BEGIN` and `COMMIT`. Give the total before, after, and after a crash between the two updates, with and without the transaction.
+
 The answers are in `solutions/ch04_acid_transactions/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
 
 ### 4.9 Design record: A failure-mode table for the SACCO transfer
@@ -1090,8 +1107,8 @@ The artefact is a **failure-mode table** (template in Appendix A). Table 4.5 rec
 | --- | --- | --- | --- |
 | Crash between debit and credit | Total falls from 200 to 170 | Debit rolled back; total stays 200 | Table 4.3 |
 | Two deposits at once | One deposit lost; savings 110 | One client retries; savings 120 | Table 4.4 |
-| Debit larger than the balance | Balance goes negative | CHECK constraint refuses it; transaction rolled back | Exercise 5 |
-| Power cut after commit | Not applicable | Committed change replayed from the log | WAL, 4.3 |
+| Debit larger than the balance | CHECK constraint refuses the debit, but the credit can still run | CHECK constraint refuses it; transaction rolled back | Exercise 5 |
+| Power cut after commit | Each finished statement is kept, so half a transfer can be kept | The whole committed transfer is kept | Durability, 4.3 |
 | Transfer across two services | Not applicable | A transaction cannot span them; use a saga | Chapter 27 |
 
 Now do the same for your own system.
@@ -1135,7 +1152,7 @@ Further reading: Martin Kleppmann, *Designing Data-Intensive Applications*, O'Re
 
 ### 5.1 The problem: One school's burst crowded out the others at a boundary
 
-A bulk short message service (SMS) gateway lets schools send fee reminders to parents, and limits each school to 10 messages a second so that one school cannot crowd out the rest. The team implements it the obvious way: count messages per calendar second, and reset the count when the second changes. A school's batch job sends 10 messages at 12:00:00.95 and 10 more at 12:00:01.05. All 20 are accepted within a tenth of a second, double the promised rate, at exactly the moment the gateway is busiest.
+A bulk short message service (SMS) gateway lets schools send fee reminders to parents, and limits each school to 10 messages a second so that one school cannot crowd out the rest. The team implements it the obvious way: count messages per calendar second, and reset the count when the second changes. A school's batch job sends 10 messages at 12:00:00.95 and 10 more at 12:00:01.05. All 20 are accepted within a tenth of a second, double the promised rate.
 
 Rate limiting protects a service from overload, enforces fair use between customers, and controls cost. This chapter compares the five standard algorithms on exactly this kind of burst. The question: which algorithm keeps the promised rate at a boundary?
 
@@ -1153,7 +1170,7 @@ By the end of this chapter you will be able to:
 
 **Rate limiting** caps how many requests a client may make in a span of time. Every algorithm below enforces "L requests per window W". They differ in what they remember and how strictly they hold the line.
 
-Three kinds of limit work on two time scales. A **quota** caps total use over a long span, such as 100,000 checks a month. A rate limit caps requests per second or minute. **Spike arrest** caps a short burst, such as 50 requests in any 100 milliseconds, so a sudden crowd cannot reach the backend while the rate and the quota both still look fine. A unstructured supplementary service data (USSD) gateway for a national ID check needs all three on the day exam results are announced: a monthly quota for each partner, a rate for each partner, and a spike cap for the first minute, when every parent checks at once. The algorithms below enforce the rate and, with a small window, the spike cap.
+Three kinds of limit work on two time scales. A **quota** caps total use over a long span, such as 100,000 checks a month. A rate limit caps requests per second or minute. **Spike arrest** caps a short burst, such as 50 requests in any 100 milliseconds, so a sudden crowd cannot reach the backend while the rate and the quota both still look fine. An unstructured supplementary service data (USSD) gateway for a national ID check needs all three on the day exam results are announced: a monthly quota for each partner, a rate for each partner, and a spike cap for the first minute, when every parent checks at once. The algorithms below enforce the rate and, with a small window, the spike cap.
 
 **Fixed window counter.** Divide time into windows (each whole second), count requests in the current window, reject when the count reaches L. One integer per client. Its flaw is the boundary: L requests at the end of one window and L at the start of the next are 2L in a very short span.
 
@@ -1173,7 +1190,7 @@ where f is how far we are into the current window (0 to 1). It assumes the previ
 
 *Where limiters sit.* Usually in the API gateway (Chapter 25) or a shared store such as Redis, so every server sees the same counts. A limiter on each server separately allows L times the number of servers. Chapter 37 builds a distributed limiter.
 
-*What the client sees.* Hypertext Transfer Protocol (HTTP) 429 Too Many Requests with a `Retry-After` header. Well-behaved clients wait that long, with a random extra delay (Chapter 11). Many APIs also send `RateLimit-Limit` and `RateLimit-Remaining` so clients can slow down before they hit the wall.
+*What the client sees.* Hypertext Transfer Protocol (HTTP) 429 Too Many Requests with a `Retry-After` header. Well-behaved clients wait that long, with a random extra delay (Chapter 11). Many APIs also send `RateLimit-Limit` and `RateLimit-Remaining` so clients can slow down before they reach the limit.
 
 The token bucket is drawn in Figure 5.1. The bucket's capacity B sets the largest burst; the refill rate sets the long-run limit. Every other algorithm in this chapter answers the same question, "allow this request?", with different memory.
 
@@ -1189,11 +1206,9 @@ Limit: 10 per second. Ten requests arrive at 0.95 s and ten more at 1.05 s.
 
 1. *Fixed window.* The count resets at 1.0 s, so all 20 pass.
 2. *Sliding log.* It still holds ten timestamps from the last second, so none of the second ten pass.
-3. *Buckets and counter.* Each has regained about a tenth of its allowance, so one more passes.
+3. *Buckets and counter.* By 1.05 s each has room for one more request, so one more passes.
 
 The details are in Table 5.1.
-
-*Try it with.* Move the second burst to 1.5 s. How many of its ten does the sliding log accept?
 
 **Table 5.1.** Five algorithms at a window boundary
 
@@ -1207,6 +1222,8 @@ The details are in Table 5.1.
 
 Only the fixed window lets 20 requests through in 0.1 s. The other four stay at or near the limit.
 
+*Try it with.* Move the second burst to 1.5 s. How many of its ten does the sliding log accept?
+
 ### 5.5 Trade-offs: No algorithm wins on every column, so choose by the failure that matters
 
 The five algorithms compare on memory, accuracy, bursts and delay as Table 5.2 shows.
@@ -1218,7 +1235,7 @@ The five algorithms compare on memory, accuracy, bursts and delay as Table 5.2 s
 | Fixed window | 1 counter | Poor: up to 2L | Yes, at boundaries | No |
 | Sliding log | Up to L timestamps | Exact | No | No |
 | Sliding window counter | 2 counters | Close | Slightly | No |
-| Token bucket | 2 numbers | Good | Yes, up to B, by design | No |
+| Token bucket | 2 numbers | Up to B plus the refill | Yes, up to B, by design | No |
 | Leaky bucket | Queue of B | Exact output rate | Absorbed in the queue | Yes |
 
 - *Token bucket* is the usual default for public APIs: cheap, and it allows short bursts that real clients produce. Choose this when clients send short bursts.
@@ -1230,7 +1247,7 @@ The five algorithms compare on memory, accuracy, bursts and delay as Table 5.2 s
 
 - *Per-server limits behind a balancer.* Ten servers each allowing 10/s allow 100/s in total.
 - *Read-then-increment races.* Two servers read the count 9 from Redis and both allow. Use an atomic increment or a Lua script (the lost update from Chapter 4 again).
-- *Rejecting with 500 or 503.* Clients treat these as server faults and retry immediately. Send 429 with Retry-After.
+- *Rejecting with 500 or 503.* Many clients treat these as server faults and retry at once. Send 429 with Retry-After.
 - *Limiting by Internet Protocol (IP) only.* Many users share one IP behind a corporate proxy or mobile carrier. Limit by API key or account where you can.
 
 ### 5.7 The lab: Race five algorithms through a boundary burst
@@ -1311,7 +1328,7 @@ The measuring function slides a 1-second span across the accepted requests and r
 
 Every algorithm accepts all 40 steady requests. They differ only on the burst. The fixed window doubles the limit; the sliding log holds it exactly; the other three allow one extra request because of refill or overlap weighting, while the leaky bucket delivers it later so that the backend never sees more than 10 in a second.
 
-The worst 1-second spans are set against the limit in Figure 5.2, and the token bucket's count through the burst is plotted in Figure 5.3.
+Figure 5.2 sets the worst 1-second spans against the limit: each box is one request let through. Figure 5.3 follows the token bucket through the burst, with the 20 requests in order across and the tokens left up.
 
 ![Five rows of boxes, one box for each request in the busiest 1-second span, with a dashed line after the limit of 10. The fixed window lets through 20, twice the limit. The sliding log lets through 10, the sliding window counter 11 and the token bucket 11. The leaky bucket sends 10 on to the backend.](../figures/part1/figure_5_2.svg)
 
@@ -1319,7 +1336,7 @@ The worst 1-second spans are set against the limit in Figure 5.2, and the token 
 
 ![A bar chart of the tokens left after each of 20 requests, with a tick under each accepted request and a cross under each refused one. The bucket starts with 10 tokens. Requests 1 to 10, sent from 0.95 seconds, are accepted and the bars step down from 9 to almost 0. By 1.05 seconds the refill has added about one token. Request 11 finds a hair under one token and is refused, request 12 takes the token, and requests 13 to 20 are refused.](../figures/part1/figure_5_3.svg)
 
-**Figure 5.3.** Tokens left in the bucket after each burst request. The bucket starts full, with 10 tokens. Request 11 is refused because rounding in the computer's arithmetic leaves the bucket a hair under one token. Source: lab ch05_rate_limiting, `python -m labs.ch05_rate_limiting.rate_limit_lab`.
+**Figure 5.3.** Tokens left in the bucket after each burst request. The bucket starts full, with 10 tokens. Request 11 is refused because rounding in the computer's arithmetic leaves the bucket very slightly under one token. Source: lab ch05_rate_limiting, `python -m labs.ch05_rate_limiting.rate_limit_lab`.
 
 *When your result differs.* The burst times are fixed, so the table must match exactly. If the sliding window counter or token bucket accepts a different number, check how your clock rounds the 0.1 s gap.
 
@@ -1355,6 +1372,10 @@ The worst 1-second spans are set against the limit in Figure 5.2, and the token 
 *Interview question*
 
 9. "Design rate limiting for an SMS gateway with 1 million sender accounts, a limit of 100 messages per minute per account, and 50 gateway servers. Where is the state, what algorithm, and what happens if the state store goes down?"
+
+*Write your own*
+
+10. Something at your school or workplace runs out when one person takes too much: printer pages, Wi-Fi data, free messages. Protect it with a token bucket. Choose B and the refill rate, then calculate the most one person can take in the first hour and in a full day.
 
 The answers are in `solutions/ch05_rate_limiting/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
 
@@ -1414,7 +1435,7 @@ Further reading: Cloudflare engineering blog, "How we built rate limiting capabl
 
 ### 6.1 The problem: A lost response charges a parent twice and paging shows the same payment twice
 
-A parent pays 50,000 shillings of school fees from a mobile app. The request reaches the server and her mobile-money wallet is debited, but the phone loses signal before the response arrives. The app sees a timeout and does what any sensible client does: it retries. She pays twice.
+A parent pays 50,000 shillings of school fees from a mobile app. The request reaches the server and her mobile-money wallet is debited, but the phone loses signal before the response arrives. The app sees a timeout and does what most clients do: it retries. She pays twice.
 
 In the same app, the school bursar scrolls through the fee-payment history, 10 at a time. While she reads page 1, three new payments arrive. Page 2 now starts three items earlier, and she sees three payments twice.
 
@@ -1461,9 +1482,9 @@ The trouble is that a client cannot tell "the request never arrived" from "the r
 
 **Offset pagination** (`?offset=20&limit=10`) asks for "items 21 to 30 of the list as it is now". If items are inserted or deleted between pages, everything shifts and the client sees duplicates or misses items. It is also slow on deep pages, because the database must count past every skipped row.
 
-**Cursor (keyset) pagination** asks for "the next 10 items after the last one I saw". The server returns an opaque `next_cursor` that encodes the last item's sort key, here its id. New inserts cannot shift a position that is defined by a key, not a count. The query is `WHERE id < :last_id ORDER BY id DESC LIMIT 10`, which an index answers in constant time at any depth.
+**Cursor (keyset) pagination** asks for "the next 10 items after the last one I saw". The server returns an opaque `next_cursor` that encodes the last item's sort key, here its id. New inserts cannot shift a position that is defined by a key, not a count. The query is `WHERE id < :last_id ORDER BY id DESC LIMIT 10`, which an index answers in about the same time at any depth.
 
-The three outcomes are drawn in Figure 6.1. Only a new key reaches the charge, and the charge and the stored key commit together, so a crash cannot leave one without the other.
+Figure 6.1 draws the three outcomes of a `POST` that carries a key. Only a new key reaches the charge, and the charge and the stored key commit together, so a crash cannot leave one without the other.
 
 ![Three columns with time running down the page: a parent's phone, the payments API and its database, which holds the keys and the wallet. 1, the phone sends POST /payments with key K and UGX 50,000. K is new, so the database debits UGX 50,000 and saves K with the reply in one transaction. The reply, 201 Created, is lost on its way back. 2, the phone retries with the same key and body. K is stored, so the saved 201 reply is replayed and nothing is debited. 3, the same key arrives with UGX 90,000. The body differs, so the reply is 422 and nothing is debited.](../figures/part1/figure_6_1.svg)
 
@@ -1471,7 +1492,7 @@ The three outcomes are drawn in Figure 6.1. Only a new key reaches the charge, a
 
 For work that outlasts the request, return `202 Accepted` with a status link and finish the job later (Chapter 9). For a large upload, let the client ask how many bytes arrived and resume from there (Chapter 61).
 
-*Takeaway.* Make a retry safe with a key the server stores before it acts, and make paging stable with a cursor rather than an offset.
+*Takeaway.* Make a retry safe with a key the server stores in the same step as the action, and make paging stable with a cursor rather than an offset.
 
 ### 6.4 Worked example: Offset paging shows three payments twice and cursor paging shows none
 
@@ -1482,8 +1503,6 @@ There are 25 payments, newest first (ids 25 down to 1). A client reads 10 per pa
 3. *Page 2.* Offset skips ten rows of the new list. The cursor asks for ids below 16.
 
 The details are in Table 6.2.
-
-*Try it with.* Instead of three inserts, delete payments 20, 19 and 18 after page 1. Which ids does each method return on page 2?
 
 **Table 6.2.** Offset against cursor pagination while rows are added
 
@@ -1496,12 +1515,14 @@ The details are in Table 6.2.
 
 The offset client sees three items twice. If three items had been *deleted* instead, it would have skipped three items it never saw, which is worse because nothing looks wrong.
 
+*Try it with.* Instead of three inserts, delete payments 20, 19 and 18 after page 1. Which ids does each method return on page 2?
+
 ### 6.5 Trade-offs: Cursors and keys add safety and cost a new store and no page jumps
 
-- *Cursors cannot jump to page 50.* If users need "go to page N", offset is the only simple option. Feeds, logs and APIs rarely need it. Choose this when offset: people must jump to a page number and the data barely changes.
+- *Cursors cannot jump to page 50.* If users need "go to page N", offset is the only simple option. Feeds, logs and APIs rarely need it. Use offset instead only when people must jump to a page number and the data barely changes.
 - *Cursors must be opaque.* Encode them (base64 JSON, or signed) so that clients do not build them by hand and you can change what they contain later.
 - *The idempotency store is a new dependency.* It must be as durable as the side effect it guards; keep it in the same database transaction as the payment when you can. Choose this when a repeated request would repeat money or messages.
-- *Version the API from day one, and change it in a way old clients survive.* A path prefix (`/v1/`) lets a new major version sit beside the old one. Inside a version, add only optional fields; renaming or removing a field is a breaking change. Suppose a savings and credit co-operative (SACCO) member API renames `balance` to `balance_ugx` and three partner apps stop showing balances. The safe path is to send both fields for a while, mark the old one with a `Deprecation` header (Request for Comments (RFC) 9745) and a `Sunset` header carrying the retirement date (RFC 8594), and announce the date to partners. Each partner then keeps a *contract test* in its own build: it calls the API and checks the fields it reads, so a break fails a build, not a member's screen. Choose this when other teams or companies call your API.
+- *Version the API from day one, and change it in a way old clients survive.* A path prefix (`/v1/`) lets a new major version sit beside the old one. Inside a version, add only optional fields; renaming or removing a field is a breaking change. Suppose a savings and credit co-operative (SACCO) member API renames `balance` to `balance_ugx` and three partner apps stop showing balances. The safe path starts by sending both fields for a while. Mark the old one with a `Deprecation` header (Request for Comments (RFC) 9745) and a `Sunset` header carrying the retirement date (RFC 8594), and tell partners the date. Each partner then keeps a *contract test* in its own build: it calls the API and checks the fields it reads, so a break fails a build, not a member's screen. Choose this when other teams or companies call your API.
 - *Errors should be machine-readable.* A consistent error body (RFC 9457, "problem details") with a stable error code lets clients act without parsing English.
 
 ### 6.6 Common mistakes: Five habits that cause double charges, shifting pages and broken partners
@@ -1552,7 +1573,7 @@ self.send_json(200, {"items": items, "next_cursor": nxt})
 2. In Part A, check that the retry returned the same payment id and the header `Idempotent-Replayed: true`, and that the wallet was debited once.
 3. In Part B, compare the duplicates for offset and cursor paging, and match them to the worked example.
 4. Run with `--serve`: the server starts, prints its address and two example `curl` commands, and waits until you press Enter. From another terminal, try a POST with no key, with a key, and with a reused key and a new amount.
-5. Run `python -m labs.ch06_api_design.api_lab --race 20`. Part C sends the same key from 20 clients at once, first to the server above and then to a broken copy that checks the key, waits 200 ms (as if calling a slow wallet service) and only then charges. How many debits happen on each?
+5. Run `python -m labs.ch06_api_design.api_lab --race 20`. Part C sends the same key from 20 clients at once, first to the server above and then to a broken copy. The broken copy checks the key, waits 200 ms (as if calling a slow wallet service) and only then charges. How many debits happen on each?
 6. Run with `--change delete`: Part B now deletes the three newest payments after page 1. What does each paging method miss?
 
 *Results to expect.* The lab prints what Table 6.3, Table 6.4 and Table 6.5 show.
@@ -1582,7 +1603,7 @@ Wallets debited: 1.
 | `--race 20` | with the lock: wallet debited 1 time; check, then charge: 20 times |
 | `--change delete` | offset: read 22 items, missed payments 13, 14 and 15; cursor: missed none |
 
-*When your result differs.* The server is local and the payments are fixed, so the counts must match: one debit, three duplicates, none. A different count means the key was not stored with the charge or the cursor was built from an offset.
+*When your result differs.* The server is local and the payments are fixed, so the counts must match: one debit, three duplicates with offsets and none with cursors. A different count means the key was not stored with the charge or the cursor was built from an offset. The one exception is the broken copy in the last run: a busy computer can print fewer than 20 debits, because some requests then arrive after the first charge is stored. Any number above 1 shows the fault.
 
 *Check your work.*
 
@@ -1620,6 +1641,10 @@ The answers are in `solutions/ch06_api_design/ANSWERS.md`.
 *Interview question*
 
 11. "Design the API for a boda-boda app's 'request a ride' endpoint. Mobile networks are unreliable and users tap the button repeatedly. How do you make sure each tap sequence creates at most one ride?"
+
+*Write your own*
+
+12. Which paper form at your clinic, school or shop gets handed in twice by mistake? Design the `POST` request that replaces it: path, fields and source of the idempotency key. Then tabulate the status and number of records after a first send, a retry and a changed body.
 
 ### 6.9 Design record: An API decision record for the ride-request endpoint
 
@@ -1718,8 +1743,6 @@ N = 3 replicas, mean replication delay 50 ms, a new version every 10 ms.
 2. *Compare.* If R + W is more than N = 3, every read set meets every write set.
 3. *Read off.* Table 7.1 shows which settings guarantee a fresh read.
 
-*Try it with.* Let N = 5. Is W = 3, R = 3 safe? Is W = 2, R = 3? What does each cost?
-
 **Table 7.1.** Quorum settings for N = 3 and what each gives
 
 | Setting | Overlap guaranteed? | Effect |
@@ -1730,7 +1753,9 @@ N = 3 replicas, mean replication delay 50 ms, a new version every 10 ms.
 | W = 3, R = 1 | Yes | Slow writes (wait for the slowest replica); fast reads |
 | W = 1, R = 3 | Yes | Fast writes; slow reads |
 
-With exponential delays of mean 50 ms, the expected wait for the fastest of 3 replicas is 50/3 ≈ 17 ms, for the second fastest 17 + 25 = 42 ms, and for the slowest 42 + 50 = 92 ms. Those are means; the lab measures the medians.
+With exponential delays of mean 50 ms, the expected wait for the fastest of 3 replicas is 50/3 ≈ 17 ms, for the second fastest 17 + 25 = 42 ms, and for the slowest 42 + 50 = 92 ms. These are means; the lab measures the medians.
+
+*Try it with.* Let N = 5. Is W = 3, R = 3 safe? Is W = 2, R = 3? What does each cost?
 
 ### 7.5 Trade-offs: Quorums move cost between reads and writes, so choose per operation
 
@@ -1748,7 +1773,7 @@ With exponential delays of mean 50 ms, the expected wait for the fastest of 3 re
 
 ### 7.7 The lab: Measure stale reads, quorums and gossip
 
-*Goal.* Simulate three replicas receiving a stream of writes with random replication delays, measure the stale-read rate and write latency for six (R, W) settings, then measure how many gossip rounds it takes to reach every node.
+*Goal.* Simulate three replicas receiving a stream of writes with random replication delays, and measure the stale-read rate and write latency for six (R, W) settings. Then measure how many gossip rounds it takes to reach every node.
 
 *Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch07_consistency/consistency_lab.py` in the companion repository. Version k is written at time k × 10 ms and reaches each replica after its own random delay (exponential, mean 50 ms). A replica always keeps the highest version it has received. A write is acknowledged when W replicas have it. A read at a random time picks R replicas at random and returns the newest version among them. It is stale if that version is older than the newest acknowledged write.
 
@@ -1811,7 +1836,7 @@ def gossip_rounds(n, seed):
 
 With writes every 10 ms and 50 ms of lag, reading one replica after a one-replica write is stale more than half the time. Every overlapping setting removes stale reads entirely; they differ only in who pays the latency. The gossip rounds track the formula closely and grow by only about 5 rounds for each tenfold increase in cluster size.
 
-The stale-read rates are plotted in Figure 7.2 and the gossip rounds in Figure 7.3. The rings at the top of Figure 7.3 follow one run with 10 nodes: a filled dot is a node that knows the update.
+Figure 7.2 plots the stale-read rates: each bar is the share of reads that returned an old version (%). Figure 7.3 plots the gossip rounds: the number of nodes runs across, ten times more at each step, and the mean number of rounds runs up. The rings at the top of Figure 7.3 follow one run with 10 nodes: a filled dot is a node that knows the update.
 
 ![Six rows, one for each setting. Each row shows three replicas with w on those written and r on those read, placed as far apart as they can be, then a bar for the share of reads that were stale. R = 1 and W = 1 gives 55.41 percent, R = 1 and W = 2 gives 18.05 percent, R = 2 and W = 1 gives 23.63 percent, R = 2 and W = 2 gives 0.00 percent, R = 1 and W = 3 gives 0.00 percent, R = 3 and W = 1 gives 0.00 percent. In the first three rows no replica carries both letters; in the last three, where R + W is more than 3, one always does.](../figures/part1/figure_7_2.svg)
 
@@ -1860,6 +1885,10 @@ The answers are in `solutions/ch07_consistency/ANSWERS.md`.
 
 9. "A market-price app shows how many traders viewed each price, and lets each trader choose who may see her phone number. Both are stored in a replicated store with N = 3. What R and W would you choose for each, and why?"
 
+*Write your own*
+
+10. Suppose three branches of a shop, clinic or church each keep a copy of the same list. Take two facts on it, one harmless when stale and one dangerous. Choose W and R for each, check R + W against N, and say which work with one branch closed.
+
 ### 7.9 Design record: A consistency decision record for the market-price app
 
 The artefact here is a decision record (template in Appendix A). Table 7.4 fills one from the lab results and the worked example, so that the next engineer can see why each choice was made.
@@ -1891,7 +1920,7 @@ Now do the same for your own system.
 - Is replication lag measured at p99 and not only on average?
 - Do quorums stay inside one region?
 
-*Failure stories.* The Dynamo paper describes sloppy quorums and hinted handoff: during failures, writes go to stand-in nodes so that they stay available, which means R + W > N no longer guarantees a fresh read. Sources were recalled from the named documents and not re-fetched in this run (December 2026).
+*Failure stories.* The Dynamo paper describes sloppy quorums and hinted handoff: during failures, writes go to stand-in nodes so that they stay available, which means R + W > N no longer guarantees a fresh read. The sources in this section were cited from memory of the named documents and were not reopened for this edition (December 2026).
 
 *Further reading.* Giuseppe DeCandia et al., "Dynamo: Amazon's highly available key-value store", SOSP, 2007. Werner Vogels, "Eventually consistent", *Communications of the ACM*, 2009. Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, Chapters 5 and 9.
 
@@ -1944,7 +1973,7 @@ Tracing every request is expensive at scale: storage, network and CPU. Systems k
 
 A worked case. A mobile-money platform settles 2,000,000 payments a day and 0.05% of them take over 30 seconds, which is 1,000 slow settlements. A 1% head sample keeps about 10 of the 1,000, chosen by chance, so the one settlement a customer is complaining about has a 1% chance of being on file. A tail rule that keeps every trace over 30 seconds keeps all 1,000. The price is memory: the collector holds every trace until it ends, so a 30-second settlement stays in the buffer for 30 seconds.
 
-The whole trace, all ten spans, is drawn as a tree in Figure 8.1; the table in 8.4 leaves out the three lookups inside the meter and tariff spans. The meter lookup, the tariff quote and payment ran one after another, and inside payment, the fraud score then the mobile-money debit; auth ran alongside the meter lookup and finished first, so it is the only span the request did not wait for.
+The whole trace, all ten spans, is drawn as a tree in Figure 8.1; the table in 8.4 leaves out the three lookups inside the meter and tariff spans. The meter lookup, the tariff quote and the payment ran one after another. Inside the payment, the fraud score ran first and the mobile-money debit second. Auth ran alongside the meter lookup and finished before it, so the request did not wait for auth.
 
 ![A tree of 10 spans, read from left to right, each with its time. The gateway, 412 ms, calls auth.verify_token, 18 ms; meter.lookup, 54 ms, which calls redis GET meter:42, 3 ms and postgres SELECT meter, 45 ms; tariff.quote, 58 ms, which calls subsidy.lookup, 46 ms; payment.collect, 284 ms, which calls fraud.score, 36 ms and mobile_money.debit, 238 ms. Blue spans with heavy arrows are on the critical path. Only auth.verify_token is white: it ran alongside meter.lookup and finished first.](../figures/part1/figure_8_1.svg)
 
@@ -1957,11 +1986,9 @@ The whole trace, all ten spans, is drawn as a tree in Figure 8.1; the table in 8
 The token-purchase trace in the lab is in Table 8.1. Find the critical path in four steps:
 
 1. *Start at the end.* The gateway span ends at 412 ms.
-2. *Walk back.* At each level take the child that finished last.
+2. *Walk back.* At each level take the child that finished last, then the one that finished last before that child started, and so on.
 3. *Skip overlaps.* A child that ran in parallel with a longer one is off the path.
 4. *Add self time.* Time not covered by children belongs to the parent.
-
-*Try it with.* Suppose fraud.score ran from 124 to 220 ms. Would it join the critical path? Why?
 
 **Table 8.1.** Spans of the token-purchase trace with start, end and parent
 
@@ -1977,9 +2004,11 @@ The token-purchase trace in the lab is in Table 8.1. Find the critical path in f
 
 Auth and the meter lookup ran in parallel (they overlap). The tariff quote waited for both; payment waited for the tariff. Walk back from the gateway's end: payment finished last; the tariff quote finished before payment started; the meter lookup finished before the tariff started; auth is skipped, because it overlapped the meter lookup. Inside payment, the mobile-money debit finished last and the fraud score finished before it started. So the critical path is the meter lookup, then the tariff, then payment (fraud score, then mobile-money debit), with auth the only span off it. The debit's self time is 238 ms, 58% of the request. Making auth twice as fast would save nothing: it ran alongside the meter lookup, which took longer.
 
+*Try it with.* Suppose fraud.score ran from 124 to 220 ms. Would it join the critical path? Why?
+
 ### 8.5 Trade-offs: Sampling saves storage and can throw away the traces you need
 
-- *Sampling rate vs cost.* At 10,000 requests a second with 20 spans each, tracing everything means 200,000 spans a second to store. Tail sampling keeps cost close to a 1-2% head sample while keeping all errors. Choose this when errors and slow requests are rare and you must keep them.
+- *Sampling rate vs cost.* At 10,000 requests a second with 20 spans each, tracing everything means 200,000 spans a second to store. Tail sampling keeps cost close to a head sample of 1% to 2% while keeping all errors. Choose this when errors and slow requests are rare and you must keep them.
 - *Tail sampling needs whole traces in one place.* All spans of a trace must reach the same collector, which needs routing by trace id and enough memory to buffer recent traces.
 - *Instrumentation depth.* Auto-instrumentation covers HTTP, gRPC and database clients. Business steps ("apply promotions") need manual spans, or they show up only as unexplained self time. Choose this when a step is slow and no span names it.
 - *Traces, metrics and logs work together.* Metrics tell you *that* p99 rose; traces tell you *where*; logs tell you *why*. Link them by trace id.
@@ -2052,7 +2081,7 @@ def tail_sample(traces, slow_ms, base_rate, seed=9):
 5. Suppose `meter.lookup` ran from 20 to 100 ms instead. What happens to the tariff quote's start time in a real system, and how much longer would the whole request take?
 6. In Part C, find the head-based rate that keeps at least 50 of the 57 errors: try `--head-rate 0.5`, then higher. How many traces does it keep in total, compared with tail sampling?
 
-*Results to expect.* The waterfall, drawn in Figure 8.2, shows auth and the meter lookup overlapping at the start, then the tariff quote, then payment, which covers most of the request. Table 8.2 lists the critical path.
+*Results to expect.* Figure 8.2 draws the waterfall: time in milliseconds runs across, and each bar is one span. It shows auth and the meter lookup overlapping at the start, then the tariff quote, then payment, which covers most of the request. Table 8.2 lists the critical path.
 
 ![Ten spans as bars on one time axis from 0 to 412 ms, each indented under its parent. auth.verify_token, off the critical path, and meter.lookup overlap at the start; tariff.quote follows, then payment.collect. Inside payment, fraud.score runs first and then mobile_money.debit, hatched, takes 238 ms, 58% of the request and the most self time of any span. Start and end of each, in ms: gateway POST /tokens 0 to 412; auth.verify_token 3 to 21; meter.lookup 4 to 58; redis GET meter:42 6 to 9; postgres SELECT meter 10 to 55; tariff.quote 60 to 118; subsidy.lookup 64 to 110; payment.collect 121 to 405; fraud.score 124 to 160; mobile_money.debit 163 to 401.](../figures/part1/figure_8_2.svg)
 
@@ -2086,7 +2115,7 @@ There are 10,000 traces, 57 of them errors; 99 are slower than the p99 of 538 ms
 | Head-based 10% | 1,080 | 2 | 8 |
 | Tail: errors + slow + 1% | 232 | 57 | 99 |
 
-The 1% head sample kept 119 traces and not one error. Tail sampling stored only twice as many traces and kept every error and every slow request. The same counts are plotted in Figure 8.3.
+The 1% head sample kept 119 traces and not one error. Tail sampling stored only twice as many traces and kept every error and every slow request. Figure 8.3 plots the same counts, one row for each strategy: each square is one error or one slow request, filled if its trace was kept.
 
 ![Three rows, one for each strategy. One square stands for each of the 57 errors and each of the 99 slow requests among 10,000 traces, and is filled if the strategy kept it. Head-based 1% stores 119 traces and keeps 0 of 57 errors and 2 of 99 slow requests. Head-based 10% stores 1,080 traces and keeps 2 of 57 errors and 8 of 99 slow requests. Tail-based stores 232 traces and keeps 57 of 57 errors and 99 of 99 slow requests.](../figures/part1/figure_8_3.svg)
 
@@ -2131,6 +2160,10 @@ The answers are in `solutions/ch08_distributed_tracing/ANSWERS.md`.
 
 9. "Our p99 token-purchase latency doubled after a release, but no service's own p99 changed much. How would you find the cause using traces?"
 
+*Write your own*
+
+10. Trace one visit, order or parcel through a place you know. Record the start and end minute of at least five steps, two of which overlap. Draw the waterfall, mark the critical path, compute the self time of the whole visit and name the step you would shorten first.
+
 ### 8.9 Design record: A tracing decision record for the token-purchase service
 
 The artefact here is a decision record (template in Appendix A). Table 8.4 fills one from the lab results and the worked example, so that the next engineer can see why each choice was made.
@@ -2162,7 +2195,7 @@ Now do the same for your own system.
 - Can you jump from a trace to its logs by trace id?
 - Do you read self time on the critical path before you optimise?
 
-*Failure stories.* No outside incident is cited for this chapter; the failure shown, a 1% head sample that kept none of 57 errors, comes from the lab (from the lab, seed 1). Outside incident sources: NOT_ASSESSED. Sources were recalled from the named documents and not re-fetched in this run (December 2026).
+*Failure stories.* No outside incident is cited for this chapter; the failure shown, a 1% head sample that kept none of 57 errors, comes from the lab. The sources in this section were cited from memory of the named documents and were not reopened for this edition (December 2026).
 
 *Further reading.* Benjamin Sigelman et al., "Dapper, a large-scale distributed systems tracing infrastructure", Google technical report, 2010. The W3C Trace Context recommendation. The OpenTelemetry documentation on sampling.
 
@@ -2236,7 +2269,7 @@ The same outage is drawn twice in Figure 9.1: once with the booking calling the 
 
 **Figure 9.1.** A queue keeps bookings succeeding while the SMS provider is down. In the top row the passenger meets the failure; in the bottom row only the worker does. Source: section 9.3.
 
-When the work is too slow to finish inside the request, answer `202 Accepted` at once, with a job id and a status link, and let the client ask again or receive a callback. A mobile-money payment shows why. The customer taps pay, the operator takes 40 seconds, and the customer gives up at 15. The callback then arrives for a request nobody is waiting on. The server must keep the job by its id, so a late callback still marks the fee as paid, and the status link tells a returning customer the truth. `202` means "received", not "done".
+When the work is too slow to finish inside the request, answer `202 Accepted` at once, with a job id and a status link, and let the client ask again or receive a callback. A mobile-money payment shows why. The customer taps pay, the operator takes 40 seconds, and the customer gives up after 15 seconds. The callback then arrives for a request nobody is waiting on. The server must keep the job by its id, so a late callback still marks the fee as paid, and the status link tells a returning customer the truth. `202` means "received", not "done".
 
 *Takeaway.* Keep synchronous only what the user waits for, and put a queue, sized for the longest outage you accept, between everything else.
 
@@ -2250,8 +2283,6 @@ Bookings arrive at λ = 2 per second. The SMS provider sends up to μ = 5 per se
 
 The details are in Table 9.1.
 
-*Try it with.* The outage lasts 600 s. How big is the backlog, and how long does it take to drain?
-
 **Table 9.1.** Synchronous and asynchronous design during a 5-minute outage
 
 |  | Synchronous | Asynchronous (queue) |
@@ -2262,6 +2293,8 @@ The details are in Table 9.1.
 | Oldest ticket's delay | n/a | about 300 s |
 
 The asynchronous design turns 600 lost bookings into 600 late tickets. If the SMS provider could send only 2.5 per second, the drain would take 600 / 0.5 = 1,200 s: twenty minutes of late tickets after a five-minute outage.
+
+*Try it with.* The outage lasts 600 s. How big is the backlog, and how long does it take to drain?
 
 ### 9.5 Trade-offs: Keep synchronous only what the passenger waits for
 
@@ -2279,7 +2312,7 @@ The asynchronous design turns 600 lost bookings into 600 late tickets. If the SM
 
 ### 9.7 The lab: Survive a 5-minute outage with a queue
 
-*Goal.* Simulate 15 minutes of bookings with a 5-minute SMS-provider outage, first with a synchronous call, then with an unbounded queue, then with a queue that holds only 300 messages, and compare failures, backlog, delay and recovery time.
+*Goal.* Simulate 15 minutes of bookings with a 5-minute SMS-provider outage, first with a synchronous call, then with an unbounded queue, then with a queue that holds only 300 messages. Compare failures, backlog, delay and recovery time.
 
 *Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch09_sync_vs_async/outage_lab.py` in the companion repository. Time moves in 1-second steps. Each second, 2 bookings arrive; when the SMS provider is up, it sends up to 5 messages.
 
@@ -2336,7 +2369,7 @@ for t in range(DURATION):
 | Worst SMS delay | n/a | 300 s | 300 s |
 | Back to normal after the outage | immediately | 199 s | 98 s |
 
-The synchronous design lost a third of the evening's bookings. The unbounded queue lost nothing and recovered in 199 s, matching 600 / (5 − 2) = 200 s. The 300-message queue recovered faster because it had less to drain, but it dropped 302 tickets: the 300 that did not fit during the outage, and 2 more in the first second after it, because that second's bookings arrived before the worker began draining. Figure 9.2 plots the queue depth second by second for both queues.
+The synchronous design lost 600 of the 1,800 bookings, a third. The unbounded queue lost nothing and recovered in 199 s, matching 600 / (5 − 2) = 200 s. The 300-message queue recovered faster because it had less to drain, but it dropped 302 tickets: the 300 that did not fit during the outage, and 2 more in the first second after it, because that second's bookings arrived before the worker began draining. Figure 9.2 plots both queues, with time in seconds across and the number of SMS waiting up.
 
 ![Line chart of SMS waiting in the queue over 900 seconds, with the outage from 100 to 400 seconds shaded. The unbounded queue climbs to 600 when the provider returns and is back to normal 199 seconds later. The queue bounded at 300 stays flat at 300, drops 302 SMS and is back to normal 98 seconds after the outage.](../figures/part1/figure_9_2.svg)
 
@@ -2381,6 +2414,10 @@ The answers are in `solutions/ch09_sync_vs_async/ANSWERS.md`.
 
 9. "Walk me through what happens, end to end, when a passenger books a bus seat in your design. Which steps are synchronous, which are asynchronous, and what does the user see if the mobile-money operator, the conductor's manifest system or the SMS provider is down?"
 
+*Write your own*
+
+10. Think of a message your workplace sends after serving somebody: a receipt, a result, a reminder. Put it behind a queue. Estimate arrivals an hour, the longest outage and the sending rate, then calculate the backlog and the drain time, and choose a queue bound with a reason.
+
 ### 9.9 Design record: A communication decision record for the bus booking workflow
 
 The artefact here is a decision record (template in Appendix A). Table 9.3 fills one from the lab results and the worked example, so that the next engineer can see why each choice was made.
@@ -2391,7 +2428,7 @@ The artefact here is a decision record (template in Appendix A). Table 9.3 fills
 | --- | --- | --- | --- |
 | Collect the fare | Synchronous | The passenger needs the answer before "booked" | Never |
 | Send the SMS ticket | Asynchronous, through a queue | From the lab, a queue lost no bookings in a 5-minute outage | The ticket must arrive before the seat is held |
-| Queue bound | 600 messages (300 s at 2 a second) | Covers the 5-minute outage we want to absorb | Outages grow beyond 5 minutes |
+| Queue bound | 700 messages (300 s at 2 a second is 600, plus a margin) | Covers the 5-minute outage we want to absorb, with room for uneven arrivals | Outages grow beyond 5 minutes |
 | Queue full | Drop the SMS, raise an alert, keep the booking | A lost SMS costs less than a failed booking | Tickets can never be re-sent |
 | Consumer | Idempotent, keyed by booking id | Most queues deliver at least once | The queue gives exactly-once delivery |
 | Alert | Age of the oldest message over 120 s (assumption) | Depth alone hides a queue that keeps growing | Drain time is measured in production |
@@ -2413,7 +2450,7 @@ Now do the same for your own system.
 - Is the database write and the publish done with an outbox?
 - Do you know the drain time after an outage, not only the peak depth?
 
-*Failure stories.* The chapter's own story, 600 bookings lost in a five-minute SMS outage, is an illustration built for this book, not a reported incident. Outside incident sources: NOT_ASSESSED. Sources were recalled from the named documents and not re-fetched in this run (December 2026).
+*Failure stories.* The chapter's own story, 600 bookings lost in a five-minute SMS outage, is an illustration built for this book, not a reported incident. No outside incident is cited. The sources in this section were cited from memory of the named documents and were not reopened for this edition (December 2026).
 
 *Further reading.* Amazon SQS documentation on standard queues and at-least-once delivery. Chris Richardson, "Transactional outbox", microservices.io. Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, Chapter 11.
 
@@ -2492,8 +2529,6 @@ Windows are 10 s long and allowed lateness is 5 s. Consider the window \[20 s, 3
 
 The details are in Table 10.1.
 
-*Try it with.* Allowed lateness is 2 s. Which of the four events is now late, and when is the window emitted?
-
 **Table 10.1.** Four events against the watermark in the worked example
 
 | Arrival order | Event time | Max event time seen | Watermark | What happens |
@@ -2504,6 +2539,8 @@ The details are in Table 10.1.
 | 4 | 27.1 | 35.2 | 30.2 | late: \[20, 30) is already out; dropped |
 
 With allowed lateness 10 s, the window would stay open until an event with event time of at least 40 arrived, and event 4 would be counted. The result would be published about 5 seconds later.
+
+*Try it with.* Allowed lateness is 2 s. Which of the four events is now late, and when is the window emitted?
 
 ### 10.5 Trade-offs: More lateness buys completeness and costs freshness and memory
 
@@ -2516,12 +2553,12 @@ With allowed lateness 10 s, the window would stay open until an event with event
 
 - *Windowing by processing time* when the question is about event time. A backlog after an outage then appears as a traffic spike.
 - *Trusting device clocks blindly.* Phones' clocks are wrong by minutes or more. Correct with server receive time, or reject event times too far in the future.
-- *One watermark for very different sources.* A slow source holds back the watermark for all, or its events are all dropped. Track watermarks per source and take the minimum.
+- *One watermark for very different sources.* With one shared watermark, the fast sources push it forward and a slow source's events are dropped. Track a watermark per source and take the minimum; results then wait for the slowest source.
 - *Assuming streams are exact.* A stream result with lateness is an estimate; label it so.
 
 ### 10.7 The lab: Tune watermarks and late events
 
-*Goal.* Count 6,000 events in 10-second event-time windows as they arrive late and out of order, with allowed lateness from 0 to 120 seconds, and measure dropped events, exact windows and how long results take to publish.
+*Goal.* Count 6,000 events in 10-second event-time windows as they arrive late and out of order, with allowed lateness from 0 to 120 seconds. Measure dropped events, exact windows and how long results take to publish.
 
 *Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch10_batch_vs_stream/watermark_lab.py` in the companion repository. Events happen uniformly over 10 minutes. Their delay is random: 90% average 1 second late, 9% average 5 seconds, and 1% average 60 seconds (phones that were offline). The stream delivers events in arrival order.
 
@@ -2573,7 +2610,7 @@ A window is "exact" if its emitted count equals the true count of events whose e
 
 A batch job run once after the last event arrived would drop nothing and get every window exact, but only after waiting for the whole data set.
 
-Each step up in lateness buys fewer dropped events with a matching delay: result delay is almost exactly the lateness. Exact windows stay rare until lateness covers the minute-late stragglers, because one missing event makes a window inexact. For a live dashboard, 5 to 10 s is reasonable; for anything that must balance, add a correction path or a batch job. Figure 10.2 plots the drops and Figure 10.3 the exact windows with the median delay.
+Each step up in lateness buys fewer dropped events with a matching delay: result delay is almost exactly the lateness. Exact windows stay rare until lateness covers the minute-late stragglers, because one missing event makes a window inexact. For a live dashboard, 5 to 10 s is reasonable; for anything that must balance, add a correction path or a batch job. Figures 10.2 and 10.3 give one row to each allowed lateness. Figure 10.2 plots the share of the 6,000 events dropped (%). Figure 10.3 plots the share of windows that were exact (%) beside the median result delay in seconds.
 
 ![Bar chart, one row for each allowed lateness, of the share of 6,000 events dropped as late: 10.00 percent at 0 seconds, 3.95 percent at 2 seconds, 2.10 percent at 5 seconds, 1.22 percent at 10 seconds, 0.55 percent at 30 seconds, 0.05 percent at 120 seconds.](../figures/part1/figure_10_2.svg)
 
@@ -2616,11 +2653,15 @@ The answers are in `solutions/ch10_batch_vs_stream/ANSWERS.md`.
 
 *Diagnose*
 
-8. A team counts rides per minute by the time each event reaches the server and says: "Processing time and event time give the same counts, so we keep it simple." A phone loses signal for 40 seconds, then uploads 20 rides that began between 12:00:05 and 12:00:35, arriving at 12:01:10. Find the error and say which minute each method counts the 20 rides in.
+8. A team counts rides per minute by the time each event reaches the server and says: "Processing time and event time give the same counts, so we keep it simple." The phones in one area lose signal at 12:00:00. When it returns they upload 20 rides that began between 12:00:05 and 12:00:35, and these arrive at 12:01:10. Find the error and say which minute each method counts the 20 rides in.
 
 *Interview question*
 
 9. "Design the pipeline that computes 'the busiest pickup areas in the last 5 minutes' for a ride app with 50,000 events a second. How do you handle late events, and how would you check the numbers against an exact daily count?"
+
+*Write your own*
+
+10. Collect six events that get written down late, such as milk deliveries or attendance marks, with the times each happened and was recorded. Count them per hour both ways. Then use a watermark to find an allowed lateness that keeps at least five, and state the delay it costs.
 
 ### 10.9 Design record: A windowing decision record for the dispatcher dashboard
 
@@ -2654,7 +2695,7 @@ Now do the same for your own system.
 - Do you reject event times too far in the future?
 - Is the output labelled approximate where lateness can still change it?
 
-*Failure stories.* No outside incident is cited for this chapter; the dropped and inexact windows come from the lab (from the lab, seed 1). Outside incident sources: NOT_ASSESSED. Sources were recalled from the named documents and not re-fetched in this run (December 2026).
+*Failure stories.* No outside incident is cited for this chapter; the dropped events and inexact windows come from the lab. The sources in this section were cited from memory of the named documents and were not reopened for this edition (December 2026).
 
 *Further reading.* Tyler Akidau et al., "The Dataflow Model", *Proceedings of the VLDB Endowment*, 2015. Tyler Akidau, Slava Chernyak and Reuven Lax, *Streaming Systems*, O'Reilly, 2018. Jay Kreps, "Questioning the Lambda Architecture", O'Reilly Radar, 2014.
 
@@ -2692,7 +2733,7 @@ By the end of this chapter you will be able to:
 
 A **fault** is one component misbehaving: a crashed process, a dropped packet, a slow disk. A **failure** is the system as a whole not doing its job. Fault tolerance keeps faults from becoming failures, by retrying, isolating, or having a spare.
 
-*Retries amplify load.* If each request is retried up to r times and the dependency fails every attempt, the dependency receives up to (r + 1) times its normal traffic, exactly when it is least able to cope. Retries at several layers multiply: 3 retries in the app, 3 in a library and 3 in a proxy can turn 1 request into 64 attempts.
+*Retries amplify load.* If each request is retried up to r times and the dependency fails every attempt, the dependency receives up to (r + 1) times its normal traffic. This happens when it is least able to cope. Retries at several layers multiply: 3 retries in the app, 3 in a library and 3 in a proxy can turn 1 request into 64 attempts.
 
 **Exponential backoff** waits before each retry and doubles the wait each time: 0.5 s, 1 s, 2 s. Spreading retries over time gives a struggling dependency room to recover, and gives a short outage time to end before the last retry.
 
@@ -2735,8 +2776,6 @@ Each replica is down 2% of the time.
 
 The details are in Table 11.1.
 
-*Try it with.* Each replica is down 5% of the time. What is the availability of two replicas, with no shared failure?
-
 **Table 11.1.** Availability of one, two and three replicas with and without a shared failure
 
 | Replicas | Independent failures only | With a 0.5% shared failure |
@@ -2748,6 +2787,8 @@ The details are in Table 11.1.
 Going from 2 to 3 replicas buys almost nothing once the shared failure dominates. The next gain comes from removing the shared failure (separate regions, staged deploys), not from more copies.
 
 *Retry amplification.* New traffic is 80 requests a second and the database fails for 3 seconds. With 3 immediate retries, every new request makes 4 attempts during the outage: up to 320 attempts a second on a server built for 100.
+
+*Try it with.* Each replica is down 5% of the time. What is the availability of two replicas, with no shared failure?
 
 ### 11.5 Trade-offs: Every protection buys safety with load, errors or cost
 
@@ -2767,7 +2808,7 @@ Going from 2 to 3 replicas buys almost nothing once the shared failure dominates
 
 ### 11.7 The lab: Compare retry storms, jitter, circuit breakers and redundancy
 
-*Goal.* Simulate a 3-second database outage under five client policies (no retry, immediate retry, exponential backoff, backoff with jitter, and a circuit breaker) and measure peak load, calls that reached the failing database, lost requests and recovery time. Then measure the availability of redundant replicas with and without a shared failure.
+*Goal.* Simulate a 3-second database outage under five client policies (no retry, immediate retry, exponential backoff, backoff with jitter, and a circuit breaker). Measure peak load, calls that reached the failing database, lost requests and recovery time. Then measure the availability of redundant replicas with and without a shared failure.
 
 *Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch11_fault_tolerance/retry_lab.py` in the companion repository. Time moves in 0.1-second steps. The server processes up to 100 requests a second; clients send 80 new requests a second; every call between t = 10 s and t = 13 s fails. Each request may be retried up to 3 times. A request is "lost" when its last attempt fails.
 
@@ -2828,7 +2869,7 @@ elif policy != "none" and tries < MAX_RETRIES and not fast_fail:
     pending[due].append(tries + 1)
 ```
 
-*A note from writing this lab.* The first version did retry fast failures. Its breaker tripped at 10.4 s and then reopened every 2 seconds until the end of the run, long after the database had recovered: each time it closed, the retries it had held back arrived together, overloaded the server and tripped it again. Without that rule the cycle repeats until the end of the run.
+*A note from writing this lab.* The first version did retry fast failures. Its breaker tripped at 10.4 s and then reopened every 2 seconds until the end of the run, long after the database had recovered: each time it closed, the retries it had held back arrived together, overloaded the server and tripped it again.
 
 *Steps.*
 
@@ -2861,7 +2902,9 @@ The server's capacity is 100 a second and new traffic is 80 a second, 4,800 requ
 | 2 | 99.96% | 99.46% |
 | 3 | 99.9995% | 99.50% |
 
-Immediate retries quadrupled the load and saved only 6 requests, because all three retries fell inside the 3-second outage. Backoff saved more by retrying after the outage ended, but its delayed retries landed on a server already busy with new traffic, pushing load above capacity and delaying full recovery to 4 to 5 seconds. Jitter saved a further 30 requests. The breaker sent only 42 calls to the failing database instead of 240 to 912, and recovered in 2 seconds, at the cost of the most lost requests: users got fast errors. No single policy wins every column. Production systems combine them: jittered backoff with a retry budget, behind a breaker. Figure 11.2 plots the load each policy puts on the database through the outage.
+The independent figures in Table 11.3 differ slightly from Table 11.1 because the lab draws failures at random.
+
+Immediate retries quadrupled the load and saved only 6 requests, because all three retries fell inside the 3-second outage. Backoff saved more by retrying after the outage ended, but its delayed retries landed on a server already busy with new traffic, pushing load above capacity and delaying full recovery to 4 to 5 seconds. Jitter saved a further 30 requests. The breaker sent only 42 calls to the failing database instead of 240 to 912, and recovered in 2 seconds, at the cost of the most lost requests: users got fast errors. No single policy wins every column. Production systems combine them: jittered backoff with a retry budget, behind a breaker. Figure 11.2 plots the load each policy puts on the database through the outage, with time in seconds across and calls a second up.
 
 ![Five small bar charts, one under another, of calls reaching the database in each second from 8 to 20 seconds. All use the same scale. The outage, 10 to 13 seconds, is shaded, and a dashed line marks the capacity of 100 calls a second. Peak load: no retries 80, immediate retry 320, backoff 240, backoff with jitter 246, circuit breaker 80. Bars above capacity are hatched. During the outage the breaker lets through 41, 0 and 1 calls a second. Backoff, with or without jitter, stays above capacity from second 10 to second 16.](../figures/part1/figure_11_2.svg)
 
@@ -2907,6 +2950,10 @@ The answers are in `solutions/ch11_fault_tolerance/ANSWERS.md`.
 
 9. "Our prepaid-electricity service calls a mobile-money operator's API that occasionally has 30-second outages. Design the client side: timeouts, retries, circuit breaking and what the user sees. How do you avoid debiting a customer twice?"
 
+*Write your own*
+
+10. Your clinic, farm or business needs one supply, such as power, water or internet. Estimate how often it and a backup are down. Calculate the availability of the main supply, of the pair, and of the pair with one shared failure. Decide what to fix first.
+
 ### 11.9 Design record: A fault-tolerance decision record for the ledger client
 
 The artefact here is a decision record (template in Appendix A). Table 11.4 fills one from the lab results and the worked example, so that the next engineer can see why each choice was made.
@@ -2940,7 +2987,7 @@ Now do the same for your own system.
 - Are replicas spread across failure domains, not only counted?
 - Is there a fallback for when the breaker is open?
 
-*Failure stories.* The chapter's own story, a three-second failover that became a long outage, is built for this book from the pattern the sources describe, not from one named incident. Outside incident sources: NOT_ASSESSED. Sources were recalled from the named documents and not re-fetched in this run (December 2026).
+*Failure stories.* The chapter's own story, a three-second failover that became a long outage, is built for this book from the pattern the sources describe, not from one named incident. The sources in this section were cited from memory of the named documents and were not reopened for this edition (December 2026).
 
 *Further reading.* Marc Brooker, "Timeouts, retries and backoff with jitter", Amazon Builders' Library. Betsy Beyer et al., *Site Reliability Engineering*, O'Reilly, 2016, the chapter on cascading failures. Michael Nygard, *Release It!*, Pragmatic Bookshelf, 2nd edition, 2018.
 

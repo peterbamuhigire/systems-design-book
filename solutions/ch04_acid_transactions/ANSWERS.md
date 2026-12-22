@@ -30,3 +30,20 @@
 ## Interview question
 
 9. Two airtime purchases each read the bonus-points balance, add points in application code and write back: the second write overwrites the first (a lost update). Fix 1: `UPDATE accounts SET points = points + :n` (atomic, simplest, no retries). Fix 2: read and write in one transaction with SELECT ... FOR UPDATE or serialisable isolation, and retry on conflict (works for complex logic, costs locking and retries). Better still for auditability: append a points-ledger row per purchase and compute the balance as a sum.
+
+## Write your own
+
+10. A good answer contains: (a) two updates inside one BEGIN and COMMIT; (b) the rule that must stay true, usually a total; (c) that total before, after, and after a crash in the middle, both ways.
+
+    Sample: a hardware shop has 40 bags of cement in the store and 10 on the shelf, and moves 15.
+
+    ```sql
+    BEGIN IMMEDIATE;
+    UPDATE stock SET bags = bags - 15 WHERE place = 'store';
+    UPDATE stock SET bags = bags + 15 WHERE place = 'shelf';
+    COMMIT;
+    ```
+
+    The total is 50 before and 25 + 25 = 50 after. A crash between the updates without a transaction leaves 25 + 10 = 35, so 15 bags are missing from the books. With the transaction the first update is undone: 40 + 10 = 50.
+
+    The common mistake is to read the numbers into the application, add there and write the result back. Two clerks working at once can then lose a move.

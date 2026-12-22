@@ -1,4 +1,4 @@
-"""Chapter 10 answer key, exercises 4 to 6. Run: python -m solutions.ch10_batch_vs_stream.extensions"""
+"""Chapter 10 answer key, exercises 5 to 7. Run: python -m solutions.ch10_batch_vs_stream.extensions"""
 import collections
 import random
 
@@ -6,7 +6,7 @@ from labs.ch10_batch_vs_stream import watermark_lab as lab
 
 
 def sliding_memberships(events, size=60.0, every=10.0):
-    """ex4: how many sliding windows (size 60 s, starting every 10 s) hold each event."""
+    """ex5: how many sliding windows (size 60 s, starting every 10 s) hold each event."""
     counts = collections.Counter()
     for et, _ in events:
         first = int((et - size) // every) + 1
@@ -16,7 +16,7 @@ def sliding_memberships(events, size=60.0, every=10.0):
 
 
 def sessions(events, riders=200, gap=30.0, seed=100, arrival_order=False):
-    """ex5: give each event a rider; a session ends after 30 s with no event.
+    """ex6: give each event a rider; a session ends after 30 s with no event.
     Built in event-time order (correct) or in arrival order, closing a session
     as soon as a later-arriving event shows a gap (what a naive stream does)."""
     rng = random.Random(seed)
@@ -31,7 +31,7 @@ def sessions(events, riders=200, gap=30.0, seed=100, arrival_order=False):
 
 
 def per_source(events, lateness):
-    """ex6: the 1% very late events come from source B (phones that were
+    """ex7: the 1% very late events come from source B (phones that were
     offline); the rest from source A. Watermark = min over sources of that
     source's largest event time minus the allowed lateness."""
     tagged = []
@@ -56,9 +56,9 @@ def per_source(events, lateness):
 
 if __name__ == "__main__":
     ev = lab.make_events()
-    print(f"ex4 windows per event (event: count): {dict(sorted(sliding_memberships(ev).items()))}")
-    print(f"ex5 sessions in event-time order {sessions(ev)}; built in arrival order {sessions(ev, arrival_order=True)}")
+    print(f"ex5 windows per event (event: count): {dict(sorted(sliding_memberships(ev).items()))}")
+    print(f"ex6 sessions in event-time order {sessions(ev)}; built in arrival order {sessions(ev, arrival_order=True)}")
     s = lab.score(ev, 5)
-    print(f"ex6 one watermark, 5 s lateness: dropped {s['dropped']:.2%}, delay p50 {s['median_delay']:.1f} s")
+    print(f"ex7 one watermark, 5 s lateness: dropped {s['dropped']:.2%}, delay p50 {s['median_delay']:.1f} s")
     d, delay = per_source(ev, 5)
-    print(f"ex6 per-source watermark, 5 s lateness: dropped {d:.2%}, delay p50 {delay:.1f} s")
+    print(f"ex7 per-source watermark, 5 s lateness: dropped {d:.2%}, delay p50 {delay:.1f} s")

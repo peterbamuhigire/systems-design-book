@@ -1,4 +1,4 @@
-"""Chapter 52 answer key, exercises 4 to 6. Run: python -m solutions.ch52_job_matching.extensions"""
+"""Chapter 52 answer key, exercises 5 to 7. Run: python -m solutions.ch52_job_matching.extensions"""
 import math
 import random
 
@@ -6,7 +6,7 @@ from labs.ch52_job_matching import matching_lab as lab
 
 
 def precision_for(radii=(1, 3, 10)):
-    """ex4: the finest precision whose cells are still at least the radius on
+    """ex5: the finest precision whose cells are still at least the radius on
     their shorter side, and what the nine-cell search costs with it."""
     people, posts = lab.city()
     out = []
@@ -19,7 +19,7 @@ def precision_for(radii=(1, 3, 10)):
 
 
 def gaps(max_gap_s=(0.1, 1, 10), step_ms=5, pairs=100_000, seed=521):
-    """ex5: the two yeses come up to max_gap seconds apart; each side's check and
+    """ex6: the two yeses come up to max_gap seconds apart; each side's check and
     write are step_ms apart. Check-then-write misses a match only when each side
     checks before the other writes."""
     rng = random.Random(seed)
@@ -36,7 +36,7 @@ def gaps(max_gap_s=(0.1, 1, 10), step_ms=5, pairs=100_000, seed=521):
 
 
 def moving_workers(workers=1000, minutes=60, step_m=200, seed=522):
-    """ex6: workers walk 200 m a minute in random directions. How often does a
+    """ex7: workers walk 200 m a minute in random directions. How often does a
     worker's cell change, so the index must be updated?"""
     out = []
     for p in (5, 6, 7):
@@ -58,8 +58,8 @@ def moving_workers(workers=1000, minutes=60, step_m=200, seed=522):
 
 if __name__ == "__main__":
     for r, p, missed, work in precision_for():
-        print(f"ex4 radius {r:2} km: precision {p}; {missed} missed; {work:,} distance calculations")
+        print(f"ex5 radius {r:2} km: precision {p}; {missed} missed; {work:,} distance calculations")
     for g, share in gaps():
-        print(f"ex5 yeses up to {g:g} s apart: check-then-write misses {share:.2%} of matches")
+        print(f"ex6 yeses up to {g:g} s apart: check-then-write misses {share:.2%} of matches")
     for p, share in moving_workers():
-        print(f"ex6 precision {p}: a worker walking 200 m a minute changes cell in {share:.1%} of minutes")
+        print(f"ex7 precision {p}: a worker walking 200 m a minute changes cell in {share:.1%} of minutes")

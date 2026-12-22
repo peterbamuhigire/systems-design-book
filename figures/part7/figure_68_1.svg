@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 262" width="432" height="262" role="img">
 <title>A feature window before the transaction and one after it</title>
-<desc>A day scale from 10 to 30. A transaction happens at noon on day 20 and the account's complaint is filed on day 23. In training data built point in time, and in production on day 20, the feature looks at days 13 to 20 and reads 0. In an extract taken on day 60 it looks forward at days 20 to 27, takes in the complaint and reads 1. That forward window is marked as the leak.</desc>
+<desc>The feature asks whether the account filed a complaint within 7 days. On a day scale from 10 to 30, a transaction happens at noon on day 20 and the account's complaint is filed on day 23. In training data built point in time, and in production on day 20, the feature looks at days 13 to 20 and reads 0. In an extract taken on day 60 it looks forward at days 20 to 27, takes in the complaint and reads 1. That forward window is marked as the leak.</desc>
 <rect width="432" height="262" fill="#FFFFFF"/>
 <g transform="translate(239.6 30) scale(0.9375)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.42" stroke-linejoin="round" stroke-linecap="round"><rect x="9" y="2" width="14" height="28" rx="2.5"/><path d="M9 6.5H23 M9 25H23" fill="none"/><circle cx="16" cy="27.5" r="0.9" fill="#1A1A1A" stroke="none"/></g>
 <g transform="translate(281.2 32) scale(0.8750)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.52" stroke-linejoin="round" stroke-linecap="round"><path d="M7 2H19L26 9V30H7Z"/><path d="M19 2V9H26"/><path d="M11 14H22 M11 19H22 M11 24H18" fill="none"/></g>
@@ -80,6 +80,8 @@
 <line x1="409.5" y1="242" x2="426" y2="225.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
 <line x1="418.5" y1="242" x2="426" y2="234.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
 <rect x="402" y="218" width="24" height="24" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<text x="2" y="10" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">The feature: a complaint</text>
+<text x="2" y="23" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">within 7 days, 1 or 0</text>
 <text x="254.6" y="10" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">the transaction,</text>
 <text x="254.6" y="23" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">noon on day 20</text>
 <text x="312.2" y="44" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">the complaint,</text>

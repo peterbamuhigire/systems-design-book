@@ -1,4 +1,4 @@
-"""Chapter 23 answer key, exercises 4 to 6. Run: python -m solutions.ch23_proxy.extensions"""
+"""Chapter 23 answer key, exercises 5 to 7. Run: python -m solutions.ch23_proxy.extensions"""
 import collections
 import urllib.error
 
@@ -6,7 +6,7 @@ from labs.ch23_proxy import results_proxy_lab as lab
 
 
 class CookieKeyedHandler(lab.ProxyHandler):
-    """ex4: cache by URL *and* cookie, as a Vary: Cookie response requires."""
+    """ex5: cache by URL *and* cookie, as a Vary: Cookie response requires."""
     def do_GET(self):
         orig = self.path
         key = orig + "|" + (self.headers.get("Cookie") or "")
@@ -20,7 +20,7 @@ class CookieKeyedHandler(lab.ProxyHandler):
 
 
 class StaleIfErrorHandler(lab.ProxyHandler):
-    """ex6: keep expired entries; if the origin fails, serve the stale copy."""
+    """ex7: keep expired entries; if the origin fails, serve the stale copy."""
     def do_GET(self):
         key = self.path
         body = self.fresh(key)
@@ -51,7 +51,7 @@ def replay(proxies, origin, clock, step=0.5, check_wrong=True):
     return sent, origin.hits, wrong
 
 
-def ex4():
+def ex5():
     origin = lab.Origin(delay=0.0)
     ou = lab.start(origin)
     clock = lab.FakeClock()
@@ -64,7 +64,7 @@ def ex4():
         proxy.shutdown(); origin.shutdown()
 
 
-def ex5(n_proxies=3):
+def ex6(n_proxies=3):
     origin = lab.Origin(delay=0.0)
     ou = lab.start(origin)
     clock = lab.FakeClock()
@@ -78,7 +78,7 @@ def ex5(n_proxies=3):
         origin.shutdown()
 
 
-def ex6():
+def ex7():
     """Warm the cache, stop the origin, move the clock past every pass list's
     max-age, and ask for every faculty's pass list."""
     origin = lab.Origin(delay=0.0)
@@ -109,11 +109,11 @@ def ex6():
 
 
 if __name__ == "__main__":
-    sent, hits, wrong = ex4()
-    print(f"ex4 key by URL + cookie: my-results {hits['my-results']} of {sent['my-results']} to origin; "
+    sent, hits, wrong = ex5()
+    print(f"ex5 key by URL + cookie: my-results {hits['my-results']} of {sent['my-results']} to origin; "
           f"students shown someone else's results: {wrong}")
-    sent, hits, _ = ex5()
-    print(f"ex5 three proxies, round robin: pass lists {hits['pass-list']} of {sent['pass-list']} to origin "
+    sent, hits, _ = ex6()
+    print(f"ex6 three proxies, round robin: pass lists {hits['pass-list']} of {sent['pass-list']} to origin "
           f"(one proxy: 48); logo {hits['logo.png']}")
-    for name, ok in ex6().items():
-        print(f"ex6 origin down, entries expired: {name}: {ok} of {len(lab.FACULTIES)} pass lists served")
+    for name, ok in ex7().items():
+        print(f"ex7 origin down, entries expired: {name}: {ok} of {len(lab.FACULTIES)} pass lists served")

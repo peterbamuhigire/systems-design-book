@@ -1,4 +1,4 @@
-"""Chapter 31 answer key, exercises 4 to 6. Run: python -m solutions.ch31_taxi_park.extensions"""
+"""Chapter 31 answer key, exercises 5 to 7. Run: python -m solutions.ch31_taxi_park.extensions"""
 import threading
 import time
 
@@ -6,7 +6,7 @@ from labs.ch31_taxi_park import taxi_park_lab as lab
 
 
 class ReservedFirstFit(lab.FirstFit):
-    """ex4: first fit, but the last 2 free large bays are kept for buses."""
+    """ex5: first fit, but the last 2 free large bays are kept for buses."""
 
     def choose(self, vehicle_size):
         free_large = sum(1 for b in self.bays if b.size == lab.Size.LARGE and b.vehicle is None)
@@ -19,7 +19,7 @@ class ReservedFirstFit(lab.FirstFit):
 
 
 def work_per_choice(n_bays=5000, arrivals=2000):
-    """ex5: bays examined per choice by first fit, against heap operations by best fit,
+    """ex6: bays examined per choice by first fit, against heap operations by best fit,
     in a park of 5,000 small bays that fills up."""
     layout = (("SMALL", n_bays),)
     examined = 0
@@ -36,7 +36,7 @@ def work_per_choice(n_bays=5000, arrivals=2000):
 
 
 def per_bay_locks(threads=8, per_thread=3, pause=0.001):
-    """ex6: no park-wide lock. Each bay has its own lock; an attendant takes a
+    """ex7: no park-wide lock. Each bay has its own lock; an attendant takes a
     bay only if it can lock it without waiting, and otherwise tries the next."""
     bays = [lab.Bay(i, lab.Size.SMALL) for i in range(100)]
     locks = [threading.Lock() for _ in bays]
@@ -68,11 +68,11 @@ def per_bay_locks(threads=8, per_thread=3, pause=0.001):
 
 if __name__ == "__main__":
     away, served = lab.day(ReservedFirstFit)
-    print(f"ex4 first fit keeping 2 large bays for buses: turned away bus {away['bus']}, minibus {away['minibus']}, "
+    print(f"ex5 first fit keeping 2 large bays for buses: turned away bus {away['bus']}, minibus {away['minibus']}, "
           f"boda {away['boda']}")
     first, best = work_per_choice()
-    print(f"ex5 5,000 bays, 2,000 arrivals: first fit examines {first:,.0f} bays per choice on average; "
+    print(f"ex6 5,000 bays, 2,000 arrivals: first fit examines {first:,.0f} bays per choice on average; "
           f"a heap pop takes at most about {best} comparisons")
     taken, retries = per_bay_locks()
-    print(f"ex6 a lock per bay, 8 attendants x 3: {taken} bays taken by 24 vehicles, {retries} bays skipped because "
+    print(f"ex7 a lock per bay, 8 attendants x 3: {taken} bays taken by 24 vehicles, {retries} bays skipped because "
           "another attendant held them")

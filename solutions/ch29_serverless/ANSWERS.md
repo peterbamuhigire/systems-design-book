@@ -32,3 +32,11 @@
 ## Interview question
 
 9. Run the USSD menu serverless at first: its traffic is low most of the day and spiky around salary dates and promotions, so paying per request is far cheaper than two idle servers. Keep start-up short (small deployment, lazy connections), keep a few instances provisioned during the morning and evening peaks and before announced promotions, and keep state in a fast external store, because USSD sessions span several requests. Watch cold-start count, p99 by hour and the daily bill, and move to always-on servers when steady traffic passes the break-even point (here about 16 times today's).
+
+## Write your own
+
+10. A good answer has a price per use, the full monthly cost of owning (repayment, fuel, repairs), and a break-even set beside the uses you expect.
+
+   Sample, with invented prices: hiring a maize sheller costs 5,000 shillings a bag, and owning one costs 200,000 shillings a month. The break-even is 200,000 / 5,000 = 40 bags. An ordinary month has 12 bags, 60,000 shillings hired, so hire. If a neighbour's crop brought the total to 50 bags, owning would save 50,000 shillings.
+
+   The common mistake is to compare the two costs in the busiest month only, or to forget that an owned machine costs money while it stands idle.

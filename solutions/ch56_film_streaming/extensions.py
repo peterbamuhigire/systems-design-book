@@ -1,16 +1,16 @@
-"""Chapter 56 answer key, exercises 4 to 6. Run: python -m solutions.ch56_film_streaming.extensions"""
+"""Chapter 56 answer key, exercises 5 to 7. Run: python -m solutions.ch56_film_streaming.extensions"""
 import random
 
 from labs.ch56_film_streaming import film_lab as lab
 
 
 def capacities(values=(150, 300, 600)):
-    """ex4: how the share of views served locally grows with server size."""
+    """ex5: how the share of views served locally grows with server size."""
     return [(c, lab.hit_rate("on-demand", c), lab.hit_rate("regional+releases", c)) for c in values]
 
 
 def hot_sizes(values=(20, 60, 150)):
-    """ex5: how many of the top films to copy to every server."""
+    """ex6: how many of the top films to copy to every server."""
     return [(h, *steer_hot(h)) for h in values]
 
 
@@ -34,7 +34,7 @@ def steer_hot(hot_n, streams=3600, servers=4, slots=1000, capacity=300, near=(0.
 
 
 def night_versus_peak(seed=560, film_gb=4):
-    """ex6: GB copied overnight by the regional+releases fill, against GB copied
+    """ex7: GB copied overnight by the regional+releases fill, against GB copied
     at peak time by on-demand caching, summed over the five regions."""
     weights = lab.tastes()
     yesterday = lab.day_views(weights, seed=seed)
@@ -51,8 +51,8 @@ def night_versus_peak(seed=560, film_gb=4):
 
 if __name__ == "__main__":
     for c, lru, fill in capacities():
-        print(f"ex4 {c} films a server: on-demand {lru:.1%}; regional+releases {fill:.1%}")
+        print(f"ex5 {c} films a server: on-demand {lru:.1%}; regional+releases {fill:.1%}")
     for h, origin, films in hot_sizes():
-        print(f"ex5 top {h:3} on every server: {origin} streams to the origin; {films:,} films in the city")
+        print(f"ex6 top {h:3} on every server: {origin} streams to the origin; {films:,} films in the city")
     night, peak = night_versus_peak()
-    print(f"ex6 overnight fill copies {night:,} GB; on-demand copies {peak:,} GB at peak time")
+    print(f"ex7 overnight fill copies {night:,} GB; on-demand copies {peak:,} GB at peak time")

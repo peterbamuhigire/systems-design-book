@@ -25,7 +25,7 @@ This part is for readers who are new to computers, to programming or to how soft
 
 Amina sends 5,000 shillings from her phone to a shop till. She taps "Send" and waits. Nothing happens for ten seconds. Then she sees an error. Did the money leave her account? She does not know. The shop owner does not know either. Both of them phone the support desk.
 
-Behind that one tap sit several parts that pass the request along: the app, the network, the mobile-money service, the ledger that keeps the balances, and the service that sends the receipt. If any one of them stops, Amina sees something different. Two of those failures leave her money safe. One of them takes her money and hides the proof.
+Behind that one tap sit several parts that pass the request along: the app, the network, the mobile-money service, the ledger that keeps the balances, and the service that sends the receipt. If any one of them stops, Amina sees something different. Four of those five failures leave her money safe. The fifth takes her money and hides the proof.
 
 This chapter answers one question. What is a system, and how do you find the place where it can break?
 
@@ -33,10 +33,10 @@ This chapter answers one question. What is a system, and how do you find the pla
 
 By the end of this chapter you will be able to:
 
-- name the parts, the boundary, the inputs, the outputs and the flows of a system described in a story;
-- trace one mobile-money transfer from the sender's phone to the ledger and list every hand-off;
-- explain a feedback loop and give one example that steadies a system and one that runs away;
-- predict what happens to the money and to the person who sent it when one part fails.
+- Name the parts, the boundary, the inputs, the outputs and the flows of a system described in a story.
+- Trace one mobile-money transfer from the sender's phone to the ledger and list every hand-off.
+- Explain a feedback loop and give one example that steadies a system and one that runs away.
+- Predict what happens to the money and to the person who sent it when one part fails.
 
 ### F1.3 Core ideas: A system is parts, a boundary and the flows between them
 
@@ -92,12 +92,12 @@ An arrow is not one step. It hides a short chain of steps: connect, send, wait a
 Now break one part at a time. We switch off the app, then the network, then the service, then the ledger, then the notification service, and ask what Amina sees each time.
 
 1. *App off.* The app will not open. Nothing was sent. No money moved.
-2. *Network off.* The request times out. Nothing reached the provider. No money moved.
+2. *Network off.* The request times out, which means that the app waits for a set time and gives up. Nothing reached the provider. No money moved.
 3. *Service off.* The provider answers "service unavailable". No money moved.
 4. *Ledger off.* The service has checked the personal identification number (PIN) and the limit but cannot move the money. The payment is refused. No money moved.
 5. *Notification off.* The ledger moved 5,000 shillings. The receipt never arrived. Amina sees "paid, but no receipt".
 
-The result to remember is the last row. A failure before the ledger moves nothing. A failure after the ledger moves the money and hides the proof. This is why a designer makes the receipt a separate step that can be tried again, and why Amina should check her balance before she sends the money a second time.
+The result to remember is the last line. A failure before the ledger moves nothing. A failure after the ledger moves the money and hides the proof. This is why a designer makes the receipt a separate step that can be tried again, and why Amina should check her balance before she sends the money a second time.
 
 *Try it with.* Change the amount to 50,000 shillings and add a sixth part, a fraud check, between the service and the ledger. Switch it off. What does Amina see, and did money move? (Answer: the payment is held, no money moved, because the check sits before the ledger.)
 
@@ -115,13 +115,13 @@ Drawing the boundary tightly gives you less to design and more to depend on. Dra
 - *Drawing boxes and no arrows.* The symptom is a diagram that lists parts but cannot tell you what happens when one stops. The fix is to draw every flow and name what it carries.
 - *Forgetting the environment.* The symptom is a design that works on a test network and fails in a village with weak signal. The fix is to list every input that crosses the boundary and ask who controls it.
 - *Treating an arrow as instant and safe.* The symptom is code that never handles a timeout. The fix is to list connect, send, wait and confirm for each arrow, as in Table F1.1.
-- *Counting a repeat as new.* The symptom is a second payment after the first one succeeded, because the sender saw an error. The fix is to design a failure after the ledger so that the sender can learn the true state.
+- *Counting a repeat as new.* The symptom is a second payment after the first one succeeded, because the sender saw an error. The fix is to design for a failure after the ledger, so that the sender can learn the true state.
 
 ### F1.7 The lab: Trace a transfer and switch off one part
 
 *Goal.* Run a toy transfer, then switch off each part in turn and read what Amina sees.
 
-*Setup.* Python 3.11 or later, no extra packages. The code is `labs/f01_system/transfer.py`. Money is a whole number of minor units, so 5,000 shillings is the integer 5000.
+*Setup.* Python 3.11 or later, no extra packages. If you have never opened a terminal or installed Python, work through Chapter F6 first. The code is `labs/f01_system/transfer.py`. Money is a whole number of minor units (the smallest whole pieces of a currency), so 5,000 shillings is the whole number 5000.
 
 *Steps.*
 
@@ -129,7 +129,7 @@ Drawing the boundary tightly gives you less to design and more to depend on. Dra
 2. Run `python -m labs.f01_system.transfer`.
 3. Read the first trace. Every part says `ok` and the ledger changes by 5000.
 4. Read the five traces that follow. In each, one part says `FAILED` and the later parts do not run.
-5. For each failed part, write down what Amina sees and whether money moved. Check your answers against the table below.
+5. For each failed part, write down what Amina sees and whether money moved. Check your answers against the output below.
 6. Run the command a second time. The output is the same, because the lab has no randomness.
 
 *Results to expect.* With every part working, the outcome is `ok` and the ledger change is 5000. With one part switched off, the lab prints:
@@ -142,7 +142,7 @@ ledger                 payment_refused_no_money_moved    ledger change 0
 notification           paid_but_no_receipt               ledger change 5000
 ```
 
-*When your result differs.* The five lines should match exactly, because the lab has no randomness and no clock. If a line differs, you most likely edited the file or run an older copy of the repository. Run `git status` and restore the file. A Python older than 3.11 can also fail to start.
+*When your result differs.* The five lines should match exactly, because the lab has no randomness and no clock. If a line differs, you most likely edited the file or run an older copy of the repository. Run `git status` to see which files changed, and restore the file (Chapter F6 explains Git). A Python older than 3.11 can also fail to start.
 
 *Limits of the lab.* It is a toy chain in one process. It cannot show a real delay, a partly delivered message or two parts that disagree, which only a network and separate programs produce.
 
@@ -169,7 +169,11 @@ notification           paid_but_no_receipt               ledger change 5000
 5. Add a sixth part, a fraud check, between the mobile-money service and the ledger. What does the sender see if the fraud check fails? Does money move?
 6. Give one feedback loop in a payment system that steadies and one that runs away. Say which input changes in each.
 
-The answers are in `labs/f01_system/ANSWERS.md` and in the answer key's notes. Each states the answer, then the common wrong answer and why it is wrong.
+*Write your own*
+
+7. Choose a service that people near you depend on, such as a water point, a canteen or a bus stage. Draw its boundary and name five parts. Switch off each part in turn and fill in a table like Table F1.2, with one row for each part.
+
+The answers are in `labs/f01_system/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
 
 ### F1.9 Design record: A failure-mode table for the transfer
 
@@ -232,12 +236,12 @@ This chapter answers one question. How do you turn a wish into something that a 
 
 By the end of this chapter you will be able to:
 
-- describe the stages of the lifecycle and the gate at the end of each;
-- name the stakeholders of a system and say what each needs;
-- rewrite a vague wish as a requirement that a test can pass or fail;
-- state a quality as a number with a target and a way to measure it;
-- write a decision record with options, a choice and a reason;
-- judge code from a tool by the checks you run before you trust it, and say how a designer reads this book.
+- Describe the stages of the lifecycle and the gates between them.
+- Name the stakeholders of a system and say what each needs.
+- Rewrite a vague wish as a requirement that a test can pass or fail.
+- State a quality as a number with a target and a way to measure it.
+- Write a decision record with options, a choice and a reason.
+- Judge code from a tool by the checks you run before you trust it, and say how a designer reads this book.
 
 ### F2.3 Core ideas: Stages, people, tests and recorded choices
 
@@ -261,11 +265,11 @@ By the end of this chapter you will be able to:
 
 **Requirement.** What the system must do or be, written as a testable sentence.
 
-**Testable requirement.** A requirement that a test can pass or fail. It needs two things: a verb that says what happens, and a number that says how much, how fast or how many. "Payment should be quick" has neither. "A parent completes a fee payment in under 30 seconds at the 95th percentile" has both.
+**Testable requirement.** A requirement that a test can pass or fail. It needs two things: a verb that says what happens, and a number that says how much, how fast or how many. "Payment should be quick" has neither. "A parent completes a fee payment in under 30 seconds at the 95th percentile" has both. The word percentile is explained under Target, below.
 
 **Quality attribute.** A property of the system as a whole, such as speed, safety, availability or ease of change. To make a quality testable, give it a target and a measure.
 
-**Target.** A number that says how good is good enough, plus a measure that says how you will check it. Speed becomes "95 parents in 100 finish in under 30 seconds". The measure is the 95th percentile of the time from tap to confirmation, and the target is 30 seconds. A percentile is the value that a stated share of readings fall under; F10 explains it fully.
+**Target.** A number that says how good is good enough, plus a measure that says how you will check it. Speed becomes "95 parents in 100 finish in under 30 seconds". The measure is the 95th percentile of the time from tap to confirmation, and the target is 30 seconds. A percentile is the value that a stated share of the readings do not exceed; Chapter F10 explains it fully.
 
 **Decision record.** A short note that says what you chose, what else you considered and why. It lists at least two real options and one more: do nothing. It names what would make you change your mind. A year later, when someone asks why the system takes mobile money and not cards, the record answers in one minute.
 
@@ -290,12 +294,12 @@ The five wishes become five requirements. Table F2.2 gives each one a verb, a nu
 | Wish | Requirement | Measure | Target |
 | --- | --- | --- | --- |
 | Payment should be quick | R1: A parent completes a fee payment in under 30 seconds at the 95th percentile | 95th percentile of time from tap to confirmation | 30 seconds |
-| Must not lose money | R2: The ledger records every confirmed payment | Confirmed payments minus recorded payments | 0 lost in 10,000 test payments |
-| Parents get proof | R3: A parent receives an SMS receipt within 60 seconds | Share of receipts sent within 60 seconds | 99 in 100 |
-| Works on the last day | R4: The system survives 500 payments in one minute | Payments per minute with no errors | 500 |
+| Must not lose money | R2: The ledger records every confirmed payment: 0 payments lost in 10,000 test payments | Confirmed payments minus recorded payments | 0 lost in 10,000 test payments |
+| Parents get proof | R3: A parent receives an SMS receipt within 60 seconds of 99 of every 100 payments | Share of receipts sent within 60 seconds | 99 in 100 |
+| Works on the last day | R4: The system survives 500 payments in one minute on the last day of term | Payments per minute with no errors | 500 |
 | Always up to date | R5: The school sees each new payment in its list within 5 minutes | Delay from payment to list | 5 minutes |
 
-Check the first row. The wish "quick" has no number, so the check finds "no number" and "no verb". R1 has "completes" as its verb and "30 seconds" as its number, so it passes.
+Check the first row. The wish "Payment should be quick" has no number, and no verb that says what the system does. The check reports `no number` and `no verb`. R1 has "completes" as its verb and "30 seconds" as its number, so it passes.
 
 Now the decision: which payment channels to accept. The options are mobile money only, mobile money and cards, and do nothing. Mobile money is cheap and most parents have a phone. Cards reach more parents but add fees and security work. Doing nothing leaves the cash queues and the lost receipts. The team chooses mobile money only, because it meets R1 to R5 at the lowest cost. It will revisit the choice after one term, if more than 10 parents in 100 cannot pay. These numbers are assumptions for the example.
 
@@ -321,7 +325,7 @@ To check a wish yourself, follow these steps.
 - *Asking only the user.* The symptom is a system that the operator cannot keep running. The fix is to list all five stakeholders in Table F2.1 and ask each one.
 - *Skipping the decision record.* The symptom is a new developer who undoes a choice without knowing why it was made. The fix is to write four lines: the options, the choice, the reason and the revisit rule.
 - *Listing only the options you like.* The symptom is a record that shows one real option. The fix is to include "do nothing" every time.
-- *Trusting code because it runs.* The symptom is a payment function that works on the happy path and loses money on a timeout. The fix is to read it and test the failure cases first.
+- *Trusting code because it runs.* The symptom is a payment function that works when nothing goes wrong and loses money on a timeout. The fix is to read it and test the failure cases first.
 
 ### F2.7 The lab: Turn five wishes into five tests and one record
 
@@ -346,8 +350,8 @@ To check a wish yourself, follow these steps.
 *Check your work.* You have finished the lab when you can answer yes to each:
 
 - [ ] Each requirement I wrote has a verb and a number.
-- [ ] I can say why "quick" was rejected.
-- [ ] My decision record lists "do nothing".
+- [ ] I can say why "Make it nice" was rejected.
+- [ ] I can point to "do nothing" in the decision record that I read.
 
 ### F2.8 Exercises: Recall the words, test a wish, record a choice
 
@@ -365,6 +369,10 @@ To check a wish yourself, follow these steps.
 
 5. Write a decision record for "Should the school add card payments next term?" with three options and a revisit rule.
 6. A tool that writes code gives you a payment function. List three things you check before you trust it.
+
+*Write your own*
+
+7. Ask someone at your school, shop or clinic for one thing that they wish worked better. Turn the wish into a requirement with a verb, a number, a measure and a target. Then describe a test that it could fail.
 
 The answers are in `labs/f02_lifecycle/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
 
@@ -406,7 +414,7 @@ Skippable on a first reading.
 
 ### F2.11 Summary: Give every wish a number and every choice a record
 
-- A lifecycle is a series of stages, and each stage ends in a gate.
+- A lifecycle is a series of stages, and each stage before the last ends in a gate.
 - Name the stakeholders: the payer, the user, the operator, the maintainer and the regulator.
 - A testable requirement has a verb and a number.
 - A quality is a number with a target and a way to measure it.
@@ -420,9 +428,9 @@ Further reading: Chapters 77 and 78 for the full method, and the review checklis
 
 ### F3.1 The problem: A computer is fast at some things and very slow at others
 
-Two cashiers share one till drawer. The shop counts 200 sales in a morning, 100 for each cashier. At closing, the drawer holds the takings for only 100 sales. Neither cashier made an arithmetic mistake. Each one looked at the total on the drawer's display, added a sale and wrote the new total back, and some of the time both looked before either wrote.
+Two cashiers share one till drawer. The shop counts 200 sales in a morning, 100 for each cashier. At closing, the display shows the takings for only 100 sales, although the drawer holds the money for all 200. Neither cashier made an arithmetic mistake. Each one looked at the total on the display, added a sale and wrote the new total back. Each time, both looked before either wrote.
 
-The same thing happens inside a computer. Two parts of one program can read the same number, change it and write it back at the same moment, so one change erases the other. And before that happens, a different problem is already there: reading a number from memory takes about a hundred nanoseconds, reading it from a disk takes a thousand times longer, and reading it over a network takes longer still.
+The same thing happens inside a computer. Two parts of one program can read the same number, change it and write it back at the same moment, so one change erases the other. A second problem is the time that each step takes. Reading a number from memory takes about a hundred nanoseconds, and a nanosecond is a billionth of a second. Reading it from a disk takes a thousand times longer, and reading it over a network takes longer still.
 
 This chapter answers two questions. What does each part of a computer cost in time? And how do two workers sharing one number lose an update?
 
@@ -430,11 +438,11 @@ This chapter answers two questions. What does each part of a computer cost in ti
 
 By the end of this chapter you will be able to:
 
-- name the parts of a computer and say what each is for;
-- convert between bits, bytes, binary and hexadecimal, and between byte units;
-- order memory, disk and network by access time and give each a rough number;
-- explain how a race between two threads loses updates, and fix it with a lock;
-- name the other concurrency failures in one line each.
+- Name the parts of a computer and say what each is for.
+- Convert between bits, bytes, binary and hexadecimal, and between byte units.
+- Order memory, disk and network by access time and give each a rough number.
+- Explain how a race between two threads loses updates, and fix it with a lock.
+- Name three other ways that threads can fail, in one line each.
 
 ### F3.3 Core ideas: Each part of a computer sits at a different distance and a different cost
 
@@ -466,7 +474,7 @@ Memory is a thousand times faster than disk in this table, and disk is five time
 
 **Figure F3.1.** Processor, memory, disk and network. Each step to the right costs far more time than the one before it, which is why programs keep what they need close by. Source: section F3.3.
 
-The three times are drawn on a log scale in Figure F3.2, so the jumps are easy to see.
+Figure F3.2 shows the three times as dots. The distance from left to right is the time in nanoseconds, and each mark on that axis is ten times the mark before it. An axis like this is called a log scale.
 
 ![A dot chart on a log scale of nominal times in nanoseconds: memory 100, disk 100,000 and network 500,000. Disk is 1,000 times slower than memory and the network is 5 times slower than disk. These are the lab's nominal values, not a measurement of the reader's machine.](../figures/part0/figure_f3_2.svg)
 
@@ -478,11 +486,13 @@ The three times are drawn on a log scale in Figure F3.2, so the jumps are easy t
 
 **Hexadecimal.** A way to write numbers in base 16, with the digits 0 to 9 and the letters a to f. One hexadecimal digit stands for four bits, so two digits stand for one byte. The number 255 is `ff` in hexadecimal and `11111111` in binary. Programmers use it because it is short and lines up with bytes.
 
-Units of bytes come in two families. A kilobyte (KB) is 1,000 bytes. A kibibyte (KiB) is 1,024 bytes. A megabyte (MB) is 1,000,000 bytes and a mebibyte (MiB) is 1,048,576. A gigabyte (GB) is 1,000,000,000 bytes. Disk makers use the first family, and many operating systems show the second. When a number matters, check which one is meant.
+To convert a number below 256 by hand, divide it by 16. The answer is the first digit and the remainder is the second, with a to f standing for 10 to 15. For 90, the answer is 5 and the remainder is 10, so 90 is `5a`. Now write each digit as four bits, worth 8, 4, 2 and 1. The 5 is 4 + 1, or `0101`, and the a is 8 + 2, or `1010`. So 90 is `01011010` in binary.
+
+Units of bytes come in two families. A kilobyte (KB) is 1,000 bytes. A kibibyte (KiB) is 1,024 bytes. A megabyte (MB) is 1,000,000 bytes and a mebibyte (MiB) is 1,048,576. A gigabyte (GB) is 1,000,000,000 bytes and a gibibyte (GiB) is 1,073,741,824. Disk makers use the first family, and many operating systems show the second. When a number matters, check which one is meant.
 
 **Thread.** One stream of work inside a running program. A program with two threads does two things at the same time, or seems to. Threads share the program's memory, and that is where the trouble starts.
 
-**Race condition.** A fault in which the result depends on which thread runs first. In the till story, two cashiers read the same total, each adds one sale and writes it back. The first write is erased by the second. This is a lost update, and it gives no error. Figure F3.3 draws the interleaving. In words: thread A reads 0, thread B reads 0, A writes 1, B writes 1, and the counter reads 1 after two additions.
+**Race condition.** A fault in which the result depends on which thread runs first. In the till story, two cashiers read the same total, each adds one sale and writes it back. The first write is erased by the second. This is a lost update, and it gives no error. Figure F3.3 draws the interleaving, which is the order in which the steps of the two threads mix. In words: thread A reads 0, thread B reads 0, A writes 1, B writes 1, and the counter reads 1 after two additions.
 
 ![Three columns with time running down the page: thread A, the shared counter and thread B. The counter starts at 0. Step 1, A reads 0. Step 2, B reads 0. Step 3, A writes 1. Step 4, B also writes 1, over the top of A's. The counter ends at 1 after two additions, and no error is raised.](../figures/part0/figure_f3_3.svg)
 
@@ -503,7 +513,7 @@ Two threads each add 1 to a shared counter 100 times. The right total is 200.
 3. *Safe version.* Each thread takes the lock, reads the counter, adds 1, writes it back and releases the lock. The additions happen one at a time.
 4. *Count again.* After 200 additions the counter reads 200.
 
-The lab forces the bad interleaving with a barrier, so the unsafe run gives 100 every time. A real race is much less tidy: it fails on some runs and not on others, which is why it is so hard to find.
+The lab forces the bad interleaving with a barrier, a point where each thread waits until the other arrives. That is why the unsafe run gives 100 every time. A real race is much less tidy: it fails on some runs and not on others, which is why it is so hard to find.
 
 *Try it with.* Let each thread add 1 fifty times and not 100. What total does the unsafe version give, and what does the safe version give?
 
@@ -518,7 +528,7 @@ The lab forces the bad interleaving with a barrier, so the unsafe run gives 100 
 ### F3.6 Common mistakes: Five ways to misjudge a computer
 
 - *Treating memory, disk and network as equally fast.* The symptom is a program that reads from a file inside a loop and runs a thousand times slower than expected. The fix is to read once, keep the data in memory and compare the times in Table F3.1.
-- *Mixing KB and KiB.* The symptom is a "1 GB" file that does not fit in "1 GiB" of space, or the reverse. The fix is to state which unit you mean.
+- *Mixing KB and KiB.* The symptom is a file of 1 GiB that does not fit in a space of 1 GB. The fix is to state which unit you mean.
 - *Measuring once.* The symptom is a timing that changes every run. The fix is to repeat the measurement and report the median.
 - *Sharing a number between threads with no lock.* The symptom is a total that is sometimes too small and never gives an error. The fix is to guard every shared write with a lock.
 - *Counting characters as bytes.* The symptom is a name with an accent that is cut in the middle of a letter. The fix is to count bytes in UTF-8 and cut only at character boundaries.
@@ -533,7 +543,7 @@ The lab forces the bad interleaving with a barrier, so the unsafe run gives 100 
 
 1. Run `python -m labs.f03_computer.costs`. Read the scaled table.
 2. Run `python -m labs.f03_computer.costs --measure`. Read the median time of each part on your machine.
-3. Divide the disk time by the memory time. Write the answer down. Figure F3.2 plots the book's nominal times on a log scale. Compare its shape with yours, and expect your loopback network time to be shorter.
+3. Divide the disk time by the memory time. Write the answer down. Figure F3.2 plots the book's nominal times on a log scale. Compare its shape with yours, and remember that your loopback network time may be shorter.
 4. Run `python -m labs.f03_computer.races`. Read the total without a lock and with a lock.
 5. Run the race again. The unsafe total is the same, because the lab forces the bad order.
 6. Convert 200 to binary and hexadecimal by hand, then check it with `python -c "print(bin(200), hex(200))"`.
@@ -548,7 +558,7 @@ With a lock:    200
 
 *When your result differs.* Times in seconds depend on your machine, so trust the ratios and not the digits. If memory does not beat disk by at least ten times, close other programs and run again. The race lines must match exactly, because the lab forces the order.
 
-*Limits of the lab.* It times a small local file, which the system may serve from memory, and a loopback connection that never leaves your machine. It cannot show a cold disk, a real wire or many cores under load, and two threads show a race but not how often one strikes a real service.
+*Limits of the lab.* It times a small local file, which the system may serve from memory, and a loopback connection that never leaves your machine. It cannot show a real wire, many cores under load or a cold read, which is a disk read of data that memory does not already hold. Two threads show that a race can happen, but not how often one strikes a real service.
 
 *Check your work.* You have finished the lab when you can answer yes to each:
 
@@ -573,6 +583,10 @@ With a lock:    200
 
 5. Change the race so that three threads add 100 each. Predict the unsafe total before you run it, then the locked total.
 6. A program reads 1,000 records from disk one at a time and then does the same from memory. Using Table F3.1, estimate how many times longer the disk version takes.
+
+*Write your own*
+
+7. Find a total that two people update, such as a stock card in a shop. Write the four steps, in order, by which they lose an update. Then add a lock, which may be a rule, and show that the final total is right.
 
 The answers are in `labs/f03_computer/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
 
@@ -610,11 +624,11 @@ Skippable on a first reading.
 
 *Failure stories.* No sourced failure story is cited here yet. The two-cashier story is a teaching case. Chapter 4 and Chapter 81 cite real concurrency faults with sources and dates.
 
-*Further reading.* Chapter 4 on transactions, Chapter 14 on caching and Chapter 81 on money. Appendix D will list the numbers every designer carries.
+*Further reading.* Chapter 4 on transactions, Chapter 14 on caching and Chapter 81 on money. Appendix D lists the numbers every designer carries.
 
 ### F3.11 Summary: Keep data close and guard what threads share
 
-- A computer is fast at memory and slow at disk and network, by orders of magnitude.
+- Memory is fast, and disk and network are a thousand times slower or more.
 - A bit is 0 or 1, a byte is eight bits and hexadecimal writes a byte in two digits.
 - Check whether KB or KiB is meant.
 - Two threads that share a number can lose an update without any error.
@@ -624,7 +638,7 @@ Further reading: Chapter 4 on transactions and Chapter 14 on caching.
 
 ## Chapter F4: How the internet carries a request
 
-*Needs: Chapter F1 (a system has parts and flows); Chapter F3 (latency and bytes). You will meet: client, server, Internet Protocol (IP) address, port, Domain Name System (DNS), Transmission Control Protocol (TCP), Transport Layer Security (TLS), Hypertext Transfer Protocol (HTTP), method, header, status code, JSON. Time: about 2 hours to read, 1 hour for the lab.*
+*Needs: Chapter F1 (a system has parts and flows); Chapter F3 (latency and bytes). You will meet: client, server, Internet Protocol (IP) address, port, Domain Name System (DNS), Transmission Control Protocol (TCP), Transport Layer Security (TLS), HyperText Transfer Protocol (HTTP), method, header, status code, JSON. Time: about 2 hours to read, 1 hour for the lab.*
 
 ### F4.1 The problem: A parent taps "check balance" and the page does not load
 
@@ -638,21 +652,21 @@ This chapter answers two questions. What happens between a tap and a page? And w
 
 By the end of this chapter you will be able to:
 
-- follow one web request from a browser to a server and back, naming each step;
-- read an IP address, a port and a URL;
-- say what DNS, TCP and TLS each add to the time of a first visit, in one sentence each;
-- read a raw HTTP request and reply and name the method, the headers, the status code and the body;
-- explain why 404, 429 and 503 differ and what a client should do on each.
+- Follow one web request from a browser to a server and back, naming each step.
+- Read an IP address, a port and a URL.
+- Say what DNS, TCP and TLS each add to the time of a first visit, in one sentence each.
+- Read a raw HTTP request and reply and name the method, the headers, the status code and the body.
+- Explain why 404, 429 and 503 differ and what a client should do on each.
 
 ### F4.3 Core ideas: A request is a short text message that crosses four steps first
 
 **Client and server.** A client is a program that asks for something. A server is a program that waits for asks and answers them. A browser is a client. The school's computer is a server. One machine can be both, as you will see when the lab runs both on your own computer.
 
-Think of the post. You write a letter and the post office carries it to a street address. The building has many flats, so the letter also carries a flat number. If you only know the name of the person, you look the address up in a directory. For a letter that matters, you pay for a registered letter, so that both ends know it arrived, and you seal it in an envelope so that no one in between can read it. Each part of that story has a counterpart on the internet.
+Think of the post. You write a letter and the post office carries it to a street address. The building has many flats, so the letter also carries a flat number. If you only know the name of the person, you look the address up in a directory. For a letter that matters, you pay for a registered letter, so that both ends know it arrived. You also seal it in an envelope, so that no one in between can read it. Each part of that story has a counterpart on the internet.
 
 **IP address.** The number that names one machine on a network, as a street address names one building. An address such as `192.168.1.20` is four numbers from 0 to 255. The address `127.0.0.1` is special. It always means "this machine", and traffic sent to it never leaves the machine. The lab uses it so that nothing goes out over the internet.
 
-**Port.** A number that picks one program on a machine, as a flat number picks one home in a building. A web server usually listens on port 80 for plain requests and port 443 for secure ones. A web address can name a port after a colon, as in `127.0.0.1:8000`.
+**Port.** A number that picks one program on a machine, as a flat number picks one home in a building. A web server usually listens on port 80 for plain requests and port 443 for secure ones. A web address is also called a URL, short for Uniform Resource Locator. It can name a port after a colon, as in `http://127.0.0.1:8000`.
 
 **DNS.** The Domain Name System, which turns a name such as `school.example` into an IP address. It is the directory. Your browser asks it first, because people remember names and machines need numbers.
 
@@ -672,7 +686,7 @@ Put the four steps in order. The browser asks DNS for the address. It opens a TC
 
 **Header.** One line of extra information, written as a name, a colon and a value. `Accept: application/json` tells the server what kind of body the client can read. `Content-Length: 45` says how many bytes the body holds. `Retry-After: 30` tells the client to wait thirty seconds.
 
-**Status code.** A three-digit number at the top of a reply that says what happened. The first digit gives the family. A 2 means success. A 3 means look somewhere else. A 4 means the request was wrong, so repeating it unchanged will not help. A 5 means the server failed, so trying again later may help. Table F4.1 lists the codes that this chapter uses.
+**Status code.** A three-digit number at the top of a reply that says what happened. The first digit gives the family. A 2 means success. A 3 means look somewhere else. A 4 means the request was wrong, so repeating it unchanged will not help. Code 429 is different: it asks the client to wait. A 5 means the server failed, so trying again later may help. Table F4.1 lists the codes that this chapter uses.
 
 **Table F4.1.** Common HTTP status codes and what a client does
 
@@ -683,7 +697,7 @@ Put the four steps in order. The browser asks DNS for the address. It opens a TC
 | 429 | Too Many Requests | You are asking too often | Wait as long as `Retry-After` says, then retry |
 | 503 | Service Unavailable | The server cannot answer now | Retry later, with longer waits each time |
 
-**JSON.** JavaScript Object Notation, a text format for data. It writes a set of named values inside curly braces, as in `{"student": "amina", "balance_minor": 120000}`. Almost every web service sends its data this way, because people and programs can both read it. The name `balance_minor` follows the book's rule that money is a whole number in minor units, so 120000 is 1,200.00 in the major unit.
+**JSON.** JavaScript Object Notation, a text format for data. It writes a set of named values inside curly braces, as in `{"student": "amina", "balance_minor": 120000}`. Almost every web service sends its data this way, because people and programs can both read it. The name `balance_minor` follows the book's rule that money is a whole number in minor units, so 120000 is 1,200.00 when the minor unit is one hundredth of the currency.
 
 *Takeaway.* A request crosses four steps before it is read, so read the status code first and retry only when the code says the fault may pass.
 
@@ -695,7 +709,7 @@ The school keeps a fee balance for each student. The app asks for the balance of
 
 **Figure F4.2.** A raw HTTP request and response, labelled. The blank line is what tells the program reading the text that the headers have ended. Source: section F4.4.
 
-The browser has the address `http://school.example/balance/amina`. Follow the four steps in order:
+The browser has the address `http://school.example/balance/amina`. The exchange goes like this:
 
 1. *Name.* It asks DNS for the IP address of `school.example`.
 2. *Connect.* It opens a connection to that address. On a real site the address would begin `https://` and the TLS handshake would come next.
@@ -753,7 +767,7 @@ Now ask for a student who does not exist. The server answers `404 Not Found`. Th
 3. Find the status line of each reply. Match each code to Table F4.1.
 4. Find the `Retry-After` header in the 429 and the 503 replies. Note the two values.
 5. Read the body of each reply. Find the one that has a balance in it.
-6. Find the host and the port in the address the client calls. Read them as an IP address and a port, as in a URL.
+6. Find the `Host` line in a request. It prints `<loopback>:<port>`, because the port changes on every run. `<loopback>` stands for `127.0.0.1` and `<port>` for the number that the system picked. Write the address as a URL, with 8000 as an example port.
 7. The lab has no DNS lookup and no TLS handshake. Say what each would add to a first visit.
 
 *Results to expect.* The four exchanges give these statuses, and the first one carries a balance in its body:
@@ -796,8 +810,12 @@ The 429 reply carries `Retry-After: 30` and the 503 reply carries `Retry-After: 
 
 *Extend*
 
-5. A client calls a service that answers 503 twice, then 200. It waits 1 second, then 2 seconds. How long does it wait in all, and what would it wait for a fourth failure if the wait doubles each time?
+5. A client calls a service that answers 503 twice, then 200. It waits 1 second, then 2 seconds. How long does it wait in all? If the service kept failing and the wait doubled each time, how long would the client wait after the fourth failure in a row?
 6. Using Table F3.1, a first visit needs one lookup, one connection round trip and one handshake round trip on a link that takes 500,000 nanoseconds for each. Estimate the set-up time before the request is sent, in milliseconds.
+
+*Write your own*
+
+7. Think of an errand where you ask an office for something, such as a form or an exam result. Write the request and the reply in the shape of Figure F4.2. Write replies for 200, 404 and 429, and say what to do after each.
 
 The answers are in `labs/f04_internet/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
 
@@ -840,7 +858,7 @@ Skippable on a first reading.
 - A request goes through a name lookup, a connection and a handshake before any data moves.
 - An IP address picks a machine and a port picks a program on it.
 - A request and a reply are plain text: start line, headers, a blank line and a body.
-- The first digit of a status code says who must act: 4 means fix the request, 5 means wait.
+- The first digit of a status code says who must act: 4 means fix the request (except 429, which means slow down), 5 means wait.
 - Honour `Retry-After` and never retry a 404 unchanged.
 
 Further reading: Chapter 5 on rate limiting and Chapter 6 on API design.
@@ -861,10 +879,10 @@ This chapter answers two questions. How do you store data so that questions abou
 
 By the end of this chapter you will be able to:
 
-- describe a table, a row, a column and a key;
-- write SELECT, INSERT, UPDATE and JOIN statements against a small SQLite database;
-- explain a transaction and say what goes wrong without one;
-- say why money is stored as whole numbers in minor units and never as a decimal fraction.
+- Describe a table, a row, a column and a key.
+- Write SELECT, INSERT and UPDATE statements, and join two tables, in a small SQLite database.
+- Explain a transaction and say what goes wrong without one.
+- Say why money is stored as whole numbers in minor units and never as a decimal fraction.
 
 ### F5.3 Core ideas: Tables hold rows, keys join them and a transaction keeps changes whole
 
@@ -872,7 +890,7 @@ By the end of this chapter you will be able to:
 
 **Row.** One record in a table: one member, or one deposit.
 
-**Column.** One named kind of fact that every row holds, such as `name` or `amount_minor`. A table is rows going down and columns going across.
+**Column.** One named kind of fact that every row holds, such as `name` or `amount_minor`. Each row runs across the grid and each column runs down it.
 
 **Primary key.** A column whose value is different in every row, so that it names one row and no other. The members table gives each member an `id`. Names can repeat in the world, and ids cannot.
 
@@ -884,7 +902,12 @@ By the end of this chapter you will be able to:
 
 **Source of record.** The one place whose value wins when two copies disagree. A school holds a pupil's fee balance, and the bank holds a copy from the last payment file. If they differ, the school's ledger is the source of record and the bank's copy is a copy. "One source of truth" is a goal that you work towards, not a fact: copies are made all the time, so name the source of record and check the copies against it (Chapter 81).
 
-**SQL.** The Structured Query Language, the language that nearly every database speaks. You describe the result that you want and the database works out how to get it. The four statements to learn first are `SELECT` to read, `INSERT` to add a row, `UPDATE` to change a row and `DELETE` to remove one.
+**SQL.** The Structured Query Language, the language that nearly every database speaks. You describe the result that you want and the database works out how to get it. The four statements to learn first are `SELECT` to read, `INSERT` to add a row, `UPDATE` to change a row and `DELETE` to remove one. Here are two of them. The first adds a member, and the second corrects the name of that member only, because `where` picks the rows to change:
+
+```
+insert into members (id, name) values (6, 'sarah')
+update members set name = 'sara' where id = 6
+```
 
 **Query.** One question put to a database in SQL. This query counts the members:
 
@@ -895,8 +918,12 @@ select count(*) from members
 This one finds how much each member has paid, smallest first:
 
 ```
-select m.name, sum(d.amount_minor) from members m join deposits d on d.member_id = m.id group by m.name order by 2
+select m.name, sum(d.amount_minor)
+from members m join deposits d on d.member_id = m.id
+group by m.name order by 2
 ```
+
+The letters `m` and `d` are short names for the two tables. `group by m.name` makes one total for each name, and `order by 2` sorts by the second column of the result, which is the total.
 
 **Join.** A query step that pairs each row of one table with the matching rows of another, by comparing a foreign key with a primary key. The second query above joins members to deposits so that a name can sit beside its amounts. Without the join the deposits would show only `member_id` numbers.
 
@@ -914,7 +941,7 @@ select m.name, sum(d.amount_minor) from members m join deposits d on d.member_id
 
 The group has five members and four weeks of deposits. Every amount is in minor units. The table of deposits holds twenty rows, and a member who missed a week has a deposit of 0.
 
-You will find the six questions, the query that asks each one and its result in Table F5.1. The lab runs every query against the same fixed data, so you can check each by hand.
+You will find the six questions, the query that asks each one and its result in Table F5.1. The lab runs every query against the same fixed data, so you can check each by hand from `DEPOSITS` at the top of `savings.py`.
 
 **Table F5.1.** Result of the savings-group queries
 
@@ -932,9 +959,9 @@ Check two by hand:
 1. *Okello.* Paid 5,000 in each of four weeks, which is 20,000 in all, and nobody else paid less.
 2. *Zawadi.* Paid 30,000, 25,000, 20,000 and 25,000, which is 100,000.
 
-Now the transfers. The lab tries two that must fail. The first moves more than amina has, and a rule on the `accounts` table, that a balance cannot go below zero, refuses it. The second moves 1,000 and then simulates a power cut after the first update. Both are rolled back. The balances afterwards are the balances before. A third transfer of 1,000, which is allowed, takes amina from 80000 to 79000 and juma from 25000 to 26000.
+Now the transfers. A third table, `accounts`, holds the balance of each member, which starts as the total of their deposits. The lab tries two that must fail. The first moves more than amina has, and a rule on the `accounts` table, that a balance cannot go below zero, refuses it. The second moves 1,000 and then simulates a power cut after the first update. Both are rolled back. The balances afterwards are the balances before. A third transfer of 1,000, which is allowed, takes amina from 80000 to 79000 and juma from 25000 to 26000.
 
-*Try it with.* Move 5,000 from juma to amina. Check by hand what each balance should be before you run it.
+*Try it with.* Move 5,000 from juma to amina after the good transfer. Work out both balances by hand first. Then add `transfer(conn, "juma", "amina", 5000)` and `print(balances(conn))` in `main` of `savings.py`, just before `conn.close()`, and run it.
 
 ### F5.5 Trade-offs: A database buys correct answers and costs a little effort
 
@@ -966,7 +993,7 @@ Now the transfers. The lab tries two that must fail. The first moves more than a
 4. Read the second failed transfer. Find the line that says it was rolled back.
 5. Compare the balances before and after. Then read the balances after the good transfer.
 
-*Results to expect.* The program prints the answers in Table F5.1, then this:
+*Results to expect.* The program prints the answers in Table F5.1, each in brackets, such as `[(5,)]` for the five members. It prints the balances before the transfers, then this:
 
 ```
 Transfer (more than she has) failed: refused: CHECK constraint failed: balance_minor >= 0
@@ -1003,6 +1030,10 @@ Balances after a good transfer of 1000: {'amina': 79000, 'juma': 26000, 'neema':
 5. Using the fixed data, work out by hand the total of week 2 and say which member has the largest week 2 deposit.
 6. Describe what the ledger would show if the power cut in the second failed transfer had struck without a transaction. Give both balances.
 
+*Write your own*
+
+7. Take a paper list that you know, such as farm sales or library loans. Design two tables for it, with a primary key and a foreign key. Write three rows for each table and one query that joins them. Work out its result by hand.
+
 The answers are in `labs/f05_databases/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
 
 ### F5.9 Design record: A table design for the savings group
@@ -1023,7 +1054,7 @@ Now do the same for your own data.
 
 Skippable on a first reading.
 
-*Production realities.* Let the database enforce the rules, with keys and checks, rather than trusting every program that touches it. A name with an accent, such as "Zoë", is stored as more than one byte per letter, so use a database setting that stores text as UTF-8 (Chapter F3). Real databases are not erased when a program ends, so a backup is a duty, and a restore must be tested before the day you need it. Chapter 12 and Chapter 4 go further.
+*Production realities.* Let the database enforce the rules, with keys and checks, rather than trusting every program that touches it. In a name such as "Zoë", the letter ë takes two bytes, so the name is longer in bytes than in letters. Use a database setting that stores text as UTF-8 (Chapter F3). Real databases are not erased when a program ends, so a backup is a duty, and a restore must be tested before the day you need it. Chapter 12 and Chapter 4 go further.
 
 *Review checklist.*
 
@@ -1056,7 +1087,7 @@ Further reading: Chapter 4 on transactions and Chapter 12 on databases.
 
 You follow a book that has a lab. You type the command and see "command not found", or "no such file", or a wall of red text. The code is fine. Your machine is not set up the way the author's was. A workshop with no tools on the hooks and no clear bench cannot make anything.
 
-Most of this trouble comes from four things that can be set right in a short time: where you are in the folders, which version of Python is installed, whether Git is installed and whether you have a clean space for the book's tools. This chapter sets them right, one at a time, and tests each before the next.
+Most of this trouble comes from four things: where you are in the folders, which version of Python you have, whether Git is installed and whether the book's tools have a clean space. This chapter sets them right, one at a time, and tests each before the next.
 
 This chapter answers two questions. What does your machine need before the labs will run? And how do you know that it has it?
 
@@ -1064,11 +1095,11 @@ This chapter answers two questions. What does your machine need before the labs 
 
 By the end of this chapter you will be able to:
 
-- open a terminal on Windows, macOS or Linux and move between folders by path;
-- install Python and confirm the version;
-- clone the repository with Git and say what a commit is;
-- create and use a virtual environment;
-- run the check script and read its pass or fail line.
+- Open a terminal on Windows, macOS or Linux and move between folders by path.
+- Install Python and confirm the version.
+- Clone the repository with Git and say what a commit is.
+- Create and use a virtual environment.
+- Run the check script and read its pass or fail line.
 
 ### F6.3 Core ideas: A terminal, a folder, a version history and a clean tray
 
@@ -1078,7 +1109,7 @@ Think of a workshop. The tools hang on hooks, and you reach them through the ter
 
 **Folder.** A place on the disk that holds files and other folders.
 
-**Path.** The written address of a file or folder, such as `C:\work\systems-design-book` on Windows or `/home/you/systems-design-book` on macOS and Linux. The terminal is always "in" one folder. Commands act on files in that folder unless you give a path. Table F6.1 gives the four jobs you need, written for each system.
+**Path.** The written address of a file or folder, such as `C:\work\systems-design-book` on Windows or `/home/you/systems-design-book` on Linux; on a Mac the first part is `/Users` in place of `/home`. The terminal is always "in" one folder. Commands act on files in that folder unless you give a path. Table F6.1 gives the four jobs you need, written for each system.
 
 **Table F6.1.** Commands for Windows, macOS and Linux side by side
 
@@ -1089,9 +1120,9 @@ Think of a workshop. The tools hang on hooks, and you reach them through the ter
 | Move into a folder | `cd folder` | `cd folder` |
 | Make a folder | `mkdir folder` | `mkdir folder` |
 
-The paths differ a little: Windows paths use a backslash and a drive letter, and the other systems use a forward slash from a single root. PowerShell accepts the short names `ls` and `pwd` as well.
+The paths differ a little: Windows paths use a backslash and a drive letter, and the other systems use a forward slash from a single root. PowerShell accepts `ls` as well as `dir`.
 
-**Python interpreter.** The program that reads Python code and runs it. The labs need Python 3.10 or newer, and the book is written for 3.11 or later. Download it from the official Python website and, on Windows, tick the box that adds Python to the path. Then open a new terminal and type `python --version`. The reply should name a version, such as `Python 3.12.1`. On macOS and Linux the command may be `python3`.
+**Python interpreter.** The program that reads Python code and runs it. The labs need Python 3.11 or newer. Download it from the official Python website and, on Windows, tick the box that adds Python to the path. Here "the path" means the list of folders where the terminal looks for programs. Then open a new terminal and type `python --version`. The reply should name a version, such as `Python 3.12.1`. On macOS and Linux the command may be `python3`.
 
 **Git.** A program that records the history of a folder of files. Check it with `git --version`.
 
@@ -1101,7 +1132,7 @@ The paths differ a little: Windows paths use a backslash and a drive letter, and
 
 **Virtual environment.** A private folder of tools for one project, so that its packages do not mix with those of another project. It is the clean tray. You make one with `python -m venv .venv` and switch it on, which is called activating it, so that the terminal uses its copy of Python. On Windows the activation command is `.venv\Scripts\Activate.ps1`. On macOS and Linux it is `source .venv/bin/activate`. The prompt then shows `(.venv)`.
 
-Where each thing sits on the disk is drawn in Figure F6.1: the repository, with its history, holds the files of the book; the working folder is the copy that you edit and run; and the virtual environment sits beside it with the tools. The history is a folder named `.git` inside the project folder. A push sends your commits to a copy on a server, which the figure calls the remote. A clone brings the whole repository from there to a new disk.
+Figure F6.1 draws where each thing sits on the disk. The project folder holds the files that you edit and run. Inside it, a folder named `.git` holds the history and a folder named `.venv` holds the tools. A push sends your commits to a copy on a server, which the figure calls the remote. A clone brings the whole repository from there to a new disk.
 
 ![One project folder on one disk. Inside it are the working files you edit and run, the repository history, in a folder named .git, and a folder named .venv that holds the tools. A commit copies work from the files into the history. The tools in .venv run the files. A copy on a server outside the disk is joined to the history by push and clone.](../figures/part0/figure_f6_1.svg)
 
@@ -1114,9 +1145,9 @@ Where each thing sits on the disk is drawn in Figure F6.1: the repository, with 
 Set up the bench in the order of the steps, and test each step before you go on. If a step fails, stop and fix it, because the later steps rest on it.
 
 1. *Open a terminal.* Type `pwd`. The reply is the folder that you are in.
-2. *Check Python.* Type `python --version`. If it says `Python 3.10` or newer, go on. If it says an older number, or "not found", install Python and open a new terminal.
+2. *Check Python.* Type `python --version`. If it says `Python 3.11` or newer, go on. If it says an older number, or "not found", install Python and open a new terminal.
 3. *Check Git.* Type `git --version`. If it is missing, install Git and open a new terminal.
-4. *Clone the repository.* Type `git clone` and the address of the book's repository, then `cd` into the new folder.
+4. *Clone the repository.* Type `git clone https://github.com/peterbamuhigire/systems-design-book`, then `cd systems-design-book`.
 5. *Make and activate the environment.* Type `python -m venv .venv` and then the activation command for your system.
 6. *Run the check script.* Type `python -m labs.f06_workshop.check --here`. It reports each step as `ok` or `FAIL` and names the first one that failed, with the fix.
 
@@ -1132,12 +1163,13 @@ The order matters. If you are in the wrong folder, the check script cannot find 
 - *Copy a folder as a backup.* You gain: No new tool. You pay: Many copies with no clear order, and no record of what changed. Choose this when the case is: a one-off task only.
 - *Type commands in a terminal.* You gain: The same steps on every machine and in every book. You pay: The first week feels slow. Choose this when the case is: all labs in this book.
 
-### F6.6 Common mistakes: Five set-up faults and their fixes
+### F6.6 Common mistakes: Six set-up faults and their fixes
 
 - *Running a command in the wrong folder.* The symptom is "no such file" or a missing module. The fix is to run `pwd`, then `cd` to the repository folder.
 - *Installing Python but not opening a new terminal.* The symptom is "command not found" straight after the install. The fix is to close the terminal and open a new one.
-- *Using an old Python.* The symptom is a syntax error in code that is correct. The fix is to install 3.10 or newer and check the version.
+- *Using an old Python.* The symptom is a syntax error in code that is correct. The fix is to install 3.11 or newer and check the version.
 - *Forgetting to activate the environment.* The symptom is a missing package that you installed a minute ago. The fix is to activate and look for `(.venv)` at the prompt.
+- *Windows refuses to run `Activate.ps1`.* The symptom is "running scripts is disabled on this system". The fix is to type `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, answer yes and activate again. This lets your own account run scripts made on your machine.
 - *Typing the command for the other system.* The symptom is "not recognised". The fix is to use the matching column of Table F6.1.
 
 ### F6.7 The lab: Check your own workshop
@@ -1167,7 +1199,7 @@ A broken setup (old Python, no environment)
   FAIL python: Python 3.8.0
   ok   git: Git 2.43.0
   FAIL environment: virtual environment active
-FAIL at step 'python': install Python 3.10 or newer and open a new terminal
+FAIL at step 'python': install Python 3.11 or newer and open a new terminal
 ```
 
 Your own run prints the versions that your machine has. The script names only the first failure, so fix it and run it again to find the next.
@@ -1198,7 +1230,11 @@ Your own run prints the versions that your machine has. The script names only th
 *Extend*
 
 5. The check script lists four steps in a fixed order. Explain why "folder" comes before "environment".
-6. Write the six commands that take a new machine from nothing to a passing check, for your own system.
+6. Write the commands, in order, that take a new machine from nothing to a passing check, for your own system.
+
+*Write your own*
+
+7. Pick a job that you do with several tools, such as milking, baking or opening a shop. Write a set-up record for it like Table F6.2. List at least four items in the order that you check them, with the test and the fix for each.
 
 The answers are in `labs/f06_workshop/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
 
@@ -1211,7 +1247,7 @@ The artefact is a **runbook** (template in Appendix A), here in its smallest for
 | Item | Value | How it was checked |
 | --- | --- | --- |
 | Folder | The repository folder | `pwd` and the check script, step "folder" |
-| Python | 3.12.1 | `python --version`, minimum 3.10 |
+| Python | 3.12.1 | `python --version`, minimum 3.11 |
 | Git | 2.43.0 | `git --version` |
 | Environment | `.venv`, active | The `(.venv)` prompt and the check script |
 
@@ -1221,9 +1257,9 @@ Now do the same for your own machine.
 
 Skippable on a first reading.
 
-*Production realities.* Teams write the set-up down so that a new person can reach a working machine in an hour, and they test that record by following it on a clean machine. They pin the versions of Python and of each package, so that the same code gives the same result everywhere. A virtual environment is the first step. Containers, which you will meet in Chapter 29, go further.
+*Production realities.* Teams write the set-up down so that a new person can reach a working machine in an hour, and they test that record by following it on a clean machine. They pin the versions of Python and of each package, which means that they write the exact versions in a file, so that the same code gives the same result everywhere. A virtual environment is the first step. Containers, which you will meet in Chapter 29, go further.
 
-*Last checked.* 19 December 2026: the check script needs Python 3.10 or newer and the book is written for 3.11 or later.
+*Last checked.* 19 December 2026: the check script needs Python 3.11 or newer.
 
 *Review checklist.*
 
@@ -1240,8 +1276,8 @@ Skippable on a first reading.
 ### F6.11 Summary: Set up in order and test each step
 
 - The terminal is where you type commands, and the path says where you are.
-- The labs need Python 3.10 or newer.
-- Git records every change as a commit in a repository.
+- The labs need Python 3.11 or newer.
+- Git keeps the history of a repository as commits, and each commit is a saved point you can go back to.
 - A virtual environment keeps one project's tools apart from another's.
 - The check script names the first step that fails and gives the fix.
 
@@ -1264,11 +1300,11 @@ This chapter answers two questions. Which few parts of Python do you need to wri
 
 By the end of this chapter you will be able to:
 
-- use values, variables, numbers and text to compute a basket total;
-- hold a set of prices in a list and in a dictionary;
-- write an `if`, a `for`, a `while` and a function;
-- read an error message and a traceback from the bottom up;
-- judge when to catch an error with `try` and `except`, and when not to.
+- Use values, variables, numbers and text to compute a basket total.
+- Hold a set of prices in a list and in a dictionary.
+- Write an `if`, a `for`, a `while` and a function.
+- Read an error message and a traceback from the bottom up.
+- Judge when to catch an error with `try` and `except`, and when not to.
 
 ### F7.3 Core ideas: Values, containers, choices, repeats and functions
 
@@ -1314,6 +1350,14 @@ for good in basket:
     total = total + prices[good]
 ```
 
+This `while` loop runs three times and stops when `count` reaches 3:
+
+```
+count = 0
+while count < 3:
+    count = count + 1
+```
+
 **Function.** A named block of code that takes inputs and gives back a result. You write it once with `def` and use it as often as you like:
 
 ```
@@ -1324,6 +1368,8 @@ def cheapest(prices):
             best = (good, price)
     return best
 ```
+
+`None` means "no value yet", and `prices.items()` gives each key with its value. `best` holds a pair, so `best[1]` is its second item, the price.
 
 The function name says what it does. Its inputs go in the brackets, and `return` hands back the answer. A good function does one job and has no hidden inputs.
 
@@ -1382,7 +1428,7 @@ The order of reading is drawn in Figure F7.1: the last line first, the failing l
 
 **Figure F7.1.** Reading a traceback from the bottom up. Start at mark 1 for what went wrong, then climb to find where and who called it. Source: section F7.4.
 
-Start at the bottom. `IndexError: list index out of range` says a position does not exist. The line above it, `return xs[len(xs)]`, is the line that asked. A list of three has positions 0, 1 and 2, and `len(xs)` is 3. The fix is `xs[len(xs) - 1]`, or simply `xs[-1]`. The lines above show that the call came from line 4. Often you need only the last two lines.
+Start at the bottom. `IndexError: list index out of range` says a position does not exist. The line above it, `return xs[len(xs)]`, is the line that asked. A list of three has positions 0, 1 and 2, and `len(xs)` is 3. The fix is `xs[len(xs) - 1]`, or `xs[-1]`, which means the last item. The lines above show that the call came from line 4. Often you need only the last two lines.
 
 *Try it with.* Add `tea 3000` to the list. Which good is now the cheapest, and what is the basket total of tea twice and rice once?
 
@@ -1413,7 +1459,7 @@ Start at the bottom. `IndexError: list index out of range` says a position does 
 1. Run `python -m labs.f07_python_first.prices`. Read the code in `prices.py` beside the three lines it prints.
 2. Run `python -m labs.f07_python_first.planted`. For each of the five kinds it prints the error that the broken program raises, then the result after the fix.
 3. For each kind, open `planted.py`, read the broken program and find the fault from the message alone. Then check the fix.
-4. Change a price in `PRICES` to `25.50` and run the first command again. Read the traceback from the bottom up.
+4. Change a price in `PRICES` to `25.50` and run the first command again. Read the traceback from the bottom up. Then put the old price back.
 
 *Results to expect.* The first program prints:
 
@@ -1438,7 +1484,7 @@ logic   before: AssertionError: cheapest is not the smallest
         after:  2500
 ```
 
-The `logic` fault raises an error only because the lab adds a check that compares the answer with the smallest price. Without that check the program would simply print a wrong price. In step 4, the program refuses a price that is not a whole number and says so.
+The `logic` fault raises an error only because the lab adds a check that compares the answer with the smallest price. Without that check the program would print a wrong price. In step 4, the program refuses a price that is not a whole number and says so.
 
 *When your result differs.* Every printed line should match, because the programs use no chance. If a planted fault does not trigger, you probably fixed the wrong file or line. The folder in a traceback shows your own path, not the one in the book.
 
@@ -1466,7 +1512,11 @@ The `logic` fault raises an error only because the lab adds a check that compare
 *Extend*
 
 5. A trader's list may have two goods at the same lowest price. Say which one `cheapest` returns and why, then change the function to return both.
-6. Write `missing_count(prices, basket)`, which returns how many goods in a basket have no price. Test it on a basket you can count by hand.
+6. Write `missing_count(prices, basket)`, which returns how many goods in a basket have no price. Count a repeated good each time it appears. Test it on a basket you can count by hand.
+
+*Write your own*
+
+7. List five things that your household buys, with prices in whole minor units. Put them in a dictionary and write a function that returns the dearest one. Work out the answer by eye first, then run the function and compare.
 
 The answers are in `labs/f07_python_first/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
 
@@ -1532,11 +1582,11 @@ This chapter answers two questions. What Python does a lab use beyond the first 
 
 By the end of this chapter you will be able to:
 
-- read and write comprehensions, f-strings and modules;
-- use the main guard, a class, `with`, `lambda`, a seeded `random`, `time`, `json`, `collections` and `heapq`;
-- write a command-line recipe with `argparse`;
-- choose a list, dictionary, set, queue or heap for a job;
-- work out how long a job takes as its size grows, from its cost class, and say it in plain words.
+- Read and write comprehensions, f-strings and modules.
+- Use the main guard, a class, `with`, `lambda`, a seeded `random`, `time`, `json`, `collections` and `heapq`.
+- Write a command-line recipe with `argparse`.
+- Choose a list, dictionary, set, queue or heap for a job.
+- Work out how long a job takes as its size grows, from its cost class, and say it in plain words.
 
 ### F8.3 Core ideas: Short forms, safe habits and the cost of a container
 
@@ -1576,7 +1626,7 @@ Now the cost of a container. Each container makes one job cheap and another dear
 
 **Heap.** A structure whose next item out is always the smallest, and keeps that order cheaply as items come and go. Python's `heapq` module works on a list. A heap serves a priority lane: urgent customers first, and equal ones in arrival order.
 
-**Big-O.** A short way to say how the cost of a job grows with its size, written with a capital O. If a job takes `O(n)`, doubling the input doubles the work. If it takes `O(1)`, the work stays the same. If it takes `O(n squared)`, doubling the input makes four times the work. The letter n is the size of the input. Big-O ignores small constant costs, so it tells you the shape of the growth and not the exact time.
+**Big-O.** A short way to say how the cost of a job grows with its size, written with a capital O. If a job takes `O(n)`, doubling the input doubles the work. If it takes `O(1)`, the work stays the same. If it takes `O(n squared)`, doubling the input makes four times the work. If it takes `O(log n)`, doubling the input adds only about one step; Chapter F10 explains logarithms. The letter n is the size of the input. Big-O ignores small constant costs, so it tells you the shape of the growth and not the exact time.
 
 The choice is set out in Table F8.1.
 
@@ -1633,7 +1683,14 @@ Take one till, open for 60 minutes. Twenty-five customers arrive at random minut
 2. Run it again. The numbers are the same, because the seed is the same.
 3. Run `python -m labs.f08_python_labs.sim --seed 2`. The numbers change. Try `--help` to see the options. They come from `argparse` in `main`. The f-strings in `main` build the output lines.
 4. Add up `served` and `waiting` and compare with `arrived`.
-5. Run `python -m labs.f08_python_labs.sim --customers 20000 --minutes 20000 --container list`, then the same with `--container deque`. Time each with your terminal's timer. Figure F8.2 shows the shape that you should see, counted in items moved because a count does not depend on your machine: the list does more work as the line grows, and the deque does none.
+5. Time a much longer line with each container. Python's `timeit` module runs a line of code three times and prints the best time. Run the first command, then the second:
+
+```
+python -m timeit -n 1 -r 3 -s "from labs.f08_python_labs.sim import simulate" "simulate(1, 200000, 200000, 'list')"
+python -m timeit -n 1 -r 3 -s "from labs.f08_python_labs.sim import simulate" "simulate(1, 200000, 200000, 'deque')"
+```
+
+6. Compare your two times with the shape in Figure F8.2. The axis across is the number of items in the line, and the axis up is the number of items moved, in millions. The figure counts moves because a count does not depend on your machine. The list moves more items as the line grows, and the deque moves none.
 
 *Results to expect.* The default run prints:
 
@@ -1643,9 +1700,9 @@ deque arrived=25 served=24 waiting=1 mean wait=1.42 min
 priority lane: ['b', 'd', 'a', 'c']
 ```
 
-The two containers agree. Customers are conserved: 25 arrived, 24 served and 1 waiting. In step 5 the times depend on your machine, so compare the two runs on your machine and not with anyone else's numbers.
+The two containers agree. Customers are conserved: 25 arrived, 24 served and 1 waiting. In step 5 the list takes longer than the deque. The times depend on your machine, so compare your own two runs and not anyone else's numbers.
 
-*When your result differs.* For the same seed the counts must match: 25 arrived, 24 served, 1 waiting. If they differ, check that the seed is 1. The times in step 5 differ on every machine, so compare only your own two runs.
+*When your result differs.* For the same seed the counts must match: 25 arrived, 24 served, 1 waiting. If they differ, check that the seed is 1.
 
 *Limits of the lab.* It is one pretend hour at one till with simple arrivals. Real customers come in bursts and tills break, and the lab cannot show either.
 
@@ -1678,6 +1735,10 @@ The two containers agree. Customers are conserved: 25 arrived, 24 served and 1 w
 6. Change `service_order` so that equal priorities are served in reverse arrival order, and say why the order of ties matters to a real customer.
 7. Write a list comprehension that keeps the prices above 100 from `[40, 120, 250, 90]`, and an f-string that prints how many it kept.
 8. Read the `argparse` lines in `main` of `sim.py` and name the four options that they define.
+
+*Write your own*
+
+9. Watch a waiting line at a clinic, a mill or a bus stage, and note the longest that it gets. Write a container choice for it like Table F8.2. Then calculate how many moves a list would make to serve that line from the front.
 
 The answers are in `labs/f08_python_labs/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
 
@@ -1742,11 +1803,11 @@ This chapter answers two questions. How do you run a lab and its tests, and read
 
 By the end of this chapter you will be able to:
 
-- run a lab with `python -m` and read its options with `--help`;
-- run the tests with `pytest` and tell a pass from a failure;
-- explain why a fixed seed reproduces the book's numbers, and which numbers still vary by machine;
-- read a lab's output block and tie each number to the chapter;
-- write an evidence record with the command, the result and the revision, and mark a check you did not run as NOT ASSESSED.
+- Run a lab with `python -m` and read its options with `--help`.
+- Run the tests with `pytest` and tell a pass from a failure.
+- Explain why a fixed seed reproduces the book's numbers, and which numbers still vary by machine.
+- Read a lab's output block and tie each number to the chapter.
+- Write an evidence record with the command, the result and the revision, and mark a check you did not run as NOT ASSESSED.
 
 ### F9.3 Core ideas: Command, result, revision and the record that joins them
 
@@ -1754,9 +1815,9 @@ Think of a cook who follows a recipe twice. The same ingredients and the same ov
 
 **Lab.** A lab in this book is a small program, with its tests, that lets you see an idea work. Each lab lives in its own folder under `labs/`, uses only the Python standard library and needs no network. You run it from the repository folder with `python -m`, followed by the folder and file name without `.py`. For example, `python -m labs.ch01_scalability.usl_lab` runs the Chapter 1 lab.
 
-**Option.** An option is a word that you add to the command to change what the lab does, such as the seed or the number of customers in Chapter F8's lab. Every lab that has options will list them if you add `--help`. Run `--help` first. It costs a second and it tells you what you can change.
+**Option.** An option is a word that you add to the command to change what the lab does, such as the seed or the number of customers in Chapter F8's lab. Every lab that has options lists them if you add `--help`. Run `--help` first. It costs a second and it tells you what you can change.
 
-**Test.** A test is a short program that runs part of the lab and checks the answer against a number that you know to be right. You run the tests for one lab with `python -B -m pytest -q labs/f10_maths`, or all of them with `python -B -m pytest -q`. A pass prints a dot. A failure prints the name of the test, the line that failed and the two values that did not match. Read the last lines first, as you did with a traceback in Chapter F7.
+**Test.** A test is a short program that runs part of the lab and checks the answer against a number that you know to be right. The tests need one package from outside the standard library, so install it once in your virtual environment with `python -m pip install pytest`. You run the tests for Chapters F6 to F10 with `python -B -m pytest -q tests/test_part0_f06_f10.py`, or all of them with `python -B -m pytest -q`. The `-B` tells Python not to write its cache files. A pass prints a dot. A failure prints the name of the test, the line that failed and the two values that did not match. Read the last lines first, as you did with a traceback in Chapter F7.
 
 Next, why your numbers can match the book's.
 
@@ -1768,7 +1829,7 @@ Next, why your numbers can match the book's.
 | --- | --- | --- |
 | Count from a seeded run | 25 customers arrived | Yes, exactly |
 | Result computed from fixed input | peak at 31.8 workers, 9086 req/s | Yes, exactly |
-| Time a run takes | 0.23 seconds for 40,000 items | No; it depends on your machine |
+| Time a run takes | The two times in step 5 of section F8.7 | No; it depends on your machine |
 | Port or process number | port 8000 | No; it can differ |
 | Result with a different seed | mean wait 2.08 minutes (seed 2) | No; a new seed gives a new series |
 
@@ -1893,6 +1954,10 @@ The revision in your own record will differ from `abc1234`, because it names you
 6. Change `check_record` so that a result of `NOT ASSESSED` with no reason counts as incomplete, and say why a reason helps the reader.
 7. Say which command shows the options of the Chapter 1 lab, and how you run that lab with `python -m`.
 
+*Write your own*
+
+8. Measure something by hand, such as the water in a tank, a day's eggs or the cash in a till. Write an evidence record for it, with the date and time in place of the revision. Add a second record for a check that you did not make.
+
 The answers are in `labs/f09_running_labs/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
 
 ### F9.9 Design record: An evidence record for one run
@@ -1956,12 +2021,12 @@ This chapter answers two questions. Which numbers describe a service fairly, and
 
 By the end of this chapter you will be able to:
 
-- work with percentages, averages, the median and percentiles by hand and in Python;
-- use powers and logarithms and say what a logarithm counts;
-- find the chance that independent events all happen;
-- state Little's Law in words and use it once;
-- read a formula and its Greek letters, and read a chart without being fooled;
-- make a back-of-the-envelope estimate and check it by simulation.
+- Work with percentages, averages, the median and percentiles by hand and in Python.
+- Use powers and logarithms and say what a logarithm counts.
+- Find the chance that independent events all happen.
+- State Little's Law in words and use it once.
+- Read a formula and its Greek letters, and read a chart without being fooled.
+- Make a back-of-the-envelope estimate and check it by simulation.
 
 ### F10.3 Core ideas: Spread, powers, chance, flow and honest charts
 
@@ -1971,13 +2036,13 @@ Think of a queue at a clinic. The average wait looks fine, while the last patien
 
 **Median.** The median is the middle value when the values are put in order. For 100 values it sits between the 50th and the 51st. Here both are 80 milliseconds, so the median is 80. A few slow requests do not move it. It tells you what a typical request feels like.
 
-**Percentile.** A percentile says how a value ranks. The 99th percentile, or p99, is the smallest value that 99 of every 100 values do not exceed. We use the nearest-rank method: sort the values, work out the rank as the percentage times the count, round up, and read the value at that place. For p99 of 100 values the rank is 99, and the 99th value is 2,000 milliseconds. The p50 is the median. The tail is where users who leave are found. Figure F10.1 puts the mean and the p99 side by side.
+**Percentile.** A percentile says how a value ranks. The 99th percentile, or p99, is the smallest value that 99 of every 100 values do not exceed. We use the nearest-rank method: sort the values, work out the rank as the percentage times the count, round up, and read the value at that place. For p99 of 100 values the rank is 99, and the 99th value is 2,000 milliseconds. The p50 is the median. The slow end of the sorted list is called the tail, and the average hides it. In Figure F10.1 each bar is one request, from the fastest on the left to the slowest on the right. The height of a bar is its response time in milliseconds.
 
 ![A bar chart of 100 response times sorted from fastest to slowest: 50 at 80 milliseconds, 30 at 90, 15 at 100, 3 at 800 and 2 at 2,000. A line marks the mean at 146 milliseconds, just above the 95 short bars. A marker shows the 99th percentile at 2,000 milliseconds, among the last two bars.](../figures/part0/figure_f10_1.svg)
 
 **Figure F10.1.** Mean and p99 of 100 response times. The mean of 146 ms describes no request at all, while the p99 of 2,000 ms shows what the slowest callers met. Source: section F10.3.
 
-**Power.** A power says how many times to multiply a number by itself: two to the power 10, written 2^10, is 1,024. Memory sizes and the number of nodes in a tree grow like this. 
+**Power.** A power says how many times to multiply a number by itself: two to the power 10, written 2^10, is 1,024. Memory sizes and the number of nodes in a tree grow like this.
 
 **Logarithm.** The reverse question gives the logarithm: it counts how many times you multiply, or halve. The logarithm base 2 of 1,024 is 10, because you halve 1,024 ten times to reach 1. Searching a sorted list of a million items by halving takes about 20 steps, because 2^20 is just over a million. That is why O(log n) in Chapter F8 is so cheap.
 
@@ -1987,11 +2052,11 @@ Think of a queue at a clinic. The average wait looks fine, while the last patien
 
 **Rate.** A rate is an amount per unit of time, such as 50 requests per second.
 
-**Little's Law.** Rates join up through Little's Law (Chapter 2), which says that the average number of requests in a system equals the arrival rate times the average time each stays. At 50 requests per second, with each request taking 0.2 seconds, there are 10 requests in the system at any moment. You will use it to size queues and pools.
+**Little's Law.** Rates join up through Little's Law (Chapter 2), which says that the average number of requests in a system equals the arrival rate times the average time each stays. At 50 requests per second, with each request taking 0.2 seconds, there are 10 requests in the system on average. You will use it to size queues and pools.
 
 **Estimate.** An estimate is a rough answer that you work out quickly, to the right size of number, before you build or measure. Eight workers that each take 40 milliseconds per request can do 25 requests per second each, so 200 in all. The estimate is not exact, because real times vary. So you check it by simulation, which is a program that mimics the system with chance in it and a fixed seed. If the two agree, you can trust the estimate. If they do not, the gap tells you something.
 
-A **cost sheet** is an estimate in money: count what the month brings (requests, gigabytes stored, gigabytes sent out), multiply each by its price, and add the lines. A rural video service whose 2,000 viewers watch 30 videos of 50 MB each sends out 3,000 GB, and at an assumed $0.08 per GB that one line is $240 of a $248.48 bill (Table D.4, `labs/f10_maths/cost_sheet.py`). Check the model as well as the sums: egress follows what is watched, not what is stored.
+A **cost sheet** is an estimate in money: count what the month brings (requests, gigabytes stored, gigabytes sent out), multiply each by its price, and add the lines. Take a rural video service whose 2,000 viewers each watch 30 videos of 50 MB. It sends out 3,000 GB. At an assumed $0.08 per GB, that one line is $240 of a $248.48 bill (Table D.4, `labs/f10_maths/cost_sheet.py`). Check the model as well as the sums: data sent out, also called egress, follows what is watched and not what is stored.
 
 You must also read formulas and charts without being fooled. A formula is a sentence in symbols. Greek letters are names for numbers: sigma, the contention in Chapter 1, and lambda, an arrival rate. Table F10.1 lists the symbols this book uses most.
 
@@ -2007,13 +2072,13 @@ You must also read formulas and charts without being fooled. A formula is a sent
 | sigma (σ) | sigma | Share of work that waits in line | 0.05 |
 | log2 | log base 2 | How many halvings | log2 of 1,024 is 10 |
 
-Two traps catch careful readers. The first is the truncated axis. Two bars of 102 and 98 are 1.04 times apart, but a chart whose axis starts at 97.5 draws them 9 times apart. Figure F10.2 shows the same data on both axes.
+Two traps catch careful readers. The first is the truncated axis. Two bars of 102 and 98 are 1.04 times apart, but a chart whose axis starts at 97.5 draws them 9 times apart. Figure F10.2 draws the two values twice. The height of each bar is its value, a plain number with no unit. The axis on the left starts at 97.5 and the axis on the right starts at 0.
 
 ![Two bar charts of the same values, 102 and 98. On the left the axis starts at 97.5, so the bar for 98 looks nine times shorter than the bar for 102. On the right the axis starts at zero and the two bars look almost equal, 1.04 times apart.](../figures/part0/figure_f10_2.svg)
 
 **Figure F10.2.** A truncated axis against the full axis. Read where each axis starts before you compare the heights of the bars. Source: section F10.3.
 
-The second is Simpson's paradox: a result can hold in every group and reverse when the groups are added together. Treatment A heals 93 in 100 in the first group against 87 for B, and 73 against 69 in the second. A wins both. Yet added together, A heals 78 in 100 and B heals 83. The groups are not the same size. Of A's 350 patients, 263 were in the second group, where fewer people heal, and of B's 350 only 80 were. That mix pulls A's total down. Figure F10.3 draws the groups and the total.
+The second is Simpson's paradox: a result can hold in every group and reverse when the groups are added together. Treatment A heals 93 in 100 in the first group against 87 for B, and 73 against 69 in the second. A wins both. Yet added together, A heals 78 in 100 and B heals 83. The groups are not the same size. Of A's 350 patients, 263 were in the second group, where fewer people heal, and of B's 350 only 80 were. That mix pulls A's total down. In Figure F10.3 the height of each bar is the number of patients healed in every 100, for each group and for the two together.
 
 ![A chart of the share healed per 100 under treatments A and B. In group 1, A heals 93 and B 87. In group 2, A heals 73 and B 69. Added together, A heals 78 and B 83, so B is ahead in the total although A is ahead in each group. The counts under the bars give the cause: 263 of A's 350 patients were in group 2, where fewer people heal, and 270 of B's 350 were in group 1.](../figures/part0/figure_f10_3.svg)
 
@@ -2032,7 +2097,7 @@ Take the 100 response times from the lab: 50 at 80 ms, 30 at 90, 15 at 100, 3 at
 3. *Find p99.* The rank is 99. The 96th to 98th values are 800 and the 99th and 100th are 2,000. So p99 is 2,000 ms.
 4. *Say what it means.* The mean is 146 ms and looks healthy, but one request in 20 takes 800 ms or more, and p99 is 25 times the median.
 5. *Estimate the capacity.* Eight workers, 40 ms each: 8 times 1,000 divided by 40 is 200 requests per second.
-6. *Check by simulation.* The lab sends 4,000 requests, with service times that vary by 20 per cent either way, to the first free worker. It finds about 200. The estimate was close.
+6. *Check by simulation.* The lab sends 4,000 requests, with service times that vary by 20% either way, to the first free worker. It finds about 200. The estimate was close.
 7. *Use Little's Law once.* At 50 requests per second and 0.2 seconds each, 10 requests are in the system. If each worker holds one request at a time, you need at least 10 workers.
 
 Step 7 is the kind of check that saves a design: it tells you that a pool of 8 is too small before you build it.
@@ -2067,9 +2132,9 @@ Step 7 is the kind of check that saves a design: it tells you that a pool of 8 i
 2. Run `python -m labs.f10_maths.stats`.
 3. Compare each number with yours. If one differs, find out why before you go on.
 4. Look at `percentile` in `stats.py`. Check that it matches the nearest-rank rule from section F10.3.
-5. Change `simulate_capacity` to use 4 workers and 40 ms, and call `estimate_capacity` with the same numbers. They should agree again, near 100.
+5. Type `python` to start Python and enter `from labs.f10_maths.stats import simulate_capacity, estimate_capacity`. Then enter `simulate_capacity(4, 40)` and `estimate_capacity(4, 40)`, for 4 workers and 40 ms. They should agree again, near 100. Type `exit()` to leave Python.
 6. Run `python -B -m pytest -q tests/test_part0_f06_f10.py` and write an evidence record for it (Chapter F9).
-7. In Python, print `math.log10(1000)` and say what the logarithms in this chapter count: it prints 3.0 because 1,000 is three powers of ten.
+7. In Python, enter `import math` and then `math.log10(1000)`, and say what the logarithms in this chapter count: it prints 3.0 because 1,000 is three powers of ten.
 8. Find the chance that three independent events, each with a chance of 0.95, all happen: `0.95 * 0.95 * 0.95`. It is about 0.857.
 9. Read the two charts in Figure F10.2. Start with the axis: write down where each one begins. Then find the `truncated axis` line in the output and say which of its two numbers each chart shows.
 
@@ -2083,7 +2148,7 @@ truncated axis: {'true_ratio': 1.04, 'visual_ratio': 9.0}
 Simpson: {'a_better_in_every_group': True, 'a_better_overall': False, 'overall_a': 0.78, 'overall_b': 0.826}
 ```
 
-In Figure F10.4 the estimate and the simulated capacity sit side by side.
+Figure F10.4 has two parts. In the upper part each row is one worker, and the distance across is one second. In the lower part the length of each bar is the number of requests finished per second, first estimated and then simulated.
 
 ![Eight rows, one for each worker, over one second. Each row is filled with 25 requests of 40 milliseconds, one after another. Eight rows of 25 make 200 requests in a second. Below, two bars of equal length show the estimate, 200 requests per second, and the simulated capacity, 200.](../figures/part0/figure_f10_4.svg)
 
@@ -2119,6 +2184,10 @@ In Figure F10.4 the estimate and the simulated capacity sit side by side.
 7. A report says "average p99 across ten servers is 300 ms". Say what is wrong with that figure and what to ask for.
 8. Read the formula L = lambda x W with Table F10.1. Say what L, lambda and W stand for. Then say what a chart whose axis starts at 97.5 does to two bars of 102 and 98, so that you are not fooled by it.
 
+*Write your own*
+
+9. Time ten waits of your own, for water, a bus or a web page. Find the mean, the median and the 90th percentile by nearest rank. Say which number you would give to someone who is planning their day, and why.
+
 The answers are in `labs/f10_maths/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
 
 ### F10.9 Design record: A capacity estimate for one service
@@ -2143,7 +2212,7 @@ Now write the same record for a service of your own.
 
 Skippable on a first reading.
 
-*Production realities.* Teams set promises as percentiles, such as "99 per cent of requests in under 300 ms", because a mean cannot say that. Monitoring systems keep counts in buckets so that percentiles can be merged across servers, and they never average the percentiles themselves. Capacity is first estimated on paper, then tested under load, and the estimate is kept so that the difference between the two can be studied.
+*Production realities.* Teams set promises as percentiles, such as "99% of requests in under 300 ms", because a mean cannot say that. Monitoring systems keep counts in buckets so that percentiles can be merged across servers, and they never average the percentiles themselves. Capacity is first estimated on paper, then tested under load, and the estimate is kept so that the difference between the two can be studied.
 
 *Review checklist.*
 
@@ -2160,7 +2229,7 @@ Skippable on a first reading.
 ### F10.11 Summary: Report the tail, multiply chances with care and check every estimate
 
 - The average hides a slow tail; the median shows the typical value and p99 shows the worst common case.
-- A logarithm counts the halvings, so halving a million items takes about 20 steps.
+- A logarithm counts the halvings, so halving a million items down to one takes about 20 steps.
 - The chance that independent events all happen is the product of their chances.
 - Little's Law links the number in a system to the arrival rate and the time each stays.
 - A quick estimate is worth having, and a seeded simulation checks it; read the axis of every chart and ask what a total is counted from.
@@ -2173,6 +2242,6 @@ This part gave you the words, the tools and the sums. One system, a payment sent
 
 *Mixed exercise.* A payment leaves the sender's phone but the receiver sees it ten minutes late. (a) List the parts of the system on the path (F1). (b) Say which of those parts a slow database (F5) would delay. (c) Say how you would check your answer with a lab (F9).
 
-*Answer.* (a) The sender's phone, the network, the application server, the database and the receiver's phone. (b) The step where the server saves or reads the record, so the delay shows between the server and the receiver, not on the sender's phone. (c) Run the lab, read the timings it prints and compare them with the numbers the chapter quotes.
+*Answer.* (a) The sender's phone, the network, the application server, the database and the receiver's phone. (b) The step where the server saves or reads the record, so the delay shows between the server and the receiver, not on the sender's phone. (c) Time each step on its own, as the labs in Chapters F3 and F8 do, and run each timing more than once. Record the command, the result and the revision. If the answer to (b) is right, the save or the read takes most of the ten minutes.
 
 *Next.* Part 1 uses these words to measure how systems behave under load and failure.

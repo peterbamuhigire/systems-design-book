@@ -9,9 +9,9 @@ supplied.
 > **About how this book was made.** Peter Bamuhigire is the author of this
 > book. He planned it, wrote and directed its content, and reviewed and
 > approved every chapter, lab and figure; he is responsible for any errors.
-> AI tools were used under his direction for typesetting, arranging content
-> and producing some of the images; the images made this way are credited as
-> such. AI tools are not authors of this book.
+> AI tools were used under his direction for editing and checking the text and
+> the labs, drawing the diagrams and charts, typesetting, arranging content and
+> producing some of the images. The images made this way are credited as such. AI tools are not authors of this book.
 
 ## Copyright and licence (copyright page and back page)
 

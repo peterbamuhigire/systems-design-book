@@ -215,3 +215,11 @@ def _only_stdlib(path):
         elif isinstance(n, ast.ImportFrom) and n.module and n.level == 0:
             names.add(n.module.split(".")[0])
     assert names <= set(sys.stdlib_module_names), names - set(sys.stdlib_module_names)
+
+
+def test_f8_container_option_runs_one_container(capsys):
+    sim.main(["--container", "list"])
+    assert "deque" not in capsys.readouterr().out
+    sim.main(["--seed", "2"])
+    out = capsys.readouterr().out
+    assert "list " in out and "deque" in out

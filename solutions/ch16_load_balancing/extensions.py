@@ -1,4 +1,4 @@
-"""Chapter 16 answer key, exercises 4 to 6. Run: python -m solutions.ch16_load_balancing.extensions"""
+"""Chapter 16 answer key, exercises 5 to 7. Run: python -m solutions.ch16_load_balancing.extensions"""
 import collections
 import random
 
@@ -80,15 +80,15 @@ def plain_rr(st):
 
 if __name__ == "__main__":
     n = 120_000; half = n // 2
-    print("ex4: slow server recovers halfway")
+    print("ex5: slow server recovers halfway")
     for name, fn in (("weighted round robin (0.5)", weighted_rr), ("least connections", least)):
         print(f"  {name:28} p50 {simulate(fn, recover_at=half)[0]:6.1f}  p99 {simulate(fn, recover_at=half)[1]:7.1f} ms")
-    print("ex5: three balancers, each seeing only its own requests")
+    print("ex6: three balancers, each seeing only its own requests")
     for name, fn in (("least connections", least), ("power of two", p2c)):
         p50, p99 = simulate(fn, balancers=3)
         p50_1, p99_1 = simulate(fn, balancers=1)
         print(f"  {name:28} one balancer p99 {p99_1:6.1f} ms; three balancers p99 {p99:6.1f} ms")
-    print("ex6: round robin with outlier ejection")
+    print("ex7: round robin with outlier ejection")
     for name, fn in (("round robin", plain_rr), ("round robin + ejection", rr_with_ejection)):
         p50, p99 = simulate(fn)
         print(f"  {name:28} p50 {p50:6.1f}  p99 {p99:9.1f} ms")

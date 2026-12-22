@@ -5,7 +5,7 @@
 - **Step 2.** Only the fixed window exceeds 10 in a 1-second span: it accepts 20 in 0.1 s, double the limit.
 - **Step 3.** The bucket was full (10 tokens) at 0.95 s and gave all 10 away. By 1.05 s, 0.1 s of refill at 10 tokens a second added 1 token, so one more request passed.
 - **Step 4.** With `--bucket-capacity 20`, the token bucket accepts all 20 burst messages: its worst 1-second span is 20. A capacity above the per-window limit allows that much burst by design; whether that is acceptable depends on whether the downstream can absorb it. The leaky bucket also accepts all 20, but it still releases them at 10 a second, so the downstream never sees more than 10 in a second; the cost is waiting (up to 1.89 s with `--show-waits`).
-- **Step 5.** The longest wait in the leaky bucket is 1.0 s: the last of 10 queued requests waits for the 9 ahead of it, each 0.1 s apart.
+- **Step 5.** The longest wait in the leaky bucket is 1.0 s: it joins a queue of 9, and each of the 10 requests, itself included, takes 0.1 s to leave.
 - **Step 6.** Traffic at exactly the limit (100 requests at 0.0, 0.1, ... 9.9 s) is the hardest case. Fixed window, token bucket and leaky bucket accept all 100. The sliding log rejects 2 and the sliding window counter 5. The reason is floating point: 0.1 cannot be represented exactly in binary, so some timestamps land a hair inside the previous second and the window briefly holds 11. Production limiters use integer milliseconds or nanoseconds for this reason, and set limits with a little headroom.
 - **Step 7.** The limited client should receive status 429 (Too Many Requests) with a `Retry-After` header giving the seconds to wait, and a short body naming the limit. The client should stop sending, wait at least that long plus a random delay (jitter), then retry. Retrying at once, or on a fixed timer shared by all clients, makes the overload worse.
 
@@ -32,3 +32,11 @@
 ## Interview question
 
 9. Keep counters in a shared store (a Redis cluster, sharded by school account) and use a sliding window counter or token bucket implemented as an atomic script: about 2 numbers x 1 million accounts, a few tens of megabytes. Gateways call it on every request; add a small local token cache per server to cut round trips (Chapter 37). If the store is down, fail open with a conservative local limit per server (limit / number of servers) rather than rejecting all traffic, and alert.
+
+## Write your own
+
+10. A good answer contains: (a) who or what each bucket belongs to (a pupil, an account); (b) B chosen from the largest fair burst and the refill from the fair long-run rate; (c) the most in a period, which is B plus the refill rate times the period.
+
+    Sample: one bucket for each pupil at a school printer. B = 20 pages, enough for one essay, and the refill is 10 pages an hour. In the first hour a pupil can print at most 20 + 10 = 30 pages, and in a full 8-hour day 20 + 8 x 10 = 100.
+
+    The common mistake is to forget the full bucket and answer 10 and 80. If 100 pages a day is too many, lower the refill; lowering B only shrinks the burst.

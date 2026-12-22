@@ -103,7 +103,7 @@ Six arrivals of any kind use up every bus bay under first fit, though 50 smaller
 
 ### 31.7 The lab: Compare two strategies, then force the race
 
-*Goal.* Run a 12-hour day at a park of 6 large, 20 medium and 30 small bays under first fit and best fit, and count the vehicles turned away; then let eight attendants assign bays at the same moment, with and without a lock.
+*Goal.* Run a 12-hour day at a park of 6 large, 20 medium and 30 small bays under first fit and best fit, and count the vehicles turned away. Then let eight attendants assign bays at the same moment, with and without a lock.
 
 *Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch31_taxi_park/taxi_park_lab.py` in the companion repository. Arrivals and stays are random with a fixed seed: per hour, 40 boda-bodas staying about 20 minutes, 14 minibuses staying about 45, and 3 buses staying about 90.
 
@@ -214,6 +214,10 @@ The answers are in `solutions/ch31_taxi_park/ANSWERS.md`.
 
 9. "Design the software for a taxi park with bays of three sizes and several gates. Show the classes, how a bay is chosen, how you stop two vehicles getting one bay, and how you would test it."
 
+*Write your own*
+
+10. Choose a place that hands out spaces of two or more sizes, such as market stalls, lockers or hospital beds. Number the spaces, write down eight arrivals in order, and allocate them by hand with first fit and then best fit. How many does each turn away?
+
 ### 31.9 Design record: An assignment record for the taxi park
 
 The artefact here is a decision record (template in Appendix A). Table 31.3 fills one from the lab results and the answer-key extensions.
@@ -246,7 +250,7 @@ Now do the same for your own system.
 - Can a bay be released twice without harm?
 - Can an assignment be traced to a ticket and a time?
 
-*Failure stories.* Between 1985 and 1987 the Therac-25 radiation machine overdosed patients. The investigators traced one cause to a race: if the operator edited the treatment settings quickly enough, the machine's tasks used a mix of old and new values. Source: Nancy Leveson and Clark Turner, "An Investigation of the Therac-25 Accidents", *IEEE Computer* 26(7), July 1993, recalled and not re-fetched in this run (December 2026). Races that need fast typing, or two attendants in one second, pass tests that use one thread.
+*Failure stories.* Between 1985 and 1987 the Therac-25 radiation machine overdosed patients. The investigators traced one cause to a race: if the operator edited the treatment settings quickly enough, the machine's tasks used a mix of old and new values. Source: Nancy Leveson and Clark Turner, "An Investigation of the Therac-25 Accidents", *IEEE Computer* 26(7), July 1993, read in December 2026. Races that need fast typing, or two attendants in one second, pass tests that use one thread.
 
 *Further reading.* Brian Goetz and others, *Java Concurrency in Practice*, Addison-Wesley, 2006, on check-then-act and atomic operations.
 
@@ -289,7 +293,7 @@ By the end of this chapter you will be able to:
 
 **Net balance.** A member's net balance is the total they paid minus the total they owe. Every expense adds its amount once and subtracts its shares, which sum to the same amount, so the balances always sum to zero: a check the app can run after every change. Settlement then only has to move money from members with negative balances to members with positive ones.
 
-**Greedy settlement.** Greedy settlement repeatedly lets the biggest debtor pay the biggest creditor as much as one of them needs. Each transfer brings at least one member to zero, so n members need at most n − 1 transfers. The fewest possible is n minus the largest number of separate groups whose balances each sum to zero, because each such group can settle within itself. Finding those groups is NP-hard in general, but an exact search is quick for a group of eight to fifteen.
+**Greedy settlement.** Greedy settlement repeatedly lets the biggest debtor pay the biggest creditor as much as one of them needs. Each transfer brings at least one member to zero, so n members need at most n − 1 transfers. The fewest possible is n minus the largest number of separate groups whose balances each sum to zero, because each such group can settle within itself. Finding those groups is NP-hard, which means that no method is known that stays quick as the group grows. For eight to fifteen members an exact search is still quick.
 
 **Invariant.** An invariant is a fact that must be true after every change. Shares sum to the amount; balances sum to zero; transfers bring every balance to zero. Tests that check these over thousands of random splits catch more than a few examples chosen by hand.
 
@@ -438,6 +442,10 @@ The answers are in `solutions/ch32_savings_splitter/ANSWERS.md`.
 
 9. "Design the money module of an app that lets a group record shared expenses and tells members who pays whom at the end. Show how you store amounts, split them, and settle, and what you test."
 
+*Write your own*
+
+10. Take two shared costs from your home, club or savings group, paid by different people, where at least one does not divide evenly. Split both in whole shillings, show that the net balances sum to zero, and list the transfers that settle them.
+
 ### 32.9 Design record: A money-module record for the savings group
 
 The artefact here is a decision record (template in Appendix A). Table 32.3 fills one from the lab results and the answer-key extensions.
@@ -449,7 +457,7 @@ The artefact here is a decision record (template in Appendix A). Table 32.3 fill
 | Storing amounts | Whole shillings | Floats fail 381 of 500 splits, and the balances sum to −36; whole shillings fail none (from the lab, default seed) | Another currency with cents is added |
 | Who pays the extra shilling | Rotate where the extras start | Giving extras to the first members costs the first one 258 extra shillings and the last 0; rotation spreads them from 106 to 138 (from `solutions/ch32_savings_splitter/extensions.py`) | The group wants a different rule, written down |
 | Weighted splits | Largest-remainder method | Rounding each share misses the total in 4,318 of 10,000 random splits; largest remainder never does (from the extensions) | Weights change during a season |
-| Balances | Derived from the expense entries, checked to sum to zero | Floats left the balances summing to −36 over a season (from the lab) | Never stored by hand |
+| Balances | Derived from the expense entries, checked to sum to zero | Floats left the balances summing to −36 over a season (from the lab) | Never; keep deriving them |
 | Settlement | Greedy for large groups, exact search up to about 14 members | 2,137 transfers share by share against 7; greedy needs 10 against 9 at 12 members (from the lab and the extensions) | Members refuse transfers to people they never shared with |
 
 Now do the same for your own system.
@@ -470,7 +478,7 @@ Now do the same for your own system.
 - Does the settlement bring every balance to zero?
 - Can a member see which expenses make up their balance?
 
-*Failure stories.* In February 1991 a Patriot missile battery at Dhahran failed to intercept a missile. The US General Accounting Office found that the system's clock counted tenths of a second in a fixed-point number that cut off the repeating binary fraction; after about 100 hours of running, the error was about a third of a second, enough to look in the wrong place. Source: US General Accounting Office, report IMTEC-92-26, February 1992, recalled and not re-fetched in this run (December 2026). A small rounding error that is never corrected grows with time, as the float errors in this lab grow with every expense.
+*Failure stories.* In February 1991 a Patriot missile battery at Dhahran failed to intercept a missile. The US General Accounting Office found that the system's clock counted tenths of a second in a fixed-point number that cut off the repeating binary fraction. After about 100 hours of running, the error was about a third of a second, enough to look in the wrong place. Source: US General Accounting Office, report IMTEC-92-26, February 1992, read in December 2026. A small rounding error that is never corrected can add up, as the lab's float splits show over a season.
 
 *Further reading.* Martin Fowler, *Patterns of Enterprise Application Architecture*, Addison-Wesley, 2002, on the Money pattern.
 
@@ -513,7 +521,7 @@ By the end of this chapter you will be able to:
 
 **Perft.** Perft(d) is the number of legal move sequences of length d from a position. Counts for standard positions are published and agreed by many independent programs. If a generator's counts match at several depths, it agrees with the rules everywhere those positions reach; one missing rule changes the number.
 
-*Pick positions that reach the rules.* From the starting position, no castling, en passant capture or promotion can happen in three moves, so its counts cannot catch those bugs at shallow depth. Test positions such as "Kiwipete" and "position 4" are built so that castling, en passant, promotion and pins appear within the first two or three moves.
+*Pick positions that reach the rules.* From the starting position, no castling, en passant capture or promotion can happen in the first three moves (White, Black, White), so its counts cannot catch those bugs at shallow depth. Test positions such as "Kiwipete" and "position 4" are built so that castling, en passant, promotion and pins appear within the first two or three moves.
 
 **Perft divide.** Perft divide splits a count by first move. When a count is wrong, compare the split with a trusted program, then go down one level under the move that differs, until the wrong move is found.
 
@@ -543,7 +551,7 @@ At depth 3 the moves start to interact. Some of White's second moves are only po
 
 - *Simple and slow against fast and complex.* Copying the position for every move and testing the king afterwards is easy to get right. Engines that search millions of positions a second use bitboards and incremental updates, and need perft even more. Choose this when correctness matters more than speed, as in a schools' league app.
 - *One generator for everything.* Validation, checkmate detection and stalemate detection all use the same legal-move list; there is one place for every rule.
-- *Depth against time.* Deeper counts catch more, and grow 20 to 50 times per level. Choose this when a rule is rare enough that depth 3 may miss it; stay at depth 3 for a quick check on every change. A suite of several positions at depth 3, with one at depth 4, runs in seconds.
+- *Depth against time.* Deeper counts catch more, and grow about 14 to 50 times per level. Choose this when a rule is rare enough that depth 3 may miss it; stay at depth 3 for a quick check on every change. A suite of several positions at depth 3, with one at depth 4, runs in seconds.
 - *Rules beyond the move.* Repetition, the fifty-move rule and time controls sit on top of the move generator, as game-level rules.
 
 ### 33.6 Common mistakes: Four ways a validator passes its tests and fails games
@@ -555,7 +563,7 @@ At depth 3 the moves start to interact. Some of White's second moves are only po
 
 ### 33.7 The lab: Prove the validator by counting, then remove one rule
 
-*Goal.* Run a legal-move generator against published perft counts for four standard positions; then leave out one rule at a time and see which positions catch it.
+*Goal.* Run a legal-move generator against published perft counts for four standard positions. Then leave out one rule at a time and see which positions catch it.
 
 *Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch33_chess_validator/chess_lab.py` in the companion repository. The expected counts are the published values for the starting position, Kiwipete, and test positions 3 and 4. The option `--skip` leaves out one rule: castling through check, en passant, or promotion.
 
@@ -640,6 +648,10 @@ The answers are in `solutions/ch33_chess_validator/ANSWERS.md`.
 
 9. "Design the move validation for an online chess app. Show how you represent a position, how you decide a move is legal including the special rules, and how you prove your code is right."
 
+*Write your own*
+
+10. Choose a small task with strict rules, such as a timetable, a seating plan or a board game other than chess. List and count every legal result for one small case. Then drop one rule, count again, and say whether that case would catch the mistake.
+
 ### 33.9 Design record: A test-plan record for the move validator
 
 The artefact here is a test plan (template in Appendix A). Table 33.2 fills one from the lab results and the answer-key extensions.
@@ -672,7 +684,7 @@ Now do the same for your own system.
 - Can a wrong count be divided by first move?
 - Are game-level rules kept outside the move generator?
 
-*Failure stories.* No outside incident is cited for this chapter. The evidence is the lab's own: each missing rule changes a published count, and the starting position never shows it. The counts are from the Chess Programming Wiki pages "Perft" and "Perft Results", recalled and not re-fetched in this run (December 2026).
+*Failure stories.* No outside incident is cited for this chapter. The evidence is the lab's own: each missing rule changes a published count, and the starting position never shows it. The counts are from the Chess Programming Wiki pages "Perft" and "Perft Results"; the first two counts were checked there in December 2026.
 
 *Further reading.* FIDE, *Laws of Chess*, in force from 1 January 2023, Article 3. Chess Programming Wiki, "Perft".
 
@@ -691,7 +703,7 @@ Further reading: Chess Programming Wiki, "Perft" and "Perft Results" (the publis
 
 ### 34.1 The problem: Many readers need the same events, in order, and again after a fix
 
-A mobile-money platform records every deposit, withdrawal and transfer as an event. Many systems read those events: fraud checks, customers' statements, agents' commissions, the regulator's reports. Each reads at its own pace, some need to read last week's events again after a bug fix, and none may miss an event or see one account's events out of order (a withdrawal before the deposit that funded it looks like fraud).
+A mobile-money platform records every deposit, withdrawal and transfer as an event. Many systems read those events: fraud checks, customers' statements, agents' commissions, the regulator's reports. Each reads at its own pace, and some need to read last week's events again after a bug fix. None may miss an event or see one account's events out of order: a withdrawal before the deposit that funded it looks like fraud.
 
 A message queue (Chapter 26) deletes a message once it is consumed, so a second reader or a replay is impossible. The platform needs a log: an append-only, ordered record that many readers can read, and read again. This chapter designs the inside of one, split into partitions so that it scales. The question: how do we keep order, survive a crash and spread load across partitions?
 
@@ -729,7 +741,6 @@ This is drawn in Figure 34.1.
 
 **Figure 34.1.** All of one account's events land in one partition, so one consumer works hardest. If a consumer dies before it commits, its last batch is read again. Source: section 34.3.
 
-
 c2 owns the hot partition, so it does the most work; if c2 dies after processing a batch but before committing it, a survivor reads that batch again.
 
 *Takeaway.* Key by account to keep each account's events in order, and commit after processing with an idempotent consumer so a crash repeats work but never loses it.
@@ -765,7 +776,7 @@ Now member c2 reads a batch of 100 events from partition 2, processes them, and 
 
 ### 34.7 The lab: Write the log, crash a member and compare commit policies
 
-*Goal.* Write 20,000 transactions from 500 accounts and one super agent to a partitioned log, crash one member of a consumer group mid-batch, and count missing, repeated and out-of-order events with each commit policy; then see how much a bigger group helps.
+*Goal.* Write 20,000 transactions from 500 accounts and one super agent to a partitioned log, crash one member of a consumer group mid-batch, and count missing, repeated and out-of-order events with each commit policy. Then see how much a bigger group helps.
 
 *Setup.* Python 3.11 or later, standard library only. The full file is `labs/ch34_distributed_log/momo_log_lab.py` in the companion repository. The log is simulated in one process: each partition is a list, and consumers take turns reading batches of 100. The transactions are random with a fixed seed.
 
@@ -863,6 +874,10 @@ The answers are in `solutions/ch34_distributed_log/ANSWERS.md`.
 
 9. "Design the event pipeline for a mobile-money platform, so that fraud, statements and commissions can each read every transaction, in order per account, without losing any, and replay a day after a bug."
 
+*Write your own*
+
+10. Choose records that arrive all day where you live or work, such as milk deliveries, clinic visits or shop sales. Say whose records must stay in order, choose the key, and place 20 records in three partitions. How does the busiest partition compare with the average?
+
 ### 34.9 Design record: A log design record for the transaction events
 
 The artefact here is a one-page design document (template in Appendix A). Table 34.2 fills one from the lab results and the answer-key extensions.
@@ -871,7 +886,7 @@ The artefact here is a one-page design document (template in Appendix A). Table 
 
 | Decision | Choice | Cost and evidence | Revisit when |
 | --- | --- | --- | --- |
-| Partition key | The account | Keeps each account's events in order; the super agent's partition holds 2.01 times the average with 6 partitions and 3.12 times with 12 (from the lab, default seeds) | One account needs a global order across accounts |
+| Partition key | The account | Keeps each account's events in order; the super agent's partition holds 2.01 times the average with 6 partitions and 3.12 times with 12 (from the lab, default seeds) | A reader needs one order across all accounts |
 | Hot key | Split the super agent by till | The largest partition falls to 1.22 times the average, and order is kept only per till (from `solutions/ch34_distributed_log/extensions.py`) | Another key grows hot |
 | Commit policy | After processing | 100 events processed twice and none missing; committing before processing misses 100 and repeats none (from the lab) | Events are safe to lose |
 | Consumer | Idempotent by account sequence number | Repeats fall from 100 to 0 and account-order breaks from 63 to 0, with none missing (from the extensions) | The sequence number cannot be trusted |
@@ -897,7 +912,7 @@ Now do the same for your own system.
 - Is retention longer than the longest outage a consumer can have?
 - Does a rebalance avoid moving partitions that did not need to move?
 
-*Failure stories.* Early Kafka consumer groups stopped every member during a rebalance, so a single restart paused the whole group. The Kafka project later added incremental, cooperative rebalancing, so that only the partitions that must move are paused. Source: KIP-429, "Kafka Consumer Incremental Rebalance Protocol", Apache Kafka, 2019, recalled and not re-fetched in this run (December 2026).
+*Failure stories.* Early Kafka consumer groups stopped every member during a rebalance, so a single restart paused the whole group. The Kafka project later added incremental, cooperative rebalancing, so that only the partitions that must move are paused. Source: KIP-429, "Kafka Consumer Incremental Rebalance Protocol", Apache Kafka, 2019, details checked in December 2026.
 
 *Further reading.* Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, chapter 11 on stream processing; Jay Kreps, "The Log", LinkedIn Engineering, 2013.
 

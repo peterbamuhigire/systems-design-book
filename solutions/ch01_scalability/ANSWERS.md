@@ -33,3 +33,11 @@
 ## Interview question
 
 10. Ten percent more throughput from double the servers means the system is near or past its USL peak. Investigate: (a) a shared bottleneck that did not scale (the database, a lock, a cache), with throughput per tier and saturation metrics; (b) coherence costs that grow with server count (cluster membership chatter, cache invalidation fan-out, connection counts to the database: 40 servers x pool size). Run a load test at several server counts and fit the USL. Fixes: remove the shared bottleneck (replicas, cache, sharding), cut cross-server coordination, and cap connection pools.
+
+## Write your own
+
+11. A good answer contains: (a) a job where more people help at first, with λ in units per hour for one person; (b) a reason for σ (the part only one person can do at a time) and for κ (the time people spend checking with one another); (c) output at three team sizes and the peak from √((1 − σ) / κ).
+
+    Sample: packing orders in a shop. One person packs λ = 12 parcels an hour. One label printer is shared, so σ = 0.1; packers ask one another where stock is, so κ = 0.01. Output is 33.8 parcels an hour with 4 people, 42.9 with 9 and 39.2 with 16. The peak is √(0.9 / 0.01) = 9.5 people, so stop at 9. These values are estimates; timing the job at several team sizes would replace them.
+
+    The common mistake is to leave κ at 0. The model then has no peak and always says "add more people".

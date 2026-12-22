@@ -10,7 +10,7 @@ Peter Bamuhigire
 
 **Suggested citation.** Bamuhigire, P. (2026). *Systems Design by Doing*. systemsdesignbook.com.
 
-**About how this book was made.** Peter Bamuhigire is the author of this book. He planned it, wrote and directed its content, and reviewed and approved every chapter, lab and figure. He is responsible for any errors. AI tools were used under his direction for typesetting, arranging content and producing some of the images. The images made this way are credited as such. AI tools are not authors of this book.
+**About how this book was made.** Peter Bamuhigire is the author of this book. He planned it, wrote and directed its content, and reviewed and approved every chapter, lab and figure. He is responsible for any errors. AI tools were used under his direction for editing and checking the text and the labs, drawing the diagrams and charts, typesetting, arranging content and producing some of the images. The images made this way are credited as such. AI tools are not authors of this book.
 
 **Contact.** peter@techguypeter.com · systemsdesignbook.com
 
@@ -314,7 +314,7 @@ Each chapter opens with one line that says what it *needs* (only earlier chapter
 5. **Trade-offs.** What each option gains, what it costs and when to choose it.
 6. **Common mistakes.** The errors that beginners and interview candidates make most often, each with its symptom and its fix.
 7. **The lab.** The goal, the setup, the numbered steps and the results to expect. The full runnable file is in the companion repository. A step that changes a number uses a command-line option (add `--help` to see them all), so you never edit code to run an experiment.
-8. **Exercises.** Three grades: recall, apply and extend. Answers are in the repository, in the chapter's answer file. Each one also names the common wrong answer and why it is wrong.
+8. **Exercises.** Three grades: recall, apply and extend. The last exercise asks you to write one of your own. Answers are in the repository, in the chapter's answer file. Each one also names the common wrong answer and why it is wrong.
 9. **Design record.** The document you write from the lab's result, such as a decision record or a capacity estimate, with a filled example. Then you do the same for your own system. The templates are in Appendix A.
 10. **Notes for practitioners.** Marked *skippable on a first reading*. It covers production realities, a review checklist and sourced failure stories.
 11. **Summary.** The chapter in five lines at most, then further reading.

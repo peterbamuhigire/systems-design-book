@@ -62,13 +62,14 @@ def test_ch23_ignoring_cache_control_leaks_results():
 
 
 def test_ch23_coalescing():
-    assert ch23.part_b(coalesce=True)[0] == 1
-    assert ch23.part_b(coalesce=False)[0] == 16
+    # a slow origin, so that all 16 requests arrive before the first answer is cached, even on a busy machine
+    assert ch23.part_b(coalesce=True, delay=2.0)[0] == 1
+    assert ch23.part_b(coalesce=False, delay=2.0)[0] == 16
 
 
 def test_ch23_extension_answers():
     from solutions.ch23_proxy import extensions as ex
-    _, hits, wrong = ex.ex4()
+    _, hits, wrong = ex.ex5()
     assert wrong == 0 and hits["my-results"] == 255
-    assert ex.ex5()[1]["pass-list"] == 99
-    assert ex.ex6() == {"plain proxy": 0, "stale-if-error proxy": 12}
+    assert ex.ex6()[1]["pass-list"] == 99
+    assert ex.ex7() == {"plain proxy": 0, "stale-if-error proxy": 12}

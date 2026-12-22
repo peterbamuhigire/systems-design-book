@@ -138,7 +138,8 @@ def fig_66_1():
     box = c.service(150, 28, 112, 48, "Fraud check|choose one action", "focus")
     c.request((52, 52), (box.x, 52))
     c.icon("clock", 158, 85, 18)
-    c.text(181, 98, "about 200 ms", 10.5)
+    c.text(181, 98, "about 200 ms,", 10.5)
+    c.text(158, 116, "before the money moves", 10.5)
     acts = ("allow", "hold for a check", "warn and delay", "block")
     c.line(box.right[0], 52, 284, 52)
     c.line(284, 17, 284, 101)
@@ -172,8 +173,11 @@ def fig_67_1():
                "Seven rows, one for allowing everything and one for each threshold from 0.9 down to 0.01, give accuracy, frauds caught "
                f"and total cost as a bar. Accuracy stays between {pct(min(r[1] for r in rows), 2)} and {pct(max(r[1] for r in rows), 2)}. "
                "Total cost is " + ", ".join(f"{r[3] + r[4]:,.0f} at {r[0]}" for r in rows[1:]) +
-               f" shillings, against {rows[0][3]:,.0f} for allowing everything. Threshold {best[0]} is the cheapest and is marked. "
-               "Each bar is split into fraud missed and honest payments flagged at 500 shillings each.")
+               f" shillings, against {rows[0][3]:,.0f} for allowing everything. Threshold {best[0]} is the cheapest of these and is marked. "
+               f"Of {frauds} frauds, allowing everything catches none and the thresholds from 0.9 down catch "
+               + ", ".join(str(r[2]) for r in rows[1:]) + ". "
+               "Each bar is split into fraud missed and honest payments flagged at 500 shillings each. "
+               f"At {rows[-1][0]} most of the cost is honest payments flagged: {rows[-1][4] / 500:,.0f} of them cost {rows[-1][4]:,.0f}.")
     x0, top, step = 196, 50, 27
     scale = 172 / max(r[3] + r[4] for r in rows)
     for x, a, b in ((2, "Flag from", "score"), (74, "Accuracy", ""), (136, "Frauds", "caught")):
@@ -195,7 +199,7 @@ def fig_67_1():
             c.tile(x0, y, w1, 19, "", "bad")
         if w2 > 0.3:
             c.tile(x0 + w1, y, w2, 19, "", "focus")
-        c.text(x0 + w1 + w2 + 6, y + 14, f"{missed + friction:,.0f}" + (" (cheapest)" if r is best else ""), 10.5, bold=r is best)
+        c.text(x0 + w1 + w2 + 6, y + 14, f"{missed + friction:,.0f}" + (" (cheapest of these)" if r is best else ""), 10.5, bold=r is best)
     c.line(x0, top - 6, x0, top + 7 * step - 2, 1, GREY)
     c.key(x0 - 130, 264, [("bad", "fraud missed"), ("focus", "honest payments flagged, 500 each")])
     return c
@@ -203,7 +207,7 @@ def fig_67_1():
 
 def fig_68_1():
     c = Canvas(262, "A feature window before the transaction and one after it",
-               "A day scale from 10 to 30. A transaction happens at noon on day 20 and the account's complaint is filed on day 23. "
+               "The feature asks whether the account filed a complaint within 7 days. On a day scale from 10 to 30, a transaction happens at noon on day 20 and the account's complaint is filed on day 23. "
                "In training data built point in time, and in production on day 20, the feature looks at days 13 to 20 and reads 0. "
                "In an extract taken on day 60 it looks forward at days 20 to 27, takes in the complaint and reads 1. "
                "That forward window is marked as the leak.")
@@ -211,6 +215,8 @@ def fig_68_1():
 
     def sx(v):
         return x0 + (v - 10) * day
+    c.text(2, 10, "The feature: a complaint", 10.5, bold=True)
+    c.text(2, 23, "within 7 days, 1 or 0", 10.5, bold=True)
     c.icon("smartphone", sx(20.5) - 15, 30, 30)
     c.text(sx(20.5), 10, "the transaction,", 10.5, "end")
     c.text(sx(20.5), 23, "noon on day 20", 10.5, "end")
@@ -246,14 +252,15 @@ def fig_69_1():
                "Six rows on a scale of days 0 to 60. In each, a bar for the training days starts at day 0 and ends where the test days begin; "
                "each row trains on more days than the one above. " +
                " ".join(f"Tested on days {d} to {min(d + 7, days) - 1}, PR-AUC is {pr:.3f} on {n} frauds." for d, n, pr in rows) +
-               " A dotted line marks day 45, when the takeover gangs change their habits.")
+               " A dashed line marks day 45, when the takeover gangs change their habits.")
     x0, day, top, step = 8, 3.8, 44, 28
 
     def sx(v):
         return x0 + v * day
     px, scale = 312, 74 / 0.7
     c.text(x0, 14, "Train on the past, test on the next week", 10.5, bold=True)
-    c.text(258, 14, "Frauds", 10.5, bold=True)
+    c.text(258, 14, "Frauds in", 10.5, bold=True)
+    c.text(258, 27, "test days", 10.5, bold=True)
     c.text(px, 14, "PR-AUC", 10.5, bold=True)
     bottom = top + len(rows) * step
     for i, (d, n, pr) in enumerate(rows):
@@ -282,8 +289,8 @@ def fig_70_1():
     words = []
     for key, name in names:
         exp, act, bands = res[key]
-        top = bands[-1]
-        words.append(f"{name}: in the top band, 0.2 to 1, the mean score is {top[3]:.3f} and the fraud rate {top[4]:.3f}; "
+        words.append(f"{name}: " + "; ".join(f"for scores of {lo:g} to {min(hi, 1):g} the mean score is {mean:.3f} and the fraud rate {rate:.3f}"
+                                             for lo, hi, _, mean, rate in bands[1:]) + "; "
                      f"all scores add up to {exp:.1f} expected frauds and {act} happened.")
     c = Canvas(258, "Scores against fraud rates in each band",
                "Two bar charts side by side, one for the model with a weighted loss and one for the same model after Platt scaling. "
@@ -317,21 +324,21 @@ def fig_71_1():
     cfg = first["config"]
     rejected = [t[0]["run"] for t in trials if not t[1]]
     vers = [(i + 1, t[0]["run"]) for i, t in enumerate(promoted)]
-    c = Canvas(312, "From recorded inputs to a promoted model",
+    c = Canvas(328, "From recorded inputs to a promoted model",
                "Data, code, and the config with its seed are each recorded by hash and feed one training run, which produces a model with a "
                "hash of its own. Every run adds a line to an append-only runs log. The model then goes through the promotion checks on "
                "calibration and PR-AUC. One that passes enters the model registry as the next version: "
                + " and ".join(f"version {v} is run {r}" for v, r in vers) +
-               f". One that fails is not promoted, as with runs {' and '.join(map(str, rejected))}. The log's last lines read: "
+               f". One that fails is not promoted, as with runs {' and '.join(map(str, rejected))}. Four of the log's lines read: "
                + "; ".join(f"run {t['run']}, PR-AUC {t['pr_auc']:.4f}, expects {t['expected']:.1f} of {t['actual']} frauds" for t, _, _ in trials) + ".")
     data = c.store(2, 6, 118, 50, f"Data, in order|{first['data_hash'][:8]}")
-    c.service(2, 68, 118, 40, f"Code|{first['code_hash'][:8]}")
-    conf = c.service(2, 120, 118, 54, f"Config and seed|{cfg['loss']} loss, {cfg['epochs']} epochs, seed {cfg['seed']}")
+    code = c.store(2, 62, 118, 50, f"Code|{first['code_hash'][:8]}")
+    conf = c.store(2, 116, 118, 64, f"Config and seed|{cfg['loss']} loss, {cfg['epochs']} epochs, seed {cfg['seed']}")
     run = c.service(172, 60, 92, 56, f"Training run|run {first['run']}", "focus")
     c.request((data.right[0], data.cy), (146, data.cy), (146, 73), (run.x, 73))
-    c.request((120, 88), (run.x, 88))
+    c.request((code.right[0], code.cy), (run.x, code.cy))
     c.request((conf.right[0], conf.cy), (146, conf.cy), (146, 103), (run.x, 103))
-    mod = c.service(322, 62, 106, 52, f"Model|{first['model_hash'][:8]}")
+    mod = c.store(322, 62, 106, 52, f"Model|{first['model_hash'][:8]}")
     c.request((run.right[0], 88), (mod.x, 88))
     chk = c.service(302, 146, 126, 56, "Promotion checks|calibration, then PR-AUC", "focus")
     c.request((mod.cx, 114), (mod.cx, chk.y))
@@ -342,14 +349,16 @@ def fig_71_1():
     c.cross(264, 174, 5)
     c.text(287, 168, "fails", 10.5, "middle")
     c.request((run.cx, run.y + run.h), (run.cx, 188), label="every run", side="left")
-    c.rect(2, 188, 232, 112, WHITE)
+    c.rect(2, 188, 232, 134, LIGHT)
     c.text(10, 204, "Runs log, append only", 11, bold=True)
     for x, s in ((10, "run"), (54, "PR-AUC"), (112, f"frauds expected of {first['actual']}")):
         c.text(x, 220, s, 10.5, colour=GREY)
     c.line(2, 225, 234, 225, 0.6, GREY)
+    c.text(10, 240, f"runs 1 to {trials[0][0]['run'] - 1} not shown", 10.5, colour=GREY)
     for i, (t, _, _) in enumerate(trials):
+        c.line(2, 245 + i * 17, 234, 245 + i * 17, 0.9)
         for x, s in ((10, t["run"]), (54, f"{t['pr_auc']:.4f}"), (112, f"{t['expected']:.1f}")):
-            c.text(x, 240 + i * 17, str(s), 10.5)
+            c.text(x, 257 + i * 17, str(s), 10.5)
     return c
 
 
@@ -406,7 +415,10 @@ def fig_72_1():
     c.text(sx(-hour), y - 18, "00:00", 10, "middle")
     for s in sends:
         c.circle(sx(s), y, 5, INK)
+    c.text(sx(-24) + 2, y + 20, "the sender's earlier payments", 10.5)
     c.rect(x1 - 6, y - 6, 12, 12, WHITE, INK, 1.8)
+    c.text(389, 11, "count", 10.5, "middle")
+    c.text(389, 254, "count", 10.5, "middle")
     c.text(x1 + 2, y + 20, "09:00, now", 10, "start")
     c.text(389, 110, "must", 10.5, "middle")
     c.text(389, 123, "match", 10.5, "middle")
@@ -443,7 +455,7 @@ def fig_73_1():
     out, n, frauds = lab73()
     c = Canvas(352, "A bootstrap interval for each model",
                f"The test set of {n:,} transactions is redrawn 200 times, with replacement, and PR-AUC is worked out on each new set. "
-               "Below, two histograms of the 200 values. "
+               "Below, two histograms of the 200 values, where a bar's height is how many values fell there. "
                + " ".join(f"For {e} epochs the PR-AUC is {v[0]:.3f} and the middle 95% runs from {v[2][0]:.3f} to {v[2][1]:.3f}." for e, v in out.items())
                + " The two intervals overlap almost completely.")
     ts = c.store(2, 2, 112, 72, f"Test set|{n:,} payments, {frauds} frauds")
@@ -456,6 +468,7 @@ def fig_73_1():
     c.request((293, 44), (344, 44), label="score", size=10)
     pr = c.service(344, 22, 84, 44, "PR-AUC|one value")
     c.text(241, 82, "200 times, with replacement", 10.5, "middle")
+    c.text(78, 102, "bar height: how many of the 200 values fell there", 10.5)
     x0, x1, lo, hi, wbin = 78, 420, 0.40, 0.70, 0.01
 
     def sx(v):
@@ -492,7 +505,7 @@ def fig_74_1():
                "A payment from a phone reaches the payment service, which asks the fraud model and waits at most 100 milliseconds. "
                f"In {pct(1 - late, 1)} of checks the score comes in time and decides. In the {pct(late, 1)} that are late, which hold "
                f"{st['late_frauds']} of the {frauds} frauds, a stated fallback decides. Total cost: "
-               + ", ".join(f"{n} {out[k][0]:,.0f}" for k, n in (("no timeout", "wait for the model"), ("rules", "decide by the rules"),
+               + ", ".join(f"{n} {out[k][0]:,.0f}" for k, n in (("no timeout", "no timeout, so wait"), ("rules", "decide by the rules"),
                                                                ("hold", "hold"), ("allow", "allow"))) + " shillings.")
     c.icon("smartphone", 6, 22, 40)
     c.text(26, 76, "a payment", 10.5, "middle")
@@ -505,14 +518,14 @@ def fig_74_1():
     c.text(221, 72, "wait at most 100 ms", 10.5)
     c.line(138, 66, 138, 108)
     c.line(82, 108, 316, 108)
-    ok = c.service(4, 130, 156, 44, f"In time: {pct(1 - late, 1)}|the score decides", "focus")
-    no = c.service(204, 130, 224, 44, f"Late: {pct(late, 1)}|a stated fallback decides", "bad")
+    ok = c.service(4, 130, 156, 54, f"In time: {pct(1 - late, 1)}|the score decides", "focus")
+    no = c.service(204, 130, 224, 54, f"Late: {pct(late, 1)}|{st['late_frauds']} of the {frauds} frauds are here; a stated fallback decides", "bad")
     c.request((82, 108), (82, 130))
     c.request((316, 108), (316, 130))
     x0, top, step = 138, 214, 27
     c.text(2, 202, "Total cost for each way to treat the late checks, shillings", 11, bold=True)
     scale = 226 / max(v[0] for v in out.values())
-    for i, (k, n) in enumerate((("no timeout", "wait for the model"), ("rules", "decide by the rules"),
+    for i, (k, n) in enumerate((("no timeout", "no timeout: wait"), ("rules", "decide by the rules"),
                                 ("hold", "hold for review"), ("allow", "allow"))):
         y, v = top + i * step, out[k][0]
         c.text(x0 - 8, y + 14, n, 11, "end")
@@ -540,6 +553,7 @@ def fig_74_2():
     c.text(4, 116, "Canary, 5%", 11, bold=True)
     c.para(4, 130, 150, "version 2 serves one customer in twenty", 10.5)
     crowd(158, 1, "bad")
+    c.para(4, 200, 150, "splits 1 to 3: three different choices of customers", 10.5)
     x0, scale = 212, 1
     rows = [("", sh, "focus", 54)] + [(f"split {i + 1}", h, "bad", 114 + 27 * i) for i, h in enumerate(can)]
     for name, h, state, y in rows:
@@ -559,11 +573,11 @@ def fig_74_2():
 def fig_75_1():
     psi, windows = lab75()
     rec = [(w0, ck / nk) for w0, nk, ck, *_ in windows]
-    c = Canvas(330, "Drift is seen at once, recall days later",
+    c = Canvas(344, "Drift is seen at once, recall days later",
                "Two charts share a scale of days 30 to 60. The upper one shows the daily drift of the score, known the same day: it never "
                f"passes {max(psi):.3f}, far below the 0.2 that is commonly read as a large shift. The lower one shows recall for each "
-               "5-day window of transactions, known only 3 days after the window ends: "
-               + ", ".join(f"{pct(r)} for days {w} to {w + 4}" for w, r in rec)
+               "5-day window of transactions, counting only the frauds reported within 3 days of its end: "
+               + ", ".join(f"{pct(ck / nk)} for days {w} to {w + 4}, when {nk} of {nf} frauds were reported" for w, nk, ck, nf, *_ in windows)
                + ". A dotted line marks day 45, when the gangs changed their habits.")
     x0, x1 = 62, 422
 
@@ -577,7 +591,7 @@ def fig_75_1():
         c.text(x0 - 6, y + 3.8, f"{t:g}", 10.5, "end")
     c.text(x0 + 6, y0 - 0.2 * (y0 - y1) / 0.24 + 14, "above this: a large shift", 10.5)
     c.series([(sx(30.5 + i), y0 - v * (y0 - y1) / 0.24) for i, v in enumerate(psi)], BLUE, None)
-    c.text(2, 134, "Recall: known 3 to 8 days after a transaction", 11, bold=True)
+    c.text(2, 134, "Recall among the frauds reported so far", 11, bold=True)
     r0, h = 262, 100
     for t in (0, 0.5, 1):
         c.line(x0, r0 - t * h, x1, r0 - t * h, 0.4 if t else 1, GREY)
@@ -587,6 +601,9 @@ def fig_75_1():
         c.text(sx(w + 2.5), r0 - r * h - 5, pct(r), 11, "middle", True, clear=True)
         c.text(sx(w + 2.5), r0 + 17, f"{w} to {w + 4}", 10.5, "middle")
         c.text(sx(w + 2.5), r0 + 52, f"day {w + 8}", 10.5, "middle", True)
+    for w, nk, _, nf, *_ in windows:
+        c.text(sx(w + 2.5), r0 + 69, f"{nk} of {nf}", 10.5, "middle")
+    c.text(x0 - 6, r0 + 69, "reported", 10.5, "end")
     c.text(x0 - 6, r0 + 17, "days", 10.5, "end")
     c.text(x0 - 6, r0 + 52, "known on", 10.5, "end")
     c.line(sx(45), 22, sx(45), r0 + 22, 1.4, INK, "2 3")

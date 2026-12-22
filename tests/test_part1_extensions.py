@@ -102,7 +102,9 @@ def test_ch11():
 
 def test_ch06_race_and_deletes():
     from labs.ch06_api_design import api_lab as lab
-    assert lab.race(20) == {"with the lock": 1, "check, then charge": 20}
+    r = lab.race(20)
+    assert r["with the lock"] == 1
+    assert 1 < r["check, then charge"] <= 20   # 20 on a quiet machine, fewer on a busy one
     server, base = lab.start_server()
     try:
         assert lab.paging(base, "offset", "delete", 3) == (22, 0, [13, 14, 15])

@@ -31,3 +31,11 @@
 ## Interview question
 
 9. A partitioned stream (for example Kafka, keyed by pickup area) into a stream processor with 5-minute sliding windows every 10 s over event time, a watermark with about 10 s of allowed lateness, and a top-k step per window to find the busiest areas. Late events go to a side output. A nightly batch job recomputes exact daily trip counts from the raw event log and compares them with the summed stream results; differences above a threshold raise an alert and show how much lateness costs.
+
+## Write your own
+
+10. A good answer contains: (a) two times for each event, listed in the order they were recorded; (b) two sets of hourly counts that differ; (c) a watermark worked out event by event, and the delay it adds.
+
+    Sample: milk deliveries, with the time recorded in brackets: 6:10 (6:12), 6:40 (6:41), 7:05 (7:06), 6:50 (7:12), 7:20 (7:21), 6:15 (7:35). By time recorded there are 2 deliveries from 6:00 to 7:00 and 4 after 7:00; by time of delivery there are 4 and 2. With an allowed lateness of 15 minutes, the watermark is 6:50 when the 6:50 delivery is written down, so it is counted. The 7:20 delivery moves the watermark to 7:05, the 6:00 to 7:00 window is sent out with 3, and the 6:15 delivery is dropped. Five of six are kept. The cost is that the count for 6:00 to 7:00 comes out at 7:21 and not at 7:00.
+
+    The common mistake is to say that the 6:15 delivery needs 80 minutes of lateness because it was written down 80 minutes late. Lateness is judged against the newest event time seen, 7:20, so anything over 20 minutes keeps it.

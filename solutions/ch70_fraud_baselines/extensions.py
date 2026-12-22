@@ -1,10 +1,10 @@
-"""Chapter 70 answer key, exercises 4 to 6. Run: python -m solutions.ch70_fraud_baselines.extensions"""
+"""Chapter 70 answer key, exercises 5 to 7. Run: python -m solutions.ch70_fraud_baselines.extensions"""
 from labs.ch70_fraud_baselines import baseline_lab as lab
 from labs.fraud import data, model
 
 
 def bands():
-    """ex4: reliability bands on days 38-44, weighted model before and after Platt scaling."""
+    """ex5: reliability bands on days 38-44, weighted model before and after Platt scaling."""
     rows = {r[0]: r for r in lab.calibration()}
     out = {}
     for name in ("weighted loss", "weighted, then Platt"):
@@ -14,7 +14,7 @@ def bands():
 
 
 def rules_and_model(friction=500.0):
-    """ex5: the model alone, and the model with a rule on top that always
+    """ex6: the model alone, and the model with a rule on top that always
     flags a transaction made within a day of a SIM swap."""
     _, lr, d = lab.baselines(friction)
     _, _, rows = data.load()
@@ -28,7 +28,7 @@ def rules_and_model(friction=500.0):
 
 
 def missed(friction=500.0):
-    """ex6: the frauds the model misses at its cheapest threshold, with the
+    """ex7: the frauds the model misses at its cheapest threshold, with the
     features an analyst would look at first."""
     _, lr, d = lab.baselines(friction)
     _, _, rows = data.load()
@@ -45,12 +45,12 @@ def missed(friction=500.0):
 if __name__ == "__main__":
     for name, rows in bands().items():
         for lo, hi, n, mean, rate in rows:
-            print(f"ex4 {name:21} scores {lo:.2f}-{min(hi, 1):.2f}: {n:6} transactions; mean score {mean:.3f}; fraud rate {rate:.1%}")
+            print(f"ex5 {name:21} scores {lo:.2f}-{min(hi, 1):.2f}: {n:6} transactions; mean score {mean:.3f}; fraud rate {rate:.1%}")
     out, n_swap, f_swap = rules_and_model()
-    print(f"ex5 {n_swap} test transactions within a day of a SIM swap, {f_swap} of them fraud")
+    print(f"ex6 {n_swap} test transactions within a day of a SIM swap, {f_swap} of them fraud")
     for name, cost, caught, fp in out:
-        print(f"ex5 {name:18}: cost {cost:,.0f}; {caught} caught; {fp} honest flagged")
+        print(f"ex6 {name:18}: cost {cost:,.0f}; {caught} caught; {fp} honest flagged")
     thr, rows = missed()
-    print(f"ex6 frauds missed at threshold {thr:.3f}: {len(rows)}")
+    print(f"ex7 frauds missed at threshold {thr:.3f}: {len(rows)}")
     for kind, k, amount, ratio, new, age, p in rows:
-        print(f"ex6   {kind:8} {k:8} amount {amount:6,}; {ratio}x usual; new recipient {new}; recipient account {age} days old; score {p}")
+        print(f"ex7   {kind:8} {k:8} amount {amount:6,}; {ratio}x usual; new recipient {new}; recipient account {age} days old; score {p}")

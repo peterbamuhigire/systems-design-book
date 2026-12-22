@@ -31,3 +31,11 @@
 ## Interview question
 
 9. Timeouts: about 2 s on the call to the mobile-money operator, below the purchase's own deadline. Retries: at most 2, exponential backoff with full jitter, only on timeouts and 5xx responses, always with the same idempotency key, so a retry can never debit the customer twice (Chapter 6). Circuit breaker on the operator's API: when open, show "mobile money is unavailable, your request is saved" and queue the request if the business allows. For long outages, consider a second payment channel behind the breaker. Monitor breaker state and retry rates.
+
+## Write your own
+
+10. A good answer contains: (a) a downtime for each source with the reason for the estimate; (b) the pair, 1 - (main down x backup down); (c) a named shared part, multiplied in, and a decision that follows from the numbers.
+
+    Sample: power for a clinic's vaccine fridge. The grid is down 5% of the time and the generator fails to run 10% of the time. The grid alone gives 95%; the pair gives 1 - 0.05 x 0.10 = 99.5%. Both pass through one changeover switch that is faulty 1% of the time, so the real figure is 0.99 x 0.995 = 98.5%. A second generator of the same kind would raise that only to 0.99 x 0.9995 = 98.95%. Removing the switch as a shared part gives 99.5%, so fix the switch first.
+
+    The common mistake is to leave out the shared part. Another is to add the two availabilities, which gives more than 100%.

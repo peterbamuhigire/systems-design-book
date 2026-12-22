@@ -31,3 +31,11 @@
 ## Interview question
 
 9. Synchronous: check that the seat is free and hold it (the passenger needs the answer), collect the fare by mobile money with an idempotency key (Chapter 6), and write the booking. Asynchronous, via an outbox (Chapter 44) and a queue: the SMS ticket, the manifest update for the bus conductor, and analytics. If the mobile-money operator is down: the booking cannot complete, so tell the passenger and release the seat hold after a timeout. If the SMS provider or the manifest system is down: the booking succeeds and messages wait in the queue; the passenger sees "booked, your ticket is on its way".
+
+## Write your own
+
+10. A good answer contains: (a) the arrival rate, the sending rate and the outage in the same unit; (b) backlog = arrivals x outage, and drain time = backlog / (sending rate - arrivals); (c) a bound above the backlog, and what happens when the queue is full.
+
+    Sample: a shop sends 30 receipts an hour, the internet can be off for 3 hours, and the phone sends 120 an hour when it is back. The backlog is 30 x 3 = 90 and the drain takes 90 / (120 - 30) = 1 hour. A bound of 120 leaves about a third spare. When it is full, the shop prints the receipt and still completes the sale.
+
+    The common mistake is to divide by 120 and answer 45 minutes. New receipts keep arriving while the queue drains.

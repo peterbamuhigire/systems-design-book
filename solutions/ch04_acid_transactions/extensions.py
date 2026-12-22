@@ -9,7 +9,7 @@ from labs.ch04_acid_transactions import acid_lab as lab
 
 
 def check_constraint():
-    """ex4: balance >= 0 enforced by the database; transfer 150 out of savings (which holds 100)."""
+    """ex5: balance >= 0 enforced by the database; transfer 150 out of savings (which holds 100)."""
     path = os.path.join(tempfile.mkdtemp(), "bank.db")
     db = sqlite3.connect(path, isolation_level=None)
     db.execute("CREATE TABLE accounts (name TEXT PRIMARY KEY, balance INTEGER NOT NULL CHECK (balance >= 0))")
@@ -29,7 +29,7 @@ def check_constraint():
 
 
 def deposits(atomic, threads=4, each=1000):
-    """ex5: threads each deposit 1, `each` times, into one row; count what is lost."""
+    """ex6: threads each deposit 1, `each` times, into one row; count what is lost."""
     path = os.path.join(tempfile.mkdtemp(), "bank.db")
     lab.new_bank(path)
     locked = [0]
@@ -62,7 +62,7 @@ def deposits(atomic, threads=4, each=1000):
 
 
 def write_skew():
-    """ex6: two doctors on call; each, in its own transaction, checks that at
+    """ex7: two doctors on call; each, in its own transaction, checks that at
     least two are on call and then takes itself off. Interleave the two."""
     path = os.path.join(tempfile.mkdtemp(), "rota.db")
     db = sqlite3.connect(path, isolation_level=None)
@@ -101,9 +101,9 @@ def write_skew():
 
 if __name__ == "__main__":
     err, res = check_constraint()
-    print(f"ex4 transfer of 150: {err}; balances after ROLLBACK {res}")
+    print(f"ex5 transfer of 150: {err}; balances after ROLLBACK {res}")
     for atomic in (False, True):
         final, lost, locked = deposits(atomic)
-        print(f"ex5 {'atomic UPDATE   ' if atomic else 'read-modify-write'}: final {final}, lost {lost} of 4,000, 'database is locked' retries {locked}")
+        print(f"ex6 {'atomic UPDATE   ' if atomic else 'read-modify-write'}: final {final}, lost {lost} of 4,000, 'database is locked' retries {locked}")
     log, left = write_skew()
-    print("ex6 " + "; ".join(log) + f"; doctors on call at the end: {left}")
+    print("ex7 " + "; ".join(log) + f"; doctors on call at the end: {left}")

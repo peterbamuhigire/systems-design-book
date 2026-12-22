@@ -1,11 +1,11 @@
-"""Chapter 39 answer key, exercises 4 to 6. Run: python -m solutions.ch39_tax_portal_lb.extensions"""
+"""Chapter 39 answer key, exercises 5 to 7. Run: python -m solutions.ch39_tax_portal_lb.extensions"""
 import time
 
 from labs.ch39_tax_portal_lb import lb_lab as lab
 
 
 def check_intervals(intervals=(5, 25, 100), requests=600):
-    """ex4: health checks every n requests, no retries; B dies at 200, returns at 400."""
+    """ex5: health checks every n requests, no retries; B dies at 200, returns at 400."""
     out = []
     for n in intervals:
         ledger = lab.Ledger()
@@ -27,7 +27,7 @@ def check_intervals(intervals=(5, 25, 100), requests=600):
 
 
 def slow_reads(health_checks, requests=120):
-    """ex5: back end C answers 0.5 s late; reads are retried after the 0.3 s timeout."""
+    """ex6: back end C answers 0.5 s late; reads are retried after the 0.3 s timeout."""
     backends = [lab.Backend("A"), lab.Backend("B"), lab.Backend("C", slow=0.5)]
     lb = lab.LoadBalancer([b.server_address[1] for b in backends], health_checks=health_checks, check_every=25)
     t = time.perf_counter()
@@ -43,7 +43,7 @@ class NagleHandler(lab.Handler):
 
 
 def nagle(requests=200):
-    """ex6: keep-alive with and without Nagle's algorithm on the back ends."""
+    """ex7: keep-alive with and without Nagle's algorithm on the back ends."""
     out = []
     for handler in (NagleHandler, lab.Handler):
         backends = [lab.Backend(x, handler=handler) for x in "ABC"]
@@ -59,11 +59,11 @@ def nagle(requests=200):
 
 if __name__ == "__main__":
     for n, failed, checks, b_back in check_intervals():
-        print(f"ex4 checks every {n:3} requests: {failed} failed; {checks} health checks sent; "
+        print(f"ex5 checks every {n:3} requests: {failed} failed; {checks} health checks sent; "
               f"B back in rotation by the end: {b_back}")
     for hc in (False, True):
         failed, timeouts, secs = slow_reads(hc)
-        print(f"ex5 slow back end, health checks {'on ' if hc else 'off'}: {failed} failed; "
+        print(f"ex6 slow back end, health checks {'on ' if hc else 'off'}: {failed} failed; "
               f"{timeouts} requests waited for a timeout; {secs:.1f} s for 120 reads")
     with_nagle, without = nagle()
-    print(f"ex6 keep-alive, Nagle on: {with_nagle:.1f} ms per request; off: {without:.2f} ms (times vary by machine)")
+    print(f"ex7 keep-alive, Nagle on: {with_nagle:.1f} ms per request; off: {without:.2f} ms (times vary by machine)")

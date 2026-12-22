@@ -1,11 +1,11 @@
-"""Chapter 34 answer key, exercises 4 to 6. Run: python -m solutions.ch34_distributed_log.extensions"""
+"""Chapter 34 answer key, exercises 5 to 7. Run: python -m solutions.ch34_distributed_log.extensions"""
 import collections
 
 from labs.ch34_distributed_log import momo_log_lab as lab
 
 
 def idempotent_view(processed):
-    """ex4: apply an event only if its sequence number is above the account's last applied one."""
+    """ex5: apply an event only if its sequence number is above the account's last applied one."""
     last, applied = {}, []
     for k, s, g in processed:
         if s <= last.get(k, 0):
@@ -16,7 +16,7 @@ def idempotent_view(processed):
 
 
 def split_hot_key(partitions=6, tills=8):
-    """ex5: key the super agent's transactions by till, so they spread over partitions."""
+    """ex6: key the super agent's transactions by till, so they spread over partitions."""
     log = lab.Log(partitions)
     for i, (acct, s) in enumerate(lab.transactions()):
         key = f"{acct}/till-{i % tills}" if acct == "agent-0001" else acct
@@ -26,7 +26,7 @@ def split_hot_key(partitions=6, tills=8):
 
 
 def moved_on_failure(partitions=12, consumers=6, dead="c3"):
-    """ex6: partitions that change owner when one member dies: range assignment
+    """ex7: partitions that change owner when one member dies: range assignment
     recomputed from scratch, against a sticky one that only moves the dead member's."""
     members = [f"c{i + 1}" for i in range(consumers)]
     before = lab.assign(partitions, members)
@@ -50,13 +50,13 @@ if __name__ == "__main__":
     raw = lab.consume(log)
     r = lab.check(raw, 20_000)
     v = lab.check(idempotent_view(raw), 20_000)
-    print(f"ex4 raw: repeated {r['repeated']}, account order broken {r['account_order_breaks']}; "
+    print(f"ex5 raw: repeated {r['repeated']}, account order broken {r['account_order_breaks']}; "
           f"skipping sequence numbers already applied: repeated {v['repeated']}, broken {v['account_order_breaks']}, "
           f"missing {v['missing']}")
     sizes, ratio = split_hot_key()
-    print(f"ex5 super agent keyed by till: partitions {sizes}; largest / average {ratio:.2f}")
+    print(f"ex6 super agent keyed by till: partitions {sizes}; largest / average {ratio:.2f}")
     moves = {d: moved_on_failure(dead=d) for d in ("c1", "c2", "c3", "c4", "c5", "c6")}
     rng = sorted(r for r, _ in moves.values())
     sticky = sorted(s for _, s in moves.values())
-    print(f"ex6 12 partitions, 6 consumers, one dies: range assignment moves {rng[0]} to {rng[-1]} partitions "
+    print(f"ex7 12 partitions, 6 consumers, one dies: range assignment moves {rng[0]} to {rng[-1]} partitions "
           f"(depending on which), sticky moves {sticky[0]} to {sticky[-1]}")

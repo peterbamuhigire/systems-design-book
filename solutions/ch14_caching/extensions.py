@@ -1,4 +1,4 @@
-"""Chapter 14 answer key, exercises 4 to 6. Run: python -m solutions.ch14_caching.extensions"""
+"""Chapter 14 answer key, exercises 5 to 7. Run: python -m solutions.ch14_caching.extensions"""
 import bisect
 import collections
 import random
@@ -85,11 +85,11 @@ def slru(lookups, capacity=100, probation_share=0.2):
 if __name__ == "__main__":
     look = lab.zipf_lookups(200_000); changes = lab.fare_changes()
     h, st = invalidation_run(look, changes)
-    print(f"ex4 invalidation + 1-day TTL: hit ratio {h:.1%}, stale {st:.2%}")
+    print(f"ex5 invalidation + 1-day TTL: hit ratio {h:.1%}, stale {st:.2%}")
     s = shifted()
     for p in ("LRU", "LFU"):
         w = windowed_hits(p, s)
-        print(f"ex5 {p}: before shift {w[9]:.1%}; windows after shift " + ", ".join(f"{x:.0%}" for x in w[10:15]) + f"; last {w[-1]:.1%}")
+        print(f"ex6 {p}: before shift {w[9]:.1%}; windows after shift " + ", ".join(f"{x:.0%}" for x in w[10:15]) + f"; last {w[-1]:.1%}")
     scanned = lab.with_scans(look)
-    print(f"ex6 on Part B: LRU {lab.simulate('LRU', scanned, 100):.1%}, SLRU {slru(scanned):.1%}, "
+    print(f"ex7 on Part B: LRU {lab.simulate('LRU', scanned, 100):.1%}, SLRU {slru(scanned):.1%}, "
           f"plain searches: LRU {lab.simulate('LRU', look, 100):.1%}, SLRU {slru(look):.1%}")

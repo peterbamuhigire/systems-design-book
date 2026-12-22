@@ -1,17 +1,17 @@
-"""Chapter 54 answer key, exercises 4 to 6. Run: python -m solutions.ch54_city_alerts.extensions"""
+"""Chapter 54 answer key, exercises 5 to 7. Run: python -m solutions.ch54_city_alerts.extensions"""
 from collections import Counter, defaultdict
 
 from labs.ch54_city_alerts import alerts_lab as lab
 
 
 def sketch_sizes(shapes=((4, 500), (4, 2000), (4, 8000), (1, 8000))):
-    """ex4: overcount on the 10 most common words, and on rare words, for several shapes."""
+    """ex5: overcount on the 10 most common words, and on rare words, for several shapes."""
     posts = lab.stream()
     return [(d, w, *lab.sketch_errors(posts, w, d)[2:]) for d, w in shapes]
 
 
 def with_minimum(hours=(40, 30), minimum=30, top=3, prior=5):
-    """ex5: only words mentioned at least `minimum` times this hour can trend."""
+    """ex6: only words mentioned at least `minimum` times this hour can trend."""
     posts = lab.stream()
     out = []
     for hour in hours:
@@ -30,7 +30,7 @@ def with_minimum(hours=(40, 30), minimum=30, top=3, prior=5):
 
 
 def query_costs(queries=("burst pipe", "water road", "flood bridge")):
-    """ex6: postings read for queries of common and rare words, and the index's size."""
+    """ex7: postings read for queries of common and rare words, and the index's size."""
     posts = lab.stream()
     index = lab.build_index(posts)
     rows = []
@@ -42,10 +42,10 @@ def query_costs(queries=("burst pipe", "water road", "flood bridge")):
 
 if __name__ == "__main__":
     for d, w, common, common_rel, rare, rare_rel in sketch_sizes():
-        print(f"ex4 {d} x {w:,}: common words +{common_rel:.2%}; rare words +{rare:,.1f} ({rare_rel:.0%})")
+        print(f"ex5 {d} x {w:,}: common words +{common_rel:.2%}; rare words +{rare:,.1f} ({rare_rel:.0%})")
     for hour, words in with_minimum():
-        print(f"ex5 hour {hour}: trending with at least 30 mentions and twice the usual: {', '.join(words) or 'nothing'}")
+        print(f"ex6 hour {hour}: trending with at least 30 mentions and twice the usual: {', '.join(words) or 'nothing'}")
     rows, postings, terms = query_costs()
     for q, hits, read in rows:
-        print(f"ex6 '{q}': {hits:,} found; {read:,} postings read")
-    print(f"ex6 the index holds {postings:,} postings for {terms:,} words")
+        print(f"ex7 '{q}': {hits:,} found; {read:,} postings read")
+    print(f"ex7 the index holds {postings:,} postings for {terms:,} words")

@@ -30,3 +30,11 @@
 ## Interview question
 
 9. Model `Bay` (number, size, current vehicle), `Vehicle` (plate, type, size), `Ticket` (vehicle, bay, entry time) and `Park`, which owns the bays and delegates the choice of bay to an `AssignmentStrategy` (best fit by default; reserved bays, nearest-to-exit and others as alternatives). Keep one min-heap of free bays per size so assignment is O(log n). Make `arrive` and `leave` atomic, with a lock around choosing and taking a bay, or a compare-and-set on the bay; keep a ticket per vehicle so a lost ticket can be found by plate. Charge from the ticket's entry time. Unit-test each strategy on crafted sequences, and run a concurrency test with many threads that checks no bay is ever given twice.
+
+## Write your own
+
+10. A good answer has numbered spaces with their sizes, the same eight arrivals used for both rules, and a count of those turned away under each.
+
+   Sample: a market has large stalls 1 to 3 and small stalls 4 to 7. The traders arrive as small, small, large, small, small, large, large, small, and nobody leaves. First fit gives stalls 1, 2, 3, 4 and 5, turns away both later large traders, and gives the last small trader stall 6. Best fit gives stalls 4, 5, 1, 6, 7, 2 and 3 and turns away only the last small trader. So first fit turns away two and best fit one.
+
+   The common mistake is to refuse a small trader while a large stall is free. Best fit takes the smallest space that fits, not only a space of the same size.

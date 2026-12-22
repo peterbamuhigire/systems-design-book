@@ -3,7 +3,7 @@ from labs.ch03_cap_theorem import cap_lab as lab
 
 
 def siblings_run(ops=100):
-    """ex4: AP cluster, partition A | BC, clients write via A and C. On heal,
+    """ex5: AP cluster, partition A | BC, clients write via A and C. On heal,
     keep every value whose version neither side has seen (concurrent writes)
     as a sibling instead of letting the last writer win."""
     c = lab.Cluster("AP")
@@ -25,7 +25,7 @@ def siblings_run(ops=100):
 
 
 def set_union_run():
-    """ex5: a passenger's saved addresses as a set on each side, merged by union."""
+    """ex6: a passenger's saved addresses as a set on each side, merged by union."""
     a = {"home", "work", "market"}
     bc = set(a)
     a.add("clinic")                  # added via A during the partition
@@ -38,7 +38,7 @@ def set_union_run():
 
 
 def read_your_writes(mode):
-    """ex6: during partition A | BC, a client writes via A and reads via A."""
+    """ex7: during partition A | BC, a client writes via A and reads via A."""
     c = lab.Cluster(mode)
     c.write("A", "before")
     c.partition("A", "BC")
@@ -49,9 +49,9 @@ def read_your_writes(mode):
 
 if __name__ == "__main__":
     n, sib, lww = siblings_run()
-    print(f"ex4 conflicts for the client to resolve: {n} (siblings {sib}); last-writer-wins would keep only {lww}")
+    print(f"ex5 conflicts for the client to resolve: {n} (siblings {sib}); last-writer-wins would keep only {lww}")
     merged, lost, back = set_union_run()
-    print(f"ex5 union merge: {sorted(merged)}; added addresses lost: {len(lost)}; deleted address back: {sorted(back)}")
+    print(f"ex6 union merge: {sorted(merged)}; added addresses lost: {len(lost)}; deleted address back: {sorted(back)}")
     for mode in ("AP", "CP"):
         ok, got = read_your_writes(mode)
-        print(f"ex6 {mode}: write via A {'accepted' if ok else 'refused'}; read via A returns {got!r}")
+        print(f"ex7 {mode}: write via A {'accepted' if ok else 'refused'}; read via A returns {got!r}")

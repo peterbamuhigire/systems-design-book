@@ -638,7 +638,7 @@ Some words keep one meaning throughout this book. *Must*, *should* and *may* fol
 
 **Peer to peer.** A system in which every machine is both client and server, so each new machine adds upload capacity (Chapter 28).
 
-**Percentile.** The value that a stated share of observations beat; p99 is the latency that 99% of requests beat (Chapter 2).
+**Percentile.** The value that a stated share of observations do not exceed; p99 is the latency that 99% of requests do not exceed (Chapter 2).
 
 **Performance.** How fast a system serves one unit of load (Chapter 1).
 
@@ -764,9 +764,7 @@ Some words keep one meaning throughout this book. *Must*, *should* and *may* fol
 
 **Resumable upload.** An upload sent in chunks that the server counts, so that after a drop the client sends only what is missing (Chapter 49).
 
-**Retention.** How long a log keeps its events, which sets how far back a consumer can replay (Chapter 34).
-
-**Retention.** How long a kind of record is kept, with the reason and the action at the end: erase, anonymise or archive (Chapter 80).
+**Retention.** How long something is kept. For a log, it sets how far back a consumer can replay (Chapter 34). For a kind of personal record, it comes with a reason and an action at the end: erase, anonymise or archive (Chapter 80).
 
 **Reversal.** A new posting with the opposite entries of an earlier one, so that the two cancel and the trail stays (Chapter 81).
 

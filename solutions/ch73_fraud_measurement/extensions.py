@@ -1,4 +1,4 @@
-"""Chapter 73 answer key, exercises 4 to 6. Run: python -m solutions.ch73_fraud_measurement.extensions"""
+"""Chapter 73 answer key, exercises 5 to 7. Run: python -m solutions.ch73_fraud_measurement.extensions"""
 import math
 from statistics import NormalDist
 
@@ -8,7 +8,7 @@ from labs.fraud import model
 
 
 def lucky_seed(resamples=200):
-    """ex4: Chapter 71's promotion of seed 10 over seed 0, with an interval."""
+    """ex5: Chapter 71's promotion of seed 10 over seed 0, with an interval."""
     d = ch71.snapshot()
     z = {}
     for seed in (0, 10):
@@ -20,7 +20,7 @@ def lucky_seed(resamples=200):
 
 
 def per_customer(salts=200, flags=None):
-    """ex5: the A/A test analysed per customer (each customer's flag rate,
+    """ex6: the A/A test analysed per customer (each customer's flag rate,
     compared between arms), matching the unit of assignment."""
     flags = flags or lab.daily_flags()
     total = {}
@@ -41,14 +41,14 @@ def per_customer(salts=200, flags=None):
 
 
 def corrected_peeking(salts=200, looks=30, flags=None):
-    """ex6: look every day but require p < 0.05 / 30 each time (Bonferroni)."""
+    """ex7: look every day but require p < 0.05 / 30 each time (Bonferroni)."""
     return lab.aa_tests(salts, flags=flags, alpha_each_day=0.05 / looks)
 
 
 if __name__ == "__main__":
     point, (lo, hi) = lucky_seed()
-    print(f"ex4 seed 10 minus seed 0 on days 30-37: {point:+.4f}, 95% interval {lo:+.4f} to {hi:+.4f}")
+    print(f"ex5 seed 10 minus seed 0 on days 30-37: {point:+.4f}, 95% interval {lo:+.4f} to {hi:+.4f}")
     flags = lab.daily_flags()
-    print(f"ex5 A/A analysed per customer: {per_customer(flags=flags):.1%} significant")
+    print(f"ex6 A/A analysed per customer: {per_customer(flags=flags):.1%} significant")
     end, peek = corrected_peeking(flags=flags)
-    print(f"ex6 daily looks at p < 0.05/30: {peek:.1%} significant (once at the end, p < 0.05: {end:.1%})")
+    print(f"ex7 daily looks at p < 0.05/30: {peek:.1%} significant (once at the end, p < 0.05: {end:.1%})")

@@ -34,7 +34,7 @@ Figure F9.1,2,"AI reviewer 2, part0",2026-12-22,e0f588bbdbafee52a809502169df9416
 Figure F10.1,1,"AI maker, part0",2026-12-22,0f6a32ee492a3402109eaa073ef21bb2991dd015476f39fcac5edefb2ddc6d1c,0,0,values and labels checked against the chapter and its lab
 Figure F10.1,2,"AI reviewer 2, part0",2026-12-22,3c2d53dea8bd4d9e48bba8ec3d087cc9349da2cf3f1b1615f35731d488136c65,1,0,"100 bars, mean 146, p99 2,000, zero axis and greyscale checked against lab"
 Figure F10.2,1,"AI maker, part0",2026-12-22,d088d95b8da09f7b2094079fa6bf7be11095aebb19347ae74e09fc318aa0de9f,0,0,values and labels checked against the chapter and its lab
-Figure F10.2,2,"AI reviewer 2, part0",2026-12-22,39f375d8089e299ca4ffcbb1172c22cd0145aa4abe6021773a44bcc56a17ec13,1,0,Ratios 9.0 and 1.04 recomputed and measured on the bars
+Figure F10.2,2,"AI reviewer 2, part0",2026-12-22,686d61267838ae3cad7181737e2da4ffd5b175adf081d68b0057cc5a3d273903,1,0,Ratios 9.0 and 1.04 recomputed and measured on the bars; the axis title was added afterwards and looked at by the maintainer
 Figure F10.3,1,"AI maker, part0",2026-12-22,177d4204d1dbb3f9a1a6aba0de57b45c0fd7d557cac706f245da377ddff18cfe,0,0,values and labels checked against the chapter and its lab
 Figure F10.3,2,"AI reviewer 2, part0",2026-12-22,9dc87f05a01aa21fd13ceef6b4f36d12bd110d76e06978fbb1cecf393d619f60,2,0,Six rates recomputed from the lab counts (0.78 and 0.826); zero axis and hatch checked
 Figure F10.4,1,"AI maker, part0",2026-12-22,6c2091a3a54445f2bfea83f1362154c894a4cdfbff1bb5a9e38764252a7cb1d5,0,0,values and labels checked against the chapter and its lab
@@ -171,6 +171,36 @@ Figure 45.1,1,"AI maker, part5",2026-12-22,7b2676950eb978aa01c0939eede23ce27b9fd
 Figure 45.1,2,"AI reviewer 2, part5",2026-12-22,7b2676950eb978aa01c0939eede23ce27b9fd855faeef06343492fed89097d6b,2,0,Lab numbers and the clockwise arc rule checked; the ninth server takes the arc from s1 to itself; <desc> right
 Figure 46.1,1,"AI maker, part5",2026-12-22,55c57bc3df6c55e6887838a5ab26e065241cb3f33e8e71ed90e2685ef8aa8044,2,0,dark and light cells not explained; sequence label ran past the right edge
 Figure 46.1,2,"AI reviewer 2, part5",2026-12-22,55c57bc3df6c55e6887838a5ab26e065241cb3f33e8e71ed90e2685ef8aa8044,1,0,"Bits of 123,456, till 7 and sequence 0 recomputed; 69.7 years, 1,024, 4,096 and the 5 ms step right; <desc> right"
+Figure 66.1,1,"AI maker, part7",2026-12-22,76d3e8083444277d3d0c942673bef3f85723e950a0d52d0afb0066f507cd4a7b,2,0,reported wording; arrow start
+Figure 66.1,2,"AI reviewer 2, Part 7",2026-12-22,76d3e8083444277d3d0c942673bef3f85723e950a0d52d0afb0066f507cd4a7b,2,0,"200 ms, four actions and medians 2.0 and 8.2 days match the lab; desc equals the alt text."
+Figure 67.1,1,"AI maker, part7",2026-12-22,2c840ffd3403eb834063230b75588541d984417de6dfcfb0299f2b11bb2bc2d1,1,0,caption named the old drawing
+Figure 67.1,2,"AI reviewer 2, Part 7",2026-12-22,2c840ffd3403eb834063230b75588541d984417de6dfcfb0299f2b11bb2bc2d1,4,0,"All costs, counts and accuracies match the lab; accuracies recomputed; seen in greyscale; desc equals the alt text."
+Figure 68.1,1,"AI maker, part7",2026-12-22,9a587393e3bee97617284ffb6b6c66a1a69fb6ffcd6774e4bf5c38181d16d207,1,0,leak label struck by hatch
+Figure 68.1,2,"AI reviewer 2, Part 7",2026-12-22,9a587393e3bee97617284ffb6b6c66a1a69fb6ffcd6774e4bf5c38181d16d207,2,0,Both windows are 7 days; days and values match sections 68.3 and 68.4; desc equals the alt text.
+Figure 69.1,1,"AI maker, part7",2026-12-22,dbc066433d20951e93aa3f0af6cc64e397308f6eed91620a4d4a60c43645fd72,2,0,day 45 line struck a label; heading
+Figure 69.1,2,"AI reviewer 2, Part 7",2026-12-22,dbc066433d20951e93aa3f0af6cc64e397308f6eed91620a4d4a60c43645fd72,2,0,"Six windows, PR-AUC values and fraud counts match the lab; desc equals the alt text."
+Figure 70.1,1,"AI maker, part7",2026-12-22,3a9587f90ded12d530d13b5e74ec262804f23c2047357cd3d4e42b3c38efe75d,2,0,value labels collided; caption omitted the band left out
+Figure 70.1,2,"AI reviewer 2, Part 7",2026-12-22,3a9587f90ded12d530d13b5e74ec262804f23c2047357cd3d4e42b3c38efe75d,4,0,Drawn values match the lab; expected and actual frauds recomputed by band; seen in greyscale; desc equals the alt text.
+Figure 71.1,1,"AI maker, part7",2026-12-22,33b34edccc7bf88467c5ea559bb776dc8a39a4053b218c68ff637196580d01df,3,0,no failure path; runs log empty; hashes explained in caption
+Figure 71.1,2,"AI reviewer 2, Part 7",2026-12-22,33b34edccc7bf88467c5ea559bb776dc8a39a4053b218c68ff637196580d01df,2,0,"Hashes, runs 9 to 12, versions and the order of the checks match the lab; desc equals the alt text."
+Figure 71.2,1,"AI maker, part7",2026-12-22,193271106fd2a302f8c21dd50d771bd5fbb62ab1ef5c25edd52d03deb483b6c7,1,0,axis top too low
+Figure 71.2,2,"AI reviewer 2, Part 7",2026-12-22,193271106fd2a302f8c21dd50d771bd5fbb62ab1ef5c25edd52d03deb483b6c7,0,0,"Values match the lab; drawing, desc, caption and citation checked; desc equals the alt text."
+Figure 72.1,1,"AI maker, part7",2026-12-22,78825da68684e0150de242ab351231cf3cb3104f1287ff3ce00c282089556bf3,2,0,store touched top edge; caption now says counts are an example
+Figure 72.1,2,"AI reviewer 2, Part 7",2026-12-22,78825da68684e0150de242ab351231cf3cb3104f1287ff3ce00c282089556bf3,1,0,Counts 4 and 1 recomputed from the drawn payment times; desc equals the alt text.
+Figure 72.2,1,"AI maker, part7",2026-12-22,d3b567163d7795a3e8c16615aeb7ae83b5ca2b412340df7af3463919e1a80e01,0,0,all values and labels checked
+Figure 72.2,2,"AI reviewer 2, Part 7",2026-12-22,d3b567163d7795a3e8c16615aeb7ae83b5ca2b412340df7af3463919e1a80e01,0,0,"Values match the lab; drawing, desc, caption and citation checked; desc equals the alt text."
+Figure 73.1,1,"AI maker, part7",2026-12-22,bb4e7d61dba03cbd7238a81effd8a5017d0610de8d1bb777dbded80dbf73193e,3,0,store text overflow; axis cut a value; stacked sheets
+Figure 73.1,2,"AI reviewer 2, Part 7",2026-12-22,bb4e7d61dba03cbd7238a81effd8a5017d0610de8d1bb777dbded80dbf73193e,2,0,Values match the lab; every bar height recomputed and right; desc equals the alt text.
+Figure 74.1,1,"AI maker, part7",2026-12-22,fea000d78d924522b7997f7f947b82f980df650a2448339e47f70a5d744e642d,2,0,branch line overran; box text tight
+Figure 74.1,2,"AI reviewer 2, Part 7",2026-12-22,fea000d78d924522b7997f7f947b82f980df650a2448339e47f70a5d744e642d,3,0,"Shares, 19 of 103 frauds and four costs match the lab; desc equals the alt text."
+Figure 74.2,1,"AI maker, part7",2026-12-22,52d94549993255abcb941173c5c53a4579abfbfe0c8ca47eabd9a16b3250d683,1,0,caption gave only the longest canary time
+Figure 74.2,2,"AI reviewer 2, Part 7",2026-12-22,52d94549993255abcb941173c5c53a4579abfbfe0c8ca47eabd9a16b3250d683,2,0,"13, 159, 88 and 63 hours match the lab; seen in greyscale; desc equals the alt text."
+Figure 75.1,1,"AI maker, part7",2026-12-22,066821ca2b100e86946f3eabf14c5a5962caa37f23c29172d6ba2c09d873954c,3,0,"day 45 note detached; row spacing; caption named feature drift, not drawn"
+Figure 75.1,2,"AI reviewer 2, Part 7",2026-12-22,066821ca2b100e86946f3eabf14c5a5962caa37f23c29172d6ba2c09d873954c,2,0,"PSI, recall and known-on days match the lab; desc equals the alt text."
+Figure 76.1,1,"AI maker, part7",2026-12-22,7d0cb18a54c6687dc229c8b3ee166cd19ababebf1c7559a5ac11f202aacf31de,2,0,fixed work unlabelled; example count differed from lab batch size
+Figure 76.1,2,"AI reviewer 2, Part 7",2026-12-22,7d0cb18a54c6687dc229c8b3ee166cd19ababebf1c7559a5ac11f202aacf31de,0,0,Costs and times match the lab; sums recomputed; desc equals the alt text.
+Figure 76.2,1,"AI maker, part7",2026-12-22,e03e106b88269616baa4561b65030dbb249ed9c5a5f924318b0d672d2d395283,0,0,all values and labels checked
+Figure 76.2,2,"AI reviewer 2, Part 7",2026-12-22,e03e106b88269616baa4561b65030dbb249ed9c5a5f924318b0d672d2d395283,0,0,Loads and latencies match the lab; desc equals the alt text.
 Figure 77.1,1,"AI maker, part8",2026-12-22,74fc853d665ba7f618ba17eaa2eb520628587b01ce5e64a3704493713e88ba8c,2,0,label touched the service box; bubble too tight for three lines
 Figure 77.1,2,"AI reviewer 2, part8",2026-12-22,74fc853d665ba7f618ba17eaa2eb520628587b01ce5e64a3704493713e88ba8c,0,0,"Six stakeholders, wishes and sides match section 77.3 and the desc; payer and user conflict is in the text; caption right."
 Figure 77.2,1,"AI maker, part8",2026-12-22,23ab79e07c7e9eb7d26a2a4b686edacbccbdef2656efed4d7871311389e69f4e,3,0,value label met the axis; bars on a log axis became a dot chart; caption named a different load

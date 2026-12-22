@@ -1,9 +1,9 @@
-"""Chapter 67 answer key, exercises 4 to 6. Run: python -m solutions.ch67_fraud_metrics.extensions"""
+"""Chapter 67 answer key, exercises 5 to 7. Run: python -m solutions.ch67_fraud_metrics.extensions"""
 from labs.fraud import data, model
 
 
 def pos_weights(values=(1, 10, 50, 200)):
-    """ex4: how much to weight each fraud in the loss."""
+    """ex5: how much to weight each fraud in the loss."""
     d = data.split()
     out = []
     for w in values:
@@ -14,7 +14,7 @@ def pos_weights(values=(1, 10, 50, 200)):
 
 
 def gammas(values=(0.0, 1.0, 2.0, 5.0)):
-    """ex5: focal loss's gamma; 0 is log loss weighted by alpha."""
+    """ex6: focal loss's gamma; 0 is log loss weighted by alpha."""
     d = data.split()
     out = []
     for g in values:
@@ -24,7 +24,7 @@ def gammas(values=(0.0, 1.0, 2.0, 5.0)):
 
 
 def frictions(values=(100, 500, 2000)):
-    """ex6: the best threshold moves with the cost of a false alarm."""
+    """ex7: the best threshold moves with the cost of a false alarm."""
     d = data.split()
     s = model.Logistic().fit(d["train"]["X"], d["train"]["y"]).score(d["test"]["X"])
     return [(f, *model.best_cost(d["test"]["y"], s, d["test"]["amount"], f)) for f in values]
@@ -32,8 +32,8 @@ def frictions(values=(100, 500, 2000)):
 
 if __name__ == "__main__":
     for w, pr, cost in pos_weights():
-        print(f"ex4 fraud weight {w:3}: PR-AUC {pr:.3f}; best cost {cost:,.0f}")
+        print(f"ex5 fraud weight {w:3}: PR-AUC {pr:.3f}; best cost {cost:,.0f}")
     for g, pr in gammas():
-        print(f"ex5 focal gamma {g:g}: PR-AUC {pr:.3f}")
+        print(f"ex6 focal gamma {g:g}: PR-AUC {pr:.3f}")
     for f, cost, thr, caught, fp in frictions():
-        print(f"ex6 friction {f:4}: best threshold {thr:.3f}; {caught} caught, {fp} honest flagged; cost {cost:,.0f}")
+        print(f"ex7 friction {f:4}: best threshold {thr:.3f}; {caught} caught, {fp} honest flagged; cost {cost:,.0f}")

@@ -32,3 +32,11 @@
 ## Interview question
 
 9. Model the delivery as an orchestrated saga: charge the wallet, assign a rider, deliver, each step recording an event in an append-only log, and each with a compensation (refund, release the rider, return the parcel). Make every step and compensation idempotent by order ID, because the bus delivers at least once; retry compensations until they succeed, and alert on sagas stuck in one state too long. Build the rider-availability view, wallet balances and customer order status as read models fed from the log, deduplicated by event ID and ordered per order by a version number; rebuild any of them by replay after a bug. Keep the log long enough to replay, with periodic snapshots so restarts are fast.
+
+## Write your own
+
+10. A good answer has the steps in order with the person who owns each, a compensating step for every effect, run in reverse order, and a total worked out from the bookings that succeeded.
+
+   Sample: a school trip costs 30,000 shillings. The bursar takes the payment, the driver gives a seat and the hostel adds a name. Of ten bookings, one finds no seat and one finds the hostel full. The first needs a refund. The second needs its seat released and then a refund. The accounts show ten payments and two refunds, 300,000 - 60,000 = 240,000 shillings, which is 8 x 30,000.
+
+   The common mistake is to cross out the failed payments. The money did come in, so the refund is a new entry.

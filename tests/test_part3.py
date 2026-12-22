@@ -42,7 +42,7 @@ def test_ch28_load_test_ordering():
     s = ch28.serve(ch28.Pool, size=8)
     rps, _ = ch28.load_test(s.server_address[1], 160, 32)
     s.shutdown(); s.server_close()
-    assert 100 < rps <= 165
+    assert 50 < rps <= 165   # one thread alone gives 20; a busy machine stays below the limit of 160
 
 
 def test_ch29_serverless():

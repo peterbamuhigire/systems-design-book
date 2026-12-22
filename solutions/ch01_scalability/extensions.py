@@ -42,14 +42,14 @@ def cheapest(target=2400, prices={"web": 50, "app": 120, "db": 900}):
 
 if __name__ == "__main__":
     rows, fits = gap_table()
-    print("ex4 fitted kappa: %.5f (Amdahl test) and %.5f (USL test)" % (fits[0.0][2], fits[0.001][2]))
+    print("ex5 fitted kappa: %.5f (Amdahl test) and %.5f (USL test)" % (fits[0.0][2], fits[0.001][2]))
     for n, g in rows:
         if n in (8, 16, 24, 32, 64):
             print(f"    N = {n:2}: USL throughput {g:5.1%} below Amdahl")
     first = next(n for n, g in rows if g > 0.20)
     print(f"    the gap first exceeds 20% at N = {first}")
     tiers, (caps, bottleneck), outcome = with_cache()
-    print(f"ex5 with the database at x5: {outcome}; app instances {tiers['app']['instances']}, "
+    print(f"ex6 with the database at x5: {outcome}; app instances {tiers['app']['instances']}, "
           f"capacities {caps}")
     cost, w, a, d, cap = cheapest()
-    print(f"ex6 cheapest for 2,400 req/s: {w} web, {a} app, {d} db = ${cost:,} a month (capacity {cap:,})")
+    print(f"ex7 cheapest for 2,400 req/s: {w} web, {a} app, {d} db = ${cost:,} a month (capacity {cap:,})")

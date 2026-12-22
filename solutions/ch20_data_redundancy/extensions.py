@@ -1,4 +1,4 @@
-"""Chapter 20 answer key, exercises 4 to 6. Run: python -m solutions.ch20_data_redundancy.extensions"""
+"""Chapter 20 answer key, exercises 5 to 7. Run: python -m solutions.ch20_data_redundancy.extensions"""
 import math
 import random
 
@@ -33,15 +33,15 @@ def stressed_loss_rate(n, m, afr, repair_hours, stress, group_years=200_000, see
 
 
 if __name__ == "__main__":
-    print("ex4 halving the repair time from 24 h to 12 h (1,800 disks, AFR 2%):")
+    print("ex5 halving the repair time from 24 h to 12 h (1,800 disks, AFR 2%):")
     for name, (n, m, k) in lab.SCHEMES.items():
         a = lab.loss_rate_formula(n, m, 0.02, 24)
         b = lab.loss_rate_formula(n, m, 0.02, 12)
         print(f"  {name:12} loss rate falls {a / b:.0f}x")
-    print(f"ex5 data read to rebuild one failed {DISK_TB} TB disk:")
+    print(f"ex6 data read to rebuild one failed {DISK_TB} TB disk:")
     for name, (n, m, k) in lab.SCHEMES.items():
         print(f"  {name:12} reads {k * DISK_TB:3} TB from {k} disk{'s' if k > 1 else ''}")
-    print("ex6 4+1 parity, AFR 30%, repair 72 h, survivors fail 10x faster during a rebuild:")
+    print("ex7 4+1 parity, AFR 30%, repair 72 h, survivors fail 10x faster during a rebuild:")
     f = lab.loss_rate_formula(5, 1, 0.3, 72)
     s1 = lab.loss_rate_simulated(5, 1, 0.3, 72, group_years=200_000)
     s10 = stressed_loss_rate(5, 1, 0.3, 72, 10)

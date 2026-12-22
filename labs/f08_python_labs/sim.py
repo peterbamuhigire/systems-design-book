@@ -42,9 +42,9 @@ def main(argv=None):
     ap.add_argument("--seed", type=int, default=1, help="random seed (default 1)")
     ap.add_argument("--customers", type=int, default=25, help="customers who arrive (default 25)")
     ap.add_argument("--minutes", type=int, default=60, help="minutes the till is open (default 60)")
-    ap.add_argument("--container", choices=["list", "deque"], default="deque")
+    ap.add_argument("--container", choices=["list", "deque"], help="run one container only (default: both)")
     args = ap.parse_args(argv)
-    for c in ([args.container] if argv else ["list", "deque"]):
+    for c in ([args.container] if args.container else ["list", "deque"]):
         r = simulate(args.seed, args.customers, args.minutes, c)
         print(f"{c:5} arrived={r['arrived']} served={r['served']} waiting={r['waiting']} "
               f"mean wait={r['mean_wait_min']} min")

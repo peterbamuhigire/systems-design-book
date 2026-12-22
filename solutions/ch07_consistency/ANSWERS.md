@@ -30,3 +30,11 @@
 ## Interview question
 
 9. View counts on a price: W = 1, R = 1. Staleness of a few hundred milliseconds is invisible and the operation is very hot. Who may see a trader's phone number: W = 2, R = 2 (or route reads to the leader). A stale read could show a trader's phone number to someone she has blocked, which is a real harm.
+
+## Write your own
+
+10. A good answer contains: (a) the harm a stale answer does for each fact; (b) R + W set against N = 3; (c) a check with one branch closed: a setting still works if W and R are both 2 or less.
+
+    Sample: three branches of a pharmacy. The list of opening hours uses W = 1, R = 1: the sum is 2, so an answer can be stale, but the harm is small. The list of recalled medicines uses W = 2, R = 2: the sum is 4, more than 3, so a check of two branches always meets the newest recall. With one branch closed, both settings still work.
+
+    The common mistake is W = 2, R = 1, "because two of three branches know". The sum is 3, which is not more than 3, and the one branch asked may be the one that was not told. W = 3, R = 1 is always fresh, but one closed branch then blocks every update.

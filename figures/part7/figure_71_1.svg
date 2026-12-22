@@ -1,24 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 312" width="432" height="312" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 328" width="432" height="328" role="img">
 <title>From recorded inputs to a promoted model</title>
-<desc>Data, code, and the config with its seed are each recorded by hash and feed one training run, which produces a model with a hash of its own. Every run adds a line to an append-only runs log. The model then goes through the promotion checks on calibration and PR-AUC. One that passes enters the model registry as the next version: version 1 is run 9 and version 2 is run 12. One that fails is not promoted, as with runs 10 and 11. The log's last lines read: run 9, PR-AUC 0.5579, expects 52.6 of 54 frauds; run 10, PR-AUC 0.4954, expects 245.6 of 54 frauds; run 11, PR-AUC 0.5637, expects 33.6 of 54 frauds; run 12, PR-AUC 0.5702, expects 46.5 of 54 frauds.</desc>
-<rect width="432" height="312" fill="#FFFFFF"/>
+<desc>Data, code, and the config with its seed are each recorded by hash and feed one training run, which produces a model with a hash of its own. Every run adds a line to an append-only runs log. The model then goes through the promotion checks on calibration and PR-AUC. One that passes enters the model registry as the next version: version 1 is run 9 and version 2 is run 12. One that fails is not promoted, as with runs 10 and 11. Four of the log's lines read: run 9, PR-AUC 0.5579, expects 52.6 of 54 frauds; run 10, PR-AUC 0.4954, expects 245.6 of 54 frauds; run 11, PR-AUC 0.5637, expects 33.6 of 54 frauds; run 12, PR-AUC 0.5702, expects 46.5 of 54 frauds.</desc>
+<rect width="432" height="328" fill="#FFFFFF"/>
 <path d="M2 13 A59 7 0 0 1 120 13 V49 A59 7 0 0 1 2 49 Z" fill="#D9D9D9"/>
 <path d="M2 13 A59 7 0 0 1 120 13 V49 A59 7 0 0 1 2 49 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M2 13 A59 7 0 0 0 120 13" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
-<rect x="2" y="68" width="118" height="40" rx="5" fill="#D9D9D9"/>
-<rect x="2" y="68" width="118" height="40" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
-<rect x="2" y="120" width="118" height="54" rx="5" fill="#D9D9D9"/>
-<rect x="2" y="120" width="118" height="54" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M2 69 A59 7 0 0 1 120 69 V105 A59 7 0 0 1 2 105 Z" fill="#D9D9D9"/>
+<path d="M2 69 A59 7 0 0 1 120 69 V105 A59 7 0 0 1 2 105 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M2 69 A59 7 0 0 0 120 69" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M2 123 A59 7 0 0 1 120 123 V173 A59 7 0 0 1 2 173 Z" fill="#D9D9D9"/>
+<path d="M2 123 A59 7 0 0 1 120 123 V173 A59 7 0 0 1 2 173 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M2 123 A59 7 0 0 0 120 123" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <rect x="172" y="60" width="92" height="56" rx="5" fill="#CFE2F3"/>
 <rect x="172" y="60" width="92" height="56" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
 <path d="M120 31 L146 31 L146 73 L166 73" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M172 73 L164.8 69.52 L164.8 76.48 Z" fill="#1A1A1A"/>
-<path d="M120 88 L166 88" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M172 88 L164.8 84.52 L164.8 91.48 Z" fill="#1A1A1A"/>
-<path d="M120 147 L146 147 L146 103 L166 103" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M120 87 L166 87" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M172 87 L164.8 83.52 L164.8 90.48 Z" fill="#1A1A1A"/>
+<path d="M120 148 L146 148 L146 103 L166 103" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M172 103 L164.8 99.52 L164.8 106.48 Z" fill="#1A1A1A"/>
-<rect x="322" y="62" width="106" height="52" rx="5" fill="#D9D9D9"/>
-<rect x="322" y="62" width="106" height="52" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M322 69 A53 7 0 0 1 428 69 V107 A53 7 0 0 1 322 107 Z" fill="#D9D9D9"/>
+<path d="M322 69 A53 7 0 0 1 428 69 V107 A53 7 0 0 1 322 107 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M322 69 A53 7 0 0 0 428 69" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M264 88 L316 88" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M322 88 L314.8 84.52 L314.8 91.48 Z" fill="#1A1A1A"/>
 <rect x="302" y="146" width="126" height="56" rx="5" fill="#CFE2F3"/>
@@ -36,19 +39,23 @@
 <line x1="259" y1="179" x2="269" y2="169" stroke="#C25A00" stroke-width="2.6"/>
 <path d="M218 116 L218 182" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M218 188 L221.48 180.8 L214.52 180.8 Z" fill="#1A1A1A"/>
-<rect x="2" y="188" width="232" height="112" rx="0" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="2" y="188" width="232" height="134" rx="0" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1.33"/>
 <line x1="2" y1="225" x2="234" y2="225" stroke="#6B6B6B" stroke-width="0.6"/>
+<line x1="2" y1="245" x2="234" y2="245" stroke="#1A1A1A" stroke-width="0.9"/>
+<line x1="2" y1="262" x2="234" y2="262" stroke="#1A1A1A" stroke-width="0.9"/>
+<line x1="2" y1="279" x2="234" y2="279" stroke="#1A1A1A" stroke-width="0.9"/>
+<line x1="2" y1="296" x2="234" y2="296" stroke="#1A1A1A" stroke-width="0.9"/>
 <text x="61" y="32.34" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Data, in order</text>
 <text x="61" y="46.31" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">da821f22</text>
-<text x="61" y="84.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Code</text>
-<text x="61" y="98.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">2c31c4c6</text>
-<text x="61" y="136.11" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Config and seed</text>
-<text x="61" y="150.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">log loss, 3 epochs,</text>
-<text x="61" y="164.05" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">seed 0</text>
+<text x="61" y="88.34" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Code</text>
+<text x="61" y="102.31" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">2c31c4c6</text>
+<text x="61" y="142.36" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Config and seed</text>
+<text x="61" y="156.33" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">log loss, 3 epochs,</text>
+<text x="61" y="170.3" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">seed 0</text>
 <text x="218" y="84.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Training run</text>
 <text x="218" y="98.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">run 9</text>
-<text x="375" y="84.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Model</text>
-<text x="375" y="98.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">fc9e1280</text>
+<text x="375" y="89.34" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Model</text>
+<text x="375" y="103.31" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">fc9e1280</text>
 <text x="365" y="163.11" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Promotion checks</text>
 <text x="365" y="177.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">calibration, then</text>
 <text x="365" y="191.05" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">PR-AUC</text>
@@ -62,16 +69,17 @@
 <text x="10" y="220" font-size="10.5" text-anchor="start" fill="#6B6B6B" font-family="Public Sans, sans-serif">run</text>
 <text x="54" y="220" font-size="10.5" text-anchor="start" fill="#6B6B6B" font-family="Public Sans, sans-serif">PR-AUC</text>
 <text x="112" y="220" font-size="10.5" text-anchor="start" fill="#6B6B6B" font-family="Public Sans, sans-serif">frauds expected of 54</text>
-<text x="10" y="240" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">9</text>
-<text x="54" y="240" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">0.5579</text>
-<text x="112" y="240" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">52.6</text>
-<text x="10" y="257" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">10</text>
-<text x="54" y="257" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">0.4954</text>
-<text x="112" y="257" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">245.6</text>
-<text x="10" y="274" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">11</text>
-<text x="54" y="274" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">0.5637</text>
-<text x="112" y="274" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">33.6</text>
-<text x="10" y="291" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">12</text>
-<text x="54" y="291" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">0.5702</text>
-<text x="112" y="291" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">46.5</text>
+<text x="10" y="240" font-size="10.5" text-anchor="start" fill="#6B6B6B" font-family="Public Sans, sans-serif">runs 1 to 8 not shown</text>
+<text x="10" y="257" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">9</text>
+<text x="54" y="257" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">0.5579</text>
+<text x="112" y="257" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">52.6</text>
+<text x="10" y="274" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">10</text>
+<text x="54" y="274" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">0.4954</text>
+<text x="112" y="274" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">245.6</text>
+<text x="10" y="291" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">11</text>
+<text x="54" y="291" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">0.5637</text>
+<text x="112" y="291" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">33.6</text>
+<text x="10" y="308" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">12</text>
+<text x="54" y="308" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">0.5702</text>
+<text x="112" y="308" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">46.5</text>
 </svg>

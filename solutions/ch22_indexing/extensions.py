@@ -1,4 +1,4 @@
-"""Chapter 22 answer key, exercises 4 to 6. Run: python -m solutions.ch22_indexing.extensions"""
+"""Chapter 22 answer key, exercises 5 to 7. Run: python -m solutions.ch22_indexing.extensions"""
 import bisect
 
 from labs.ch22_indexing import plates_index_lab as lab
@@ -29,13 +29,13 @@ if __name__ == "__main__":
     keys = lab.plates()
     db = lab.register(keys)
     db.execute("CREATE INDEX idx_lower_plate ON vehicles(lower(plate))")
-    print("ex4 with an index on lower(plate):", lab.plan(db, "SELECT * FROM vehicles WHERE lower(plate) = 'uab 123c'"))
+    print("ex5 with an index on lower(plate):", lab.plan(db, "SELECT * FROM vehicles WHERE lower(plate) = 'uab 123c'"))
     db.execute("DROP INDEX idx_lower_plate")
     db.execute("DROP INDEX idx_district_make")
     db.execute("CREATE INDEX idx_make_district ON vehicles(make, district)")
     for name, sql in lab.QUERIES[4:]:
-        print(f"ex5 index on (make, district), {name}: {lab.plan(db, sql)}")
+        print(f"ex6 index on (make, district), {name}: {lab.plan(db, sql)}")
     t = lab.BTree(keys, 64)
     n, reads = range_reads(t, "UAB", "UAC")
-    print(f"ex6 plates starting UAB, 64 keys per node: {n} plates, {reads} nodes read "
+    print(f"ex7 plates starting UAB, 64 keys per node: {n} plates, {reads} nodes read "
           f"(height {t.height}, then {reads - t.height} more leaves)")

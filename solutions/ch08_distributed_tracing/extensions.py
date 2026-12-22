@@ -1,4 +1,4 @@
-"""Chapter 8 answer key, exercises 4 to 6. Run: python -m solutions.ch08_distributed_tracing.extensions"""
+"""Chapter 8 answer key, exercises 5 to 7. Run: python -m solutions.ch08_distributed_tracing.extensions"""
 import json
 import random
 
@@ -80,17 +80,17 @@ def slow_endpoint_rule(slo_ms=600, window=200, seed=80):
 
 
 if __name__ == "__main__":
-    print("ex4 lab trace, top self time on the critical path: " +
+    print("ex5 lab trace, top self time on the critical path: " +
           ", ".join(f"{s.name} {s.self_time():.0f} ms" for s in top_self_time(lab.token_purchase_trace())))
-    print("ex4 decoy trace: " + ", ".join(f"{s.name} {s.self_time():.0f} ms" for s in top_self_time(decoy_trace())) +
+    print("ex5 decoy trace: " + ", ".join(f"{s.name} {s.self_time():.0f} ms" for s in top_self_time(decoy_trace())) +
           "; report.render (80 ms) is not on the path")
     text = to_otel(lab.token_purchase_trace())
     roots = from_otel(text)
-    print(f"ex5 {len(json.loads(text))} flat spans rebuilt into {len(roots)} tree; "
+    print(f"ex6 {len(json.loads(text))} flat spans rebuilt into {len(roots)} tree; "
           f"critical path again {len(lab.critical_path(roots[0]))} spans")
     broken = from_otel(text, drop="payment.collect")
-    print(f"ex5 with payment.collect lost: {len(broken)} roots ({', '.join(r.name for r in broken)})")
+    print(f"ex6 with payment.collect lost: {len(broken)} roots ({', '.join(r.name for r in broken)})")
     for w in (200, 1000):
         base, extra, breach = slow_endpoint_rule(window=w)
-        print(f"ex6 p99 over each endpoint's last {w} traces: rule adds {extra} traces to the base {base}; "
+        print(f"ex7 p99 over each endpoint's last {w} traces: rule adds {extra} traces to the base {base}; "
               f"traces kept for being in breach, by endpoint: {breach}")

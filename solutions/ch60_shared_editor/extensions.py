@@ -1,11 +1,11 @@
-"""Chapter 60 answer key, exercises 4 to 6. Run: python -m solutions.ch60_shared_editor.extensions"""
+"""Chapter 60 answer key, exercises 5 to 7. Run: python -m solutions.ch60_shared_editor.extensions"""
 import random
 
 from labs.ch60_shared_editor import editor_lab as lab
 
 
 def by_kind(pairs=1000, seed=60):
-    """ex4: which kinds of concurrent pair diverge without transformation?
+    """ex5: which kinds of concurrent pair diverge without transformation?
     Replays the lab's pairs and counts (kinds, pairs, pairs that diverge)."""
     rng = random.Random(seed)
     seen, bad = {}, {}
@@ -20,7 +20,7 @@ def by_kind(pairs=1000, seed=60):
 
 
 def tombstones(delete_shares=(0.3, 0.5)):
-    """ex5: how much of the document is tombstones after 200 rounds."""
+    """ex6: how much of the document is tombstones after 200 rounds."""
     out = []
     for share in delete_shares:
         rng = random.Random(602)
@@ -47,7 +47,7 @@ def tombstones(delete_shares=(0.3, 0.5)):
 
 
 def offline(rounds_away=50, seed=603):
-    """ex6: replica 2 goes offline for 50 rounds while all three keep editing,
+    """ex7: replica 2 goes offline for 50 rounds while all three keep editing,
     then sends and receives everything at once."""
     rng = random.Random(seed)
     reps = [lab.Replica(s) for s in range(3)]
@@ -81,9 +81,9 @@ def offline(rounds_away=50, seed=603):
 
 if __name__ == "__main__":
     for kind, n, bad in by_kind():
-        print(f"ex4 {kind:7}: {n} pairs, {bad} diverge without transformation")
+        print(f"ex5 {kind:7}: {n} pairs, {bad} diverge without transformation")
     for share, visible, tomb in tombstones():
-        print(f"ex5 {share:.0%} of edits are deletes: {visible:,} visible characters, {tomb:,} tombstones")
+        print(f"ex6 {share:.0%} of edits are deletes: {visible:,} visible characters, {tomb:,} tombstones")
     before, after, sent, received = offline()
-    print(f"ex6 offline for 50 rounds: {before} different texts before syncing, {after} after; "
+    print(f"ex7 offline for 50 rounds: {before} different texts before syncing, {after} after; "
           f"it sends {sent} edits and receives {received}")

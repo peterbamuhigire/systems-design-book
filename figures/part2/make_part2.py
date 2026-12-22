@@ -26,7 +26,6 @@ from labs.ch20_data_redundancy import records_parity_lab as ch20  # noqa: E402
 from labs.ch21_sharding import claims_shard_lab as ch21  # noqa: E402
 from labs.ch22_indexing import plates_index_lab as ch22  # noqa: E402
 from labs.ch23_proxy import results_proxy_lab as ch23  # noqa: E402
-from labs.ch24_websockets import auction_ws_lab as ch24  # noqa: E402
 from labs.ch25_api_gateway import eservices_gateway_lab as ch25  # noqa: E402
 from labs.ch26_message_queues import reminder_queue_lab as ch26  # noqa: E402
 

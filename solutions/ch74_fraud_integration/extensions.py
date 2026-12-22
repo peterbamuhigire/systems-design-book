@@ -1,11 +1,11 @@
-"""Chapter 74 answer key, exercises 4 to 6. Run: python -m solutions.ch74_fraud_integration.extensions"""
+"""Chapter 74 answer key, exercises 5 to 7. Run: python -m solutions.ch74_fraud_integration.extensions"""
 import math
 
 from labs.ch74_fraud_integration import integration_lab as lab
 
 
 def timeouts(values=(50, 100, 200, 300, 500)):
-    """ex4: late share and cost with the rules fallback, for several timeouts."""
+    """ex5: late share and cost with the rules fallback, for several timeouts."""
     out = []
     for t in values:
         stats, costs = lab.part_a(t)
@@ -14,7 +14,7 @@ def timeouts(values=(50, 100, 200, 300, 500)):
 
 
 def prefetch(miss_new=0.02):
-    """ex5: look up the recipient's features when the payment form opens, so
+    """ex6: look up the recipient's features when the payment form opens, so
     a first payment misses the cache only `miss_new` of the time."""
     old = lab.MISS_NEW
     lab.MISS_NEW = miss_new
@@ -27,7 +27,7 @@ def prefetch(miss_new=0.02):
 
 
 def own_threshold(z_stop=3.29):
-    """ex6: give version 2 its own threshold, chosen so that it raises as many
+    """ex7: give version 2 its own threshold, chosen so that it raises as many
     alerts as version 1 on days 30-44; then run the shadow comparison."""
     st = lab.setup()
     old, thr, y = st["s"], st["thr"], st["d"]["test"]["y"]
@@ -49,9 +49,9 @@ def own_threshold(z_stop=3.29):
 
 if __name__ == "__main__":
     for t, late, cost in timeouts():
-        print(f"ex4 timeout {t:3} ms: {late:.2%} late; cost with the rules fallback {cost:,.0f}")
+        print(f"ex5 timeout {t:3} ms: {late:.2%} late; cost with the rules fallback {cost:,.0f}")
     late, p99, cost, used = prefetch()
-    print(f"ex5 prefetching recipients: {late} late at 100 ms; p99 {p99:.1f} ms; cost {cost:,.0f}; error budget used {used:.0%}")
+    print(f"ex6 prefetching recipients: {late} late at 100 ms; p99 {p99:.1f} ms; cost {cost:,.0f}; error budget used {used:.0%}")
     t2, alerts, caught, b, c, stop = own_threshold()
-    print(f"ex6 version 2 at its own threshold {t2:.3f}: {alerts} alerts, {caught} frauds caught; "
+    print(f"ex7 version 2 at its own threshold {t2:.3f}: {alerts} alerts, {caught} frauds caught; "
           f"only v2 alerts {b}, only v1 {c}; shadow stops it: {'never' if stop is None else f'after {stop} h'}")

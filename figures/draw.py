@@ -156,6 +156,8 @@ class Canvas:
     def label(self, shape, s, size=11, pad=5, dy=0, bold=False, behind=None):
         """Centre a label in a shape. The first line is bold when it is written as "Name|detail"."""
         name, _, detail = s.partition("|")
+        if "|" in detail:
+            raise LayoutError(f"only one | is allowed in a label: {s!r}")
         rows = [(r, bool(detail) or bold) for r in wrap(name, shape.w - 2 * pad, size, bool(detail) or bold)]
         rows += [(r, False) for r in wrap(detail, shape.w - 2 * pad, size)] if detail else []
         height = (len(rows) - 1) * size * LEAD + size

@@ -74,7 +74,7 @@ leaf servers, and returning partial results after a deadline.
 
 ## Interview question (exercise 9)
 
-**8.** A strong answer covers four points:
+**9.** A strong answer covers four points:
 
 1. **Diagnosis.** 85% CPU is near the knee of the curve. If the salary-day rush took
    utilisation from about 0.5 to 0.85, M/M/1 predicts p99 rising by
@@ -90,3 +90,19 @@ leaf servers, and returning partial results after a deadline.
    their own pool), cache hot reads (Chapter 14), and shed load early.
 4. **Verify.** Load-test with an open-loop generator, not a closed loop, to
    avoid coordinated omission.
+
+## Write your own
+
+**10.** A good answer contains: S and the arrivals in the same unit of time; ρ,
+the mean and the p99 worked from the M/M/1 formulas; and a new arrival rate
+solved from the limit, with ρ below 1.
+
+Sample: a clinic dispensary serves one patient in S = 3 minutes, and 15 patients
+an hour arrive at the busiest time. ρ = 15 × 3 / 60 = 0.75. The mean time is
+3 / (1 − 0.75) = 12 minutes and the p99 is 4.6 × 3 / 0.25 = 55 minutes. For a mean
+of 9 minutes or less, 1 − ρ must be at least 3 / 9, so ρ ≤ 0.67 and the dispensary
+can take 0.67 × 20 = 13 patients an hour. Little's Law checks the first case:
+0.25 patients a minute × 12 minutes = 3 patients present on average.
+
+The common mistake is to mix hours and minutes. Another is to answer 20 patients
+an hour, the full capacity, at which the queue grows without bound.

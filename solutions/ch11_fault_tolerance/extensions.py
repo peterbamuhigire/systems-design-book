@@ -1,4 +1,4 @@
-"""Chapter 11 answer key, exercises 4 to 6. Run: python -m solutions.ch11_fault_tolerance.extensions"""
+"""Chapter 11 answer key, exercises 5 to 7. Run: python -m solutions.ch11_fault_tolerance.extensions"""
 import collections
 import random
 
@@ -64,7 +64,7 @@ def simulate(policy, budget=None, fallback=0.0, seed=11):
 
 
 def metastable(retries, trigger=(10.0, 20.0), spike_rate=130, timeout=0.2, seed=60):
-    """ex6: a server that slows down instead of failing. Requests wait in one
+    """ex7: a server that slows down instead of failing. Requests wait in one
     FIFO queue. A client gives up after `timeout`; the server does not know and
     still spends capacity on the abandoned request when it reaches it. With
     retries on, a client that gives up sends a new copy at once (up to 3 times).
@@ -99,14 +99,14 @@ def metastable(retries, trigger=(10.0, 20.0), spike_rate=130, timeout=0.2, seed=
 if __name__ == "__main__":
     jitter = simulate("backoff+jitter")
     capped = simulate("backoff+jitter", budget=0.10)
-    print(f"ex4 backoff with jitter: peak {jitter['peak']}/s, lost {jitter['lost']}; "
+    print(f"ex5 backoff with jitter: peak {jitter['peak']}/s, lost {jitter['lost']}; "
           f"with a 10% retry budget: peak {capped['peak']}/s, lost {capped['lost']} "
           f"({capped['refused_by_budget']} retries refused)")
     plain = simulate("breaker")
     fb = simulate("breaker", fallback=0.70)
-    print(f"ex5 breaker: lost {plain['lost']}; with a fallback for 70%: lost {fb['lost']}, "
+    print(f"ex6 breaker: lost {plain['lost']}; with a fallback for 70%: lost {fb['lost']}, "
           f"answered from the fallback {fb['fallback']}")
     for r in (False, True):
         g = metastable(r)
-        print(f"ex6 {'with retries   ' if r else 'without retries'}: goodput during trigger {sum(g[10:20]) / 10:.0f}/s, "
+        print(f"ex7 {'with retries   ' if r else 'without retries'}: goodput during trigger {sum(g[10:20]) / 10:.0f}/s, "
               f"5-30 s after it ends {sum(g[25:50]) / 25:.0f}/s, last 10 s {sum(g[50:60]) / 10:.0f}/s")

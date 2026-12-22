@@ -426,6 +426,7 @@ def fig_f10_2():
             x = x0 + 24 + i * 62
             c.bar(x, sy(v), 44, 158 - sy(v), state, str(v))
             c.text(x + 22, 172, n, 11, "middle")
+        c.text(x0 - 34, 14, "Value (no unit)", 10.5)
         c.text(x0 + 66, 196, words, 10.5, "middle")
     return c
 

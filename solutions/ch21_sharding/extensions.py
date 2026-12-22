@@ -1,4 +1,4 @@
-"""Chapter 21 answer key, exercises 4 to 6. Run: python -m solutions.ch21_sharding.extensions"""
+"""Chapter 21 answer key, exercises 5 to 7. Run: python -m solutions.ch21_sharding.extensions"""
 import collections
 import random
 
@@ -49,10 +49,10 @@ def scatter_gather_p99(fanout, n=100_000, seed=21):
 
 if __name__ == "__main__":
     pm = packed_map()
-    print("ex4 load-aware placement (largest district onto the emptiest shard): "
+    print("ex5 load-aware placement (largest district onto the emptiest shard): "
           "members %.2f, outbreak claims %.2f" % spreads(lambda m, d: pm[d]))
-    print("ex5 district, then member hash; Kampala and Wakiso on 2 shards each: "
+    print("ex6 district, then member hash; Kampala and Wakiso on 2 shards each: "
           "members %.2f, outbreak claims %.2f" % spreads(compound_place()))
     for f in (1, 8, 16):
         p50, p99 = scatter_gather_p99(f)
-        print(f"ex6 query touching {f:2} shard(s): p50 {p50:5.1f} ms, p99 {p99:5.1f} ms")
+        print(f"ex7 query touching {f:2} shard(s): p50 {p50:5.1f} ms, p99 {p99:5.1f} ms")

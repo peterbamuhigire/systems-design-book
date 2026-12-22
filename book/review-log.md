@@ -55,8 +55,8 @@ Three errors were caught while the chapters were written, before this review: a 
 | Item | Who | Status |
 | --- | --- | --- |
 | Reader test: two or three people from the target audience work through Chapters 2 and 11; record time taken and where they got stuck | Book owner | Open |
-| Choose a licence for the repository (MIT is usual for course code) | Book owner | Open |
-| Publish the repository on GitHub | Book owner | Open |
+| Choose a licence for the repository (MIT is usual for course code) | Book owner | Done (see the LICENSE files) |
+| Publish the repository on GitHub | Book owner | Done |
 | Automated check that printed code excerpts match the repository | Claude, with Part 2 | Done (cycle 4) |
 | Run all labs on Windows | Claude, before release | Deferred |
 | Glossary of terms across parts | Claude, after Part 2 | Deferred |

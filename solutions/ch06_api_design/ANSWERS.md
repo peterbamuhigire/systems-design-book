@@ -35,3 +35,17 @@
 ## Interview question
 
 11. The app generates one idempotency key per "ride request" when the passenger first taps, and reuses it for every retry and repeated tap until the request resolves. The server stores the key with the created ride in the same transaction and returns the existing ride for repeats; a different body with the same key gets 422. Also enforce "one active ride per passenger" with a unique constraint as a second line of defence. Respond 201 with the ride, or 409 if a different active ride exists.
+
+## Write your own
+
+12. A good answer contains: (a) a path that names a thing, not an action, and only the fields the server needs; (b) a key made once on the client, when the person first submits, and reused on every retry; (c) a table with the status and the record count for all three sends.
+
+    Sample: `POST /appointments` at a clinic, with `patient_id`, `date` and `reason`. The app makes the `Idempotency-Key` when the form is first sent.
+
+    | Send | Status | Appointments stored |
+    | --- | --- | --- |
+    | First send | 201 | 1 |
+    | Retry, same key and body | 201, replayed | 1 |
+    | Same key, different date | 422 | 1 |
+
+    The common mistake is to make a new key on every tap. The server then sees two different requests and stores 2 appointments.

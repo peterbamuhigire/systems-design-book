@@ -31,3 +31,11 @@
 ## Interview question
 
 9. Write every transaction event to a partitioned, replicated log keyed by account, so each account's events stay in order. Choose enough partitions for the peak consumer parallelism you expect, since a group cannot use more consumers than partitions, and split known hot keys (super agents) by till or sub-account. Replicate each partition to three brokers and acknowledge a write once a majority has it (Chapter 19). Consumers commit offsets after processing and apply events idempotently by account sequence number. Use sticky rebalancing, keep the log long enough to replay a day, and watch per-partition lag.
+
+## Write your own
+
+10. A good answer has a key that follows from the order the reader needs, all records with one key in one partition, and the busiest partition's count divided by the average.
+
+   Sample: a dairy keys 20 deliveries by farmer, because each farmer's payments depend on their deliveries in order. The partitions get 4, 11 and 5 deliveries, and one large farm sent 8 of the 11. The average is 20 / 3 = 6.67, so the busiest partition holds 11 / 6.67 = 1.65 times the average. More partitions would not split that farm.
+
+   The common mistake is to key by delivery number. The load is then even, and one farmer's deliveries land in different partitions and lose their order.

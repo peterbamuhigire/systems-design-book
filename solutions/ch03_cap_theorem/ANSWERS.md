@@ -31,3 +31,11 @@
 ## Interview question
 
 9. A merchant code must be unique across regions, which needs agreement, so the claim operation must be CP: a consensus group (Raft or Paxos) spanning at least three regions, where a new code is issued only with a majority. During a partition, a region cut off from the majority cannot issue new codes: the agent sees "try again later" and the merchant can trade with a temporary receipt. Looking up existing codes can be served from local replicas. Alternative: give each region its own block of codes (a regional prefix), which avoids global consensus at the cost of codes that reveal the region.
+
+## Write your own
+
+10. A good answer contains: (a) two records with different harms, so that the choice is made for each record and not for the whole organisation; (b) what a person at the cut-off site sees during the hour, and what happens when the link returns; (c) the number of copies, from the majority rule.
+
+    Sample: a school with three campuses. Fee receipt numbers are CP: two campuses must never issue the same number, so the campus that is cut off refuses to issue them. If 12 parents come in that hour, 12 receipts wait. The visitors' list is AP: each campus keeps adding names and the lists are joined afterwards, so nothing is lost. Three copies have a majority of 2 and survive one failure.
+
+    The common mistake is to say that two copies survive one failure. A majority of 2 is 2, so losing either copy stops every write.

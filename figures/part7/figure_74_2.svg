@@ -104,6 +104,8 @@
 <text x="4" y="116" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Canary, 5%</text>
 <text x="4" y="130" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">version 2 serves one customer</text>
 <text x="4" y="143.34" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">in twenty</text>
+<text x="4" y="200" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">splits 1 to 3: three different</text>
+<text x="4" y="213.34" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">choices of customers</text>
 <text x="231" y="68" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">13 hours</text>
 <text x="206" y="128" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">split 1</text>
 <text x="377" y="128" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">159 hours</text>

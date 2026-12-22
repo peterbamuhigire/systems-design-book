@@ -33,3 +33,11 @@ Part A's figures were measured on the build machine (2 cores); yours will differ
 ## Interview question
 
 9. Serve the catalogue and search from a small server using an event loop or a bounded thread pool sized from rate × wait, with a cache in front of popular pages; render previews in a separate process pool so CPU work does not block I/O. For large content packs at the start of term, let laptops in the same classroom share pieces with each other, seeded once from the server over the school's thin link, with a checksum on every piece. Keep the server as the source of truth for who may read what; peer sharing only moves bytes.
+
+## Write your own
+
+10. A good answer has a counted arrival rate, a measured average time in the same unit, and the product of the two compared with what the place has now.
+
+   Sample: at a clinic reception 45 people arrive in 30 minutes, 1.5 a minute, and each takes 4 minutes. L = 1.5 x 4 = 6 people served at once, so six clerks, with none to spare. The clinic has two clerks, who serve 2 / 4 = 0.5 people a minute, so in that half hour the queue grows by 1 person a minute.
+
+   The common mistake is to mix units, such as arrivals per hour with minutes per person, or to divide where the law multiplies.

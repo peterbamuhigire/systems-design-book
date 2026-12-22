@@ -1,4 +1,4 @@
-"""Chapter 24 answer key, exercises 4 to 6. Run: python -m solutions.ch24_websockets.extensions"""
+"""Chapter 24 answer key, exercises 5 to 7. Run: python -m solutions.ch24_websockets.extensions"""
 import random
 import socket
 import time
@@ -7,7 +7,7 @@ from labs.ch24_websockets import auction_ws_lab as lab
 
 
 def slow_client(message_bytes=1000, give_up_s=0.5):
-    """ex4: one client connects and never reads. Broadcast until a send to it
+    """ex5: one client connects and never reads. Broadcast until a send to it
     blocks for `give_up_s`. Returns how many updates went out before the
     server's loop stalled (it would stall every other client too)."""
     server = lab.PriceServer()
@@ -30,7 +30,7 @@ def slow_client(message_bytes=1000, give_up_s=0.5):
 
 
 def resume(gap_s=20.0, every_s=120.0, buffer=0, seed=25):
-    """ex5: each buyer's connection drops for `gap_s` every `every_s`. On
+    """ex6: each buyer's connection drops for `gap_s` every `every_s`. On
     reconnecting it sends the sequence number of the last update it saw; the
     server replays what it still holds in a buffer of the last `buffer`
     updates. Returns (updates missed, updates in total)."""
@@ -54,11 +54,11 @@ def resume(gap_s=20.0, every_s=120.0, buffer=0, seed=25):
 
 if __name__ == "__main__":
     n, b = slow_client()
-    print(f"ex4 a client that never reads: {n:,} updates of 1 KB ({b / 1e6:.1f} MB) buffered before the send blocked "
+    print(f"ex5 a client that never reads: {n:,} updates of 1 KB ({b / 1e6:.1f} MB) buffered before the send blocked "
           "(this machine; kernel buffer sizes vary)")
     for buf in (0, 2, 10):
         missed, total = resume(buffer=buf)
-        print(f"ex5 20 s outage every 2 minutes, replay buffer of {buf:2} updates: {missed:,} of {total:,} missed ({missed / total:.1%})")
+        print(f"ex6 20 s outage every 2 minutes, replay buffer of {buf:2} updates: {missed:,} of {total:,} missed ({missed / total:.1%})")
     for m in ("short polling", "WebSocket"):
         r = lab.simulate(m, buyers=50_000)
-        print(f"ex6 50,000 buyers, {m}: {r['per_second']:,.0f} requests/s, {r['megabytes'] / 600 * 8:,.1f} Mbit/s average")
+        print(f"ex7 50,000 buyers, {m}: {r['per_second']:,.0f} requests/s, {r['megabytes'] / 600 * 8:,.1f} Mbit/s average")

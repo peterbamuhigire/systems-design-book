@@ -406,7 +406,7 @@ Read these when you design and review real systems. The first three are about ju
 | Rawat and Pathak, *Mastering Large Language Models* (Apress, 2026) | A map of serving ideas and the capped agent loop | Several claims are overstated or unsourced; check each against a primary source |
 | Carter, *A Holistic View of Software and Enterprise Architecture* (2024) | Ideas on source of record and staged migration | No sources and some self-made terms; ideas only |
 
-Two further books are named in the text of Chapters 79, 80, 81, 84, 87, 88, 89 and 90 and are not listed here. They are listed only after the owner confirms a lawfully bought copy is held; see the review queue.
+Two further books are named in the further reading of Chapters 79 to 81, 84 and 87 to 90: Bellemare, *Building Event-Driven Microservices*, and Taulli, Anderson and de Vries, *Building a Data and AI Platform with PostgreSQL*. Table F.2 gives their details and says which ideas the chapters adapt.
 
 ### E.3 How the list was made
 
@@ -416,100 +416,86 @@ Each book was read in full, and its errors were noted. A book is listed only if 
 
 This register lists every source the chapters use for a dated claim, a method or a named idea. It has four parts: the status of each source, the sources by chapter, the books whose ideas a chapter adapts, and the numbers that carry a date. A book is cited only where a chapter adapts a named idea from it. It is never cited for a fact or a figure.
 
-Status words. *Read in full* means the source was read in full in December 2026. *Recalled, not re-fetched* means it was recalled from memory in December 2026 and not fetched again, so the details in it need rechecking before the first edition. Nothing here has been verified against the source this week. The recheck rule is the same for every row: recheck before each edition, and at least once a year.
+Status words. *Read in full* means the source was read in full in December 2026. *Details checked* means the author, title, publisher and year were checked online in December 2026, but the source was not read again: what this book says about it rests on earlier reading. If you plan to rely on such a claim, open the source first. The recheck rule is the same for every row: recheck before each edition, and at least once a year.
 
 **Table F.1.** Sources by chapter
 
 | Chapter | Source | Used for | Status |
 | --- | --- | --- | --- |
-| Chapter | Source | Used for | Read in full, Dec 2026 |
 | Ch 3 | DeCandia et al., Dynamo, SOSP 2007; Kleppmann, "A critique of the CAP theorem", arXiv 1509.05393, 2015 | Availability chosen over strict consistency; limits of the CAP labels | Read in full, Dec 2026 |
 | Ch 4 | Bailis et al., "Feral concurrency control", SIGMOD 2015; Berenson et al., SIGMOD 1995 | Application checks racing without transactions; isolation levels | Read in full, Dec 2026 |
 | Ch 5 | Stripe, "Scaling your API with rate limiters" (Tarjan, 2017); Cloudflare rate-limiting blog (2017) | Token-bucket limiters in production | Read in full, Dec 2026 |
 | Ch 6 | Stripe API documentation, idempotent requests; Leach, "Implementing Stripe-like idempotency keys in Postgres" (2017); RFC 9110; RFC 9457 | Idempotency keys, method semantics, problem details | Read in full, Dec 2026 |
-| Chapter | Source | Used for | Recalled, not re-fetched, Dec 2026 |
-| Ch 7 | DeCandia et al., Dynamo, SOSP 2007; Vogels, "Eventually consistent", CACM 2009; Kleppmann, *Designing Data-Intensive Applications* (2017), Chapters 5 and 9 | Sloppy quorums, per-request consistency levels, replication lag | Recalled, not re-fetched, Dec 2026 |
-| Ch 8 | Sigelman et al., Dapper, Google technical report 2010; W3C Trace Context; OpenTelemetry sampling documentation | Context header, sampling, tail-sampler collector routing | Recalled, not re-fetched, Dec 2026 |
-| Ch 9 | Amazon SQS documentation (standard queues, at-least-once delivery); Richardson, "Transactional outbox", microservices.io; Kleppmann (2017), Chapter 11 | At-least-once delivery, outbox pattern | Recalled, not re-fetched, Dec 2026 |
-| Ch 10 | Akidau et al., "The Dataflow Model", VLDB 2015; Akidau, Chernyak and Lax, *Streaming Systems* (2018); Kreps, "Questioning the Lambda Architecture" (2014) | Watermarks, allowed lateness, Lambda and Kappa | Recalled, not re-fetched, Dec 2026 |
-| Ch 11 | Brooker, "Timeouts, retries and backoff with jitter", Amazon Builders' Library; Beyer et al., *Site Reliability Engineering* (2016), cascading failures; Nygard, *Release It!* (2nd ed., 2018) | Jitter, retry budgets, circuit breakers | Recalled, not re-fetched, Dec 2026 |
-| Chapter | Source | Used for | Recalled, not re-fetched, Dec 2026 |
-| Ch 12 | Selinger et al., "Access Path Selection in a Relational Database Management System", SIGMOD 1979; Abadi, Madden and Hachem, "Column-Stores vs. Row-Stores", SIGMOD 2008; SQLite EXPLAIN QUERY PLAN documentation | Cost-based planner and statistics; row and column layouts | Recalled, not re-fetched, Dec 2026 |
-| Ch 13 | Barroso, Hölzle and Ranganathan, *The Datacenter as a Computer* (3rd ed., 2018); Beyer et al., *Site Reliability Engineering* (2016), load balancing and overload | Fleet sizing, overload cascades | Recalled, not re-fetched, Dec 2026 |
-| Ch 14 | Bélády, IBM Systems Journal 1966; Nishtala et al., "Scaling Memcache at Facebook", NSDI 2013 | OPT, leases against expiry stampedes | Recalled, not re-fetched, Dec 2026 |
-| Ch 15 | Karger et al., STOC 1997; DeCandia et al., Dynamo, SOSP 2007; Thaler and Ravishankar, 1998 | Consistent hashing, uneven load from random points | Recalled, not re-fetched, Dec 2026 |
-| Ch 16 | Mitzenmacher, "The Power of Two Choices in Randomized Load Balancing", IEEE TPDS 2001; Beyer et al. (2016) | Power of two choices | Recalled, not re-fetched, Dec 2026 |
-| Ch 17 | Codd, CACM 1970; Kleppmann, *Designing Data-Intensive Applications* (2017), data models | Relational and document models, atomicity of multi-document writes | Recalled, not re-fetched, Dec 2026 |
-| Chapter | Source | Used for | Recalled, not re-fetched, Dec 2026 |
-| Ch 18 | Terry et al., "Session Guarantees for Weakly Consistent Replicated Data", PDIS 1994; Kleppmann (2017), replication | Read-your-writes, replication lag anomalies | Recalled, not re-fetched, Dec 2026 |
-| Ch 19 | Ongaro and Ousterhout, Raft, USENIX ATC 2014; GitHub post-incident analysis of 21 October 2018; Kleppmann (2017), replication | Failover and fencing; unreplicated writes lost to an automated failover | Recalled, not re-fetched, Dec 2026 |
-| Ch 20 | Patterson, Gibson and Katz, SIGMOD 1988; Huang et al., "Erasure Coding in Windows Azure Storage", USENIX ATC 2012; Schroeder and Gibson, "Disk Failures in the Real World", FAST 2007; Backblaze drive statistics | Parity and erasure coding; real failure rates and clustering | Recalled, not re-fetched, Dec 2026 |
-| Ch 21 | Adya et al., "Slicer", OSDI 2016; Kleppmann (2017), partitioning | Auto-sharding; skewed keys and hot spots | Recalled, not re-fetched, Dec 2026 |
-| Ch 22 | Bayer and McCreight, Acta Informatica 1972; Comer, ACM Computing Surveys 1979; Winand, *SQL Performance Explained* (2012) | B-trees; causes of an ignored index | Recalled, not re-fetched, Dec 2026 |
-| Chapter | Source | Used for | Recalled, not re-fetched, Dec 2026 |
-| Ch 23 | Gil, "Web Cache Deception Attack", 2017; RFC 9110, RFC 9111, RFC 5861 | A shared cache storing a private page; Vary, caching rules and stale copies | Recalled, not re-fetched, Dec 2026 |
-| Ch 24 | RFC 6455 (section 7.2.3, reconnecting); RFC 8441; Grigorik, *High Performance Browser Networking* (2013) | Reconnect delay after a mass drop; WebSocket over HTTP/2; polling against push | Recalled, not re-fetched, Dec 2026 |
-| Ch 25 | Nygard, *Release It!* (second edition, 2018); Newman, *Building Microservices* (second edition, 2021); Richardson, *Microservices Patterns* (2018) | Bulkheads and timeouts; the gateway pattern | Recalled, not re-fetched, Dec 2026 |
-| Ch 26 | Amazon Simple Queue Service Developer Guide (standard queues, dead-letter queues); Hohpe and Woolf (2003); Richardson (2018) | At-least-once delivery and dead letters; idempotent consumers | Recalled, not re-fetched, Dec 2026 |
-| Chapter | Source | Used for | Recalled, not re-fetched, Dec 2026 |
-| Ch 27 | Richardson, *Microservices Patterns* (2018), sagas; Kleppmann (2017), derived data and stream processing | A saga's lack of isolation and its countermeasures; read models and replay | Recalled, not re-fetched, Dec 2026 |
-| Ch 28 | Kegel, "The C10K problem"; Cohen, "Incentives Build Robustness in BitTorrent" (2003); Kurose and Ross, *Computer Networking* | Thread-per-connection limits; tit-for-tat; peer-to-peer distribution | Recalled, not re-fetched, Dec 2026 |
-| Ch 29 | Jonas et al., "A Berkeley View on Serverless Computing" (2019); Shahrad et al., "Serverless in the Wild", USENIX ATC 2020 | Drawbacks of the model; rarely invoked functions and cold starts | Recalled, not re-fetched, Dec 2026 |
-| Ch 30 | Netflix Eureka documentation (self-preservation); Newman (2021); Richardson (2018); Fowler and Lewis (2014) | A registry that stops evicting on mass missed heartbeats; the distributed monolith | Recalled, not re-fetched, Dec 2026 |
-| Chapter | Source | Used for | Recalled, not re-fetched, Dec 2026 |
-| Ch 31 | Leveson and Turner, "An Investigation of the Therac-25 Accidents", *IEEE Computer* (1993); Goetz and others, *Java Concurrency in Practice* (2006) | A race that tests with one thread miss; check-then-act | Recalled, not re-fetched, Dec 2026 |
-| Ch 32 | US General Accounting Office, report IMTEC-92-26 (1992); Fowler, *Patterns of Enterprise Application Architecture* (2002) | A rounding error that grows with time; the Money pattern | Recalled, not re-fetched, Dec 2026 |
-| Ch 33 | Chess Programming Wiki, "Perft" and "Perft Results"; FIDE, *Laws of Chess* (2023) | Published counts as a test oracle; the rules of the moves | Recalled, not re-fetched, Dec 2026 |
-| Ch 34 | KIP-429, Apache Kafka (2019); Kleppmann (2017); Kreps (2013) | Cooperative rebalancing; stream processing; the log abstraction | Recalled, not re-fetched, Dec 2026 |
-| Chapter | Source | Used for | Recalled, not re-fetched, Dec 2026 |
-| Ch 35 | Georgiev and Shmatikov, "Gone in Six Characters: Short URLs Considered Harmful for Cloud Services" (2016); Archive Team URLTeam project | Short codes that can be scanned; links that die with the service | Recalled, not re-fetched, Dec 2026 |
-| Ch 36 | Beyer and others, *Site Reliability Engineering* (2016), chapter 22; Brooker, "Exponential Backoff And Jitter" (2015); Nygard (2018) | Retries that multiply load; backoff with jitter; circuit breakers | Recalled, not re-fetched, Dec 2026 |
-| Ch 37 | Redis documentation, INCR rate-limiter pattern; Stripe engineering blog (2017) | A counter that never expires after a failed call; rate limiters at scale | Recalled, not re-fetched, Dec 2026 |
-| Chapter | Source | Used for | Recalled, not re-fetched, Dec 2026 |
-| Ch 38 | Knuth, *The Art of Computer Programming, Volume 3* (1998); Xu, *System Design Interview* (2020) | Tries; autocomplete design; the failure story is the lab's own | Recalled, not re-fetched, Dec 2026 |
-| Ch 39 | Stripe engineering blog, idempotency keys (2017); RFC 9110; RFC 896 | A resent payment charged twice; idempotent methods; Nagle's algorithm | Recalled, not re-fetched, Dec 2026 |
-| Ch 40 | RFC 5861; RFC 9111 | Stale-while-revalidate; HTTP caching | Recalled, not re-fetched, Dec 2026 |
-| Chapter | Source | Used for | Recalled, not re-fetched, Dec 2026 |
-| Ch 41 | DeCandia and others, "Dynamo: Amazon's Highly Available Key-value Store" (2007); Merkle (1987) | Hinted handoff and anti-entropy chosen to keep accepting writes; hash trees | Recalled, not re-fetched, Dec 2026 |
-| Ch 42 | Vattani, Chierichetti and Lowenstein, "Optimal Probabilistic Cache Stampede Prevention" (2015); Bloom (1970) | The stampede and early refresh; the Bloom filter | Recalled, not re-fetched, Dec 2026 |
-| Ch 43 | McLean, "Critical vulnerabilities in JSON Web Token libraries" (2015); RFC 6238; RFC 7519; OWASP Password Storage Cheat Sheet | Tokens accepted with "alg: none"; one-time codes; token format; PIN and password storage | Recalled, not re-fetched, Dec 2026 |
-| Chapter | Source | Used for | Recalled, not re-fetched, Dec 2026 |
-| Ch 44 | Kleppmann, "How to do distributed locking" (2016); Dean and Barroso, "The Tail at Scale" (2013); Richardson, *Microservices Patterns* (2018) | A paused lease holder and fencing tokens; hedged requests; the transactional outbox | Recalled, not re-fetched, Dec 2026 |
-| Ch 45 | Karger and others (1997); Mirrokni, Thorup and Zadimoghaddam (2018) | The ring and bounded loads; the failure story is the lab's own | Recalled, not re-fetched, Dec 2026 |
-| Ch 46 | Twitter Engineering, "Announcing Snowflake" (2010); RFC 9562 | Time-based IDs and refusing on a clock step; UUID version 7 | Recalled, not re-fetched, Dec 2026 |
-| Chapter | Source | Used for | Recalled, not re-fetched, Dec 2026 |
-| Ch 47 | Silberstein and others, "Feeding Frenzy" (2010); Kleppmann (2017) chapter 1 | Push, pull and the hybrid feed; the failure story is the lab's own | Recalled, not re-fetched, Dec 2026 |
-| Ch 48 | Lamport (1978); RFC 9293 | Ordering of events; sequence numbers, acknowledgements and retransmission; the failure story is the lab's own | Recalled, not re-fetched, Dec 2026 |
-| Ch 49 | RFC 8216; the tus protocol; Huang and others (2014) | Renditions, segments and playlists; resumable uploads; buffer-based rate adaptation; the failure story is the lab's own | Recalled, not re-fetched, Dec 2026 |
-| Chapter | Source | Used for | Recalled, not re-fetched, Dec 2026 |
-| Ch 50 | Sarwar and others (2001); Linden, Smith and York (2003) | Item-to-item collaborative filtering; the failure story is the lab's own | Recalled, not re-fetched, Dec 2026 |
-| Ch 51 | Instagram Engineering, "Sharding & IDs at Instagram" (2011) | Time, logical shard and sequence in one id; the failure story is the lab's own | Recalled, not re-fetched, Dec 2026 |
-| Ch 52 | Niemeyer, geohash.org (2008); Morton (1966) | The geohash and its base-32 alphabet; the interleaved bits behind it; the failure story is the lab's own | Recalled, not re-fetched, Dec 2026 |
-| Chapter | Source | Used for | Recalled, not re-fetched, Dec 2026 |
-| Ch 53 | Wilson (1927); Miller (2009) | The Wilson interval; why a lower bound ranks better than a helpful share; the failure story is the lab's own | Recalled, not re-fetched, Dec 2026 |
-| Ch 54 | Cormode and Muthukrishnan (2005); Manning, Raghavan and Schütze (2008) | The Count-Min Sketch and its error bound; inverted indexes and tokenisation; the failure story is the lab's own | Recalled, not re-fetched, Dec 2026 |
-| Ch 55 | Garcia-Molina and Salem (1987) | Sagas as steps with compensations; the failure story is the lab's own | Recalled, not re-fetched, Dec 2026 |
-| Ch 56 | Nygren, Sitaraman and Sun (2010) | Mapping users to servers; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
-| Ch 57 | Kleppmann (2017) | Transactions and atomicity; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
-| Ch 58 | Wasik and others (2018) | A survey of online judge systems; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
-| Ch 59 | OWASP (Cross Site Scripting Prevention Cheat Sheet); Salton and Buckley (1988) | Output encoding and safe sinks; term weighting; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
-| Ch 60 | Ellis and Gibbs (1989); Roh and others (2011) | Operational transformation; the RGA sequence type; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
-| Ch 61 | Muthitacharoen, Chen and Mazières (2001); Xia and others (2016) | A low-bandwidth file system and content-defined chunking; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
-| Ch 62 | Hart, Nilsson and Raphael (1968) | The A* search and admissible estimates; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
-| Ch 63 | Apache Kafka documentation (Replication); Kreps, Narkhede and Rao (2011) | In-sync replicas, acks and unclean leader election; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
-| Ch 64 | Pelkonen and others (2015); Beyer and others (2016) | Timestamp and value compression; alerting on symptoms; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
-| Ch 65 | Westerlund and Wenger (2015), RFC 7667 | Mixers and selective forwarding topologies; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
-| Ch 66 | Sculley and others (2015) | Hidden technical debt in ML systems; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
-| Ch 67 | Saito and Rehmsmeier (2015); Elkan (2001) | Precision-recall against ROC on imbalanced data; cost-sensitive thresholds; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
-| Ch 68 | Kaufman, Rosset and Perlich (2011) | Leakage in data mining; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
-| Ch 69 | Hyndman and Athanasopoulos (2021) | Time series cross-validation; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
-| Ch 70 | Platt (2000); Niculescu-Mizil and Caruana (2005) | Probability calibration; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
-| Ch 71 | Sculley and others (2015); Breck and others (2017) | Hidden technical debt and the ML test score; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
-| Ch 72 | Zinkevich, Rules of Machine Learning; Breck and others (2017) | Training-serving skew and tests on data and features; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
-| Ch 73 | Efron and Tibshirani (1993); Kohavi, Tang and Xu (2020) | The bootstrap and online controlled experiments; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
-| Ch 74 | Beyer and others (2016); Dean and Barroso (2013) | Service level objectives and tail latency; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
-| Ch 75 | Gama and others (2014); Dal Pozzolo and others (2018) | Concept drift and delayed labels in fraud detection; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
-| Ch 76 | Harchol-Balter (2013); Jacob and others (2018) | Queueing theory for latency near full load and integer-only quantization; the failure story is the lab's own (recalled, not re-fetched) | Recalled, not re-fetched, Dec 2026 |
+| Ch 7 | DeCandia et al., Dynamo, SOSP 2007; Vogels, "Eventually consistent", CACM 2009; Kleppmann, *Designing Data-Intensive Applications* (2017), Chapters 5 and 9 | Sloppy quorums, per-request consistency levels, replication lag | Details checked, Dec 2026 |
+| Ch 8 | Sigelman et al., Dapper, Google technical report 2010; W3C Trace Context; OpenTelemetry sampling documentation | Context header, sampling, tail-sampler collector routing | Details checked, Dec 2026 |
+| Ch 9 | Amazon SQS documentation (standard queues, at-least-once delivery); Richardson, "Transactional outbox", microservices.io; Kleppmann (2017), Chapter 11 | At-least-once delivery, outbox pattern | Details checked, Dec 2026 |
+| Ch 10 | Akidau et al., "The Dataflow Model", VLDB 2015; Akidau, Chernyak and Lax, *Streaming Systems* (2018); Kreps, "Questioning the Lambda Architecture" (2014) | Watermarks, allowed lateness, Lambda and Kappa | Details checked, Dec 2026 |
+| Ch 11 | Brooker, "Timeouts, retries and backoff with jitter", Amazon Builders' Library; Beyer et al., *Site Reliability Engineering* (2016), cascading failures; Nygard, *Release It!* (2nd ed., 2018) | Jitter, retry budgets, circuit breakers | Details checked, Dec 2026 |
+| Ch 12 | Selinger et al., "Access Path Selection in a Relational Database Management System", SIGMOD 1979; Abadi, Madden and Hachem, "Column-Stores vs. Row-Stores", SIGMOD 2008; SQLite EXPLAIN QUERY PLAN documentation | Cost-based planner and statistics; row and column layouts | Details checked, Dec 2026 |
+| Ch 13 | Barroso, Hölzle and Ranganathan, *The Datacenter as a Computer* (3rd ed., 2018); Beyer et al., *Site Reliability Engineering* (2016), load balancing and overload | Fleet sizing, overload cascades | Details checked, Dec 2026 |
+| Ch 14 | Bélády, IBM Systems Journal 1966; Nishtala et al., "Scaling Memcache at Facebook", NSDI 2013 | OPT, leases against expiry stampedes | Details checked, Dec 2026 |
+| Ch 15 | Karger et al., STOC 1997; DeCandia et al., Dynamo, SOSP 2007; Thaler and Ravishankar, 1998 | Consistent hashing, uneven load from random points | Details checked, Dec 2026 |
+| Ch 16 | Mitzenmacher, "The Power of Two Choices in Randomized Load Balancing", IEEE TPDS 2001; Beyer et al. (2016) | Power of two choices | Details checked, Dec 2026 |
+| Ch 17 | Codd, CACM 1970; Kleppmann, *Designing Data-Intensive Applications* (2017), data models | Relational and document models, atomicity of multi-document writes | Details checked, Dec 2026 |
+| Ch 18 | Terry et al., "Session Guarantees for Weakly Consistent Replicated Data", PDIS 1994; Kleppmann (2017), replication | Read-your-writes, replication lag anomalies | Details checked, Dec 2026 |
+| Ch 19 | Ongaro and Ousterhout, Raft, USENIX ATC 2014; GitHub post-incident analysis of 21 October 2018; Kleppmann (2017), replication | Failover and fencing; writes left unreplicated after an automated failover | Details checked, Dec 2026 |
+| Ch 20 | Patterson, Gibson and Katz, SIGMOD 1988; Huang et al., "Erasure Coding in Windows Azure Storage", USENIX ATC 2012; Schroeder and Gibson, "Disk Failures in the Real World", FAST 2007; Backblaze drive statistics | Parity and erasure coding; real failure rates and clustering | Details checked, Dec 2026 |
+| Ch 21 | Adya et al., "Slicer", OSDI 2016; Kleppmann (2017), partitioning | Auto-sharding; skewed keys and hot spots | Details checked, Dec 2026 |
+| Ch 22 | Bayer and McCreight, Acta Informatica 1972; Comer, ACM Computing Surveys 1979; Winand, *SQL Performance Explained* (2012) | B-trees; causes of an ignored index | Details checked, Dec 2026 |
+| Ch 23 | Gil, "Web Cache Deception Attack", 2017; RFC 9110, RFC 9111, RFC 5861 | A shared cache storing a private page; Vary, caching rules and stale copies | Details checked, Dec 2026 |
+| Ch 24 | RFC 6455 (section 7.2.3, reconnecting); RFC 8441; Grigorik, *High Performance Browser Networking* (2013) | Reconnect delay after a mass drop; WebSocket over HTTP/2; polling against push | Details checked, Dec 2026 |
+| Ch 25 | Nygard, *Release It!* (second edition, 2018); Newman, *Building Microservices* (second edition, 2021); Richardson, *Microservices Patterns* (2018) | Bulkheads and timeouts; the gateway pattern | Details checked, Dec 2026 |
+| Ch 26 | Amazon Simple Queue Service Developer Guide (standard queues, dead-letter queues); Hohpe and Woolf (2003); Richardson (2018) | At-least-once delivery and dead letters; idempotent consumers | Details checked, Dec 2026 |
+| Ch 27 | Richardson, *Microservices Patterns* (2018), sagas; Kleppmann (2017), derived data and stream processing | A saga's lack of isolation and its countermeasures; read models and replay | Details checked, Dec 2026 |
+| Ch 28 | Kegel, "The C10K problem"; Cohen, "Incentives Build Robustness in BitTorrent" (2003); Kurose and Ross, *Computer Networking* | Thread-per-connection limits; tit-for-tat; peer-to-peer distribution | Details checked, Dec 2026 |
+| Ch 29 | Jonas et al., "A Berkeley View on Serverless Computing" (2019); Shahrad et al., "Serverless in the Wild", USENIX ATC 2020 | Drawbacks of the model; rarely invoked functions and cold starts | Details checked, Dec 2026 |
+| Ch 30 | Netflix Eureka documentation (self-preservation); Newman (2021); Richardson (2018); Fowler and Lewis (2014) | A registry that stops evicting on mass missed heartbeats; the distributed monolith | Details checked, Dec 2026 |
+| Ch 31 | Leveson and Turner, "An Investigation of the Therac-25 Accidents", *IEEE Computer* (1993); Goetz and others, *Java Concurrency in Practice* (2006) | A race that tests with one thread miss; check-then-act | Details checked, Dec 2026 |
+| Ch 32 | US General Accounting Office, report IMTEC-92-26 (1992); Fowler, *Patterns of Enterprise Application Architecture* (2002) | A rounding error that grows with time; the Money pattern | Details checked, Dec 2026 |
+| Ch 33 | Chess Programming Wiki, "Perft" and "Perft Results"; FIDE, *Laws of Chess* (2023) | Published counts as a test oracle; the rules of the moves | Details checked, Dec 2026 |
+| Ch 34 | KIP-429, Apache Kafka (2019); Kleppmann (2017); Kreps (2013) | Cooperative rebalancing; stream processing; the log abstraction | Details checked, Dec 2026 |
+| Ch 35 | Georgiev and Shmatikov, "Gone in Six Characters: Short URLs Considered Harmful for Cloud Services" (2016); Archive Team URLTeam project | Short codes that can be scanned; links that die with the service | Details checked, Dec 2026 |
+| Ch 36 | Beyer and others, *Site Reliability Engineering* (2016), chapter 22; Brooker, "Exponential Backoff And Jitter" (2015); Nygard (2018) | Retries that multiply load; backoff with jitter; circuit breakers | Details checked, Dec 2026 |
+| Ch 37 | Redis documentation, INCR rate-limiter pattern; Stripe engineering blog (2017) | A counter that never expires after a failed call; rate limiters at scale | Details checked, Dec 2026 |
+| Ch 38 | Knuth, *The Art of Computer Programming, Volume 3* (1998); Xu, *System Design Interview* (2020) | Tries; autocomplete design; the failure story is the lab's own | Details checked, Dec 2026 |
+| Ch 39 | Stripe engineering blog, idempotency keys (2017); RFC 9110; RFC 896 | The risk of charging a resent payment twice; idempotent methods; Nagle's algorithm | Details checked, Dec 2026 |
+| Ch 40 | RFC 5861; RFC 9111 | Stale-while-revalidate; HTTP caching | Details checked, Dec 2026 |
+| Ch 41 | DeCandia and others, "Dynamo: Amazon's Highly Available Key-value Store" (2007); Merkle (1987) | Hinted handoff and anti-entropy chosen to keep accepting writes; hash trees | Details checked, Dec 2026 |
+| Ch 42 | Vattani, Chierichetti and Lowenstein, "Optimal Probabilistic Cache Stampede Prevention" (2015); Bloom (1970) | The stampede and early refresh; the Bloom filter | Details checked, Dec 2026 |
+| Ch 43 | McLean, "Critical vulnerabilities in JSON Web Token libraries" (2015); RFC 6238; RFC 7519; OWASP Password Storage Cheat Sheet | Tokens accepted with "alg: none"; one-time codes; token format; PIN and password storage | Details checked, Dec 2026 |
+| Ch 44 | Kleppmann, "How to do distributed locking" (2016); Dean and Barroso, "The Tail at Scale" (2013); Richardson, *Microservices Patterns* (2018) | A paused lease holder and fencing tokens; hedged requests; the transactional outbox | Details checked, Dec 2026 |
+| Ch 45 | Karger and others (1997); Mirrokni, Thorup and Zadimoghaddam (2018) | The ring and bounded loads; the failure story is the lab's own | Details checked, Dec 2026 |
+| Ch 46 | Twitter Engineering, "Announcing Snowflake" (2010); Snowflake project README; RFC 9562 | Time-based IDs and refusing on a clock step; UUID version 7 | Details checked, Dec 2026 |
+| Ch 47 | Silberstein and others, "Feeding Frenzy" (2010); Kleppmann (2017) chapter 1 | Push, pull and the hybrid feed; the failure story is the lab's own | Details checked, Dec 2026 |
+| Ch 48 | Lamport (1978); RFC 9293 | Ordering of events; sequence numbers, acknowledgements and retransmission; the failure story is the lab's own | Details checked, Dec 2026 |
+| Ch 49 | RFC 8216; the tus protocol; Huang and others (2014) | Renditions, segments and playlists; resumable uploads; buffer-based rate adaptation; the failure story is the lab's own | Details checked, Dec 2026 |
+| Ch 50 | Sarwar and others (2001); Linden, Smith and York (2003) | Item-to-item collaborative filtering; the failure story is the lab's own | Details checked, Dec 2026 |
+| Ch 51 | Instagram Engineering, "Sharding & IDs at Instagram" (2011) | Time, logical shard and sequence in one id; the failure story is the lab's own | Details checked, Dec 2026 |
+| Ch 52 | Niemeyer, geohash.org (2008); Morton (1966) | The geohash and its base-32 alphabet; the interleaved bits behind it; the failure story is the lab's own | Details checked, Dec 2026 |
+| Ch 53 | Wilson (1927); Miller (2009) | The Wilson interval; why a lower bound ranks better than a helpful share; the failure story is the lab's own | Details checked, Dec 2026 |
+| Ch 54 | Cormode and Muthukrishnan (2005); Manning, Raghavan and Schütze (2008) | The Count-Min Sketch and its error bound; inverted indexes and tokenisation; the failure story is the lab's own | Details checked, Dec 2026 |
+| Ch 55 | Garcia-Molina and Salem (1987) | Sagas as steps with compensations; the failure story is the lab's own | Details checked, Dec 2026 |
+| Ch 56 | Nygren, Sitaraman and Sun (2010) | Mapping users to servers; the failure story is the lab's own | Details checked, Dec 2026 |
+| Ch 57 | Kleppmann (2017) | Transactions and atomicity; the failure story is the lab's own | Details checked, Dec 2026 |
+| Ch 58 | Wasik and others (2018) | A survey of online judge systems; the failure story is the lab's own | Details checked, Dec 2026 |
+| Ch 59 | OWASP (Cross Site Scripting Prevention Cheat Sheet); Salton and Buckley (1988) | Output encoding and safe sinks; term weighting; the failure story is the lab's own | Details checked, Dec 2026 |
+| Ch 60 | Ellis and Gibbs (1989); Roh and others (2011) | Operational transformation; the RGA sequence type; the failure story is the lab's own | Details checked, Dec 2026 |
+| Ch 61 | Muthitacharoen, Chen and Mazières (2001); Xia and others (2016) | A low-bandwidth file system and content-defined chunking; the failure story is the lab's own | Details checked, Dec 2026 |
+| Ch 62 | Hart, Nilsson and Raphael (1968) | The A* search and admissible estimates; the failure story is the lab's own | Details checked, Dec 2026 |
+| Ch 63 | Apache Kafka documentation (Replication); Kreps, Narkhede and Rao (2011) | In-sync replicas, acks and unclean leader election; the failure story is the lab's own | Details checked, Dec 2026 |
+| Ch 64 | Pelkonen and others (2015); Beyer and others (2016) | Timestamp and value compression; alerting on symptoms; the failure story is the lab's own | Details checked, Dec 2026 |
+| Ch 65 | Westerlund and Wenger (2015), RFC 7667 | Mixers and selective forwarding topologies; the failure story is the lab's own | Details checked, Dec 2026 |
+| Ch 66 | Sculley and others (2015) | Hidden technical debt in ML systems; the failure story is the lab's own | Details checked, Dec 2026 |
+| Ch 67 | Saito and Rehmsmeier (2015); Elkan (2001) | Precision-recall against ROC on imbalanced data; cost-sensitive thresholds; the failure story is the lab's own | Details checked, Dec 2026 |
+| Ch 68 | Kaufman, Rosset and Perlich (2011) | Leakage in data mining; the failure story is the lab's own | Details checked, Dec 2026 |
+| Ch 69 | Hyndman and Athanasopoulos (2021) | Time series cross-validation; the failure story is the lab's own | Details checked, Dec 2026 |
+| Ch 70 | Platt (2000); Niculescu-Mizil and Caruana (2005) | Probability calibration; the failure story is the lab's own | Details checked, Dec 2026 |
+| Ch 71 | Sculley and others (2015); Breck and others (2017) | Hidden technical debt and the ML test score; the failure story is the lab's own | Details checked, Dec 2026 |
+| Ch 72 | Zinkevich, Rules of Machine Learning; Breck and others (2017) | Training-serving skew and tests on data and features; the failure story is the lab's own | Details checked, Dec 2026 |
+| Ch 73 | Efron and Tibshirani (1993); Kohavi, Tang and Xu (2020) | The bootstrap and online controlled experiments; the failure story is the lab's own | Details checked, Dec 2026 |
+| Ch 74 | Beyer and others (2016); Dean and Barroso (2013) | Service level objectives and tail latency; the failure story is the lab's own | Details checked, Dec 2026 |
+| Ch 75 | Gama and others (2014); Dal Pozzolo and others (2018) | Concept drift and delayed labels in fraud detection; the failure story is the lab's own | Details checked, Dec 2026 |
+| Ch 76 | Harchol-Balter (2013); Jacob and others (2018) | Queueing theory for latency near full load and integer-only quantization; the failure story is the lab's own | Details checked, Dec 2026 |
 
 Chapters 1, 2 and 77 to 90 state no dated claim from an outside source. Their sources are the books in Table F.2, which are named for ideas only, and the labs.
 
@@ -521,16 +507,14 @@ Chapters 1, 2 and 77 to 90 state no dated claim from an outside source. Their so
 | 77, 78, 81, 82, 83, 84, 85, 86 | Dennis, Wixom and Tegarden, *Systems Analysis and Design* | Requirements fieldwork, matrices, design by contract, walkthroughs, conversion and change management, interface design | 6th ed. | Read in full, Dec 2026 |
 | 77, 85 | Monson-Haefel (ed.), *97 Things Every Software Architect Should Know* | Stakeholder habit; design judgement | O'Reilly, 2009 | Read in full, Dec 2026 |
 | 78, 80, 87 | Carter, *A Holistic View of Software and Enterprise Architecture* | Reasons kept beside the system; source of record; staged migration | 2024 | Read in full, Dec 2026 |
-| 79, 84, 90 | Osmani and Djirdeh, *Product Engineering with AI* | Limits on generated code and agents; golden sets; provenance | Edition to confirm | Read in full, Dec 2026 |
+| 79, 84, 90 | Osmani and Djirdeh, *Product Engineering with AI* | Limits on generated code and agents; golden sets; provenance | Leanpub, undated online edition | Read in full, Dec 2026 |
 | 79, 80, 81, 83, 89, 90 | Rawat and Pathak, *Mastering Large Language Models* | Layered guardrails; idempotent tool calls; spend ceilings; retrieval; the capped agent loop | Apress, 2026 | Read in full, Dec 2026 |
-| 79, 80, 89, 90 | Taulli, Anderson and de Vries, *Building a Data and AI Platform with PostgreSQL* | Prompt injection; data stewardship; retrieval; guard rails | O'Reilly, 2025 | Read in full; not in Appendix E until the owner confirms a lawfully bought copy |
-| 81, 84, 87, 88 | Bellemare, *Building Event-Driven Microservices* | Compensating postings; schema compatibility; outbox and change capture; sagas | O'Reilly, 2020 | Read in full; not in Appendix E until the owner confirms a lawfully bought copy |
-| 82 | Bezemer and Zaidman; Krebs and others | Multi-tenant isolation; performance isolation between tenants | Year to confirm | Recalled, not re-fetched, Dec 2026 |
-| 83 | Beyer and others, *Site Reliability Engineering* | Service level objectives and error budgets | O'Reilly, 2016 | Recalled, not re-fetched, Dec 2026 |
-| 1, 2 | Gunther; Amdahl; Harchol-Balter | Scaling limits; queues at high load | Years to confirm for Gunther and Amdahl; Harchol-Balter, 2013 | Recalled, not re-fetched, Dec 2026 |
+| 79, 80, 89, 90 | Taulli, Anderson and de Vries, *Building a Data and AI Platform with PostgreSQL* | Prompt injection; data stewardship; retrieval; guard rails | O'Reilly, 2025 | Read in full, Dec 2026 |
+| 81, 84, 87, 88 | Bellemare, *Building Event-Driven Microservices* | Compensating postings; schema compatibility; outbox and change capture; sagas | O'Reilly, 2020 | Read in full, Dec 2026 |
+| 82 | Bezemer and Zaidman, "Multi-tenant SaaS applications: maintenance dream or nightmare?"; Krebs, Momm and Kounev, "Metrics and techniques for quantifying performance isolation in cloud environments" | Multi-tenant isolation; performance isolation between tenants | IWPSE-EVOL, 2010; *Science of Computer Programming*, 2014 | Details checked online, not read in full, Dec 2026 |
+| 83 | Beyer and others, *Site Reliability Engineering* | Service level objectives and error budgets | O'Reilly, 2016 | Details checked, Dec 2026 |
+| 1, 2 | Gunther; Amdahl; Harchol-Balter | Scaling limits; queues at high load | Springer, 2007; AFIPS, 1967; Cambridge University Press, 2013 | Details checked, Dec 2026 |
 | F1 to F3, F10 | Hare, *Computer Science Principles*; Petre and van der Hoek | Order of topics; every figure recomputed by us | 5th ed., 2024; 2016 | Read in full, Dec 2026 |
-
-Bellemare and Taulli: Chapters 79 to 81, 84 and 87 to 90 name these two books in their further reading, while the sources study says to credit them only after the owner confirms a lawfully bought copy. This is a provisional review entry. Until the owner decides, they stay out of Appendix E.
 
 **Table F.3.** Dated numbers carried by the book
 

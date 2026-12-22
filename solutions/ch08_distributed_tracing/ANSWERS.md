@@ -32,6 +32,14 @@
 
 9. Compare trace waterfalls from before and after the release for the same endpoint. Look for: a new sequential call that used to be parallel; an added call on the critical path; more retries (repeated spans); or self time appearing in a span (untraced work or lock waits). Since no single service's p99 changed much, suspect composition: fan-out (Chapter 2's tail amplification) or a change in call order, both visible only in traces.
 
+## Write your own
+
+10. A good answer contains: (a) a table of steps with start, end and at least one overlap; (b) the critical path found by walking back from the end; (c) the self time of the whole visit, which is the time no step covers; (d) a choice made from the longest time on the path.
+
+    Sample: a clinic visit from minute 0 to 70. Registration 2 to 10, file search 3 to 9, triage 10 to 18, consultation 25 to 40, laboratory 42 to 62, pharmacy 64 to 69. The critical path is registration, triage, consultation, laboratory, pharmacy: 8 + 8 + 15 + 20 + 5 = 56 minutes. The self time of the visit is 70 - 56 = 14 minutes, all of it waiting between steps. The laboratory, 20 of 70 minutes (29%), comes first.
+
+    The common mistake is to speed up the file search. It ran beside registration, which took longer, so the visit would still last 70 minutes. Another is to leave out the 14 minutes of waiting, which is more than triage takes.
+
 ## Correction note
 
 The first edition of this chapter found the critical path by following only the child that finished last at each level. That misses siblings that ran one after another (meter lookup, then tariff, then payment). The chapter, lab and tests now walk back from each span's end, as tracing tools do.

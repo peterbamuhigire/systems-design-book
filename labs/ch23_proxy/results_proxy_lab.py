@@ -186,8 +186,8 @@ def part_a(ignore_cache_control=False, step=0.5):
     return sent, origin.hits, wrong, xff
 
 
-def part_b(coalesce, clients=16):
-    origin = Origin()
+def part_b(coalesce, clients=16, delay=ORIGIN_DELAY):
+    origin = Origin(delay)
     proxy = Proxy(start(origin), coalesce=coalesce)
     url = start(proxy) + "/pass-list/science"
     barrier = threading.Barrier(clients)

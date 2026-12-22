@@ -1,4 +1,4 @@
-"""Chapter 9 answer key, exercises 4 to 6. Run: python -m solutions.ch09_sync_vs_async.extensions"""
+"""Chapter 9 answer key, exercises 5 to 7. Run: python -m solutions.ch09_sync_vs_async.extensions"""
 import collections
 import random
 
@@ -48,7 +48,7 @@ def run(crash_rate=0.0, dedupe=False, poisson=False, bad_share=0.0, dlq_after=No
 
 
 def queue_needed(runs=100):
-    """ex5: the largest backlog in each of 100 runs with Poisson arrivals."""
+    """ex6: the largest backlog in each of 100 runs with Poisson arrivals."""
     peaks = sorted(run(poisson=True, seed=s)["max_depth"] for s in range(runs))
     return peaks[98], peaks[-1], peaks[len(peaks) // 2]
 
@@ -56,13 +56,13 @@ def queue_needed(runs=100):
 if __name__ == "__main__":
     for d in (False, True):
         r = run(crash_rate=0.01, dedupe=d)
-        print(f"ex4 1% worker crashes, {'deduplicated by booking id' if d else 'no deduplication    '}: "
+        print(f"ex5 1% worker crashes, {'deduplicated by booking id' if d else 'no deduplication    '}: "
               f"{r['sms_sent']} SMS for {r['bookings']} bookings, {r['duplicates']} duplicates")
     fixed = lab.asynchronous()["max_queue_depth"]
     p99, worst, median = queue_needed()
-    print(f"ex5 fixed arrivals: peak backlog {fixed}; Poisson, 100 runs: median {median}, "
+    print(f"ex6 fixed arrivals: peak backlog {fixed}; Poisson, 100 runs: median {median}, "
           f"99th of 100 runs {p99}, worst {worst}")
     for dlq in (None, 3):
         r = run(bad_share=0.001, dlq_after=dlq)
-        print(f"ex6 0.1% malformed numbers, {'dead-letter after 3 tries' if dlq else 'no dead-letter queue     '}: "
+        print(f"ex7 0.1% malformed numbers, {'dead-letter after 3 tries' if dlq else 'no dead-letter queue     '}: "
               f"sent {r['sms_sent']}, left in queue {r['left_in_queue']}, dead-lettered {r['dead_lettered']}")

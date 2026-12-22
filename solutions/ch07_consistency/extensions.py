@@ -1,4 +1,4 @@
-"""Chapter 7 answer key, exercises 4 to 6. Run: python -m solutions.ch07_consistency.extensions"""
+"""Chapter 7 answer key, exercises 5 to 7. Run: python -m solutions.ch07_consistency.extensions"""
 import bisect
 import math
 import random
@@ -7,7 +7,7 @@ from labs.ch07_consistency import consistency_lab as lab
 
 
 def read_repair(quorum_share, n_reads=20_000, seed=40):
-    """ex4: W = 1 writes. A share of reads are quorum reads (R = 2) that write the
+    """ex5: W = 1 writes. A share of reads are quorum reads (R = 2) that write the
     newest version they saw back to the older replica; the rest are R = 1 reads.
     Returns the stale share of the R = 1 reads (against the newest acknowledged write)."""
     lags, replicas = lab.build_history()
@@ -40,7 +40,7 @@ def read_repair(quorum_share, n_reads=20_000, seed=40):
 
 
 def read_your_writes(n=20_000, seed=41):
-    """ex5: a client writes (W = 1) and reads back at once from one random
+    """ex6: a client writes (W = 1) and reads back at once from one random
     replica; if that replica is older than its write, it reads the next one.
     With W = 1 exactly one replica is sure to have the write when it is
     acknowledged, so the client finds it within three reads.
@@ -76,10 +76,10 @@ def push_pull_rounds(n, seed):
 
 if __name__ == "__main__":
     for share in (0.0, 0.1, 0.5):
-        print(f"ex4 quorum reads with repair {share:4.0%}: stale R = 1 reads {read_repair(share):.2%}")
+        print(f"ex5 quorum reads with repair {share:4.0%}: stale R = 1 reads {read_repair(share):.2%}")
     r, mean, three = read_your_writes()
-    print(f"ex5 read-your-writes at R = 1: {r:.1%} of checks retry; {mean:.2f} reads per check on average; {three:.1%} need all 3")
+    print(f"ex6 read-your-writes at R = 1: {r:.1%} of checks retry; {mean:.2f} reads per check on average; {three:.1%} need all 3")
     for n in (10, 100, 1_000, 10_000):
         push = sum(lab.gossip_rounds(n, s) for s in range(20)) / 20
         pp = sum(push_pull_rounds(n, s) for s in range(20)) / 20
-        print(f"ex6 {n:6} nodes: push {push:5.1f} rounds, push-pull {pp:5.1f} rounds (log3 n = {math.log(n, 3):.1f})")
+        print(f"ex7 {n:6} nodes: push {push:5.1f} rounds, push-pull {pp:5.1f} rounds (log3 n = {math.log(n, 3):.1f})")

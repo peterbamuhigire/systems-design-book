@@ -1,9 +1,9 @@
-"""Chapter 53 answer key, exercises 4 to 6. Run: python -m solutions.ch53_farmers_forum.extensions"""
+"""Chapter 53 answer key, exercises 5 to 7. Run: python -m solutions.ch53_farmers_forum.extensions"""
 from labs.ch53_farmers_forum import forum_lab as lab
 
 
 def prior(a=2, b=2):
-    """ex4: a Bayesian average, (up + a) / (votes + a + b): every answer starts
+    """ex5: a Bayesian average, (up + a) / (votes + a + b): every answer starts
     as if it had a helpful and b unhelpful votes. Compared with Wilson."""
     data = lab.answers()
     right = total = 0
@@ -16,12 +16,12 @@ def prior(a=2, b=2):
 
 
 def gravities(values=(1.2, 1.8, 2.5)):
-    """ex5: the gravity exponent sets how fast questions fall."""
+    """ex6: the gravity exponent sets how fast questions fall."""
     return [(g, lab.front_page(gravity=g)) for g in values]
 
 
 def path_costs(width=6):
-    """ex6: depth and length of the longest path, and how many rows change if
+    """ex7: depth and length of the longest path, and how many rows change if
     the comment with the largest subtree is moved under another parent."""
     rows = lab.thread()
     path = lab.paths(rows, width)
@@ -33,10 +33,10 @@ def path_costs(width=6):
 
 if __name__ == "__main__":
     right, q, (w_right, w_q), zero = prior()
-    print(f"ex4 Bayesian average (2, 2): best on top {right:.1%}, helpfulness {q:.3f}; "
+    print(f"ex5 Bayesian average (2, 2): best on top {right:.1%}, helpfulness {q:.3f}; "
           f"Wilson {w_right:.1%}, {w_q:.3f}; answers with no votes: {zero}")
     for g, age in gravities():
-        print(f"ex5 gravity {g}: median age of the top 10 is {age:.1f} hours")
+        print(f"ex6 gravity {g}: median age of the top 10 is {age:.1f} hours")
     deepest, longest, moved = path_costs()
-    print(f"ex6 deepest comment {deepest} levels; longest path {longest} characters; "
+    print(f"ex7 deepest comment {deepest} levels; longest path {longest} characters; "
           f"moving the largest subtree rewrites {moved} rows")

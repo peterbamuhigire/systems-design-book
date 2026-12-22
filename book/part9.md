@@ -146,7 +146,7 @@ The undo runs for the step that failed as well as for the steps before it. A tim
 5. Run it with `--steps 3 --teams 5` and then with `--steps 5 --teams 1`.
 6. On paper, write the reversing entry that the undo of the send step adds to the outbound account, and check that no earlier entry is ever deleted.
 
-*Results to expect (from the lab).*
+*Results to expect (from the lab).* These lines are picked out of a longer output. The first four come from step 1 and the last two from step 2.
 
 ```text
 30 injected failures, 0 inconsistent end states
@@ -173,7 +173,7 @@ A failure once is absorbed by one retry and sends the money once, because every 
 
 *When your result differs.* The lab is deterministic, so the output must match exactly. If it differs, check that you ran it from the repository root; if only one case differs, check `--step`, `--mode`, `--permanent` and `--retries`.
 
-*Limits of the lab.* The flow has five steps held in memory. A real flow has a network, a provider with its own rules and failures that arrive in any order.
+*Limits of the lab.* The flow has five steps held in memory, and its undo of a sent payment always works. A provider may refuse to take a payment back. A real flow has a network, a provider with its own rules and failures that arrive in any order.
 
 ### 88.8 Exercises and review questions: Recall the terms, trace the flow, run the lab
 
@@ -207,6 +207,10 @@ The answers are in `labs/ch88_sagas/ANSWERS.md`.
 
 12. "A payment step timed out and we do not know if it went. What do you do next?"
 
+*Write your own*
+
+13. Choose a paid job with four or five steps, such as having school uniforms made. In a table, give each step a key, an effect and an undo. Step three gets no answer, then is refused: write the undo order, the final money and the status the customer reads.
+
 ### 88.9 Design record: A workflow record for a flow you design
 
 The artefact here is a workflow record: the steps with their keys, effects and undos, the attempt limit, the status for each state, the style chosen and what is not known (template in Appendix A). Table 88.4 fills one for the loan flow.
@@ -239,7 +243,7 @@ The entries are choices for this example, not rules.
 - Is every status text true, including pending and cancelled?
 - Can support see where each flow stands?
 
-*Failure stories.* In the lab, a timeout at the send step is the case that would pay twice without a step key, and the lab's keys make the retry safe (from the lab; the lab, not an outside incident).
+*Failure stories.* In the lab, a timeout at the send step is the case that would pay twice without a step key, and the lab's keys make the retry safe (from the lab, not an outside incident).
 
 *Further reading.* Bellemare on sagas, orchestration and choreography, and on duplicate handling in event-driven systems, treated as ideas only.
 
@@ -257,7 +261,7 @@ The entries are choices for this example, not rules.
 
 ### 89.1 The problem: The pharmacist types the name and the product is not found
 
-A pharmacy keeps a catalogue of 2,000 products. A pharmacist types "paracetamol 500" and expects "Paracetamol tablets 500 mg" at the top. A slow search reads all 2,000 names for every query. A bare search that matches letters shows 290 products and leaves the right one among them. Another pharmacist makes a typo, "paracetmol", and the search shows nothing, so the pharmacist thinks the product is out of stock. The question this chapter answers is: how do you find what a person meant, fast, and how do you measure that you did?
+A pharmacy keeps a catalogue of 2,000 products. A pharmacist types "paracetamol 500" and expects "Paracetamol tablets 500 mg" at the top. A slow search reads all 2,000 names for every query. A bare search that shows any product with either word returns 290 products and leaves the right one among them. Another pharmacist makes a typo, "paracetmol", and the search shows nothing, so the pharmacist thinks the product is out of stock. The question this chapter answers is: how do you find what a person meant, fast, and how do you measure that you did?
 
 ### 89.2 Learning goals: Index, rank, measure and choose a search method
 
@@ -283,7 +287,7 @@ Before the index is built, the text is cut into words and made lower case.
 
 **Stop word.** A common word, such as "the" or "of", that is dropped because it appears in almost every name and tells the search nothing.
 
-**Ranking.** Putting the matching products in order, best first, by a score. The lab's score for one product adds up, for each query word, the number of times the word appears in the product times a weight for how rare the word is, and divides by the square root of the product's length in words. A rare word counts for more, and a short name beats a long one that has the same words. The score can be taken apart, so you can say why a result is first.
+**Ranking.** Putting the matching products in order, best first, by a score. The lab scores one product in three steps. For each query word it multiplies the number of times the word appears in the product by a weight for how rare the word is. It adds these up, then divides by the square root of the product's length in words. A rare word counts for more, and a short name beats a long one that has the same words. The score can be taken apart, so you can say why a result is first.
 
 **Recall at k.** The share of the wanted products that appear in the top k results. If each query has one wanted product, recall at 5 is the share of queries where that product is in the top five.
 
@@ -311,18 +315,18 @@ The three methods are set out in Table 89.1.
 
 ### 89.4 Worked example: Why this product is first
 
-The catalogue holds 2,000 names built from 20 medicines, 5 forms and 10 strengths, and then a second set with "pack of 30" added. The query "paracetamol 500" has two words. The word "paracetamol" is in 100 products and "500" is in 200. The rarer word has the larger weight, 3.045 against 2.398. For "Paracetamol tablets 500 mg" the name has four words, so the length divisor is 2. The score is (3.045 + 2.398) / 2, which is 2.721. Table 89.2 shows the results by score.
+The catalogue holds 2,000 names built from 20 medicines, 5 forms and 10 strengths, and then a second set with "pack of 30" added. The query "paracetamol 500" has two words. The word "paracetamol" is in 100 products and "500" is in 200. The rarer word has the larger weight, 3.045 against 2.398. The weight is the natural logarithm of 1 + 2,000 / n, where n is the number of products holding the word: ln 21 and ln 11 here. For "Paracetamol tablets 500 mg" the name has four words, so the length divisor is 2. The score is (3.045 + 2.398) / 2, which is 2.721. Table 89.2 shows the results by score.
 
 **Table 89.2.** Ranked results for "paracetamol 500"
 
 | Position | Product | Score | Why |
 | --- | --- | --- | --- |
-| 1 to 3 | Paracetamol tablets, capsules and syrup, 500 mg | 2.721 each | Both words and a short name |
+| 1 to 5 | Paracetamol tablets, capsules, syrup, cream and drops, 500 mg | 2.721 each | Both words and a short name |
 | After the 500 mg names | Paracetamol tablets 500 mg pack of 30 | 2.222 | Both words, but a longer name |
 | Next | Paracetamol tablets 50 mg | 1.522 | Only "paracetamol" |
 | Then | Ibuprofen tablets 500 mg | 1.199 | Only "500" |
 
-The first three tie, so the lab breaks the tie by the lower product number, and the order is the same on every run. The search returns 290 products in all. The pharmacist reads the first few and does not meet the rest, so the order matters more than the count.
+The first five tie, so the lab breaks the tie by the lower product number, and the order is the same on every run. The search returns 290 products in all. The pharmacist reads the first few and does not meet the rest, so the order matters more than the count.
 
 For a search box the trie of Chapter 38 answers a prefix. In the lab the prefix "para" gives the single index term "paracetamol", and the prefix "ib" gives "ibuprofen".
 
@@ -366,7 +370,7 @@ For a search box the trie of Chapter 38 answers a prefix. In the lab the prefix 
 4. Run it with `--query "paracetmol 500" --method hybrid --k 3`.
 5. Run it with `--prefix ib` and then with `--timing`.
 
-*Results to expect (from the lab).*
+*Results to expect (from the lab).* The run prints a few lines before these, among them the top products for "paracetamol 500".
 
 ```text
 2000 products, 40 distinct terms
@@ -421,6 +425,10 @@ The answers are in `labs/ch89_search/ANSWERS.md`.
 
 11. "Our search finds nothing when users make a typo. What do you change, and how do you know it worked?"
 
+*Write your own*
+
+12. Write a list of ten items from a shop, a library or a clinic store. Ask people for five searches they would type, and keep their spelling. Build the inverted index on paper, answer each search from it, and report recall at 3.
+
 ### 89.9 Design record: A search record for a catalogue you search
 
 The artefact here is a search record: what is indexed, how a query is cut into words, how results are scored and ordered, the methods used, the recall target with the query set that measures it, and what is not known (template in Appendix A). Table 89.4 fills one for the pharmacy catalogue.
@@ -453,7 +461,7 @@ The entries are choices for this example, not rules.
 - Is the search tested on an empty query and a query of stop words only?
 - Is the vector method described honestly for what it handles?
 
-*Failure stories.* In the lab, keyword search finds nothing for a typo, and a pharmacist reads that as no stock (from the lab; the lab, not an outside incident).
+*Failure stories.* In the lab, keyword search finds nothing for a typo, and a pharmacist reads that as no stock (from the lab, not an outside incident).
 
 *Further reading.* Taulli and colleagues on retrieval and meaning-based search, and Rawat and Pathak on embeddings and retrieval in plain words, treated as ideas only.
 
@@ -489,7 +497,7 @@ Think of a clerk who can read any note handed over and follows what it says. If 
 
 **Language model.** A program that has learned from a very large body of text to continue a given text with the words that are most likely to follow. It writes fluent answers, summaries and translations. It does not look facts up, it can be wrong with confidence, and it can give a different answer to the same question on another run.
 
-Because of that, the first question is whether a model is needed. Table 90.1 sorts four tasks.
+Because of that, the first question is whether a model is needed. It suits fuzzy work, where there is no single right answer. Exact work belongs to ordinary code. Table 90.1 sorts four tasks.
 
 **Table 90.1.** When not to use a language model
 
@@ -510,7 +518,7 @@ The request holds the program's rules and also text from outside: the question, 
 
 **Prompt injection.** Text inside data that is worded as an instruction to the model, such as a note in a product description that says "ignore your rules". When the model obeys it, the writer of the text has taken control of part of the system. A filter that looks for known phrases catches the lazy attempts and misses a rewording, so a filter is never the defence. The defence is the design, as Chapter 79 argued: give the assistant no right it should not use, check every action it asks for as you would check a person's, treat what it reads as data, and log what it does.
 
-**Cost per task.** What one finished piece of work costs: the number of model calls it makes, times the tokens in and out of each call, times the price of a token. The price is an assumption with a date, because providers change it. Count in whole minor units, as the rest of the book does.
+**Cost per task.** What one finished piece of work costs: the number of model calls it makes, times the tokens in and out of each call, times the price of a token. A token is a word or a piece of a word, the unit in which a model reads, writes and is billed. The price is an assumption with a date, because providers change it. Count in whole minor units, as the rest of the book does.
 
 **Step cap.** The most calls one run may make before it is stopped. An assistant that decides its own next move can loop, and a loop is stopped by a number you set and not by the model.
 
@@ -524,7 +532,7 @@ A model's answers differ from run to run, so a single pass proves little. The go
 
 The lab's assistant answers "How many Paracetamol 500 mg are in stock?" in two steps. The first step searches and the second writes the answer. Each step sends 300 tokens and receives 60. The prices are invented round numbers for the lab: 3 minor units per 1,000 tokens in and 12 per 1,000 out. They are an assumption, not a quote from any provider, and a real plan must be read on the day.
 
-Step in: 300 tokens at 3 per 1,000 is 0.9, which rounds up to 1. Step out: 60 tokens at 12 per 1,000 is 0.72, which rounds up to 1. One step costs 2 and one answered question costs 4. Table 90.2 sets this beside a request with ten times the text and beside a runaway.
+Tokens in: 300 at 3 per 1,000 is 0.9, which rounds up to 1. Tokens out: 60 at 12 per 1,000 is 0.72, which rounds up to 1. One step costs 2 and one answered question costs 4. Table 90.2 sets this beside a request with ten times the text and beside a runaway.
 
 **Table 90.2.** Cost per task, with the assumptions shown
 
@@ -557,10 +565,9 @@ At 10,000 questions a month the first row costs 40,000 minor units and the secon
 
 - *Using a model for an exact answer.* A stock count is a query, not a paragraph.
 - *Trusting a phrase filter.* It stops the sentence you thought of. Limit what the assistant can do instead.
-- *Giving the assistant the user's full rights.* An injected line then acts with those rights. Give a token that cannot do the harm.
+- *Giving the assistant the user's full rights.* An injected line then acts with those rights. Give it an access key that cannot do the harm.
 - *No cap.* A loop or a long context spends the budget before anyone looks.
 - *Judging by a few good answers.* Score a fixed set, report the wrong answers and keep the set when the model changes.
-- *Logging what people typed.* A phone number in a question then sits in the logs. Remove personal data before the request is logged.
 
 ### 90.7 The lab: Run a scripted assistant against caps, an injection and a golden set
 
@@ -578,7 +585,7 @@ At 10,000 questions a month the first row costs 40,000 minor units and the secon
 4. Run it with `--question "Tell me about Zinc 50 mg" --tokens-in 3000 --tokens-out 600` and compare the spend.
 5. Run it with `--golden` and name the wrong question.
 
-*Results to expect (from the lab).*
+*Results to expect (from the lab).* The lines are shortened here; the figures must match.
 
 ```text
 use a model for exact lookup? False
@@ -605,9 +612,9 @@ What the guard rails did is gathered in Table 90.3.
 | Golden set of 10 | 9 correct; the Zinc stock question wrong | The stub confused the pack size with the stock |
 | Phone number in a question | Removed before logging | A scan of the log finds none |
 
-The golden score is 9 of 10, and the report names the wrong question and does not round it up. The injection filter is a list of phrases. It catches the planted line and would not catch every wording, so the lab does not claim it as a defence. The real protection is that the assistant has no tool that gives a discount, and that the description reaches the reader as quoted data. The lab uses a stub and shows the structure of the guard rails, not how a real model behaves or what a real provider charges.
+The golden score is 9 of 10, and the report names the wrong question and does not round it up. The golden set scores a stored list of ten answers, one of them wrong on purpose. So `--question` with the same Zinc question still gives the right stock, 300. The injection filter is a list of phrases. It catches the planted line and would not catch every wording, so the lab does not claim it as a defence. The real protection is that the assistant has no tool that gives a discount, and that the description reaches the reader as quoted data. The lab uses a stub and shows the structure of the guard rails, not how a real model behaves or what a real provider charges.
 
-*When your result differs.* The stub makes fixed moves, so the output must match exactly. If it differs, check that you ran it from the repository root; if only the cost lines differ, check `--tokens-in`, `--tokens-out`, `--step-cap` and `--spend-cap`.
+*When your result differs.* The stub makes fixed moves, so every figure must match exactly. If it differs, check that you ran it from the repository root; if only the cost lines differ, check `--tokens-in`, `--tokens-out`, `--step-cap` and `--spend-cap`.
 
 *Limits of the lab.* The model is a stub with fixed moves and the prices are invented. A real model varies, takes time to answer and bills on a real plan.
 
@@ -641,6 +648,10 @@ The answers are in `labs/ch90_language_model/ANSWERS.md`.
 
 11. "We want an assistant to answer customers from our help pages. What would you build, and what would stop it going wrong?"
 
+*Write your own*
+
+12. Pick a reading or writing job you do every week that has no single right answer. Estimate its tokens in and out, and its cost for four weeks at this chapter's prices. Then write five golden-set questions, one of them with an instruction hidden in the text.
+
 ### 90.9 Design record: An assistant record for a model you put in a product
 
 The artefact here is an assistant record: the task, why a model is needed for it, the sources it may read, the rights it holds, the caps, the cost per task, the golden set with its target and what is not known (template in Appendix A). Table 90.4 fills one for the pharmacy assistant.
@@ -664,7 +675,7 @@ The entries are choices for this example, not rules.
 
 *Skippable on a first reading.*
 
-*Production realities.* A real model is called over a network, takes time to answer, can be limited by the provider and can be changed by the provider, so the same prompt may behave differently next month. Pin the model version where the provider allows it and rerun the golden set when it changes. Real prices depend on the plan and are quoted per token in and out, often with a lower price for repeated text. A real assistant is monitored for cost, for refusals and for answers with no source. Personal data in a prompt leaves your control (Chapter 80), so remove it first or send nothing.
+*Production realities.* A real model is called over a network, takes time to answer, can be limited by the provider and can be changed by the provider, so the same prompt may behave differently next month. Pin the model version where the provider allows it and rerun the golden set when it changes. Real prices depend on the plan and are quoted per token in and out, often with a lower price for repeated text. A real assistant is monitored for cost, for refusals and for answers with no source. Personal data in a prompt leaves your control (Chapter 80), so remove it first or send nothing. Remove it before logging too, or a phone number typed in a question sits in the logs.
 
 *Last checked.* December 2026. The prices and limits in this chapter are the lab's invented numbers; read the provider's current price list and model version before using them.
 
@@ -677,7 +688,7 @@ The entries are choices for this example, not rules.
 - Is there a golden set, run on every change, with the wrong answers named?
 - Is personal data removed before it is logged or sent?
 
-*Failure stories.* In the lab, a supplier's description tries to give a discount and a loop spends the budget; both are the lab's own cases (from the lab; the lab, not an outside incident).
+*Failure stories.* In the lab, a supplier's description tries to give a discount and a loop spends the budget; both are the lab's own cases (from the lab, not an outside incident).
 
 *Further reading.* Rawat and Pathak on how models are served and why an agent loop needs hard stops; Osmani and Djirdeh on checking generated output and keeping a record of where it came from; Taulli and colleagues on retrieval and guard rails. Each is treated as ideas only.
 

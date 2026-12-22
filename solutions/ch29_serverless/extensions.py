@@ -1,11 +1,11 @@
-"""Chapter 29 answer key, exercises 4 to 6. Run: python -m solutions.ch29_serverless.extensions"""
+"""Chapter 29 answer key, exercises 5 to 7. Run: python -m solutions.ch29_serverless.extensions"""
 import heapq
 
 from labs.ch29_serverless import ussd_serverless_lab as lab
 
 
 def provisioned(n_warm, burst_rps=200):
-    """ex4: keep `n_warm` instances always warm (provisioned). Cold starts
+    """ex5: keep `n_warm` instances always warm (provisioned). Cold starts
     happen only when more than that are needed at once."""
     r = lab.simulate(burst_rps=burst_rps)
     times = lab.arrivals(1.0, 29, burst_rps)
@@ -30,7 +30,7 @@ def provisioned(n_warm, burst_rps=200):
 
 
 def cold_cost(cold_ms_list=(200, 800, 3000), burst_rps=200):
-    """ex5: during the noon burst, slower start-ups mean requests pile up while
+    """ex6: during the noon burst, slower start-ups mean requests pile up while
     instances start, so the platform starts even more instances."""
     out = []
     for ms in cold_ms_list:
@@ -42,7 +42,7 @@ def cold_cost(cold_ms_list=(200, 800, 3000), burst_rps=200):
 
 
 def always_on_at_night():
-    """ex6: the cheapest always-on choice for today's traffic is still two servers;
+    """ex7: the cheapest always-on choice for today's traffic is still two servers;
     compare the cost per thousand requests."""
     r = lab.simulate()
     sl = lab.serverless_cost(r["requests"], r["billed_s"])
@@ -53,8 +53,8 @@ def always_on_at_night():
 if __name__ == "__main__":
     for n in (0, 5, 20):
         before, after = provisioned(n)
-        print(f"ex4 burst of 200/s at noon, {n:2} instances provisioned: {after} cold starts (none provisioned: {before})")
+        print(f"ex5 burst of 200/s at noon, {n:2} instances provisioned: {after} cold starts (none provisioned: {before})")
     for ms, cold, p99 in cold_cost():
-        print(f"ex5 burst of 200/s, cold start {ms:4} ms: {cold} cold starts between 12:00 and 13:00")
+        print(f"ex6 burst of 200/s, cold start {ms:4} ms: {cold} cold starts between 12:00 and 13:00")
     a, b = always_on_at_night()
-    print(f"ex6 cost per 1,000 requests today: serverless ${a:.5f}, two always-on servers ${b:.5f}")
+    print(f"ex7 cost per 1,000 requests today: serverless ${a:.5f}, two always-on servers ${b:.5f}")

@@ -1,10 +1,10 @@
-"""Chapter 66 answer key, exercises 4 to 6. Run: python -m solutions.ch66_fraud_problem.extensions"""
+"""Chapter 66 answer key, exercises 5 to 7. Run: python -m solutions.ch66_fraud_problem.extensions"""
 from labs.ch66_fraud_problem import problem_lab as lab
 from labs.fraud import data
 
 
 def breakeven():
-    """ex4: the friction at which verifying every new recipient costs the same
+    """ex5: the friction at which verifying every new recipient costs the same
     as doing nothing."""
     lost0, _, _ = lab.policy("allow-all")
     lost1, bothered, _ = lab.policy("verify-new-recipient")
@@ -12,7 +12,7 @@ def breakeven():
 
 
 def warn_and_delay(friction=200.0, stop_scam=0.5, stop_takeover=0.2):
-    """ex5: for a transfer to a new recipient over three times the sender's
+    """ex6: for a transfer to a new recipient over three times the sender's
     usual amount, show a warning and delay it 30 minutes."""
     txns, _, rows = data.load()
     lost = bothered = 0.0
@@ -27,7 +27,7 @@ def warn_and_delay(friction=200.0, stop_scam=0.5, stop_takeover=0.2):
 
 
 def reported_by(day=30, windows=(7, 14)):
-    """ex6: of the frauds in the last N days before `day`, the share already
+    """ex7: of the frauds in the last N days before `day`, the share already
     reported by `day`, by kind."""
     txns, _, _ = data.load()
     out = []
@@ -39,8 +39,8 @@ def reported_by(day=30, windows=(7, 14)):
 
 
 if __name__ == "__main__":
-    print(f"ex4 verifying new recipients pays only if a check costs under {breakeven():,.0f}")
+    print(f"ex5 verifying new recipients pays only if a check costs under {breakeven():,.0f}")
     lost, bothered, cost = warn_and_delay()
-    print(f"ex5 warn and delay: fraud lost {lost:,.0f}; honest bothered {bothered:,}; total cost {cost:,.0f}")
+    print(f"ex6 warn and delay: fraud lost {lost:,.0f}; honest bothered {bothered:,}; total cost {cost:,.0f}")
     for w, kind, n, known in reported_by():
-        print(f"ex6 {kind:8} frauds in the {w} days before day 30: {n}; reported by day 30: {known}")
+        print(f"ex7 {kind:8} frauds in the {w} days before day 30: {n}; reported by day 30: {known}")

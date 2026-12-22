@@ -31,3 +31,11 @@
 ## Interview question
 
 9. Store every amount as an integer number of shillings. Record each contribution and expense as an immutable entry (who paid, how much, who shares it, the split rule), and compute each share with a remainder rule that adds up exactly and rotates who pays the extra shilling. Derive balances from the entries, never store them by hand. Settle with the greedy rule, or with an exact search for small groups, and show members the few transfers to make. Keep an audit trail so the treasurer can explain any balance, and check after every change that balances sum to zero.
+
+## Write your own
+
+10. A good answer has shares that add up to each cost exactly, balances (paid minus owed) that sum to zero, and at most n - 1 transfers for n people.
+
+   Sample: Amina pays 10,000 shillings for food and Brian 4,000 for transport, both shared with Cate. The food splits as 3,334, 3,333 and 3,333. For transport the extra shilling starts at Brian: 1,333, 1,334 and 1,333. The totals owed are 4,667, 4,667 and 4,666. The balances are Amina +5,333, Brian -667 and Cate -4,666, which sum to 0. Two transfers settle it: Cate pays Amina 4,666 and Brian pays Amina 667.
+
+   The common mistake is to round every share the same way. Three shares of 3,333 come to 9,999, and one shilling is lost.

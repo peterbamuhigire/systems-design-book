@@ -1,21 +1,21 @@
-"""Chapter 55 answer key, exercises 4 to 6. Run: python -m solutions.ch55_flash_sale.extensions"""
+"""Chapter 55 answer key, exercises 5 to 7. Run: python -m solutions.ch55_flash_sale.extensions"""
 import random
 
 from labs.ch55_flash_sale import sale_lab as lab
 
 
 def windows(cases=((20_000, 1000, 0.1), (20_000, 1000, 1), (600, 60_000, 5))):
-    """ex4: how much overlap does it take to oversell? (buyers, window ms, work ms)"""
+    """ex5: how much overlap does it take to oversell? (buyers, window ms, work ms)"""
     return [(b, w, k, lab.sell(buyers=b, window_ms=w, work_ms=k)[0]) for b, w, k in cases]
 
 
 def hold_lengths(values=(5, 8, 10, 15, 30)):
-    """ex5: the hold must outlast the slowest payment, and not much more."""
+    """ex6: the hold must outlast the slowest payment, and not much more."""
     return [(h, *lab.carts(hold_min=h)) for h in values]
 
 
 def step_order(stock=500, checkouts=2000, pay_fail=0.10, seed=556):
-    """ex6: reserve then charge, or charge then reserve? Count refunds needed
+    """ex7: reserve then charge, or charge then reserve? Count refunds needed
     when the bags run out, and bags sold."""
     out = []
     for order in ("reserve-first", "charge-first"):
@@ -44,8 +44,8 @@ def step_order(stock=500, checkouts=2000, pay_fail=0.10, seed=556):
 
 if __name__ == "__main__":
     for b, w, k, promised in windows():
-        print(f"ex4 {b:,} buyers over {w / 1000:g} s, {k:g} ms between read and write: {promised:,} bags promised")
+        print(f"ex5 {b:,} buyers over {w / 1000:g} s, {k:g} ms between read and write: {promised:,} bags promised")
     for h, sold, away, late in hold_lengths():
-        print(f"ex5 hold {h:2} minutes: {sold} sold; {away:,} told sold out; {late} payments too late")
+        print(f"ex6 hold {h:2} minutes: {sold} sold; {away:,} told sold out; {late} payments too late")
     for order, sold, refunds in step_order():
-        print(f"ex6 {order}: {sold} sold; {refunds:,} refunds")
+        print(f"ex7 {order}: {sold} sold; {refunds:,} refunds")

@@ -2,7 +2,7 @@
 
 ## Lab steps
 
-- **Step 2.** Of 3,600 calls, 151 go to the dead instance and fail, over 30.0 seconds. The registry drops weather-2 once it has missed heartbeats for 15 s, but callers keep their cached list for up to 30 s more.
+- **Step 2.** Of 3,600 calls, 151 go to the dead instance and fail, over 30.0 seconds. The callers' cache sets it here: they copied the list just as weather-2 crashed and kept it for 30 s, long after the registry dropped the instance at 11.4 s. The TTL adds to the cache when callers refresh just before the registry drops the instance. In the worst case the calls then go on for 15 + 30 = 45 s.
 - **Step 3.** With `--retry`, no call fails: a call to the dead instance fails fast (connection refused) and is retried on the next instance. 201 calls still reach the dead instance first.
 - **Step 4.** With `--ttl 6 --cache 5`, 27 calls fail over 5.2 seconds.
 - **Step 5.** One required service up 99.5%: 99.50% of advice requests succeed; three required: 98.51%; three required and three optional, all needed: 97.04%, or 98.51% with fallbacks for the optional ones; eight required: 96.07%. Availability multiplies along a chain of synchronous calls.
@@ -30,4 +30,12 @@
 
 ## Interview question
 
-10. Split the advisory platform by what changes and scales independently: farmer profiles, weather, soil data, market prices, the advice engine, SMS delivery. Instances register with a registry and send heartbeats; callers cache the list briefly and retry a failed call on another instance. The advice request needs only the profile and weather synchronously; market prices and pest images are optional, behind short timeouts with cached fallbacks, and the SMS goes out through a queue (Chapter 26). Each service owns its data; changes others need are published as events (Chapter 27). Trace requests across services and watch each dependency's error rate. Start with fewer, larger services, and split only when a team or a load needs it.
+10. Split the advisory platform by what changes and scales independently: farmer profiles, weather, soil data, market prices, the advice engine, SMS delivery. Instances register with a registry and send heartbeats; callers cache the list briefly and retry a failed call on another instance. The advice request needs only the profile, weather and soil data synchronously; market prices, the pest photo and the officer's notes are optional, behind short timeouts with cached fallbacks, and the SMS goes out through a queue (Chapter 26). Each service owns its data; changes others need are published as events (Chapter 27). Trace requests across services and watch each dependency's error rate. Start with fewer, larger services, and split only when a team or a load needs it.
+
+## Write your own
+
+11. A good answer has a list of what is truly required, the availabilities multiplied together, and a second result in which the fallback has taken one item off the required list.
+
+   Sample: lunch needs the cook (98 days in 100), piped water (95) and gas (97). 0.98 x 0.95 x 0.97 = 0.903, so lunch fails on about 10 days in 100. A filled water tank covers the dry days, so water is no longer required: 0.98 x 0.97 = 0.951, about 5 failures in 100.
+
+   The common mistake is to take the weakest item, 95%, as the answer. Another is to multiply items that fail together, such as two machines on one power line.

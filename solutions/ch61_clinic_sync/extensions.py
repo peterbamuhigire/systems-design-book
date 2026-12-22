@@ -1,11 +1,11 @@
-"""Chapter 61 answer key, exercises 4 to 6. Run: python -m solutions.ch61_clinic_sync.extensions"""
+"""Chapter 61 answer key, exercises 5 to 7. Run: python -m solutions.ch61_clinic_sync.extensions"""
 import hashlib
 
 from labs.ch61_clinic_sync import sync_lab as lab
 
 
 def average_sizes(bits=(11, 13, 15)):
-    """ex4: average chunk size about 2 KB, 8 KB and 32 KB."""
+    """ex5: average chunk size about 2 KB, 8 KB and 32 KB."""
     old = lab.register()
     new = lab.edited(old)
     out = []
@@ -17,7 +17,7 @@ def average_sizes(bits=(11, 13, 15)):
 
 
 def dedup(clinics=20, size=1_000_000):
-    """ex5: every clinic holds the same guideline document with its own name
+    """ex6: every clinic holds the same guideline document with its own name
     stamped on the first page. Unique bytes the district stores."""
     base = lab.register(size, seed=613)
     copies = [f"Health centre {c:02d}\n".encode() * (c % 3 + 1) + base for c in range(clinics)]
@@ -32,7 +32,7 @@ def dedup(clinics=20, size=1_000_000):
 
 
 def confidential():
-    """ex6: the nurse works at clinic 4; patient 7's folder in its dept 0 is
+    """ex7: the nurse works at clinic 4; patient 7's folder in its dept 0 is
     marked confidential with a deny rule for the nurse."""
     parent, files = lab.tree()
     grants = {("district/clinic4", "nurse"): "allow", ("district/clinic4/dept0/patient7", "nurse"): "deny"}
@@ -44,9 +44,9 @@ def confidential():
 
 if __name__ == "__main__":
     for avg, sent, n in average_sizes():
-        print(f"ex4 average chunk about {avg // 1024} KB: upload {sent:,} bytes; {n} chunks to list")
+        print(f"ex5 average chunk about {avg // 1024} KB: upload {sent:,} bytes; {n} chunks to list")
     for name, stored in dedup():
-        print(f"ex5 20 clinics' copies stored as {name}: {stored:,} bytes")
+        print(f"ex6 20 clinics' copies stored as {name}: {stored:,} bytes")
     n, open_, other = confidential()
-    print(f"ex6 the nurse can open {open_} of clinic 4's {n} files (the confidential folder's 4 are denied); "
+    print(f"ex7 the nurse can open {open_} of clinic 4's {n} files (the confidential folder's 4 are denied); "
           f"{other} files at clinic 5")

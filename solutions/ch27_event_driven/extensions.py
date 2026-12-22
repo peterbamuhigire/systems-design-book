@@ -1,11 +1,11 @@
-"""Chapter 27 answer key, exercises 4 to 6. Run: python -m solutions.ch27_event_driven.extensions"""
+"""Chapter 27 answer key, exercises 5 to 7. Run: python -m solutions.ch27_event_driven.extensions"""
 import random
 
 from labs.ch27_event_driven import parcel_saga_lab as lab
 
 
 def refunds_with_failures(fail=0.10, retry=True, seed=271):
-    """ex4: each refund call fails 10% of the time. Without retries the saga
+    """ex5: each refund call fails 10% of the time. Without retries the saga
     gives up; with retries (safe, because the refund is keyed by order id)
     it tries until the refund succeeds."""
     rng = random.Random(seed)
@@ -24,7 +24,7 @@ def refunds_with_failures(fail=0.10, retry=True, seed=271):
 
 
 def out_of_order(delay_rate=0.02, versioned=False, seed=272):
-    """ex5: the bus delays 2% of events by 1 to 10 places. Status read model:
+    """ex6: the bus delays 2% of events by 1 to 10 places. Status read model:
     last event wins, or (versioned) an event older than the one already
     applied for that order is ignored."""
     rng = random.Random(seed)
@@ -47,7 +47,7 @@ def out_of_order(delay_rate=0.02, versioned=False, seed=272):
 
 
 def snapshot_restart(every=1000):
-    """ex6: on restart, load the latest snapshot and replay only the events after it."""
+    """ex7: on restart, load the latest snapshot and replay only the events after it."""
     log = lab.run_sagas()
     last_snapshot = (len(log) // every) * every
     m = lab.replay(log[:last_snapshot])                  # the stored snapshot's state
@@ -60,8 +60,8 @@ def snapshot_restart(every=1000):
 if __name__ == "__main__":
     for retry in (False, True):
         due, done, calls = refunds_with_failures(retry=retry)
-        print(f"ex4 refunds {'with retries' if retry else 'no retries  '}: {done} of {due} refunded, {calls} calls")
+        print(f"ex5 refunds {'with retries' if retry else 'no retries  '}: {done} of {due} refunded, {calls} calls")
     for v in (False, True):
-        print(f"ex5 2% of events delayed up to 10 places, {'versioned' if v else 'last wins'}: {out_of_order(versioned=v)} orders show the wrong status")
+        print(f"ex6 2% of events delayed up to 10 places, {'versioned' if v else 'last wins'}: {out_of_order(versioned=v)} orders show the wrong status")
     total, replayed, same = snapshot_restart()
-    print(f"ex6 snapshot every 1,000 events: restart replays {replayed} of {total:,}; same state as a full replay: {same}")
+    print(f"ex7 snapshot every 1,000 events: restart replays {replayed} of {total:,}; same state as a full replay: {same}")

@@ -5,7 +5,7 @@ from labs.ch05_rate_limiting import rate_limit_lab as lab
 
 
 def shared_fixed_window(use_lock, servers=3, per_server=10):
-    """ex4: a dictionary stands in for the shared store. Each server handles
+    """ex5: a dictionary stands in for the shared store. Each server handles
     `per_server` requests in the same window; a barrier makes all servers read
     before any writes, the interleaving that a real race produces sometimes."""
     store = {"count": 0}
@@ -38,7 +38,7 @@ def shared_fixed_window(use_lock, servers=3, per_server=10):
 
 
 def per_client(seconds=3):
-    """ex5: one limiter per school. School A sends 50 a second, B and C 5 a second."""
+    """ex6: one limiter per school. School A sends 50 a second, B and C 5 a second."""
     limiters = {s: lab.TokenBucket() for s in "ABC"}
     sent = {"A": 50, "B": 5, "C": 5}
     accepted = {s: 0 for s in "ABC"}
@@ -72,9 +72,9 @@ def gcra_vs_bucket():
 
 
 if __name__ == "__main__":
-    print(f"ex4 3 servers x 10 requests, limit 10: no lock {shared_fixed_window(False)} allowed; "
+    print(f"ex5 3 servers x 10 requests, limit 10: no lock {shared_fixed_window(False)} allowed; "
           f"with a lock {shared_fixed_window(True)} allowed")
     r = per_client()
-    print("ex5 accepted of sent over 3 s: " + ", ".join(f"school {s} {a} of {n}" for s, (a, n) in r.items()))
+    print("ex6 accepted of sent over 3 s: " + ", ".join(f"school {s} {a} of {n}" for s, (a, n) in r.items()))
     ng, nb, same, wg, wb = gcra_vs_bucket()
-    print(f"ex6 GCRA accepts {ng}, token bucket {nb}; same requests: {same}; max in any 1 s: {wg} and {wb}")
+    print(f"ex7 GCRA accepts {ng}, token bucket {nb}; same requests: {same}; max in any 1 s: {wg} and {wb}")

@@ -1,11 +1,11 @@
-"""Chapter 45 answer key, exercises 4 to 6. Run: python -m solutions.ch45_token_hashing.extensions"""
+"""Chapter 45 answer key, exercises 5 to 7. Run: python -m solutions.ch45_token_hashing.extensions"""
 import collections
 
 from labs.ch45_token_hashing import hashing_lab as lab
 
 
 def server_fails(vnodes_list=(1, 100), dead="s3"):
-    """ex4: s3 fails; its meters go to the next server on the ring. How many
+    """ex5: s3 fails; its meters go to the next server on the ring. How many
     servers receive them, and how loaded is the busiest afterwards?"""
     keys = lab.meters()
     eight = {f"s{i}": 1 for i in range(8)}
@@ -20,7 +20,7 @@ def server_fails(vnodes_list=(1, 100), dead="s3"):
 
 
 def ring_sizes(vnodes_list=(10, 50, 100, 200, 500)):
-    """ex5: points kept by every client against evenness."""
+    """ex6: points kept by every client against evenness."""
     keys = lab.meters()
     eight = {f"s{i}": 1 for i in range(8)}
     out = []
@@ -31,7 +31,7 @@ def ring_sizes(vnodes_list=(10, 50, 100, 200, 500)):
 
 
 def bounds(cs=(1.05, 1.1, 1.25, 1.5, 2.0)):
-    """ex6: the bound c against the share of requests sent elsewhere (losing their cached state)."""
+    """ex7: the bound c against the share of requests sent elsewhere (losing their cached state)."""
     keys = lab.meters()
     reqs = lab.busy_requests(keys)
     ring = lab.Ring({f"s{i}": 1 for i in range(8)}, 10)
@@ -40,9 +40,9 @@ def bounds(cs=(1.05, 1.1, 1.25, 1.5, 2.0)):
 
 if __name__ == "__main__":
     for v, n, peak in server_fails():
-        print(f"ex4 {v:3} virtual node{'s' if v > 1 else ''}: s3's meters go to {n} server{'s' if n > 1 else ''}; "
+        print(f"ex5 {v:3} virtual node{'s' if v > 1 else ''}: s3's meters go to {n} server{'s' if n > 1 else ''}; "
               f"busiest server then holds {peak:.2f} x its share")
     for v, pts, imb in ring_sizes():
-        print(f"ex5 {v:3} virtual nodes: {pts:,} points on the ring; busiest server {imb:.2f} x its share")
+        print(f"ex6 {v:3} virtual nodes: {pts:,} points on the ring; busiest server {imb:.2f} x its share")
     for c, peak, spilled in bounds():
-        print(f"ex6 c = {c:g}: busiest server {peak:.2f} x the average; {spilled:.1%} of requests go elsewhere")
+        print(f"ex7 c = {c:g}: busiest server {peak:.2f} x the average; {spilled:.1%} of requests go elsewhere")

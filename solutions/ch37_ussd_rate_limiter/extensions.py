@@ -1,4 +1,4 @@
-"""Chapter 37 answer key, exercises 4 to 6. Run: python -m solutions.ch37_ussd_rate_limiter.extensions"""
+"""Chapter 37 answer key, exercises 5 to 7. Run: python -m solutions.ch37_ussd_rate_limiter.extensions"""
 import collections
 import random
 
@@ -6,7 +6,7 @@ from labs.ch37_ussd_rate_limiter import limiter_lab as lab
 
 
 def sticky_with_failure(nodes=4, dead=0):
-    """ex4: halfway through the minute, node `dead` fails and its subscribers
+    """ex5: halfway through the minute, node `dead` fails and its subscribers
     move to the next node, which has no counts for them."""
     reqs = lab.traffic()
     counts = [collections.Counter() for _ in range(nodes)]
@@ -23,7 +23,7 @@ def sticky_with_failure(nodes=4, dead=0):
 
 
 def window_edges():
-    """ex5: a script sends 10 requests at 0:59 and 10 at 1:01. A fixed window
+    """ex6: a script sends 10 requests at 0:59 and 10 at 1:01. A fixed window
     (reset each minute) admits both bursts; a sliding window (count the last
     60 seconds) admits only the first."""
     times = [59.0 + i * 0.05 for i in range(10)] + [61.0 + i * 0.05 for i in range(10)]
@@ -43,7 +43,7 @@ def window_edges():
 
 
 def partner_batches(batch_sizes=(1, 10, 100), limit=6000, sent=5000, nodes=4, seed=376):
-    """ex6: one partner application, 5,000 requests a minute, limit 6,000,
+    """ex7: one partner application, 5,000 requests a minute, limit 6,000,
     spread over the nodes. Batches pay off for a busy key."""
     rng = random.Random(seed)
     reqs = [rng.randrange(nodes) for _ in range(sent)]
@@ -68,8 +68,8 @@ def partner_batches(batch_sizes=(1, 10, 100), limit=6000, sent=5000, nodes=4, se
 
 if __name__ == "__main__":
     over, people = sticky_with_failure()
-    print(f"ex4 home node fails halfway: {over} sessions over the limit, from {people} subscribers")
+    print(f"ex5 home node fails halfway: {over} sessions over the limit, from {people} subscribers")
     fixed, sliding = window_edges()
-    print(f"ex5 10 requests at 0:59 and 10 at 1:01: fixed window admits {fixed}, sliding window {sliding}")
+    print(f"ex6 10 requests at 0:59 and 10 at 1:01: fixed window admits {fixed}, sliding window {sliding}")
     for b, trips, refused in partner_batches():
-        print(f"ex6 partner key, batches of {b:3}: {trips:5,} round trips for 5,000 requests; {refused} refused")
+        print(f"ex7 partner key, batches of {b:3}: {trips:5,} round trips for 5,000 requests; {refused} refused")

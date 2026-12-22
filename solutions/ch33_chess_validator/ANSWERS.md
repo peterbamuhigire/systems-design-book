@@ -31,3 +31,11 @@
 ## Interview question
 
 9. Represent the position (board, side to move, castling rights, en-passant square, move counters) and generate pseudo-legal moves per piece, then filter by playing each move and checking whether the mover's king is attacked. Validate a submitted move by checking it is in the legal list; that covers castling, en passant, promotion, pins and checks with one test. Prove the generator with perft against published counts on standard positions, and keep those counts as automated tests. Add the game-level rules (checkmate, stalemate, repetition, the fifty-move rule) on top, using the same generator.
+
+## Write your own
+
+10. A good answer has the rules written down, a full list for one small case with its exact count, and a second count with one rule left out.
+
+   Sample: Maths, English and Science fill three periods, and Science may not be first because the laboratory opens late. Three subjects have 3 x 2 x 1 = 6 orders, and 4 are legal: MES, MSE, EMS and ESM. Without the Science rule the count is 6, so this case catches the mistake. A rule about double periods would need a longer day, because no order here has one.
+
+   The common mistake is to check only that each listed result is legal. That finds results that should not be there and misses the ones that are absent; the count finds both.

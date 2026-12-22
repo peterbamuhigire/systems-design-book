@@ -1,4 +1,4 @@
-"""Chapter 32 answer key, exercises 4 to 6. Run: python -m solutions.ch32_savings_splitter.extensions"""
+"""Chapter 32 answer key, exercises 5 to 7. Run: python -m solutions.ch32_savings_splitter.extensions"""
 import random
 import time
 
@@ -6,7 +6,7 @@ from labs.ch32_savings_splitter import splitter_lab as lab
 
 
 def extra_shillings(rotate):
-    """ex4: how many 'extra' shillings each member paid over the season."""
+    """ex5: how many 'extra' shillings each member paid over the season."""
     extra = [0] * len(lab.MEMBERS)
     for k, (payer, amount, sharing) in enumerate(lab.season()):
         shares = lab.split(amount, len(sharing), k if rotate else 0)
@@ -17,7 +17,7 @@ def extra_shillings(rotate):
 
 
 def weighted_split(amount, weights):
-    """ex5: split by weights (e.g. shares held) with the largest-remainder method."""
+    """ex6: split by weights (e.g. shares held) with the largest-remainder method."""
     total = sum(weights)
     exact = [amount * w / total for w in weights]
     shares = [int(x) for x in exact]
@@ -40,7 +40,7 @@ def weighted_check(trials=10_000, seed=320):
 
 
 def optimal_cost(sizes=(8, 10, 12, 14), seed=321):
-    """ex6: time for the exact search as the group grows."""
+    """ex7: time for the exact search as the group grows."""
     rng = random.Random(seed)
     out = []
     for n in sizes:
@@ -53,11 +53,11 @@ def optimal_cost(sizes=(8, 10, 12, 14), seed=321):
 
 
 if __name__ == "__main__":
-    print(f"ex4 extra shillings paid, always starting with the first member: {extra_shillings(False)}")
-    print(f"ex4 extra shillings paid, rotating the start:                   {extra_shillings(True)}")
-    print(f"ex5 10,000 → 3:2:2 → {weighted_split(10000, [3, 2, 2])}")
+    print(f"ex5 extra shillings paid, always starting with the first member: {extra_shillings(False)}")
+    print(f"ex5 extra shillings paid, rotating the start:                   {extra_shillings(True)}")
+    print(f"ex6 10,000 → 3:2:2 → {weighted_split(10000, [3, 2, 2])}")
     br, bl, n = weighted_check()
-    print(f"ex5 {n:,} random weighted splits: rounding each share misses the total {br:,} times; "
+    print(f"ex6 {n:,} random weighted splits: rounding each share misses the total {br:,} times; "
           f"largest remainder {bl}")
     for size, best, greedy, secs in optimal_cost():
-        print(f"ex6 {size:2} members: fewest {best}, greedy {greedy}, exact search {secs:.3f} s (this machine)")
+        print(f"ex7 {size:2} members: fewest {best}, greedy {greedy}, exact search {secs:.3f} s (this machine)")

@@ -12,10 +12,10 @@ import subprocess
 import sys
 
 STEPS = ["folder", "python", "git", "environment"]
-MIN_PYTHON = (3, 10)
+MIN_PYTHON = (3, 11)
 FIX = {
     "folder": "open a terminal and cd into the cloned repository folder",
-    "python": "install Python 3.10 or newer and open a new terminal",
+    "python": "install Python 3.11 or newer and open a new terminal",
     "git": "install Git, then run: git --version",
     "environment": "create and activate a virtual environment: python -m venv .venv",
 }
