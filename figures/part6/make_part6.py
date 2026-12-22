@@ -191,7 +191,7 @@ def fig_50_1():
     c = Canvas(300, "How a song reaches the phone, and how the next one is chosen",
                "A phone plays a song and has already fetched the first 15 seconds of the likely next song. "
                "Songs come from two storage tiers: a hot tier, fast and dear to store, which serves most plays, and a cold tier, slower and cheap to store with a charge for each read, which serves the rest. "
-               "Every play is recorded. A nightly job finds similar songs from the plays and sends suggestions back to the phone, with a slot kept for new songs that nobody has played. "
+               "Every play is recorded. A nightly job finds similar songs from the plays and sends suggestions back to the phone. New songs, which nobody has played, join the suggestions through a reserved slot, not through the job. "
                f"Of the listeners given 10 suggestions, {similar:.1%} found at least one song they went on to play when the choice was by similarity, against {popular:.1%} with the most popular songs.")
     ph = phone(c, 2, 14, 118, 152)
     c.text(14, 42, "Now playing", 10.5, bold=True)
@@ -217,9 +217,9 @@ def fig_50_1():
     c.message((22, 166), (22, 246), (job.x, 246))
     c.text(94, 264, "every play", 10.5, "middle")
     c.request((job.x, 222), (74, 222), (74, 166))
-    c.text(124, 202, "suggestions", 10.5, "middle", clear=True)
-    c.request(new.left, job.right)
-    c.text(305, 202, "a slot", 10.5, "middle", clear=True)
+    c.text(122, 216, "suggestions", 10.5, "middle")
+    c.request(new.top, (new.cx, 190), (74, 190))
+    c.text(230, 185, "a reserved slot", 10.5, "middle")
     c.text(2, 292, f"Listeners with a hit in 10 suggestions: {similar:.1%} by similarity, {popular:.1%} by popularity.", 10.5)
     return c
 
@@ -491,7 +491,7 @@ def fig_55_1():
     c.request(steps[1].right, steps[2].left)
     c.text(2, 166, "The compensations, in reverse", 11, bold=True)
     c.response((steps[2].cx, 98), (steps[2].cx, 132), (undo[1].cx, 132), undo[1].top, width=1.8)
-    c.text((steps[2].cx + undo[1].cx) / 2, 125, "step 3 fails: go back", 10.5, "middle")
+    c.text((steps[2].cx + undo[1].cx) / 2, 125, "delivery fails: go back", 10.5, "middle")
     c.step(undo[1].cx + 16, 154, 1)
     c.response(undo[1].left, undo[0].right, width=1.8)
     c.step(139.5, 182, 2)
@@ -620,7 +620,7 @@ def fig_58_1():
     c.text(175, 181, "outputs", 10.5)
     c.request((300, 188), (300, 206), (co.x + co.w, 206))
     c.text(223, 200, "output", 10.5)
-    c.request((co.x, 214), (32, 214), (32, 112), "verdict", at=0)
+    c.response((co.x, 214), (32, 214), (32, 112), "verdict", at=0)
     c.icon("globe", 338, 132, 26)
     c.cross(351, 145, 13)
     c.text(351, 174, "no network", 10.5, "middle")
@@ -792,10 +792,10 @@ def fig_62_1():
     c = Canvas(308, "The junctions three searches explore on the same trip",
                "Three maps of the same city of 60 by 60 junctions show one trip from a start near the lower right to a goal up and to the left; shaded junctions are the ones the search explored, and a blue line is the route it found. "
                f"Dijkstra explores {len(runs[0][2]):,} junctions, most of the area around the start in every direction. A-star with an honest estimate at 40 km/h explores {len(runs[1][2])}, mostly towards the goal, and finds a route just as fast, {runs[1][0]:.1f} minutes. "
-               f"A-star with an estimate at 20 km/h explores only {len(runs[2][2])} but its route takes {runs[2][0]:.1f} minutes. "
+               f"A-star with an estimate at 20 km/h, so that the time left looks longer than it is, explores only {len(runs[2][2])} but its route takes {runs[2][0]:.1f} minutes. "
                f"Averages over 100 trips: {runs[0][3][0]:,.0f}, {runs[1][3][0]:,.0f} and {runs[2][3][0]:,.0f} junctions, with 0, 0 and {runs[2][3][2]} trips slower than the fastest.")
     size, k = 136, 136 / 60
-    heads = (("Dijkstra", "no estimate"), ("A*, honest", "estimate at 40 km/h"), ("A*, too high", "estimate at 20 km/h"))
+    heads = (("Dijkstra", "no estimate"), ("A*, honest", "assumes 40 km/h"), ("A*, time too high", "assumes 20 km/h"))
     for n, ((a, b), (minutes, path, seen, mean)) in enumerate(zip(heads, runs)):
         x0, y0 = 2 + n * 146, 34
 
@@ -959,8 +959,6 @@ def fig_65_1():
             c.service(cx - 19, cy - 11, 38, 22, t.upper(), "focus", 10.5)
             c.request((cx - 6, me[1] - 13), (cx - 6, cy + 11), colour=BLUE, width=1.5)
             c.request((cx + 6, cy + 11), (cx + 6, me[1] - 13), colour=BLUE, width=3.4 if t == "sfu" else 1.5)
-            c.text(cx - 13, 111, "1", 10.5, "end", clear=True)
-            c.text(cx + 14, 111, "9" if t == "sfu" else "1", 10.5, clear=True)
         out, back, _ = (v // 32 for v in data[t][0])
         c.text(cx, 160, f"sends {out}, receives {back}", 10.5, "middle")
     c.line(2, 170, 430, 170, 0.6, GREY)

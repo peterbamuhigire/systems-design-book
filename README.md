@@ -100,6 +100,7 @@ You need [Typst](https://typst.app) and PyMuPDF (`pip install -r requirements-to
 
 ```bash
 python -B tools/build_all.py           # every PDF into build/pdf, the web pages into web/, then the checks
+python -B tools/export_pack.py         # every figure and table as its own file into build/pack
 python -B tools/typeset.py --chapter 6 # one chapter, quickly, into build/master/pdf
 ```
 

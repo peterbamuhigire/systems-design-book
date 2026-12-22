@@ -683,7 +683,7 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 50.1.
 
-![A phone plays a song and has already fetched the first 15 seconds of the likely next song. Songs come from two storage tiers: a hot tier, fast and dear to store, which serves most plays, and a cold tier, slower and cheap to store with a charge for each read, which serves the rest. Every play is recorded. A nightly job finds similar songs from the plays and sends suggestions back to the phone, with a slot kept for new songs that nobody has played. Of the listeners given 10 suggestions, 78.1% found at least one song they went on to play when the choice was by similarity, against 46.5% with the most popular songs.](../figures/part6/figure_50_1.svg)
+![A phone plays a song and has already fetched the first 15 seconds of the likely next song. Songs come from two storage tiers: a hot tier, fast and dear to store, which serves most plays, and a cold tier, slower and cheap to store with a charge for each read, which serves the rest. Every play is recorded. A nightly job finds similar songs from the plays and sends suggestions back to the phone. New songs, which nobody has played, join the suggestions through a reserved slot, not through the job. Of the listeners given 10 suggestions, 78.1% found at least one song they went on to play when the choice was by similarity, against 46.5% with the most popular songs.](../figures/part6/figure_50_1.svg)
 
 **Figure 50.1.** Two storage tiers hold the songs, and a nightly job chooses what to suggest. While one song plays, the phone fetches the start of the likely next one. Source: section 50.3 and the lab in section 50.7.
 
@@ -1208,7 +1208,7 @@ def search(people, posts, radius_km=3.0, precision=5, cells="nine"):
 
 Nine cells find everyone with a fifth of the work; one cell misses 41% of the pairs; and of the three ways to record a yes, only the unique match row is both complete and single.
 
-This is drawn in Figure 52.2. Each search has two bars: the number of distance calculations it makes, and the number of workers it misses out of the 126,320 within 3 km.
+This is drawn in Figure 52.2. Each search has two measures: the number of distance calculations it makes, and the number of job-worker pairs it misses out of the 126,320 within 3 km.
 
 ![Three searches for the workers within 3 km of 200 jobs, each with two bars. Measuring every worker takes 4,000,000 distance calculations and misses none. The job's cell alone takes 111,109 but misses 52,346 of the 126,320 pairs of a job and a worker within 3 km of it. The cell and its eight neighbours take 824,698 and miss none. Both scales start at zero.](../figures/part6/figure_52_2.svg)
 
@@ -3252,9 +3252,9 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 62.1.
 
-![Three maps of the same city of 60 by 60 junctions show one trip from a start near the lower right to a goal up and to the left; shaded junctions are the ones the search explored, and a blue line is the route it found. Dijkstra explores 1,537 junctions, most of the area around the start in every direction. A-star with an honest estimate at 40 km/h explores 860, mostly towards the goal, and finds a route just as fast, 18.5 minutes. A-star with an estimate at 20 km/h explores only 166 but its route takes 19.4 minutes. Averages over 100 trips: 1,624, 727 and 161 junctions, with 0, 0 and 74 trips slower than the fastest.](../figures/part6/figure_62_1.svg)
+![Three maps of the same city of 60 by 60 junctions show one trip from a start near the lower right to a goal up and to the left; shaded junctions are the ones the search explored, and a blue line is the route it found. Dijkstra explores 1,537 junctions, most of the area around the start in every direction. A-star with an honest estimate at 40 km/h explores 860, mostly towards the goal, and finds a route just as fast, 18.5 minutes. A-star with an estimate at 20 km/h, so that the time left looks longer than it is, explores only 166 but its route takes 19.4 minutes. Averages over 100 trips: 1,624, 727 and 161 junctions, with 0, 0 and 74 trips slower than the fastest.](../figures/part6/figure_62_1.svg)
 
-**Figure 62.1.** A good estimate narrows the search without missing the fastest route. An estimate that is too high explores even less, but can return a slower route. Source: section 62.3 and the lab in section 62.7.
+**Figure 62.1.** A good estimate narrows the search without missing the fastest route. Assuming a slow 20 km/h makes the time left look longer than it is; the search explores even less, but can return a slower route. Source: section 62.3 and the lab in section 62.7.
 
 
 
