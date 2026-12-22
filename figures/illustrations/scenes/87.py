@@ -11,7 +11,7 @@ CAPTION = 'Three cables were on the list. The fourth, which nobody wrote down, r
 
 c = Canvas('The fourth cable',
            'In a school office two people are about to lift a table that carries a computer. One sits on a wooden box and points at an orange cable tied to the table leg. '
-           'Three cables with blank tags run to sockets; the orange one runs through a doorway to a clerk in the next room.')
+           'Three cables with blank tags run to sockets; the orange one runs through a doorway to the bursar in the next room.')
 room(c, 720)
 H = 700
 noticeboard(c, 640, 330, 620, W=.95, H=.62)

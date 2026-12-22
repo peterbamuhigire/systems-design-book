@@ -50,8 +50,8 @@ c.ribbon(curve([(1130, 132), (1130, 108), (1100, 101), (1072, 104)]), 7, DARK, .
 c.shape(sharp([(1050, 105), (1092, 102), (1089, 115), (1053, 118)]), LIT, 2.4)
 
 # far lane goes right, near lane goes left
-vehicle(c, 640, 540, 190, 'minibus', 90, WHITE, driver=dict(who=22), riders=3)
-boda(c, 1030, 634, 320, 'left', NAVY, rider=dict(who=9, top='jacket', top_col=OLIVE, inner=CREAM, skin=3, bottom_col=DARK))
+vehicle(c, 640, 540, 190, 'minibus', 90, WHITE, driver=dict(who=22), riders=3, shadow=dark(TAR, .45))
+boda(c, 1030, 634, 320, 'left', NAVY, rider=dict(who=9, top='jacket', top_col=OLIVE, inner=CREAM, skin=3, bottom_col=DARK), shadow=dark(TAR, .45))
 
 
 def handset(show=None, land=False, back=False):
@@ -107,7 +107,7 @@ talker.draw()
 
 # ------------------------------------------------------------------ 4. calling a ride at the kerb
 caller = Person(c, 812, 880, 520, view='back_tq', face='right', who=11, skin=4, hair='afro', top='tshirt', top_col=CREAM, bottom_col=NAVY, look=(1010, 420),
-                near=at(742, 592, 'grip', handset('map'), angle=200, item_angle=-10, item_scale=1.2), far=at(908, 366, 'raise', angle=-80))
+                near=at(742, 592, 'grip', handset('map'), angle=200, item_angle=-10, item_scale=1.2), far=at(908, 366, 'raise', angle=-80, flip=True))
 caller.draw()
 
 # ------------------------------------------------------------------ 3. watching a film, seated in front

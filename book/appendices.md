@@ -437,11 +437,11 @@ Read these when you design and review real systems. The first three are about ju
 | Rawat and Pathak, *Mastering Large Language Models* (Apress, 2026) | A map of serving ideas and the capped agent loop | Several claims are overstated or unsourced; check each against a primary source |
 | Carter, *A Holistic View of Software and Enterprise Architecture* (2024) | Ideas on source of record and staged migration | No sources and some self-made terms; ideas only |
 
-Two further books are named in the further reading of Chapters 79 to 81, 84 and 87 to 90: Bellemare, *Building Event-Driven Microservices*, and Taulli, Anderson and de Vries, *Building a Data and AI Platform with PostgreSQL*. Table F.2 gives their details and says which ideas the chapters adapt.
-
 ### E.3 How the list was made
 
 Each book was read in full, and its errors were noted. A book is listed only if its ideas help a reader of this book and its faults can be named. The reading notes are private. This appendix holds titles and verdicts, in our own words, and no extracts.
+
+Two further books are named in the further reading of Chapters 79 to 81, 84 and 87 to 90: Bellemare, *Building Event-Driven Microservices*, and Taulli, Anderson and de Vries, *Building a Data and AI Platform with PostgreSQL*. Table F.2 gives their details and says which ideas the chapters adapt.
 
 ## Appendix F: Sources register
 

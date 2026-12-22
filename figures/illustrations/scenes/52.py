@@ -46,7 +46,7 @@ wave(886, 168, 38, 180, 0)
 
 c.path([oval(470, 975, 150, 22)], mix(SHADOW, EARTH, .4))
 p = person(c, 460, 972, 700, view='back_tq', face='right', who=4, skin=3, top='tshirt', top_col=WHITE, bottom_col=GREY, hat='cap', hat_col=NAVY, look=(1000, 200),
-           far=at(630, 385, 'raise', angle=-85), near=at(372, 645, 'grip', 'brush', PALE, angle=100, item_angle=150, item_scale=1.5))
+           far=at(630, 385, 'raise', angle=-85, flip=True), near=at(372, 645, 'grip', 'brush', PALE, angle=100, item_angle=150, item_scale=1.5))
 wave(616, 374, 62, 180, 0)
 for x, y, r in ((500, 545, 7), (500, 590, 5), (505, 470, 6), (478, 850, 6), (512, 780, 8), (450, 565, 4)):  # splashes of paint on the clothes
     c.fill(oval(x, y, r, r * .8), mix(PALE, NAVY, .25))

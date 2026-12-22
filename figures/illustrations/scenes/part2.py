@@ -11,7 +11,7 @@ CAPTION = 'In this part the blocks are databases, caches and queues. Look at eac
 
 c = Canvas('Know each block first',
            'On open ground beside a half-built brick wall, a builder holds up an orange block with four square holes and studies it. '
-           'A second builder bends to set down another block in a spaced row. Every block has a different shape. Both wear hard hats.')
+           'A second builder bends to set down another block among several on the ground. Every block has a different shape. Both wear hard hats.')
 H = 800
 M = H / 1.7
 CLAY = mix(MAROON, SAND, .45)

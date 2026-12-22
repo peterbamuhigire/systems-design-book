@@ -9,7 +9,7 @@ from kit import *  # noqa: E402,F403
 CAPTION = 'The token on the phone works in this meter only. The purchase had to reach the one server that knows it.'
 
 c = Canvas('A token for one meter',
-           'At night a man types into the keypad of an electricity meter on the wall of a house. He reads the token from the phone in his other hand. '
+           'At night a man types into the keypad of an electricity meter on the wall of a house. The token is on the phone in his other hand. '
            'A girl beside him holds a torch, and its beam lights the meter.')
 NIGHT = mix(NAVY, INK, .25)
 WALLN = mix(NAVY, CREAM, .52)

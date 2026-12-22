@@ -11,7 +11,7 @@ CAPTION = 'Nineteen people were served quickly and one was not. The average spea
 
 c = Canvas('Nineteen served, one still waiting',
            'A service hall with a row of windows along the back wall. Nineteen people walk away to the door on the right. In front, in a row of empty chairs, '
-           'one tired woman in an orange dress still sits under the wall clock, holding a blank slip.')
+           'one tired woman in an orange dress still sits under the wall clock, holding a small paper slip.')
 
 # the hall
 room(c, 392)

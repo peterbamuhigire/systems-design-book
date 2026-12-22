@@ -489,7 +489,7 @@ The entries are choices for this example, not rules.
 
 *Needs: Chapter 79 (a program that reads text is an actor with limits), Chapter 84 (a golden set checks output that differs from run to run) and Chapter 89 (retrieval finds the text an answer is built from). You will meet: language model, prompt injection, cost per task, step cap, spend cap. Time: about 2 hours to read, 1 hour for the lab.*
 
-![In a pharmacy a smiling clerk reads an orange note pinned to a large medicine box while writing on the price tag that hangs from it. Through the open door behind, the supplier who brought the boxes walks away.](../figures/illustrations/out/90.svg)
+![In a pharmacy a smiling clerk reads an orange note pinned to a large medicine box while writing on the price tag that hangs from it. Through the open door behind, the supplier who brought the box walks away.](../figures/illustrations/out/90.svg)
 
 **Opening picture.** The clerk obeys a note the supplier pinned to the box. The clerk stands for the assistant, the note for one line in a description.
 

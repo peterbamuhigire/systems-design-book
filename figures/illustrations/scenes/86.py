@@ -33,7 +33,7 @@ c.ribbon([(25, 204), (50, 186), (78, 190)], 7, DARK, .95)
 c.path([[(56, 200, 1), (100, 200, 1), (150, 556, 1), (5, 556, 1)]], '#D9D2C4')
 c.shape([(52, 186, 1), (104, 186, 1), (98, 202, 1), (58, 202, 1)], CREAM, 2.4)
 person(c, 78, 562, 235, view='tq', face='right', who=91, hair='cropped', skin=3, top='shirt', top_col=t(CREAM, .2), bottom_col=NAVY, look=(400, 480), mood='tired')
-vehicle(c, 345, 632, 158, 'minibus', 80, t(WHITE, .15), driver=dict(who=92, top_col=OLIVE, skin=3))
+vehicle(c, 345, 632, 158, 'minibus', 80, t(WHITE, .15), driver=dict(who=92, top_col=OLIVE, skin=3), shadow=dark(t(GREY, .4), .45))
 
 # the shelter
 for x in (560, 1440):

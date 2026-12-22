@@ -542,7 +542,7 @@ def at(x, y, kind='open', item=None, col=None, angle=None, item_angle=0, item_sc
                 item_scale=item_scale, flip=flip, elbow=elbow, behind=behind)
 
 
-def hand(c, x, y, size, angle=0, kind='open', skin=1, item=None, col=None, item_angle=0, item_scale=1, mirror=False, arm=None, w=None):
+def hand(c, x, y, size, angle=0, kind='open', skin=1, item=None, col=None, item_angle=0, item_scale=1, mirror=False, arm=None, w=None, nails=True):
     """A hand on its own: wrist at (x, y), size = hand length, fingers towards angle; mirror swaps the thumb side.
     arm = extra outline segments joined to the palm without a line."""
     H, k, m = HANDS[kind], size / 100, -1 if mirror else 1
@@ -574,7 +574,7 @@ def hand(c, x, y, size, angle=0, kind='open', skin=1, item=None, col=None, item_
         draw()
     for i, (pts, r) in enumerate(H['over']):
         th = i == len(H['over']) - 1
-        _finger(c, pts, r, sk, fw, T, k, size > 60 and kind not in ('grip', 'fist'), th,
+        _finger(c, pts, r, sk, fw, T, k, nails and size > 60 and kind not in ('grip', 'fist'), th,
                 kind in ('phone', 'keypad', 'phone_front') and not th)
     return g
 
@@ -1267,7 +1267,10 @@ class Person:
                 p = s.B(sd * s.sw * 1.16, s.C(.865)[1] - 366 * armk, s.C(.865)[0] + (22 if s.pose != 'bend' else 40))
                 t = K(*p, 'relax', 90)
         H = HANDS[t['kind']]
+        if t['kind'] == 'flat':  # a palm resting on something shows its back: the left hand (sd 1) as drawn, the right hand mirrored
+            m = 1 if sd > 0 else -1
         m = -m if t['flip'] else m
+        palm_view = t['kind'] in ('open', 'raise') and (m < 0) != (sd > 0)  # we look into the palm, so no nails
         g = H['grip']
         tx, ty = t['x'], t['y']
         ang = math.atan2(ty - S[1], tx - S[0]) if t['angle'] is None else math.radians(t['angle'])
@@ -1310,7 +1313,7 @@ class Person:
         thumb = (m < 0)
         arm = [(S, E, U), J, (E, W, F)] if not long else [(lerp(E, W, .75), W, [(0, 17 * b, 17 * b), (1, 15.5 * k * armk, 15.5 * k * armk)])]
         s.arm_pts = (S, E, W)
-        s.grip[nm] = hand(c, W[0], W[1], size, deg, t['kind'], s.sk[0], t['item'], t['col'], t['item_angle'], t['item_scale'], thumb, arm, w)
+        s.grip[nm] = hand(c, W[0], W[1], size, deg, t['kind'], s.sk[0], t['item'], t['col'], t['item_angle'], t['item_scale'], thumb, arm, w, not palm_view)
         if not long and h_ok(s):  # shade under the arm
             for p, q, pr in ((S, E, U), (E, W, F)):
                 dn = 1 if q[0] > p[0] else -1
@@ -1583,9 +1586,9 @@ class Person:
         lo = s.B(0, 330, 90) if s.pose not in ('sit', 'ride') else s.B(0, s.pel[1] + 25, 200)
         P = [s.on(.8, 26, 8), s.on(.55, 50, 8), s.on(.36, 82, 8), s.on(.05, 78, 9)]
         M = [s.on(.8, -26, 8), s.on(.55, -50, 8), s.on(.36, -82, 8), s.on(.05, -78, 9)]
-        hw = abs(P[-1][0] - M[-1][0]) / 2
+        hw = (P[-1][0] - M[-1][0]) / 2  # signed, so the hem never crosses the waist
         cx = (P[-1][0] + M[-1][0]) / 2 + (lo[0] - s.B(0, 330, 0)[0]) * .3
-        c.shape([(*P[0], 1)] + P[1:] + [(cx + hw * s.fd * .95, lo[1], 1), (cx - hw * s.fd * .95, lo[1], 1)] + M[::-1][:-1] + [(*M[0], 1)], s.apron, w * .8)
+        c.shape([(*P[0], 1)] + P[1:] + [(cx + hw * .95, lo[1], 1), (cx - hw * .95, lo[1], 1)] + M[::-1][:-1] + [(*M[0], 1)], s.apron, w * .8)
         for e in (1, -1):
             c.ink([s.on(.8, 25 * e, 8), s.on(.99, 62 * e, 5)], w * 1.4, col=dark(s.apron, .3), end=.9)
         if s.h > 330:
@@ -1611,6 +1614,9 @@ class Person:
         d = math.dist(a, b) or 1
         b = (b[0] + (b[0] - a[0]) / d * 18 * k, b[1] + (b[1] - a[1]) / d * 18 * k)
         pr = [(0, r * 1.25 * k, r * 1.25 * k), (.35, r * 1.06 * k, r * 1.06 * k), (.65, r * k, r * k), (1, r * k, r * k)]
+        if abs(s.sa) > .7:  # seen from the side the nape slopes in under the hair
+            back = lambda q: (q, r * k) if s.fd > 0 else (r * k, q)
+            pr[2:] = [(.62, *back(r * .97 * k)), (.82, *back(r * .78 * k)), (1, *back(r * .4 * k))]
         c.limbs([(a, b, pr)], s.sk[0], s.w)
         if s.ca > -.35 and s.h > 200:
             f = s.fd * abs(s.sa)
@@ -1955,7 +1961,7 @@ _SPECS = {
 _SPECS['van'] = dict(_SPECS['minibus'], win=[])
 
 
-def vehicle(c, x, y, h, kind='minibus', yaw=90, col=WHITE, driver=None, riders=0, start=0, cargo='box', cargo_col=STONE, ink=INK, w=1):
+def vehicle(c, x, y, h, kind='minibus', yaw=90, col=WHITE, driver=None, riders=0, start=0, cargo='box', cargo_col=STONE, ink=INK, w=1, shadow=None):
     """Right-hand-drive vehicle without plates. kind: minibus, van, saloon, bus, lorry. Anchor: ground under its middle; h = standing adult there.
     yaw: 90 faces right (driver's side to us), -90 left, 40 / -40 three-quarter front, 0 front, 140 rear. driver = dict of Person arguments
     (True for a plain one), riders = heads in the windows, cargo: 'box', 'open' (sacks) or None. Returns its Cam (X = its left, Z = forwards)."""
@@ -1969,7 +1975,7 @@ def vehicle(c, x, y, h, kind='minibus', yaw=90, col=WHITE, driver=None, riders=0
     glass, dk = mix(PALE, '#FFFFFF', .25) if ink == INK else mix(PALE, PAPER, .4), DARK if ink == INK else ink
     sides = [q for q in (1, -1) if s.faces(W(-half, .9, q * S['w']), (-q, 0, 0))]
     lo = [s.P(*W(*p)) for p in ((.12, 0, -S['w'] - .08), (.12, 0, S['w'] + .08), (-S['L'] - .1, 0, S['w'] + .08), (-S['L'] - .1, 0, -S['w'] - .08))]
-    c.path([lo], mix(SHADOW, PAPER, .35))
+    c.path([lo], shadow or mix(SHADOW, PAPER, .35))
     for q in (1, -1):
         for l in S['wheels']:
             for off in (0, .12):
@@ -2100,7 +2106,7 @@ def vehicle(c, x, y, h, kind='minibus', yaw=90, col=WHITE, driver=None, riders=0
     return s
 
 
-def boda(c, x, y, h, face='right', col=NAVY, rider=None, passenger=None, ink=INK):
+def boda(c, x, y, h, face='right', col=NAVY, rider=None, passenger=None, ink=INK, shadow=None):
     """Boda-boda motorcycle seen from the side. rider / passenger: dicts of Person arguments (the rider gets a helmet).
     Anchor: ground midway between the wheels. Returns (rider, passenger)."""
     f, m, w = 1 if face == 'right' else -1, h / 1.7, 1.1 + h * .0034
@@ -2114,7 +2120,7 @@ def boda(c, x, y, h, face='right', col=NAVY, rider=None, passenger=None, ink=INK
     if rider is not None:
         k = dict(base, hat='helmet', hat_col=col, who=3, near=at(*B(.4, 1.07), 'grip', angle=15 if f > 0 else 165), far=at(*B(.42, 1.09), 'grip', angle=15 if f > 0 else 165))
         R = Person(c, *B(-.16, -.02), h, **dict(k, **rider))
-    c.path([oval(x, y, .95 * m, .07 * m, 14)], SHADOW)
+    c.path([oval(x, y, .95 * m, .07 * m, 14)], shadow or SHADOW)
     for p in (P, R):
         if p:
             p.far()

@@ -7,7 +7,7 @@ sys.path.insert(0, str(HERE))
 import kit  # noqa: E402
 from kit import *  # noqa: E402,F403
 
-CAPTION = 'A system grows like this stall: one cook and one pot serve three customers, but a long line needs more hands and a bigger pot.'
+CAPTION = 'A system grows like this stall: one cook and one pot serve three customers, but a long line needs more hands and more pots.'
 
 c = Canvas('The same stall, before and after it grew',
            'Two views of one roadside food stall with a striped awning. On the left one cook serves three customers from an orange pot. '

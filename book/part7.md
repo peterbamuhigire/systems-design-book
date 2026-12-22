@@ -1847,7 +1847,7 @@ Now do the same for your own system.
 
 ![A customer with banknotes in one hand waits at an office counter and watches an hourglass whose top half is nearly empty. Behind the counter a guard is still searching an open bag.](../figures/illustrations/out/74.svg)
 
-**Opening picture.** The bag check stands for the fraud check. The sand is nearly gone, the check is not finished, and the customer still waits to send money.
+**Opening picture.** The bag check stands for the fraud check. The sand is nearly gone, the check is not finished, and the customer waits.
 
 ### 74.1 The problem: A check that runs late must still be answered
 

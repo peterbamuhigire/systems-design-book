@@ -19,6 +19,7 @@ noticeboard(c, 250, 210, 520, W=1.0, H=.62, papers=5)
 
 man = Person(c, 1070, 1000, 860, view='tq', face='left', who=6, age='young', skin=3, hair='afro', mood='worried', top='shirt', top_col=PALE, bottom_col=GREY, look=(640, 560),
              far=at(868, 470, 'pinch', 'slip', angle=185, item_scale=2.2), near=at(1185, 660, 'relax'))
+man._leg(1)
 man.body()
 T = Cam(c, 800, 1010, 860, 0, eye=3.2, dist=8)
 for X in (-.98, .9):

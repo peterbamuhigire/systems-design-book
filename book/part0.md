@@ -2051,7 +2051,7 @@ Further reading: Chapter F10 on the maths that the book uses and Chapter 84 on d
 
 *Needs: Chapters F3, F7, F8 and F9. You will meet: average, median, percentile, power, logarithm, probability, independent events, rate, Little's Law, estimate. Time: about 4 hours to read and practise, 45 minutes for the lab.*
 
-![A service hall with a row of windows along the back wall. Nineteen people walk away to the door on the right. In front, in a row of empty chairs, one tired woman in an orange dress still sits under the wall clock, holding a blank slip.](../figures/illustrations/out/f10.svg)
+![A service hall with a row of windows along the back wall. Nineteen people walk away to the door on the right. In front, in a row of empty chairs, one tired woman in an orange dress still sits under the wall clock, holding a small paper slip.](../figures/illustrations/out/f10.svg)
 
 **Opening picture.** Nineteen people were served quickly and one was not. The average speaks for the nineteen, so it hides the one still in the chair.
 

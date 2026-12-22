@@ -27,7 +27,7 @@ Chapters 47 to 65 design the products people use every day.
 
 *Needs: Chapter 14 (a cache keeps work close to the reader), Chapter 26 (a queue carries work to background workers) and Chapter 45 (one busy key can overload one server). You will meet: fan-out on write, fan-out on read, hybrid feed. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-![A woman sits on her veranda and reads a phone. Beyond the veranda two neighbours talk on the path, and behind them stand a church with a cross, a mosque with a dome and a minaret, and a row of market stalls.](../figures/illustrations/out/47.svg)
+![A woman sits on her veranda and reads a phone. Beyond the veranda two neighbours talk beside the path, and behind them stand a church with a cross, a mosque with a dome and a minaret, and a row of market stalls.](../figures/illustrations/out/47.svg)
 
 **Opening picture.** Neighbours, church, mosque and market all post notices. Do they reach her page when they are posted, or when she opens it?
 
@@ -1994,7 +1994,7 @@ Further reading: Hector Garcia-Molina and Kenneth Salem, "Sagas", SIGMOD 1987 (l
 
 *Needs: Chapter 40 (caches near the viewer), Chapter 45 (placing data across servers) and Chapter 49 (a film stored once in several bitrates). You will meet: predictive fill, steering, shared hot set. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-![Dusk in a small town. On the left a family of four, seen from behind, watches a film on a small television in a lit room. On the right a man carries three film reels from the open back of a van to a shop, where the shopkeeper waits at the lit door.](../figures/illustrations/out/56.svg)
+![Night in a small town. On the left a family of four, seen from behind, watches a film on a small television in a lit room. On the right a man carries three film reels from the open back of a van to a shop, where the shopkeeper waits at the lit door.](../figures/illustrations/out/56.svg)
 
 **Opening picture.** Film reels reach the shop at night, ready for tomorrow's viewers. A film service also fills its local servers overnight.
 

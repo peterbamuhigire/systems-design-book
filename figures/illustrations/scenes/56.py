@@ -10,7 +10,7 @@ CAPTION = "Film reels reach the shop at night, ready for tomorrow's viewers. A f
 
 NIGHT = '#8FA3B8'
 c = Canvas('Tonight\'s films, delivered early',
-           'Dusk in a small town. On the left a family of four, seen from behind, watches a film on a small television in a lit room. On the right a man carries three film reels from the open back of a van '
+           'Night in a small town. On the left a family of four, seen from behind, watches a film on a small television in a lit room. On the right a man carries three film reels from the open back of a van '
            'to a shop, where the shopkeeper waits at the lit door.', bg=NIGHT)
 
 # evening sky and street

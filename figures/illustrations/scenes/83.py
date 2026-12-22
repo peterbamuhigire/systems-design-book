@@ -52,6 +52,9 @@ for x, y, r in ((400, 915, 90), (1130, 915, 90), (400, 978, 110), (1300, 968, 10
 a, b = u(-.4, .875 - .002), u(.4, .873)
 person(c, 385, 912, H, view='profile', face='right', who=73, sex='f', hat='wrap', hat_col=MAROON, skin=2, top='blouse', top_col=PALE, bottom='skirt', bottom_col=NAVY, mood='worried', lean=6, look=a, near=at(*a, 'tap'), far=at(560, 520, 'flat'))
 person(c, 1115, 912, H, view='profile', face='left', who=74, hair='balding', beard='full', glasses=True, skin=2, top='sweater', top_col=NAVY, bottom_col=GREY, mood='concentrating', look=b, near=at(*b, 'tap'), far=at(940, 520, 'flat'))
+c.shape(rect(258, 842, 124, 130), WOOD, 3)  # an upturned crate to sit on
+for y in (885, 929):
+    c.ribbon([(258, y), (382, y)], 2.4, INK, .95)
 person(c, 345, 975, H, view='profile', face='right', pose='sit', seat=.2, who=75, hair='cropped', skin=4, top='tshirt', top_col=WHITE, bottom_col=OLIVE, mood='worried', look=u(-.4, .2), near=at(*u(-.4, .35), 'tap'), far=at(556, 660, 'flat'))
 q = u(.4, .17)
 c.ribbon(curve([q, (1040, 850), (1135, 770), (1190, 688), (1204, 655)]), 8, INK, .9)

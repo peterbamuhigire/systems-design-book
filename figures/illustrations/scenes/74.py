@@ -6,7 +6,7 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 from kit import *  # noqa: E402,F403
 
-CAPTION = 'The bag check stands for the fraud check. The sand is nearly gone, the check is not finished, and the customer still waits to send money.'
+CAPTION = 'The bag check stands for the fraud check. The sand is nearly gone, the check is not finished, and the customer waits.'
 
 c = Canvas('The check outlasts the sand',
            'A customer with banknotes in one hand waits at an office counter and watches an hourglass whose top half is nearly empty. '

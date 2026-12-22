@@ -4,7 +4,7 @@ Chapters 1 to 11 build the vocabulary of performance, consistency and failure th
 
 ![Two views of one roadside food stall with a striped awning. On the left one cook serves three customers from an orange pot. On the right the stall is longer, four cooks work behind it and a line of ten people bends back into the distance.](../figures/illustrations/out/part1.svg)
 
-**Opening picture.** A system grows like this stall: one cook and one pot serve three customers, but a long line needs more hands and a bigger pot.
+**Opening picture.** A system grows like this stall: one cook and one pot serve three customers, but a long line needs more hands and more pots.
 
 *The problem.* A system that works for ten users can fail for ten thousand, and you cannot say how or why without agreed words and a way to measure.
 
@@ -2761,7 +2761,7 @@ Further reading: Tyler Akidau et al., "The Dataflow Model", *Proceedings of the 
 
 *Needs: Chapter 2 (load and waiting); Chapter 9 (queues and timeouts). You will meet: fault, failure, exponential backoff, jitter, circuit breaker, redundancy. Time: about 2 hours to read, 1.5 hours for the lab.*
 
-![A door in the front of an office has opened only a little and an attendant holds up a hand in the gap. People press in from both sides and from the front, two with phones in their hands, and nobody can pass.](../figures/illustrations/out/11.svg)
+![A door in the front of an office has opened only part of the way and an attendant holds up a hand in the gap. People press in from both sides and from the front, two with phones in their hands, and nobody can pass.](../figures/illustrations/out/11.svg)
 
 **Opening picture.** Everybody turned away has come back at once, so nobody gets through. Apps that all try again together do the same to a database.
 

@@ -6,7 +6,7 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 from kit import *  # noqa: E402,F403
 
-CAPTION = 'The white pawn may take the black one that has just passed it, but only on this move. A rule this rare is easily missed.'
+CAPTION = 'The raised pawn may take the black one that just moved beside it, but only on this move. Such a rare rule is easily missed.'
 
 c = Canvas('Is this move allowed?',
            'Two pupils sit on either side of a chessboard. The pupil with the white pieces holds up one pawn, and an arbiter leans over the table to look at it. '

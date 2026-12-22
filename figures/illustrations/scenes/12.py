@@ -66,7 +66,7 @@ c.path([oval(1210, 962, 260, 22)], mix(SHADOW, PAPER, .1))
 for i, (dx, yw) in enumerate(((0, 14), (6, 9), (-4, 17))):
     carton(c, 1250 + dx, 955 - i * 156, H, W=.62, H=.35, D=.45, yaw=yw)
 man = Person(c, 890, 955, H, view='profile', face='right', who=14, sex='m', age='old', hair='balding', glasses=True, skin=3, top='shirt', top_col=CREAM, bottom_col=GREY,
-             belt=BROWN, mood='concentrating', look=(1180, 400), lean=4, near=at(1090, 470, 'open', angle=-20), far=at(1100, 480, 'open', angle=-20))
+             belt=BROWN, mood='concentrating', look=(1180, 400), lean=4, near=at(1090, 470, 'open', angle=-20), far=at(1100, 480, 'open', angle=-20, flip=True))
 man.far()
 man.body()
 carton(c, 1190, 490, H, W=.6, H=.35, D=.42, yaw=12)

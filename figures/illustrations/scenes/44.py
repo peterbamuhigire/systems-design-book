@@ -49,10 +49,12 @@ for i in range(1, 30):
     c.ribbon([(L - 20 + t * (R_ - L + 40), 95), (L - 62 + t * (R_ - L + 124), 186)], 1.8, LINE, .95)
 
 
-def slip(x, y, col, H=190):
+def slip(x, y, H=190, halo=False):
     """A printed slip hanging over the counter edge; every slip carries the same marks."""
-    c.shape([(x, y, 1), (x + 84, y, 1), (x + 84, y + 38), (x + 86, y + H, 1), (x + 2, y + H, 1), (x, y + 38)], col, 3.2)
-    mark = WHITE if col == ORANGE else GREY
+    if halo:  # an orange edge picks out the second slip; the paper and the marks stay the same
+        c.shape([(x - 11, y, 1), (x + 95, y, 1), (x + 97, y + H + 11, 1), (x - 9, y + H + 11, 1)], ORANGE, 3.2)
+    c.shape([(x, y, 1), (x + 84, y, 1), (x + 84, y + 38), (x + 86, y + H, 1), (x + 2, y + H, 1), (x, y + 38)], WHITE, 3.2)
+    mark = GREY
     c.fill(oval(x + 43, y + 62, 13), mark)
     for i, (a, b) in enumerate(((.14, .86), (.14, .62), (.14, .74), (.14, .5))):
         v = y + 92 + i * 21
@@ -60,12 +62,12 @@ def slip(x, y, col, H=190):
 
 
 # printer with the second slip coming out; the first slip, torn off, lies beside it
-slip(560, 556, WHITE)
+slip(560, 556)
 c.shape(rrect(404, 470, 132, 92, 12), mix(DARK, STEEL, .35), 3.6)
 c.shape([(414, 470, 1), (428, 446, 1), (512, 446, 1), (526, 470, 1)], mix(DARK, STEEL, .55), 3)
 c.fill(rect(420, 542, 100, 10), INK)
 c.fill(oval(512, 492, 6), PALE)
-slip(428, 547, ORANGE, 199)
+slip(428, 547, 199, halo=True)
 
 c.fill(oval(1190, 966, 110, 16), mix(SHADOW, EARTH, .3))
 person(c, 1190, 960, 760, view='back_tq', face='left', who=14, sex='f', hair='braids', skin=1, top='blouse', top_col=MAROON, bottom_col=NAVY, look=(740, 480),

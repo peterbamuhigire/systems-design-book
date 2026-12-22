@@ -10,7 +10,7 @@ from kit import *  # noqa: E402,F403
 CAPTION = 'Everybody turned away has come back at once, so nobody gets through. Apps that all try again together do the same to a database.'
 
 c = Canvas('One door, everybody at once',
-           'A door in the front of an office has opened only a little and an attendant holds up a hand in the gap. '
+           'A door in the front of an office has opened only part of the way and an attendant holds up a hand in the gap. '
            'People press in from both sides and from the front, two with phones in their hands, and nobody can pass.')
 fine = kit._thin
 kit._thin = lambda q, tol: fine(q, max(tol, .55))  # coarser curves for a crowd
@@ -72,6 +72,6 @@ for x, y, v, f, kw, a, b in sorted(N, key=lambda n: n[1]):
     kw = dict(dict(bottom_col=NAVY, mood='speaking', look=(745, 330)), **kw)
     for nm, q in (('near', a), ('far', b)):
         if q:
-            kw[nm] = at(x + q[0] * t, y - q[1] * t, q[3], col=DARK if 'phone' in q[3] else None, angle=q[2])
+            kw[nm] = at(x + q[0] * t, y - q[1] * t, q[3], col=DARK if 'phone' in q[3] else None, angle=q[2], flip=nm == 'far')
     person(c, x, y, t, view=v, face=f, pose='walk', step=.6, lean=8, **kw)
 c.save(HERE / 'out' / '11.svg')

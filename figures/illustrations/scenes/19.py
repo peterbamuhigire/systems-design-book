@@ -28,9 +28,9 @@ c.fill(rect(-20, 640, 1105, 30), mix(STONE, PAPER, .55))
 c.ribbon([(-5, 640), (500, 640), (1085, 640)], 1.6, LINE)
 
 # door, half open, to the right of the window
-c.shape(rect(836, 190, 164, 450), mix(NAVY, PAPER, .3), 3, ink=LINE)
-for y in (214, 430):
-    c.shape(rect(858, y, 120, 190), mix(NAVY, PAPER, .42), 2, ink=LINE)
+c.shape(rect(836, 104, 164, 536), mix(NAVY, PAPER, .3), 3, ink=LINE)
+for y in (128, 384):
+    c.shape(rect(858, y, 120, 230), mix(NAVY, PAPER, .42), 2, ink=LINE)
 c.shape(oval(980, 420, 6), STONE, 2, ink=LINE)
 
 # window opening with the room behind
@@ -55,7 +55,7 @@ teller._arm('far')
 
 # the member on the veranda
 c.path([oval(722, 672, 90, 10, 14)], mix(STONE, SHADOW, .7))
-person(c, 722, 670, 590, view='profile', face='left', who=22, sex='m', age='old', skin=3, hair='balding', beard='full', top='jacket', top_col=GREY, inner=WHITE, bottom_col=DARK, mood='pleased',
+person(c, 722, 670, 520, view='profile', face='left', who=22, sex='m', age='old', skin=3, hair='balding', beard='full', top='jacket', top_col=GREY, inner=WHITE, bottom_col=DARK, mood='pleased',
        look=(430, 260), near=at(626, 384, 'open', angle=165), far=at(716, 400))
 
 # plants and a bench by the wall

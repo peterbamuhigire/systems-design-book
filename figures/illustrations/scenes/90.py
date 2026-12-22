@@ -10,7 +10,7 @@ CAPTION = 'The clerk obeys a note the supplier pinned to the box. The clerk stan
 
 c = Canvas('The note on the box',
            'In a pharmacy a smiling clerk reads an orange note pinned to a large medicine box while writing on the price tag that hangs from it. '
-           'Through the open door behind, the supplier who brought the boxes walks away.')
+           'Through the open door behind, the supplier who brought the box walks away.')
 room(c, 700)
 shelf(c, 330, 700, 560, W=1.9, H=1.95, rows=5, ink=LINE, seed=23, col=mix(WOOD, PAPER, .45))
 doorway(c, 1290, 700, 290, 590, h=230)
@@ -42,9 +42,9 @@ for i, e in enumerate((.02, 0, -.03, -.1)):
 c.shape(oval(*F(-.095, .41), 11), NAVY, 3)
 # price tag on a string from the corner of the box
 q = F(-.29, .43)
-c.ribbon(curve([q, (q[0] - 34, q[1] + 60), (728, 580)]), 3.4, INK)
 c.shape(sharp([(690, 590), (712, 568), (742, 568), (764, 590), (764, 688), (690, 688)]), CREAM, 3.6)
 c.shape(oval(727, 585, 6), PAPER, 2.4)
+c.ribbon(curve([q, (q[0] - 34, q[1] + 60), (727, 585)]), 3.4, INK)  # tied through the hole
 c.ribbon([(706, 632), (728, 630), (738, 640)], 4, NAVY)
 p._arm('far')
 p._arm('near')

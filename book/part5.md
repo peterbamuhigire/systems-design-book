@@ -733,9 +733,9 @@ Further reading: the Redis documentation for INCR, including its rate-limiter pa
 
 *Needs: Chapter 14 (a cache keeps answers close to where they are asked) and Chapter F8 (big-O: how work grows with the size of a list). You will meet: trie, decay, half-life, debouncing. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-![A pharmacist in a white coat holds one finger over a laptop keyboard. Five medicine boxes with blank labels stand in a row on the counter, and the first is orange. A customer on the near side looks at them.](../figures/illustrations/out/38.svg)
+![A pharmacist in a white coat holds one finger over a laptop keyboard. Five medicine boxes with labels but no words stand in a row on the counter, and the first is orange. A customer on the near side looks at them.](../figures/illustrations/out/38.svg)
 
-**Opening picture.** A few letters typed, five likely medicines offered. The one that most people want this season comes first.
+**Opening picture.** A few letters are typed and five likely medicines are offered. The one that most people want this season comes first.
 
 ### 38.1 The problem: Suggest the five likeliest medicines after a few letters, even on a slow connection
 
@@ -951,7 +951,7 @@ Further reading: Donald E. Knuth, *The Art of Computer Programming, Volume 3: So
 
 *Needs: Chapter 6 (an idempotency key makes a request safe to resend), Chapter 11 (retries can multiply load) and Chapter 16 (ways to choose a back end). You will meet: health check, keep-alive, Nagle's algorithm. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-![A busy hall with four service counters. The third, in orange, is empty and an upturned chair stands on it. Clerks serve people at the other three. In front, a guide points two arrivals with envelopes towards the open counters, and another man is already on his way there.](../figures/illustrations/out/39.svg)
+![A busy hall with four service counters. The third, in orange, is empty and an upturned stool stands on it. Clerks serve people at the other three. In front, a guide points two arrivals with envelopes towards the open counters, and another man is already on his way there.](../figures/illustrations/out/39.svg)
 
 **Opening picture.** The counters stand for the portal's servers. When one closes, the guide must notice and send people on, with every return filed once.
 
@@ -1389,7 +1389,7 @@ Further reading: RFC 9111, *HTTP Caching*, 2022. RFC 5861, *HTTP Cache-Control E
 
 *Needs: Chapter 3 (the consistency, availability, partition tolerance (CAP) theorem), Chapter 7 (replicas and quorums), Chapter 17 (key-value databases) and Chapter 19 (replication). You will meet: quorum, hinted handoff, read repair, anti-entropy, Merkle tree. Time: about 2 hours to read, 1 hour for the lab.*
 
-![At a market table under an umbrella a registration agent holds up a blank identity card in one hand and a small orange SIM card in the other. The customer stands at the end of the table and watches. A phone lies between them.](../figures/illustrations/out/41.svg)
+![At a market table under an umbrella a registration agent holds up an identity card with no words in one hand and a small orange SIM card in the other. The customer stands at the end of the table and watches. A phone lies between them.](../figures/illustrations/out/41.svg)
 
 **Opening picture.** The agent ties one tiny SIM card to one identity card. That small record must survive even when a machine fails.
 
@@ -2301,7 +2301,7 @@ Further reading: Chris Richardson, *Microservices Patterns*, Manning, 2018, on t
 
 *Needs: Chapter 15 (a hash ring places keys on servers), Chapter 21 (sharding splits data across machines by a key) and Chapter 41 (replicas sit on a hash ring). You will meet: consistent-hash ring, bounded loads. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-![At night a man types into the keypad of an electricity meter on the wall of a house. He reads the token from the phone in his other hand. A girl beside him holds a torch, and its beam lights the meter.](../figures/illustrations/out/45.svg)
+![At night a man types into the keypad of an electricity meter on the wall of a house. The token is on the phone in his other hand. A girl beside him holds a torch, and its beam lights the meter.](../figures/illustrations/out/45.svg)
 
 **Opening picture.** The token on the phone works in this meter only. The purchase had to reach the one server that knows it.
 

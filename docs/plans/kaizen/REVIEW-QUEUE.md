@@ -90,6 +90,7 @@
   12. Trade-off lines in Parts 3 to 9 now name the option first ("Choose X when ..."); `tools/check_craft.py` accepts any sentence that says when to choose.
   13. Chapters 72 and 75 use the same days to choose the threshold and to measure cost. The text of Chapter 72 now says so; the labs are unchanged.
   14. British "quantisation" is used in prose. The title of a cited paper and names in the code keep their own spelling.
-  15. No illustration has been drawn. The image service refuses to generate until its last payment is settled. `figures/illustrations/SCENES.md` holds the 100 planned scenes.
+  15. All 110 opening pictures (100 chapters, 10 Parts) are drawn as code by Claude Opus 5.6. No image service was used and nothing was paid. `figures/illustrations/SCENES.md` holds the planned scenes. The owner's sign-off is still open.
   16. Opening pictures carry no figure number and stay out of the list of figures, so all 137 existing figure numbers stay as they are. If you want them numbered, the cost is one renumbering pass.
   17. Libertinus Serif (SIL Open Font Licence, supplied with Typst) sets the Greek letters, arrows and raised or lowered signs that the approved faces lack. The approved faces are unchanged. To reverse, name another font in `tools/typeset.py` and build again.
+  18. Sixteen chapters, appendices and front sections use a line spacing slightly tighter or looser than the standard 0.62 em (0.58 to 0.65), or less space above the title, so that no page carries only a few lines. The values are in `COPYFIT` in `tools/typeset.py`. To reverse, empty that list and build again.

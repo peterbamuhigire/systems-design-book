@@ -9,7 +9,7 @@ from kit import *  # noqa: E402,F403
 CAPTION = 'The agent ties one tiny SIM card to one identity card. That small record must survive even when a machine fails.'
 
 c = Canvas('One SIM card, one identity card',
-           'At a market table under an umbrella a registration agent holds up a blank identity card in one hand and a small orange SIM card in the other. '
+           'At a market table under an umbrella a registration agent holds up an identity card with no words in one hand and a small orange SIM card in the other. '
            'The customer stands at the end of the table and watches. A phone lies between them.')
 H = 1080
 

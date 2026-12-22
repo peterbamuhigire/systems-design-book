@@ -9,7 +9,7 @@ from kit import *  # noqa: E402,F403
 CAPTION = 'Neighbours, church, mosque and market all post notices. Do they reach her page when they are posted, or when she opens it?'
 
 c = Canvas('One phone, many noticeboards',
-           'A woman sits on her veranda and reads a phone. Beyond the veranda two neighbours talk on the path, '
+           'A woman sits on her veranda and reads a phone. Beyond the veranda two neighbours talk beside the path, '
            'and behind them stand a church with a cross, a mosque with a dome and a minaret, and a row of market stalls.')
 GRASS = mix('#A9B48E', PAPER, .45)
 

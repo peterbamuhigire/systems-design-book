@@ -84,7 +84,7 @@ for x, col in ((1215, MAROON), (1300, NAVY), (1385, OLIVE)):
     driver(aff(x + 8, 368, 0, .86), col)
 
 L = Person(c, 420, 1340, H, view=100, face='right', who=15, sex='f', age='young', hair='puff', skin=2, top='tshirt', top_col=PALE, bottom='trousers', bottom_col=NAVY,
-           mood='puzzled', look=(725, 150), far=at(662, 224, 'open', angle=-52), near=at(655, 676, 'flat', angle=5))
+           mood='puzzled', look=(725, 150), far=at(662, 224, 'open', angle=-52, flip=True), near=at(655, 676, 'flat', angle=5))
 carton(c, 760, 965, 900, W=.55, H=.3, D=.35, yaw=12, col=TAN, kind='crate')
 chair(c, 1180, 990, 900, yaw=20, kind='stool')
 L._arm('far')

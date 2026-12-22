@@ -175,14 +175,14 @@ def car(x, z, kind, yaw, col, **kw):
         High.Z0 = z
         kit.Cam = High
         a = P(x, 0, z)
-        vehicle(c, a[0], a[1], W.scale(x, z), kind, yaw, col, driver=dict(who=int(abs(x * 3 + z)) + 1), **kw)
+        vehicle(c, a[0], a[1], W.scale(x, z), kind, yaw, col, driver=dict(who=int(abs(x * 3 + z)) + 1), shadow=dark(TAR, .45), **kw)
         kit.Cam = Cam
     todo.append((z, go))
 
 
 def bike(x, z, face, col, i, passenger=None):
     a = P(x, 0, z)
-    todo.append((z, lambda: boda(c, a[0], a[1], W.scale(x, z), face, col, rider=dict(who=i, top_col=CREAM), passenger=passenger)))
+    todo.append((z, lambda: boda(c, a[0], a[1], W.scale(x, z), face, col, rider=dict(who=i, top_col=CREAM), passenger=passenger, shadow=dark(TAR, .45))))
 
 
 car(-1.9, -20, 'minibus', 180, WHITE)

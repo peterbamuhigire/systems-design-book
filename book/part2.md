@@ -2,7 +2,7 @@
 
 Chapters 12 to 26 apply the vocabulary of Part 1 to the parts every system is built from.
 
-![On open ground beside a half-built brick wall, a builder holds up an orange block with four square holes and studies it. A second builder bends to set down another block in a spaced row. Every block has a different shape. Both wear hard hats.](../figures/illustrations/out/part2.svg)
+![On open ground beside a half-built brick wall, a builder holds up an orange block with four square holes and studies it. A second builder bends to set down another block among several on the ground. Every block has a different shape. Both wear hard hats.](../figures/illustrations/out/part2.svg)
 
 **Opening picture.** In this part the blocks are databases, caches and queues. Look at each alone, and ask what it is good for and what it costs.
 
@@ -758,10 +758,10 @@ Now do the same for your own system.
 
 ### 14.11 Summary: Raise the hit ratio, then bound the staleness
 
-- Average latency is set by the misses; raise the hit ratio before making the cache faster.
+- Misses set the average latency, so raise the hit ratio first.
 - Skewed popularity lets a small cache answer a large share of lookups.
-- OPT shows the best possible hit ratio; LFU came closest here, and LRU is the usual default.
-- One-off scans flush LRU caches; keep batch traffic away from user caches.
+- OPT is the limit, LFU came closest here, LRU is the usual default.
+- One-off scans flush LRU caches; keep batch traffic out of them.
 - Choose a TTL from the stale answers you can accept; past a point, longer TTLs only add staleness.
 
 Further reading: László Bélády, "A study of replacement algorithms for a virtual-storage computer", *IBM Systems Journal*, 1966. Rajesh Nishtala et al., "Scaling Memcache at Facebook", NSDI, 2013.

@@ -719,7 +719,7 @@ The last row has no test, and the register says so. Now do the same for your own
 
 ![In a small clinic office a clerk sits at a desk and holds up an open notebook and reads it with a worried face. A tall pile of papers stands beside the notebook and a drawer of the filing cabinet behind is still open. A patient sits by the desk and waits.](../figures/illustrations/out/80.svg)
 
-**Opening picture.** The patient has asked the clinic to delete everything about them. The clerk has looked in three places and cannot say if there is a fourth.
+**Opening picture.** The patient has asked the clinic to delete everything about them. The clerk looked in three places and cannot say if there is a fourth.
 
 ### 80.1 The problem: A clinic cannot say what it holds or when it will let go
 
@@ -2307,7 +2307,7 @@ The entries are choices for this example, not rules from any operator or standar
 
 *Needs: Chapter 44 (an outbox saves a row and its message in one transaction), Chapter 78 (a diagram answers one question) and Chapter 84 (a test needs an expected value that does not come from the code). You will meet: legacy system, coupling map, hidden dependency, characterisation test, staged migration, strangler approach, change data capture, parallel run. Time: about 2 hours to read, 1 hour for the lab.*
 
-![In a school office two people are about to lift a table that carries a computer. One sits on a wooden box and points at an orange cable tied to the table leg. Three cables with blank tags run to sockets; the orange one runs through a doorway to a clerk in the next room.](../figures/illustrations/out/87.svg)
+![In a school office two people are about to lift a table that carries a computer. One sits on a wooden box and points at an orange cable tied to the table leg. Three cables with blank tags run to sockets; the orange one runs through a doorway to the bursar in the next room.](../figures/illustrations/out/87.svg)
 
 **Opening picture.** Three cables were on the list. The fourth, which nobody wrote down, runs to the bursar next door, like the fees report.
 

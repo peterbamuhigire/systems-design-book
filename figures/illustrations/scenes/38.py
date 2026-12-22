@@ -6,10 +6,10 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 from kit import *  # noqa: E402,F403
 
-CAPTION = 'A few letters typed, five likely medicines offered. The one that most people want this season comes first.'
+CAPTION = 'A few letters are typed and five likely medicines are offered. The one that most people want this season comes first.'
 
 c = Canvas('Five boxes after a few letters',
-           'A pharmacist in a white coat holds one finger over a laptop keyboard. Five medicine boxes with blank labels stand in a row on the counter, and the first is orange. '
+           'A pharmacist in a white coat holds one finger over a laptop keyboard. Five medicine boxes with labels but no words stand in a row on the counter, and the first is orange. '
            'A customer on the near side looks at them.')
 H = 1120
 

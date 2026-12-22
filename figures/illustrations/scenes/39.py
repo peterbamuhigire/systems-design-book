@@ -9,7 +9,7 @@ from kit import *  # noqa: E402,F403
 CAPTION = 'The counters stand for the portal\'s servers. When one closes, the guide must notice and send people on, with every return filed once.'
 
 c = Canvas('One counter closed, three still open',
-           'A busy hall with four service counters. The third, in orange, is empty and an upturned chair stands on it. Clerks serve people at the other three. '
+           'A busy hall with four service counters. The third, in orange, is empty and an upturned stool stands on it. Clerks serve people at the other three. '
            'In front, a guide points two arrivals with envelopes towards the open counters, and another man is already on his way there.')
 
 room(c, 430)

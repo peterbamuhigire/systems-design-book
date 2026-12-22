@@ -6,7 +6,7 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 from kit import *  # noqa: E402,F403
 
-CAPTION = 'The patient has asked the clinic to delete everything about them. The clerk has looked in three places and cannot say if there is a fourth.'
+CAPTION = 'The patient has asked the clinic to delete everything about them. The clerk looked in three places and cannot say if there is a fourth.'
 
 c = Canvas('Where else is it written?',
            'In a small clinic office a clerk sits at a desk and holds up an open notebook and reads it with a worried face. '
