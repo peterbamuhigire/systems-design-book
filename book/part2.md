@@ -61,7 +61,7 @@ where N is the number of rows and f the fan-out. Chapter 22 builds a B-tree and 
 
 **Row store.** A row store keeps all of a row's fields together. It is ideal for OLTP: one page read gives you the whole record.
 
-**Column store.** A column store keeps each column together, in its own file or block. A report that needs two columns of six reads a third of the data or less. Updating one row in a column store means touching every column file, which is slow.
+**Column store.** A column store keeps each column together, in its own file or block. A report that needs two columns of six reads only those two and skips the other four. Adding or replacing a whole row means touching every column file, which is slow.
 
 **Dictionary encoding.** Columns of similar values compress well: twelve district names can be stored as one-byte codes that point into a small table of names.
 
@@ -244,7 +244,7 @@ Now do the same for your own system.
 - Is there a measured write cost for each index?
 - Are table statistics refreshed after bulk loads?
 
-*Failure stories.* The 1979 System R paper by Selinger and colleagues describes the cost-based planner that later databases copied, including its dependence on statistics. The details of the named works were checked in December 2026; the passages themselves were not read again.
+*Where the planner comes from.* The 1979 System R paper by Selinger and colleagues describes the cost-based planner that later databases copied, including its dependence on statistics. The details of the named works were checked in December 2026; the passages themselves were not read again.
 
 *Further reading.* Patricia Selinger et al., "Access Path Selection in a Relational Database Management System", SIGMOD, 1979. Daniel Abadi, Samuel Madden and Nabil Hachem, "Column-Stores vs. Row-Stores: How Different Are They Really?", SIGMOD, 2008. The SQLite documentation on EXPLAIN QUERY PLAN.
 
@@ -387,7 +387,7 @@ for m in range(1440):
 | Horizontal, 17 small machines all day | 408 | 0 min | 6% |
 | Horizontal, autoscaling | 194 | 10 min | one small machine |
 
-The autoscaling fleet's worst utilisation is 133%: from 17:00 to 17:09, nine machines sized for 1,500 tx/s carry 3,000 while eight more boot. With `--boot-min 2` the overload lasts 2 minutes, and with `--boot-min 5` it lasts 5. With `--target-util 0.6` it still lasts 10 minutes and costs 235 units, because a cooler fleet sized for 1,500 tx/s is still far too small for 3,000.
+The autoscaling fleet's worst utilisation is 133%: from 17:00 to 17:09, nine machines sized for 1,500 tx/s carry 3,000 while eight more boot. With `--boot-min 2` the overload lasts 2 minutes, and with `--boot-min 5` it lasts 5. With `--target-util 0.6` it still lasts 10 minutes and costs 235 units, because a cooler fleet sized for 1,500 tx/s carries only 2,750 tx/s, still less than the 3,000 that arrive.
 
 *When your result differs.* The model is deterministic, so Table 13.1 must match to the unit. If the overload minutes differ, check that `--boot-min` and `--target-util` are at their defaults.
 

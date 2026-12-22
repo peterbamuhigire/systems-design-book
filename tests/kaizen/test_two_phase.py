@@ -13,4 +13,4 @@ def test_ch88_two_phase():
     assert "11. A team says its saga is as safe" in ch
     assert '12. "A payment step timed out' in ch
     ans = (ROOT / "labs/ch88_sagas/ANSWERS.md").read_text(encoding="utf-8")
-    assert "12. A saga is durable but not isolated" in ans
+    assert "11. A saga is durable but not isolated" in ans

@@ -1723,7 +1723,7 @@ Quorums trade latency for freshness. A write must wait for the W-th fastest repl
 
 *Limits of quorums.* R + W > N closes the gap in the simple model this chapter uses. Real systems have edge cases: a write that fails after reaching fewer than W replicas may still be visible on some, and "sloppy quorums" during failures (Chapter 41) write to stand-in nodes outside the usual N. Linearisable reads need extra mechanisms such as read repair before returning, or a consensus protocol.
 
-**Gossip** lets replicas, or the nodes of a large cluster, learn about changes without a central coordinator. In each round, every node that knows an update tells one random other node. The number of informed nodes roughly doubles each round until most know, then the last few are found slowly. The expected number of rounds to reach all N nodes is about:
+**Gossip** lets replicas, or the nodes of a large cluster, learn about changes without a central coordinator. In each round, every node that knows an update tells one node picked at random. In the lab a node may even pick itself, which wastes that message. The number of informed nodes roughly doubles each round until most know, then the last few are found slowly. The expected number of rounds to reach all N nodes is about:
 
 ```latex
 \log_2 N + \ln N
@@ -1838,7 +1838,7 @@ def gossip_rounds(n, seed):
 | 1,000 | 18.0 | 16.9 |
 | 10,000 | 23.1 | 22.5 |
 
-With writes every 10 ms and 50 ms of lag, reading one replica after a one-replica write is stale more than half the time. Every overlapping setting removes stale reads entirely; they differ only in who pays the latency. The gossip rounds track the formula closely and grow by only about 5 rounds for each tenfold increase in cluster size.
+With writes every 10 ms and 50 ms of lag, reading one replica after a one-replica write is stale more than half the time. Every overlapping setting removes stale reads entirely; they differ only in who pays the latency. The gossip rounds track the formula closely and grow by only about five or six rounds for each tenfold increase in cluster size.
 
 Figure 7.2 plots the stale-read rates: each bar is the share of reads that returned an old version (%). Figure 7.3 plots the gossip rounds: the number of nodes runs across, ten times more at each step, and the mean number of rounds runs up. The rings at the top of Figure 7.3 follow one run with 10 nodes: a filled dot is a node that knows the update.
 
@@ -2435,7 +2435,7 @@ The artefact here is a decision record (template in Appendix A). Table 9.3 fills
 | Queue bound | 700 messages (300 s at 2 a second is 600, plus a margin) | Covers the 5-minute outage we want to absorb, with room for uneven arrivals | Outages grow beyond 5 minutes |
 | Queue full | Drop the SMS, raise an alert, keep the booking | A lost SMS costs less than a failed booking | Tickets can never be re-sent |
 | Consumer | Idempotent, keyed by booking id | Most queues deliver at least once | The queue gives exactly-once delivery |
-| Alert | Age of the oldest message over 120 s (assumption) | Depth alone hides a queue that keeps growing | Drain time is measured in production |
+| Alert | Age of the oldest message over 120 s (assumption) | Depth alone does not say how long people wait | Drain time is measured in production |
 
 Now do the same for your own system.
 
@@ -2688,7 +2688,7 @@ Now do the same for your own system.
 
 *Skippable on a first reading.*
 
-*Production realities.* Apache Flink and Apache Beam both let you set allowed lateness and a side output for late events, and both generate watermarks from the event times they see. A watermark that waits for the slowest source holds back every result, so production jobs watch watermark lag as a metric.
+*Production realities.* Apache Flink and Apache Beam both work out watermarks from event times, but they use the words of this chapter differently. In both, *allowed lateness* is extra time after the watermark has passed the end of a window, during which a late event still updates the result. The delay that this chapter subtracts from the newest event time is called *bounded out-of-orderness* in Flink. Flink can also send events that are later still to a side output. A watermark that waits for the slowest source holds back every result, so production jobs watch watermark lag as a metric.
 
 *Review checklist.*
 
