@@ -48,8 +48,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 17.1.
 
-*Diagram 17.1: Store the cooperative's name once, or in all 200 of its listings (Cooperative 07 in both models).*
-
 ![Top: in the relational model one coops row holds the name and each of the 200 listings refers to it by id, so a rename updates one row. Bottom: in the document model every listing document embeds the name, so a rename rewrites 200 documents and a crash after 80 leaves 120 listings with the old name.](../images/ch17-figure-17-1.svg)
 
 **Figure 17.1.** Cooperative 07 in both models. Source: section 17.3.

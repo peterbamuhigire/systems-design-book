@@ -35,8 +35,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 61.1.
 
-*Diagram 61.1: Cut where the content says, and an insert changes one chunk (fixed and content-defined chunks before and after an insert).*
-
 ![Two rows of chunks after a 100-byte insert in chunk 2. With fixed chunks every chunk from chunk 2 onwards is new, because each shifts by 100 bytes. With content-defined chunks only the chunk that holds the insert is new. The upload is 1,991,908 bytes with fixed chunks and 15,017 bytes with content-defined chunks.](../images/ch61-figure-61-1.svg)
 
 **Figure 61.1.** Fixed and content-defined chunks before and after an insert: fixed chunks all change after it, content-defined chunks change only the one that holds it. Source: section 61.3.

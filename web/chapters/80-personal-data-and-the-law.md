@@ -83,8 +83,6 @@ A patient, Grace, asks the clinic to erase her data. Work through it in order.
 
 One record's path through these steps, from collection to erasure, is drawn in Figure 80.1.
 
-*Diagram 80.1: A record is collected, used, kept for a stated period and then erased, or kept only as far as a rule requires (diagram · when does a record stop being ours to keep).*
-
 ![Four steps in a row: collect, use, keep for a stated period, then decide on an erasure request or the end of the period. The decision splits two ways. The visit row is erased and the log keeps its identifier and the reason but not the name. The invoice is kept for seven years for tax with the name removed, and the log says kept: legal retention.](../images/ch80-figure-80-1.svg)
 
 **Figure 80.1.** Data has a life: collected, used, kept, then erased or archived with a reason. Source: section 80.4.

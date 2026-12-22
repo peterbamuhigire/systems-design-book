@@ -35,8 +35,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 60.1.
 
-*Diagram 60.1: Transform the other officer's edit before applying it (two concurrent edits to PLAN · as sent and transformed).*
-
 ![Officer 1 inserts X at position 1 and officer 2 deletes position 3 of PLAN. Applied as sent, the copies end PXLN and PXLA. With the other officer's edit transformed first (delete at 4, insert unchanged) both copies end PXLA. In the lab 0 of 1,000 pairs differ when transformed against 853 as sent.](../images/ch60-figure-60-1.svg)
 
 **Figure 60.1.** Two concurrent edits to PLAN, as sent and as transformed, end in the same text. Source: section 60.3.

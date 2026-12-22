@@ -49,8 +49,6 @@ where n is the disks in a group, m the failures the scheme survives, lambda the 
 
 This is drawn in Figure 20.1.
 
-*Diagram 20.1: One parity block rebuilds any one lost disk, and only one (4+1 XOR parity · rebuilding one failed disk).*
-
 ![Four data disks and one parity disk. Data 3 has failed. The rebuild reads the four survivors, Data 1, Data 2, Data 4 and Parity, combines them with XOR and writes back an exact copy of Data 3. A second failure at the same time cannot be rebuilt. The scheme costs 25 percent extra storage.](../images/ch20-figure-20-1.svg)
 
 **Figure 20.1.** 4+1 XOR parity: rebuilding one failed disk. Source: section 20.3.

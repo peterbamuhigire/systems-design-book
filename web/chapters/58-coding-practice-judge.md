@@ -37,8 +37,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 58.1.
 
-*Diagram 58.1: The program sees its input and nothing else; the judge compares outside (a judge worker · tests kept outside, the program inside a sandbox with limits).*
-
 ![A student's submission goes to a judge worker. The program runs inside a sandbox in an empty folder with no network and limits on CPU time, memory, output size and wall clock. Its output leaves the sandbox and the judge compares it with the expected outputs, which stay outside. The careful judge stops a program that reads the answers.](../images/ch58-figure-58-1.svg)
 
 **Figure 58.1.** A judge worker keeps the tests outside; the program runs inside a sandbox with limits. Source: section 58.3.

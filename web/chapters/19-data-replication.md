@@ -57,8 +57,6 @@ The leader must tell the client when a write is done. There are three ways:
 
 This is drawn in Figure 19.1.
 
-*Diagram 19.1: The later the acknowledgement, the less a crash can lose (a branch leader and two followers · where each mode acknowledges).*
-
 ![The write reaches the leader, then the first follower, then the second follower. Async tells the teller done as soon as the leader has written, in 2.0 milliseconds, and the crash loses 11 acknowledged deposits. Semi-sync waits for the first follower, 266.5 milliseconds, and loses none. Sync waits for both, 561.1 milliseconds, loses none, and stops if the second site is down.](../images/ch19-figure-19-1.svg)
 
 **Figure 19.1.** A branch leader and two followers: where each mode acknowledges. Source: section 19.3.

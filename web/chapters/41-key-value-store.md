@@ -47,8 +47,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 41.1.
 
-*Diagram 41.1: A record lives on the next three nodes clockwise; quorums of two overlap (the registration store · a hash ring of six nodes, three replicas per record).*
-
 ![Six nodes n0 to n5 sit on a ring. A record that hashes to n2 is stored on n2, n3 and n4, the next three nodes clockwise. A write succeeds with two acknowledgements and a read asks two replicas, so one of them has the write. With W=2 and R=2 the lab shows 0 stale reads, against 422 with W=1 and R=1. Hinted handoff cuts out-of-date records on a returning node from 4,018 to 0.](../images/ch41-figure-41-1.svg)
 
 **Figure 41.1.** A record lives on the next three nodes clockwise, and quorums of two overlap. Source: section 41.3.

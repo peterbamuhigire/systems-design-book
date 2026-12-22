@@ -67,8 +67,6 @@ where N is the number of rows and f the fan-out. Chapter 22 builds a B-tree and 
 
 This is drawn in Figure 12.1.
 
-*Diagram: A district report needs two of six columns; a column store reads only those (the same records in two layouts · what the district report reads)*
-
 ![Top: a row store keeps all six fields of each parcel together, so the district report reads every field of all 200,000 rows, about 9.6 megabytes. Bottom: a column store keeps each of the six columns in its own block; the report reads only the district codes and the area column, about 1.8 megabytes, which is 5.3 times fewer bytes.](../figures/part2/figure_12_1.svg)
 
 **Figure 12.1.** The same records in two layouts and what the district report reads. Source: section 12.4.
@@ -296,8 +294,6 @@ n = \left\lceil \frac{L}{c \, u} \right\rceil + 1
 **Scheduled scaling.** Predictable spikes need it. Salary day at 17:00 is on the calendar, and adding machines at 16:45 avoids the gap that reactive scaling cannot.
 
 This is drawn in Figure 13.1.
-
-*Diagram: A reactive autoscaler lags a step change by the boot time (reactive autoscaling loop, with the lab's settings)*
 
 ![A loop of four steps: measure the load every five minutes, decide the machines needed with the sizing formula, request them, and wait for them to boot. When the load jumps from 1,500 to 3,000 transactions a second at 17:00 the nine running machines carry it alone until the eight new machines boot; the lab shows 10 minutes of overload and a worst utilisation of 133 percent.](../figures/part2/figure_13_1.svg)
 
@@ -530,8 +526,6 @@ Because t₂ is usually 10 to 100 times t₁, average latency is set almost enti
 **Cache-aside** is the most common pattern: on a lookup, read the cache; on a miss, read the database and store the result in the cache with a TTL.
 
 This is drawn in Figure 14.1.
-
-*Diagram: Cache-aside: a miss reads the database and refills the cache (cache-aside lookup for one fare)*
 
 ![A request for one fare first asks the cache. On a hit the cached fare is returned in about 1 millisecond. On a miss the application reads the database, which takes about 20 milliseconds, and stores the fare in the cache with a time to live.](../figures/part2/figure_14_1.svg)
 
@@ -786,8 +780,6 @@ Going from 4 to 5 servers moves about 80% of keys when only 20% had to move: the
 
 This is drawn in Figure 15.1.
 
-*Diagram: On a ring, a new node takes only the keys just before it (four cache nodes on a ring, one added · one point per node)*
-
 ![A ring of hash values with four cache nodes, A, B, C and D, at quarter points. A key belongs to the first node clockwise from its hash. A fifth node, E, is inserted just after A; it takes over only the keys on the short arc before it, which belonged to B, and every other key stays put.](../figures/part2/figure_15_1.svg)
 
 **Figure 15.1.** Four cache nodes on a ring and a fifth added. Source: section 15.3.
@@ -1014,8 +1006,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 16.1.
 
-*Diagram: Power of two choices: sample two servers, send to the less busy one (power of two choices, one decision)*
-
 ![A request arrives, two of the ten servers are picked at random, here server 3 with 2 requests in progress and server 7 with 9, and the request goes to the less busy one, server 3. Only two counts are read for each decision, and a slow server with a long queue keeps losing the comparison.](../figures/part2/figure_16_1.svg)
 
 **Figure 16.1.** Power of two choices, one decision. Source: section 16.3.
@@ -1234,8 +1224,6 @@ By the end of this chapter you will be able to:
 *Choosing.* Start from the access patterns (Chapter 12). Data read together as one unit, rarely shared and rarely changed in many places, suits documents. Data shared by many records, changed in one place, or queried in many different ways suits tables. Many systems use both.
 
 This is drawn in Figure 17.1.
-
-*Diagram: Store the cooperative's name once, or in all 200 of its listings (Cooperative 07 in both models)*
 
 ![Top: in the relational model one coops row holds the name and each of the 200 listings refers to it by id, so a rename updates one row. Bottom: in the document model every listing document embeds the name, so a rename rewrites 200 documents and a crash after 80 leaves 120 listings with the old name.](../figures/part2/figure_17_1.svg)
 
@@ -1461,8 +1449,6 @@ By the end of this chapter you will be able to:
 *Splitting the data.* When writes outgrow one primary, the data itself must be divided: by function (payments in one database, school records in another) or by key (Chapter 21, sharding).
 
 This is drawn in Figure 18.1.
-
-*Diagram: Every replica applies every write, so replicas divide only the reads (database tier with three read replicas · term-start peak)*
 
 ![One primary takes 300 writes a second and sends its log to three read replicas. The 2,400 reads a second are shared, 800 to each replica, but every replica also applies all 300 writes, so each carries 1,100 queries a second against a capacity of 1,200. With two replicas each would carry 1,500 and be overloaded.](../figures/part2/figure_18_1.svg)
 
@@ -1700,8 +1686,6 @@ The leader must tell the client when a write is done. There are three ways:
 
 This is drawn in Figure 19.1.
 
-*Diagram: The later the acknowledgement, the less a crash can lose (a branch leader and two followers · where each mode acknowledges)*
-
 ![The write reaches the leader, then the first follower, then the second follower. Async tells the teller done as soon as the leader has written, in 2.0 milliseconds, and the crash loses 11 acknowledged deposits. Semi-sync waits for the first follower, 266.5 milliseconds, and loses none. Sync waits for both, 561.1 milliseconds, loses none, and stops if the second site is down.](../figures/part2/figure_19_1.svg)
 
 **Figure 19.1.** A branch leader and two followers: where each mode acknowledges. Source: section 19.3.
@@ -1933,8 +1917,6 @@ loss rate per group = n x lambda x the product, for j from 1 to m, of ((n - j) x
 where n is the disks in a group, m the failures the scheme survives, lambda the failure rate of one disk and r the repair time. The rate grows with the repair time to the power m: halve the repair time and 4+1 parity loses data half as often, 6+3 erasure coding eight times less often.
 
 This is drawn in Figure 20.1.
-
-*Diagram: One parity block rebuilds any one lost disk, and only one (4+1 XOR parity · rebuilding one failed disk)*
 
 ![Four data disks and one parity disk. Data 3 has failed. The rebuild reads the four survivors, Data 1, Data 2, Data 4 and Parity, combines them with XOR and writes back an exact copy of Data 3. A second failure at the same time cannot be rebuilt. The scheme costs 25 percent extra storage.](../figures/part2/figure_20_1.svg)
 
@@ -2170,8 +2152,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 21.1.
 
-*Diagram: Hashing spreads members evenly; whole districts pile onto one shard (200,000 members on 8 shards · two placements)*
-
 ![Top: hashing members gives eight shards of about 12.5 percent each, the busiest 1.01 times the average. Bottom: placing whole districts, Kampala and Wakiso share shard 0 with 45 percent of members, 3.59 times the fair share, and the other seven shards share the remaining 55 percent. In a tenfold outbreak in Kampala the busiest shard reaches 6.66 times the average.](../figures/part2/figure_21_1.svg)
 
 **Figure 21.1.** 200,000 members on 8 shards: two placements. Source: section 21.3.
@@ -2386,8 +2366,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 22.1.
 
-*Diagram: A lookup reads one node per level: 4 reads among a million plates (B-tree over 1,000,000 plates, 64 keys per node · one lookup's path)*
-
 ![A B-tree with 64 keys per node has four levels over one million plates: one root node, 4 inner nodes, 245 more inner nodes and 15,625 leaf nodes. A lookup follows one path and reads one node on each level, so 4 reads. A scan of the leaves would read all 15,625 nodes.](../figures/part2/figure_22_1.svg)
 
 **Figure 22.1.** B-tree over 1,000,000 plates, 64 keys per node: one lookup's path. Source: section 22.3.
@@ -2601,8 +2579,6 @@ By the end of this chapter you will be able to:
 **Stale-if-error.** If the origin fails, a slightly old pass list is better than an error page. The `stale-if-error` extension lets a cache serve an expired copy while the origin is down; `stale-while-revalidate` serves the old copy while refreshing it in the background.
 
 This is drawn in Figure 23.1.
-
-*Diagram: The proxy answers public pages itself and passes private ones through (600 requests through a caching reverse proxy · the lab's Part A)*
 
 ![600 requests from students reach a caching reverse proxy in front of the origin. All 324 requests for private result pages, marked private no-store, pass through to the origin. Of 246 public pass-list requests, marked max-age 60, 48 reach the origin; of 30 logo requests, 1 does. In total 373 requests reach the origin and the rest are answered from the cache.](../figures/part2/figure_23_1.svg)
 
@@ -2830,8 +2806,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 24.1.
 
-*Diagram: One HTTP upgrade, then the server pushes every price down the same connection (WebSocket handshake, then server pushes · the lab's Part A)*
-
 ![The buyer's browser sends one HTTP GET asking to upgrade to a WebSocket with a random key. The auction server answers 101 Switching Protocols with the accept value. After that the server sends each price as a short frame of about 30 bytes down the same connection, without being asked.](../figures/part2/figure_24_1.svg)
 
 **Figure 24.1.** One HTTP upgrade, then the server pushes every price down the same connection. Source: section 24.3.
@@ -3054,8 +3028,6 @@ By the end of this chapter you will be able to:
 *Its own risks.* Every request passes through it, so run several instances in more than one zone. State it keeps in memory, such as rate-limit counters, splits across instances; keep it in a shared store.
 
 This is drawn in Figure 25.1.
-
-*Diagram: One door: every request is identified, checked, limited and routed (the gateway's pipeline · the lab's Part A counts)*
 
 ![Of 9,000 requests, each is given a request ID. The key check refuses 200 with status 401, the rate limit refuses 2,706 with status 429 and routing refuses 107 with status 404. The remaining 5,987 reach a service and are answered with status 200. About a third of the traffic never reaches a service.](../figures/part2/figure_25_1.svg)
 
@@ -3296,8 +3268,6 @@ By the end of this chapter you will be able to:
 *Sizing.* With jobs that take 4.1 seconds on average and 10 workers, the pool finishes about 10 / 4.1 = 2.4 jobs a second. In symbols, the rate is W / S, where W is the number of workers and S is the seconds per job (Little's Law, Chapter 2); a backlog of N jobs drains in about N x S / W.
 
 This is drawn in Figure 26.1.
-
-*Diagram: A received job is hidden, not removed: no delete in time and it comes back (one reminder job's life on the queue · the lab's defaults)*
 
 ![A job starts visible in the queue. A worker receives it and it is hidden for the 30 second visibility timeout. If the worker deletes it in time the job is done. If not, the job becomes visible again and another worker may receive it, which is how duplicates arise. After 5 receives the lab moves the job to the dead-letter queue.](../figures/part2/figure_26_1.svg)
 

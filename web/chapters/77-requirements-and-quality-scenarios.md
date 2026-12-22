@@ -29,8 +29,6 @@ By the end of this chapter you will be able to:
 
 A **stakeholder** is a person or group who pays for, uses, runs, maintains or is bound by the system, or who is affected by it. The clinic's payer (the clinic owner) is not always its user (the nurse), and neither is the patient who gets the reminder, the operator who keeps it running, the maintainer who changes it or the regulator who sets the rules for health records. Each wants something different, and the payer's wish for low cost can fight the user's wish for speed. Figure 77.1 is drawn as a map of who must be asked.
 
-*Diagram 77.1: Each stakeholder wants something different, and the payer is not always the user (diagram · find who to ask).*
-
 ![The clinic appointment service in the middle with six stakeholders around it. The payer, the clinic owner, wants low cost. The user, the nurse, wants a fast screen. The patient wants the reminder to arrive. The operator wants few night calls. The maintainer wants easy changes. The regulator wants health records protected. The payer is marked because the payer is not always the user.](../images/ch77-figure-77-1.svg)
 
 **Figure 77.1.** Each stakeholder wants something different, and the payer is not always the user. Source: section 77.3.

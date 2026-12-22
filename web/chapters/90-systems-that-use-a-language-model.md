@@ -44,8 +44,6 @@ Because of that, the first question is whether a model is needed. Table 90.1 sor
 
 When a model is used, it should answer from text you hand it and not from its memory. The program first searches ([Chapter 89](ch:89)), puts the best passages into the request, and asks the model to answer from them and to name the source. The reply can then be checked: the named source either holds the claim or it does not. The weak point of this design is drawn in Figure 90.1.
 
-*Diagram 90.1: Where untrusted text enters an assistant: the user's question and the retrieved passages both flow into the request as data, and only the program's own rules are instructions (diagram · how does an injection get in?).*
-
 ![The program's own rules, the user's question and the retrieved passages all flow into one request to the model. Only the program's rules are instructions; the question and the passages are untrusted data, and a passage may hold text worded as an order. The model's reply goes to the program, which checks every action it asks for before anything happens.](../images/ch90-figure-90-1.svg)
 
 **Figure 90.1.** Retrieved text and user text are data, not instructions. Source: section 90.3.

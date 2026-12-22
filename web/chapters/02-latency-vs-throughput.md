@@ -38,8 +38,6 @@ By the end of this chapter you will be able to:
 
 **Utilisation** (ρ, rho) is the fraction of time the server is busy: throughput divided by capacity. At 90 requests a second on a 100-a-second server, ρ = 0.9.
 
-*Diagram 2.1: Latency is waiting time plus service time (single-server queue · where latency comes from).*
-
 The two parts of latency are drawn in Figure 2.1.
 
 ![Requests arrive on the left, wait in a queue of boxes, are served one at a time by a server and leave as responses; waiting time, which grows with load, and service time, which is fixed, add up to latency.](../images/ch02-figure-2-1.svg)
@@ -228,11 +226,11 @@ if __name__ == "__main__":
 
 Up to ρ = 0.9, the simulated p99 is within about 6% of theory (485.8 ms against 460.5 ms). At 0.95 and 0.99 it drifts further from theory, because near saturation the queue swings so widely that 200,000 requests are not enough for the tail to settle. That is the "measuring too briefly" mistake, visible in your own data. Figure 2.2 plots the mean and the p99, and Figure 2.3 shows the whole distribution at two loads. In step 6, fixed service times give a mean of 55.0 ms against 98.6 ms for exponential ones; the formula predicts 55 and 100.
 
-![Mean latency and p99 latency stay low up to about 70 per cent busy and then climb; p99 climbs faster and is several times the mean at every load, reaching about 3,700 milliseconds at 99 per cent busy.](../images/ch02-figure-2-2.svg)
+![Mean latency and p99 latency both stay low up to about 70 per cent busy and then climb; p99 climbs faster and is several times the mean at every load, reaching about 3,700 ms at 99 per cent busy.](../images/ch02-figure-2-2.svg)
 
 **Figure 2.2.** Mean and p99 latency against utilisation for the 10 ms server. Source: lab ch02_latency_vs_throughput, `python -m labs.ch02_latency_vs_throughput.queue_lab` (the same runs as Table 2.2, with extra loads at 10 and 30 per cent).
 
-![Two step curves of the share of requests by latency: at 50 per cent busy most requests finish within 50 milliseconds and the tail is short; at 90 per cent busy the curve is flat and wide, with a long tail.](../images/ch02-figure-2-3.svg)
+![Two step curves of the share of requests by latency: at 50 per cent busy most requests finish within 50 ms and the tail is short; at 90 per cent busy the curve is flat and wide, with a long tail.](../images/ch02-figure-2-3.svg)
 
 **Figure 2.3.** Latency distribution at 50 and 90 per cent utilisation, in 25 ms bins. Source: lab ch02_latency_vs_throughput, 200,000 requests, seed 1; 0.9% of requests at 90 per cent busy are slower than 500 ms.
 

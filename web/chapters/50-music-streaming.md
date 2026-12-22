@@ -39,8 +39,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 50.1.
 
-*Diagram 50.1: Keep a song hot while its reads cost more than its storage (music service · phone, two storage tiers and a nightly similarity job).*
-
 ![A phone plays songs and prefetches the first 15 seconds of the likely next song. Songs sit in a hot tier that is fast and dear or a cold tier that is cheap with a per-read charge. A nightly job computes similar songs from plays and reserves a slot for new songs. Suggestions reach a 78.1 percent hit rate against 46.5 percent for the most popular.](../images/ch50-figure-50-1.svg)
 
 **Figure 50.1.** Two storage tiers and a nightly similarity job keep songs a listener will play next in the fast tier. Source: section 50.3.

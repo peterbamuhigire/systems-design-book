@@ -45,8 +45,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 29.1.
 
-*Diagram 29.1: A request waits for a cold start only when no warm instance is idle (how a serverless platform answers one request · the lab's day).*
-
 ![A request arrives. If a warm instance is idle it runs at once, with a median of 60 milliseconds. If none is idle the platform starts an instance, which adds a cold start of 800 milliseconds. In the lab's day there are 57 cold starts in 667,351 requests; seven of the 18 night requests wait 860 milliseconds.](../images/ch29-figure-29-1.svg)
 
 **Figure 29.1.** A request waits for a cold start only when no warm instance is idle. Source: section 29.3.

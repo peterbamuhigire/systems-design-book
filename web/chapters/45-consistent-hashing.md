@@ -37,8 +37,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 45.1.
 
-*Diagram 45.1: Adding a ninth server: mod N moves almost everything, a ring moves one arc (adding a server · mod N against a ring).*
-
 ![Bars for the share of meters that move when a ninth server joins: hash mod N moves 88.9 percent, an ideal ring 11.1 percent and a ring with 100 virtual nodes 10.3 percent measured. The busiest server holds 2.15, 1.47, 1.09 and 1.04 times its share with 1, 10, 100 and 1,000 virtual nodes.](../images/ch45-figure-45-1.svg)
 
 **Figure 45.1.** Mod N moves almost every meter when a server joins; a ring moves only one arc. Source: section 45.3.

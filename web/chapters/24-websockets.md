@@ -45,8 +45,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 24.1.
 
-*Diagram 24.1: One HTTP upgrade, then the server pushes every price down the same connection (WebSocket handshake, then server pushes · the lab's Part A).*
-
 ![The buyer's browser sends one HTTP GET asking to upgrade to a WebSocket with a random key. The auction server answers 101 Switching Protocols with the accept value. After that the server sends each price as a short frame of about 30 bytes down the same connection, without being asked.](../images/ch24-figure-24-1.svg)
 
 **Figure 24.1.** One HTTP upgrade, then the server pushes every price down the same connection. Source: section 24.3.

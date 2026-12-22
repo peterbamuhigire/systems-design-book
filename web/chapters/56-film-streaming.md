@@ -39,8 +39,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 56.1.
 
-*Diagram 56.1: Copy the few hottest films to every server; split the rest (steering in one city · four servers, a shared hot set and a split long tail).*
-
 ![Four servers in one city. Each holds a copy of the shared hot set and one slice of the long tail, split by hash. A hash split alone puts 1,733 expected streams on the server with the top film against a capacity of 1,000. Hot set plus split sends 259 streams to the origin and holds 1,020 films against 900.](../images/ch56-figure-56-1.svg)
 
 **Figure 56.1.** Steering in one city: four servers, a shared hot set and a split long tail. Source: section 56.3.

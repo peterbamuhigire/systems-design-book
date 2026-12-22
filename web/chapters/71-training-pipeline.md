@@ -33,8 +33,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 71.1.
 
-*Diagram 71.1: Record every input; promote only what passes the checks (Record every input; promote only what passes the checks (the lab's runs 9 to 12 and the registry's history)).*
-
 ![Data, code and seed with its settings are each recorded by hash and feed one training run. The run produces a model whose hash is recorded. The model must pass the checks on PR-AUC and calibration before it is promoted into the registry as a numbered version; a run that fails is logged but not promoted.](../images/ch71-figure-71-1.svg)
 
 **Figure 71.1.** Every input is recorded, and only a model that passes the checks is promoted to the registry. Source: section 71.3.

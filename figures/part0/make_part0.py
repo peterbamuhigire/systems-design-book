@@ -1,354 +1,457 @@
 """Build the Part 0 figures F1.1 to F10.4 as SVG, standard library only.
 
 Run from the repository root: python figures/part0/make_part0.py
-Numbers come from the chapter text of book/part0.md (F1.4, F3.3, F3.4, F3.7, F10.3, F10.4, F10.7); Figure F3.2 plots the
-lab's nominal costs (labs/f03_computer/costs.py), not a measurement on the reader's machine.
-Style follows figures/STYLE.md (greyscale-safe palette, direct labels, SVG title and desc).
+The numbers in F3.1, F3.2 and F10.4 come from the labs. The other numbers are the ones the chapter
+text gives in the section named in figures/register.csv.
+Drawn with figures/draw.py; see figures/DRAWING.md.
 """
 import pathlib
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-for p in ("figures/part1", "figures/part8"):
-    sys.path.insert(0, str(ROOT / p))
-from make_ch01 import INK, GREY, BLUE, ORANGE, PBLUE, PORANGE, LIGHT, svg, text, box  # noqa: E402
-from make_ch02 import line  # noqa: E402
-from make_part8 import node, down, arrow  # noqa: E402
-
-OUT = HERE
+sys.path[:0] = [str(ROOT), str(ROOT / "figures")]
+from draw import BLUE, GREY, INK, LIGHT, ORANGE, PBLUE, PORANGE, W, WHITE, Canvas  # noqa: E402
+from labs.f03_computer.costs import NOMINAL_NS  # noqa: E402
 
 
 def fig_f1_1():
-    names = [("App", "Amina's phone"), ("Network", "mobile data"), ("Mobile-money", "service"), ("Ledger", "the books"), ("Notification", "SMS to both")]
-    b = text(20, 20, "One transfer passes five parts in order, and each arrow is a place where it can fail", 11)
-    x = 20
-    for i, (a, c) in enumerate(names):
-        b += node(x, 50, 96, 50, [a, c], PBLUE if i != 3 else PORANGE, BLUE if i != 3 else ORANGE)
-        if i < 4:
-            b += arrow(x + 96, 75, x + 124)
-            b += text(x + 110, 44, f"{i + 1}", 11, "middle", GREY)
-        x += 124
-    b += text(20, 130, "Each arrow hides four steps: connect, send, wait, confirm. Any of them can fail on its own.", 11, "start", GREY)
-    b += text(20, 148, "A failure before the ledger moves no money; a failure after it moves money and hides the proof.", 11, "start", GREY)
-    return svg(640, 162, "The five parts of a mobile-money transfer",
-               "Five boxes in a row joined by four arrows: app, network, mobile-money service, ledger and notification. "
-               "Each arrow is a hand-off that can fail. A failure before the ledger moves no money; a failure after it moves money and hides the proof.", b)
+    c = Canvas(206, "The five parts of a mobile-money transfer",
+               "Four parts stand in a row: Amina's phone app, the mobile network, the mobile-money service and the ledger. "
+               "Numbered arrows 1 to 3 join them, and arrow 4 leads from the ledger down to the fifth part, the notification, which sends an SMS to both phones. "
+               "A line under the row marks arrows 1 to 3 as the stretch where a failure moves no money, and arrow 4 as the stretch where the money has moved and only the proof is lost.")
+    y, h = 24, 54
+    app = c.client(2, y, 82, h, "App|Amina's phone")
+    net = c.external(118, y, 82, h, "Network|mobile data")
+    svc = c.service(234, y, 82, h, "Service|mobile money")
+    led = c.store(350, y - 6, 80, h + 12, "Ledger|the books", state="focus")
+    for i, (a, b) in enumerate(((app, net), (net, svc), (svc, led)), 1):
+        c.request(a.right, (b.x, a.cy))
+        c.step((a.x + a.w + b.x) / 2, y - 6, i)
+    note = c.service(316, 146, 114, 42, "Notification|SMS to both phones")
+    c.message((390, led.y + led.h), (390, note.y))
+    c.step(414, 116, 4)
+    c.line(2, 100, 338, 100, 2, BLUE)
+    c.para(2, 116, 250, "Failure at 1, 2 or 3: no money has moved.")
+    c.line(2, 146, 306, 146, 2, ORANGE, "5 3")
+    c.para(2, 162, 290, "Failure at 4: the money has moved, and the proof is lost.")
+    return c
 
 
 def fig_f1_2():
-    b = text(20, 20, "Inside the boundary is ours to design; what crosses it is an input or an output", 11)
-    b += f'<rect x="150" y="40" width="260" height="140" fill="none" stroke="{INK}" stroke-width="1.5" stroke-dasharray="6 4"/>\n'
-    b += text(160, 56, "boundary", 11, "start", GREY)
-    b += node(180, 70, 90, 40, ["Component A"], PBLUE, BLUE)
-    b += node(300, 70, 90, 40, ["Component B"], PBLUE, BLUE)
-    b += arrow(270, 90, 300)
-    b += node(240, 130, 90, 36, ["Component C"], PBLUE, BLUE)
-    b += down(225, 110, 130) if False else ""
-    b += arrow(20, 90, 180, ORANGE) + text(24, 82, "input: send 5,000", 11, "start", ORANGE)
-    b += arrow(390, 90, 550, ORANGE) + text(550, 82, "output: done or refused", 11, "end", ORANGE)
-    b += text(20, 206, "Outside the line: people, other systems and weather we do not control (the environment).", 11, "start", GREY)
-    return svg(570, 220, "A system, its boundary, inputs and outputs",
-               "A box in the middle holds three components inside a dashed boundary line. An arrow labelled input enters the boundary from the left. "
-               "An arrow labelled output leaves it on the right. Everything outside the line is the environment.", b)
+    c = Canvas(222, "A system, its boundary, inputs and outputs",
+               "A dashed boundary holds three components: the app, the payment service and the ledger, joined by arrows. "
+               "An arrow labelled input, send 5,000, enters from a customer on the left. An arrow labelled output, done or refused, goes back to the customer. "
+               "The mobile network, the bank and the power supply stand outside the boundary: they are the environment.")
+    c.boundary(108, 14, 210, 146, "The system: ours to design")
+    who = c.person(27, 52, "Customer")
+    app = c.client(124, 48, 70, 40, "App", "focus")
+    svc = c.service(232, 48, 74, 40, "Service", "focus")
+    led = c.store(232, 108, 74, 44, "Ledger", "focus")
+    c.request((45, 60), (124, 60))
+    c.text(77, 40, "input:", 10.5, "middle", True)
+    c.text(77, 53, "send 5,000", 10.5, "middle")
+    c.response((124, 78), (45, 78))
+    c.text(77, 92, "output:", 10.5, "middle", True)
+    c.text(77, 105, "done, or", 10.5, "middle")
+    c.text(77, 118, "refused", 10.5, "middle")
+    c.request(app.right, svc.left)
+    c.request(svc.bottom, led.top)
+    c.text(332, 27, "The environment:", 10.5, bold=True, colour=GREY)
+    c.text(332, 41, "not ours", 10.5, colour=GREY)
+    for name, words, yy in (("tower", "Mobile\nnetwork", 52), ("bank", "The bank", 92), ("house", "Power at\nthe shop", 128)):
+        c.icon(name, 332, yy, 28)
+        c.para(368, yy + (12 if "\n" in words else 18), 60, words, 10.5)
+    c.text(213, 184, "Every arrow that crosses the dashed line is an input or an output.", 11, "middle")
+    c.text(213, 200, "Name what it carries.", 11, "middle")
+    return c
+
+
+def loop(c, x, words, state, colour):
+    """Four boxes in a ring, read clockwise."""
+    bw, bh, gap = 88, 40, 26
+    spots = [(x, 40), (x + bw + gap, 40), (x + bw + gap, 118), (x, 118)]
+    s = [c.service(px, py, bw, bh, w, state) for (px, py), w in zip(spots, words)]
+    c.request(s[0].right, s[1].left, width=2, colour=colour)
+    c.request(s[1].bottom, s[2].top, width=2, colour=colour)
+    c.request(s[2].left, s[3].right, width=2, colour=colour)
+    c.request(s[3].top, s[0].bottom, width=2, colour=colour)
 
 
 def fig_f1_3():
-    b = text(20, 20, "Two loops with the same shape: one steadies, one runs away", 11)
-    b += text(20, 48, "Steadies: room thermostat", 11, "start", BLUE)
-    for i, (t, x) in enumerate([("Room too hot", 20), ("Heater off", 150), ("Room cools", 280), ("Heater on", 410)]):
-        b += node(x, 56, 110, 34, [t], PBLUE, BLUE)
-        if i < 3:
-            b += arrow(x + 110, 73, x + 140)
-    b += text(20, 112, "The gap to the target stays small.", 11, "start", GREY)
-    b += line(20, 126, 540, 126, 1, GREY)
-    b += text(20, 148, "Runs away: retries at a payment service", 11, "start", ORANGE)
-    for i, (t, x) in enumerate([("Service slows", 20), ("Users press Send", 150), ("More requests", 280), ("Slows further", 410)]):
-        b += node(x, 156, 110, 34, [t], PORANGE, ORANGE)
-        if i < 3:
-            b += arrow(x + 110, 173, x + 140, ORANGE)
-    b += text(20, 212, "Each turn of the loop makes the next one worse.", 11, "start", GREY)
-    return svg(560, 226, "A feedback loop that steadies and one that runs away",
-               "Top row, a steadying loop: the room is too hot, the heater goes off, the room cools, the heater comes on, and the gap to the target stays small. "
-               "Bottom row, a runaway loop: the service slows, users press Send again, more requests arrive and the service slows further, so each turn is worse.", b)
+    c = Canvas(188, "A feedback loop that steadies and one that runs away",
+               "Two rings of four boxes, each read clockwise. Left, a thermostat: the room is too hot, the heater goes off, the room cools, the heater comes on, and back to the start; the gap to the target stays small. "
+               "Right, a payment service: the service slows, users press Send again, more requests arrive, the queue grows, and the service slows further; each turn is worse.")
+    loop(c, 2, ["Room is\ntoo hot", "Heater\ngoes off", "Room\ncools", "Heater\ncomes on"], "focus", BLUE)
+    loop(c, 228, ["Service\nslows", "Users press\nSend again", "More\nrequests", "Queue\ngrows"], "bad", ORANGE)
+    c.text(103, 24, "It steadies", 12, "middle", True)
+    c.text(329, 24, "It runs away", 12, "middle", True)
+    c.text(103, 178, "The gap stays small.", 11, "middle")
+    c.text(329, 178, "Each turn is worse than the last.", 11, "middle")
+    return c
 
 
 def fig_f2_1():
-    stages = ["Understand", "Specify", "Design", "Build", "Test", "Release", "Operate"]
-    gives = ["need", "requirements", "design", "code", "tested build", "release", "running service"]
-    b = text(20, 20, "Each stage ends in a deliverable that a gate accepts or sends back", 11)
-    x = 20
-    for i, (s, d) in enumerate(zip(stages, gives)):
-        b += node(x, 50, 84, 40, [s], PBLUE, BLUE)
-        b += down(x + 42, 90, 120, GREY)
-        b += node(x, 120, 84, 40, [d], LIGHT, INK)
+    c = Canvas(340, "The lifecycle and its gates",
+               "Seven stages run down the left: understand, specify, design, build, test, release and operate. An arrow leads from each to the deliverable it must produce: "
+               "the need, a requirements list, a design, code, a tested build, a release and a running service. After each of the first six deliverables a diamond marks a gate. "
+               "A gate that accepts the work opens the next stage; a gate that refuses it sends the work back to the same stage.")
+    stages = [("Understand", "The need"), ("Specify", "Requirements list"), ("Design", "Design"), ("Build", "Code"),
+              ("Test", "Tested build"), ("Release", "Release"), ("Operate", "Running service")]
+    c.text(58, 14, "Stage", 11, "middle", True)
+    c.text(225, 14, "What it must produce", 11, "middle", True)
+    c.text(352, 14, "Gate", 11, "middle", True)
+    for i, (s, d) in enumerate(stages):
+        y = 32 + i * 44
+        a = c.service(12, y, 92, 28, s, "focus")
+        b = c.tile(160, y, 130, 28, d, "plain")
+        c.request(a.right, b.left)
         if i < 6:
-            b += arrow(x + 84, 70, x + 96)
-            b += text(x + 90, 46, "gate", 9, "middle", GREY)
-        x += 96
-    b += text(20, 184, "Top: the stage. Bottom: the deliverable the gate checks before the next stage may start.", 11, "start", GREY)
-    return svg(700, 198, "The lifecycle and its gates",
-               "Seven stages in a row: understand, specify, design, build, test, release and operate. Under each is its deliverable: need, requirements, design, code, "
-               "tested build, release and running service. A gate between stages accepts the deliverable or sends the work back.", b)
+            gx, gy = 352, y + 14
+            c.request(b.right, (gx - 12, gy))
+            c.poly([(gx, gy - 12), (gx + 12, gy), (gx, gy + 12), (gx - 12, gy)], PORANGE)
+            c.request((gx, gy + 12), (gx, y + 36), (58, y + 36), (58, y + 44))
+    c.response((364, 46), (386, 46), (386, 21), (4, 21), (4, 46), (12, 46))
+    c.para(374, 82, 58, "A refusal goes back to its own stage. Drawn once here; every gate has one.", 10)
+    return c
 
 
 def fig_f3_1():
-    b = text(20, 20, "The parts of a computer sit at different distances from the processor", 11)
-    cx, cy = 280, 130
-    for r, lab, t in [(60, "Memory", "100 ns"), (95, "Disk", "100,000 ns"), (125, "Network", "500,000 ns")]:
-        b += f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{GREY}" stroke-width="1" stroke-dasharray="4 3"/>\n'
-        b += text(cx + r * 0.72 + 4, cy - r * 0.72, f"{lab} {t}", 11, "start", BLUE if lab != "Network" else ORANGE)
-    b += node(cx - 34, cy - 18, 68, 36, ["Processor"], PORANGE, ORANGE)
-    b += text(20, 276, "Desk story: notepad is the cache, drawer is memory, filing room is disk, the post is the network.", 11, "start", GREY)
-    return svg(600, 290, "Processor, memory, storage and network at growing distances",
-               "The processor sits at the centre. Memory is on the nearest ring at about 100 nanoseconds, disk on the next at about 100,000 nanoseconds "
-               "and the network on the outer ring at about 500,000 nanoseconds.", b)
+    mem, disk, net = (NOMINAL_NS[k] for k in ("memory", "disk", "network"))
+    c = Canvas(196, "Processor, memory, storage and network at growing distances",
+               f"A row of four parts read from left to right. The processor is on the left. Memory is nearest at about {mem} nanoseconds, the disk is next at about {disk:,} nanoseconds "
+               f"and the network is farthest at about {net:,} nanoseconds. Under each is its place in the desk story: the desk, a drawer, the filing room down the corridor and the post to another town.")
+    xs = [4, 104, 212, 336]
+    cpu = c.service(xs[0], 34, 76, 50, "Processor", "focus")
+    parts = [cpu, c.store(xs[1], 30, 72, 58, "Memory"), c.store(xs[2], 30, 72, 58, "Disk"), c.external(xs[3], 34, 90, 50, "Network")]
+    c.text(4, 16, "The time to fetch one item, counted from the processor", 11, bold=True)
+    for part, ns, y in zip(parts[1:], (mem, disk, net), (106, 124, 142)):
+        c.line(cpu.cx, y, part.cx, y, 2, BLUE)
+        c.line(cpu.cx, y - 4, cpu.cx, y + 4, 2, BLUE)
+        c.line(part.cx, y - 4, part.cx, y + 4, 2, BLUE)
+        c.line(part.cx, part.y + part.h, part.cx, y - 4, 0.6, GREY, "2 2")
+        c.text(part.cx - 6 if ns != mem else part.cx + 6, y - 4 if ns != mem else y + 4, f"{ns:,} ns", 10.5, "end" if ns != mem else "start")
+    for part, words in zip(parts, ("The desk", "A drawer", "The filing room", "The post")):
+        c.text(part.cx, 172, words, 11, "middle")
+    c.text(4, 190, "The same four in the desk story. Distances are not to scale.", 10.5, colour=GREY)
+    return c
 
 
 def fig_f3_2():
-    vals = [("Memory", 100), ("Disk", 100_000), ("Network", 500_000)]
-    import math
-    x0, y0, w, h = 70, 200, 420, 150
-    Y = lambda v: y0 - h * math.log10(v) / 6  # noqa: E731
-    b = text(20, 20, "Disk is 1,000 times slower than memory; the network is 5 times slower again (nominal)", 11)
-    b += line(x0, y0, x0 + w, y0, 1, INK) + line(x0, y0, x0, y0 - h - 4, 1, INK)
-    for k in range(0, 7, 2):
-        b += line(x0 - 4, Y(10 ** k), x0, Y(10 ** k), 1, INK) + text(x0 - 8, Y(10 ** k) + 4, f"10^{k}", 11, "end", GREY)
-    b += text(14, 60, "ns, log scale", 11, "start", GREY)
-    for i, (n, v) in enumerate(vals):
-        x = x0 + 40 + i * 130
-        b += f'<rect x="{x}" y="{Y(v):.1f}" width="70" height="{y0 - Y(v):.1f}" fill="{PBLUE if i < 2 else PORANGE}" stroke="{BLUE if i < 2 else ORANGE}" stroke-width="1.5"/>\n'
-        b += text(x + 35, Y(v) - 6, f"{v:,}", 11, "middle", INK) + text(x + 35, y0 + 16, n, 11, "middle")
-    return svg(520, 236, "Nominal access times for memory, disk and network",
-               "A bar chart on a log scale of nominal times in nanoseconds: memory 100, disk 100,000 and network 500,000. Disk is 1,000 times slower than memory "
-               "and the network is 5 times slower than disk. These are the lab's nominal values, not a measurement of the reader's machine.", b)
+    vals = [("Memory", NOMINAL_NS["memory"]), ("Disk", NOMINAL_NS["disk"]), ("Network", NOMINAL_NS["network"])]
+    times = vals[1][1] // vals[0][1]
+    c = Canvas(236, "Nominal access times for memory, disk and network",
+               f"A dot chart on a log scale of nominal times in nanoseconds: memory {vals[0][1]:,}, disk {vals[1][1]:,} and network {vals[2][1]:,}. "
+               f"Disk is {times:,} times slower than memory and the network is {vals[2][1] // vals[1][1]} times slower than disk. "
+               "These are the lab's nominal values, not a measurement of the reader's machine.")
+    sx, _ = c.axes(76, 176, 402, 20, (10, 1_000_000), (0, 3), [10 ** k for k in range(1, 7)], [], "Nanoseconds. Each step to the right is ten times longer.", "", xlog=True)
+    for k in range(1, 7):
+        c.line(sx(10 ** k), 20, sx(10 ** k), 176, 0.4, GREY)
+    pts = [(sx(v), 46 + i * 52) for i, (_, v) in enumerate(vals)]
+    for (n, v), (x, y) in zip(vals, pts):
+        c.text(68, y + 4, n, 11, "end")
+        c.circle(x, y, 5, PBLUE, BLUE, 2)
+        c.text(x + 10 if n == "Memory" else x - 10, y + 4, f"{v:,}", 11, "start" if n == "Memory" else "end", True, clear=True)
+    c.request((pts[0][0], 62), (pts[0][0], 72), (pts[1][0], 72), (pts[1][0], 92), f"{times:,} times slower", side="below")
+    c.request((pts[1][0], 110), (pts[1][0], 124), (pts[2][0], 124), (pts[2][0], 143))
+    c.text(pts[2][0] - 14, 138, "5 times slower", 10.5, "end", clear=True)
+    return c
 
 
 def fig_f3_3():
-    b = text(20, 20, "Two threads read the same 0, each adds one and writes 1, so one update is lost", 11)
-    b += node(20, 50, 90, 40, ["Thread A"], PBLUE, BLUE) + node(20, 130, 90, 40, ["Thread B"], PORANGE, ORANGE)
-    steps = [("A reads 0", 50, 0), ("B reads 0", 130, 1), ("A writes 1", 50, 2), ("B writes 1", 130, 3)]
-    for s, y, i in steps:
-        x = 140 + i * 105
-        b += node(x, y, 95, 40, [s], PBLUE if y == 50 else PORANGE, BLUE if y == 50 else ORANGE)
-    b += text(140, 118, "time runs left to right", 11, "start", GREY)
-    b += node(140, 190, 400, 34, ["Counter reads 1 after two additions; no error is raised"], LIGHT, INK)
-    return svg(560, 240, "Two threads, one counter: a lost update",
-               "Two rows for two threads, time running left to right. Thread A reads 0, thread B reads 0, A writes 1, B writes 1. "
-               "The counter reads 1 after two additions and no error is raised.", b)
+    c = Canvas(238, "Two threads, one counter: a lost update",
+               "Three columns with time running down the page: thread A, the shared counter and thread B. The counter starts at 0. "
+               "Step 1, A reads 0. Step 2, B reads 0. Step 3, A writes 1. Step 4, B also writes 1, over the top of A's. "
+               "The counter ends at 1 after two additions, and no error is raised.")
+    a, m, b = 66, 216, 366
+    c.service(a - 50, 6, 100, 28, "Thread A", "focus")
+    c.store(m - 50, 2, 100, 36, "Counter")
+    c.service(b - 50, 6, 100, 28, "Thread B", "bad")
+    for x, y0 in ((a, 34), (m, 38), (b, 34)):
+        c.line(x, y0, x, 206, 0.9, GREY, "3 3")
+    vals = ["0", "0", "0", "1", "1"]
+    rows = [(62, a, False, "reads 0"), (98, b, False, "reads 0"), (134, a, True, "writes 0 + 1"), (170, b, True, "writes 0 + 1")]
+    for i, (y, who, write, words) in enumerate(rows, 1):
+        edge = m - 16 if who == a else m + 16
+        (c.request if write else c.response)(*(((who, y), (edge, y)) if write else ((edge, y), (who, y))), words)
+        c.tile(m - 16, y - 11, 32, 22, vals[i] if write else "0", "focus" if i == 3 else "bad" if i == 4 else "plain")
+        c.step(who + (-22 if who == a else 22), y, i)
+    c.text(m, 206 + 18, "Two additions, and the counter says 1. A's update is lost.", 11, "middle", True)
+    return c
 
 
 def fig_f4_1():
-    steps = [("Browser", "wants the page"), ("DNS lookup", "name to IP address"), ("TCP connect", "to that address"), ("TLS handshake", "agree the keys"), ("Request", "GET, then the reply")]
-    b = text(20, 20, "Three steps happen before the first byte of the page is sent", 11)
-    x = 20
-    for i, (a, c) in enumerate(steps):
-        b += node(x, 50, 104, 50, [a, c], PORANGE if i == 4 else PBLUE, ORANGE if i == 4 else BLUE)
-        b += text(x + 52, 44, f"{i + 1}", 11, "middle", GREY)
-        if i < 4:
-            b += arrow(x + 104, 75, x + 124)
-        x += 124
-    b += text(20, 130, "Steps 2 to 4 are set-up. Each costs time, so a first visit is slower than the second.", 11, "start", GREY)
-    return svg(650, 146, "Path of one request from browser to server and back",
-               "Five boxes in a row joined by arrows: browser, DNS lookup, TCP connect, TLS handshake and request. The first three steps after the browser are set-up that must finish before the request is sent.", b)
+    c = Canvas(292, "Path of one request from browser to server and back",
+               "Three columns with time running down the page: the browser, the DNS server and the web server. Step 1, the browser asks DNS for the address of school.example and gets an IP address. "
+               "Step 2, it opens a TCP connection to the web server. Step 3, the two agree keys in the TLS handshake. Step 4, it sends GET /balance/amina and the reply comes back. "
+               "Steps 1 to 3 are set-up; no part of the page moves until step 4.")
+    b, d, s = 86, 236, 380
+    c.client(b - 46, 4, 92, 30, "Browser")
+    c.external(d - 50, 4, 100, 30, "DNS server")
+    c.service(s - 50, 4, 100, 30, "Web server")
+    for x in (b, d, s):
+        c.line(x, 34, x, 284, 0.9, GREY, "3 3")
+    c.request((b, 62), (d, 62), "where is school.example?")
+    c.response((d, 82), (b, 82), "its IP address")
+    c.request((b, 118), (s, 118), "connect (TCP)")
+    c.response((s, 138), (b, 138), "connected")
+    c.request((b, 174), (s, 174), "agree the keys (TLS)")
+    c.response((s, 194), (b, 194), "agreed")
+    c.request((b, 238), (s, 238), "GET /balance/amina", width=2)
+    c.response((s, 262), (b, 262), "200 OK and the balance", width=2)
+    for y, n in ((72, 1), (128, 2), (184, 3), (250, 4)):
+        c.step(b - 18, y, n)
+    c.line(40, 52, 40, 200, 2, ORANGE)
+    c.text(30, 126, "set-up", 11, "middle", True, rot=90)
+    c.line(40, 226, 40, 272, 2, BLUE)
+    c.text(30, 249, "the page", 11, "middle", True, rot=90)
+    return c
 
 
 def fig_f4_2():
-    b = text(20, 20, "A request and a reply are plain text with a fixed shape", 11)
-    b += node(20, 40, 290, 150, ["REQUEST", "GET /balance/amina HTTP/1.1", "Host: school.example", "Accept: application/json", "(blank line ends the headers)"], PBLUE, BLUE)
-    b += node(330, 40, 330, 150, ["REPLY", "HTTP/1.1 200 OK", "Content-Type: application/json", "Content-Length: 45", "(blank line)", '{"balance_minor": 120000, "student": "amina"}'], PORANGE, ORANGE)
-    b += text(20, 212, "Request: GET is the method, /balance/amina the path, then headers. Reply: 200 is the status code, then headers and the body.", 11, "start", GREY)
-    return svg(680, 226, "A raw HTTP request and response, labelled",
-               "Two boxes side by side. The request holds the start line GET /balance/amina HTTP/1.1 and two header lines. The reply holds the status line HTTP/1.1 200 OK, two header lines, a blank line and a JSON body with the balance 120000 minor units.", b)
+    c = Canvas(262, "A raw HTTP request and response, labelled",
+               "Two blocks of plain text, one above the other, with each line named on the right. The request holds the start line GET /balance/amina HTTP/1.1, two header lines and the blank line that ends the headers. "
+               "The reply holds the status line HTTP/1.1 200 OK, two header lines, a blank line and a JSON body with the balance of 120000 minor units.")
+
+    def block(y, name, rows, state):
+        c.text(2, y, name, 11, bold=True)
+        c.rect(2, y + 6, 300, len(rows) * 18 + 8, WHITE)
+        for i, (code, words) in enumerate(rows):
+            yy = y + 22 + i * 18
+            if state[i]:
+                c.rect(4, yy - 12, 296, 16, state[i], None)
+            c.text(8, yy, code or " ", 10, mono=True)
+            c.line(302, yy - 4, 318, yy - 4, 0.9, GREY)
+            c.text(322, yy, words, 10.5)
+
+    block(14, "Request", [("GET /balance/amina HTTP/1.1", "method and path"), ("Host: school.example", "header"),
+                          ("Accept: application/json", "header"), ("", "blank: headers end")], [PBLUE, None, None, LIGHT])
+    block(132, "Reply", [("HTTP/1.1 200 OK", "status code"), ("Content-Type: application/json", "header"), ("Content-Length: 45", "header"),
+                         ("", "blank: headers end"), ('{"balance_minor": 120000, "student": "amina"}', "body")], [PBLUE, None, None, LIGHT, PORANGE])
+    return c
+
+
+def table(c, x, y, widths, head, rows, name, mark=()):
+    """A small database table; mark holds (row, column) cells to tint."""
+    c.text(x, y - 6, name, 11, bold=True)
+    for r, row in enumerate([head, *rows]):
+        xx = x
+        for k, (cell, w) in enumerate(zip(row, widths)):
+            c.rect(xx, y + r * 20, w, 20, LIGHT if r == 0 else PBLUE if (r, k) in mark else WHITE, INK, 0.9)
+            c.text(xx + 5, y + r * 20 + 14, cell, 10.5, bold=r == 0)
+            xx += w
+    return y + (len(rows) + 1) * 20
 
 
 def fig_f5_1():
-    b = text(20, 20, "A deposit points to one member; the join follows the pointer", 11)
-    b += node(370, 50, 190, 110, ["members", "id (primary key)", "name"], PBLUE, BLUE)
-    b += node(20, 50, 230, 110, ["deposits", "id (primary key)", "member_id (foreign key)", "amount_minor"], PORANGE, ORANGE)
-    b += arrow(250, 120, 370, ORANGE)
-    b += text(310, 112, "points to", 11, "middle", ORANGE)
-    b += text(20, 184, "Many deposits can point to one member. The deposit holds the id, not the name.", 11, "start", GREY)
-    return svg(580, 198, "Members and deposits: two tables joined by a key",
-               "Two boxes. The members table has id, the primary key, and name. The deposits table has id, member_id, a foreign key, and amount_minor. An arrow runs from member_id to id.", b)
+    c = Canvas(156, "Members and deposits: two tables joined by a key",
+               "Two small tables. Deposits, on the left, has three rows with id, member_id and amount_minor. Members, on the right, has two rows with id and name. "
+               "Arrows run from member_id 1 in two of the deposit rows to the member with id 1, amina, and from member_id 2 to the member with id 2, juma. "
+               "id is the primary key of each table and member_id is a foreign key. The rows are three of the twenty in the lab.")
+    table(c, 2, 34, [38, 78, 92], ["id", "member_id", "amount_minor"], [["1", "1", "20000"], ["2", "1", "20000"], ["5", "2", "10000"]], "deposits", {(1, 1), (2, 1), (3, 1)})
+    table(c, 310, 34, [38, 80], ["id", "name"], [["1", "amina"], ["2", "juma"]], "members", {(1, 0), (2, 0)})
+    c.request((210, 60), (310, 60))
+    c.request((210, 84), (246, 84), (246, 69), (310, 69))
+    c.request((210, 104), (274, 104), (274, 84), (310, 84))
+    c.text(80, 132, "foreign key", 10.5, "middle")
+    c.line(80, 122, 80, 115, 0.9)
+    c.text(329, 112, "primary key", 10.5, "middle")
+    c.line(329, 102, 329, 95, 0.9)
+    c.text(2, 150, "Two of the lab’s deposits point to amina. The name is stored once.", 11)
+    return c
 
 
 def fig_f5_2():
-    b = text(20, 20, "The same transfer of 1,000, cut off halfway: what is left behind", 11)
-    b += text(20, 48, "No transaction", 11, "start", ORANGE)
-    b += node(20, 56, 130, 34, ["Amina minus 1,000"], PBLUE, BLUE) + arrow(150, 73, 180) + node(180, 56, 110, 34, ["Crash"], PORANGE, ORANGE)
-    b += node(310, 56, 250, 34, ["1,000 has left Amina and reached nobody"], PORANGE, ORANGE)
-    b += line(20, 110, 560, 110, 1, GREY)
-    b += text(20, 132, "With a transaction", 11, "start", BLUE)
-    b += node(20, 140, 130, 34, ["Amina minus 1,000"], PBLUE, BLUE) + arrow(150, 157, 180) + node(180, 140, 110, 34, ["Crash"], PORANGE, ORANGE)
-    b += node(310, 140, 250, 34, ["Rollback: both balances as before"], PBLUE, BLUE)
-    b += text(20, 200, "A transaction makes both updates happen or neither.", 11, "start", GREY)
-    return svg(580, 214, "A transfer inside and outside a transaction",
-               "Two rows. Without a transaction, Amina is debited 1,000, the system crashes and the 1,000 has left Amina and reached nobody. With a transaction, the same crash causes a rollback and both balances are as before.", b)
+    c = Canvas(236, "A transfer inside and outside a transaction",
+               "Two panels show the same transfer of 1,000 from amina to juma, with a crash between its two updates. Both start with amina at 5,000 and juma at 2,000. "
+               "Without a transaction, amina is left at 4,000 and juma at 2,000, so 1,000 has vanished. With a transaction, the database rolls back and the balances are 5,000 and 2,000 again. The balances are examples.")
+
+    def panel(x, name, end, state, words):
+        c.text(x + 98, 14, name, 11.5, "middle", True)
+        c.text(x, 42, "Start", 10.5)
+        c.text(x, 86, "Update 1", 10.5)
+        c.text(x, 174, "After", 10.5)
+        for k, who in enumerate(("amina", "juma")):
+            c.text(x + 88 + k * 76, 26, who, 10.5, "middle")
+        for y, vals, st in ((30, ("5,000", "2,000"), "plain"), (74, ("4,000", "2,000"), "plain"), (162, end, state)):
+            for k, v in enumerate(vals):
+                c.tile(x + 54 + k * 76, y, 68, 20, v, st if st == "plain" or (st == "focus" or k == 0) else "plain")
+        c.request((x + 88, 50), (x + 88, 74), "−1,000")
+        c.line(x, 118, x + 198, 118, 2, ORANGE, "5 3")
+        c.text(x + 99, 111, "crash before update 2", 10.5, "middle", True)
+        c.request((x + 88, 124), (x + 88, 162), "rollback: +1,000" if state == "focus" else "nothing undone")
+        c.text(x + 99, 200, words, 11, "middle")
+
+    panel(2, "No transaction", ("4,000", "2,000"), "bad", "1,000 has vanished.")
+    panel(232, "In a transaction", ("5,000", "2,000"), "focus", "Nothing is lost.")
+    c.line(216, 6, 216, 206, 0.9, GREY)
+    c.text(216, 228, "In a transaction, both updates happen or neither does.", 11, "middle", True)
+    return c
 
 
 def fig_f6_1():
-    b = text(20, 20, "Three things on one disk: history, today's files and the tools", 11)
-    b += f'<rect x="20" y="36" width="560" height="150" fill="none" stroke="{GREY}" stroke-width="1.5" stroke-dasharray="6 4"/>\n'
-    b += text(30, 54, "one disk", 11, "start", GREY)
-    b += node(40, 70, 160, 90, ["Repository", "the files and", "their history (.git)"], PBLUE, BLUE)
-    b += node(220, 70, 160, 90, ["Working folder", "the copy you edit", "and run"], PORANGE, ORANGE)
-    b += node(400, 70, 160, 90, ["Virtual environment", "(.venv)", "the tools"], LIGHT, INK)
-    b += text(20, 208, "The repository is cloned to make the working folder; the environment sits beside it.", 11, "start", GREY)
-    return svg(600, 222, "Repository, working folder and virtual environment",
-               "A dashed box for one disk holds three boxes side by side: the repository with its history, the working folder where you edit and run files, and the virtual environment with the tools.", b)
+    c = Canvas(206, "Repository, working folder and virtual environment",
+               "One project folder on one disk. Inside it are the working files you edit and run, a folder named .git that holds the history, and a folder named .venv that holds the tools. "
+               "A commit copies work from the files into the history. The tools in .venv run the files. A copy on a server outside the disk is joined to the history by push and clone.")
+    c.boundary(2, 8, 294, 188, "One project folder on your disk")
+    work = c.service(20, 40, 116, 62, "Working folder|the files you edit and run", "focus")
+    git = c.store(186, 36, 100, 70, ".git|every saved version")
+    env = c.service(20, 136, 116, 48, ".venv|the tools")
+    c.request(work.right, git.left, "commit")
+    c.request(env.top, work.bottom, "run")
+    host = c.external(352, 42, 78, 60, "Remote|a copy on a server")
+    c.copy((git.x + git.w, 60), (352, 60), "push")
+    c.copy((352, 86), (git.x + git.w, 86), "clone", side="below")
+    c.para(150, 154, 140, "Delete .venv and you can build it again. Delete .git and the history is gone.", 10.5)
+    return c
 
 
 def fig_f7_1():
-    b = text(20, 20, "Read a traceback from the bottom: the error, the failing line, then the calls above", 11)
-    rows = [("Traceback (most recent call last):", None), ('  File "broken.py", line 5, in <module>', 3), ("    print(last([2500, 4200, 5000]))", 3),
+    rows = [("Traceback (most recent call last):", 0), ('  File "broken.py", line 5, in <module>', 3), ("    print(last([2500, 4200, 5000]))", 3),
             ('  File "broken.py", line 2, in last', 2), ("    return xs[len(xs)]", 2), ("IndexError: list index out of range", 1)]
-    y = 50
-    b += f'<rect x="20" y="36" width="400" height="{len(rows) * 26 + 8}" fill="{LIGHT}" stroke="{INK}" stroke-width="1"/>\n'
-    for t, k in rows:
-        b += text(30, y + 14, t, 11, "start", INK)
-        if k:
-            col = ORANGE if k == 1 else (BLUE if k == 2 else GREY)
-            b += f'<circle cx="446" cy="{y + 10}" r="10" fill="{PORANGE if k == 1 else PBLUE}" stroke="{col}" stroke-width="1.5"/>\n' + text(446, y + 14, str(k), 11, "middle", INK)
-        y += 26
-    b += text(20, y + 30, "1 the error names what went wrong. 2 the failing line asked for it. 3 the calls above show how we got there.", 11, "start", GREY)
-    return svg(600, y + 46, "A traceback read from the bottom up",
-               "A six-line Python traceback in a box. The last line, IndexError: list index out of range, is marked 1. The line above it, return xs[len(xs)], is marked 2. "
-               "The calls above, from line 5, are marked 3.", b)
+    c = Canvas(150, "A traceback read from the bottom up",
+               "A six-line Python traceback with a number beside each part. The last line, IndexError: list index out of range, is marked 1, what went wrong. "
+               "The two lines above it, line 2 and return xs[len(xs)], are marked 2, where. The two lines above those, from line 5, are marked 3, who called it. An arrow on the right points upward: read from the bottom.")
+    c.rect(2, 6, 270, 134, WHITE)
+    for k, y, h, fill in ((3, 30, 40, LIGHT), (2, 72, 40, PBLUE), (1, 114, 22, PORANGE)):
+        c.rect(5, y, 264, h, fill, None)
+    for i, (t, _) in enumerate(rows):
+        c.text(10, 23 + i * 21 + (1 if i else 0), t, 10, mono=True)
+    for n, y, words in ((3, 50, "Who called it"), (2, 92, "The line that failed"), (1, 125, "What went wrong")):
+        c.line(272, y, 284, y, 0.9, GREY)
+        c.step(294, y, n)
+        c.text(308, y + 4, words, 11)
+    c.request((424, 134), (424, 34), width=2)
+    c.text(424, 24, "read up", 10.5, "end")
+    return c
+
+
+def fig_f8_1():
+    c = Canvas(172, "A dictionary as a hash table",
+               "The key amina goes into a hash function, which gives a slot number, shown as 3 in this example. An arrow goes straight to slot 3 of six numbered slots, which holds the key amina and the value 120000. "
+               "The other slots are never looked at.")
+    key = c.tile(2, 58, 76, 34, '"amina"', "plain")
+    c.text(40, 50, "key", 11, "middle", True)
+    fn = c.service(116, 52, 84, 46, "Hash function", "focus")
+    c.request(key.right, fn.left)
+    x, y, h = 298, 20, 23
+    for i in range(6):
+        c.text(x - 6, y + i * h + 16, str(i), 10.5, "end")
+        c.tile(x, y + i * h, 130, h, "amina: 120000" if i == 3 else "", "focus" if i == 3 else None)
+    c.text(x + 65, 13, "slots", 11, "middle", True)
+    yy = y + 3.5 * h
+    c.request((fn.x + fn.w, 75), (240, 75), (240, yy), (x - 16, yy), width=2)
+    c.text(204, 68, "slot 3", 10.5)
+    c.para(2, 130, 270, "One calculation, one look. The other slots are never searched, so a table of ten million is about as quick as a table of ten.", 10.5)
+    return c
 
 
 def fig_f8_2():
     sizes = [1000, 2000, 4000, 8000]
     moves = [n * (n - 1) // 2 for n in sizes]
-    x0, y0, w, h = 90, 190, 420, 130
-    top = 40_000_000
-    Y = lambda v: y0 - h * v / top  # noqa: E731
-    b = text(20, 20, "Draining a line from the front: the list moves items, the deque moves none", 11)
-    b += line(x0, y0, x0 + w, y0, 1, INK) + line(x0, y0, x0, y0 - h - 4, 1, INK)
-    for v in (0, 20_000_000, 40_000_000):
-        b += line(x0 - 4, Y(v), x0, Y(v), 1, INK) + text(x0 - 8, Y(v) + 4, f"{v // 1_000_000}M", 11, "end", GREY)
-    b += text(14, 50, "items moved", 11, "start", GREY)
-    for i, (n, m) in enumerate(zip(sizes, moves)):
-        x = x0 + 20 + i * 100
-        b += f'<rect x="{x}" y="{Y(m):.1f}" width="34" height="{y0 - Y(m):.1f}" fill="{PBLUE}" stroke="{BLUE}" stroke-width="1.5"/>\n'
-        b += f'<rect x="{x + 38}" y="{y0 - 2}" width="34" height="2" fill="{ORANGE}" stroke="{ORANGE}" stroke-width="1.5"/>\n'
-        b += text(x + 17, Y(m) - 5, f"{m:,}" if m < 1_000_000 else f"{m / 1e6:.1f}M", 11, "middle", INK)
-        b += text(x + 36, y0 + 16, f"{n:,} items", 11, "middle")
-    b += text(x0 + 20, 62, "list (blue): n(n-1)/2 moves", 11, "start", BLUE) + text(x0 + 20, 78, "deque (orange): 0 moves", 11, "start", ORANGE)
-    b += text(20, 234, "Counts of items shifted, not seconds: a count does not depend on the machine. Doubling the line quadruples the list's work.", 11, "start", GREY)
-    return svg(640, 248, "Items moved when a line is served from the front, list against deque",
-               "A bar chart of items moved while serving a whole line from the front. For lines of 1,000, 2,000, 4,000 and 8,000 items a list moves 499,500, 1,999,000, "
-               "7,998,000 and 31,996,000 items. A deque moves none. Doubling the line quadruples the list's work.", b)
-
-
-def fig_f8_1():
-    b = text(20, 20, "A hash turns the key into a slot number, so the lookup goes straight to the slot", 11)
-    b += node(20, 60, 100, 40, ["key", '"amina"'], PBLUE, BLUE) + arrow(120, 80, 160)
-    b += node(160, 60, 110, 40, ["hash function"], PORANGE, ORANGE) + arrow(270, 80, 310)
-    b += node(310, 60, 90, 40, ["slot number", "3 (example)"], LIGHT, INK)
-    for i in range(6):
-        b += f'<rect x="{430 + i * 30}" y="60" width="30" height="40" fill="{PBLUE if i == 3 else LIGHT}" stroke="{INK}" stroke-width="1"/>\n' + text(445 + i * 30, 84, str(i), 11, "middle", INK)
-    b += arrow(400, 80, 430)
-    b += down(445 + 3 * 30, 100, 130, ORANGE) + node(470, 130, 120, 36, ["value 120000"], PORANGE, ORANGE)
-    b += text(430, 52, "slots", 11, "start", GREY)
-    b += text(20, 196, "No scan of the other slots, so ten items and ten million take about the same time. The slot number here is only an example.", 11, "start", GREY)
-    return svg(640, 212, "A dictionary as a hash table",
-               "A key, the text amina, passes through a hash function and becomes a slot number, shown as 3 in this example. Slot 3 of six numbered slots holds the value 120000. "
-               "The other slots are not scanned.", b)
+    c = Canvas(232, "Items moved when a line is served from the front, list against deque",
+               "A line chart of items moved while serving a whole line from the front. For lines of 1,000, 2,000, 4,000 and 8,000 items a list moves 499,500, 1,999,000, "
+               "7,998,000 and 31,996,000 items, a curve that bends upward. A deque moves none, a flat line on the axis. Doubling the line makes the list do about four times the work.")
+    sx, sy = c.axes(72, 188, 360, 22, (0, 8000), (0, 35), sizes, [0, 10, 20, 30], "Items in the line", "Items moved, millions")
+    c.series([(sx(n), sy(0)) for n in sizes], ORANGE, "square", "6 3")
+    c.series([(sx(n), sy(m / 1e6)) for n, m in zip(sizes, moves)])
+    c.text(sx(8000) + 10, sy(moves[3] / 1e6) + 4, "list", 11, bold=True)
+    c.text(sx(8000) + 10, sy(moves[3] / 1e6) + 18, f"{moves[3] / 1e6:.1f} million", 10.5)
+    c.text(sx(8000) + 10, sy(0) - 12, "deque", 11, bold=True)
+    c.text(sx(8000) + 10, sy(0) + 1, "none", 10.5)
+    c.text(sx(4000) - 8, sy(moves[2] / 1e6) - 6, f"{moves[2] / 1e6:.1f} million", 10.5, "end", clear=True)
+    return c
 
 
 def fig_f9_1():
-    b = text(20, 20, "An evidence record joins the command, the result and the revision", 11)
-    b += node(20, 50, 160, 56, ["Command", "what you typed"], PBLUE, BLUE)
-    b += node(20, 126, 160, 56, ["Result block", "what it printed"], PBLUE, BLUE)
-    b += node(20, 202, 160, 56, ["Revision", "which version of the code"], PBLUE, BLUE)
-    for y in (78, 154, 230):
-        b += arrow(180, y, 250)
-    b += node(250, 50, 190, 208, ["Evidence record", "command + result + revision", "and any check not run"], PORANGE, ORANGE)
-    b += text(20, 284, "If one part is missing, someone else cannot repeat the run or judge it.", 11, "start", GREY)
-    return svg(480, 298, "From command to result block to evidence record",
-               "Three boxes in a column, the command you typed, the result block it printed and the revision of the code, each with an arrow into one box, the evidence record. "
-               "The record also names any check not run.", b)
+    c = Canvas(170, "From command to result block to evidence record",
+               "On the left, three things stand in a column: the command you typed, the result it printed and the revision of the code. An arrow leads from each to a line of one evidence record on the right. "
+               "The record has a fourth line, which names any check that was not run.")
+    rows = [("Command", "what you typed", 8), ("Result", "what it printed", 60), ("Revision", "which version of the code", 112)]
+    c.path("M246 4 H412 L430 22 V166 H246 Z", WHITE)
+    c.path("M412 4 V22 H430")
+    c.text(256, 22, "Evidence record", 12, bold=True)
+    for (n, d, y), yy in zip(rows, (48, 78, 108)):
+        a = c.service(2, y, 156, 44, f"{n}|{d}", "focus")
+        c.request(a.right, (200, a.cy), (200, yy - 4), (254, yy - 4))
+        c.text(260, yy, n.lower(), 11, bold=True)
+        c.line(260, yy + 6, 418, yy + 6, 0.6, GREY)
+    c.text(260, 138, "checks not run", 11, bold=True)
+    c.line(260, 144, 418, 144, 0.6, GREY)
+    return c
 
 
 def fig_f10_1():
     vals = [80] * 50 + [90] * 30 + [100] * 15 + [800] * 3 + [2000] * 2
-    x0, y0, w, h, top = 70, 190, 400, 130, 2000
-    Y = lambda v: y0 - h * v / top  # noqa: E731
-    b = text(20, 20, "The mean sits among the fast requests; the p99 sits at the slow tail", 11)
-    b += line(x0, y0, x0 + w, y0, 1, INK) + line(x0, y0, x0, y0 - h - 4, 1, INK)
-    for v in (0, 1000, 2000):
-        b += line(x0 - 4, Y(v), x0, Y(v), 1, INK) + text(x0 - 8, Y(v) + 4, f"{v:,}", 11, "end", GREY)
-    b += text(14, 50, "ms", 11, "start", GREY)
+    mean = sum(vals) / 100
+    c = Canvas(228, "Mean and p99 of 100 response times",
+               "A bar chart of 100 response times sorted from fastest to slowest: 50 at 80 milliseconds, 30 at 90, 15 at 100, 3 at 800 and 2 at 2,000. A line marks the mean at 146 milliseconds, "
+               "just above the 95 short bars. A marker shows the 99th percentile at 2,000 milliseconds, among the last two bars.")
+    _, sy = c.axes(62, 190, 422, 18, (0, 100), (0, 2000), [], [0, 500, 1000, 1500, 2000], "100 requests, fastest on the left, slowest on the right", "Milliseconds")
+    step = 3.6
     for i, v in enumerate(vals):
-        col, fill = (ORANGE, PORANGE) if v >= 800 else (BLUE, PBLUE)
-        b += f'<rect x="{x0 + i * 4}" y="{Y(v):.1f}" width="3" height="{y0 - Y(v):.1f}" fill="{fill}" stroke="{col}" stroke-width="0.5"/>\n'
-    b += line(x0, Y(146), x0 + w, Y(146), 1.5, INK) + text(x0 + w + 6, Y(146) + 4, "mean 146 ms", 11, "start", INK)
-    b += line(x0, Y(2000), x0 + w, Y(2000), 1.5, ORANGE) + text(x0 + w + 6, Y(2000) + 16, "p99 2,000 ms", 11, "start", ORANGE)
-    b += text(x0, y0 + 16, "100 requests, sorted from fastest to slowest", 11, "start", GREY)
-    b += text(20, 234, "Five requests in 100 took 800 ms or more, yet the mean, 146 ms, looks healthy.", 11, "start", GREY)
-    return svg(640, 248, "Mean and p99 of 100 response times",
-               "A bar chart of 100 sorted response times: 50 at 80 milliseconds, 30 at 90, 15 at 100, 3 at 800 and 2 at 2,000. A line marks the mean at 146 milliseconds, "
-               "among the short bars. A second line marks the 99th percentile at 2,000 milliseconds, at the slow tail.", b)
+        c.rect(62 + i * step + 0.4, sy(v), step - 0.8, 190 - sy(v), ORANGE if v >= 800 else BLUE, None)
+    c.line(62, sy(mean), 422, sy(mean), 1.6, INK, "6 3")
+    c.text(378, sy(mean) - 7, f"mean {mean:.0f} ms", 11, "end", True)
+    c.text(400, 32, "p99", 11, "end", True)
+    c.text(400, 46, "2,000 ms", 11, "end")
+    c.request((404, 28), (413, 28))
+    c.text(392, sy(800) - 6, "5 slow requests", 10.5, "end")
+    c.line(394, sy(800) - 10, 402, sy(800) - 4, 0.9)
+    c.text(68, sy(mean) - 7, "95 requests at 100 ms or less", 10.5)
+    return c
 
 
 def fig_f10_2():
-    x0, y0, h = 40, 160, 100
-    b = text(20, 20, "The same two bars, 102 and 98: the axis decides how big the gap looks", 11)
-    for k, (lo, ox, label) in enumerate([(97.5, 40, "Axis starts at 97.5"), (0, 340, "Axis starts at 0")]):
-        top = 103 if lo else 110
-        Y = lambda v, lo=lo, top=top: y0 - h * (v - lo) / (top - lo)  # noqa: E731
-        b += line(ox, y0, ox + 220, y0, 1, INK) + line(ox, y0, ox, y0 - h - 4, 1, INK)
-        for i, (v, col, fill) in enumerate([(102, BLUE, PBLUE), (98, ORANGE, PORANGE)]):
-            x = ox + 30 + i * 90
-            b += f'<rect x="{x}" y="{Y(v):.1f}" width="60" height="{y0 - Y(v):.1f}" fill="{fill}" stroke="{col}" stroke-width="1.5"/>\n'
-            b += text(x + 30, Y(v) - 5, str(v), 11, "middle", INK)
-        b += text(ox, y0 + 18, label, 11, "start", GREY) + text(ox - 6, y0 + 4, str(lo if lo else 0), 11, "end", GREY)
-    b += text(20, 206, "True ratio 1.04. On the left axis the bars are drawn 9 times apart (4.5 against 0.5 units).", 11, "start", GREY)
-    return svg(620, 220, "A truncated axis against the full axis",
+    c = Canvas(204, "A truncated axis against the full axis",
                "Two bar charts of the same values, 102 and 98. On the left the axis starts at 97.5, so the bar for 98 looks nine times shorter than the bar for 102. "
-               "On the right the axis starts at zero and the two bars look almost equal, 1.04 times apart.", b)
+               "On the right the axis starts at zero and the two bars look almost equal, 1.04 times apart.")
+    for x0, lo, top, ticks, words, state in ((44, 97.5, 103, [97.5, 100, 102.5], "Axis cut at 97.5: looks 9 times bigger", "bad"),
+                                             (274, 0, 110, [0, 50, 100], "Axis from 0: 1.04 times bigger", "focus")):
+        _, sy = c.axes(x0, 158, x0 + 156, 26, (0, 1), (lo, top), [], ticks, "", "")
+        for i, (n, v) in enumerate((("A", 102), ("B", 98))):
+            x = x0 + 24 + i * 62
+            c.bar(x, sy(v), 44, 158 - sy(v), state, str(v))
+            c.text(x + 22, 172, n, 11, "middle")
+        c.text(x0 + 66, 196, words, 10.5, "middle")
+    return c
 
 
 def fig_f10_3():
     groups = [("Group 1", 93, 87), ("Group 2", 73, 69), ("Added together", 78, 83)]
-    x0, y0, h = 60, 180, 120
-    Y = lambda v: y0 - h * v / 100  # noqa: E731
-    b = text(20, 20, "A wins in each group and loses in the total, because the groups differ in size", 11)
-    b += line(x0, y0, x0 + 460, y0, 1, INK) + line(x0, y0, x0, y0 - h - 4, 1, INK)
-    for v in (0, 50, 100):
-        b += line(x0 - 4, Y(v), x0, Y(v), 1, INK) + text(x0 - 8, Y(v) + 4, str(v), 11, "end", GREY)
-    b += text(14, 50, "healed per 100", 11, "start", GREY)
-    for i, (g, a, c) in enumerate(groups):
-        x = x0 + 25 + i * 150
-        b += f'<rect x="{x}" y="{Y(a):.1f}" width="45" height="{y0 - Y(a):.1f}" fill="{PBLUE}" stroke="{BLUE}" stroke-width="1.5"/>\n'
-        b += f'<rect x="{x + 50}" y="{Y(c):.1f}" width="45" height="{y0 - Y(c):.1f}" fill="{PORANGE}" stroke="{ORANGE}" stroke-width="1.5"/>\n'
-        b += text(x + 22, Y(a) - 5, str(a), 11, "middle", INK) + text(x + 72, Y(c) - 5, str(c), 11, "middle", INK)
-        b += text(x + 48, y0 + 16, g, 11, "middle")
-    b += text(x0 + 30, 52, "A (blue)", 11, "start", BLUE) + text(x0 + 30, 68, "B (orange)", 11, "start", ORANGE)
-    b += text(20, 216, "A is ahead in both groups (93 v 87, 73 v 69). Added together B is ahead (83 v 78): ask what the numbers are counted from.", 11, "start", GREY)
-    return svg(640, 230, "Simpson's paradox: two groups and the combined total",
-               "A grouped bar chart of the share healed per 100 under treatments A and B. In group 1, A heals 93 and B 87. In group 2, A heals 73 and B 69. "
-               "Added together, A heals 78 and B 83, so B is ahead in the total although A is ahead in each group.", b)
+    c = Canvas(226, "Simpson's paradox: two groups and the combined total",
+               "A chart of the share healed per 100 under treatments A and B. In group 1, A heals 93 and B 87. In group 2, A heals 73 and B 69. "
+               "Added together, A heals 78 and B 83, so B is ahead in the total although A is ahead in each group.")
+    _, sy = c.axes(52, 176, 424, 24, (0, 1), (0, 100), [], [0, 25, 50, 75, 100], "", "Healed per 100")
+    c.line(303, 14, 303, 208, 0.9, GREY, "3 3")
+    for i, (g, a, b) in enumerate(groups):
+        x = 72 + i * 124
+        c.bar(x, sy(a), 38, 176 - sy(a), "focus", str(a))
+        c.bar(x + 44, sy(b), 38, 176 - sy(b), "bad", str(b))
+        c.text(x + 41, 192, g, 11, "middle", True)
+        c.text(x + 41, 206, "A wins" if a > b else "B wins", 11, "middle")
+    c.key(150, 222, [("focus", "treatment A"), ("bad", "treatment B")])
+    return c
 
 
 def fig_f10_4():
-    x0, y0, w, h, top = 70, 190, 300, 130, 250
-    Y = lambda v: y0 - h * v / top  # noqa: E731
-    b = text(20, 20, "Estimate and simulation agree: eight workers at 40 ms serve 200 requests per second", 11)
-    b += line(x0, y0, x0 + w, y0, 1, INK) + line(x0, y0, x0, y0 - h - 4, 1, INK)
-    for v in (0, 100, 200):
-        b += line(x0 - 4, Y(v), x0, Y(v), 1, INK) + text(x0 - 8, Y(v) + 4, str(v), 11, "end", GREY)
-    b += text(14, 50, "requests per second", 11, "start", GREY)
-    for i, (n, col, fill) in enumerate([("Estimate", BLUE, PBLUE), ("Simulated", ORANGE, PORANGE)]):
-        x = x0 + 40 + i * 130
-        b += f'<rect x="{x}" y="{Y(200):.1f}" width="80" height="{y0 - Y(200):.1f}" fill="{fill}" stroke="{col}" stroke-width="1.5"/>\n'
-        b += text(x + 40, Y(200) - 5, "200", 11, "middle", INK) + text(x + 40, y0 + 16, n, 11, "middle")
-    b += text(x0 + w + 12, Y(200) + 4, "tolerance 5 per cent", 11, "start", GREY)
-    b += text(20, 234, "The simulation sends 4,000 requests with service times varying by 20 per cent either way.", 11, "start", GREY)
-    return svg(640, 248, "Estimated and simulated capacity of an eight-worker service",
-               "A bar chart of two bars of equal height: the estimated capacity of 200 requests per second and the simulated capacity of 200 requests per second. "
-               "A note gives the tolerance as 5 per cent.", b)
+    c = Canvas(188, "Estimated and simulated capacity of an eight-worker service",
+               "Eight rows, one for each worker, over one second. Each row is filled with 25 requests of 40 milliseconds, one after another. Eight rows of 25 make 200 requests in a second. "
+               "Below, two bars of equal length show the estimate, 200 requests per second, and the simulated capacity, 200.")
+    x0, w = 74, 340
+    for r in range(8):
+        y = 18 + r * 11
+        for k in range(25):
+            c.rect(x0 + k * w / 25, y, w / 25, 9, PBLUE if (r + k) % 2 else WHITE, BLUE, 0.6)
+    c.text(66, 58, "8 workers", 11, "end", True)
+    c.text(x0, 12, "one second = 25 requests of 40 ms", 10.5)
+    c.text(x0, 119, "8 x 25 = 200 requests each second".replace("x", "\u00d7"), 11, bold=True)
+    for i, (n, st) in enumerate((("Estimate", "focus"), ("Simulated", "bad"))):
+        y = 134 + i * 24
+        c.text(66, y + 13, n, 11, "end")
+        c.tile(x0, y, 290, 18, "", st)
+        c.text(x0 + 298, y + 13, "200", 11, bold=True)
+    return c
 
 
 FIGS = {"figure_f1_1": fig_f1_1, "figure_f1_2": fig_f1_2, "figure_f1_3": fig_f1_3, "figure_f2_1": fig_f2_1,
@@ -360,7 +463,7 @@ FIGS = {"figure_f1_1": fig_f1_1, "figure_f1_2": fig_f1_2, "figure_f1_3": fig_f1_
 
 def main():
     for name, fn in FIGS.items():
-        (OUT / f"{name}.svg").write_text(fn(), encoding="utf-8", newline="\n")
+        fn().save(HERE / f"{name}.svg")
         print("wrote", f"figures/part0/{name}.svg")
 
 

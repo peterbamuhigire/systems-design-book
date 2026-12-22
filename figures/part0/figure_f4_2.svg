@@ -1,20 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 226" width="680" height="226" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 262" width="432" height="262" role="img">
 <title>A raw HTTP request and response, labelled</title>
-<desc>Two boxes side by side. The request holds the start line GET /balance/amina HTTP/1.1 and two header lines. The reply holds the status line HTTP/1.1 200 OK, two header lines, a blank line and a JSON body with the balance 120000 minor units.</desc>
-<rect width="680" height="226" fill="#FFFFFF"/>
-<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">A request and a reply are plain text with a fixed shape</text>
-<rect x="20" y="40" width="290" height="150" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="165.0" y="91.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">REQUEST</text>
-<text x="165.0" y="105.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">GET /balance/amina HTTP/1.1</text>
-<text x="165.0" y="119.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Host: school.example</text>
-<text x="165.0" y="133.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Accept: application/json</text>
-<text x="165.0" y="147.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">(blank line ends the headers)</text>
-<rect x="330" y="40" width="330" height="150" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="495.0" y="84.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">REPLY</text>
-<text x="495.0" y="98.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">HTTP/1.1 200 OK</text>
-<text x="495.0" y="112.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Content-Type: application/json</text>
-<text x="495.0" y="126.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Content-Length: 45</text>
-<text x="495.0" y="140.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">(blank line)</text>
-<text x="495.0" y="154.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">{"balance_minor": 120000, "student": "amina"}</text>
-<text x="20.0" y="212.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Request: GET is the method, /balance/amina the path, then headers. Reply: 200 is the status code, then headers and the body.</text>
+<desc>Two blocks of plain text, one above the other, with each line named on the right. The request holds the start line GET /balance/amina HTTP/1.1, two header lines and the blank line that ends the headers. The reply holds the status line HTTP/1.1 200 OK, two header lines, a blank line and a JSON body with the balance of 120000 minor units.</desc>
+<rect width="432" height="262" fill="#FFFFFF"/>
+<rect x="2" y="20" width="300" height="80" rx="0" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="4" y="24" width="296" height="16" rx="0" fill="#CFE2F3"/>
+<line x1="302" y1="32" x2="318" y2="32" stroke="#6B6B6B" stroke-width="0.9"/>
+<line x1="302" y1="50" x2="318" y2="50" stroke="#6B6B6B" stroke-width="0.9"/>
+<line x1="302" y1="68" x2="318" y2="68" stroke="#6B6B6B" stroke-width="0.9"/>
+<rect x="4" y="78" width="296" height="16" rx="0" fill="#D9D9D9"/>
+<line x1="302" y1="86" x2="318" y2="86" stroke="#6B6B6B" stroke-width="0.9"/>
+<rect x="2" y="138" width="300" height="98" rx="0" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="4" y="142" width="296" height="16" rx="0" fill="#CFE2F3"/>
+<line x1="302" y1="150" x2="318" y2="150" stroke="#6B6B6B" stroke-width="0.9"/>
+<line x1="302" y1="168" x2="318" y2="168" stroke="#6B6B6B" stroke-width="0.9"/>
+<line x1="302" y1="186" x2="318" y2="186" stroke="#6B6B6B" stroke-width="0.9"/>
+<rect x="4" y="196" width="296" height="16" rx="0" fill="#D9D9D9"/>
+<line x1="302" y1="204" x2="318" y2="204" stroke="#6B6B6B" stroke-width="0.9"/>
+<rect x="4" y="214" width="296" height="16" rx="0" fill="#F8DDC2"/>
+<line x1="302" y1="222" x2="318" y2="222" stroke="#6B6B6B" stroke-width="0.9"/>
+<text x="2" y="14" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Request</text>
+<text x="8" y="36" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="JetBrains Mono, monospace">GET /balance/amina HTTP/1.1</text>
+<text x="322" y="36" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">method and path</text>
+<text x="8" y="54" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="JetBrains Mono, monospace">Host: school.example</text>
+<text x="322" y="54" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">header</text>
+<text x="8" y="72" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="JetBrains Mono, monospace">Accept: application/json</text>
+<text x="322" y="72" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">header</text>
+<text x="8" y="90" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="JetBrains Mono, monospace" xml:space="preserve"> </text>
+<text x="322" y="90" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">blank: headers end</text>
+<text x="2" y="132" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Reply</text>
+<text x="8" y="154" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="JetBrains Mono, monospace">HTTP/1.1 200 OK</text>
+<text x="322" y="154" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">status code</text>
+<text x="8" y="172" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="JetBrains Mono, monospace">Content-Type: application/json</text>
+<text x="322" y="172" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">header</text>
+<text x="8" y="190" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="JetBrains Mono, monospace">Content-Length: 45</text>
+<text x="322" y="190" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">header</text>
+<text x="8" y="208" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="JetBrains Mono, monospace" xml:space="preserve"> </text>
+<text x="322" y="208" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">blank: headers end</text>
+<text x="8" y="226" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="JetBrains Mono, monospace">{"balance_minor": 120000, "student": "amina"}</text>
+<text x="322" y="226" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">body</text>
 </svg>

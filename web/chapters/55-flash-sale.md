@@ -37,8 +37,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 55.1.
 
-*Diagram 55.1: Each checkout step has an undo; a failure runs the undos backwards (checkout saga · three steps and their compensations).*
-
 ![Three checkout steps run in order: reserve stock, take payment and book delivery. Each has a compensating step below it: release stock, refund and cancel delivery. When step 3 fails, the compensations of the steps already done run in reverse order. A conditional update sells exactly 500 bags where read-then-write promises 20,000.](../images/ch55-figure-55-1.svg)
 
 **Figure 55.1.** A checkout saga with three steps and their compensations. Source: section 55.3.

@@ -51,8 +51,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 27.1.
 
-*Diagram 27.1: Each failed step undoes the ones before it; every step is an event in the log (the parcel saga's steps and compensations · the lab's 1,000 orders).*
-
 ![A saga has three local steps: charge, assign a rider and deliver. Of 1,000 orders, 966 are charged, 862 get a rider and 834 are delivered. If assigning a rider fails, the charge is refunded; if delivery fails, the rider is released and the sender refunded. Every step and every compensation is recorded as an event in the log. The wallet should hold 5,838,000 shillings.](../images/ch27-figure-27-1.svg)
 
 **Figure 27.1.** Each failed step undoes the ones before it, and every step is an event in the log. Source: section 27.3.

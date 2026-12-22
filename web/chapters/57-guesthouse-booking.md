@@ -35,8 +35,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 57.1.
 
-*Diagram 57.1: Take all of a booking's nights at once, or none (two bookings for one room · night by night against one transaction).*
-
 ![Two columns. Night by night, guest 1 takes nights 3 and 4 and then clashes on night 5, leaving two orphan nights that block other guests. In one transaction, the three nights are inserted together, night 5 clashes, all are rolled back and no orphan remains. The lab gives 123 bookings with no doubles and no orphans.](../images/ch57-figure-57-1.svg)
 
 **Figure 57.1.** Two guests booking the same room, night by night and in one transaction. Source: section 57.3.

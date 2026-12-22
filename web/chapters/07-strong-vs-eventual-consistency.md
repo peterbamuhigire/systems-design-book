@@ -57,8 +57,6 @@ $$
 
 That is about 23 rounds for 10,000 nodes. Cassandra and Consul use gossip for membership and failure detection.
 
-*Diagram 7.1: With R + W > N, every read set shares a replica with every write set (N = 3, W = 2, R = 2 · one example of the overlap).*
-
 The overlap is drawn in Figure 7.1. This is one pair of sets. Try any other two replicas for the write and any two for the read: they always share one, and that replica returns the latest acknowledged version.
 
 ![Three replicas A, B and C. The write set is A and B. The read set is B and C. Replica B is in both, so the read returns the latest acknowledged version even though C is behind.](../images/ch07-figure-7-1.svg)
@@ -170,7 +168,7 @@ With writes every 10 ms and 50 ms of lag, reading one replica after a one-replic
 
 The stale-read rates are plotted in Figure 7.2 and the gossip rounds in Figure 7.3.
 
-![Stale reads for six settings of R and W. Reading one replica after a one-replica write is stale 55.41 percent of the time; R=1 W=2 gives 18.05 percent and R=2 W=1 gives 23.63 percent; the three settings with R plus W above 3 give 0.00 percent.](../images/ch07-figure-7-2.svg)
+![With mean replication delay 50 ms and a write every 10 ms, reading one replica after a one-replica write is stale 55.41 percent of the time. R=1 W=2 gives 18.05 percent and R=2 W=1 gives 23.63 percent. The three settings with R plus W above 3 give 0.00 percent.](../images/ch07-figure-7-2.svg)
 
 **Figure 7.2.** Stale reads for six settings of R and W with three replicas. Source: lab ch07_consistency, `python -m labs.ch07_consistency.consistency_lab`.
 

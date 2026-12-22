@@ -35,8 +35,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 76.1.
 
-*Diagram 76.1: Batch to share fixed work; quantize without clipping the evidence (Batch to share fixed work; quantize without clipping the evidence (2 cores at the busiest hour; 8-bit model on days 30 to 44)).*
-
 ![Five requests arrive and wait in a batch for up to 2 milliseconds or until 8 have arrived. The batch makes one model call, whose fixed cost is shared, and five scores are returned. On two cores the load falls from 82.9 percent to 30.5 percent and the 99th-percentile latency is 4.1 milliseconds.](../images/ch76-figure-76-1.svg)
 
 **Figure 76.1.** Waiting up to a short window lets requests share the fixed cost of one model call. Source: section 76.3.

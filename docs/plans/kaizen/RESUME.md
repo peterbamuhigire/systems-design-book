@@ -35,6 +35,9 @@ Plan: `docs/plans/kaizen/PLAN.md` (phases in section 10). Charter:
   technical books, each read twice) turned into `SUPER-KAIZEN.md` (SK-01 to
   SK-48) and phase P25 in `RUN.md`: K25-01 to K25-09 and the owner step
   H-P25, all before the practitioner review (H-P21) and the final edit.
+- 22 Dec 2026, owner request: V1.0 work on branch `v1.0-kaizen`. Phase P26 adds
+  three figure passes by three reviewers (K26-01 to K26-03; `FIGURES.md`
+  section 8), all before the production PDFs (K23-01).
 
 ## Next task
 

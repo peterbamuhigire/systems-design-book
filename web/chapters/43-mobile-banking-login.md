@@ -51,8 +51,6 @@ Every one of these exchanges runs over TLS (RFC 8446); the old name Secure Socke
 
 This is drawn in Figure 43.1.
 
-*Diagram 43.1: Each layer limits what a stolen PIN, token or phone is worth (signing in to the banking app · PIN, tokens, refresh and one-time codes).*
-
 ![Four layers in order: a PIN stored with scrypt and a salt, which takes about 40 days to crack for all customers; a signed access token that lives minutes; a refresh token that rotates, where rotation with reuse detection cuts the exposure from 42,600 minutes to 15; and a one-time code for large transfers. Plain SHA-256 falls in under a second.](../images/ch43-figure-43-1.svg)
 
 **Figure 43.1.** Each layer limits what a stolen PIN, token or phone is worth. Source: section 43.3.

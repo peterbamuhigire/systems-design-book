@@ -52,8 +52,6 @@ The lab checks the first five rows by script. The other five need a person.
 
 **Walkthrough.** A meeting in which the author presents a design step by step and the others look for gaps with the card. It has four roles, each held by a different person, drawn in Figure 85.1.
 
-*Diagram 85.1: Four roles keep a review on the design: the author presents, the reader asks, the scribe records and the chair keeps time (diagram · who does what in a walkthrough?).*
-
 ![Four roles in order: the author presents the design step by step, the reader asks questions using the ten-question card, the scribe records every gap and does not fix it, and the chair keeps time and keeps the session on the design. The output is a review record with each gap, its owner and a date.](../images/ch85-figure-85-1.svg)
 
 **Figure 85.1.** Four named roles keep a review on the design and off the author. Source: section 85.3.

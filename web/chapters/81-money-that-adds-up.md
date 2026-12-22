@@ -49,8 +49,6 @@ Money is an integer in minor units. In this book that means whole shillings, nev
 
 A posting call can be sent twice: a phone loses signal, the client retries and the server cannot tell. An idempotency key ([Chapter 6](ch:6)) lets it tell. The caller sends the same key with each try; the ledger stores the first posting under that key and, on a repeat, returns it and adds nothing. Figure 81.1 shows a reversal and a retry side by side on the same posting.
 
-*Diagram 81.1: A reversal adds a new opposite posting that points to the original, and a retry with the same key adds no posting (diagram · how do we undo a posting, or retry safely?).*
-
 ![Left: posting m-01 debits cash 50,000 and credits contributions 50,000. A reversal r-01 adds the opposite entries and points to m-01; the original stays. Right: the first try with key K1 is stored as m-01. A second try with the same key returns m-01 and adds nothing.](../images/ch81-figure-81-1.svg)
 
 **Figure 81.1.** A reversal adds a new entry and a retry with the same key adds nothing. Source: section 81.3.

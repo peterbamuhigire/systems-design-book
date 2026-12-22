@@ -69,11 +69,9 @@ Ordinary least squares finds σ and κ from as few as five points.
 
 **Bottleneck.** The tier that limits the whole system's throughput. A real system is a chain: balancer (Chapter 16), web servers, application servers, database. Its throughput is the throughput of its weakest tier. Scaling any other tier does nothing. When you scale the bottleneck, the bottleneck moves to the next weakest tier. Eventually it lands on a tier that cannot be scaled out simply, usually the primary database, which accepts every write.
 
-*Diagram: Throughput is set by the weakest tier (three-tier system · where the bottleneck ends up)*
-
 The three tiers of the results portal are drawn in Figure 1.1.
 
-![Web, app and database tiers in a row joined by arrows; the web tier handles 3,200 requests per second and the app tier 2,700, but the single database handles 2,500 and is marked as the bottleneck.](../figures/part1/figure_1_1.svg)
+![Three boxes in a row, web, app and database, joined by arrows; the web tier handles 3,200 requests per second and the app tier 2,700, but the single database handles only 2,500 and is marked as the bottleneck.](../figures/part1/figure_1_1.svg)
 
 **Figure 1.1.** The three tiers of the results portal, with the database as the bottleneck. Source: section 1.3 and Part B of the lab, target 3,000 req/s.
 
@@ -199,11 +197,11 @@ def scale_out(tiers, target_rps):
 
 The fit gives σ = 0.0507 and κ = 0.00094, close to the true 0.05 and 0.001, and a peak at 31.8 workers and 9,086 req/s. In Part B the bottleneck alternates between app and web as each is scaled: app reaches 2,700 req/s with 9 instances and web 3,200 with 4. Then the database, at 2,500 req/s, becomes the bottleneck and the run stops: "stuck: db cannot scale out". The 3,000 req/s target is out of reach without changing the database tier.
 
-![A curve of throughput against workers rises steeply, peaks near 32 workers at about 9,086 requests per second and then declines, with measured points close to the fitted curve.](../figures/part1/figure_1_2.svg)
+![Measured throughput rises with workers, peaks near 32 workers at about 9,086 requests per second, then falls; the fitted curve passes close to every measured point.](../figures/part1/figure_1_2.svg)
 
 **Figure 1.2.** Throughput of one machine against workers, measured and fitted. Source: lab ch01_scalability, `python -m labs.ch01_scalability.usl_lab`, default seed 7.
 
-![Speed-up grows more slowly than the straight line of ideal speed-up, flattens near nine times at about 32 workers and then falls, while the ideal line keeps rising to 64.](../figures/part1/figure_1_3.svg)
+![Speed-up grows more slowly than the straight line of ideal speed-up, flattens near 9 times at about 32 workers and then declines, while the ideal line keeps rising to 64.](../figures/part1/figure_1_3.svg)
 
 **Figure 1.3.** Speed-up against workers compared with ideal linear speed-up. Source: lab ch01_scalability, `python -m labs.ch01_scalability.usl_lab`, default seed 7.
 
@@ -322,8 +320,6 @@ By the end of this chapter you will be able to:
 **Capacity** is the highest throughput the system can sustain.
 
 **Utilisation** (ρ, rho) is the fraction of time the server is busy: throughput divided by capacity. At 90 requests a second on a 100-a-second server, ρ = 0.9.
-
-*Diagram: Latency is waiting time plus service time (single-server queue · where latency comes from)*
 
 The two parts of latency are drawn in Figure 2.1.
 
@@ -517,11 +513,11 @@ if __name__ == "__main__":
 
 Up to ρ = 0.9, the simulated p99 is within about 6% of theory (485.8 ms against 460.5 ms). At 0.95 and 0.99 it drifts further from theory, because near saturation the queue swings so widely that 200,000 requests are not enough for the tail to settle. That is the "measuring too briefly" mistake, visible in your own data. Figure 2.2 plots the mean and the p99, and Figure 2.3 shows the whole distribution at two loads. In step 6, fixed service times give a mean of 55.0 ms against 98.6 ms for exponential ones; the formula predicts 55 and 100.
 
-![Mean latency and p99 latency stay low up to about 70 per cent busy and then climb; p99 climbs faster and is several times the mean at every load, reaching about 3,700 milliseconds at 99 per cent busy.](../figures/part1/figure_2_2.svg)
+![Mean latency and p99 latency both stay low up to about 70 per cent busy and then climb; p99 climbs faster and is several times the mean at every load, reaching about 3,700 ms at 99 per cent busy.](../figures/part1/figure_2_2.svg)
 
 **Figure 2.2.** Mean and p99 latency against utilisation for the 10 ms server. Source: lab ch02_latency_vs_throughput, `python -m labs.ch02_latency_vs_throughput.queue_lab` (the same runs as Table 2.2, with extra loads at 10 and 30 per cent).
 
-![Two step curves of the share of requests by latency: at 50 per cent busy most requests finish within 50 milliseconds and the tail is short; at 90 per cent busy the curve is flat and wide, with a long tail.](../figures/part1/figure_2_3.svg)
+![Two step curves of the share of requests by latency: at 50 per cent busy most requests finish within 50 ms and the tail is short; at 90 per cent busy the curve is flat and wide, with a long tail.](../figures/part1/figure_2_3.svg)
 
 **Figure 2.3.** Latency distribution at 50 and 90 per cent utilisation, in 25 ms bins. Source: lab ch02_latency_vs_throughput, 200,000 requests, seed 1; 0.9% of requests at 90 per cent busy are slower than 500 ms.
 
@@ -656,8 +652,6 @@ By the end of this chapter you will be able to:
 **Last writer wins.** Keep the write with the latest timestamp and discard the other (LWW). LWW is simple and silently loses data. Better rules keep both versions (siblings) or merge them with CRDTs (Chapter 60). Examples: Cassandra and DynamoDB in their default modes.
 
 **PACELC.** Daniel Abadi extended CAP: if there is a Partition, choose Availability or Consistency; Else, choose Latency or Consistency. Even with a healthy network, waiting for a majority to confirm a write takes time. Many systems choose low latency and weaker consistency most of the time, not only during partitions.
-
-*Diagram: A partition forces a choice: refuse the minority, or let the sides diverge (3-node cluster split 1 | 2 · CP and AP behaviour)*
 
 The same partition, two designs, is drawn in Figure 3.1. CP gives up availability on the minority side; AP gives up consistency on both sides and loses writes when it heals.
 
@@ -915,8 +909,6 @@ PostgreSQL defaults to read committed and MySQL InnoDB to repeatable read. SQLit
 1. *Do the arithmetic in the database:* `UPDATE accounts SET balance = balance + 10`. One statement, atomic.
 2. *Put the read and write in one transaction* with enough isolation. The database then detects the conflict and makes one client wait or fail, and that client retries.
 3. *Lock the row on read:* `SELECT ... FOR UPDATE` in PostgreSQL and MySQL, or `BEGIN IMMEDIATE` in SQLite, which takes the write lock at the start.
-
-*Diagram: Read-modify-write without a transaction loses a deposit (two deposits of 10, interleaved, no transaction)*
 
 The interleaving is drawn in Figure 4.1. Each client's read and write are separate statements, so the database cannot tell that client 2's write depends on a value that changed after it read.
 
@@ -1182,8 +1174,6 @@ where f is how far we are into the current window (0 to 1). It assumes the previ
 *Where limiters sit.* Usually in the API gateway (Chapter 25) or a shared store such as Redis, so every server sees the same counts. A limiter on each server separately allows L times the number of servers. Chapter 37 builds a distributed limiter.
 
 *What the client sees.* Hypertext Transfer Protocol (HTTP) 429 Too Many Requests with a `Retry-After` header. Well-behaved clients wait that long, with a random extra delay (Chapter 11). Many APIs also send `RateLimit-Limit` and `RateLimit-Remaining` so clients can slow down before they hit the wall.
-
-*Diagram: A token bucket allows bursts up to its capacity, then the refill rate (token bucket · refill, take, allow or reject)*
 
 The token bucket is drawn in Figure 5.1. The bucket's capacity B sets the largest burst; the refill rate sets the long-run limit. Every other algorithm in this chapter answers the same question, "allow this request?", with different memory.
 
@@ -1473,8 +1463,6 @@ The trouble is that a client cannot tell "the request never arrived" from "the r
 
 **Cursor (keyset) pagination** asks for "the next 10 items after the last one I saw". The server returns an opaque `next_cursor` that encodes the last item's sort key, here its id. New inserts cannot shift a position that is defined by a key, not a count. The query is `WHERE id < :last_id ORDER BY id DESC LIMIT 10`, which an index answers in constant time at any depth.
 
-*Diagram: An idempotency key turns a retry into a replay, not a second debit (POST with an idempotency key · three outcomes)*
-
 The three outcomes are drawn in Figure 6.1. Only a new key reaches the charge, and the charge and the stored key commit together, so a crash cannot leave one without the other.
 
 ![Three requests to POST /payments. A new key is charged once and stored, with status 201. The same key with the same body returns the stored reply and does not charge again. The same key with a different body is rejected with status 422 and does not charge.](../figures/part1/figure_6_1.svg)
@@ -1714,8 +1702,6 @@ Quorums trade latency for freshness. A write must wait for the W-th fastest repl
 
 That is about 23 rounds for 10,000 nodes. Cassandra and Consul use gossip for membership and failure detection.
 
-*Diagram: With R + W > N, every read set shares a replica with every write set (N = 3, W = 2, R = 2 · one example of the overlap)*
-
 The overlap is drawn in Figure 7.1. This is one pair of sets. Try any other two replicas for the write and any two for the read: they always share one, and that replica returns the latest acknowledged version.
 
 ![Three replicas A, B and C. The write set is A and B. The read set is B and C. Replica B is in both, so the read returns the latest acknowledged version even though C is behind.](../figures/part1/figure_7_1.svg)
@@ -1827,7 +1813,7 @@ With writes every 10 ms and 50 ms of lag, reading one replica after a one-replic
 
 The stale-read rates are plotted in Figure 7.2 and the gossip rounds in Figure 7.3.
 
-![Stale reads for six settings of R and W. Reading one replica after a one-replica write is stale 55.41 percent of the time; R=1 W=2 gives 18.05 percent and R=2 W=1 gives 23.63 percent; the three settings with R plus W above 3 give 0.00 percent.](../figures/part1/figure_7_2.svg)
+![With mean replication delay 50 ms and a write every 10 ms, reading one replica after a one-replica write is stale 55.41 percent of the time. R=1 W=2 gives 18.05 percent and R=2 W=1 gives 23.63 percent. The three settings with R plus W above 3 give 0.00 percent.](../figures/part1/figure_7_2.svg)
 
 **Figure 7.2.** Stale reads for six settings of R and W with three replicas. Source: lab ch07_consistency, `python -m labs.ch07_consistency.consistency_lab`.
 
@@ -1957,8 +1943,6 @@ Tracing every request is expensive at scale: storage, network and CPU. Systems k
 - **Tail-based sampling** buffers each trace until it completes, then decides: keep every error, every trace slower than a threshold, and a small random share of the rest. It keeps what you need for debugging but needs a collector that holds whole traces in memory for a few seconds.
 
 A worked case. A mobile-money platform settles 2,000,000 payments a day and 0.05% of them take over 30 seconds, which is 1,000 slow settlements. A 1% head sample keeps about 10 of the 1,000, chosen by chance, so the one settlement a customer is complaining about has a 1% chance of being on file. A tail rule that keeps every trace over 30 seconds keeps all 1,000. The price is memory: the collector holds every trace until it ends, so a 30-second settlement stays in the buffer for 30 seconds.
-
-*Diagram: Only auth is off the critical path: the other spans ran one after another (token-purchase trace as a tree · critical path highlighted)*
 
 The same spans as the table in 8.4 are drawn as a tree in Figure 8.1. The meter lookup, the tariff quote and payment ran one after another, and inside payment, the fraud score then the mobile-money debit; auth ran alongside the meter lookup and finished first, so it is the only span the request did not wait for.
 
@@ -2104,7 +2088,7 @@ There are 10,000 traces, 57 of them errors; 99 are slower than the p99 of 538 ms
 
 The 1% head sample kept 119 traces and not one error. Tail sampling stored only twice as many traces and kept every error and every slow request. The same counts are plotted in Figure 8.3.
 
-![Of 10,000 traces with 57 errors and 99 slower than p99. Head 1% keeps 119 traces, 0 errors and 2 slow. Head 10% keeps 1,080 traces, 2 errors and 8 slow. Tail: errors + slow + 1% keeps 232 traces, 57 errors and 99 slow.](../figures/part1/figure_8_3.svg)
+![Of 10,000 traces with 57 errors and 99 slower than p99. Head 1% keeps 119 traces, 0 errors and 2 slow. Head 10% keeps 1080 traces, 2 errors and 8 slow. Tail: errors + slow + 1% keeps 232 traces, 57 errors and 99 slow.](../figures/part1/figure_8_3.svg)
 
 **Figure 8.3.** Errors and slow requests kept by sampling strategy. Source: lab ch08_distributed_tracing, `python -m labs.ch08_distributed_tracing.tracing_lab`.
 
@@ -2245,8 +2229,6 @@ t_{\text{drain}} = \frac{\lambda T}{\mu - \lambda}
 ```
 
 If μ is barely above λ, draining takes a very long time: the same 1/(1 − ρ) effect as Chapter 2. A bounded queue that fills up must either block the producer (back-pressure) or drop messages.
-
-*Diagram: A queue keeps bookings succeeding while the SMS provider is down (the same outage, with and without a queue)*
 
 The same outage is drawn twice in Figure 9.1: once with the booking calling the SMS provider directly, once with a queue between them. The queue moves the failure from the passenger to the backlog: nothing is lost, and the cost is delay.
 
@@ -2491,8 +2473,6 @@ When the watermark passes the end of a window, the window is emitted. An event t
 
 *Lambda and Kappa.* The **Lambda architecture** runs both a fast, approximate stream job and a slow, exact batch job, and merges their outputs. The **Kappa architecture** uses only a stream processor, and recomputes by replaying the event log (Chapter 34) when logic changes. Kappa avoids keeping two implementations in step; Lambda keeps batch's simplicity for the exact numbers.
 
-*Diagram: A window closes when the watermark passes its end; later events are late (what a stream processor does with each event)*
-
 The loop is drawn in Figure 10.1. Every event runs through it. Allowed lateness is the one dial: it decides how far the watermark trails the newest event, and so how many events take the "late" branch.
 
 ![Flow diagram. Each event arrives with an event time. If its window is already emitted it is late and is dropped or sent to a correction table. Otherwise it is counted in its window. Every event moves the newest event time, so the watermark, which is the newest event time minus the allowed lateness, moves too. Each window that ends before the watermark is emitted.](../figures/part1/figure_10_1.svg)
@@ -2735,8 +2715,6 @@ A_n = 1 - p^n
 ```
 
 The word *independently* carries the weight. Replicas that share a power supply, a network, a region or a deploy pipeline can fail together. If a shared fault takes everything down a fraction s of the time, availability can never exceed 1 − s, however many replicas you add.
-
-*Diagram: A breaker fails fast while open and lets one probe test recovery (circuit breaker states and transitions, as in the lab)*
 
 The breaker is drawn in Figure 11.1. The thresholds shown are the lab's: trip when over half of at least 20 calls in the last second failed, stay open for 2 seconds, then send one probe.
 

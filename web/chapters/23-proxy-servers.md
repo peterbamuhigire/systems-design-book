@@ -47,8 +47,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 23.1.
 
-*Diagram 23.1: The proxy answers public pages itself and passes private ones through (600 requests through a caching reverse proxy · the lab's Part A).*
-
 ![600 requests from students reach a caching reverse proxy in front of the origin. All 324 requests for private result pages, marked private no-store, pass through to the origin. Of 246 public pass-list requests, marked max-age 60, 48 reach the origin; of 30 logo requests, 1 does. In total 373 requests reach the origin and the rest are answered from the cache.](../images/ch23-figure-23-1.svg)
 
 **Figure 23.1.** A caching reverse proxy answers public pages and passes private ones through. Source: section 23.3.

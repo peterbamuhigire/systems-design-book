@@ -33,8 +33,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 74.1.
 
-*Diagram 74.1: Plan for the late check, and test new versions in shadow (Plan for the late check, and test new versions in shadow (fallback costs and hours to stop a faulty version, days 30 to 44)).*
-
 ![A payment arrives and the service asks the model with a timeout of 100 milliseconds. If the answer comes in time, 96.7 percent of checks, the score is used. If it is late, 3.3 percent, a stated rule decides. The four fallbacks cost: wait 234,800, allow 2,236,600, hold 1,078,800 and decide by the rules 597,800.](../images/ch74-figure-74-1.svg)
 
 **Figure 74.1.** The payment waits for the model only up to the timeout, then falls back to a stated rule. Source: section 74.3.

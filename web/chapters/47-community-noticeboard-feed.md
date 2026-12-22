@@ -39,8 +39,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 47.1.
 
-*Diagram 47.1: Push ordinary accounts into feeds; pull popular ones when a feed opens (the hybrid feed · push for most accounts, pull for the few with many followers).*
-
 ![Two accounts post. A neighbour with 30 followers is pushed: 30 writes put the notice in each follower's feed. The district office with 49,696 followers is stored once by author and pulled when a resident opens the app. With the threshold at 10,000 followers the lab's work falls from 6,448,233 to 4,393,473 operations.](../images/ch47-figure-47-1.svg)
 
 **Figure 47.1.** Ordinary accounts are pushed into feeds; popular accounts are pulled when a feed opens. Source: section 47.3.

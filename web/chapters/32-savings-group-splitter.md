@@ -43,8 +43,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 32.1.
 
-*Diagram 32.1: Netting the season into balances turns 2,137 transfers into 7 (from expenses to transfers · 500 expenses, 8 balances, 7 transfers).*
-
 ![Three boxes joined by arrows. Five hundred expenses, split in whole shillings, give 8 balances, one per member, which sum to zero. Seven transfers bring every balance to zero. Settling share by share would need 2,137 transfers; greedy settlement on the balances needs 7 and the fewest possible is also 7.](../images/ch32-figure-32-1.svg)
 
 **Figure 32.1.** Netting reduces many expense shares to one balance per member, and a few transfers settle the balances. Source: section 32.3.

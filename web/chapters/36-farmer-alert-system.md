@@ -45,8 +45,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 36.1.
 
-*Diagram 36.1: Warnings jump the queue; a breaker moves sending to the backup (the alert pipeline · fan-out, a priority queue, a sender with failover).*
-
 ![Weather warnings and price updates enter a priority queue that sends warnings first. A sender retries with backoff and uses the main route; when failures trip a breaker it moves sending to the backup route. The last warning goes out after about 1,140 seconds in one queue and about 200 seconds in a priority queue. Retry with failover loses no warnings, against 14,129 with neither.](../images/ch36-figure-36-1.svg)
 
 **Figure 36.1.** Warnings jump the queue, and a breaker moves sending to the backup sender. Source: section 36.3.

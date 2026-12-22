@@ -47,8 +47,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 26.1.
 
-*Diagram 26.1: A received job is hidden, not removed: no delete in time and it comes back (one reminder job's life on the queue · the lab's defaults).*
-
 ![A job starts visible in the queue. A worker receives it and it is hidden for the 30 second visibility timeout. If the worker deletes it in time the job is done. If not, the job becomes visible again and another worker may receive it, which is how duplicates arise. After 5 receives the lab moves the job to the dead-letter queue.](../images/ch26-figure-26-1.svg)
 
 **Figure 26.1.** A received job is hidden, not removed: with no delete in time it comes back. Source: section 26.3.

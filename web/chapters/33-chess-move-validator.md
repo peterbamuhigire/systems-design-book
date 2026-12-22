@@ -43,8 +43,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 33.1.
 
-*Diagram 33.1: One filter catches pins and checks, and counting catches a missing rule (the move validator · generate, filter, count).*
-
 ![A position goes to a generator that makes pseudo-legal moves. A filter plays each move and rejects it if the mover's own king is attacked. Perft counts the legal move sequences at depth d, and the count is compared with published values such as 20, 400 and 8,902 from the starting position. Removing the promotion rule changes the count for position 4 from 264 to 228.](../images/ch33-figure-33-1.svg)
 
 **Figure 33.1.** One filter on generated moves catches pins and checks, and counting against published values catches a missing rule. Source: section 33.3.

@@ -41,8 +41,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 39.1.
 
-*Diagram 39.1: Skip dead back ends, retry what is safe, and file each return once (the filing portal on deadline day · one dead and one slow back end).*
-
 ![A filer's request reaches a balancer that runs health checks, retries and uses an idempotency key. Of three back ends, A is healthy, B is dead and is skipped after a check, and C is slow. Of 200 requests, 66 fail with no checks or retries, 8 with checks only and none with retries. Resending without a key saves 20 returns twice; with an idempotency key none are saved twice.](../images/ch39-figure-39-1.svg)
 
 **Figure 39.1.** The balancer skips the dead back end, retries safe requests, and files each return once. Source: section 39.3.

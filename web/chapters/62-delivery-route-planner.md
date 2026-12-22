@@ -39,8 +39,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 62.1.
 
-*Diagram 62.1: A good estimate explores less and still finds the fastest route (what Dijkstra and A\* explore · with an honest and an overestimating heuristic).*
-
 ![Three bars give junctions explored: Dijkstra 1,624, A-star with an honest 40 kilometres an hour estimate 727, and A-star with a 20 kilometres an hour overestimate 161. The overestimate sends 74 trips the slow way; the honest estimate loses nothing.](../images/ch62-figure-62-1.svg)
 
 **Figure 62.1.** What Dijkstra and A* explore, with an honest and an overestimating heuristic: a good estimate narrows the search without missing the fastest route. Source: section 62.3.

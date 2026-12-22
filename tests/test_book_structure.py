@@ -82,11 +82,11 @@ def test_titles_agree_across_book_contents_and_chapter_list():
     assert not wrong
 
 
-def test_one_diagram_and_earlier_prerequisites():
+def test_a_figure_and_earlier_prerequisites():
     problems = []
     for n, (_, chap) in numbered().items():
-        if chap.count("*Diagram:") != 1:
-            problems.append((n, "diagrams", chap.count("*Diagram:")))
+        if not re.search(r"^!\[.+\]\(\.\./figures/", chap, re.M):
+            problems.append((n, "no figure"))
         needs = re.search(r"^\*Needs: (.+?)\*\s*$", chap, re.M)
         if not needs:
             problems.append((n, "no Needs line"))

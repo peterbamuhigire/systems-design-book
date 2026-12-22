@@ -37,8 +37,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 63.1.
 
-*Diagram 63.1: Acknowledge only what an in-sync follower already holds (what each replica holds when the leader dies · acks=1, acks=all, unclean election).*
-
 ![Three bars show what the new leader holds against what was acknowledged when the leader dies at 8,000 milliseconds. With acks=1 and follower A, 4 acknowledged messages are lost. With acks=all and A, none are lost. With acks=all and the lagging follower B, 1,995 are lost.](../images/ch63-figure-63-1.svg)
 
 **Figure 63.1.** What each replica holds when the leader dies under acks=1, acks=all and an unclean election. Source: section 63.3.

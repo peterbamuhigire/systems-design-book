@@ -35,8 +35,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 72.1.
 
-*Diagram 72.1: The rarest training-serving mismatch costs the most (The rarest training-serving mismatch costs the most (four serving mistakes, days 30 to 44, at the launch threshold)).*
-
 ![Two paths. The training path takes raw batch history through the training code, feature definition A, to the value the model was trained on. The serving path takes one live transaction through the serving code, feature definition B, to the value the model sees in service. The two values must match; any difference is a training-serving skew.](../images/ch72-figure-72-1.svg)
 
 **Figure 72.1.** Training and serving must compute each feature from the same definition, or the model sees different inputs. Source: section 72.3.

@@ -49,8 +49,6 @@ Going from 4 to 5 servers moves about 80% of keys when only 20% had to move: the
 
 This is drawn in Figure 15.1.
 
-*Diagram 15.1: On a ring, a new node takes only the keys just before it (four cache nodes on a ring, one added · one point per node).*
-
 ![A ring of hash values with four cache nodes, A, B, C and D, at quarter points. A key belongs to the first node clockwise from its hash. A fifth node, E, is inserted just after A; it takes over only the keys on the short arc before it, which belonged to B, and every other key stays put.](../images/ch15-figure-15-1.svg)
 
 **Figure 15.1.** Four cache nodes on a ring and a fifth added. Source: section 15.3.

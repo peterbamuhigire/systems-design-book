@@ -47,8 +47,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 21.1.
 
-*Diagram 21.1: Hashing spreads members evenly; whole districts pile onto one shard (200,000 members on 8 shards · two placements).*
-
 ![Top: hashing members gives eight shards of about 12.5 percent each, the busiest 1.01 times the average. Bottom: placing whole districts, Kampala and Wakiso share shard 0 with 45 percent of members, 3.59 times the fair share, and the other seven shards share the remaining 55 percent. In a tenfold outbreak in Kampala the busiest shard reaches 6.66 times the average.](../images/ch21-figure-21-1.svg)
 
 **Figure 21.1.** 200,000 members on 8 shards: two placements. Source: section 21.3.

@@ -41,8 +41,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 67.1.
 
-*Diagram 67.1: Accuracy hides the cost; choose the threshold by cost (three ways to act on the test days · accuracy against cost).*
-
 ![Six horizontal bars on a logarithmic axis give the total cost of the same model at thresholds 0.01, 0.03, 0.1, 0.3, 0.5 and 0.9: 354,000, 237,800, 1,424,100, 3,713,700, 4,997,800 and 6,173,000 shillings. The lowest, at 0.03, is marked. Accuracy is 99.81 percent for allowing everything and 99.85 percent for the model at 0.5.](../images/ch67-figure-67-1.svg)
 
 **Figure 67.1.** Three ways to act on the test days and total cost against threshold. Source: section 67.3.

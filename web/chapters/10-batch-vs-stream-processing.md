@@ -53,8 +53,6 @@ When the watermark passes the end of a window, the window is emitted. An event t
 
 *Lambda and Kappa.* The **Lambda architecture** runs both a fast, approximate stream job and a slow, exact batch job, and merges their outputs. The **Kappa architecture** uses only a stream processor, and recomputes by replaying the event log ([Chapter 34](ch:34)) when logic changes. Kappa avoids keeping two implementations in step; Lambda keeps batch's simplicity for the exact numbers.
 
-*Diagram 10.1: A window closes when the watermark passes its end; later events are late (what a stream processor does with each event).*
-
 The loop is drawn in Figure 10.1. Every event runs through it. Allowed lateness is the one dial: it decides how far the watermark trails the newest event, and so how many events take the "late" branch.
 
 ![Flow diagram. Each event arrives with an event time. If its window is already emitted it is late and is dropped or sent to a correction table. Otherwise it is counted in its window. Every event moves the newest event time, so the watermark, which is the newest event time minus the allowed lateness, moves too. Each window that ends before the watermark is emitted.](../images/ch10-figure-10-1.svg)

@@ -47,8 +47,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 30.1.
 
-*Diagram 30.1: A dead instance keeps getting calls until the registry notices and callers refresh (service discovery with heartbeats and a cached list · the lab's Part A).*
-
 ![A timeline from 0 to 45 seconds after a crash. The registry keeps the instance for its TTL of 15 seconds, then callers keep a cached list for 30 seconds, so calls go to the dead instance for 30 seconds. In the lab, 151 of 3,600 calls fail; with a retry on the next instance none fail.](../images/ch30-figure-30-1.svg)
 
 **Figure 30.1.** A dead instance keeps getting calls until the registry notices and callers refresh. Source: section 30.3.

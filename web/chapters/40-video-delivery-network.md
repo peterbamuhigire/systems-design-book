@@ -43,8 +43,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 40.1.
 
-*Diagram 40.1: Edges answer half the views; the shield halves what is left for the origin (the lesson network · edges, a regional shield, the origin).*
-
 ![Three school edges send misses to a regional shield, which keeps each lesson and coalesces repeated misses, and the shield sends few fetches to the origin in the capital. Edges answer 50.4 percent of views, and origin fetches fall from 99,209 to 42,388 with the shield. Data over the link falls from 900 GB to 45 GB, or 9 GB pre-loaded at night.](../images/ch40-figure-40-1.svg)
 
 **Figure 40.1.** Edges answer half the views and the shield halves what is left for the origin. Source: section 40.3.

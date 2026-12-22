@@ -149,6 +149,24 @@ commercially too. So:
    final edit; **P23** reruns checks 6 to 8 and 11 on the finished PDFs and
    the site.
 
+### Three kaizen passes (owner request, 22 Dec 2026)
+
+Every diagram, chart and illustration goes through three separate checking
+passes before the production PDFs are built (tasks K26-01 to K26-03 in
+`RUN.md`). Each pass has a different reviewer, and each finding is fixed in the
+source before the next pass starts.
+
+| Pass | Who | What | When |
+| --- | --- | --- | --- |
+| 1 | The maker | Checks 1 to 5 against the chapter text and the lab, value by value | As the figure is drawn |
+| 2 | A second reviewer who did not draw it | Checks 1 to 8 and, for an illustration, 9 and 10, from the text first and the figure second | After pass 1 is clean |
+| 3 | A fresh reviewer who saw neither pass | The figure in place on the typeset page, with its caption and text: checks 1 to 3, 6, 8, 9 and 11 | After the final edit (K22-01), before K23-01 |
+
+Each pass is a row in `figures/passes.csv` with the findings raised, the
+findings still open and the hash of the file. `tools/check_passes.py` fails when
+a pass is missing, a finding is open, two passes share a reviewer or a file
+changed after pass 3. The passes do not replace the owner's sign-off.
+
 ## 9. In the finished book
 
 - A **list of figures** and a **list of tables** in the front matter, with

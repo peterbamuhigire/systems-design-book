@@ -46,8 +46,6 @@ Tracing every request is expensive at scale: storage, network and CPU. Systems k
 
 A worked case. A mobile-money platform settles 2,000,000 payments a day and 0.05% of them take over 30 seconds, which is 1,000 slow settlements. A 1% head sample keeps about 10 of the 1,000, chosen by chance, so the one settlement a customer is complaining about has a 1% chance of being on file. A tail rule that keeps every trace over 30 seconds keeps all 1,000. The price is memory: the collector holds every trace until it ends, so a 30-second settlement stays in the buffer for 30 seconds.
 
-*Diagram 8.1: Only auth is off the critical path: the other spans ran one after another (token-purchase trace as a tree · critical path highlighted).*
-
 The same spans as the table in 8.4 are drawn as a tree in Figure 8.1. The meter lookup, the tariff quote and payment ran one after another, and inside payment, the fraud score then the mobile-money debit; auth ran alongside the meter lookup and finished first, so it is the only span the request did not wait for.
 
 ![Ten spans under the gateway. Every span is on the critical path except auth.verify_token, which overlapped meter.lookup and finished first.](../images/ch08-figure-8-1.svg)
@@ -192,7 +190,7 @@ There are 10,000 traces, 57 of them errors; 99 are slower than the p99 of 538 ms
 
 The 1% head sample kept 119 traces and not one error. Tail sampling stored only twice as many traces and kept every error and every slow request. The same counts are plotted in Figure 8.3.
 
-![Of 10,000 traces with 57 errors and 99 slower than p99. Head 1% keeps 119 traces, 0 errors and 2 slow. Head 10% keeps 1,080 traces, 2 errors and 8 slow. Tail: errors + slow + 1% keeps 232 traces, 57 errors and 99 slow.](../images/ch08-figure-8-3.svg)
+![Of 10,000 traces with 57 errors and 99 slower than p99. Head 1% keeps 119 traces, 0 errors and 2 slow. Head 10% keeps 1080 traces, 2 errors and 8 slow. Tail: errors + slow + 1% keeps 232 traces, 57 errors and 99 slow.](../images/ch08-figure-8-3.svg)
 
 **Figure 8.3.** Errors and slow requests kept by sampling strategy. Source: lab ch08_distributed_tracing, `python -m labs.ch08_distributed_tracing.tracing_lab`.
 

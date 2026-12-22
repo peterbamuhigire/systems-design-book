@@ -46,8 +46,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 16.1.
 
-*Diagram 16.1: Power of two choices: sample two servers, send to the less busy one (power of two choices, one decision).*
-
 ![A request arrives, two of the ten servers are picked at random, here server 3 with 2 requests in progress and server 7 with 9, and the request goes to the less busy one, server 3. Only two counts are read for each decision, and a slow server with a long queue keeps losing the comparison.](../images/ch16-figure-16-1.svg)
 
 **Figure 16.1.** Power of two choices, one decision. Source: section 16.3.

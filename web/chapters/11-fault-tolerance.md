@@ -55,8 +55,6 @@ $$
 
 The word *independently* carries the weight. Replicas that share a power supply, a network, a region or a deploy pipeline can fail together. If a shared fault takes everything down a fraction s of the time, availability can never exceed 1 − s, however many replicas you add.
 
-*Diagram 11.1: A breaker fails fast while open and lets one probe test recovery (circuit breaker states and transitions, as in the lab).*
-
 The breaker is drawn in Figure 11.1. The thresholds shown are the lab's: trip when over half of at least 20 calls in the last second failed, stay open for 2 seconds, then send one probe.
 
 ![State diagram with three states. Closed lets calls through; when over half of at least 20 calls in the last second fail, it trips to open. Open fails every call at once for 2 seconds, then moves to half-open. Half-open lets exactly one probe call through; if the probe succeeds the breaker closes, and if it fails the breaker opens again.](../images/ch11-figure-11-1.svg)

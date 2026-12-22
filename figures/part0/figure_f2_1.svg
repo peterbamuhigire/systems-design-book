@@ -1,67 +1,104 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 198" width="700" height="198" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 340" width="432" height="340" role="img">
 <title>The lifecycle and its gates</title>
-<desc>Seven stages in a row: understand, specify, design, build, test, release and operate. Under each is its deliverable: need, requirements, design, code, tested build, release and running service. A gate between stages accepts the deliverable or sends the work back.</desc>
-<rect width="700" height="198" fill="#FFFFFF"/>
-<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Each stage ends in a deliverable that a gate accepts or sends back</text>
-<rect x="20" y="50" width="84" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="62.0" y="74.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Understand</text>
-<line x1="62" y1="90" x2="62" y2="112" stroke="#6B6B6B" stroke-width="1.5"/>
-<polygon points="62,120 58,112 66,112" fill="#6B6B6B"/>
-<rect x="20" y="120" width="84" height="40" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="62.0" y="144.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">need</text>
-<line x1="104" y1="70" x2="108" y2="70" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="116,70 108,66 108,74" fill="#1A1A1A"/>
-<text x="110.0" y="46.0" font-size="9" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">gate</text>
-<rect x="116" y="50" width="84" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="158.0" y="74.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Specify</text>
-<line x1="158" y1="90" x2="158" y2="112" stroke="#6B6B6B" stroke-width="1.5"/>
-<polygon points="158,120 154,112 162,112" fill="#6B6B6B"/>
-<rect x="116" y="120" width="84" height="40" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="158.0" y="144.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">requirements</text>
-<line x1="200" y1="70" x2="204" y2="70" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="212,70 204,66 204,74" fill="#1A1A1A"/>
-<text x="206.0" y="46.0" font-size="9" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">gate</text>
-<rect x="212" y="50" width="84" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="254.0" y="74.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Design</text>
-<line x1="254" y1="90" x2="254" y2="112" stroke="#6B6B6B" stroke-width="1.5"/>
-<polygon points="254,120 250,112 258,112" fill="#6B6B6B"/>
-<rect x="212" y="120" width="84" height="40" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="254.0" y="144.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">design</text>
-<line x1="296" y1="70" x2="300" y2="70" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="308,70 300,66 300,74" fill="#1A1A1A"/>
-<text x="302.0" y="46.0" font-size="9" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">gate</text>
-<rect x="308" y="50" width="84" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="350.0" y="74.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Build</text>
-<line x1="350" y1="90" x2="350" y2="112" stroke="#6B6B6B" stroke-width="1.5"/>
-<polygon points="350,120 346,112 354,112" fill="#6B6B6B"/>
-<rect x="308" y="120" width="84" height="40" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="350.0" y="144.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">code</text>
-<line x1="392" y1="70" x2="396" y2="70" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="404,70 396,66 396,74" fill="#1A1A1A"/>
-<text x="398.0" y="46.0" font-size="9" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">gate</text>
-<rect x="404" y="50" width="84" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="446.0" y="74.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Test</text>
-<line x1="446" y1="90" x2="446" y2="112" stroke="#6B6B6B" stroke-width="1.5"/>
-<polygon points="446,120 442,112 450,112" fill="#6B6B6B"/>
-<rect x="404" y="120" width="84" height="40" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="446.0" y="144.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">tested build</text>
-<line x1="488" y1="70" x2="492" y2="70" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="500,70 492,66 492,74" fill="#1A1A1A"/>
-<text x="494.0" y="46.0" font-size="9" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">gate</text>
-<rect x="500" y="50" width="84" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="542.0" y="74.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Release</text>
-<line x1="542" y1="90" x2="542" y2="112" stroke="#6B6B6B" stroke-width="1.5"/>
-<polygon points="542,120 538,112 546,112" fill="#6B6B6B"/>
-<rect x="500" y="120" width="84" height="40" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="542.0" y="144.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">release</text>
-<line x1="584" y1="70" x2="588" y2="70" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="596,70 588,66 588,74" fill="#1A1A1A"/>
-<text x="590.0" y="46.0" font-size="9" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">gate</text>
-<rect x="596" y="50" width="84" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="638.0" y="74.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Operate</text>
-<line x1="638" y1="90" x2="638" y2="112" stroke="#6B6B6B" stroke-width="1.5"/>
-<polygon points="638,120 634,112 642,112" fill="#6B6B6B"/>
-<rect x="596" y="120" width="84" height="40" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="638.0" y="144.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">running service</text>
-<text x="20.0" y="184.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Top: the stage. Bottom: the deliverable the gate checks before the next stage may start.</text>
+<desc>Seven stages run down the left: understand, specify, design, build, test, release and operate. An arrow leads from each to the deliverable it must produce: the need, a requirements list, a design, code, a tested build, a release and a running service. After each of the first six deliverables a diamond marks a gate. A gate that accepts the work opens the next stage; a gate that refuses it sends the work back to the same stage.</desc>
+<rect width="432" height="340" fill="#FFFFFF"/>
+<rect x="12" y="32" width="92" height="28" rx="5" fill="#CFE2F3"/>
+<rect x="12" y="32" width="92" height="28" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="160" y="32" width="130" height="28" rx="0" fill="#FFFFFF"/>
+<rect x="160" y="32" width="130" height="28" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M104 46 L154 46" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M160 46 L152.8 42.52 L152.8 49.48 Z" fill="#1A1A1A"/>
+<path d="M290 46 L334 46" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M340 46 L332.8 42.52 L332.8 49.48 Z" fill="#1A1A1A"/>
+<path d="M352 34 L364 46 L352 58 L340 46 Z" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M352 58 L352 68 L58 68 L58 70" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M58 76 L61.48 68.8 L54.52 68.8 Z" fill="#1A1A1A"/>
+<rect x="12" y="76" width="92" height="28" rx="5" fill="#CFE2F3"/>
+<rect x="12" y="76" width="92" height="28" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="160" y="76" width="130" height="28" rx="0" fill="#FFFFFF"/>
+<rect x="160" y="76" width="130" height="28" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M104 90 L154 90" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M160 90 L152.8 86.52 L152.8 93.48 Z" fill="#1A1A1A"/>
+<path d="M290 90 L334 90" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M340 90 L332.8 86.52 L332.8 93.48 Z" fill="#1A1A1A"/>
+<path d="M352 78 L364 90 L352 102 L340 90 Z" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M352 102 L352 112 L58 112 L58 114" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M58 120 L61.48 112.8 L54.52 112.8 Z" fill="#1A1A1A"/>
+<rect x="12" y="120" width="92" height="28" rx="5" fill="#CFE2F3"/>
+<rect x="12" y="120" width="92" height="28" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="160" y="120" width="130" height="28" rx="0" fill="#FFFFFF"/>
+<rect x="160" y="120" width="130" height="28" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M104 134 L154 134" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M160 134 L152.8 130.52 L152.8 137.48 Z" fill="#1A1A1A"/>
+<path d="M290 134 L334 134" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M340 134 L332.8 130.52 L332.8 137.48 Z" fill="#1A1A1A"/>
+<path d="M352 122 L364 134 L352 146 L340 134 Z" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M352 146 L352 156 L58 156 L58 158" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M58 164 L61.48 156.8 L54.52 156.8 Z" fill="#1A1A1A"/>
+<rect x="12" y="164" width="92" height="28" rx="5" fill="#CFE2F3"/>
+<rect x="12" y="164" width="92" height="28" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="160" y="164" width="130" height="28" rx="0" fill="#FFFFFF"/>
+<rect x="160" y="164" width="130" height="28" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M104 178 L154 178" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M160 178 L152.8 174.52 L152.8 181.48 Z" fill="#1A1A1A"/>
+<path d="M290 178 L334 178" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M340 178 L332.8 174.52 L332.8 181.48 Z" fill="#1A1A1A"/>
+<path d="M352 166 L364 178 L352 190 L340 178 Z" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M352 190 L352 200 L58 200 L58 202" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M58 208 L61.48 200.8 L54.52 200.8 Z" fill="#1A1A1A"/>
+<rect x="12" y="208" width="92" height="28" rx="5" fill="#CFE2F3"/>
+<rect x="12" y="208" width="92" height="28" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="160" y="208" width="130" height="28" rx="0" fill="#FFFFFF"/>
+<rect x="160" y="208" width="130" height="28" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M104 222 L154 222" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M160 222 L152.8 218.52 L152.8 225.48 Z" fill="#1A1A1A"/>
+<path d="M290 222 L334 222" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M340 222 L332.8 218.52 L332.8 225.48 Z" fill="#1A1A1A"/>
+<path d="M352 210 L364 222 L352 234 L340 222 Z" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M352 234 L352 244 L58 244 L58 246" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M58 252 L61.48 244.8 L54.52 244.8 Z" fill="#1A1A1A"/>
+<rect x="12" y="252" width="92" height="28" rx="5" fill="#CFE2F3"/>
+<rect x="12" y="252" width="92" height="28" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="160" y="252" width="130" height="28" rx="0" fill="#FFFFFF"/>
+<rect x="160" y="252" width="130" height="28" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M104 266 L154 266" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M160 266 L152.8 262.52 L152.8 269.48 Z" fill="#1A1A1A"/>
+<path d="M290 266 L334 266" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M340 266 L332.8 262.52 L332.8 269.48 Z" fill="#1A1A1A"/>
+<path d="M352 254 L364 266 L352 278 L340 266 Z" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M352 278 L352 288 L58 288 L58 290" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M58 296 L61.48 288.8 L54.52 288.8 Z" fill="#1A1A1A"/>
+<rect x="12" y="296" width="92" height="28" rx="5" fill="#CFE2F3"/>
+<rect x="12" y="296" width="92" height="28" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="160" y="296" width="130" height="28" rx="0" fill="#FFFFFF"/>
+<rect x="160" y="296" width="130" height="28" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M104 310 L154 310" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M160 310 L152.8 306.52 L152.8 313.48 Z" fill="#1A1A1A"/>
+<path d="M364 46 L386 46 L386 21 L4 21 L4 46 L11 46" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+<path d="M4.8 42.52 L12 46 L4.8 49.48" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="58" y="14" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Stage</text>
+<text x="225" y="14" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">What it must produce</text>
+<text x="352" y="14" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Gate</text>
+<text x="58" y="49.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Understand</text>
+<text x="225" y="49.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">The need</text>
+<text x="58" y="93.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Specify</text>
+<text x="225" y="93.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Requirements list</text>
+<text x="58" y="137.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Design</text>
+<text x="225" y="137.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Design</text>
+<text x="58" y="181.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Build</text>
+<text x="225" y="181.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Code</text>
+<text x="58" y="225.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Test</text>
+<text x="225" y="225.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Tested build</text>
+<text x="58" y="269.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Release</text>
+<text x="225" y="269.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Release</text>
+<text x="58" y="313.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Operate</text>
+<text x="225" y="313.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Running service</text>
+<text x="374" y="82" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">A refusal</text>
+<text x="374" y="94.7" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">goes back</text>
+<text x="374" y="107.4" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">to its own</text>
+<text x="374" y="120.1" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">stage.</text>
+<text x="374" y="132.8" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Drawn once</text>
+<text x="374" y="145.5" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">here; every</text>
+<text x="374" y="158.2" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">gate has</text>
+<text x="374" y="170.9" font-size="10" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">one.</text>
 </svg>

@@ -33,8 +33,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 49.1.
 
-*Diagram 49.1: The critical path sets the floor: 29 minutes, however many workers (lecture processing graph · 10 tasks, critical path 29 minutes).*
-
 ![A task graph of ten tasks. Check upload takes 1 minute and leads to four transcodes of 24, 14, 9 and 6 minutes, extract audio, and thumbnails. Package takes 3 minutes after the transcodes. Captions take 12 minutes after audio. Publish takes 1 minute at the end. The critical path through the 24-minute transcode is 29 minutes, however many workers.](../images/ch49-figure-49-1.svg)
 
 **Figure 49.1.** The critical path sets the floor at 29 minutes, however many workers. Source: section 49.3.

@@ -47,8 +47,6 @@ The figures are the commonly cited limits. They were not re-checked against the 
 
 **Navigation map.** A drawing of every screen of a menu and every move between screens. It shows how many steps a goal takes and where a user can get stuck. Figure 86.1 draws the original and the redesigned menu side by side.
 
-*Diagram 86.1: A navigation map shows that the original menu needs eleven steps and ends in a dead end, while the redesign needs five (diagram · how many steps to send money, and where do users get lost?).*
-
 ![Two lists of screens in the order a user meets them. The original menu has 13 screens and needs 11 steps to send money. Its bad_amount screen is a dead end: the user can go neither forward nor back. The redesigned menu has 6 screens and needs 5 steps, and a bad amount returns to the amount screen with a message.](../images/ch86-figure-86-1.svg)
 
 **Figure 86.1.** A map shows dead ends and long paths at a glance. Source: section 86.3.

@@ -33,8 +33,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 68.1.
 
-*Diagram 68.1: A feature may only look back from its transaction (point-in-time and leaky windows around one transaction).*
-
 ![A day scale from 10 to 30 with one transaction on day 20. The point-in-time window, days 13 to 20, lies before the transaction and is allowed. The leaky window, days 20 to 27, lies after it and is marked. The extract built on day 60 reads 1 because it sees the complaint; production on day 20 reads 0.](../images/ch68-figure-68-1.svg)
 
 **Figure 68.1.** A feature may look back from its transaction but never forward. Source: section 68.3.

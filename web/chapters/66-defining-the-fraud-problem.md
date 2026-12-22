@@ -33,8 +33,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 66.1.
 
-*Diagram 66.1: Decide before the money moves; learn when the reports arrive (the fraud decision · four actions and the delayed labels).*
-
 ![A time line. On day 0 a transfer arrives and the service chooses one of four actions within about 200 milliseconds: allow, hold for a check, warn and delay, or block. Takeovers are reported on average 2.0 days later and scams 8.2 days later, so the most recent transactions have no label yet.](../images/ch66-figure-66-1.svg)
 
 **Figure 66.1.** The fraud decision has four actions and the labels arrive 2 to 8 days later. Source: section 66.3.

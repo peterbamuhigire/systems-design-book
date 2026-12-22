@@ -39,8 +39,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 54.1.
 
-*Diagram 54.1: A count is the smallest of its counters: it can be too high, never too low (a 2 × 5 Count-Min Sketch after three words · the worked example).*
-
 ![Two rows of five counters. Row 1 reads 7, 0, 0, 5, 0 and row 2 reads 0, 0, 9, 0, 3. Water reads the smaller of 7 and 9, which is 7, its true count. Flood shares both counters, reads 5 against a true 2. Pipe reads 3, its true count. An estimate can be too high, never too low.](../images/ch54-figure-54-1.svg)
 
 **Figure 54.1.** A 2 × 5 Count-Min Sketch after three words, from the worked example. Source: section 54.3.

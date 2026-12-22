@@ -44,8 +44,6 @@ The scores are judgements made for this example, not measurements.
 
 **Test layer.** One of the three levels at which a test can run: a unit test checks one function alone, an integration test checks that two parts work together, and an end-to-end test drives the whole system as a user would. Each layer is drawn in Figure 84.1.
 
-*Diagram 84.1: Unit tests are fast and see one function, integration tests see the joins between parts, and end-to-end tests are slow and see the whole system (diagram · which layer would have caught this bug?).*
-
 ![Three stacked bars of different width. The widest, at the top, is the end-to-end test: it sees the whole system and is slow. The middle bar is the integration test: it sees two parts together. The narrowest, at the bottom, is the unit test: it sees one function alone and runs in milliseconds. A boundary fault in the discount is caught by a unit test, a mismatch between services by an integration test and a slow checkout by an end-to-end test.](../images/ch84-figure-84-1.svg)
 
 **Figure 84.1.** Low layers are fast and narrow; high layers are slow and wide. Source: section 84.3.

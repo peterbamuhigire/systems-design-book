@@ -45,8 +45,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 25.1.
 
-*Diagram 25.1: One door: every request is identified, checked, limited and routed (the gateway's pipeline · the lab's Part A counts).*
-
 ![Of 9,000 requests, each is given a request ID. The key check refuses 200 with status 401, the rate limit refuses 2,706 with status 429 and routing refuses 107 with status 404. The remaining 5,987 reach a service and are answered with status 200. About a third of the traffic never reaches a service.](../images/ch25-figure-25-1.svg)
 
 **Figure 25.1.** One door: every request is identified, checked, limited and routed. Source: section 25.3.

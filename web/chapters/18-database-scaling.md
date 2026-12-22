@@ -45,8 +45,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 18.1.
 
-*Diagram 18.1: Every replica applies every write, so replicas divide only the reads (database tier with three read replicas · term-start peak).*
-
 ![One primary takes 300 writes a second and sends its log to three read replicas. The 2,400 reads a second are shared, 800 to each replica, but every replica also applies all 300 writes, so each carries 1,100 queries a second against a capacity of 1,200. With two replicas each would carry 1,500 and be overloaded.](../images/ch18-figure-18-1.svg)
 
 **Figure 18.1.** Database tier with three read replicas at the term-start peak. Source: section 18.3.

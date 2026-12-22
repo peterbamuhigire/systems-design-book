@@ -61,8 +61,6 @@ $$
 
 If μ is barely above λ, draining takes a very long time: the same 1/(1 − ρ) effect as [Chapter 2](ch:2). A bounded queue that fills up must either block the producer (back-pressure) or drop messages.
 
-*Diagram 9.1: A queue keeps bookings succeeding while the SMS provider is down (the same outage, with and without a queue).*
-
 The same outage is drawn twice in Figure 9.1: once with the booking calling the SMS provider directly, once with a queue between them. The queue moves the failure from the passenger to the backlog: nothing is lost, and the cost is delay.
 
 ![Two lanes for the same outage. Without a queue the booking calls the SMS provider and the 600 bookings made during the outage fail. With a queue the booking always succeeds and the SMS messages wait, up to 600, until the provider is back.](../images/ch09-figure-9-1.svg)

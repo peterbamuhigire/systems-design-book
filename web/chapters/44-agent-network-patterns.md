@@ -39,8 +39,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 44.1.
 
-*Diagram 44.1: Four failures in a money network, and the pattern that handles each (four patterns · the failure, the pattern and the lab's result).*
-
 ![Four rows of failure, pattern and result. Write then publish, with a crash, is fixed by an outbox: 109 never announced become 0, at the cost of 107 announced twice. A stale lease holder is fixed by a fencing token: a period settled twice falls from 1 to 0. Overload is fixed by a bounded queue: the longest wait falls from 13 seconds to 1. A stalled lookup is fixed by a hedged request: p99 falls from 509.2 to 39.2 milliseconds with 2.1 percent extra load.](../images/ch44-figure-44-1.svg)
 
 **Figure 44.1.** Each of four failures (lost message, stale worker, overload, slow reply) has its own pattern. Source: section 44.3.

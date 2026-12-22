@@ -47,8 +47,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 35.1.
 
-*Diagram 35.1: A code is made once and read many times, so a small cache takes most reads (the short-link service · a write path and a read path).*
-
 ![Two paths. On the write path a campaign adds a long link, the service makes a five-character counter code and stores the code with the link. On the read path a tap checks a small cache of hot links first and goes to the store only on a miss. Caches of 1, 5 and 20 percent of the links answer 47.4, 64.3 and 79.5 percent of taps. A daily sweep keeps 60,000 links stored; lazy expiry alone keeps 179,651.](../images/ch35-figure-35-1.svg)
 
 **Figure 35.1.** The write path makes and stores a code once, and the read path checks a small cache before the store. Source: section 35.3.

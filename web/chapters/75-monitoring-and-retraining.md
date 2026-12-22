@@ -37,8 +37,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 75.1.
 
-*Diagram 75.1: The drift alarm watched the wrong thing; recall showed the change (The drift alarm watched the wrong thing; recall showed the change (version 1, final recall and largest new\_recipient PSI per 5-day window)).*
-
 ![Three horizontal bars on a day scale from 0 to 8. Score drift and feature drift are available at once, from day 0. Recall is known only after the labels arrive, three to eight days later. In the lab, score drift stayed quiet while recall known after 3 days fell from 95 percent to 32 percent.](../images/ch75-figure-75-1.svg)
 
 **Figure 75.1.** Score and feature drift are available at once; recall arrives only after labels do. Source: section 75.3.

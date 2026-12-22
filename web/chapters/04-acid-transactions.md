@@ -63,8 +63,6 @@ PostgreSQL defaults to read committed and MySQL InnoDB to repeatable read. SQLit
 2. *Put the read and write in one transaction* with enough isolation. The database then detects the conflict and makes one client wait or fail, and that client retries.
 3. *Lock the row on read:* `SELECT ... FOR UPDATE` in PostgreSQL and MySQL, or `BEGIN IMMEDIATE` in SQLite, which takes the write lock at the start.
 
-*Diagram 4.1: Read-modify-write without a transaction loses a deposit (two deposits of 10, interleaved, no transaction).*
-
 The interleaving is drawn in Figure 4.1. Each client's read and write are separate statements, so the database cannot tell that client 2's write depends on a value that changed after it read.
 
 ![Client 1 reads 100, client 2 reads 100, client 1 writes 110 and client 2 writes 110. The savings balance goes 100, 100, 110, 110, so it ends at 110 instead of 120 and one deposit of 10 is lost.](../images/ch04-figure-4-1.svg)

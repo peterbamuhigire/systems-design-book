@@ -1,21 +1,77 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 240" width="560" height="240" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 238" width="432" height="238" role="img">
 <title>Two threads, one counter: a lost update</title>
-<desc>Two rows for two threads, time running left to right. Thread A reads 0, thread B reads 0, A writes 1, B writes 1. The counter reads 1 after two additions and no error is raised.</desc>
-<rect width="560" height="240" fill="#FFFFFF"/>
-<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Two threads read the same 0, each adds one and writes 1, so one update is lost</text>
-<rect x="20" y="50" width="90" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="65.0" y="74.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Thread A</text>
-<rect x="20" y="130" width="90" height="40" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="65.0" y="154.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Thread B</text>
-<rect x="140" y="50" width="95" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="187.5" y="74.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">A reads 0</text>
-<rect x="245" y="130" width="95" height="40" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="292.5" y="154.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">B reads 0</text>
-<rect x="350" y="50" width="95" height="40" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="397.5" y="74.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">A writes 1</text>
-<rect x="455" y="130" width="95" height="40" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="502.5" y="154.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">B writes 1</text>
-<text x="140.0" y="118.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">time runs left to right</text>
-<rect x="140" y="190" width="400" height="34" rx="2" fill="#D9D9D9" stroke="#1A1A1A" stroke-width="1"/>
-<text x="340.0" y="211.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Counter reads 1 after two additions; no error is raised</text>
+<desc>Three columns with time running down the page: thread A, the shared counter and thread B. The counter starts at 0. Step 1, A reads 0. Step 2, B reads 0. Step 3, A writes 1. Step 4, B also writes 1, over the top of A's. The counter ends at 1 after two additions, and no error is raised.</desc>
+<rect width="432" height="238" fill="#FFFFFF"/>
+<rect x="16" y="6" width="100" height="28" rx="5" fill="#CFE2F3"/>
+<rect x="16" y="6" width="100" height="28" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M166 8 A50 6 0 0 1 266 8 V32 A50 6 0 0 1 166 32 Z" fill="#D9D9D9"/>
+<path d="M166 8 A50 6 0 0 1 266 8 V32 A50 6 0 0 1 166 32 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M166 8 A50 6 0 0 0 266 8" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="316" y="6" width="100" height="28" rx="5" fill="#F8DDC2"/>
+<line x1="317" y1="11.5" x2="321.5" y2="7" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="317" y1="20.5" x2="330.5" y2="7" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="317" y1="29.5" x2="339.5" y2="7" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="322.5" y1="33" x2="348.5" y2="7" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="331.5" y1="33" x2="357.5" y2="7" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="340.5" y1="33" x2="366.5" y2="7" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="349.5" y1="33" x2="375.5" y2="7" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="358.5" y1="33" x2="384.5" y2="7" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="367.5" y1="33" x2="393.5" y2="7" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="376.5" y1="33" x2="402.5" y2="7" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="385.5" y1="33" x2="411.5" y2="7" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="394.5" y1="33" x2="415" y2="12.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="403.5" y1="33" x2="415" y2="21.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="412.5" y1="33" x2="415" y2="30.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="316" y="6" width="100" height="28" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<line x1="66" y1="34" x2="66" y2="206" stroke="#6B6B6B" stroke-width="0.9" stroke-dasharray="3 3"/>
+<line x1="216" y1="38" x2="216" y2="206" stroke="#6B6B6B" stroke-width="0.9" stroke-dasharray="3 3"/>
+<line x1="366" y1="34" x2="366" y2="206" stroke="#6B6B6B" stroke-width="0.9" stroke-dasharray="3 3"/>
+<path d="M200 62 L67 62" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+<path d="M73.2 65.48 L66 62 L73.2 58.52" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="200" y="51" width="32" height="22" rx="0" fill="#FFFFFF"/>
+<rect x="200" y="51" width="32" height="22" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<circle cx="44" cy="62" r="8" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M232 98 L365 98" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+<path d="M358.8 94.52 L366 98 L358.8 101.48" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="200" y="87" width="32" height="22" rx="0" fill="#FFFFFF"/>
+<rect x="200" y="87" width="32" height="22" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<circle cx="388" cy="98" r="8" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M66 134 L194 134" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M200 134 L192.8 130.52 L192.8 137.48 Z" fill="#1A1A1A"/>
+<rect x="200" y="123" width="32" height="22" rx="0" fill="#CFE2F3"/>
+<rect x="200" y="123" width="32" height="22" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<circle cx="44" cy="134" r="8" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M366 170 L238 170" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M232 170 L239.2 173.48 L239.2 166.52 Z" fill="#1A1A1A"/>
+<rect x="200" y="159" width="32" height="22" rx="0" fill="#F8DDC2"/>
+<line x1="200" y1="163.5" x2="204.5" y2="159" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="200" y1="172.5" x2="213.5" y2="159" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="200.5" y1="181" x2="222.5" y2="159" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="209.5" y1="181" x2="231.5" y2="159" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="218.5" y1="181" x2="232" y2="167.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="227.5" y1="181" x2="232" y2="176.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="200" y="159" width="32" height="22" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<circle cx="388" cy="170" r="8" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<text x="66" y="23.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Thread A</text>
+<text x="216" y="27.58" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Counter</text>
+<rect x="340.95" y="13.73" width="50.1" height="12.32" fill="#F8DDC2"/>
+<text x="366" y="23.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Thread B</text>
+<rect x="112.79" y="48.23" width="40.41" height="12" fill="#FFFFFF"/>
+<text x="133" y="57" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">reads 0</text>
+<text x="216" y="65.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">0</text>
+<text x="44" y="65.7" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">1</text>
+<rect x="278.79" y="84.23" width="40.41" height="12" fill="#FFFFFF"/>
+<text x="299" y="93" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">reads 0</text>
+<text x="216" y="101.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">0</text>
+<text x="388" y="101.7" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">2</text>
+<rect x="103.79" y="120.23" width="58.42" height="12" fill="#FFFFFF"/>
+<text x="133" y="129" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">writes 0 + 1</text>
+<text x="216" y="137.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">1</text>
+<text x="44" y="137.7" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">3</text>
+<rect x="269.79" y="156.23" width="58.42" height="12" fill="#FFFFFF"/>
+<text x="299" y="165" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">writes 0 + 1</text>
+<rect x="211.76" y="163.73" width="8.48" height="12.32" fill="#F8DDC2"/>
+<text x="216" y="173.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">1</text>
+<text x="388" y="173.7" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">4</text>
+<text x="216" y="224" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Two additions, and the counter says 1. A's update is lost.</text>
 </svg>

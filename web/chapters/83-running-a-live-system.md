@@ -33,8 +33,6 @@ Think of a hospital ward round. There is a standard checklist, one named lead, a
 
 An alert should fire on a symptom a user feels, such as the error rate, and not on a cause such as high CPU. Many causes never hurt a user, and a new cause will not be on the list. The roles and the order of a response are drawn in Figure 83.1.
 
-*Diagram 83.1: The incident commander names a communicator and a fixer, the fixer follows the runbook, and a review follows the recovery (diagram · who does what during an incident?).*
-
 ![Five steps in order: an alert fires on a symptom users feel, an incident commander is named, the roles are split between a communicator and a fixer, the fixer follows the runbook and rolls back if needed, and a blameless review follows recovery. Below are the three roles: commander, communicator and fixer.](../images/ch83-figure-83-1.svg)
 
 **Figure 83.1.** A named lead, a communicator and a fixer stop everyone fixing and nobody talking. Source: section 83.3.

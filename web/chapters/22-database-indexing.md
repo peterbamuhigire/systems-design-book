@@ -49,8 +49,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 22.1.
 
-*Diagram 22.1: A lookup reads one node per level: 4 reads among a million plates (B-tree over 1,000,000 plates, 64 keys per node · one lookup's path).*
-
 ![A B-tree with 64 keys per node has four levels over one million plates: one root node, 4 inner nodes, 245 more inner nodes and 15,625 leaf nodes. A lookup follows one path and reads one node on each level, so 4 reads. A scan of the leaves would read all 15,625 nodes.](../images/ch22-figure-22-1.svg)
 
 **Figure 22.1.** B-tree over 1,000,000 plates, 64 keys per node: one lookup's path. Source: section 22.3.

@@ -47,8 +47,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 34.1.
 
-*Diagram 34.1: One account, one partition: the super agent doubles one partition's load (the transaction log · 6 partitions keyed by account, a group of 3 consumers).*
-
 ![Six bars give the events in partitions 0 to 5: 2,961, 2,606, 6,688, 2,825, 2,557 and 2,363. Partition 2 holds the super agent's account and is marked; it is 2.01 times the average. Three consumers each read two partitions: c1 reads partitions 0 and 1, c2 reads 2 and 3 and carries the most, and c3 reads 4 and 5.](../images/ch34-figure-34-1.svg)
 
 **Figure 34.1.** All of one account's events land in one partition, so one consumer works hardest and its crash causes a repeat. Source: section 34.3.

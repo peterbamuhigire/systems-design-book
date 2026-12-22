@@ -39,8 +39,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 38.1.
 
-*Diagram 38.1: Each node keeps its top five, so a lookup costs one step per letter (autocomplete · a trie with cached top five, rebuilt from decayed counts).*
-
 ![A trie with the nodes root, a, ar and art. Each node stores its top five names, so typing three letters costs three steps and the list is read at once. The lab compares 3,000 names scanned, 497 nodes walked below the prefix and 3 nodes with the stored top five. With a 7-day half-life the season's medicines reach the top five 62.1 percent of the time, against 46.4 percent with counts kept for ever.](../images/ch38-figure-38-1.svg)
 
 **Figure 38.1.** Each node keeps its top five, so a lookup costs one step per letter typed. Source: section 38.3.

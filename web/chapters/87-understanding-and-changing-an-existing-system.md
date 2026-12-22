@@ -33,8 +33,6 @@ Think of moving the pipes in an old house. You do not know where every pipe runs
 
 **Coupling map.** A drawing of which programs read and write which shared data, built from what the code does. The documents say what was meant. The code says what happens. The map is built from the code. Figure 87.1 draws the school's map.
 
-*Diagram 87.1: A coupling map shows four programs and two tables, with the planted read of the results table by the fees report marked (diagram · who depends on this table?).*
-
 ![Four programs on the left, two tables on the right. marks_entry writes the results table. report_cards and transcripts read it. fees_report reads the fees table and, though its documents do not say so, also reads the results table; that read is marked as a hidden dependency.](../images/ch87-figure-87-1.svg)
 
 **Figure 87.1.** Shared data is the strongest coupling and the hardest to see. Source: section 87.3.

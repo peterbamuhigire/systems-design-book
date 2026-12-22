@@ -57,8 +57,6 @@ where N is the number of rows and f the fan-out. [Chapter 22](ch:22) builds a B-
 
 This is drawn in Figure 12.1.
 
-*Diagram 12.1: A district report needs two of six columns; a column store reads only those (the same records in two layouts · what the district report reads).*
-
 ![Top: a row store keeps all six fields of each parcel together, so the district report reads every field of all 200,000 rows, about 9.6 megabytes. Bottom: a column store keeps each of the six columns in its own block; the report reads only the district codes and the area column, about 1.8 megabytes, which is 5.3 times fewer bytes.](../images/ch12-figure-12-1.svg)
 
 **Figure 12.1.** The same records in two layouts and what the district report reads. Source: section 12.4.

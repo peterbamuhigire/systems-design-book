@@ -35,8 +35,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 51.1.
 
-*Diagram 51.1: An id carries its shard; a shard map says where the shard lives (a 64-bit listing id and the shard map · 4 databases grow to 5).*
-
 ![A 64-bit listing id has three fields: 40 bits of time (the 64th bit stays 0), 13 bits of logical shard and 10 bits of sequence. The shard is read back by shifting right 10 and keeping 13 bits. A shard map sends each of 8,192 logical shards to a database. Growing from 4 to 5 databases moves 79.9 percent of rows by id mod databases but 20.0 percent with a shard map.](../images/ch51-figure-51-1.svg)
 
 **Figure 51.1.** A 64-bit listing id holds time, logical shard and sequence; the shard map sends a logical shard to a database, so growth moves few rows. Source: section 51.3.

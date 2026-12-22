@@ -35,8 +35,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 69.1.
 
-*Diagram 69.1: Test the way you will deploy: forward in time, again and again (walk-forward validation over 60 days · PR-AUC per test week).*
-
 ![Six bars give PR-AUC for test weeks starting on days 21, 28, 35, 42, 49 and 56: 0.296, 0.632, 0.461, 0.495, 0.281 and 0.186. Each week is tested by a model trained only on earlier days. The last weeks, below 0.3, are marked.](../images/ch69-figure-69-1.svg)
 
 **Figure 69.1.** Test the way you will deploy: forward in time, again and again. Source: section 69.3.

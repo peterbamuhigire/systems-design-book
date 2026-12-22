@@ -6956,10 +6956,121 @@
       "evidence": []
     },
     {
+      "id": "K26-01",
+      "title": "Figure kaizen pass 1: every figure redrawn on the shared drawing library and checked by its maker against text and lab",
+      "depends_on": [
+        "K04-01"
+      ],
+      "scope": [
+        "figures/",
+        "book/",
+        "docs/plans/kaizen/phase-status/K26-01.md"
+      ],
+      "class": "docs",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K26-01-1",
+          "description": "Pass 1 recorded, nothing open",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_passes.py",
+              "--pass",
+              "1"
+            ]
+          ],
+          "cwd": "."
+        },
+        {
+          "id": "AC-K26-01-2",
+          "description": "No layout findings",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_svg_layout.py"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K26-02",
+      "title": "Figure kaizen pass 2: independent reviewer of every figure and illustration",
+      "depends_on": [
+        "K26-01"
+      ],
+      "scope": [
+        "figures/",
+        "book/",
+        "docs/plans/kaizen/phase-status/K26-02.md"
+      ],
+      "class": "docs",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K26-02-1",
+          "description": "Pass 2 recorded, nothing open",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_passes.py",
+              "--pass",
+              "2"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "K26-03",
+      "title": "Figure kaizen pass 3: fresh reviewer on the typeset pages, after the final edit",
+      "depends_on": [
+        "K26-02",
+        "K22-01"
+      ],
+      "scope": [
+        "figures/",
+        "book/",
+        "docs/plans/kaizen/phase-status/K26-03.md"
+      ],
+      "class": "docs",
+      "size": "L",
+      "risk": "medium",
+      "acceptance": [
+        {
+          "id": "AC-K26-03-1",
+          "description": "Three passes recorded, files unchanged since",
+          "commands": [
+            [
+              "python",
+              "-B",
+              "tools/check_passes.py"
+            ]
+          ],
+          "cwd": "."
+        }
+      ],
+      "state": "pending",
+      "evidence": []
+    },
+    {
       "id": "K23-01",
       "title": "Production build of the first edition",
       "depends_on": [
-        "K22-01"
+        "K22-01",
+        "K26-03"
       ],
       "scope": [
         "tools/pdf_meta.csv",

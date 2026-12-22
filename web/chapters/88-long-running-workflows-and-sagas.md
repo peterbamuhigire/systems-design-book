@@ -55,8 +55,6 @@ Two shapes can run the flow, set out in Table 88.1.
 
 The loan flow used in this chapter is drawn in Figure 88.1, with the effect, the undo and the status of each step.
 
-*Diagram 88.1: A loan flow of five steps, each with an effect and an undo, and the status the user sees beside each step (diagram · what undoes each step?).*
-
 ![Five boxes in a row, joined by arrows. Step 1 checks eligibility and has no undo. Step 2 reserves 500,000 from the pool and its undo moves it back. Step 3 sends the money and its undo is a reversing entry. Step 4 records the loan and its undo marks it void. Step 5 sends one notice and has no undo. Under each step is the status the user reads. If a step fails for good, the failed step and the steps before it are undone in reverse order and the user reads Loan cancelled, money returned.](../images/ch88-figure-88-1.svg)
 
 **Figure 88.1.** Each step has an undo that restores the state before it. Source: section 88.3.

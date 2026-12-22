@@ -31,8 +31,6 @@ Think of a school gate. A guard decides who may enter, a second check decides wh
 
 **Trust boundary.** A line around the parts of a system that trust each other. Anything that crosses the line is untrusted until it has been checked. The line is drawn where control changes hands: at the network edge, between two companies' services, or between your code and a program you did not write. Figure 79.1 draws it for the results service.
 
-*Diagram 79.1: Everything that crosses the trust boundary is checked before it is believed (diagram · where must we check what comes in).*
-
 ![Three actors outside the boundary, a parent, a teacher and an attacker holding one valid token, send requests to the service's front door. A check of the token and the identifier stands at the boundary. Behind it are three assets: the marks, the one-time code and the upload endpoint. Every request is untrusted until the check has passed, and refusals are logged.](../images/ch79-figure-79-1.svg)
 
 **Figure 79.1.** Anything that crosses the boundary is untrusted until checked. Source: section 79.3.

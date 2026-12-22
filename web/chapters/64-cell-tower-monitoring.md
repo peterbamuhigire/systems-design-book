@@ -37,8 +37,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 64.1.
 
-*Diagram 64.1: Keep raw points for days and rollups for years (retention tiers for tower metrics · raw, 5-minute and hourly).*
-
 ![Three bars on a logarithmic time scale: raw 10-second points are kept for 7 days, 5-minute rollups for 90 days and hourly rollups for 2 years. Tiered retention takes 33 gigabytes against 883 gigabytes for raw points kept two years.](../images/ch64-figure-64-1.svg)
 
 **Figure 64.1.** Retention tiers for tower metrics: raw, 5-minute and hourly. Source: section 64.3.

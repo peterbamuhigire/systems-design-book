@@ -41,8 +41,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 65.1.
 
-*Diagram 65.1: Who sends how much: mesh, forwarding server, mixing server (three ways to carry a group call · mesh, SFU, MCU).*
-
 ![Three columns. In a mesh each phone sends 9 streams and receives 9, 288 kilobits a second each way, and joins calls of up to 8. With an SFU a phone sends 1 and receives 9 and joins calls of up to 32. With an MCU a phone sends 1 and receives 1 and the server's decoding is the limit.](../images/ch65-figure-65-1.svg)
 
 **Figure 65.1.** Streams sent and received per phone in a mesh, an SFU and an MCU. Source: section 65.3.

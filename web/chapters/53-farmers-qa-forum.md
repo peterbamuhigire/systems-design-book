@@ -43,8 +43,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 53.1.
 
-*Diagram 53.1: Sort by padded path and the thread comes back in display order (a five-comment thread and its materialised paths, padded and unpadded).*
-
 ![Five comments in display order: A, B reply to A, C reply to B, D reply to A, and E. Each has a padded path such as 001.001.001 and an unpadded path such as 1.1.1. Sorted as text, padded paths return the thread in display order with one query, while unpadded paths misorder it past nine replies.](../images/ch53-figure-53-1.svg)
 
 **Figure 53.1.** A five-comment thread and its materialised paths, padded and unpadded. Source: section 53.3.

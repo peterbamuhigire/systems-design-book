@@ -39,8 +39,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 46.1.
 
-*Diagram 46.1: A receipt ID packs time, till and sequence into 64 bits, made on the till (a 64-bit receipt ID · time, till, sequence).*
-
 ![A 64-bit number split into a sign bit, 41 bits of time in milliseconds since an epoch, 10 bits for the till and 12 bits for the sequence. This split lasts about 69.7 years, allows 1,024 tills and 4,096 IDs per millisecond per till. Without a lock 58,208 of 80,000 IDs were duplicates in one run; with a lock none were.](../images/ch46-figure-46-1.svg)
 
 **Figure 46.1.** A receipt ID packs time, till and sequence into 64 bits so a till can make it alone. Source: section 46.3.

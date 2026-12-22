@@ -43,8 +43,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 31.1.
 
-*Diagram 31.1: The park asks a strategy for a bay, and chooses and takes it under one lock (the taxi park's classes · one lock, one interface, two strategies).*
-
 ![An arrival goes to the Park. Inside one lock the Park chooses a bay and takes it from the Bays, which hold number, size and vehicle. The Park asks a Strategy interface with two methods, choose and released, and two classes share it: first fit, which costs order n, and best fit, which costs order log n.](../images/ch31-figure-31-1.svg)
 
 **Figure 31.1.** The choice and the taking of a bay happen under one lock, behind one interface that two strategies share. Source: section 31.3.

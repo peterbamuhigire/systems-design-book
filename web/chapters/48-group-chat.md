@@ -41,8 +41,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 48.1.
 
-*Diagram 48.1: Resend until acknowledged, drop repeats, and let the server number the group (exactly once, in order · outbox, deduplication and a group sequence).*
-
 ![A phone keeps each message in an outbox and resends it with its id until the server acknowledges it. The server stores each id once and gives the group the next number. Every app sorts by that number and ignores repeats. With 10 percent loss each way 1,000 messages need about 1,230 transmissions.](../images/ch48-figure-48-1.svg)
 
 **Figure 48.1.** Resend until acknowledged, drop repeats, and let the server number the group. Source: section 48.3.

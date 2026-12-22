@@ -49,8 +49,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 28.1.
 
-*Diagram 28.1: From one server every copy crosses its link; peer to peer, laptops pass pieces on (a 200 MB textbook pack to 40 laptops · the lab's Part B).*
-
 ![Top: one server with a 20 megabit-a-second upload link sends a copy of the 200 MB pack to each of 40 laptops, which takes 53.3 minutes. Bottom: the server sends each piece once and laptops pass pieces to one another, so every new laptop adds upload capacity; the lab's simulation takes about 4.9 minutes.](../images/ch28-figure-28-1.svg)
 
 **Figure 28.1.** From one server every copy crosses its link; peer to peer, laptops pass pieces on. Source: section 28.3.

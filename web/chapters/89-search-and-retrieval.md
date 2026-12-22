@@ -29,8 +29,6 @@ By the end of this chapter you will be able to:
 
 Think of the index at the back of a book. To find "paracetamol" you do not read every page. You look the word up and get a list of pages. An inverted index does the same for a catalogue: it maps each word to the products that hold it. [Chapter 22](ch:22) introduced this index and [Chapter 54](ch:54) used it for posts. Figure 89.1 shows it for three products.
 
-*Diagram 89.1: An inverted index built from three product names, with each word pointing to the products that hold it (diagram · how does a search avoid reading every product?).*
-
 ![Three product names, P1 Paracetamol tablets 500 mg, P2 Paracetamol syrup 250 mg and P3 Ibuprofen tablets 400 mg, and the index built from them. Each word points to the products that hold it: 250 in P2; 400 in P3; 500 in P1; ibuprofen in P3; mg in P1, P2, P3; paracetamol in P1, P2; syrup in P2; tablets in P1, P3.](../images/ch89-figure-89-1.svg)
 
 **Figure 89.1.** The index maps each word to the documents that hold it. Source: section 89.3.

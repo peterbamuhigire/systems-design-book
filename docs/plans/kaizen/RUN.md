@@ -294,6 +294,10 @@ test suite).
 | AC-K22-01-2 | Whole-book terms | `python -B tools/check_terms.py` (root) | pending |
 | AC-K22-01-3 | Whole-book figures | `python -B tools/check_figures.py --signed` (root) | pending |
 | AC-K22-01-4 | Full gate | `python -B tools/kaizen_verify.py --full` (root) | pending |
+| AC-K26-01-1 | Pass 1 recorded, nothing open | `python -B tools/check_passes.py --pass 1` (root) | pending |
+| AC-K26-01-2 | No layout findings | `python -B tools/check_svg_layout.py` (root) | pending |
+| AC-K26-02-1 | Pass 2 recorded, nothing open | `python -B tools/check_passes.py --pass 2` (root) | pending |
+| AC-K26-03-1 | Three passes recorded, files unchanged since | `python -B tools/check_passes.py` (root) | pending |
 | AC-K23-01-1 | 111 PDFs built | `python -B tools/typeset.py --all` (root) | pending |
 | AC-K23-01-2 | Extract identity | `python -B tools/check_extracts.py build/pdf` (root) | pending |
 | AC-K23-01-3 | Final PDFs pass with no placeholders | `python -B tools/check_pdf.py build/pdf` (root) | pending |
@@ -333,6 +337,7 @@ independent work.
 |---|---|---|---|---|
 | 17 Dec 2026 | Owner approvals become provisional reviews; five human steps block | Unattended run (D23) | all with an approval step | taken under delegated authority |
 | 19 Dec 2026 | Add phase P25 (super kaizen, `SUPER-KAIZEN.md`): K25-01 to K25-09 and H-P25 run after K23-D; H-P21 now depends on K25-09; K22-01 also depends on K25-09 and H-P25 | Owner request: apply the second reading round (textbook craft and technical books) to content and craft before the final edit | K25-01..K25-09, H-P25, H-P21, K22-01 | owner-requested; decisions in H-P25 pending |
+| 22 Dec 2026 | Add phase P26: three kaizen passes for every figure and illustration (K26-01 to K26-03, `FIGURES.md` section 8); K23-01 now also depends on K26-03 | Owner request: extra care, double kaizens, then one extra kaizen for the figures and illustrations before the PDFs | K26-01..K26-03, K23-01 | owner-requested |
 
 ## Ordered work
 
@@ -428,7 +433,10 @@ and in `REFERENCES.md` for its chapters.
 | K25-09 | P25: Close: craft checks move from report to gate; counts recomputed; growth within 5% or agreed | K25-02, K25-03, K25-08 | AC-K25-09-1, AC-K25-09-2 | pending |
 | H-P21 | P21: HUMAN: practitioner review of sample chapters across all parts (review form, three readers including one second-language reader, independent lab run) | K25-09 | AC-H-P21-1 | blocked |
 | K22-01 | P22: Final edit: whole-book audits, recompute every count and figure | H-P21, H-P09, H-SIGNOFF, K25-09, H-P25 | AC-K22-01-1, AC-K22-01-2, AC-K22-01-3, AC-K22-01-4 | pending |
-| K23-01 | P23: Production build of the first edition | K22-01 | AC-K23-01-1, AC-K23-01-2, AC-K23-01-3, AC-K23-01-4, AC-K23-01-5 | pending |
+| K26-01 | P26: Figure kaizen pass 1: every figure redrawn on the shared drawing library and checked by its maker against text and lab | K04-01 | AC-K26-01-1, AC-K26-01-2 | pending |
+| K26-02 | P26: Figure kaizen pass 2: independent reviewer of every figure and illustration | K26-01 | AC-K26-02-1 | pending |
+| K26-03 | P26: Figure kaizen pass 3: fresh reviewer on the typeset pages, after the final edit | K26-02, K22-01 | AC-K26-03-1 | pending |
+| K23-01 | P23: Production build of the first edition | K22-01, K26-03 | AC-K23-01-1, AC-K23-01-2, AC-K23-01-3, AC-K23-01-4, AC-K23-01-5 | pending |
 | H-P24 | P24: HUMAN: owner approves and publishes the first edition (1.0.0) | K23-01 | AC-H-P24-1 | blocked |
 
 ### How a writing task runs

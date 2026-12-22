@@ -37,8 +37,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 70.1.
 
-*Diagram 70.1: Weighted scores overstate fraud; Platt scaling makes them mean probabilities (Weighted scores overstate fraud; Platt scaling makes them mean probabilities (reliability by score band and expected frauds, days 38 to 44)).*
-
 ![A square plot of observed fraud rate against mean score for three score bands. The weighted scores sit below the diagonal: in the top band the mean score is 0.813 and the fraud rate 0.222. After Platt scaling the bands lie near the diagonal, for example mean 0.087 and rate 0.088. The weighted scores sum to 180.1 expected frauds and the Platt scores to 46.7, against 49 that happened.](../images/ch70-figure-70-1.svg)
 
 **Figure 70.1.** A calibrated score matches the fraud rate in each band; a weighted score sits far above it. Source: section 70.3.

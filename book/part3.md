@@ -61,8 +61,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 27.1.
 
-*Diagram: Each failed step undoes the ones before it; every step is an event in the log (the parcel saga's steps and compensations · the lab's 1,000 orders)*
-
 ![A saga has three local steps: charge, assign a rider and deliver. Of 1,000 orders, 966 are charged, 862 get a rider and 834 are delivered. If assigning a rider fails, the charge is refunded; if delivery fails, the rider is released and the sender refunded. Every step and every compensation is recorded as an event in the log. The wallet should hold 5,838,000 shillings.](../figures/part3/figure_27_1.svg)
 
 **Figure 27.1.** Each failed step undoes the ones before it, and every step is an event in the log. Source: section 27.3.
@@ -297,8 +295,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 28.1.
 
-*Diagram: From one server every copy crosses its link; peer to peer, laptops pass pieces on (a 200 MB textbook pack to 40 laptops · the lab's Part B)*
-
 ![Top: one server with a 20 megabit-a-second upload link sends a copy of the 200 MB pack to each of 40 laptops, which takes 53.3 minutes. Bottom: the server sends each piece once and laptops pass pieces to one another, so every new laptop adds upload capacity; the lab's simulation takes about 4.9 minutes.](../figures/part3/figure_28_1.svg)
 
 **Figure 28.1.** From one server every copy crosses its link; peer to peer, laptops pass pieces on. Source: section 28.3.
@@ -520,8 +516,6 @@ By the end of this chapter you will be able to:
 *Limits.* Execution time limits, no reliable local state between requests, concurrency limits, and harder local testing. Session state (a USSD session spans several requests) must live in an external store.
 
 This is drawn in Figure 29.1.
-
-*Diagram: A request waits for a cold start only when no warm instance is idle (how a serverless platform answers one request · the lab's day)*
 
 ![A request arrives. If a warm instance is idle it runs at once, with a median of 60 milliseconds. If none is idle the platform starts an instance, which adds a cold start of 800 milliseconds. In the lab's day there are 57 cold starts in 667,351 requests; seven of the 18 night requests wait 860 milliseconds.](../figures/part3/figure_29_1.svg)
 
@@ -749,8 +743,6 @@ By the end of this chapter you will be able to:
 **Failure isolation.** Failure isolation is the set of measures that keep one service's trouble from spreading: timeouts on every call, circuit breakers (Chapter 11), bulkheads (Chapter 25) and fallbacks.
 
 This is drawn in Figure 30.1.
-
-*Diagram: A dead instance keeps getting calls until the registry notices and callers refresh (service discovery with heartbeats and a cached list · the lab's Part A)*
 
 ![A timeline from 0 to 45 seconds after a crash. The registry keeps the instance for its TTL of 15 seconds, then callers keep a cached list for 30 seconds, so calls go to the dead instance for 30 seconds. In the lab, 151 of 3,600 calls fail; with a retry on the next instance none fail.](../figures/part3/figure_30_1.svg)
 

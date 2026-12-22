@@ -33,8 +33,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 59.1.
 
-*Diagram 59.1: Store a full copy now and then, and differences in between (revision storage · full copies every 10 revisions, differences between).*
-
 ![Revisions 0 to 20 in a row. Revisions 0, 10 and 20 are stored as full copies; every other revision is stored as the differences from the one before. Rebuilding revision 15 starts at the copy of revision 10 and applies five differences. The lab uses 119,343 bytes against 923,980 for full copies.](../images/ch59-figure-59-1.svg)
 
 **Figure 59.1.** Revision storage: full copies every 10 revisions with differences between. Source: section 59.3.

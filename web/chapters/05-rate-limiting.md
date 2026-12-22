@@ -53,8 +53,6 @@ where f is how far we are into the current window (0 to 1). It assumes the previ
 
 *What the client sees.* Hypertext Transfer Protocol (HTTP) 429 Too Many Requests with a `Retry-After` header. Well-behaved clients wait that long, with a random extra delay ([Chapter 11](ch:11)). Many APIs also send `RateLimit-Limit` and `RateLimit-Remaining` so clients can slow down before they hit the wall.
 
-*Diagram 5.1: A token bucket allows bursts up to its capacity, then the refill rate (token bucket · refill, take, allow or reject).*
-
 The token bucket is drawn in Figure 5.1. The bucket's capacity B sets the largest burst; the refill rate sets the long-run limit. Every other algorithm in this chapter answers the same question, "allow this request?", with different memory.
 
 ![A bucket holding up to B tokens is refilled at L over W tokens a second. A request that finds a token takes one and is allowed. A request that finds the bucket empty is rejected with HTTP 429.](../images/ch05-figure-5-1.svg)

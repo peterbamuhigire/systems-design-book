@@ -1,35 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 162" width="640" height="162" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 206" width="432" height="206" role="img">
 <title>The five parts of a mobile-money transfer</title>
-<desc>Five boxes in a row joined by four arrows: app, network, mobile-money service, ledger and notification. Each arrow is a hand-off that can fail. A failure before the ledger moves no money; a failure after it moves money and hides the proof.</desc>
-<rect width="640" height="162" fill="#FFFFFF"/>
-<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">One transfer passes five parts in order, and each arrow is a place where it can fail</text>
-<rect x="20" y="50" width="96" height="50" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="68.0" y="72.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">App</text>
-<text x="68.0" y="86.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Amina's phone</text>
-<line x1="116" y1="75" x2="136" y2="75" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="144,75 136,71 136,79" fill="#1A1A1A"/>
-<text x="130.0" y="44.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">1</text>
-<rect x="144" y="50" width="96" height="50" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="192.0" y="72.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Network</text>
-<text x="192.0" y="86.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">mobile data</text>
-<line x1="240" y1="75" x2="260" y2="75" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="268,75 260,71 260,79" fill="#1A1A1A"/>
-<text x="254.0" y="44.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">2</text>
-<rect x="268" y="50" width="96" height="50" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="316.0" y="72.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Mobile-money</text>
-<text x="316.0" y="86.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">service</text>
-<line x1="364" y1="75" x2="384" y2="75" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="392,75 384,71 384,79" fill="#1A1A1A"/>
-<text x="378.0" y="44.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">3</text>
-<rect x="392" y="50" width="96" height="50" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="440.0" y="72.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Ledger</text>
-<text x="440.0" y="86.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">the books</text>
-<line x1="488" y1="75" x2="508" y2="75" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="516,75 508,71 508,79" fill="#1A1A1A"/>
-<text x="502.0" y="44.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">4</text>
-<rect x="516" y="50" width="96" height="50" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="564.0" y="72.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Notification</text>
-<text x="564.0" y="86.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">SMS to both</text>
-<text x="20.0" y="130.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">Each arrow hides four steps: connect, send, wait, confirm. Any of them can fail on its own.</text>
-<text x="20.0" y="148.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">A failure before the ledger moves no money; a failure after it moves money and hides the proof.</text>
+<desc>Four parts stand in a row: Amina's phone app, the mobile network, the mobile-money service and the ledger. Numbered arrows 1 to 3 join them, and arrow 4 leads from the ledger down to the fifth part, the notification, which sends an SMS to both phones. A line under the row marks arrows 1 to 3 as the stretch where a failure moves no money, and arrow 4 as the stretch where the money has moved and only the proof is lost.</desc>
+<rect width="432" height="206" fill="#FFFFFF"/>
+<path d="M12 24 L84 24 L84 78 L2 78 L2 34 Z" fill="#D9D9D9"/>
+<path d="M12 24 L84 24 L84 78 L2 78 L2 34 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="118" y="24" width="82" height="54" rx="0" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="121" y="27" width="76" height="48" rx="0" fill="none" stroke="#1A1A1A" stroke-width="0.9"/>
+<rect x="234" y="24" width="82" height="54" rx="5" fill="#D9D9D9"/>
+<rect x="234" y="24" width="82" height="54" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M350 25 A40 7 0 0 1 430 25 V77 A40 7 0 0 1 350 77 Z" fill="#CFE2F3"/>
+<path d="M350 25 A40 7 0 0 1 430 25 V77 A40 7 0 0 1 350 77 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M350 25 A40 7 0 0 0 430 25" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M84 51 L112 51" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M118 51 L110.8 47.52 L110.8 54.48 Z" fill="#1A1A1A"/>
+<circle cx="101" cy="18" r="8" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M200 51 L228 51" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M234 51 L226.8 47.52 L226.8 54.48 Z" fill="#1A1A1A"/>
+<circle cx="217" cy="18" r="8" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M316 51 L344 51" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M350 51 L342.8 47.52 L342.8 54.48 Z" fill="#1A1A1A"/>
+<circle cx="333" cy="18" r="8" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="316" y="146" width="114" height="42" rx="5" fill="#D9D9D9"/>
+<rect x="316" y="146" width="114" height="42" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M390 84 L390 145" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M393.48 138.8 L390 146 L386.52 138.8" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="383.5" y="110.5" width="13" height="9" rx="0" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M383.5 110.5 L390 115.8 L396.5 110.5" fill="none" stroke="#1A1A1A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="414" cy="116" r="8" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="2" y1="100" x2="338" y2="100" stroke="#0F3A66" stroke-width="2"/>
+<line x1="2" y1="146" x2="306" y2="146" stroke="#C25A00" stroke-width="2" stroke-dasharray="5 3"/>
+<text x="43" y="40.11" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">App</text>
+<text x="43" y="54.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Amina's</text>
+<text x="43" y="68.05" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">phone</text>
+<text x="159" y="47.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Network</text>
+<text x="159" y="61.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">mobile data</text>
+<text x="275" y="47.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Service</text>
+<text x="275" y="61.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">mobile money</text>
+<text x="390" y="52.34" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Ledger</text>
+<text x="390" y="66.31" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">the books</text>
+<text x="101" y="21.7" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">1</text>
+<text x="217" y="21.7" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">2</text>
+<text x="333" y="21.7" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">3</text>
+<text x="373" y="163.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Notification</text>
+<text x="373" y="177.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">SMS to both phones</text>
+<text x="414" y="119.7" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">4</text>
+<text x="2" y="116" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Failure at 1, 2 or 3: no money has moved.</text>
+<text x="2" y="162" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">Failure at 4: the money has moved, and the proof is lost.</text>
 </svg>

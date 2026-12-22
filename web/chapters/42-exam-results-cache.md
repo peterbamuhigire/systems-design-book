@@ -39,8 +39,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 42.1.
 
-*Diagram 42.1: Three ways a results-day cache fails, and the fix for each (stampede, penetration and avalanche · problem, fix and the lab's numbers).*
-
 ![Three rows. A stampede on one hot key is fixed by rebuilding one at a time: 4,000 rebuilds become 4. Penetration by numbers that do not exist is fixed by a Bloom filter: 40,719 database queries become 805. An avalanche of keys that expire together is fixed by jittering expiry: the busiest second falls from 1,074 rebuilds to 138.](../images/ch42-figure-42-1.svg)
 
 **Figure 42.1.** Stampede, penetration and avalanche each have a separate fix: one rebuild at a time, a Bloom filter and jitter. Source: section 42.3.

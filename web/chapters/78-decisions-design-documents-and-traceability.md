@@ -61,8 +61,6 @@ Options are compared with weights. Give each criterion a weight, score each opti
 
 **Change intake.** The step that sorts each incoming request before anyone estimates it. A *change request* alters something already agreed: a requirement, a decision or a promised date. It needs the impact set and a named approver. An *enhancement* adds a new need; it joins the requirements list with a new ID and is ranked by value and difficulty ([Chapter 77](ch:77)). *Maintenance* restores agreed behaviour that broke, such as a bug or an expired certificate; it needs a test and no new requirement. Sorting first matters because each kind has a different owner and a different cost: a team that treats an enhancement as maintenance adds scope without anyone deciding to.
 
-*Diagram 78.1: Traceability runs from need to requirement to design and test, and the gaps are the orphans (diagram · find where the chain breaks).*
-
 ![Four columns: needs N1 and N2, requirements R1 to R3, design items D1 to D3 and tests T1 to T3. R1 traces to N1, R2 and R3 to N2. D1 meets R1 and T1 checks R1. T2 checks R2. The orphans are marked: R3 has no test, T3 points to a requirement R7 that does not exist, D2 points to a missing R9 and D3 points to nothing.](../images/ch78-figure-78-1.svg)
 
 **Figure 78.1.** An orphan is a gap: a need with no test or a test with no need. Source: section 78.7.

@@ -60,8 +60,6 @@ Because t₂ is usually 10 to 100 times t₁, average latency is set almost enti
 
 This is drawn in Figure 14.1.
 
-*Diagram 14.1: Cache-aside: a miss reads the database and refills the cache (cache-aside lookup for one fare).*
-
 ![A request for one fare first asks the cache. On a hit the cached fare is returned in about 1 millisecond. On a miss the application reads the database, which takes about 20 milliseconds, and stores the fare in the cache with a time to live.](../images/ch14-figure-14-1.svg)
 
 **Figure 14.1.** Cache-aside lookup for one fare. Source: section 14.3.

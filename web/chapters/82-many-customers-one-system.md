@@ -35,8 +35,6 @@ Think of a block of flats. The roof, the lift and the water tank are shared, and
 
 The path of the tenant context through four reads is drawn in Figure 82.1.
 
-*Diagram 82.1: The tenant context is set at sign-in and carried to the query, the cache, the background job and the export (diagram · where can the tenant be lost?).*
-
 ![Sign-in sets the tenant context. It is carried to four reads: the query filter, the cache key, the background job payload and the export scope. A path that arrives without the tenant context fails and does not guess.](../images/ch82-figure-82-1.svg)
 
 **Figure 82.1.** The tenant identifier must travel with every request or the boundary leaks. Source: section 82.3.

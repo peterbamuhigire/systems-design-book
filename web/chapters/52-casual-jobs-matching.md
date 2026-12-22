@@ -35,8 +35,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 52.1.
 
-*Diagram 52.1: Search the job's cell and its eight neighbours, never the cell alone (geohash nine-cell search around a job · lab results for 200 jobs).*
-
 ![A three by three grid of geohash cells with the job in the centre cell and workers in neighbouring cells just across the edge. Searching the job's cell alone costs 111,109 distance calculations and misses 52,346 workers; the cell with its eight neighbours costs 824,698 and misses none of the 126,320 workers.](../images/ch52-figure-52-1.svg)
 
 **Figure 52.1.** A geohash nine-cell search around a job covers workers just across a cell edge. Source: section 52.3.

@@ -50,8 +50,6 @@ By the end of this chapter you will be able to:
 
 **PACELC.** Daniel Abadi extended CAP: if there is a Partition, choose Availability or Consistency; Else, choose Latency or Consistency. Even with a healthy network, waiting for a majority to confirm a write takes time. Many systems choose low latency and weaker consistency most of the time, not only during partitions.
 
-*Diagram 3.1: A partition forces a choice: refuse the minority, or let the sides diverge (3-node cluster split 1 | 2 · CP and AP behaviour).*
-
 The same partition, two designs, is drawn in Figure 3.1. CP gives up availability on the minority side; AP gives up consistency on both sides and loses writes when it heals.
 
 ![Node A on the left is cut off from nodes B and C by a dashed line. Under CP the single node refuses requests while the pair carries on. Under AP both sides accept writes and diverge, and when the partition heals last writer wins and one side's writes are lost.](../images/ch03-figure-3-1.svg)

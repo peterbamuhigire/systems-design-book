@@ -47,8 +47,6 @@ By the end of this chapter you will be able to:
 
 This is drawn in Figure 37.1.
 
-*Diagram 37.1: A shared count needs an atomic step per request; a home node needs none (two ways to count per subscriber across four gateway nodes).*
-
 ![Top: four gateway nodes all call one store that counts in an atomic step; the lab needs 39,332 round trips, and a read-then-write count admits 80 where the atomic count admits 10. Bottom: each subscriber number is counted on one home node, with no round trips, 36,329 admitted and none refused under the limit. Counting alone on each node refuses 7,504 sessions that were under the limit.](../images/ch37-figure-37-1.svg)
 
 **Figure 37.1.** A shared count needs an atomic step per request, while a home node per number needs none. Source: section 37.3.

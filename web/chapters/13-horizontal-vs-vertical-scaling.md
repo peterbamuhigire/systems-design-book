@@ -48,8 +48,6 @@ $$
 
 This is drawn in Figure 13.1.
 
-*Diagram 13.1: A reactive autoscaler lags a step change by the boot time (reactive autoscaling loop, with the lab's settings).*
-
 ![A loop of four steps: measure the load every five minutes, decide the machines needed with the sizing formula, request them, and wait for them to boot. When the load jumps from 1,500 to 3,000 transactions a second at 17:00 the nine running machines carry it alone until the eight new machines boot; the lab shows 10 minutes of overload and a worst utilisation of 133 percent.](../images/ch13-figure-13-1.svg)
 
 **Figure 13.1.** The reactive autoscaling loop and its boot-time lag. Source: section 13.4.
