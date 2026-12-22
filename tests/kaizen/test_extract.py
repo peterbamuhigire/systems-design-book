@@ -79,6 +79,19 @@ def test_chapter_extract_has_cover_back_and_identity(master, tmp_path):
     assert ce.compare(master, pdf, first, last) == []
 
 
+def test_the_whole_book_opens_on_its_cover_and_keeps_its_page_numbers(master, tmp_path):
+    assert run(master, tmp_path, "--book") == 0
+    e, m = fitz.open(tmp_path / "out" / "systems-design-by-doing-complete-book.pdf"), fitz.open(master)
+    assert e.page_count == m.page_count + 1
+    image = e[0].get_image_info()[0]
+    assert fitz.Rect(image["bbox"]).contains(e[0].rect + (1, 1, -1, -1))
+    assert e[0].rect == m[0].rect
+    for i in range(m.page_count):
+        assert e[i + 1].get_text() == m[i].get_text()
+        assert e[i + 1].get_label() == str(i + 1)
+    assert [(lv, t, p - 1) for lv, t, p in e.get_toc()] == [tuple(t) for t in m.get_toc()]
+
+
 def test_identity_check_detects_a_difference(master, tmp_path):
     run(master, tmp_path, "--chapter", "1")
     pdf = next((tmp_path / "out").glob("*ch1-first-chapter.pdf"))

@@ -14,7 +14,9 @@ page numbers, a cover page is put in front and a back page at the end, and the
 document information and XMP metadata are written from one row of tools/pdf_meta.csv.
 The row is written by this tool from the master's text, never by hand.
 
-The cover and back page are drawn with the book's own fonts (embedded) and carry no
+The whole book gets the cover picture, book/cover.png, as its first page.
+
+The cover and back page of an extract are drawn with the book's own fonts (embedded) and carry no
 tags, so a reader skips them; the title is in the metadata and the first bookmark.
 A master without a Part or Chapter bookmark of the wanted number is an error.
 Needs PyMuPDF (pip install pymupdf).
@@ -29,6 +31,7 @@ from xml.sax.saxutils import escape
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FONTS = ROOT / "typeset" / "fonts"
 META = ROOT / "tools" / "pdf_meta.csv"
+COVER = ROOT / "book" / "cover.png"
 COLUMNS = ["file", "title", "author", "subject", "keywords", "language", "rights", "publisher",
            "identifier", "relation", "version", "date", "creator", "producer", "pages", "license"]
 TITLE = "Systems Design by Doing"
@@ -179,6 +182,16 @@ def add_cover(doc, heading, subheading):
         _text(page, fitz.Rect(54, 400, 378, 440), subheading, "Public", 10, (0.3, 0.3, 0.3))
     _text(page, fitz.Rect(54, 540, 378, 580), AUTHOR, "Public", 12)
     _text(page, fitz.Rect(54, 580, 378, 610), SITE, "Public", 9, (0.3, 0.3, 0.3))
+
+
+def add_picture_cover(doc):
+    """Put the cover picture in front of the whole book; page labels keep the printed numbers."""
+    import fitz
+    page = doc.new_page(0, width=PAGE_W, height=PAGE_H)
+    # A JPEG of the same picture is a fraction of the size of the PNG.
+    page.insert_image(page.rect, stream=fitz.Pixmap(str(COVER)).tobytes("jpeg", jpg_quality=92))
+    doc.set_page_labels([{"startpage": 0, "prefix": "Cover", "style": "", "firstpagenum": 1},
+                         {"startpage": 1, "prefix": "", "style": "D", "firstpagenum": 1}])
 
 
 def add_back(doc):
@@ -354,12 +367,13 @@ def extract(master_path, kind, label, out, meta_rows):
 
 
 def extract_book(master_path, out, meta_rows):
-    """Write the whole book with its metadata (no cover or back page: the book has its own)."""
+    """Write the whole book with its cover in front and its metadata (it has its own back page)."""
     import fitz
     doc = fitz.open(master_path)
     cat = doc.pdf_catalog()
     doc.xref_set_key(cat, "MarkInfo", "<</Marked true>>")
     doc.xref_set_key(cat, "Lang", "(en-GB)")
+    add_picture_cover(doc)
     fname = "systems-design-by-doing-complete-book.pdf"
     row = {"file": fname, "title": TITLE, "author": AUTHOR,
            "subject": ("Systems Design by Doing is a practical guide to systems design for beginners and "
