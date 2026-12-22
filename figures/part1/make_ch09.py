@@ -1,97 +1,104 @@
-"""Build the Chapter 9 figures (9.1 the outage with and without a queue, 9.2 queue depth through the outage) as SVG, standard library only.
+"""Build the Chapter 9 figures (9.1 direct call against queue, 9.2 queue depth through the outage) as SVG, standard library only.
 
 Run from the repository root: python figures/part1/make_ch09.py
-Data comes from labs/ch09_sync_vs_async/outage_lab.py with its default settings; the depth series repeats the
-lab's loop and is checked against the lab's own peak depth and drain time.
-Style follows figures/STYLE.md (greyscale-safe palette, direct labels, SVG title and desc).
+Data comes from labs/ch09_sync_vs_async/outage_lab.py. The depth series repeats the lab's asynchronous loop
+with the lab's constants, because the lab returns only the peak; the peak is asserted against the lab.
+Drawn with figures/draw.py; see figures/DRAWING.md.
 """
-import collections
 import pathlib
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(HERE))
+sys.path[:0] = [str(ROOT), str(ROOT / "figures")]
+from draw import BLUE, GREY, ORANGE, Canvas  # noqa: E402
 from labs.ch09_sync_vs_async import outage_lab as lab  # noqa: E402
-from make_ch01 import INK, GREY, BLUE, ORANGE, PBLUE, PORANGE, svg, text, box, head  # noqa: E402
-from make_ch02 import line  # noqa: E402
-
-OUT = HERE
 
 
 def depth_series(capacity=None):
-    q = collections.deque()
-    series = []
+    depth, out = 0, []
     for t in range(lab.DURATION):
         for _ in range(lab.BOOKING_RATE):
-            if capacity is None or len(q) < capacity:
-                q.append(t)
+            if capacity is None or depth < capacity:
+                depth += 1
         if lab.sms_up(t):
-            for _ in range(min(lab.SMS_CAPACITY, len(q))):
-                q.popleft()
-        series.append(len(q))
-    return series
+            depth -= min(depth, lab.SMS_CAPACITY)
+        out.append(depth)
+    assert max(out) == lab.asynchronous(capacity)["max_queue_depth"]
+    return out
 
 
 def fig_9_1():
-    sync, asyn = lab.synchronous(), lab.asynchronous()
-    b = text(20, 24, "The same five-minute SMS outage, with and without a queue", 11)
-    lanes = [
-        ("Synchronous", 44, PORANGE, ORANGE, "Booking waits for the SMS call", "Call fails: SMS provider down",
-         f"{sync['bookings_failed']} bookings fail"),
-        ("With a queue", 144, PBLUE, BLUE, "Booking queues the SMS", "Queue holds the message",
-         f"0 bookings fail; {asyn['max_queue_depth']} SMS wait, then send"),
-    ]
-    for name, y, fill, col, a, c, result in lanes:
-        b += text(20, y + 8, name, 11, "start", GREY)
-        b += box(20, y + 16, 150, 36, "", "#FFFFFF") + text(95, y + 38, "Passenger books", 11, "middle")
-        b += line(170, y + 34, 200, y + 34, 1.5) + head(200, y + 34, "r")
-        b += box(204, y + 16, 150, 36, "", fill) + text(279, y + 38, a if name == "With a queue" else "Booking calls SMS", 11, "middle")
-        b += line(354, y + 34, 384, y + 34, 1.5, col) + head(384, y + 34, "r")
-        b += box(388, y + 16, 150, 36, "", fill) + text(463, y + 38, "SMS provider (down)", 11, "middle", col)
-        b += text(204, y + 72, c, 11, "start", col) + text(204, y + 88, result, 11, "start", col)
-    return svg(560, 252, "A queue keeps bookings succeeding while the SMS provider is down",
-               f"Two lanes for the same outage. Without a queue the booking calls the SMS provider and the {sync['bookings_failed']} "
-               f"bookings made during the outage fail. With a queue the booking always succeeds and the SMS messages wait, "
-               f"up to {asyn['max_queue_depth']}, until the provider is back.", b)
+    failed = lab.synchronous()["bookings_failed"]
+    peak = lab.asynchronous(None)["max_queue_depth"]
+    assert lab.asynchronous(None)["bookings_failed"] == 0
+    c = Canvas(288, "A queue keeps bookings succeeding while the SMS provider is down",
+               f"Two rows during the same outage. Top, direct call: the passenger's request reaches the booking service, which calls the SMS provider; the call fails, so the passenger is told the booking failed. {failed} bookings fail. "
+               f"Bottom, with a queue: the booking service puts the SMS in a queue and at once tells the passenger it is booked. An SMS worker takes from the queue, and only its call to the provider fails. No booking fails, and up to {peak} SMS wait until the provider is back.")
+    for y0, title in ((14, "Direct call: the booking waits for the SMS provider"), (142, "With a queue: the SMS waits, the booking does not")):
+        c.text(2, y0, title, 11, bold=True)
+    c.line(2, 122, 430, 122, 0.5, GREY)
+
+    def left(y, reply, state):
+        c.icon("smartphone", 14, y, 34)
+        c.text(31, y + 47, "Passenger", 11, "middle")
+        s = c.service(134, y - 4, 76, 44, "Booking\nservice", state)
+        c.request((52, y + 8), (134, y + 8), "book")
+        c.response((134, y + 28), (52, y + 28), reply)
+        return s
+
+    s = left(36, "failed", "bad")
+    p = c.external(330, 32, 100, 44, "SMS provider|down", "bad")
+    c.request(s.right, p.left, "send SMS")
+    c.cross(p.left[0] - 14, p.cy)
+    c.text(430, 100, f"{failed} bookings fail", 11, "end", True)
+
+    s = left(168, "booked", "focus")
+    q = c.queue(258, 168, 100, 36, 5, 5)
+    c.text(308, 160, "SMS queue", 11, "middle")
+    c.message(s.right, q.left)
+    w = c.service(258, 246, 100, 28, "SMS worker")
+    c.request((308, 204), w.top)
+    p = c.external(12, 238, 100, 44, "SMS provider|down", "bad")
+    c.request(w.left, p.right, "send SMS")
+    c.cross(p.right[0] + 14, p.cy)
+    c.para(368, 176, 62, f"0 bookings fail; up to {peak} SMS wait", 11, bold=True)
+    return c
 
 
 def fig_9_2():
-    unb, bnd = depth_series(None), depth_series(300)
-    ru, rb = lab.asynchronous(None), lab.asynchronous(300)
-    assert max(unb) == ru["max_queue_depth"] and max(bnd) == rb["max_queue_depth"]
-    x0, x1, y0, y1 = 60, 520, 250, 40
-    n = lab.DURATION
-    sx = lambda t: x0 + (x1 - x0) * t / n  # noqa: E731
-    sy = lambda v: y0 - (y0 - y1) * v / 600  # noqa: E731
-    b = text(20, 22, "SMS messages waiting in the queue, second by second", 11)
-    o0, o1 = lab.OUTAGE
-    b += (f'<rect x="{sx(o0):.1f}" y="{y1}" width="{sx(o1) - sx(o0):.1f}" height="{y0 - y1}" fill="#EEEEEE"/>\n')
-    b += text((sx(o0) + sx(o1)) / 2, y1 + 14, "SMS provider down", 11, "middle", GREY)
-    for v in (0, 200, 400, 600):
-        b += line(x0, sy(v), x1, sy(v), 0.25, GREY) + text(x0 - 6, sy(v) + 4, str(v), 11, "end")
-    for t in (0, 300, 600, 900):
-        b += text(sx(t), y0 + 16, str(t), 11, "middle")
-    b += text(x1, y0 + 32, "seconds", 11, "end") + line(x0, y0, x1, y0, 0.75, GREY) + line(x0, y0, x0, y1, 0.75, GREY)
-    for series, col, dash in ((unb, BLUE, None), (bnd, ORANGE, "5 3")):
-        pts = " ".join(f"{sx(t):.1f},{sy(v):.1f}" for t, v in enumerate(series))
-        d = f' stroke-dasharray="{dash}"' if dash else ""
-        b += f'<polyline points="{pts}" fill="none" stroke="{col}" stroke-width="2"{d}/>\n'
-    lx = sx(560)
-    b += text(lx, sy(590), f"Unbounded: peak {max(unb)},", 11, "start", BLUE)
-    b += text(lx, sy(590) + 15, f"empty {ru['back_to_normal_s_after_outage']} s after the outage", 11, "start", BLUE)
-    b += text(lx, sy(420), f"Bounded at 300: peak {max(bnd)},", 11, "start", ORANGE)
-    b += text(lx, sy(420) + 15, f"empty {rb['back_to_normal_s_after_outage']} s after, {rb['sms_dropped']} SMS dropped", 11, "start", ORANGE)
-    desc = (f"Queue depth over {n} seconds. The unbounded queue climbs to {max(unb)} at the end of the outage and empties "
-            f"{ru['back_to_normal_s_after_outage']} seconds later. The queue bounded at 300 stops at 300, drops "
-            f"{rb['sms_dropped']} messages and is back to normal {rb['back_to_normal_s_after_outage']} seconds after the outage.")
-    return svg(580, 290, "Queue depth through a five-minute SMS outage, from the lab", desc, b)
+    cap = 300
+    free, bounded = depth_series(), depth_series(cap)
+    a, b = lab.asynchronous(None), lab.asynchronous(cap)
+    t0, t1 = lab.OUTAGE
+    dropped = b["sms_dropped"]
+    after = [a["back_to_normal_s_after_outage"], b["back_to_normal_s_after_outage"]]
+    assert [next(t for t in range(t1, lab.DURATION) if d[t] <= lab.BOOKING_RATE) - t1 for d in (free, bounded)] == after
+    c = Canvas(250, "Queue depth through the outage, from the lab",
+               f"Line chart of SMS waiting in the queue over {lab.DURATION} seconds, with the outage from {t0} to {t1} seconds shaded. The unbounded queue climbs to {a['max_queue_depth']} when the provider returns and is back to normal {after[0]} seconds later. "
+               f"The queue bounded at {cap} stays flat at {cap}, drops {dropped} SMS and is back to normal {after[1]} seconds after the outage.")
+    x0, y0, x1, y1 = 50, 206, 420, 24
+    k = (x1 - x0) / lab.DURATION
+    c.rect(x0 + t0 * k, y1, (t1 - t0) * k, y0 - y1, "#EEEEEE", None)
+    sx, sy = c.axes(x0, y0, x1, y1, (0, lab.DURATION), (0, 600), [0, 100, 200, 300, 400, 500, 600, 700, 800, 900], [0, 100, 200, 300, 400, 500, 600],
+                    "Time, seconds", "SMS waiting in the queue")
+    c.text(sx((t0 + t1) / 2), 16, "SMS provider down", 11, "middle", True)
+    c.series([(sx(t), sy(d)) for t, d in enumerate(free)], BLUE, None)
+    c.series([(sx(t), sy(d)) for t, d in enumerate(bounded)], ORANGE, None, "6 3")
+    c.text(sx(t1) + 18, sy(a["max_queue_depth"]) + 12, f"Unbounded: peak {a['max_queue_depth']}", 11, bold=True, clear=True)
+    c.text(sx(t1) + 18, sy(a["max_queue_depth"]) + 26, f"normal {after[0]} s after the outage", 11, clear=True)
+    c.text(sx(240), sy(cap) - 18, f"Bounded at {cap}:", 11, "end", True)
+    c.text(sx(240), sy(cap) - 5, f"{dropped} SMS dropped", 11, "end")
+    return c
+
+
+FIGS = {"figure_9_1": fig_9_1, "figure_9_2": fig_9_2}
 
 
 def main():
-    for name, fn in (("figure_9_1.svg", fig_9_1), ("figure_9_2.svg", fig_9_2)):
-        (OUT / name).write_bytes(fn().encode("utf-8"))
+    for name, fn in FIGS.items():
+        fn().save(HERE / f"{name}.svg")
+        print("wrote", f"figures/part1/{name}.svg")
 
 
 if __name__ == "__main__":

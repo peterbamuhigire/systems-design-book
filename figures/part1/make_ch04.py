@@ -2,7 +2,7 @@
 
 Run from the repository root: python figures/part1/make_ch04.py
 Data comes from labs/ch04_acid_transactions/acid_lab.py (SQLite in a private temporary folder; no randomness).
-Style follows figures/STYLE.md (greyscale-safe palette, direct labels, SVG title and desc).
+Drawn with figures/draw.py; see figures/DRAWING.md.
 """
 import os
 import pathlib
@@ -11,32 +11,35 @@ import tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(HERE))
+sys.path[:0] = [str(ROOT), str(ROOT / "figures")]
+from draw import BLUE, GREY, ORANGE, Canvas  # noqa: E402
 from labs.ch04_acid_transactions import acid_lab as lab  # noqa: E402
-from make_ch01 import INK, GREY, BLUE, ORANGE, PBLUE, PORANGE, svg, text, axes, box  # noqa: E402
-from make_ch02 import line  # noqa: E402
-
-OUT = HERE
 
 
 def fig_4_1():
-    b = text(20, 28, "Two deposits of 10 into savings, no transaction (balance starts at 100)", 11)
-    cols = {0: [(120, "1. reads 100"), (300, "3. writes 110")], 1: [(210, "2. reads 100"), (390, "4. writes 110")]}
-    b += text(20, 79, "Client 1", 11) + text(20, 129, "Client 2", 11)
-    for lane, y in ((0, 60), (1, 110)):
-        b += line(100, y + 20, 470, y + 20, 0.75, GREY)
-        for x, label in cols[lane]:
-            fill = PORANGE if label.startswith("4.") else PBLUE
-            b += box(x - 40, y, 80, 40, label, fill) + text(x, y + 25, label, 11, "middle")
-    b += text(20, 192, "Savings", 11)
-    for x, v, colour in ((120, "100", INK), (210, "100", INK), (300, "110", INK), (390, "110", ORANGE)):
-        b += text(x, 192, v, 11, "middle", colour)
-    b += text(20, 224, "Client 2 wrote 110 from its old read, overwriting client 1's deposit.", 11, "start", ORANGE)
-    b += text(20, 242, "Savings ends at 110, not 120: one deposit is lost.", 11, "start", ORANGE)
-    return svg(480, 260, "Two clients read the same balance and both write 110, so one deposit is lost",
-               "Client 1 reads 100, client 2 reads 100, client 1 writes 110 and client 2 writes 110. The savings balance "
-               "goes 100, 100, 110, 110, so it ends at 110 instead of 120 and one deposit of 10 is lost.", b)
+    c = Canvas(272, "Two clients read the same balance and both write 110, so one deposit is lost",
+               "Three columns with time running down the page: client 1, the savings account and client 2. Savings starts at 100. Step 1, client 1 reads 100. Step 2, client 2 reads 100. "
+               "Step 3, client 1 writes 100 + 10 and savings becomes 110. Step 4, client 2, still using the 100 it read, also writes 100 + 10, and savings stays at 110. "
+               "Two deposits of 10 were made and savings ends at 110, not 120.")
+    a, m, b = 60, 210, 340
+    c.client(a - 46, 6, 92, 30, "Client 1")
+    c.store(m - 46, 2, 92, 38, "Savings")
+    c.client(b - 46, 6, 92, 30, "Client 2")
+    for x, y0 in ((a, 36), (m, 40), (b, 36)):
+        c.line(x, y0, x, 232, 0.9, GREY, "3 3")
+    rows = [(68, a, "reads 100", "100"), (112, b, "reads 100", "100"), (156, a, "writes 100 + 10", "110"), (200, b, "writes 100 + 10", "110")]
+    for i, (y, who, words, held) in enumerate(rows, 1):
+        edge = m + (-20 if who == a else 20)
+        if i > 2:
+            c.request((who, y), (edge, y), words)
+        else:
+            c.response((edge, y), (who, y), words)
+        c.tile(m - 20, y - 12, 40, 24, held, {3: "focus", 4: "bad"}.get(i, "plain"))
+        c.step(who + (-22 if who == a else 22), y, i)
+    c.para(b + 12, 146, 78, "It still holds the 100 it read at step 2.", 10.5)
+    c.text(216, 248, "Two deposits of 10, and savings ends at 110, not 120.", 11, "middle", True)
+    c.text(216, 264, "Amounts are in thousands of shillings.", 10.5, "middle")
+    return c
 
 
 def balance(path):
@@ -70,40 +73,35 @@ def fig_4_2():
         none = balance_trace(path, None)
         tx = balance_trace(path, "BEGIN")
         lab.new_bank(path)
-        assert lab.interleave(path, None)[1] == none[-1] and none[-1] == 110
+        assert lab.interleave(path, None)[1] == none[-1] and none[-1] == none[2] == 110   # no retry happens
         lab.new_bank(path)
         assert lab.interleave(path, "BEGIN")[1] == tx[-1] and tx[-1] == 120
-    labels = ["Start", "After client 1", "After client 2", "After retries"]
-    lo, hi = 95, 125                       # a cut axis: the drawing starts at 95, not 0, so the 10 shows
-    b, sx, sy = axes(70, 250, 400, 20, 3.0, hi - lo, [], [], "", "Savings balance")
-    for t in (100, 105, 110, 115, 120, 125):
-        y = sy(t - lo)
-        b += f'<line x1="70" y1="{y:.1f}" x2="400" y2="{y:.1f}" stroke="{GREY}" stroke-width="0.25"/>\n'
-        b += text(64, y + 4, str(t), 11, "end")
-    sy0 = sy
-    sy = lambda v: sy0(v - lo)  # noqa: E731
-    for i, lbl in enumerate(labels):
-        b += text(sx(i), 268, lbl, 11, "middle")
-    b += text(235, 290, "Step in the two-deposit run", 11, "middle")
-    for series, colour, shape in ((tx, BLUE, "s"), (none, ORANGE, "c")):
-        pts = " ".join(f"{sx(i):.1f},{sy(v):.1f}" for i, v in enumerate(series))
-        b += f'<polyline points="{pts}" fill="none" stroke="{colour}" stroke-width="1.5"/>\n'
-        for i, v in enumerate(series):
-            if shape == "c":
-                b += f'<circle cx="{sx(i):.1f}" cy="{sy(v):.1f}" r="3.5" fill="#FFFFFF" stroke="{colour}" stroke-width="1.5"/>\n'
-            else:
-                b += f'<rect x="{sx(i) - 3:.1f}" y="{sy(v) - 3:.1f}" width="6" height="6" fill="#FFFFFF" stroke="{colour}" stroke-width="1.5"/>\n'
-    b += text(sx(3) - 8, sy(none[-1]) + 18, "No transaction: ends at 110 (circles)", 11, "end", ORANGE)
-    b += text(sx(3), sy(tx[-1]) - 12, "Transaction, with retry: ends at 120 (squares)", 11, "end", BLUE)
-    return svg(460, 310, "Savings balance after each step, with and without a transaction, from the lab",
-               "Both runs start at 100. Without a transaction the balance rises to 110 after client 1 and stays at 110, "
-               "so one deposit is lost. With a transaction the first write is refused, the balance reaches 110 after "
-               "client 2, and client 1's retry brings it to 120.", b)
+    c = Canvas(296, "Savings balance after each step, with and without a transaction, from the lab",
+               f"Two charts, one above the other, of the savings balance after each step; both start at 100 and both axes start at 95. Without a transaction, client 1 writes and the balance is {none[1]}, "
+               f"client 2 writes and it is still {none[2]}: one deposit is lost. With a transaction, client 1's write is refused and the balance stays at {tx[1]}, client 2 writes and it is {tx[2]}, "
+               f"and client 1's retry brings it to {tx[3]}: both deposits count.")
+    runs = [("No transaction", none[:3], ["start", "client 1\nwrites", "client 2\nwrites"], ORANGE, "square", "6 3", "one deposit\nis lost"),
+            ("With a transaction and a retry", tx, ["start", "client 1\nis refused", "client 2\nwrites", "client 1\nretries"], BLUE, "circle", None, "both deposits\ncount")]
+    for (title, vals, steps, colour, mark, dash, end), y0 in zip(runs, (112, 262)):
+        c.text(2, y0 - 98, title, 11.5, bold=True)
+        _, sy = c.axes(54, y0, 344, y0 - 84, (0, 1), (95, 125), [], [100, 110, 120], "", "Savings")
+        pts = [(90 + i * 72, sy(v)) for i, v in enumerate(vals)]
+        c.series(pts, colour, mark, dash)
+        for (x, y), words, v in zip(pts, steps, vals):
+            c.para(x, y0 + 14, 70, words, 10.5, "middle")
+            c.text(x, y - 8, str(v), 11, "middle", True, clear=True)
+        for k, words in enumerate(end.split("\n")):
+            c.text(354, pts[-1][1] - 3 + 14 * k, words, 11)
+    return c
+
+
+FIGS = {"figure_4_1": fig_4_1, "figure_4_2": fig_4_2}
 
 
 def main():
-    for name, fn in (("figure_4_1.svg", fig_4_1), ("figure_4_2.svg", fig_4_2)):
-        (OUT / name).write_bytes(fn().encode("utf-8"))
+    for name, fn in FIGS.items():
+        fn().save(HERE / f"{name}.svg")
+        print("wrote", f"figures/part1/{name}.svg")
 
 
 if __name__ == "__main__":

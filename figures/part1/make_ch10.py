@@ -1,93 +1,113 @@
 """Build the Chapter 10 figures (10.1 the watermark loop, 10.2 events dropped, 10.3 exact windows and delay) as SVG, standard library only.
 
 Run from the repository root: python figures/part1/make_ch10.py
-Data comes from labs/ch10_batch_vs_stream/watermark_lab.py with its default seed and window; the values equal Table 10.2.
-Style follows figures/STYLE.md (greyscale-safe palette, direct labels, SVG title and desc).
+Data comes from labs/ch10_batch_vs_stream/watermark_lab.py with its default seed.
+Drawn with figures/draw.py; see figures/DRAWING.md.
 """
 import pathlib
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(HERE))
+sys.path[:0] = [str(ROOT), str(ROOT / "figures")]
+from draw import GREY, Canvas  # noqa: E402
 from labs.ch10_batch_vs_stream import watermark_lab as lab  # noqa: E402
-from make_ch01 import INK, GREY, BLUE, ORANGE, PBLUE, PORANGE, svg, text, box, head  # noqa: E402
-from make_ch02 import line  # noqa: E402
 
-OUT = HERE
 LATENESS = [0, 2, 5, 10, 30, 120]
 
 
-def head_d(x, y):
-    return f'<polygon points="{x},{y} {x - 4},{y - 8} {x + 4},{y - 8}" fill="{INK}"/>\n'
-
-
-def results():
-    events = lab.make_events()
-    return [(s, lab.score(events, s)) for s in LATENESS]
+def decision(c, x, y, w, h, words):
+    """A question in a diamond: the one shape draw.py has no function for."""
+    c.poly([(x + w / 2, y), (x + w, y + h / 2), (x + w / 2, y + h), (x, y + h / 2)], close=True)
+    for i, s in enumerate(words):
+        c.text(x + w / 2, y + h / 2 + 4 + (i - (len(words) - 1) / 2) * 14, s, 11, "middle")
+    return (x, y + h / 2), (x + w, y + h / 2), (x + w / 2, y), (x + w / 2, y + h)
 
 
 def fig_10_1():
-    b = text(20, 24, "What a stream processor does with each event", 11)
-    b += box(20, 44, 150, 40, "", "#FFFFFF") + text(95, 62, "Event arrives", 11, "middle") + text(95, 76, "(event time, arrival time)", 11, "middle", GREY)
-    b += line(170, 64, 200, 64, 1.5) + head(200, 64, "r")
-    b += box(204, 44, 150, 40, "", "#FFFFFF") + text(279, 68, "Is its window already out?", 11, "middle")
-    b += line(354, 64, 384, 64, 1.5, BLUE) + head(384, 64, "r") + text(369, 56, "no", 11, "middle", BLUE)
-    b += box(388, 44, 150, 40, "", PBLUE) + text(463, 68, "Count it in its window", 11, "middle", BLUE)
-    b += line(279, 84, 279, 122, 1.5, ORANGE) + head_d(279, 130) + text(287, 108, "yes", 11, "start", ORANGE)
-    b += box(204, 130, 150, 40, "", PORANGE) + text(279, 148, "Late: drop it or send it", 11, "middle", ORANGE) + text(279, 162, "to a correction table", 11, "middle", ORANGE)
-    b += line(95, 84, 95, 192, 1.5) + head_d(95, 200) + text(103, 140, "every event, late or not", 11, "start", GREY)
-    b += box(20, 200, 250, 40, "", "#FFFFFF") + text(145, 218, "Newest event time moves on; watermark =", 11, "middle") + text(145, 232, "newest event time - allowed lateness", 11, "middle")
-    b += line(270, 220, 300, 220, 1.5) + head(300, 220, "r")
-    b += box(304, 200, 234, 40, "", PBLUE) + text(421, 218, "Emit each window that ends", 11, "middle", BLUE) + text(421, 232, "before the watermark", 11, "middle", BLUE)
-    b += line(463, 84, 463, 192, 1.5, BLUE) + head_d(463, 200)
-    return svg(560, 262, "What a stream processor does with each event, and where the watermark decides",
-               "Flow diagram. Each event arrives with an event time. If its window is already emitted it is late and is dropped or sent to a "
-               "correction table. Otherwise it is counted in its window. Every event moves the newest event time, so the watermark, which is "
-               "the newest event time minus the allowed lateness, moves too. Each window that ends before the watermark is emitted.", b)
-
-
-def bars(rows, vmax, ticks, fmt, unit, title, col, fill, desc, labels):
-    x0, x1, y0, y1 = 60, 540, 230, 40
-    sy = lambda v: y0 - (y0 - y1) * v / vmax  # noqa: E731
-    b = text(20, 22, title, 11)
-    for v in ticks:
-        b += line(x0, sy(v), x1, sy(v), 0.25, GREY) + text(x0 - 6, sy(v) + 4, f"{v}{unit}", 11, "end")
-    b += line(x0, y0, x1, y0, 0.75, GREY) + line(x0, y0, x0, y1, 0.75, GREY)
-    step = (x1 - x0) / len(rows)
-    for i, (lat, v) in enumerate(rows):
-        cx = x0 + step * (i + 0.5)
-        w = 44
-        b += f'<rect x="{cx - w / 2:.1f}" y="{sy(v):.1f}" width="{w}" height="{y0 - sy(v):.1f}" fill="{fill}" stroke="{col}" stroke-width="1.5"/>\n'
-        b += text(cx, sy(v) - 6, fmt(v), 11, "middle", col)
-        b += text(cx, y0 + 16, f"{lat} s", 11, "middle")
-        if labels:
-            b += text(cx, y0 + 32, labels[i], 11, "middle", GREY)
-    b += text(x1, y0 + (46 if labels else 32), "allowed lateness" + (" (median result delay below)" if labels else ""), 11, "end", GREY)
-    return svg(580, 290, title, desc, b)
+    c = Canvas(400, "A window closes when the watermark passes its end; later events are late",
+               "A loop, read from the top. A phone sends an event, a trip start. First question: is its window already closed? If yes, the event is late and is dropped. "
+               "If no, the event is added to its window and the watermark is set to the newest event time minus the allowed lateness. "
+               "Second question: has the watermark passed the end of a window? If yes, that window's count is sent out and the window closes. Either way, the loop waits for the next event.")
+    m = 190
+    c.icon("smartphone", 19, 6, 34)
+    c.text(36, 54, "Rider's phone", 11, "middle")
+    e = c.service(m - 62, 6, 124, 34, "Next event arrives")
+    c.message((60, 23), e.left)
+    left, right, top, foot = decision(c, m - 85, 70, 170, 66, ("Is its window", "already closed?"))
+    c.request(e.bottom, top)
+    late = c.tile(330, 85, 100, 36, "Late: dropped", "bad")
+    c.request(right, late.left, "yes")
+    add = c.service(m - 80, 160, 160, 34, "Add it to its window")
+    c.request(foot, add.top, "no", side="right")
+    wm = c.service(m - 100, 214, 200, 48, "Move the watermark|newest event time − allowed lateness", "focus", 10.5)
+    c.request(add.bottom, wm.top)
+    left2, right2, top2, foot2 = decision(c, m - 98, 282, 196, 82, ("Has the watermark", "passed a window's end?"))
+    c.request(wm.bottom, top2)
+    out = c.tile(322, 301, 108, 44, "Send out its count\nand close it", "focus")
+    c.request(right2, out.left, "yes")
+    c.line(out.cx, out.y + out.h, out.cx, 388)
+    c.line(out.cx, 388, m, 388)
+    c.line(m, foot2[1], m, 388)
+    c.text(m + 8, 380, "no", 11)
+    c.request((m, 388), (78, 388), (78, 58), (m - 40, 58), (m - 40, 40))
+    return c
 
 
 def fig_10_2():
-    r = results()
-    rows = [(s, v["dropped"] * 100) for s, v in r]
-    d = "; ".join(f"{s} s drops {v:.2f}%" for s, v in rows)
-    return bars(rows, 12, (0, 4, 8, 12), lambda v: f"{v:.2f}%", "%", "Events dropped as late, by allowed lateness",
-                BLUE, PBLUE, f"Bar chart of the share of 6,000 events dropped as late for each allowed lateness: {d}. Most of the fall comes in the first 5 seconds.", None)
+    events = lab.make_events()
+    vals = [lab.score(events, s)["dropped"] * 100 for s in LATENESS]
+    c = Canvas(196, "Events dropped against allowed lateness, from the lab",
+               f"Bar chart, one row for each allowed lateness, of the share of {len(events):,} events dropped as late: " + ", ".join(f"{v:.2f} percent at {s} seconds" for s, v in zip(LATENESS, vals)) + ".")
+    x0, k, top, foot = 92, 29, 20, 168
+    c.text(2, 11, "Allowed lateness", 10.5, bold=True)
+    c.text(x0 + 20, 11, f"Events dropped, % of {len(events):,}", 10.5, bold=True)
+    for t in range(0, 11, 2):
+        c.line(x0 + k * t, top, x0 + k * t, foot, 0.4, GREY)
+        c.text(x0 + k * t, foot + 14, str(t), 10.5, "middle")
+    c.line(x0, top, x0, foot, 1, GREY)
+    for i, (s, v) in enumerate(zip(LATENESS, vals)):
+        y = 24 + i * 24
+        c.text(x0 - 10, y + 13, f"{s} s", 11, "end")
+        c.tile(x0, y, k * v, 18, "", "bad")
+        c.text(x0 + k * v + 6, y + 13, f"{v:.2f}%", 11, bold=True, clear=True)
+    return c
 
 
 def fig_10_3():
-    r = results()
-    rows = [(s, v["exact_windows"] * 100) for s, v in r]
-    labels = [f"{v['median_delay']:.1f} s" for _, v in r]
-    d = "; ".join(f"{s} s gives {v:.0f}% exact with a median delay of {m}" for (s, v), m in zip(rows, labels))
-    return bars(rows, 100, (0, 25, 50, 75, 100), lambda v: f"{v:.0f}%", "%", "Windows with an exact count, by allowed lateness",
-                ORANGE, PORANGE, f"Bar chart of the share of windows whose count is exact for each allowed lateness: {d}. Exact windows stay rare until the lateness covers the minute-late stragglers, and the delay grows with the lateness.", labels)
+    events = lab.make_events()
+    res = [lab.score(events, s) for s in LATENESS]
+    n = len(lab.stream(events, 0)[0])
+    c = Canvas(222, "Exact windows against allowed lateness, with the median result delay, from the lab",
+               f"Two bar charts side by side, sharing one row for each allowed lateness. Exact windows, as a share of {n}: " + ", ".join(f"{r['exact_windows']:.0%} at {s} seconds" for s, r in zip(LATENESS, res)) +
+               ". Median result delay: " + ", ".join(f"{r['median_delay']:.1f} seconds at {s}" for s, r in zip(LATENESS, res)) + ". Both grow together: more exact results come later.")
+    top, foot = 36, 186
+    c.text(2, 26, "Lateness", 10.5, bold=True)
+    for x0, k, ticks, unit, head, get, fmt, state in (
+            (60, 1.25, (0, 50, 100), "% of windows", "Exact windows", lambda r: r["exact_windows"] * 100, "{:.0f}%", "focus"),
+            (252, 1.1, (0, 60, 120), "seconds", "Median result delay", lambda r: r["median_delay"], "{:.1f} s", None)):
+        c.text(x0, 12, head, 11, bold=True)
+        for t in ticks:
+            c.line(x0 + k * t, top, x0 + k * t, foot, 0.4, GREY)
+            c.text(x0 + k * t, foot + 14, str(t), 10.5, "middle")
+        c.text(x0 + k * ticks[1], foot + 30, unit, 10.5, "middle")
+        c.line(x0, top, x0, foot, 1, GREY)
+        for i, r in enumerate(res):
+            y, v = 40 + i * 24, get(r)
+            c.bar(x0, y, k * v, 18, state)
+            c.text(x0 + k * v + 5, y + 13, fmt.format(v), 11, bold=True, clear=True)
+    for i, s in enumerate(LATENESS):
+        c.text(50, 53 + i * 24, f"{s} s", 11, "end")
+    return c
+
+
+FIGS = {"figure_10_1": fig_10_1, "figure_10_2": fig_10_2, "figure_10_3": fig_10_3}
 
 
 def main():
-    for name, fn in (("figure_10_1.svg", fig_10_1), ("figure_10_2.svg", fig_10_2), ("figure_10_3.svg", fig_10_3)):
-        (OUT / name).write_bytes(fn().encode("utf-8"))
+    for name, fn in FIGS.items():
+        fn().save(HERE / f"{name}.svg")
+        print("wrote", f"figures/part1/{name}.svg")
 
 
 if __name__ == "__main__":

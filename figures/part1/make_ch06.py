@@ -2,49 +2,59 @@
 
 Run from the repository root: python figures/part1/make_ch06.py
 The outcomes follow labs/ch06_api_design/api_lab.py (POST /payments: 201 on a new key, a stored replay on the
-same key and body, 422 on the same key with a different body).
-Style follows figures/STYLE.md (greyscale-safe palette, direct labels, SVG title and desc).
+same key and body, 422 on the same key with a different body). The amounts are the ones in the chapter text.
+Drawn with figures/draw.py; see figures/DRAWING.md.
 """
 import pathlib
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
-from make_ch01 import INK, GREY, BLUE, ORANGE, PBLUE, PORANGE, svg, text, box, head  # noqa: E402
-from make_ch02 import line  # noqa: E402
+sys.path[:0] = [str(HERE.parents[0])]
+from draw import GREY, Canvas  # noqa: E402
 
-OUT = HERE
-ROWS = [
-    ("1. First use of the key", "POST, key K, 50000", "Key K is new", "201 Created",
-     "Debit once, store K with the reply", PBLUE, BLUE, None),
-    ("2. Retry, same key, same body", "POST, key K, 50000", "Key K is stored", "201 Created",
-     "Replay the stored reply; no second debit", PBLUE, BLUE, "5 3"),
-    ("3. Same key, changed body", "POST, key K, 90000", "Key K is stored, body differs", "422 Unprocessable",
-     "Reject; no debit (a client bug)", PORANGE, ORANGE, "5 3"),
-]
+ROWS = [("First use of the key", "key K, 50,000", "look up K: new", "201 Created", ("Debit 50,000 and", "save K with the reply"), "focus"),
+        ("Retry: same key, same body", "key K, 50,000", "look up K: stored", "201 Created, replayed", ("No debit",), "plain"),
+        ("Same key, changed body", "key K, 90,000", "look up K: other body", "422 Unprocessable", ("No debit",), "plain")]
 
 
 def fig_6_1():
-    b = text(20, 24, "POST /payments with an Idempotency-Key header: three outcomes", 11)
-    for i, (title, req, check, status, effect, fill, col, dash) in enumerate(ROWS):
-        y = 44 + i * 82
-        b += text(20, y + 8, title, 11, "start", GREY)
-        b += box(20, y + 16, 150, 36, "", "#FFFFFF")
-        b += text(95, y + 38, req, 11, "middle")
-        b += line(170, y + 34, 200, y + 34, 1.5) + head(200, y + 34, "r")
-        b += box(204, y + 16, 150, 36, "", fill)
-        b += text(279, y + 38, check, 11, "middle")
-        b += line(354, y + 34, 384, y + 34, 1.5, col, dash) + head(384, y + 34, "r")
-        b += text(390, y + 30, status, 11, "start", col)
-        b += text(390, y + 46, effect, 11, "start", col)
-    return svg(640, 296, "An idempotency key turns a retry into a replay, not a second debit",
-               "Three requests to POST /payments. A new key is charged once and stored, with status 201. The same key "
-               "with the same body returns the stored reply and does not charge again. The same key with a different "
-               "body is rejected with status 422 and does not charge.", b)
+    c = Canvas(344, "An idempotency key turns a retry into a replay, not a second debit",
+               "Three columns with time running down the page: a parent's phone, the payments API and its database. "
+               "1, the phone sends POST /payments with key K and 50,000. K is new, so the database debits 50,000 and saves K with the reply in one transaction. The reply, 201 Created, is lost on its way back. "
+               "2, the phone retries with the same key and body. K is stored, so the saved 201 reply is replayed and nothing is debited. "
+               "3, the same key arrives with 90,000. The body differs, so the reply is 422 and nothing is debited.")
+    p, s, d = 46, 222, 366
+    c.icon("smartphone", p - 16, 0, 32)
+    c.text(p, 45, "Parent's phone", 11, "middle")
+    c.service(s - 48, 12, 96, 34, "Payments API")
+    c.store(d - 62, 10, 124, 38, "Keys and wallet")
+    for x, y0 in ((p, 50), (s, 46), (d, 48)):
+        c.line(x, y0, x, 338, 0.9, GREY, "3 3")
+    for i, (title, req, found, reply, effect, state) in enumerate(ROWS):
+        y = 60 + i * 94
+        c.rect(0, y, 432, 20, "#EEEEEE", None)
+        c.step(12, y + 10, i + 1)
+        c.text(26, y + 14, title, 11, bold=True)
+        c.request((p, y + 44), (s, y + 44), "POST, " + req)
+        c.request((s, y + 44), (d, y + 44), found)
+        t = c.tile(d - 62, y + 54, 124, 32, "\n".join(effect), state, 10.5)
+        c.response((t.left[0], y + 72), (s, y + 72))
+        if i == 0:
+            c.response((s, y + 72), (p + 38, y + 72), reply)
+            c.cross(p + 28, y + 72)
+            c.text(p + 28, y + 60, "reply lost", 10.5, "middle", clear=True)
+        else:
+            c.response((s, y + 72), (p, y + 72), reply)
+    return c
+
+
+FIGS = {"figure_6_1": fig_6_1}
 
 
 def main():
-    (OUT / "figure_6_1.svg").write_bytes(fig_6_1().encode("utf-8"))
+    for name, fn in FIGS.items():
+        fn().save(HERE / f"{name}.svg")
+        print("wrote", f"figures/part1/{name}.svg")
 
 
 if __name__ == "__main__":

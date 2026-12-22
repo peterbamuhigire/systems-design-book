@@ -1,65 +1,147 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 370" width="560" height="370" role="img">
-<title>Navigation map of the original and redesigned send-money menu</title>
-<desc>Two lists of screens in the order a user meets them. The original menu has 13 screens and needs 11 steps to send money. Its bad_amount screen is a dead end: the user can go neither forward nor back. The redesigned menu has 6 screens and needs 5 steps, and a bad amount returns to the amount screen with a message.</desc>
-<rect width="560" height="370" fill="#FFFFFF"/>
-<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Navigation map: send money</text>
-<text x="100.0" y="44.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">Original menu</text>
-<rect x="40" y="52" width="120" height="18" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="100.0" y="65.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">start</text>
-<line x1="100" y1="70" x2="100" y2="74" stroke="#1A1A1A" stroke-width="1.2"/>
-<rect x="40" y="74" width="120" height="18" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="100.0" y="87.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">type</text>
-<line x1="100" y1="92" x2="100" y2="96" stroke="#1A1A1A" stroke-width="1.2"/>
-<rect x="40" y="96" width="120" height="18" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="100.0" y="109.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">network</text>
-<line x1="100" y1="114" x2="100" y2="118" stroke="#1A1A1A" stroke-width="1.2"/>
-<rect x="40" y="118" width="120" height="18" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="100.0" y="131.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">phone</text>
-<line x1="100" y1="136" x2="100" y2="140" stroke="#1A1A1A" stroke-width="1.2"/>
-<rect x="40" y="140" width="120" height="18" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="100.0" y="153.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">confirm_phone</text>
-<line x1="100" y1="158" x2="100" y2="162" stroke="#1A1A1A" stroke-width="1.2"/>
-<rect x="40" y="162" width="120" height="18" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="100.0" y="175.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">amount</text>
-<line x1="100" y1="180" x2="100" y2="184" stroke="#1A1A1A" stroke-width="1.2"/>
-<rect x="40" y="184" width="120" height="18" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="100.0" y="197.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">bad_amount (dead end)</text>
-<line x1="100" y1="202" x2="100" y2="206" stroke="#1A1A1A" stroke-width="1.2"/>
-<rect x="40" y="206" width="120" height="18" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="100.0" y="219.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">confirm_amount</text>
-<line x1="100" y1="224" x2="100" y2="228" stroke="#1A1A1A" stroke-width="1.2"/>
-<rect x="40" y="228" width="120" height="18" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="100.0" y="241.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">pin</text>
-<line x1="100" y1="246" x2="100" y2="250" stroke="#1A1A1A" stroke-width="1.2"/>
-<rect x="40" y="250" width="120" height="18" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="100.0" y="263.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">fee</text>
-<line x1="100" y1="268" x2="100" y2="272" stroke="#1A1A1A" stroke-width="1.2"/>
-<rect x="40" y="272" width="120" height="18" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="100.0" y="285.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">reason</text>
-<line x1="100" y1="290" x2="100" y2="294" stroke="#1A1A1A" stroke-width="1.2"/>
-<rect x="40" y="294" width="120" height="18" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="100.0" y="307.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">receipt</text>
-<line x1="100" y1="312" x2="100" y2="316" stroke="#1A1A1A" stroke-width="1.2"/>
-<rect x="40" y="316" width="120" height="18" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="100.0" y="329.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">sent</text>
-<text x="420.0" y="44.0" font-size="11" text-anchor="middle" fill="#6B6B6B" font-family="sans-serif">Redesigned menu</text>
-<rect x="360" y="52" width="120" height="18" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="420.0" y="65.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">start</text>
-<line x1="420" y1="70" x2="420" y2="74" stroke="#1A1A1A" stroke-width="1.2"/>
-<rect x="360" y="74" width="120" height="18" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="420.0" y="87.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">phone</text>
-<line x1="420" y1="92" x2="420" y2="96" stroke="#1A1A1A" stroke-width="1.2"/>
-<rect x="360" y="96" width="120" height="18" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="420.0" y="109.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">amount</text>
-<line x1="420" y1="114" x2="420" y2="118" stroke="#1A1A1A" stroke-width="1.2"/>
-<rect x="360" y="118" width="120" height="18" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="420.0" y="131.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">confirm</text>
-<line x1="420" y1="136" x2="420" y2="140" stroke="#1A1A1A" stroke-width="1.2"/>
-<rect x="360" y="140" width="120" height="18" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="420.0" y="153.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">pin</text>
-<line x1="420" y1="158" x2="420" y2="162" stroke="#1A1A1A" stroke-width="1.2"/>
-<rect x="360" y="162" width="120" height="18" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="420.0" y="175.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">sent</text>
-<text x="20.0" y="354.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">11 steps to send money; a bad amount is a dead end</text>
-<text x="420.0" y="196.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">5 steps; a bad amount asks again</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 420" width="432" height="420" role="img">
+<title>Navigation maps of the original and the redesigned menu</title>
+<desc>Two maps side by side, each read from the top. The original menu has 13 screens and needs 11 steps to send money: start, type, network, phone, confirm_phone, amount, confirm_amount, pin, fee, reason, receipt, sent. From amount, a bad amount leads to bad_amount, a dead end with no way forward or back. The redesigned menu has 6 screens and needs 5 steps: start, phone, amount, confirm, pin, sent. A wrong entry at phone, amount or pin shows the same screen again with a message, and answering no at confirm goes back to start. A tick marks the last screen of each map, sent.</desc>
+<rect width="432" height="420" fill="#FFFFFF"/>
+<rect x="8" y="44" width="92" height="21" rx="5" fill="#D9D9D9"/>
+<rect x="8" y="44" width="92" height="21" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="8" y="74.5" width="92" height="21" rx="5" fill="#D9D9D9"/>
+<rect x="8" y="74.5" width="92" height="21" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M54 65 L54 68.5" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M54 74.5 L57.48 67.3 L50.52 67.3 Z" fill="#1A1A1A"/>
+<rect x="8" y="105" width="92" height="21" rx="5" fill="#D9D9D9"/>
+<rect x="8" y="105" width="92" height="21" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M54 95.5 L54 99" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M54 105 L57.48 97.8 L50.52 97.8 Z" fill="#1A1A1A"/>
+<rect x="8" y="135.5" width="92" height="21" rx="5" fill="#D9D9D9"/>
+<rect x="8" y="135.5" width="92" height="21" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M54 126 L54 129.5" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M54 135.5 L57.48 128.3 L50.52 128.3 Z" fill="#1A1A1A"/>
+<path d="M100 139.5 L113 139.5 L113 152.5 L106 152.5" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M100 152.5 L107.2 155.98 L107.2 149.02 Z" fill="#1A1A1A"/>
+<rect x="8" y="166" width="92" height="21" rx="5" fill="#D9D9D9"/>
+<rect x="8" y="166" width="92" height="21" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M54 156.5 L54 160" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M54 166 L57.48 158.8 L50.52 158.8 Z" fill="#1A1A1A"/>
+<rect x="8" y="196.5" width="92" height="21" rx="5" fill="#D9D9D9"/>
+<rect x="8" y="196.5" width="92" height="21" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M54 187 L54 190.5" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M54 196.5 L57.48 189.3 L50.52 189.3 Z" fill="#1A1A1A"/>
+<rect x="8" y="227" width="92" height="21" rx="5" fill="#D9D9D9"/>
+<rect x="8" y="227" width="92" height="21" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M54 217.5 L54 221" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M54 227 L57.48 219.8 L50.52 219.8 Z" fill="#1A1A1A"/>
+<rect x="8" y="257.5" width="92" height="21" rx="5" fill="#D9D9D9"/>
+<rect x="8" y="257.5" width="92" height="21" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M54 248 L54 251.5" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M54 257.5 L57.48 250.3 L50.52 250.3 Z" fill="#1A1A1A"/>
+<path d="M100 261.5 L113 261.5 L113 274.5 L106 274.5" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M100 274.5 L107.2 277.98 L107.2 271.02 Z" fill="#1A1A1A"/>
+<rect x="8" y="288" width="92" height="21" rx="5" fill="#D9D9D9"/>
+<rect x="8" y="288" width="92" height="21" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M54 278.5 L54 282" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M54 288 L57.48 280.8 L50.52 280.8 Z" fill="#1A1A1A"/>
+<rect x="8" y="318.5" width="92" height="21" rx="5" fill="#D9D9D9"/>
+<rect x="8" y="318.5" width="92" height="21" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M54 309 L54 312.5" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M54 318.5 L57.48 311.3 L50.52 311.3 Z" fill="#1A1A1A"/>
+<rect x="8" y="349" width="92" height="21" rx="5" fill="#D9D9D9"/>
+<rect x="8" y="349" width="92" height="21" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M54 339.5 L54 343" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M54 349 L57.48 341.8 L50.52 341.8 Z" fill="#1A1A1A"/>
+<rect x="8" y="379.5" width="92" height="21" rx="5" fill="#CFE2F3"/>
+<rect x="8" y="379.5" width="92" height="21" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M108 390 L112 394.2 L120 385.2" fill="none" stroke="#0F3A66" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M54 370 L54 373.5" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M54 379.5 L57.48 372.3 L50.52 372.3 Z" fill="#1A1A1A"/>
+<rect x="274" y="44" width="92" height="21" rx="5" fill="#D9D9D9"/>
+<rect x="274" y="44" width="92" height="21" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="274" y="74.5" width="92" height="21" rx="5" fill="#D9D9D9"/>
+<rect x="274" y="74.5" width="92" height="21" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M320 65 L320 68.5" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M320 74.5 L323.48 67.3 L316.52 67.3 Z" fill="#1A1A1A"/>
+<path d="M366 78.5 L379 78.5 L379 91.5 L372 91.5" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M366 91.5 L373.2 94.98 L373.2 88.02 Z" fill="#1A1A1A"/>
+<rect x="274" y="105" width="92" height="21" rx="5" fill="#D9D9D9"/>
+<rect x="274" y="105" width="92" height="21" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M320 95.5 L320 99" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M320 105 L323.48 97.8 L316.52 97.8 Z" fill="#1A1A1A"/>
+<path d="M366 109 L379 109 L379 122 L372 122" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M366 122 L373.2 125.48 L373.2 118.52 Z" fill="#1A1A1A"/>
+<rect x="274" y="135.5" width="92" height="21" rx="5" fill="#D9D9D9"/>
+<rect x="274" y="135.5" width="92" height="21" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M320 126 L320 129.5" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M320 135.5 L323.48 128.3 L316.52 128.3 Z" fill="#1A1A1A"/>
+<rect x="274" y="166" width="92" height="21" rx="5" fill="#D9D9D9"/>
+<rect x="274" y="166" width="92" height="21" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M320 156.5 L320 160" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M320 166 L323.48 158.8 L316.52 158.8 Z" fill="#1A1A1A"/>
+<path d="M366 170 L379 170 L379 183 L372 183" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M366 183 L373.2 186.48 L373.2 179.52 Z" fill="#1A1A1A"/>
+<rect x="274" y="196.5" width="92" height="21" rx="5" fill="#CFE2F3"/>
+<rect x="274" y="196.5" width="92" height="21" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M374 207 L378 211.2 L386 202.2" fill="none" stroke="#0F3A66" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M320 187 L320 190.5" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M320 196.5 L323.48 189.3 L316.52 189.3 Z" fill="#1A1A1A"/>
+<rect x="142" y="191.5" width="78" height="31" rx="5" fill="#F8DDC2"/>
+<line x1="143" y1="197" x2="147.5" y2="192.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="143" y1="206" x2="156.5" y2="192.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="143" y1="215" x2="165.5" y2="192.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="145.5" y1="221.5" x2="174.5" y2="192.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="154.5" y1="221.5" x2="183.5" y2="192.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="163.5" y1="221.5" x2="192.5" y2="192.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="172.5" y1="221.5" x2="201.5" y2="192.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="181.5" y1="221.5" x2="210.5" y2="192.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="190.5" y1="221.5" x2="219" y2="193" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="199.5" y1="221.5" x2="219" y2="202" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="208.5" y1="221.5" x2="219" y2="211" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="217.5" y1="221.5" x2="219" y2="220" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="142" y="191.5" width="78" height="31" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M100 207 L136 207" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M142 207 L134.8 203.52 L134.8 210.48 Z" fill="#1A1A1A"/>
+<path d="M274 146 L258 146 L258 54.5 L268 54.5" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M274 54.5 L266.8 51.02 L266.8 57.98 Z" fill="#1A1A1A"/>
+<path d="M252 283.5 L270 283.5" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M276 283.5 L268.8 280.02 L268.8 286.98 Z" fill="#1A1A1A"/>
+<path d="M252 299.5 H266 V310.5 H258" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M252 310.5 L259.2 313.98 L259.2 307.02 Z" fill="#1A1A1A"/>
+<path d="M257 338.5 L261 342.7 L269 333.7" fill="none" stroke="#0F3A66" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="254" y="352.5" width="18" height="13" rx="0" fill="#F8DDC2"/>
+<line x1="254" y1="357" x2="258.5" y2="352.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="254.5" y1="365.5" x2="267.5" y2="352.5" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<line x1="263.5" y1="365.5" x2="272" y2="357" stroke="#C25A00" stroke-width="0.6" stroke-opacity="0.55"/>
+<rect x="254" y="352.5" width="18" height="13" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<text x="8" y="14" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Original</text>
+<text x="8" y="28" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">13 screens, 11 steps to send</text>
+<text x="54" y="57.44" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">start</text>
+<text x="54" y="87.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">type</text>
+<text x="54" y="118.44" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">network</text>
+<text x="54" y="148.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">phone</text>
+<text x="54" y="179.44" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">confirm phone</text>
+<text x="54" y="209.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">amount</text>
+<text x="54" y="240.44" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">confirm amount</text>
+<text x="54" y="270.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">pin</text>
+<text x="54" y="301.44" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">fee</text>
+<text x="54" y="331.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">reason</text>
+<text x="54" y="362.44" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">receipt</text>
+<text x="54" y="392.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">sent</text>
+<text x="274" y="14" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Redesigned</text>
+<text x="274" y="28" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">6 screens, 5 steps to send</text>
+<text x="320" y="57.44" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">start</text>
+<text x="320" y="87.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">phone</text>
+<text x="320" y="118.44" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">amount</text>
+<text x="320" y="148.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">confirm</text>
+<text x="320" y="179.44" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">pin</text>
+<text x="320" y="209.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">sent</text>
+<rect x="150.03" y="201.01" width="61.95" height="11.76" fill="#F8DDC2"/>
+<text x="181" y="209.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">bad amount</text>
+<text x="181" y="236.5" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">dead end:</text>
+<text x="181" y="249.5" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">no way forward</text>
+<text x="181" y="262.5" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">or back</text>
+<text x="252" y="104.25" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">no</text>
+<text x="252" y="267.5" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">How to read the map</text>
+<text x="286" y="287.5" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">one key press or entry</text>
+<text x="286" y="308.5" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">wrong entry: the same</text>
+<text x="286" y="321.5" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">screen again</text>
+<text x="286" y="342.5" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">goal: money sent</text>
+<text x="286" y="363.5" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">dead end</text>
 </svg>

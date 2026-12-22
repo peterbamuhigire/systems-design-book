@@ -375,3 +375,15 @@ def test_check_repro_passes_for_the_four_labs():
     r = subprocess.run([sys.executable, "-B", "tools/check_repro.py", "ch81", "ch82", "ch83", "ch84"],
                        cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
     assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_review_timeline_follows_the_runbook():
+    """The review's times are the alert minute plus the runbook's own step times."""
+    import importlib
+    ops = importlib.import_module("labs.ch83_operations.operations")
+    times = dict((what, minute) for minute, what in ops.REVIEW["timeline"])
+    steps = [m for _, m in ops.RUNBOOK]
+    alert = times["alert fires"]
+    assert times["commander named"] == alert + steps[0]
+    assert times["rollback done"] == alert + sum(steps[:3])
+    assert times["service restored"] == alert + sum(steps)

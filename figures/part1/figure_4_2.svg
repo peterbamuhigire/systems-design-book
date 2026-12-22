@@ -1,38 +1,64 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 310" width="460" height="310" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 296" width="432" height="296" role="img">
 <title>Savings balance after each step, with and without a transaction, from the lab</title>
-<desc>Both runs start at 100. Without a transaction the balance rises to 110 after client 1 and stays at 110, so one deposit is lost. With a transaction the first write is refused, the balance reaches 110 after client 2, and client 1's retry brings it to 120.</desc>
-<rect width="460" height="310" fill="#FFFFFF"/>
-<line x1="70" y1="250" x2="400" y2="250" stroke="#6B6B6B" stroke-width="0.75"/>
-<line x1="70" y1="250" x2="70" y2="20" stroke="#6B6B6B" stroke-width="0.75"/>
-<text x="235.0" y="284.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif"></text>
-<text x="14.0" y="135.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif" transform="rotate(-90 14 135.0)">Savings balance</text>
-<line x1="70" y1="211.7" x2="400" y2="211.7" stroke="#6B6B6B" stroke-width="0.25"/>
-<text x="64.0" y="215.7" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">100</text>
-<line x1="70" y1="173.3" x2="400" y2="173.3" stroke="#6B6B6B" stroke-width="0.25"/>
-<text x="64.0" y="177.3" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">105</text>
-<line x1="70" y1="135.0" x2="400" y2="135.0" stroke="#6B6B6B" stroke-width="0.25"/>
-<text x="64.0" y="139.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">110</text>
-<line x1="70" y1="96.7" x2="400" y2="96.7" stroke="#6B6B6B" stroke-width="0.25"/>
-<text x="64.0" y="100.7" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">115</text>
-<line x1="70" y1="58.3" x2="400" y2="58.3" stroke="#6B6B6B" stroke-width="0.25"/>
-<text x="64.0" y="62.3" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">120</text>
-<line x1="70" y1="20.0" x2="400" y2="20.0" stroke="#6B6B6B" stroke-width="0.25"/>
-<text x="64.0" y="24.0" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="sans-serif">125</text>
-<text x="70.0" y="268.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Start</text>
-<text x="180.0" y="268.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">After client 1</text>
-<text x="290.0" y="268.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">After client 2</text>
-<text x="400.0" y="268.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">After retries</text>
-<text x="235.0" y="290.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Step in the two-deposit run</text>
-<polyline points="70.0,211.7 180.0,211.7 290.0,135.0 400.0,58.3" fill="none" stroke="#0F3A66" stroke-width="1.5"/>
-<rect x="67.0" y="208.7" width="6" height="6" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.5"/>
-<rect x="177.0" y="208.7" width="6" height="6" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.5"/>
-<rect x="287.0" y="132.0" width="6" height="6" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.5"/>
-<rect x="397.0" y="55.3" width="6" height="6" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.5"/>
-<polyline points="70.0,211.7 180.0,135.0 290.0,135.0 400.0,135.0" fill="none" stroke="#C25A00" stroke-width="1.5"/>
-<circle cx="70.0" cy="211.7" r="3.5" fill="#FFFFFF" stroke="#C25A00" stroke-width="1.5"/>
-<circle cx="180.0" cy="135.0" r="3.5" fill="#FFFFFF" stroke="#C25A00" stroke-width="1.5"/>
-<circle cx="290.0" cy="135.0" r="3.5" fill="#FFFFFF" stroke="#C25A00" stroke-width="1.5"/>
-<circle cx="400.0" cy="135.0" r="3.5" fill="#FFFFFF" stroke="#C25A00" stroke-width="1.5"/>
-<text x="392.0" y="153.0" font-size="11" text-anchor="end" fill="#C25A00" font-family="sans-serif">No transaction: ends at 110 (circles)</text>
-<text x="400.0" y="46.3" font-size="11" text-anchor="end" fill="#0F3A66" font-family="sans-serif">Transaction, with retry: ends at 120 (squares)</text>
+<desc>Two charts, one above the other, of the savings balance after each step; both start at 100 and both axes start at 95. Without a transaction, client 1 writes and the balance is 110, client 2 writes and it is still 110: one deposit is lost. With a transaction, client 1's write is refused and the balance stays at 100, client 2 writes and it is 110, and client 1's retry brings it to 120: both deposits count.</desc>
+<rect width="432" height="296" fill="#FFFFFF"/>
+<line x1="54" y1="98" x2="344" y2="98" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="54" y1="70" x2="344" y2="70" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="54" y1="42" x2="344" y2="42" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="54" y1="112" x2="344" y2="112" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="54" y1="112" x2="54" y2="28" stroke="#6B6B6B" stroke-width="1"/>
+<path d="M90 98 L162 70 L234 70" fill="none" stroke="#C25A00" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 3"/>
+<rect x="87" y="95" width="6" height="6" rx="0" fill="#FFFFFF" stroke="#C25A00" stroke-width="1.8"/>
+<rect x="159" y="67" width="6" height="6" rx="0" fill="#FFFFFF" stroke="#C25A00" stroke-width="1.8"/>
+<rect x="231" y="67" width="6" height="6" rx="0" fill="#FFFFFF" stroke="#C25A00" stroke-width="1.8"/>
+<line x1="54" y1="248" x2="344" y2="248" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="54" y1="220" x2="344" y2="220" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="54" y1="192" x2="344" y2="192" stroke="#6B6B6B" stroke-width="0.4"/>
+<line x1="54" y1="262" x2="344" y2="262" stroke="#6B6B6B" stroke-width="1"/>
+<line x1="54" y1="262" x2="54" y2="178" stroke="#6B6B6B" stroke-width="1"/>
+<path d="M90 248 L162 248 L234 220 L306 192" fill="none" stroke="#0F3A66" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="90" cy="248" r="3.2" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.8"/>
+<circle cx="162" cy="248" r="3.2" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.8"/>
+<circle cx="234" cy="220" r="3.2" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.8"/>
+<circle cx="306" cy="192" r="3.2" fill="#FFFFFF" stroke="#0F3A66" stroke-width="1.8"/>
+<text x="2" y="14" font-size="11.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">No transaction</text>
+<text x="48" y="101.8" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">100</text>
+<text x="48" y="73.8" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">110</text>
+<text x="48" y="45.8" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">120</text>
+<text x="22.87" y="70" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" transform="rotate(-90 22.87 70)">Savings</text>
+<text x="90" y="126" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">start</text>
+<rect x="78.56" y="80.86" width="22.89" height="12.5" fill="#FFFFFF"/>
+<text x="90" y="90" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">100</text>
+<text x="162" y="126" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">client 1</text>
+<text x="162" y="139.34" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">writes</text>
+<rect x="151.75" y="52.86" width="20.51" height="12.5" fill="#FFFFFF"/>
+<text x="162" y="62" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">110</text>
+<text x="234" y="126" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">client 2</text>
+<text x="234" y="139.34" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">writes</text>
+<rect x="223.75" y="52.86" width="20.51" height="12.5" fill="#FFFFFF"/>
+<text x="234" y="62" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">110</text>
+<text x="354" y="67" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">one deposit</text>
+<text x="354" y="81" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">is lost</text>
+<text x="2" y="164" font-size="11.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">With a transaction and a retry</text>
+<text x="48" y="251.8" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">100</text>
+<text x="48" y="223.8" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">110</text>
+<text x="48" y="195.8" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">120</text>
+<text x="22.87" y="220" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" transform="rotate(-90 22.87 220)">Savings</text>
+<text x="90" y="276" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">start</text>
+<rect x="78.56" y="230.86" width="22.89" height="12.5" fill="#FFFFFF"/>
+<text x="90" y="240" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">100</text>
+<text x="162" y="276" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">client 1</text>
+<text x="162" y="289.33" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">is refused</text>
+<rect x="150.56" y="230.86" width="22.89" height="12.5" fill="#FFFFFF"/>
+<text x="162" y="240" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">100</text>
+<text x="234" y="276" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">client 2</text>
+<text x="234" y="289.33" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">writes</text>
+<rect x="223.75" y="202.86" width="20.51" height="12.5" fill="#FFFFFF"/>
+<text x="234" y="212" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">110</text>
+<text x="306" y="276" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">client 1</text>
+<text x="306" y="289.33" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">retries</text>
+<rect x="294.61" y="174.86" width="22.78" height="12.5" fill="#FFFFFF"/>
+<text x="306" y="184" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">120</text>
+<text x="354" y="189" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">both deposits</text>
+<text x="354" y="203" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">count</text>
 </svg>

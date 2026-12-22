@@ -1,55 +1,79 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 368" width="520" height="368" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 350" width="432" height="350" role="img">
 <title>The token-purchase trace as a tree with the critical path highlighted</title>
-<desc>Ten spans under the gateway. Every span is on the critical path except auth.verify_token, which overlapped meter.lookup and finished first.</desc>
-<rect width="520" height="368" fill="#FFFFFF"/>
-<text x="20.0" y="24.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Token-purchase trace as a tree: orange spans are on the critical path</text>
-<rect x="20" y="40" width="210" height="22" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="28.0" y="55.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">gateway POST /tokens</text>
-<text x="238.0" y="55.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">412 ms</text>
-<rect x="60" y="70" width="210" height="22" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="68.0" y="85.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">auth.verify_token</text>
-<text x="278.0" y="85.0" font-size="11" text-anchor="start" fill="#0F3A66" font-family="sans-serif">18 ms</text>
-<line x1="32" y1="62" x2="32" y2="81" stroke="#6B6B6B" stroke-width="1"/>
-<line x1="32" y1="81" x2="60" y2="81" stroke="#6B6B6B" stroke-width="1"/>
-<rect x="60" y="100" width="210" height="22" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="68.0" y="115.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">meter.lookup</text>
-<text x="278.0" y="115.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">54 ms</text>
-<line x1="32" y1="62" x2="32" y2="111" stroke="#6B6B6B" stroke-width="1"/>
-<line x1="32" y1="111" x2="60" y2="111" stroke="#6B6B6B" stroke-width="1"/>
-<rect x="100" y="130" width="210" height="22" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="108.0" y="145.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">redis GET meter:42</text>
-<text x="318.0" y="145.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">3 ms</text>
-<line x1="72" y1="122" x2="72" y2="141" stroke="#6B6B6B" stroke-width="1"/>
-<line x1="72" y1="141" x2="100" y2="141" stroke="#6B6B6B" stroke-width="1"/>
-<rect x="100" y="160" width="210" height="22" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="108.0" y="175.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">postgres SELECT meter</text>
-<text x="318.0" y="175.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">45 ms</text>
-<line x1="72" y1="122" x2="72" y2="171" stroke="#6B6B6B" stroke-width="1"/>
-<line x1="72" y1="171" x2="100" y2="171" stroke="#6B6B6B" stroke-width="1"/>
-<rect x="60" y="190" width="210" height="22" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="68.0" y="205.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">tariff.quote</text>
-<text x="278.0" y="205.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">58 ms</text>
-<line x1="32" y1="62" x2="32" y2="201" stroke="#6B6B6B" stroke-width="1"/>
-<line x1="32" y1="201" x2="60" y2="201" stroke="#6B6B6B" stroke-width="1"/>
-<rect x="100" y="220" width="210" height="22" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="108.0" y="235.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">subsidy.lookup</text>
-<text x="318.0" y="235.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">46 ms</text>
-<line x1="72" y1="212" x2="72" y2="231" stroke="#6B6B6B" stroke-width="1"/>
-<line x1="72" y1="231" x2="100" y2="231" stroke="#6B6B6B" stroke-width="1"/>
-<rect x="60" y="250" width="210" height="22" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="68.0" y="265.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">payment.collect</text>
-<text x="278.0" y="265.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">284 ms</text>
-<line x1="32" y1="62" x2="32" y2="261" stroke="#6B6B6B" stroke-width="1"/>
-<line x1="32" y1="261" x2="60" y2="261" stroke="#6B6B6B" stroke-width="1"/>
-<rect x="100" y="280" width="210" height="22" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="108.0" y="295.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">fraud.score</text>
-<text x="318.0" y="295.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">36 ms</text>
-<line x1="72" y1="272" x2="72" y2="291" stroke="#6B6B6B" stroke-width="1"/>
-<line x1="72" y1="291" x2="100" y2="291" stroke="#6B6B6B" stroke-width="1"/>
-<rect x="100" y="310" width="210" height="22" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="108.0" y="325.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">mobile_money.debit</text>
-<text x="318.0" y="325.0" font-size="11" text-anchor="start" fill="#C25A00" font-family="sans-serif">238 ms</text>
-<line x1="72" y1="272" x2="72" y2="321" stroke="#6B6B6B" stroke-width="1"/>
-<line x1="72" y1="321" x2="100" y2="321" stroke="#6B6B6B" stroke-width="1"/>
-<text x="20.0" y="358.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Only auth.verify_token is off the path: it ran alongside meter.lookup, which finished later.</text>
+<desc>A tree of 10 spans, read from left to right, each with its time. The gateway, 412 ms, calls auth.verify_token, 18 ms; meter.lookup, 54 ms, which calls redis GET meter:42, 3 ms and postgres SELECT meter, 45 ms; tariff.quote, 58 ms, which calls subsidy.lookup, 46 ms; payment.collect, 284 ms, which calls fraud.score, 36 ms and mobile_money.debit, 238 ms. Blue spans with heavy arrows are on the critical path. Only auth.verify_token is white: it ran alongside meter.lookup and finished first.</desc>
+<rect width="432" height="350" fill="#FFFFFF"/>
+<rect x="2" y="128" width="84" height="52" rx="5" fill="#CFE2F3"/>
+<rect x="2" y="128" width="84" height="52" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="134" y="4" width="112" height="46" rx="5" fill="#FFFFFF"/>
+<rect x="134" y="4" width="112" height="46" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M86 138.4 L100 138.4 L100 27 L128 27" fill="none" stroke="#6B6B6B" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M134 27 L126.8 23.52 L126.8 30.48 Z" fill="#6B6B6B"/>
+<rect x="134" y="85" width="112" height="46" rx="5" fill="#CFE2F3"/>
+<rect x="134" y="85" width="112" height="46" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M86 148.8 L112 148.8 L112 108 L128 108" fill="none" stroke="#0F3A66" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M134 108 L126.8 104.52 L126.8 111.48 Z" fill="#0F3A66"/>
+<path d="M294 65 A68 7 0 0 1 430 65 V97 A68 7 0 0 1 294 97 Z" fill="#CFE2F3"/>
+<path d="M294 65 A68 7 0 0 1 430 65 V97 A68 7 0 0 1 294 97 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M294 65 A68 7 0 0 0 430 65" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M246 108 L270 108 L270 81 L288 81" fill="none" stroke="#0F3A66" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M294 81 L286.8 77.52 L286.8 84.48 Z" fill="#0F3A66"/>
+<path d="M294 119 A68 7 0 0 1 430 119 V151 A68 7 0 0 1 294 151 Z" fill="#CFE2F3"/>
+<path d="M294 119 A68 7 0 0 1 430 119 V151 A68 7 0 0 1 294 151 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M294 119 A68 7 0 0 0 430 119" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M246 108 L270 108 L270 135 L288 135" fill="none" stroke="#0F3A66" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M294 135 L286.8 131.52 L286.8 138.48 Z" fill="#0F3A66"/>
+<rect x="134" y="166" width="112" height="46" rx="5" fill="#CFE2F3"/>
+<rect x="134" y="166" width="112" height="46" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M86 159.2 L112 159.2 L112 189 L128 189" fill="none" stroke="#0F3A66" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M134 189 L126.8 185.52 L126.8 192.48 Z" fill="#0F3A66"/>
+<rect x="294" y="166" width="136" height="46" rx="5" fill="#CFE2F3"/>
+<rect x="294" y="166" width="136" height="46" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M246 189 L288 189" fill="none" stroke="#0F3A66" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M294 189 L286.8 185.52 L286.8 192.48 Z" fill="#0F3A66"/>
+<rect x="134" y="247" width="112" height="46" rx="5" fill="#CFE2F3"/>
+<rect x="134" y="247" width="112" height="46" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M86 169.6 L100 169.6 L100 270 L128 270" fill="none" stroke="#0F3A66" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M134 270 L126.8 266.52 L126.8 273.48 Z" fill="#0F3A66"/>
+<rect x="294" y="220" width="136" height="46" rx="5" fill="#CFE2F3"/>
+<rect x="294" y="220" width="136" height="46" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M246 270 L270 270 L270 243 L288 243" fill="none" stroke="#0F3A66" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M294 243 L286.8 239.52 L286.8 246.48 Z" fill="#0F3A66"/>
+<rect x="294" y="274" width="136" height="46" rx="0" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="297" y="277" width="130" height="40" rx="0" fill="none" stroke="#1A1A1A" stroke-width="0.9"/>
+<path d="M246 270 L270 270 L270 297 L288 297" fill="none" stroke="#0F3A66" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M294 297 L286.8 293.52 L286.8 300.48 Z" fill="#0F3A66"/>
+<rect x="6" y="334" width="16" height="12" rx="0" fill="#CFE2F3"/>
+<rect x="6" y="334" width="16" height="12" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="108.54" y="334" width="16" height="12" rx="0" fill="#FFFFFF"/>
+<rect x="108.54" y="334" width="16" height="12" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M209.18 335.33 A9 2.33 0 0 1 227.18 335.33 V344.67 A9 2.33 0 0 1 209.18 344.67 Z" fill="#D9D9D9"/>
+<path d="M209.18 335.33 A9 2.33 0 0 1 227.18 335.33 V344.67 A9 2.33 0 0 1 209.18 344.67 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M209.18 335.33 A9 2.33 0 0 0 227.18 335.33" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="312" y="334" width="18" height="12" rx="0" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33"/>
+<rect x="314" y="336" width="14" height="8" rx="0" fill="none" stroke="#1A1A1A" stroke-width="0.9"/>
+<text x="44" y="143.6" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">gateway</text>
+<text x="44" y="156.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">POST /tokens</text>
+<text x="44" y="170.28" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">412 ms</text>
+<text x="190" y="23.27" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">auth.verify_token</text>
+<text x="190" y="36.61" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">18 ms</text>
+<text x="190" y="104.27" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">meter.lookup</text>
+<text x="190" y="117.61" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">54 ms</text>
+<text x="362" y="82.52" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">redis GET meter:42</text>
+<text x="362" y="95.86" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">3 ms</text>
+<text x="362" y="136.52" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">postgres SELECT meter</text>
+<text x="362" y="149.86" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">45 ms</text>
+<text x="190" y="185.27" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">tariff.quote</text>
+<text x="190" y="198.61" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">58 ms</text>
+<text x="362" y="185.27" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">subsidy.lookup</text>
+<text x="362" y="198.61" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">46 ms</text>
+<text x="190" y="266.27" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">payment.collect</text>
+<text x="190" y="279.61" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">284 ms</text>
+<text x="362" y="239.27" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">fraud.score</text>
+<text x="362" y="252.61" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">36 ms</text>
+<text x="362" y="293.27" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">mobile_money.debit</text>
+<text x="362" y="306.61" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">238 ms</text>
+<text x="32" y="344" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">critical path</text>
+<text x="134.54" y="344" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">off the path</text>
+<text x="236.18" y="344" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">data store</text>
+<text x="336" y="344" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">another company</text>
 </svg>

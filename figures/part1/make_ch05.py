@@ -2,62 +2,69 @@
 
 Run from the repository root: python figures/part1/make_ch05.py
 Data comes from labs/ch05_rate_limiting/rate_limit_lab.py (no randomness).
-Style follows figures/STYLE.md (greyscale-safe palette, direct labels, SVG title and desc).
+Drawn with figures/draw.py; see figures/DRAWING.md.
 """
 import pathlib
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(HERE))
+sys.path[:0] = [str(ROOT), str(ROOT / "figures")]
+from draw import GREY, INK, PBLUE, WHITE, Canvas  # noqa: E402
 from labs.ch05_rate_limiting import rate_limit_lab as lab  # noqa: E402
-from make_ch01 import INK, GREY, BLUE, ORANGE, PBLUE, PORANGE, svg, text, axes, box, head  # noqa: E402
-from make_ch02 import line  # noqa: E402
 
-OUT = HERE
-NAMES = [("FixedWindow", "Fixed window"), ("SlidingLog", "Sliding log"),
-         ("SlidingWindowCounter", "Sliding counter"), ("TokenBucket", "Token bucket"),
-         ("LeakyBucket", "Leaky bucket")]
+NAMES = [("FixedWindow", "Fixed window"), ("SlidingLog", "Sliding log"), ("SlidingWindowCounter", "Sliding window counter"),
+         ("TokenBucket", "Token bucket"), ("LeakyBucket", "Leaky bucket")]
 
 
 def fig_5_1():
-    b = text(20, 28, "Token bucket: capacity B, refilled at L/W tokens a second", 11)
-    b += box(150, 60, 100, 90, "", PBLUE)
-    b += text(200, 96, "Bucket", 11, "middle") + text(200, 114, "holds up to B", 11, "middle")
-    b += text(200, 132, "tokens", 11, "middle")
-    b += line(200, 40, 200, 56, 1.5) + f'<polygon points="200,60 196,52 204,52" fill="{INK}"/>\n'
-    b += text(210, 46, "Refill: L/W tokens a second", 11, "start", BLUE)
-    b += line(20, 105, 146, 105, 1.5) + head(146, 105, "r")
-    b += text(20, 95, "Request arrives", 11)
-    b += text(20, 124, "Token left?", 11, "start", GREY)
-    b += line(250, 80, 330, 80, 1.5) + head(330, 80, "r")
-    b += text(336, 84, "Yes: take one token, allow", 11, "start", BLUE)
-    b += line(250, 130, 330, 130, 1.5, ORANGE, "5 3") + head(330, 130, "r")
-    b += text(336, 134, "No: reject (HTTP 429)", 11, "start", ORANGE)
-    b += text(20, 186, "A full bucket allows a burst of B at once; then the long-run rate settles at L/W.", 11)
-    return svg(520, 205, "Token bucket with refill, take, allow and reject",
-               "A bucket holding up to B tokens is refilled at L over W tokens a second. A request that finds a token "
-               "takes one and is allowed. A request that finds the bucket empty is rejected with HTTP 429.", b)
+    c = Canvas(236, "Token bucket with refill, take, allow and reject",
+               "A bucket with round tokens in it stands above the limiter. An arrow into the top of the bucket is the refill, L/W tokens a second; the bucket holds B tokens at most. "
+               "A client sends a request to the limiter, which asks whether a token is left. If yes, it takes one token from the bucket and passes the request on to the service. "
+               "If no, it sends the client the reply 429 and the request goes no further.")
+    x, top, bot = 216, 48, 122
+    c.poly([(x - 50, top), (x + 50, top), (x + 40, bot), (x - 40, bot)], WHITE, None)
+    for r, n in enumerate((4, 4, 2)):
+        for i in range(n):
+            c.circle(x + (i - (n - 1) / 2) * 18, bot - 10 - r * 17, 7, PBLUE)
+    c.poly([(x - 50, top), (x - 40, bot), (x + 40, bot), (x + 50, top)], close=False, width=2)
+    c.request((x, 8), (x, 62))
+    c.text(x + 10, 20, "refill: L/W tokens a second", 11)
+    c.text(x + 60, 82, "bucket: holds B", 11)
+    c.text(x + 60, 96, "tokens at most", 11)
+    lim = c.service(x - 58, 162, 116, 50, "Limiter|is a token left?", "focus")
+    c.request((x, bot), lim.top, "take one")
+    cl = c.client(2, 162, 70, 50, "Client")
+    sv = c.service(360, 162, 70, 50, "Service")
+    c.request((72, 176), (lim.x, 176), "request")
+    c.response((lim.x, 200), (72, 200), "no: 429", side="below")
+    c.request((lim.x + lim.w, 187), sv.left, "yes: allow")
+    return c
 
 
 def fig_5_2():
     res = lab.race(lab.boundary_burst())
-    vals = [(label, res[key]["worst_1s"]) for key, label in NAMES]
-    b, sx, sy = axes(70, 250, 460, 20, 5, 25, [], [0, 5, 10, 15, 20, 25], "", "Most requests in any 1-second span")
-    for i, (label, v) in enumerate(vals):
-        x = sx(i) + 8
-        w = (sx(1) - sx(0)) - 16
-        fill, stroke = (PORANGE, ORANGE) if v > lab.LIMIT else (PBLUE, BLUE)
-        b += f'<rect x="{x:.1f}" y="{sy(v):.1f}" width="{w:.1f}" height="{250 - sy(v):.1f}" fill="{fill}" stroke="{stroke}" stroke-width="1.5"/>\n'
-        b += text(x + w / 2, sy(v) - 6, str(v), 11, "middle", ORANGE if v > lab.LIMIT else BLUE)
-        b += text(x + w / 2, 266, label, 11, "middle")
-    b += f'<line x1="70" y1="{sy(lab.LIMIT):.1f}" x2="460" y2="{sy(lab.LIMIT):.1f}" stroke="{INK}" stroke-width="1" stroke-dasharray="6 3"/>\n'
-    b += text(462, sy(lab.LIMIT) + 4, "Limit 10", 11, "start")
-    return svg(540, 290, "Most requests accepted in any one second by each algorithm, from the lab",
-               "Through the boundary burst the fixed window accepts 20 requests in one second, twice the limit of 10. "
-               "The sliding log accepts 10, the sliding window counter and the token bucket 11, and the leaky bucket "
-               "delivers 10 a second to the backend.", b)
+    worst = {k: res[k]["worst_1s"] for k, _ in NAMES}
+    c = Canvas(216, "Most requests accepted in any one second by each algorithm, from the lab",
+               f"Five rows of squares, one square for each request in the busiest 1-second span, with a dashed line after the limit of {lab.LIMIT}. The fixed window lets through {worst['FixedWindow']}, twice the limit. "
+               f"The sliding log lets through {worst['SlidingLog']}, the sliding window counter {worst['SlidingWindowCounter']} and the token bucket {worst['TokenBucket']}. "
+               f"The leaky bucket sends {worst['LeakyBucket']} on to the backend.")
+    x0, k = 136, 13.2
+    for i, (key, name) in enumerate(NAMES):
+        y = 34 + i * 34
+        if key == "LeakyBucket":
+            c.text(x0 - 8, y + 7, name, 11, "end")
+            c.text(x0 - 8, y + 20, "as the backend sees it", 10, "end")
+        else:
+            c.text(x0 - 8, y + 13, name, 11, "end")
+        for n in range(worst[key]):
+            c.tile(x0 + n * k, y, k, 18, "", "bad" if n >= lab.LIMIT else "focus")
+        c.text(x0 + worst[key] * k + 8, y + 13.5, str(worst[key]), 12, bold=True)
+    xl = x0 + lab.LIMIT * k
+    c.line(xl, 24, xl, 198, 1.8, INK, "6 3")
+    c.text(xl, 17, f"limit: {lab.LIMIT}", 11, "middle", True)
+    c.text(x0, 212, "One square is one request.", 10.5)
+    return c
 
 
 def token_trace():
@@ -73,32 +80,39 @@ def token_trace():
 
 def fig_5_3():
     tr = token_trace()
-    b, sx, sy = axes(70, 250, 460, 20, 21, 10, [], [0, 2, 4, 6, 8, 10], "", "Tokens left after the request")
-    xs = [sx(i + 1) for i in range(20)]
-    pts = " ".join(f"{x:.1f},{sy(tok):.1f}" for x, (_, tok, _) in zip(xs, tr))
-    b += f'<polyline points="{pts}" fill="none" stroke="{BLUE}" stroke-width="1.5"/>\n'
-    for x, (_, tok, ok) in zip(xs, tr):
-        if ok:
-            b += f'<circle cx="{x:.1f}" cy="{sy(tok):.1f}" r="3.5" fill="#FFFFFF" stroke="{BLUE}" stroke-width="1.5"/>\n'
-        else:
-            y = sy(tok)
-            b += (f'<line x1="{x - 3.5:.1f}" y1="{y - 3.5:.1f}" x2="{x + 3.5:.1f}" y2="{y + 3.5:.1f}" stroke="{ORANGE}" stroke-width="1.5"/>\n'
-                  f'<line x1="{x - 3.5:.1f}" y1="{y + 3.5:.1f}" x2="{x + 3.5:.1f}" y2="{y - 3.5:.1f}" stroke="{ORANGE}" stroke-width="1.5"/>\n')
-    b += text((xs[0] + xs[9]) / 2, 268, "Requests 1-10 at 0.95 s", 11, "middle")
-    b += text((xs[10] + xs[19]) / 2, 268, "Requests 11-20 at 1.05 s", 11, "middle")
-    b += text(265, 290, "Burst request", 11, "middle")
-    b += text(280, sy(9), "Circles: accepted. Crosses: refused.", 11, "start", INK)
-    b += text(280, sy(8), "Refill restores about one token by 1.05 s;", 11, "start", BLUE)
-    b += text(280, sy(7), "request 12 takes it; 11 and 13-20 miss it.", 11, "start", ORANGE)
-    return svg(520, 305, "Tokens left in the bucket after each burst request, from the lab",
-               "The bucket starts full with 10 tokens. The first ten requests at 0.95 seconds take one token each and "
-               "empty it. By 1.05 seconds the refill has restored about one token: request 11 finds just under one and is "
-               "refused, request 12 takes the token, and requests 13 to 20 are refused.", b)
+    ok = [i for i, (_, _, a) in enumerate(tr, 1) if a]
+    assert ok == [*range(1, 11), 12]
+    c = Canvas(276, "Tokens left in the bucket after each burst request, from the lab",
+               "A bar chart of the tokens left after each of 20 requests, with a tick under each accepted request and a cross under each refused one. The bucket starts with 10 tokens. "
+               "Requests 1 to 10, sent from 0.95 seconds, are accepted and the bars step down from 9 to almost 0. By 1.05 seconds the refill has added about one token. "
+               "Request 11 finds a hair under one token and is refused, request 12 takes the token, and requests 13 to 20 are refused.")
+    y0, w = 196, 16.4
+    _, sy = c.axes(50, y0, 426, 16, (0, 1), (0, 10), [], [0, 2, 4, 6, 8, 10], "", "Tokens left")
+    xs = [54 + i * w + (34 if i >= 10 else 0) for i in range(20)]
+    for i, (x, (_, tok, a)) in enumerate(zip(xs, tr), 1):
+        c.tile(x + 1.5, sy(tok), w - 3, y0 - sy(tok), "", "focus" if a else "bad")
+        c.text(x + w / 2, y0 + 14, str(i), 10, "middle")
+        (c.tick if a else c.cross)(x + w / 2, y0 + 27, 4.2)
+    c.text(xs[0], y0 + 52, "requests 1 to 10, from 0.95 s", 10.5)
+    c.text(xs[10], y0 + 52, "requests 11 to 20, from 1.05 s", 10.5)
+    gx = (xs[9] + w + xs[10]) / 2
+    c.request((gx, y0), (gx, sy(1)), width=2)
+    c.text(gx, sy(2.6), "refill between the bursts:", 11, bold=True, clear=True)
+    c.text(gx, sy(2.6) + 14, "about 1 token", 11, clear=True)
+    c.tick(150, y0 + 70, 4.6)
+    c.text(162, y0 + 74, "accepted", 10.5)
+    c.cross(236, y0 + 70, 4.2)
+    c.text(248, y0 + 74, "refused", 10.5)
+    return c
+
+
+FIGS = {"figure_5_1": fig_5_1, "figure_5_2": fig_5_2, "figure_5_3": fig_5_3}
 
 
 def main():
-    for name, fn in (("figure_5_1.svg", fig_5_1), ("figure_5_2.svg", fig_5_2), ("figure_5_3.svg", fig_5_3)):
-        (OUT / name).write_bytes(fn().encode("utf-8"))
+    for name, fn in FIGS.items():
+        fn().save(HERE / f"{name}.svg")
+        print("wrote", f"figures/part1/{name}.svg")
 
 
 if __name__ == "__main__":

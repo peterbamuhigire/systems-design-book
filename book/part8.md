@@ -39,7 +39,7 @@ By the end of this chapter you will be able to:
 
 A **stakeholder** is a person or group who pays for, uses, runs, maintains or is bound by the system, or who is affected by it. The clinic's payer (the clinic owner) is not always its user (the nurse), and neither is the patient who gets the reminder, the operator who keeps it running, the maintainer who changes it or the regulator who sets the rules for health records. Each wants something different, and the payer's wish for low cost can fight the user's wish for speed. Figure 77.1 is drawn as a map of who must be asked.
 
-![The clinic appointment service in the middle with six stakeholders around it. The payer, the clinic owner, wants low cost. The user, the nurse, wants a fast screen. The patient wants the reminder to arrive. The operator wants few night calls. The maintainer wants easy changes. The regulator wants health records protected. The payer is marked because the payer is not always the user.](../figures/part8/figure_77_1.svg)
+![The clinic appointment service stands in the middle with three people on each side, each saying what they want. Left, from the top: the payer, the clinic owner, wants low cost; the user, the nurse, wants a fast screen; the patient wants the reminder to arrive. Right: the operator wants few night calls; the maintainer wants easy changes; the regulator wants health records protected. The payer and the user are marked as two different people whose wishes can conflict.](../figures/part8/figure_77_1.svg)
 
 **Figure 77.1.** Each stakeholder wants something different, and the payer is not always the user. Source: section 77.3.
 
@@ -156,9 +156,9 @@ bad system: p95 581304 ms against planned 800 ms -> FAIL
 
 The good system passes with 306 ms to spare. The bad system's single slow worker takes 400 ms per booking while a booking arrives every 250 ms on average, so the queue grows without limit and the 95th percentile climbs far past the requirement. Figure 77.2 is drawn from the same run, as a chart of the two 95th percentiles against the planned value.
 
-![Two bars on a logarithmic axis. The good system has a 95th percentile of 494 ms, under the planned 800 ms. The planted bad system has 581,304 ms, far over it. A dashed line marks the planned value.](../figures/part8/figure_77_2.svg)
+![A dot chart on a logarithmic axis of milliseconds from 10 to 1,000,000. A dashed line marks the planned value, 800 ms. The good system, 4 workers at 60 ms a booking, sits left of the line at 494 ms. The bad system, 1 worker at 400 ms a booking, sits far to the right at 581,304 ms.](../figures/part8/figure_77_2.svg)
 
-**Figure 77.2.** The service meets the planned value at 40 users and fails it at the planted load. Source: section 77.7.
+**Figure 77.2.** At 40 users the good system meets the planned value and the bad one misses it by far. The axis is logarithmic: each step to the right is ten times longer. Source: section 77.7.
 
 *When your result differs.* The simulation is seeded, so the three lines must match exactly. If they differ, check that you used `--users 40 --seed 1 --planned 800`; if only the bad system differs, check that it still has 1 worker and a 400 ms service time.
 
@@ -299,9 +299,9 @@ Options are compared with weights. Give each criterion a weight, score each opti
 
 **Change intake.** The step that sorts each incoming request before anyone estimates it. A *change request* alters something already agreed: a requirement, a decision or a promised date. It needs the impact set and a named approver. An *enhancement* adds a new need; it joins the requirements list with a new ID and is ranked by value and difficulty (Chapter 77). *Maintenance* restores agreed behaviour that broke, such as a bug or an expired certificate; it needs a test and no new requirement. Sorting first matters because each kind has a different owner and a different cost: a team that treats an enhancement as maintenance adds scope without anyone deciding to.
 
-![Four columns: needs N1 and N2, requirements R1 to R3, design items D1 to D3 and tests T1 to T3. R1 traces to N1, R2 and R3 to N2. D1 meets R1 and T1 checks R1. T2 checks R2. The orphans are marked: R3 has no test, T3 points to a requirement R7 that does not exist, D2 points to a missing R9 and D3 points to nothing.](../figures/part8/figure_78_1.svg)
+![Three rows joined by upward arrows. Top: needs N1 and N2. Middle: requirements R1, R2 and R3, with dashed empty places for R9 and R7, which do not exist. Bottom: design items D1 to D3 and tests T1 to T3. R1 traces to N1; R2 and R3 trace to N2. D1 and T1 trace to R1, and T2 to R2. The orphans are hatched: R3 has no test, T3 points to the missing R7, D2 points to the missing R9 and D3 points to nothing.](../figures/part8/figure_78_1.svg)
 
-**Figure 78.1.** An orphan is a gap: a need with no test or a test with no need. Source: section 78.7.
+**Figure 78.1.** An orphan is a gap: a requirement with no test, a test with no requirement or a design item with no need. Source: section 78.7.
 
 Last, choose the diagram by the question. Table 78.2 lists the common ones. A diagram that does not answer a question the reader has is decoration.
 
@@ -495,7 +495,7 @@ Think of a school gate. A guard decides who may enter, a second check decides wh
 
 **Trust boundary.** A line around the parts of a system that trust each other. Anything that crosses the line is untrusted until it has been checked. The line is drawn where control changes hands: at the network edge, between two companies' services, or between your code and a program you did not write. Figure 79.1 draws it for the results service.
 
-![Three actors outside the boundary, a parent, a teacher and an attacker holding one valid token, send requests to the service's front door. A check of the token and the identifier stands at the boundary. Behind it are three assets: the marks, the one-time code and the upload endpoint. Every request is untrusted until the check has passed, and refusals are logged.](../figures/part8/figure_79_1.svg)
+![Three actors stand outside a dashed trust boundary: a parent, a teacher and an attacker holding one valid token. Each sends a request with a token and an identifier to one front door on the boundary. The front door checks two things: who are you, and may you do this, to this one. Only a checked request goes on to the three assets inside: the marks, the one-time code and the upload endpoint. A refused request goes to the audit log, which never holds the mark.](../figures/part8/figure_79_1.svg)
 
 **Figure 79.1.** Anything that crosses the boundary is untrusted until checked. Source: section 79.3.
 
@@ -761,7 +761,7 @@ A patient, Grace, asks the clinic to erase her data. Work through it in order.
 
 One record's path through these steps, from collection to erasure, is drawn in Figure 80.1.
 
-![Four steps in a row: collect, use, keep for a stated period, then decide on an erasure request or the end of the period. The decision splits two ways. The visit row is erased and the log keeps its identifier and the reason but not the name. The invoice is kept for seven years for tax with the name removed, and the log says kept: legal retention.](../figures/part8/figure_80_1.svg)
+![Four numbered steps run left to right: collect Grace's name, phone and note; use them for the stated purpose; keep the record for a stated period; decide when the period ends or Grace asks. The decision splits into two rows. The visit row, kept 365 days, is erased whole and the log says erased. The invoice, kept 7 years for tax, loses the name and keeps the amount, and the log says kept: legal retention. The log never holds the name or the phone number.](../figures/part8/figure_80_1.svg)
 
 **Figure 80.1.** Data has a life: collected, used, kept, then erased or archived with a reason. Source: section 80.4.
 
@@ -948,7 +948,7 @@ Money is an integer in minor units. In this book that means whole shillings, nev
 
 A posting call can be sent twice: a phone loses signal, the client retries and the server cannot tell. An idempotency key (Chapter 6) lets it tell. The caller sends the same key with each try; the ledger stores the first posting under that key and, on a repeat, returns it and adds nothing. Figure 81.1 shows a reversal and a retry side by side on the same posting.
 
-![Left: posting m-01 debits cash 50,000 and credits contributions 50,000. A reversal r-01 adds the opposite entries and points to m-01; the original stays. Right: the first try with key K1 is stored as m-01. A second try with the same key returns m-01 and adds nothing.](../figures/part8/figure_81_1.svg)
+![Two panels. Left, a reversal: posting m-01 debits cash 50,000 and credits contributions 50,000. Below it, posting m-01-rev has the opposite entries, contributions debited and cash credited, and an arrow points back to m-01, which stays. Right, a retry: 1, a phone sends key m-01 and the ledger stores the posting; 2, the reply is lost; 3, the phone sends the same key again; 4, the ledger returns the first posting and adds nothing.](../figures/part8/figure_81_1.svg)
 
 **Figure 81.1.** A reversal adds a new entry and a retry with the same key adds nothing. Source: section 81.3.
 
@@ -1154,7 +1154,7 @@ Think of a block of flats. The roof, the lift and the water tank are shared, and
 
 The path of the tenant context through four reads is drawn in Figure 82.1.
 
-![Sign-in sets the tenant context. It is carried to four reads: the query filter, the cache key, the background job payload and the export scope. A path that arrives without the tenant context fails and does not guess.](../figures/part8/figure_82_1.svg)
+![A user signs in and the tenant context, school_a, is set once at the door. The same school_a tag then travels to four reads in order: 1, the query, where it is the filter; 2, the cache, where it is part of the key, school_a:pupil_list; 3, the background job, where it is in the payload; 4, the export, where it sets the scope. Last, a path that arrives with the tag missing fails and does not guess.](../figures/part8/figure_82_1.svg)
 
 **Figure 82.1.** The tenant identifier must travel with every request or the boundary leaks. Source: section 82.3.
 
@@ -1364,15 +1364,15 @@ Think of a hospital ward round. There is a standard checklist, one named lead, a
 
 An alert should fire on a symptom a user feels, such as the error rate, and not on a cause such as high CPU. Many causes never hurt a user, and a new cause will not be on the list. The roles and the order of a response are drawn in Figure 83.1.
 
-![Five steps in order: an alert fires on a symptom users feel, an incident commander is named, the roles are split between a communicator and a fixer, the fixer follows the runbook and rolls back if needed, and a blameless review follows recovery. Below are the three roles: commander, communicator and fixer.](../figures/part8/figure_83_1.svg)
+![Time runs from left to right in five numbered steps across four lanes, one for each role. 1, an alert fires on a symptom users feel. 2, an incident commander is named. 3, the roles are split: a communicator, a scribe and a fixer. 4, during the incident the commander decides what is tried next, the communicator updates the status page, the scribe writes the timeline and the fixer follows the runbook and rolls back if needed. 5, after recovery all four join a review that blames no one.](../figures/part8/figure_83_1.svg)
 
-**Figure 83.1.** A named lead, a communicator and a fixer stop everyone fixing and nobody talking. Source: section 83.3.
+**Figure 83.1.** A named lead, a communicator, a scribe and a fixer stop everyone fixing and nobody talking. Source: section 83.3.
 
 **Runbook.** A written list of steps for one known kind of failure, in the order to do them, short enough to follow when tired. Each step says what to check or do, so that the person on call does not have to think of it under pressure.
 
 **Status page.** A page, kept apart from the system it reports on, where users read what is broken, since when and when the next update will come. The communicator writes it, so that users do not flood the support line. If it ran on the failed system it would fail with it.
 
-**Incident commander.** The one person who runs an incident: who decides what is tried next, who tells the users, and when it is over. The commander does not fix the fault. Two other roles help: a communicator who keeps users and colleagues informed, and a scribe who writes the timeline as it happens.
+**Incident commander.** The one person who runs an incident: who decides what is tried next, who tells the users, and when it is over. The commander does not fix the fault; a fixer does that by following the runbook. Two other roles help: a communicator who keeps users and colleagues informed, and a scribe who writes the timeline as it happens.
 
 **Post-incident review.** A written account, made after recovery, of what happened, in time order, what made it worse or better and what will change, each change with an owner and a date. It describes the system and the steps, not a guilty person. A review that names a culprit teaches people to hide the next fault.
 
@@ -1586,7 +1586,7 @@ The scores are judgements made for this example, not measurements.
 
 **Test layer.** One of the three levels at which a test can run: a unit test checks one function alone, an integration test checks that two parts work together, and an end-to-end test drives the whole system as a user would. Each layer is drawn in Figure 84.1.
 
-![Three stacked bars of different width. The widest, at the top, is the end-to-end test: it sees the whole system and is slow. The middle bar is the integration test: it sees two parts together. The narrowest, at the bottom, is the unit test: it sees one function alone and runs in milliseconds. A boundary fault in the discount is caught by a unit test, a mismatch between services by an integration test and a slow checkout by an end-to-end test.](../figures/part8/figure_84_1.svg)
+![A shop's order path runs left to right: the customer's phone, the checkout, which holds the discount function, the price service and the store of prices. Three spans below show what each test layer covers. The end-to-end test, highest, spans the whole path and catches a slow checkout at peak. The integration test spans the checkout and the price service and catches a price that changes type. The unit test, lowest, spans the discount function alone and catches a wrong discount at 10 items. An arrow at the side runs from slow and wide at the top to fast and narrow at the bottom.](../figures/part8/figure_84_1.svg)
 
 **Figure 84.1.** Low layers are fast and narrow; high layers are slow and wide. Source: section 84.3.
 
@@ -1821,7 +1821,7 @@ The lab checks the first five rows by script. The other five need a person.
 
 **Walkthrough.** A meeting in which the author presents a design step by step and the others look for gaps with the card. It has four roles, each held by a different person, drawn in Figure 85.1.
 
-![Four roles in order: the author presents the design step by step, the reader asks questions using the ten-question card, the scribe records every gap and does not fix it, and the chair keeps time and keeps the session on the design. The output is a review record with each gap, its owner and a date.](../figures/part8/figure_85_1.svg)
+![Four people sit round a table with the design in the middle. Top left, the author explains the design step by step and does not defend it. Top right, the reader asks the questions on the ten-question card. Bottom left, the chair keeps the time and keeps the talk on the design. Bottom right, the scribe writes every gap down and does not fix it. An arrow leads from the scribe to the review record, which holds the gaps found, the four roles and the decisions.](../figures/part8/figure_85_1.svg)
 
 **Figure 85.1.** Four named roles keep a review on the design and off the author. Source: section 85.3.
 
@@ -2038,7 +2038,7 @@ The figures are the commonly cited limits. They were not re-checked against the 
 
 **Navigation map.** A drawing of every screen of a menu and every move between screens. It shows how many steps a goal takes and where a user can get stuck. Figure 86.1 draws the original and the redesigned menu side by side.
 
-![Two lists of screens in the order a user meets them. The original menu has 13 screens and needs 11 steps to send money. Its bad_amount screen is a dead end: the user can go neither forward nor back. The redesigned menu has 6 screens and needs 5 steps, and a bad amount returns to the amount screen with a message.](../figures/part8/figure_86_1.svg)
+![Two maps side by side, each read from the top. The original menu has 13 screens and needs 11 steps to send money: start, type, network, phone, confirm_phone, amount, confirm_amount, pin, fee, reason, receipt, sent. From amount, a bad amount leads to bad_amount, a dead end with no way forward or back. The redesigned menu has 6 screens and needs 5 steps: start, phone, amount, confirm, pin, sent. A wrong entry at phone, amount or pin shows the same screen again with a message, and answering no at confirm goes back to start. A tick marks the last screen of each map, sent.](../figures/part8/figure_86_1.svg)
 
 **Figure 86.1.** A map shows dead ends and long paths at a glance. Source: section 86.3.
 
@@ -2222,7 +2222,7 @@ The entries are choices for this example, not rules from any operator or standar
 
 ### 87.1 The problem: Nobody knows who reads the results table
 
-A school runs marks entry, report cards and transcripts on one shared table of results. Its owner wants to move that table to a new store. The documents say that three programs read it. A week before the move, someone finds that the fees report reads it too, to hold back pupils who failed, and nobody wrote that down. The move would have broken the fees report on the first day. The question this chapter answers is: how do you change a system you did not build, without breaking what you cannot see?
+A school runs marks entry, report cards and transcripts on one shared table of results. Its owner wants to move that table to a new store. The documents say that one program writes to it and two read it. A week before the move, someone finds that the fees report reads it too, to hold back pupils who failed, and nobody wrote that down. The move would have broken the fees report on the first day. The question this chapter answers is: how do you change a system you did not build, without breaking what you cannot see?
 
 ### 87.2 Learning goals: Map it, pin it, move it in steps, get the data out
 
@@ -2242,7 +2242,7 @@ Think of moving the pipes in an old house. You do not know where every pipe runs
 
 **Coupling map.** A drawing of which programs read and write which shared data, built from what the code does. The documents say what was meant. The code says what happens. The map is built from the code. Figure 87.1 draws the school's map.
 
-![Four programs on the left, two tables on the right. marks_entry writes the results table. report_cards and transcripts read it. fees_report reads the fees table and, though its documents do not say so, also reads the results table; that read is marked as a hidden dependency.](../figures/part8/figure_87_1.svg)
+![Data flows left to right. On the left marks_entry writes the results table. Arrows run from results to three programs on the right: report_cards and transcripts, whose reads are in the documents, and fees_report, whose read is drawn as a thick dashed orange line because the documents do not mention it. The fees table, below results, is also read by fees_report, and that read is documented.](../figures/part8/figure_87_1.svg)
 
 **Figure 87.1.** Shared data is the strongest coupling and the hardest to see. Source: section 87.3.
 
@@ -2276,7 +2276,7 @@ A last point before the example. A migration that goes wrong usually goes wrong 
 
 The school has four programs: marks entry, report cards, transcripts and the fees report. Walk through the move.
 
-1. *Build the coupling map from the code.* `results` is written by marks entry and read by report cards, transcripts and the fees report. The documents list only the first three readers. The difference is the hidden dependency. Table 87.2 records it.
+1. *Build the coupling map from the code.* `results` is written by marks entry and read by report cards, transcripts and the fees report. The documents list only the first two readers. The difference is the hidden dependency. Table 87.2 records it.
 2. *Record the behaviour.* Before any change, work out by hand five answers from the six rows of data: three report-card averages (70, 45 and 90), one transcript for pupil s2, and the list of pupils cleared by the fees report (s1 and s3). These five checks are the characterisation.
 3. *Stage 0, the starting point.* Three programs read the table directly. All five checks pass.
 4. *Stage 1, an interface.* Put a results interface in front of the table. Move report cards and transcripts onto it. The fees report still reads the table, so one direct reader remains. All five checks pass.

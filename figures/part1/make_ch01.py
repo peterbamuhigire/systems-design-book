@@ -2,23 +2,116 @@
 
 Run from the repository root: python figures/part1/make_ch01.py
 Data comes from labs/ch01_scalability/usl_lab.py with its default seed.
-Style follows figures/STYLE.md (greyscale-safe palette, direct labels, SVG title and desc).
+Drawn with figures/draw.py; see figures/DRAWING.md.
 """
+import copy
 import pathlib
 import sys
 from xml.sax.saxutils import escape
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT))
+HERE = pathlib.Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / "figures")]
+from draw import BLUE, GREY, INK, LIGHT, ORANGE, PBLUE, PORANGE, Canvas  # noqa: E402,F401
 from labs.ch01_scalability import usl_lab as lab  # noqa: E402
 
-OUT = ROOT / "figures" / "part1"
-INK, GREY, LIGHT, BLUE, ORANGE, PBLUE, PORANGE = (
-    "#1A1A1A", "#6B6B6B", "#D9D9D9", "#0F3A66", "#C25A00", "#CFE2F3", "#F8DDC2")
-FONT = 'font-family="sans-serif"'
 NS = [1, 2, 4, 8, 16, 24, 32, 48, 64]
+FONT = 'font-family="sans-serif"'
 
 
+def fig_1_1():
+    target = 3000
+    tiers = copy.deepcopy(lab.TIERS)
+    hist, outcome = lab.scale_out(tiers, target)
+    caps, weakest = hist[-1]
+    assert weakest == "db" and outcome.startswith("stuck")
+    n = {k: t["instances"] for k, t in tiers.items()}
+    per = {k: t["per_instance"] for k, t in tiers.items()}
+    c = Canvas(262, "Three-tier system with the bottleneck tier marked",
+               f"Requests pass from the clients through the web tier, drawn as {n['web']} servers, and the app tier, drawn as {n['app']} servers, to one primary database. "
+               f"A column under each tier shows what it can carry: web {caps['web']:,} requests a second, app {caps['app']:,} and database {caps['db']:,}. "
+               f"A dashed line marks the target of {target:,}. The database column is the shortest and is marked as the bottleneck.")
+    x = {"web": 112, "app": 224, "db": 336}
+    c.icon("smartphone", 0, 51, 38, None)
+    c.icon("laptop", 32, 51, 38, None)
+    c.text(35, 108, "Clients", 11, "middle", True)
+    boxes = []
+    for k, name, cols in (("web", "Web tier", 2), ("app", "App tier", 3)):
+        b = c.service(x[k], 14, 92, 112, "", "plain")
+        c.text(b.cx, 29, name, 11, "middle", True)
+        rows = -(-n[k] // cols)
+        for i in range(n[k]):
+            c.icon("server", b.cx + (i % cols - (cols - 1) / 2) * 27 - 11, 80 + (i // cols - (rows - 1) / 2) * 28 - 11, 22, None)
+        boxes.append(b)
+    boxes.append(c.store(x["db"], 24, 92, 92, "Database|one primary", "bad"))
+    c.request((72, 70), (boxes[0].x, 70))
+    for a, b in zip(boxes, boxes[1:]):
+        c.request((a.x + a.w, 70), (b.x, 70))
+    base, k = 236, 86 / 3200
+    c.line(82, base, 430, base, 1, GREY)
+    for t in ("web", "app", "db"):
+        h = caps[t] * k
+        s = c.tile(x[t] + 10, base - h, 72, h, "", "bad" if t == "db" else None)
+        c.label(s, f"{caps[t]:,}" + ("\nbottleneck" if t == "db" else ""), 11, 3, bold=True, behind=PORANGE if t == "db" else None)
+        c.text(x[t] + 46, base + 15, f"{n[t]} \u00d7 {per[t]:,}", 10.5, "middle")
+    c.line(82, base - target * k, 430, base - target * k, 1.6, INK, "6 3")
+    c.text(76, base - target * k + 4, f"target {target:,}", 10.5, "end")
+    c.para(2, base - 32, 74, "What each tier can carry, requests a second", 10.5)
+    return c
+
+
+def fitted():
+    xs = lab.load_test(NS)
+    return xs, *lab.fit_usl(NS, xs)
+
+
+def fig_1_2():
+    xs, x1, sigma, kappa = fitted()
+    peak = lab.peak_workers(sigma, kappa)
+    top = lab.usl(peak, x1, sigma, kappa)
+    c = Canvas(262, "Throughput against workers, measured and fitted",
+               f"A chart of throughput against workers from 1 to 64. The nine measured points rise steeply from {xs[0]:,.0f} requests per second at 1 worker to {xs[3]:,.0f} at 8, flatten, then fall to {xs[-1]:,.0f} at 64. "
+               f"The fitted curve passes close to every point and peaks at {peak:.1f} workers and {top:,.0f} requests per second.")
+    sx, sy = c.axes(66, 218, 424, 16, (0, 64), (0, 10000), [1, 8, 16, 24, 32, 48, 64], [0, 2500, 5000, 7500, 10000],
+                    "Workers", "Requests per second")
+    c.line(sx(peak), sy(top), sx(peak), 218, 1.2, GREY, "4 3")
+    c.series([(sx(1 + i / 2), sy(lab.usl(1 + i / 2, x1, sigma, kappa))) for i in range(127)], BLUE, None)
+    for n, v in zip(NS, xs):
+        c.circle(sx(n), sy(v), 4, "#FFFFFF", ORANGE, 2)
+    c.text(sx(peak) + 7, 150, "fitted peak:", 11, bold=True)
+    c.text(sx(peak) + 7, 164, f"{peak:.1f} workers,", 11, clear=True)
+    c.text(sx(peak) + 7, 178, f"{top:,.0f} req/s", 11)
+    c.circle(sx(9), 193, 4, "#FFFFFF", ORANGE, 2)
+    c.text(sx(9) + 9, 197, "measured", 11)
+    c.line(sx(9) - 6, 208, sx(9) + 6, 208, 2, BLUE)
+    c.text(sx(9) + 9, 212, "fitted", 11)
+    return c
+
+
+def fig_1_3():
+    xs, x1, sigma, kappa = fitted()
+    s32 = lab.usl(32, 1, sigma, kappa)
+    c = Canvas(262, "Speed-up against workers compared with linear speed-up",
+               f"A chart of speed-up over one worker. The ideal is a straight dashed line that reaches 64 times at 64 workers. The fitted curve leaves it early, is about {s32:.0f} times at 32 workers, "
+               f"where the ideal is 32, and then sinks to about {lab.usl(64, 1, sigma, kappa):.0f} times at 64. The measured points, drawn as squares, lie on the fitted curve.")
+    sx, sy = c.axes(58, 218, 416, 16, (0, 64), (0, 64), [1, 8, 16, 24, 32, 48, 64], [0, 16, 32, 48, 64], "Workers", "Times one worker")
+    c.series([(sx(1), sy(1)), (sx(64), sy(64))], GREY, None, "6 4")
+    c.series([(sx(1 + i / 2), sy(lab.usl(1 + i / 2, 1, sigma, kappa))) for i in range(127)], BLUE, None)
+    for n, v in zip(NS, xs):
+        c.rect(sx(n) - 3, sy(v / xs[0]) - 3, 6, 6, "#FFFFFF", ORANGE, 1.8)
+    x = sx(32)
+    c.line(x, sy(32) + 3, x, sy(s32) - 6, 1.6, ORANGE, "3 3")
+    c.text(sx(46), sy(46) - 8, "ideal: 64 workers, 64 times", 11, "end", clear=True)
+    c.text(x + 8, sy(24) + 4, "lost at 32 workers:", 11, bold=True)
+    c.text(x + 8, sy(24) + 18, f"32 times hoped for, {s32:.0f} got", 11, clear=True)
+    c.text(sx(64), sy(lab.usl(64, 1, sigma, kappa)) + 18, "fitted line, measured squares", 11, "end")
+    return c
+
+
+FIGS = {"figure_1_1": fig_1_1, "figure_1_2": fig_1_2, "figure_1_3": fig_1_3}
+
+
+# Helpers from before figures/draw.py. Nothing above uses them; they stay while other parts' scripts import them.
 def svg(w, h, title, desc, body):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img">\n'
             f'<title>{escape(title)}</title>\n<desc>{escape(desc)}</desc>\n'
@@ -46,45 +139,6 @@ def axes(x0, y0, x1, y1, xmax, ymax, xticks, yticks, xlabel, ylabel):
     return b, sx, sy
 
 
-def fig_1_1():
-    xs = lab.load_test(NS)
-    x1, sigma, kappa = lab.fit_usl(NS, xs)
-    peak = lab.peak_workers(sigma, kappa)
-    fit = lambda n: lab.usl(n, x1, sigma, kappa)  # noqa: E731
-    b, sx, sy = axes(60, 250, 440, 20, 64, 10000, [1, 8, 16, 24, 32, 48, 64],
-                     [0, 2500, 5000, 7500, 10000], "Workers (N)", "Throughput (requests per second)")
-    pts = " ".join(f"{sx(n):.1f},{sy(fit(n)):.1f}" for n in range(1, 65))
-    b += f'<polyline points="{pts}" fill="none" stroke="{BLUE}" stroke-width="1.5"/>\n'
-    for n, x in zip(NS, xs):
-        b += f'<circle cx="{sx(n):.1f}" cy="{sy(x):.1f}" r="3.5" fill="#FFFFFF" stroke="{ORANGE}" stroke-width="1.5"/>\n'
-    b += f'<line x1="{sx(peak):.1f}" y1="{sy(fit(peak)):.1f}" x2="{sx(peak):.1f}" y2="250" stroke="{GREY}" stroke-width="0.75" stroke-dasharray="4 3"/>\n'
-    b += text(sx(peak) + 6, 246, f"peak {peak:.1f} workers", 11, "start")
-    b += text(sx(peak) - 4, sy(fit(peak)) - 8, f"{fit(peak):,.0f} req/s", 11, "end")
-    b += text(sx(40), sy(fit(40)) - 14, "Fitted curve", 11, "start", BLUE)
-    b += text(sx(24), sy(xs[5]) + 28, "Measured points", 11, "middle", INK)
-    return svg(460, 290, "Throughput against workers, measured and fitted",
-               "Measured throughput rises with workers, peaks near 32 workers at about 9,086 requests per second, "
-               "then falls; the fitted curve passes close to every measured point.", b)
-
-
-def fig_1_2():
-    xs = lab.load_test(NS)
-    x1, sigma, kappa = lab.fit_usl(NS, xs)
-    b, sx, sy = axes(60, 250, 440, 20, 64, 64, [1, 8, 16, 24, 32, 48, 64], [0, 16, 32, 48, 64],
-                     "Workers (N)", "Speed-up over one worker")
-    b += f'<line x1="{sx(1):.1f}" y1="{sy(1):.1f}" x2="{sx(64):.1f}" y2="{sy(64):.1f}" stroke="{GREY}" stroke-width="1.5" stroke-dasharray="6 3"/>\n'
-    pts = " ".join(f"{sx(n):.1f},{sy(lab.usl(n, 1, sigma, kappa)):.1f}" for n in range(1, 65))
-    b += f'<polyline points="{pts}" fill="none" stroke="{BLUE}" stroke-width="1.5"/>\n'
-    for n, x in zip(NS, xs):
-        b += f'<rect x="{sx(n) - 3:.1f}" y="{sy(x / xs[0]) - 3:.1f}" width="6" height="6" fill="#FFFFFF" stroke="{ORANGE}" stroke-width="1.5"/>\n'
-    b += text(sx(40), sy(40) - 14, "Linear speed-up (ideal)", 11, "start", GREY)
-    b += text(sx(40), sy(lab.usl(40, 1, sigma, kappa)) - 14, "Fitted speed-up", 11, "start", BLUE)
-    b += text(sx(44), sy(4), "Measured (squares)", 11, "middle")
-    return svg(460, 290, "Speed-up against workers compared with linear speed-up",
-               "Speed-up grows more slowly than the straight line of ideal speed-up, flattens near 9 times at about "
-               "32 workers and then declines, while the ideal line keeps rising to 64.", b)
-
-
 def box(x, y, w, h, label, fill, hatch=False):
     s = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="2" fill="{fill}" stroke="{INK}" stroke-width="1"/>\n'
     if hatch:
@@ -103,32 +157,10 @@ def head(x, y, d):
     return f'<polygon points="{pts}" fill="{INK}"/>\n'
 
 
-def fig_1_3():
-    hist, _ = lab.scale_out(lab.copy.deepcopy(lab.TIERS), 3000)
-    caps = hist[-1][0]
-    b = ""
-    tiers = [("Web tier", f"{caps['web']:,} req/s", "4 instances", LIGHT, False),
-             ("App tier", f"{caps['app']:,} req/s", "9 instances", LIGHT, False),
-             ("Database (primary)", f"{caps['db']:,} req/s", "1 instance, cannot scale out", PORANGE, True)]
-    for i, (name, cap, note, fill, hatch) in enumerate(tiers):
-        x = 20 + i * 150
-        b += box(x, 70, 120, 80, name, fill, hatch)
-        b += text(x + 60, 98, name, 11, "middle")
-        b += text(x + 60, 116, cap, 11, "middle")
-        b += text(x + 60, 134, note, 8, "middle")
-        if i < 2:
-            b += f'<line x1="{x + 120}" y1="110" x2="{x + 148}" y2="110" stroke="{INK}" stroke-width="1.5"/>\n{head(x + 148, 110, "r")}'
-    b += text(20, 50, "Target: 3,000 req/s through every tier", 11)
-    b += text(320, 180, "Bottleneck: the weakest tier", 11, "middle")
-    b += f'<line x1="320" y1="166" x2="320" y2="154" stroke="{INK}" stroke-width="1"/>\n{head(320, 154, "u")}'
-    return svg(480, 200, "Three-tier system with the bottleneck tier marked",
-               "Three boxes in a row, web, app and database, joined by arrows; the web tier handles 3,200 requests per "
-               "second and the app tier 2,700, but the single database handles only 2,500 and is marked as the bottleneck.", b)
-
-
 def main():
-    for name, fn in (("figure_1_2.svg", fig_1_1), ("figure_1_3.svg", fig_1_2), ("figure_1_1.svg", fig_1_3)):
-        (OUT / name).write_bytes(fn().encode("utf-8"))
+    for name, fn in FIGS.items():
+        fn().save(HERE / f"{name}.svg")
+        print("wrote", f"figures/part1/{name}.svg")
 
 
 if __name__ == "__main__":

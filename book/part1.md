@@ -71,11 +71,11 @@ Ordinary least squares finds σ and κ from as few as five points.
 
 The three tiers of the results portal are drawn in Figure 1.1.
 
-![Three boxes in a row, web, app and database, joined by arrows; the web tier handles 3,200 requests per second and the app tier 2,700, but the single database handles only 2,500 and is marked as the bottleneck.](../figures/part1/figure_1_1.svg)
+![Requests pass from the clients through the web tier, drawn as 4 servers, and the app tier, drawn as 9 servers, to one primary database. A column under each tier shows what it can carry: web 3,200 requests a second, app 2,700 and database 2,500. A dashed line marks the target of 3,000. The database column is the shortest and is marked as the bottleneck.](../figures/part1/figure_1_1.svg)
 
 **Figure 1.1.** The three tiers of the results portal, with the database as the bottleneck. Source: section 1.3 and Part B of the lab, target 3,000 req/s.
 
-Every request passes through all three tiers, so the slowest tier sets the throughput. Web and app tiers scale out; the primary database does not.
+Every request passes through all three tiers, so the slowest tier sets the throughput. Web and app tiers scale out; the primary database does not. The bars show the lab's last step: with 4 web servers and 9 app servers, the one database is the lowest.
 
 *Takeaway.* Scaling stops paying when workers wait on each other or on one shared tier, so measure σ and κ, cap the workers below the peak and expect the bottleneck to move to the next tier.
 
@@ -197,11 +197,11 @@ def scale_out(tiers, target_rps):
 
 The fit gives σ = 0.0507 and κ = 0.00094, close to the true 0.05 and 0.001, and a peak at 31.8 workers and 9,086 req/s. In Part B the bottleneck alternates between app and web as each is scaled: app reaches 2,700 req/s with 9 instances and web 3,200 with 4. Then the database, at 2,500 req/s, becomes the bottleneck and the run stops: "stuck: db cannot scale out". The 3,000 req/s target is out of reach without changing the database tier.
 
-![Measured throughput rises with workers, peaks near 32 workers at about 9,086 requests per second, then falls; the fitted curve passes close to every measured point.](../figures/part1/figure_1_2.svg)
+![A chart of throughput against workers from 1 to 64. The nine measured points rise steeply from 995 requests per second at 1 worker to 5,654 at 8, flatten, then fall to 7,984 at 64. The fitted curve passes close to every point and peaks at 31.8 workers and 9,086 requests per second.](../figures/part1/figure_1_2.svg)
 
 **Figure 1.2.** Throughput of one machine against workers, measured and fitted. Source: lab ch01_scalability, `python -m labs.ch01_scalability.usl_lab`, default seed 7.
 
-![Speed-up grows more slowly than the straight line of ideal speed-up, flattens near 9 times at about 32 workers and then declines, while the ideal line keeps rising to 64.](../figures/part1/figure_1_3.svg)
+![A chart of speed-up over one worker. The ideal is a straight dashed line that reaches 64 times at 64 workers. The fitted curve leaves it early, is about 9 times at 32 workers, where the ideal is 32, and then sinks to about 8 times at 64. The measured points, drawn as squares, lie on the fitted curve.](../figures/part1/figure_1_3.svg)
 
 **Figure 1.3.** Speed-up against workers compared with ideal linear speed-up. Source: lab ch01_scalability, `python -m labs.ch01_scalability.usl_lab`, default seed 7.
 
@@ -323,9 +323,9 @@ By the end of this chapter you will be able to:
 
 The two parts of latency are drawn in Figure 2.1.
 
-![Requests arrive on the left, wait in a queue of boxes, are served one at a time by a server and leave as responses; waiting time, which grows with load, and service time, which is fixed, add up to latency.](../figures/part1/figure_2_1.svg)
+![A client sends a request, which joins a queue of waiting requests and then reaches the server; the reply goes back to the client. A bracket over the queue reads waiting time and a bracket over the server reads service time. Below, two bars split the mean latency: at 50% busy, 10 ms of waiting and 10 ms of service make 20 ms; at 90% busy, 90 ms of waiting and the same 10 ms of service make 100 ms.](../figures/part1/figure_2_1.svg)
 
-**Figure 2.1.** Latency is waiting time plus service time in a single-server queue. Source: section 2.3.
+**Figure 2.1.** Latency is waiting time plus service time in a single-server queue. The bars show the mean for the 10 ms server. Source: sections 2.3 and 2.4.
 
 Every request passes through the queue and then the server. Service time stays the same as load rises. Waiting time is what grows.
 
@@ -513,13 +513,13 @@ if __name__ == "__main__":
 
 Up to ρ = 0.9, the simulated p99 is within about 6% of theory (485.8 ms against 460.5 ms). At 0.95 and 0.99 it drifts further from theory, because near saturation the queue swings so widely that 200,000 requests are not enough for the tail to settle. That is the "measuring too briefly" mistake, visible in your own data. Figure 2.2 plots the mean and the p99, and Figure 2.3 shows the whole distribution at two loads. In step 6, fixed service times give a mean of 55.0 ms against 98.6 ms for exponential ones; the formula predicts 55 and 100.
 
-![Mean latency and p99 latency both stay low up to about 70 per cent busy and then climb; p99 climbs faster and is several times the mean at every load, reaching about 3,700 ms at 99 per cent busy.](../figures/part1/figure_2_2.svg)
+![A chart of latency against how busy the server is. The mean and the p99 both stay low up to about 70% busy and then climb. At 90% busy the mean is 99 ms and the p99 is 486 ms; at 99% busy the mean is 1,059 ms and the p99 is 3,737 ms. The p99 is several times the mean at every load.](../figures/part1/figure_2_2.svg)
 
-**Figure 2.2.** Mean and p99 latency against utilisation for the 10 ms server. Source: lab ch02_latency_vs_throughput, `python -m labs.ch02_latency_vs_throughput.queue_lab` (the same runs as Table 2.2, with extra loads at 10 and 30 per cent).
+**Figure 2.2.** Mean and p99 latency against utilisation for the 10 ms server. Source: lab ch02_latency_vs_throughput, `python -m labs.ch02_latency_vs_throughput.queue_lab` (the same runs as Table 2.2, with extra loads at 10% and 30%).
 
-![Two step curves of the share of requests by latency: at 50 per cent busy most requests finish within 50 ms and the tail is short; at 90 per cent busy the curve is flat and wide, with a long tail.](../figures/part1/figure_2_3.svg)
+![Two bar charts, one above the other, of the share of requests by latency in 25 ms steps up to 500 ms. At 50% busy, 71% finish within 25 ms, 92% within 50 ms, and the p99 is 92 ms. At 90% busy the bars are low and spread wide: 22% finish within 25 ms, the p99 is 486 ms, and 0.9% take longer than 500 ms.](../figures/part1/figure_2_3.svg)
 
-**Figure 2.3.** Latency distribution at 50 and 90 per cent utilisation, in 25 ms bins. Source: lab ch02_latency_vs_throughput, 200,000 requests, seed 1; 0.9% of requests at 90 per cent busy are slower than 500 ms.
+**Figure 2.3.** Latency distribution at 50% and 90% utilisation, in 25 ms bins. Source: lab ch02_latency_vs_throughput, 200,000 requests, seed 1; 0.9% of requests at 90% busy are slower than 500 ms.
 
 *When your result differs.* The arrivals are seeded, so a rerun must give the same table. Compare with the sample within the stated bands and not to the last digit. A p99 outside 400 to 550 ms at ρ = 0.9 means the run was too short or the seed was changed.
 
@@ -655,9 +655,9 @@ By the end of this chapter you will be able to:
 
 The same partition, two designs, is drawn in Figure 3.1. CP gives up availability on the minority side; AP gives up consistency on both sides and loses writes when it heals.
 
-![Node A on the left is cut off from nodes B and C by a dashed line. Under CP the single node refuses requests while the pair carries on. Under AP both sides accept writes and diverge, and when the partition heals last writer wins and one side's writes are lost.](../figures/part1/figure_3_1.svg)
+![The same cluster is drawn twice: node A alone in Mbarara, nodes B and C in Kampala, and the link between the two cities cut. A client writes on each side. In the CP design A sees 1 of 3 nodes and refuses, while C copies its write to B, a majority, and accepts. When the link heals there is nothing to repair. In the AP design both sides accept, so A holds one write and B and C hold another. When the link heals, last writer wins and the other side's writes are lost.](../figures/part1/figure_3_1.svg)
 
-**Figure 3.1.** A partition forces a choice in a three-node cluster split one against two. Source: section 3.4.
+**Figure 3.1.** A partition forces a choice in a three-node cluster split one against two. Source: sections 3.1 and 3.4.
 
 *Takeaway.* When the network splits, a system must refuse some requests or answer with stale data. Choose which for each kind of data before it happens.
 
@@ -763,9 +763,9 @@ The traffic has three phases of 100 rounds. In each round, a client writes via A
 | Stale reads | 0 | 200 |
 | Acknowledged writes lost at heal | 0 | 100 |
 
-CP refused every request that reached A during the partition: 100 writes and 100 reads. It never returned stale data and never lost a write. AP answered everything, but during the partition each side read only its own writes, giving 200 stale reads. When the partition healed, last-writer-wins kept C's newer value and discarded all 100 writes that A had acknowledged while cut off. Figure 3.2 plots the accepted and refused writes.
+CP refused every request that reached A during the partition: 100 writes and 100 reads. It never returned stale data and never lost a write. AP answered everything, but during the partition each side read only its own writes, giving 200 stale reads. When the partition healed, last-writer-wins kept C's newer value and discarded all 100 writes that A had acknowledged while cut off. Figure 3.2 sorts the writes by phase and by the node they went through.
 
-![Two pairs of bars. The CP cluster accepted 500 writes and refused 100; the AP cluster accepted 600 writes and refused none.](../figures/part1/figure_3_2.svg)
+![Two grids, one for each design. The columns are the three phases: link healthy, link cut and link healed. The rows are writes sent through A and through C, and each cell stands for 100 writes. The CP cluster accepts every cell but one: the 100 writes through A while the link is cut are refused, so it accepts 500 and refuses 100. The AP cluster accepts all 600 and refuses none, but the 100 it accepted through A during the cut are lost when the link heals.](../figures/part1/figure_3_2.svg)
 
 **Figure 3.2.** Writes accepted and refused by the CP and AP clusters through the partition. Source: lab ch03_cap_theorem, `python -m labs.ch03_cap_theorem.cap_lab`, default partition.
 
@@ -912,7 +912,7 @@ PostgreSQL defaults to read committed and MySQL InnoDB to repeatable read. SQLit
 
 The interleaving is drawn in Figure 4.1. Each client's read and write are separate statements, so the database cannot tell that client 2's write depends on a value that changed after it read.
 
-![Client 1 reads 100, client 2 reads 100, client 1 writes 110 and client 2 writes 110. The savings balance goes 100, 100, 110, 110, so it ends at 110 instead of 120 and one deposit of 10 is lost.](../figures/part1/figure_4_1.svg)
+![Three columns with time running down the page: client 1, the savings account and client 2. Savings starts at 100. Step 1, client 1 reads 100. Step 2, client 2 reads 100. Step 3, client 1 writes 100 + 10 and savings becomes 110. Step 4, client 2, still using the 100 it read, also writes 100 + 10, and savings stays at 110. Two deposits of 10 were made and savings ends at 110, not 120.](../figures/part1/figure_4_1.svg)
 
 **Figure 4.1.** Read-modify-write without a transaction loses a deposit: two deposits of 10, interleaved. Source: section 4.4.
 
@@ -1037,9 +1037,9 @@ Without a transaction, the crash lost 30,000 shillings. With a transaction, SQLi
 
 The savings balance through the two-deposit run is plotted in Figure 4.2.
 
-![Both runs start at 100. Without a transaction the balance rises to 110 after client 1 and stays at 110, so one deposit is lost. With a transaction the first write is refused, the balance reaches 110 after client 2, and client 1's retry brings it to 120.](../figures/part1/figure_4_2.svg)
+![Two charts, one above the other, of the savings balance after each step; both start at 100 and both axes start at 95. Without a transaction, client 1 writes and the balance is 110, client 2 writes and it is still 110: one deposit is lost. With a transaction, client 1's write is refused and the balance stays at 100, client 2 writes and it is 110, and client 1's retry brings it to 120: both deposits count.](../figures/part1/figure_4_2.svg)
 
-**Figure 4.2.** Savings balance after each step, with and without a transaction. The vertical axis starts at 95. Source: lab ch04_acid_transactions, `python -m labs.ch04_acid_transactions.acid_lab`.
+**Figure 4.2.** Savings balance after each step, with and without a transaction. Amounts are in thousands of shillings and the vertical axis starts at 95. Source: lab ch04_acid_transactions, `python -m labs.ch04_acid_transactions.acid_lab`.
 
 *When your result differs.* The crash and the interleaving are scripted, so Part A's totals must be exactly 170, 200 and 200 on every run. A different total means a statement sits outside the transaction or the crash point moved.
 
@@ -1177,7 +1177,7 @@ where f is how far we are into the current window (0 to 1). It assumes the previ
 
 The token bucket is drawn in Figure 5.1. The bucket's capacity B sets the largest burst; the refill rate sets the long-run limit. Every other algorithm in this chapter answers the same question, "allow this request?", with different memory.
 
-![A bucket holding up to B tokens is refilled at L over W tokens a second. A request that finds a token takes one and is allowed. A request that finds the bucket empty is rejected with HTTP 429.](../figures/part1/figure_5_1.svg)
+![A bucket with round tokens in it stands above the limiter. An arrow into the top of the bucket is the refill, L/W tokens a second; the bucket holds B tokens at most. A client sends a request to the limiter, which asks whether a token is left. If yes, it takes one token from the bucket and passes the request on to the service. If no, it sends the client the reply 429 and the request goes no further.](../figures/part1/figure_5_1.svg)
 
 **Figure 5.1.** Token bucket with refill, take, allow and reject. Source: section 5.3.
 
@@ -1313,13 +1313,13 @@ Every algorithm accepts all 40 steady requests. They differ only on the burst. T
 
 The worst 1-second spans are set against the limit in Figure 5.2, and the token bucket's count through the burst is plotted in Figure 5.3.
 
-![Through the boundary burst the fixed window accepts 20 requests in one second, twice the limit of 10. The sliding log accepts 10, the sliding window counter and the token bucket 11, and the leaky bucket delivers 10 a second to the backend.](../figures/part1/figure_5_2.svg)
+![Five rows of squares, one square for each request in the busiest 1-second span, with a dashed line after the limit of 10. The fixed window lets through 20, twice the limit. The sliding log lets through 10, the sliding window counter 11 and the token bucket 11. The leaky bucket sends 10 on to the backend.](../figures/part1/figure_5_2.svg)
 
 **Figure 5.2.** Most requests accepted in any 1-second span by each algorithm, with the limit of 10. Source: lab ch05_rate_limiting, `python -m labs.ch05_rate_limiting.rate_limit_lab`.
 
-![The bucket starts full with 10 tokens. The first ten requests at 0.95 seconds take one token each and empty it. By 1.05 seconds the refill has restored about one token: request 11 finds just under one and is refused, request 12 takes the token, and requests 13 to 20 are refused.](../figures/part1/figure_5_3.svg)
+![A bar chart of the tokens left after each of 20 requests, with a tick under each accepted request and a cross under each refused one. The bucket starts with 10 tokens. Requests 1 to 10, sent from 0.95 seconds, are accepted and the bars step down from 9 to almost 0. By 1.05 seconds the refill has added about one token. Request 11 finds a hair under one token and is refused, request 12 takes the token, and requests 13 to 20 are refused.](../figures/part1/figure_5_3.svg)
 
-**Figure 5.3.** Tokens left in the bucket after each burst request. Source: lab ch05_rate_limiting, `python -m labs.ch05_rate_limiting.rate_limit_lab`.
+**Figure 5.3.** Tokens left in the bucket after each burst request. Request 11 is refused because rounding in the computer's arithmetic leaves the bucket a hair under one token. Source: lab ch05_rate_limiting, `python -m labs.ch05_rate_limiting.rate_limit_lab`.
 
 *When your result differs.* The burst times are fixed, so the table must match exactly. If the sliding window counter or token bucket accepts a different number, check how your clock rounds the 0.1 s gap.
 
@@ -1410,7 +1410,7 @@ Further reading: Cloudflare engineering blog, "How we built rate limiting capabl
 
 ## Chapter 6: API design
 
-*Needs: Chapter 4 (atomicity: a change happens fully or not at all); Chapter 5 (the rate-limit response and Retry-After). You should know what an Hypertext Transfer Protocol (HTTP) request and response look like. You will meet: idempotency, idempotency key, offset pagination, cursor pagination. Time: about 2 hours to read, 1.5 hours for the lab.*
+*Needs: Chapter 4 (atomicity: a change happens fully or not at all); Chapter 5 (the rate-limit response and Retry-After). You should know what a Hypertext Transfer Protocol (HTTP) request and response look like. You will meet: idempotency, idempotency key, offset pagination, cursor pagination. Time: about 2 hours to read, 1.5 hours for the lab.*
 
 ### 6.1 The problem: A lost response charges a parent twice and paging shows the same payment twice
 
@@ -1465,7 +1465,7 @@ The trouble is that a client cannot tell "the request never arrived" from "the r
 
 The three outcomes are drawn in Figure 6.1. Only a new key reaches the charge, and the charge and the stored key commit together, so a crash cannot leave one without the other.
 
-![Three requests to POST /payments. A new key is charged once and stored, with status 201. The same key with the same body returns the stored reply and does not charge again. The same key with a different body is rejected with status 422 and does not charge.](../figures/part1/figure_6_1.svg)
+![Three columns with time running down the page: a parent's phone, the payments API and its database. 1, the phone sends POST /payments with key K and 50,000. K is new, so the database debits 50,000 and saves K with the reply in one transaction. The reply, 201 Created, is lost on its way back. 2, the phone retries with the same key and body. K is stored, so the saved 201 reply is replayed and nothing is debited. 3, the same key arrives with 90,000. The body differs, so the reply is 422 and nothing is debited.](../figures/part1/figure_6_1.svg)
 
 **Figure 6.1.** POST with an idempotency key showing three outcomes. Source: section 6.3.
 
@@ -1704,7 +1704,7 @@ That is about 23 rounds for 10,000 nodes. Cassandra and Consul use gossip for me
 
 The overlap is drawn in Figure 7.1. This is one pair of sets. Try any other two replicas for the write and any two for the read: they always share one, and that replica returns the latest acknowledged version.
 
-![Three replicas A, B and C. The write set is A and B. The read set is B and C. Replica B is in both, so the read returns the latest acknowledged version even though C is behind.](../figures/part1/figure_7_1.svg)
+![Three replicas, A, B and C, stand in a column. On the left a trader saves a new price: it has reached A and B, the write set, and is still on its way to C. On the right the trader reloads the page, which reads from B and C, the read set. B answers with the new price and C with the old one, so the read returns the new price. The two dashed outlines, write set and read set, overlap on B.](../figures/part1/figure_7_1.svg)
 
 **Figure 7.1.** With R + W > N, every read set shares a replica with every write set. Source: section 7.3.
 
@@ -1811,13 +1811,13 @@ def gossip_rounds(n, seed):
 
 With writes every 10 ms and 50 ms of lag, reading one replica after a one-replica write is stale more than half the time. Every overlapping setting removes stale reads entirely; they differ only in who pays the latency. The gossip rounds track the formula closely and grow by only about 5 rounds for each tenfold increase in cluster size.
 
-The stale-read rates are plotted in Figure 7.2 and the gossip rounds in Figure 7.3.
+The stale-read rates are plotted in Figure 7.2 and the gossip rounds in Figure 7.3. The rings at the top of Figure 7.3 follow one run with 10 nodes: a filled dot is a node that knows the update.
 
-![With mean replication delay 50 ms and a write every 10 ms, reading one replica after a one-replica write is stale 55.41 percent of the time. R=1 W=2 gives 18.05 percent and R=2 W=1 gives 23.63 percent. The three settings with R plus W above 3 give 0.00 percent.](../figures/part1/figure_7_2.svg)
+![Six rows, one for each setting. Each row shows three replicas with w on those written and r on those read, placed as far apart as they can be, then a bar for the share of reads that were stale. R = 1 and W = 1 gives 55.41 percent, R = 1 and W = 2 gives 18.05 percent, R = 2 and W = 1 gives 23.63 percent, R = 2 and W = 2 gives 0.00 percent, R = 1 and W = 3 gives 0.00 percent, R = 3 and W = 1 gives 0.00 percent. In the first three rows no replica carries both letters; in the last three, where R + W is more than 3, one always does.](../figures/part1/figure_7_2.svg)
 
 **Figure 7.2.** Stale reads for six settings of R and W with three replicas. Source: lab ch07_consistency, `python -m labs.ch07_consistency.consistency_lab`.
 
-![Mean rounds for push gossip to reach every node, over 20 runs: 6.5 for 10 nodes, 12.8 for 100, 18.0 for 1,000 and 23.1 for 10,000, just above the curve log2 N plus ln N. Each tenfold increase adds about five rounds.](../figures/part1/figure_7_3.svg)
+![A strip shows one lab run with 10 nodes. The nodes stand in a ring, and the ones that know the update are filled: 1, 2, 2, 4, 5, 9, 10 of 10 after rounds 0 to 6. Below it, a line chart of the mean rounds to reach every node over 20 runs: 6.5 for 10 nodes, 12.8 for 100 nodes, 18.0 for 1,000 nodes, 23.1 for 10,000 nodes. A dashed line for log2 N plus ln N runs just below. Each tenfold increase in nodes adds about five rounds.](../figures/part1/figure_7_3.svg)
 
 **Figure 7.3.** Gossip rounds against cluster size on a log axis. Source: lab ch07_consistency, `python -m labs.ch07_consistency.consistency_lab`.
 
@@ -1927,7 +1927,7 @@ By the end of this chapter you will be able to:
 
 ### 8.3 Core ideas: Spans joined by context show where the time went, and the critical path sets the latency
 
-*Traces and spans.* A **trace** is the record of one request. It is made of **spans**: one span per unit of work (an Hypertext Transfer Protocol (HTTP) handler, a database query, a call to another service), each with a name, a start time, an end time and a parent. The spans form a tree whose root is the first service the request reached.
+*Traces and spans.* A **trace** is the record of one request. It is made of **spans**: one span per unit of work (a Hypertext Transfer Protocol (HTTP) handler, a database query, a call to another service), each with a name, a start time, an end time and a parent. The spans form a tree whose root is the first service the request reached.
 
 **Context propagation** carries the trace through every call. When service A calls service B, it passes the trace id and its own span id in a header. The W3C standard header is `traceparent`. B creates its spans as children of A's span. If any service in the chain drops the header, the trace breaks into pieces. OpenTelemetry is the common open-source toolkit that does this for most languages and frameworks.
 
@@ -1944,9 +1944,9 @@ Tracing every request is expensive at scale: storage, network and CPU. Systems k
 
 A worked case. A mobile-money platform settles 2,000,000 payments a day and 0.05% of them take over 30 seconds, which is 1,000 slow settlements. A 1% head sample keeps about 10 of the 1,000, chosen by chance, so the one settlement a customer is complaining about has a 1% chance of being on file. A tail rule that keeps every trace over 30 seconds keeps all 1,000. The price is memory: the collector holds every trace until it ends, so a 30-second settlement stays in the buffer for 30 seconds.
 
-The same spans as the table in 8.4 are drawn as a tree in Figure 8.1. The meter lookup, the tariff quote and payment ran one after another, and inside payment, the fraud score then the mobile-money debit; auth ran alongside the meter lookup and finished first, so it is the only span the request did not wait for.
+The whole trace, all ten spans, is drawn as a tree in Figure 8.1; the table in 8.4 leaves out the three lookups inside the meter and tariff spans. The meter lookup, the tariff quote and payment ran one after another, and inside payment, the fraud score then the mobile-money debit; auth ran alongside the meter lookup and finished first, so it is the only span the request did not wait for.
 
-![Ten spans under the gateway. Every span is on the critical path except auth.verify_token, which overlapped meter.lookup and finished first.](../figures/part1/figure_8_1.svg)
+![A tree of 10 spans, read from left to right, each with its time. The gateway, 412 ms, calls auth.verify_token, 18 ms; meter.lookup, 54 ms, which calls redis GET meter:42, 3 ms and postgres SELECT meter, 45 ms; tariff.quote, 58 ms, which calls subsidy.lookup, 46 ms; payment.collect, 284 ms, which calls fraud.score, 36 ms and mobile_money.debit, 238 ms. Blue spans with heavy arrows are on the critical path. Only auth.verify_token is white: it ran alongside meter.lookup and finished first.](../figures/part1/figure_8_1.svg)
 
 **Figure 8.1.** Token-purchase trace as a tree with the critical path highlighted. Source: section 8.3.
 
@@ -2054,7 +2054,7 @@ def tail_sample(traces, slow_ms, base_rate, seed=9):
 
 *Results to expect.* The waterfall, drawn in Figure 8.2, shows auth and the meter lookup overlapping at the start, then the tariff quote, then payment, which covers most of the request. Table 8.2 lists the critical path.
 
-![Spans on a shared time axis from 0 to 412 ms. Auth and the meter lookup overlap at the start, then the tariff quote, then payment, whose mobile-money debit runs 238 ms, 58 percent of the request.](../figures/part1/figure_8_2.svg)
+![Ten spans as bars on one time axis from 0 to 412 ms, each indented under its parent. auth.verify_token, off the critical path, and meter.lookup overlap at the start; tariff.quote follows, then payment.collect. Inside payment, fraud.score runs first and then mobile_money.debit, hatched, takes 238 ms, 58% of the request.](../figures/part1/figure_8_2.svg)
 
 **Figure 8.2.** Waterfall of the token-purchase trace. Source: lab ch08_distributed_tracing, `python -m labs.ch08_distributed_tracing.tracing_lab`.
 
@@ -2088,7 +2088,7 @@ There are 10,000 traces, 57 of them errors; 99 are slower than the p99 of 538 ms
 
 The 1% head sample kept 119 traces and not one error. Tail sampling stored only twice as many traces and kept every error and every slow request. The same counts are plotted in Figure 8.3.
 
-![Of 10,000 traces with 57 errors and 99 slower than p99. Head 1% keeps 119 traces, 0 errors and 2 slow. Head 10% keeps 1080 traces, 2 errors and 8 slow. Tail: errors + slow + 1% keeps 232 traces, 57 errors and 99 slow.](../figures/part1/figure_8_3.svg)
+![Three rows, one for each strategy. One square stands for each of the 57 errors and each of the 99 slow requests among 10,000 traces, and is filled if the strategy kept it. Head-based 1% stores 119 traces and keeps 0 of 57 errors and 2 of 99 slow requests. Head-based 10% stores 1,080 traces and keeps 2 of 57 errors and 8 of 99 slow requests. Tail-based stores 232 traces and keeps 57 of 57 errors and 99 of 99 slow requests.](../figures/part1/figure_8_3.svg)
 
 **Figure 8.3.** Errors and slow requests kept by sampling strategy. Source: lab ch08_distributed_tracing, `python -m labs.ch08_distributed_tracing.tracing_lab`.
 
@@ -2182,7 +2182,7 @@ Further reading: Benjamin Sigelman et al., "Dapper, a large-scale distributed sy
 
 ### 9.1 The problem: A five-minute SMS outage failed 600 bookings that did not need the SMS yet
 
-A bus company's booking service calls an short message service (SMS) provider to send the ticket before it tells the passenger "booked". One evening the SMS provider goes down for five minutes. For those five minutes, every booking fails. The company loses 600 bookings because a ticket message could not be sent at that moment.
+A bus company's booking service calls a short message service (SMS) provider to send the ticket before it tells the passenger "booked". One evening the SMS provider goes down for five minutes. For those five minutes, every booking fails. The company loses 600 bookings because a ticket message could not be sent at that moment.
 
 The booking did not need the SMS to go out *now*. It needed the SMS to go out *eventually*. That difference is the difference between synchronous and asynchronous communication. The question: which steps must finish before the passenger sees "booked", and which can wait?
 
@@ -2232,7 +2232,7 @@ If μ is barely above λ, draining takes a very long time: the same 1/(1 − ρ)
 
 The same outage is drawn twice in Figure 9.1: once with the booking calling the SMS provider directly, once with a queue between them. The queue moves the failure from the passenger to the backlog: nothing is lost, and the cost is delay.
 
-![Two lanes for the same outage. Without a queue the booking calls the SMS provider and the 600 bookings made during the outage fail. With a queue the booking always succeeds and the SMS messages wait, up to 600, until the provider is back.](../figures/part1/figure_9_1.svg)
+![Two rows during the same outage. Top, direct call: the passenger's request reaches the booking service, which calls the SMS provider; the call fails, so the passenger is told the booking failed. 600 bookings fail. Bottom, with a queue: the booking service puts the SMS in a queue and at once tells the passenger it is booked. An SMS worker takes from the queue, and only its call to the provider fails. No booking fails, and up to 600 SMS wait until the provider is back.](../figures/part1/figure_9_1.svg)
 
 **Figure 9.1.** A queue keeps bookings succeeding while the SMS provider is down. Source: section 9.3.
 
@@ -2338,7 +2338,7 @@ for t in range(DURATION):
 
 The synchronous design lost a third of the evening's bookings. The unbounded queue lost nothing and recovered in 199 s, matching 600 / (5 − 2) = 200 s. The 300-message queue recovered faster because it had less to drain, but it dropped 302 tickets: the 300 that did not fit during the outage, and 2 more in the first second after it, because that second's bookings arrived before the worker began draining. Figure 9.2 plots the queue depth second by second for both queues.
 
-![Queue depth over 900 seconds. The unbounded queue climbs to 600 at the end of the outage and empties 199 seconds later. The queue bounded at 300 stops at 300, drops 302 messages and is back to normal 98 seconds after the outage.](../figures/part1/figure_9_2.svg)
+![Line chart of SMS waiting in the queue over 900 seconds, with the outage from 100 to 400 seconds shaded. The unbounded queue climbs to 600 when the provider returns and is back to normal 199 seconds later. The queue bounded at 300 stays flat at 300, drops 302 SMS and is back to normal 98 seconds after the outage.](../figures/part1/figure_9_2.svg)
 
 **Figure 9.2.** Queue depth through the outage. Source: lab ch09_sync_vs_async, `python -m labs.ch09_sync_vs_async.outage_lab`.
 
@@ -2475,7 +2475,7 @@ When the watermark passes the end of a window, the window is emitted. An event t
 
 The loop is drawn in Figure 10.1. Every event runs through it. Allowed lateness is the one dial: it decides how far the watermark trails the newest event, and so how many events take the "late" branch.
 
-![Flow diagram. Each event arrives with an event time. If its window is already emitted it is late and is dropped or sent to a correction table. Otherwise it is counted in its window. Every event moves the newest event time, so the watermark, which is the newest event time minus the allowed lateness, moves too. Each window that ends before the watermark is emitted.](../figures/part1/figure_10_1.svg)
+![A loop, read from the top. A phone sends an event, a trip start. First question: is its window already closed? If yes, the event is late and is dropped. If no, the event is added to its window and the watermark is set to the newest event time minus the allowed lateness. Second question: has the watermark passed the end of a window? If yes, that window's count is sent out and the window closes. Either way, the loop waits for the next event.](../figures/part1/figure_10_1.svg)
 
 **Figure 10.1.** A window closes when the watermark passes its end; later events are late. Source: section 10.3.
 
@@ -2575,11 +2575,11 @@ A batch job run once after the last event arrived would drop nothing and get eve
 
 Each step up in lateness buys fewer dropped events with a matching delay: result delay is almost exactly the lateness. Exact windows stay rare until lateness covers the minute-late stragglers, because one missing event makes a window inexact. For a live dashboard, 5 to 10 s is reasonable; for anything that must balance, add a correction path or a batch job. Figure 10.2 plots the drops and Figure 10.3 the exact windows with the median delay.
 
-![Bar chart of the share of 6,000 events dropped as late for each allowed lateness: 0 s drops 10.00%; 2 s drops 3.95%; 5 s drops 2.10%; 10 s drops 1.22%; 30 s drops 0.55%; 120 s drops 0.05%. Most of the fall comes in the first 5 seconds.](../figures/part1/figure_10_2.svg)
+![Bar chart, one row for each allowed lateness, of the share of 6,000 events dropped as late: 10.00 percent at 0 seconds, 3.95 percent at 2 seconds, 2.10 percent at 5 seconds, 1.22 percent at 10 seconds, 0.55 percent at 30 seconds, 0.05 percent at 120 seconds.](../figures/part1/figure_10_2.svg)
 
 **Figure 10.2.** Events dropped against allowed lateness. Source: lab ch10_batch_vs_stream, `python -m labs.ch10_batch_vs_stream.watermark_lab`.
 
-![Bar chart of the share of windows whose count is exact for each allowed lateness: 0 s gives 2% exact with a median delay of 0.4 s; 2 s gives 2% exact with a median delay of 2.4 s; 5 s gives 8% exact with a median delay of 5.5 s; 10 s gives 25% exact with a median delay of 10.4 s; 30 s gives 63% exact with a median delay of 30.4 s; 120 s gives 95% exact with a median delay of 120.5 s. Exact windows stay rare until the lateness covers the minute-late stragglers, and the delay grows with the lateness.](../figures/part1/figure_10_3.svg)
+![Two bar charts side by side, sharing one row for each allowed lateness. Exact windows, as a share of 60: 2% at 0 seconds, 2% at 2 seconds, 8% at 5 seconds, 25% at 10 seconds, 63% at 30 seconds, 95% at 120 seconds. Median result delay: 0.4 seconds at 0, 2.4 seconds at 2, 5.5 seconds at 5, 10.4 seconds at 10, 30.4 seconds at 30, 120.5 seconds at 120. Both grow together: more exact results come later.](../figures/part1/figure_10_3.svg)
 
 **Figure 10.3.** Exact windows against allowed lateness, with the median result delay. Source: lab ch10_batch_vs_stream, `python -m labs.ch10_batch_vs_stream.watermark_lab`.
 
@@ -2718,7 +2718,7 @@ The word *independently* carries the weight. Replicas that share a power supply,
 
 The breaker is drawn in Figure 11.1. The thresholds shown are the lab's: trip when over half of at least 20 calls in the last second failed, stay open for 2 seconds, then send one probe.
 
-![State diagram with three states. Closed lets calls through; when over half of at least 20 calls in the last second fail, it trips to open. Open fails every call at once for 2 seconds, then moves to half-open. Half-open lets exactly one probe call through; if the probe succeeds the breaker closes, and if it fails the breaker opens again.](../figures/part1/figure_11_1.svg)
+![Three states, each drawn as a switch between the app and the database. Closed: the switch is shut and calls pass. When over half of at least 20 calls in the last second fail, it trips to open: the switch is up and every call fails at once. After 2 seconds it moves to half-open, where exactly one probe goes through. If the probe succeeds, the breaker returns to closed; if it fails, it goes back to open.](../figures/part1/figure_11_1.svg)
 
 **Figure 11.1.** A breaker fails fast while open and lets one probe test recovery. Source: section 11.3.
 
@@ -2863,7 +2863,7 @@ The server's capacity is 100 a second and new traffic is 80 a second, 4,800 requ
 
 Immediate retries quadrupled the load and saved only 6 requests, because all three retries fell inside the 3-second outage. Backoff saved more by retrying after the outage ended, but its delayed retries landed on a server already busy with new traffic, pushing load above capacity and delaying full recovery to 4 to 5 seconds. Jitter saved a further 30 requests. The breaker sent only 42 calls to the failing database instead of 240 to 912, and recovered in 2 seconds, at the cost of the most lost requests: users got fast errors. No single policy wins every column. Production systems combine them: jittered backoff with a retry budget, behind a breaker. Figure 11.2 plots the load each policy puts on the database through the outage.
 
-![Line chart of calls reaching the database each second from 8 s to 20 s, with the outage from 10 s to 13 s and the capacity of 100 a second. No retry peaks at 80; Immediate retry peaks at 320; Backoff peaks at 240; Backoff with jitter peaks at 246; Circuit breaker peaks at 80. Immediate retries spike at four times the new traffic; the circuit breaker keeps the load at or below the new traffic.](../figures/part1/figure_11_2.svg)
+![Five small bar charts, one under another, of calls reaching the database in each second from 8 to 20 seconds. All use the same scale. The outage, 10 to 13 seconds, is shaded, and a dashed line marks the capacity of 100 calls a second. Peak load: no retries 80, immediate retry 320, backoff 240, backoff with jitter 246, circuit breaker 80. Bars above capacity are hatched.](../figures/part1/figure_11_2.svg)
 
 **Figure 11.2.** Load on the database each second through the outage, for five retry policies. Source: lab ch11_fault_tolerance, `python -m labs.ch11_fault_tolerance.retry_lab`.
 

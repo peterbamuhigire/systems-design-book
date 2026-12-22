@@ -18,8 +18,8 @@ MIGRATION = ["add column", "write both", "backfill", "read new", "drop old"]
 REVIEW = {
     "summary": "A bad deploy raised the error rate on the payment API for 108 minutes.",
     "roles": {"incident commander": "Asha", "communications": "Brian", "scribe": "Chipo"},
-    "timeline": [(10, "fault starts"), (12, "alert fires"), (18, "commander named"), (48, "rollback done"), (118, "service restored")],
-    "actions": [{"what": "alert on the rate over two minutes, not five", "owner": "Brian", "due": "2027-01-15"}],
+    "timeline": [(10, "fault starts"), (12, "alert fires"), (18, "commander named"), (58, "rollback done"), (118, "service restored")],
+    "actions": [{"what": "practise the rollback until it takes 10 minutes, not 30", "owner": "Brian", "due": "2027-01-15"}],
 }
 
 

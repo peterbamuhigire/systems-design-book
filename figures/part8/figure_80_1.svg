@@ -1,37 +1,79 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 250" width="580" height="250" role="img">
-<title>Life of one personal record from collection to erasure</title>
-<desc>Four steps in a row: collect, use, keep for a stated period, then decide on an erasure request or the end of the period. The decision splits two ways. The visit row is erased and the log keeps its identifier and the reason but not the name. The invoice is kept for seven years for tax with the name removed, and the log says kept: legal retention.</desc>
-<rect width="580" height="250" fill="#FFFFFF"/>
-<text x="20.0" y="20.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">One personal record, from collection to erasure</text>
-<rect x="20" y="40" width="110" height="56" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="75.0" y="58.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Collect</text>
-<text x="75.0" y="72.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Visit row,</text>
-<text x="75.0" y="86.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">invoice</text>
-<line x1="130" y1="68" x2="145" y2="68" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="153,68 145,64 145,72" fill="#1A1A1A"/>
-<rect x="155" y="40" width="110" height="56" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="210.0" y="58.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Use</text>
-<text x="210.0" y="72.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Book, bill,</text>
-<text x="210.0" y="86.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">remind</text>
-<line x1="265" y1="68" x2="280" y2="68" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="288,68 280,64 280,72" fill="#1A1A1A"/>
-<rect x="290" y="40" width="110" height="56" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="345.0" y="58.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Keep</text>
-<text x="345.0" y="72.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">For a stated</text>
-<text x="345.0" y="86.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">period</text>
-<line x1="400" y1="68" x2="415" y2="68" stroke="#1A1A1A" stroke-width="1.5"/>
-<polygon points="423,68 415,64 415,72" fill="#1A1A1A"/>
-<rect x="425" y="40" width="110" height="56" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="480.0" y="58.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Decide</text>
-<text x="480.0" y="72.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Erasure request</text>
-<text x="480.0" y="86.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">or end of period</text>
-<rect x="60" y="150" width="200" height="56" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="160.0" y="175.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Visit row: erase</text>
-<text x="160.0" y="189.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Log id and reason, not the name</text>
-<rect x="300" y="150" width="240" height="56" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="420.0" y="175.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Invoice: keep for seven years (tax),</text>
-<text x="420.0" y="189.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">name removed, log 'kept: legal retention'</text>
-<line x1="425" y1="96" x2="160" y2="150" stroke="#C25A00" stroke-width="1.5"/>
-<line x1="425" y1="96" x2="420" y2="150" stroke="#0F3A66" stroke-width="1.5"/>
-<text x="20.0" y="236.0" font-size="11" text-anchor="start" fill="#6B6B6B" font-family="sans-serif">The reason for each decision is written down. Tell the person what was removed and what was kept.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 326" width="432" height="326" role="img">
+<title>The life of a patient's record</title>
+<desc>Four numbered steps run left to right: collect Grace's name, phone and note; use them for the stated purpose; keep the record for a stated period; decide when the period ends or Grace asks. The decision splits into two rows. The visit row, kept 365 days, is erased whole and the log says erased. The invoice, kept 7 years for tax, loses the name and keeps the amount, and the log says kept: legal retention. The log never holds the name or the phone number.</desc>
+<rect width="432" height="326" fill="#FFFFFF"/>
+<g transform="translate(36 8) scale(1.1250)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.18" stroke-linejoin="round" stroke-linecap="round"><path d="M7 2H19L26 9V30H7Z"/><path d="M19 2V9H26"/><path d="M11 14H22 M11 19H22 M11 24H18" fill="none"/></g>
+<circle cx="20" cy="26" r="8" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<g transform="translate(144 8) scale(1.1250)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.18" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="8" width="24" height="21" rx="0"/><path d="M2.5 8H29.5L27 4H5Z"/><path d="M13.5 29V23H18.5V29"/><path d="M14.6 11H17.4V13.8H20.2V16.6H17.4V19.4H14.6V16.6H11.8V13.8H14.6Z" fill="#1A1A1A" stroke="none"/></g>
+<circle cx="128" cy="26" r="8" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M78 26 L110 26" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M116 26 L108.8 22.52 L108.8 29.48 Z" fill="#1A1A1A"/>
+<g transform="translate(252 8) scale(1.1250)" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.18" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="6" width="24" height="23" rx="2"/><path d="M4 12.5H28 M10 3V8.5 M22 3V8.5" fill="none"/><circle cx="10" cy="18" r="1.2" fill="#1A1A1A" stroke="none"/><circle cx="10" cy="23.5" r="1.2" fill="#1A1A1A" stroke="none"/><circle cx="16" cy="18" r="1.2" fill="#1A1A1A" stroke="none"/><circle cx="16" cy="23.5" r="1.2" fill="#1A1A1A" stroke="none"/><circle cx="22" cy="18" r="1.2" fill="#1A1A1A" stroke="none"/><circle cx="22" cy="23.5" r="1.2" fill="#1A1A1A" stroke="none"/></g>
+<circle cx="236" cy="26" r="8" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M186 26 L218 26" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M224 26 L216.8 22.52 L216.8 29.48 Z" fill="#1A1A1A"/>
+<circle cx="378" cy="16.4" r="7.35" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33"/>
+<path d="M363.3 43.7 C363.3 22.7 392.7 22.7 392.7 43.7 Z" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="344" cy="26" r="8" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M294 26 L326 26" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M332 26 L324.8 22.52 L324.8 29.48 Z" fill="#1A1A1A"/>
+<path d="M378 94 L378 106 L264 106 L264 112" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M264 118 L267.48 110.8 L260.52 110.8 Z" fill="#1A1A1A"/>
+<line x1="8" y1="138" x2="424" y2="138" stroke="#6B6B6B" stroke-width="0.6"/>
+<rect x="8" y="166" width="50" height="28" rx="0" fill="#CFE2F3"/>
+<rect x="8" y="166" width="50" height="28" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="212" y="166" width="34" height="28" rx="0" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="58" y="166" width="50" height="28" rx="0" fill="#CFE2F3"/>
+<rect x="58" y="166" width="50" height="28" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="246" y="166" width="34" height="28" rx="0" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="108" y="166" width="50" height="28" rx="0" fill="#CFE2F3"/>
+<rect x="108" y="166" width="50" height="28" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="280" y="166" width="34" height="28" rx="0" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1" stroke-dasharray="4 3"/>
+<path d="M166 180 L198 180" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M204 180 L196.8 176.52 L196.8 183.48 Z" fill="#1A1A1A"/>
+<line x1="8" y1="222" x2="424" y2="222" stroke="#6B6B6B" stroke-width="0.6"/>
+<rect x="8" y="250" width="50" height="28" rx="0" fill="#CFE2F3"/>
+<rect x="8" y="250" width="50" height="28" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="212" y="250" width="50" height="28" rx="0" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="58" y="250" width="50" height="28" rx="0" fill="#CFE2F3"/>
+<rect x="58" y="250" width="50" height="28" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<rect x="262" y="250" width="50" height="28" rx="0" fill="#CFE2F3"/>
+<rect x="262" y="250" width="50" height="28" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M116 264 L198 264" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M204 264 L196.8 260.52 L196.8 267.48 Z" fill="#1A1A1A"/>
+<text x="20" y="29.7" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">1</text>
+<text x="54" y="62" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Collect</text>
+<text x="54" y="76" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">name, phone,</text>
+<text x="54" y="89.34" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">note</text>
+<text x="128" y="29.7" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">2</text>
+<text x="162" y="62" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Use</text>
+<text x="162" y="76" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">for the stated</text>
+<text x="162" y="89.34" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">purpose</text>
+<text x="236" y="29.7" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">3</text>
+<text x="270" y="62" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Keep</text>
+<text x="270" y="76" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">for a stated</text>
+<text x="270" y="89.34" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">period</text>
+<text x="344" y="29.7" font-size="10" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">4</text>
+<text x="378" y="62" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Decide</text>
+<text x="378" y="76" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">period ends or</text>
+<text x="378" y="89.34" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Grace asks</text>
+<text x="8" y="130" font-size="10.5" text-anchor="start" fill="#6B6B6B" font-family="Public Sans, sans-serif" font-weight="700">What the clinic holds</text>
+<text x="212" y="130" font-size="10.5" text-anchor="start" fill="#6B6B6B" font-family="Public Sans, sans-serif" font-weight="700">After the decision</text>
+<text x="330" y="130" font-size="10.5" text-anchor="start" fill="#6B6B6B" font-family="Public Sans, sans-serif" font-weight="700">The log says</text>
+<text x="8" y="156" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Visit row</text>
+<text x="60.01" y="156" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">kept 365 days</text>
+<text x="33" y="183.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">name</text>
+<text x="83" y="183.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">phone</text>
+<text x="133" y="183.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">note</text>
+<text x="212" y="208" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">nothing left</text>
+<text x="330" y="184" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">“erased”</text>
+<text x="8" y="240" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Invoice</text>
+<text x="51.26" y="240" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">kept 7 years for tax</text>
+<text x="33" y="267.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">name</text>
+<text x="83" y="267.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">amount</text>
+<text x="287" y="267.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">amount</text>
+<text x="212" y="292" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">name removed, amount kept</text>
+<text x="330" y="261" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">“kept: legal</text>
+<text x="330" y="274.97" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">retention”</text>
+<text x="8" y="319" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">The log keeps the row's identifier and the reason, never the name or phone number.</text>
 </svg>

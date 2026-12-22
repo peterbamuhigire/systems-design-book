@@ -1,21 +1,54 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 222" width="520" height="222" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 262" width="432" height="262" role="img">
 <title>With R + W &gt; N, every read set shares a replica with every write set</title>
-<desc>Three replicas A, B and C. The write set is A and B. The read set is B and C. Replica B is in both, so the read returns the latest acknowledged version even though C is behind.</desc>
-<rect width="520" height="222" fill="#FFFFFF"/>
-<text x="20.0" y="24.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">N = 3 replicas, W = 2, R = 2: the read set and the write set share replica B</text>
-<rect x="80" y="90" width="100" height="44" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="130.0" y="117.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Replica A</text>
-<rect x="230" y="90" width="100" height="44" rx="2" fill="#F8DDC2" stroke="#1A1A1A" stroke-width="1"/>
-<text x="280.0" y="117.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Replica B</text>
-<rect x="380" y="90" width="100" height="44" rx="2" fill="#CFE2F3" stroke="#1A1A1A" stroke-width="1"/>
-<text x="430.0" y="117.0" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="sans-serif">Replica C</text>
-<line x1="95" y1="80" x2="235" y2="80" stroke="#0F3A66" stroke-width="1.5"/>
-<line x1="95" y1="80" x2="95" y2="90" stroke="#0F3A66" stroke-width="1.5"/>
-<line x1="235" y1="80" x2="235" y2="90" stroke="#0F3A66" stroke-width="1.5"/>
-<text x="165.0" y="70.0" font-size="11" text-anchor="middle" fill="#0F3A66" font-family="sans-serif">Write set (W = 2): A and B stored the latest version</text>
-<line x1="245" y1="150" x2="385" y2="150" stroke="#C25A00" stroke-width="1.5" stroke-dasharray="5 3"/>
-<line x1="245" y1="150" x2="245" y2="134" stroke="#C25A00" stroke-width="1.5" stroke-dasharray="5 3"/>
-<line x1="385" y1="150" x2="385" y2="134" stroke="#C25A00" stroke-width="1.5" stroke-dasharray="5 3"/>
-<text x="315.0" y="170.0" font-size="11" text-anchor="middle" fill="#C25A00" font-family="sans-serif">Read set (R = 2): B and C answered</text>
-<text x="20.0" y="204.0" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="sans-serif">Replica B is in both sets, so the read sees the latest acknowledged write.</text>
+<desc>Three replicas, A, B and C, stand in a column. On the left a trader saves a new price: it has reached A and B, the write set, and is still on its way to C. On the right the trader reloads the page, which reads from B and C, the read set. B answers with the new price and C with the old one, so the read returns the new price. The two dashed outlines, write set and read set, overlap on B.</desc>
+<rect width="432" height="262" fill="#FFFFFF"/>
+<rect x="154" y="16" width="112" height="152" rx="4" fill="none" stroke="#6B6B6B" stroke-width="1.33" stroke-dasharray="5.3 4"/>
+<rect x="166" y="96" width="112" height="160" rx="4" fill="none" stroke="#6B6B6B" stroke-width="1.33" stroke-dasharray="5.3 4"/>
+<path d="M170 37 A46 7 0 0 1 262 37 V73 A46 7 0 0 1 170 73 Z" fill="#D9D9D9"/>
+<path d="M170 37 A46 7 0 0 1 262 37 V73 A46 7 0 0 1 170 73 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M170 37 A46 7 0 0 0 262 37" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M170 114 A46 7 0 0 1 262 114 V150 A46 7 0 0 1 170 150 Z" fill="#CFE2F3"/>
+<path d="M170 114 A46 7 0 0 1 262 114 V150 A46 7 0 0 1 170 150 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M170 114 A46 7 0 0 0 262 114" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M170 191 A46 7 0 0 1 262 191 V227 A46 7 0 0 1 170 227 Z" fill="#D9D9D9"/>
+<path d="M170 191 A46 7 0 0 1 262 191 V227 A46 7 0 0 1 170 227 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M170 191 A46 7 0 0 0 262 191" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M12 106 L80 106 L80 158 L2 158 L2 116 Z" fill="#D9D9D9"/>
+<path d="M12 106 L80 106 L80 158 L2 158 L2 116 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M362 106 L430 106 L430 158 L352 158 L352 116 Z" fill="#D9D9D9"/>
+<path d="M362 106 L430 106 L430 158 L352 158 L352 116 Z" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M60 106 L60 55 L164 55" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M170 55 L162.8 51.52 L162.8 58.48 Z" fill="#1A1A1A"/>
+<path d="M80 132 L164 132" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M170 132 L162.8 128.52 L162.8 135.48 Z" fill="#1A1A1A"/>
+<path d="M60 158 L60 209 L115 209" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M108.8 205.52 L116 209 L108.8 212.48" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="81.5" y="204.5" width="13" height="9" rx="0" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M81.5 204.5 L88 209.8 L94.5 204.5" fill="none" stroke="#1A1A1A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M262 132 L351 132" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+<path d="M344.8 128.52 L352 132 L344.8 135.48" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M262 209 L372 209 L372 159" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+<path d="M368.52 165.2 L372 158 L375.48 165.2" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="148" y="28" font-size="10.5" text-anchor="end" fill="#6B6B6B" font-family="Public Sans, sans-serif" font-weight="700">Write set, W = 2</text>
+<text x="284" y="253" font-size="10.5" text-anchor="start" fill="#6B6B6B" font-family="Public Sans, sans-serif" font-weight="700">Read set, R = 2</text>
+<text x="216" y="56.34" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Replica A</text>
+<text x="216" y="70.31" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">new price</text>
+<text x="216" y="133.34" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Replica B</text>
+<text x="216" y="147.31" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">new price</text>
+<text x="216" y="210.34" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Replica C</text>
+<text x="216" y="224.31" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">old price</text>
+<text x="41" y="121.11" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Trader</text>
+<text x="41" y="135.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">saves a new</text>
+<text x="41" y="149.05" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">price</text>
+<text x="391" y="121.11" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Trader</text>
+<text x="391" y="135.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">reloads the</text>
+<text x="391" y="149.05" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">page</text>
+<text x="2" y="232" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">still on its way to C</text>
+<rect x="294.9" y="118.23" width="24.2" height="12" fill="#FFFFFF"/>
+<text x="307" y="127" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">new</text>
+<rect x="307.31" y="195.23" width="19.38" height="12" fill="#FFFFFF"/>
+<text x="317" y="204" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">old</text>
+<text x="300" y="32" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">B is in both sets, so the</text>
+<text x="300" y="45.97" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">read sees the new price</text>
+<text x="300" y="59.94" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">and returns it.</text>
 </svg>
