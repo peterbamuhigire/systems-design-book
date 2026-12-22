@@ -184,3 +184,61 @@ def test_build_chapter_pdf_uses_committed_fonts_and_bookmarks(tmp_path):
     fonts = " ".join(f[3] for p in doc for f in p.get_fonts())
     assert "Spectral" in fonts and "PublicSans" in fonts and "JetBrainsMono" in fonts
     assert abs(doc[0].rect.width - 432) < 1 and abs(doc[0].rect.height - 648) < 1  # 6 x 9 in
+
+
+def test_copyright_text_is_printed_under_its_own_heading():
+    src = T.book_source({})
+    head = src.index("= Copyright and how this book was made")
+    assert head < src.index("Suggested citation") < src.index("#outline(title: [Contents]")
+
+
+@pytest.mark.skipif(not HAVE_TYPST, reason="typst is not installed")
+def test_running_head_never_names_the_chapter_before(tmp_path):
+    fitz = pytest.importorskip("fitz")
+    body = "= Chapter 1: Alpha\n\ntext\n\n#pagebreak()\n\ntext\n\n= Chapter 2: Beta\n\ntext\n\n#pagebreak()\n#pagebreak()\n\ntext\n"
+    typ, pdf = tmp_path / "t.typ", tmp_path / "t.pdf"
+    typ.write_text(T.preamble("T", "T") + body, encoding="utf-8")
+    T.compile_typst(typ, pdf)
+    pages = [p.get_text() for p in fitz.open(pdf)]
+    assert "Alpha" not in pages[2] and "3" in pages[2]   # opener: page number, no running head
+    assert "Beta" in pages[4]
+
+
+def test_symbol_with_a_lower_letter_prints_as_a_subscript():
+    assert T.inline("W = 1 + C_s²") == "W = 1 + C#sub[s]²"
+    assert "#sub" not in T.inline("`C_s` and user_id and MAX_ITEMS")
+
+
+def test_powers_print_raised():
+    assert T.inline("1 − (1 − q)^N") == "1 − (1 − q)#super[N]"
+    assert T.inline("2^10, is") == "2#super[10], is"
+    assert T.inline("(e^(600/150) − 1)") == "(e#super[600/150] − 1)"
+    assert "#super" not in T.inline("`2^10`")
+
+
+def test_wide_table_gives_the_wordy_column_the_room():
+    rows = [["S", "seconds; replicas; writes per second", "word " * 30], ["T", "none, 0 to 1; bits per second", "word " * 20]]
+    widths = T.column_widths(["Symbol", "Unit", "Meaning"], rows)
+    assert float(widths[0][:-2]) < 50
+    unit, meaning = (float(w[:-2]) for w in widths[1:])
+    assert meaning > 1.5 * unit
+
+
+def test_table_that_fits_keeps_its_natural_widths():
+    assert T.column_widths(["A", "B"], [["one", "two"]]) == ["auto", "auto"]
+
+
+def test_column_is_never_narrower_than_its_longest_word():
+    rows = [["antidisestablishmentarianism", "word " * 60, "word " * 60]]
+    first = T.column_widths(["A", "B", "C"], rows)[0]
+    assert float(first[:-2]) >= 28 * T.TABLE_CHAR
+
+
+def test_eight_columns_leave_every_word_whole():
+    head = ["ID", "Asset", "Threat (who, how)", "Likelihood", "Impact", "Control", "Owner", "Status"]
+    rows = [["T1", "Member balances", "A member edits the account number in a request to read another account",
+             "Medium", "High", "Check on the server that the account belongs to the signed-in member", "API lead", "Done"]]
+    widths = [float(w[:-2]) for w in T.column_widths(head, rows)]
+    assert sum(widths) <= T.TABLE_WIDTH + 8
+    assert widths[5] > widths[4]
+    assert widths[3] >= len("Likelihood") * T.TABLE_CHAR

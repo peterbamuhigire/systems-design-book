@@ -1,6 +1,6 @@
 # Appendices
 
-Appendix B, the glossary, is kept in `book/glossary.md`. This file holds Appendices A, C, D, E, F and G. Appendices C, D and G cover the converted chapters (F1 to F10 and Chapter 2) and grow as more chapters are converted.
+Appendix B, the glossary, is kept in `book/glossary.md`. This file holds Appendices A, C, D, E, F and G. Appendix C lists the symbols and formulas of every chapter. Appendix D holds the numbers worth carrying in your head, not every number in the book.
 
 ## Appendix A: Templates
 
@@ -96,12 +96,12 @@ Use it to record who might attack or misuse the system, how, and what stops them
 
 **Table A.6.** Threat register, filled
 
-| ID | Asset | Threat (who, how) | Likelihood | Impact | Control | Owner | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | Member balances | A member edits the account number in a request to read another account | Medium | High | Check on the server that the account belongs to the signed-in member | API lead | Done |
-| T2 | Sign-in | Someone guesses a PIN | High | High | Lock for 15 minutes after 5 wrong tries | API lead | Done |
-| T3 | Receipts | A staff member copies phone numbers | Low | Medium | Record every lookup with a reason | Operations | Open |
-| T4 | Backups | A lost backup disk | Low | High | Encrypt the disk; keep the key elsewhere | Operations | Open |
+| ID | Asset | Threat (who, how) | Likelihood and impact | Control | Owner and status |
+| --- | --- | --- | --- | --- | --- |
+| T1 | Member balances | A member edits the account number in a request to read another account | Medium, high | Check on the server that the account belongs to the signed-in member | API lead; done |
+| T2 | Sign-in | Someone guesses a PIN | High, high | Lock for 15 minutes after 5 wrong tries | API lead; done |
+| T3 | Receipts | A staff member copies phone numbers | Low, medium | Record every lookup with a reason | Operations; open |
+| T4 | Backups | A lost backup disk | Low, high | Encrypt the disk; keep the key elsewhere | Operations; open |
 
 Rate likelihood and impact as low, medium or high, and say who decided.
 
@@ -268,25 +268,35 @@ Before you rate accuracy, check the usual traps: a saga is not ACID; sharding is
 
 ## Appendix C: Symbols and formulas
 
-Each symbol is named, and each formula is given in words first. Chapter numbers show where the book first uses it.
+Each symbol is named, and each formula is also given in words. The last column shows where the book uses it. One letter can mean different things in different chapters, because each field has its own habits; the table says so where that happens.
 
-**Table C.1.** Symbols used in the converted chapters
+**Table C.1.** Symbols used in the book
 
 | Symbol | Name | Meaning | Unit | Chapter |
 | --- | --- | --- | --- | --- |
-| n | n | Count or size of the input | items | F8, F10 |
-| p | p | A probability (0 to 1) or a percentile rank (p50, p99) | none, or per cent | F10, 2 |
-| λ | lambda | Arrival rate | requests per second | F10, 2 |
-| W | W | Average time one request spends in the system | seconds | F10, 2 |
-| L | L | Average number of requests in the system | requests | F10, 2 |
-| ρ | rho | Utilisation: the share of time the server is busy | none, 0 to 1 | 2 |
+| n, N | n | Count or size: of the input, of servers, of replicas or of workers. Each chapter says which | items | F8, F10, 1, 2, 7 |
+| p | p | A probability (0 to 1) or a percentile rank (p50, p99) | none, or per cent | F10, 2, 11, 42, 53 |
+| λ | lambda | Arrival rate. In Chapter 1, the throughput of one worker; in Chapter 20, the failure rate of one disk | per second; per year for disks | F10, 1, 2, 9, 20 |
+| μ | mu | Service rate: how many items a consumer can finish | per second | 9 |
+| W | W | Average time one request spends in the system. In Chapter 7, the replicas that must confirm a write; in Chapter 18, the write rate | seconds; replicas; writes per second | F10, 2, 7, 18 |
+| L | L | Average number of requests in the system. In Chapter 13, the peak load | requests; requests per second | F10, 2, 13 |
+| R | R | Replicas that must answer a read. In Chapter 18, the read rate; in Chapter 28, the arrival rate | replicas; per second | 7, 18, 28 |
+| ρ | rho | Utilisation: the share of time the server is busy | none, 0 to 1 | 2, 9 |
+| u | u | Target utilisation. In Chapter 28, the upload rate of one peer | none, 0 to 1; bits per second | 13, 28 |
 | S | S | Service time: how long one request takes with no waiting | seconds | 2 |
 | C_s | C sub s | Coefficient of variation of service time (standard deviation divided by mean) | none | 2 |
-| σ | sigma | Share of work that waits in line | none, 0 to 1 | F10, 1 |
-| log2 | log base 2 | How many halvings reach 1 | none | F8, F10 |
+| C_r | C sub r | Capacity of one read replica | queries per second | 18 |
+| σ | sigma | Contention: share of work that waits in line | none, 0 to 1 | F10, 1 |
+| κ | kappa | Coherence: the cost of workers keeping each other up to date | none | 1 |
+| h | h | Hit ratio: the share of lookups the cache answers | none, 0 to 1 | 14 |
+| T | T | How long an outage lasts | seconds | 9 |
+| f | f | In Chapter 5, how far into the current window we are; in Chapter 12, the children of one index page | none | 5, 12 |
+| z | z | How many standard errors to allow for: 1.96 gives 95% confidence | none | 53 |
+| log2 | log base 2 | How many halvings reach 1 | none | F8, F10, 7 |
+| ln | natural log | The logarithm to base e, where e is about 2.718 | none | 2, 7, 42, 59 |
 | O(n) | big-O of n | How the cost of a job grows with the input size | none | F8 |
 
-**Table C.2.** Formulas used in the converted chapters
+**Table C.2.** Formulas used in the book, in chapter order
 
 | Formula | In words | Chapter |
 | --- | --- | --- |
@@ -294,22 +304,43 @@ Each symbol is named, and each formula is given in words first. Chapter numbers 
 | median = middle value of the sorted list | Half the values lie below it and half above | F10 |
 | rank = ceil(p/100 × n) | Nearest-rank percentile: sort the values and read the value at this place | F10 |
 | 2^k and log2 | k doublings, and the number of halvings that reach 1 | F8, F10 |
-| P(all) = p1 × p2 × ... × pk | The chance that independent events all happen is the product of their chances | F10 |
+| P(all) = p1 × p2 × ... × pk | The chance that independent events all happen is the product of their chances. The availability of parts that are all needed works the same way | F10, 9 |
 | capacity = workers × 1,000 / ms per request | Requests per second that a pool of equal workers can serve | F10 |
+| 1 KB = 1,000 bytes; 1 KiB = 1,024 bytes | Decimal and binary byte units, and the same pattern for MB and MiB, GB and GiB | F3 |
+| X(N) = λN / (1 + σ(N − 1) + κN(N − 1)) | Throughput of N workers, slowed by waiting in line and by keeping in step | 1 |
+| N* = √((1 − σ) / κ) | The number of workers at which throughput peaks | 1 |
 | L = λW | Little's Law: requests in the system equal arrival rate times time in the system | F10, 2 |
 | ρ = throughput / capacity | Utilisation is the share of capacity in use | 2 |
 | W = S / (1 − ρ) | Mean latency of a single server with random arrivals and service times | 2 |
 | p99 = ln(100) × S / (1 − ρ), about 4.6 S / (1 − ρ) | The latency that 99 requests in 100 beat, for the same server | 2 |
 | Wq = ρS / (1 − ρ) × (1 + C_s²) / 2 | Pollaczek–Khinchine: mean wait for any service-time spread | 2 |
 | P(at least one slow) = 1 − (1 − q)^N | Tail amplification when a request waits for N servers, each slow with chance q | 2 |
-| bytes in UTF-8 | One byte for a plain English letter; two to four for other characters | F3 |
-| 1 KB = 1,000 bytes; 1 KiB = 1,024 bytes | Decimal and binary byte units, and the same pattern for MB and MiB, GB and GiB | F3 |
+| estimate = previous × (1 − f) + current | Sliding window counter: weight the previous window by how much of it still overlaps | 5 |
+| R + W > N | Every read set shares at least one replica with every confirmed write set | 7 |
+| rounds ≈ log2 N + ln N | Rounds of gossip until about all N nodes know | 7 |
+| drain time = λT / (μ − λ) | The backlog after an outage, divided by the spare rate | 9 |
+| watermark = latest event time seen − allowed lateness | How far event time is taken to be complete | 10 |
+| availability = 1 − p^n | n independent replicas, each down a share p of the time, are rarely all down | 11 |
+| pages read ≈ ceil(log base f of N) + 1 | One index page per level of the tree, plus the row's own page | 12 |
+| n = ceil(L / (c × u)) + 1 | Machines for peak load L, each carrying capacity c at target utilisation u, plus one spare | 13 |
+| average time = h × t1 + (1 − h) × t2 | Hits cost the cache time t1 and misses the database time t2 | 14 |
+| moved share ≈ N / (N + 1); ideal 1 / (N + 1) | Keys that move when a node joins N others: with modulo hashing, and at best | 15 |
+| n ≥ R / (C_r − W) | Read replicas needed: every replica also applies all the writes | 18 |
+| loss rate ≈ nλ × (n − 1)λr / 1 × ... × (n − m)λr / m | A group of n disks that survives m failures loses data only if more fail within the repair time r | 20 |
+| time = N × F / U | One server with upload rate U sends a file of F bits to N machines | 28 |
+| time ≥ largest of F / U, F / d and NF / (U + Nu) | Peer to peer: limited by the server, by one download at rate d, or by all uploads together | 28 |
+| m = −n ln p / (ln 2)²; k = (m / n) ln 2 | Bits m and hash functions k of a Bloom filter for n items and false-positive rate p | 42 |
+| data sent = d × (e^(F/d) − 1) | Restarting a file of size F from the beginning, on a link that drops on average every d | 49 |
+| cosine = shared / √(a × b) | Likeness of two items with a and b listeners and some shared ones | 50 |
+| (p + z²/2n − z√(p(1 − p)/n + z²/4n²)) / (1 + z²/n) | Wilson lower bound: the lowest helpful share that n votes make likely | 53 |
+| idf = ln(stories / stories containing the word) | A rare word says more about a story than a common one | 59 |
+| precision = frauds flagged / all flagged; recall = frauds flagged / all frauds | How many alarms are right, and how many frauds are caught | 67 |
 
 ## Appendix D: Numbers to know
 
 Every number has a basis and a date. The basis says whether it was measured, derived or assumed. A rounded figure for teaching is an assumption: measure your own machine before you plan from it. Nothing here is a vendor figure or a benchmark.
 
-**Table D.1.** Numbers carried from the converted chapters
+**Table D.1.** Numbers worth carrying in your head
 
 | Number | Value | Basis | Source in this book | Date |
 | --- | --- | --- | --- | --- |

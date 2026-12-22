@@ -103,6 +103,7 @@ def prune_tags(doc):
         return
     root = int(val.split()[0])
     kept = {doc.page_xref(i): i for i in range(doc.page_count)}
+    elements = set()  # structure elements that stay
 
     def page_of(x):
         k, v = doc.xref_get_key(x, "Pg")
@@ -123,6 +124,7 @@ def prune_tags(doc):
             elif pg in kept:
                 new.append(str(n))
         if new:
+            elements.add(x)
             doc.xref_set_key(x, "K", "[" + " ".join(new) + "]")
             if pg is not None and pg not in kept:
                 doc.xref_set_key(x, "Pg", "null")
@@ -133,6 +135,10 @@ def prune_tags(doc):
         if walk(n):
             top.append(f"{n} 0 R")
     doc.xref_set_key(root, "K", "[" + " ".join(top) + "]")
+    # The index of table headers: an entry left for a dropped page would keep that page in the file.
+    names = re.findall(r"(\((?:[^()\\]|\\.)*\)|<[0-9A-Fa-f]*>)\s*(\d+) 0 R", doc.xref_get_key(root, "IDTree")[1])
+    names = [f"{key} {ref} 0 R" for key, ref in names if int(ref) in elements]
+    doc.xref_set_key(root, "IDTree", "<</Names[" + " ".join(names) + "]>>" if names else "null")
     # The parent tree: one entry per kept page, keyed by the page's /StructParents number.
     old = {}
     pt = doc.xref_get_key(root, "ParentTree")[1]
@@ -314,9 +320,15 @@ def extract(master_path, kind, label, out, meta_rows):
     # PyMuPDF 1.27 corrupt its heap in select() on Windows (crash 0xc0000374).
     master.close()
     doc = fitz.open(master_path)
-    doc.select(list(range(first, last + 1)))
-    prune_tags(doc)
+    # select() also prunes the tag tree, and on the full book that corrupted memory in most runs
+    # (crash 0xc0000005). Hide the tree from it; prune_tags() does that work.
     cat = doc.pdf_catalog()
+    found, tree = doc.xref_get_key(cat, "StructTreeRoot")
+    doc.xref_set_key(cat, "StructTreeRoot", "null")
+    doc.select(list(range(first, last + 1)))
+    if found == "xref":
+        doc.xref_set_key(cat, "StructTreeRoot", tree)
+    prune_tags(doc)
     doc.xref_set_key(cat, "MarkInfo", "<</Marked true>>")
     doc.xref_set_key(cat, "Lang", "(en-GB)")
     add_cover(doc, heading, f"Pages {first + 1} to {last + 1} of the book")
@@ -358,7 +370,8 @@ def extract_book(master_path, out, meta_rows):
            "pages": str(doc.page_count), "license": LICENCE_URL}
     write_metadata(doc, row)
     out.mkdir(parents=True, exist_ok=True)
-    doc.save(out / fname, garbage=4, deflate=True, clean=False)
+    # garbage=4 compares every object with every other: minutes here, and Typst writes no duplicates.
+    doc.save(out / fname, garbage=1, deflate=True, clean=False)
     meta_rows[fname] = row
     print(f"extract: wrote {fname} ({doc.page_count} pages, the whole book)")
 

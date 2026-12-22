@@ -129,11 +129,19 @@ def typ_string(text):
     return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
+def plain(text):
+    """Text outside code: escaped, with C_s as a subscript and 2^10 as a power."""
+    text = esc(text)
+    text = re.sub(r"(?<![\w\\])([A-Z])\\_([a-z])(?![A-Za-z0-9_])", r"\1#sub[\2]", text)  # C_s prints as a subscript
+    text = re.sub(r"(?<=[\w)])\^(?:\(([^()]*)\)|(\w+))", lambda m: f"#super[{m.group(1) or m.group(2)}]", text)  # 2^10
+    return text
+
+
 def inline(text):
     """Convert Markdown inline syntax to Typst markup."""
     out, pos = [], 0
     for m in INLINE.finditer(text):
-        out.append(esc(text[pos:m.start()]))
+        out.append(plain(text[pos:m.start()]))
         code, bold, ital, ltxt, lurl, lit = m.groups()
         if code is not None:
             out.append(f"#raw({typ_string(code)})")
@@ -146,9 +154,43 @@ def inline(text):
         else:
             out.append(esc(lit))
         pos = m.end()
-    out.append(esc(text[pos:]))
+    out.append(plain(text[pos:]))
     s = "".join(out)
     return re.sub(r"^(\s*)([-+/=]|\d+\.)(?=\s)", lambda m: m.group(1) + "\\" + m.group(2), s)
+
+
+TABLE_WIDTH = 316.8  # points: the 4.4 in text block
+TABLE_CHAR = 4.4     # points: an average character of 8 pt Public Sans, with a little to spare
+
+
+def column_widths(head, body):
+    """Typst widths for a table: natural when it fits, otherwise shared by the amount of text in each column.
+
+    No column gets less than its longest word or more than its longest cell.
+    """
+    def points(word):
+        """Width of a word: capitals and code are wider."""
+        code = 1.15 if "`" in word else 1
+        return sum(1.3 if c.isupper() or c in "mw%" else 1 for c in word.strip("`")) * code * TABLE_CHAR
+
+    def size(cell):
+        words = [points(w) for w in re.split(r"(?<=[-/])|\s+", cell.replace("**", "")) if w]
+        return sum(words) + max(len(words) - 1, 0) * TABLE_CHAR / 2 + 10, max(words, default=0) + 10
+
+    cols = [[size(r[i]) for r in [head] + body] for i in range(len(head))]
+    whole = [max(c[0] for c in col) for col in cols]
+    least = [max(c[1] for c in col) for col in cols]
+    if sum(whole) <= TABLE_WIDTH:
+        return ["auto"] * len(head)
+    weight = [sum(c[0] for c in col) ** 0.5 for col in cols]
+
+    def share(k):
+        return [min(max(k * w, lo), hi) for w, lo, hi in zip(weight, least, whole)]
+    low, high = 0, TABLE_WIDTH
+    for _ in range(40):
+        k = (low + high) / 2
+        low, high = (k, high) if sum(share(k)) < TABLE_WIDTH else (low, k)
+    return [f"{w:.0f}fr" for w in share(low)]
 
 
 def caption(text):
@@ -199,11 +241,12 @@ class Converter:
         cells = [[c.strip() for c in r.strip().strip("|").split("|")] for r in rows]
         head, body = cells[0], [r for r in cells[2:]]
         n = len(head)
+        body = [(r + [""] * n)[:n] for r in body]
+        columns = "(" + ", ".join(column_widths(head, body)) + ",)"
         if cap is None:
-            lines = [f"#block(breakable: true, table(columns: {n}, align: left, stroke: (x, y) => if y == 0 {{ (bottom: 0.7pt) }} else {{ (bottom: 0.25pt + luma(200)) }},",
+            lines = [f"#block(breakable: true, table(columns: {columns}, align: left, stroke: (x, y) => if y == 0 {{ (bottom: 0.7pt) }} else {{ (bottom: 0.25pt + luma(200)) }},",
                      "  table.header(" + ", ".join(f"[*{inline(c)}*]" for c in head) + "),"]
             for r in body:
-                r = (r + [""] * n)[:n]
                 lines.append("  " + ", ".join(f"[{inline(c)}]" for c in r) + ",")
             lines.append("))")
             return "\n".join(lines)
@@ -211,10 +254,9 @@ class Converter:
         num = cap[0]
         lines = [f"#figure(kind: table, supplement: [Table], numbering: _ => {typ_string(num)},",
                  f"  caption: {caption(cap[1])},",
-                 "  table(", f"    columns: {n}, align: {align}, stroke: (x, y) => if y == 0 {{ (bottom: 0.7pt) }} else {{ (bottom: 0.25pt + luma(200)) }},",
+                 "  table(", f"    columns: {columns}, align: {align}, stroke: (x, y) => if y == 0 {{ (bottom: 0.7pt) }} else {{ (bottom: 0.25pt + luma(200)) }},",
                  "    table.header(" + ", ".join(f"[*{inline(c)}*]" for c in head) + "),"]
         for r in body:
-            r = (r + [""] * n)[:n]
             lines.append("    " + ", ".join(f"[{inline(c)}]" for c in r) + ",")
         lines.append("  ))")
         return "\n".join(lines)
@@ -358,9 +400,11 @@ def preamble(title, short):
     let page-no = counter(page).get().first()
     if page-no > 1 {{
       let heads = query(selector(heading.where(level: 1)).before(here()))
+      let next = query(selector(heading.where(level: 1)).after(here()))
+      let opener = next.len() > 0 and next.first().location().page() == here().page()
       let name = if heads.len() > 0 {{ heads.last().body }} else {{ [{inline(short)}] }}
       set text(font: "Public Sans", size: 7.5pt, fill: luma(90))
-      if calc.even(page-no) {{ [#page-no #h(1fr) {inline(short)} ] }} else {{ [#name #h(1fr) #page-no] }}
+      if opener {{ align(if calc.even(page-no) {{ left }} else {{ right }})[#page-no] }} else if calc.even(page-no) {{ [#page-no #h(1fr) {inline(short)} ] }} else {{ [#name #h(1fr) #page-no] }}
     }}
   }})
 #set text(font: "Spectral", size: 10pt, lang: "en", region: "gb")
@@ -487,8 +531,7 @@ def matter_source(conv, path, marker, skip=()):
     for head, rest in split_sections(path, marker):
         if head in skip:
             continue
-        out.append(f"#pagebreak(weak: true)\n= {inline(head)}\n")
-        out.append(conv.convert(rest))
+        out.append(f"#pagebreak(weak: true)\n= {inline(head)}\n\n" + conv.convert(rest))
     return out
 
 

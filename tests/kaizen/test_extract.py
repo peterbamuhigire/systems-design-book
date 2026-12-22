@@ -29,6 +29,7 @@ Second page of chapter one.
 = Chapter 2: Second chapter
 By the end of this chapter you will be able to: - first aim; - second aim 1.3
 #lorem(30)
+#table(columns: 2, table.header[Name][Value], [a], [b])
 """
 
 
@@ -110,6 +111,33 @@ def test_tag_tree_has_no_element_on_a_dropped_page(master, tmp_path):
             continue
         if kind == "xref":
             assert int(val.split()[0]) in pages
+
+
+def test_extract_carries_no_dropped_page(master, tmp_path):
+    """An index left pointing at dropped pages kept every page of the book inside each chapter file."""
+    m = fitz.open(master)
+    assert any("/IDTree" in m.xref_object(x) for x in range(1, m.xref_length()))
+    for label in ("1", "2"):
+        run(master, tmp_path, "--chapter", label)
+        e = fitz.open(next((tmp_path / "out").glob(f"*ch{label}-*.pdf")))
+        pages = [x for x in range(1, e.xref_length()) if e.xref_get_key(x, "Type")[1] == "/Page"]
+        assert len(pages) == e.page_count
+        ids = sum(e.xref_get_key(x, "IDTree")[0] == "dict" for x in range(1, e.xref_length()))
+        assert ids == (label == "2"), "the chapter with the table keeps its index"
+
+
+def test_tag_tree_is_out_of_the_way_while_pages_are_selected(master, tmp_path, monkeypatch):
+    """PyMuPDF's own tag pruning corrupted memory in select() on the full book (crash 0xc0000005)."""
+    seen, real = [], fitz.Document.select
+
+    def select(doc, pages):
+        seen.append(doc.xref_get_key(doc.pdf_catalog(), "StructTreeRoot")[0])
+        return real(doc, pages)
+    monkeypatch.setattr(fitz.Document, "select", select)
+    run(master, tmp_path, "--chapter", "2")
+    assert seen == ["null"]
+    e = fitz.open(next((tmp_path / "out").glob("*ch2-*.pdf")))
+    assert e.xref_get_key(e.pdf_catalog(), "StructTreeRoot")[0] == "xref", "the tags are back in the file"
 
 
 def test_meta_file_keeps_other_rows_and_description_length(master, tmp_path):

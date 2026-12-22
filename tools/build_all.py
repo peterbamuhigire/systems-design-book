@@ -17,17 +17,23 @@ Steps, each from the repository root:
 Every part is cut from the same whole-book master, so page numbers and cross
 references agree across the book, part and chapter PDFs. Extraction updates
 tools/pdf_meta.csv. Stops at the first failing step and exits with its status.
-Needs the typst command and PyMuPDF. Each part takes 5 to 10 minutes to extract.
+Needs the typst command and PyMuPDF. The extracts run four at a time.
 """
 import argparse
+import concurrent.futures
+import csv
 import pathlib
 import subprocess
 import sys
+import tempfile
 import time
+
+import extract
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MASTER = "build/master/pdf/book.pdf"
 PARTS = range(10)
+WORKERS = 4
 
 
 def run(args):
@@ -46,6 +52,28 @@ def step(name, args):
         raise SystemExit(code)
 
 
+def extract_all():
+    """Extract the parts and the book, a few at a time.
+
+    One process each, because PyMuPDF crashed when one process held two handles on the
+    master (see extract.py), and one metadata file each, joined at the end.
+    """
+    jobs = [("book", ["--book"])] + [(f"part {n}", ["--part", str(n)]) for n in PARTS]
+    with tempfile.TemporaryDirectory() as tmp:
+        def job(item):
+            name, args = item
+            meta = pathlib.Path(tmp) / (name.replace(" ", "") + ".csv")
+            step(f"extract {name}", ["tools/extract.py", "--master", MASTER, *args, "--meta", str(meta)])
+            return meta
+        with concurrent.futures.ThreadPoolExecutor(WORKERS) as pool:
+            metas = list(pool.map(job, jobs))
+        rows = {}
+        for meta in metas:
+            with meta.open(encoding="utf-8", newline="") as f:
+                rows.update({r["file"]: r for r in csv.DictReader(f)})
+        extract.update_meta(extract.META, rows)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--skip-typeset", action="store_true", help="reuse the existing master")
@@ -55,11 +83,7 @@ def main(argv=None):
         step("typeset", ["tools/typeset.py", "--book"])
     if not (ROOT / MASTER).exists():
         raise SystemExit(f"build_all: {MASTER} not found; run without --skip-typeset")
-    # One process per extraction, one at a time: each rewrites tools/pdf_meta.csv, and
-    # PyMuPDF crashed when one process held two handles on the master (see extract.py).
-    for n in PARTS:
-        step(f"extract part {n}", ["tools/extract.py", "--master", MASTER, "--part", str(n)])
-    step("extract book", ["tools/extract.py", "--master", MASTER, "--book"])
+    extract_all()
     step("check extracts", ["tools/check_extracts.py", "build/pdf"])
     step("check pdf", ["tools/check_pdf.py", *([] if a.final else ["--draft"]), "build/pdf"])
     step("export web", ["tools/export_web.py"])
