@@ -12,6 +12,7 @@ import hashlib
 import json
 import os
 import pathlib
+import sys
 import tempfile
 
 from labs.fraud import data, model
@@ -161,7 +162,7 @@ if __name__ == "__main__":
     args = ap.parse_args()
     where = args.runs_dir or tempfile.mkdtemp(prefix="ch71-")
     runs_path, registry_path = os.path.join(where, "runs.jsonl"), os.path.join(where, "registry.json")
-    print(f"runs log and registry in {where}")
+    print(f"runs log and registry in {where}", file=sys.stderr)  # the path differs on every run
 
     same, seeds, shuffled = part_a(runs_path)
     print("\nPart A: what makes two runs give the same model?")

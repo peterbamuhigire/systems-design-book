@@ -51,6 +51,23 @@ def test_f6_gather_changes_no_files(tmp_path, monkeypatch):
     assert list(tmp_path.iterdir()) == []
 
 
+def test_f6_a_failed_step_does_not_print_the_message_for_a_good_one():
+    good = {s["step"]: s["detail"] for s in workshop.check_setup(GOOD)}
+    bad = {s["step"]: s["detail"] for s in workshop.check_setup(
+        {"cwd_has_repo_files": False, "python_version": None, "git_version": None, "venv_active": False})}
+    assert all(good[step] != bad[step] for step in workshop.STEPS)
+
+
+@pytest.mark.parametrize("line,version", [
+    ("git version 2.43.0", "2.43.0"),
+    ("git version 2.45.1.windows.1", "2.45.1.windows.1"),
+    ("git version 2.39.3 (Apple Git-146)", "2.39.3"),
+    ("", None),
+])
+def test_f6_git_version_is_read_on_every_system(line, version):
+    assert workshop.parse_git_version(line) == version
+
+
 # ---- F7: market prices -----------------------------------------------------
 
 PRICES = {"maize": 2500, "beans": 4200, "rice": 5000, "sugar": 4800}
@@ -148,7 +165,7 @@ def test_f9_committed_result_block_matches_output():
     out = subprocess.run([sys.executable, "-B", "-m", "labs.ch01_scalability.usl_lab"], cwd=ROOT,
                          capture_output=True, text=True, encoding="utf-8")
     assert out.returncode == 0
-    assert record.RESULT_LINE in out.stdout or record.matches_committed(out.stdout)
+    assert record.RESULT_LINE in out.stdout
 
 
 def test_f9_lab_is_offline_and_stdlib_only():
@@ -164,6 +181,14 @@ def test_f10_percentile_hand_cases():
     assert stats.percentile([5, 5, 5, 5], 99) == 5
     assert stats.percentile(list(range(1, 101)), 99) == 99
     assert stats.percentile([3, 1, 2], 100) == 3
+
+
+def test_f10_percentile_rank_is_exact_for_every_whole_percent():
+    for n in (1, 3, 10, 25, 28, 50, 100, 200, 1000):
+        values = list(range(1, n + 1))
+        for p in range(101):
+            assert stats.percentile(values, p) == max(1, -(-p * n // 100)), (p, n)
+    assert stats.percentile(list(range(1, 1001)), 99.9) == 999
 
 
 def test_f10_percentile_rejects_bad_input():

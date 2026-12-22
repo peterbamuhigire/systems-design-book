@@ -19,7 +19,7 @@ Chapters 27 to 30 step back from single components to the shape of a whole syste
 | 29 | Serverless: code that runs only when called |
 | 30 | Microservices: one system split into many |
 
-*At the end of this part* you can set two shapes side by side, measure what each costs and choose one. Each lab does exactly that.
+*At the end of this part* you can set two shapes side by side, measure what each costs and choose one.
 
 ## Chapter 27: Event-driven architecture
 
@@ -67,13 +67,11 @@ By the end of this chapter you will be able to:
 
 **Snapshot.** A snapshot is a saved copy of a read model's state, so a restart replays only the events since the snapshot.
 
-This is drawn in Figure 27.1.
+Figure 27.1 follows 1,000 orders through the three steps, with the undo steps running back underneath.
 
 ![Top row, left to right: the wallet service charges 7,000 shillings, the dispatch service assigns a rider and the rider delivers. Of 1,000 orders, 966 are charged; the other 34 fail to pay and need no undo. After that, 862 get a rider and 834 are delivered. Second row, right to left: the undo steps. In 104 orders no rider is found, so the charge is refunded. In 28 orders the delivery fails, so the rider is released and then the charge is refunded. Bottom: the log of one order whose delivery failed, seven events in order: order placed, payment captured, rider assigned, delivery failed, rider released, payment refunded, order cancelled.](../figures/part3/figure_27_1.svg)
 
 **Figure 27.1.** Each failed step undoes the ones before it, and every step is an event in the log. The undo steps run from right to left, and the log at the bottom records them like any other step. Source: section 27.3.
-
-No order ends half done: a failed step triggers the compensations for every step before it, and the log holds both the steps and their reversals.
 
 *Takeaway.* Record facts as events and undo a failed step with a new compensating fact, because a saga cannot roll back, and make every read model safe to replay.
 
@@ -173,7 +171,7 @@ The read model skips any event it has already applied:
 | `--duplicate-rate 0.05 --no-dedupe` | wrong by 245,000; 28 riders wrong (deduplicated: correct, 211 duplicates) |
 | `--rider-availability 0.6` | 391 no rider, 402 refunds, 562 delivered |
 
-The saga never leaves money taken without a delivery, and the log never lies. What goes wrong goes wrong in the read models, and replaying the log puts it right.
+In every run each refund has its cause in the log, and no sender is left paying for a parcel that did not arrive. The wrong totals are all in the read models, and a replay corrects them.
 
 *When your result differs.* The bus and the riders use fixed seeds, so every count must match Table 27.2 exactly. If the event count differs, check that you did not change `--duplicate-rate` or `--rider-availability` in the default run, and that the file is unchanged.
 
@@ -220,7 +218,7 @@ The answers are under Chapter 27 in the free answers book, *Systems Design by Do
 
 ### 27.9 Design record: A saga step record for the parcel flow
 
-The artefact here is a failure-mode table (template in Appendix A). Table 27.3 fills one from the lab results and the answer-key extensions.
+A saga is only as good as its undo steps, so this failure-mode table (template in Appendix A) sets each step, and each view built from the log, beside its failure and the response. The first row of Table 27.3 decides most: a single try pays back only 122 of 132 senders, so refunds are retried until they succeed. For your own system, replace the parcel steps with yours and begin with the step whose undo moves money.
 
 **Table 27.3.** Saga step and read-model record for the parcel service
 
@@ -231,8 +229,6 @@ The artefact here is a failure-mode table (template in Appendix A). Table 27.3 f
 | Wallet read model | Redelivery: skip event IDs already applied | Wallet 5,838,000; without it 5,866,000, wrong by 28,000 (from the lab) | Event IDs are not unique |
 | Order status view | Reordering: ignore older versions per order | Wrong status for 14 orders with last-event-wins, 0 with versions (from the extensions) | Events cross regions |
 | Restart | Replay from a snapshot every 1,000 events | 154 of 4,154 events replayed, same state (from the extensions) | The log grows fast |
-
-Now do the same for your own system.
 
 ### 27.10 Notes for practitioners: What production adds to this chapter
 
@@ -254,8 +250,6 @@ Now do the same for your own system.
 
 *Failure stories.* Chris Richardson's account of the saga pattern points out that sagas lack the isolation of a database transaction, so concurrent requests can see or act on half-finished work. He recommends countermeasures such as semantic locks (marking a record as still in progress) and version checks. Source: Richardson, *Microservices Patterns*, Manning, 2018, the chapter on transactions with sagas, details checked in December 2026.
 
-*Further reading.* Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, the chapters on derived data and stream processing.
-
 ### 27.11 Summary: Events record facts, and compensations undo steps by adding new facts
 
 - Events record facts; the log keeps them in order; read models are derived and can be rebuilt.
@@ -263,7 +257,7 @@ Now do the same for your own system.
 - Delivery is at least once and sometimes out of order: deduplicate by event ID and version per entity.
 - Replay fixes read models; snapshots keep replay short.
 
-Further reading: Hector Garcia-Molina and Kenneth Salem, "Sagas", SIGMOD, 1987. Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, the chapter on stream processing.
+Further reading: Hector Garcia-Molina and Kenneth Salem, "Sagas", SIGMOD, 1987. Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, the chapters on derived data and stream processing.
 
 ## Chapter 28: Client-server architecture
 
@@ -295,13 +289,13 @@ By the end of this chapter you will be able to:
 
 **Tier.** A tier is one layer of a system with its own servers. Most systems put several tiers behind the client (web, application, database).
 
-*Concurrency models.* A server spends most of each request waiting (on disk, a database, another service). With one thread it serves one request at a time. A thread per request has no bound, and so no protection.
+*Concurrency models.* A server like this one spends most of each request waiting (on disk, a database, another service). With one thread it serves one request at a time. A thread per request has no bound, and so no protection.
 
 **Thread pool.** A thread pool is a fixed number of threads that serve that many requests at once and queue the rest, which bounds memory.
 
 **Event loop.** An event loop is one thread that switches between many waiting requests, using little memory per request.
 
-*Sizing.* By Little's Law (Chapter 2), the requests in progress equal the arrival rate times the wait. To serve 300 requests a second that each wait 50 ms you need 300 × 0.05 = 15 requests in progress, so 15 threads. In symbols, L = R × W, where L is the requests in progress, R the arrival rate and W the wait. Waiting is what threads and event loops overlap; computing is not. In CPython only one thread runs Python code at a time, so CPU-bound requests need processes, not threads.
+*Sizing.* By Little's Law (Chapter 2), the requests in progress equal the arrival rate times the wait. To serve 300 requests a second that each wait 50 ms you need 300 × 0.05 = 15 requests in progress, so 15 threads. In symbols, L = R × W, where L is the requests in progress, R the arrival rate and W the wait. Waiting is what threads and event loops overlap; computing is not. In the standard build of CPython only one thread runs Python code at a time, so CPU-bound requests need processes, not threads. (A free-threaded build, offered since Python 3.13, removes that limit.)
 
 **Peer to peer.** In a peer-to-peer system every machine is both client and server. From one server, sending a 200 MB file (1,600 megabits) to 40 laptops over a 20 megabit-a-second link takes 40 × 1,600 / 20 = 3,200 seconds. In symbols, the time is N × F / U, where N is the number of machines, F the file size in bits and U the server's upload rate. Peer to peer, there are three limits, and the time is at least the largest of them. The server must send every piece once, which takes F / U. Each peer must download the whole file at its rate d, which takes F / d. Together, the server and the peers must upload N copies, which takes N × F / (U + N × u), where u is each peer's upload rate. Every new peer adds capacity.
 
@@ -309,19 +303,17 @@ By the end of this chapter you will be able to:
 
 **Tit-for-tat.** Tit-for-tat is a rule in which a peer uploads first to the peers that upload to it, which rewards sharing and starves the ones that take without giving.
 
-This is drawn in Figure 28.1.
+Figure 28.1 shows what crosses the server's link in each case.
 
 ![Left: one server with a 20 Mbit/s upload link sends the whole 200 MB pack to every laptop, so 40 copies cross the one link. Right: the same server on the same 20 Mbit/s link sends each laptop a different piece, and the laptops, each with 5 Mbit/s of upload, pass the pieces to one another. Two bars below compare the time until all 40 laptops have the pack: 53.3 minutes from the server and 4.9 minutes peer to peer.](../figures/part3/figure_28_1.svg)
 
 **Figure 28.1.** From one server every copy crosses its link; peer to peer, laptops pass pieces on. The server's link is the same in both drawings; what changes is how many times each piece crosses it. Source: section 28.3.
 
-From the server, the time grows with every laptop. Peer to peer, each new laptop also adds upload, so the time barely grows.
-
 *Takeaway.* A server's capacity is shared, so bound the work in progress with Little's Law, and let peers carry big files while the server keeps authority.
 
 ### 28.4 Worked example: A 200 MB pack takes 53 minutes from the server and 5 from peers
 
-F = 200 MB = 1,600 megabits. Each laptop downloads at d = 20 megabits a second and uploads at u = 5. From the server: 40 × 1,600 / 20 = 3,200 s, 53.3 minutes. Peer to peer: F / U = 80 s, F / d = 80 s, and 40 × 1,600 / (20 + 40 × 5) = 291 s. The largest is 291 s, 4.8 minutes; the lab's simulation of 2 MB pieces takes 4.9. Table 28.1 shows the other half: how many requests a second each server model handles when each request waits.
+F = 200 MB = 1,600 megabits. Each laptop downloads at d = 20 megabits a second and uploads at u = 5. From the server: 40 × 1,600 / 20 = 3,200 s, 53.3 minutes. Peer to peer: F / U = 80 s, F / d = 80 s, and 40 × 1,600 / (20 + 40 × 5) = 291 s. The largest is 291 s, 4.8 minutes; the lab's simulation of 2 MB pieces takes 4.9. Table 28.1 shows the other half: how many requests a second each server model handles when each request waits. The last two models set no limit of their own, but the lab sends only 64 requests at a time, and 64 / 0.05 = 1,280.
 
 **Table 28.1.** Requests per second by server model with a 50 ms wait
 
@@ -329,8 +321,8 @@ F = 200 MB = 1,600 megabits. Each laptop downloads at d = 20 megabits a second a
 | --- | --- | --- |
 | One thread | 20 | 20 |
 | Pool of 8 | 157 | 160 |
-| Thread per request | 972 | (no bound) |
-| Event loop | 991 | (no bound) |
+| Thread per request | 972 | 1,280 (64 clients) |
+| Event loop | 991 | 1,280 (64 clients) |
 
 *Steps to check the times.*
 
@@ -364,8 +356,8 @@ A pool lets a fixed number of requests run and queues the rest:
 
 ```python
 class Pool(socketserver.ThreadingMixIn, http.server.HTTPServer):
-    """At most `size` requests handled at once, like a fixed pool of worker threads;
-    the rest wait in line."""
+    """At most `size` requests handled at once; the rest wait in line. Each waiting
+    request still has a thread here; a pool with fixed workers would not start one."""
     request_queue_size = 256
 
     def __init__(self, addr, handler, size=8):
@@ -409,11 +401,11 @@ def p2p_lower_bound(n, file_mb, server_mbps, peer_mbps, download_mbps):
 | B: `--peers 200` | server 266.7 min; peer to peer best 5.2, simulated 5.3 |
 | B: `--peer-mbps 1` | server 53.3 min; peer to peer best 17.8, simulated 17.9 |
 
-Concurrency multiplies a server's throughput only for the waiting part of each request. And distributing a big file is limited by total upload capacity: a server's alone, or everyone's.
+Concurrency multiplies a server's throughput only for the waiting part of each request.
 
 *When your result differs.* Part A depends on the machine, so compare ratios and order, not exact requests per second: the pool should sit just under Little's Law, and the thread and event-loop models far above it. Part B has a fixed seed, so its times must match Table 28.2. If they differ, check `--peers` and `--peer-mbps`.
 
-*Limits of the lab.* Part A runs client and server on one machine over the loopback address, so there is no network delay or packet loss. Part B assumes peers stay until the end and always have the pieces others need; real swarms lose peers and pieces. It also assumes that the room's Wi-Fi can carry every upload at once, 20 + 40 × 5 = 220 megabits a second here.
+*Limits of the lab.* Part A runs client and server on one machine over the loopback address, so there is no network delay or packet loss. Its pool bounds the requests being worked on and not the number of threads, so it does not show the memory a fixed pool saves. Part B assumes peers stay until the end and always have the pieces others need; real swarms lose peers and pieces. It also assumes that the room's Wi-Fi can carry every upload at once, 20 + 40 × 5 = 220 megabits a second here.
 
 *Check your work.*
 
@@ -456,7 +448,7 @@ The answers are under Chapter 28 in the free answers book, *Systems Design by Do
 
 ### 28.9 Design record: A server and distribution record for the e-library
 
-The artefact here is a decision record (template in Appendix A). Table 28.3 fills one from the lab results and the answer-key extensions; the Part A figures are from the build machine and will differ on yours.
+Two choices are kept apart in this decision record (template in Appendix A): how the server handles requests, and who carries the textbook pack. In Table 28.3 the second is settled by 4.9 minutes against 53.3. The Part A figures are from the build machine and will differ on yours, so measure your own server. If you plan to use peers, count how many of your machines will really upload, because that number moves the time most.
 
 **Table 28.3.** Server model and distribution record for the e-library
 
@@ -467,8 +459,6 @@ The artefact here is a decision record (template in Appendix A). Table 28.3 fill
 | Term-start textbook pack | Seed once from the server, then peers share pieces | 4.9 minutes simulated against 53.3 from the server alone (from the lab, Part B) | Laptops stop uploading |
 | Peer upload | Assume every laptop uploads | If half upload nothing, 8.9 minutes (from the extensions) | Many laptops are on battery |
 | Access and the catalogue | Kept on the server; a checksum on every piece | Not measured in the lab (assumption) | Content must be withdrawn |
-
-Now do the same for your own system.
 
 ### 28.10 Notes for practitioners: What production adds to this chapter
 
@@ -487,8 +477,6 @@ Now do the same for your own system.
 - Does the server still decide who may read what?
 
 *Failure stories.* Dan Kegel's essay on the C10K problem describes the move from a thread or process per connection to event-driven servers, because thousands of threads exhaust memory and scheduling time. Source: Kegel, "The C10K problem", kegel.com, first published 1999 and revised afterwards, details checked in December 2026. Bram Cohen's paper on BitTorrent describes tit-for-tat as the answer to peers that download without uploading (Cohen, "Incentives Build Robustness in BitTorrent", 2003, details checked in December 2026).
-
-*Further reading.* James Kurose and Keith Ross, *Computer Networking: A Top-Down Approach*, Pearson, on peer-to-peer file distribution.
 
 ### 28.11 Summary: The server is shared by every client, so bound it and let peers carry bulk bytes
 
@@ -511,7 +499,7 @@ Further reading: James Kurose and Keith Ross, *Computer Networking: A Top-Down A
 
 A savings and loans cooperative lets members check balances and request loans by dialling an Unstructured Supplementary Service Data (USSD) code. The menu service is small, but its traffic is uneven: almost nothing at night, a morning rush, an evening rush, and sudden bursts when a short message service (SMS) promotion tells every member to dial in at noon. Two always-on servers sit idle most of the day.
 
-A serverless platform runs the code only when a request comes, and bills per request. That looks ideal, until a member dialling at 3 a.m. waits almost a second for the platform to start an instance. This chapter measures that wait and finds the point where always-on servers become cheaper. The question: when is paying per request the better deal, and who pays the cold-start wait?
+A serverless platform runs the code only when a request comes, and bills per request. That looks ideal, until a member dialling at 3 a.m. waits almost a second for the platform to start an instance. The question: when is paying per request the better deal, and who pays the cold-start wait?
 
 ### 29.2 Learning goals: Judge when on-demand code beats servers, and what it costs in waits
 
@@ -539,13 +527,11 @@ By the end of this chapter you will be able to:
 
 *Limits.* Execution time limits, no reliable local state between requests, concurrency limits, and harder local testing. Session state (a USSD session spans several requests) must live in an external store.
 
-This is drawn in Figure 29.1.
+Figure 29.1 times a warm request against a cold one, then marks the night's 18 requests.
 
 ![Two time bars on one scale. When a warm instance is idle, a request is answered in 60 ms. When none is idle, the platform first starts an instance for 800 ms and then answers, 860 ms in all. Below, a line from 00:00 to 05:00 marks the night's 18 requests; 7 of them, drawn as orange squares, had no request in the 10 minutes before them and were cold. The other 11, drawn as blue circles, found the instance still warm. Over the whole day 57 of 667,351 requests were cold.](../figures/part3/figure_29_1.svg)
 
 **Figure 29.1.** A request waits for a cold start only when no warm instance is idle. Most requests at night still find a warm instance, and a gap of more than 10 minutes is what makes one cold. Source: section 29.3.
-
-The same rule makes daytime fast and night-time slow: a warm instance is waiting only if requests come often enough to keep one.
 
 *Takeaway.* Serverless wins when traffic is low or spiky, and cold starts fall on the quiet hours and the bursts, so keep session state outside the function.
 
@@ -566,8 +552,6 @@ At the lab's prices (assumptions, not a provider's list), the day costs $0.29 se
 
 Serverless first costs more at 16.5 times today's traffic. After that the servers are dearer again for two short stretches: from about 18.0 to 20.5 times, when a fifth server is added, and from about 24.0 to 24.6 times, when a sixth is. From there to 30 times, serverless costs more.
 
-Price a pay-per-request bill like any cost sheet (Chapter F10): count requests, multiply by the price per million, add storage and egress, and date every price.
-
 *Steps to check the bill.*
 
 1. Count the night requests that were cold: 7 of 18 is 39%.
@@ -576,9 +560,25 @@ Price a pay-per-request bill like any cost sheet (Chapter F10): count requests, 
 
 *Try it with.* At x30 traffic the lab gives $8.79 serverless and six servers at $7.20. Which is cheaper, by how much a day, and what does one more always-on server add to the servers' bill?
 
+*A bill for twelve months.* Price a pay-per-request bill like any cost sheet (Chapter F10): count the units, multiply by the price per unit, and date every price. Then separate what flows from what is stored. Requests, running time and bytes sent are paid for once. Stored data is paid for again every month until someone deletes it.
+
+Take the menu at 20,000,000 requests a month, about 30 of the lab's days. Each request runs for 60 ms, sends a 2 KB reply and leaves a 3 KB log record, so the logs grow by 60 GB a month. These example prices are made up for the exercise and are not quotes: UGX 100 a month for each GB held at the month's end, 750 per million requests, 15 per 1,000 seconds of running time and 350 per GB sent. Table 29.2 shows the bill.
+
+**Table 29.2.** Twelve months of the USSD menu at example prices, in whole UGX
+
+| Line | Kind | Month 1 | Month 12 | Twelve months | With logs kept 3 months |
+| --- | --- | --- | --- | --- | --- |
+| Log storage | stored | 6,000 | 72,000 | 468,000 | 198,000 |
+| Requests | flows | 15,000 | 15,000 | 180,000 | 180,000 |
+| Running time | flows | 18,000 | 18,000 | 216,000 | 216,000 |
+| Bytes sent | flows | 14,000 | 14,000 | 168,000 | 168,000 |
+| Total | | 53,000 | 119,000 | 1,032,000 | 762,000 |
+
+Storage is the smallest line in month 1 and the largest over the year, because month 12 pays for twelve months of logs: 12 × 60 × 100 = 72,000. Deleting logs older than three months stops the growth and saves UGX 270,000. First check how long the cooperative must keep its records.
+
 ### 29.5 Trade-offs: Paying per use buys cheap quiet hours and sells off the first request
 
-- *Pay per use against pay for capacity.* Servers win for high, steady traffic. Choose this when traffic is low, spiky or hard to forecast; that is where serverless wins.
+- *Pay per use against pay for capacity.* Servers win for high, steady traffic. Choose serverless when traffic is low, spiky or hard to forecast.
 - *Cold starts against cost.* Keeping instances always warm (provisioned) removes cold starts and brings back the cost of idle capacity. Choose this when a slow first request costs users more than the idle capacity costs you.
 - *Start-up time is yours to shrink.* Small packages, lazy initialisation and reused connections shorten every cold start.
 - *Lock-in.* Function code is portable; triggers, permissions and the surrounding services often are not.
@@ -625,10 +625,11 @@ For each request, the platform reclaims instances idle too long, then reuses the
 5. Reclaim idle instances after 1 minute: `--keep-warm-min 1`.
 6. In Part B, find where serverless stops being cheaper.
 7. Make start-up slow: `--cold-ms 3000`. What changes, and what does not?
+8. Price twelve months: `--bill`, then `--bill --keep-months 3`. Which line is the largest each time?
 
-*Results to expect.* Table 29.2 gives the results (from the lab, seed 1).
+*Results to expect.* Table 29.3 gives the results (from the lab, seed 1). Step 8 prints the figures in Table 29.2.
 
-**Table 29.2.** Lab results: cold starts and cost for a day of USSD traffic
+**Table 29.3.** Lab results: cold starts and cost for a day of USSD traffic
 
 | Run | Result |
 | --- | --- |
@@ -644,9 +645,9 @@ The cost of both options is drawn in Figure 29.2. The horizontal axis is traffic
 
 **Figure 29.2.** The serverless line first crosses the servers' step line at about 16.5 times today's traffic. The servers' line rises in steps because servers are bought whole, so the two lines cross more than once. Source: section 29.7.
 
-Cold starts are rare by count and concentrated by time: they fall on the night's few users and on everyone in a burst. Serverless is about eight times cheaper for this service today, and stays cheaper until traffic reaches about 16.5 times today's.
+Serverless is about eight times cheaper for this service today, and stays cheaper until traffic reaches about 16.5 times today's.
 
-*When your result differs.* The seed and the hourly profile are fixed, so the counts must match Table 29.2 exactly. If the cold starts differ, check that `--burst`, `--keep-warm-min` and `--cold-ms` are at their defaults.
+*When your result differs.* The seed and the hourly profile are fixed, so the counts must match Table 29.3 exactly. If the cold starts differ, check that `--burst`, `--keep-warm-min` and `--cold-ms` are at their defaults.
 
 *Limits of the lab.* The platform is a simple model with made-up prices. Real providers reclaim instances by their own rules, charge for memory and duration in their own units, and change both over time. Use the lab to learn the shape of the cost and not to forecast a bill.
 
@@ -689,27 +690,30 @@ The answers are under Chapter 29 in the free answers book, *Systems Design by Do
 
 10. Think of something your home, farm or business could either pay for per use or own, such as a maize sheller or a printer. Write both monthly costs, find the number of uses at which owning becomes cheaper, and decide which suits an ordinary month.
 
+*Price a year*
+
+11. A clinic's app stores 40 GB of new scans each month, deletes none, and sends 100 GB a month to doctors' phones. At the example prices of Table 29.2, what do storage and sending each cost over twelve months? In which month does storage first cost more than sending, and which line would you cut first?
+
 ### 29.9 Design record: A hosting decision record for the USSD menu
 
-The artefact here is a decision record (template in Appendix A). Table 29.3 fills one from the lab results and the answer-key extensions. The prices are the lab's assumptions, not a provider's list.
+Where should the menu run? The number that could overturn the answer in Table 29.4 is the break-even, 16.5 times today's traffic, so this decision record (template in Appendix A) puts it in the last column of the first row. The prices are the lab's assumptions, not a provider's list. For your own service, use your provider's prices with the date you read them, and work out the break-even again.
 
-**Table 29.3.** Hosting decision record for the USSD menu service
+**Table 29.4.** Hosting decision record for the USSD menu service
 
 | Decision | Choice | Cost and evidence | Revisit when |
 | --- | --- | --- | --- |
 | Hosting | Serverless for now | $0.29 a day against $2.40 for two servers (from the lab, Part B; prices are assumptions) | Traffic passes 16.5 times today's |
 | Idle time before reclaim | Keep the platform default | 57 cold starts a day; with 1 minute, 563 (from the lab) | Night users complain |
-| Noon promotions | Provision 5 instances before a promotion | Cold starts on a noon burst fall from 181 to 125; 20 instances give 12 (from `solutions/ch29_serverless/extensions.py`) | The idle cost of provisioned instances grows |
+| Noon promotions | Provision 5 instances before a promotion | On a day with a noon burst, cold starts fall from 181 to 125; 20 instances give 12 (from `solutions/ch29_serverless/extensions.py`) | The idle cost of provisioned instances grows |
 | Start-up time | Keep it near 200 ms | Cold starts at noon: 31 at 200 ms, 127 at 800 ms, 397 at 3,000 ms (from the extensions) | The code gains heavy start-up work |
 | Session state | An external store, not the instance | Not measured in the lab (assumption) | A session spans many requests |
-
-Now do the same for your own system.
+| Log records | Delete after three months, if the record-keeping rules allow | UGX 762,000 a year against 1,032,000 (from the lab, `--bill`; example prices) | An auditor needs older logs |
 
 ### 29.10 Notes for practitioners: What production adds to this chapter
 
 *Skippable on a first reading.*
 
-*Production realities.* Providers set their own limits on running time, memory, package size and concurrent instances, and change them; read the current figures from the provider's documentation before you design. Measure cold starts from real logs, by hour, since a cold start's cost depends on the runtime and the start-up code. Also budget for the services around the functions (gateways, queues, logs), which often cost more than the functions.
+*Production realities.* Providers set their own limits on running time, memory, package size and concurrent instances, and change them; read the current figures from the provider's documentation before you design. Measure cold starts from real logs, by hour, since a cold start's cost depends on the runtime and the start-up code. Also budget for the services around the functions (gateways, queues, logs), which can cost more than the functions.
 
 *Review checklist.*
 
@@ -776,13 +780,13 @@ By the end of this chapter you will be able to:
 
 **Failure isolation.** Failure isolation is the set of measures that keep one service's trouble from spreading: timeouts on every call, circuit breakers (Chapter 11), bulkheads (Chapter 25) and fallbacks.
 
-This is drawn in Figure 30.1.
+Figure 30.1 times one crash, from the last heartbeat to the last failed call.
 
 ![A timeline in seconds after weather-2, one of four instances, crashes at 0. Its last heartbeat came 3.6 seconds before the crash. The registry goes on listing it for the TTL of 15 seconds after that heartbeat, until 11.4 seconds. The callers copied the registry's list just as the crash happened and keep that copy for 30 seconds. Calls therefore go to the dead instance until 30 seconds, when the callers copy a new list without it. In the lab 151 of 3,600 calls in the whole run fail, all of them in those 30 seconds, which hold about 600 calls; when callers retry on the next instance, 0 fail.](../figures/part3/figure_30_1.svg)
 
 **Figure 30.1.** A dead instance keeps getting calls until the registry notices and callers refresh. Two delays overlap here: the registry drops the dead copy after 11.4 seconds, but the callers keep their old list for 30, so the longer delay decides. Source: section 30.3.
 
-Two delays can add up after a crash: the registry's TTL and the caller's cache. In the lab each instance sends a heartbeat every 5 seconds. Here the callers copied the list just as weather-2 crashed, so they kept it for the full 30 seconds. Calls in that window go to the dead instance, unless the caller retries them elsewhere.
+In the lab each instance sends a heartbeat every 5 seconds. With other timing the two delays can add up; step 2 of the lab asks when.
 
 *Takeaway.* Every service on the synchronous path multiplies the failure odds, so keep that path short, time out every call and give optional services a fallback.
 
@@ -880,7 +884,7 @@ The caller refreshes its cached list when it is older than the cache time, and c
 | `--ttl 6 --cache 5` | 27 failed, over 5.2 s |
 | Part B | 99.50%; 98.51%; 97.04%, or 98.51% with fallbacks; 96.07% |
 
-A crash costs every call made between the crash and the moment callers learn of it, unless they retry elsewhere. And every service added to the synchronous path takes its share off the success rate.
+A crash costs every call made between the crash and the moment callers learn of it, unless they retry elsewhere.
 
 *When your result differs.* Part A uses a fixed seed and Part B is exact arithmetic, so every number must match Table 30.2. If the failures differ, check that `--ttl`, `--cache` and `--retry` are at their defaults for the default run.
 
@@ -928,7 +932,7 @@ The answers are under Chapter 30 in the free answers book, *Systems Design by Do
 
 ### 30.9 Design record: A discovery and dependency record for the advice service
 
-The artefact here is a failure-mode table (template in Appendix A). Table 30.3 fills one from the lab results and the answer-key extensions.
+For the advice service the main risk is another service being down, so its choices go in a failure-mode table (template in Appendix A). The row to argue over in Table 30.3 is which services are required: three give 98.51%, and eight would give 96.07%. List every service that your own request calls, mark each one required or optional, and write the reduced answer that stands in for each optional one.
 
 **Table 30.3.** Discovery and dependency record for the advice request
 
@@ -939,8 +943,6 @@ The artefact here is a failure-mode table (template in Appendix A). Table 30.3 f
 | Lost heartbeats | Do not use a TTL of one interval | With 5% lost, a 6 s TTL wrongly drops a healthy instance 129 times an hour, 11 s 7 times (from `solutions/ch30_microservices/extensions.py`) | The network gets worse |
 | Required services | Profile, weather and soil only | 98.51% success with three; 96.07% with eight (from the lab, Part B) | A fourth service becomes essential |
 | Optional services | Market prices, pest photo, officer notes behind fallbacks | 98.51% with fallbacks against 97.04% without (from the lab, Part B) | A fallback hides stale data too long |
-
-Now do the same for your own system.
 
 ### 30.10 Notes for practitioners: What production adds to this chapter
 
@@ -976,7 +978,7 @@ Further reading: Sam Newman, *Building Microservices*, second edition, O'Reilly,
 
 #### Part 3 closer: Looking back
 
-This part showed that every shape trades simplicity for independence.
+The labs in this part put a number on independence: refunds after a failed step, waits for a cold start, and calls to an instance that is already dead.
 
 *Mixed exercise.* A team of three is building a clinic booking app. Someone proposes twelve microservices. Using Chapter 30, give two reasons to start with fewer and one sign that would justify splitting later.
 

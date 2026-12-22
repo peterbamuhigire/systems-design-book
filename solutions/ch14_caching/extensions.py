@@ -1,4 +1,4 @@
-"""Chapter 14 answer key, exercises 5 to 7. Run: python -m solutions.ch14_caching.extensions"""
+"""Chapter 14 answer key, exercises 5 to 7, and the cache chosen in Table 14.4. Run: python -m solutions.ch14_caching.extensions"""
 import bisect
 import collections
 import random
@@ -7,10 +7,10 @@ from labs.ch14_caching import fare_cache_lab as lab
 
 
 def invalidation_run(lookups, changes, capacity=400, hours=24):
-    """Exercise 4: 1-day TTL, but a fare change deletes the cached entry."""
+    """Exercise 5: hit ratio when a fare change deletes the cached entry at once, so no answer is stale."""
     step = hours * 3600 / len(lookups)
     cache = collections.OrderedDict()
-    hits = stale = 0
+    hits = 0
     for i, k in enumerate(lookups):
         now = i * step
         fetched = cache.get(k)
@@ -26,11 +26,11 @@ def invalidation_run(lookups, changes, capacity=400, hours=24):
         if len(cache) >= capacity:
             cache.popitem(last=False)
         cache[k] = now
-    return hits / len(lookups), stale / len(lookups)
+    return hits / len(lookups)
 
 
 def shifted(n=200_000, seed=18):
-    """Exercise 5: popularity reshuffled halfway through."""
+    """Exercise 6: popularity reshuffled halfway through."""
     a = lab.zipf_lookups(n // 2, seed=14)
     rng = random.Random(seed)
     perm = list(range(lab.ROUTES)); rng.shuffle(perm)
@@ -59,7 +59,7 @@ def windowed_hits(policy, lookups, capacity=100, window=10_000):
 
 
 def slru(lookups, capacity=100, probation_share=0.2):
-    """Exercise 6: new entries wait in a small probation queue; a second hit
+    """Exercise 7: new entries wait in a small probation queue; a second hit
     promotes them to the protected LRU area."""
     p_cap = max(1, int(capacity * probation_share)); m_cap = capacity - p_cap
     probation, main = collections.OrderedDict(), collections.OrderedDict()
@@ -82,10 +82,31 @@ def slru(lookups, capacity=100, probation_share=0.2):
     return hits / len(lookups)
 
 
+def lfu_ttl_run(ttl_s, lookups, changes, capacity=100, hours=24):
+    """Table 14.4: LFU with a TTL. Returns the hit ratio and the share of all answers that were stale."""
+    step = hours * 3600 / len(lookups)
+    cache, counts = collections.OrderedDict(), collections.Counter()   # cache: route -> fetch time
+    hits = stale = 0
+    for i, k in enumerate(lookups):
+        now = i * step
+        counts[k] += 1
+        fetched = cache.get(k)
+        if fetched is not None and now - fetched < ttl_s:
+            hits += 1
+            stale += bisect.bisect_right(changes[k], now) > bisect.bisect_right(changes[k], fetched)
+            continue
+        if fetched is None and len(cache) >= capacity:
+            del cache[min(cache, key=counts.__getitem__)]
+        cache[k] = now
+    return hits / len(lookups), stale / len(lookups)
+
+
 if __name__ == "__main__":
     look = lab.zipf_lookups(200_000); changes = lab.fare_changes()
-    h, st = invalidation_run(look, changes)
-    print(f"ex5 invalidation + 1-day TTL: hit ratio {h:.1%}, stale {st:.2%}")
+    print(f"ex5 invalidation: hit ratio {invalidation_run(look, changes):.1%}")
+    hit, stale = lfu_ttl_run(300, look, changes)
+    print(f"Table 14.4, 100 entries, LFU, 5-minute TTL: hit ratio {hit:.1%}, stale {stale:.2%}, "
+          f"mean {hit * 1 + (1 - hit) * 20:.1f} ms")
     s = shifted()
     for p in ("LRU", "LFU"):
         w = windowed_hits(p, s)

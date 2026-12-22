@@ -54,7 +54,8 @@ def snapshot_restart(every=1000):
     for e in log[last_snapshot:]:
         m.apply(e)
     full = lab.replay(log)
-    return len(log), len(log) - last_snapshot, m.wallet == full.wallet and m.status == full.status
+    same = (m.wallet, m.status, m.rider_busy) == (full.wallet, full.status, full.rider_busy)
+    return len(log), len(log) - last_snapshot, same
 
 
 if __name__ == "__main__":

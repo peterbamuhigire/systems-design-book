@@ -1,6 +1,6 @@
-"""Chapter 66 answer key, exercises 5 to 7. Run: python -m solutions.ch66_fraud_problem.extensions"""
+"""Chapter 66 answer key, exercises 5 to 7, and the limit stated in section 66.7. Run: python -m solutions.ch66_fraud_problem.extensions"""
 from labs.ch66_fraud_problem import problem_lab as lab
-from labs.fraud import data
+from labs.fraud import data, model
 
 
 def breakeven():
@@ -38,9 +38,39 @@ def reported_by(day=30, windows=(7, 14)):
     return out
 
 
+def scams_on_the_victims_phone():
+    """The lab's limit, measured: give each scam the phone its victim was using
+    at the time, then recompute the policy total and the Chapter 67 model."""
+    shared = data.load()
+    in_use, moved = {}, 0
+    original = [x.device for x in shared[0]]
+    try:
+        for x in shared[0]:
+            if x.fraud_kind == "scam":
+                right = in_use.get(x.sender, 1)          # everyone starts with phone 1
+                moved += x.device != right
+                x.device = right
+            elif not x.fraud:                             # a takeover uses the fraudster's phone
+                in_use[x.sender] = x.device
+        data._CACHE["network"] = (shared[0], shared[1], data.features(shared[0], shared[1]))
+        total = lab.policy("verify-swap-or-device")[2]
+        d = data.split()
+        m = model.Logistic().fit(d["train"]["X"], d["train"]["y"])
+        y, amounts = d["test"]["y"], d["test"]["amount"]
+        return {"moved": moved, "policy_total": total, "pr_auc": model.pr_auc(y, m.decision(d["test"]["X"])),
+                "best_cost": model.best_cost(y, m.score(d["test"]["X"]), amounts)[0]}
+    finally:
+        for x, device in zip(shared[0], original):
+            x.device = device
+        data._CACHE["network"] = shared
+
+
 if __name__ == "__main__":
     print(f"ex5 verifying new recipients pays only if a check costs under {breakeven():,.0f}")
     lost, bothered, cost = warn_and_delay()
     print(f"ex6 warn and delay: fraud lost {lost:,.0f}; honest bothered {bothered:,}; total cost {cost:,.0f}")
     for w, kind, n, known in reported_by():
         print(f"ex7 {kind:8} frauds in the {w} days before day 30: {n}; reported by day 30: {known}")
+    r = scams_on_the_victims_phone()
+    print(f"limit, {r['moved']} scams moved to the victim's own phone: SIM-swap or new-device check costs {r['policy_total']:,.0f}; "
+          f"PR-AUC {r['pr_auc']:.3f}; best cost {r['best_cost']:,.0f}")

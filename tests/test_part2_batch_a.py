@@ -62,10 +62,20 @@ def test_ch14_policy_ranking(searches):
     assert round(hr["LRU"], 3) == 0.506 and round(hr["LFU"], 3) == 0.632
 
 
-def test_ch14_scans_hurt_every_policy(searches):
+def test_ch14_report_misses_lower_the_overall_ratio_but_hurt_only_lru_customers(searches):
     scanned = ch14.with_scans(searches)
+    results = {}
     for p in ["LRU", "LFU"]:
-        assert ch14.simulate(p, scanned, 100) < ch14.simulate(p, searches, 100)
+        flags = ch14.hit_flags(p, scanned, 100)
+        results[p] = (sum(flags) / len(flags), *ch14.customer_hits(flags))
+    assert results["LRU"] == pytest.approx((0.461, 0.505, 0.424), abs=0.001)
+    assert results["LFU"] == pytest.approx((0.581, 0.632, 0.634), abs=0.001)
+
+
+def test_ch14_customer_hits_skips_the_report():
+    # 4 searches, a 2-lookup report, 4 searches: the report's flags must not count
+    flags = [True, True, False, False, True, True, False, True, True, True]
+    assert ch14.customer_hits(flags, every=4, scan_len=2, first=1) == (5 / 8, 0.0)
 
 
 def test_ch14_ttl_tradeoff(searches):

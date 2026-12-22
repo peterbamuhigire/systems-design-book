@@ -74,5 +74,5 @@ if __name__ == "__main__":
     print(f"ex6 5,000 bays, 2,000 arrivals: first fit examines {first:,.0f} bays per choice on average; "
           f"a heap pop takes at most about {best} comparisons")
     taken, retries = per_bay_locks()
-    print(f"ex7 a lock per bay, 8 attendants x 3: {taken} bays taken by 24 vehicles, {retries} bays skipped because "
-          "another attendant held them")
+    print(f"ex7 a lock per bay, 8 attendants x 3: {taken} bays taken by 24 vehicles, {retries} bays passed over because "
+          "they were taken or held")

@@ -19,7 +19,7 @@ def test_chapter_6_mistake_and_exercise():
 
 def test_chapter_87_points_to_api():
     text = (ROOT / "book/part8.md").read_text(encoding="utf-8")
-    assert "A partner querying the tables directly is one" in text
+    assert "A partner who queries the tables directly is another; give them an API instead (Chapter 6)" in text
 
 
 def test_answer_present():

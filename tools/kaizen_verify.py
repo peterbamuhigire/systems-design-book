@@ -22,6 +22,7 @@ JOBS = str(max(1, min(4, (os.cpu_count() or 2) // 2)))      # test files run sid
 EXTRA_CHECKS = [
     ("newly completed tasks still pass their acceptance commands", ["tools/kaizen_ac.py"]),
     ("prose gate on converted chapters", ["tools/check_prose.py", "--gate", "book"]),
+    ("sentence openings shared by too many chapters", ["tools/check_openings.py", "--gate"]),
     ("term and glossary gate on converted chapters", ["tools/check_terms.py", "--gate", "book"]),
     ("figure register and numbering gate", ["tools/check_figures.py"]),
     ("figure layout", ["tools/check_svg_layout.py", "figures"]),

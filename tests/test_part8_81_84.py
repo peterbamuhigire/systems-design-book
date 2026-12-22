@@ -60,6 +60,15 @@ def test_81_cannot_reverse_twice_or_reverse_unknown():
         led.reverse("nope", "r3")
 
 
+def test_81_a_reversal_cannot_take_over_a_posting_that_exists():
+    led = mn.Ledger()
+    led.post("a", [("cash", 5), ("fees", -5)])
+    led.post("b", [("cash", -5), ("fees", 5)])
+    with pytest.raises(ValueError):
+        led.reverse("a", "b")
+    assert led.postings[1]["reverses"] is None
+
+
 @pytest.mark.parametrize("seed", [1, 2, 3, 4, 5])
 def test_81_invariant_holds_after_any_sequence(seed):
     rng = random.Random(seed)
@@ -97,6 +106,14 @@ def test_81_reconcile_clean_statement_reports_nothing():
     clean = dict(mn.STATEMENT)
     clean.pop(mn.PLANTED_REF)
     assert mn.reconcile(led, clean, "cash") == []
+
+
+def test_81_a_used_key_with_other_entries_is_refused():
+    led = mn.Ledger()
+    led.post("k1", [("cash", 700), ("contributions", -700)])
+    with pytest.raises(ValueError):
+        led.post("k1", [("cash", 900), ("contributions", -900)])
+    assert led.balance("cash") == 700
 
 
 def test_81_reconcile_reports_amount_mismatch():
@@ -230,6 +247,10 @@ def test_83_budget_used_fraction():
     assert op.budget_used(0, 0) == 0.0
 
 
+def test_83_any_failure_overspends_a_zero_budget():
+    assert op.budget_used(108, 0) > 1
+
+
 def test_83_incident_is_seeded_and_alert_fires_within_stated_minutes():
     a = op.simulate_incident()
     b = op.simulate_incident()
@@ -331,6 +352,12 @@ def test_84_load_test_is_seeded_with_stated_tolerance():
     a = td.load_test(seed=7)
     assert a == td.load_test(seed=7)
     assert abs(a["p95_ms"] - td.LOAD_EXPECTED_P95) <= td.LOAD_TOLERANCE_MS
+
+
+def test_84_p95_takes_the_rounded_up_rank():
+    rng = random.Random(7)
+    times = sorted(80 + rng.expovariate(1 / 40) for _ in range(30))
+    assert td.load_test(seed=7, requests=30)["p95_ms"] == round(times[28], 1)      # 28.5 rounds up to the 29th
 
 
 def test_84_stress_and_volume_are_different_things():

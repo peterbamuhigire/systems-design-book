@@ -36,17 +36,16 @@ def cold_cost(cold_ms_list=(200, 800, 3000), burst_rps=200):
     for ms in cold_ms_list:
         lab.COLD_S = ms / 1000
         r = lab.simulate(burst_rps=burst_rps)
-        out.append((ms, r["cold_by_hour"][12], r["p99_ms"]))
+        out.append((ms, r["cold_by_hour"][12]))
     lab.COLD_S = 0.8
     return out
 
 
-def always_on_at_night():
-    """ex7: the cheapest always-on choice for today's traffic is still two servers;
-    compare the cost per thousand requests."""
+def cost_per_thousand():
+    """ex7: cost of 1,000 requests at today's traffic, serverless and on two always-on servers."""
     r = lab.simulate()
     sl = lab.serverless_cost(r["requests"], r["billed_s"])
-    n, sv = lab.servers_cost(max(lab.HOURLY))
+    _, sv = lab.servers_cost(max(lab.HOURLY))
     return sl / r["requests"] * 1000, sv / r["requests"] * 1000
 
 
@@ -54,7 +53,7 @@ if __name__ == "__main__":
     for n in (0, 5, 20):
         before, after = provisioned(n)
         print(f"ex5 burst of 200/s at noon, {n:2} instances provisioned: {after} cold starts (none provisioned: {before})")
-    for ms, cold, p99 in cold_cost():
+    for ms, cold in cold_cost():
         print(f"ex6 burst of 200/s, cold start {ms:4} ms: {cold} cold starts between 12:00 and 13:00")
-    a, b = always_on_at_night()
+    a, b = cost_per_thousand()
     print(f"ex7 cost per 1,000 requests today: serverless ${a:.5f}, two always-on servers ${b:.5f}")

@@ -55,7 +55,7 @@ By the end of this chapter you will be able to:
 
 **First fit.** First fit gives every vehicle the nearest bay that fits. The large bays are nearest, so small vehicles fill them and a bus finds none.
 
-**Best fit.** Best fit gives the smallest free bay that fits, and the nearest of that size, so large bays stay free for large vehicles. Memory allocators face the same choice between first fit and best fit for the same reason.
+**Best fit.** Best fit gives the smallest free bay that fits, and the nearest of that size, so large bays stay free for large vehicles. Programs that hand out computer memory choose between the same two rules.
 
 **Check-then-act.** A check-then-act race happens when a program checks a fact, then acts on it, and the fact changes in between. Assigning a bay is two steps: find a free bay, then mark it taken. If two attendants find the same free bay before either marks it, both send a vehicle there. A lock around both steps, or a conditional write that only succeeds if the bay is still free (Chapter 4), makes them one step. Races like this show up rarely, so tests pass and the bug ships.
 
@@ -85,7 +85,7 @@ The bay that each strategy gives to each arrival is in Table 31.1.
 | Boda-boda 4 | bay 5 (large) | bay 29 (small) |
 | Bus | turned away | bay 0 (large) |
 
-Six arrivals of any kind use up every bus bay under first fit, though 50 smaller bays stand empty. Best fit gives a large bay only when nothing smaller fits.
+Six arrivals of any kind use up every bus bay under first fit, though 50 smaller bays stand empty.
 
 *Steps to check the table.*
 
@@ -98,7 +98,7 @@ Six arrivals of any kind use up every bus bay under first fit, though 50 smaller
 ### 31.5 Trade-offs: Best fit saves large bays and costs convenience
 
 - *Best fit against convenience.* Riders want bays near the gate. Best fit sends a boda-boda to the far end while a bus bay by the gate stands empty; a park may accept that, or reserve only some large bays. Choose this when large bays are scarce and turning away a bus costs more than a longer walk.
-- *One lock against many.* A single lock is simple and correct, and makes every assignment wait for the one before it. That is fine at a gate that handles a few vehicles a minute, not for a system serving thousands of parks at once. Choose this when one gate handles a few vehicles a minute; move to a conditional update when many writers share a database.
+- *One lock against many.* A single lock is simple and correct, and makes every assignment wait for the one before it. Choose this when one gate handles a few vehicles a minute; move to a conditional update when many writers share a database.
 - *In memory against in a database.* A real system keeps bays in a database shared by every attendant's phone. Then the lock becomes a transaction or a conditional update that sets the vehicle only where the bay is still empty (Chapter 4).
 - *A general strategy against a special case.* Adding reserved bays to first fit moves the problem rather than removing it (exercise 5); changing the strategy removes it.
 
@@ -106,7 +106,7 @@ Six arrivals of any kind use up every bus bay under first fit, though 50 smaller
 
 - *One class that does everything.* Bay choice, pricing and printing in one place means every change touches all of them. Fix: one job per class.
 - *Size tests scattered through the code.* A test such as `if vehicle == "bus"` repeated everywhere breaks when a size is added. Fix: put sizes in one type and compare them.
-- *Check-then-act without making it atomic.* Two vehicles in one bay is a design bug, not bad luck. Fix: take a lock around both steps, or use a conditional write.
+- *Check-then-act without making it atomic.* Two attendants both see bay 0 free, and both send a vehicle there. Fix: take a lock around both steps, or use a conditional write.
 - *Testing concurrency with one thread.* A race needs several threads and a gap between check and act. Fix: use several threads and widen the gap, as the lab does, so that the race happens every run.
 
 ### 31.7 The lab: Compare two strategies, then force the race
@@ -181,9 +181,9 @@ The park asks its strategy for a bay, then takes it. Without the lock, nothing s
 | Part B, lock | 24 vehicles in 24 bays |
 | `--threads 2` | no lock: 6 vehicles in 3 bays; lock: 6 in 6 |
 
-Best fit serves 20 more buses and 22 more minibuses than first fit with the same bays. Without the lock, attendants who choose at the same moment choose the same bay.
+Best fit serves 20 more buses and 22 more minibuses than first fit with the same bays.
 
-*When your result differs.* Part A has a fixed seed, so its counts must match Table 31.2 exactly. Part B depends on thread timing, so the number of bays the 24 vehicles end up in may vary a little between runs; what must hold is that it is below 24 without the lock and exactly 24 with it. If Part A differs, check that you did not change `--threads` or the file.
+*When your result differs.* Part A has a fixed seed, so its counts must match Table 31.2 exactly. Part B depends on thread timing, so the number of bays the 24 vehicles end up in may vary a little between runs; what must hold is that it is below 24 without the lock and exactly 24 with it. `--threads` changes only Part B. If Part A differs, the file has been changed.
 
 *Limits of the lab.* The bays are a list in one process and the attendants are threads, not phones. A real park keeps bays in a shared database, where the lock becomes a conditional write, and a lock in one process does not protect two servers.
 
@@ -228,7 +228,7 @@ The answers are under Chapter 31 in the free answers book, *Systems Design by Do
 
 ### 31.9 Design record: An assignment record for the taxi park
 
-The artefact here is a decision record (template in Appendix A). Table 31.3 fills one from the lab results and the answer-key extensions.
+Table 31.3 is a decision record (template in Appendix A) for two separate choices: which bay to give, and how to give it only once. The first is settled by the buses turned away, 4 under best fit against 24 under first fit. In your own system, find the scarce space that plays the part of the bus bay, and count how often each rule refuses someone who needed it.
 
 **Table 31.3.** Assignment record for the taxi park
 
@@ -236,17 +236,15 @@ The artefact here is a decision record (template in Appendix A). Table 31.3 fill
 | --- | --- | --- | --- |
 | Allocation rule | Best fit | 4 buses turned away against 24 for first fit, and no minibus turned away against 22 (from the lab, default seed) | Riders insist on bays near the gate |
 | Reserved large bays | Not under first fit | Keeping 2 large bays for buses turns away 5 buses but 42 minibuses (from `solutions/ch31_taxi_park/extensions.py`) | Buses must have a guaranteed bay |
-| Data structure | One min-heap of free bays per size | First fit examines 1,000 bays per choice in a park of 5,000 small bays; a heap pop takes about 27 comparisons (from the extensions) | The park grows past a few thousand bays |
+| Data structure | One min-heap of free bays per size | First fit examines 1,000 bays per choice in a park of 5,000 small bays; a heap pop takes at most about 27 comparisons (from the extensions) | The park grows past a few thousand bays |
 | Atomic assignment | One lock around choosing and taking a bay | 24 vehicles in 24 bays with the lock; 24 in 3 bays without it (from the lab, 8 attendants) | One lock becomes the bottleneck |
-| Finer locks | Considered, not adopted | A lock per bay gives 24 in 24 bays and attendants pass over 276 busy bays (from the extensions) | Many attendants wait on the one lock |
-
-Now do the same for your own system.
+| Finer locks | Considered, not adopted | A lock per bay gives 24 in 24 bays and attendants pass over 276 taken or locked bays (from the extensions) | Many attendants wait on the one lock |
 
 ### 31.10 Notes for practitioners: What production adds to this chapter
 
 *Skippable on a first reading.*
 
-*Production realities.* A real park keeps its bays in a shared database, so the lock becomes a transaction or a conditional update. Record every assignment as a ticket with an entry time, so a lost ticket can be found by plate. Plan for a gate that loses its connection: decide whether it may keep assigning from a local copy of free bays, and how conflicts are settled on reconnecting. Log every refusal with the vehicle's size, since refusals show when the bay mix is wrong.
+*Production realities.* Record every assignment as a ticket with an entry time, so a lost ticket can be found by plate. Plan for a gate that loses its connection: decide whether it may keep assigning from a local copy of free bays, and how conflicts are settled on reconnecting. Log every refusal with the vehicle's size, since refusals show when the bay mix is wrong.
 
 *Review checklist.*
 
@@ -297,7 +295,7 @@ By the end of this chapter you will be able to:
 
 ### 32.3 Core ideas: Integers, remainders and balances keep the books exact
 
-*Money is an integer.* Floating-point numbers cannot hold most decimal fractions exactly, and rounding each share on its own loses or invents units: 10,000 shillings split three ways and rounded is 3,333 three times, one shilling short. Store amounts as whole shillings (or cents, where cents exist) and never let a share be computed in floating point.
+*Money is an integer.* Floating-point numbers cannot hold most decimal fractions exactly, which tempts a programmer to round. Rounding each share on its own then loses or invents units: 10,000 shillings split three ways and rounded is 3,333 three times, one shilling short. Store amounts as whole shillings (or cents, where cents exist) and never let a share be computed in floating point.
 
 *Splits must account for the remainder.* Divide with remainder: each share gets the quotient, and the remainder goes one unit at a time to some members. Over a season the same members should not always pay the extra unit, so rotate where the extras start.
 
@@ -347,7 +345,7 @@ But Akello and Chebet form a group that sums to zero, and so do Draru, Byaruhang
 
 - *Fewest transfers against who pays whom.* The fewest transfers may ask a member to pay someone they never shared an expense with. Some groups prefer that each debt goes back to the member who paid. Choose this when transfer fees are high and members trust the treasurer; choose pay-back-the-payer when members want to see who owes whom.
 - *Fewest transfers against smallest amounts.* Fewer transfers can mean larger ones; with a fee per transfer, fewer usually wins.
-- *Exact search against a rule of thumb.* The exact search is fine for a group; for a market of thousands of traders, use the greedy rule and accept a few extra transfers. Search for the exact answer when the group is small; choose greedy when it has hundreds.
+- *Exact search against a rule of thumb.* Choose the exact search when the group is small; choose the greedy rule when it has hundreds of members, and accept a few extra transfers.
 - *Rounding rules are a policy.* Who pays the extra shilling is a decision for the group, written down and applied the same way every time.
 
 ### 32.6 Common mistakes: Four ways the books stop adding up
@@ -413,7 +411,7 @@ def greedy_settle(bal):
 | Part C | greedy 4 transfers; fewest 3 |
 | `--expenses 50` | floats: 39 splits wrong, balances sum to +11; share by share 214; greedy 7; fewest 7 |
 
-Integer splits never lose a shilling; float splits lose or invent 36 over a season. Netting balances turns 2,137 transfers into 7.
+The whole-shilling splits lose nothing. The float splits, each share rounded on its own, sometimes lose a shilling and sometimes invent one, and end the season 36 out. Netting balances turns 2,137 transfers into 7.
 
 *When your result differs.* The seed is fixed, so every count must match Table 32.2 exactly. If the numbers differ, check that `--expenses` is at its default of 500 for the main run, and that the file is unchanged.
 
@@ -460,7 +458,7 @@ The answers are under Chapter 32 in the free answers book, *Systems Design by Do
 
 ### 32.9 Design record: A money-module record for the savings group
 
-The artefact here is a decision record (template in Appendix A). Table 32.3 fills one from the lab results and the answer-key extensions.
+Members will ask the treasurer why each rule exists, so this decision record (template in Appendix A) puts a count beside every rule. The one that rules out floats in Table 32.3 is 381 of 500 splits that do not add up. For your own group, change the currency and its smallest unit, and agree who pays the extra unit before anyone writes code.
 
 **Table 32.3.** Money-module record for the savings group
 
@@ -471,8 +469,6 @@ The artefact here is a decision record (template in Appendix A). Table 32.3 fill
 | Weighted splits | Largest-remainder method | Rounding each share misses the total in 4,318 of 10,000 random splits; largest remainder never does (from the extensions) | Weights change during a season |
 | Balances | Derived from the expense entries, checked to sum to zero | Floats left the balances summing to −36 over a season (from the lab) | Never; keep deriving them |
 | Settlement | Greedy for large groups, exact search up to about 14 members | 2,137 transfers share by share against 7; greedy needs 10 against 9 at 12 members (from the lab and the extensions) | Members refuse transfers to people they never shared with |
-
-Now do the same for your own system.
 
 ### 32.10 Notes for practitioners: What production adds to this chapter
 
@@ -491,8 +487,6 @@ Now do the same for your own system.
 - Can a member see which expenses make up their balance?
 
 *Failure stories.* In February 1991 a Patriot missile battery at Dhahran failed to intercept a missile. The US General Accounting Office found that the system's clock counted tenths of a second in a fixed-point number that cut off the repeating binary fraction. After about 100 hours of running, the error was about a third of a second, enough to look in the wrong place. Source: US General Accounting Office, report IMTEC-92-26, February 1992, read in December 2026. A small rounding error that is never corrected can add up, as the lab's float splits show over a season.
-
-*Further reading.* Martin Fowler, *Patterns of Enterprise Application Architecture*, Addison-Wesley, 2002, on the Money pattern.
 
 ### 32.11 Summary: Keep money whole, derive balances and test the invariants
 
@@ -515,7 +509,7 @@ Further reading: Tom Verhoeff, "Settling Multiple Debts Efficiently: An Invitati
 
 A schools' chess league runs its games through a phone app. Players enter each move; the app accepts it only if it is legal, keeps the game record, and declares checkmate or stalemate. Arbiters settle disputes from the app's record, so a validator that accepts one illegal move, or refuses one legal move, decides games wrongly.
 
-Most moves are easy. The rules that go wrong are the rare ones: castling, en passant, promotion, and moves that would leave one's own king in check. A test that plays a few ordinary games never reaches them. This chapter is about designing logic with many special cases, and about proving it correct. The question: how can we show the validator is right when its hardest rules fire only rarely?
+Most moves are easy. The rules that go wrong are the rare ones: castling, en passant, promotion, and moves that would leave one's own king in check. A test that plays a few ordinary games never reaches them. The question: how can we show the validator is right when its hardest rules fire only rarely?
 
 ### 33.2 Learning goals: Represent a game, generate moves and prove the count
 
@@ -535,13 +529,13 @@ By the end of this chapter you will be able to:
 
 **Pseudo-legal move.** A pseudo-legal move is a move the piece's own rules allow, ignoring the safety of the mover's king. Writing one rule for "does this move leave my king in check?" is much easier than writing pin, discovered-check and king-safety rules for every piece. So the generator first makes every pseudo-legal move, then plays each one and rejects it if the mover's king is attacked afterwards. Castling adds its own conditions: the squares between king and rook are empty, and the king is not in check, does not cross an attacked square and does not land on one.
 
-**Perft.** Perft(d) is the number of legal move sequences of length d from a position. Counts for standard positions are published and agreed by many independent programs. If a generator's counts match at several depths, it agrees with the rules everywhere those positions reach; one missing rule changes the number.
+**Perft.** Perft(d) is the number of legal move sequences of length d from a position. Counts for standard positions are published and agreed by many independent programs. If a generator's counts match at several depths, it very probably follows every rule those positions reach. One missing rule changes the number, and two faults would have to cancel exactly to hide.
 
 *Pick positions that reach the rules.* From the starting position, no castling, en passant capture or promotion can happen in the first three moves (White, Black, White), so its counts cannot catch those bugs at shallow depth. Test positions such as "Kiwipete" and "position 4" are built so that castling, en passant, promotion and pins appear within the first two or three moves.
 
 **Perft divide.** Perft divide splits a count by first move. When a count is wrong, compare the split with a trusted program, then go down one level under the move that differs, until the wrong move is found.
 
-This is drawn in Figure 33.1. The knight stands between its king and a rook, so the generator makes every knight move and the filter rejects them all.
+In Figure 33.1 the knight stands between its king and a rook, so the generator makes every knight move and the filter rejects them all.
 
 ![Two chessboards show the same position: a white king on e1, a white knight in front of it on e2 and a black rook on e8 that attacks down the file; the black king is on h8. On the left, dots mark the 10 pseudo-legal moves, 6 for the knight and 4 for the king. Between the boards is the filter: play each move and ask whether the king is attacked. On the right, crosses mark the 6 knight moves, which leave the king open to the rook, and dots mark the 4 legal moves. Below, three perft counts are set beside the published ones: 8,902 from the start position at depth 3 and 264 from position 4 at depth 2 both match, but position 4 with the promotion rule left out gives 228, not 264.](../figures/part4/figure_33_1.svg)
 
@@ -623,8 +617,6 @@ def perft(pos, depth):
 
 Times depend on the machine; on the build machine the default run takes under a second, and depth 4 from the start about one more.
 
-Every missing rule changes some count, and none changes the starting position's.
-
 *When your result differs.* The counts are exact and do not depend on the machine, so each must match Table 33.1 and the published values; only the times vary. If a count differs, run perft divide, which lists the count under each first move, and compare it with a published divide to find the move at fault.
 
 *Limits of the lab.* The lab tests move generation only. Repetition, the fifty-move rule and the clock are not tested, and published counts exist only for a few positions and depths, so a rule they never reach can still hide a fault.
@@ -670,7 +662,7 @@ The answers are under Chapter 33 in the free answers book, *Systems Design by Do
 
 ### 33.9 Design record: A test-plan record for the move validator
 
-The artefact here is a test plan (template in Appendix A). Table 33.2 fills one from the lab results and the answer-key extensions.
+Does each rule have a test that fails when the rule is missing? This test plan (template in Appendix A) answers for the validator: Table 33.2 sets every rare rule beside the position whose count changes without it. The starting position catches none of them, so it stays only as a baseline. For your own rules, take one out at a time; if no result changes, that rule still needs a test.
 
 **Table 33.2.** Test-plan record for the move validator
 
@@ -681,8 +673,6 @@ The artefact here is a test plan (template in Appendix A). Table 33.2 fills one 
 | Promotion | Position 4 | Counts 228 and 8,093 where 264 and 9,467 are published (from the lab) | Never; keep the position |
 | En passant that exposes the king | `8/8/8/KPp4r/8/8/8/6k1 w - c6 0 1` | The capture is pseudo-legal but not legal; White has 4 legal moves (from `solutions/ch33_chess_validator/extensions.py`) | A new generator replaces the filter |
 | The starting position | Not a test of the rare rules | Gives 20, 400 and 8,902 with any rule left out (from the lab) | Keep it as a baseline only |
-
-Now do the same for your own system.
 
 ### 33.10 Notes for practitioners: What production adds to this chapter
 
@@ -701,8 +691,6 @@ Now do the same for your own system.
 - Are game-level rules kept outside the move generator?
 
 *Failure stories.* No outside incident is cited for this chapter. The evidence is the lab's own: each missing rule changes a published count, and the starting position never shows it. The counts are from the Chess Programming Wiki pages "Perft" and "Perft Results"; the first two counts were checked there in December 2026.
-
-*Further reading.* FIDE, *Laws of Chess*, in force from 1 January 2023, Article 3. Chess Programming Wiki, "Perft".
 
 ### 33.11 Summary: Store all the state, filter after generating and prove by counting
 
@@ -755,13 +743,11 @@ By the end of this chapter you will be able to:
 
 *When to commit decides what a crash costs.* Committing after processing means a crash between the two repeats the batch: at-least-once. Committing before processing means a crash between the two skips the batch: at-most-once. Payments need at-least-once delivery plus an idempotent consumer, for example one that applies an event only if its per-account sequence number is higher than the last one it applied. That gives exactly-once effects.
 
-This is drawn in Figure 34.1.
+Figure 34.1 follows the events from account to partition to consumer.
 
 ![Left: one super agent and 500 other accounts send events, and a hash of the account picks the partition. The super agent's events all go to partition p2. Middle: six bars, one per partition, drawn to scale: p0 2,961, p1 2,606, p2 6,688, p3 2,825, p4 2,557, p5 2,363 events. In p2 a hatched part of 3,903 events is the super agent's, and the bar is 2.01 times the average. Right: three consumers read two partitions each: c1 reads p0 and p1, 5,567 events; c2 reads p2 and p3, 9,513 events; c3 reads p4 and p5, 4,920 events. A note under the bars says that if c2 dies before it commits, the last 100 events are read again.](../figures/part4/figure_34_1.svg)
 
 **Figure 34.1.** All of one account's events land in one partition, so one consumer works hardest. If a consumer dies before it commits, its last batch is read again. Source: section 34.3.
-
-c2 owns the hot partition, so it does the most work; if c2 dies after processing a batch but before committing it, a survivor reads that batch again.
 
 *Takeaway.* Key by account to keep each account's events in order, and commit after processing with an idempotent consumer so a crash repeats work but never loses it.
 
@@ -900,7 +886,7 @@ The answers are under Chapter 34 in the free answers book, *Systems Design by Do
 
 ### 34.9 Design record: A log design record for the transaction events
 
-The artefact here is a one-page design document (template in Appendix A). Table 34.2 fills one from the lab results and the answer-key extensions.
+A new engineer should be able to read this one-page design document (template in Appendix A) and see what each choice about the log costs. The commit policy in Table 34.2 rests on one comparison: 100 events repeated, or 100 lost. Begin your own page with the records that must stay in order, because they fix the key, and then measure the share of your busiest key.
 
 **Table 34.2.** Log design record for the transaction events
 
@@ -912,8 +898,6 @@ The artefact here is a one-page design document (template in Appendix A). Table 
 | Consumer | Idempotent by account sequence number | Repeats fall from 100 to 0 and account-order breaks from 63 to 0, with none missing (from the extensions) | The sequence number cannot be trusted |
 | Group size | Six consumers for six partitions | The busiest member holds 6,688 events with 6 and with 8 consumers; two of the 8 sit idle (from the lab) | The hot key is split |
 | Rebalance | Sticky assignment | Moves only the dead member's 2 partitions, against 3 to 8 when recomputing (from the extensions) | The group is small enough that a pause does not matter |
-
-Now do the same for your own system.
 
 ### 34.10 Notes for practitioners: What production adds to this chapter
 
@@ -933,8 +917,6 @@ Now do the same for your own system.
 - Does a rebalance avoid moving partitions that did not need to move?
 
 *Failure stories.* Early Kafka consumer groups stopped every member during a rebalance, so a single restart paused the whole group. The Kafka project later added incremental, cooperative rebalancing, so that only the partitions that must move are paused. Source: KIP-429, "Kafka Consumer Incremental Rebalance Protocol", Apache Kafka, 2019, details checked in December 2026.
-
-*Further reading.* Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, chapter 11 on stream processing; Jay Kreps, "The Log", LinkedIn Engineering, 2013.
 
 ### 34.11 Summary: Commit after processing, keep consumers idempotent and watch the hot key
 

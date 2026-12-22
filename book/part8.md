@@ -23,7 +23,7 @@ Parts 1 to 7 teach what to build and how to measure it. This part teaches the ha
 
 ## Chapter 77: Requirements and quality scenarios
 
-*Needs: Chapter F2 (the life of a system, from need to retirement), Chapter F10 (percentiles and estimates) and Chapter 2 (latency and throughput). You will meet: stakeholder, functional requirement, non-functional requirement, fit criterion, acceptance criterion, assumption, quality scenario. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter F2 (the life of a system, from need to retirement), Chapter F10 (percentiles and estimates) and Chapter 2 (latency and throughput). You will meet: stakeholder, functional requirement, non-functional requirement, fit criterion, acceptance criterion, assumption, quality scenario, business rule. Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ![In a clinic waiting room a phone lies on the counter and shows only a ring of loading dots. A nurse looks down at it with a worried face. A developer beside her points at the same phone and smiles. Four patients wait on a bench behind them.](../figures/illustrations/out/77.svg)
 
@@ -31,7 +31,7 @@ Parts 1 to 7 teach what to build and how to measure it. This part teaches the ha
 
 ### 77.1 The problem: "It must be fast" cannot be built or tested
 
-A clinic asks for an appointment service. The nurse says it must be fast. The developer builds it and tests it on an office network with one user, where every screen answers in 90 ms, and calls it done. On the first Monday, 40 people use it at once from a clinic with a 2G link, and the booking screen takes nearly two seconds. The nurse says it is not fast. The developer says it is. Neither is wrong, because nobody wrote down what "fast" meant, for whom, under what load, or how it would be measured. The question this chapter answers is: how do you turn a wish into a statement that a test can pass or fail?
+A clinic asks for an appointment service. The nurse says it must be fast. The developer builds it and tests it on an office network with one user, where every screen answers in 90 ms, and calls it done. On the first Monday, 40 people use it at once from a clinic with a 2G link, and the booking screen takes nearly two seconds. The nurse says it is not fast. The developer says it is. Neither is wrong, because nobody wrote down what "fast" meant, for whom, under what load, or how it would be measured. How could the wish have been written so that a test could pass or fail it?
 
 ### 77.2 Learning goals: Name who is asked, write a testable requirement and test it
 
@@ -45,12 +45,11 @@ By the end of this chapter you will be able to:
 
 ### 77.3 Core ideas: Stakeholders, requirement families and measurable quality
 
-A **stakeholder** is a person or group who pays for, uses, runs, maintains or is bound by the system, or who is affected by it. The clinic's payer (the clinic owner) is not always its user (the nurse). The others are the patient who gets the reminder, the operator who keeps it running, the maintainer who changes it and the regulator who sets the rules for health records. Each wants something different, and the payer's wish for low cost can fight the user's wish for speed. Figure 77.1 is drawn as a map of who must be asked.
+A **stakeholder** is a person or group who pays for, uses, runs, maintains or is bound by the system, or who is affected by it. The clinic's payer (the clinic owner) is not always its user (the nurse). The others are the patient who gets the reminder, the operator who keeps it running, the maintainer who changes it and the regulator who sets the rules for health records. Each wants something different, and the payer's wish for low cost can fight the user's wish for speed. Figure 77.1 maps the six people to ask.
 
 ![The clinic appointment service stands in the middle with three people on each side, each saying what they want. Left, from the top: the payer, the clinic owner, wants low cost; the user, the nurse, wants a fast screen; the patient wants the reminder to arrive. Right: the operator wants few night calls; the maintainer wants easy changes; the regulator wants health records protected. The payer and the user are marked as two different people whose wishes can conflict.](../figures/part8/figure_77_1.svg)
 
 **Figure 77.1.** Each stakeholder wants something different, and the payer is not always the user. The payer and the user are marked because they are two people here, and their wishes can pull apart. Source: section 77.3.
-
 
 Requirements come from three kinds of fieldwork. An *interview* asks people what they need; it finds the wishes people can say aloud. *Observation* watches people work; it finds what they do and never mention, such as the nurse who writes the booking on paper first because the screen is slow. *Document analysis* reads the forms, rules and reports already in use; it finds the fields and rules that must carry over. Use all three, because each finds what the others miss.
 
@@ -99,7 +98,7 @@ The nurse says the booking screen must be fast. Ask: fast for what, measured how
 4. *Load and link:* 40 users at once, each booking about every 10 seconds, on a 2G link. These are assumptions, taken from the nurse's description of Monday morning and to be confirmed by observation.
 5. *Values:* the nurse says over 1,200 ms is unusable, 800 ms feels fine and 500 ms would delight. These become least 1,200, planned 800, best 500.
 
-The statement is set out in Table 77.2.
+Table 77.2 puts the five answers into one statement.
 
 **Table 77.2.** A quality statement with least, planned and best values
 
@@ -162,7 +161,7 @@ good system: p95 494 ms against planned 800 ms -> PASS
 bad system: p95 581304 ms against planned 800 ms -> FAIL
 ```
 
-The good system passes with 306 ms to spare. The bad system's single slow worker takes 400 ms per booking while a booking arrives every 250 ms on average, so the queue grows without limit and the 95th percentile climbs far past the requirement. Figure 77.2 is drawn from the same run. Its horizontal axis is the 95th percentile response time in milliseconds, on a logarithmic scale; each row is one system, and the dashed line marks the planned value and the dotted line the least value.
+The good system passes with 306 ms to spare. The bad system's single slow worker takes 400 ms per booking while a booking arrives every 250 ms on average, so the queue grows without limit and the 95th percentile climbs far past the requirement. Figure 77.2 plots the same run, one row for each system. The axis is the 95th percentile response time in milliseconds, on a logarithmic scale; the dashed line marks the planned value and the dotted line the least value.
 
 ![A dot chart on a logarithmic axis of milliseconds from 10 to 1,000,000. A dashed line marks the planned value, 800 ms, and a dotted line the least acceptable value, 1,200 ms. The good system, 4 workers at 60 ms a booking, sits left of the line at 494 ms. The bad system, 1 worker at 400 ms a booking, sits far to the right at 581,304 ms.](../figures/part8/figure_77_2.svg)
 
@@ -206,7 +205,7 @@ The answers are under Chapter 77 in the free answers book, *Systems Design by Do
 
 ### 77.9 Design record: A requirements table for the clinic service
 
-The artefact here is a requirements table (template in Appendix A). Table 77.3 fills one from the lab.
+Before the clinic pays, it can check the service against Table 77.3, a requirements table (template in Appendix A). Q1 is settled for now by the lab's 494 ms. Q2 and A1 are still assumptions, and the last column says so.
 
 **Table 77.3.** Requirements table for the clinic appointment service
 
@@ -226,7 +225,7 @@ The artefact here is a requirements table (template in Appendix A). Table 77.3 f
 | BR-2 | The reminder SMS is sent this many hours before the visit | 24 | F2 |
 | BR-3 | A new SIM may send at most this much mobile money per day (the fraud example in section 77.3) | 500,000 UGX | Fraud rule |
 
-Now do the same for your own system.
+In your own table, change the values before the wording: take least, planned and best from the people who will use the screen, and name who will count the users.
 
 ### 77.10 Notes for practitioners: What production adds to this chapter
 
@@ -243,7 +242,7 @@ Now do the same for your own system.
 - Can each requirement be failed by a test that someone could run?
 - Is there an owner who may change each planned value?
 
-*Failure stories.* In the lab, a clinic booking screen with a 60 ms service time passes at 4 workers. One worker with a 400 ms service time misses the limit by hundreds of times. The words "answers within 800 ms" decide the design only once they carry a load and a percentile (from the lab, seed 1, not an outside incident).
+*Failure stories.* In the lab, a clinic booking screen with a 60 ms service time passes at 4 workers. One worker with a 400 ms service time misses the limit by hundreds of times. The words "answers within 800 ms" decide the design only once they carry a load and a percentile.
 
 *Last checked.* December 2026, for the publication details of the readings below. This chapter names no tool version or price.
 
@@ -267,7 +266,7 @@ Now do the same for your own system.
 
 ### 78.1 The problem: Nobody remembers why the queue was chosen
 
-A school-fees team picks a managed queue to send short message service (SMS) receipts. A year later a new developer finds the bill, sees a cheaper option and proposes a change. Nobody remembers what else was considered, what the team assumed about volume or who agreed. The old developer has left. The new one reverses the choice, the receipts stop for two days and the school owner asks who decided. The question this chapter answers is: how do you write a choice down so that it can be checked, revisited and traced to the need it serves?
+A school-fees team picks a managed queue to send short message service (SMS) receipts. A year later a new developer finds the bill, sees a cheaper option and proposes a change. Nobody remembers what else was considered, what the team assumed about volume or who agreed. The old developer has left. The new one reverses the choice, the receipts stop for two days and the school owner asks who decided. What should the team have written down on the day it chose, so that a stranger could check the choice and see which need it served?
 
 ### 78.2 Learning goals: Record a decision, weigh options, trace a design and find the gaps
 
@@ -309,7 +308,7 @@ Options are compared with weights. Give each criterion a weight, score each opti
 
 **Traceability.** The ability to follow each need to the requirement that states it, the design item that meets it and the test that checks it, and to follow the chain back again. It is kept as a table with one row per link.
 
-**Orphan.** An item with a missing link: a requirement with no test, a test with no requirement, or a design item with no need. A requirement with no test cannot be shown to be met. A test with no requirement checks something nobody asked for. A design item with no need is cost with no purpose. A trace with all three kinds of orphan is drawn in Figure 78.1.
+**Orphan.** An item with a missing link: a requirement with no test, a test with no requirement, or a design item with no need. A requirement with no test cannot be shown to be met. A test with no requirement checks something nobody asked for. A design item with no need is cost with no purpose. Figure 78.1 has one or more of each kind.
 
 **Change impact.** The set of design items and tests that must be revisited when a need or requirement changes, found by following the traceability links from the changed item.
 
@@ -450,19 +449,19 @@ The answers are under Chapter 78 in the free answers book, *Systems Design by Do
 
 10. Choose a purchase you face at home, on a farm or at work, such as a pump or a printer. Score two real options and doing nothing on three weighted criteria, then move each weight by 0.1 and say whether the winner holds.
 
-### 78.9 Design record: A traceability table for the receipts reminder
+### 78.9 Design record: A traceability table for the SMS fee receipt
 
-The artefact here is a one-page design document, with a traceability table at its centre (template in Appendix A). Table 78.4 traces one need through to its test.
+The one-page design document for the receipts (template in Appendix A) has to show, before release, which needs have a test behind them. Table 78.4 does that for two needs.
 
-**Table 78.4.** Traceability table for the SMS reminder
+**Table 78.4.** Traceability table for the SMS fee receipt
 
 | Need | Requirement | Design item | Test | Orphan? |
 | --- | --- | --- | --- | --- |
-| N1: parents know a fee was received | R1: an SMS receipt within 60 seconds of payment | D1: managed queue (as in Table 78.1) | T1: send a test payment and time the SMS | No |
+| N1: parents know a fee was received | R1: an SMS receipt within 60 seconds of payment | D1: managed queue (the kind chosen in Table 78.1) | T1: send a test payment and time the SMS | No |
 | N2: no receipt is lost | R2: a receipt survives a restart of the service | D2: queue persists messages | T2: restart during a send and count receipts | No |
 | N2: no receipt is lost | R3: a failed send is retried | None | None | Yes: no test, no design |
 
-Row 3 is the gap the table exists to show. Beneath the table the one-page document states the assumptions (volume stays under 50,000 messages a month) and the non-goals (no retry across a provider outage longer than one hour). Now do the same for a choice in your own system.
+Row 3 is an open question: R3 is an orphan, like the R3 the lab reports, and someone must add a test or drop the requirement. Beneath the table the document states the assumptions (volume stays under 50,000 messages a month) and the non-goals (no retry across a provider outage longer than one hour). For a choice of your own, begin with the need that would hurt most if it failed, and replace the volume and the outage hour with your own limits.
 
 ### 78.10 Notes for practitioners: What production adds to this chapter
 
@@ -479,7 +478,7 @@ Row 3 is the gap the table exists to show. Beneath the table the one-page docume
 - Does the design document list assumptions and non-goals?
 - Does each diagram answer a question the reader has?
 
-*Failure stories.* In the lab, the managed queue wins at 4.2 against 4.0, yet raising the cost weight or lowering the risk weight by 0.1 brings the database table level. A record that said only "managed queue" would hide how close the call was (from the lab, not an outside incident).
+*Failure stories.* In the lab, the managed queue wins at 4.2 against 4.0, yet raising the cost weight or lowering the risk weight by 0.1 brings the database table level. A record that said only "managed queue" would hide how close the call was.
 
 *Further reading.* Marian Petre and André van der Hoek on provisional decisions and alternatives; Alan Dennis, Barbara Haley Wixom and David Tegarden on matrices that expose gaps and on choosing diagrams; and Carter on keeping the reasons beside the system.
 
@@ -501,7 +500,7 @@ Row 3 is the gap the table exists to show. Beneath the table the one-page docume
 
 ### 79.1 The problem: Anyone with a student number can read any result
 
-A school-results service lets a parent read a child's marks by sending the child's student number. It works on the first day. On the second day a curious parent changes the number by one and reads a stranger's result. A teacher at one school opens a mark at another. Nobody notices, because the service keeps no record of who asked for what. The question this chapter answers is: how do you find the holes in a design before someone else does, close them and show that they are closed?
+A school-results service lets a parent read a child's marks by sending the child's student number. It works on the first day. On the second day a curious parent changes the number by one and reads a stranger's result. A teacher at one school opens a mark at another. Nobody notices, because the service keeps no record of who asked for what. How could the people who built it have found the holes first, closed them and shown by test that they were closed?
 
 ### 79.2 Learning goals: Draw the boundary, list the actors, write abuse cases and prove each fix
 
@@ -621,7 +620,7 @@ oversized_request   succeeds  blocked
 audit events: 4
 ```
 
-What each fix did is set out in Table 79.3.
+Table 79.3 names the check that closed each hole.
 
 **Table 79.3.** Attacks before and after the fixes
 
@@ -672,7 +671,7 @@ The answers are under Chapter 79 in the free answers book, *Systems Design by Do
 
 ### 79.9 Design record: A threat register for the results service
 
-The artefact here is a threat register with an owner and an audit event for each line (template in Appendix A). Table 79.4 fills one from the lab.
+A threat register (template in Appendix A) says who answers for each threat and what would show an attempt. In Table 79.4 the first four rows are closed by the lab, which blocks all four attacks and logs four events. The fifth is open.
 
 **Table 79.4.** Threat register for the results service
 
@@ -684,7 +683,7 @@ The artefact here is a threat register with an owner and an audit event for each
 | An oversized body exhausts memory | Upload endpoint | Refuse over 1,024 bytes | oversized_request | Platform lead | Lab attack 4 |
 | An agent obeys text hidden in data | Marks | Read-only token for one school, every call logged | Not built in the lab | Service lead | Not tested here |
 
-The last row has no test, and the register says so. Now do the same for your own system.
+The last row has no test, and the register says so. Your own register will need other assets and limits: 1,024 bytes suits this small request and would refuse a scanned page. Keep the empty test cells in view.
 
 ### 79.10 Notes for practitioners: What production adds to this chapter
 
@@ -701,7 +700,7 @@ The last row has no test, and the register says so. Now do the same for your own
 - Does the audit log hold events and outcomes but no protected data?
 - Does the register say which threats are not yet tested?
 
-*Failure stories.* In the lab, the weak build lets all four attacks succeed with a valid token and the fixed build blocks all four. Nobody has tested a fifth, so a clean run shows that the known holes are shut and nothing more (from the lab, not an outside incident).
+*Failure stories.* In the lab, the weak build lets all four attacks succeed with a valid token and the fixed build blocks all four. Nobody has tested a fifth, so a clean run shows that the known holes are shut and nothing more.
 
 *Further reading.* Osmani and Djirdeh on treating agents and generated code as actors with limits; Rawat and Pathak on layered guardrails and an AI threat register; and Taulli and others on indirect prompt injection.
 
@@ -723,7 +722,7 @@ The last row has no test, and the register says so. Now do the same for your own
 
 ### 80.1 The problem: A clinic cannot say what it holds or when it will let go
 
-A small clinic keeps visit notes, phone numbers and invoices. A patient writes: "Please delete everything you hold about me." The clinic does not know where the phone number is stored. It is in the visit table, in a nightly export, in a spreadsheet the receptionist made and in the log files. The invoice must stay because the tax rules say so. The question this chapter answers is: how do you design a system so that you know what personal data it holds, why, for how long and what to do when someone asks you to remove it?
+A small clinic keeps visit notes, phone numbers and invoices. A patient writes: "Please delete everything you hold about me." The clinic does not know where the phone number is stored. It is in the visit table, in a nightly export, in a spreadsheet the receptionist made and in the log files. The invoice must stay because the tax rules say so. What must be rubbed out, what must stay, and how would the clinic know?
 
 ### 80.2 Learning goals: Make an inventory, set the limits, handle a request and name the duties
 
@@ -751,7 +750,7 @@ Think of a filing cabinet with a label on every drawer. The label says what is i
 
 **Erasure.** Removing a person's data on their request, or when the purpose has ended, so that the system can no longer use it. Erasure has limits. A rule that says an invoice must be kept for seven years outranks a request to remove it, so the clinic keeps the invoice and removes the fields it does not need.
 
-**Data steward.** The named person responsible for one set of data: what it holds, who may use it, how long it is kept and how its quality is checked. A drawer with no steward is a drawer nobody empties.
+**Data steward.** The named person responsible for one set of data: what it holds, who may use it, how long it is kept and how its quality is checked. Without a steward, nobody empties the drawer.
 
 **Data quality dimension.** One way to say how good a set of data is. Common ones are accuracy (it matches the real person), completeness (nothing needed is missing), timeliness (it is current enough) and consistency (two copies do not disagree). A steward picks the dimensions that matter and checks them on a schedule.
 
@@ -791,7 +790,7 @@ A patient, Grace, asks the clinic to erase her data. Work through it in order.
 4. *Write the reason down.* Log the row identifier and the reason, such as "erased" or "kept: legal retention". Never log the name or the phone number.
 5. *Tell Grace.* Say what was removed and what was kept, and cite the rule that required it.
 
-Figure 80.1 draws the whole life of Grace's data, from collection to erasure. The five steps above happen inside its step 4.
+The five steps above all happen inside step 4 of Figure 80.1, which follows Grace's data from collection to erasure.
 
 ![Four numbered steps run left to right: collect Grace's name, phone and note; use them for the stated purpose; keep the record for a stated period; decide, when Grace asks for erasure. The decision splits into two rows. The visit row, kept 365 days, is erased whole and the log says erased. The invoice, kept 7 years for tax, loses the name and keeps the amount, and the log says kept: legal retention. The log never holds the name or the phone number.](../figures/part8/figure_80_1.svg)
 
@@ -803,7 +802,7 @@ The same life applies to a copy. A copy in an export or a backup follows the sam
 
 1. Take the invoice's retention period, 2,555 days, and divide by 365: 7 years.
 2. Compare with the visit row, 365 days, which is 1 year.
-3. The invoice is held 7 times as long, so Grace's erasure request cannot remove it; it removes only her name.
+3. Until those 7 years are over, the tax rule keeps the invoice, and Grace's request removes only her name. After that the invoice goes too.
 
 *Try it with.* A second patient, Daniel, asks for erasure 400 days after his visit. Say whether his visit row has already expired, and whether his invoice is kept.
 
@@ -852,7 +851,7 @@ personal data found in log: none
 unlisted fields: none
 ```
 
-The rows and what happened to each are set out in Table 80.3.
+Table 80.3 gives the rule behind each line.
 
 **Table 80.3.** Rows before and after the retention and erasure job
 
@@ -902,7 +901,7 @@ The answers are under Chapter 80 in the free answers book, *Systems Design by Do
 
 ### 80.9 Design record: A retention schedule with a steward and an erasure rule
 
-The artefact here is a retention schedule: for each kind of record, its purpose, period, steward and what happens on an erasure request (template in Appendix A). Table 80.4 fills one for the clinic.
+When the next patient writes in, the clerk should not have to decide alone. A retention schedule (template in Appendix A) has decided already: Table 80.4 gives each kind of record a period, a steward and an answer to an erasure request. The lab applies its first two rows, erasing r2 and keeping r3 without the name.
 
 **Table 80.4.** Retention schedule for the clinic
 
@@ -913,7 +912,7 @@ The artefact here is a retention schedule: for each kind of record, its purpose,
 | Log line | Show what the job did | 90 days | Platform lead | Erase | Holds no personal data, so nothing to remove |
 | Export | Monthly report for the manager | 30 days | Clinic manager | Erase | Erase the subject's rows |
 
-The log period of 90 days and the export period of 30 days are choices made for this example, not figures from any law. The steward in each row is the person who answers for the period and who is asked first when the rule must change.
+The 90 days for logs and 30 days for exports are choices made for this example, not figures from any law. Replace every period with one your own law or purpose supports, and put a real person's name under Steward.
 
 ### 80.10 Notes for practitioners: What production adds to this chapter
 
@@ -930,7 +929,7 @@ The log period of 90 days and the export period of 30 days are choices made for 
 - Are prompts and exports limited to the fields they need?
 - Is each country's law named, with the date you checked it and a lawyer's name for questions?
 
-*Failure stories.* In the lab, a log line that holds a name is found by the scan, and a field that nobody listed is reported only because the inventory exists to compare with. Without the inventory and the scan, both would pass unseen (from the lab, not an outside incident).
+*Failure stories.* In the lab, a log line that holds a name is found by the scan, and a field that nobody listed is reported only because the inventory exists to compare with. Without the inventory and the scan, both would pass unseen.
 
 *Further reading.* Carter on separating the system of record from its copies; Taulli and others on data stewardship and data quality dimensions; and Rawat and Pathak on keeping personal data out of prompts and logs.
 
@@ -952,7 +951,7 @@ The log period of 90 days and the export period of 30 days are choices made for 
 
 ### 81.1 The problem: A savings group cannot say where 2,500 shillings went
 
-A savings group collects 50,000 shillings from each member every month. It lends 200,000 shillings to one member and pays a 1,500 shilling mobile-money fee. The treasurer types a contribution as 5,000 instead of 50,000, notices, and deletes the line. At month end the mobile-money statement shows 2,500 shillings that the book does not. Nobody can say whether the line was deleted, never typed or typed twice. The question this chapter answers is: how do you record money so that every shilling has a trail, a mistake can be undone without hiding it, a retry cannot pay twice and the books can be checked against the bank?
+A savings group collects 50,000 shillings from each member every month. It lends 200,000 shillings to one member and pays a 1,500 shilling mobile-money fee. The treasurer types a contribution as 5,000 instead of 50,000, notices, and deletes the line. At month end the mobile-money statement shows 2,500 shillings that the book does not. Nobody can say whether the line was deleted, never typed or typed twice. How can the group undo a mistake without hiding it, stop a retry from paying twice and check its book against the statement?
 
 ### 81.2 Learning goals: Post, reverse, retry and reconcile
 
@@ -986,7 +985,7 @@ Money is an integer in minor units. In this book that means whole shillings, nev
 
 **Reversal.** A new posting that has the opposite entries of an earlier one, so that the two cancel. The original stays and the reversal points to it. A reversal cannot itself be reversed, because that would hide the trail in a loop. To correct the amount, reverse the wrong posting and post the right one.
 
-A posting call can be sent twice: a phone loses signal, the client retries and the server cannot tell. An idempotency key (Chapter 6) lets it tell. The caller sends the same key with each try; the ledger stores the first posting under that key and, on a repeat, returns it and adds nothing. Figure 81.1 shows a reversal and a retry side by side on the same posting.
+A posting call can be sent twice: a phone loses signal, the client retries and the server cannot tell. An idempotency key (Chapter 6) lets it tell. The caller sends the same key with each try; the ledger stores the first posting under that key and, on a repeat, returns it and adds nothing. A used key that arrives with different entries is an error, and the ledger refuses it. Figure 81.1 shows a reversal and a retry side by side on the same posting.
 
 ![Two panels. Left, a reversal: posting m-01 debits cash 50,000 and credits contributions 50,000. Below it, posting m-01-rev has the opposite entries, contributions debited and cash credited, and an arrow points back to m-01, which stays. Right, a retry: 1, a phone sends key m-01 and the ledger stores the posting; 2, the reply is lost; 3, the phone sends the same key again; 4, the ledger returns the first posting and adds nothing.](../figures/part8/figure_81_1.svg)
 
@@ -1073,7 +1072,7 @@ split 1000 3 ways: [334, 333, 333]
 ties to even: [0, 2, 2, 4]
 ```
 
-The reconciliation is set out in Table 81.3.
+Table 81.3 pairs every cash line; only `m-07` has no partner.
 
 **Table 81.3.** Reconciliation of the ledger against the statement
 
@@ -1129,7 +1128,7 @@ The answers are under Chapter 81 in the free answers book, *Systems Design by Do
 
 ### 81.9 Design record: A posting contract for each kind of posting
 
-The artefact here is a posting contract: for each kind of posting, its entries, its idempotency key, what reverses it and who may post it (template in Appendix A). Table 81.4 fills one for the savings group.
+Two treasurers must post the same event in the same way. The posting contract in Table 81.4 (template in Appendix A) fixes the entries, the key, the way back and the person allowed for each kind. The key column is what holds the lab at seven postings when `m-03` is sent twice.
 
 **Table 81.4.** Posting rules for the savings group
 
@@ -1140,13 +1139,13 @@ The artefact here is a posting contract: for each kind of posting, its entries, 
 | Fee | Debit fees, credit cash | Fee kind and month | A reversal | Treasurer |
 | Reversal | The opposite of the original | The original's key plus a suffix | Not reversible | Treasurer |
 
-Each document, such as a receipt, takes its number from one counter for its type. A void stays on record and leaves no gap. The posting kinds and keys in the table are choices for this example, not rules from any standard.
+Each document, such as a receipt, takes its number from one counter for its type. A void stays on record and leaves no gap. The kinds and keys are this group's choices. A group that collects weekly must change the contribution key to member and week, or the second week's payment will be taken for a repeat.
 
 ### 81.10 Notes for practitioners: What production adds to this chapter
 
 *Skippable on a first reading.*
 
-*Production realities.* A real ledger sits in a database, where the idempotency key carries a unique constraint and the posting and its entries are written in one transaction (Chapter 4). Contiguous document numbers come from a counter row locked inside that transaction, never from a count of rows plus one, which breaks under two writers. Statements arrive late and in other formats, so reconciliation needs a clear owner and a daily job. Multi-step payments across services are often written as sagas, in which a failed step is undone by a compensating posting. Currencies other than shillings need their own minor unit and rate rules; keep each currency in its own accounts.
+*Production realities.* A real ledger sits in a database, where the idempotency key carries a unique constraint and the posting and its entries are written in one transaction (Chapter 4). Contiguous document numbers come from a counter row locked inside that transaction, never from a count of rows plus one, which breaks under two writers. Statements arrive late and in other formats, so reconciliation needs a clear owner and a daily job. Payments that cross several services need an undo for each step (Chapter 88). Currencies other than shillings need their own minor unit and rate rules; keep each currency in its own accounts.
 
 *Review checklist.*
 
@@ -1158,7 +1157,7 @@ Each document, such as a receipt, takes its number from one counter for its type
 - Are document numbers contiguous per type, with voids kept?
 - Does a reconciliation run on a schedule and have an owner?
 
-*Failure stories.* In the lab, the wrong contribution is crossed out by a reversal, so the books stay balanced and the trail stays whole. The 2,500 shilling gap is found only because the ledger and the statement are matched by reference (from the lab, not an outside incident).
+*Failure stories.* In the lab, the wrong contribution is crossed out by a reversal, so the books stay balanced and the trail stays whole. The 2,500 shilling gap is found only because the ledger and the statement are matched by reference.
 
 *Further reading.* Bellemare on compensating postings and idempotent calls; Rawat and Pathak on idempotent tool calls; and Dennis and others on design by contract, with its preconditions and invariants.
 
@@ -1172,7 +1171,7 @@ Each document, such as a receipt, takes its number from one counter for its type
 
 ## Chapter 82: Many customers, one system
 
-*Needs: Chapter 14 (a cache keeps copies of recent answers), Chapter 81 (document numbers from one counter) and Chapter F5 (a database keeps records you can look up). You will meet: tenant, tenant context, tenancy model, noisy neighbour. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 14 (a cache keeps copies of recent answers), Chapter 81 (document numbers from one counter) and Chapter F5 (a database keeps records you can look up). You will meet: tenant, tenant context, tenancy model, noisy neighbour, entitlement. Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ![A head teacher sits at her desk and stares, surprised, at a computer screen filled with small portraits of pupils in orange uniforms. Through the window behind the desk, the pupils of her own school stand in the yard in pale blue shirts.](../figures/illustrations/out/82.svg)
 
@@ -1180,7 +1179,7 @@ Each document, such as a receipt, takes its number from one counter for its type
 
 ### 82.1 The problem: School B opens the results page and sees School A's pupils
 
-A company sells one results system to many schools. The code is shared, the servers are shared and the database is shared. A head teacher at School B opens the pupil list and sees the names of pupils from School A. The database was right: every query filtered by school. The fault was a cache that stored the list under the name `pupil_list`, so the first school to ask filled it and the next school was served that copy. The question this chapter answers is: how do you serve many customers from one system so that none of them can see another's data, slow another down or take another's document numbers?
+A company sells one results system to many schools. The code is shared, the servers are shared and the database is shared. A head teacher at School B opens the pupil list and sees the names of pupils from School A. The database was right: every query filtered by school. The fault was a cache that stored the list under the name `pupil_list`, so the first school to ask filled it and the next school was served that copy. How can the schools share one system without seeing each other's data, slowing each other down or taking each other's document numbers?
 
 ### 82.2 Learning goals: Carry the tenant everywhere, test the wall, choose a model
 
@@ -1200,7 +1199,7 @@ Think of a block of flats. The roof, the lift and the water tank are shared, and
 
 **Tenant context.** The identity of the tenant for the request in hand, set once at the door and carried to every read, write, cache, background job and export. A path that runs without it must fail, not guess.
 
-The path of the tenant context through four reads is drawn in Figure 82.1.
+Figure 82.1 shows the four reads the tenant must reach: query, cache, job and export.
 
 ![A user signs in and the tenant context, school_a, is set once at the door. The same school_a tag then travels to four reads in order: 1, the query, where it is the filter; 2, the cache, where it is part of the key, school_a:pupil_list; 3, the background job, where it is in the payload; 4, the export, where it sets the scope. Last, a path that arrives with the tag missing fails and does not guess.](../figures/part8/figure_82_1.svg)
 
@@ -1297,7 +1296,7 @@ numbers: [1, 2, 3] [1, 2]
 advice for 500 customers, normal risk: shared tables
 ```
 
-The isolation results are set out in Table 82.3.
+Table 82.3 gives the result for each read path.
 
 **Table 82.3.** Isolation test results before and after the fix
 
@@ -1347,7 +1346,7 @@ The answers are under Chapter 82 in the free answers book, *Systems Design by Do
 
 ### 82.9 Design record: A tenancy decision for the system you design
 
-The artefact here is a tenancy decision: the model chosen, how the tenant context is carried and tested, how each shared resource is limited and which customers need more (template in Appendix A). Table 82.4 fills one for the results system.
+A school that asks "who else can see our marks?" deserves a written answer. Table 82.4 is that tenancy decision (template in Appendix A): shared tables for 500 schools, a separate database for a school that asks for one, and a check beside each choice. The lab's fixed build, with no isolation failures, backs the rows on keys, jobs and exports.
 
 **Table 82.4.** Tenancy decision for the school results system
 
@@ -1360,7 +1359,7 @@ The artefact here is a tenancy decision: the model chosen, how the tenant contex
 | Limits | A calls limit for each tenant | Noisy-tenant run in the lab |
 | Document numbers | A counter for each tenant and type, with no reset | Numbers run in the lab |
 
-The model and limits in the table are choices for this example, not rules from any standard.
+Shared tables suit this example because the schools are many and small. If you serve a few customers with a high risk, start from the lab's advice for `--customers 30 --high-risk`, and set each limit from measured use.
 
 ### 82.10 Notes for practitioners: What production adds to this chapter
 
@@ -1378,7 +1377,7 @@ The model and limits in the table are choices for this example, not rules from a
 - Are document numbers counted for each tenant and type?
 - Is the model chosen written down with the reason?
 
-*Failure stories.* In the lab, the leaky build passes on the query, the job and the export and fails on the cache path alone. A team that tested only the database filter would have shipped it (from the lab, not an outside incident).
+*Failure stories.* In the lab, the leaky build passes on the query, the job and the export and fails on the cache path alone. A team that tested only the database filter would have shipped it.
 
 *Further reading.* Bezemer and Zaidman on multi-tenant software and its isolation; Krebs and others on performance isolation between tenants; and Dennis and others on design by contract, which states what each path must guarantee.
 
@@ -1400,7 +1399,7 @@ The model and limits in the table are choices for this example, not rules from a
 
 ### 83.1 The problem: The payment API fails at 2 a.m. and nobody knows who is in charge
 
-A mobile-money company runs a payment API. At two in the morning a bad release makes one request in three fail. An alert wakes six engineers. All six start looking at logs, two restart servers at the same time, nobody tells the support desk, and the fault lasts almost two hours. The code was not the main problem. The team had no agreed target, no written steps and no named lead. The question this chapter answers is: how do you run a live system so that a failure is noticed fast, handled in order and learned from?
+A mobile-money company runs a payment API. At two in the morning a bad release makes one request in three fail. An alert wakes six engineers. All six start looking at logs, two restart servers at the same time, nobody tells the support desk, and the fault lasts almost two hours. The code was not the main problem. The team had no agreed target, no written steps and no named lead. What should be ready before the next bad release, and who should do what when the alert fires?
 
 ### 83.2 Learning goals: Set a target, write the steps, run the response, learn after
 
@@ -1418,7 +1417,7 @@ Think of a hospital ward round. There is a standard checklist, one named lead, a
 
 **Service-level objective.** A target for how well a service must work, stated as a share of good minutes or good requests over a period, such as 99.5% of requests succeed each month. The share that may fail is the error budget from Chapter 74: 0.5% here. While budget remains, the team may ship changes. When it runs out, reliability work comes first.
 
-An alert should fire on a symptom a user feels, such as the error rate, and not on a cause such as high CPU. Many causes never hurt a user, and a new cause will not be on the list. The roles and the order of a response are drawn in Figure 83.1.
+An alert should fire on a symptom a user feels, such as the error rate, and not on a cause such as high CPU. Many causes never hurt a user, and a new cause will not be on the list. Figure 83.1 puts a response in order and gives each role its own lane.
 
 ![Time runs from left to right in five numbered steps across four lanes, one for each role. 1, an alert fires on a symptom users feel. 2, an incident commander is named. 3, the roles are split: a communicator, a scribe and a fixer. 4, during the incident the commander decides what is tried next, the communicator updates the status page, the scribe writes the timeline and the fixer follows the runbook and rolls back if needed. 5, after recovery all four join a review that blames no one.](../figures/part8/figure_83_1.svg)
 
@@ -1467,7 +1466,7 @@ The 99.5% is a value chosen for this example, not a standard.
 ### 83.5 Trade-offs in practice: Every safeguard costs attention or speed
 
 - *A tight target or a loose one.* A tight target leaves little budget and slows releases. A loose one lets users suffer before anyone acts. Choose a tight target when users lose money or safety for each bad minute; choose a loose target when a short outage costs little.
-- *Alert on symptoms or on causes.* Symptom alerts are few and always matter. Cause alerts catch some faults earlier and wake people for faults that do no harm. Alert on the symptom when a person is paged at night; add a cause alert only for a fault that is certain to reach users later.
+- *Alert on symptoms or on causes.* Symptom alerts are few, and each one means a user is affected. Cause alerts catch some faults earlier and wake people for faults that do no harm. Alert on the symptom when a person is paged at night; add a cause alert only for a fault that is certain to reach users later.
 - *A short alert window or a long one.* A short window finds a fault sooner and fires on noise. A long window is calm and slow.
 - *Rollback or fix forward.* Rolling back is fast and safe when the old version still works. A fix forward is needed when the data has already changed shape.
 - *Big-bang or phased conversion.* Switching everyone at once is quick and risks everyone. A phased move costs longer and risks one group at a time.
@@ -1511,7 +1510,7 @@ runbook in order restores: True | one step skipped restores: False
 review problems: none
 ```
 
-The budget used as the incident runs is set out in Table 83.2.
+Table 83.2 shows the budget draining while the fault lasts.
 
 **Table 83.2.** Error budget used during the simulated incident
 
@@ -1524,7 +1523,7 @@ The budget used as the incident runs is set out in Table 83.2.
 | 100 | 42% |
 | 120 | 50% |
 
-The fault starts at minute 10 and the alert fires at minute 12, after two bad minutes in a row. The five runbook steps in order take 106 minutes, so service is restored at minute 118 and the incident uses 108 bad minutes, half the month's budget, in two hours. With `--skip 3` the rollback never happens and nothing restores service. The run ends with 120 bad minutes and 56% of the budget used, and the loss goes on. At a 99.9% target the same run uses 279% of the budget. The simulation proves the arithmetic and the ordering. It does not show how fast a real team would act.
+The fault starts at minute 10 and the alert fires at minute 12, after two bad minutes in a row. The five runbook steps in order take 106 minutes, so service is restored at minute 118 and the incident uses 108 bad minutes, half the month's budget, in two hours. With `--skip 3` the rollback never happens and nothing restores service. The run ends with 120 bad minutes and 56% of the budget used, and the loss goes on. At a 99.9% target the budget is only 43 minutes: the default run uses 251% of it, and the run without a rollback uses 279%. The simulation proves the arithmetic and the ordering. It does not show how fast a real team would act.
 
 *When your result differs.* The simulation is seeded, so the lines must match exactly. If they differ, check that you used the default `--seed 7`, `--minutes 130` and `--slo 99.5`; if only the restore minute differs, check that `--skip` is 0.
 
@@ -1565,7 +1564,7 @@ The answers are under Chapter 83 in the free answers book, *Systems Design by Do
 
 ### 83.9 Design record: A runbook and review for the system you design
 
-The artefact here is a runbook with a post-incident review beside it: for one failure, the symptom, the checks, the steps and the person who owns each lesson (template in Appendix A). Table 83.3 fills one for the payment API.
+Table 83.3 is for whoever is woken at two in the morning: a runbook for one failure, with the review that follows it (template in Appendix A). Step 3 is the one that cannot be skipped. Left out of the lab, the service is still down when the run ends.
 
 **Table 83.3.** Runbook and post-incident review for the payment API
 
@@ -1579,13 +1578,13 @@ The artefact here is a runbook with a post-incident review beside it: for one fa
 | Step 5 | Confirm the error rate is back to normal | Rate below 2% |
 | Review | Timeline, cause, roles and one action with an owner and a date | Review check in the lab |
 
-The steps, times and the 2% line are choices for this example, not rules from any standard.
+The 2% line and the times come from this example. Set your own line just above the error rate you see on a normal day, and time each step in a drill.
 
 ### 83.10 Notes for practitioners: What production adds to this chapter
 
 *Skippable on a first reading.*
 
-*Production realities.* Real objectives are measured over a rolling window and often watched by how fast the budget burns, so a fast burn pages a person and a slow burn opens a ticket. A runbook lives beside the alert that points to it and is tested by a drill, not trusted by age. A large organisation rotates the commander role and keeps a status page for users. Rollback of a database change is harder than rollback of code, which is why the small steps of a safe migration matter. Costs deserve a ceiling too: a spend limit that cuts the service off when it is reached trades a surprise bill for an outage, so the limit should degrade the service instead.
+*Production realities.* Real objectives are measured over a rolling window and often watched by how fast the budget burns, so a fast burn pages a person and a slow burn opens a ticket. A runbook lives beside the alert that points to it and is tested by a drill. A large organisation rotates the commander role and keeps a status page for users. Rollback of a database change is harder than rollback of code, which is why the small steps of a safe migration matter. Costs deserve a ceiling too: a spend limit that cuts the service off when it is reached trades a surprise bill for an outage, so the limit should degrade the service instead.
 
 *Review checklist.*
 
@@ -1597,7 +1596,7 @@ The steps, times and the 2% line are choices for this example, not rules from an
 - Is every release reversible, and has the rollback been tried?
 - Is each schema change split into steps that old and new code survive?
 
-*Failure stories.* In the lab, skipping the rollback step leaves the fault in place: 56% of the budget is gone when the run ends and service is still down. A runbook with a step missing is a failed runbook (from the lab, not an outside incident).
+*Failure stories.* In the lab, skipping the rollback step leaves the fault in place: 56% of the budget is gone when the run ends and service is still down.
 
 *Further reading.* Beyer and others on service-level objectives and error budgets in site reliability engineering; Dennis and others on conversion strategies and change management; and Rawat and Pathak on spend ceilings that degrade a service.
 
@@ -1619,7 +1618,7 @@ The steps, times and the 2% line are choices for this example, not rules from an
 
 ### 84.1 The problem: Every test passes and the shop still gives the wrong discount
 
-A shop gives a tenth off any order of ten or more items. The suite has three tests and all three pass. Yet a customer who buys exactly ten items pays full price, and the shop learns of it from a complaint. The tests were not wrong. They were all chosen by whoever found them easiest to write, and none sits on the line where the rule changes. The question this chapter answers is: how do you choose tests so that they find the faults that would hurt most?
+A shop gives a tenth off any order of ten or more items. The suite has three tests and all three pass. Yet a customer who buys exactly ten items pays full price, and the shop learns of it from a complaint. The tests were not wrong. They were all chosen by whoever found them easiest to write, and none sits on the line where the rule changes. Which tests would have found the faults that hurt most?
 
 ### 84.2 Learning goals: Rank the risks, pick the layer, check by hand, plan and report
 
@@ -1648,7 +1647,7 @@ Think of a pilot's pre-flight check. The pilot does not tick the easy items firs
 
 The scores are judgements made for this example, not measurements.
 
-**Test layer.** One of the three levels at which a test can run: a unit test checks one function alone, an integration test checks that two parts work together, and an end-to-end test drives the whole system as a user would. Each layer is drawn in Figure 84.1.
+**Test layer.** One of the three levels at which a test can run: a unit test checks one function alone, an integration test checks that two parts work together, and an end-to-end test drives the whole system as a user would. Figure 84.1 shows how much of the shop each layer covers.
 
 ![A shop's order path runs left to right: the customer's phone, the checkout, which holds the discount function, the price service and the store of prices. Three spans below show what each test layer covers. The end-to-end test, highest, spans the whole path and catches a slow checkout at peak. The integration test spans the checkout and the price service and catches a price that changes type. The unit test, lowest, spans the discount function alone and catches a wrong discount at 10 items. An arrow at the side runs from slow and wide at the top to fast and narrow at the bottom.](../figures/part8/figure_84_1.svg)
 
@@ -1698,18 +1697,18 @@ The shop's rule is 10% off when the order has ten items or more. The code says `
 
 Money is in minor units throughout, so every figure is a whole number.
 
-*Steps to check the new test.*
+*Steps to check why the old tests pass.*
 
-1. Take 10 items at a unit price of 100: 10 × 100 = 1,000.
-2. One tenth of 1,000 is 100, the expected discount.
-3. The buggy code, `qty > 10`, returns 0 at 10 items, so the test fails on it.
+1. Take the old test at 11 items: 11 × 100 = 1,100, and one tenth is 110.
+2. Both `11 > 10` and `11 >= 10` are true, so both versions return 110.
+3. At 10 items only `>=` is true, so 10 is the one count where the versions differ.
 
 *Try it with.* Add a test at 9 items and price 100. Say the expected discount, and say whether it passes on the buggy code and on the fixed code.
 
 ### 84.5 Trade-offs in practice: Every test costs time and tells you only part
 
 - *Many fast tests or few slow ones.* Unit tests run in milliseconds and see little. End-to-end tests see everything and take minutes. Most suites hold many of the first and a few of the second. Choose a fast unit test when a fault would show in one function; choose a slow end-to-end test only for a journey that crosses services.
-- *Test everything or test by risk.* Testing everything is never finished. Testing by risk leaves the low risks untested on purpose, and the plan should say so. Test by risk when time is short, as it always is; choose to test everything only for a small part where a fault costs a life or a large sum.
+- *Test everything or test by risk.* Testing everything is never finished. Testing by risk leaves the low risks untested on purpose, and the plan should say so. Test by risk when time is short; choose to test everything only for a small part where a fault costs a life or a large sum.
 - *A tight tolerance or a loose one.* A tight tolerance on a load test finds small slowdowns and fails on noise. A loose one is calm and misses them.
 - *Exact text or properties.* An exact-text check breaks on every harmless rewording. A property check survives rewording and can miss a subtle error.
 - *Test before release or watch after it.* Tests catch the faults you thought of. Monitoring catches the rest, as in Chapter 83.
@@ -1749,7 +1748,7 @@ load test p95 (ms): 202.5 expected 200.0 +/- 10.0
 golden set problems: none
 ```
 
-The results before and after the new test are set out in Table 84.3.
+Table 84.3 runs both suites on both versions of the code.
 
 **Table 84.3.** Test results before and after the new tests
 
@@ -1799,7 +1798,7 @@ The answers are under Chapter 84 in the free answers book, *Systems Design by Do
 
 ### 84.9 Design record: A test plan and report for an earlier lab
 
-The artefact here is a test plan with its report: scope, risks, tests and exit rule before testing, and results after it (template in Appendix A). Table 84.4 fills one for the shop.
+May the shop release? Table 84.4 puts the test plan, written before, beside the report, written after (template in Appendix A), so the answer rests on an agreed exit rule. Here the new suite passes on the fixed build and the load test gives 202.5 ms, inside its tolerance.
 
 **Table 84.4.** Test plan and report for the shop's discount and checkout
 
@@ -1812,7 +1811,7 @@ The artefact here is a test plan with its report: scope, risks, tests and exit r
 | Report | New suite fails once on the buggy build and passes on the fixed build; load test inside tolerance | Report check in the lab |
 | Not run | Failure test of the payment link | Listed, not hidden |
 
-The scores, the tolerance and the exit rule are choices for this example, not rules from any standard.
+The scores, the tolerance and the exit rule are this shop's choices. In your plan, score the risks with the people who would bear them, and fill the "Not run" row last; an empty one deserves a second look.
 
 ### 84.10 Notes for practitioners: What production adds to this chapter
 
@@ -1832,7 +1831,7 @@ The scores, the tolerance and the exit rule are choices for this example, not ru
 - Does each load test state its expected figure, tolerance and seed?
 - Does the report list what did not run?
 
-*Failure stories.* In the lab, a suite of three passing tests hides a comparison that is wrong at exactly ten items, and the fault is found only by a test on the boundary (from the lab, not an outside incident).
+*Failure stories.* In the lab, a suite of three passing tests hides a comparison that is wrong at exactly ten items, and the fault is found only by a test on the boundary.
 
 *Further reading.* Dennis and others on tests drawn from use-case flows and design contracts; Osmani and Djirdeh on independent expected values and golden sets; and Bellemare on schema-compatibility checks.
 
@@ -1854,7 +1853,7 @@ The scores, the tolerance and the exit rule are choices for this example, not ru
 
 ### 85.1 The problem: The design looks fine to everyone and still has four holes
 
-A school asks for a service that sends fee reminders by short message service (SMS). The designer writes a one-page design: a nightly job, one SMS gateway, done. Three colleagues read it and say it looks good. Two months after launch, the bursar asks why parents who use a foreign number get nothing, why nobody planned for a gateway outage, and whether parents can reply. The design never said. The question this chapter answers is: how do you review a design so that the gaps are found before anyone writes code?
+A school asks for a service that sends fee reminders by short message service (SMS). The designer writes a one-page design: a nightly job, one SMS gateway, done. Three colleagues read it and say it looks good. Two months after launch, the bursar asks why parents who use a foreign number get nothing, why nobody planned for a gateway outage, and whether parents can reply. The design never said. How could three readers have found those gaps, and a fourth, before anyone wrote code?
 
 ### 85.2 Learning goals: Review with a card, run a walkthrough, mark decisions, track debt
 
@@ -1891,7 +1890,7 @@ Think of a building inspector. The inspector does not wander round and say it lo
 
 The lab checks the first five rows by script. The other five need a person.
 
-**Walkthrough.** A meeting in which the author presents a design step by step and the others look for gaps with the card. It has four roles, each held by a different person, drawn in Figure 85.1.
+**Walkthrough.** A meeting in which the author presents a design step by step and the others look for gaps with the card. It has four roles, each held by a different person (Figure 85.1).
 
 ![Four people sit round a table with the design in the middle. Top left, the author explains the design step by step and does not defend it. Top right, the reader asks the questions on the ten-question card. Bottom left, the chair keeps the time and keeps the talk on the design. Bottom right, the scribe writes every gap down and does not fix it. An arrow leads from the scribe to the review record, which holds the gaps found, the four roles and the decisions.](../figures/part8/figure_85_1.svg)
 
@@ -1903,7 +1902,7 @@ The author explains and does not defend. The reader works through the card and a
 
 **Technical debt.** A shortcut taken on purpose that makes the design cheaper today and dearer later. It is not a mistake: a mistake is unplanned, and a debt is chosen with the cost in view.
 
-**Debt register.** A list of the shortcuts a team chose, each with its cost to repay and a trigger, the event that says it is now time to repay. A debt with no trigger is never repaid, because nothing tells anyone when.
+**Debt register.** A list of the shortcuts a team chose, each with its cost to repay and a trigger, the event that says it is now time to repay. Without a trigger, nothing tells anyone when to repay.
 
 *Takeaway.* Ask every design the same questions in a room with four roles, settle provisional decisions, and keep each shortcut in a debt register with a trigger to repay it.
 
@@ -1932,7 +1931,7 @@ The cost scores are judgements for this example, not measurements.
 
 1. Read the cost to repay for each shortcut: 8 and 3.
 2. Sort from the largest: the hard-coded sender name (8), then no retry (3).
-3. Read each trigger and watch for it; the register is only useful if someone looks.
+3. Read each trigger and give someone the job of watching for it.
 
 *Cost drill.* A review also prices the design. A rural video service is quoted $40.48 a month, and every sum is right. The model is wrong: egress was priced on the 400 GB stored, not on the 3,000 GB watched, so the true bill is $248.48 (Table D.3). Ask what each cost line grows with.
 
@@ -1979,7 +1978,7 @@ walkthrough: ok
 debt, costliest first: ['hard-coded sender', 'no retry']
 ```
 
-The planted gaps and the sample reader's result are set out in Table 85.3.
+Table 85.3 compares the sample reader's card with the planted gaps.
 
 **Table 85.3.** Planted gaps and which the sample reader found
 
@@ -2032,7 +2031,7 @@ The answers are under Chapter 85 in the free answers book, *Systems Design by Do
 
 ### 85.9 Design record: A completed review card and walkthrough record
 
-The artefact here is a completed review card with a walkthrough record: the gaps found, who held each role and what was decided (template in Appendix A). Table 85.4 fills one for the school reminder service.
+Two months later, when the bursar asks what was checked, Table 85.4 has the answer. It is the completed review record (template in Appendix A) for the reminder service, and it lists all four gaps the lab's card finds, not only the two the sample reader saw.
 
 **Table 85.4.** Review record for the school reminder service
 
@@ -2045,13 +2044,13 @@ The artefact here is a completed review card with a walkthrough record: the gaps
 | Debt | Table 85.2 rows | Each has a cost and trigger |
 | Not covered | Security view and ten-minute read | Listed, not hidden |
 
-The names, the costs and the not-covered list are choices for this example, not rules from any standard.
+The names and costs belong to this example. In yours, give each gap an owner and a date, and write what the review left out while everyone is still in the room.
 
 ### 85.10 Notes for practitioners: What production adds to this chapter
 
 *Skippable on a first reading.*
 
-*Production realities.* Real reviews are short and regular, not rare and long. Many teams review a design in writing first and meet only for the gaps that need talk. A card grows with each real failure: when a gap slips past, a row is added so that it is asked next time. Debt registers are read at planning meetings, and the trigger is checked then. A review record is kept with the design, so that a later reader sees what was asked and what was left open.
+*Production realities.* Real reviews are short and regular. Many teams review a design in writing first and meet only for the gaps that need talk. A card grows with each real failure: when a gap slips past, a row is added so that it is asked next time. Debt registers are read at planning meetings, and the trigger is checked then. A review record is kept with the design, so that a later reader sees what was asked and what was left open.
 
 *Review checklist.*
 
@@ -2062,7 +2061,7 @@ The names, the costs and the not-covered list are choices for this example, not 
 - Does every debt row have a cost and a trigger?
 - Does the record list what the review did not cover?
 
-*Failure stories.* In the lab, a one-page design that three readers call fine hides four gaps, and the sample reader's card finds only two of them (from the lab, not an outside incident).
+*Failure stories.* In the lab, a one-page design that three readers call fine hides four gaps, and the sample reader's card finds only two of them.
 
 *Further reading.* Petre and van der Hoek on how expert designers weigh alternatives and hold decisions open; the essays collected by Monson-Haefel for practitioners' views on design judgement; and Dennis and others on structured walkthroughs.
 
@@ -2084,7 +2083,7 @@ The names, the costs and the not-covered list are choices for this example, not 
 
 ### 86.1 The problem: Eleven key presses to send money, and a dead end
 
-A mobile-money menu takes eleven steps to send a payment, each a key press or a typed entry. At the amount screen, a user who types 50 sees the word Error and nothing else. There is no key to go back and no hint that the lowest amount is 500. The user dials again, and many do not. The question this chapter answers is: how do you design a screen that a tired stranger on a basic phone can finish, and how do you show that a redesign really helped?
+A mobile-money menu takes eleven steps to send a payment, each a key press or a typed entry. At the amount screen, a user who types 50 sees the word Error and nothing else. There is no key to go back and no hint that the lowest amount is 500. The user dials again, and many do not. What would a menu look like that a tired stranger on a basic phone can finish, and how would its owner show that it really helped?
 
 ### 86.2 Learning goals: Fit the screen, map the paths, write the message, measure the change
 
@@ -2104,7 +2103,7 @@ Think of a road sign. It is read at speed by someone who is tired and does not k
 
 **SMS.** Short Message Service: a text message sent over the mobile network. One message part holds a fixed number of characters, and a longer text is cut into several parts, each billed and delivered on its own. Unlike USSD, an SMS has no session: the user reads it later.
 
-The limits the lab uses are set out in Table 86.1. They differ by alphabet, because a letter outside the basic Global System for Mobile Communications (GSM) set forces a wider encoding (Chapter F3).
+The limits in Table 86.1, which the lab uses, differ by alphabet, because a letter outside the basic Global System for Mobile Communications (GSM) set forces a wider encoding (Chapter F3).
 
 **Table 86.1.** Screen text limits for USSD and SMS, with source and as-of date
 
@@ -2206,9 +2205,14 @@ one clean session before: {'reached': 'sent', 'steps': 11, 'errors': 0}
 bad amount before: {'reached': None, 'steps': 6, 'errors': 1}
 six users before: {'steps': 59, 'errors': 5, 'completed': 4}
 six users after:  {'steps': 32, 'errors': 2, 'completed': 6}
+screens over the limit: none
+SMS parts for a 161 character message: 2
+message for '' -> Enter the amount in shillings, for example 5000.
+message for '12a' -> Enter digits only, for example 5000.
+message for '100' -> Amount must be 500 to 500000 shillings. Enter it again.
 ```
 
-The totals for the six users are set out in Table 86.3.
+Table 86.3 adds up the six users.
 
 **Table 86.3.** Steps, errors and completions for six users before and after
 
@@ -2261,7 +2265,7 @@ The answers are under Chapter 86 in the free answers book, *Systems Design by Do
 
 ### 86.9 Design record: A screen specification with its measured change
 
-The artefact here is a screen specification: each screen with its text, its character count, its next screens and its error messages, plus the measured change after a redesign (template in Appendix A). Table 86.4 fills one for the send-money menu.
+The operator must decide whether to replace a menu that people already know. Table 86.4 gives the case in one screen specification (template in Appendix A): six screens, five steps, no dead end, and 59 steps cut to 32 for the same six users.
 
 **Table 86.4.** Screen specification for the redesigned send-money menu
 
@@ -2274,7 +2278,7 @@ The artefact here is a screen specification: each screen with its text, its char
 | Measured change | 59 to 32 steps, 5 to 2 errors for six users | Same users on both menus |
 | Not covered | Real users, other languages, a low-vision test | Listed, not hidden |
 
-The entries are choices for this example, not rules from any operator or standard.
+Those six users are scripted. For your own menu keep the rows, but take the last measured change from real people, and check the 182 characters with your operator.
 
 ### 86.10 Notes for practitioners: What production adds to this chapter
 
@@ -2291,7 +2295,7 @@ The entries are choices for this example, not rules from any operator or standar
 - Were steps and errors measured on the same users before and after a change?
 - Does the record list what was not tested?
 
-*Failure stories.* In the lab, the original menu strands a user who types an amount of 50 at a dead end, and four of six scripted users finish it, against all six on the redesign (from the lab, not an outside incident).
+*Failure stories.* In the lab, the original menu strands a user who types an amount of 50 at a dead end, and four of six scripted users finish it, against all six on the redesign.
 
 *Further reading.* Dennis and others on interface design, navigation, validation and messages in systems analysis and design. Jakob Nielsen and Thomas K. Landauer, "A mathematical model of the finding of usability problems", Proceedings of INTERCHI '93, ACM, 1993, pages 206 to 213.
 
@@ -2313,7 +2317,7 @@ The entries are choices for this example, not rules from any operator or standar
 
 ### 87.1 The problem: Nobody knows who reads the results table
 
-A school runs marks entry, report cards and transcripts on one shared table of results. Its owner wants to move that table to a new store. The documents say that one program writes to it and two read it. A week before the move, someone finds that the fees report reads it too, to hold back pupils who failed, and nobody wrote that down. The move would have broken the fees report on the first day. The question this chapter answers is: how do you change a system you did not build, without breaking what you cannot see?
+A school runs marks entry, report cards and transcripts on one shared table of results. Its owner wants to move that table to a new store. The documents say that one program writes to it and two read it. A week before the move, someone finds that the fees report reads it too, to hold back pupils who failed, and nobody wrote that down. The move would have broken the fees report on the first day. How do you change a system you did not build, without breaking what you cannot see?
 
 ### 87.2 Learning goals: Map it, pin it, move it in steps, get the data out
 
@@ -2331,7 +2335,7 @@ Think of moving the pipes in an old house. You do not know where every pipe runs
 
 **Legacy system.** A system that is in use and that matters, but that its current team did not build and does not fully understand. It is called legacy because of what the team knows about it, not because of its age. It earns money or serves pupils today, so it cannot simply be stopped.
 
-**Coupling map.** A drawing of which programs read and write which shared data, built from what the code does. The documents say what was meant. The code says what happens. The map is built from the code. Figure 87.1 draws the school's map.
+**Coupling map.** A drawing of which programs read and write which shared data, built from what the code does, because the documents say only what was meant. Figure 87.1 draws the school's map.
 
 ![Data flows left to right. On the left marks_entry writes the results table. Arrows run from results to three programs on the right: report_cards and transcripts, whose reads are in the documents, and fees_report, whose read is drawn as a thick dashed orange line because the documents do not mention it. The fees table, below results, is also read by fees_report, and that read is documented.](../figures/part8/figure_87_1.svg)
 
@@ -2343,7 +2347,7 @@ Think of moving the pipes in an old house. You do not know where every pipe runs
 
 **Staged migration.** A move made in small steps, each of which leaves the system working and can be undone. First an interface goes in front of the data. Then each program is moved onto the interface, one at a time. Last the data is moved behind it. At every stage the characterisation tests must pass.
 
-The three ways to get data out of an old system are set out in Table 87.1.
+There are three ways to get data out of an old system, and Table 87.1 gives the weakness of each.
 
 **Table 87.1.** Ways to get data out of a legacy system
 
@@ -2358,8 +2362,6 @@ The three ways to get data out of an old system are set out in Table 87.1.
 **Parallel run.** Running the old and new systems together on the same input and comparing their answers, before anyone relies on the new one. It is the safest way to move and the costliest, and it is possible only when both can run at once.
 
 **Strangler approach.** A staged migration in which a thin layer in front of the old system sends each piece of work to the old or the new code. Pieces move to the new code one at a time, and the old code shrinks until nothing is sent to it and it is switched off. The name comes from a vine that grows around a tree. In the school's case, one results interface routes reads of the old table or the new store, and the fees report moves last.
-
-A last point before the example. A migration that goes wrong usually goes wrong at the edge of what was known. The tools above exist to shrink that edge.
 
 *Takeaway.* Map the system from what the code does, record today's answers before you change anything, move in stages that can be undone, and choose the way to get data out by what you can change.
 
@@ -2391,7 +2393,7 @@ Had the map missed the fees report, stage 2 would have broken it, and the fees c
 | Transcripts | results | results | none |
 | Fees report | fees | fees and results | hidden read of results |
 
-The stages of the move are set out in Table 87.3.
+Table 87.3 adds the way back from each stage.
 
 **Table 87.3.** The three stages: current picture, target picture and the checks at each step
 
@@ -2403,10 +2405,10 @@ The stages of the move are set out in Table 87.3.
 
 ### 87.5 Trade-offs in practice: Safe moves cost time, fast ones cost nerve
 
-- *Parallel run or big bang.* A parallel run catches differences before users do and costs two systems at once. A big bang is cheap and puts every user at risk at once. Use it only for a small, low-risk change. Choose a parallel run when a wrong answer would reach users or money; choose a big bang only for a change you can reverse in minutes.
+- *Parallel run or big bang.* A parallel run catches differences before users do and costs two systems at once. A big bang is cheap and puts every user at risk at once. Choose a parallel run when a wrong answer would reach users or money; choose a big bang only for a change you can reverse in minutes.
 - *Poll or capture.* Polling is simple and is enough when a late or merged view does not matter. Capture is exact and needs the log.
 - *Change the old program or leave it alone.* An outbox needs a change to code you do not trust. Capture reads from outside.
-- *Few big stages or many small ones.* Small stages are easier to test and undo and take longer. Choose the size you can undo. Choose small stages when the data is shared by many programs; choose one stage only for a table with a single reader.
+- *Few big stages or many small ones.* Small stages are easier to test and undo and take longer. Choose small stages when the data is shared by many programs; choose one stage only for a table with a single reader.
 - *Record behaviour first or fix first.* A bug you find while recording is tempting to fix at once. Record it, and fix it as a separate change, so that a failing check always means that something moved.
 
 ### 87.6 Common mistakes: Five ways to break what you could not see
@@ -2415,7 +2417,7 @@ The stages of the move are set out in Table 87.3.
 - *Changing before recording.* Without a recorded behaviour, nobody can say what the change altered.
 - *Moving everything at once.* A failure then has no obvious cause and no way back.
 - *Recording the answers from the new code.* The expected values must come from the old data and by hand, or the test proves nothing (Chapter 84).
-- *Forgetting the quiet readers.* A monthly job that reads the table is found only by reading the code, or on the day it fails. A partner querying the tables directly is one; give it an API instead (Chapter 6).
+- *Forgetting the quiet readers.* A monthly job that reads the table is found only by reading the code, or on the day it fails. A partner who queries the tables directly is another; give them an API instead (Chapter 6).
 
 ### 87.7 The lab: Map, record, move, and send events safely
 
@@ -2437,7 +2439,9 @@ The stages of the move are set out in Table 87.3.
 
 ```text
 results: read by fees_report, report_cards, transcripts; written by marks_entry
+fees: read by fees_report; written by no program here
 hidden dependencies: [('fees_report', 'results')]
+stage | passed | direct readers of the table
 0 | 5/5 | 3
 1 | 5/5 | 1
 2 | 5/5 | 0
@@ -2498,7 +2502,7 @@ The answers are under Chapter 87 in the free answers book, *Systems Design by Do
 
 ### 87.9 Design record: A migration plan with its recorded behaviour
 
-The artefact here is a migration plan: the coupling map, the recorded behaviours, the stages with their checks and way back, the method for getting data out, and what is not known (template in Appendix A). Table 87.5 fills one for the results table.
+The school's owner has to agree to the move, and will ask what happens if it fails. The migration plan in Table 87.5 (template in Appendix A) answers with three stages, a way back from each, and five recorded answers that the lab finds unchanged at every stage.
 
 **Table 87.5.** Migration plan for the results table
 
@@ -2512,7 +2516,7 @@ The artefact here is a migration plan: the coupling map, the recorded behaviours
 | Strategy | Pilot (30 users, high risk, cannot run both) | Lab's strategy function |
 | Not known | Monthly and yearly jobs, real data volume | Listed, not hidden |
 
-The entries are choices for this example, not rules.
+The pilot is chosen because this school has 30 users, a high risk and no way to run both systems. Your own facts may point to another strategy. Fill the "Not known" row first: it tells you what to look for before stage 1.
 
 ### 87.10 Notes for practitioners: What production adds to this chapter
 
@@ -2529,9 +2533,9 @@ The entries are choices for this example, not rules.
 - Is there a period for which the old store is kept?
 - Does the plan list what was not known?
 
-*Failure stories.* In the lab, the fees report reads the results table without the documents saying so, and a move that followed the documents would have broken it (from the lab, not an outside incident).
+*Failure stories.* In the lab, the fees report reads the results table without the documents saying so, and a move that followed the documents would have broken it.
 
-*Further reading.* Carter on staged migration and source of record, treated as ideas only. Bellemare on outbox, change capture and duplicate handling in event-driven systems.
+*Further reading.* Carter on staged migration and source of record. Bellemare on outbox, change capture and duplicate handling in event-driven systems.
 
 ### 87.11 Summary: Map from the code, pin the behaviour, move in stages
 

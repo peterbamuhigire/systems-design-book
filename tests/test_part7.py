@@ -21,6 +21,13 @@ def test_shared_network_and_focal_gradient():
             assert abs((fl(z + 1e-6) - fl(z - 1e-6)) / 2e-6 - grad) < 1e-6
 
 
+def test_scams_that_look_like_a_new_device():
+    # a known simplification, stated in labs/fraud/data.py and in Chapter 66's limits
+    txns, _, rows = data.load()
+    scams = [row for x, row in zip(txns, rows) if x.fraud_kind == "scam"]
+    assert len(scams) == 285 and sum(row["new_device"] for row in scams) == 35
+
+
 def test_ch66_problem():
     d = ch66.describe()
     assert d["takeover"][:2] == (204, 9_056_800) and d["scam"][:2] == (285, 22_287_700)
@@ -28,6 +35,17 @@ def test_ch66_problem():
                                                                "verify-swap-or-device"))] == \
         [31_344_500, 27_980_100, 38_327_830, 24_172_400]
     assert round(ch66.policy("block-large", block_over=100_000)[2]) == 35_863_300
+
+
+def test_ch66_limit_scams_on_the_victims_own_phone():
+    from solutions.ch66_fraud_problem import extensions as ex
+    before = data.load()
+    r = ex.scams_on_the_victims_phone()
+    assert r["moved"] == 47
+    assert round(r["policy_total"], -2) == 24_985_000
+    assert round(r["pr_auc"], 3) == 0.537 and round(r["best_cost"], -2) == 259_600
+    assert data.load() is before                          # the shared network is put back untouched
+    assert round(ch66.policy("verify-swap-or-device")[2], -2) == 24_172_400
 
 
 def test_ch66_extensions():
@@ -252,6 +270,35 @@ def test_ch73_power_and_aa():
     # the option run --lift 0.1 --salts 50
     assert [round(ch73.simulated_power(0.85, 0.95, k), 2) for k in (48, 103, 309)] == [0.40, 0.68, 0.99]
     assert ch73.aa_tests(50, flags=flags) == (0.06, 0.38)
+
+
+def test_ch73_false_alarms_by_customer_group():
+    d, sc = ch73.scores()
+    g = ch73.group_errors(d["test"]["txns"], sc[3][1])
+    assert {k: (v["customers"], v["flagged"], v["honest"], v["caught"], v["frauds"]) for k, v in g.items()} == {
+        "busy": (2335, 233, 46794, 82, 87), "quiet": (660, 32, 5007, 15, 16), "new": (160, 20, 2294, 0, 0)}
+    assert [tuple(round(100 * r, 2) for r in ch73.interval(sorted(g[k]["rates"]))) for k in ("busy", "quiet", "new")] == [
+        (0.43, 0.57), (0.42, 0.90), (0.50, 1.30)]
+    gap = sorted(q - b for q, b in zip(g["quiet"]["rates"], g["busy"]["rates"]))
+    assert tuple(round(100 * r, 2) for r in ch73.interval(gap)) == (-0.08, 0.41)
+    # the groups cover every sender but the mules, whose cash-outs are not customers' payments
+    mules = data.load()[1]["mules"]
+    assert sum(v["honest"] + v["frauds"] for v in g.values()) == sum(x.sender not in mules for x in d["test"]["txns"])
+    # exercise 10: a stricter meaning of "quiet"
+    g = ch73.group_errors(d["test"]["txns"], sc[3][1], quiet=15)
+    assert (g["quiet"]["customers"], g["quiet"]["flagged"], g["quiet"]["honest"]) == (363, 18, 2383)
+    gap = sorted(q - b for q, b in zip(g["quiet"]["rates"], g["busy"]["rates"]))
+    assert tuple(round(100 * r, 2) for r in ch73.interval(gap)) == (-0.09, 0.65)
+
+
+def test_ch73_limits_redrawing_customers():
+    from solutions.ch73_fraud_measurement import extensions as ex
+    r = ex.by_customer(resamples=300)
+    assert r["victims"] == 68
+    lo, hi = r["pr_auc"]
+    assert lo < 0.468 and hi > 0.644                      # wider than redrawing transactions
+    assert r["six_minus_three"][0] < 0 < r["six_minus_three"][1]
+    assert r["precision_gap"][0] < 0 < r["precision_gap"][1]
 
 
 def test_ch73_extensions():

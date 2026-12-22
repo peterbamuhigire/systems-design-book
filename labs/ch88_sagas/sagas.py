@@ -52,7 +52,10 @@ class World:
 
 
 def _effect(step, w, loan, amount):
-    if step == "reserve":
+    if step == "eligibility":
+        if amount > w.accounts["pool"]:
+            raise StepFailed("the pool cannot cover this loan")
+    elif step == "reserve":
         w.post("pool", "reserved", amount, f"{loan}:reserve")
     elif step == "send":
         if f"{loan}:send" not in w.provider_sends:

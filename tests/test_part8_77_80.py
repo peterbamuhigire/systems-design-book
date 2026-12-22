@@ -188,6 +188,18 @@ def test_80_log_holds_no_personal_data():
     assert rt.scan_for_personal_data(["erased Amina Nakato"], rt.ROWS) != []
 
 
+def test_80_a_legal_row_goes_once_its_period_is_over():
+    old = {"id": "r8", "subject": "u8", "category": "invoice", "created": "2019-12-01",
+           "fields": {"name": "X Y", "amount": 700}}          # 2,574 days old; the rule keeps 2,555
+    for erased, reason in ((set(), "expired"), ({"u8"}, "erased")):
+        kept, removed, report = rt.run_job([old], rt.TODAY, erased, rt.RULES)
+        assert (kept, removed, report[0]["reason"]) == ([], [old], reason)
+
+
+def test_80_log_scan_finds_a_health_note():
+    assert rt.scan_for_personal_data(["r2 erased cough"], rt.ROWS) == [0]
+
+
 def test_80_unlisted_field_is_reported():
     rows = rt.ROWS + [{"id": "r9", "subject": "u9", "category": "visit", "created": "2026-12-01",
                        "fields": {"name": "X Y", "shoe_size": 41}}]

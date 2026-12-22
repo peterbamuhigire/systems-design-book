@@ -39,6 +39,41 @@ def test_ch03_cp_refuses_minority_and_never_lies():
     assert s["stale_reads"] == 0 and s["acked_writes_lost_at_heal"] == 0
 
 
+def test_ch03_loss_is_counted_from_the_writes_not_assumed():
+    # A takes 5 writes while cut off, C takes 2, and A writes last: C's 2 are lost.
+    c = ch3.Cluster("AP")
+    c.write("A", "before")
+    c.partition("A", "BC")
+    for via in "AACCAAA":
+        c.write(via, f"via {via}")
+    c.heal()
+    assert c.stats["acked_writes_lost_at_heal"] == 2
+    assert {n.value for n in c.nodes.values()} == {"via A"}
+
+
+def test_ch03_a_second_partition_counts_only_its_own_losses():
+    c = ch3.Cluster("AP")
+    c.partition("A", "BC")
+    c.write("A", "lost")
+    c.write("C", "kept")
+    c.write("C", "kept 2")
+    c.heal()
+    c.partition("A", "BC")
+    c.write("A", "last")
+    c.heal()
+    assert c.stats["acked_writes_lost_at_heal"] == 1
+
+
+def test_ch03_cp_heal_copies_the_missed_writes_and_loses_none():
+    c = ch3.Cluster("CP")
+    c.partition("A", "BC")
+    c.write("A", "refused")
+    c.write("C", "kept")
+    c.heal()
+    assert c.stats["acked_writes_lost_at_heal"] == 0
+    assert {n.value for n in c.nodes.values()} == {"kept"}
+
+
 def test_ch03_ap_answers_everything_and_loses_writes():
     s = ch3.run("AP")
     assert s["writes_rejected"] == 0 and s["reads_rejected"] == 0
@@ -128,6 +163,15 @@ def test_ch06_key_reuse_with_new_body_is_rejected(api):
     ch6.call("POST", api + "/payments", {"amount_ugx": 50000}, {"Idempotency-Key": "t-2"})
     s, _, _ = ch6.call("POST", api + "/payments", {"amount_ugx": 90000}, {"Idempotency-Key": "t-2"})
     assert s == 422
+
+
+@pytest.mark.parametrize("body", [
+    {"amount_ugx": 50000.9}, {"amount_ugx": "50000"}, {"amount_ugx": True},
+    {"amount_ugx": None}, {"amount_ugx": 0}, {"amount_ugx": -5}, {}, [50000]])
+def test_ch06_amount_that_is_not_a_whole_positive_number_is_refused(api, body):
+    ch6.reset()
+    s, _, _ = ch6.call("POST", api + "/payments", body, {"Idempotency-Key": "t-3"})
+    assert s == 422 and ch6.CHARGES["count"] == 0
 
 
 def test_ch06_cursor_paging_is_stable_under_inserts(api):
@@ -267,3 +311,17 @@ def test_ch11_jitter_flattens_synchronised_retry_waves():
 def test_ch11_shared_failure_caps_redundancy():
     assert ch11.availability(3) > 0.9999
     assert ch11.availability(3, p_shared=0.005) < 0.996
+
+
+def test_ch06_race_result_does_not_depend_on_how_fast_the_clients_arrive(monkeypatch):
+    import itertools
+    import time
+    from labs.ch06_api_design import api_lab
+    order, real_call = itertools.count(), api_lab.call
+
+    def late_call(*args, **kwargs):
+        time.sleep(0.15 * (next(order) % 4))      # a busy machine: clients arrive over 450 ms
+        return real_call(*args, **kwargs)
+
+    monkeypatch.setattr(api_lab, "call", late_call)
+    assert api_lab.race(4) == {"with the lock": 1, "check, then charge": 4}

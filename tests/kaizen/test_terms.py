@@ -86,3 +86,12 @@ def test_abbrev_first_use_must_be_expanded():
 def test_opening_picture_caption_is_not_a_term():
     lines = ["**Opening picture.** One sale, two phones.", "", "**Queue**: waiting work."]
     assert list(check_terms.terms_in(lines)) == ["queue"]
+
+
+def test_a_term_introduced_in_italics_mid_paragraph_counts_as_defined(tmp_path):
+    book, gloss = tmp_path / "part1.md", tmp_path / "glossary.md"
+    book.write_text("## Chapter 1: A\n\nThe app sends a *nonce*, a value used once.\n", encoding="utf-8")
+    gloss.write_text("**Nonce.** A value used once.\n\n**Ghost.** In no chapter.\n", encoding="utf-8")
+    rows, failed = check_terms.run([book], conv={"1"}, glossary=gloss, gate=True)
+    unused = [m for _, _, fi, _ in rows for _, k, m in fi if k == "unused"]
+    assert len(unused) == 1 and "ghost" in unused[0] and failed

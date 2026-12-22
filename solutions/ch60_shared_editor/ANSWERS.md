@@ -17,7 +17,7 @@
 
 ## Extend the lab
 
-5. Measured with `python -m solutions.ch60_shared_editor.extensions`: of the lab's 1,000 pairs, 359 of 370 insert/insert pairs, 370 of 462 insert/delete pairs and 124 of 168 delete/delete pairs diverge without transformation. Every kind of conflict needs a rule, including two officers deleting the same word.
+5. Measured with `python -m solutions.ch60_shared_editor.extensions`: of the lab's 1,000 pairs, 359 of 370 insert/insert pairs, 370 of 462 insert/delete pairs and 124 of 168 delete/delete pairs diverge without transformation. Every kind of conflict needs a rule. Of the delete/delete pairs, 35 delete the same character: as sent, both copies end with the same text, but in 22 of the 35 each copy has also lost the next character by mistake.
 6. Measured: after 200 rounds, with 30% of edits deletes the document has 1,201 visible characters and 897 tombstones; with 50% deletes, 93 visible and 1,421 tombstones. Tombstones can outnumber the text; they are removed only once every replica is known to have seen the delete.
 7. Measured: while replica 2 is offline for 50 rounds the replicas show 2 different texts; when it reconnects it sends its 250 edits and receives 500, and all three show the same text. A CRDT needs no server to merge, only every edit delivered, each after the edits it refers to.
 

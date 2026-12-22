@@ -16,7 +16,7 @@ LOCAL_COMMIT = 0.002                                     # leader writes its own
 FOLLOWER_WRITE = 0.002                                   # a follower writes the entry
 
 
-def run(mode, rate=50.0, duration=60.0, crash_at=30.0, down=(), seed=19, promote=None):
+def run(mode, rate=50.0, crash_at=30.0, down=(), seed=19, promote=None):
     """Simulate one run. `down` names followers that are unreachable throughout;
     `promote` forces which follower takes over (default: the most up-to-date).
     Returns a dict with acknowledgement latencies and the outcome of the crash."""
@@ -33,7 +33,7 @@ def run(mode, rate=50.0, duration=60.0, crash_at=30.0, down=(), seed=19, promote
     t, txn = 0.0, 0
     while True:
         t += arrivals_rng.expovariate(rate)
-        if t >= duration or t >= crash_at:
+        if t >= crash_at:
             break
         commit = t + LOCAL_COMMIT
         arrivals = {}

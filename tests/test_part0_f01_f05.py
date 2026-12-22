@@ -158,6 +158,13 @@ def test_f4_two_servers_never_clash():
             s.server_close()
 
 
+def test_f4_printed_status_line_carries_the_version_the_server_sent(server):
+    resp, _ = _get(server, "/balance/amina")
+    assert resp.version == 11
+    _, lines = exchange.exchange(server, "/balance/amina")
+    assert "HTTP/1.1 200 OK" in lines
+
+
 # ---- F5: savings group SQL ---------------------------------------------------------
 
 @pytest.fixture()
@@ -207,6 +214,14 @@ def test_f5_good_transfer_moves_money_and_keeps_total(db):
     assert after["amina"] == before["amina"] - 1000
     assert after["juma"] == before["juma"] + 1000
     assert sum(after.values()) == sum(before.values())
+
+
+@pytest.mark.parametrize("amount,error", [(-1000, ValueError), (0, ValueError), (10.5, TypeError), (True, TypeError)])
+def test_f5_transfer_refuses_an_amount_that_is_not_a_whole_number_above_zero(db, amount, error):
+    before = savings.balances(db)
+    with pytest.raises(error):
+        savings.transfer(db, "amina", "juma", amount)
+    assert savings.balances(db) == before
 
 
 # ---- every lab prints the same text twice ---------------------------------------------

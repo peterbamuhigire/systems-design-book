@@ -2,13 +2,13 @@
 
 ## Copyright
 
-First edition, version 1.0.0 (draft), December 2026.
+First edition, version 1.0.0, December 2026.
 
 © 2026 Peter Bamuhigire. This book is free to use, share and distribute, commercial use included, under the Creative Commons Attribution 4.0 International licence (CC BY 4.0). Please acknowledge the author and cite the book when you use it.
 
 **How to cite it.** Bamuhigire, P. (2026) *Systems Design by Doing: Answers to the Questions*. First edition, version 1.0.0. systemsdesignbook.com.
 
-**How it was made.** AI tools helped to draft, check and typeset these answers. The author is responsible for every one of them.
+**How it was made.** AI tools helped to write, check and typeset these answers. The author is responsible for every one of them.
 
 **Found a mistake?** Write to peter@techguypeter.com with the chapter and the question number.
 

@@ -15,6 +15,18 @@ Run `python -B -m labs.ch89_search.search`.
 
 The vectors are hashed character trigrams, a toy that handles spelling, not meaning. A real embedding model also handles synonyms; this lab does not claim that.
 
+Run `python -B -m labs.ch89_search.collector`.
+
+| Item | Result |
+|---|---|
+| Pages fetched | 8 from the district site and 3 from the parish site; the last visit is at 70 s |
+| Left out | 2 links not permitted, 5 repeat addresses, 1 link too deep |
+| Copy | the district's second notice repeats the parish water notice; only the first is kept |
+| Calendar | 4 pages, months 1 to 4; the limit of four links stops it |
+| Revisits, three pages, 60 days | daily 180 visits, no wait; fitted 54 visits, a change waits 1.1 days on average and 5 at worst |
+
+The chances of change (0.5, 0.1 and 0 a day) are assumed. Try `--seed` with other numbers to see how far the last line moves.
+
 ## Exercises
 
 1. For each word, the list of products that contain it, with how many times.
@@ -28,6 +40,8 @@ The vectors are hashed character trigrams, a toy that handles spelling, not mean
 9. `ibuprofen`.
 10. The queries match the catalogue by construction, so they cannot show a miss. The set must hold real queries, including typos, partial words and other names for the same product, or the figure says nothing about what users type.
 11. Measure recall at 5 on a labelled set of queries that includes typos; add vector or hybrid search, or spelling correction; rerun the set. Recall rising from 0.92 to 1.00 with hybrid search on the lab's set is the kind of evidence to show.
+
+13. 16 calendar pages. The depth limit no longer acts, so the limit of 20 pages for each site stops them: the district site gives 4 other pages and 16 months of calendar. The collector now stays until 190 s, not 70 s, and learns nothing more.
 
 ## Write your own
 

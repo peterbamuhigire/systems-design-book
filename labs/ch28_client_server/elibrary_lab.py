@@ -12,6 +12,7 @@ import collections
 import concurrent.futures
 import http.client
 import http.server
+import math
 import random
 import socketserver
 import threading
@@ -72,8 +73,8 @@ class ThreadPerRequest(http.server.ThreadingHTTPServer):
 
 
 class Pool(socketserver.ThreadingMixIn, http.server.HTTPServer):
-    """At most `size` requests handled at once, like a fixed pool of worker threads;
-    the rest wait in line."""
+    """At most `size` requests handled at once; the rest wait in line. Each waiting
+    request still has a thread here; a pool with fixed workers would not start one."""
     request_queue_size = 256
 
     def __init__(self, addr, handler, size=8):
@@ -179,10 +180,12 @@ def p2p_simulate(n=40, file_mb=200, chunk_mb=2, server_mbps=20, peer_mbps=5, dow
     rates = peer_mbps if isinstance(peer_mbps, list) else [peer_mbps] * n
     peer_per_step = [r / server_mbps for r in rates]
     down_per_step = download_mbps / server_mbps
+    room = [0.0] * n
     t = 0.0
     while any(len(h) < chunks for h in have):
         t += step
-        room = [down_per_step] * n
+        # A laptop slower than the server saves up room over several steps, up to one whole chunk.
+        room = [min(x + down_per_step, math.ceil(down_per_step)) for x in room]
         count = collections.Counter(c for h in have for c in h)
         senders = [("server", 1.0)] + [(i, None) for i in range(n)]
         rng.shuffle(senders)
@@ -198,7 +201,7 @@ def p2p_simulate(n=40, file_mb=200, chunk_mb=2, server_mbps=20, peer_mbps=5, dow
                 options = sorted(pool, key=lambda c: (count[c], rng.random()))
                 sent = False
                 for c in options:
-                    needy = [i for i in range(n) if c not in have[i] and room[i] >= 1 and i != who]
+                    needy = [i for i in range(n) if c not in have[i] and room[i] > 1 - 1e-9 and i != who]
                     if needy:
                         r = rng.choice(needy)
                         have[r].add(c)

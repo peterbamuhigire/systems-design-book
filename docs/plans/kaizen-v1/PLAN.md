@@ -21,7 +21,7 @@ built, each from a committed revision.
 
 | Id | Decision | Why |
 |---|---|---|
-| V1 | Version 1.0 is still a draft. The front matter says so and does not claim an approval that has not been given. | Owner's instruction; sign-off is open |
+| V1 | The edition line reads "version 1.0.0" with no "draft" label in the books or PDFs. The front matter does not claim an approval that has not been given. | Owner's instruction, 22 December 2026; sign-off is open |
 | V2 | The book gets no interview tips section. The existing "Interview question" exercise stays, one per chapter. | Owner's instruction |
 | V3 | Interview guidance lives on the website and points at chapters and sections of this book. | Owner's instruction |
 | V4 | Every interview book consulted is acknowledged on the website page. None of their text, cases or figures is used. | Owner's instruction; copyright |
@@ -70,7 +70,7 @@ the fault is sentence shape, not vocabulary.
 
 ## Tasks
 
-- [ ] **Task 1. Plan and draft status.** This file, `RESUME.md`, front matter,
+- [ ] **Task 1. Plan and edition wording.** This file, `RESUME.md`, front matter,
   answers front matter, changelog. Check: `python -B tools/check_private.py`.
 - [ ] **Task 2. Part owners.** Eight owners: Part 0; 1; 2; 3 with 4; 5; 6; 7;
   8 with 9. Each makes its Kaizen 1 additions, then does Kaizen 2 for its text,

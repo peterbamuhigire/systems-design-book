@@ -6,6 +6,7 @@ class Node:
     def __init__(self, name):
         self.name = name
         self.value, self.version = None, (0, "")   # version = (timestamp, writer)
+        self.applied = set()                       # every version this node has taken in
 
 
 class Cluster:
@@ -35,6 +36,7 @@ class Cluster:
             return False
         for p in peers:                                   # replicate to whoever we can reach
             self.nodes[p].value, self.nodes[p].version = value, version
+            self.nodes[p].applied.add(version)
         self.stats["writes_ok"] += 1
         self.acked.append((version, value))
         return True
@@ -53,10 +55,12 @@ class Cluster:
 
     def heal(self):
         self.groups = [set("ABC")]
-        if self.mode == "AP":              # anti-entropy: last writer wins
-            newest = max(self.nodes.values(), key=lambda n: n.version)
-            for n in self.nodes.values():
-                n.value, n.version = newest.value, newest.version
+        newest = max(self.nodes.values(), key=lambda n: n.version)   # last writer wins
+        self.stats["acked_writes_lost_at_heal"] = sum(
+            version not in newest.applied for version, _ in self.acked)
+        for n in self.nodes.values():
+            n.value, n.version = newest.value, newest.version
+            n.applied = set(newest.applied)
 
 
 def run(mode, ops_per_phase=100, partition=("A", "BC")):
@@ -76,12 +80,7 @@ def run(mode, ops_per_phase=100, partition=("A", "BC")):
     traffic()                     # phase 1: healthy
     c.partition(*partition)
     traffic()                     # phase 2: partitioned
-    # Writes A accepted while cut off: in AP mode, B and C never saw them.
-    # Writes accepted during the partition by the side that loses at heal.
-    phase2_writes = c.stats["writes_ok"] - 2 * ops_per_phase
     c.heal()
-    # Last-writer-wins keeps one side's value; the other side's writes are lost.
-    c.stats["acked_writes_lost_at_heal"] = max(0, phase2_writes - ops_per_phase)
     traffic()                     # phase 3: healed
     return c.stats
 

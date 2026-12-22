@@ -38,6 +38,8 @@ def _disk_once(path, data):
     t = time.perf_counter_ns()
     with open(path, "wb") as f:
         f.write(data)
+        f.flush()
+        os.fsync(f.fileno())               # without this the write may stop in the memory cache
     with open(path, "rb") as f:
         f.read()
     return time.perf_counter_ns() - t
@@ -52,7 +54,7 @@ def _network_once(port):
 
 
 def measure(repeats=200):
-    """Median nanoseconds for one memory update, one file write and read, one loopback round trip."""
+    """Median nanoseconds for one memory update, one file write and read, one loopback connection and reply."""
     buf = [0] * 1024
     srv = socket.socket()
     srv.bind(("127.0.0.1", 0))

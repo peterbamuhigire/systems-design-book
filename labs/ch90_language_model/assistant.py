@@ -45,7 +45,7 @@ def redact(text):
     return PERSONAL.sub("[removed]", text)
 
 
-def cost_of_next_step(run):
+def cost_of_next_step():
     return call_cost(*STEP_TOKENS)
 
 
@@ -65,7 +65,7 @@ def run_agent(question, step_cap=5, spend_cap=500):
     runaway = "loop forever" in question
     hits = _find(question)
     while True:
-        step_cost = call_cost(*STEP_TOKENS)
+        step_cost = cost_of_next_step()
         if steps >= step_cap:
             stopped = "step cap"
             break

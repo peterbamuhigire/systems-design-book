@@ -2,7 +2,7 @@
 
 ## Lab steps
 
-- **Step 2.** Only the fixed window exceeds 10 in a 1-second span: it accepts 20 in 0.1 s, double the limit.
+- **Step 2.** The fixed window is worst: it accepts 20 in 0.1 s, double the limit. The sliding window counter and the token bucket also pass 10, by one: each accepts 11, the counter because its weighting is an estimate and the bucket because it refills while it empties. The sliding log and the leaky bucket stay at 10.
 - **Step 3.** The bucket was full (10 tokens) at 0.95 s and gave all 10 away. By 1.05 s, 0.1 s of refill at 10 tokens a second added 1 token, so one more request passed.
 - **Step 4.** With `--bucket-capacity 20`, the token bucket accepts all 20 burst messages: its worst 1-second span is 20. A capacity above the per-window limit allows that much burst by design; whether that is acceptable depends on whether the downstream can absorb it. The leaky bucket also accepts all 20, but it still releases them at 10 a second, so the downstream never sees more than 10 in a second; the cost is waiting (up to 1.89 s with `--show-waits`).
 - **Step 5.** The longest wait in the leaky bucket is 1.0 s: it joins a queue of 9, and each of the 10 requests, itself included, takes 0.1 s to leave.

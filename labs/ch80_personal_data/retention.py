@@ -4,7 +4,7 @@ import datetime
 import re
 
 TODAY = datetime.date(2026, 12, 18)
-# category -> days kept; legal=True means a rule requires the row to stay.
+# category -> days kept; legal=True means a rule requires the row to stay for those days, even after an erasure request.
 RULES = {"visit": {"days": 365, "legal": False}, "invoice": {"days": 2555, "legal": True}}
 INVENTORY = {"visit": {"name", "phone", "note"}, "invoice": {"name", "amount"}}
 ERASED = {"u2", "u3"}
@@ -26,7 +26,8 @@ def run_job(rows, today, erased, rules):
     for row in rows:
         rule = rules[row["category"]]
         age = (today - datetime.date.fromisoformat(row["created"])).days
-        if row["subject"] in erased and rule["legal"]:
+        expired = age > rule["days"]
+        if row["subject"] in erased and rule["legal"] and not expired:
             row = copy.deepcopy(row)
             row["fields"] = {k: (None if k == "name" else v) for k, v in row["fields"].items()}
             kept.append(row)
@@ -34,7 +35,7 @@ def run_job(rows, today, erased, rules):
         elif row["subject"] in erased:
             removed.append(row)
             report.append({"id": row["id"], "reason": "erased"})
-        elif age > rule["days"] and not rule["legal"]:
+        elif expired:
             removed.append(row)
             report.append({"id": row["id"], "reason": "expired"})
         else:
@@ -50,7 +51,7 @@ def log_lines(report):
 
 def scan_for_personal_data(lines, rows):
     """Find any field value of any row, or a phone-like number, inside log lines."""
-    values = {str(v) for r in rows for v in r["fields"].values() if v is not None and str(v) not in ("checkup", "cough", "review")}
+    values = {str(v) for r in rows for v in r["fields"].values() if v is not None}
     hits = []
     for i, line in enumerate(lines):
         if any(v in line for v in values) or re.search(r"\b0\d{9}\b", line):

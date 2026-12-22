@@ -3,14 +3,14 @@
 ## Lab steps
 
 - **Step 2.** In whole shillings, 10,000 split three ways is 3,334, 3,333 and 3,333, summing to 10,000. Rounding floating-point thirds gives 3,333 three times: 9,999, one shilling lost.
-- **Step 3.** Over 500 expenses, 0 whole-shilling splits fail to add up and 381 float splits do. Across the season the balances sum to 0 in whole shillings and to -36 with floats: 36 shillings that appear nowhere.
+- **Step 3.** Over 500 expenses, no whole-shilling split fails to add up and 381 float splits fail. Across the season the balances sum to 0 in whole shillings and to -36 with floats: 36 shillings that appear nowhere.
 - **Step 4.** Paying every share of every expense separately takes 2,137 transfers. Letting the biggest debtor pay the biggest creditor until all balances are zero takes 7, and the exact search confirms 7 is the fewest possible for this group of 8.
 - **Step 5.** In Part C, with balances -5,000, +4,000, +5,000, -6,000 and +2,000, the greedy rule needs 4 transfers; 3 are enough (Akello pays Chebet 5,000; Draru pays Byaruhanga 4,000 and Ekwaro 2,000), because the group splits into two parts that each settle on their own.
 - **Step 6.** With `--expenses 50`, 39 float splits fail to add up and the float balances sum to +11; the whole-shilling version is still exact. Paying share by share takes 214 transfers; greedy and fewest both take 7.
 
 ## Recall
 
-1. Floating-point numbers cannot represent most decimal fractions exactly, and rounding each share separately loses or creates units. Money is stored as integers of the smallest unit (shillings, or cents), and every split must account for the remainder.
+1. Floating-point numbers cannot represent most decimal fractions exactly, so shares get rounded, and rounding each share separately loses or creates units. Money is stored as integers of the smallest unit (shillings, or cents), and every split must account for the remainder.
 2. Net each member's balance (paid minus owed). Transfers then only need to move money from negative balances to positive ones, at most n - 1 of them.
 3. Because a set of members whose balances sum to zero can settle among themselves; the fewest transfers is n minus the most such disjoint groups, which is an NP-hard search in general. Greedy does not look for those groups.
 

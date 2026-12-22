@@ -121,7 +121,7 @@ def merkle(records, leaves):
 
 def compare_trees(a, b, leaves=1024):
     """Walk down from the root, opening only subtrees whose hashes differ.
-    Returns (hashes compared, records compared, keys that differ)."""
+    Returns (hashes compared, records read counting both copies, keys that differ)."""
     ta, ba = merkle(a, leaves)
     tb, bb = merkle(b, leaves)
     compared, frontier = 0, [0]
@@ -170,6 +170,6 @@ if __name__ == "__main__":
     a, b = two_replicas()
     compared, records, diff = compare_trees(a, b, args.leaves)
     print("\nPart C: two replicas of 50,000 records disagree on 37")
-    print("  compare every record : 50,000 records sent and compared")
+    print("  compare every record : 100,000 records read (50,000 on each side)")
     print(f"  Merkle tree, {args.leaves} leaves: {compared:,} hashes compared, then {records:,} records in the "
           f"leaves that differ; found {len(diff)} of 37")

@@ -3,7 +3,7 @@ from labs.ch51_photo_marketplace import marketplace_lab as lab
 
 
 def id_limits():
-    """ex5: how long the 41-bit clock lasts, and ids per second per shard."""
+    """ex5: how long the 40-bit clock lasts, and ids per second per shard."""
     ms = 1 << (63 - lab.SHARD_BITS - lab.SEQ_BITS)            # keep the top bit clear: ids stay positive
     years = ms / (365.25 * 86_400_000)
     return years, 2026 + years, (1 << lab.SEQ_BITS) * 1000

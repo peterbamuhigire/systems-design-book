@@ -124,4 +124,5 @@ if __name__ == "__main__":
 
     print("\nPart C: a new lesson released; all 200 schools open it within 5 seconds; an origin fetch takes 2 s")
     for c in (False, True):
-        print(f"  {'shield coalesces requests' if c else 'no coalescing            '}: {release_burst(c)} fetch{'es' if release_burst(c) != 1 else ''} from the origin")
+        n = release_burst(c)
+        print(f"  {'shield coalesces requests' if c else 'no coalescing            '}: {n} fetch{'es' if n != 1 else ''} from the origin")

@@ -22,6 +22,8 @@ EXPECTED = {
     "position 4": (POSITION4, [6, 264, 9467]),
 }
 
+RULES = ("castling through check", "en passant", "promotion")       # the rules --skip can leave out
+
 KNIGHT = [(1, 2), (2, 1), (2, -1), (1, -2), (-1, -2), (-2, -1), (-2, 1), (-1, 2)]
 KING = [(1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1)]
 ROOK_DIRS = [(1, 0), (-1, 0), (0, 1), (0, -1)]
@@ -53,7 +55,7 @@ class Position:
         self.white = parts[1] == "w"
         self.castling = "" if parts[2] == "-" else parts[2]
         self.ep = None if parts[3] == "-" else sq("abcdefgh".index(parts[3][0]), int(parts[3][1]) - 1)
-        self.skip = rules                  # rules left out on purpose (step 5)
+        self.skip = rules                  # rules left out on purpose (--skip)
 
     def copy(self):
         p = Position.__new__(Position)
@@ -203,7 +205,7 @@ def divide(pos, depth):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Chapter 33 lab")
     ap.add_argument("--max-depth", type=int, default=3, help="deepest perft to run (default 3)")
-    ap.add_argument("--skip", default="", help='leave a rule out: "castling through check", "en passant" or "promotion"')
+    ap.add_argument("--skip", choices=RULES, help="leave one rule out")
     args = ap.parse_args()
     rules = frozenset([args.skip]) if args.skip else frozenset()
 

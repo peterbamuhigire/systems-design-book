@@ -2,10 +2,11 @@
 
 At 09:00 the system queues the day's market prices for 100,000 farmers. At
 09:01 the weather service issues a storm warning for 20,000 farmers in one
-district. SMS providers send 100 messages a second between them, and the main
-provider fails completely for 15 minutes. Part A compares one queue with a
-priority queue; Part B compares retry and failover policies during the outage;
-Part C checks opt-outs at queue time and at send time.
+district. The main SMS provider takes 100 messages a second and fails completely
+for 15 minutes; the backup, used only while the breaker is open, takes 50.
+Part A compares one queue with a priority queue; Part B compares retry and
+failover policies during the outage; Part C checks opt-outs at queue time and at
+send time.
 """
 import argparse
 import heapq
@@ -73,8 +74,8 @@ def run(priority=True, retry=True, failover=True, outage_s=900, opt_out_check="s
                 if prov is a:
                     a_fails_in_row += 1
                     if failover and a_fails_in_row >= breaker_after:
+                        out["breaker_trips"] += t >= breaker_open_until    # one switch counts once
                         breaker_open_until, a_fails_in_row = t + 60, 0     # try main again in a minute
-                        out["breaker_trips"] += 1
                 if retry and attempt < 5:
                     wait = 30 * 2 ** attempt if backoff else 1          # 30, 60, 120, 240, 480 s
                     push(delayed, kind, farmer, made, attempt + 1, at=t + wait)

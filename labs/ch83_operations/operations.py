@@ -28,7 +28,9 @@ def error_budget_minutes(slo, days):
 
 
 def budget_used(bad_minutes, budget):
-    return 0.0 if budget == 0 else bad_minutes / budget
+    if budget == 0:
+        return float("inf") if bad_minutes else 0.0
+    return bad_minutes / budget
 
 
 def should_alert(metrics):

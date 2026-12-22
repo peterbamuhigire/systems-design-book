@@ -1,4 +1,7 @@
 """Checks for Part 4 (Chapters 31 to 34), including extension answers."""
+import subprocess
+import sys
+
 import pytest
 
 from labs.ch31_taxi_park import taxi_park_lab as ch31
@@ -47,6 +50,13 @@ def test_ch32_extensions():
     assert [(n, best, greedy) for n, best, greedy, _ in ex.optimal_cost()] == [(8, 6, 6), (10, 9, 9), (12, 9, 10), (14, 10, 11)]
 
 
+def test_ch32_weighted_split_is_exact_for_large_amounts():
+    """Past 2**53 a float cannot hold every whole number; the split still adds up and stays in proportion."""
+    from solutions.ch32_savings_splitter import extensions as ex
+    amount = 10**18 + 1
+    assert ex.weighted_split(amount, [3, 2, 2]) == [428_571_428_571_428_572, 285_714_285_714_285_715, 285_714_285_714_285_714]
+
+
 @pytest.mark.parametrize("label", list(ch33.EXPECTED))
 def test_ch33_perft(label):
     fen, counts = ch33.EXPECTED[label]
@@ -56,12 +66,18 @@ def test_ch33_perft(label):
 
 
 def test_ch33_missing_rules_are_caught_but_not_by_the_start_position():
-    for rule in ("castling through check", "en passant", "promotion"):
+    for rule in ch33.RULES:
         pos = ch33.Position(ch33.START, frozenset([rule]))
         assert [ch33.perft(pos, d) for d in (1, 2, 3)] == [20, 400, 8902]
         wrong = sum(ch33.perft(ch33.Position(fen, frozenset([rule])), d) != want
                     for fen, counts in ch33.EXPECTED.values() for d, want in enumerate(counts[:3], start=1))
         assert wrong >= 2
+
+
+def test_ch33_refuses_an_unknown_rule():
+    r = subprocess.run([sys.executable, "-B", "-m", "labs.ch33_chess_validator.chess_lab", "--skip", "en pasant"],
+                       capture_output=True, text=True)
+    assert r.returncode == 2 and "en pasant" in r.stderr
 
 
 def test_ch33_extensions():

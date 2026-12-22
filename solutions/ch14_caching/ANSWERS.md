@@ -3,7 +3,7 @@
 ## Lab steps
 
 - **Step 2.** OPT 69.4%, LFU 63.2%, LRU 50.6%, FIFO 45.3%, Random 45.2%. With 1 ms hits and 20 ms misses: 6.8, 8.0, 10.4, 11.4 and 11.4 ms.
-- **Step 3.** Every policy loses 4 to 5 points. The reports add 19,000 lookups of rarely used routes; few of them can hit, and each one that enters the cache pushes out a fare that searches needed.
+- **Step 3.** Over all lookups every policy loses 4 to 5 points, but that is mostly arithmetic: the reports add 19,000 lookups that almost never hit, so the total is divided by more. Customers' searches alone show the harm. LRU, FIFO and Random lose about 0.1 to 0.2 points over the day, and LFU and OPT lose none. In the first 200 searches after a report LRU drops from about 50% to 42.4%, because the report has just pushed the popular fares out; LFU stays at 63%. The common wrong answer is to blame eviction for the whole 4 to 5 points.
 - **Step 4.** With `--capacity 200`: LRU 61.2% (+10.6), LFU 71.6% (+8.4), FIFO 56.0% (+10.7), Random 56.0% (+10.8), OPT 77.7% (+8.3). Doubling memory gains about 10 points for LRU, less than switching from LRU to LFU at the original size. Worth it only if memory is cheap compared with database load.
 - **Step 5.** With `--zipf 0.6`, popularity is flatter: LRU falls to 13.6%, LFU to 27.3%, OPT to 40.5%. When searches are spread evenly, a cache holding 5% of routes can answer only a small share of them. Caches pay off in proportion to skew.
 - **Step 6.** For at most 1% stale answers: a 10-minute TTL gives 0.78% stale and a 67.3% hit ratio; 15 minutes already gives 1.28% stale. Choose 10 minutes, or 5 minutes (0.39%, 60.9%) for a safety margin.
@@ -20,9 +20,9 @@
 
 ## Extend the lab
 
-5. Measured with `python -m solutions.ch14_caching.extensions`: invalidation on every fare change plus a 1-day TTL gives a hit ratio of 71.9% (against 72.1% without invalidation) and 0.00% stale answers (against 35.09%). The 0.2-point loss is the invalidated entries being re-read.
+5. Measured with `python -m solutions.ch14_caching.extensions`: invalidation on every fare change plus a 1-day TTL gives a hit ratio of 71.9%, against 72.1% without invalidation. The 0.2-point loss is the invalidated entries being re-read. No answer is stale, against 35.09% before, but only because the model deletes the entry the instant the fare changes. A real invalidation can arrive late or get lost, which is why the TTL stays.
 6. Measured: before the shift LRU hits 51.2% and LFU 63.6%. In the five windows after the shift LRU reads 51, 51, 49, 51, 50%: recency adapts at once. LFU falls to 32% and climbs back slowly (43, 46, 50, 53%), ending at 55.6%, because old favourites keep high counts and hold their places. Ageing the counts (halving them periodically) shortens that recovery.
-7. Measured: a segmented LRU (a probation area; entries need a second hit to reach the protected area) scores 54.9% in Part B against plain LRU's 46.1%, and 59.7% against 50.6% without the scan. One-off report lookups stay in probation and never push out the regulars. This is the idea behind SLRU and 2Q.
+7. Measured: a segmented LRU (a probation area; entries need a second hit to reach the protected area) scores 54.9% in Part B against plain LRU's 46.1%, and 59.7% against 50.6% without the scan. One-off report lookups stay in probation and never push out the regulars. As in step 3, both figures include the reports' own misses. This is the idea behind SLRU and 2Q.
 
 ## Diagnose
 

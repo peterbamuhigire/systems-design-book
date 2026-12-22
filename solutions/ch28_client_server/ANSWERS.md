@@ -28,7 +28,7 @@ Part A's figures were measured on the build machine (2 cores); yours will differ
 
 ## Diagnose
 
-8. In CPython only one thread runs Python code at a time, so CPU-bound work does not overlap: the limit is 1 / 0.02 = 50 requests a second however many threads you add. Threads help only while requests wait (on disk or a network), as Little's Law sizes it. For CPU-bound work use a process per core, or move the work out of Python.
+8. In the standard build of CPython only one thread runs Python code at a time, so CPU-bound work does not overlap: the limit is 1 / 0.02 = 50 requests a second however many threads you add. Threads help only while requests wait (on disk or a network), as Little's Law sizes it. For CPU-bound work use a process per core, or move the work out of Python.
 
 ## Interview question
 

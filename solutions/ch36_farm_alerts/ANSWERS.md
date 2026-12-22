@@ -20,7 +20,7 @@
 
 ## Extend the lab
 
-5. Measured with `python -m solutions.ch36_farm_alerts.extensions`, on a day with no outage: opening the breaker after 3 failures in a row trips it twice when the main provider fails 2% of messages and 84 times when it fails 30%, raising the bill from 2.39 to 2.48 and 4.13 million UGX; after 5 failures, 0 and 39 trips (2.39 and 3.99 million); after 20, never (2.39 million in both). A threshold too low sends traffic to the dearer backup on an ordinary bad day, when retries alone would have done.
+5. Measured with `python -m solutions.ch36_farm_alerts.extensions`, on a day with no outage: opening the breaker after 3 failures in a row trips it twice when the main provider fails 2% of messages and 41 times when it fails 30%, raising the bill from 2.39 to 2.48 and 4.13 million UGX; after 5 failures, 0 and 37 trips (2.39 and 3.99 million); after 20, never (2.39 million in both). A threshold too low sends traffic to the dearer backup on an ordinary bad day, when retries alone would have done.
 6. Measured: retrying after 1 second instead of backing off loses 14,129 warnings during the 15-minute outage, every warning sent while it lasted, because five retries are used up in five seconds; with backoff, 271. Prices lose 0 either way, because they wait in the queue behind the warnings until the outage is over.
 7. Measured: with a backup of 25, 50, 75 and 100 messages a second, warnings p95 is 604, 332, 242 and 196 s, and the day costs 2.72, 3.04, 3.36 and 3.69 million UGX. Keeping warnings under 5 minutes during a 15-minute outage needs a backup of about 75 messages a second.
 

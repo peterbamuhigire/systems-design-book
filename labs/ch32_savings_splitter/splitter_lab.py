@@ -1,8 +1,8 @@
 """Chapter 32 lab: a savings group's contribution and expense splitter.
 
-Eight members pay for shared things (seed, transport, a goat for the party)
-and the cost is split equally. Part A splits money as whole shillings and
-as floating-point numbers, and checks that every split adds up. Part B
+Eight members pay for shared things (hall hire, transport, a funeral)
+and each cost is split equally among those it was for. Part A splits money with a
+remainder rule and by rounding each share on its own, and checks that every split adds up. Part B
 turns a season of expenses into who owes whom, and settles it with as few
 transfers as possible. Part C shows a small group where the usual greedy
 rule needs more transfers than necessary.
@@ -26,7 +26,7 @@ def split(amount, n, start=0):
 
 
 def float_split(amount, n):
-    """The tempting version: divide, then round each share to the shilling."""
+    """The tempting version: divide in floating point, then round each share on its own."""
     return [round(amount / n) for _ in range(n)]
 
 

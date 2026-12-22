@@ -1,7 +1,9 @@
-"""Chapter F4 lab: a local web server and client; read a raw HTTP exchange.
+"""Chapter F4 lab: a local web server and client; read an HTTP exchange.
 
 The server binds to 127.0.0.1 only and lets the operating system choose the port,
-so nothing leaves the machine and nothing clashes.
+so nothing leaves the machine and nothing clashes. The Date, Server and
+Accept-Encoding headers are left out of the printout: they change with the day or
+with the Python version.
 """
 import http.client
 import http.server
@@ -13,6 +15,8 @@ BALANCES = {"amina": 120000, "juma": 0}
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"          # the library answers with HTTP/1.0 unless told
+
     def log_message(self, *args):          # keep the output quiet and the same every run
         pass
 
@@ -52,7 +56,7 @@ def exchange(srv, path):
     resp = conn.getresponse()
     body = resp.read().decode()
     lines = [f"GET {path} HTTP/1.1", "Host: <loopback>:<port>", "Accept: application/json", "",
-             f"HTTP/1.1 {resp.status} {resp.reason}"]
+             f"HTTP/{resp.version // 10}.{resp.version % 10} {resp.status} {resp.reason}"]
     for name in ("Content-Type", "Content-Length", "Retry-After"):
         if resp.getheader(name):
             lines.append(f"{name}: {resp.getheader(name)}")

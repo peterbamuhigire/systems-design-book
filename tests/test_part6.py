@@ -413,6 +413,14 @@ def test_ch64_compression_rollups_alerts():
     assert ch64.alerts(feed, "instant", high=72, low=68)[1] == 645
 
 
+def test_ch64_clock_jumps_survive_a_round_trip():
+    """A reading late or early by the largest value of each encoding width decodes unchanged."""
+    for late in (63, 64, 65, 255, 256, 257, 2047, 2048, 2049):
+        for jump in (late, -late):
+            pts = [(0, 1.0), (5000, 1.0), (10_000 + jump, 1.0), (15_000 + jump, 1.0)]
+            assert ch64.decode(ch64.encode(pts), len(pts)) == pts, jump
+
+
 def test_ch64_extensions():
     from solutions.ch64_tower_monitoring import extensions as ex
     assert [round(b) for _, b in ex.jitter()] == [2177, 2551, 5062]

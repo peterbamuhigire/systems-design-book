@@ -50,7 +50,10 @@ class Generator:
             if not self.lock:
                 time.sleep(0)                           # another thread may run here (Part A)
             if seq > MAX_SEQ:                           # 4,096 IDs already used this millisecond:
-                now, seq = now + 1, 0                   # use the next one; the next call waits for it
+                while now <= self.last_ms:              # wait for the next one
+                    now = self.clock()
+                self.waited_ms += now - self.last_ms
+                seq = 0
             self.seq = seq
         else:
             self.seq = 0

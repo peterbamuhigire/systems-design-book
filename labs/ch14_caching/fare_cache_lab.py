@@ -2,8 +2,8 @@
 
 A booking app looks up the fare for one of 2,000 routes on every search. A few
 routes (Kampala to Gulu, say) are searched far more than the rest. Part A
-compares eviction policies; Part B shows a nightly report flushing an LRU
-cache; Part C tunes the time-to-live against fares that change.
+compares eviction policies; Part B mixes in a nightly report and separates its
+own misses from the harm it does to customers' searches; Part C tunes the time-to-live against fares that change.
 """
 import argparse
 import bisect
@@ -33,9 +33,21 @@ def with_scans(lookups, every=10_000, scan_len=1_000, seed=15):
     return out
 
 
-def simulate(policy, lookups, capacity, seed=16):
+def customer_hits(flags, every=10_000, scan_len=1_000, first=200):
+    """Hit ratios over customers' searches only, from the flags of a `with_scans` run:
+    (all of them, the `first` searches after each report)."""
+    customers, after_report = flags[:every], []
+    for start in range(every, len(flags), every + scan_len):
+        block = flags[start + scan_len:start + scan_len + every]
+        customers += block
+        after_report += block[:first]
+    return sum(customers) / len(customers), sum(after_report) / len(after_report)
+
+
+def hit_flags(policy, lookups, capacity, seed=16):
+    """For each lookup in turn, whether the cache answered it."""
     rng = random.Random(seed)
-    hits = 0
+    flags = []
     if policy == "OPT":                       # Belady: evict the entry used furthest in future
         nxt, last = [0] * len(lookups), {}
         for i in range(len(lookups) - 1, -1, -1):
@@ -43,18 +55,17 @@ def simulate(policy, lookups, capacity, seed=16):
             last[lookups[i]] = i
         cache = {}                            # key -> next use index
         for i, k in enumerate(lookups):
-            if k in cache:
-                hits += 1
-            elif len(cache) >= capacity:
+            flags.append(k in cache)
+            if k not in cache and len(cache) >= capacity:
                 del cache[max(cache, key=cache.get)]
             cache[k] = nxt[i]
-        return hits / len(lookups)
+        return flags
     cache = collections.OrderedDict()
     counts = collections.Counter()
     for k in lookups:
         counts[k] += 1
+        flags.append(k in cache)
         if k in cache:
-            hits += 1
             if policy == "LRU":
                 cache.move_to_end(k)
             continue
@@ -66,7 +77,12 @@ def simulate(policy, lookups, capacity, seed=16):
             else:                             # Random
                 del cache[rng.choice(list(cache))]
         cache[k] = True
-    return hits / len(lookups)
+    return flags
+
+
+def simulate(policy, lookups, capacity):
+    flags = hit_flags(policy, lookups, capacity)
+    return sum(flags) / len(flags)
 
 
 # Part C: TTL against changing fares ---------------------------------------------
@@ -120,8 +136,11 @@ if __name__ == "__main__":
         print(f"  {p:7} {simulate(p, look, args.capacity):.1%}")
     scanned = with_scans(look)
     print("\nPart B: the same searches plus a 1,000-route report every 10,000 searches")
+    print(f"  {'policy':7} {'all lookups':>12} {'customers only':>15} {'first 200 after a report':>25}")
     for p in policies:
-        print(f"  {p:7} {simulate(p, scanned, args.capacity):.1%}")
+        flags = hit_flags(p, scanned, args.capacity)
+        customers, after_report = customer_hits(flags)
+        print(f"  {p:7} {sum(flags) / len(flags):>12.1%} {customers:>15.1%} {after_report:>25.1%}")
     changes = fare_changes()
     print("\nPart C: 400-entry LRU cache over a day; fares change about every 6 hours")
     print(f"  {'TTL':>8} {'hit ratio':>10} {'stale answers':>14}")

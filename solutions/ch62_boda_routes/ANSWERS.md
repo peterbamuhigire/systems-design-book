@@ -36,3 +36,7 @@
 Sample: the roads are A–B 4, A–C 2, C–B 1, B–D 5, C–D 8 and D–E 3 minutes. The junctions leave the queue as A 0, C 2, B 3, D 8, E 11. When B–D doubles to 10, the old route takes 3 + 10 + 3 = 16 minutes. Going C to D directly takes 2 + 8 + 3 = 13, so rerouting saves 3 minutes.
 
 The common mistake is to fix a junction's time when it is first seen. B is first reached in 4 minutes from A, but the way through C takes 3.
+
+## Apply to live positions
+
+11. Positions: 3,000 ÷ 5 = 600 a second. Bytes: 600 × 120 = 72,000 a second, or 576,000 bits a second. At 40 km/h a rider covers 40,000 ÷ 3,600 = 11.1 m a second, so about 56 m between two reports. After 45 seconds of silence the rider could be up to 500 m away along the road. Nine reports are missing, so show the marker in grey at the last known place with "last seen 45 s ago" and keep counting. The common mistake is to leave the marker looking live, which tells the customer that the rider has stopped.

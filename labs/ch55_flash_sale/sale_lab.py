@@ -85,11 +85,10 @@ def checkout(orders=10_000, pay_fail=0.10, ship_fail=0.03, timeout=0.02, saga=Tr
     rng = random.Random(seed)
     stuck_bags = charged_no_order = double_charged = 0
     for _ in range(orders):
-        reserved = True
         r = rng.random()
         if r < pay_fail:                                # payment refused: nothing charged
             if not saga:
-                stuck_bags += reserved
+                stuck_bags += 1
             continue
         charges = 1
         if r < pay_fail + timeout:                      # charged, but the reply was lost: retry

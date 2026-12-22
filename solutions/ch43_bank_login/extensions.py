@@ -20,7 +20,7 @@ def lockout(attempts=(3, 5, 10), banned=0):
 
 
 def refresh_cases():
-    """ex6: how long the thief keeps access, by how often the customer refreshes,
+    """ex6: how long the stolen refresh token works, by how often the customer refreshes,
     and when the customer stops using the app."""
     out = [(f"customer refreshes every {m} min", lab.thief_access_minutes(True, refresh_every_min=m)) for m in (5, 15, 60)]
     out.append(("customer stops using the app", lab.thief_access_minutes(True, customer_active=False)))
@@ -41,7 +41,7 @@ if __name__ == "__main__":
     for a, share in lockout(banned=20):
         print(f"ex5 with the 20 most common PINs refused at sign-up, {a:2} attempts: {share:.1%}")
     for label, minutes in refresh_cases():
-        print(f"ex6 {label:32}: the thief has access for {minutes:,} minutes")
+        print(f"ex6 {label:32}: the stolen copy works for {minutes:,} minutes")
     for per_step in (5, 100):
         tries, p = totp_guessing(per_step=per_step)
         print(f"ex7 {per_step:3} guesses per 30 s for a day ({tries:,} guesses): {p:.1%} chance of a correct code")

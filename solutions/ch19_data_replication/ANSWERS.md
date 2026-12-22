@@ -6,7 +6,7 @@
 - **Step 3.** The 14 (semi-sync) and 30 (sync) "waiting" transactions were on the leader when it died but had not been acknowledged; the teller was still waiting. Their outcome is unknown to the client, which must check, or retry with an idempotency key (Chapter 6), before telling the member anything.
 - **Step 4.** With `--down "second site"`, sync acknowledges nothing: 1,517 transactions wait, so the branch cannot take deposits at all. Semi-sync carries on with head office alone (1,500 acknowledged, p50 267.5 ms) and still loses none. Async loses 12.
 - **Step 5.** With `--down "head office"`, semi-sync must wait for the slower second site: p50 549.6 ms, p99 899.2 ms. Async loses 21, because the follower it promotes is further behind.
-- **Step 6.** With `--rate 200`, async loses 53 acknowledged transactions; semi-sync and sync lose none.
+- **Step 6.** With `--rate 200`, async loses 53 acknowledged transactions; semi-sync and sync lose none. Rate times delay gives only 200 × 0.15 = 30. The link delivers in order, so one late entry holds up the ones behind it.
 
 ## Recall
 
@@ -20,7 +20,7 @@
 
 ## Extend the lab
 
-5. Measured with `python -m solutions.ch19_data_replication.extensions`: async loses 4, 11, 19 and 53 acknowledged transactions at 25, 50, 100 and 200 tx/s. Loss is roughly the rate times the replication lag: what was in flight when the leader died.
+5. Measured with `python -m solutions.ch19_data_replication.extensions`: async loses 4, 11, 19 and 53 acknowledged transactions at 25, 50, 100 and 200 tx/s. Loss grows with the rate, and faster than the rate times the delay once late entries hold up others. One run is one crash: at 50 tx/s, 200 different seeds lose between 1 and 22, with a mean of 7.4.
 6. Measured: promoting the most up-to-date follower (head office) loses 11 under async and 0 under semi-sync; promoting the second site instead loses 15 and 1. Semi-sync's guarantee holds only if failover picks the follower with the longest log.
 7. Measured: crashing at 10, 30 and 50 s loses 12, 11 and 9. Loss does not grow with how long the branch ran: it depends on the transactions in flight at the moment of the crash.
 

@@ -53,19 +53,15 @@ By the end of this chapter you will be able to:
 
 **Fan-out on read.** Store notices by author only (pull). Opening the app reads the newest notices of every account the resident follows and merges them. Posting is free; every open is as many reads as accounts followed.
 
-**Hybrid feed.** Push for accounts with fewer followers than a threshold, pull for the rest. A resident's feed holds pushed notices; opening it adds the few popular accounts they follow. The threshold is chosen by measuring total work and the size of the merge. Push work is wasted on residents who rarely open the app, so a hybrid can skip them and build their feed when they return.
+**Hybrid feed.** Push for accounts with fewer followers than a threshold, pull for the rest. A resident's feed holds pushed notices; opening it adds the few popular accounts they follow (Figure 47.1). The threshold is chosen by measuring total work and the size of the merge. Push work is wasted on residents who rarely open the app, so a hybrid can skip them and build their feed when they return.
 
-*Skew.* Follower counts follow a power law: a handful of accounts have most of the followers. That skew is why neither pure design works well.
-
-This is drawn in Figure 47.1.
+*Skew.* The lab assumes that follower counts follow a power law: a few accounts have tens of thousands of followers, while the median account has 4. All push pays too much for the few, and all pull pays too much for the rest.
 
 ![Two accounts post a notice and one resident who follows both opens the app. Above, a neighbour with 30 followers is pushed: 30 writes put the notice in each of the 30 followers' feeds, drawn as 30 small boxes. Below, the district office with 49,696 followers is stored once, in a store of notices by author. When the resident opens the app, dashed arrows read both: their own feed, and the district office's notice, which is pulled. Three bars give a day's work for 50,000 residents: all push 6,448,233 operations, pull from 10,000 followers up 4,393,473, all pull 7,749,895.](../figures/part6/figure_47_1.svg)
 
 **Figure 47.1.** Ordinary accounts are pushed into feeds; popular accounts are pulled when a feed opens. Compare the 30 writes for a neighbour with the single notice stored for the district office. Source: section 47.3 and the lab in section 47.7.
 
 
-
-The district office's notice is stored once; residents pick it up when they open the app.
 
 *Takeaway.* Push ordinary accounts so opening the app is one read, pull popular accounts so one post is not tens of thousands of writes, and set the threshold by measuring total work.
 
@@ -104,7 +100,7 @@ A neighbour's notice to 30 followers costs 30 writes by push, which is cheaper t
 - *Pushing to inactive users.* Most of the writes are never read.
 - *Uncapped feeds.* Storage grows with every post, for ever.
 
-### 47.7 The lab: push, pull and the threshold between: Compare push, pull and hybrids at several thresholds
+### 47.7 The lab: Compare push, pull and hybrids at several thresholds
 
 *Goal.* Build a follow graph of 50,000 residents, and measure the daily work of push, pull and hybrids at several thresholds.
 
@@ -150,7 +146,7 @@ At five opens a day the hybrid does 32% less work than all push and 43% less tha
 
 *When your result differs.* The follow graph uses a fixed seed, so the counts in Table 47.2 must match exactly. If they differ, check that you left `--opens` and the threshold at their defaults; only `--opens 20` should change the totals.
 
-*Limits of the lab.* The follow graph and posting rates are made up, and work is counted in writes and reads, not timed. The lab has no real database, no deleted notices, no followers who join mid-day and no ranking of the feed.
+*Limits of the lab.* The follow graph and posting rates are made up, and work is counted in writes and reads, not timed. Nobody deletes a notice, starts following an account during the day or sees a ranked feed. Every open is charged one read of the pushed feed, even when that feed is empty, so the all-pull total includes 250,000 reads that a real design would skip.
 
 *Check your work.*
 
@@ -193,7 +189,7 @@ The answers are under Chapter 47 in the free answers book, *Systems Design by Do
 
 ### 47.9 Design record: A decision record for the noticeboard feed
 
-The artefact here is a decision record (template in Appendix A). Table 47.3 fills one from the lab results and the answer-key extensions.
+What this record must settle is how many followers make an account too popular to push. Pulling from 10,000 followers up costs 4,393,473 operations a day, against 6,448,233 for pushing everything, and a threshold of 5,000 saves another 592,435. Table 47.3 sets that out in the template from Appendix A.
 
 **Table 47.3.** Decision record for the noticeboard feed
 
@@ -205,7 +201,7 @@ The artefact here is a decision record (template in Appendix A). Table 47.3 fill
 | Feed size | Keep only the newest 200 notices in each feed | 30 days of pushing make 185,946,993 feed entries; the cap keeps 10,000,000 (from the answer-key extensions) | Residents scroll back further than 200 notices |
 | Popular accounts | Never push them | Pushing one notice from the largest account takes 49,696 writes and about 5 s for the last follower at 10,000 writes a second (from the lab) | A queue that fans out faster makes the delay acceptable |
 
-Now do the same for your own system.
+Your own threshold depends on your follower counts and on how often people open the app, so measure both before copying either number.
 
 ### 47.10 Notes for practitioners: What production adds to this chapter
 
@@ -223,7 +219,7 @@ Now do the same for your own system.
 - Can a deleted notice be removed from feeds?
 - Is a delay for the last follower measured and accepted?
 
-*Failure stories.* The lab's own first design pushed every post: the largest account's one notice took 49,696 writes and about 5 s to reach its last follower, and 60% of all feed writes went to residents who hardly ever open the app (from the lab and the extensions, default seed). Source: the lab, not an outside incident.
+*Failure stories.* When every post was pushed, the largest account's one notice took 49,696 writes and about 5 s to reach its last follower, and 60% of all feed writes went to residents who open the app less than once a week (from the lab and the extensions, default seed).
 
 *Further reading.* Adam Silberstein et al., "Feeding Frenzy: Selectively Materializing Users' Event Feeds", SIGMOD, 2010. Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, chapter 1 (the home-timeline example).
 
@@ -233,11 +229,9 @@ Now do the same for your own system.
 - A hybrid pushes ordinary accounts and pulls popular ones; measure to set the threshold.
 - Do not push to people who are not reading; cap what you store.
 
-Further reading: Adam Silberstein et al., "Feeding Frenzy: Selectively Materializing Users' Event Feeds", SIGMOD, 2010. Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, chapter 1 (the home-timeline example).
-
 ## Chapter 48: Group chat for market traders' associations
 
-*Needs: Chapter 9 (a message can be sent now and acknowledged later), Chapter 24 (a WebSocket keeps a live connection) and Chapter 44 (an outbox keeps a message until it is sent). You will meet: deduplication, head-of-line blocking, group sequence. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 9 (a message can be sent now and acknowledged later), Chapter 24 (a WebSocket keeps a live connection) and Chapter 44 (an outbox keeps a message until it is sent). You will meet: deduplication, head-of-line blocking, group sequence, online status. Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ![In a market three traders at separate stalls read phones, and the same white message bubble floats beside each of them. To the right a fourth trader stands behind a brick wall and frowns at a phone. The bubble beside that trader is only a broken outline.](../figures/illustrations/out/48.svg)
 
@@ -269,9 +263,7 @@ By the end of this chapter you will be able to:
 
 **Head-of-line blocking.** One missing message delays everything behind it, because later messages wait in the reorder buffer for the gap to be filled.
 
-**Group sequence.** Two members writing at once reach each phone in a different order. The server gives every message the group's next number as it stores it; every app sorts by that number, so all members see the same conversation.
-
-This is drawn in Figure 48.1.
+**Group sequence.** Two members writing at once reach each phone in a different order. The server gives every message the group's next number as it stores it; every app sorts by that number, so all members see the same conversation (Figure 48.1).
 
 ![Time runs down three lanes: the sender's phone, the server and the group's phones. The phone keeps the message in its outbox and sends it with its id. The server stores it, gives it the group's next number and passes it to every member's phone. The acknowledgement is lost, marked with a cross. The phone sends the same message again with the same id; the server sees the id, stores nothing new and acknowledges again, and the message leaves the outbox. Every app sorts by the group's number and ignores repeats. With one in ten lost each way, 1,000 messages need about 1,230 transmissions.](../figures/part6/figure_48_1.svg)
 
@@ -279,7 +271,7 @@ This is drawn in Figure 48.1.
 
 
 
-The phone guarantees delivery, the server guarantees one copy and one order, and the apps show that order.
+**Online status.** Whether a member is online now, and if not, when they were last seen. The app sends a heartbeat (Chapter 24) while it is open, and the server treats a member as online until heartbeats have been missing for a set time. A phone that loses signal cannot say goodbye, so that silence is the only sign. Many products call this *presence*. It is a hint and must never decide whether a message is kept or resent.
 
 *Takeaway.* Resend until acknowledged, drop repeats by id, and let the server number the group, so every member sees each message once and in the same order.
 
@@ -305,6 +297,14 @@ The lab measures 1,273, a little more because some acknowledgements arrive after
 
 *Try it with.* The link loses 20% in each direction. How many attempts does a message need on average, and how many transmissions do 1,000 messages need?
 
+*What online status costs.* Suppose 12,000 traders have the app open through an 8-hour market day, and each app sends a heartbeat every 30 s.
+
+1. That is 12,000 ÷ 30 = 400 heartbeats a second, or 11,520,000 in the day. Written to a database, each one is a row update that carries no message.
+2. Keep the heartbeats in memory instead, each with an expiry of 75 s. That allows one missed heartbeat and 15 s of delay; after two in a row the trader shows as offline.
+3. Write "last seen" to the database only when an app closes or its entry expires. At 6 sessions a trader, that is 72,000 writes a day, 160 times fewer.
+
+The price is accuracy: a trader whose phone dies still looks online for up to 75 s. Telling every member about every change would multiply the traffic again, so the app asks who is online in a group only when the group is on screen. Let traders hide their last-seen time, since it also shows when they are away from the stall.
+
 ### 48.5 Trade-offs in practice: Order, the resend timeout and who numbers the messages each have a price
 
 - *Order against latency.* Holding messages until gaps fill delays everything behind a loss. Choose this when the order carries meaning, such as prices and inspection warnings; accept display on arrival when messages stand alone and speed matters more.
@@ -319,7 +319,7 @@ The lab measures 1,273, a little more because some acknowledgements arrive after
 - *Resending at full speed while offline.* Data and battery drain for nothing.
 - *Showing messages as they arrive.* Each member sees a different conversation.
 
-### 48.7 The lab: a lossy link and a busy group: Send over a lossy link and let five members write at once
+### 48.7 The lab: Send over a lossy link and let five members write at once
 
 *Goal.* Send 1,000 messages from one phone over a lossy link three ways and count what the app shows; then have five members write at once with and without a server sequence.
 
@@ -364,7 +364,7 @@ Resends remove losses and add duplicates; ids and sequence numbers remove both, 
 
 *When your result differs.* The loss and duplicate draws use a fixed seed, so Table 48.2 must match exactly. If it differs, check that you left `--loss` and `--dup` at their defaults; the times are simulated milliseconds and do not depend on your computer.
 
-*Limits of the lab.* The link is simulated, with independent losses and delays drawn evenly from 50 to 900 ms. There is no phone that loses signal for minutes, no real server, no storage of old messages and no group larger than the lab's five members.
+*Limits of the lab.* The link is simulated, with independent losses and delays drawn evenly from 50 to 900 ms. There is no phone that loses signal for minutes, no real server, no storage of old messages and no group larger than five members. The 0 in Part B follows from the design, because every app sorts by the same server numbers.
 
 *Check your work.*
 
@@ -407,7 +407,7 @@ The answers are under Chapter 48 in the free answers book, *Systems Design by Do
 
 ### 48.9 Design record: A decision record for the traders' chat
 
-The artefact here is a decision record (template in Appendix A). Table 48.3 fills one from the lab results and the answer-key extensions.
+The closest call in this chapter is how long the phone waits before it resends. At 500 ms the slowest messages arrived sooner, but 1,000 messages took 2,561 transmissions; at 1,500 ms they took 1,273. Table 48.3 records that choice and four others, using the template in Appendix A.
 
 **Table 48.3.** Decision record for the traders' chat
 
@@ -419,7 +419,7 @@ The artefact here is a decision record (template in Appendix A). Table 48.3 fill
 | Resend timeout | 1,500 ms | 500, 1,500 and 5,000 ms took 2,561, 1,273 and 1,222 transmissions for 1,000 messages, with p99 delay 1,628, 3,385 and 14,595 ms (from `solutions/ch48_trader_chat/extensions.py`) | The network gets much faster or slower than the lab link |
 | Phone with no signal | Stop resending at full speed; back off and resume on reconnect | A phone offline from 60 s to 180 s sent 25,928 transmissions and its p99 delay reached 120,336 ms (from the answer-key extensions) | Never; every phone goes offline sometimes |
 
-Now do the same for your own system.
+Time the round trip on your members' own phones before you set the timeout: 1,500 ms was chosen for a link that takes up to 900 ms each way.
 
 ### 48.10 Notes for practitioners: What production adds to this chapter
 
@@ -437,7 +437,7 @@ Now do the same for your own system.
 - Is the delay behind a missing message measured and accepted?
 - Are clocks never used to order messages?
 
-*Failure stories.* The lab's own resend-only design removed every missing message but showed 172 messages twice and 454 out of order, and with a dead link of two minutes the phone made 25,928 transmissions (from the lab and the extensions, default seed). Source: the lab, not an outside incident.
+*Failure stories.* With resends alone the lab lost nothing, but it showed 172 messages twice and 454 out of order. With the link dead for two minutes, the phone made 25,928 transmissions (from the lab and the extensions, default seed).
 
 *Further reading.* Leslie Lamport, "Time, Clocks, and the Ordering of Events in a Distributed System", Communications of the ACM 21(7), 1978. RFC 9293, *Transmission Control Protocol*, 2022 (sequence numbers, acknowledgements and retransmission).
 
@@ -448,11 +448,9 @@ Now do the same for your own system.
 - One place numbers the group's messages so everyone agrees.
 - Back off resends when nothing is getting through.
 
-Further reading: Leslie Lamport, "Time, Clocks, and the Ordering of Events in a Distributed System", Communications of the ACM 21(7), 1978. RFC 9293, *Transmission Control Protocol*, 2022 (sequence numbers, acknowledgements and retransmission).
-
 ## Chapter 49: A lecture-video platform for universities
 
-*Needs: Chapter 26 (a queue feeds workers), Chapter 40 (a delivery network serves video segments near the viewer) and Chapter 44 (a retried task must be safe to repeat). You will meet: task graph, resumable upload, adaptive bitrate. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 26 (a queue feeds workers), Chapter 40 (a delivery network serves video segments near the viewer) and Chapter 44 (a retried task must be safe to repeat). You will meet: task graph, resumable upload, signed upload link, adaptive bitrate. Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ![Two rooms side by side. On the left a lecturer talks beside a blackboard while a phone on a tripod films. On the right, at night, a student sits by a bunk bed in a hostel and watches the same lecturer on a small phone propped against books.](../figures/illustrations/out/49.svg)
 
@@ -476,9 +474,7 @@ By the end of this chapter you will be able to:
 
 ### 49.3 Core ideas: A task graph, resumable chunks and adaptive bitrate answer the three failures
 
-**Task graph.** Each task names the tasks it needs first. A scheduler runs every task whose inputs are ready on any free worker, so the four transcodes, the thumbnails and the captions run side by side. The longest chain of dependent tasks, the *critical path*, is the shortest time the whole graph can take, however many workers there are.
-
-This is drawn in Figure 49.1.
+**Task graph.** Each task names the tasks it needs first. A scheduler runs every task whose inputs are ready on any free worker, so the four transcodes, the thumbnails and the captions run side by side. The longest chain of dependent tasks, the *critical path*, is the shortest time the whole graph can take, however many workers there are (Figure 49.1).
 
 ![Ten steps are bars on a time line from 0 to 29 minutes, each starting as soon as the steps it needs are done. The critical path is blue, each bar starting where the one before it ends: check upload 1 minute, transcode 720p 24, package for streaming 3 and publish 1. The other steps are grey and finish with time to spare: the 480p, 360p and 240p transcodes, extract audio, captions and thumbnails. One worker takes 74 minutes, two take 42 and four or more take 29.](../figures/part6/figure_49_1.svg)
 
@@ -488,7 +484,11 @@ This is drawn in Figure 49.1.
 
 **Resumable upload.** The client asks the server for an upload session, then sends the file in chunks. The server records how much it holds. After a drop, the client asks for the offset and sends only what is missing, so a drop costs one chunk, not the whole file.
 
-**Adaptive bitrate.** The lecture is encoded as a ladder of renditions (here 240p at 0.4 Mbit/s up to 720p at 2.8 Mbit/s), each cut into short segments listed in a manifest. The player fetches one segment at a time and picks the rendition for each from the throughput it measured and how much video it has buffered. To reduce quality jumps it moves up only after several good segments in a row, which costs a little quality but causes no stalls, because moving down stays immediate.
+**Signed upload link.** A web address that lets its holder upload one named file, for a short time, without logging in to the storage. The app server checks that the lecturer may upload, then signs the file's name, the allowed action, a size limit and an expiry time with a secret key it shares with the object storage. The storage checks the signature itself. If anyone changes the name or the time, the signature no longer matches and the upload is refused.
+
+The app server therefore never carries the video. Suppose 200 lectures of 600 MB arrive in a day. Passed through the app server, that is 120 GB in and 120 GB out again to storage, 240 GB in all; with signed links it handles only small requests for links. At 4 Mbit/s a whole lecture takes 20 minutes to send, but a 5 MB chunk takes 10 s, so sign one link for each chunk just before it is sent, and let it expire after a few minutes. Anyone who copies a link can use it until then, but only for that one chunk. Check the finished file's size and type before processing it, because the link proves who asked, not what was sent.
+
+**Adaptive bitrate.** The lecture is encoded as a ladder of renditions (here 240p at 0.4 Mbit/s up to 720p at 2.8 Mbit/s), each cut into short segments listed in a manifest. The player fetches one segment at a time and picks the rendition for each from the throughput it measured and how much video it has buffered. To reduce quality jumps it moves up only after several good segments in a row, which costs a little quality; it still moves down at once, to avoid a stall.
 
 *Takeaway.* Find the critical path before adding workers, resume uploads from the server's offset, and move quality up slowly but down at once.
 
@@ -528,7 +528,7 @@ Starting again grows exponentially with file size: one 600 MB upload must surviv
 - *Choosing quality from screen size alone.* A large phone on weak data still stalls at 720p.
 - *Non-idempotent tasks.* A retried transcode must overwrite its output, not add a second copy.
 
-### 49.7 The lab: process, upload and play a lecture: Process, upload and play a lecture
+### 49.7 The lab: Process, upload and play a lecture
 
 *Goal.* Schedule a lecture's processing graph on several workers; upload 600 MB over a dropping connection with and without resumable chunks; play a 29-minute lecture over a changing mobile connection at fixed qualities and with adaptive bitrate.
 
@@ -578,7 +578,7 @@ def schedule(workers):
 | Part C, adaptive | no stalls; average 1.09 Mbit/s; 75 quality changes |
 | `--workers 2 --chunk-mb 50` | 42 minutes; 764 MB sent |
 
-The graph cuts processing from 74 to 29 minutes, resuming cuts the upload from 17,051 MB to 619 MB, and adaptive bitrate gives more than twice the quality of 240p without a single stall.
+The graph cuts processing from 74 to 29 minutes, resuming cuts the upload from 17,051 MB to 619 MB, and adaptive bitrate plays at 1.09 Mbit/s on average, against 0.40 for fixed 240p, without a single stall.
 
 *When your result differs.* The drops and the bandwidth trace use fixed seeds, so Table 49.2 must match exactly, including the unlucky 17,051 MB. If it differs, check `--workers` and `--chunk-mb`; only your own changes to them should move the numbers.
 
@@ -625,7 +625,7 @@ The answers are under Chapter 49 in the free answers book, *Systems Design by Do
 
 ### 49.9 Design record: A decision record for the lecture platform
 
-The artefact here is a decision record (template in Appendix A). Table 49.3 fills one from the lab results and the answer-key extensions.
+Why pay for four workers and not eight? Table 49.3 (template in Appendix A) keeps the answer: both publish the lecture after 29 minutes, because the critical path sets the limit. It also keeps the reason for 5 MB chunks, which sent 619 MB for a 600 MB file.
 
 **Table 49.3.** Decision record for the lecture platform
 
@@ -637,13 +637,13 @@ The artefact here is a decision record (template in Appendix A). Table 49.3 fill
 | Playback | Adaptive bitrate over a ladder of renditions | No stalls at 1.09 Mbit/s on average; fixed 480p stalled 30 s and fixed 720p stalled 1,246 s (from the lab) | Every viewer is on a steady campus connection |
 | Moving up a quality | Wait for 3 good segments in a row | 1, 3 and 6 good segments gave 75, 60 and 39 quality changes at 1.09, 1.06 and 1.01 Mbit/s, with no stalls (from the answer-key extensions) | Viewers complain of low quality more than of jumps |
 
-Now do the same for your own system.
+Draw your own task graph and time each task first. A different longest chain gives a different number of workers worth paying for.
 
 ### 49.10 Notes for practitioners: What production adds to this chapter
 
 *Skippable on a first reading.*
 
-*Production realities.* Send uploads straight from the lecturer's browser to object storage with a resumable protocol such as tus, and start processing from the completion event rather than from a poll. Run each task so that a retry overwrites its own output (Chapter 44), and scale transcode workers on the depth of the queue (Chapter 26). Set the ladder from the content: a lecture of slides needs far fewer bits than sport, and a phone on mobile data needs a low rung that still reads. Serve the segments from a delivery network (Chapter 40). Captions, access rules, retention and deleting a recording are part of the product, not extras.
+*Production realities.* Send uploads straight from the lecturer's browser to object storage, with signed links or a resumable protocol such as tus, and start processing from the completion event rather than from a poll. Run each task so that a retry overwrites its own output (Chapter 44), and scale transcode workers on the depth of the queue (Chapter 26). Set the ladder from the content: a lecture of slides needs far fewer bits than sport, and a phone on mobile data needs a low rung that still reads. Serve the segments from a delivery network (Chapter 40). Captions, access rules, retention and deleting a recording are part of the product, not extras.
 
 *Review checklist.*
 
@@ -655,7 +655,7 @@ Now do the same for your own system.
 - Does the player wait for several good segments before moving up?
 - Are segments served from a cache near the viewer?
 
-*Failure stories.* The lab's own first upload started again after every drop: for a 600 MB file it sent 17,051 MB in the seeded run, and fixed 720p playback stalled for 1,246 s (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* The upload that started again after every drop sent 17,051 MB for a 600 MB file, and playback fixed at 720p stalled for 1,246 s (from the lab, default seed).
 
 *Further reading.* R. Pantos and W. May, RFC 8216, 2017, which defines streaming over the Hypertext Transfer Protocol (HTTP) under the title *HTTP Live Streaming* (renditions, segments and playlists). The tus resumable upload protocol, tus.io (offsets and resuming). Te-Yuan Huang, Ramesh Johari, Nick McKeown, Matthew Trunnell and Mark Watson, "A Buffer-Based Approach to Rate Adaptation: Evidence from a Large Video Streaming Service", SIGCOMM 2014.
 
@@ -664,8 +664,6 @@ Now do the same for your own system.
 - Model processing as a graph; the critical path is its floor.
 - Resumable uploads turn a drop into the cost of one chunk.
 - Adaptive bitrate trades a little quality for no stalls; hysteresis trades a little more for fewer jumps.
-
-Further reading: R. Pantos and W. May, RFC 8216, *HTTP Live Streaming*, 2017 (renditions, segments and playlists). The tus resumable upload protocol, tus.io (offsets and resuming). Te-Yuan Huang, Ramesh Johari, Nick McKeown, Matthew Trunnell and Mark Watson, "A Buffer-Based Approach to Rate Adaptation: Evidence from a Large Video Streaming Service", SIGCOMM 2014.
 
 ## Chapter 50: A streaming service for local music
 
@@ -699,9 +697,7 @@ By the end of this chapter you will be able to:
 
 **Prefetch.** While a song plays, the app fetches the start of the song most likely to come next, so it can begin at once. A wrong guess wastes the data fetched.
 
-**Storage tiers.** A hot tier is fast and dear to store; a cold tier is cheap to store but slower and charges per read. Plays follow Zipf's law, so a few thousand songs carry most of the plays.
-
-This is drawn in Figure 50.1.
+**Storage tiers.** A hot tier is fast and dear to store; a cold tier is cheap to store but slower and charges per read. Plays follow Zipf's law, so a few thousand songs carry most of the plays (Figure 50.1).
 
 ![A phone plays a song and has already fetched the first 15 seconds of the likely next song. Songs come from two storage tiers: a hot tier, fast and dear to store, which serves most plays, and a cold tier, slower and cheap to store with a charge for each read, which serves the rest. Every play is recorded. A nightly job finds similar songs from the plays and sends suggestions back to the phone. New songs, which nobody has played, join the suggestions through a reserved slot, not through the job. Of the listeners given 10 suggestions, 78.1% found at least one song they went on to play when the choice was by similarity, against 46.5% with the most popular songs.](../figures/part6/figure_50_1.svg)
 
@@ -803,7 +799,7 @@ Similarity beats popularity by about 32 points but cannot see a song without pla
 
 *When your result differs.* The listening history is generated with a fixed seed, so Table 50.2 must match exactly. If it differs, check `--listeners` and `--hot-songs`; the second run in the table changes both on purpose.
 
-*Limits of the lab.* The plays are made up and the storage cost is in units, not money. There is no real audio, no licensing or royalties, no skipped songs and no listener who changes taste during the run.
+*Limits of the lab.* The plays are made up and the storage cost is in units, not money. There is no real audio, no licensing or royalties, no skipped songs and no listener who changes taste during the run. A right guess always starts at once, because the lab assumes the prefetch finished in time.
 
 *Check your work.*
 
@@ -846,7 +842,7 @@ The answers are under Chapter 50 in the free answers book, *Systems Design by Do
 
 ### 50.9 Design record: A decision record for the music service
 
-The artefact here is a decision record (template in Appendix A). Table 50.3 fills one from the lab results and the answer-key extensions.
+Storage is the only monthly bill the lab prices, so start the record there: 2,398 units with the 2,000 most played songs hot, 4,800 with every song cold and 16,000 with every song hot. Table 50.3 adds the choices for suggestions, new releases and prefetch, in the Appendix A template.
 
 **Table 50.3.** Decision record for the music service
 
@@ -857,7 +853,7 @@ The artefact here is a decision record (template in Appendix A). Table 50.3 fill
 | Prefetch | The first 15 s of the likely next song | Average start 0.39 s against 1.96 s with none; waste 454 MB against 7,258 MB for whole songs (from the lab) | Listeners pick something else half the time: waste rises to 1,130 MB and the start to 0.97 s |
 | Hot tier | The 2,000 to 2,200 most played songs | 2,398 units a month against 4,800 with every song cold and 16,000 with every song hot; 10,000 hot songs cost 3,082 (from the lab and the answer-key extensions) | Each month, as popularity moves |
 
-Now do the same for your own system.
+Count your own plays for a month before fixing the size of the hot tier. The number of songs worth keeping there depends on how your plays are spread, so work it out again from your own counts.
 
 ### 50.10 Notes for practitioners: What production adds to this chapter
 
@@ -874,7 +870,7 @@ Now do the same for your own system.
 - Are songs moved between tiers as their plays change?
 - Are royalties counted once per play?
 
-*Failure stories.* The lab's own first prefetch fetched whole songs: on the seeded run it wasted 7,258 MB to start songs 0.39 s after the previous one, and the first recommender, the most popular songs, found a hidden play for only 46.5% of listeners (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* Prefetching whole songs wasted 7,258 MB on the seeded run and started the next song no sooner than prefetching 15 s of it. Recommending the most popular songs to everyone found a hidden play for only 46.5% of listeners (from the lab, default seed).
 
 *Further reading.* Badrul Sarwar, George Karypis, Joseph Konstan and John Riedl, "Item-based Collaborative Filtering Recommendation Algorithms", WWW 2001. Greg Linden, Brent Smith and Jeremy York, "Amazon.com Recommendations: Item-to-Item Collaborative Filtering", IEEE Internet Computing 7(1), 2003.
 
@@ -884,8 +880,6 @@ Now do the same for your own system.
 - New songs need a route in that does not depend on plays.
 - Prefetch the start of the likely next song, not all of it.
 - Put a song in the hot tier while its reads cost more than its storage, and recheck as tastes change.
-
-Further reading: Badrul Sarwar, George Karypis, Joseph Konstan and John Riedl, "Item-based Collaborative Filtering Recommendation Algorithms", WWW 2001. Greg Linden, Brent Smith and Jeremy York, "Amazon.com Recommendations: Item-to-Item Collaborative Filtering", IEEE Internet Computing 7(1), 2003.
 
 ## Chapter 51: A photo marketplace for second-hand goods
 
@@ -915,9 +909,7 @@ By the end of this chapter you will be able to:
 
 **Shard-aware id.** A listing id packs three fields into 64 bits: milliseconds since the service's own epoch, a logical shard number and a sequence within that millisecond. Ids sort by time, and the shard can be read from the id itself.
 
-**Shard map.** There are many more logical shards (8,192) than databases. A small shard map says which database holds each logical shard. Adding a database moves whole logical shards and updates the map; no id changes.
-
-This is drawn in Figure 51.1.
+**Shard map.** There are many more logical shards (8,192) than databases. A small shard map says which database holds each logical shard. Adding a database moves whole logical shards and updates the map; no id changes (Figure 51.1).
 
 ![A bar of 64 bits is drawn to scale for the listing id 250,047,937,643,759,623: 1 bit that stays 0, 40 bits of time holding 29,808,037,000 milliseconds, 13 bits of logical shard holding 1234 and 10 bits of sequence holding 7. The shard field leads down to the shard map, which sends each logical shard to a database. When a fifth database, number 4, is added, shard 1234 moves to it from database 2; the other two shards shown stay where they were. Bars give the rows that move when 4 databases become 5: 79.9% with id mod databases, 49.9% with ranges of shards and 20.0% with the shard map.](../figures/part6/figure_51_1.svg)
 
@@ -1065,7 +1057,7 @@ The answers are under Chapter 51 in the free answers book, *Systems Design by Do
 
 ### 51.9 Design record: A decision record for the marketplace
 
-The artefact here is a decision record (template in Appendix A). Table 51.3 fills one from the lab results and the answer-key extensions.
+Of all the choices here, the layout of the id is the hardest to undo, because every listing keeps its id for life. The number that supports it is 20.0% of rows moved when a fifth database joins, against 79.9% with id mod databases. Table 51.3 follows the template in Appendix A.
 
 **Table 51.3.** Decision record for the marketplace
 
@@ -1076,7 +1068,7 @@ The artefact here is a decision record (template in Appendix A). Table 51.3 fill
 | Photos | Thumbnail, feed and large variants; originals moved to a cold tier | A feed of 30 listings costs 2.3 MB at 640 px against 90.0 MB as originals; originals are 88% of storage, 13,566 GB against 1,566 GB for variants only (from the lab and the answer-key extensions) | Buyers ask for zoom beyond the largest variant |
 | Likes | A counter spread over 8 rows | At 3,000 likes a second the p99 wait is 2 ms against 20,010 ms for one row, and a view reads 8 rows; at 6,000 a second 4 rows wait 5,052 ms and 8 rows wait 8 ms (from the lab and the answer-key extensions) | The like rate doubles, or a lost like starts to matter |
 
-Now do the same for your own system.
+For your own ids, estimate how many databases you could need in ten years, and choose many more logical shards than that before the first id is issued.
 
 ### 51.10 Notes for practitioners: What production adds to this chapter
 
@@ -1093,7 +1085,7 @@ Now do the same for your own system.
 - Is any counter written by many users at once split or buffered?
 - Is a lost like acceptable, and is that written down?
 
-*Failure stories.* The lab's own first design kept every like in one counter row: at 3,000 likes a second the p99 wait was 20,010 ms and 20,214 likes were still queued after 10 s (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* One counter row took every like on the viral listing. At 3,000 likes a second the p99 wait was 20,010 ms, and 20,214 likes were still queued after 10 s (from the lab, default seed).
 
 *Further reading.* Instagram Engineering, "Sharding & IDs at Instagram", 2011 (41-bit time, 13-bit logical shard and 10-bit sequence, and thousands of logical shards on few databases). Chapter 46 builds a time-ordered id generator; Chapter 45 compares ways to place keys on nodes.
 
@@ -1102,8 +1094,6 @@ Now do the same for your own system.
 - Put the time and the logical shard in the id; keep a shard map from logical shards to databases.
 - Store a few photo sizes and serve the smallest that fills the screen.
 - One row takes one write at a time: shard hot counters or buffer them, and choose by what a loss would cost.
-
-Further reading: Instagram Engineering, "Sharding & IDs at Instagram", 2011 (41-bit time, 13-bit logical shard and 10-bit sequence, and thousands of logical shards on few databases). Chapter 46 builds a time-ordered id generator; Chapter 45 compares ways to place keys on nodes.
 
 ## Chapter 52: Matching casual workers with nearby jobs
 
@@ -1133,9 +1123,7 @@ By the end of this chapter you will be able to:
 
 **Geohash.** Halve the range of longitude, then latitude, then longitude, and so on; write 1 for the upper half and 0 for the lower. Every 5 bits become one base-32 character. Each character added shrinks the cell, and points that share a prefix lie in the same cell, so a plain text index on the geohash becomes a location index.
 
-*Neighbours.* A job near the edge of its cell has workers just across the edge. Looking in the job's cell and its 8 neighbours finds every worker within one cell side of the job, so the cell must be at least as large as the search radius.
-
-This is drawn in Figure 52.1.
+*Neighbours.* A job near the edge of its cell has workers just across the edge (Figure 52.1). Looking in the job's cell and its 8 neighbours finds every worker within one cell side of the job, so the cell must be at least as large as the search radius.
 
 ![A map of nine square geohash cells, each 4.9 km wide and labelled with its geohash, drawn from the lab's first job. The job stands near the left edge of the middle cell, s8p1w, which is shaded. A circle of 3 km around it crosses into the cells to its left and below. Dots are workers: of the 69 inside the circle, only 2 are in the job's own cell, and the other 67 are just across the edge. Looking in all nine cells finds all 69.](../figures/part6/figure_52_1.svg)
 
@@ -1236,7 +1224,7 @@ def search(people, posts, radius_km=3.0, precision=5, cells="nine"):
 
 Nine cells find everyone with a fifth of the work; one cell misses 41% of the pairs; and of the three ways to record a yes, only the unique match row is both complete and single.
 
-This is drawn in Figure 52.2. Each search has two measures: the number of distance calculations it makes, and the number of job-worker pairs it misses out of the 126,320 within 3 km.
+Figure 52.2 compares the distance calculations each search makes with the pairs it misses, out of the 126,320 within 3 km.
 
 ![Three searches for the workers within 3 km of 200 jobs, each with two bars. Measuring every worker takes 4,000,000 distance calculations and misses none. The job's cell alone takes 111,109 but misses 52,346 of the 126,320 pairs of a job and a worker within 3 km of it. The cell and its eight neighbours take 824,698 and miss none. Both scales start at zero.](../figures/part6/figure_52_2.svg)
 
@@ -1244,7 +1232,7 @@ This is drawn in Figure 52.2. Each search has two measures: the number of distan
 
 *When your result differs.* The workers are placed with a fixed seed, so Table 52.2 must match exactly. If it differs, check that you left `--precision` at its default; `--precision 6` should give the last row's 95,648 misses.
 
-*Limits of the lab.* Distances are measured on a flat grid near the equator, and the two answers of a match are simulated in one process. The lab has no real database with a unique key, no workers who move and no cells near the poles or the date line.
+*Limits of the lab.* The city lies near the equator, the Earth is taken as a perfect sphere, and the two answers of a match are simulated in one process. Workers stay still, a set in memory stands in for a unique key, and cells near the poles or the date line are not tested.
 
 *Check your work.*
 
@@ -1287,7 +1275,7 @@ The answers are under Chapter 52 in the free answers book, *Systems Design by Do
 
 ### 52.9 Design record: A decision record for the matching service
 
-The artefact here is a decision record (template in Appendix A). Table 52.3 fills one from the lab results and the answer-key extensions.
+Cell size and search radius have to be chosen together, and Table 52.3 keeps them side by side. At precision 5 the nine cells found all 126,320 pairs within 3 km, while the job's cell alone missed 52,346. The blank template is in Appendix A.
 
 **Table 52.3.** Decision record for the matching service
 
@@ -1298,13 +1286,13 @@ The artefact here is a decision record (template in Appendix A). Table 52.3 fill
 | Location updates | Update a worker's index entry only when the cell changes | A walker changes cell in 4.8% of minutes at precision 5, 29.5% at precision 6 and 100% at precision 7 (from the answer-key extensions) | Workers move much faster, for example on motorcycles |
 | Match record | Record the yes first, then insert the match under a key that can exist once | Check-then-write misses 683 of 1,000 matches; write-then-check announces 683 twice; the unique match row misses none and doubles none (from the lab) | Matches span more than one database |
 
-Now do the same for your own system.
+Begin with the distance your workers will really travel, then take the finest precision whose cells are at least that wide.
 
 ### 52.10 Notes for practitioners: What production adds to this chapter
 
 *Skippable on a first reading.*
 
-*Production realities.* Keep the geohash in an ordered index, such as the primary key of a table of workers by cell, so that a cell lookup is a range read (Chapter 22). Round the stored location so that a worker's home is not exposed, and show distance bands, not points. Make each yes a request that is safe to repeat (Chapter 44), and create the match in the same transaction as the second yes. Close a job when it is filled so that searches skip it. Notifications and the chat follow from the match event. Identity checks, ratings and a way to report a job are part of the product, and payment can use the job id as its idempotency key.
+*Production realities.* Keep the geohash in an ordered index, such as the primary key of a table of workers by cell, so that a cell lookup is a range read (Chapter 22). Round the stored location so that a worker's home is not exposed, and show distance bands, not points. Make each yes a request that is safe to repeat (Chapter 44), and commit each yes before looking for the other, so that two answers at the same moment cannot miss each other. Then insert the match under its unique key. Close a job when it is filled so that searches skip it. Notifications and the chat follow from the match event. Identity checks, ratings and a way to report a job are part of the product, and payment can use the job id as its idempotency key.
 
 *Review checklist.*
 
@@ -1315,7 +1303,7 @@ Now do the same for your own system.
 - Can a match row exist only once for a job and worker?
 - Are stored locations rounded, and are filled jobs closed?
 
-*Failure stories.* The lab's own first matcher checked for the other side's yes before recording its own: with 1,000 pairs saying yes at the same moment it missed 683 matches, and the missed pairs never learned of them (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* The matcher that looked for the other side's yes before recording its own missed 683 of 1,000 matches made at the same moment, and nobody was told (from the lab, default seed).
 
 *Further reading.* Gustavo Niemeyer, geohash.org, 2008 (the geohash and its base-32 alphabet). G. M. Morton, "A Computer Oriented Geodetic Data Base and a New Technique in File Sequencing", IBM, 1966 (the interleaved bits behind it).
 
@@ -1324,8 +1312,6 @@ Now do the same for your own system.
 - A geohash turns a location into a prefix you can index; search the cell and its 8 neighbours, with cells at least the radius.
 - Check-then-act loses matches under concurrency; write first and create the match under a unique key.
 - Update a moving person's index entry only when their cell changes.
-
-Further reading: Gustavo Niemeyer, geohash.org, 2008 (the geohash and its base-32 alphabet). G. M. Morton, "A Computer Oriented Geodetic Data Base and a New Technique in File Sequencing", IBM, 1966 (the interleaved bits behind it).
 
 ## Chapter 53: A question-and-answer forum for farmers
 
@@ -1357,15 +1343,13 @@ By the end of this chapter you will be able to:
 
 **Wilson lower bound.** The lower end of a confidence interval for the share of helpful votes: it asks how low the true share could plausibly be, given the votes so far. Few votes give a wide interval and a low bound, so an answer must earn its place.
 
-*Ranking the front page.* Total votes keep old questions on top forever.
+*Ranking the front page.* Total votes keep old questions on top long after readers have moved on.
 
 **Gravity formula.** A score that divides a question's votes by a power of its age, so a question must keep earning votes to stay on top.
 
 *Comment trees.* Storing only each comment's parent means one query per level, or per comment, to rebuild a thread.
 
-**Materialised path.** Each comment stores its chain of ancestors as text; sorting by it returns the thread in display order with one query, provided every id is padded to the same width.
-
-This is drawn in Figure 53.1.
+**Materialised path.** Each comment stores its chain of ancestors as text; sorting by it returns the thread in display order with one query, provided every id is padded to the same width (Figure 53.1 shows the order going wrong without it).
 
 ![Left, five comments as the reader should see them: A, B replying to A, C replying to B, D replying to A and then E. Their ids are 1, 2, 3, 10 and 11. Middle, the same comments sorted by padded path, from 001, 001/002, 001/002/003 and 001/010 to 011: the order matches the page. Right, sorted by unpadded path, 1, 1/10, 1/2, 1/2/3 and 11: comment D, whose path is 1/10, jumps above B, because text is compared one character at a time.](../figures/part6/figure_53_1.svg)
 
@@ -1464,7 +1448,7 @@ Wilson puts the best answer first more often than either naive score; gravity ke
 
 *When your result differs.* The votes, ages and thread use fixed seeds, so Table 53.2 must match exactly. If it differs, check that you left `--questions` and `--path-width` at their defaults; the last row comes from the run in step 3.
 
-*Limits of the lab.* The votes, true helpfulness and thread are made up, and queries are counted, not timed. The lab has no real database, no vote fraud, no edited or deleted answers and no moving of a comment to a new parent.
+*Limits of the lab.* The votes, true helpfulness and thread are made up, and queries are counted, not timed. Every vote is honest, answers are never edited or deleted, and a comment never moves to a new parent.
 
 *Check your work.*
 
@@ -1507,7 +1491,7 @@ The answers are under Chapter 53 in the free answers book, *Systems Design by Do
 
 ### 53.9 Design record: A decision record for the forum
 
-The artefact here is a decision record (template in Appendix A). Table 53.3 fills one from the lab results and the answer-key extensions.
+Table 53.3 does not choose the Wilson bound, although it beat both naive scores. The Bayesian average put the best answer first for 47.4% of questions against Wilson's 44.3%, and it gives answers with no votes a fair start. A decision record (Appendix A) is the place to write down such a change of mind.
 
 **Table 53.3.** Decision record for the forum
 
@@ -1518,7 +1502,7 @@ The artefact here is a decision record (template in Appendix A). Table 53.3 fill
 | Comment thread | Materialised path, each id padded to 6 digits | One query and no comment out of place, against 201 queries by parent id; unpadded ids put 199 of 200 out of place; moving the largest subtree rewrites 53 rows (from the lab and the answer-key extensions) | Moving comments becomes common, or a thread outgrows 6 digits |
 | Recomputing ranks | Recompute when votes change, show a cached order for a minute | A minute's delay is rarely noticed and saves a sort on every vote | A vote must show at once for the voter |
 
-Now do the same for your own system.
+Test the prior of 2 and 2 on your own votes before you keep it, and set gravity by how long a question stays useful to your readers.
 
 ### 53.10 Notes for practitioners: What production adds to this chapter
 
@@ -1535,7 +1519,7 @@ Now do the same for your own system.
 - Are ranks cached for a short time, not recomputed on every request?
 - Can a moderator hide spam and harmful advice?
 
-*Failure stories.* The lab's own naive ranking used the helpful share and put the best answer first for only 37.9% of questions (from the lab, default seed). By that measure, an answer with one lucky vote can beat one with many votes, most of them helpful. Source: the lab, not an outside incident.
+*Failure stories.* Ranking by helpful share put the best answer first for only 37.9% of questions (from the lab, default seed). By that measure, an answer with one lucky vote can beat one with many votes, most of them helpful.
 
 *Further reading.* Edwin B. Wilson, "Probable Inference, the Law of Succession, and Statistical Inference", Journal of the American Statistical Association 22(158), 1927 (the interval). Evan Miller, "How Not To Sort By Average Rating", evanmiller.org, 2009 (why the lower bound ranks better).
 
@@ -1544,8 +1528,6 @@ Now do the same for your own system.
 - Rank by how confident you can be, not by the raw share: Wilson bound or a prior.
 - Let age pull questions down so the front page moves.
 - Store comment paths, padded, and read a thread with one sorted query.
-
-Further reading: Edwin B. Wilson, "Probable Inference, the Law of Succession, and Statistical Inference", Journal of the American Statistical Association 22(158), 1927. Evan Miller, "How Not To Sort By Average Rating", evanmiller.org, 2009.
 
 ## Chapter 54: A city alerts and public-complaints board
 
@@ -1577,11 +1559,9 @@ By the end of this chapter you will be able to:
 
 **Posting list.** The list of posts that contain one word; an inverted index is a map from each word to its posting list.
 
-**Count-Min Sketch.** A fixed grid of counters, d rows of w. Each row has its own hash function; a word adds 1 to one counter in each row. A word's count is the smallest of its d counters. Other words sharing a counter can only add to it, so the estimate is never too low; the minimum over rows removes most of the excess. Errors are small next to a common word's count and huge next to a rare word's.
+**Count-Min Sketch.** A fixed grid of counters, d rows of w. Each row has its own hash function; a word adds 1 to one counter in each row. A word's count is the smallest of its d counters (Figure 54.1). Other words sharing a counter can only add to it, so the estimate is never too low; the minimum over rows removes most of the excess. Errors are small next to a common word's count and huge next to a rare word's.
 
 **Trending word.** A word that is common enough to matter and much commoner than its usual rate, for example more than twice its average over the last 24 hours. A word that is always common (water, road) is not news.
-
-This is drawn in Figure 54.1.
 
 ![Two rows of five counters, numbered 0 to 4. Row 1 reads 7, 0, 0, 5, 0 and row 2 reads 0, 0, 9, 0, 3; under each total are the words that added to it. Below, each word's two counters are read and the smaller is taken. Water has 7 and 9, so 7, its true count. Flood has 5 and 9, so 5, against a true count of 2: pipe shares its counter in row 1 and water its counter in row 2. Pipe has 5 and 3, so 3, its true count.](../figures/part6/figure_54_1.svg)
 
@@ -1679,7 +1659,7 @@ The index reads a seventh of what a scan reads and finds the same posts; the ske
 
 *When your result differs.* The posts and the storm use a fixed seed, so Table 54.2 must match exactly. If it differs, check that you left `--width` and `--depth` at their defaults; only the last row should change when you shrink the sketch.
 
-*Limits of the lab.* The posts are made up, with words drawn from a Zipf vocabulary, and work is counted in postings read, not timed. The lab has no stemming, no spelling variants or local languages, no repeated reports of one incident and no deleted posts.
+*Limits of the lab.* The posts are made up, with words drawn from a Zipf vocabulary, and work is counted in postings read, not timed. Words must match exactly: "pipes" does not find "pipe", and spelling variants and local languages are ignored. Ten reports of one incident count as ten.
 
 *Check your work.*
 
@@ -1722,7 +1702,7 @@ The answers are under Chapter 54 in the free answers book, *Systems Design by Do
 
 ### 54.9 Design record: A decision record for the alerts board
 
-The artefact here is a decision record (template in Appendix A). Table 54.3 fills one from the lab results and the answer-key extensions.
+One day a resident will ask why the board raised no alert, and staff will need the exact rule: at least 30 mentions in the hour, and at least twice the usual rate. In the lab that rule showed flood alone in hour 40 and nothing in hour 30. Table 54.3 records it with the choices for search and counting (template in Appendix A).
 
 **Table 54.3.** Decision record for the alerts board
 
@@ -1733,7 +1713,7 @@ The artefact here is a decision record (template in Appendix A). Table 54.3 fill
 | Trend rule | At least 30 mentions this hour and at least twice the usual rate | Hour 40 trends flood alone and quiet hour 30 trends nothing; ranking by ratio alone shows two rare words as noise (from the answer-key extensions) | Small wards need a lower floor |
 | Index freshness | Index each post as it arrives; partition by time | Common words make long lists, such as 31,807 postings for "water road", so a recent partition is read first (from the answer-key extensions) | Write load makes batching necessary |
 
-Now do the same for your own system.
+Take the floor of 30 from your own quiet weeks. In a small town it could hide a real flood.
 
 ### 54.10 Notes for practitioners: What production adds to this chapter
 
@@ -1750,7 +1730,7 @@ Now do the same for your own system.
 - Are old sketches and index partitions retired?
 - Can staff mark a trend as handled?
 
-*Failure stories.* The lab's own index without normalising kept words as typed: a search for "burst pipe" found 76 of the 169 posts, because "Burst" and "pipe." were different words from "burst" and "pipe" (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* An index that kept words as typed found 76 of the 169 posts about a burst pipe, because "Burst" and "pipe." were different words from "burst" and "pipe" (from the lab, default seed).
 
 *Further reading.* Graham Cormode and S. Muthukrishnan, "An Improved Data Stream Summary: The Count-Min Sketch and its Applications", Journal of Algorithms 55(1), 2005 (the sketch and its error bound). Christopher Manning, Prabhakar Raghavan and Hinrich Schütze, *Introduction to Information Retrieval*, Cambridge University Press, 2008 (inverted indexes and tokenisation).
 
@@ -1759,8 +1739,6 @@ Now do the same for your own system.
 - Normalise, then index: a query reads posting lists, not posts.
 - A Count-Min Sketch counts heavy hitters in fixed space; never trust it for rare items.
 - A trend is common enough and much commoner than usual: use a floor and a ratio.
-
-Further reading: Graham Cormode and S. Muthukrishnan, "An Improved Data Stream Summary: The Count-Min Sketch and its Applications", Journal of Algorithms 55(1), 2005. Christopher Manning, Prabhakar Raghavan and Hinrich Schütze, *Introduction to Information Retrieval*, Cambridge University Press, 2008 (inverted indexes and tokenisation).
 
 ## Chapter 55: An online shop's back-to-school flash sale
 
@@ -1792,9 +1770,7 @@ By the end of this chapter you will be able to:
 
 **Cart hold.** A claim on one item while its buyer pays, ended by payment or a timer. A hold that never ends locks bags in abandoned carts; one that ends before a normal payment completes refuses paying customers.
 
-*Sagas.* Checkout spans stock, the mobile-money provider and the delivery service; no single transaction covers them. A saga runs the steps one at a time and gives each a compensating step. When a step fails, the compensations of the steps already done run in reverse order.
-
-This is drawn in Figure 55.1.
+*Sagas.* Checkout spans stock, the mobile-money provider and the delivery service; no single transaction covers them. A saga runs the steps one at a time and gives each a compensating step. When a step fails, the compensations of the steps already done run in reverse order (Figure 55.1).
 
 ![Three checkout steps run from left to right: reserve stock and take payment succeed, and book delivery fails, marked with a cross. Under each step stands its compensation: release stock, refund and cancel delivery. After the failure a dashed path runs back from right to left: first refund, then release stock. Cancel delivery is drawn in dashes and is not needed, because no delivery was booked.](../figures/part6/figure_55_1.svg)
 
@@ -1839,7 +1815,7 @@ Read-then-write promised three bags and still shows one left. The conditional up
 
 ### 55.6 Common mistakes: Four ways a flash sale oversells, strands stock or charges twice
 
-- *Checking stock in the app, then writing.* The gap between them oversells.
+- *Checking stock in the app, then writing.* Two buyers who read in the gap are promised the same bag.
 - *Holds without expiry.* The sale ends with bags in abandoned carts.
 - *Charging before reserving.* Every buyer after the last bag needs a refund.
 - *Retrying payments without a key.* A lost reply becomes a double charge.
@@ -1902,11 +1878,11 @@ def sell(stock=500, buyers=20_000, window_ms=1000, work_ms=5, method="read-then-
 | Part C, saga, idempotent retry | 0; 0; 0 |
 | `--buyers 1000 --hold-min 5` | read-then-write: 1,000 promised; 5-minute hold: 489 sold, 492 too late |
 
-Every read-then-write buyer was promised a bag; the conditional update promised exactly 500. A hold must outlast payment but not much longer. The saga leaves nothing stuck, and only the idempotency key stops double charges.
+Every read-then-write buyer was promised a bag; the conditional update promised exactly 500. A hold must outlast the slowest payment, but not by much. The saga leaves nothing stuck, and only the idempotency key stops double charges.
 
 *When your result differs.* The buyers, abandoned carts and failures use a fixed seed, so Table 55.2 must match exactly. If it differs, check that you left `--buyers` and `--hold-min` at their defaults; only the last row changes them.
 
-*Limits of the lab.* Arrival times, payments and failures are simulated. The lab has no real database, no mobile-money provider, no second product and no buyer who retries from a different phone.
+*Limits of the lab.* Arrival times, payments and failures are simulated. There is one product, no mobile-money provider is called, and no buyer retries from a different phone.
 
 *Check your work.*
 
@@ -1949,7 +1925,7 @@ The answers are under Chapter 55 in the free answers book, *Systems Design by Do
 
 ### 55.9 Design record: A decision record for the flash sale
 
-The artefact here is a decision record (template in Appendix A). Table 55.3 fills one from the lab results and the answer-key extensions.
+Expect the length of the hold to be questioned by both sides: buyers want longer, the shop wants its stock back. Table 55.3 defends 10 minutes, which sold all 500 bags, while 5 minutes sold 489 and 30 minutes sold 454. It uses the template in Appendix A.
 
 **Table 55.3.** Decision record for the flash sale
 
@@ -1961,7 +1937,7 @@ The artefact here is a decision record (template in Appendix A). Table 55.3 fill
 | Step order | Reserve before charging | 0 refunds, against 1,300 when charging first (from the answer-key extensions) | Reserving becomes the slower or costlier step |
 | Payment retry | The order id as the idempotency key | 0 charged twice, against 226 with a plain retry (from the lab) | The provider offers no idempotency key |
 
-Now do the same for your own system.
+Replace the lab's slowest payment of 8 minutes with your provider's, and add a row for any checkout step that cannot be undone.
 
 ### 55.10 Notes for practitioners: What production adds to this chapter
 
@@ -1978,7 +1954,7 @@ Now do the same for your own system.
 - Does every payment retry carry the same idempotency key?
 - Is the daily statement reconciled against orders?
 
-*Failure stories.* The lab's own read-then-write counter read the stock and wrote it back 5 ms later: with 20,000 buyers in the first second it promised a bag to all 20,000 and showed 301 left (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* A counter that read the stock and wrote it back 5 ms later promised a bag to all 20,000 buyers in the first second and still showed 301 left (from the lab, default seed).
 
 *Further reading.* Hector Garcia-Molina and Kenneth Salem, "Sagas", SIGMOD 1987 (long-lived transactions as steps with compensations). Chapter 44 covers idempotency keys and the outbox pattern.
 
@@ -1987,8 +1963,6 @@ Now do the same for your own system.
 - Decrement stock with one atomic conditional update.
 - Hold items for as long as payment takes, then release them.
 - Run checkout as a saga with compensations, and retry payments with an idempotency key.
-
-Further reading: Hector Garcia-Molina and Kenneth Salem, "Sagas", SIGMOD 1987 (long-lived transactions as steps with compensations). Chapter 44 covers idempotency keys and the outbox pattern.
 
 ## Chapter 56: A streaming service for local films
 
@@ -2022,9 +1996,7 @@ By the end of this chapter you will be able to:
 
 **Shared hot set.** The few films that would overload one server, copied to every server in a city so that their viewers spread across all of them.
 
-*Long tail.* Servers in one city can hold the same films or different ones. The same films are simple, but the city then holds no more films than one server; different films give more choice, but a hit film's viewers all land on one server. Copying the few films that would overload a server to every server and splitting the rest gets most of both.
-
-This is drawn in Figure 56.1.
+*Long tail.* Servers in one city can hold the same films or different ones. The same films are simple, but the city then holds no more films than one server; different films give more choice, but a hit film's viewers all land on one server. Copying the few films that would overload a server to every server and splitting the rest gets most of both (Figure 56.1).
 
 ![A viewer's phone asks the steering service, which picks a server that has the film and has room and answers with its name, Server 3; the phone then plays from Server 3. Four servers each hold 300 films: the same 60 hottest films, shaded, and a different slice of 240 from the long tail. Below, four bars give the expected streams when films are only split by hash: 1,733, 432, 444 and 775, against a line at the 1,000 streams a server can carry; the server with the top film is over it. With the split alone the city holds 1,200 films and 900 streams go to the origin; with the hot set on every server it holds 1,020 and 259 go to the origin.](../figures/part6/figure_56_1.svg)
 
@@ -2123,7 +2095,7 @@ Releases make the difference in Part A: without them, a forecast is worse than r
 
 *When your result differs.* The catalogue, views and releases use a fixed seed, so Table 56.2 must match exactly. If it differs, check that you left `--capacity` and `--streams` at their defaults; only the last row changes them.
 
-*Limits of the lab.* The films, languages and views are made up, and streams are counted, not played. The lab has no real network, no film sizes or bit rates, no time to fill a disk overnight and no server that fails.
+*Limits of the lab.* The films, languages and views are made up, and streams are counted, not played. Every film takes the same space, the overnight copy is assumed to finish, and no server fails. On-demand caching starts the day with yesterday's films already on the servers; reversing their starting order changes its share only from 74.8% to 74.9%.
 
 *Check your work.*
 
@@ -2166,7 +2138,7 @@ The answers are under Chapter 56 in the free answers book, *Systems Design by Do
 
 ### 56.9 Design record: A decision record for the film service
 
-The artefact here is a decision record (template in Appendix A). Table 56.3 fills one from the lab results and the answer-key extensions.
+The record for this service is an order for tonight's copy job. It says what each region's servers receive and which films go to all of them. Filling from regional views plus scheduled releases served 81.8% of views locally, against 74.8% for copying on demand. Table 56.3 gives the evidence in the Appendix A template.
 
 **Table 56.3.** Decision record for the film service
 
@@ -2178,7 +2150,7 @@ The artefact here is a decision record (template in Appendix A). Table 56.3 fill
 | Placement | Start with the top 60 films on every server, as in Figure 56.1, and split the rest | 259 streams to the origin with 1,020 films, against 900 with 1,200 films for a hash split (from the lab) | The next fill: a top 20 sent only 219 and a top 150 sent 372 (from the answer-key extensions). Also when a new hit overloads one server |
 | Disk | Improve the forecast before buying bigger disks | A forecast fill at 150 films a server serves 75.4%, as much as on-demand caching at 300 films (74.8%), on half the disk (from the answer-key extensions) | The forecast stops improving the hit rate |
 
-Now do the same for your own system.
+Work out which films would overload one of your own servers and copy only those everywhere. Of the three sizes tried here, 20 films did better than 60.
 
 ### 56.10 Notes for practitioners: What production adds to this chapter
 
@@ -2195,7 +2167,7 @@ Now do the same for your own system.
 - Can the origin serve a film no server holds?
 - Is the share of views served locally measured every day?
 
-*Failure stories.* The lab's own national top 300 filled every region with the same films and served 54.6% of views locally, below the 74.8% of plain on-demand caching (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* Filling every region with the same national top 300 served 54.6% of views locally, below the 74.8% of plain on-demand caching (from the lab, default seed).
 
 *Further reading.* Erik Nygren, Ramesh Sitaraman and Jennifer Sun, "The Akamai Network: A Platform for High-Performance Internet Applications", ACM SIGOPS Operating Systems Review 44(3), 2010 (mapping users to servers). Chapter 40 covers caches, shields and revalidation.
 
@@ -2204,8 +2176,6 @@ Now do the same for your own system.
 - Fill regional servers overnight from regional views plus known releases.
 - Steer each viewer to a server that has the film and room, not just the nearest.
 - Replicate the few films that would overload one server; split the long tail.
-
-Further reading: Erik Nygren, Ramesh Sitaraman and Jennifer Sun, "The Akamai Network: A Platform for High-Performance Internet Applications", ACM SIGOPS Operating Systems Review 44(3), 2010 (mapping users to servers). Chapter 40 covers caches, shields and revalidation.
 
 ## Chapter 57: Booking guesthouses near national parks
 
@@ -2235,9 +2205,7 @@ By the end of this chapter you will be able to:
 
 **Room-night row.** One row for one room on one night, keyed by (room, night) with a unique constraint. Store availability as these rows. A second insert for the same room-night fails instead of silently overwriting.
 
-*All nights or none.* A three-night booking inserts three rows. If the third clashes, the first two must be undone; inserting them in one transaction does that automatically. Inserting them one at a time leaves orphan nights that block other guests.
-
-This is drawn in Figure 57.1.
+*All nights or none.* A three-night booking inserts three rows. If the third clashes, the first two must be undone; inserting them in one transaction does that automatically. Inserting them one at a time leaves orphan nights that block other guests (Figure 57.1).
 
 ![Two columns show the same room on nights 2 to 6. Guest 2 already holds night 5 and guest 1 asks for nights 3 to 5. Left, night by night: night 3 is taken, night 4 is taken, and night 5 clashes, marked with a cross. Nights 3 and 4 stay taken with no guest coming, two orphans that block other guests. Right, in one transaction: the three nights are inserted together, night 5 clashes and all three are undone, so nights 3 and 4 are free again. In the lab, night by night makes 116 bookings and leaves 17 orphan room-nights; one transaction makes 123 and leaves none.](../figures/part6/figure_57_1.svg)
 
@@ -2346,7 +2314,7 @@ Only the transaction is both safe and clean; bitmaps answer the search with 60 t
 
 *When your result differs.* Requests and inventory use fixed seeds, so Table 57.2 must match exactly. If it differs, check that you left `--requests` and `--no-show` at their defaults; only the last row changes them.
 
-*Limits of the lab.* The requests, rooms and no-shows are made up, and the 5 ms gap stands in for a real database. The lab has no payment step, no cancellations, no several-site calendars and no guest who arrives to a full house.
+*Limits of the lab.* The requests, rooms and no-shows are made up, and the 5 ms gap stands in for a real database. Payment, cancellations and rooms listed on several sites at once are left out.
 
 *Check your work.*
 
@@ -2389,7 +2357,7 @@ The answers are under Chapter 57 in the free answers book, *Systems Design by Do
 
 ### 57.9 Design record: A decision record for the booking site
 
-The artefact here is a decision record (template in Appendix A). Table 57.3 fills one from the lab results and the answer-key extensions.
+Two rows of Table 57.3 behave differently. The unique key is permanent, because without it the lab sold 90 room-nights twice. The overbooking level is reviewed each season: with 10% no-shows, taking 21 bookings for 20 rooms cost 89 on average, against 120 for taking 20. Appendix A has the template.
 
 **Table 57.3.** Decision record for the booking site
 
@@ -2400,7 +2368,7 @@ The artefact here is a decision record (template in Appendix A). Table 57.3 fill
 | Search | A bitmap per room, rebuilt from booking events and re-checked against the rows at booking time | 1,800 comparisons against 107,345 for 1,800 rooms, and 535 KB for 12,000 rooms (from the lab) | The bitmap drifts from the rows, or rooms outgrow memory |
 | Overbooking | 21 bookings on 20 rooms at 10% no-shows; 23 at 20% | With an empty room at 60 and a turned-away guest at 150, the average cost is 89 at 21 bookings against 120 at 20, and 134 at 23 against 240 at 20 (from the answer-key extensions) | The measured no-show rate or either cost changes |
 
-Now do the same for your own system.
+Ask your guesthouses what an empty room and a turned-away guest cost them. Those two amounts, with the no-show rate, decide the overbooking row.
 
 ### 57.10 Notes for practitioners: What production adds to this chapter
 
@@ -2416,7 +2384,7 @@ Now do the same for your own system.
 - Is overbooking set from the measured no-show rate and the two costs?
 - Is there a plan for a guest who arrives to no room?
 
-*Failure stories.* The lab's own check-then-insert sold 90 room-nights twice in one second, and inserting night by night left 17 orphan room-nights holding rooms for bookings that never completed (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* Check-then-insert sold 90 room-nights twice in one second, and inserting night by night left 17 orphan room-nights holding rooms for bookings that never completed (from the lab, default seed).
 
 *Further reading.* Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, Chapter 7 (transactions and atomicity). Chapter 55 covers holds that expire and checkout sagas.
 
@@ -2425,8 +2393,6 @@ Now do the same for your own system.
 - Key availability by (room, night) and take a booking's nights in one transaction.
 - Search with bitmaps; book against the rows.
 - Overbook from measured no-shows and the costs of each kind of mistake.
-
-Further reading: Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, Chapter 7 (transactions and atomicity). Chapter 55 covers holds that expire and checkout sagas.
 
 ## Chapter 58: A coding-practice judge for university courses
 
@@ -2458,9 +2424,7 @@ By the end of this chapter you will be able to:
 
 **Resource limit.** A cap on a program's CPU time, memory or output, set by the operating system before the program starts. On Unix the call is `setrlimit`, which covers CPU time, address space and file size. The judge also enforces a wall-clock timeout, because a program blocked on input uses no CPU.
 
-*Nothing worth reading.* The program runs in an empty folder and receives its input on standard input; the expected outputs stay with the judge, which compares outside. Process limits do not stop a program from opening other files or the network; production judges run each program in a throwaway container or virtual machine with no network and a read-only file system.
-
-This is drawn in Figure 58.1.
+*Nothing worth reading.* The program runs in an empty folder and receives its input on standard input; the expected outputs stay with the judge, which compares outside (Figure 58.1). Process limits do not stop a program from opening other files or the network; production judges run each program in a throwaway container or virtual machine with no network and a read-only file system.
 
 ![A student sends a program to the judge worker, a dashed box. Inside it a second dashed box, the sandbox, holds the program in an empty folder. The tests stay in the worker, outside the sandbox: only the input goes in to the program, and the expected outputs go down to a compare step. The program's output leaves the sandbox for the same compare step, which sends the verdict back to the student. The sandbox has limits on CPU time, memory and output size, set before the program starts; the judge stops it when its wall-clock time is up. The sandbox's way to the network is cut, marked with a cross.](../figures/part6/figure_58_1.svg)
 
@@ -2598,7 +2562,7 @@ The answers are under Chapter 58 in the free answers book, *Systems Design by Do
 
 ### 58.9 Design record: A decision record for the judge
 
-The artefact here is a decision record (template in Appendix A). Table 58.3 fills one from the lab results and the answer-key extensions.
+A record should also admit what was not tested. The lab measured the queue, where fair share cut the median wait from 24 s to 3 s, and it caught the program that read the answers. It has no container, so the isolation row of Table 58.3 rests on reasoning alone. The template is in Appendix A.
 
 **Table 58.3.** Decision record for the coding judge
 
@@ -2610,7 +2574,7 @@ The artefact here is a decision record (template in Appendix A). Table 58.3 fill
 | Test set | Edge cases and large inputs, not only small ones | A program that reads only the first 10 numbers passes 3 of 5 tests and fails only the two large ones (from the answer-key extensions) | A lecturer adds a problem |
 | Queue | Fair share per student, a run a minute for each, and more workers before known deadlines | With 4 workers the median wait falls from 24 s to 3 s with fair share; a run a minute leaves 15 of 200 resubmissions, with a median wait of 1 s and a worst of 89 s; 6 workers clear the queue (from the lab and the answer-key extensions) | Deadlines cluster, or the worst wait grows |
 
-Now do the same for your own system.
+Mark the untested rows in your own record just as plainly, and rework the queue row with your course's student numbers and run time.
 
 ### 58.10 Notes for practitioners: What production adds to this chapter
 
@@ -2627,7 +2591,7 @@ Now do the same for your own system.
 - Do the hidden tests include edge cases and large inputs?
 - Are workers added before a known deadline?
 
-*Failure stories.* The lab's own naive judge gave Accepted to a program that solved nothing and only read the expected answers from its own folder (from the lab, default seed; Part A on Linux). Source: the lab, not an outside incident.
+*Failure stories.* The naive judge gave Accepted to a program that solved nothing and only read the expected answers from its own folder (from the lab, default seed; Part A on Linux).
 
 *Further reading.* Szymon Wasik, Maciej Antczak, Jan Badura, Artur Laskowski and Tomasz Sternal, "A Survey on Online Judge Systems and Their Applications", ACM Computing Surveys 51(1), 2018. Chapter 26 covers the queue and Chapter 37 the rate limit.
 
@@ -2637,8 +2601,6 @@ Now do the same for your own system.
 - Give the program its input and nothing else; compare outside.
 - Process limits stop accidents; a throwaway container or virtual machine (VM) stops mischief.
 - Queue fairly per student, and add workers before deadlines.
-
-Further reading: Szymon Wasik, Maciej Antczak, Jan Badura, Artur Laskowski and Tomasz Sternal, "A Survey on Online Judge Systems and Their Applications", ACM Computing Surveys 51(1), 2018.
 
 ## Chapter 59: A publishing platform for community journalists
 
@@ -2666,9 +2628,7 @@ By the end of this chapter you will be able to:
 
 ### 59.3 Core ideas: Differences between keyframes, escaped text, rare-word weights and capped applause
 
-**Revision keyframe.** A full copy of a story kept every few revisions, so that rebuilding any revision applies only the differences since the nearest earlier keyframe. Most edits change a paragraph or two, so a revision stored as the operations that turn the previous one into it (keep these paragraphs, insert those) is small. Without keyframes, rebuilding a late revision would mean applying many of them.
-
-This is drawn in Figure 59.1.
+**Revision keyframe.** A full copy of a story kept every few revisions, so that rebuilding any revision applies only the differences since the nearest earlier keyframe. Most edits change a paragraph or two, so a revision stored as the operations that turn the previous one into it (keep these paragraphs, insert those) is small (Figure 59.1). Without keyframes, rebuilding a late revision would mean applying many of them.
 
 ![A bar for each of revisions 0 to 20 gives the bytes stored for it, on a scale that starts at zero. Revisions 0, 10 and 20 are full copies of about 17,000 to 19,200 bytes; every other revision is only the differences from the one before, 47 to 930 bytes, a sliver beside a full copy. Below, revision 15 is rebuilt: start from the full copy of revision 10 and apply five differences, 11 to 15. Two bars compare all 50 revisions: 923,980 bytes as full copies and 119,343 with a full copy every 10.](../figures/part6/figure_59_1.svg)
 
@@ -2767,7 +2727,7 @@ Differences store the history in an eighth of the space; escaping first stops al
 
 *When your result differs.* The revisions, texts and stories use a fixed seed, so Table 59.2 must match exactly. If it differs, check that you left `--keyframe-every` and `--queries` at their defaults; only the last row changes them.
 
-*Limits of the lab.* The stories are made-up text, 60% everyday words, with one topic each, and the attacks are five fixed texts. The lab has no real writers, no images or links to check, no other languages and no reader trying to game the claps.
+*Limits of the lab.* The stories are made-up text, 60% everyday words, with one topic each, and the attacks are five fixed texts. Images, other languages and readers who try to inflate the claps are left out.
 
 *Check your work.*
 
@@ -2810,7 +2770,7 @@ The answers are under Chapter 59 in the free answers book, *Systems Design by Do
 
 ### 59.9 Design record: A decision record for the publishing platform
 
-The artefact here is a decision record (template in Appendix A). Table 59.3 fills one from the lab results and the answer-key extensions.
+Writers will ask for more formatting than the platform allows, so the rendering row of Table 59.3 has to explain the refusal: 5 of the 6 test pages carried markup the browser would run when writers' text went through as typed, and none did once it was escaped first. The record uses the template in Appendix A.
 
 **Table 59.3.** Decision record for the publishing platform
 
@@ -2821,7 +2781,7 @@ The artefact here is a decision record (template in Appendix A). Table 59.3 fill
 | Related stories | TF-IDF weights compared by cosine | 82.0% of the top 5 on topic, against 52.7% for shared words (from the lab) | Stories come in several languages, or synonyms matter |
 | Reactions | Cap claps per reader, or count readers | One superfan's 5,000 claps lift the least-read story to number 3 of 50 by total claps, number 30 capped at 50 and number 33 by readers (from the answer-key extensions) | One person can open many accounts |
 
-Now do the same for your own system.
+List the few tags your own writers need. Each tag added later deserves its own row, with the attack it was tested against.
 
 ### 59.10 Notes for practitioners: What production adds to this chapter
 
@@ -2838,7 +2798,7 @@ Now do the same for your own system.
 - Does one reader's reactions count only up to a cap?
 - Is the related-stories job run on a schedule, not on every request?
 
-*Failure stories.* The lab's own naive renderer let 5 of 6 test pages carry markup the browser would run, and the lab's safe renderer stopped all five attacks while keeping bold text and the real link (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* The naive renderer let 5 of 6 test pages carry markup the browser would run. The safe one stopped all five attacks and kept the bold text and the real link (from the lab, default seed).
 
 *Further reading.* OWASP, "Cross Site Scripting Prevention Cheat Sheet", cheatsheetseries.owasp.org. Gerard Salton and Christopher Buckley, "Term-weighting Approaches in Automatic Text Retrieval", Information Processing & Management 24(5), 1988. Chapter 40 covers caching and Chapter 51 uploads.
 
@@ -2848,8 +2808,6 @@ Now do the same for your own system.
 - Escape everything the writer typed, then add only your own markup and safe links.
 - Weight words by rarity before comparing stories.
 - Cap reactions per reader.
-
-Further reading: OWASP, "Cross Site Scripting Prevention Cheat Sheet", cheatsheetseries.owasp.org (output encoding and safe sinks). Gerard Salton and Christopher Buckley, "Term-weighting Approaches in Automatic Text Retrieval", Information Processing & Management 24(5), 1988.
 
 ## Chapter 60: A shared editor for district planning documents
 
@@ -2879,9 +2837,7 @@ By the end of this chapter you will be able to:
 
 *Positions move.* An edit says "insert X at 1" or "delete at 3". If another officer edited earlier in the text at the same time, those positions now point at different characters. Applying the remote edit as sent damages the text, and differently on each side.
 
-**Operational transformation.** Rewriting a remote edit against each local edit it did not know about, so that every copy ends with the same text. An edit shifts right past an earlier insert and left past an earlier delete; two deletes of the same character become one; two inserts at the same place are ordered by site. With a server that orders all edits, operational transformation (OT) is the classic design for live editing.
-
-This is drawn in Figure 60.1.
+**Operational transformation.** Rewriting a remote edit against each local edit it did not know about, so that every copy ends with the same text (Figure 60.1). An edit shifts right past an earlier insert and left past an earlier delete; two deletes of the same character become one; two inserts at the same place are ordered by site. With a server that orders all edits, operational transformation (OT) is the classic design for live editing.
 
 ![Two columns hold officer 1's and officer 2's copies of the word PLAN, one letter to a box, with positions counted from 0. Each first makes their own edit: officer 1 inserts X at 1 and has PXLAN, officer 2 deletes at 3 and has PLA. Then each applies the other's edit. As sent, officer 1 deletes at 3, which removes the A, and has PXLN while officer 2 has PXLA: the copies differ. Transformed first, officer 1 deletes at 4 instead and officer 2's insert stays at 1: both have PXLA. In the lab 853 of 1,000 pairs of edits end different as sent and 0 when transformed.](../figures/part6/figure_60_1.svg)
 
@@ -2928,7 +2884,7 @@ Applied as sent, the copies end PXLN and PXLA; transformed, both PXLA.
 
 - *Applying remote edits by position.* Copies diverge.
 - *Locking whole sections.* An offline officer blocks everyone.
-- *Ties broken by arrival order.* Replicas that heard edits in different orders disagree forever.
+- *Ties broken by arrival order.* Replicas that heard edits in different orders keep different texts.
 - *Never collecting tombstones.* The document grows with every delete.
 
 ### 60.7 The lab: Merge concurrent edits by transformation and by a sequence CRDT
@@ -2982,11 +2938,11 @@ def transform(a, b):
 | Part B, the document | 1,242 visible characters; 876 tombstones; 2,118 ids kept |
 | `--pairs 300 --replicas 5` | 250 of 300 differ as sent, 0 transformed; 5 replicas agree; 2,031 visible, 1,479 tombstones |
 
-Most concurrent pairs (853 of 1,000) need transforming, and a CRDT without a deterministic rule for ties never converges. With the rule, any number of replicas agree, carrying about seven tombstones for every ten visible characters.
+Most concurrent pairs (853 of 1,000) need transforming, and without a fixed rule for ties the CRDT replicas disagreed after every round. With the rule they agreed after every round, with three replicas and with five, carrying about seven tombstones for every ten visible characters.
 
 *When your result differs.* The edits use a fixed seed, so Table 60.2 must match exactly. If it differs, check that you left `--pairs` and `--replicas` at their defaults; only the last row changes them.
 
-*Limits of the lab.* The edits are single characters made up at random, and each replica receives the others' edits interleaved in its own order. The lab has no network, no real offline gaps, no rich text and no undo.
+*Limits of the lab.* The edits are single characters made up at random, and each replica receives the others' edits interleaved in its own order. Rich text, undo and long spells offline are left out.
 
 *Check your work.*
 
@@ -3029,7 +2985,7 @@ The answers are under Chapter 60 in the free answers book, *Systems Design by Do
 
 ### 60.9 Design record: A decision record for the shared editor
 
-The artefact here is a decision record (template in Appendix A). Table 60.3 fills one from the lab results and the answer-key extensions.
+Transforming edits or giving characters ids: this choice shapes everything the editor stores, so Table 60.3 opens with it. As sent, 853 of 1,000 pairs of edits left two different texts; transformed, none did. The columns are those of the template in Appendix A.
 
 **Table 60.3.** Decision record for the shared editor
 
@@ -3040,7 +2996,7 @@ The artefact here is a decision record (template in Appendix A). Table 60.3 fill
 | Deletes | Keep tombstones; remove them only when every replica has seen the delete | 876 tombstones beside 1,242 visible characters; at 50% deletes, 1,421 tombstones beside 93 visible (from the lab and the answer-key extensions) | Tombstones outnumber the text |
 | Offline | A replica may stay offline and merge on return | A replica offline for 50 rounds sends 250 edits and receives 500, and all three then show the same text (from the answer-key extensions) | Two officers' edits to the same sentence need a person to decide |
 
-Now do the same for your own system.
+Find out how long your own writers work without a connection. If it is most of the day, reverse the first row and use a CRDT for all work.
 
 ### 60.10 Notes for practitioners: What production adds to this chapter
 
@@ -3057,9 +3013,9 @@ Now do the same for your own system.
 - Can officers see who changed what?
 - Does undo reverse a person's own edits?
 
-*Failure stories.* The lab's own first design placed each new character straight after its neighbour, and the three replicas disagreed after all 200 rounds (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* Without the id rule, each new character went straight after its neighbour, and the three replicas disagreed after all 200 rounds (from the lab, default seed).
 
-*Further reading.* C. A. Ellis and S. J. Gibbs, "Concurrency Control in Groupware Systems", SIGMOD 1989. Hyun-Gul Roh, Myeongjae Jeon, Jin-Soo Kim and Joonwon Lee, "Replicated Abstract Data Types: Building Blocks for Collaborative Applications", Journal of Parallel and Distributed Computing 71(3), 2011. Chapter 19 covers conflicts between replicas.
+*Further reading.* C. A. Ellis and S. J. Gibbs, "Concurrency Control in Groupware Systems", SIGMOD 1989. Hyun-Gul Roh, Myeongjae Jeon, Jin-Soo Kim and Joonwon Lee, "Replicated Abstract Data Types: Building Blocks for Collaborative Applications", Journal of Parallel and Distributed Computing 71(3), 2011 (the replicated growable array (RGA), whose ordering rule the lab uses). Marc Shapiro, Nuno Preguiça, Carlos Baquero and Marek Zawirski, "Conflict-free Replicated Data Types", SSS 2011. Chapter 19 covers conflicts between replicas.
 
 *Last checked.* December 2026. The authors, titles and dates of the cited papers were checked, but the papers themselves were not opened, so check them before quoting a page.
 
@@ -3068,8 +3024,6 @@ Now do the same for your own system.
 - Concurrent edits by position must be transformed, or carry ids.
 - OT suits live editing through a server; a CRDT merges anywhere, including after a long time offline.
 - Break ties by id, never by arrival order; collect tombstones only when every replica has seen them.
-
-Further reading: C. A. Ellis and S. J. Gibbs, "Concurrency Control in Groupware Systems", SIGMOD 1989 (operational transformation). Hyun-Gul Roh, Myeongjae Jeon, Jin-Soo Kim and Joonwon Lee, "Replicated Abstract Data Types: Building Blocks for Collaborative Applications", Journal of Parallel and Distributed Computing 71(3), 2011 (the replicated growable array (RGA), whose ordering rule the lab uses). Marc Shapiro, Nuno Preguiça, Carlos Baquero and Marek Zawirski, "Conflict-free Replicated Data Types", SSS 2011.
 
 ## Chapter 61: File sync for clinics with poor connectivity
 
@@ -3099,9 +3053,7 @@ By the end of this chapter you will be able to:
 
 **Chunk hash.** A strong hash of one chunk of a file, used as the chunk's name. The client splits each file into chunks and hashes each one. It sends the list of hashes; the server answers with the hashes it lacks, and only those chunks travel.
 
-**Content-defined chunking.** Ending a chunk wherever a rolling hash of the last few bytes matches a pattern, so that boundaries move with the content. If chunks are cut every 8 KB, inserting 100 bytes shifts every later chunk, and none of them match any more. With content-defined chunks, usually only the chunk that holds the insert changes.
-
-This is drawn in Figure 61.1.
+**Content-defined chunking.** Ending a chunk wherever a rolling hash of the last few bytes matches a pattern, so that boundaries move with the content. If chunks are cut every 8 KB, inserting 100 bytes shifts every later chunk, and none of them match any more. With content-defined chunks, usually only the chunk that holds the insert changes (Figure 61.1).
 
 ![Four strips show the start of one file, about 57,000 bytes, cut into chunks and drawn to scale. With fixed 8 KB chunks, 100 bytes inserted at byte 10,000 fall in chunk 2, and chunk 2 and every chunk after it are new. With content-defined chunks the same insert falls in chunk 3, and only chunk 3 is new; the boundaries after it move with the content and the chunks match. Two bars give the upload for the whole file of 2,000,100 bytes: 1,991,908 with fixed chunks and 15,017 with content-defined chunks.](../figures/part6/figure_61_1.svg)
 
@@ -3196,11 +3148,11 @@ def cdc_chunks(data, mask_bits=13, min_size=2048, max_size=65536):
 | Part B, inherited permissions | 1 record changed; 0 files still open; 50,000 lookups |
 | `--insert 5000 --failure-after 0.9` | fixed 1,996,808 bytes; content-defined 19,917; copied: 100 files still open |
 
-Content-defined chunks send less than 1% of what fixed chunks send after the same edit. Inheritance turns a thousand-file job that can fail half way into one change, for the price of walking five folders per check, which a cache makes cheap.
+Content-defined chunks send less than 1% of what fixed chunks send after the same edit. Inheritance turns a thousand-file job that can fail half way into one change, for the price of up to five lookups per check: the file and the four folders above it.
 
 *When your result differs.* The file content and the gear table use a fixed seed, so Table 61.2 must match exactly. If it differs, check that you left `--insert` and `--failure-after` at their defaults; only the last row changes them.
 
-*Limits of the lab.* The register is random bytes, so real files with repeated text would chunk differently, and the lookups are counted, not timed. The lab has no network, no dropped links and no offline edits.
+*Limits of the lab.* The register is random bytes, so real files with repeated text would chunk differently, and the lookups are counted, not timed. The job stops at 60% because the lab tells it to, so the 400 open files follow from that setting. Bytes are counted without a network, so dropped links and offline edits are not tested.
 
 *Check your work.*
 
@@ -3243,7 +3195,7 @@ The answers are under Chapter 61 in the free answers book, *Systems Design by Do
 
 ### 61.9 Design record: A decision record for file sync
 
-The artefact here is a decision record (template in Appendix A). Table 61.3 fills one from the lab results and the answer-key extensions.
+File sync needs two decisions on paper: what travels, and who may open it. The same small edit cost 15,017 bytes with content-defined chunks and 1,991,908 with fixed ones. Removing one nurse changed 1 record with inherited rules and 600 with copied ones, before the job stopped. Table 61.3 follows the Appendix A template.
 
 **Table 61.3.** Decision record for clinic file sync
 
@@ -3255,7 +3207,7 @@ The artefact here is a decision record (template in Appendix A). Table 61.3 fill
 | Permissions | Rules on folders, inherited, with explicit deny | 1 record changed and 0 files still open, against 600 changed and 400 still open when copied and the job stops at 60%; 50,000 lookups against 10,000 (from the lab) | Checks are too slow even with a cache |
 | Exceptions | The nearest rule wins, so a deny on one folder overrides the clinic's allow | The nurse opens 996 of the clinic's 1,000 files with one patient folder denied (from the answer-key extensions) | Many exceptions make the rules hard to read |
 
-Now do the same for your own system.
+Repeat the chunking test on your own registers before fixing the chunk size, because the lab's file was random bytes.
 
 ### 61.10 Notes for practitioners: What production adds to this chapter
 
@@ -3272,7 +3224,7 @@ Now do the same for your own system.
 - Is a change of access one record, not a job over thousands of files?
 - Is every change of access logged?
 
-*Failure stories.* The lab's copied-permissions model stopped at 60% and left 400 of 1,000 files open to a nurse who had left the clinic (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* The job that copied permissions onto files stopped at 60% and left 400 of 1,000 files open to a nurse who had left the clinic (from the lab, default seed).
 
 *Further reading.* Athicha Muthitacharoen, Benjie Chen and David Mazières, "A Low-bandwidth Network File System", SOSP 2001. Wen Xia and others, "FastCDC: a Fast and Efficient Content-Defined Chunking Approach for Data Deduplication", USENIX ATC 2016. Chapter 49 covers resuming transfers.
 
@@ -3282,11 +3234,9 @@ Now do the same for your own system.
 - Deduplicate by chunk hash across files and sites.
 - Keep permissions on folders and inherit them, with explicit deny for exceptions.
 
-Further reading: Athicha Muthitacharoen, Benjie Chen and David Mazières, "A Low-bandwidth Network File System", SOSP 2001. Wen Xia and others, "FastCDC: a Fast and Efficient Content-Defined Chunking Approach for Data Deduplication", USENIX ATC 2016.
-
 ## Chapter 62: A route planner for motorcycle-taxi deliveries
 
-*Needs: Chapter 4 (graphs and indexes) and Chapter 52 (matching riders to jobs). You will meet: map tile, Dijkstra's algorithm, A\* search, admissible estimate. Time: about 1.5 hours to read, 1 hour for the lab.*
+*Needs: Chapter 4 (graphs and indexes) and Chapter 52 (matching riders to jobs). You will meet: map tile, Dijkstra's algorithm, A\* search, admissible estimate, live position. Time: about 1.5 hours to read, 1 hour for the lab.*
 
 ![A helmeted motorcycle rider with a parcel box stops at a fork, one foot on the ground. One road is jammed with cars in both directions. The rider looks at the other road, a clear orange lane that runs up to the hills.](../figures/illustrations/out/62.svg)
 
@@ -3314,11 +3264,9 @@ By the end of this chapter you will be able to:
 
 **Dijkstra's algorithm.** Treat junctions as nodes and street segments as edges weighted by travel time. Repeatedly take the junction with the smallest time from the start and update the time to each neighbour if going through it is faster. When the goal comes off the queue, its time is the fastest.
 
-**A\* search.** Dijkstra's algorithm with the queue ordered by time so far plus an estimate of the time left, so that the search heads towards the goal and explores far fewer junctions.
+**A\* search.** Dijkstra's algorithm with the queue ordered by time so far plus an estimate of the time left, so that the search heads towards the goal and explores far fewer junctions (Figure 62.1).
 
 **Admissible estimate.** An estimate of the time left that never exceeds the true time, such as the straight-line distance driven at the fastest possible speed. With one, A\* still finds the fastest route. If the estimate can exceed the true time, A\* may stop with a slower route.
-
-This is drawn in Figure 62.1.
 
 ![Three maps of the same city of 60 by 60 junctions show one trip from a start near the lower right to a goal up and to the left; shaded junctions are the ones the search explored, and a blue line is the route it found. Dijkstra explores 1,537 junctions, most of the area around the start in every direction. A-star with an honest estimate at 40 km/h explores 860, mostly towards the goal, and finds a route just as fast, 18.5 minutes. A-star with an estimate at 20 km/h, so that the time left looks longer than it is, explores only 166 but its route takes 19.4 minutes. Averages over 100 trips: 1,624, 727 and 161 junctions, with 0, 0 and 74 trips slower than the fastest.](../figures/part6/figure_62_1.svg)
 
@@ -3327,6 +3275,8 @@ This is drawn in Figure 62.1.
 
 
 *Rerouting.* Live speeds change: a lorry blocks a lane, a market day fills a street. When the road ahead slows, search again from where the rider is, and suggest the new route if it saves enough to be worth turning.
+
+**Live position.** The last place a rider's phone reported, shown to a waiting customer with its age. Every position is already old when it arrives, so the design starts with how old it may be. Table 52.3 updated a search index only when a worker changed cell; a moving dot on a map needs far more reports than that.
 
 *Takeaway.* Cut the map into tiles, search by travel time with an honest estimate that never exceeds the true time, and search again when the road ahead slows.
 
@@ -3351,6 +3301,15 @@ Near the equator a zoom-15 tile is about 1.2 km across, so a 28 km by 33 km city
 3. For y, take the Mercator value (1 − 0.00547 / π) / 2 and multiply by n: 16,355.5, which drops to tile 16355.
 
 *Try it with.* Work out the x tile at zoom 15 for longitude 32.60 on the same latitude. Is it the same tile, and how far east is the new point in kilometres?
+
+*What live positions cost.* Suppose 8,000 riders are online, each phone reports every 4 s, and a report takes 100 bytes with its headers.
+
+1. The server receives 8,000 ÷ 4 = 2,000 positions a second, or 200,000 bytes a second (1.6 Mbit/s).
+2. At 40 km/h a rider covers 11.1 m a second, so the dot can be 44 m behind just before the next report.
+3. Each new position replaces the last one in memory, so 8,000 riders need only 800,000 bytes. Keeping every position would add 72,000,000 rows in a 10-hour day.
+4. Each customer is sent only their own rider: 1,500 waiting customers receive 375 positions a second.
+
+When reports stop, the map must say so. After 10 s, when two reports in a row have been missed, turn the marker grey and show its age, such as "last seen 12 s ago", counting up. Do not slide the marker along a guessed route. After 2 minutes, remove it and stop offering that rider new jobs. The phone can report every 30 s while the rider is parked, which saves battery and data; the server must then know the rider is parked and wait longer.
 
 ### 62.5 Trade-offs in practice: Zoom levels, estimate strength, live speeds and the reroute threshold
 
@@ -3430,7 +3389,7 @@ The honest estimate halves the work and loses nothing; the overestimate cuts the
 
 *When your result differs.* The road graph and trip list use a fixed seed, so Table 62.2 must match exactly. If it differs, check that you left `--zoom` and `--jam-factor` at their defaults; only the last row changes them.
 
-*Limits of the lab.* The road graph is a generated grid with made-up speeds, and a jam is a single factor on one road. The lab has no real map, no live speed reports and no rider who ignores the advice.
+*Limits of the lab.* The road graph is a generated grid with made-up speeds, and a jam is a single factor on one road. Speeds do not come from live reports, and every rider follows the advice.
 
 *Check your work.*
 
@@ -3471,9 +3430,13 @@ The answers are under Chapter 62 in the free answers book, *Systems Design by Do
 
 10. Sketch five junctions near you with the travel minutes between them. Run Dijkstra's algorithm by hand and list the junctions in the order they leave the queue. Then double the time on one road, run it again and say how many minutes rerouting saves.
 
+*Apply to live positions*
+
+11. A courier firm has 3,000 riders online. Each phone sends a 120-byte position every 5 seconds, and riders reach 40 km/h. How many positions and bytes arrive each second, and how far can a rider move between two reports? A customer's map last heard from its rider 45 seconds ago: how far away could the rider be, and what should the map show?
+
 ### 62.9 Design record: A decision record for the route planner
 
-The artefact here is a decision record (template in Appendix A). Table 62.3 fills one from the lab results and the answer-key extensions.
+One rule in Table 62.3 needs protecting from a well-meant speed-up: the estimate uses the fastest road's speed. At 40 km/h the search explored 727 junctions and missed no route; at 20 km/h it explored only 161 and sent 74 of 100 trips the slow way. The template is in Appendix A.
 
 **Table 62.3.** Decision record for the route planner
 
@@ -3481,11 +3444,11 @@ The artefact here is a decision record (template in Appendix A). Table 62.3 fill
 | --- | --- | --- | --- |
 | Offline map | Tiles at zoom 15, with zoom 16 only for busy areas | Zoom 15 needs 644 tiles, about 13 MB; zoom 16 needs 2,530, about 49 MB; zoom 17 needs 10,120, about 198 MB (from the answer-key extensions) | Phones get more storage or data gets cheaper |
 | Search | A\* with an estimate at 40 km/h, the fastest road | 727 junctions explored per trip against 1,624 for Dijkstra, and always the fastest route (from the lab) | Roads faster than 40 km/h join the graph |
-| Estimate | Never above the fastest speed on the map | An estimate at 20 km/h explores 161 junctions but sends 74 of 100 trips the slow way, 73.6 minutes lost in all; 30 km/h still misses on 29 trips (from the lab and the answer-key extensions) | The speed limits in the graph change |
+| Estimate | Never below the fastest speed on the map | An estimate at 20 km/h explores 161 junctions but sends 74 of 100 trips the slow way, 73.6 minutes lost in all; 30 km/h still misses on 29 trips (from the lab and the answer-key extensions) | The speed limits in the graph change |
 | Rerouting | Search again from the rider's position when the delay ahead is large | A jam 8 times slower costs 19.5 minutes riding on and 18.1 rerouting, which helped on 94 trips; a jam 3 times slower saves 0.2 minutes (from the lab) | Riders ignore suggestions, or live speeds become unreliable |
-| Reroute threshold | Suggest only a saving of a minute or two | Jams 1.5 and 2 times slower save nothing; 4 times saves 0.4 minutes (from the answer-key extensions) | Rider feedback says suggestions come too often or too late |
+| Reroute threshold | Suggest only a saving of a minute or two | Rerouting saves less than 0.1 minutes a trip when the jam is 1.5 or 2 times slower, and 0.4 minutes at 4 times (from the answer-key extensions) | Rider feedback says suggestions come too often or too late |
 
-Now do the same for your own system.
+Find the fastest speed your graph gives any road, live speeds included, and ask riders how many minutes make a turn worthwhile.
 
 ### 62.10 Notes for practitioners: What production adds to this chapter
 
@@ -3502,17 +3465,15 @@ Now do the same for your own system.
 - Are live speeds smoothed and anonymous?
 - Is the reason for a reroute shown to the rider?
 
-*Failure stories.* The lab's overestimating search, with the estimate set to 20 km/h, returned a slower route on 74 of 100 trips and lost 73.6 minutes in all (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* With the estimate set to 20 km/h, the search returned a slower route on 74 of 100 trips and lost 73.6 minutes in all (from the lab, default seed).
 
-*Further reading.* Peter Hart, Nils Nilsson and Bertram Raphael, "A Formal Basis for the Heuristic Determination of Minimum Cost Paths", IEEE Transactions on Systems Science and Cybernetics 4(2), 1968. Chapter 52 covers matching riders to jobs.
+*Further reading.* Peter Hart, Nils Nilsson and Bertram Raphael, "A Formal Basis for the Heuristic Determination of Minimum Cost Paths", IEEE Transactions on Systems Science and Cybernetics 4(2), 1968. Edsger Dijkstra, "A Note on Two Problems in Connexion with Graphs", Numerische Mathematik 1, 1959. Chapter 52 covers matching riders to jobs.
 
 ### 62.11 Summary: Cheap tiles, an honest estimate and a sensible threshold get riders there fastest
 
 - Map tiles are cheap per screen and expensive per zoom: choose offline zooms carefully.
 - Dijkstra finds the fastest route; A\* with an estimate that never overestimates finds it with less work.
 - Reroute from where the rider is, when the saving is worth it.
-
-Further reading: Peter Hart, Nils Nilsson and Bertram Raphael, "A Formal Basis for the Heuristic Determination of Minimum Cost Paths", IEEE Transactions on Systems Science and Cybernetics 4(2), 1968. Edsger Dijkstra, "A Note on Two Problems in Connexion with Graphs", Numerische Mathematik 1, 1959.
 
 ## Chapter 63: A replicated queue for mobile-money settlement
 
@@ -3544,9 +3505,7 @@ By the end of this chapter you will be able to:
 
 **In-sync replica set.** The leader plus the followers that are no further behind than a limit (here 500 ms). A follower that falls further behind leaves the set and rejoins when it catches up.
 
-*When to acknowledge.* With acks=1 the leader answers as soon as it has written the message: fast, but the message exists in one place until a follower copies it. With acks=all the leader answers when every in-sync follower has the message: any of them can take over without losing it.
-
-This is drawn in Figure 63.1.
+*When to acknowledge.* With acks=1 the leader answers as soon as it has written the message: fast, but the message exists in one place until a follower copies it. With acks=all the leader answers when every in-sync follower has the message: any of them can take over without losing it (Figure 63.1).
 
 ![Above, the leader dies at 8,000 milliseconds. It copies its log to follower A, in sync and 5 milliseconds behind, and to follower B, out of sync and 2,000 milliseconds behind. One message is written each millisecond. Below, three cases compare the messages acknowledged with the messages the new leader holds, on a scale from 0 to 8,000. With acks=1 and A as the new leader, messages to 7,999 were acknowledged, A holds up to 7,995 and 4 are lost. With acks=all and A, both reach 7,995 and none are lost. With acks=all and B, an unclean election, B holds up to 6,000 and 1,995 acknowledged messages are lost.](../figures/part6/figure_63_1.svg)
 
@@ -3655,7 +3614,7 @@ acks=all with clean elections loses nothing for 5 ms per message. Unclean electi
 
 *When your result differs.* The model uses no random numbers, so Table 63.2 must match exactly. If it differs, check that you left `--crash-ms` and `--slow-lag-ms` at their defaults; only the last row changes them.
 
-*Limits of the lab.* Each follower's delay is a fixed figure that changes at most once, and there is one partition and one crash. The lab has no network partitions, no leader election protocol and no producer retry logic.
+*Limits of the lab.* Each follower's delay is a fixed figure that changes at most once, and there is one partition and one crash. A new leader is simply named, without an election protocol, and producers do not retry.
 
 *Check your work.*
 
@@ -3698,7 +3657,7 @@ The answers are under Chapter 63 in the free answers book, *Systems Design by Do
 
 ### 63.9 Design record: A decision record for the settlement queue
 
-The artefact here is a decision record (template in Appendix A). Table 63.3 fills one from the lab results and the answer-key extensions.
+When only one replica is in sync, the queue must stop taking writes or risk losing money. Table 63.3 records the choice to stop. With a minimum of 2 the lab refused 3,000 writes and lost none; with a minimum of 1 it accepted them and lost 1,999. The template is in Appendix A.
 
 **Table 63.3.** Decision record for the settlement queue
 
@@ -3710,7 +3669,7 @@ The artefact here is a decision record (template in Appendix A). Table 63.3 fill
 | Lag limit | 500 ms | Acknowledgements take 5 ms; a limit of 3,000 ms keeps lagging B in the set and every write waits 2,000 ms (from the answer-key extensions) | Followers fall out of sync often in normal running |
 | Distant replica | One follower in a recovery site 40 ms away | acks=all with a minimum of 2 acknowledges in 40 ms and loses nothing (from the answer-key extensions) | The site link is slower or less reliable than 40 ms |
 
-Now do the same for your own system.
+Agree with both providers how long writes may be refused, then make sure your producers can hold that many messages.
 
 ### 63.10 Notes for practitioners: What production adds to this chapter
 
@@ -3727,17 +3686,15 @@ Now do the same for your own system.
 - Are producer writes idempotent, with a place to hold messages while writes are refused?
 - Is one replica in another site?
 
-*Failure stories.* The lab's acks=all queue with an unclean election lost 1,995 acknowledged messages when a lagging follower became the leader (from the lab). Source: the lab, not an outside incident.
+*Failure stories.* Even with acks=all, an unclean election lost 1,995 acknowledged messages when a lagging follower became the leader (from the lab).
 
-*Further reading.* Apache Kafka documentation, "Replication" in the design section, kafka.apache.org (in-sync replicas, acks and unclean leader election). Chapter 19 covers replication and Chapter 34 covers logs.
+*Further reading.* Apache Kafka documentation, "Replication" in the design section, kafka.apache.org (in-sync replicas, acks and unclean leader election). Jay Kreps, Neha Narkhede and Jun Rao, "Kafka: a Distributed Messaging System for Log Processing", NetDB 2011 (the log design; it leaves replication to later work). Chapter 19 covers replication and Chapter 34 covers logs.
 
 ### 63.11 Summary: Acknowledge only what in-sync followers hold, elect only from them and refuse writes before trusting one copy
 
 - Acknowledge after every in-sync follower has the message, and elect only in-sync followers.
 - Require at least two in-sync replicas; prefer refusing writes to trusting one copy.
 - Keep the lag limit tight, alert when the in-sync set shrinks, and place one replica in another site.
-
-Further reading: Apache Kafka documentation, "Replication" in the design section, kafka.apache.org (in-sync replicas, acks and unclean leader election). Jay Kreps, Neha Narkhede and Jun Rao, "Kafka: a Distributed Messaging System for Log Processing", NetDB 2011 (the log design; it leaves replication to later work).
 
 ## Chapter 64: Monitoring and alerting for a mobile network's cell towers
 
@@ -3751,7 +3708,7 @@ Further reading: Apache Kafka documentation, "Replication" in the design section
 
 A mobile operator runs 5,000 cell towers, many on hilltops reached by a long drive. Each tower reports about 20 metrics every 10 seconds: cabinet temperature, battery voltage, generator fuel, traffic, dropped calls. The network operations centre must keep this history, draw charts over days or years, and raise an alert when a tower is about to fail, without waking engineers for noise.
 
-That is 10,000 points a second, forever, and a stream of alerting decisions on noisy readings. The question: how can a network keep ten thousand readings a second for years and still alert only on real faults?
+That is 10,000 points a second, day and night, and a stream of alerting decisions on noisy readings. The question: how can a network keep ten thousand readings a second for years and still alert only on real faults?
 
 ### 64.2 Learning goals: Compress, roll up, retain and alert without noise
 
@@ -3769,9 +3726,7 @@ By the end of this chapter you will be able to:
 
 **XOR values.** Consecutive readings are close. The XOR of their 64-bit patterns has long runs of zeros at both ends. Storing only the bits between them, and reusing the previous window when it fits, costs only a few bits when two readings have similar patterns. Decimal readings such as 38.3 have long, messy binary fractions, so the same readings stored as whole tenths (383) compress much better.
 
-**Rollup.** Old raw points are replaced by per-window summaries (minimum, maximum, sum and count), which still draw averages and extremes. The maximum matters: an average hides short spikes.
-
-This is drawn in Figure 64.1.
+**Rollup.** Old raw points are replaced by per-window summaries (minimum, maximum, sum and count), which still draw averages and extremes. The maximum matters: an average hides short spikes. Figure 64.1 shows how long each level is kept.
 
 ![A telephone tower sends 20 metrics, one reading of each every 10 seconds. They are kept in three tiers, drawn as bars on a line of 730 days that starts at zero. Raw points, one every 10 seconds, are kept for 7 days, a sliver at the start. Rollups of 5 minutes are kept for 90 days, and hourly rollups for 2 years. Each rollup keeps the minimum, maximum, sum and count of its window. In a 5-minute window with a 30-second power spike the average load is 46.4% but the maximum is 96.0%. Two bars give the space for 5,000 towers over two years: 883 GB if every raw point is kept and 33 GB with the three tiers.](../figures/part6/figure_64_1.svg)
 
@@ -3884,7 +3839,7 @@ Whole tenths compress to about a byte a point; tiered retention keeps two years 
 
 *When your result differs.* The readings and the fault use a fixed seed, so Table 64.2 must match exactly. If it differs, check that you left `--high` and `--hold` at their defaults; only the last row changes them.
 
-*Limits of the lab.* The readings are generated from a smooth curve with noise, and the encoders are simplified versions of the real ones. The lab has no real tower data, no database and no paging system.
+*Limits of the lab.* The readings are generated from a smooth curve with noise, and the encoders are simplified versions of the real ones. No real tower was measured and nobody was paged.
 
 *Check your work.*
 
@@ -3927,7 +3882,7 @@ The answers are under Chapter 64 in the free answers book, *Systems Design by Do
 
 ### 64.9 Design record: A decision record for tower monitoring
 
-The artefact here is a decision record (template in Appendix A). Table 64.3 fills one from the lab results and the answer-key extensions.
+Storage fills most of Table 64.3, but the alert rule is the row to agree with the engineers. The 5-minute hold with hysteresis gave no false alerts and took 30.7 minutes to report the failed fan; the instant rule gave 7 false alerts and then 296 for one fault. The layout comes from Appendix A.
 
 **Table 64.3.** Decision record for tower monitoring
 
@@ -3939,7 +3894,7 @@ The artefact here is a decision record (template in Appendix A). Table 64.3 fill
 | Alert rule | A 5-minute hold with hysteresis, clearing below 66 | 0 false alerts and 2 after the fault, against 7 and 296 for the instant rule; the first alert comes 30.7 minutes after the fault (from the lab) | Engineers must hear of a fault sooner than that |
 | Charts | Read the rollup that gives hundreds to thousands of points | A 30-day chart reads 720 hourly points, against 259,200 raw ones (from the answer-key extensions) | Charts need a finer window than the rollups keep |
 
-Now do the same for your own system.
+Ask how long your equipment survives after its cooling fails. If that is less than your measured delay, shorten the hold and accept some false alerts.
 
 ### 64.10 Notes for practitioners: What production adds to this chapter
 
@@ -3956,17 +3911,15 @@ Now do the same for your own system.
 - Are child alerts suppressed when a whole site is down?
 - Does the store accept late and out-of-order points?
 
-*Failure stories.* The lab's instant rule raised 296 alerts after one fan failure, because the temperature hovered just above the threshold (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* One failed fan raised 296 alerts under the instant rule, because the temperature hovered just above the threshold (from the lab, default seed).
 
-*Further reading.* Tuomas Pelkonen and others, "Gorilla: A Fast, Scalable, In-Memory Time Series Database", PVLDB 8(12), 2015 (the timestamp and value encodings). Betsy Beyer and others (eds.), *Site Reliability Engineering*, O'Reilly, 2016, chapter 6 (alerting on symptoms). Chapter 36 covers time-series storage.
+*Further reading.* Tuomas Pelkonen and others, "Gorilla: A Fast, Scalable, In-Memory Time Series Database", PVLDB 8(12), 2015 (the timestamp and value encodings). Betsy Beyer, Chris Jones, Jennifer Petoff and Niall Murphy (eds.), *Site Reliability Engineering*, O'Reilly, 2016, chapter 6, "Monitoring Distributed Systems". Chapter 36 covers time-series storage.
 
 ### 64.11 Summary: Store readings as scaled integers, keep rollups for years and alert on sustained conditions
 
 - Delta-of-delta timestamps and XOR values shrink regular, slowly changing series to about a byte a point; store readings as scaled integers.
 - Keep raw points for days and min/max/sum/count rollups for years.
 - Alert on sustained conditions, with hysteresis, and alert on silence too.
-
-Further reading: Tuomas Pelkonen and others, "Gorilla: A Fast, Scalable, In-Memory Time Series Database", PVLDB 8(12), 2015. Betsy Beyer, Chris Jones, Jennifer Petoff and Niall Murphy (eds.), *Site Reliability Engineering*, O'Reilly, 2016, chapter 6, "Monitoring Distributed Systems".
 
 ## Chapter 65: A community voice-chat and call-in platform
 
@@ -3980,7 +3933,7 @@ Further reading: Tuomas Pelkonen and others, "Gorilla: A Fast, Scalable, In-Memo
 
 Community radio presenters want to host live voice rooms on phones: a morning show where listeners call in about farming prices, a youth debate, a church choir rehearsal. A popular show has tens of thousands of listeners and a handful of speakers; a committee meeting has ten people who all speak. Most people join on mobile data with a weak uplink.
 
-The platform must decide where each listener's connection lives, how audio travels between speakers, and how to send a show to thousands of listeners without its bill growing with speakers times listeners. The question: how can live voice reach thousands of listeners without the bill growing with speakers times listeners?
+The platform must decide where each listener's connection lives, how audio travels between speakers, and what each extra speaker adds to the cost of a show. The question: how can live voice reach thousands of listeners without the bill growing with speakers times listeners?
 
 ### 65.2 Learning goals: Place connections, choose a call topology and size a show
 
@@ -3996,15 +3949,13 @@ By the end of this chapter you will be able to:
 
 *Gateways and rooms.* Each listener holds one connection to a gateway. A message to a room ("Speaker 3 is live") must reach every gateway with one of the room's listeners. Hashing users spreads load evenly but puts every big room on every gateway; hashing rooms keeps a room on one gateway until a hit show overloads it. Placing by room and spilling to the next gateway when one is full gets close to both.
 
-**Spill placement.** Keeping each room on one gateway until that gateway is full, then continuing on the next. A room that outgrows one gateway is a hot room; spill gives it the fewest gateways that hold it.
+**Spill placement.** Keeping each room on one gateway until that gateway is full, then continuing on the next. A room that outgrows one gateway is a hot room. How far it spreads depends on the order of placing: the biggest room in the lab lands on 16 gateways, or on 5 when the biggest rooms are placed first.
 
 **Mesh call.** A group call in which every phone sends its audio to every other, so each phone's uplink grows with the size of the call.
 
 **Selective forwarding unit (SFU).** A server that receives one stream from each phone and forwards copies, so each uplink stays at one stream and the server never decodes.
 
-**Mixing server (MCU).** A server that decodes everyone and sends each phone one mix: cheap for phones, expensive for the server.
-
-This is drawn in Figure 65.1.
+**Mixing server (MCU).** A server that decodes everyone and sends each phone one mix: cheap for phones, expensive for the server. Figure 65.1 compares the three.
 
 ![Three drawings of a call of ten people, each a ring of ten phones with one phone picked out. In a mesh, lines run from it to each of the other nine phones: it sends 9 streams and receives 9. With an SFU, a server in the middle that forwards, it sends 1 and receives 9. With an MCU, a server in the middle that mixes, it sends 1 and receives 1. A table below gives, at 32 kilobits a second for each stream, what the phone sends and receives, the streams the server decodes or encodes and the largest call a phone can join with 250 kilobits a second up and 1,000 down: mesh 288, 288, 0 and 8 people; SFU 32, 288, 0 and 32 people; MCU 32, 32, 20 and as many as the server can decode.](../figures/part6/figure_65_1.svg)
 
@@ -4118,7 +4069,7 @@ Spill placement keeps every gateway within capacity while room messages touch a 
 
 *When your result differs.* Room sizes use a fixed seed, so Table 65.2 must match exactly. If it differs, check that you left `--gateways` and `--uplink-kbps` at their defaults; only the last row changes them.
 
-*Limits of the lab.* Placement is counted and Parts B and C are arithmetic, so no audio is sent. The lab has no lost packets, no delay, no listeners who reconnect and no relay server.
+*Limits of the lab.* Placement is counted and Parts B and C are arithmetic, so no audio is sent. Lost packets, delay, reconnecting listeners and relay servers are left out.
 
 *Check your work.*
 
@@ -4161,7 +4112,7 @@ The answers are under Chapter 65 in the free answers book, *Systems Design by Do
 
 ### 65.9 Design record: A decision record for the voice platform
 
-The artefact here is a decision record (template in Appendix A). Table 65.3 fills one from the lab results and the answer-key extensions.
+Two limits decide most of Table 65.3. A gateway holds 5,000 connections, so big rooms spill, and a room message touches 6.6 gateways on average instead of 43.7. A phone uploads 250 kbit/s, so a mesh stops at 8 people and group calls go through an SFU. The record uses the template in Appendix A.
 
 **Table 65.3.** Decision record for the voice platform
 
@@ -4173,7 +4124,7 @@ The artefact here is a decision record (template in Appendix A). Table 65.3 fill
 | Server size | Plan egress as listeners times streams each | One server with 1 Gbit/s feeds 31,250 listeners with a mix and 7,812 with all four speakers (from the answer-key extensions) | Listener counts or bit rates change |
 | Relays | None for SFU calls, as long as every phone can reach the SFU | 1,000 five-person mesh calls with 15% of people behind strict NATs push 178 Mbit/s through relays (from the answer-key extensions) | A mesh is used for any call |
 
-Now do the same for your own system.
+Both limits are the lab's assumptions. Measure your own gateways and your listeners' uplinks, then work the rows again.
 
 ### 65.10 Notes for practitioners: What production adds to this chapter
 
@@ -4190,9 +4141,9 @@ Now do the same for your own system.
 - Can a caller be muted or removed at once?
 - Can a listener on a weak connection join by dial-in?
 
-*Failure stories.* The lab's gateways placed by room alone put 30,486 connections on one gateway built for 5,000 (from the lab, default seed). Source: the lab, not an outside incident.
+*Failure stories.* Placing listeners by room with no spill put 30,486 connections on one gateway built for 5,000 (from the lab, default seed).
 
-*Further reading.* Magnus Westerlund and Stephan Wenger, RFC 7667, on the Real-time Transport Protocol (RTP), *RTP Topologies*, 2015. Chapter 24 covers long-lived connections and Chapter 49 covers streaming.
+*Further reading.* Magnus Westerlund and Stephan Wenger, RFC 7667, on the Real-time Transport Protocol (RTP), *RTP Topologies*, 2015 (mixers and selective forwarding middleboxes). Chapter 24 covers long-lived connections and Chapter 49 covers streaming.
 
 ### 65.11 Summary: Place by room with spill, use an SFU for group calls and size a show by listeners times streams
 
@@ -4200,11 +4151,10 @@ Now do the same for your own system.
 - Use an SFU for group calls on mobile data; mix or pick the loudest speakers for large audiences.
 - Size a show by listeners × streams per listener.
 
-Further reading: Magnus Westerlund and Stephan Wenger, RFC 7667, *RTP Topologies*, 2015 (mixers and selective forwarding middleboxes).
 
 #### Part 6 closer: Looking back
 
-This part showed that products differ on the surface and share a few hard choices underneath.
+The nineteen products in this part look different, but one choice returned in many of them: do the work early, or wait until someone asks.
 
 *Mixed exercise.* A feed can be built when a notice is posted (push) or when a resident opens the app (pull). One account has 100,000 followers; another has 20. Which method suits each, and what does a mixed design do?
 

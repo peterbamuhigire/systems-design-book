@@ -1,4 +1,4 @@
-"""Chapter 26 answer key, exercises 5 to 7. Run: python -m solutions.ch26_message_queues.extensions"""
+"""Chapter 26 answer key, exercises 5 to 7, and the settings chosen in Table 26.3. Run: python -m solutions.ch26_message_queues.extensions"""
 from labs.ch26_message_queues import reminder_queue_lab as lab
 
 if __name__ == "__main__":
@@ -13,3 +13,4 @@ if __name__ == "__main__":
     for v in (30, 300):
         r = lab.run(visibility=v, crash_rate=0.10)
         print(f"ex7 10% of jobs crash, visibility {v:3} s: {lab.fmt(r)}")
+    print(f"Table 26.3, 20 workers with heartbeats: {lab.fmt(lab.run(workers=20, heartbeat=True))}")

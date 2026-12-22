@@ -80,6 +80,8 @@ if __name__ == "__main__":
     ap.add_argument("--cache", type=float, default=30, help="seconds callers cache the registry's list (default 30)")
     ap.add_argument("--retry", action="store_true", help="on a failed call, try the next instance once")
     args = ap.parse_args()
+    if args.ttl < HEARTBEAT:
+        ap.error(f"--ttl must be at least one heartbeat interval ({HEARTBEAT:g} s), or healthy instances drop out")
 
     r = part_a(args.ttl, args.cache, args.retry)
     print(f"Part A: 20 calls/s for 3 minutes; weather-2 crashes at 60 s; TTL {args.ttl:g} s, "

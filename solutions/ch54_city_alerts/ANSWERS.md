@@ -17,13 +17,13 @@
 
 ## Extend the lab
 
-5. Measured with `python -m solutions.ch54_city_alerts.extensions`: 4 × 500 counters overcount common words by 4.58% and rare ones by 228.9 (14,718%); 4 × 2,000, by 0.98% and 38.5; 4 × 8,000, by 0.11% and 5.0 (319%); 1 × 8,000, by 0.17% and 35.2. Width cuts error for everyone; depth helps most when the width is right.
+5. Measured with `python -m solutions.ch54_city_alerts.extensions`: 4 × 500 counters overcount common words by 4.58% and rare ones by 228.9 (14,718%); 4 × 2,000, by 0.98% and 38.5; 4 × 8,000, by 0.11% and 5.0 (319%); 1 × 8,000, by 0.17% and 35.2. Wider rows cut the error for every word. Extra rows are not free: with the same 8,000 counters, one long row did better here than four short ones: far better for common words, slightly for rare ones. Four rows of 8,000 did best, for four times the memory.
 6. Measured: requiring at least 30 mentions this hour and at least twice the usual rate, hour 40 trends "flood" alone and quiet hour 30 trends nothing. Both a floor and a ratio are needed.
 7. Measured: "burst pipe" finds 169 posts reading 6,878 postings; "water road", two common words, finds 4,275 reading 31,807; "flood bridge" finds 5 reading 1,607. The index holds 279,529 postings for 33,621 words. Common words make long lists; real engines skip through sorted lists or drop very common words.
 
 ## Diagnose
 
-8. Overcounts come from other words sharing a counter, and the minimum over several rows removes most of them; with one row there is nothing to take the minimum of. Rare words suffer most, because their true count is small beside what collisions add (Extend 5: 35.2 extra with 1 × 8,000 against 5.0 with 4 × 8,000). Use several rows and treat the sketch as a tool for heavy hitters.
+8. Overcounts come from other words sharing a counter, and the minimum over several rows removes most of them; with one row there is nothing to take the minimum of. Rare words suffer most, because their true count is small beside what collisions add (Extend 5: 35.2 extra with 1 × 8,000 against 5.0 with 4 × 8,000, which uses four times the memory). Add rows without narrowing them, and treat the sketch as a tool for heavy hitters.
 
 ## Interview question
 

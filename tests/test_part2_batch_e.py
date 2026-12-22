@@ -65,6 +65,9 @@ def test_ch26_queue():
 
 
 def test_ch26_extensions():
+    both = ch26.run(workers=20, heartbeat=True)          # Table 26.3: the two choices together
+    assert (both["duplicates"], both["reminders_sent"]) == (0, 1994)
+    assert both["drained_min"] == pytest.approx(8.1, abs=0.05)
     assert ch26.run(heartbeat=True)["duplicates"] == 0
     assert ch26.run(workers=19)["drained_min"] <= 10 < ch26.run(workers=18)["drained_min"]
     assert ch26.run(visibility=300, crash_rate=0.10)["drained_min"] == pytest.approx(25.9, abs=0.05)

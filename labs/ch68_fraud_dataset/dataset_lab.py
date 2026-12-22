@@ -2,10 +2,10 @@
 
 Part A adds a feature, "a complaint on this account within 7 days", computed
 as of each transaction and carelessly from the extract, which already holds
-the complaints filed after it, and shows how good each model looks offline and how the careless one does on
-what production can actually compute. Part B builds training
-labels as they are known on the day the model is trained, when recent fraud
-has not been reported yet.
+the complaints filed after it. It shows how good each model looks offline,
+and how the careless one does on what production can compute. Part B builds
+training labels as they are known on the day the model is trained, when
+recent fraud has not been reported yet.
 """
 import argparse
 import random

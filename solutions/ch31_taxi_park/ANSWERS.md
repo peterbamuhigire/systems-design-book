@@ -25,7 +25,7 @@
 
 ## Diagnose
 
-8. First fit scans from the start and passes every taken bay, so its cost per choice grows as the park fills (exercise 6 measures 1,000 bays examined per choice on average with 2,000 of 5,000 bays taken). A heap of free bays pops in about 27 comparisons however full the park is. Choose the structure by the operation done most often, which here is the choice of a bay.
+8. First fit scans from the start and passes every taken bay, so its cost per choice grows as the park fills (exercise 6 measures 1,000 bays examined per choice on average with 2,000 of 5,000 bays taken). A heap of free bays pops in at most about 27 comparisons however full the park is. Choose the structure by the operation done most often, which here is the choice of a bay.
 
 ## Interview question
 

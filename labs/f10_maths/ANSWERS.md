@@ -23,6 +23,38 @@
 | 7. Average of p99 across servers | A percentile of each server cannot be averaged into the percentile of all requests. Ask for the merged counts or the raw values and take p99 of those. Wrong answer: "use the median of the ten p99 values", which has the same fault. |
 | 8. L = lambda x W | L is the average number in the system, lambda the arrival rate and W the average time each stays. A truncated axis makes 102 against 98 look nine times apart when they are 1.04 times apart; check where the axis starts. Wrong answer: "lambda is the time each stays", which swaps the two. |
 
+## Repair an estimate
+
+Exercise 10, the dairy cooperative. The four faults, in the order they appear:
+
+| Fault | What went wrong | Effect |
+|---|---|---|
+| An input changed halfway | The photos are kept for 90 days, but the sum uses 30 | Storage 3 times too small |
+| A missing copy | Every photo is on two disks, but the sum counts one | Storage 2 times too small |
+| An average used as a peak | 0.14 photos a second spreads the day over 24 hours; the busiest hour brings a quarter of the photos | Link 6 times too small |
+| A unit | 300 is in kilobytes, but the answer is written in kilobits; a byte is 8 bits | Link 8 times too small |
+
+The estimate again:
+
+```
+Photos a day:       6,000 x 2 = 12,000
+Storage a day:      12,000 x 300 KB = 3.6 GB
+Storage, one copy:  3.6 GB x 90 days = 324 GB
+Storage, two disks: 324 GB x 2 = 648 GB
+Busiest hour:       12,000 / 4 = 3,000 photos
+Photos a second:    3,000 / 3,600 = 0.83
+Link needed:        3,000 x 300 KB / 3,600 s = 250 KB/s
+In kilobits:        250 x 8 = 2,000 kb/s
+```
+
+Storage is 6 times the first answer (3 x 2) and the link is 48 times (6 x 8). Buy two disks that
+each hold more than 324 GB. Buy a link faster than 2,000 kb/s, because deliveries bunch up inside the
+busiest hour too.
+
+Common wrong answer: one disk of 648 GB or more. The total is right, but both copies are then on the
+same disk, and one fault loses them both. Another is to stop at 250 and call it kb/s, which leaves
+the unit fault in place.
+
 ## Write your own
 
 A good answer has ten values in order, a mean, a median and a 90th percentile that can be checked

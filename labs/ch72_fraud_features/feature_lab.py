@@ -2,7 +2,7 @@
 
 Training computes features in batch with labs/fraud/data.features. Here a
 serving service computes them again, one transaction at a time, from its own
-code. With no skew the two agree exactly. Three plausible mistakes make them
+code. With no skew the two agree exactly. Four plausible mistakes make them
 disagree: counting the sender's transactions since midnight instead of over
 the last 24 hours ('day'), taking the mean of past amounts instead of the
 median ('mean'), reading the hour in UTC instead of East Africa Time

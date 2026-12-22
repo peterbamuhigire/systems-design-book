@@ -46,8 +46,8 @@ def random_codes(n, length, rng, retry):
 
 
 def hash_codes(urls, length):
-    """The first characters of a hash of the long link: the same link always
-    gets the same code, and different links sometimes do too."""
+    """Collisions among codes made from a hash of each long link. The same link
+    always gets the same code, and two different links sometimes share one."""
     seen, collisions = {}, 0
     for u in urls:
         h = int.from_bytes(hashlib.md5(u.encode()).digest()[:8], "big")
@@ -116,7 +116,7 @@ if __name__ == "__main__":
     _, c = random_codes(args.links, args.length, rng, retry=True)
     print(f"  random, check, retry: 0 links lost ({c} {'retry' if c == 1 else 'retries'})")
     urls = [f"https://example.org/campaign/{i}?utm=sms" for i in range(args.links)]
-    print(f"  hash prefix         : {hash_codes(urls, args.length)} collisions")
+    print(f"  hash of the link    : {hash_codes(urls, args.length)} collisions")
 
     n_links, n_clicks = 50_000, 500_000
     stream = clicks(n_links, n_clicks, args.skew, rng)

@@ -26,7 +26,9 @@ def coupling_map(programs):
 
 
 def hidden_dependencies(programs):
-    return sorted((n, t) for n, p in programs.items() for t in p["actual"]["reads"] if t not in p["declared"]["reads"])
+    """Every (program, table) the code reads or writes in a way the documents do not mention."""
+    return sorted({(n, t) for n, p in programs.items() for kind in ("reads", "writes")
+                   for t in p["actual"][kind] if t not in p["declared"][kind]})
 
 
 # ---- the tangled system and its characterisation ---------------------------
@@ -119,7 +121,7 @@ def stage_results():
 
 
 # ---- getting data out: polling, change capture, outbox ---------------------
-def poll_changes(changes, seen_between=True):
+def poll_changes(changes):
     """A poll sees only the latest version of each key since the last poll."""
     latest = {}
     for key, version in changes:
@@ -202,7 +204,7 @@ if __name__ == "__main__":
         print("strategy from --both, --risk, --users:", choose_strategy(args.both == "yes", args.risk, args.users))
     if not custom:
         for t, m in coupling_map(PROGRAMS).items():
-            print(f"{t}: read by {', '.join(m['readers'])}; written by {', '.join(m['writers'])}")
+            print(f"{t}: read by {', '.join(m['readers'])}; written by {', '.join(m['writers']) or 'no program here'}")
         print("hidden dependencies:", hidden_dependencies(PROGRAMS))
         print("stage | passed | direct readers of the table")
         for r in stage_results():

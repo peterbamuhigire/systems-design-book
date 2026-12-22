@@ -21,12 +21,18 @@ FIX = {
 }
 
 
+def parse_git_version(line):
+    """'git version 2.39.3 (Apple Git-146)' gives '2.39.3'."""
+    words = line.split()
+    return words[2] if len(words) > 2 else None
+
+
 def gather():
     """Collect the facts for this machine. Reads only; writes nothing."""
     git = None
     if shutil.which("git"):
         out = subprocess.run(["git", "--version"], capture_output=True, text=True)
-        git = out.stdout.strip().split()[-1] if out.returncode == 0 and out.stdout.strip() else None
+        git = parse_git_version(out.stdout) if out.returncode == 0 else None
     cwd = pathlib.Path.cwd()
     return {
         "cwd_has_repo_files": (cwd / "labs").is_dir() and (cwd / "CHAPTERS.md").is_file(),
@@ -38,14 +44,16 @@ def gather():
 
 def check_setup(facts):
     """Return one result per step, in order: {'step', 'ok', 'detail'}."""
+    folder = bool(facts.get("cwd_has_repo_files"))
     version = facts.get("python_version")
     git = facts.get("git_version")
+    venv = bool(facts.get("venv_active"))
     results = [
-        ("folder", bool(facts.get("cwd_has_repo_files")), "repository files found here"),
+        ("folder", folder, "repository files found here" if folder else "no repository files here"),
         ("python", bool(version) and tuple(version[:2]) >= MIN_PYTHON,
          "Python " + ".".join(map(str, version)) if version else "Python not found"),
         ("git", bool(git), f"Git {git}" if git else "Git not found"),
-        ("environment", bool(facts.get("venv_active")), "virtual environment active"),
+        ("environment", venv, "virtual environment active" if venv else "no virtual environment active"),
     ]
     return [{"step": s, "ok": ok, "detail": d} for s, ok, d in results]
 

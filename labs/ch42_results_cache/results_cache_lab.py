@@ -111,7 +111,7 @@ def avalanche(jitter_s, keys=60_000, ttl=3600, seed=422):
     for _ in range(keys):
         cached_at = rng.uniform(0, 60)
         expiry[int(cached_at + ttl + rng.uniform(0, jitter_s))] += 1
-    return max(expiry.values()), sum(1 for v in expiry.values() if v > 0)
+    return max(expiry.values()), len(expiry)
 
 
 if __name__ == "__main__":

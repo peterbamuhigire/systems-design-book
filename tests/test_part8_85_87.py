@@ -137,6 +137,12 @@ def test_87_outbox_delivers_each_event_exactly_once_even_with_retries():
     assert out["pending"] == 0
 
 
+def test_87_an_undeclared_write_is_a_hidden_dependency_too():
+    programs = {"nightly_fix": {"declared": {"writes": [], "reads": ["fees"]},
+                                "actual": {"writes": ["fees"], "reads": ["fees"]}}}
+    assert lc.hidden_dependencies(programs) == [("nightly_fix", "fees")]
+
+
 def test_87_outbox_write_and_event_commit_together():
     box = lc.Outbox()
     with pytest.raises(RuntimeError):
@@ -147,7 +153,7 @@ def test_87_outbox_write_and_event_commit_together():
 
 
 def test_87_polling_misses_a_row_changed_twice_between_polls():
-    assert lc.poll_changes([("a", 1), ("a", 2)], seen_between=True) == [("a", 2)]
+    assert lc.poll_changes([("a", 1), ("a", 2)]) == [("a", 2)]
     assert lc.cdc_changes([("a", 1), ("a", 2)]) == [("a", 1), ("a", 2)]
 
 

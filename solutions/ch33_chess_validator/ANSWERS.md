@@ -10,7 +10,7 @@
 
 ## Recall
 
-1. perft(d) is the number of legal move sequences of length d from a position. Matching published counts at several depths and positions shows the generator agrees with the rules everywhere those positions reach.
+1. perft(d) is the number of legal move sequences of length d from a position. Matching published counts at several depths and positions is strong evidence that the generator follows every rule those positions reach: a missing rule changes the number, and two faults would have to cancel exactly to hide.
 2. A pseudo-legal generator makes every move the pieces allow; a legal-move filter then plays each and rejects any that leaves the mover's own king attacked. This catches pins, discovered checks and illegal king moves with one rule.
 3. The king may not castle out of, through or into check; it and the rook must not have moved; the squares between must be empty. En passant is allowed only on the move right after the two-square pawn advance.
 

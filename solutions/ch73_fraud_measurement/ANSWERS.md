@@ -5,7 +5,8 @@
 - **Step 2.** On days 30 to 44 (103 frauds), with 200 bootstrap resamples: the 3-epoch model's PR-AUC is 0.561 with a 95% interval of 0.468 to 0.644; the 6-epoch model's is 0.569, interval 0.473 to 0.646. Paired on the same resamples, 6 minus 3 epochs is +0.007 with an interval of -0.047 to +0.053, and 6 epochs is ahead in 65% of resamples: this test set cannot tell the two apart.
 - **Step 3.** To detect a catch rate of 90% against 85% at 5% significance with 80% power needs 683 frauds per arm; at 6.9 frauds a day split in two, about 199 days. Simulated power is 13% after 14 days (48 frauds per arm), 20% after 30 days (103) and 47% after 90 days (309).
 - **Step 4.** In 200 A/A tests (the same model in both arms, customers split by a salted hash), testing once after 30 days finds 8.0% "significant", a little above the 5% expected; testing every day and stopping at the first p below 0.05 finds 31.5%.
-- **Step 5.** With `--lift 0.1 --salts 50 --resamples 100`: detecting 95% against 85% needs 138 frauds per arm, about 41 days, and simulated power is 40%, 68% and 99% at 14, 30 and 90 days. With 50 A/A tests, 6.0% are significant at the end and 38.0% with daily peeking. With 100 resamples the intervals move slightly (for example 0.468 to 0.643 for 3 epochs): fewer resamples, rougher intervals.
+- **Step 5.** At the threshold 0.030, on days 30 to 44: busy customers have 233 of 46,794 honest transactions flagged, 0.50% (interval 0.43% to 0.57%), and 82 of 87 frauds caught; quiet ones 32 of 5,007, 0.64% (0.42% to 0.90%), and 15 of 16; new ones 20 of 2,294, 0.87% (0.50% to 1.30%), with no frauds. Quiet minus busy runs from -0.08 to +0.41 percentage points, which includes zero.
+- **Step 6.** With `--lift 0.1 --salts 50 --resamples 100`: detecting 95% against 85% needs 138 frauds per arm, about 41 days, and simulated power is 40%, 68% and 99% at 14, 30 and 90 days. With 50 A/A tests, 6.0% are significant at the end and 38.0% with daily peeking. With 100 resamples the intervals move slightly (for example 0.468 to 0.643 for 3 epochs): fewer resamples, rougher intervals.
 
 ## Recall
 
@@ -31,9 +32,15 @@
 
 9. Fix the decision, the metric (frauds caught, loss, customers wrongly blocked) and the smallest effect worth acting on before starting; compute the number of frauds needed and therefore the duration; randomise by customer and analyse by customer; run an A/A test to check the set-up; do not stop early unless the plan allows it (sequential boundaries); report the difference with a confidence interval and the guardrail metrics. When fraud is too rare for an online test, compare models offline on a long shadow period with paired bootstrap intervals, and use the online test mainly for guardrails such as false alarms and latency.
 
+## Check two groups
+
+10. Measured with `--quiet 15`: 18 of 2,383 honest transactions are flagged for quiet customers (0.76%) and 247 of 49,418 for the others (0.50%). The gap grows from 0.14 to 0.26 percentage points, but its interval widens too, to -0.09 to +0.65, because only 363 customers are now quiet instead of 660. Zero is still inside. Tell the manager that these days neither prove the model unfair nor prove it fair. Collect more days, read the 18 false alarms and fix the definition of the group before looking again.
+
+    The common mistake is to try several cut-offs and report the one with the widest gap: that is peeking, with groups in place of days.
+
 ## Write your own
 
-10. A good answer contains: (a) draws with replacement, ten to a round; (b) the twenty means in order, with the interval left after dropping one at each end, the middle 90%; (c) a decision that uses the interval and not only the mean.
+11. A good answer contains: (a) draws with replacement, ten to a round; (b) the twenty means in order, with the interval left after dropping one at each end, the middle 90%; (c) a decision that uses the interval and not only the mean.
 
     Sample: the waits are 4, 6, 7, 9, 10, 12, 13, 15, 20 and 24 minutes, with a mean of 12.0. Twenty rounds gave means from 8.8 to 15.7. Without those two, the interval is 9.0 to 15.6 minutes. Another route is said to take 10.5 minutes on average. That is inside the interval, so ten waits cannot show that it is better: time more days on both routes first.
 

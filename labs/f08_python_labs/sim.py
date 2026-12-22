@@ -21,7 +21,7 @@ def simulate(seed=1, customers=25, minutes=60, container="deque"):
     rng = random.Random(seed)
     arrivals = sorted(rng.randrange(minutes) for _ in range(customers))
     queue = deque() if container == "deque" else []
-    served, clock, waits, i = 0, 0, [], 0
+    served, waits, i = 0, [], 0
     busy_until = 0
     for clock in range(minutes):
         while i < len(arrivals) and arrivals[i] <= clock:

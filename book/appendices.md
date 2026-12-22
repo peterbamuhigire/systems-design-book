@@ -528,7 +528,7 @@ Status words. *Read in full* means the source was read in full in December 2026.
 | Ch 75 | Gama and others (2014); Dal Pozzolo and others (2018) | Concept drift and delayed labels in fraud detection; the failure story is the lab's own | Details checked, Dec 2026 |
 | Ch 76 | Harchol-Balter (2013); Jacob and others (2018) | Queueing theory for latency near full load and integer-only quantisation; the failure story is the lab's own | Details checked, Dec 2026 |
 
-Chapters 1, 2 and 77 to 90 state no dated claim from an outside source. Their sources are the books in Table F.2, which are named for ideas only, and the labs.
+Chapters 1, 2 and 77 to 90 state no dated claim from an outside source. Their sources are the books in Table F.2, which are named for ideas only, and the labs. Chapter 89 also follows one published standard, RFC 9309, for the robots.txt file.
 
 **Table F.2.** Books whose ideas a chapter adapts
 

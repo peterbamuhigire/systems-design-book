@@ -37,7 +37,7 @@ def run_transfer(amount_minor, failed=None):
     for part in PARTS:
         if part == failed:
             trace.append({"part": part, "status": "FAILED", "note": NOTES[part]})
-            if PARTS.index(part) < PARTS.index("ledger") or part == "ledger":
+            if PARTS.index(part) <= PARTS.index("ledger"):
                 return {"trace": trace, "outcome": OUTCOMES[part], "ledger_balance_change": 0}
             # A failed receipt comes after the money moved.
             return {"trace": trace, "outcome": OUTCOMES[part], "ledger_balance_change": amount_minor}

@@ -5,7 +5,7 @@
 - **Step 2.** The retry returns status 201, the same payment id 1 and the header `Idempotent-Replayed: true`; `wallets debited` is 1.
 - **Step 3.** Offset paging read 28 items with 3 duplicates, exactly the worked example: page 2 at offset 10 started at id 18 instead of 15. Cursor paging read 25 with none.
 - **Step 4.** With `--serve`, a POST with no key returns 400; with a new key, 201 and a new payment; with the same key and body again, 201 with `Idempotent-Replayed: true` and the same id; with the same key and a new amount, 422. (The same four cases as Part A, sent by hand.)
-- **Step 5.** With `--race 20`: the locked server debits the wallet once; the broken copy, which checks the key and charges 200 ms later, debits it 20 times, because every request passes the check before any stores the key.
+- **Step 5.** With `--race 20`: the locked server debits the wallet once; the broken copy, which checks the key and charges later, debits it 20 times, because the lab lets every request pass the check before any stores the key.
 - **Step 6.** With `--change delete`: offset paging reads 22 items and misses payments 13, 14 and 15, because page 2 now starts 3 items later than it should. Cursor paging misses none: it asks for ids below the last one seen.
 
 ## Recall

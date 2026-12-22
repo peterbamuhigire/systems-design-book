@@ -17,7 +17,7 @@
 
 ## Extend the lab
 
-5. Measured with `python -m solutions.ch55_flash_sale.extensions`: 20,000 buyers in one second with 0.1 ms between read and write still promise 1,523 bags; with 1 ms, 10,545. Even 600 buyers spread over a minute, with 5 ms, promise 531. Any gap between read and write oversells; only an atomic update is safe.
+5. Measured with `python -m solutions.ch55_flash_sale.extensions`: 20,000 buyers in one second with 0.1 ms between read and write still promise 1,523 bags; with 1 ms, 10,545. Even 600 buyers spread over a minute, with 5 ms, promise 531. Any gap between read and write can oversell; only an atomic update is safe.
 6. Measured: holds of 5, 8, 10, 15 and 30 minutes sell 489, 500, 500, 499 and 454 bags, refusing 492, 0, 0, 0 and 0 late payments. The hold must cover the slowest payment (8 minutes here); much longer keeps abandoned bags off sale.
 7. Measured, 2,000 checkouts for 500 bags: reserving first and then charging sells 500 with no refunds (buyers are told "sold out" before paying); charging first sells 500 and needs 1,300 refunds. Put the step most likely to fail, and cheapest to undo, first: reserving before charging minimises compensation (0 refunds against 1,300).
 

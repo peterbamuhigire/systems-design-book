@@ -13,6 +13,8 @@ class Ledger:
     def post(self, key, entries):
         """Post balanced entries once per idempotency key; a retry returns the first posting."""
         if key in self._by_key:
+            if self._by_key[key]["entries"] != list(entries):
+                raise ValueError("key already used for different entries")
             return self._by_key[key]
         for _, amount in entries:
             if isinstance(amount, bool) or not isinstance(amount, int):
@@ -30,6 +32,8 @@ class Ledger:
             raise KeyError(key)
         if key in self._reversed:
             raise ValueError("already reversed")
+        if new_key in self._by_key:
+            raise ValueError("the new key is already used")
         original = self._by_key[key]
         if original["reverses"] is not None:
             raise ValueError("a reversal cannot be reversed")

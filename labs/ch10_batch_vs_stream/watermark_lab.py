@@ -12,7 +12,7 @@ WINDOW = 10.0            # seconds per tumbling window
 
 def make_events(n=6_000, span=600.0, seed=10):
     """(event_time, arrival_time). Most events are a second late; a few are
-    minutes late (phones that were offline)."""
+    a minute or more late (phones that were offline)."""
     rng = random.Random(seed)
     events = []
     for _ in range(n):
@@ -58,7 +58,7 @@ def score(events, allowed_lateness):
     truth = true_counts(events)
     exact = sum(1 for w, (c, _) in emitted.items() if c == truth[w])
     delays = sorted(at - (w + 1) * WINDOW for w, (_, at) in emitted.items()
-                    if (w + 1) * WINDOW < 590)  # ignore windows flushed at the end
+                    if (w + 1) * WINDOW < 590)  # leave out windows near the end of the run
     return {"dropped": dropped / len(events), "exact_windows": exact / len(emitted),
             "median_delay": delays[len(delays) // 2]}
 

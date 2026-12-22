@@ -17,7 +17,7 @@ A retry with the same idempotency key returns the first posting and adds none. D
 
 1. Money only moves from one place to another, so what leaves one account arrives in another. If a posting did not sum to zero, money would appear or vanish.
 2. A reversal adds a new posting with opposite entries and a pointer to the original, so the trail stays. An edit changes or removes the old line and hides what was there.
-3. It returns the first posting stored under that key and adds nothing.
+3. It returns the first posting stored under that key and adds nothing. If the entries differ from the first ones, it refuses them with an error, because a used key must not hide a different payment.
 4. Debit cash 30,000 and credit contributions 30,000. Cash is debited because it received the money.
 5. The posting was never made (check the posting log for its key), or it was made under a different reference (match by amount and date). Also check whether the statement line is a fee the group did not know about.
 6. Seven postings, the same as without the option. The key `m-03` is already stored, so the ledger returns the first posting.

@@ -44,6 +44,10 @@ def balances(conn):
 
 def transfer(conn, source, target, amount_minor, crash_after_debit=False):
     """Move money between two accounts: both lines or neither."""
+    if type(amount_minor) is not int:
+        raise TypeError("amount must be a whole number of minor units")
+    if amount_minor <= 0:                     # a negative amount would move money backwards
+        raise ValueError("amount must be above zero")
     conn.execute("begin")
     try:
         cur = conn.execute("update accounts set balance_minor = balance_minor - ? "

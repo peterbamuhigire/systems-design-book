@@ -31,8 +31,8 @@ the smaller number. The lab's input then gives d, b, c, a. A customer who came f
 served last will think that the line is unfair. Wrong answer: reversing the whole output, which
 also puts the urgent customers last.
 
-The command-line option `--container` prints both containers in this lab, so step 5 of the lab
-times the function `simulate` directly.
+Step 5 of the lab times the function `simulate` directly, so that the time to start Python and
+to print is not counted.
 
 ## Write your own
 

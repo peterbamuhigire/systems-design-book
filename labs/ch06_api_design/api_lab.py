@@ -6,7 +6,6 @@ import argparse
 import base64
 import json
 import threading
-import time
 import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -49,9 +48,11 @@ class Handler(BaseHTTPRequestHandler):
         raw = self.rfile.read(int(self.headers.get("Content-Length", 0)))
         try:
             body = json.loads(raw)
-            amount = int(body["amount_ugx"])
-            assert amount > 0
-        except (ValueError, KeyError, AssertionError):
+        except ValueError:
+            body = None
+        amount = body.get("amount_ugx") if isinstance(body, dict) else None
+        # Refuse 50000.9, "50000" and true: converting them would charge a sum nobody sent.
+        if type(amount) is not int or amount <= 0:
             return self.send_json(422, {"error": "amount_ugx must be a positive integer"})
         with LOCK:
             if key in IDEMPOTENCY:
@@ -87,8 +88,9 @@ class Handler(BaseHTTPRequestHandler):
 
 class UnsafeHandler(Handler):
     """Step 5's broken version: the key check and the charge are separate
-    steps, with a 200 ms gap between them (as if the charge called a slow
-    wallet service). Concurrent retries can all pass the check."""
+    steps with a slow wallet service between them. race() holds that service
+    until every request has passed the check: the worst case, on every run."""
+    wallet_service = None                # a threading.Barrier, set by race()
 
     def do_POST(self):
         key = self.headers.get("Idempotency-Key")
@@ -96,10 +98,10 @@ class UnsafeHandler(Handler):
         if key in IDEMPOTENCY:
             seen_body, status, response = IDEMPOTENCY[key]
             return self.send_json(status, response, {"Idempotent-Replayed": "true"})
-        time.sleep(0.2)
+        self.wallet_service.wait(timeout=60)
         with LOCK:
             CHARGES["count"] += 1
-            payment = {"id": len(PAYMENTS) + 1, "amount_ugx": int(body["amount_ugx"])}
+            payment = {"id": len(PAYMENTS) + 1, "amount_ugx": body["amount_ugx"]}
             PAYMENTS.append(payment)
             IDEMPOTENCY[key] = (body, 201, payment)
         self.send_json(201, payment)
@@ -166,6 +168,7 @@ def race(threads=20):
     for name, handler in (("with the lock", Handler), ("check, then charge", UnsafeHandler)):
         server, base = start_server(handler)
         reset()
+        UnsafeHandler.wallet_service = threading.Barrier(threads)
         go = threading.Barrier(threads)
 
         def client():

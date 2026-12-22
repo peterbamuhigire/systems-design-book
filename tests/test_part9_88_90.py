@@ -7,6 +7,7 @@ import sys
 import pytest
 
 from labs.ch88_sagas import sagas as sg
+from labs.ch89_search import collector as co
 from labs.ch89_search import search as se
 from labs.ch90_language_model import assistant as asst
 
@@ -50,6 +51,13 @@ def test_88_a_timeout_is_not_a_failure():
     w, r = sg.run_case(("send", "timeout", 1))
     assert r.status == "done" and r.attempts["send"] == 2
     assert w.provider_sends == {"L1:send": "sent"}
+
+
+def test_88_a_loan_larger_than_the_pool_is_cancelled():
+    w = sg.World()
+    r = sg.run_saga(w, "L1", sg.POOL + 1)
+    assert r.status == "cancelled" and r.compensated == []
+    assert w.accounts == {"pool": sg.POOL, "reserved": 0, "outbound": 0}
 
 
 def test_88_permanent_failure_after_the_effect_is_compensated():
@@ -188,6 +196,93 @@ def test_89_same_output_twice():
     assert _run("labs.ch89_search.search") == _run("labs.ch89_search.search")
 
 
+# ---- Chapter 89, second lab file: the collector ------------------------------
+
+def test_89_one_page_has_one_address():
+    same = ["https://parish.example/news/water", "HTTPS://Parish.example/news/water/",
+            "https://parish.example/news/water?utm_source=sms", "https://parish.example/news/water#top"]
+    assert {co.normalise(a) for a in same} == {"parish.example/news/water"}
+    assert co.normalise("https://parish.example") == "parish.example/"
+    assert co.normalise("https://parish.example/list?page=2") != co.normalise("https://parish.example/list?page=3")
+
+
+def test_89_fingerprint_ignores_layout_but_not_words():
+    assert co.fingerprint("Water off  Friday.") == co.fingerprint("water off\nfriday")
+    assert co.fingerprint("Water off Friday") != co.fingerprint("Water off Monday")
+
+
+def test_89_no_site_is_visited_twice_within_the_pause():
+    run = co.collect(pause=10)
+    last = {}
+    for second, address in run.visits:
+        site = address.split("/")[0]
+        assert second - last.get(site, -10) >= 10
+        last[site] = second
+    assert run.shortest_gap() == 10
+
+
+def test_89_a_slow_site_does_not_hold_up_the_others():
+    front = co.Frontier(pause=10, page_limit=99, max_depth=9)
+    for a in ("https://a.example/1", "https://a.example/2", "https://b.example/1"):
+        front.add(a, 0)
+    assert front.next(0) == ("a.example/1", 0)
+    assert front.next(1) == ("b.example/1", 0)          # a.example must rest, so b.example goes ahead of its page 2
+    assert front.next(2) is None and front.wait_until() == 10
+    assert front.next(10) == ("a.example/2", 0)
+
+
+def test_89_refused_and_unreadable_rules_are_obeyed():
+    run = co.collect()
+    fetched = [a for _, a in run.visits]
+    assert not any(a.startswith("district.example/staff") for a in fetched)
+    assert not any(a.startswith("clinic.example") for a in fetched)      # its rules could not be read
+    assert co.allowed("district.example/notices/1") and not co.allowed("unknown.example/")
+
+
+def test_89_a_closed_folder_is_closed_at_its_own_address_too():
+    assert not co.allowed(co.normalise("https://district.example/staff/"))
+    assert co.allowed(co.normalise("https://district.example/staffing"))
+
+
+def test_89_the_start_address_needs_permission_as_well():
+    with pytest.raises(ValueError):
+        co.collect(start="https://clinic.example/")
+
+
+def test_89_each_address_is_fetched_once_and_a_copy_is_named():
+    run = co.collect()
+    fetched = [a for _, a in run.visits]
+    assert len(fetched) == len(set(fetched))
+    assert run.copies == [("parish.example/news/water", "district.example/notices/2")]    # the parish page is met first
+    assert len({co.fingerprint(t) for t in run.kept.values()}) == len(run.kept)
+
+
+def test_89_the_endless_calendar_stops_at_either_limit():
+    by_depth = co.collect(page_limit=500, max_depth=4)
+    by_pages = co.collect(page_limit=25, max_depth=10_000)
+    calendar = lambda run: sum("/calendar/" in a for _, a in run.visits)
+    assert calendar(by_depth) == 4
+    assert calendar(by_pages) > 4 and by_pages.pages["district.example"] == 25
+
+
+def test_89_revisit_interval_halves_on_a_change_and_doubles_without():
+    assert co.next_interval(8, changed=True) == 4
+    assert co.next_interval(8, changed=False) == 16
+    assert co.next_interval(1, changed=True) == 1 and co.next_interval(16, changed=False) == 16
+
+
+def test_89_fitted_revisits_save_visits_and_cost_some_delay():
+    daily, fitted = co.revisit("daily"), co.revisit("fitted")
+    assert daily["visits"] == co.DAYS * len(co.CHANGE_CHANCE) and daily["mean_delay"] == 0
+    assert fitted["visits"] < daily["visits"] and fitted["mean_delay"] > 0
+
+
+def test_89_collector_output_repeats_and_has_no_network_import():
+    assert _run("labs.ch89_search.collector") == _run("labs.ch89_search.collector")
+    src = pathlib.Path(co.__file__).read_text(encoding="utf-8")
+    assert not re.search(r"^\s*(import|from)\s+(socket|urllib|http|requests)", src, re.M)
+
+
 # ---- Chapter 90: a system that uses a language model ------------------------
 
 def test_90_when_not_to_use_a_model():
@@ -211,7 +306,7 @@ def test_90_step_cap_stops_a_runaway_at_the_limit():
 def test_90_spend_cap_stops_a_runaway_at_the_limit():
     r = asst.run_agent("loop forever", step_cap=10**6, spend_cap=50)
     assert r.stopped == "spend cap" and r.spent <= 50
-    assert r.spent + asst.cost_of_next_step(r) > 50
+    assert r.spent + asst.cost_of_next_step() > 50
 
 
 def test_90_normal_question_is_answered_from_a_source():

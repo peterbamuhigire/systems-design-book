@@ -2,9 +2,9 @@
 
 ## Lab steps
 
-- **Step 2.** With 200,000 links and 5-character codes (916,132,832 possible), counter codes never collide; random codes without a check collide 20 times (the birthday estimate n²/2N is 21.8), each one a link silently overwritten; checking and retrying loses none, at the cost of 20 retries; the first 5 characters of a hash collide 27 times.
+- **Step 2.** With 200,000 links and 5-character codes (916,132,832 possible), counter codes never collide; random codes without a check collide 20 times (the birthday estimate n²/2N is 21.8), each one a link silently overwritten; checking and retrying loses none, at the cost of 20 retries; 5-character codes taken from a hash of the link collide 27 times.
 - **Step 3.** Counter codes are consecutive: from 6laZE anyone can guess 6laZF. Campaign links to private notes must not be guessable.
-- **Step 4.** With `--length 4` (14,776,336 codes), random codes collide 1,327 times (estimate 1,353.5) and hash prefixes 1,329; with `--length 6`, 0 and 0 (estimate 0.4).
+- **Step 4.** With `--length 4` (14,776,336 codes), random codes collide 1,327 times (estimate 1,353.5) and hash codes 1,329; with `--length 6`, 0 and 0 (estimate 0.4).
 - **Step 5.** With clicks skewed as 1/rank, an LRU cache holding 1% of links serves 47.4% of clicks, 5% serves 64.3%, and 20% serves 79.5%. With `--skew 0.7` the same caches serve 10.3%, 24.3% and 47.4%: caching pays only as much as clicks concentrate.
 - **Step 6.** After 90 days with 30-day links, lazy expiry alone keeps 179,651 links, 119,651 of them expired, because old campaign links are rarely opened again; a daily sweep keeps exactly the 60,000 live ones.
 

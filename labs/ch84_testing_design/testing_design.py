@@ -71,7 +71,7 @@ LOAD_TOLERANCE_MS = 10.0
 def load_test(seed=7, requests=1000):
     rng = random.Random(seed)
     latencies = sorted(80 + rng.expovariate(1 / 40) for _ in range(requests))
-    return {"requests": requests, "p95_ms": round(latencies[int(0.95 * requests) - 1], 1)}
+    return {"requests": requests, "p95_ms": round(latencies[(95 * requests + 99) // 100 - 1], 1)}
 
 
 def classify_test(users, data_rows):

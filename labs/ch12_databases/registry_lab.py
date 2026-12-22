@@ -2,7 +2,7 @@
 
 Part A reads SQLite's query plans for a parcel lookup with and without an
 index. Part B stores the same records row by row and column by column and
-compares what a district report has to read.
+works out how many bytes a district report has to read from each.
 """
 import argparse
 import array
@@ -80,7 +80,7 @@ def row_bytes(rows):
 
 def report_rows(rows):
     totals = {}
-    for r in rows:                                   # every row read in full
+    for r in rows:
         totals[r[1]] = totals.get(r[1], 0.0) + r[3]
     return totals
 

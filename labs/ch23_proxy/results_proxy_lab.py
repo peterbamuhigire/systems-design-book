@@ -7,7 +7,7 @@ A reverse proxy sits in front, adds X-Forwarded-For, and caches what the
 origin allows. Part A replays a morning of requests and counts what reaches
 the origin. Part B sends 16 requests for the same cold page at once, with
 and without request coalescing. With --ignore-cache-control the proxy caches
-everything by URL, and we count students shown someone else's results.
+everything by URL, and we count answers that show someone else's results.
 """
 import argparse
 import collections
@@ -221,7 +221,7 @@ if __name__ == "__main__":
     for k in ("my-results", "pass-list", "logo.png"):
         print(f"  {k:12} {sent[k]:9} {hits[k]:15} {sent[k] - hits[k]:18}")
     print(f"  origin saw X-Forwarded-For: {xff}")
-    print(f"  students shown someone else's results: {wrong}")
+    print(f"  results pages answered with someone else's results: {wrong}")
 
     print("\nPart B: 16 requests at once for a cold pass list")
     for c in (False, True):

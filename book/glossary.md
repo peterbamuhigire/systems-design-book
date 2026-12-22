@@ -66,6 +66,8 @@ Some words keep one meaning throughout this book. *Must*, *should* and *may* fol
 
 **Backup.** A separate, older, ideally immutable copy of data, which survives deletion, corruption and ransomware that redundancy copies to every replica (Chapter 20).
 
+**Base rate.** Each group's own share of the thing being looked for, such as the share of its payments that are fraud (Chapter 73).
+
 **Base62.** A way to write a number with 62 symbols (0-9, A-Z, a-z), so that five characters hold about 916 million different codes (Chapter 35).
 
 **Baseline scorer.** A simple scorer, such as the analysts' rules or the single strongest signal, that a model must beat to be worth its cost (Chapter 70).
@@ -184,6 +186,8 @@ Some words keep one meaning throughout this book. *Must*, *should* and *may* fol
 
 **Consumer group.** A set of consumers that share the partitions of a log, each partition read by exactly one member; different groups read the same log independently (Chapter 34).
 
+**Content fingerprint.** A short value worked out from a page's words, so that an exact copy at another address can be recognised (Chapter 89).
+
 **Content-defined chunking.** Ending a chunk wherever a rolling hash of the last few bytes matches a pattern, so that chunk boundaries move with the content (Chapter 61).
 
 **Contention.** Waiting caused by work that must happen one request at a time, such as taking a lock; it caps throughput (Chapter 1).
@@ -205,6 +209,8 @@ Some words keep one meaning throughout this book. *Must*, *should* and *may* fol
 **Covering index.** An index that holds every column a query needs, so the database never visits the table (Chapter 22).
 
 **CP systems.** Systems that refuse requests they cannot make consistent, usually by using a majority quorum (Chapter 3).
+
+**Crawl trap.** A part of a site that makes new addresses without end, such as a calendar whose every month links to the next (Chapter 89).
 
 **Critical path.** The chain of spans a request waited for, found by walking back from the end through the children each span waited on; speeding up a span on it shortens the request (Chapter 8).
 
@@ -239,6 +245,8 @@ Some words keep one meaning throughout this book. *Must*, *should* and *may* fol
 **Design document.** A short document, ideally one page, that says what will be built, why, which assumptions it rests on and what it will not do (Chapter 78).
 
 **Design review.** A planned reading of a design by people other than its author, before any code is written, to find gaps while they are cheap to fix (Chapter 85).
+
+**Device token.** The address a phone's push service gives to one installed app, so that messages can be sent to that app on that phone (Chapter 36).
 
 **Dictionary.** A set of key and value pairs that you look up by key (Chapter F7).
 
@@ -356,6 +364,8 @@ Some words keep one meaning throughout this book. *Must*, *should* and *may* fol
 
 **Friction cost.** The price an honest customer or agent pays when a transaction is held for a check, delayed or blocked (Chapter 66).
 
+**Frontier.** In a program that collects web pages, the list of addresses found but not yet visited (Chapter 89).
+
 **Full table scan.** Answering a query by reading every row of a table; its cost grows with the size of the table (Chapter 12).
 
 **Function.** A named block of code that takes inputs and gives back a result (Chapter F7).
@@ -363,6 +373,8 @@ Some words keep one meaning throughout this book. *Must*, *should* and *may* fol
 **Function as a service.** A platform that runs your function in instances it creates and destroys as requests come, and bills per request and running time (Chapter 29).
 
 **Functional requirement.** A statement of something the system must do, such as booking an appointment (Chapter 77).
+
+**Further training.** Changing a model's own numbers by showing it many more examples; also called fine-tuning (Chapter 90).
 
 **Gateway aggregation.** Calling several services in parallel through the gateway and returning one combined response, which waits for the slowest call, not the sum (Chapter 25).
 
@@ -476,6 +488,8 @@ Some words keep one meaning throughout this book. *Must*, *should* and *may* fol
 
 **Key-value database.** A database that maps a key to an opaque value and can only look up by key (Chapter 17).
 
+**Kilobit.** 1,000 bits; link speeds are given in kilobits per second, while file sizes are given in bytes, which are eight bits each (Chapter F10).
+
 **Label delay.** The time between a fraud and its report, which is when it can first be labelled; recent transactions are not yet labelled (Chapter 66).
 
 **Label maturity.** The share of a period's frauds that have been reported so far; a recall figure is shown with it and revised as labels arrive (Chapter 75).
@@ -509,6 +523,8 @@ Some words keep one meaning throughout this book. *Must*, *should* and *may* fol
 **List.** An ordered set of values in square brackets, read by position from zero (Chapter F7).
 
 **Little's Law.** In a stable system, the average number of requests inside it equals the arrival rate times the average time each spends inside: L = λW (Chapter 2).
+
+**Live position.** The last place a phone reported, shown together with its age so that nobody takes an old report for the present (Chapter 62).
 
 **Load balancer.** A service that accepts requests and forwards each to a server in a pool, so that clients see one address and the pool can grow, shrink and lose members (Chapter 16).
 
@@ -580,6 +596,8 @@ Some words keep one meaning throughout this book. *Must*, *should* and *may* fol
 
 **Noisy neighbour.** A tenant that uses so much of a shared resource that the others slow down or fail; a limit for each tenant, counted apart, contains it (Chapter 82).
 
+**Nonce.** A random value used once; the app sends it when sign-in starts and expects to find it inside the identity token that comes back (Chapter 43).
+
 **Non-functional requirement.** A statement of how well the system must do its work or within what limits, such as speed, availability or security; this book also calls it a quality requirement (Chapter 77).
 
 **Non-goal.** Something a design deliberately does not try to do, written down so that nobody expects it (Chapter 78).
@@ -603,6 +621,8 @@ Some words keep one meaning throughout this book. *Must*, *should* and *may* fol
 **OLTP.** Online transaction processing: reading and writing a few rows at a time, many times a second, such as payments and bookings (Chapter 12).
 
 **One-time code.** A short code made from a shared secret and the current time step (TOTP, RFC 6238), used once to approve a risky action (Chapter 43).
+
+**Online status.** Whether a member is connected now, or when they were last seen; also called presence (Chapter 48).
 
 **OpenID Connect.** A layer on OAuth 2 that adds an identity token proving who signed in (Chapter 43).
 
@@ -760,6 +780,8 @@ Some words keep one meaning throughout this book. *Must*, *should* and *may* fol
 
 **Requirement.** A statement of what a system must do or be (Chapter F2).
 
+**Re-ranking.** Scoring a short list a second time with a slower, better method; it can reorder the list but cannot add an item that the first search missed (Chapter 89).
+
 **Resource limit.** A cap on a program's CPU time, memory or output, set by the operating system before the program starts (Chapter 58).
 
 **Resumable upload.** An upload sent in chunks that the server counts, so that after a drop the client sends only what is missing (Chapter 49).
@@ -778,6 +800,8 @@ Some words keep one meaning throughout this book. *Must*, *should* and *may* fol
 
 **Risk-based testing.** Choosing and ordering tests by the risk of each failure, how bad it is times how likely, so the strongest tests go to the worst risks (Chapter 84).
 
+**robots.txt.** A file in which a site says which paths programs should leave alone; it is a request and not a lock (Chapter 89).
+
 **Rollback.** Putting the previous working version back in place of a new one that is failing (Chapter 83).
 
 **Rollup.** A per-window summary (minimum, maximum, sum and count) that replaces old raw points and still draws averages and extremes (Chapter 64).
@@ -789,6 +813,8 @@ Some words keep one meaning throughout this book. *Must*, *should* and *may* fol
 **Rounding rule.** A stated rule for the part that does not divide evenly, such as giving leftover shillings to the first shares or sending ties to the even neighbour (Chapter 81).
 
 **Row.** One record in a table (Chapter F5).
+
+**Row key.** The value by which a wide-column store sorts its rows and finds them, so rows with neighbouring keys are stored together (Chapter 17).
 
 **Row store.** A layout that keeps all the fields of a row together, so one page read returns the whole record; suits OLTP (Chapter 12).
 
@@ -848,6 +874,8 @@ Some words keep one meaning throughout this book. *Must*, *should* and *may* fol
 
 **Short polling.** The client asks the server for news every few seconds, whether or not anything has changed (Chapter 24).
 
+**Signed upload link.** A web address that lets whoever holds it upload one named file for a short time (Chapter 49).
+
 **Sliding log.** A limiter that keeps the timestamp of every accepted request and counts those inside the last window; exact, but memory grows with the limit (Chapter 5).
 
 **Sliding window counter.** A limiter that keeps two counters, the current and previous windows, and estimates the count in the sliding window from them (Chapter 5).
@@ -879,6 +907,8 @@ Some words keep one meaning throughout this book. *Must*, *should* and *may* fol
 **Starvation.** Low-priority work that never runs because higher-priority work never stops arriving (Chapter 36).
 
 **Statistical power.** The chance that a test detects an effect of a stated size when it is real; for fraud it depends on the number of frauds, not of transactions (Chapter 73).
+
+**State.** In a sign-in, a random value the app sends out and must get back unchanged, which shows that the reply belongs to the sign-in it started (Chapter 43).
 
 **Status code.** The three-digit number at the top of a reply; the first digit tells whether to read, fix the request or wait (Chapter F4).
 
@@ -1015,6 +1045,8 @@ Some words keep one meaning throughout this book. *Must*, *should* and *may* fol
 **Vector search.** Turning each text into a list of numbers and returning the texts whose numbers are nearest to the query's (Chapter 89).
 
 **Verdict.** The result a judge returns for a submission, such as Accepted, Wrong Answer, Time Limit Exceeded or Runtime Error (Chapter 58).
+
+**Version vector.** One counter for each node, raised when that node accepts a write. Comparing two shows whether one version had seen the other or neither had (Chapter 3).
 
 **Vertical scaling.** Adding capacity by moving to a bigger machine with more cores, memory and disk; simple, but limited by the biggest machine on sale and a single point of failure (Chapter 13).
 

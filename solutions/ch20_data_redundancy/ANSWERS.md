@@ -27,7 +27,7 @@
 
 ## Diagnose
 
-8. Redundancy protects against disks dying, not against bad writes. A deletion, a corrupted record or ransomware encryption is copied faithfully to every block, so all nine pieces carry the damage. Disks bought together can also fail together during a rebuild, which the lab's correlated run shows (9.4 times the formula). Keep independent, versioned backups as well.
+8. Redundancy protects against disks dying, not against bad writes. A deletion, a corrupted record or ransomware encryption is copied faithfully to every block, so all nine pieces carry the damage. Disks bought together can also fail together during a rebuild, as the run in exercise 7 shows (9.4 times the formula). Keep independent, versioned backups as well.
 
 ## Interview question
 

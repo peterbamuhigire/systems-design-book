@@ -12,6 +12,11 @@ Fraud is reported days later (takeovers within 1 to 3 days, scams within 2 to
 14). From day 45 the takeover gangs change their habits: they wait longer
 after the SIM swap and split the money into smaller transfers.
 
+One known simplification: a scam carries the phone the victim owns at the end
+of the 60 days. A victim who changes phone after the scam therefore looks as
+if they paid from a new device: 35 of the 285 scam transactions do. This makes
+the scams a little easier to catch than they should be.
+
 Everything is seeded, so every chapter sees the same network.
 """
 import math
@@ -34,7 +39,6 @@ class Txn:
 def generate(customers=3000, mules=40, takeovers=60, scams=220, seed=66):
     """Return the transactions sorted by time (t in hours from the start)."""
     rng = random.Random(seed)
-    first_mule = customers
     people = customers + 200 + mules                    # 200 accounts opened later, plus the mules
     signup = {c: -rng.uniform(30, 900) for c in range(customers)}
     for c in range(customers, customers + 200):
@@ -128,7 +132,7 @@ def generate(customers=3000, mules=40, takeovers=60, scams=220, seed=66):
         x.id = i
         past = [s for s in swaps.get(x.sender, []) if s <= x.t]
         x.sim_swap_at = past[-1] if past else None
-    return txns, {"signup": signup, "mules": set(mule_ids), "first_mule": first_mule}
+    return txns, {"signup": signup, "mules": set(mule_ids)}
 
 
 def _poisson(rng, lam):

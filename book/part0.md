@@ -19,7 +19,7 @@ This part is for readers who are new to computers, to programming or to how soft
 | F6 to F9 | Your tools, Python, and how to run and read the labs |
 | F10 | The sums you need |
 
-*At the end of this part* you can run a lab, read the numbers it prints and follow every later chapter. Each chapter ends in a lab; run it before you go on. One number you produced teaches more than ten you read.
+*At the end of this part* you can run a lab, read the numbers it prints and follow every later chapter. Each chapter has a lab; run it before you go on.
 
 ## Chapter F1: What a system is
 
@@ -35,7 +35,7 @@ Amina sends 5,000 shillings from her phone to a shop till. She taps "Send" and w
 
 Behind that one tap sit several parts that pass the request along: the app, the network, the mobile-money service, the ledger that keeps the balances, and the service that sends the receipt. If any one of them stops, Amina sees something different. Four of those five failures leave her money safe. The fifth takes her money and hides the proof.
 
-This chapter answers one question. What is a system, and how do you find the place where it can break?
+This chapter names those parts, follows the payment through them and then breaks each one in turn. What does Amina see each time, and has her money moved?
 
 ### F1.2 Learning goals: Name the parts of a system and predict what a failure looks like
 
@@ -140,7 +140,7 @@ Drawing the boundary tightly gives you less to design and more to depend on. Dra
 5. For each failed part, write down what Amina sees and whether money moved. Check your answers against the output below.
 6. Run the command a second time. The output is the same, because the lab has no randomness.
 
-*Results to expect.* With every part working, the outcome is `ok` and the ledger change is 5000. With one part switched off, the lab prints:
+*Results to expect.* With every part working, the outcome is `ok` and the ledger change is 5000. The other five traces each end in an outcome line. Side by side, the five outcomes are:
 
 ```
 app                    app_will_not_open                 ledger change 0
@@ -150,9 +150,9 @@ ledger                 payment_refused_no_money_moved    ledger change 0
 notification           paid_but_no_receipt               ledger change 5000
 ```
 
-*When your result differs.* The five lines should match exactly, because the lab has no randomness and no clock. If a line differs, you most likely edited the file or run an older copy of the repository. Run `git status` to see which files changed, and restore the file (Chapter F6 explains Git). A Python older than 3.11 can also fail to start.
+*When your result differs.* The five outcomes should match exactly, because the lab has no randomness and no clock. If one differs, you most likely edited the file or run an older copy of the repository. Run `git status` to see which files changed, and restore the file (Chapter F6 explains Git). A Python older than 3.11 can also fail to start.
 
-*Limits of the lab.* It is a toy chain in one process. It cannot show a real delay, a partly delivered message or two parts that disagree, which only a network and separate programs produce.
+*Limits of the lab.* It is a toy chain in one process, so it cannot show a real delay or two parts that disagree. Its network also fails only on the way in. On a real network the reply can be the part that is lost, and then the sender sees the same timeout although the money has moved.
 
 *Check your work.* You have finished the lab when you can answer yes to each:
 
@@ -185,7 +185,7 @@ The answers are under Chapter F1 in the free answers book, *Systems Design by Do
 
 ### F1.9 Design record: A failure-mode table for the transfer
 
-The artefact is a **failure-mode table** (template in Appendix A). Table F1.2 comes straight from the lab result in F1.7.
+A **failure-mode table** (template in Appendix A) decides which failures need work of their own. Table F1.2 takes one row from each outcome that the lab printed. The last row settles the decision. It is the only one with a ledger change of 5000, so the receipt gets a retry and a place in the history, while the other four need only a clear answer.
 
 **Table F1.2.** Failure-mode table for the five-part transfer
 
@@ -197,7 +197,7 @@ The artefact is a **failure-mode table** (template in Appendix A). Table F1.2 co
 | Ledger | Payment refused | No | Refuse cleanly; keep no half-finished record |
 | Notification | Paid, no receipt | Yes | Retry the receipt; show the transfer in history |
 
-Now do the same for your own system.
+For your own system, put your parts in the first column and rename the third. A clinic would ask "Medicine given?" and a bus company "Seat taken?". Start with the rows where the answer is yes.
 
 ### F1.10 Notes for practitioners: Hand-offs, timeouts and receipts in production
 
@@ -214,9 +214,9 @@ Skippable on a first reading.
 - Is the receipt step separate and repeatable?
 - Does a failure after the ledger leave a record that someone can find?
 
-*Failure stories.* No sourced failure story is cited here yet. The chapter's story, Amina's payment, is a teaching case and not a report of a real event. Later chapters cite real incidents with sources and dates (Chapters 9 and 11).
+*Failure stories.* Amina's payment is a teaching case and not a report of a real event. In the lab, the one failure that moves money, `paid_but_no_receipt`, is also the one most likely to make her pay twice.
 
-*Further reading.* Chapter 9 on messages between components, Chapter 11 on failure, and the glossary at the back of the book for the terms in this chapter.
+*Further reading.* Chapter 9 on messages between components and on retries, Chapter 11 on fault tolerance, and the glossary at the back of the book.
 
 ### F1.11 Summary: Draw the boundary, name every flow, expect every failure
 
@@ -225,8 +225,6 @@ Skippable on a first reading.
 - Every arrow hides a chain of steps, and each step can fail.
 - A feedback loop steadies a system when it shrinks a gap and runs away when it widens one.
 - A failure after the money moves is worse than one before, because it hides the proof.
-
-Further reading: Chapter 11 on fault tolerance and the second half of Chapter 9 on retries.
 
 ## Chapter F2: How systems get built
 
@@ -242,7 +240,7 @@ A school asks a small team to build a way for parents to pay fees by phone. The 
 
 The team builds for six weeks. On the last day of term, 600 parents try to pay in one hour. The page is slow, a few payments are missing from the list and the bursar says it is not what she asked for. The team says it is quick. She says it is not. Nobody can settle the argument, because "quick" never had a number.
 
-This chapter answers one question. How do you turn a wish into something that a test can pass or fail?
+How do you turn a wish like "quick" into a sentence that a test can pass or fail? This chapter does it for all five.
 
 ### F2.2 Learning goals: Turn wishes into tests and record the choices
 
@@ -293,7 +291,7 @@ Designers also separate two kinds of difficulty.
 
 Remove accidental complexity. Respect the essential kind.
 
-Last, a word on how to read this book and any code. Read the code before you trust it. Run it, change one number and check that the output changes in the way you predicted. This rule applies to code that you write, code in this book and code produced by a tool that writes code for you. Make it run, make it right, then make it fast, and check each step.
+Read code before you trust it. Run it, change one number and check that the output changes in the way you predicted. This rule applies to code that you write, code in this book and code produced by a tool that writes code for you. Make it run, make it right, then make it fast, and check each step.
 
 *Takeaway.* Turn each wish into a test with a number, record each choice with its reason, and run the code before you trust it.
 
@@ -390,7 +388,7 @@ The answers are under Chapter F2 in the free answers book, *Systems Design by Do
 
 ### F2.9 Design record: A requirements table and a decision record
 
-The artefact is a **requirements table** and a **decision record** (templates in Appendix A). Table F2.3 shows the decision record from the lab.
+The school keeps two records (templates in Appendix A). Its **requirements table** is Table F2.2, which says when the work is done. Its **decision record** is Table F2.3, which says why the team left cards out. The figure that can reopen the choice is in the last row: more than 10 parents in 100 who cannot pay.
 
 **Table F2.3.** Decision record for the school-fees payment channels
 
@@ -403,7 +401,7 @@ The artefact is a **requirements table** and a **decision record** (templates in
 | Why | It meets R1 to R5 at the lowest cost; cards wait until a term of data exists |
 | Revisit | After one term, if more than 10 parents in 100 cannot pay |
 
-Now do the same for your own system.
+For your own system, write the last row first. Choose a number that you can count without extra work, as the bursar can count the parents who still come to the office with cash.
 
 ### F2.10 Notes for practitioners: Requirements, gates and decisions in production
 
@@ -420,7 +418,7 @@ Skippable on a first reading.
 - Does each important decision have a record with a "do nothing" option?
 - Does each record say what would reverse it?
 
-*Failure stories.* No sourced failure story is cited here yet. The school-fees case is a teaching example. Chapter 77 on requirements and Chapter 78 on decisions cite real cases with sources and dates.
+*Failure stories.* The school-fees case is a teaching example. Its failure is six weeks of work with no agreed number for "quick". The lab's checker would have refused that wish on the first day.
 
 *Further reading.* Chapter 77 on writing requirements and Chapter 78 on decision records. Appendix A holds the templates used in this chapter.
 
@@ -431,8 +429,6 @@ Skippable on a first reading.
 - A testable requirement has a verb and a number.
 - A quality is a number with a target and a way to measure it.
 - Write down what you chose, what else you considered and what would change your mind.
-
-Further reading: Chapters 77 and 78 for the full method, and the review checklist in F2.10.
 
 ## Chapter F3: How a computer does work
 
@@ -448,7 +444,7 @@ Two cashiers share one till drawer. The shop counts 200 sales in a morning, 100 
 
 The same thing happens inside a computer. Two parts of one program can read the same number, change it and write it back at the same moment, so one change erases the other. A second problem is the time that each step takes. Reading a number from memory takes about a hundred nanoseconds, and a nanosecond is a billionth of a second. Reading it from a disk takes a thousand times longer, and reading it over a network takes longer still.
 
-This chapter answers two questions. What does each part of a computer cost in time? And how do two workers sharing one number lose an update?
+How long does each part of a computer take, and how do two workers who share one number lose an update? This chapter measures the first and replays the second step by step.
 
 ### F3.2 Learning goals: Name the parts, count in bytes, order the costs and show a race
 
@@ -574,7 +570,7 @@ With a lock:    200
 
 *When your result differs.* Times in seconds depend on your machine, so trust the ratios and not the digits. If memory does not beat disk by at least ten times, close other programs and run again. The race lines must match exactly, because the lab forces the order.
 
-*Limits of the lab.* It times a small local file, which the system may serve from memory, and a loopback connection that never leaves your machine. It cannot show a real wire, many cores under load or a cold read, which is a disk read of data that memory does not already hold. Two threads show that a race can happen, but not how often one strikes a real service.
+*Limits of the lab.* It times a small local file and a loopback connection that never leaves your machine. The write is forced out to the drive, but the read that follows may still come from memory. It cannot show a real wire, many cores under load or a cold read, which is a disk read of data that memory does not already hold. Two threads show that a race can happen, but not how often one strikes a real service.
 
 *Check your work.* You have finished the lab when you can answer yes to each:
 
@@ -608,7 +604,7 @@ The answers are under Chapter F3 in the free answers book, *Systems Design by Do
 
 ### F3.9 Design record: A cost table for one machine
 
-The artefact is a **capacity estimate** (template in Appendix A), here in its smallest form: a cost table. Table F3.2 uses the nominal figures and the lab's race result.
+This record decides what to keep in memory and what to guard with a lock. It is a **capacity estimate** (template in Appendix A) cut down to one machine. Two rows of Table F3.2 settle it: one disk access costs as much as 1,000 memory accesses, and the unguarded counter kept only 100 of 200 updates.
 
 **Table F3.2.** Cost table and race result for one machine
 
@@ -621,7 +617,7 @@ The artefact is a **capacity estimate** (template in Appendix A), here in its sm
 | Counter without a lock | 100 of 200 | from the lab, forced interleaving |
 | Counter with a lock | 200 of 200 | from the lab |
 
-Now do the same for your own system.
+For your own machine, replace the first three values with the medians that `--measure` printed. Change their basis to "measured", with the date and the name of the machine. Then work out the fourth row again, because your ratio will differ.
 
 ### F3.10 Notes for practitioners: Cache levels, encodings and locks in production
 
@@ -638,7 +634,7 @@ Skippable on a first reading.
 - Does any text handling assume one byte per character?
 - Is the unit stated whenever a size is given, KB or KiB?
 
-*Failure stories.* No sourced failure story is cited here yet. The two-cashier story is a teaching case. Chapter 4 and Chapter 81 cite real concurrency faults with sources and dates.
+*Failure stories.* The two-cashier story is a teaching case. Chapter 4 cites a published study of the same fault in real web applications, where a check and a write that are not one step let two requests through together.
 
 *Further reading.* Chapter 4 on transactions, Chapter 14 on caching and Chapter 81 on money. Appendix D lists the numbers every designer carries.
 
@@ -649,8 +645,6 @@ Skippable on a first reading.
 - Check whether KB or KiB is meant.
 - Two threads that share a number can lose an update without any error.
 - A lock makes the updates happen one at a time.
-
-Further reading: Chapter 4 on transactions and Chapter 14 on caching.
 
 ## Chapter F4: How the internet carries a request
 
@@ -666,7 +660,7 @@ A parent opens the school's app to see a child's fee balance. The screen spins f
 
 Each of those causes needs a different reaction. A parent with no signal should move to a better spot. A school with a crashed computer should be told. An app that is being turned away should wait and ask again. To react well, you must know the steps that one request goes through and what each step can say back.
 
-This chapter answers two questions. What happens between a tap and a page? And what do the short codes at the top of a reply mean?
+What happens between the tap and the page, and which code in the reply tells the app to wait, to ask again or to stop?
 
 ### F4.2 Learning goals: Follow a request, read an address and read the reply
 
@@ -700,7 +694,7 @@ Put the four steps in order. The browser asks DNS for the address. It opens a TC
 
 **Figure F4.1.** Path of one request from browser to server and back. The first three steps only prepare the way; the page itself moves in step 4. Source: section F4.3.
 
-**HTTP.** The HyperText Transfer Protocol, the set of rules for the request and the reply that cross the connection. Both are plain text with a fixed shape. A request has a start line, some header lines, a blank line and sometimes a body. A reply has a status line, header lines, a blank line and a body.
+**HTTP.** The HyperText Transfer Protocol, the set of rules for the request and the reply that cross the connection. In version 1.1, which this chapter uses, both are plain text with a fixed shape. A request has a start line, some header lines, a blank line and sometimes a body. A reply has a status line, header lines, a blank line and a body.
 
 **Method.** The first word of a request, which says what the client wants done. `GET` means read this. `POST` means create or send this. `PUT` replaces something and `DELETE` removes it. A `GET` must not change anything on the server, so it is safe to repeat.
 
@@ -717,7 +711,7 @@ Put the four steps in order. The browser asks DNS for the address. It opens a TC
 | 429 | Too Many Requests | You are asking too often | Wait as long as `Retry-After` says, then retry |
 | 503 | Service Unavailable | The server cannot answer now | Retry later, with longer waits each time |
 
-**JSON.** JavaScript Object Notation, a text format for data. It writes a set of named values inside curly braces, as in `{"student": "amina", "balance_minor": 120000}`. Almost every web service sends its data this way, because people and programs can both read it. The name `balance_minor` follows the book's rule that money is a whole number in minor units, so 120000 is 1,200.00 when the minor unit is one hundredth of the currency.
+**JSON.** JavaScript Object Notation, a text format for data. It writes a set of named values inside curly braces, as in `{"student": "amina", "balance_minor": 120000}`. Many web services send their data this way, because people and programs can both read it. The name `balance_minor` follows the book's rule that money is a whole number in minor units, so 120000 is 1,200.00 when the minor unit is one hundredth of the currency.
 
 *Takeaway.* A request crosses four steps before it is read, so read the status code first and retry only when the code says the fault may pass.
 
@@ -776,7 +770,7 @@ Now ask for a student who does not exist. The server answers `404 Not Found`. Th
 
 ### F4.7 The lab: Run a local server and read four raw exchanges
 
-*Goal.* Start a small web server and a client on your own machine, print each raw request and reply, and provoke a 404, a 429 and a 503 on purpose.
+*Goal.* Start a small web server and a client on your own machine, print each request and reply, and provoke a 404, a 429 and a 503 on purpose.
 
 *Setup.* Python 3.11 or later, no extra packages, no internet. The code is `labs/f04_internet/exchange.py`. The server listens only on `127.0.0.1`, and the operating system picks a free port, so the lab never touches a real network and never clashes with another program.
 
@@ -803,7 +797,7 @@ Now ask for a student who does not exist. The server answers `404 Not Found`. Th
   {"error": "service unavailable"}
 ```
 
-The 429 reply carries `Retry-After: 30` and the 503 reply carries `Retry-After: 60`. The program prints each full request and reply too, and the text is the same on every run.
+The 429 reply carries `Retry-After: 30` and the 503 reply carries `Retry-After: 60`. The program also prints the lines of each request and reply. It leaves out three headers that the library adds, `Accept-Encoding`, `Server` and `Date`, because they change with the day or with your version of Python. The rest is the same on every run.
 
 *When your result differs.* The four statuses and the two `Retry-After` values must match on every run. The operating system picks a free port, so a clash is unlikely. If a reply differs, you most likely edited the server file; restore it.
 
@@ -841,7 +835,7 @@ The answers are under Chapter F4 in the free answers book, *Systems Design by Do
 
 ### F4.9 Design record: A retry rule for each status code
 
-The artefact is a **decision record** (template in Appendix A), here in its smallest form: a rule for what the school's app does with each reply. Table F4.2 states the choice and the reason.
+This **decision record** (template in Appendix A) fixes what the school's app does with each reply, so that no developer has to guess during an outage. In the lab the 429 came with a wait of 30 seconds and the 503 with 60. The 404 came with none, and so Table F4.2 tells the app to stop.
 
 **Table F4.2.** Retry rule for the fee-balance app
 
@@ -852,13 +846,13 @@ The artefact is a **decision record** (template in Appendix A), here in its smal
 | 429 | Wait `Retry-After` seconds, then retry once | The server asked us to slow down | The server's limit changes |
 | 503 | Retry after `Retry-After` seconds, doubling the wait up to three tries | The server is down and may return | Outages last longer than one minute |
 
-Now do the same for your own system.
+For your own client, list the codes that your service returns and set the number of tries by how long your user will wait. Three retries that start at 60 seconds and double each time take 60 + 120 + 240 = 420 seconds. A report that runs at night can wait seven minutes; a parent at a school gate will not.
 
 ### F4.10 Notes for practitioners: Timeouts, retries and certificates in production
 
 Skippable on a first reading.
 
-*Production realities.* Real requests also fail with no status code at all: the name does not resolve, the connection is refused or the reply never comes. Set a timeout on every call, because a call with no timeout can wait for ever. Certificates for TLS expire, and an expired certificate stops every client at once. Many clients retrying together after an outage can knock the server down again, so add a small random delay to each wait.
+*Production realities.* Real requests also fail with no status code at all: the name does not resolve, the connection is refused or the reply never comes. Set a timeout on every call, because a call with no timeout can wait for ever. Certificates for TLS expire, and an expired one stops every client that checks it, all on the same day. Many clients retrying together after an outage can knock the server down again, so add a small random delay to each wait.
 
 *Review checklist.*
 
@@ -869,19 +863,17 @@ Skippable on a first reading.
 - Is any money sent as a decimal fraction rather than a whole number in minor units?
 - Does anyone watch the expiry date of each certificate?
 
-*Failure stories.* No sourced failure story is cited here yet. The unclear "Something went wrong" screen is a teaching case. Chapter 5 on rate limiting and Chapter 11 on fault tolerance cite sourced cases.
+*Failure stories.* The "Something went wrong" screen is a teaching case: it hid a 404, a 429 and a 503 behind the same words. Chapter 5 cites published accounts from two companies of how they turn callers away under load.
 
 *Further reading.* Chapter 5 on rate limiting, Chapter 6 on API design and Chapter 23 on proxies.
 
 ### F4.11 Summary: Know the four steps and read the code before you retry
 
-- A request goes through a name lookup, a connection and a handshake before any data moves.
+- A first request goes through a name lookup, a connection and a handshake before any part of the page moves.
 - An IP address picks a machine and a port picks a program on it.
-- A request and a reply are plain text: start line, headers, a blank line and a body.
+- In HTTP version 1.1 a request and a reply are plain text: start line, headers, a blank line and a body.
 - The first digit of a status code says who must act: 4 means fix the request (except 429, which means slow down), 5 means wait.
 - Honour `Retry-After` and never retry a 404 unchanged.
-
-Further reading: Chapter 5 on rate limiting and Chapter 6 on API design.
 
 ## Chapter F5: Data and databases
 
@@ -897,7 +889,7 @@ A chama is a savings group. Five members each put money in every week. The treas
 
 A computer does that sum in an instant, if the data is stored in a form that it can search. A second problem is worse. When a member moves money to another member, the treasurer writes a line on one page and a line on another. If the treasurer is called away between the two lines, the ledger is wrong: money has left one page and not reached the other.
 
-This chapter answers two questions. How do you store data so that questions about it have exact answers? And how do you stop a two-line change from being left half done?
+How should the treasurer's pages be stored so that the group's question has an exact answer? And how can the two-line change be made to happen in full or not at all?
 
 ### F5.2 Learning goals: Describe the tables, ask questions in SQL and keep money whole
 
@@ -944,10 +936,10 @@ This one finds how much each member has paid, smallest first:
 ```
 select m.name, sum(d.amount_minor)
 from members m join deposits d on d.member_id = m.id
-group by m.name order by 2
+group by m.id order by 2
 ```
 
-The letters `m` and `d` are short names for the two tables. `group by m.name` makes one total for each name, and `order by 2` sorts by the second column of the result, which is the total.
+The letters `m` and `d` are short names for the two tables. `group by m.id` makes one total for each member, even if two share a name, and `order by 2` sorts by the second column of the result, which is the total.
 
 **Join.** A query step that pairs each row of one table with the matching rows of another, by comparing a foreign key with a primary key. The second query above joins members to deposits so that a name can sit beside its amounts. Without the join the deposits would show only `member_id` numbers.
 
@@ -983,7 +975,7 @@ Check two by hand:
 1. *Okello.* Paid 5,000 in each of four weeks, which is 20,000 in all, and nobody else paid less.
 2. *Zawadi.* Paid 30,000, 25,000, 20,000 and 25,000, which is 100,000.
 
-Now the transfers. A third table, `accounts`, holds the balance of each member, which starts as the total of their deposits. The lab tries two that must fail. The first moves more than amina has, and a rule on the `accounts` table, that a balance cannot go below zero, refuses it. The second moves 1,000 and then simulates a power cut after the first update. Both are rolled back. The balances afterwards are the balances before. A third transfer of 1,000, which is allowed, takes amina from 80000 to 79000 and juma from 25000 to 26000.
+Now the transfers. A third table, `accounts`, holds the balance of each member, which starts as the total of their deposits. The lab tries two that must fail. The first moves more than amina has, and a rule on the `accounts` table, that a balance cannot go below zero, refuses it. The second moves 1,000 and then simulates a power cut after the first update. Both are rolled back, so the balances afterwards are the balances before. An amount that is zero, negative or not a whole number is refused before anything starts. A third transfer of 1,000, which is allowed, takes amina from 80000 to 79000 and juma from 25000 to 26000.
 
 *Try it with.* Move 5,000 from juma to amina after the good transfer. Work out both balances by hand first. Then add `transfer(conn, "juma", "amina", 5000)` and `print(balances(conn))` in `main` of `savings.py`, just before `conn.close()`, and run it.
 
@@ -999,7 +991,7 @@ Now the transfers. A third table, `accounts`, holds the balance of each member, 
 
 - *Storing money as a decimal fraction.* The symptom is a total that is off by a tiny amount. The fix is to store whole numbers in minor units.
 - *Making two changes with no transaction.* The symptom is money that leaves one account and never arrives. The fix is to wrap both changes in a transaction.
-- *Using a name as the key.* The symptom is two members who share a name and a total that mixes them. The fix is to use a numeric `id` as the primary key.
+- *Using a name as the key.* The symptom is two members who share a name and a total that mixes them. The fix is to use a numeric `id` as the primary key and to group and search by it.
 - *Joining on the wrong column.* The symptom is a result with far too many rows. The fix is to join the foreign key to the primary key and check the row count.
 - *Building a query by pasting user text into it.* The symptom is a query that does what an attacker typed. The fix is to pass values as parameters, as the lab does with the `?` marker.
 
@@ -1064,17 +1056,17 @@ The answers are under Chapter F5 in the free answers book, *Systems Design by Do
 
 ### F5.9 Design record: A table design for the savings group
 
-The artefact is a **data model** (template in Appendix A), here in its smallest form: one line for each table and what each column is for. Table F5.2 records the design that the lab builds.
+A **data model** (template in Appendix A) decides what each table may hold and which rules the database itself will enforce. The Rule column of Table F5.2 shows its worth in the lab. The attempt to move 10,000,000 out of a balance of 80,000 was refused by the last rule, with no check written in the program.
 
 **Table F5.2.** Tables of the savings-group database
 
 | Table | Columns | Key | Rule |
 | --- | --- | --- | --- |
-| `members` | `id`, `name` | `id` is the primary key | Every name is different |
+| `members` | `id`, `name` | `id` is the primary key | Every name is different, because the lab's transfer finds a member by name |
 | `deposits` | `id`, `member_id`, `week`, `amount_minor` | `member_id` points to `members.id` | The amount is never negative |
 | `accounts` | `member_id`, `balance_minor` | `member_id` is the primary key | The balance is never below zero |
 
-Now do the same for your own data.
+For your own data, start with the Rule column: a library might write "one copy is out to one reader at a time". A real group must change the first row, because two members can be called Amina. Drop the rule about names, and give the transfer an `id` instead.
 
 ### F5.10 Notes for practitioners: Constraints, backups and accented names in production
 
@@ -1091,7 +1083,7 @@ Skippable on a first reading.
 - Are query values passed as parameters, never pasted into the text?
 - Has a restore from backup been tested?
 
-*Failure stories.* No sourced failure story is cited here yet. The two-line ledger is a teaching case. Chapter 4 and Chapter 81 cite sourced cases of lost and doubled money.
+*Failure stories.* The two-line ledger is a teaching case. Chapter 4 cites a published study of web applications that kept such rules in their own code, where requests arriving together could break them.
 
 *Further reading.* Chapter 4 on transactions, Chapter 12 on databases and Chapter 22 on indexing.
 
@@ -1102,8 +1094,6 @@ Skippable on a first reading.
 - A query asks a question, and a join pairs rows from two tables.
 - A transaction makes several changes happen together or not at all.
 - Store money as whole numbers in minor units.
-
-Further reading: Chapter 4 on transactions and Chapter 12 on databases.
 
 ## Chapter F6: Your computer as a workshop
 
@@ -1117,9 +1107,7 @@ Further reading: Chapter 4 on transactions and Chapter 12 on databases.
 
 You follow a book that has a lab. You type the command and see "command not found", or "no such file", or a wall of red text. The code is fine. Your machine is not set up the way the author's was. A workshop with no tools on the hooks and no clear bench cannot make anything.
 
-Most of this trouble comes from four things: where you are in the folders, which version of Python you have, whether Git is installed and whether the book's tools have a clean space. This chapter sets them right, one at a time, and tests each before the next.
-
-This chapter answers two questions. What does your machine need before the labs will run? And how do you know that it has it?
+Most of this trouble comes from four things: where you are in the folders, which version of Python you have, whether Git is installed and whether the book's tools have a clean space. This chapter sets them right, one at a time, and tests each before the next. At the end, one script answers the question that matters: is your machine ready for the labs?
 
 ### F6.2 Learning goals: Open a terminal, install the tools and run the check
 
@@ -1181,7 +1169,7 @@ Set up the bench in the order of the steps, and test each step before you go on.
 5. *Make and activate the environment.* Type `python -m venv .venv` and then the activation command for your system.
 6. *Run the check script.* Type `python -m labs.f06_workshop.check --here`. It reports each step as `ok` or `FAIL` and names the first one that failed, with the fix.
 
-The order matters. If you are in the wrong folder, the check script cannot find the book's files. If Python is too old, the labs fail in odd ways. A missing environment does no harm to a first lab, but it mixes tools between projects, so the check asks for it.
+The order matters. If you are in the wrong folder, the check script cannot find the book's files. If Python is too old, a correct lab can stop with a syntax error. A missing environment does no harm to a first lab, but it mixes tools between projects, so the check asks for it.
 
 *Try it with.* Run `python --version` in a new terminal, then in the activated environment. Do the two agree? If not, which one do the labs use?
 
@@ -1228,7 +1216,7 @@ A broken setup (old Python, no environment)
   ok   folder: repository files found here
   FAIL python: Python 3.8.0
   ok   git: Git 2.43.0
-  FAIL environment: virtual environment active
+  FAIL environment: no virtual environment active
 FAIL at step 'python': install Python 3.11 or newer and open a new terminal
 ```
 
@@ -1270,7 +1258,7 @@ The answers are under Chapter F6 in the free answers book, *Systems Design by Do
 
 ### F6.9 Design record: A set-up record for one machine
 
-The artefact is a **runbook** (template in Appendix A), here in its smallest form: a record of what the machine has, so that you or a helper can rebuild it. Table F6.2 shows the form, filled in with the check script's good example.
+This small **runbook** (template in Appendix A) lets you or a helper rebuild the machine after a theft or a dead disk. Its firmest line is the minimum version, 3.11, because the lab's broken example stops there with Python 3.8.0. Table F6.2 is filled in from the good example, and its last column says how to check each line again.
 
 **Table F6.2.** Set-up record for one machine
 
@@ -1281,7 +1269,7 @@ The artefact is a **runbook** (template in Appendix A), here in its smallest for
 | Git | 2.43.0 | `git --version` |
 | Environment | `.venv`, active | The `(.venv)` prompt and the check script |
 
-Now do the same for your own machine.
+For your own machine, copy the versions that `--here` prints. Then add a row for anything you rely on that the script does not look at, such as your editor, with a command or a test that proves it is there.
 
 ### F6.10 Notes for practitioners: Reproducible set-ups in production
 
@@ -1299,9 +1287,9 @@ Skippable on a first reading.
 - Can a new machine reach a passing check by following the written steps alone?
 - Is every secret kept out of the repository?
 
-*Failure stories.* No sourced failure story is cited here yet. The "works on my machine" fault is a teaching case. Chapter 83 on operations cites sourced cases.
+*Failure stories.* The lab's broken machine has two faults, an old Python and no environment. Mending the second one first would waste the work, because an environment made with Python 3.8 goes on using Python 3.8.
 
-*Further reading.* Chapter F9 on running the labs, Chapter 29 on serverless and containers and Chapter 83 on operations.
+*Further reading.* Chapter F7 on reading Python, Chapter F9 on running the labs, Chapter 29 on serverless and containers and Chapter 83 on operations.
 
 ### F6.11 Summary: Set up in order and test each step
 
@@ -1310,9 +1298,6 @@ Skippable on a first reading.
 - Git keeps the history of a repository as commits, and each commit is a saved point you can go back to.
 - A virtual environment keeps one project's tools apart from another's.
 - The check script names the first step that fails and gives the fix.
-
-Further reading: Chapter F7 on reading Python and Chapter F9 on running the labs.
-
 
 ## Chapter F7: Python 1: first programs
 
@@ -1326,9 +1311,9 @@ Further reading: Chapter F7 on reading Python and Chapter F9 on running the labs
 
 A market trader keeps a notebook of goods and prices. Each morning she looks for the cheapest good, totals a customer's basket and finds the goods that have no price yet. By hand it takes ten minutes. A short program does it in a blink, and it does the same thing every time.
 
-The first program a beginner writes almost never runs. Python prints a block of red text and stops. The block is not a punishment. It is a message that says what went wrong and where. A reader who can read it fixes most faults in a minute. A reader who cannot read it guesses.
+A beginner's first program often does not run. Python prints a block of red text and stops. The block is not a punishment. It is a message that says what went wrong and where. A reader who can read it knows where to look. A reader who cannot read it guesses.
 
-This chapter answers two questions. Which few parts of Python do you need to write programs like the trader's? And how do you read an error message so that it points at the fault?
+Which few parts of Python does the trader's program need? And when it stops with an error, which line do you read first?
 
 ### F7.2 Learning goals: Write small programs and read what Python tells you
 
@@ -1456,7 +1441,7 @@ IndexError: list index out of range
 
 Newer versions of Python also print a row of `~` and `^` marks under the exact part that failed. We leave them out here.
 
-The order of reading is drawn in Figure F7.1: the last line first, the failing line second and the calls above them third.
+Read it in the order that Figure F7.1 numbers: the last line first, the failing line second and the calls above them third.
 
 ![A six-line Python traceback with a number beside each part. The last line, IndexError: list index out of range, is marked 1, what went wrong. The two lines above it, line 2 and return xs[len(xs)], are marked 2, where. The two lines above those, from line 4, are marked 3, who called it. An arrow on the right points upward: read from the bottom.](../figures/part0/figure_f7_1.svg)
 
@@ -1556,7 +1541,7 @@ The answers are under Chapter F7 in the free answers book, *Systems Design by Do
 
 ### F7.9 Design record: A contract for one function
 
-The artefact is a **specification** (template in Appendix A), here in its smallest form: a written contract for a single function. It states what the function takes, what it gives back, and what it does when the input is wrong. Table F7.2 shows the contract for `basket_total` from the lab.
+This **specification** (template in Appendix A) is a contract for one function. The choice it keeps is what `basket_total` does when salt has no price. It stops with a `KeyError`, because a total that quietly left out the salt would look right. Table F7.2 gives the lab's 10000 as the example, so anyone can check the function against its contract.
 
 **Table F7.2.** Contract for the function basket_total
 
@@ -1569,7 +1554,7 @@ The artefact is a **specification** (template in Appendix A), here in its smalle
 | Fault: a price that is not a whole number | Raises `TypeError` |
 | Example | Maize, rice, maize with the lab's prices gives 10000 |
 
-Now write the contract for `cheapest` in the same form, and test it against the lab.
+Now write the contract for `cheapest`. You will have to decide two things that the lab leaves unsaid: what it returns for an empty price list, and which good wins a tie.
 
 ### F7.10 Notes for practitioners: Errors, tests and logs in production
 
@@ -1585,7 +1570,7 @@ Skippable on a first reading.
 - Is there a test for each fault that has been fixed?
 - Does an error message name the input that caused it?
 
-*Failure stories.* No sourced failure story is cited here yet. The wrong total that comes from a silent `except` is a teaching case. Chapter 83 on operations cites sourced cases.
+*Failure stories.* The lab's `logic` fault is the one to remember. The other four stop the program with a message. This one would name the wrong good in silence if the lab did not check it against the smallest number.
 
 *Further reading.* Chapter F8 on the Python that the labs use, and Chapter 84 on designing tests.
 
@@ -1596,8 +1581,6 @@ Skippable on a first reading.
 - `if` chooses, `for` and `while` repeat, and a function names a routine.
 - A traceback is read from the bottom up: the fault, then the line, then the path.
 - Catch one named fault that you can handle, and let the rest stop the program.
-
-Further reading: Chapter F8 on the Python that the labs use.
 
 
 ## Chapter F8: Python 2: the Python the labs use
@@ -1612,9 +1595,7 @@ Further reading: Chapter F8 on the Python that the labs use.
 
 You open a lab and the code has things you have not seen: a list built in one line, a line that begins `if __name__`, a `with` block, a `random` seed, a `deque`. Each is small. Together they look like a second language, and a reader who does not know them stops reading the code and starts copying it.
 
-You need only a short list of habits to read every lab in the book, and you can learn them in an afternoon. You also need one more idea, which is how the cost of a job grows when the job gets bigger. A program that is quick on ten items may take hours on ten million, and the choice of container decides which.
-
-This chapter answers two questions. What Python does a lab use beyond the first programs? And which container should you choose for a job?
+You need only a short list of habits to read every lab in the book, and you can learn them in an afternoon. You also need one more idea, which is how the cost of a job grows when the job gets bigger. A program that is quick on ten items may take hours on ten million, and the choice of container decides which. So which container suits which job?
 
 ### F8.2 Learning goals: Read the lab style and choose a container
 
@@ -1628,7 +1609,7 @@ By the end of this chapter you will be able to:
 
 ### F8.3 Core ideas: Short forms, safe habits and the cost of a container
 
-Think of one till at the market. Customers join a line, and the order in which the till serves them is a design choice. That order is a **queue**, and the choice of how to hold it is the heart of this chapter.
+Think of one till at the market. Customers join a line, called a **queue**, and the order in which the till serves them is a design choice. So is the container that holds the line, and most of this chapter leads up to that choice.
 
 First, the short forms that the labs use.
 
@@ -1782,7 +1763,7 @@ The answers are under Chapter F8 in the free answers book, *Systems Design by Do
 
 ### F8.9 Design record: A container choice for one job
 
-The artefact is a **decision record** (template in Appendix A), here in its smallest form: one choice, its options and the reason. Table F8.2 records the choice for the till's waiting line.
+The lab's list and deque both served 24 customers with the same mean wait, so the answer cannot decide between them. The cost does: to serve a line of 1,000, a list moves 499,500 items and a deque moves none. Table F8.2 is the **decision record** (template in Appendix A) that keeps this reason beside the choice.
 
 **Table F8.2.** Container choice for the till's waiting line
 
@@ -1795,7 +1776,7 @@ The artefact is a **decision record** (template in Appendix A), here in its smal
 | Test | Same seed gives the same answer with a list and a deque; arrived equals served plus waiting |
 | Revisit when | The line stays under a dozen customers, so a list would do, or priorities change often |
 
-Now write the same record for a job of your own.
+For a job of your own, fill in the first row and the last row before the others. The job tells you which operation happens most often, and that points to a row of Table F8.1. The last row should give the size at which you would choose again.
 
 ### F8.10 Notes for practitioners: Choosing containers and measuring cost in production
 
@@ -1811,7 +1792,7 @@ Skippable on a first reading.
 - Is a conservation check in the tests, such as arrived equals served plus waiting?
 - Is a cost claim backed by a repeated measurement?
 
-*Failure stories.* No sourced failure story is cited here yet. A list used as a queue that slows when the line grows is a teaching case. Chapter 83 on operations cites sourced cases.
+*Failure stories.* A list used as a queue passes every small test. In Figure F8.2 it moves 499,500 items for a line of 1,000 and 31,996,000 for a line of 8,000: eight times the customers and 64 times the work.
 
 *Further reading.* Chapter F9 on running the labs, Chapter F10 on the maths that the book uses and Chapter 2 on queues and load.
 
@@ -1822,8 +1803,6 @@ Skippable on a first reading.
 - A dictionary and a set look up by hash; a deque takes from either end cheaply; a heap gives the smallest first.
 - Big-O describes how cost grows with size and not the exact time.
 - Choose the container by the job you do most often, then measure.
-
-Further reading: Chapter F9 on running the labs and Chapter 2 on queues and load.
 
 ## Chapter F9: Running and reading the labs
 
@@ -1839,7 +1818,7 @@ You run a lab. A page of numbers scrolls past, and you think it worked. A week l
 
 That note is worth nothing. A claim that a check passed is only as good as the record of what was run, what came out and which code it ran on. In this book every lab ends with a result that you can compare with the book's, and every chapter asks you to keep a short record of your own.
 
-This chapter answers two questions. How do you run a lab and its tests, and read what they print? And how do you write down what you did so that someone else can trust it?
+What is the least you must write down so that someone else can check your claim? The answer is three lines, and this chapter shows how to run a lab and its tests to get them.
 
 ### F9.2 Learning goals: Run a lab, read its output and write the record
 
@@ -2004,7 +1983,7 @@ The answers are under Chapter F9 in the free answers book, *Systems Design by Do
 
 ### F9.9 Design record: An evidence record for one run
 
-The artefact is an **evidence record**, here in its plainest form. Table F9.2 holds the record for the Chapter 1 run in the worked example.
+This **evidence record** (template in Appendix A) lets a reader decide how far to rely on the Chapter 1 result. The peak of 31.8 workers can be relied on, because anyone can run the command and compare. Nothing is claimed for the tests, and Table F9.2 says so in its own row.
 
 **Table F9.2.** Evidence record for the Chapter 1 lab run
 
@@ -2016,7 +1995,7 @@ The artefact is an **evidence record**, here in its plainest form. Table F9.2 ho
 | Not run | The tests: NOT ASSESSED |
 | Matches the book | Yes; the result is computed from fixed input |
 
-Now write the same record for a lab of your own.
+When you write one for another lab, look first at the last row. If the lab uses chance, record the seed there. If the result is a time, write that it depends on the machine, and name the machine.
 
 ### F9.10 Notes for practitioners: Evidence in production
 
@@ -2034,7 +2013,7 @@ Skippable on a first reading.
 - Is the seed recorded with every result that uses chance?
 - Does the record hold only repository paths, with no names or machine paths?
 
-*Failure stories.* No sourced failure story is cited here yet. A release approved on a note that said "tested" while the tests had not run is a teaching case. Chapter 84 on testing cites sourced cases.
+*Failure stories.* The third record in the lab says only `it worked`. As a teaching case, picture a release approved on that note. When it fails, nobody can say which version was tested, or whether any test ran.
 
 *Further reading.* Chapter F10 on the maths that the book uses and Chapter 84 on designing tests.
 
@@ -2044,8 +2023,6 @@ Skippable on a first reading.
 - A fixed seed makes counts and computed results reproducible; timings and ports vary by machine.
 - An evidence record holds the command, the result and the revision.
 - A check that you did not run is marked NOT ASSESSED and never left out or guessed.
-
-Further reading: Chapter F10 on the maths that the book uses and Chapter 84 on designing tests.
 
 ## Chapter F10: The maths in this book
 
@@ -2061,7 +2038,7 @@ A service answers 100 requests. Most take 80 to 100 milliseconds. Five take far 
 
 Nothing in that dashboard is false. It is the wrong number for the question. The book's later chapters use a small set of ideas from school maths again and again: averages and percentiles, powers and logarithms, the chance of several things going right, rates, and rough estimates. You do not need more than that, and you need to feel at home with it.
 
-This chapter answers two questions. Which numbers describe a service fairly, and which ones hide its worst moments? And how do you work out roughly how much a system can do, and check the estimate?
+Which numbers would have shown the trouble? And before a service is built, how do you work out roughly how much it can do?
 
 ### F10.2 Learning goals: Describe data fairly and estimate before you build
 
@@ -2100,7 +2077,7 @@ Think of a queue at a clinic. The average wait looks fine, while the last patien
 
 **Little's Law.** Rates join up through Little's Law (Chapter 2), which says that the average number of requests in a system equals the arrival rate times the average time each stays. At 50 requests per second, with each request taking 0.2 seconds, there are 10 requests in the system on average. You will use it to size queues and pools.
 
-**Estimate.** An estimate is a rough answer that you work out quickly, to the right size of number, before you build or measure. Eight workers that each take 40 milliseconds per request can do 25 requests per second each, so 200 in all. The estimate is not exact, because real times vary. So you check it by simulation, which is a program that mimics the system with chance in it and a fixed seed. If the two agree, you can trust the estimate. If they do not, the gap tells you something.
+**Estimate.** An estimate is a rough answer that you work out quickly, to the right size of number, before you build or measure. Eight workers that each take 40 milliseconds per request can do 25 requests per second each, so 200 in all. The estimate is not exact, because real times vary. So you check it by simulation, which is a program that mimics the system with chance in it and a fixed seed. If the two agree, uneven times have not upset the sum. If they do not, look for what the sum left out. The lab's simulation always has the next request ready, so it does not test a rush of arrivals.
 
 A **cost sheet** is an estimate in money: count what the month brings (requests, gigabytes stored, gigabytes sent out), multiply each by its price, and add the lines. Take a rural video service whose 2,000 viewers each watch 30 videos of 50 MB. It sends out 3,000 GB. At an assumed $0.08 per GB, that one line is $240 of a $248.48 bill (Table D.3, `labs/f10_maths/cost_sheet.py`). Check the model as well as the sums: data sent out, also called egress, follows what is watched and not what is stored.
 
@@ -2144,9 +2121,9 @@ Take the 100 response times from the lab: 50 at 80 ms, 30 at 90, 15 at 100, 3 at
 4. *Say what it means.* The mean is 146 ms and looks healthy, but one request in 20 takes 800 ms or more, and p99 is 25 times the median.
 5. *Estimate the capacity.* Eight workers, 40 ms each: 8 times 1,000 divided by 40 is 200 requests per second.
 6. *Check by simulation.* The lab sends 4,000 requests, with service times that vary by 20% either way, to the first free worker. It finds about 200. The estimate was close.
-7. *Use Little's Law once.* At 50 requests per second and 0.2 seconds each, 10 requests are in the system. If each worker holds one request at a time, you need at least 10 workers.
+7. *Use Little's Law once.* Take a second, slower service, where each request needs 0.2 seconds of work. At 50 requests per second, 10 requests are in progress on average. If each worker holds one at a time, 10 workers would never rest, so you need more than 10.
 
-Step 7 is the kind of check that saves a design: it tells you that a pool of 8 is too small before you build it.
+Step 7 can save a design. A pool of 8 workers at 0.2 seconds each finishes only 40 requests per second while 50 arrive, so the line grows without end. You know that before you build it.
 
 *Try it with.* Change the eight workers to ten, keep 40 ms each, and estimate the capacity. Then say what the mean would hide if two more requests took 2,000 ms.
 
@@ -2156,7 +2133,7 @@ Step 7 is the kind of check that saves a design: it tells you that a pool of 8 i
 - *The median.* You gain: A typical value that outliers cannot move. You pay: It says nothing about the worst cases. Choose this when the case is: what a typical user sees.
 - *A high percentile.* You gain: It shows the slow tail that users feel. You pay: It needs many values to be steady, and it is noisier than the median. Choose this when the case is: promises about response time.
 - *A quick estimate.* You gain: An answer in minutes, before any code. You pay: It ignores variation and waiting. Choose this when the case is: ruling designs in or out.
-- *A simulation.* You gain: It includes chance and waiting. You pay: It takes code and care, and it is only as good as its model. Choose this when the case is: checking an estimate that matters.
+- *A simulation.* You gain: It includes chance, and waiting too if you model the arrivals. You pay: It takes code and care, and it is only as good as its model. Choose this when the case is: checking an estimate that matters.
 
 ### F10.6 Common mistakes: Five ways the numbers fool you
 
@@ -2180,7 +2157,7 @@ Step 7 is the kind of check that saves a design: it tells you that a pool of 8 i
 4. Look at `percentile` in `stats.py`. Check that it matches the nearest-rank rule from section F10.3.
 5. Type `python` to start Python and enter `from labs.f10_maths.stats import simulate_capacity, estimate_capacity`. Then enter `simulate_capacity(4, 40)` and `estimate_capacity(4, 40)`, for 4 workers and 40 ms. They should agree again, near 100. Type `exit()` to leave Python.
 6. Run `python -B -m pytest -q tests/test_part0_f06_f10.py` and write an evidence record for it (Chapter F9).
-7. In Python, enter `import math` and then `math.log10(1000)`, and say what the logarithms in this chapter count: it prints 3.0 because 1,000 is three powers of ten.
+7. In Python, enter `import math` and then `math.log10(1000)`, and say what this logarithm counts. It prints 3.0 because 1,000 is 10 x 10 x 10, which is three tens multiplied together.
 8. Find the chance that three independent events, each with a chance of 0.95, all happen: `0.95 * 0.95 * 0.95`. It is about 0.857.
 9. Read the two charts in Figure F10.2. Start with the axis: write down where each one begins. Then find the `truncated axis` line in the output and say which of its two numbers each chart shows.
 
@@ -2203,7 +2180,7 @@ Figure F10.4 has two parts. In the upper part each row is one worker, and the di
 
 *When your result differs.* The mean, p50 and p99 must match exactly, because the values are fixed. The simulated capacity should sit within the 5% tolerance of the estimate. If it does not, check that you used eight workers and 40 ms.
 
-*Limits of the lab.* The response times are made up and the load is even. Real traffic comes in bursts and real workers share a database, so the estimate is a first check and not a forecast.
+*Limits of the lab.* The response times are made up, and in the simulation the next request is always ready. Real traffic comes in bursts and real workers share a database, so the estimate is a first check and not a forecast.
 
 *Check your work.* You have finished the lab when you can answer yes to each:
 
@@ -2235,11 +2212,25 @@ Figure F10.4 has two parts. In the upper part each row is one worker, and the di
 
 9. Time ten waits of your own, for water, a bus or a web page. Find the mean, the median and the 90th percentile by nearest rank. Say which number you would give to someone who is planning their day, and why.
 
+*Repair an estimate*
+
+10. A dairy cooperative wants a photo of the scale at every milk delivery, so that arguments about litres can be settled. It has 6,000 farmers, and each delivers twice a day. A photo is 300 KB. Every photo is kept for 90 days on two disks, so that one broken disk loses nothing. A quarter of the day's photos arrive in the busiest hour. All these figures are assumptions. Link speeds are given in kilobits per second (kb/s), and a *kilobit* is 1,000 bits. A colleague sends you this estimate:
+
+```
+Photos a day:     6,000 x 2 = 12,000
+Storage a day:    12,000 x 300 KB = 3.6 GB
+Storage needed:   3.6 GB x 30 days = 108 GB, so buy one 128 GB disk
+Photos a second:  12,000 / 86,400 = 0.14
+Link needed:      0.14 x 300 = 42 kb/s, so a 64 kb/s link will do
+```
+
+The first two lines are right. The other three hold four faults. Find each one, say how many times too small it makes the answer, and write the estimate again.
+
 The answers are under Chapter F10 in the free answers book, *Systems Design by Doing: Answers to the Questions*. Each states the answer, then the common wrong answer and why it is wrong.
 
 ### F10.9 Design record: A capacity estimate for one service
 
-The artefact is an **estimate record**, here in its smallest form: the inputs, the arithmetic and the check. Table F10.2 records the estimate for the eight-worker service.
+An **estimate record** (template in Appendix A) shows whether eight workers are enough for the load you expect. The sum gives 200 requests per second, and the simulation, with times that vary by 20% either way, gives 200 too. Table F10.2 also names what neither of them tested.
 
 **Table F10.2.** Capacity estimate for one service
 
@@ -2253,7 +2244,7 @@ The artefact is an **estimate record**, here in its smallest form: the inputs, t
 | Tolerance | Within 5% |
 | Not covered | Waiting under bursts; slow requests |
 
-Now write the same record for a service of your own.
+For a service of your own, measure the time per request, because every other line depends on it. Then write the busiest load you expect beside the estimate. If the two are close, the row "Not covered" is where the trouble will start.
 
 ### F10.10 Notes for practitioners: Percentiles and estimates in production
 
@@ -2269,19 +2260,17 @@ Skippable on a first reading.
 - Is every estimate checked by a simulation or a measurement?
 - Do charts of bars start at zero, and are the axes labelled?
 
-*Failure stories.* No sourced failure story is cited here yet. A dashboard that showed a healthy average while the slowest users gave up is a teaching case. Chapter 2 on latency and throughput cites sourced cases.
+*Failure stories.* The green dashboard is a teaching case, but the Simpson's paradox figures are real. They compare two treatments for kidney stones, with small stones as group 1 and large stones as group 2. Source: C. R. Charig and others, "Comparison of treatment of renal calculi by open surgery, percutaneous nephrolithotomy, and extracorporeal shockwave lithotripsy", *British Medical Journal*, 1986; counts checked in December 2026 against the table in a later review.
 
 *Further reading.* Chapter 2 on latency, throughput and Little's Law, Chapter F8 on how cost grows and Chapter 84 on designing tests.
 
 ### F10.11 Summary: Report the tail, multiply chances with care and check every estimate
 
-- The average hides a slow tail; the median shows the typical value and p99 shows the worst common case.
+- The average hides a slow tail; the median shows the typical value, and p99 is the time that 99 requests in 100 do not exceed.
 - A logarithm counts the halvings, so halving a million items down to one takes about 20 steps.
 - The chance that independent events all happen is the product of their chances.
 - Little's Law links the number in a system to the arrival rate and the time each stays.
 - A quick estimate is worth having, and a seeded simulation checks it; read the axis of every chart and ask what a total is counted from.
-
-Further reading: Chapter 2 on latency and throughput, and Chapter 84 on designing tests.
 
 #### Part 0 closer: Looking back
 

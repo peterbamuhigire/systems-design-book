@@ -3,6 +3,7 @@ import argparse
 import bisect
 import math
 import random
+import sys
 
 
 def simulate(arrival_rate, service_rate, n=200_000, seed=1, deterministic=False):
@@ -58,6 +59,8 @@ if __name__ == "__main__":
     args = ap.parse_args()
     mu = args.service_rate
 
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")      # so that λ prints even when the output goes to a file
     print(f"{'target':>6} {'rho':>5} {'req/s':>6} {'p50 ms':>7} {'p99 ms':>8} {'L':>6} {'λW':>6}")
     for target in [0.5, 0.7, 0.8, 0.9, 0.95, 0.99]:
         r = report(target * mu, mu)

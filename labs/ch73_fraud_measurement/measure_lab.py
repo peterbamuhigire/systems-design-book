@@ -5,12 +5,14 @@ between two models scored on the same transactions. Part B asks how long an
 online experiment must run to detect a better catch rate. Part C runs A/A
 tests (the same model in both arms) to check that the test itself is honest,
 and shows what happens when the experimenter looks every day and stops at the
-first good-looking result.
+first good-looking result. Part D compares the model's errors between groups
+of customers.
 """
 import argparse
 import hashlib
 import math
 import random
+from collections import Counter
 from statistics import NormalDist
 
 from labs.fraud import data, model
@@ -126,11 +128,42 @@ def aa_tests(salts=200, threshold=0.030, flags=None, alpha_each_day=0.05):
     return end / salts, peek / salts
 
 
+def group_errors(txns, scores, threshold=0.030, quiet=20, resamples=1000, seed=73):
+    """Errors by customer group. 'busy' and 'quiet' customers joined before day
+    0 and made at least, or fewer than, `quiet` transactions on days 0-29;
+    'new' ones joined later. Mules are left out. 'rates' holds the false-alarm
+    rate of each resample; customers are resampled, not transactions, because
+    one customer's payments are alike."""
+    network, meta, _ = data.load()
+    before = Counter(x.sender for x in network if x.day < 30)
+    groups = {g: {"per": {}, "frauds": 0, "caught": 0} for g in ("busy", "quiet", "new")}
+    for x, p in zip(txns, scores):
+        c = x.sender
+        if c in meta["mules"]:
+            continue
+        g = groups["new" if meta["signup"][c] > 0 else "quiet" if before[c] < quiet else "busy"]
+        f, n = g["per"].get(c, (0, 0))
+        g["per"][c] = (f + (p >= threshold and not x.fraud), n + (not x.fraud))
+        g["frauds"] += x.fraud
+        g["caught"] += x.fraud and p >= threshold
+    rng = random.Random(seed)
+    for g in groups.values():
+        per = list(g.pop("per").values())
+        g["customers"] = len(per)
+        g["flagged"], g["honest"] = (sum(v) for v in zip(*per))
+        g["rates"] = []
+        for _ in range(resamples):
+            f, n = (sum(v) for v in zip(*rng.choices(per, k=len(per))))
+            g["rates"].append(f / n)
+    return groups
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Chapter 73 lab")
     ap.add_argument("--resamples", type=int, default=200, help="bootstrap resamples (default 200)")
     ap.add_argument("--lift", type=float, default=0.05, help="improvement in catch rate to detect, e.g. 0.05 for 85%% to 90%% (default 0.05)")
     ap.add_argument("--salts", type=int, default=200, help="A/A tests to run in Part C (default 200)")
+    ap.add_argument("--quiet", type=int, default=20, help="transactions in 30 days below which a customer is quiet (default 20)")
     args = ap.parse_args()
 
     d, sc = scores()
@@ -159,3 +192,13 @@ if __name__ == "__main__":
     print(f"\nPart C: {args.salts} A/A tests on days 30-59 (same model in both arms; customers split by salted hash)")
     print(f"  tested once, after 30 days : {end:.1%} 'significant' (5% expected)")
     print(f"  tested daily, stop at p<0.05: {peek:.1%} 'significant'")
+
+    print("\nPart D: errors by customer group on days 30-44 (3 epochs, threshold 0.030)")
+    groups = group_errors(d["test"]["txns"], sc[3][1], quiet=args.quiet)
+    for name, g in groups.items():
+        lo, hi = interval(sorted(g["rates"]))
+        print(f"  {name:5} {g['customers']:5} customers: {g['flagged']:3} of {g['honest']:6,} honest flagged, "
+              f"{g['flagged'] / g['honest']:.2%} ({lo:.2%} to {hi:.2%}); caught {g['caught']} of {g['frauds']}")
+    gap = sorted(q - b for q, b in zip(groups["quiet"]["rates"], groups["busy"]["rates"]))
+    lo, hi = interval(gap)
+    print(f"  quiet minus busy, false alarms: {100 * lo:+.2f} to {100 * hi:+.2f} percentage points")

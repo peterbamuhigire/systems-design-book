@@ -53,7 +53,7 @@ def test_the_answers_never_mention_their_own_files_or_the_books_drafts():
         assert not re.search(r"ANSWERS\.md|book/part|first edition|as written\)|template form", text), f
         for head in re.findall(r"(?m)^## (.*)$", text):
             assert head in {"Lab steps", "Recall", "Apply", "Extend the lab", "Diagnose", "Interview question",
-                            "Write your own", "Exercises"}, (f, head)
+                            "Write your own", "Repair an estimate", "Exercises"}, (f, head)
 
 
 def test_readers_are_sent_to_the_answers_book_not_to_a_file():

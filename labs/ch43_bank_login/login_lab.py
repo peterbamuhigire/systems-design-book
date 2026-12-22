@@ -29,10 +29,18 @@ def slow_hash(pin, salt, n=2 ** 14):
 
 
 def customers(n=10_000, seed=43):
-    """PINs people really choose: a few favourites are very common."""
+    """An assumed mix of PINs: one customer in four picks from ten favourites,
+    the rest choose at random."""
     rng = random.Random(seed)
     favourites = ["1234", "0000", "1111", "1212", "7777", "2580", "1004", "2000", "4444", "6969"]
     return [rng.choice(favourites) if rng.random() < 0.25 else f"{rng.randrange(10_000):04d}" for _ in range(n)]
+
+
+def most_shared_hash(pins, salted=False, seed=432):
+    """How many customers share the most common stored hash."""
+    rng = random.Random(seed)
+    hashes = collections.Counter(fast_hash(p, rng.randbytes(16) if salted else b"") for p in pins)
+    return max(hashes.values())
 
 
 def guess_time(hasher, tries=20):
@@ -79,29 +87,27 @@ def verify(token, key, now):
 # ---------- Part C: refresh-token rotation ----------
 
 def thief_access_minutes(rotate, days=30, refresh_every_min=15, stolen_at_min=600, customer_active=True, seed=431):
-    """Malware copies a refresh token from the phone at minute 600. The customer
-    keeps using the app, refreshing every 15 minutes; the thief refreshes too.
-    Without rotation the stolen token works until it expires (30 days). With
-    rotation and reuse detection, the first time either party presents a token
-    that was already used, the whole family of tokens is revoked. With
-    customer_active=False the customer stops using the app at the theft."""
+    """Malware copies the refresh token just after the customer's refresh at
+    minute 600. The customer keeps using the app, refreshing every 15 minutes;
+    the thief refreshes too. Without rotation the stolen token works until it
+    expires (30 days). With rotation and reuse detection, the first time either
+    party presents a token that was already used, the whole family of tokens is
+    revoked. With customer_active=False the customer stops using the app at the
+    theft. Returns the minutes for which the stolen copy can be refreshed."""
     rng = random.Random(seed)
+    end = days * 24 * 60
     if not rotate:
-        return days * 24 * 60 - stolen_at_min
-    used, current, family_alive = set(), "t0", True
+        return end - stolen_at_min
+    used, current = set(), "t0"
     thief_token, n = None, 0
-    t = 0
-    while t < days * 24 * 60 and family_alive:
-        if t == stolen_at_min:
-            thief_token = current
+    for t in range(0, end, refresh_every_min):
         customer_here = customer_active or thief_token is None
         actors = (["customer"] if customer_here else []) + (["thief"] if thief_token else [])
         rng.shuffle(actors)
         for who in actors:
             token = current if who == "customer" else thief_token
             if token in used:
-                family_alive = False                    # reuse detected: revoke everything
-                break
+                return t - stolen_at_min                # reuse detected: revoke everything
             used.add(token)
             n += 1
             new = f"t{n}"
@@ -109,8 +115,9 @@ def thief_access_minutes(rotate, days=30, refresh_every_min=15, stolen_at_min=60
                 current = new
             else:
                 thief_token = new
-        t += refresh_every_min
-    return t - stolen_at_min
+        if t == stolen_at_min:
+            thief_token = current
+    return end - stolen_at_min
 
 
 # ---------- Part D: one-time codes (TOTP) ----------
@@ -143,11 +150,10 @@ if __name__ == "__main__":
     args = ap.parse_args()
 
     pins = customers()
-    by_hash = collections.Counter(fast_hash(p) for p in pins)
     print("Part A: 10,000 customers' PINs, if the database is stolen")
     common = collections.Counter(pins).most_common(3)
-    print(f"  unsalted hashes: the most common hash is shared by {by_hash.most_common(1)[0][1]:,} customers "
-          f"(their PIN is '{common[0][0]}'); with a salt per customer, no two hashes match")
+    print(f"  unsalted hashes: the most common hash is shared by {most_shared_hash(pins):,} customers "
+          f"(their PIN is '{common[0][0]}'); with a salt per customer, by {most_shared_hash(pins, salted=True)}")
     fast = guess_time(fast_hash, 2000)
     slow = guess_time(lambda pin: slow_hash(pin, b"0123456789abcdef", args.scrypt_n), 5)
     print(f"  SHA-256: {fast * 1e6:.1f} us a guess; every PIN of one customer tried in {fast * 10_000 * 1000:.0f} ms "
@@ -174,10 +180,10 @@ if __name__ == "__main__":
             result = f"rejected ({e})"
         print(f"  {label:36}: {result}")
 
-    print("\nPart C: malware copies a refresh token at 10:00; the customer keeps using the app")
+    print("\nPart C: malware copies a refresh token; the customer keeps using the app and refreshes every 15 minutes")
     for rotate in (False, True):
         m = thief_access_minutes(rotate)
-        print(f"  {'rotation with reuse detection' if rotate else 'no rotation (30-day token)':30}: the thief has access for {m:,} minutes")
+        print(f"  {'rotation with reuse detection' if rotate else 'no rotation (30-day token)':30}: the stolen copy works for {m:,} minutes")
 
     secret = b"12345678901234567890"
     ok = sum(totp(secret, t, digits=8) == code for t, code in RFC6238)

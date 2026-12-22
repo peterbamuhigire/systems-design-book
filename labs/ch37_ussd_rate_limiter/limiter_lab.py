@@ -4,7 +4,8 @@ Each subscriber may start 10 USSD sessions a minute. Four gateway nodes share
 the traffic, and any node can receive any subscriber's request, so the count
 must be shared. Part A shows why the shared counter must be updated
 atomically. Part B compares asking the shared store on every request with
-taking tokens from it in local batches, and with counting on each node alone.
+taking tokens from it in local batches, with counting on each node alone, and
+with sending each subscriber to one home node that counts for all.
 """
 import argparse
 import collections
@@ -18,10 +19,9 @@ LIMIT = 10                                   # sessions per subscriber per minut
 class Store:
     """The shared counter store. Every call is one network round trip."""
 
-    def __init__(self, atomic=True):
+    def __init__(self):
         self.counts = collections.Counter()
         self.lock = threading.Lock()
-        self.atomic = atomic
         self.round_trips = 0
 
     def get(self, key):

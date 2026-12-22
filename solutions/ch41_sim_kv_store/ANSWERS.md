@@ -5,7 +5,7 @@
 - **Step 2.** With 3 replicas and each node down 5% of the time, over 20,000 operations: W=1, R=1 fails 3 writes and returns 422 stale reads; W=2, R=1 fails 80 writes and returns 390 stale reads; W=2, R=2 fails 81 writes and 67 reads and returns no stale read; W=3, R=1 fails 1,443 writes; W=1, R=3 fails 1,421 reads. Every setting with R + W > 3 returns no stale read; the larger W or R, the more operations fail when nodes are down.
 - **Step 3.** With `--p-down 0.2`: W=1, R=1 returns 1,618 stale reads; W=2, R=2 none, but fails 988 writes and 1,102 reads; W=3, R=1 fails 4,883 writes.
 - **Step 4.** When n3 is down for a third of the day, it should hold 12,285 records and comes back with 4,018 out of date. With hinted handoff, the next node on the ring keeps the writes n3 missed and hands them over when it returns: 0 out of date.
-- **Step 5.** To find the 37 records on which two replicas of 50,000 disagree, comparing every record sends all 50,000. A Merkle tree with 1,024 leaves compares 379 hashes and then 3,574 records in the leaves whose hashes differ, and finds all 37. With `--leaves 64`, 113 hashes and 45,304 records.
+- **Step 5.** To find the 37 records on which two replicas of 50,000 disagree, comparing every record reads 100,000, which is 50,000 on each side. A Merkle tree with 1,024 leaves compares 379 hashes and then reads 3,574 records (both copies counted) in the leaves whose hashes differ, and finds all 37. With `--leaves 64`, 113 hashes and 45,304 records.
 
 ## Recall
 
@@ -21,7 +21,7 @@
 
 5. Measured with `python -m solutions.ch41_sim_kv_store.extensions`, with N=5 and nodes down 20% of the time: W=3, R=3 fails 584 writes and 627 reads; W=4, R=2 fails 2,606 writes and 87 reads; W=2, R=4 fails 62 writes and 2,579 reads; W=5, R=1 fails 6,628 writes and 3 reads; all four give no stale reads. W=2, R=2 (R + W = 4, not more than 5) fails only 72 writes and 87 reads but returns 249 stale reads. Choose the split by whether registrations or fraud checks must keep working when nodes fail.
 6. Measured: with W=1, R=2 (not a strict quorum), 26 reads are stale without read repair and 17 with it. Writing the newest version back to the replicas a read asked shrinks the window in which later reads can be stale.
-7. Measured: Merkle trees with 64, 256, 1,024, 4,096 and 16,384 leaves compare 113, 231, 379, 531 and 661 hashes and then exchange 45,304, 13,332, 3,574, 950 and 248 records. More leaves cost a few more hash comparisons and save many records; real stores choose a depth so that leaves hold a few records each.
+7. Measured: Merkle trees with 64, 256, 1,024, 4,096 and 16,384 leaves compare 113, 231, 379, 531 and 661 hashes and then read 45,304, 13,332, 3,574, 950 and 248 records, counting both copies. More leaves cost a few more hash comparisons and save many records; real stores choose a depth so that leaves hold a few records each.
 
 ## Diagnose
 

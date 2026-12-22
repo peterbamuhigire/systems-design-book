@@ -12,7 +12,7 @@
 
 1. The trace id and its own span id (the parent id for the next service), in the `traceparent` header.
 2. 300 - 100 = 200 ms (the two children overlap, so together they cover 100 ms).
-3. Whole traces must be buffered in memory until they finish, and all spans of a trace must reach the same collector; decisions are delayed by the buffer time.
+3. Whole traces must be held in memory for a set waiting time, and all spans of a trace must reach the same collector; decisions are delayed by the buffer time.
 
 ## Apply
 

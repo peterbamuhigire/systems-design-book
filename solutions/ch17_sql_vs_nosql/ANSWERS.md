@@ -41,3 +41,14 @@
     Sample: one teacher's name appears on the report cards of 8 classes of 40 pupils, 320 cards. In the relational model the name is one row, so a change is 1 write, and showing a card joins pupil, class and teacher. In the document model the change is 320 writes, and a stop after 100 leaves 220 cards with the old name. The school chooses the relational model for live data. A card already printed keeps the name it had on that day, so a copy in the archive is right.
 
     The common mistake is to treat every copy as wrong. A record of what was true on a date should not change later.
+
+## Choose a row key
+
+13. The table holds 60 × 24 × 30 = 43,200 rows. Checked with `python -m solutions.ch17_sql_vs_nosql.row_keys`:
+
+    - Clinic first, then time: one fridge's month is 720 rows in 1 scan; all fridges in the last hour are 60 rows in 60 scans.
+    - Time first, then clinic: one fridge's month is 720 rows in 720 scans; all fridges in the last hour are 60 rows in 1 scan.
+
+    Keep the clinic-first table and add a small one with a single row per clinic, overwritten each hour. Each question is then one scan, and the writes go from 60 × 24 = 1,440 a day to 2,880.
+
+    The common wrong answer compares only the rows read. Those are the same for both keys, 720 and 60; the number of separate scans is what changes.

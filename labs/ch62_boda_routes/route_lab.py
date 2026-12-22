@@ -87,7 +87,7 @@ def route(edges, start, goal, assumed_kmh=None, spacing_m=200):
 
 def compare(trips=100, seed=620):
     """Dijkstra, A* with an honest estimate (40 km/h, the fastest road) and A*
-    with an optimistic-looking but wrong one (20 km/h, which overestimates)."""
+    with a wrong one (20 km/h, which overestimates the time left)."""
     edges = city_graph()
     rng = random.Random(seed)
     nodes = list(edges)

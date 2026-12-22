@@ -23,10 +23,6 @@ def check_record(text):
     return [k for k in ("command", "result", "revision") if k not in found]
 
 
-def matches_committed(output):
-    return RESULT_LINE in output
-
-
 def main():
     good = build_record("python -B -m labs.ch01_scalability.usl_lab", RESULT_LINE, "abc1234")
     unrun = build_record("python -B -m pytest -q", None, "abc1234")

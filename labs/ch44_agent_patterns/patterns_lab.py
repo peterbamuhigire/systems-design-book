@@ -52,31 +52,32 @@ def dual_write(outbox, n=10_000, crash=0.01, seed=44):
 # ---------- Part B: leases and fencing tokens ----------
 
 def settlement(fencing, freeze_at=95, freeze_s=40, lease_s=30, until=240):
-    """Worker A holds a 30-second lease, renewed every 10 s, and settles the
-    previous half-minute's transactions every 30 s (at 5, 35, 65, 95 ...).
+    """Worker A holds a 30-second lease, renewed every 10 s, and settles one
+    half-minute's transactions every 30 s, 5 s after it ends (at 5, 35, 65, 95 ...).
     At t=95 it checks its lease (valid until 120), starts writing the batch for
-    90-120, and freezes for 40 s (a long garbage-collection pause). The lease
-    expires at 120; worker B takes it with the next token and settles 90-120
-    itself. At 135 A wakes and finishes its write. The store either accepts
-    any write, or (fencing) refuses a token lower than one it has seen.
-    Returns (writes accepted, periods settled twice)."""
+    60-90, and freezes for 40 s (a long garbage-collection pause). The lease
+    expires at 120; worker B takes it with the next token, finds 60-90 not
+    settled and settles it, then takes the next half-minute every 30 s. At 135
+    A wakes and finishes its write. The store either accepts any write, or
+    (fencing) refuses a token lower than one it has seen. Period k ends at
+    30 * k. Returns (writes accepted, periods settled twice)."""
     expires = (freeze_at // 10) * 10 + lease_s             # A's last renewal before the freeze, plus the lease
     wake = freeze_at + freeze_s
     jobs = []                                              # (time the write lands, worker, token, period)
     for t in range(5, until, 30):
-        if t < freeze_at:
+        if t < freeze_at or (t > freeze_at and wake <= expires):
             jobs.append((t, "A", 1, t // 30))
         elif t == freeze_at:
             jobs.append((wake, "A", 1, t // 30))           # started before the freeze, lands after it
     if wake > expires:                                     # B takes over while A is frozen
-        for t in range(expires, until, 30):
-            jobs.append((t, "B", 2, t // 30 - 1 if t == expires else t // 30))
+        for k, t in enumerate(range(expires, until, 30)):
+            jobs.append((t, "B", 2, freeze_at // 30 + k))  # from the first half-minute not settled
     highest, accepted, periods = 0, [], {}
     for t, worker, token, period in sorted(jobs):
         if fencing and token < highest:
             continue                                       # refused: a newer lease holder has written
         highest = max(highest, token)
-        accepted.append((t, worker))
+        accepted.append((t, worker, period))
         periods[period] = periods.get(period, 0) + 1
     return accepted, sum(1 for c in periods.values() if c > 1)
 

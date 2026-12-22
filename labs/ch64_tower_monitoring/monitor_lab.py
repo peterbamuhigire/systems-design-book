@@ -53,11 +53,11 @@ def encode(points):
         dod = delta - prev_delta
         if dod == 0:
             out.write(0, 1)
-        elif -63 <= dod <= 64:
+        elif -64 <= dod <= 63:
             out.write(0b10, 2), out.write(dod, 7)
-        elif -255 <= dod <= 256:
+        elif -256 <= dod <= 255:
             out.write(0b110, 3), out.write(dod, 9)
-        elif -2047 <= dod <= 2048:
+        elif -2048 <= dod <= 2047:
             out.write(0b1110, 4), out.write(dod, 12)
         else:
             out.write(0b1111, 4), out.write(dod, 32)

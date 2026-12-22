@@ -5,8 +5,8 @@ from labs.ch45_token_hashing import hashing_lab as lab
 
 
 def server_fails(vnodes_list=(1, 100), dead="s3"):
-    """ex5: s3 fails; its meters go to the next server on the ring. How many
-    servers receive them, and how loaded is the busiest afterwards?"""
+    """ex5: one server fails; its meters go to the next server on the ring. How
+    many servers receive how many meters, and how loaded is the busiest afterwards?"""
     keys = lab.meters()
     eight = {f"s{i}": 1 for i in range(8)}
     out = []
@@ -15,7 +15,7 @@ def server_fails(vnodes_list=(1, 100), dead="s3"):
         after = lab.Ring({s: 1 for s in eight if s != dead}, v)
         receivers = collections.Counter(after.owner(k) for k in keys if before.owner(k) == dead)
         load = collections.Counter(after.owner(k) for k in keys)
-        out.append((v, len(receivers), max(load.values()) / (len(keys) / 7)))
+        out.append((v, len(receivers), sum(receivers.values()), max(load.values()) / (len(keys) / 7)))
     return out
 
 
@@ -39,9 +39,10 @@ def bounds(cs=(1.05, 1.1, 1.25, 1.5, 2.0)):
 
 
 if __name__ == "__main__":
-    for v, n, peak in server_fails():
-        print(f"ex5 {v:3} virtual node{'s' if v > 1 else ''}: s3's meters go to {n} server{'s' if n > 1 else ''}; "
-              f"busiest server then holds {peak:.2f} x its share")
+    for dead in ("s3", "s4"):
+        for v, n, meters, peak in server_fails(dead=dead):
+            print(f"ex5 {v:3} virtual node{'s' if v > 1 else ''}: {dead}'s {meters:,} meters go to {n} server{'s' if n > 1 else ''}; "
+                  f"busiest server then holds {peak:.2f} x its share")
     for v, pts, imb in ring_sizes():
         print(f"ex6 {v:3} virtual nodes: {pts:,} points on the ring; busiest server {imb:.2f} x its share")
     for c, peak, spilled in bounds():

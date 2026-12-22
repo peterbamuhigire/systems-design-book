@@ -8,6 +8,7 @@
 - **Step 5.** With `--keep-warm-min 1`, there are 563 cold starts, 25 at noon, and every night request is cold.
 - **Step 6.** With the lab's prices, a day costs $0.29 serverless against $2.40 for two always-on servers; at 10 times the traffic, $2.93 against $3.60; at 30 times, $8.79 against $7.20; at 100 times, $29.31 against $21.60. Serverless first costs more at 16.5 times today's traffic.
 - **Step 7.** With `--cold-ms 3000`, the counts barely change (58 cold starts), but each one now costs a user 3 seconds; at night that is 39% of requests.
+- **Step 8.** Keeping every log record, the year costs UGX 1,032,000 and storage is the largest line, 468,000. Keeping three months, it costs UGX 762,000, storage falls to 198,000 and running time, 216,000, becomes the largest.
 
 ## Recall
 
@@ -40,3 +41,7 @@
    Sample, with invented prices: hiring a maize sheller costs 5,000 shillings a bag, and owning one costs 200,000 shillings a month. The break-even is 200,000 / 5,000 = 40 bags. An ordinary month has 12 bags, 60,000 shillings hired, so hire. If a neighbour's crop brought the total to 50 bags, owning would save 50,000 shillings.
 
    The common mistake is to compare the two costs in the busiest month only, or to forget that an owned machine costs money while it stands idle.
+
+## Price a year
+
+11. Sending is the same every month: 100 x 350 = UGX 35,000, so 420,000 over the year. Storage in month m holds 40 x m GB and costs 4,000 x m: 4,000 in month 1 and 48,000 in month 12. The months 1 to 12 add up to 78, so the year is 78 x 4,000 = UGX 312,000. Storage first costs more than sending in month 9 (36,000 against 35,000). Over this year sending is the larger line, so cut it first: sending each doctor a smaller copy of the scan at half the size saves UGX 210,000. Look again before the second year, when storage is the larger line in every month. The common mistake is to charge storage for only the 40 GB added each month, which gives 48,000 and hides the growth.

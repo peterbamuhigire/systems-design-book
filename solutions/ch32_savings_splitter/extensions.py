@@ -19,9 +19,9 @@ def extra_shillings(rotate):
 def weighted_split(amount, weights):
     """ex6: split by weights (e.g. shares held) with the largest-remainder method."""
     total = sum(weights)
-    exact = [amount * w / total for w in weights]
-    shares = [int(x) for x in exact]
-    order = sorted(range(len(weights)), key=lambda i: exact[i] - shares[i], reverse=True)
+    shares, remainders = zip(*(divmod(amount * w, total) for w in weights))
+    shares = list(shares)
+    order = sorted(range(len(weights)), key=lambda i: remainders[i], reverse=True)
     for i in order[: amount - sum(shares)]:
         shares[i] += 1
     return shares
@@ -55,7 +55,7 @@ def optimal_cost(sizes=(8, 10, 12, 14), seed=321):
 if __name__ == "__main__":
     print(f"ex5 extra shillings paid, always starting with the first member: {extra_shillings(False)}")
     print(f"ex5 extra shillings paid, rotating the start:                   {extra_shillings(True)}")
-    print(f"ex6 10,000 → 3:2:2 → {weighted_split(10000, [3, 2, 2])}")
+    print(f"ex6 10,000 in the proportions 3:2:2: {weighted_split(10000, [3, 2, 2])}")
     br, bl, n = weighted_check()
     print(f"ex6 {n:,} random weighted splits: rounding each share misses the total {br:,} times; "
           f"largest remainder {bl}")

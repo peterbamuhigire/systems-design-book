@@ -19,7 +19,7 @@
 
 ## Extend the lab
 
-5. Measured with `python -m solutions.ch45_token_hashing.extensions`: when server s3 fails, with 1 point per server all of its meters go to its single neighbour, and the busiest server then holds 1.89 times its share of the remaining 7; with 100 virtual nodes they spread over all 7 survivors and the busiest holds 1.11 times its share.
+5. Measured with `python -m solutions.ch45_token_hashing.extensions`: with 1 point per server, all of a failed server's meters go to one neighbour. For s3 that is only 94 meters, because its arc is tiny. The busiest server then holds 1.89 times its share of the remaining 7, but it was already that busy before the failure. When s4 fails, its 14,462 meters all go to s6, which rises from 16,646 to 31,108, 2.18 times its share. With 100 virtual nodes the meters of either server spread over all 7 survivors, and the busiest holds 1.11 times its share after s3 fails and 1.09 after s4. A high figure after a failure proves nothing until you compare it with the figure before.
 6. Measured: 10, 50, 100, 200 and 500 virtual nodes per server put 80, 400, 800, 1,600 and 4,000 points on the ring, and the busiest server holds 1.47, 1.18, 1.09, 1.14 and 1.02 times its share. Evenness improves roughly with the square root of the points, not steadily: 200 happened to be worse than 100 here.
 7. Measured on the small ring: c = 1.05, 1.1, 1.25, 1.5 and 2 hold the busiest server to 1.05, 1.10, 1.25, 1.46 and 1.46 times the average, sending 8.6%, 5.3%, 2.6%, 0% and 0% of requests to a server that does not own the meter (and so must fetch its state). A bound looser than the natural imbalance does nothing.
 

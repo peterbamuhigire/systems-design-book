@@ -10,7 +10,8 @@ Labels such as 'Example' are not terms (IGNORE below). The glossary
 (default book/glossary.md) holds one entry per line starting with the bold term.
 Findings, per converted chapter (tools/converted.txt):
   missing   a term defined in the chapter has no glossary entry
-  unused    a glossary entry is defined in no chapter of the book (whole book)
+  unused    a glossary entry is defined in no chapter of the book (whole book);
+            a term introduced in italics inside a paragraph counts as defined
   abbrev    (report only, never fails; SK-10) an abbreviation of 2 to 6 capitals
             whose first use in a chapter is neither 'long form (ABBR)' nor
             'ABBR (long form)'; common ones are listed in KNOWN_ABBREV
@@ -146,7 +147,7 @@ def run(paths, chapter_spec=None, gate=False, conv=None, glossary=GLOSSARY):
         rows.append((label, isconv, found, f))
     if gloss is not None and want is None:
         for t, n in gloss.items():
-            if t not in defined_in:
+            if t not in defined_in and not any(f"*{t}*" in body for body in bodies.values()):
                 rows.append(("glossary", True, [(n, "unused", f"glossary term {t!r} is defined in no chapter")], pathlib.Path(glossary)))
     failed = gate and any(k in ("missing", "unused") and c for _, c, fi, _ in rows for _, k, _ in fi)
     return rows, failed

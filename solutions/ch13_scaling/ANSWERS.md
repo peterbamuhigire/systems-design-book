@@ -6,7 +6,7 @@ Code for step 6 and exercise 5 is in `scheduled.py`; run `python -m solutions.ch
 
 - **Step 2.** n = ceil(3000 / (250 × 0.75)) + 1 = 16 + 1 = 17 machines; 17 × 24 = 408 units.
 - **Step 3.** At 16:55 the autoscaler sizes the fleet for 1,500 tx/s: ceil(1500 / 187.5) + 1 = 9 machines, 2,250 tx/s of capacity. At 17:00 load jumps to 3,000. The 17:00 decision asks for 8 more, which start serving at 17:10, so the fleet is overloaded from 17:00 to 17:09: 10 minutes, at a worst utilisation of 3000 / 2250 = 133%.
-- **Step 4.** With `--boot-min 2` the overload lasts 2 minutes; with `--boot-min 5`, 5 minutes. The overload is exactly the boot time, because the decision happens at the moment of the jump.
+- **Step 4.** With `--boot-min 2` the overload lasts 2 minutes; with `--boot-min 5`, 5 minutes. The overload is exactly the boot time, because a decision falls at the very moment of the jump. If the jump came just after a decision, the wait for the next one would be added.
 - **Step 5.** With `--target-util 0.6` the overload still lasts 10 minutes and cost rises to 235 units. Running cooler adds headroom (worst utilisation 109% instead of 133%), but a fleet sized at 60% for 1,500 tx/s cannot carry 3,000. A step change needs capacity added before it.
 - **Step 6.** Predicted answer, checked in exercise 5: requesting 17 machines at 16:45 (ready at 16:55) and keeping them until 17:30 removes the overload completely: 0 minutes overloaded, worst utilisation 71%, for 196 units instead of 194.
 

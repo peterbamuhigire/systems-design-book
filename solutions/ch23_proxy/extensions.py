@@ -111,7 +111,7 @@ def ex7():
 if __name__ == "__main__":
     sent, hits, wrong = ex5()
     print(f"ex5 key by URL + cookie: my-results {hits['my-results']} of {sent['my-results']} to origin; "
-          f"students shown someone else's results: {wrong}")
+          f"results pages answered with someone else's results: {wrong}")
     sent, hits, _ = ex6()
     print(f"ex6 three proxies, round robin: pass lists {hits['pass-list']} of {sent['pass-list']} to origin "
           f"(one proxy: 48); logo {hits['logo.png']}")

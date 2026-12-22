@@ -98,7 +98,6 @@ def part_c(input_range="max", detail=False):
     cols = list(zip(*d["train"]["X"]))
     if input_range == "max":
         x_scale = [max(abs(v) for v in c) / 127 or 1.0 for c in cols]
-        ranges = x_scale
     else:
         x_scale = [sorted(abs(v) for v in c)[int(0.99 * (len(c) - 1))] / 127 or 1.0 for c in cols]
     ranges = x_scale

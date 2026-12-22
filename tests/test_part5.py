@@ -1,4 +1,5 @@
 """Checks for Part 5 (Chapters 35 to 46), including extension answers."""
+import itertools
 import sys
 import random
 
@@ -44,7 +45,8 @@ def test_ch36_priority_retry_failover():
 
 def test_ch36_extensions():
     from solutions.ch36_farm_alerts import extensions as ex
-    assert [t for _, _, t, _ in ex.breaker_thresholds()] == [2, 84, 0, 39, 0, 0]
+    # one trip is one switch to the backup, however many sends fail in that second
+    assert [t for _, _, t, _ in ex.breaker_thresholds()] == [2, 41, 0, 37, 0, 0]
     fast, slow = ex.no_backoff()
     assert (fast["warning_lost"], slow["warning_lost"]) == (14_129, 271)
     assert [p for _, p, _ in ex.backup_sizes()] == [604, 332, 242, 196]
@@ -191,6 +193,7 @@ def test_ch43_hashing_tokens_rotation_totp():
     pins = ch43.customers()
     assert max(__import__("collections").Counter(pins).values()) == 280
     assert ch43.slow_hash("1234", b"a" * 16, 1024) != ch43.slow_hash("1234", b"b" * 16, 1024)
+    assert ch43.most_shared_hash(pins) == 280 and ch43.most_shared_hash(pins, salted=True) == 1
     key, now = b"k", 1_800_000_000
     tok = ch43.sign({"sub": "x", "exp": now + 900}, key)
     assert ch43.verify(tok, key, now)["sub"] == "x"
@@ -219,6 +222,9 @@ def test_ch44_patterns():
     assert (plain["lost"], outbox["lost"], outbox["duplicates"]) == (109, 0, 107)
     assert len(ch44.settlement(False)[0]) == 8 and ch44.settlement(False)[1] == 1
     assert ch44.settlement(True)[1] == 0
+    for pause in (10, 40):              # every half-minute is settled, in order, and only once with fencing
+        settled = [period for _, _, period in ch44.settlement(True, freeze_s=pause)[0]]
+        assert settled == list(range(len(settled))) and len(settled) >= 7
     assert ch44.queue_run() == (12_000, 0, 13.0) and ch44.queue_run(1000) == (0, 12_000, 1.0)
     one, hedged = ch44.hedging(), ch44.hedging(30)
     assert round(one[1], 1) == 509.2 and round(hedged[1], 1) == 39.2 and round(hedged[3], 3) == 0.021
@@ -250,12 +256,22 @@ def test_ch45_ring():
 
 def test_ch45_extensions():
     from solutions.ch45_token_hashing import extensions as ex
-    assert [(v, n, round(p, 2)) for v, n, p in ex.server_fails()] == [(1, 1, 1.89), (100, 7, 1.11)]
+    assert [(v, n, m, round(p, 2)) for v, n, m, p in ex.server_fails()] == [(1, 1, 94, 1.89), (100, 7, 13_434, 1.11)]
+    assert [(v, n, m, round(p, 2)) for v, n, m, p in ex.server_fails(dead="s4")] == [(1, 1, 14_462, 2.18), (100, 7, 13_565, 1.09)]
     assert [round(i, 2) for _, _, i in ex.ring_sizes()] == [1.47, 1.18, 1.09, 1.14, 1.02]
     assert [round(s, 3) for _, _, s in ex.bounds()] == [0.086, 0.053, 0.026, 0.0, 0.0]
 
 
 from labs.ch46_receipt_ids import receipt_id_lab as ch46
+
+
+@pytest.mark.parametrize("policy", ["wait", "refuse", "ignore"])
+def test_ch46_a_full_millisecond_is_not_a_clock_step(policy):
+    """10,000 IDs a millisecond, from a clock that never goes back: no repeats, none refused."""
+    ticks = itertools.count()
+    gen = ch46.Generator(7, clock=lambda: ch46.EPOCH_MS + next(ticks) // 10_000, on_rollback=policy)
+    ids = [gen.next_id() for _ in range(40_000)]
+    assert len(set(ids)) == 40_000 and ids == sorted(ids)
 
 
 def test_ch46_ids():

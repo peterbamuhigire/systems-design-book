@@ -27,7 +27,7 @@
 
 ## Diagnose
 
-8. One pool means one slow route can take every worker: with 40 requests a second at 5 s each, the slow route alone asks for 200 workers, so the cheap route queues behind it. Give each route its own bulkhead (a worker limit near rate times time, plus headroom) and a timeout near that service's p99, so the slow registry fails fast and the others keep their workers.
+8. One pool means one slow route can take every worker: at, say, 40 requests a second and 5 s each, the slow route alone asks for 200 workers, so the cheap route queues behind it. Give each route its own bulkhead (a worker limit near rate times time, plus headroom) and a timeout near that service's p99, so the slow registry fails fast and the others keep their workers.
 
 9. First flaw: the rename leaked to callers; an adapter in the gateway should map `tax_id` to `taxpayer_number`, so the old client keeps working until it is retired. Second flaw: the penalty exemption is a business rule; it belongs in the tax service, where its owners can test it, and not in the gateway, where every team must change it. The adapter renames and reshapes; it never decides.
 

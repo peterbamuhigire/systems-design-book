@@ -14,7 +14,8 @@ def percentile(values, p):
     if not 0 <= p <= 100:
         raise ValueError("p must be between 0 and 100")
     ordered = sorted(values)
-    rank = max(1, math.ceil(p / 100 * len(ordered)))
+    # Multiply before dividing: 7 / 100 * 100 is 7.000000000000001, which rounds up to 8.
+    rank = max(1, math.ceil(p * len(ordered) / 100))
     return ordered[rank - 1]
 
 
@@ -46,7 +47,11 @@ def estimate_capacity(workers, service_ms):
 
 
 def simulate_capacity(workers, service_ms, seed=1, requests=4000):
-    """Closed system: a request goes to the first free worker; service time varies +/-20%."""
+    """Closed system: a request goes to the first free worker; service time varies +/-20%.
+
+    The next request is always ready, so this tests the estimate against uneven service
+    times only. It says nothing about waiting or about a rush of arrivals.
+    """
     rng = random.Random(seed)
     free_at = [0.0] * workers
     heapq.heapify(free_at)
