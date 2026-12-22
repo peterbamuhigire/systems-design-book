@@ -130,3 +130,43 @@ def test_describe_and_slug():
     d = ex.describe("chapter", "3", "Name", "x")
     assert 150 <= len(d) <= 300
     assert ex.slug("The CAP theorem!") == "the-cap-theorem"
+
+
+BOOK = """# Part 9: Test part
+
+*The problem.* A design can be clever and still be wrong. A second sentence.
+
+*At the end of this part* you can test a design. More.
+
+## Chapter 16: Load balancing
+
+*Needs: nothing. You will meet: load balancer, round robin, `p99`. Time: about 1 hour.*
+
+### 16.1 The problem: A fair balancer sends a failing server its full share
+
+### 16.2 Learning goals: Compute a slow server's load and compare four algorithms
+"""
+
+
+def test_describes_a_chapter_and_a_part_from_the_book_text(tmp_path):
+    (tmp_path / "part9.md").write_text(BOOK, encoding="utf-8")
+    subject, words = ex.from_book("chapter", "16", "Load balancing", tmp_path)
+    assert subject.startswith("Chapter 16 of Systems Design by Doing: Load balancing. A fair balancer sends a "
+                              "failing server its full share. Compute a slow server\u2019s load")
+    assert 150 <= len(subject) <= 300
+    assert words == "systems design; load balancing; load balancer; round robin; p99"
+    subject, words = ex.from_book("part", "9", "Test part", tmp_path)
+    assert "A design can be clever and still be wrong. By the end you can test a design." in subject
+    assert 150 <= len(subject) <= 300 and "Load balancing" in words
+    assert ex.from_book("chapter", "16", "Another title", tmp_path) is None
+
+
+def test_every_chapter_and_part_of_the_book_has_a_description():
+    import re
+    for path in sorted((ROOT / "book").glob("part[0-9].md")):
+        for kind, label, title in re.findall(r"(?m)^##? (Part|Chapter) (F?\d+): (.*)$", path.read_text(encoding="utf-8")):
+            made = ex.from_book(kind.lower(), label, title)
+            assert made, f"{kind} {label}"
+            assert 150 <= len(made[0]) <= 300, f"{kind} {label}: {len(made[0])} characters"
+            assert not re.search(r"[*`]|\.\.\.|\d+ Systems Design", made[0]), made[0]
+            assert len(made[1].split(";")) >= 3, f"{kind} {label}: {made[1]}"

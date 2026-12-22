@@ -216,6 +216,59 @@ def write_metadata(doc, row):
 
 
 # ------------------------------------------------------------ descriptions
+def _plain(text):
+    return re.sub(r"\s+", " ", re.sub(r"[*`]", "", text)).replace("'", "\u2019").strip()
+
+
+def _join(parts, limit=300):
+    """The first sentence, then each later one that still fits."""
+    out = parts[0]
+    for p in parts[1:]:
+        if len(out) + 1 + len(p) <= limit:
+            out += " " + p
+    return out
+
+
+def from_book(kind, label, title, book=ROOT / "book"):
+    """(description, keywords) from the book's own Markdown, or None when it has no such chapter or part.
+
+    A chapter is described by its problem and goals headings and the terms it introduces;
+    a part by its problem, what the reader can do at the end, and its chapter titles.
+    """
+    head = re.compile(rf"(?m)^##? {kind.capitalize()} {re.escape(label)}: (.*)$")
+    for path in sorted(pathlib.Path(book).glob("part[0-9].md")):
+        text = path.read_text(encoding="utf-8")
+        m = head.search(text)
+        if m and _plain(m.group(1)) == _plain(title):
+            break
+    else:
+        return None
+    name = _plain(title)
+    lead = f"{kind.capitalize()} {label} of {TITLE}: {name}."
+    if kind == "part":
+        problem = re.search(r"\*The problem\.\*\s+(.*?[.?!])(?=\s)", text)
+        end = re.search(r"\*At the end of this part\*,? (you can .*?\.)(?=\s)", text)
+        parts = [lead] + ([_plain(problem.group(1))] if problem else [])
+        parts += ["By the end " + _plain(end.group(1))] if end else []
+        parts.append("Every chapter ends in a lab you run on your own computer.")
+        words = [_plain(t) for t in re.findall(r"(?m)^## Chapter F?\d+: (.*)$", text)]
+    else:
+        body = re.split(r"(?m)^## ", text[m.end():])[0]
+        heads = [re.search(rf"(?m)^### {re.escape(label)}\.{n} (?:The problem: |Learning goals: )?(.*)$", body)
+                 for n in (1, 2)]
+        parts = [lead] + [_plain(h.group(1)).rstrip(".") + "." for h in heads if h]
+        parts.append("With a lab you run on your own computer.")
+        met = re.search(r"You will meet: (.*?)\. Time:", body)
+        terms = re.sub(r" \([^)]*\)", "", _plain(met.group(1))) if met else ""
+        words = [w.strip() for w in re.split(r"[,;] ", terms) if w.strip()][:8]
+    keys = []
+    for w in KEEP_KEYWORDS + [name if name[:2].isupper() else name[0].lower() + name[1:]] + words:
+        w = w.replace(";", ",")
+        if w.lower() not in [k.lower() for k in keys]:
+            keys.append(w)
+    return _join(parts), "; ".join(keys)
+
+
 def _chapter_text(master, first, last):
     return " ".join(master[i].get_text() for i in range(first, last + 1))
 
@@ -269,8 +322,9 @@ def extract(master_path, kind, label, out, meta_rows):
     add_cover(doc, heading, f"Pages {first + 1} to {last + 1} of the book")
     add_back(doc)
     doc.set_toc([[1, "Cover", 1]] + [[lv, t, p - first + 1] for lv, t, p in toc])
+    subject, words = from_book(kind, label, title) or (describe(kind, label, title, text), keywords_for(title, text))
     row = {"file": fname, "title": f"{TITLE}, {heading}", "author": AUTHOR,
-           "subject": describe(kind, label, title, text), "keywords": keywords_for(title, text),
+           "subject": subject, "keywords": words,
            "language": "en-GB", "rights": RIGHTS, "publisher": SITE,
            "identifier": f"https://{SITE}/pdf/{fname}",
            "relation": f"Extract of {TITLE}, pages {first + 1} to {last + 1}",
