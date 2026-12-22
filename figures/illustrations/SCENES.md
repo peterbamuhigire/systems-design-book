@@ -1,6 +1,6 @@
 # Scenes for the chapter-opening illustrations
 
-One scene for each chapter, taken from its opening case. Status: **written, none drawn yet**.
+One scene for each chapter, taken from its opening case, and one for each part. How they are drawn and checked is in `BRIEF.md`.
 
 Rules for every scene:
 
@@ -113,3 +113,16 @@ F10 | A row of twenty people at service windows; nineteen walk off and one still
 88 | A borrower receives the same bundle of money twice, from two messengers | the second bundle | two messengers
 89 | A pharmacist faces tall shelves while the wanted box sits in plain sight behind them | the box | blank labels
 90 | A helpful clerk reads a note pinned to a medicine box and starts to change the price tag | the note | blank note and tag
+
+## Part openers
+
+Part 0 | A learner at a yard table under a mango tree follows a hand-drawn chain of simple shapes on a long sheet of paper, a laptop open beside it | the first shape on the sheet | shapes only, no letters; one learner
+Part 1 | A roadside food stall with one cook and three customers; beside it the same stall grown large, with several cooks and a long line | the serving pot, once in each half | small stall and large stall clearly the same business
+Part 2 | Two builders lay out separate blocks on open ground beside a half-built wall, one block held up for a look | the block held up | the blocks differ in shape; both builders wear helmets
+Part 3 | An architect and a site foreman look at a table model with three small buildings joined by paths | the model's paths | exactly three model buildings
+Part 4 | A watchmaker at a bench holds one small wheel with tweezers over an open clock, a magnifier at one eye | the small wheel | clock face has marks, no digits
+Part 5 | A wide view of a town junction from above: a market, a post office, a school and a bank, with people and vehicles moving between them | the junction's roundabout | vehicles keep left; four different buildings
+Part 6 | A busy evening street where five people each use a phone for a different thing: calling a ride, buying food, watching, paying, talking | the five phones | exactly five phones in use; vehicles keep left
+Part 7 | An investigator with a magnifying glass studies one odd slip among many alike on a table, a phone beside them | the odd slip | one slip differs; all are blank
+Part 8 | A small team of four around a table listens as a market trader explains something with their hands | the trader's hands' work: a small basket set on the table | four listeners and one trader
+Part 9 | A traveller at a path junction reads the land from a hill: one path of stepping stones across water, one bridge, one track into mist | the first stepping stone | three different ways on
