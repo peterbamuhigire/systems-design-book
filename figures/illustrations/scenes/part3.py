@@ -7,7 +7,7 @@ sys.path.insert(0, str(HERE))
 import kit  # noqa: E402
 from kit import *  # noqa: E402,F403
 
-CAPTION = 'Three buildings could stand anywhere. The paths between them decide how the site will work, and they are cheap to move on a model.'
+CAPTION = 'Programs are like buildings on a site. The paths between them decide how the whole works, and they are cheap to move on a model.'
 
 c = Canvas('Three buildings and the paths between them',
            'In a site office an architect points a pencil at a table model. Three small buildings on the model are joined by orange paths. '
@@ -87,7 +87,6 @@ def building(p, w, d, h, col, roof):
         T.box(x0 - .012, x1 + .012, Y + h, Y + h + .02, z0 - .012, z1 + .012, STONE, .7)
     else:
         t = Y + h + .075
-        T.quad([(x0 - .02, Y + h, z0 - .02), (x1 + .02, Y + h, z0 - .02), (x1 - .03, t, z), (x0 + .03, t, z)], dark(STEEL, .1), .8)
         T.quad([(x0 - .02, Y + h, z1 + .02), (x1 + .02, Y + h, z1 + .02), (x1 - .03, t, z), (x0 + .03, t, z)], STEEL, .8)
         e = x1 if x < 0 else x0
         o = .02 if x < 0 else -.02

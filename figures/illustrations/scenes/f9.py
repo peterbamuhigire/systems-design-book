@@ -7,7 +7,7 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 from kit import *  # noqa: E402,F403
 
-CAPTION = 'A week later, one scribbled line is all that is left. It does not say what was run, what came out or which code it used.'
+CAPTION = 'A week later, only one scribbled line is left. It does not say what was run, what came out or which code it used.'
 
 c = Canvas('One scribbled line, a week later',
            'A young man sits at a desk behind an open laptop. He holds up a scrap of paper with one scribbled line on it and turns his head, puzzled, '

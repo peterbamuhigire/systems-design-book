@@ -10,8 +10,8 @@ from kit import *  # noqa: E402,F403
 CAPTION = 'One voice, many listeners. Each new listener adds a little to the bill, so the platform must send the voice cheaply.'
 
 c = Canvas('One voice, many places',
-           'In the middle a radio presenter with headphones speaks into an orange microphone. Around the studio people listen on phones: '
-           'a cook in a kitchen, passengers in a minibus taxi, and two farmers in a field.', bg=WHITE)
+           'In the middle a radio presenter with headphones speaks into an orange microphone. Around the studio people listen: '
+           'a cook with a phone on the kitchen table, passengers in a minibus taxi, and two farmers in a field with one phone.', bg=WHITE)
 
 
 def waves(x, y, a, s=1):
@@ -104,7 +104,7 @@ with c.clip(panel(494, 334, 1006, 990)):
             c.path([rect(500 + i * 57, 344 + j * 57, 50, 50)], mix(WALL, WHITE, .1 if (i + j) % 2 else .02))
     H = 1000
     p = Person(c, 735, 1200, H, view=18, face='right', pose='sit', who=18, sex='m', age='adult', hair='cropped', beard='goatee', skin=2, mood='speaking', top='shirt', top_col=CREAM, bottom_col=GREY,
-               look=(880, 560), lean=4, near=at(616, 818, 'flat', angle=45), far=at(846, 820, 'flat', angle=130))
+               look=(880, 560), lean=4, near=at(655, 850, 'flat', angle=35), far=at(812, 852, 'flat', angle=145))
     p.far()
     p.body()
     T = Cam(c, 750, 1275, H)

@@ -4,7 +4,7 @@ Chapters 1 to 11 build the vocabulary of performance, consistency and failure th
 
 ![Two views of one roadside food stall with a striped awning. On the left one cook serves three customers from an orange pot. On the right the stall is longer, four cooks work behind it and a line of ten people bends back into the distance.](../figures/illustrations/out/part1.svg)
 
-**Opening picture.** One pot and one cook are enough for three customers. A long line needs more hands, a bigger pot and a way to see who is waiting.
+**Opening picture.** A system grows like this stall: one cook and one pot serve three customers, but a long line needs more hands and a bigger pot.
 
 *The problem.* A system that works for ten users can fail for ten thousand, and you cannot say how or why without agreed words and a way to measure.
 
@@ -27,7 +27,7 @@ Chapters 1 to 11 build the vocabulary of performance, consistency and failure th
 
 ![Nine cooks are squeezed shoulder to shoulder behind an orange kitchen hatch, their arms crossing in front of one another. Full plates of food wait on the shelf. A waiter stands outside with an empty tray.](../figures/illustrations/out/1.svg)
 
-**Opening picture.** Each extra cook should help, yet all need the same small space. Past a certain number, less food comes out. Threads in a server can jam the same way.
+**Opening picture.** Each extra cook should help, but all need the same small space, so less food comes out. Threads in a server can jam this way.
 
 ### 1.1 The problem: Adding workers made a busy system slower
 
@@ -308,7 +308,7 @@ Further reading: Neil J. Gunther, *Guerrilla Capacity Planning*, Springer, 2007.
 
 ![Inside a fuel-station shop a cashier serves calmly at one till on the left. A line of nine customers holding phones stretches back from it. The last, a man in an orange shirt nearest to us, looks along the line. Fuel pumps stand outside the window.](../figures/illustrations/out/2.svg)
 
-**Opening picture.** Nothing is broken and the till never stops. Yet the last customer, phone in hand, still waits behind everyone else.
+**Opening picture.** Nothing is broken and the till never stops, yet the last customer waits behind everyone else. Requests at a busy server wait the same way.
 
 ### 2.1 The problem: A server below its limit can still make customers wait
 
@@ -1713,9 +1713,9 @@ Further reading: Stripe API documentation, "Idempotent requests". RFC 9110, *HTT
 
 *Needs: Chapter 3 (the choice between consistency and availability during a partition). You will meet: strong consistency, eventual consistency, session guarantees, replication lag, quorum, gossip. Time: about 2 hours to read, 1 hour for the lab.*
 
-![A maize trader stands beside a full, tall sack in a market and frowns at the phone in her hand. Far behind her, a painter is still putting new colour on a blank board at another stall.](../figures/illustrations/out/7.svg)
+![A maize trader stands beside a full, tall sack in a market and frowns at the phone in her hand. A basket of maize cobs is at her side. Far behind her, a painter is still putting new colour on a blank board at another stall.](../figures/illustrations/out/7.svg)
 
-**Opening picture.** She saved a new price, but the page still shows the old one. The change is on its way to a copy that has not caught up.
+**Opening picture.** She saved a new price, but the page still shows the old one. It read a copy that the change has not reached yet.
 
 ### 7.1 The problem: A price saved a moment ago still reads back as the old one
 
@@ -2255,7 +2255,7 @@ Further reading: Benjamin Sigelman et al., "Dapper, a large-scale distributed sy
 
 ![At a bus stop table a worried clerk holds a telephone handset to one ear and keeps a paper ticket back in the other hand. A traveller reaches out for the ticket, more travellers wait behind, and a bus stands ready.](../figures/illustrations/out/9.svg)
 
-**Opening picture.** The seat is free and the bus is waiting. Yet no ticket changes hands until a silent telephone answers.
+**Opening picture.** The seat is free and the bus is waiting. Yet no ticket changes hands until the silent telephone at her ear answers.
 
 ### 9.1 The problem: A five-minute SMS outage failed 600 bookings that did not need the SMS yet
 
@@ -2763,7 +2763,7 @@ Further reading: Tyler Akidau et al., "The Dataflow Model", *Proceedings of the 
 
 ![A door in the front of an office has opened only a little and an attendant holds up a hand in the gap. People press in from both sides and from the front, two with phones in their hands, and nobody can pass.](../figures/illustrations/out/11.svg)
 
-**Opening picture.** Everybody who was turned away has come back at the same moment, so nobody gets through. Apps that all try again together do this to a database.
+**Opening picture.** Everybody turned away has come back at once, so nobody gets through. Apps that all try again together do the same to a database.
 
 ### 11.1 The problem: Retries turned a three-second blip into a long outage
 

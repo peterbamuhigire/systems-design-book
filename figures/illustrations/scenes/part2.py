@@ -7,7 +7,7 @@ sys.path.insert(0, str(HERE))
 import kit  # noqa: E402
 from kit import *  # noqa: E402,F403
 
-CAPTION = 'Before the wall goes higher, look at each block by itself. Ask what it is good for and what it will cost.'
+CAPTION = 'In this part the blocks are databases, caches and queues. Look at each alone, and ask what it is good for and what it costs.'
 
 c = Canvas('Know each block first',
            'On open ground beside a half-built brick wall, a builder holds up an orange block with four square holes and studies it. '
@@ -67,7 +67,7 @@ def solid(x, y, h):
 
 
 def hollow(x, y, h, down=True):
-    shadow(x + 6, y + 4 if down else 912, h * .2)
+    shadow(x + 6, y + 4 if down else 904, h * .2)
     T = Cam(c, x, y, h, -20, eye=4.6, w=3.6)
     T.box(-.22, .22, 0, .22, -.11, .11, STONE)
     for a in (-.17, .03):
@@ -116,16 +116,16 @@ def rounded(x, y, h):
 
 
 wedge(760, 742, 640)
-rounded(575, 775, 660)
+rounded(612, 690, 600)
 
 # the builder who bends to the row
-w1 = Person(c, 210, 930, H, view='profile', face='right', pose='bend', lean=64, who=9, sex='f', hair='cropped', skin=1, top='tshirt', top_col=OLIVE, bottom='trousers', bottom_col=NAVY,
-            mood='concentrating', look=(450, 700), near=at(415, 656, 'grip', angle=62), far=at(455, 626, 'grip', angle=62))
+w1 = Person(c, 210, 930, H, view='profile', face='right', pose='bend', lean=82, who=9, sex='f', hair='cropped', skin=1, top='tshirt', top_col=OLIVE, bottom='trousers', bottom_col=NAVY,
+            mood='concentrating', look=(450, 750), near=at(415, 716, 'grip', angle=62), far=at(455, 686, 'grip', angle=62))
 shadow(230, 932, 130)
 w1.far()
 w1.body()
 hard(w1, WHITE)
-hollow(428, 728, 760, False)
+hollow(428, 788, 760, False)
 w1.near()
 channel(700, 930, 830)
 solid(1180 + 130, 950, 860)

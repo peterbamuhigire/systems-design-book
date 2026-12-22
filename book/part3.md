@@ -4,7 +4,7 @@ Chapters 27 to 30 step back from single components to the shape of a whole syste
 
 ![In a site office an architect points a pencil at a table model. Three small buildings on the model are joined by orange paths. A site foreman in a hard hat, holding a rolled drawing, looks on from the other side.](../figures/illustrations/out/part3.svg)
 
-**Opening picture.** Three buildings could stand anywhere. The paths between them decide how the site will work, and they are cheap to move on a model.
+**Opening picture.** Programs are like buildings on a site. The paths between them decide how the whole works, and they are cheap to move on a model.
 
 *The problem.* Blocks alone do not tell you how many separate programs to build, where they run, or how they talk. That choice is costly to reverse.
 
@@ -271,7 +271,7 @@ Further reading: Hector Garcia-Molina and Kenneth Salem, "Sagas", SIGMOD, 1987. 
 
 ![In a classroom with laptops on the desks, two pupils pass a heavy open box of books from one to the other. A third pupil holds out both hands for it next. Two more pupils work at laptops, and the teacher watches from the board.](../figures/illustrations/out/28.svg)
 
-**Opening picture.** One teacher handing books to every pupil would take all morning. When pupils pass them along, each one who has books helps to serve the rest.
+**Opening picture.** One teacher would take all morning to hand out the books. When pupils pass them along, everyone who has some helps the rest.
 
 ### 28.1 The problem: One small server must serve a class and send it 200 MB
 
@@ -505,7 +505,7 @@ Further reading: James Kurose and Keith Ross, *Computer Networking: A Top-Down A
 
 ![At night a man sits at a table by a lamp and holds a keypad phone. Through his open window, across the dark town, an office block stands with every window dark except one, which has just lit up.](../figures/illustrations/out/29.svg)
 
-**Opening picture.** At night nobody keeps the office lit. The first caller waits while someone wakes and finds the light, and that wait is the price of an empty office.
+**Opening picture.** At night nobody keeps the office lit. The first caller waits while someone wakes and finds the light: the price of an empty office.
 
 ### 29.1 The problem: A member dialling at 3 a.m. waits almost a second
 
@@ -740,7 +740,7 @@ Further reading: Eric Jonas et al., "Cloud Programming Simplified: A Berkeley Vi
 
 ![A farmer stands in a maize field and holds up a phone. Below the field a winding path runs away to the hills, past twelve small huts. Beside each hut one messenger in an orange shirt walks with an envelope.](../figures/illustrations/out/30.svg)
 
-**Opening picture.** One question now passes through a dozen hands. Every messenger must know where to find the next, and if one is missing the answer never comes back.
+**Opening picture.** One question now passes through a dozen hands. Each messenger must find the next, and if one is missing, no answer comes back.
 
 ### 30.1 The problem: A farmer's question now crosses a dozen services
 

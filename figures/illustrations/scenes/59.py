@@ -71,7 +71,7 @@ for i in range(3):
 rep.near()
 
 man = Person(c, 1010, 966, H, view='tq', face='left', who=5, build='medium', skin=3, hat='cap', hat_col=NAVY, mood='speaking', top='tshirt', top_col=PALE, vest='#D8BE62',
-             bottom_col=GREY, look=(560, 420), far=at(838, 640, 'point', angle=150), near=at(1168, 618, 'grip', angle=55))
+             bottom_col=GREY, look=(560, 420), far=at(796, 640, 'point', angle=155, flip=True), near=at(1168, 618, 'grip', angle=55))
 man.far()
 man.body()
 c.ink([(1176, 424), (1170, 640), (1162, 880)], 15, col=INK)            # shovel

@@ -7,7 +7,7 @@ sys.path.insert(0, str(HERE))
 import kit  # noqa: E402
 from kit import *  # noqa: E402,F403
 
-CAPTION = 'Nothing is broken and the till never stops. Yet the last customer, phone in hand, still waits behind everyone else.'
+CAPTION = 'Nothing is broken and the till never stops, yet the last customer waits behind everyone else. Requests at a busy server wait the same way.'
 
 c = Canvas('One till on a busy day',
            'Inside a fuel-station shop a cashier serves calmly at one till on the left. A line of nine customers holding phones stretches back from it. '

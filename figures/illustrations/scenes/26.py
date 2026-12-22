@@ -6,7 +6,7 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 from kit import *  # noqa: E402,F403
 
-CAPTION = 'The same reminder arrives three times before the clinic opens. A queue may hand out one job more than once, and the patient sees every copy.'
+CAPTION = 'The same reminder arrives three times before the clinic opens. A queue can repeat a job, and the patient sees every copy.'
 
 c = Canvas('One reminder, three times',
            'At sunrise a woman sits on a bench on a clinic veranda and frowns at her phone. Three message bubbles, all exactly alike, rise from it. '
@@ -35,9 +35,9 @@ iron(c, -40, 860, -30, 74, 0, 2)
 c.ribbon([(-5, 90), (430, 90), (850, 90)], 12, mix(WOOD, PAPER, .3), .95)
 c.shape(rect(808, 96, 26, 790), mix(WOOD, PAPER, .2), 2.4, ink=LINE)
 nurse = person(c, 178, 812, 610, view=18, face='right', who=6, sex='f', hair='bun', skin=3, top='coat', top_col=WHITE, inner=PALE, bottom_col=NAVY, mood='pleased', look=(500, 420),
-               near=at(62, 520, 'grip', angle=195), far=at(232, 560))
+               near=at(46, 520, 'grip', angle=190), far=at(232, 560))
 c.shape(sharp([(2, 170), (62, 198), (62, 790), (2, 836)]), mix(NAVY, PAPER, .45), 2.6, ink=GREY)
-c.shape(oval(50, 520, 8), TAN, 2, ink=GREY)
+c.shape(oval(37, 520, 8), TAN, 2, ink=GREY)
 nurse._arm('near')
 
 H = 1010

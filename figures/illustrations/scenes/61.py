@@ -6,7 +6,7 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 from kit import *  # noqa: E402,F403
 
-CAPTION = 'Only one page changed, so only one page travels. The thick registers can stay on the shelf.'
+CAPTION = 'Only one page has changed, so only that page travels with the rider. All the thick registers can stay on the shelf.'
 
 c = Canvas('One page for the road',
            'A health-centre clerk stands at the open side of a records room and hands a single orange page to a helmeted motorcycle rider outside. '
@@ -51,18 +51,18 @@ for i in range(5):
 for X in (-.64, .6):
     F.box(X, X + .04, 0, 1.96, -.2, .14, WOOD)
 
-c.path([oval(622, 953, 125, 14, 16)], mix(EARTH, BROWN, .35))
-clerk = Person(c, 610, 948, 690, view='profile', face='right', who=12, sex='f', hair='bun', skin=2, mood='pleased', top='blouse', top_col=WHITE, bottom_col=NAVY,
-               look=(1010, 330), near=at(826, 520, 'pinch', angle=5), far=at(610, 640))
+c.path([oval(582, 953, 125, 14, 16)], mix(EARTH, BROWN, .35))
+clerk = Person(c, 570, 948, 690, view='profile', face='right', who=12, sex='f', hair='bun', skin=2, mood='pleased', top='blouse', top_col=WHITE, bottom_col=NAVY,
+               look=(970, 330), near=at(786, 520, 'pinch', angle=5), far=at(570, 640))
 clerk.far()
 clerk.body()
 
-R, _ = boda(c, 1140, 950, 640, 'left', NAVY, rider=dict(skin=3, top='shirt', top_col=OLIVE, bottom_col=DARK, hat_col=CREAM, mood='pleased', look=(620, 380), who=9,
-            near=at(926, 516, 'pinch', angle=175)))
-c.shape(sharp([(822, 452), (926, 448), (932, 588), (828, 592)]), ORANGE, 4)
-c.fill(sharp([(834, 466), (916, 463), (920, 575), (838, 578)]), WHITE)
+R, _ = boda(c, 1100, 950, 640, 'left', NAVY, rider=dict(skin=3, top='shirt', top_col=OLIVE, bottom_col=DARK, hat_col=CREAM, mood='pleased', look=(580, 380), who=9,
+            near=at(886, 516, 'pinch', angle=175)))
+c.shape(sharp([(782, 452), (886, 448), (892, 588), (788, 592)]), ORANGE, 4)
+c.fill(sharp([(794, 466), (876, 463), (880, 575), (798, 578)]), WHITE)
 for i in range(6):
-    c.ribbon([(844, 484 + i * 15), ((900, 878, 902, 888)[i % 4], 482 + i * 15)], 2.6, GREY, .9)
+    c.ribbon([(804, 484 + i * 15), ((860, 838, 862, 848)[i % 4], 482 + i * 15)], 2.6, GREY, .9)
 clerk.near()
 R._arm('near')
 c.save(HERE / 'out' / '61.svg')

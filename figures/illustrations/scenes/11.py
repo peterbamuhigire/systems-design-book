@@ -7,7 +7,7 @@ sys.path.insert(0, str(HERE))
 import kit  # noqa: E402
 from kit import *  # noqa: E402,F403
 
-CAPTION = 'Everybody who was turned away has come back at the same moment, so nobody gets through. Apps that all try again together do this to a database.'
+CAPTION = 'Everybody turned away has come back at once, so nobody gets through. Apps that all try again together do the same to a database.'
 
 c = Canvas('One door, everybody at once',
            'A door in the front of an office has opened only a little and an attendant holds up a hand in the gap. '

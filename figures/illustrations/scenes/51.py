@@ -34,9 +34,9 @@ with c.clip(R):
     c.path([rect(892, 0, 608, 1000)], mix(PALE, PAPER, .45))
     window(c, 1060, 400, 210, 250)
     b = Person(c, 1345, 1730, 1640, view='back_tq', face='left', who=5, sex='f', hair='bun', skin=1, top='blouse', top_col=MAROON, bottom_col=NAVY,
-               look=(1060, 700), far=at(1112, 694, 'phone_front', col=NAVY, angle=-82), near=at(1405, 950, 'relax'))
+               look=(1060, 700), far=at(1112, 694, 'phone_front', col=NAVY, angle=-82), near=at(1450, 1010, 'relax'))
     b.draw()
-    T = aff(*b.grip['far'], 8, 1.2)  # the listing on her screen: the same chair, small
+    T = aff(b.grip['far'][0] - 2, b.grip['far'][1] - 22, 8, .95)  # the listing on her screen: the same chair, small
     for q in ([(-10, -34, 1), (-6, -34, 1), (-6, 26, 1), (-10, 26, 1)], [(14, -30, 1), (18, -30, 1), (18, 20, 1), (14, 20, 1)], [(-10, -32, 1), (18, -28, 1), (18, -20, 1), (-10, -24, 1)],
               [(-20, 6, 1), (-16, 6, 1), (-16, 38, 1), (-20, 38, 1)], [(8, 10, 1), (12, 10, 1), (12, 42, 1), (8, 42, 1)], [(-20, 4, 1), (-8, -3, 1), (18, 0, 1), (12, 9, 1)]):
         c.shape(q, WOOD, 1.5, T)

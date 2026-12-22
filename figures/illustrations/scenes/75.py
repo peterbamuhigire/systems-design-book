@@ -6,10 +6,10 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 from kit import *  # noqa: E402,F403
 
-CAPTION = 'The gate is guarded as well as ever, so all seems quiet. A new path goes round it, and nobody is watching that.'
+CAPTION = 'The guard stands for the fraud check. The gate is quiet, so all seems well, but a new path goes round it and nobody watches.'
 
 c = Canvas('A new way in',
-           'A guard stands at the closed front gate of a compound and looks down the road to the left. '
+           'A guard stands beside the closed front gate of a compound and looks away to the left. '
            'Behind him, on the right, a man with a bag walks in along a new path through a gap in the hedge.')
 rnd = random.Random(5)
 hills(c, 330, 130, 6)
@@ -64,7 +64,7 @@ c.shape(rrect(474, 478, 34, 26, 5), STEEL, 2.6)
 c.path([oval(252, 966, 112, 16, 16)], mix(BROWN, EARTH, .55))
 c.path([oval(1118, 742, 66, 9, 16)], dark(ORANGE, .3))
 person(c, 1115, 740, 385, view='back_tq', face='left', pose='walk', who=27, skin=2, top='tshirt', top_col=CREAM, bottom_col=NAVY, look=(1000, 470),
-       near=at(1172, 555, 'carry', 'bag', MAROON, item_scale=1.3), far=at(1062, 560, 'relax'))
+       near=at(1168, 562, 'carry', 'bag', DARK, item_scale=1.15), far=at(1062, 560, 'relax'))
 person(c, 250, 962, 620, view='tq', face='left', who=11, age='old', hair='cropped', hair_col=GREYHAIR, skin=4, hat='cap', hat_col=NAVY, top='shirt', top_col=PALE,
-       bottom_col=NAVY, belt=DARK, mood='neutral', look=(20, 420), far=at(172, 690, 'relax'), near=at(322, 690, 'relax'))
+       bottom_col=NAVY, belt=DARK, mood='neutral', look=(20, 420), far=at(188, 696, 'relax'), near=at(276, 590, 'flat', angle=170))
 c.save(HERE / 'out' / '75.svg')

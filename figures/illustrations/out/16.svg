@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1000" role="img" aria-labelledby="t d">
 <title id="t">Ten counters, one slow queue</title>
-<desc id="d">A public hall with ten service counters in a row. Nine have two people waiting. At the tenth, brightly painted, a clerk holds a stamp that has come apart, and the queue bends round and stretches across the whole hall.</desc>
+<desc id="d">A public hall with ten service counters in a row. Nine have two people waiting. At the other, brightly painted, a clerk holds a stamp that has come apart, and the queue bends round and stretches across the whole hall.</desc>
 <path d="M0 0l1500 0 0 1000-1500 0z" fill="#FBF7EF"/>
 <path d="M-5 -5l1510 0 0 430-1510 0z" fill="#F3ECDF"/>
 <path d="M-5 405l1510 0 0 600-1510 0z" fill="#ECE1CD"/>

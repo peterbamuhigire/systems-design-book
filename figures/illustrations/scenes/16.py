@@ -7,10 +7,10 @@ sys.path.insert(0, str(HERE))
 import kit  # noqa: E402
 from kit import *  # noqa: E402,F403
 
-CAPTION = 'Every counter gets an equal share of people, as ten servers might. One clerk has a broken stamp and works at half speed, so that queue keeps growing.'
+CAPTION = "Like ten servers, every counter gets an equal share of people. One clerk's stamp is broken, so that queue keeps growing."
 
 c = Canvas('Ten counters, one slow queue',
-           'A public hall with ten service counters in a row. Nine have two people waiting. At the tenth, brightly painted, a clerk holds a stamp that has come apart, '
+           'A public hall with ten service counters in a row. Nine have two people waiting. At the other, brightly painted, a clerk holds a stamp that has come apart, '
            'and the queue bends round and stretches across the whole hall.')
 fine = kit._thin
 kit._thin = lambda q, tol: fine(q, max(tol, 1.6))  # thirty small people: fewer points each

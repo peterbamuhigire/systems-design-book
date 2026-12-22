@@ -6,7 +6,7 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 from kit import *  # noqa: E402,F403
 
-CAPTION = 'Is it this one? One of these boxes was in use on the day of the fraud, but nobody wrote down which.'
+CAPTION = 'The boxes stand for models. One was running on the day of the fraud, but they all look alike and nobody wrote down which.'
 
 c = Canvas('A cupboard of boxes with no labels',
            'An investigator in a headscarf holds open the door of a tall cupboard filled with identical plain boxes and rests a hand on one of them. '
@@ -43,7 +43,7 @@ for r in range(6):
             box(X0 + 60 + k * 117, y, TAN)
 c.fill(rect(X0, Y1 - 6, X1 - X0, 6), STEEL)
 p = Person(c, 295, 965, 830, view='profile', face='right', who=12, sex='f', hat='hijab', hat_col=NAVY, skin=1, mood='concentrating', top='sweater', top_col=GREY, bottom='skirt', bottom_col=NAVY,
-           look=(590, 420), near=at(545, 440, 'flat', angle=0), far=at(405, 560, 'grip'))
+           look=(590, 420), near=at(545, 440, 'flat', angle=0), far=at(424, 545, 'grip'))
 p.far()
 box(X0 + 66, 460, ORANGE, 1.1)
 p.body()

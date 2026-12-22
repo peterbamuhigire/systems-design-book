@@ -21,6 +21,14 @@ def sim(c, T, w, col):
     c.ink([(-4, -21), (20, -21)], w * .6, T)
 
 
+def mobile(c, T, w, col):
+    """A smartphone held by its lower end, so that the fingers stay clear of the screen."""
+    c.shape(rrect(-20, -96, 64, 116, 9), col, w * 1.2, T)
+    c.shape(rect(-13, -86, 50, 92), WHITE, w * .7, T)
+    for a, b in (((-5, -66), (29, -20)), ((29, -66), (-5, -20))):      # no signal
+        c.ribbon([T(a), T(lerp(a, b, .5)), T(b)], w * 2.6, NAVY, 1)
+
+
 hills(c, 330, 110, 6)
 mango(c, 925, 420, 215)
 shops(c, -60, 790, 470, 250, 3, 5)
@@ -32,9 +40,7 @@ person(c, 70, 525, 195, **someone(5, view='profile', face='left', pose='walk', n
 
 c.fill(oval(420, 962, 130, 17), mix(SHADOW, PAPER, .3))
 person(c, 420, 955, 850, view='tq', face='right', who=3, sex='f', hair='braids', skin=2, mood='surprised', top='blouse', top_col=CREAM, bottom='skirt', bottom_col=MAROON,
-       earring=TAN, look=(640, 430), far=at(645, 462, 'phone', col=NAVY, angle=-40), near=at(384, 208, 'flat', angle=-55))
-for a, b in (((655, 440), (670, 456)), ((671, 439), (654, 457))):  # no signal
-    c.ribbon([a, b], 4, NAVY, 1)
+       earring=TAN, look=(640, 430), far=at(645, 462, 'pinch', mobile, DARK, angle=-40), near=at(384, 208, 'flat', angle=-55))
 person(c, 1080, 1390, 1210, view='profile', face='right', pose='walk', who=8, skin=1, hair='cropped', beard='goatee', mood='neutral', top='jacket', top_col=GREY, inner=PALE,
-       bottom_col=NAVY, look=(1360, 520), near=at(1365, 560, 'pinch', sim, angle=-30, item_scale=1.5), far=at(990, 860, 'relax'))
+       bottom_col=NAVY, look=(1360, 520), near=at(1365, 560, 'pinch', sim, angle=-30, item_scale=1.2), far=at(990, 860, 'relax'))
 c.save(HERE / 'out' / '66.svg')

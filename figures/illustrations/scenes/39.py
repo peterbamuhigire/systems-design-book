@@ -51,12 +51,12 @@ for x, y, kw in ((262, 640, dict(who=11, skin=2, hair='cropped', top='shirt', to
                  (1320, 640, dict(who=17, skin=3, hair='balding', top='jacket', top_col=GREY, bottom_col=NAVY, view=158, face='left'))):
     person(c, x, y, 470, **kw)
 
-for x, y in ((735, 955), (1140, 960), (1370, 950), (315, 822)):
+for x, y in ((735, 955), (1095, 960), (1400, 950), (315, 822)):
     c.path([oval(x, y, 110, 15, 16)], mix(SHADOW, PAPER, .2))
-person(c, 1375, 948, 640, view=80, face='left', pose='walk', step=.6, who=21, hair='cropped', beard='full', skin=1, mood='worried', top='shirt', top_col=CREAM, bottom_col=NAVY, look=(790, 420),
-       near=at(1290, 640, 'pinch', 'envelope', PALE, angle=170, item_scale=1.5), far=at(1355, 660))
-person(c, 1145, 958, 640, view=58, face='left', pose='walk', step=.5, who=22, sex='f', hat='wrap', hat_col=NAVY, skin=3, mood='neutral', top='blouse', top_col=PALE, bottom_col=MAROON, look=(790, 430),
-       far=at(1045, 655, 'pinch', 'envelope', CREAM, angle=175, item_scale=1.5), near=at(1210, 655, 'relax'))
+person(c, 1405, 948, 640, view=80, face='left', pose='walk', step=.6, who=21, hair='cropped', beard='full', skin=1, mood='worried', top='shirt', top_col=CREAM, bottom_col=NAVY, look=(790, 420),
+       near=at(1318, 640, 'pinch', 'envelope', PALE, angle=170, item_scale=1.5), far=at(1385, 660))
+person(c, 1095, 958, 640, view=58, face='left', pose='walk', step=.5, who=22, sex='f', hat='wrap', hat_col=NAVY, skin=3, mood='neutral', top='blouse', top_col=PALE, bottom_col=MAROON, look=(790, 430),
+       far=at(995, 655, 'pinch', 'envelope', CREAM, angle=175, item_scale=1.5), near=at(1160, 655, 'relax'))
 person(c, 320, 820, 570, view=145, face='right', pose='walk', step=.6, who=27, hat='kufi', hat_col=WHITE, skin=2, top='kanzu', top_col=DUST,
        far=at(240, 575, 'relax'), near=at(410, 575, 'pinch', 'envelope', WHITE, angle=60, item_scale=1.4))
 person(c, 735, 953, 680, view=38, face='right', who=25, sex='f', hair='bun', skin=2, mood='speaking', top='jacket', top_col=NAVY, inner=WHITE, bottom_col=GREY, look=(1060, 430),

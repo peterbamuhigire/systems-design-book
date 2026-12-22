@@ -6,7 +6,7 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 from kit import *  # noqa: E402,F403
 
-CAPTION = 'The rule for sorting counts the boxes. Add a fifth box and most cards must change places, just as most saved records do when a fifth server joins.'
+CAPTION = 'The sorting rule counts the boxes. Add a fifth box and most cards must move, as most records do when a server joins.'
 
 c = Canvas('A fifth box, and nearly every card must move',
            'Four people around a long table carry bundles of cards between five equal boxes. Four boxes are plain and full. The fifth, brightly coloured, has just been set down and is nearly empty.')
@@ -60,6 +60,8 @@ a = Person(c, 395, 925, H, view='tq', face='right', who=4, sex='f', hat='wrap', 
            mood='concentrating', look=(600, 520), near=at(464, 530, 'pinch', angle=80), far=at(590, 470, 'pinch', angle=10))
 b = Person(c, 880, 925, H, view='tq', face='left', who=10, sex='m', hair='cropped', skin=3, glasses=True, top='shirt', top_col=PALE, bottom_col=GREY,
            mood='puzzled', look=(760, 540), far=at(765, 530, 'pinch', angle=110), near=at(1050, 480, 'pinch', angle=20))
+a.far()
+b.far()
 a.body()
 b.body()
 

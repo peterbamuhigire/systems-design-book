@@ -86,9 +86,15 @@ tech = Person(c, 610, 898, 540, view='profile', face='right', pose='walk', step=
        top='shirt', top_col=PALE, sleeve='long', vest=NAVY, bottom_col=GREY, look=(1130, 330), near=at(585, 668, 'grip', angle=80), far=at(722, 624, 'relax', angle=35))
 tech.far()
 tech.body()
-c.ink([(552, 716), (560, 680), (585, 668), (610, 680), (618, 716)], 7)
-c.shape(rrect(520, 706, 132, 78, 10), MAROON, 4)
-c.ink([(520, 734), (586, 738), (652, 734)], 3)
-c.shape(rect(576, 726, 20, 22), STONE, 3)
+c.shape(sharp([(534, 676), (546, 672), (558, 730), (546, 733)]), WOOD, 3)              # hammer handle, head up
+c.shape(sharp([(518, 672), (556, 660), (560, 674), (522, 687)]), STEEL, 3)
+c.shape(sharp([(632, 672), (643, 675), (630, 732), (619, 729)]), STEEL, 3)             # spanner
+c.shape([(626, 676, 1), (626, 654, 1), (634, 664, 1), (644, 666, 1), (650, 658, 1), (652, 680, 1)], STEEL, 3)
+c.ink([(542, 722), (556, 684), (585, 668), (614, 684), (628, 722)], 10)
+c.ink([(542, 722), (556, 684), (585, 668), (614, 684), (628, 722)], 4, col=TAN)
+c.shape([(522, 712, 1), (648, 712, 1), (660, 786), (650, 794), (520, 794), (510, 786)], TAN, 4)   # open canvas bag
+c.ribbon([(520, 719), (585, 719), (650, 719)], 9, BROWN, .95)
+for x in (526, 568, 610):                                              # outside pockets
+    c.shape(rect(x, 748, 34, 38), mix(TAN, WHITE, .2), 2.6)
 tech.near()                                                           # the fingers close round the handle
 c.save(HERE / 'out' / '64.svg')

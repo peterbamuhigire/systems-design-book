@@ -4,7 +4,7 @@ Chapters 12 to 26 apply the vocabulary of Part 1 to the parts every system is bu
 
 ![On open ground beside a half-built brick wall, a builder holds up an orange block with four square holes and studies it. A second builder bends to set down another block in a spaced row. Every block has a different shape. Both wear hard hats.](../figures/illustrations/out/part2.svg)
 
-**Opening picture.** Before the wall goes higher, look at each block by itself. Ask what it is good for and what it will cost.
+**Opening picture.** In this part the blocks are databases, caches and queues. Look at each alone, and ask what it is good for and what it costs.
 
 *The problem.* One database on one machine is simple, and it stops being enough. Each block in this part answers one way that a single machine runs out of room, speed or safety.
 
@@ -25,7 +25,7 @@ Chapters 12 to 26 apply the vocabulary of Part 1 to the parts every system is bu
 
 *Needs: Chapter 2 (latency is service time plus waiting) and Chapter 4 (a transaction is all or nothing). You will meet: database page, full table scan, B-tree index, query planner, selectivity, online transaction processing (OLTP), online analytical processing (OLAP), row store, column store, dictionary encoding. Time: about 2 hours to read, 1 hour for the lab.*
 
-![In a records room lined with files, a woman on a step stool draws one bright file from a high shelf. Behind her a man lifts a large box on to a stack of others.](../figures/illustrations/out/12.svg)
+![In a records room lined with files, a woman on a step stool draws one bright file from a high shelf. To her right a man lifts a large box on to a stack of others.](../figures/illustrations/out/12.svg)
 
 **Opening picture.** One clerk needs a single file. The other needs a little from every box. No one way to arrange the shelves suits them both.
 
@@ -272,7 +272,7 @@ Further reading: Patricia Selinger et al., "Access Path Selection in a Relationa
 
 ![In a market yard an old lorry stands under a load of sacks far too high for it. Beside it is a line of equal handcarts, each with the same two sacks. A worker pushes one more cart up to the end of the line.](../figures/illustrations/out/13.svg)
 
-**Opening picture.** One lorry can carry only so much. Small carts can join one at a time as the load grows, and a system can add servers in the same way.
+**Opening picture.** One lorry can carry only so much. Small carts can join one at a time as the load grows, and so can servers.
 
 ### 13.1 The problem: Salary day doubles the load in one minute
 
@@ -500,7 +500,7 @@ Further reading: Luiz André Barroso, Urs Hölzle and Parthasarathy Ranganathan,
 
 ![A long booking office. At the near end a clerk serves a traveller at a window and touches one of five bright slips pinned beside it. At the far end of the empty room, small with distance, stands a full filing cabinet.](../figures/illustrations/out/14.svg)
 
-**Opening picture.** The fares people ask for most are pinned beside the window. For any other fare, the clerk must walk to the cabinet at the far end.
+**Opening picture.** The fares people ask for most are pinned beside the window. For any other fare, the clerk must walk to the far cabinet.
 
 ### 14.1 The problem: Every fare search pays for a 20 ms database read
 
@@ -772,7 +772,7 @@ Further reading: László Bélády, "A study of replacement algorithms for a vir
 
 ![Four people around a long table carry bundles of cards between five equal boxes. Four boxes are plain and full. The fifth, brightly coloured, has just been set down and is nearly empty.](../figures/illustrations/out/15.svg)
 
-**Opening picture.** The rule for sorting counts the boxes. Add a fifth box and most cards must change places, just as most saved records do when a fifth server joins.
+**Opening picture.** The sorting rule counts the boxes. Add a fifth box and most cards must move, as most records do when a server joins.
 
 ### 15.1 The problem: Adding one cache server moves four keys in five
 
@@ -1007,9 +1007,9 @@ Further reading: David Karger et al., "Consistent Hashing and Random Trees: Dist
 
 *Needs: Chapter 2 (queues grow without limit as load reaches full capacity) and Chapter 13 (a fleet of machines shares the load). You will meet: load balancer, round robin, least connections, power of two choices, sticky routing. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-![A public hall with ten service counters in a row. Nine have two people waiting. At the tenth, brightly painted, a clerk holds a stamp that has come apart, and the queue bends round and stretches across the whole hall.](../figures/illustrations/out/16.svg)
+![A public hall with ten service counters in a row. Nine have two people waiting. At the other, brightly painted, a clerk holds a stamp that has come apart, and the queue bends round and stretches across the whole hall.](../figures/illustrations/out/16.svg)
 
-**Opening picture.** Every counter gets an equal share of people, as ten servers might. One clerk has a broken stamp and works at half speed, so that queue keeps growing.
+**Opening picture.** Like ten servers, every counter gets an equal share of people. One clerk's stamp is broken, so that queue keeps growing.
 
 ### 16.1 The problem: A fair balancer sends a failing server its full share
 
@@ -1702,7 +1702,7 @@ Further reading: Douglas Terry et al., "Session Guarantees for Weakly Consistent
 
 ![At the window of a small branch office a teller, with an open ledger beside her, hands a receipt to a member on the veranda. On the road in front a courier in a helmet rides away with a closed orange ledger strapped behind him.](../figures/illustrations/out/19.svg)
 
-**Opening picture.** The member has the receipt, but the copy of the ledger is only now leaving. If the branch burns first, what proves the deposit?
+**Opening picture.** The member has the receipt, but the first copy of the ledger is only now leaving. If the branch burns first, what proves the deposit?
 
 ### 19.1 The problem: A receipt was printed, and the branch server burned
 
@@ -2874,7 +2874,7 @@ Further reading: Roy Fielding, Mark Nottingham and Julian Reschke (eds.), RFC 91
 
 *Needs: Chapter 2 (latency and throughput are measured, and a percentile describes the slow end) and Chapter 16 (a load balancer decides which server takes a connection). You will meet: short polling, long polling, server-sent events, WebSocket, WebSocket frame, heartbeat. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-![In a coffee exporter's room three buyers follow an online auction, two on phones and one on a laptop. One of them picks up a bean. On the long table in front of them stands an orange tray of pale green, unroasted coffee beans. Full sacks of coffee lean against the wall.](../figures/illustrations/out/24.svg)
+![In a coffee exporter's room three buyers follow an online auction, two on phones and one on a laptop. One of them picks up a bean. A screen on the wall shows the price as bars. On the long table in front of them stands an orange tray of pale green, unroasted coffee beans. Full sacks of coffee lean against the wall.](../figures/illustrations/out/24.svg)
 
 **Opening picture.** The beans stay still while their price moves. A buyer who sees it two seconds late bids against a price that has already gone.
 
@@ -3107,7 +3107,7 @@ Further reading: Ian Fette and Alexey Melnikov, RFC 6455, "The WebSocket Protoco
 
 ![A government office hall. Four callers with papers stand in a line at one long reception desk, where a woman checks the first caller's card. Behind her are three closed office doors, each with a different picture sign, and nobody is waiting at them.](../figures/illustrations/out/25.svg)
 
-**Opening picture.** Every caller stops at one desk first. The desk checks who they are, and each of the three offices behind it can get on with its own work.
+**Opening picture.** Every caller stops first at one desk, which checks who they are. The three offices behind it can then do their own work.
 
 ### 25.1 The problem: Every service checking keys and limits its own way fails in its own way
 
@@ -3354,7 +3354,7 @@ Further reading: Sam Newman, *Building Microservices*, second edition, O'Reilly,
 
 ![At sunrise a woman sits on a bench on a clinic veranda and frowns at her phone. Three message bubbles, all exactly alike, rise from it. Behind her a nurse opens the clinic door, and the sun comes up over the hills.](../figures/illustrations/out/26.svg)
 
-**Opening picture.** The same reminder arrives three times before the clinic opens. A queue may hand out one job more than once, and the patient sees every copy.
+**Opening picture.** The same reminder arrives three times before the clinic opens. A queue can repeat a job, and the patient sees every copy.
 
 ### 26.1 The problem: A reminder sent three times costs the clinics their patients' trust
 

@@ -134,7 +134,8 @@ def test_every_figure_line_of_the_book_becomes_a_figure():
              for l in p.read_text(encoding="utf-8").split("\n") if l.startswith("![")]
     assert len(lines) > 130
     assert [(n, l[:60]) for n, l in lines if not T.FIGURE_RE.match(l)] == []
-    assert [(n, l[:60]) for n, l in lines if n.startswith("part") and not W.FIGURE_RE.match(l)] == []
+    assert [(n, l[:60]) for n, l in lines if n.startswith("part")
+            and not (W.FIGURE_RE.match(l) or W.OPENING_RE.match(l))] == []
 
 
 def test_lists_code_and_quotes():
@@ -293,3 +294,16 @@ def test_opening_picture_has_clear_space_above_it(tmp_path):
         text = page.search_for("The line above.")[0]
         top = min(d["rect"].y0 for d in page.get_drawings() if d["rect"].y0 > text.y0)
     assert top - text.y1 >= 10
+
+
+def test_copyfit_changes_one_chapter_and_then_returns_to_the_standard(monkeypatch):
+    monkeypatch.setattr(T, "COPYFIT", {"4": (0.6, 0.9)})
+    fitted = T.fit("4", "BODY")
+    assert fitted.index("leading: 0.6em") < fitted.index("BODY") < fitted.index("leading: 0.62em")
+    assert fitted.index("sink.update(0.9in)") < fitted.index("BODY") < fitted.index("sink.update(1.2in)")
+    assert T.fit("5", "BODY") == "BODY"
+
+
+def test_copyfit_stays_within_limits_no_reader_would_notice():
+    for label, (leading, sink) in T.COPYFIT.items():
+        assert 0.56 <= leading <= 0.68 and 0.6 <= sink <= 1.2, label

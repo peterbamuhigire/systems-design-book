@@ -24,7 +24,15 @@ fine = kit._thin  # coarser curves keep the file small
 kit._thin = lambda q, tol: fine(q, max(tol, .62))
 ELB = -1
 PLASTIC = mix(STEEL, WHITE, .35)
-coin = lambda x, y, kind='pinch', **k: at(x, y, kind, 'coin' if kind == 'pinch' else None, ORANGE if kind == 'pinch' else None, item_scale=k.pop('s', 3.4), **k)
+
+
+def disc(c, T, w, col):
+    """A coin with a pale rim, so that it shows against dark clothes in grey too."""
+    c.shape(oval(3, -7, 13), CREAM, w * .7, T)
+    c.shape(oval(3, -7, 10.4), col, w * .4, T)
+
+
+coin = lambda x, y, kind='pinch', **k: at(x, y, kind, disc if kind == 'pinch' else None, ORANGE if kind == 'pinch' else None, item_scale=k.pop('s', 3.4), **k)
 back = [(330, 610, 500, 34, 'right', dict(who=1, sex='m', age='old', hair='balding', beard='full', skin=2, top='jacket', top_col=GREY, bottom_col=DARK, mood='pleased', look=(740, 420))),
         (605, 580, 480, 22, 'right', dict(who=2, sex='f', hair='braids', skin=3, top='blouse', top_col=CREAM, bottom_col=MAROON, mood='pleased', look=(745, 400), far=coin(724, 388, angle=5))),
         (900, 580, 480, 24, 'left', dict(who=3, sex='m', skin=1, top='shirt', top_col=PALE, bottom_col=NAVY, mood='neutral', look=(735, 400), far=at(742, 424, 'open', angle=172, elbow=ELB))),

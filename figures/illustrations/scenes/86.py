@@ -41,7 +41,7 @@ for x in (560, 1440):
 iron(c, 470, 1540, -30, 62, 0, 3)
 
 H = 1300
-p = Person(c, 1090, 1240, H, view='profile', face='left', pose='sit', who=90, sex='f', hair='braids', skin=2, top='blouse', top_col=CREAM, bottom='skirt', bottom_col=NAVY, mood='worried', lean=9,
+p = Person(c, 1090, 1240, H, view='profile', face='left', pose='sit', who=90, sex='f', hair='braids', skin=2, top='blouse', top_col=CREAM, bottom='skirt', bottom_col=NAVY, mood='tired', lean=9,
            look=(800, 610), near=at(800, 640, 'keypad', col=ORANGE, angle=-120, item_scale=1.2), far=at(872, 860, 'flat', angle=170))
 p.far()
 table(c, 1370, 1240, H, W=1.05, D=.42, H=.27 * 1.7, kind='bench')

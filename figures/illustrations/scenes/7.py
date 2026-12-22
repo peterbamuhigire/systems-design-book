@@ -6,10 +6,10 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 from kit import *  # noqa: E402,F403
 
-CAPTION = 'She saved a new price, but the page still shows the old one. The change is on its way to a copy that has not caught up.'
+CAPTION = 'She saved a new price, but the page still shows the old one. It read a copy that the change has not reached yet.'
 
 c = Canvas('The old price is still there',
-           'A maize trader stands beside a full, tall sack in a market and frowns at the phone in her hand. '
+           'A maize trader stands beside a full, tall sack in a market and frowns at the phone in her hand. A basket of maize cobs is at her side. '
            'Far behind her, a painter is still putting new colour on a blank board at another stall.')
 H = 800
 c.fill(rect(0, 0, 1500, 600), PAPER)
@@ -32,7 +32,15 @@ pot(c, 1310, 668, 330, col=STEEL, plant=False)
 c.fill(oval(690, 938, 330, 38), mix(SAND, BROWN, .28))
 sack(c, 830, 935, 1130)
 person(c, 545, 945, H, view='tq', face='right', who=14, sex='f', build='heavy', hat='wrap', hat_col=OLIVE, skin=3, earring=PAPER, top='blouse', top_col=CREAM,
-       bottom='skirt', bottom_col=NAVY, apron=PALE, mood='puzzled', look=(695, 415), far=at(690, 440, 'phone_back', col=ORANGE, item_scale=1.8, angle=-60),
+       bottom='skirt', bottom_col=NAVY, apron=PALE, mood='puzzled', look=(695, 415), far=at(690, 440, 'phone_back', col=ORANGE, item_scale=2.3, angle=-60),
        near=None)
+for i in range(7):  # maize cobs standing in the basket
+    a = (i - 3) / 3
+    A = aff(230 + a * 88, 822 - (1 - a * a) * 22, a * 24, 1)
+    c.shape([(-15, 40), (-16, -20), (0, -56), (16, -20), (15, 40)], mix(SAND, CREAM, .3), 3, A)
+    for u in (-6, 5):
+        c.ink([(u, 20), (u, -14), (u * .5, -38)], 1.8, A)
+    c.shape([(-20, 44), (-21, -4), (-8, 12), (0, 40)], OLIVE, 2.6, A)
+    c.shape([(20, 44), (21, -4), (8, 12), (0, 40)], OLIVE, 2.6, A)
 basket(c, 230, 930, 820)
 c.save(HERE / 'out' / '7.svg')

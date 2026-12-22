@@ -63,5 +63,5 @@ def hourglass(x, y, s):
 
 hourglass(640, 742, 318)
 person(c, 270, 1430, H, view='profile', face='right', who=21, sex='f', hat='wrap', hat_col=SAND, skin=1, mood='worried', top='blouse', top_col=PALE, bottom_col=NAVY,
-       earring=TAN, look=(640, 520), near=at(455, 672, 'pinch', 'notes', PALE, item_scale=1.25), far=at(262, 930))
+       earring=TAN, look=(640, 520), near=at(455, 672, 'pinch', 'notes', PALE, item_scale=1.25), far=at(304, 941))
 c.save(HERE / 'out' / '74.svg')

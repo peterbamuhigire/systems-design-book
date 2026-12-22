@@ -10,7 +10,7 @@ from kit import *  # noqa: E402,F403
 CAPTION = 'Two bad beans in a whole tray. Call every bean good and you are nearly always right, yet you have found nothing.'
 
 c = Canvas('Two bad beans in a full tray',
-           'A woman in a headwrap leans over a wide wooden tray holding hundreds of pale beans. Her fingers have found the only two dark, bad ones. '
+           'A woman in a headwrap leans over a wide wooden tray holding hundreds of pale beans. Her fingers have found the only two bad ones, which stand out in a different colour. '
            'Behind her a man stacks sacks in the store.')
 
 room(c, 520)

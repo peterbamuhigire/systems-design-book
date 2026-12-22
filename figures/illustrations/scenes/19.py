@@ -6,7 +6,7 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 from kit import *  # noqa: E402,F403
 
-CAPTION = 'The member has the receipt, but the copy of the ledger is only now leaving. If the branch burns first, what proves the deposit?'
+CAPTION = 'The member has the receipt, but the first copy of the ledger is only now leaving. If the branch burns first, what proves the deposit?'
 
 c = Canvas('A receipt now, a copy of the ledger later',
            'At the window of a small branch office a teller, with an open ledger beside her, hands a receipt to a member on the veranda. '
@@ -56,7 +56,7 @@ teller._arm('far')
 # the member on the veranda
 c.path([oval(722, 672, 90, 10, 14)], mix(STONE, SHADOW, .7))
 person(c, 722, 670, 590, view='profile', face='left', who=22, sex='m', age='old', skin=3, hair='balding', beard='full', top='jacket', top_col=GREY, inner=WHITE, bottom_col=DARK, mood='pleased',
-       look=(430, 260), near=at(630, 402, 'open', angle=158))
+       look=(430, 260), near=at(626, 384, 'open', angle=165), far=at(716, 400))
 
 # plants and a bench by the wall
 for x, h in ((112, 420), (1010, 380)):

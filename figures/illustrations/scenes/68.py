@@ -36,7 +36,7 @@ def page(X, Z, mark, col=WHITE, w=.21, d=.29):
 
 
 man = Person(c, 560, 1330, 1130, view='tq', face='right', who=4, skin=3, hair='cropped', glasses=True, mood='puzzled', top='sweater', top_col=NAVY, inner=WHITE, bottom_col=GREY,
-             look=(850, 440), far=at(840, 520, 'pinch', angle=-35))
+             look=(850, 440), far=at(840, 520, 'pinch', angle=-20))
 man.body()
 T.box(-1.22, 1.22, 0, .7, .3, .42, mix(WOOD, BROWN, .15), 1)
 for X in (-.62, 0, .62):
@@ -50,11 +50,11 @@ for j, Z in enumerate((-.31, .02, .35)):
                 continue
             page(X, Z, (j + g) % 2, mix(PALE, WHITE, .35) if i == 1 else WHITE)
 # the late page, upright in his hand
-P = aff(822, 522, 5, 1.0)
-c.shape(sharp([(-8, 14), (-8, -262), (196, -262), (196, 14)]), ORANGE, 4, P)
+P = aff(822, 506, 5, 1.0)
+c.shape(sharp([(-8, 84), (-8, -192), (196, -192), (196, 84)]), ORANGE, 4, P)
 for i in range(6):
-    c.shape(rect(12 + i * 28, -238, 23, 34), NAVY if i == 5 else CREAM, 2, P)
+    c.shape(rect(12 + i * 28, -168, 23, 34), NAVY if i == 5 else CREAM, 2, P)
 for i in range(6):
-    c.ink([(14, -176 + i * 28), (172 - 46 * (i % 2), -176 + i * 28)], 4, P, CREAM)
+    c.ink([(24, -106 + i * 28), (178 - 46 * (i % 2), -106 + i * 28)], 4, P, CREAM)
 man._arm('far')
 c.save(HERE / 'out' / '68.svg')

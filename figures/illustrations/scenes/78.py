@@ -6,7 +6,7 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 from kit import *  # noqa: E402,F403
 
-CAPTION = 'One box has no label, and the person who put it there has left. Is it safe to throw away? Nobody can say.'
+CAPTION = 'The box stands for an old decision. It has no label, and the person who put it there has left. Is it safe to remove?'
 
 c = Canvas('The box without a label',
            'In a store room a new developer lifts up a box and looks at it with a puzzled face. Every other box on the shelves has a label; this one has none. '

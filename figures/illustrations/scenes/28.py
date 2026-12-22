@@ -6,7 +6,7 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 from kit import *  # noqa: E402,F403
 
-CAPTION = 'One teacher handing books to every pupil would take all morning. When pupils pass them along, each one who has books helps to serve the rest.'
+CAPTION = 'One teacher would take all morning to hand out the books. When pupils pass them along, everyone who has some helps the rest.'
 
 c = Canvas('The class passes the books along',
            'In a classroom with laptops on the desks, two pupils pass a heavy open box of books from one to the other. A third pupil holds out both hands for it next. '
@@ -32,7 +32,7 @@ def desk(x, y, h, lap=True, W=1.05, face='right'):
 
 
 for x, kw in ((105, dict(who=31, sex='m', skin=4, look=(500, 560), mood='pleased')), (345, dict(who=33, sex='f', hair='puff', skin=1, look=(620, 600), mood='neutral'))):
-    person(c, x, 690, 470, view=20, face='right', pose='sit', age='young', top='school', top_col=PALE, bottom_col=NAVY, **kw)
+    person(c, x, 690, 470, view=20, face='right', pose='sit', age='young', top='school', top_col=PALE, bottom_col=NAVY, near=at(x + 2, 486, 'flat', angle=20), far=at(x + 48, 486, 'flat', angle=160), **kw)
     desk(x, 715, 480, W=.8)
 
 H = 830

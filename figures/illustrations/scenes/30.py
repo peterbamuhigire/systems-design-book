@@ -8,12 +8,13 @@ from kit import *  # noqa: E402,F403
 
 import math  # noqa: E402
 
-CAPTION = 'One question now passes through a dozen hands. Every messenger must know where to find the next, and if one is missing the answer never comes back.'
+CAPTION = 'One question now passes through a dozen hands. Each messenger must find the next, and if one is missing, no answer comes back.'
 
 c = Canvas('A question with twelve messengers',
            'A farmer stands in a maize field and holds up a phone. Below the field a winding path runs away to the hills, past twelve small huts. '
            'Beside each hut one messenger in an orange shirt walks with an envelope.')
 hills(c, 300, 130, 7)
+c.fill(rect(-5, 296, 260, 40), mix(OLIVE, PAPER, .68))
 c.shape([(-20, 330, 1), (200, 292), (520, 262), (860, 250), (1200, 268), (1520, 300), (1520, 1010, 1), (-20, 1010, 1)], mix(OLIVE, PAPER, .72), 1.8, ink=LINE)
 for x, h in ((680, 34), (1420, 38)):
     mango(c, x, 272, h)

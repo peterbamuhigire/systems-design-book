@@ -61,3 +61,12 @@ def test_figure_text_gets_curly_quotes_but_code_does_not():
     import draw
     assert draw.curly("Parent's phone") == "Parent\u2019s phone"
     assert draw.curly('say "yes" now') == "say \u201cyes\u201d now"
+
+
+def test_blank_page_is_found(tmp_path):
+    doc = fitz.open()
+    doc.new_page(width=432, height=648)
+    doc.new_page(width=432, height=648).insert_text((80, 40), "running head")
+    path = tmp_path / "blank.pdf"
+    doc.save(path)
+    assert "short" in rules(path)

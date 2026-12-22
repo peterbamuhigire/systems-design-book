@@ -7,7 +7,7 @@ sys.path.insert(0, str(HERE))
 import kit  # noqa: E402
 from kit import *  # noqa: E402,F403
 
-CAPTION = 'One pot and one cook are enough for three customers. A long line needs more hands, a bigger pot and a way to see who is waiting.'
+CAPTION = 'A system grows like this stall: one cook and one pot serve three customers, but a long line needs more hands and a bigger pot.'
 
 c = Canvas('The same stall, before and after it grew',
            'Two views of one roadside food stall with a striped awning. On the left one cook serves three customers from an orange pot. '
@@ -114,15 +114,15 @@ with c.clip(LEFT):
         c.shape(oval(84, 654 - i * 7, 38, 10, 12), WHITE, 2.4)
     cook._arm('far')
     frame(x, y, m, 1.36, 6)
-    for px, py in ((430, 905), (496, 885), (604, 905)):
+    for px, py in ((462, 905), (536, 885), (600, 905)):
         c.path([oval(px, py, 48, 9, 12)], mix(EARTH, SHADOW, .6))
-    person(c, 602, 905, 455, view='profile', face='left', who=14, age='old', skin=3, hair='balding', beard='full', top='shirt', top_col=DUST, bottom_col=BROWN, look=(400, 480), near=at(560, 660, 'relax', angle=100))
-    person(c, 500, 884, 425, view='tq', face='left', who=3, sex='f', hair='braids', skin=1, top='dress', top_col=OLIVE, look=(300, 560))
-    a = Person(c, 424, 905, 455, view='profile', face='left', who=2, skin=2, top='shirt', top_col=CREAM, bottom_col=GREY, mood='pleased', look=(200, 440),
-               near=at(385, 640, 'open', angle=178), far=at(392, 646, 'open', angle=178))
+    person(c, 598, 905, 455, view='profile', face='left', who=14, age='old', skin=3, hair='balding', beard='full', top='shirt', top_col=DUST, bottom_col=BROWN, look=(400, 480), near=at(560, 660, 'relax', angle=100))
+    person(c, 532, 884, 425, view='tq', face='left', who=3, sex='f', hair='braids', skin=1, top='dress', top_col=OLIVE, look=(300, 560))
+    a = Person(c, 460, 905, 455, view='profile', face='left', who=2, skin=2, top='shirt', top_col=CREAM, bottom_col=GREY, mood='pleased', look=(200, 440),
+               near=at(421, 640, 'open', angle=178), far=at(428, 646, 'open', angle=178))
     a.far()
     a.body()
-    plate(370, 632, 32)
+    plate(408, 632, 28)
     a.near()
 
 # ---------------------------------------------------------------- after: the same stall, grown
@@ -132,10 +132,10 @@ with c.clip(RIGHT):
     shops(c, 1395, 1640, 470, 100, 2, 4)
     ground(c, 405)
     c.path([[(1500, 560), (1230, 600), (1230, 660), (1505, 640)]], mix(EARTH, PAPER, .3))
-    x, y, H = 912, 890, 340
+    x, y, H = 906, 890, 340
     m = H / 1.7
-    c.path([oval(x, y - 4, 290, 24, 16)], mix(EARTH, SHADOW, .6))
-    line = [(1205, 910, 340), (1278, 902, 338), (1350, 880, 323), (1414, 846, 300), (1462, 800, 270), (1470, 744, 232), (1430, 700, 202), (1372, 668, 180), (1310, 646, 165), (1252, 630, 154)]
+    c.path([oval(x, y - 4, 255, 24, 16)], mix(EARTH, SHADOW, .6))
+    line = [(1245, 910, 340), (1312, 902, 336), (1372, 880, 318), (1420, 844, 290), (1456, 792, 252), (1440, 732, 214), (1392, 690, 186), (1336, 662, 168), (1280, 644, 156), (1226, 630, 148)]
     look = [(1010, 640), (1060, 680), (1160, 600), (1200, 650), None, None, None, None, None, None]
     views = ['profile', 'tq', 'profile', 'tq', 60, 'back_tq', 'profile', 'profile', 'tq', 'profile']
     faces = ['left', 'left', 'left', 'left', 'left', 'left', 'right', 'right', 'right', 'right']
@@ -148,27 +148,27 @@ with c.clip(RIGHT):
             continue
         person(c, px, py, h, view=views[i], face=faces[i], **kw)
     coarse(.5)
-    cooks = [Person(c, 712, 878, H, view='tq', face='right', who=21, skin=1, hat='cap', hat_col=WHITE, top='tshirt', top_col=OLIVE, apron=WHITE, mood='concentrating', look=(760, 690),
-                    near=at(705, 698, 'flat', angle=70), far=at(776, 690, 'fist', angle=70)),
-             Person(c, 842, 876, H, view='front', who=12, sex='f', hat='wrap', hat_col=NAVY, skin=2, top='blouse', top_col=CREAM, apron=WHITE, look=(960, 660), mood='speaking'),
-             Person(c, 966, 878, H, view='tq', face='right', mood='pleased', look=(1220, 610), near=at(941, 700, 'flat', angle=80), far=at(1028, 640, 'fist', angle=60), **COOK),
-             Person(c, 1092, 878, H, view='tq', face='right', who=16, skin=4, hat='cap', hat_col=WHITE, top='shirt', top_col=DUST, apron=WHITE, look=(1230, 610), far=at(1140, 700, 'flat', angle=60))]
+    cooks = [Person(c, 724, 878, H, view='tq', face='right', who=21, skin=1, hat='cap', hat_col=WHITE, top='tshirt', top_col=OLIVE, apron=WHITE, mood='concentrating', look=(772, 690),
+                    near=at(717, 698, 'flat', angle=70), far=at(788, 690, 'fist', angle=70)),
+             Person(c, 846, 876, H, view='front', who=12, sex='f', hat='wrap', hat_col=NAVY, skin=2, top='blouse', top_col=CREAM, apron=WHITE, look=(960, 660), mood='speaking'),
+             Person(c, 930, 878, H, view='tq', face='right', mood='pleased', look=(1220, 610), near=at(905, 700, 'flat', angle=80), far=at(1000, 640, 'fist', angle=60), **COOK),
+             Person(c, 1046, 878, H, view='tq', face='right', who=16, skin=4, hat='cap', hat_col=WHITE, top='shirt', top_col=DUST, apron=WHITE, look=(1230, 610), far=at(1098, 700, 'flat', angle=60))]
     for p in cooks:
         legless(p).draw()
-    bench(x, y, m, 2.56)
-    pot_(1044, 726, 120, ladle=(1022, 630))
-    steam(1044, 640, 120)
-    pot_(776, 726, 84, GREY, ladle=(770, 682))
+    bench(x, y, m, 2.22)
+    pot_(1016, 726, 116, ladle=(994, 630))
+    steam(1016, 640, 120)
+    pot_(790, 726, 84, GREY, ladle=(784, 682))
     for i in range(4):
-        c.shape(oval(876, 724 - i * 6, 30, 8, 12), WHITE, 2.2)
+        c.shape(oval(880, 724 - i * 6, 30, 8, 12), WHITE, 2.2)
     for p, a in ((0, 'far'), (0, 'near'), (2, 'far'), (3, 'far')):
         cooks[p]._arm(a)
-    frame(x, y, m, 2.56, 12)
-    a = Person(c, 1212, 910, 340, view='profile', face='left', who=31, sex='f', hair='puff', skin=2, top='blouse', top_col=MAROON, bottom_col=NAVY, mood='pleased', look=(1010, 560),
-               near=at(1174, 706, 'open', angle=178), far=at(1178, 710, 'open', angle=178))
+    frame(x, y, m, 2.22, 10)
+    a = Person(c, 1252, 910, 340, view='profile', face='left', who=31, sex='f', hair='puff', skin=2, top='blouse', top_col=MAROON, bottom_col=NAVY, mood='pleased', look=(1010, 560),
+               near=at(1222, 706, 'open', angle=178), far=at(1226, 710, 'open', angle=178))
     a.far()
     a.body()
-    plate(1162, 702, 27)
+    plate(1211, 702, 22)
     a.near()
 
 c.path([rect(640, -5, 24, 1010)], PAPER)

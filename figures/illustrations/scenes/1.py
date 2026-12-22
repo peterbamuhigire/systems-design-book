@@ -7,7 +7,7 @@ sys.path.insert(0, str(HERE))
 import kit  # noqa: E402
 from kit import *  # noqa: E402,F403
 
-CAPTION = 'Each extra cook should help, yet all need the same small space. Past a certain number, less food comes out. Threads in a server can jam the same way.'
+CAPTION = 'Each extra cook should help, but all need the same small space, so less food comes out. Threads in a server can jam this way.'
 
 c = Canvas('Too many cooks at one hatch',
            'Nine cooks are squeezed shoulder to shoulder behind an orange kitchen hatch, their arms crossing in front of one another. '

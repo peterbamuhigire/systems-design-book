@@ -414,6 +414,21 @@ class Converter:
         return "\n".join(text)
 
 
+LEADING, SINK = 0.62, 1.2     # the standard line spacing (em) and the space above a chapter title (inches)
+# Copyfitting: chapters whose last page would carry only a line or two, or whose opening would not
+# fit its page. {chapter or appendix label: (line spacing, space above the title)}
+COPYFIT = {}
+
+
+def fit(label, body):
+    """Set one chapter with its copyfit values and then go back to the standard ones."""
+    if label not in COPYFIT:
+        return body
+    leading, sink = COPYFIT[label]
+    return (f"#set par(leading: {leading}em)\n#sink.update({sink}in)\n\n{body}\n\n"
+            f"#set par(leading: {LEADING}em)\n#sink.update({SINK}in)\n")
+
+
 def preamble(title, short):
     return f'''#set document(title: {typ_string(title)}, author: {typ_string(AUTHOR)},
   keywords: ("systems design", "software architecture", "distributed systems"))
@@ -430,7 +445,8 @@ def preamble(title, short):
     }}
   }})
 #set text(font: ("Spectral", "Libertinus Serif"), size: 10pt, lang: "en", region: "gb")
-#set par(justify: true, leading: 0.62em, spacing: 0.9em)
+#set par(justify: true, leading: {LEADING}em, spacing: 0.9em)
+#let sink = state("sink", {SINK}in)   // space above a chapter or Part title
 #let lead(body) = block(sticky: true, above: 0.9em, below: 0.9em, body)   // stays on the page of what follows
 #show raw: set text(font: "JetBrains Mono", size: 7.5pt, ligatures: false, features: (calt: 0))
 #show raw.where(block: true): it => {{
@@ -442,7 +458,7 @@ def preamble(title, short):
 }}
 #show heading: set text(font: "Spectral", weight: "bold", hyphenate: false)
 #show heading: set par(justify: false)
-#show heading.where(level: 1): it => {{ pagebreak(weak: true); v(1.2in); set text(size: 22pt); it; v(0.4in) }}
+#show heading.where(level: 1): it => {{ pagebreak(weak: true); context v(sink.get()); set text(size: 22pt); it; v(0.4in) }}
 #show heading.where(level: 2): it => {{ set text(size: 13pt); v(0.15in); it; v(0.08in) }}
 #show heading.where(level: 3): set text(size: 11pt)
 #show figure.caption: set text(font: "Public Sans", size: 8pt)
@@ -488,8 +504,8 @@ def part_source(n, parts):
     body = [preamble(f"{TITLE}: Part {n}, {title}", f"Part {n}")]
     body.append(f"= Part {n}: {inline(title)}\n")
     body.append(conv.convert("\n".join(intro.splitlines()[1:])))
-    for _, ch in chs:
-        body.append(conv.convert(ch))
+    for lab, ch in chs:
+        body.append(fit(lab, conv.convert(ch)))
     return "\n\n".join(body) + "\n"
 
 
@@ -498,7 +514,7 @@ def chapter_source(label, parts):
         for lab, ch in chs:
             if lab == label:
                 conv = Converter()
-                return preamble(f"{TITLE}: Chapter {label}", f"Chapter {label}") + conv.convert(ch) + "\n"
+                return preamble(f"{TITLE}: Chapter {label}", f"Chapter {label}") + fit(label, conv.convert(ch)) + "\n"
     raise SystemExit(f"typeset: chapter {label} not found")
 
 
@@ -555,7 +571,7 @@ def matter_source(conv, path, marker, skip=()):
     for head, rest in split_sections(path, marker):
         if head in skip:
             continue
-        out.append(f"#pagebreak(weak: true)\n= {inline(head)}\n\n" + conv.convert(rest))
+        out.append(fit(head, f"#pagebreak(weak: true)\n= {inline(head)}\n\n" + conv.convert(rest)))
     return out
 
 
@@ -573,8 +589,7 @@ def appendix_sources(conv):
         elif letter in secs:
             head, lab, rest = secs[letter]
             conv.reset_chapter(lab)
-            out.append(f"#pagebreak(weak: true)\n= {inline(head)}\n")
-            out.append(conv.convert(rest))
+            out.append(fit(lab, f"#pagebreak(weak: true)\n= {inline(head)}\n\n" + conv.convert(rest)))
     return out
 
 
@@ -585,16 +600,16 @@ def book_source(parts):
         body.append(title_page())
         front = matter_source(conv, FRONT, "##", SKIP_FRONT)
         body.extend(front[:1])  # copyright page first, then the generated lists, then the preface onwards
-        body.append(FRONT_LISTS)
+        body.append(fit("Lists", FRONT_LISTS))
         body.extend(front[1:])
     else:
-        body.append(FRONT_LISTS)
+        body.append(fit("Lists", FRONT_LISTS))
     for n in sorted(parts):
         title, intro, chs = parts[n]
         body.append(f"= Part {n}: {inline(title)}\n")
         body.append(conv.convert("\n".join(intro.splitlines()[1:])))
-        for _, ch in chs:
-            body.append(conv.convert(ch))
+        for lab, ch in chs:
+            body.append(fit(lab, conv.convert(ch)))
     body.extend(appendix_sources(conv))
     body.extend(matter_source(conv, BACK, "#"))
     return "\n\n".join(body) + "\n"

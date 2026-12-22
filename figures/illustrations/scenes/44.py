@@ -35,7 +35,7 @@ for i, col in enumerate((PALE, CREAM, MAROON, PALE)):
 for i, col in enumerate((CREAM, OLIVE, CREAM)):
     c.shape(rect(L + 62 + i * 48, 384, 38, 40), mix(col, PAPER, .2), 2, ink=LINE)
 person(c, 740, 890, 700, view='front', who=9, sex='m', skin=3, beard='goatee', top='shirt', top_col=CREAM, bottom_col=GREY, mood='concentrating', look=(735, 500),
-       near=at(705, 484, 'pinch', 'notes', PALE, item_scale=1.5), far=at(768, 476, 'pinch', 'notes', PALE, item_scale=1.2))
+       near=at(694, 508, 'pinch', 'notes', PALE, item_scale=1.5), far=at(776, 498, 'pinch', 'notes', PALE, item_scale=1.2))
 
 # front of the kiosk, counter board and roof
 c.shape(rect(L, 566, R_ - L, B - 566), WALLC, 4)

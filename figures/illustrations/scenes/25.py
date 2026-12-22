@@ -6,7 +6,7 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 from kit import *  # noqa: E402,F403
 
-CAPTION = 'Every caller stops at one desk first. The desk checks who they are, and each of the three offices behind it can get on with its own work.'
+CAPTION = 'Every caller stops first at one desk, which checks who they are. The three offices behind it can then do their own work.'
 
 c = Canvas('One desk before three doors',
            'A government office hall. Four callers with papers stand in a line at one long reception desk, where a woman checks the first caller\'s card. '
@@ -58,7 +58,7 @@ clerk._arm('near')
 Q = [(560, 868, 628, dict(view='profile', who=4, sex='m', skin=3, top='shirt', top_col=CREAM, bottom_col=GREY, look=(856, 330), mood='neutral',
                           near=at(706, 470, 'pinch', 'card', WHITE, item_scale=1.7), far=at(562, 600))),
      (408, 900, 656, dict(view=70, who=7, sex='f', hat='hijab', hat_col=DUST, skin=1, top='dress', top_col=MAROON, look=(700, 420), mood='neutral',
-                          near=at(470, 600, 'pinch', 'envelope', CREAM, item_scale=1.3), far=at(500, 610, 'relax'))),
+                          near=at(470, 600, 'pinch', 'envelope', CREAM, item_scale=1.3), far=at(410, 615))),
      (246, 934, 686, dict(view='profile', who=12, sex='m', age='old', hair='balding', glasses=True, skin=2, top='jacket', top_col=GREY, bottom_col=DARK, look=(700, 400), mood='tired',
                           near=at(290, 655, 'grip', 'book', NAVY), far=at(250, 640))),
      (86, 972, 720, dict(view=112, who=15, sex='f', hair='braids', skin=4, top='blouse', top_col=PALE, bottom_col=OLIVE, look=(700, 400),

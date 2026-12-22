@@ -9,8 +9,8 @@ from kit import *  # noqa: E402,F403
 CAPTION = 'One letter is missing from the name, so the search finds nothing. The box is on the shelf behind him, in plain sight.'
 
 c = Canvas('Not found, and in plain sight',
-           'A pharmacist in a white coat stands at a counter and frowns at a laptop whose search page is empty. '
-           'Behind him tall shelves hold rows of medicine boxes with blank labels, and the one orange box stands at eye level.')
+           'A pharmacist in a white coat stands at a counter and frowns at a laptop whose search page shows a cross and no result. '
+           'Behind him tall shelves hold rows of medicine boxes with blank labels, and the one orange box stands just behind his shoulder.')
 room(c, 800)
 # tall shelves: rows of boxes and a few bottles, blank labels, one box in orange
 r = random.Random(17)

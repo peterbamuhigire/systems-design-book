@@ -6,7 +6,7 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 from kit import *  # noqa: E402,F403
 
-CAPTION = 'The fares people ask for most are pinned beside the window. For any other fare, the clerk must walk to the cabinet at the far end.'
+CAPTION = 'The fares people ask for most are pinned beside the window. For any other fare, the clerk must walk to the far cabinet.'
 
 c = Canvas('A few slips close by, a cabinet far away',
            'A long booking office. At the near end a clerk serves a traveller at a window and touches one of five bright slips pinned beside it. '

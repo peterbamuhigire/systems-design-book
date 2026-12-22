@@ -6,7 +6,7 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 from kit import *  # noqa: E402,F403
 
-CAPTION = 'The seat is free and the bus is waiting. Yet no ticket changes hands until a silent telephone answers.'
+CAPTION = 'The seat is free and the bus is waiting. Yet no ticket changes hands until the silent telephone at her ear answers.'
 
 c = Canvas('A ticket held back by a silent telephone',
            'At a bus stop table a worried clerk holds a telephone handset to one ear and keeps a paper ticket back in the other hand. '
@@ -18,8 +18,8 @@ mango(c, 60, 372, 150)
 shops(c, 1130, 1620, 372, 130, 3, 5)
 ground(c, 372)
 c.ribbon([(-5, 372), (750, 372), (1505, 372)], 1.8, LINE)
-V = vehicle(c, 800, 575, 232, 'bus', -90, CREAM, driver=dict(who=12, top_col=GREY, skin=3), riders=3, start=4, w=.8)
 c.path([[(-5, 590), (1505, 590), (1505, 1005), (-5, 1005)]], mix(EARTH, PAPER, .48))
+V = vehicle(c, 800, 575, 232, 'bus', -90, CREAM, driver=dict(who=12, top_col=GREY, skin=3), riders=3, start=4, w=.8)
 for x, y in ((90, 640), (620, 640), (1330, 660), (1180, 625)):
     c.hatch(x, y, 12, 0, 5, 8, -2, 1.4, col=LINE)
 

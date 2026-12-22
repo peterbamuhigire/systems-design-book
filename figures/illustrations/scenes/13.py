@@ -7,12 +7,13 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 from kit import *  # noqa: E402,F403
 
-CAPTION = 'One lorry can carry only so much. Small carts can join one at a time as the load grows, and a system can add servers in the same way.'
+CAPTION = 'One lorry can carry only so much. Small carts can join one at a time as the load grows, and so can servers.'
 
 c = Canvas('One overloaded lorry, many small carts',
            'In a market yard an old lorry stands under a load of sacks far too high for it. Beside it is a line of equal handcarts, each with the same two sacks. '
            'A worker pushes one more cart up to the end of the line.')
 H = 460
+HC = 400  # the carts, small enough to leave a gap between one and the next
 
 hills(c, 330, 150, 11)
 mango(c, 1420, 372, 120)
@@ -68,17 +69,17 @@ def cart(x, y, h):
 
 
 # someone who looks up at the load
-person(c, 1235, 640, 330, view='tq', face='left', who=8, sex='m', age='old', hair='balding', beard='goatee', skin=2, top='shirt', top_col=PALE, bottom_col=GREY, mood='worried',
-       look=(560, 60), near=at(1258, 494, 'relax'), far=at(1186, 462, 'open', angle=-150))
+person(c, 1415, 640, 330, view='tq', face='left', who=8, sex='m', age='old', hair='balding', beard='goatee', skin=2, top='shirt', top_col=PALE, bottom_col=GREY, mood='worried',
+       look=(560, 60), near=at(1438, 494, 'relax'), far=at(1366, 462, 'open', angle=-150))
 
 # the line of carts, each the same, and the one being added
-for x in (200, 625):
-    cart(x, 945, H)
-gx, gy = (1050 + .99 * H / 1.7, 945 - .87 * H / 1.7)
-w = Person(c, gx + 66, 950, H * 1.08, view='profile', face='left', pose='walk', step=.8, lean=9, who=11, sex='f', hat='wrap', hat_col=NAVY, skin=3, top='tshirt', top_col=OLIVE,
+for x in (180, 605):
+    cart(x, 945, HC)
+gx, gy = (1030 + .99 * HC / 1.7, 945 - .87 * HC / 1.7)
+w = Person(c, gx + 44, 950, H * 1.08, view='profile', face='left', pose='walk', step=.8, lean=9, who=11, sex='f', hat='wrap', hat_col=NAVY, skin=3, top='tshirt', top_col=OLIVE,
            bottom='trousers', bottom_col=NAVY, mood='pleased', look=(610, 800), near=at(gx, gy, 'grip', angle=165), far=at(gx - 14, gy + 8, 'grip', angle=165))
 w.far()
 w.body()
-cart(1050, 945, H)
+cart(1030, 945, HC)
 w.near()
 c.save(HERE / 'out' / '13.svg')

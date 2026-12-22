@@ -10,7 +10,7 @@ CAPTION = 'Six engineers, one failing machine, and nobody in charge. Two of them
 
 c = Canvas('Six people, one machine',
            'A server room at night, with a moon in the window and a clock at two. Six worried engineers in everyday clothes crowd round one orange machine. '
-           'All of them reach for it at once, and nobody is looking at anyone else.')
+           'Five reach for its front and top at once, the sixth holds its cable, and nobody is looking at anyone else.')
 H = 690
 c.path([rect(0, 0, 1500, 700)], mix(STEEL, PAPER, .3))
 c.path([rect(0, 700, 1500, 305)], mix(STEEL, STONE, .5))
@@ -55,5 +55,5 @@ person(c, 1115, 912, H, view='profile', face='left', who=74, hair='balding', bea
 person(c, 345, 975, H, view='profile', face='right', pose='sit', seat=.2, who=75, hair='cropped', skin=4, top='tshirt', top_col=WHITE, bottom_col=OLIVE, mood='worried', look=u(-.4, .2), near=at(*u(-.4, .35), 'tap'), far=at(556, 660, 'flat'))
 q = u(.4, .17)
 c.ribbon(curve([q, (1040, 850), (1135, 770), (1190, 688), (1204, 655)]), 8, INK, .9)
-person(c, 1292, 968, H, view=112, face='left', who=76, hair='afro', skin=1, top='jacket', top_col=MAROON, bottom_col=NAVY, mood='tired', look=q, near=at(1190, 688, 'grip'), far=at(1380, 640, 'relax'))
+person(c, 1292, 968, H, view=112, face='left', who=76, hair='afro', skin=1, top='jacket', top_col=MAROON, bottom_col=NAVY, mood='tired', look=q, near=at(1190, 688, 'grip'), far=at(1362, 668, 'relax'))
 c.save(HERE / 'out' / '83.svg')

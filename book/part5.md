@@ -1832,7 +1832,7 @@ Further reading: Andrea Vattani, Flavio Chierichetti and Keegan Lowenstein, "Opt
 
 *Needs: Chapter 5 (a limiter caps how often one caller may try) and Chapter 25 (a gateway checks a signed token). You will meet: salt, access token, refresh token, token rotation, one-time code. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-![Inside a bus a passenger who is about to get off stops and pulls out an empty pocket, looking worried. On the seat behind lies the lost phone, its screen dark. Another passenger looks out of the window and has not noticed.](../figures/illustrations/out/43.svg)
+![Inside a bus a passenger who is about to get off stops and pulls out an empty pocket, looking worried. On the seat behind lies the lost phone, its screen dark. Another passenger looks the other way and has not noticed.](../figures/illustrations/out/43.svg)
 
 **Opening picture.** The pocket is empty and the phone is on the seat. The owner’s bank must make sure that a thief gains little by finding it.
 

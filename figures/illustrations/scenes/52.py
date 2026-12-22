@@ -13,10 +13,10 @@ c = Canvas('Two hands, one agreement',
 
 
 def wave(x, y, r, a0, a1):
-    """Three short curved strokes beside each side of a waving hand: the focal pair."""
+    """Two short curved strokes beside each side of a waving hand: the focal pair."""
     for s in (a0, a1):
-        for k in (1, 1.28):
-            c.ribbon([(x + r * k * math.cos(math.radians(s + d)), y + r * k * math.sin(math.radians(s + d))) for d in range(-24, 25, 6)], r * .13, ORANGE, .5)
+        for k in (1.05, 1.5):
+            c.ribbon([(x + r * k * math.cos(math.radians(s + d)), y + r * k * math.sin(math.radians(s + d))) for d in range(-24, 25, 6)], r * .23, ORANGE, .5)
 
 
 hills(c, 300, 180, 9)
@@ -48,7 +48,7 @@ c.path([oval(470, 975, 150, 22)], mix(SHADOW, EARTH, .4))
 p = person(c, 460, 972, 700, view='back_tq', face='right', who=4, skin=3, top='tshirt', top_col=WHITE, bottom_col=GREY, hat='cap', hat_col=NAVY, look=(1000, 200),
            far=at(630, 385, 'raise', angle=-85), near=at(372, 645, 'grip', 'brush', PALE, angle=100, item_angle=150, item_scale=1.5))
 wave(616, 374, 62, 180, 0)
-for x, y, r in ((472, 520, 7), (500, 590, 5), (505, 470, 6), (478, 850, 6), (512, 780, 8), (450, 565, 4)):  # splashes of paint on the clothes
+for x, y, r in ((500, 545, 7), (500, 590, 5), (505, 470, 6), (478, 850, 6), (512, 780, 8), (450, 565, 4)):  # splashes of paint on the clothes
     c.fill(oval(x, y, r, r * .8), mix(PALE, NAVY, .25))
 # stepladder
 for a, b in (((262, 948), (200, 420)), ((150, 958), (222, 420)), ((330, 935), (262, 420))):

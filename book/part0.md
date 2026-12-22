@@ -1111,7 +1111,7 @@ Further reading: Chapter 4 on transactions and Chapter 12 on databases.
 
 ![A learner stands at a tidy workbench with an open laptop on it. The laptop shows broken lines of dark red and a cross. Tools hang on a board above the bench. She reaches up to one hook that has nothing on it, only the painted outline of the missing spanner.](../figures/illustrations/out/f6.svg)
 
-**Opening picture.** The bench is clear and the laptop is on, but one tool is not on its hook. Until it is, the work cannot start.
+**Opening picture.** The bench is clear, but one tool is missing from its hook. A computer is the same: one missing program and the work cannot start.
 
 ### F6.1 The problem: The code works for the author and fails for you
 
@@ -1831,7 +1831,7 @@ Further reading: Chapter F9 on running the labs and Chapter 2 on queues and load
 
 ![A young man sits at a desk behind an open laptop. He holds up a scrap of paper with one scribbled line on it and turns his head, puzzled, towards a calendar on the side wall.](../figures/illustrations/out/f9.svg)
 
-**Opening picture.** A week later, one scribbled line is all that is left. It does not say what was run, what came out or which code it used.
+**Opening picture.** A week later, only one scribbled line is left. It does not say what was run, what came out or which code it used.
 
 ### F9.1 The problem: You ran the lab, and nobody can tell what you ran
 

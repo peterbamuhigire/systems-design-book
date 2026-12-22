@@ -40,7 +40,7 @@ def sim(c, T, w, col):
     c.ink([(0, -15), (17, -15)], w * .5, T)
 
 
-agent.far_t = at(960, 620, 'pinch', sim, ORANGE, angle=-30, item_scale=1.35)
+agent.far_t = at(960, 620, 'pinch', sim, ORANGE, angle=-30, item_scale=1.15)
 agent.draw()
 c.shape(sharp([(150, 745), (1130, 745), (1230, 880), (60, 880)]), mix(WOOD, WHITE, .14), 4)
 c.shape(sharp([(60, 880), (1230, 880), (1230, 918), (60, 918)]), WOOD, 4)
@@ -52,5 +52,5 @@ for i in range(3):
     envelope(c, 260 + i * 12, 850 - i * 10, 720, (CREAM, PALE, WHITE)[i], flat=True)
 
 person(c, 1290, 1330, H, view='profile', face='left', who=15, sex='f', hat='wrap', hat_col=MAROON, skin=1, mood='neutral', top='blouse', top_col=CREAM, bottom_col=NAVY, look=(960, 610),
-       near=at(1080, 800, 'flat', angle=178), far=at(1064, 768, 'flat', angle=180))
+       near=at(1080, 800, 'flat', angle=178), far=at(1092, 776, 'flat', angle=180))
 c.save(HERE / 'out' / '41.svg')

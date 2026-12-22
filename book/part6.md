@@ -241,7 +241,7 @@ Further reading: Adam Silberstein et al., "Feeding Frenzy: Selectively Materiali
 
 ![In a market three traders at separate stalls read phones, and the same white message bubble floats beside each of them. To the right a fourth trader stands behind a brick wall and frowns at a phone. The bubble beside that trader is only a broken outline.](../figures/illustrations/out/48.svg)
 
-**Opening picture.** Three phones have the same message. The fourth trader is behind a wall with no signal. The system must notice the gap and fill it later.
+**Opening picture.** Three phones have the same message. The fourth trader is behind a wall without signal. The system must notice the gap and fill it later.
 
 ### 48.1 The problem: Every member must see every message once, in the same order, over a network that guarantees none of that
 
@@ -671,7 +671,7 @@ Further reading: R. Pantos and W. May, RFC 8216, *HTTP Live Streaming*, 2017 (re
 
 *Needs: Chapter 40 (a delivery network serves files near the listener) and Chapter 49 (media is cut into segments and the player adapts its quality). You will meet: item-to-item similarity, prefetch, storage tiers. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-![A young woman with earphones sits by a bus window and holds a phone. In the glass ahead of her a singer with a microphone and a man playing a tall drum appear as a faint reflection. Trees and shops pass outside.](../figures/illustrations/out/50.svg)
+![A young woman with earphones sits by a bus window and holds a phone. In the glass ahead of her a singer with a microphone and a man playing a drum appear as a faint reflection. Trees and shops pass outside.](../figures/illustrations/out/50.svg)
 
 **Opening picture.** She has just started one song. The service must already have the next one ready, and it may be by someone she has never heard.
 
@@ -1766,7 +1766,7 @@ Further reading: Graham Cormode and S. Muthukrishnan, "An Improved Data Stream S
 
 *Needs: Chapter 37 (a rate limiter protects a hot path), Chapter 44 (a retried action must be safe to repeat) and Chapter 51 (one hot row can be split into several). You will meet: cart hold. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-![Eight school bags are piled on a table at the front of a shop. Behind the table stands a crowd of parents, and most of them hold up a phone. There are more people than bags.](../figures/illustrations/out/55.svg)
+![Eight school bags are piled on a table in front of a row of shops. Behind the table stands a crowd of parents, and most of them hold up a phone. There are more people than bags.](../figures/illustrations/out/55.svg)
 
 **Opening picture.** Eight bags and a crowd: the online sale in small. Five hundred bags, thousands of parents, and everyone presses Buy at the same second.
 
@@ -3077,7 +3077,7 @@ Further reading: C. A. Ellis and S. J. Gibbs, "Concurrency Control in Groupware 
 
 ![A health-centre clerk stands at the open side of a records room and hands a single orange page to a helmeted motorcycle rider outside. Behind the clerk, rows of thick registers stay on their shelf.](../figures/illustrations/out/61.svg)
 
-**Opening picture.** Only one page changed, so only one page travels. The thick registers can stay on the shelf.
+**Opening picture.** Only one page has changed, so only that page travels with the rider. All the thick registers can stay on the shelf.
 
 ### 61.1 The problem: Send little over a metered link, store shared content once and change access safely
 
@@ -3288,7 +3288,7 @@ Further reading: Athicha Muthitacharoen, Benjie Chen and David Mazières, "A Low
 
 *Needs: Chapter 4 (graphs and indexes) and Chapter 52 (matching riders to jobs). You will meet: map tile, Dijkstra's algorithm, A\* search, admissible estimate. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-![A helmeted motorcycle rider with a parcel box stops at a fork, one foot on the ground. The road straight ahead is jammed with cars in both directions. The rider looks at the other road, a clear orange lane that runs up to the hills.](../figures/illustrations/out/62.svg)
+![A helmeted motorcycle rider with a parcel box stops at a fork, one foot on the ground. One road is jammed with cars in both directions. The rider looks at the other road, a clear orange lane that runs up to the hills.](../figures/illustrations/out/62.svg)
 
 **Opening picture.** One road is jammed and the other is clear. A good route planner sees the jam in time and offers the faster way.
 
@@ -3972,7 +3972,7 @@ Further reading: Tuomas Pelkonen and others, "Gorilla: A Fast, Scalable, In-Memo
 
 *Needs: Chapter 24 (real-time connections), Chapter 45 (placement) and Chapter 49 (streaming). You will meet: spill placement, selective forwarding unit, mixing server, mesh call. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-![In the middle a radio presenter with headphones speaks into an orange microphone. Around the studio people listen on phones: a cook in a kitchen, passengers in a minibus taxi, and two farmers in a field.](../figures/illustrations/out/65.svg)
+![In the middle a radio presenter with headphones speaks into an orange microphone. Around the studio people listen: a cook with a phone on the kitchen table, passengers in a minibus taxi, and two farmers in a field with one phone.](../figures/illustrations/out/65.svg)
 
 **Opening picture.** One voice, many listeners. Each new listener adds a little to the bill, so the platform must send the voice cheaply.
 

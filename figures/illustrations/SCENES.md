@@ -51,7 +51,7 @@ F10 | A row of twenty people at service windows; nineteen walk off and one still
 26 | A patient at a clinic bench at sunrise frowns at a phone with three identical message bubbles | the three bubbles | three, all alike and blank
 27 | A paid parcel sits on a counter; the sender looks at an empty motorcycle stand outside | the parcel | no rider in sight
 28 | A classroom of students with laptops passes a heavy box of books from hand to hand, not all from one teacher | the box of books | students share between themselves
-29 | A farmer dials a basic phone at night by lamplight; far off, one office window is just lighting up | the lit window | a button phone, not a smartphone
+29 | A cooperative member dials a basic phone at night by lamplight; far off, one office window is just lighting up | the lit window | a button phone, not a smartphone
 30 | A farmer in a maize field holds a phone; a chain of a dozen small huts with messengers runs off into the distance | the chain of messengers | about twelve links
 31 | Two gate attendants in a taxi park point two minibuses at the same empty bay | the empty bay | one bay; right-hand drive; no plates
 32 | Eight members of a savings group sit in a circle, coins moving between a few of them | the coins | eight people
@@ -104,7 +104,7 @@ F10 | A row of twenty people at service windows; nineteen walk off and one still
 79 | A parent at a results table opens and reads an envelope that belongs to another family | the envelope | blank and open
 80 | A clinic clerk searches a filing cabinet, a notebook and a pile of papers while a patient waits | the notebook | three places searched
 81 | A treasurer rubs out a line in a ledger while members count the cash box | the rubbed-out line | smudge only
-82 | A head teacher looks at a pupil list on her screen; the pupils in it wear another school's uniform | the wrong folder | two different folder colours
+82 | A head teacher looks at a pupil list on her screen; the pupils in it wear another school's uniform | the wrong pupils on the screen | two different uniform colours, one on the screen and one in the yard
 83 | Six engineers woken at night crowd one machine, all reaching for it, with nobody in charge | the machine | six people
 84 | A shop assistant counts exactly ten items on a counter beside a pile of nine | the tenth item | ten and nine, counted
 85 | Three colleagues smile at a design page on the wall that has four holes in it | the gaps | four gaps
@@ -125,4 +125,4 @@ Part 5 | A wide view of a town junction from above: a market, a post office, a s
 Part 6 | A busy evening street where five people each use a phone for a different thing: calling a ride, buying food, watching, paying, talking | the five phones | exactly five phones in use; vehicles keep left
 Part 7 | An investigator with a magnifying glass studies one odd slip among many alike on a table, a phone beside them | the odd slip | one slip differs; all are blank
 Part 8 | A small team of four around a table listens as a market trader explains something with their hands | the trader's hands' work: a small basket set on the table | four listeners and one trader
-Part 9 | A traveller at a path junction reads the land from a hill: one path of stepping stones across water, one bridge, one track into mist | the first stepping stone | three different ways on
+Part 9 | A traveller at a path junction reads the land from rising ground: one path of stepping stones across water, one bridge, one track into mist | the first stepping stone | three different ways on

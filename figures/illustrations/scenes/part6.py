@@ -44,14 +44,14 @@ for x in range(20, 1500, 130):
 NEAR = mix(EARTH, SAND, .4)
 c.path([rect(-5, 647, 1510, 360)], NEAR)
 
+# a street lamp on the far kerb, behind the traffic
+c.ribbon([(1130, 492), (1130, 320), (1130, 130)], 8, DARK, .95)
+c.ribbon(curve([(1130, 132), (1130, 108), (1100, 101), (1072, 104)]), 7, DARK, .9)
+c.shape(sharp([(1050, 105), (1092, 102), (1089, 115), (1053, 118)]), LIT, 2.4)
+
 # far lane goes right, near lane goes left
 vehicle(c, 640, 540, 190, 'minibus', 90, WHITE, driver=dict(who=22), riders=3)
 boda(c, 1030, 634, 320, 'left', NAVY, rider=dict(who=9, top='jacket', top_col=OLIVE, inner=CREAM, skin=3, bottom_col=DARK))
-
-# a street lamp
-c.ribbon([(1130, 664), (1130, 380), (1130, 90)], 11, DARK, .95)
-c.ribbon(curve([(1130, 92), (1130, 60), (1092, 52), (1056, 56)]), 9, DARK, .9)
-c.shape(sharp([(1028, 58), (1080, 54), (1076, 70), (1032, 74)]), LIT, 3)
 
 
 def handset(show=None, land=False, back=False):
@@ -100,7 +100,7 @@ payer = Person(c, 356, 938, 545, view='profile', face='left', who=2, skin=3, top
 payer.draw()
 
 # ------------------------------------------------------------------ 2. talking while walking
-talker = Person(c, 540, 850, 455, view='profile', face='right', pose='walk', who=17, sex='f', hair='braids', skin=1, top='dress', top_col=MAROON, mood='speaking', look=(760, 440))
+talker = Person(c, 492, 850, 455, view='profile', face='right', pose='walk', who=17, sex='f', hair='braids', skin=1, top='dress', top_col=MAROON, mood='speaking', look=(760, 440))
 ex, ey = talker.head.pt(80, 14, -10)
 talker.near_t = at(ex - 16, ey + 24, 'grip', handset(back=True), angle=-60, item_angle=14)
 talker.draw()
@@ -111,9 +111,9 @@ caller = Person(c, 812, 880, 520, view='back_tq', face='right', who=11, skin=4, 
 caller.draw()
 
 # ------------------------------------------------------------------ 3. watching a film, seated in front
-chair(c, 672, 985, 560, yaw=20, kind='stool')
-watcher = Person(c, 672, 985, 560, view='tq', face='left', pose='sit', who=26, age='young', skin=2, hat='kufi', hat_col=OLIVE, top='sweater', top_col=STEEL, bottom_col=BROWN, mood='laughing', look=(570, 770),
-                 near=at(618, 776, 'grip', angle=185), far=at(540, 778, 'grip', handset('film', True), angle=10, item_scale=1.15))
+chair(c, 698, 985, 560, yaw=20, kind='stool')
+watcher = Person(c, 698, 985, 560, view='tq', face='left', pose='sit', who=26, age='young', skin=2, hat='kufi', hat_col=OLIVE, top='sweater', top_col=STEEL, bottom_col=BROWN, mood='laughing', look=(600, 770),
+                 near=at(648, 776, 'grip', angle=185), far=at(572, 778, 'grip', handset('film', True), angle=10, item_scale=1.15))
 watcher.draw()
 
 # ------------------------------------------------------------------ 5. buying food at the stall, right

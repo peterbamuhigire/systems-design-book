@@ -62,16 +62,16 @@ for y in (640, 730, 860, 985):  # ridges of earth
     c.ribbon([(-5, y + 6), (500, y - 6), (1000, y + 5), (1505, y - 4)], 2, mix(BROWN, EARTH, .4), .8)
 
 H = 640
-for x, y in ((165, 905), (420, 965), (1108, 960), (1420, 890)):
+for x, y in ((165, 905), (420, 965), (1090, 960), (1420, 890)):
     c.path([oval(x, y, 105, 15)], mix(SHADOW, EARTH, .3))
 person(c, 165, 900, H, view='tq', face='right', who=22, age='old', hair='balding', beard='full', skin=3, mood='concentrating', top='shirt', top_col=CREAM, bottom_col=BROWN,
        look=(880, 700), far=at(262, 640, 'relax'), near=at(118, 640, 'relax'))
 person(c, 1415, 885, H, view='tq', face='left', who=19, sex='f', hat='wrap', hat_col=MAROON, skin=2, mood='puzzled', top='blouse', top_col=PALE, bottom_col=MAROON,
        look=(900, 700), far=at(1348, 612, 'relax'), near=at(1440, 630, 'relax'))
-maize(740, 935, 1.13, GREEN, INK, 3.4, '#E6B422')
+maize(740, 935, 1.13, GREEN, INK, 3.4, '#F0C63C')
 c.path([[(660, 940), (690, 920), (740, 912), (795, 922), (825, 942), (740, 952)]], mix(BROWN, EARTH, .3))
 person(c, 420, 960, H, view='profile', who=31, sex='f', hair='bun', skin=1, mood='speaking', top='dress', top_col=OLIVE, look=(880, 700),
        near=at(575, 625, 'open', angle=10), far=at(420, 640))
-person(c, 1108, 955, H, view='profile', face='left', who=12, skin=2, mood='speaking', top='shirt', top_col=WHITE, bottom_col=NAVY, belt=DARK, lean=20, look=(960, 700),
-       near=at(964, 668, 'point', angle=170), far=at(1020, 575, 'grip', 'book', NAVY))
+person(c, 1090, 955, H, view='profile', face='left', who=12, skin=2, mood='speaking', top='shirt', top_col=WHITE, bottom_col=NAVY, belt=DARK, lean=20, look=(960, 700),
+       near=at(944, 688, 'point', angle=165), far=at(1002, 575, 'grip', 'book', NAVY))
 c.save(HERE / 'out' / '53.svg')

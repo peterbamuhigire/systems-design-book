@@ -9,7 +9,7 @@ from kit import *  # noqa: E402,F403
 CAPTION = 'Eight bags and a crowd: the online sale in small. Five hundred bags, thousands of parents, and everyone presses Buy at the same second.'
 
 c = Canvas('Fewer bags than buyers',
-           'Eight school bags are piled on a table at the front of a shop. Behind the table stands a crowd of parents, and most of them hold up a phone. There are more people than bags.')
+           'Eight school bags are piled on a table in front of a row of shops. Behind the table stands a crowd of parents, and most of them hold up a phone. There are more people than bags.')
 import kit  # noqa: E402
 
 thin = kit._thin
@@ -19,14 +19,14 @@ shops(c, -60, 1560, 335, 150, 6, 9)
 c.path([rect(-5, 335, 1510, 670)], mix(EARTH, PAPER, .15))
 r = random.Random(5)
 P = []
-for j, (y, h, xs) in enumerate(((640, 390, (60, 225, 390, 640, 860, 1080, 1270, 1430)), (800, 500, (240, 505, 985, 1290)), (1010, 640, (130, 385, 1125, 1385)))):
+for j, (y, h, xs) in enumerate(((640, 390, (60, 215, 350, 640, 860, 1080, 1272, 1464)), (800, 500, (228, 505, 985, 1322)), (1010, 640, (130, 385, 1125, 1385)))):
     for i, x in enumerate(xs):
         w = someone(len(P) + 3, look=(750, 760), mood=('speaking', 'concentrating', 'surprised', 'pleased', 'worried')[(i * 2 + j) % 5])
         if w['top'] in ('gomesi', 'dress'):
             w['top'] = 'blouse'
         face = 'left' if x > 750 else 'right'
         k = 1 if face == 'right' else -1
-        w['near'] = at(x - k * h * .13, y - h * (1.09 + r.uniform(-.04, .05)) + {60: 40, 390: 46, 860: 28, 1270: 32, 130: 28}.get(x, 0), 'phone_back', col=(NAVY, DARK, GREY)[(i + j) % 3], angle=-90) if (i + j) % 4 != 3 or x in (130, 385, 1385) else None
+        w['near'] = at(x - k * h * .13, y - h * (1.09 + r.uniform(-.04, .05)) + {60: 40, 350: 46, 860: 28, 1272: 32, 130: 28}.get(x, 0), 'phone_back', col=(NAVY, DARK, GREY)[(i + j) % 3], angle=-90) if (i + j) % 4 != 3 or x in (130, 385, 1385) else None
         w['view'] = ('tq', 25, 35)[(i + j) % 3]
         P.append((x, y, h, face, w))
 with c.clip(rect(-5, -5, 1510, 835)):  # the table hides the rest

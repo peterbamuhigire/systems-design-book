@@ -35,8 +35,8 @@ def book(T, y, z):
     P(-.265, .1, -.03, .155, NAVY)
 
 
-man = Person(c, 1392, 872, 640, view='tq', face='left', who=13, age='young', skin=3, hat='cap', hat_col=NAVY, top='tshirt', top_col=STONE, bottom_col=BROWN, mood='neutral',
-             look=(1000, 430), far=at(1262, 520, 'pinch', 'slip', WHITE, item_scale=1.8, angle=170), near=at(1450, 575, 'relax'))
+man = Person(c, 1356, 872, 640, view='tq', face='left', who=13, age='young', skin=3, hat='cap', hat_col=NAVY, top='tshirt', top_col=STONE, bottom_col=BROWN, mood='neutral',
+             look=(1000, 430), far=at(1138, 500, 'pinch', 'slip', WHITE, item_scale=1.8, angle=170), near=at(1412, 632, 'relax'))
 man.draw()                                                            # he waits on the far side of the nearest desk
 for x, y, h, kw, near, far, look in (
         (112, 700, 470, dict(who=2, sex='f', hat='hijab', hat_col=DUST, skin=1, top='blouse', sleeve='long', top_col=CREAM, bottom_col=MAROON, mood='concentrating'), 'pen', 'flat', 0),
@@ -47,14 +47,14 @@ for x, y, h, kw, near, far, look in (
     T = Cam(c, x + .8 * m, y + 12, h, eye=4.4, dist=9)
     top = lambda X, Z: T.P(X, .74, Z)
     pen, rest = top(-.2, .06), top(-.36, -.02)
-    p = Person(c, x, y, h, view='profile', face='right', pose='sit', lean=9, look=(1350, 300) if look else top(-.1, 0), nod=13 if look else None,
+    p = Person(c, x, y, h, view='profile', face='right', pose='sit', lean=9, look=(1350, 300) if look else top(-.1, 0), nod=6 if look else None,
                near=at(pen[0], pen[1], 'pen', angle=30), far=at(rest[0], rest[1] - 6, 'flat', angle=10), **kw)
     chair(c, x, y, h, yaw=90, kind='wood')
     p.far()
     p.body()
     if x == 112:                                                       # the scarf also covers the back of the neck
         c.fill([(120, 380), (134, 380), (135, 419), (114, 415), (119, 398)], DUST)
-        c.ink([(119, 380), (118, 398), (112, 415)], 4)
+        c.ink([(122, 366), (119, 382), (118, 398), (112, 415)], 4)
     for X in (-.6, .54):
         for Z in (-.26, .2):
             T.box(X, X + .06, 0, .69, Z, Z + .06, dark(WOOD, .12))

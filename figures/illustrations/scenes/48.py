@@ -6,7 +6,7 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 from kit import *  # noqa: E402,F403
 
-CAPTION = 'Three phones have the same message. The fourth trader is behind a wall with no signal. The system must notice the gap and fill it later.'
+CAPTION = 'Three phones have the same message. The fourth trader is behind a wall without signal. The system must notice the gap and fill it later.'
 
 GREEN = '#A8AD62'
 c = Canvas('The trader who missed the message',

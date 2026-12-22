@@ -255,7 +255,7 @@ Further reading: Chip Huyen, *Designing Machine Learning Systems*, O'Reilly, 202
 
 *Needs: Chapter 66. You will meet: PR-AUC, focal loss, expected-cost threshold. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-![A woman in a headwrap leans over a wide wooden tray holding hundreds of pale beans. Her fingers have found the only two dark, bad ones. Behind her a man stacks sacks in the store.](../figures/illustrations/out/67.svg)
+![A woman in a headwrap leans over a wide wooden tray holding hundreds of pale beans. Her fingers have found the only two bad ones, which stand out in a different colour. Behind her a man stacks sacks in the store.](../figures/illustrations/out/67.svg)
 
 **Opening picture.** Two bad beans in a whole tray. Call every bean good and you are nearly always right, yet you have found nothing.
 
@@ -1169,7 +1169,7 @@ Now do the same for your own system.
 
 ![An investigator in a headscarf holds open the door of a tall cupboard filled with identical plain boxes and rests a hand on one of them. A man from the team stands on the other side with a hand to his head, unable to help.](../figures/illustrations/out/71.svg)
 
-**Opening picture.** Is it this one? One of these boxes was in use on the day of the fraud, but nobody wrote down which.
+**Opening picture.** The boxes stand for models. One was running on the day of the fraud, but they all look alike and nobody wrote down which.
 
 ### 71.1 The problem: Nobody can say which model was running
 
@@ -1400,7 +1400,7 @@ Now do the same for your own system.
 
 ![Two kitchens stand side by side with a wall between them, and the same recipe sheet hangs in both. A man measures salt with a big spoon; a woman in the other kitchen measures it with a tiny one.](../figures/illustrations/out/72.svg)
 
-**Opening picture.** Same recipe, two kitchens, two spoons. Nothing goes wrong that anyone can hear, yet the two dishes will not taste the same.
+**Opening picture.** Same recipe, two spoons, and no alarm sounds. The kitchens stand for two programs that work out the same number in two different ways.
 
 ### 72.1 The problem: A model can be wrong in production while nothing crashes
 
@@ -1632,7 +1632,7 @@ Now do the same for your own system.
 
 ![At an open-air market an old trader on a stool tosses a coin and watches it in the air. Two almost equal heaps of beans lie on a mat in front of him. A shopper with a basket watches the coin too.](../figures/illustrations/out/73.svg)
 
-**Opening picture.** One pile looks a little bigger. With a difference this small, looking once tells you no more than tossing a coin.
+**Opening picture.** The piles stand for the scores of two models. One looks slightly bigger, but with so small a gap, a coin would choose equally well.
 
 ### 73.1 The problem: A gain of 0.008 in PR-AUC may be luck, and a two-week test may see nothing
 
@@ -2069,9 +2069,9 @@ Now do the same for your own system.
 
 *Needs: Chapters 66 to 74. You will meet: population stability index, label maturity. Time: about 1 hour to read, 1 hour for the lab.*
 
-![A guard stands at the closed front gate of a compound and looks down the road to the left. Behind him, on the right, a man with a bag walks in along a new path through a gap in the hedge.](../figures/illustrations/out/75.svg)
+![A guard stands beside the closed front gate of a compound and looks away to the left. Behind him, on the right, a man with a bag walks in along a new path through a gap in the hedge.](../figures/illustrations/out/75.svg)
 
-**Opening picture.** The gate is guarded as well as ever, so all seems quiet. A new path goes round it, and nobody is watching that.
+**Opening picture.** The guard stands for the fraud check. The gate is quiet, so all seems well, but a new path goes round it and nobody watches.
 
 ### 75.1 The problem: A model can lose recall while every dashboard stays green
 
@@ -2292,7 +2292,7 @@ Now do the same for your own system.
 
 ![Two views of the same small ferry at the end of the same wooden jetty on a lake. On the left, under a high noon sun, a packed queue fills the jetty. On the right, with the sun low over the hills, the jetty is empty.](../figures/illustrations/out/76.svg)
 
-**Opening picture.** One small ferry, at noon and in the evening. A crossing sized for the average hour leaves a crowd waiting at the busiest one.
+**Opening picture.** The ferry stands for a service. Sized for the average hour, it is idle in the evening and leaves a crowd waiting at noon.
 
 ### 76.1 The problem: A service that is fine at the average can be slow at the peak
 

@@ -263,7 +263,7 @@ Now do the same for your own system.
 
 ![In a store room a new developer lifts up a box and looks at it with a puzzled face. Every other box on the shelves has a label; this one has none. Beside her are a cleared desk and an empty chair.](../figures/illustrations/out/78.svg)
 
-**Opening picture.** One box has no label, and the person who put it there has left. Is it safe to throw away? Nobody can say.
+**Opening picture.** The box stands for an old decision. It has no label, and the person who put it there has left. Is it safe to remove?
 
 ### 78.1 The problem: Nobody remembers why the queue was chosen
 
@@ -948,7 +948,7 @@ The log period of 90 days and the export period of 30 days are choices made for 
 
 ![Under a mango tree a savings group gathers at a long table. The treasurer rubs out one line in an open ledger, leaving only an orange smudge among the written lines. At the other end three members look at the cash box, and one of them counts the notes.](../figures/illustrations/out/81.svg)
 
-**Opening picture.** The treasurer removes a wrong line instead of correcting it. At month end the money does not add up, and nothing in the book says why.
+**Opening picture.** Rubbing out stands for deleting a typed line. The mistake is gone, and at month end nothing in the book says why the totals differ.
 
 ### 81.1 The problem: A savings group cannot say where 2,500 shillings went
 
@@ -1394,7 +1394,7 @@ The model and limits in the table are choices for this example, not rules from a
 
 *Needs: Chapter 8 (a trace shows where a request spent its time), Chapter 11 (a fault-tolerant system plans for failure) and Chapter 64 (a monitor raises an alert when a reading crosses a line). You will meet: service-level objective, runbook, incident commander, post-incident review, rollback, schema migration, change management. Time: about 1.5 hours to read, 1 hour for the lab.*
 
-![A server room at night, with a moon in the window and a clock at two. Six worried engineers in everyday clothes crowd round one orange machine. All of them reach for it at once, and nobody is looking at anyone else.](../figures/illustrations/out/83.svg)
+![A server room at night, with a moon in the window and a clock at two. Six worried engineers in everyday clothes crowd round one orange machine. Five reach for its front and top at once, the sixth holds its cable, and nobody is looking at anyone else.](../figures/illustrations/out/83.svg)
 
 **Opening picture.** Six engineers, one failing machine, and nobody in charge. Two of them restart it at the same moment, and neither one knows.
 

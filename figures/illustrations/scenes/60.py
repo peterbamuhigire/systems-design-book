@@ -53,11 +53,11 @@ window(c, 1370, 520, 140, 170)
 
 H = 690
 a = Person(c, 130, 935, H, view='profile', face='right', pose='lean', lean=17, who=2, age='old', hair='balding', glasses=True, skin=2, mood='concentrating', top='jacket', top_col=GREY,
-           bottom_col=DARK, look=(330, 680), near=at(312, 655, 'pen', angle=40), far=at(250, 628, 'flat', angle=30))
+           bottom_col=DARK, look=(330, 680), near=at(312, 668, 'pen', angle=40), far=at(246, 618, 'flat', angle=20))
 b = Person(c, 455, 890, H, view='front', lean=14, who=7, sex='f', hair='bun', skin=1, mood='concentrating', top='blouse', top_col=PALE, bottom_col=NAVY,
            look=(505, 660), far=at(505, 636, 'pen', angle=100), near=at(372, 612, 'flat', angle=95))
 d = Person(c, 802, 940, H, view='profile', face='left', pose='lean', lean=18, who=10, sex='m', beard='goatee', skin=3, mood='concentrating', top='shirt', top_col=OLIVE, bottom_col=NAVY,
-           look=(620, 680), near=at(622, 660, 'pen', angle=140), far=at(684, 630, 'flat', angle=150))
+           look=(620, 680), near=at(622, 672, 'pen', angle=140), far=at(690, 618, 'flat', angle=160))
 b.draw()
 a.far()
 d.far()

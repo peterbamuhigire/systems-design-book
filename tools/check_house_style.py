@@ -56,6 +56,8 @@ def page_findings(page, number):
         drawn = any(d["rect"].height > 40 for d in page.get_drawings()) or page.get_images()
         if rows < MIN_LINES and not drawn:
             out.append((number, "short", f"{rows} lines: {body[0][2][:50]}"))
+    elif not page.get_images() and not page.get_drawings():
+        out.append((number, "short", "the page is blank"))
     return out
 
 

@@ -7,7 +7,7 @@ sys.path.insert(0, str(HERE))
 import kit  # noqa: E402
 from kit import *  # noqa: E402,F403
 
-CAPTION = 'One small ferry, at noon and in the evening. A crossing sized for the average hour leaves a crowd waiting at the busiest one.'
+CAPTION = 'The ferry stands for a service. Sized for the average hour, it is idle in the evening and leaves a crowd waiting at noon.'
 
 c = Canvas('One ferry, two hours of the day',
            'Two views of the same small ferry at the end of the same wooden jetty on a lake. On the left, under a high noon sun, a packed queue fills the jetty. '

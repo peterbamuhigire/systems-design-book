@@ -10,12 +10,17 @@ from kit import *  # noqa: E402,F403
 CAPTION = 'The beans stay still while their price moves. A buyer who sees it two seconds late bids against a price that has already gone.'
 
 c = Canvas('The price of these beans',
-           "In a coffee exporter's room three buyers follow an online auction, two on phones and one on a laptop. One of them picks up a bean. "
+           "In a coffee exporter's room three buyers follow an online auction, two on phones and one on a laptop. One of them picks up a bean. A screen on the wall shows the price as bars. "
            'On the long table in front of them stands an orange tray of pale green, unroasted coffee beans. Full sacks of coffee lean against the wall.')
 H = 1000
 room(c, 640)
 window(c, 1130, 420, 330, 270)
 R = random.Random(24)
+
+# the auction on a wall screen: the price bars that the buyers also have on their phones
+c.shape(rrect(470, 60, 270, 190, 10), GREY, 3, ink=LINE)
+c.fill(rect(484, 74, 242, 162), WHITE)
+with_screen(c, aff(0, 0), 496, 84, 218, 142, 'chart', 1.6)
 
 # a shelf of sample jars, and sacks by the wall
 c.shape(rect(20, 142, 390, 16), WOOD, 3)
@@ -38,14 +43,12 @@ E3._arm('far'); E3.near()
 
 # two buyers behind the long table
 A = Person(c, 320, 1130, H, view='tq', face='right', pose='stand', who=71, sex='f', skin=2, hat='wrap', hat_col=NAVY, top='blouse', top_col=WHITE, bottom_col=TAN, mood='surprised', look=(520, 460),
-           far=at(506, 540, 'grip', angle=-60), near=at(376, 726, 'pinch', angle=62, flip=True))
+           far=at(520, 520, 'phone_back', col=DARK, angle=-80, item_scale=1.2), near=at(376, 726, 'pinch', angle=62, flip=True))
 A.far(); A.body()
-phone(c, 520, 556, H * 1.25, col=DARK, deg=8, screen='chart')
 A._arm('far')
 B = Person(c, 868, 1120, H, view='tq', face='left', pose='stand', who=72, sex='m', skin=4, top='polo', top_col=OLIVE, bottom_col=DARK, mood='neutral', look=(676, 400),
-           far=at(700, 452, 'grip', angle=-112, elbow=-1))
+           far=at(690, 450, 'phone_back', col=DARK, angle=-100, elbow=-1, item_scale=1.2))
 B.far(); B.body(); B.near()
-phone(c, 688, 470, H * 1.25, col=DARK, deg=-8, screen='chart')
 B._arm('far')
 
 # the long table and the tray

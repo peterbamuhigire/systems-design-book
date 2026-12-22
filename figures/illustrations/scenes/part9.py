@@ -9,7 +9,7 @@ from kit import *  # noqa: E402,F403
 CAPTION = 'Stones to cross one at a time, a bridge to the place that was meant, and a track that ends in mist.'
 
 c = Canvas('Three ways on',
-           'A traveller with a bag and a stick stands on a hill where a path divides in three. One way crosses a river on stepping stones, the first of them orange. '
+           'A traveller with a bag and a stick stands on rising ground beside a path that divides in three. One way crosses a river on stepping stones, the first of them orange. '
            'One crosses a wooden bridge to a village. The third climbs into mist.')
 GRASS, PATH, WATER = mix(OLIVE, PAPER, .5), mix(EARTH, PAPER, .3), mix(STEEL, PALE, .55)
 MIST = mix(STONE, WHITE, .62)

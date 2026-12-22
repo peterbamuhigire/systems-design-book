@@ -6,7 +6,7 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 from kit import *  # noqa: E402,F403
 
-CAPTION = 'The treasurer removes a wrong line instead of correcting it. At month end the money does not add up, and nothing in the book says why.'
+CAPTION = 'Rubbing out stands for deleting a typed line. The mistake is gone, and at month end nothing in the book says why the totals differ.'
 
 c = Canvas('A line rubbed out',
            'Under a mango tree a savings group gathers at a long table. The treasurer rubs out one line in an open ledger, leaving only an orange smudge among the written lines. '

@@ -32,7 +32,7 @@ H = 1120
 nurse = Person(c, 812, 1330, H, view=28, face='right', who=35, sex='f', hair='bun', skin=3, top='dress', top_col=WHITE, belt=NAVY, mood='worried',
                look=(960, 800), far=at(868, 806, 'flat', angle=30), near=at(655, 800, 'flat', angle=150))
 dev = Person(c, 1230, 1330, H, view='tq', face='left', who=36, hair='cropped', beard='goatee', glasses=True, skin=1, top='shirt', top_col=OLIVE, bottom_col=GREY, mood='pleased',
-             look=(1010, 800), far=at(1092, 772, 'point', angle=150), near=at(1392, 800, 'flat', angle=25))
+             look=(1010, 800), far=at(1070, 780, 'point', angle=150), near=at(1392, 800, 'flat', angle=25))
 nurse.far()
 nurse.body()
 dev.far()
@@ -43,7 +43,7 @@ for p in (nurse, dev):
     p._arm('near')
 
 # the phone, flat on the counter: the screen is a ring of dots, one dark, the rest fading
-P = lambda u, v: (1010 + u * 104 + v * -14, 812 + v * 31 + u * 2)
+P = lambda u, v: (1010 + u * 84 + v * -12, 812 + v * 27 + u * 2)
 edge = [(-1, -.8), (-.93, -1), (.93, -1), (1, -.8), (1, .8), (.93, 1), (-.93, 1), (-1, .8)]
 c.shape(sharp([(x, y + 11) for x, y in (P(*q) for q in edge)]), dark(ORANGE, .3), 4)
 c.shape(sharp([P(*q) for q in edge]), ORANGE, 4)
@@ -51,5 +51,5 @@ c.shape(sharp([P(*q) for q in ((-.84, -.8), (.84, -.8), (.84, .8), (-.84, .8))])
 for i in range(8):
     a = i * math.tau / 8
     x, y = P(.27 * math.cos(a), .52 * math.sin(a))
-    c.fill(oval(x, y, 7.5, 4.6), mix(NAVY, PALE, i / 8))
+    c.fill(oval(x, y, 6.4, 4), mix(NAVY, PALE, i / 8))
 c.save(HERE / 'out' / '77.svg')

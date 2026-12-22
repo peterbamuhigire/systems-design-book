@@ -6,7 +6,7 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 from kit import *  # noqa: E402,F403
 
-CAPTION = 'Same recipe, two kitchens, two spoons. Nothing goes wrong that anyone can hear, yet the two dishes will not taste the same.'
+CAPTION = 'Same recipe, two spoons, and no alarm sounds. The kitchens stand for two programs that work out the same number in two different ways.'
 
 c = Canvas('One recipe, two spoons',
            'Two kitchens stand side by side with a wall between them, and the same recipe sheet hangs in both. A man measures salt with a big spoon; '

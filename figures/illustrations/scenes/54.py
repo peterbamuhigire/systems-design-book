@@ -56,10 +56,30 @@ for x in (608, 886):
 c.shape([(716, 676, 1), (742, 690, 1), (728, 702, 1), (744, 714, 1), (716, 726, 1)], ORANGE, 3)
 c.shape([(796, 676, 1), (772, 688, 1), (784, 700, 1), (770, 716, 1), (796, 726, 1)], ORANGE, 3)
 edge = mix(NAVY, WATER, .35)
-c.shape([(736, 706, 1), (722, 560), (690, 430), (652, 330), (626, 284), (590, 262, 1), (618, 242), (640, 250, 1), (596, 170, 1), (640, 214), (672, 226, 1), (650, 112, 1), (708, 186), (728, 196, 1), (752, 60, 1), (776, 176),
-         (796, 190, 1), (862, 84, 1), (846, 190), (842, 226, 1), (930, 168, 1), (880, 240), (864, 268, 1), (962, 262, 1), (880, 316), (826, 400), (796, 540), (780, 706, 1)], mix(WATER, WHITE, .3), 3.6, ink=edge)
-for p in ([(746, 690), (738, 520), (704, 380), (650, 280)], [(768, 690), (774, 520), (800, 380), (856, 270)], [(756, 640), (752, 420), (744, 220)], [(722, 400), (690, 300), (664, 240)], [(786, 380), (800, 290), (836, 180)]):
-    c.ink(p, 3, col=edge)
+def stream(dx, top, end, w0, w1, x0=758, y0=560):
+    """One arching stream of the fountain: outline points from the pipe over the top to where it falls apart."""
+    up, dn = [], []
+    P = [(x0 + dx * t ** 1.35, y0 + (top - y0) * (1 - ((t - .55) / .55) ** 2) + max(0, t - .55) / .45 * (end - top - (y0 - top) * .669)) for t in [i / 12 for i in range(13)]]
+    for i, (x, y) in enumerate(P):
+        q, o = P[min(12, i + 1)], P[max(0, i - 1)]
+        n, w = math.dist(q, o), w0 + (w1 - w0) * i / 12
+        up.append((x - (q[1] - o[1]) / n * w, y + (q[0] - o[0]) / n * w))
+        dn.append((x + (q[1] - o[1]) / n * w, y - (q[0] - o[0]) / n * w))
+    e = P[-1]
+    return curve(up + [(e[0], e[1] + w1 * 1.3)] + dn[::-1], loop=True), P
+
+
+JET = [stream(*a) for a in ((-215, 215, 500, 15, 13), (225, 205, 510, 15, 13), (-135, 130, 400, 17, 17), (140, 120, 410, 17, 17), (-58, 70, 260, 18, 19), (62, 62, 270, 18, 19))]
+stem = curve([(736, 706, 1), (730, 560), (728, 420), (734, 300), (758, 250), (784, 300), (790, 420), (786, 560), (780, 706, 1)], loop=True)
+for q in [stem] + [s[0] for s in JET]:
+    c.ribbon(q + q[:2], 7.5, edge, 1)
+c.path([stem], mix(WATER, WHITE, .3))
+for q, _ in JET:
+    c.path([q], mix(WATER, WHITE, .3))
+for _, q in JET:
+    c.ink(q[4:11], 2.6, col=edge)
+for x in (748, 768):
+    c.ink([(x, 690), (x, 560), (x + (x - 758) * .3, 440)], 3, col=edge)
 r = random.Random(4)
 for i in range(44):  # drops thrown out to both sides
     d = r.choice((-1, 1)) * r.uniform(90, 300)
@@ -68,8 +88,8 @@ for i in range(44):  # drops thrown out to both sides
         continue
     c.shape([(x, y - 13 * k), (x + 7 * k, y + 3 * k), (x, y + 10 * k), (x - 7 * k, y + 3 * k)], WATER, 2, ink=edge)
 for x, y in ((470, 650), (1040, 660), (520, 610), (1000, 612)):  # splashes
-    for a in (-130, -90, -50):
-        c.ink([(x + 8 * math.cos(math.radians(a)), y + 8 * math.sin(math.radians(a))), (x + 30 * math.cos(math.radians(a)), y + 26 * math.sin(math.radians(a)))], 3, col=edge)
+    for k in (1, 1.9):                                                 # rings where the drops land
+        c.ink(oval(x, y, 15 * k, 4.6 * k, 10), 2.6, col=edge, closed=True)
 
 # three residents
 person(c, 432, 500, 330, view='tq', face='right', who=17, sex='f', hair='braids', skin=1, mood='surprised', top='blouse', top_col=CREAM, bottom_col=NAVY, look=(760, 360),

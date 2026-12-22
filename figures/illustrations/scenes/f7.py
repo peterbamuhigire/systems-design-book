@@ -28,7 +28,7 @@ for i in range(n):
     c.shape([(a + 20, -10, 1), (b + 20, -10, 1), (b, 84, 1), ((a + b) / 2, 106), (a, 84, 1)], STEEL if i % 2 else CREAM, 3.4)
 
 H = 1090
-t = Person(c, 960, 1235, H, view=52, face='left', who=18, sex='f', hat='wrap', hat_col=NAVY, skin=3, build='heavy', top='blouse', top_col=CREAM, bottom_col=MAROON, apron=OLIVE,
+t = Person(c, 960, 1235, H, view=78, face='left', who=18, sex='f', hat='wrap', hat_col=NAVY, skin=3, build='heavy', top='blouse', top_col=CREAM, bottom_col=MAROON, apron=OLIVE,
            mood='neutral', look=(800, 520), far=at(752, 540, 'open', angle=-165), near=at(815, 500, 'pen', angle=-170))
 t.far()
 t.body()

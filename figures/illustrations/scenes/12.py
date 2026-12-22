@@ -11,7 +11,7 @@ CAPTION = 'One clerk needs a single file. The other needs a little from every bo
 
 c = Canvas('One file, or every box',
            'In a records room lined with files, a woman on a step stool draws one bright file from a high shelf. '
-           'Behind her a man lifts a large box on to a stack of others.')
+           'To her right a man lifts a large box on to a stack of others.')
 H = 760
 r = random.Random(12)
 room(c, 760)

@@ -93,9 +93,18 @@ c.shape(rect(748, 56, 30, 836), mix(WOOD, PAPER, .15), 3.6)
 c.shape(rect(700, 42, 810, 24), mix(WOOD, PAPER, .15), 3)
 iron(c, 690, 1540, -40, 46, 0, 3)
 
+def mobile(c, T, w, col):
+    """A smartphone held by its lower end, so that the fingers stay clear of the screen."""
+    c.shape(rrect(-20, -96, 64, 116, 9), col, w * 1.2, T)
+    c.shape(rect(-13, -86, 50, 92), WHITE, w * .7, T)
+    c.fill(rect(-13, -86, 50, 16), NAVY, T)
+    for i in range(3):
+        c.fill(rect(-7, -61 + i * 17, 38 - 9 * (i % 2), 7), GREY, T)
+
+
 H = 860
 p = Person(c, 1130, 960, H, view='profile', face='left', pose='sit', who=11, sex='f', hair='puff', earring=NAVY, skin=2, top='blouse', top_col=PALE, bottom='skirt', bottom_col=NAVY,
-           mood='pleased', look=(900, 575), near=at(905, 575, 'phone', col=ORANGE, item_scale=1.7), far=at(948, 672, 'flat', angle=165))
+           mood='pleased', look=(900, 575), near=at(905, 575, 'pinch', mobile, ORANGE, item_scale=1.12), far=at(948, 672, 'flat', angle=165))
 c.path([oval(1080, 968, 190, 14, 20)], mix(STONE, SHADOW, .5))
 p.far()
 p.body()

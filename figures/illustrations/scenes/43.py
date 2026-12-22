@@ -10,7 +10,7 @@ CAPTION = 'The pocket is empty and the phone is on the seat. The owner’s bank 
 
 c = Canvas('A phone left on the seat',
            'Inside a bus a passenger who is about to get off stops and pulls out an empty pocket, looking worried. '
-           'On the seat behind lies the lost phone, its screen dark. Another passenger looks out of the window and has not noticed.')
+           'On the seat behind lies the lost phone, its screen dark. Another passenger looks the other way and has not noticed.')
 H = 800
 m = H / 1.7
 

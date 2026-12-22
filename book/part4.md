@@ -509,7 +509,7 @@ Further reading: Tom Verhoeff, "Settling Multiple Debts Efficiently: An Invitati
 
 ![Two pupils sit on either side of a chessboard. The pupil with the white pieces holds up one pawn, and an arbiter leans over the table to look at it. The other pupil watches, and a phone lies beside the board.](../figures/illustrations/out/33.svg)
 
-**Opening picture.** The white pawn may take the black one that has just passed it, but only on this move. A rule used so rarely is easy to get wrong.
+**Opening picture.** The white pawn may take the black one that has just passed it, but only on this move. A rule this rare is easily missed.
 
 ### 33.1 The problem: One illegal move accepted can decide a game wrongly
 

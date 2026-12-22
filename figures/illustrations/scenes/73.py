@@ -7,7 +7,7 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 from kit import *  # noqa: E402,F403
 
-CAPTION = 'One pile looks a little bigger. With a difference this small, looking once tells you no more than tossing a coin.'
+CAPTION = 'The piles stand for the scores of two models. One looks slightly bigger, but with so small a gap, a coin would choose equally well.'
 
 c = Canvas('Two piles and a coin',
            'At an open-air market an old trader on a stool tosses a coin and watches it in the air. Two almost equal heaps of beans lie on a mat in front of him. '
@@ -53,7 +53,7 @@ heap(1218, 895, 170, 180)
 c.fill(oval(350, 965, 210, 20), mix(EARTH, SHADOW, .4))
 chair(c, 300, 960, 800, yaw=90, kind='stool')
 person(c, 300, 960, 830, view='profile', face='right', pose='sit', who=4, age='old', skin=3, hat='kufi', beard='full', hair_col=GREYHAIR, mood='pleased', top='kanzu', top_col=WHITE, bottom_col=WHITE,
-       look=(655, 140), near=at(585, 470, 'open', angle=-12), far=at(430, 690, 'flat'))
+       look=(655, 140), near=at(585, 470, 'open', angle=-12), far=at(490, 672, 'flat'))
 c.shape(oval(655, 140, 44, 40), ORANGE, 5)
 c.ink(oval(655, 140, 31, 28), 3, col=CREAM, closed=True)
 c.fill(sharp([(655, 122), (669, 140), (655, 158), (641, 140)]), CREAM)

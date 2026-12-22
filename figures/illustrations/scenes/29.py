@@ -7,7 +7,7 @@ sys.path.insert(0, str(HERE))
 import math  # noqa: E402
 from kit import *  # noqa: E402,F403
 
-CAPTION = 'At night nobody keeps the office lit. The first caller waits while someone wakes and finds the light, and that wait is the price of an empty office.'
+CAPTION = 'At night nobody keeps the office lit. The first caller waits while someone wakes and finds the light: the price of an empty office.'
 
 c = Canvas('One window lights up',
            'At night a man sits at a table by a lamp and holds a keypad phone. Through his open window, across the dark town, an office block stands with every window dark except one, which has just lit up.')
@@ -35,8 +35,9 @@ with c.clip([(880, 100), (1400, 100), (1400, 600), (880, 600)]):
                 c.shape(rect(1104 + j * 72, 206 + i * 82, 48, 54), mix(NIGHT, INK, .3), 2.4)
     for d in range(0, 360, 45):  # the light has only just come on
         u, v = math.cos(math.radians(d + 22.5)), math.sin(math.radians(d + 22.5))
-        c.ribbon([(1200 + u * 47, 315 + v * 51), (1200 + u * 64, 315 + v * 70)], 5, '#F7E7B8')
-    c.shape(rect(1170, 282, 60, 66), ORANGE, 4)
+        c.ribbon([(1200 + u * 56, 315 + v * 60), (1200 + u * 84, 315 + v * 90)], 8, '#F7E7B8')
+    c.shape(rect(1158, 269, 84, 92), '#F7E7B8', 3)
+    c.shape(rect(1171, 282, 58, 66), ORANGE, 3)
     for x, y, w, h in ((890, 500, 130, 110), (1000, 520, 100, 90), (1310, 505, 110, 110)):
         c.shape(rect(x, y, w, h), mix(NAVY, PAPER, .22), 2.6)
         c.shape(sharp([(x - 10, y), (x + 14, y - 30), (x + w - 14, y - 30), (x + w + 10, y)]), mix(NAVY, PAPER, .3), 2.6)

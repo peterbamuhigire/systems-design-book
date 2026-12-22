@@ -9,7 +9,7 @@ from kit import *  # noqa: E402,F403
 CAPTION = 'She has just started one song. The service must already have the next one ready, and it may be by someone she has never heard.'
 
 c = Canvas('The next song, before she asks',
-           'A young woman with earphones sits by a bus window and holds a phone. In the glass ahead of her a singer with a microphone and a man playing a tall drum appear as a faint reflection. '
+           'A young woman with earphones sits by a bus window and holds a phone. In the glass ahead of her a singer with a microphone and a man playing a drum appear as a faint reflection. '
            'Trees and shops pass outside.')
 H = 1330
 GLASS = '#DCE9F4'
@@ -36,7 +36,7 @@ for x, y, w, h in panes:
 
 # the reflection: every tint is mixed with the glass and every line is thin and pale
 paint = c.path
-c.path = lambda subs, fill: paint(subs, mix(fill, GLASS, .55))
+c.path = lambda subs, fill: paint(subs, mix(fill, GLASS, .4))
 with c.clip(rect(473, 95, 984, 614)):
     R = 880
     drummer = Person(c, 1300, 1060, R, view='tq', face='left', who=8, skin=3, hat='kufi', hat_col=WHITE, mood='pleased', top='tshirt', top_col=OLIVE,
@@ -49,7 +49,7 @@ with c.clip(rect(473, 95, 984, 614)):
     c.shape(oval(1265, 650, 137, 25), CREAM, 4)
     drummer._arm('far')
     drummer._arm('near')
-    mic = lambda k, T, w, col: (k.shape(rect(-5, -22, 11, 62), DARK, w * .7, T), k.shape(oval(0, -34, 15, 18), STEEL, w * .8, T))
+    mic = lambda k, T, w, col: (k.shape(rect(-6, -44, 13, 96), DARK, w * .7, T), k.shape(oval(0, -54, 17, 20), STEEL, w * .8, T))
     person(c, 950, 1010, R, view='tq', face='left', who=13, sex='f', hair='afro', skin=1, mood='laughing', top='dress', top_col=MAROON, tilt=-5,
            look=(700, 200), far=at(832, 372, 'grip', mic, angle=-60), near=at(1075, 560, 'open', angle=-10))
 c.path = paint

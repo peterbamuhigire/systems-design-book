@@ -2,7 +2,7 @@
 
 Parts 1 to 8 teach the building blocks, the worked designs and the habits of professional practice. This part covers three kinds of system that the earlier parts touch only at the edges.
 
-![A traveller with a bag and a stick stands on a hill where a path divides in three. One way crosses a river on stepping stones, the first of them orange. One crosses a wooden bridge to a village. The third climbs into mist.](../figures/illustrations/out/part9.svg)
+![A traveller with a bag and a stick stands on rising ground beside a path that divides in three. One way crosses a river on stepping stones, the first of them orange. One crosses a wooden bridge to a village. The third climbs into mist.](../figures/illustrations/out/part9.svg)
 
 **Opening picture.** Stones to cross one at a time, a bridge to the place that was meant, and a track that ends in mist.
 
@@ -267,7 +267,7 @@ The entries are choices for this example, not rules.
 
 *Needs: Chapter 22 (an index trades space for speed), Chapter 38 (a trie answers prefix questions) and Chapter F10 (arithmetic and estimates). You will meet: ranking, stop word, recall at k, precision at k, vector search, hybrid search. Time: about 2 hours to read, 1 hour for the lab.*
 
-![A pharmacist in a white coat stands at a counter and frowns at a laptop whose search page is empty. Behind him tall shelves hold rows of medicine boxes with blank labels, and the one orange box stands at eye level.](../figures/illustrations/out/89.svg)
+![A pharmacist in a white coat stands at a counter and frowns at a laptop whose search page shows a cross and no result. Behind him tall shelves hold rows of medicine boxes with blank labels, and the one orange box stands just behind his shoulder.](../figures/illustrations/out/89.svg)
 
 **Opening picture.** One letter is missing from the name, so the search finds nothing. The box is on the shelf behind him, in plain sight.
 

@@ -76,8 +76,15 @@ person(c, 800, 960, H, view='profile', face='left', who=38, skin=2, glasses=True
        near=at(850, 690, 'grip'), far=at(790, 690))
 person(c, 640, 985, H, view='back_tq', face='left', age='child', sex='f', hair='puff', who=39, skin=1, top='blouse', top_col=PALE, bottom_col=NAVY, look=(560, 420))
 
+def key(c, T, w, col):
+    """The one room key, large and bold: ring, thick shank, two teeth."""
+    c.shape(sharp([(20, -10), (142, -10), (142, 34), (124, 34), (124, 12), (110, 12), (110, 30), (92, 30), (92, 10), (20, 10)]), col, w * 1.3, T)
+    c.shape(oval(2, 0, 37, 34), col, w * 1.3, T)
+    c.shape(oval(-2, -8, 12, 11), PAPER, w, T)
+
+
 # the owner on the veranda
 c.path([oval(335, 902, 110, 13)], mix(STONE, BROWN, .3))
 person(c, 330, 896, H, view='profile', who=40, age='old', sex='f', hat='wrap', hat_col=NAVY, skin=3, mood='worried', top='blouse', top_col=CREAM, bottom_col=OLIVE, look=(800, 420),
-       near=at(560, 440, 'pinch', 'key', ORANGE, angle=-15, item_scale=2.6), far=at(345, 608))
+       near=at(560, 440, 'pinch', key, ORANGE, angle=-15), far=at(345, 608))
 c.save(HERE / 'out' / '57.svg')

@@ -66,7 +66,7 @@ with c.clip(B):
     c.shape(rect(1040, 160, 30, 660), WD, 2.6, ink=LINE)
     H = 760
     st = Person(c, 1286, 955, H, view='profile', face='left', pose='sit', who=16, sex='f', hair='puff', skin=3, top='tshirt', top_col=CREAM, bottom='trousers', bottom_col=NAVY, mood='concentrating',
-                look=(960, 590), near=at(1098, 640, 'pen'), far=at(1078, 652, 'flat', angle=180))
+                look=(960, 590), near=at(1064, 646, 'pen'), far=at(1140, 662, 'flat', angle=180))
     st.far()
     st.body()
     chair(c, 1286, 955, H, yaw=-90, kind='plastic', col=PALE)

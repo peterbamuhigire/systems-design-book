@@ -6,7 +6,7 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 from kit import *  # noqa: E402,F403
 
-CAPTION = 'The bench is clear and the laptop is on, but one tool is not on its hook. Until it is, the work cannot start.'
+CAPTION = 'The bench is clear, but one tool is missing from its hook. A computer is the same: one missing program and the work cannot start.'
 
 c = Canvas('One hook is empty',
            'A learner stands at a tidy workbench with an open laptop on it. The laptop shows broken lines of dark red and a cross. Tools hang on a board above the bench. '
@@ -79,12 +79,12 @@ on_hook(890, 112, hammer)
 on_hook(1040, 112, saw)
 on_hook(1165, 112, pliers)
 on_hook(1290, 112, square)
-for x, col in ((1165, MAROON), (1260, NAVY), (1355, OLIVE)):
-    hook(x, 328)
-    driver(aff(x + 8, 362, 0, .86), col)
+for x, col in ((1215, MAROON), (1300, NAVY), (1385, OLIVE)):
+    hook(x, 334)
+    driver(aff(x + 8, 368, 0, .86), col)
 
-L = Person(c, 395, 1340, H, view=100, face='right', who=15, sex='f', age='young', hair='puff', skin=2, top='tshirt', top_col=PALE, bottom='trousers', bottom_col=NAVY,
-           mood='puzzled', look=(725, 150), far=at(648, 246, 'open', angle=-52), near=at(655, 676, 'flat', angle=5))
+L = Person(c, 420, 1340, H, view=100, face='right', who=15, sex='f', age='young', hair='puff', skin=2, top='tshirt', top_col=PALE, bottom='trousers', bottom_col=NAVY,
+           mood='puzzled', look=(725, 150), far=at(662, 224, 'open', angle=-52), near=at(655, 676, 'flat', angle=5))
 carton(c, 760, 965, 900, W=.55, H=.3, D=.35, yaw=12, col=TAN, kind='crate')
 chair(c, 1180, 990, 900, yaw=20, kind='stool')
 L._arm('far')

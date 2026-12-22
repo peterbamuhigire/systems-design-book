@@ -10,7 +10,7 @@ from kit import *  # noqa: E402,F403
 CAPTION = 'One road is jammed and the other is clear. A good route planner sees the jam in time and offers the faster way.'
 
 c = Canvas('Two ways from the fork',
-           'A helmeted motorcycle rider with a parcel box stops at a fork, one foot on the ground. The road straight ahead is jammed with cars in both directions. '
+           'A helmeted motorcycle rider with a parcel box stops at a fork, one foot on the ground. One road is jammed with cars in both directions. '
            'The rider looks at the other road, a clear orange lane that runs up to the hills.')
 
 hills(c, 346, 190, 9)

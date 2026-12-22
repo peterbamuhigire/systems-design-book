@@ -30,7 +30,7 @@ def lamp_off(x, y, s=1):
     """Hanging lamp with a grey, unlit bulb."""
     c.ribbon([(x, -10), (x, y - 60 * s)], 6, INK, .95)
     c.shape(oval(x, y + 12 * s, 26 * s, 30 * s), '#B9BDBF', 4)
-    c.ink([(x - 9 * s, y + 20 * s), (x - 3 * s, y + 8 * s), (x + 3 * s, y + 20 * s), (x + 9 * s, y + 8 * s)], 2.4)
+    c.ink([(x - 11 * s, y + 24 * s), (x, y + 30 * s), (x + 11 * s, y + 24 * s)], 2.4)
     c.shape([(x - 24 * s, y - 64 * s, 1), (x + 24 * s, y - 64 * s, 1), (x + 104 * s, y, 1), (x - 104 * s, y, 1)], NAVY, 5)
 
 
@@ -46,14 +46,14 @@ def notes(c, T, w, col):
         c.ink([R(38 + 9 * math.cos(t * .7), 9 * math.sin(t * .7)) for t in range(9)], 2, closed=True)
 
 
-man = Person(c, 800, 1500, H, view='front', who=11, build='heavy', skin=2, beard='goatee', mood='surprised', look=(985, 170),
+man = Person(c, 800, 1350, H, view='front', who=11, build='heavy', skin=2, beard='goatee', mood='surprised', look=(985, 170),
              top='shirt', top_col=CREAM, bottom_col=GREY,
-             near=at(630, 700, 'flat', angle=38, elbow=1), far=at(858, 640, 'pinch', notes, ORANGE, item_scale=1.35))
+             near=at(606, 716, 'flat', angle=75), far=at(905, 655, 'pinch', notes, ORANGE, item_scale=1.35))
 man.draw()
 for x0, x1, col in ((738, 749, mix(NIGHT, PAPER, .28)), (852, 862, NIGHT), (752, 762, SKIN[2]), (839, 849, SKIN[2])):  # tidy the collar where it meets the neck
-    c.ribbon([(x0, 480.8), (x1, 480.8)], 3.4, col, 1)
+    c.ribbon([(x0, 330.8), (x1, 330.8)], 3.4, col, 1)
 for x in (750.5, 851):
-    c.ribbon([(x, 474), (x, 485)], 4.2, INK, 1)
+    c.ribbon([(x, 324), (x, 335)], 4.2, INK, 1)
 T = Cam(c, 860, 1240, 1060, eye=4.2)
 T.box(-.93, .93, 0, .76, -.32, .3, WOOD, 1)
 for X in (-.55, 0, .55):

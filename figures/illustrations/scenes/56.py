@@ -46,10 +46,16 @@ c.path([oval(875, 752, 190, 10)], mix(BROWN, '#5E7288', .5))
 for x in (750, 1000):  # rear tyres below the body
     c.shape([(x - 28, 704, 1), (x + 28, 704, 1), (x + 27, 742), (x + 20, 752), (x - 20, 752), (x - 27, 742)], DARK, 4)
 c.shape(rrect(722, 268, 306, 400, 10), dark(NAVY, .35), 4)  # the load space, with more cans of film on a rack
-for y in (430, 540, 650):
-    c.shape(rect(738, y, 274, 9), GREY, 2.4)
-    for i in range(5):
-        c.shape(rrect(748 + i * 53, y - 58, 46, 57, 6), mix(STEEL, '#40546A', .15 * (i % 3)), 2.6)
+VI = dark(NAVY, .35)
+for q, k in (([(728, 274), (764, 312), (764, 628), (728, 662)], .24), ([(1022, 274), (986, 312), (986, 628), (1022, 662)], .24),
+             ([(728, 274), (1022, 274), (986, 312), (764, 312)], .12), ([(728, 662), (1022, 662), (986, 628), (764, 628)], .4)):   # side walls, roof and floor run back
+    c.shape(sharp(q), mix(VI, STEEL, k), 2.6)
+for x in (735, 1015):                                                  # tail lights
+    c.shape(rrect(x - 9, 674, 18, 24, 5), MAROON, 2.6)
+for y in (420, 524, 628):
+    c.shape(rect(764, y, 222, 9), GREY, 2.4)
+    for i in range(4):
+        c.shape(rrect(772 + i * 53, y - 58, 46, 57, 6), mix(STEEL, '#40546A', .15 * (i % 3)), 2.6)
 for a, b in ((722, 680), (1028, 1070)):  # the two doors, swung out
     c.shape([(a, 268, 1), (b, 246, 1), (b, 704, 1), (a, 668, 1)], V, 4)
 person(c, 1345, 655, 330, view='tq', face='left', who=18, sex='f', hat='hijab', hat_col=NAVY, skin=1, mood='pleased', top='blouse', top_col=PALE, bottom_col=MAROON, look=(1130, 560),
