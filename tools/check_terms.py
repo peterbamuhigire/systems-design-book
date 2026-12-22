@@ -34,7 +34,7 @@ GLOSSARY = ROOT / "book" / "glossary.md"
 BOLD_OPEN = re.compile(r"^\s*(?:[-*]\s+|\d+\.\s+)?\*\*([^*]+?)\*\*")
 IGNORE = {"example", "exercise", "exercises", "note", "warning", "key point", "key points",
           "you will meet", "in practice", "answer", "try it", "check", "quiz", "lab", "labs",
-          "summary", "figure", "table", "why it matters", "worked example"}
+          "summary", "figure", "opening picture", "table", "why it matters", "worked example"}
 
 
 # Abbreviations that need no expansion (units, standards bodies, publishers and venues in citations, file types, places).

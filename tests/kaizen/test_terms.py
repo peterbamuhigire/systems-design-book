@@ -81,3 +81,8 @@ def test_abbrev_first_use_must_be_expanded():
              "Use the API and `XYZ` in code."]
     found = check_terms.abbrev_findings(lines)
     assert [m for _, _, m in found if "'TLS'" in m] and len(found) == 1
+
+
+def test_opening_picture_caption_is_not_a_term():
+    lines = ["**Opening picture.** One sale, two phones.", "", "**Queue**: waiting work."]
+    assert list(check_terms.terms_in(lines)) == ["queue"]
