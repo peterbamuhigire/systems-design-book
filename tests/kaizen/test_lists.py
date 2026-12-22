@@ -95,6 +95,7 @@ def test_the_list_of_figures_credits_the_pictures_made_with_ai(parts):
     assert src.index("\n= List of figures") < credit < src.index("\n= List of tables")
 
 
+@pytest.mark.skipif(not HAVE_TYPST, reason="typst not installed")
 def test_every_part_overview_fits_on_one_page(parts, tmp_path):
     import fitz
     src = [T.preamble("Overviews", "Overviews")]

@@ -1,9 +1,11 @@
 """Design faults that must never reach a finished page."""
 import pathlib
+import shutil
 import sys
 
-import fitz
 import pytest
+
+fitz = pytest.importorskip("fitz", reason="PyMuPDF is needed")
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "figures")]
@@ -11,6 +13,8 @@ import check_house_style as H  # noqa: E402
 import typeset as T  # noqa: E402
 
 FIVE = "\n\n".join(f"Line {i} of the page." for i in range(1, 7))
+
+needs_typst = pytest.mark.skipif(shutil.which("typst") is None, reason="typst not installed")
 
 
 def pdf(tmp_path, markdown):
@@ -25,10 +29,12 @@ def rules(path):
     return {r for _, r, _ in H.check(path)}
 
 
+@needs_typst
 def test_clean_page_passes(tmp_path):
     assert H.check(pdf(tmp_path, FIVE)) == []
 
 
+@needs_typst
 def test_apostrophe_after_a_digit_is_curly(tmp_path):
     out = pdf(tmp_path, FIVE + "\n\nT2 reads T1's write, and `c2`'s retry follows.")
     assert "quote" not in rules(out)
@@ -36,6 +42,7 @@ def test_apostrophe_after_a_digit_is_curly(tmp_path):
     assert "T1\u2019s" in text and "\u2019s retry" in text
 
 
+@needs_typst
 def test_table_figures_have_equal_widths(tmp_path):
     out = pdf(tmp_path, FIVE + "\n\n| Item | Cost |\n|---|---|\n| One | 1111 |\n| Two | 8888 |\n")
     spans = [s for b in fitz.open(out)[1].get_text("dict")["blocks"] for l in b.get("lines", []) for s in l["spans"]]
@@ -43,6 +50,7 @@ def test_table_figures_have_equal_widths(tmp_path):
     assert width["1111"] == pytest.approx(width["8888"], abs=0.05)
 
 
+@needs_typst
 def test_greek_letters_use_the_named_fallback(tmp_path):
     assert '"Libertinus Serif"' in T.preamble("T", "T")
     assert "font" not in rules(pdf(tmp_path, FIVE + "\n\nUtilisation is \u03c1 and rate is \u03bb."))
